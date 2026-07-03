@@ -14,6 +14,7 @@ import QuizBlockView from "@/components/mission/QuizBlockView";
 import ProgressDots from "@/components/mission/ProgressDots";
 import Celebration from "@/components/mission/Celebration";
 import TutorChat from "@/components/tutor/TutorChat";
+import { useActivityHeartbeat } from "@/hooks/useActivityHeartbeat";
 
 type Step = "lesson" | "activity" | "quiz" | "complete";
 
@@ -30,6 +31,7 @@ function MissionPageInner() {
     null
   );
   const [celebrationKey, setCelebrationKey] = useState(0);
+  useActivityHeartbeat(profile?.id ?? null);
 
   useEffect(() => {
     const active = getActiveProfile();

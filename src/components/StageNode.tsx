@@ -53,6 +53,11 @@ export default function StageNode({
       >
         <span>{locked ? "🔒" : stage.emoji}</span>
       </button>
+      {status === "completed" && (
+        <span className="absolute -right-1 top-0 flex h-9 w-9 items-center justify-center rounded-full bg-white text-xl shadow-md">
+          🏅
+        </span>
+      )}
 
       <div className="mt-2 max-w-[9rem] text-center sm:max-w-[10rem]">
         <p className={`text-sm font-bold sm:text-base ${locked ? "text-navy/40" : "text-navy"}`}>

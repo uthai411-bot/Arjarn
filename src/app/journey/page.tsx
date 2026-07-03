@@ -10,6 +10,7 @@ import { getActiveProfile, saveProfile } from "@/lib/storage";
 import TopBar from "@/components/TopBar";
 import StageNode from "@/components/StageNode";
 import TutorChat from "@/components/tutor/TutorChat";
+import { useActivityHeartbeat } from "@/hooks/useActivityHeartbeat";
 
 const ALIGN_CYCLE: Array<"start" | "center" | "end"> = ["center", "start", "end"];
 
@@ -18,6 +19,7 @@ export default function JourneyPage() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [ready, setReady] = useState(false);
   const [expandedStageId, setExpandedStageId] = useState<string | null>(null);
+  useActivityHeartbeat(profile?.id ?? null);
 
   useEffect(() => {
     const active = getActiveProfile();

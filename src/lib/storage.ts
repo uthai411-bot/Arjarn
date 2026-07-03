@@ -1,10 +1,11 @@
 import { CareerId, Profile } from "@/types";
+import { storageKey } from "@/lib/mode";
 
 const PROFILES_KEY = "ajarn.profiles";
 const ACTIVE_KEY = "ajarn.activeProfileId";
 const SESSION_START_PREFIX = "ajarn.sessionStart.";
 
-function seedProfiles(): Profile[] {
+export function seedProfiles(): Profile[] {
   const now = new Date().toISOString();
   const seed: Array<[string, string, number, CareerId]> = [
     ["น้องบีม", "🦁", 5, "doctor"],
@@ -26,7 +27,7 @@ function seedProfiles(): Profile[] {
 
 export function loadProfiles(): Profile[] {
   if (typeof window === "undefined") return [];
-  const raw = window.localStorage.getItem(PROFILES_KEY);
+  const raw = window.localStorage.getItem(storageKey(PROFILES_KEY));
   if (!raw) {
     const seeded = seedProfiles();
     saveProfiles(seeded);
@@ -43,7 +44,7 @@ export function loadProfiles(): Profile[] {
 
 export function saveProfiles(profiles: Profile[]): void {
   if (typeof window === "undefined") return;
-  window.localStorage.setItem(PROFILES_KEY, JSON.stringify(profiles));
+  window.localStorage.setItem(storageKey(PROFILES_KEY), JSON.stringify(profiles));
 }
 
 export function saveProfile(updated: Profile): void {
@@ -52,15 +53,21 @@ export function saveProfile(updated: Profile): void {
   saveProfiles(next);
 }
 
+export function resetProfileProgress(profileId: string): void {
+  const profiles = loadProfiles();
+  const next = profiles.map((p) => (p.id === profileId ? { ...p, progress: {} } : p));
+  saveProfiles(next);
+}
+
 export function getActiveProfileId(): string | null {
   if (typeof window === "undefined") return null;
-  return window.localStorage.getItem(ACTIVE_KEY);
+  return window.localStorage.getItem(storageKey(ACTIVE_KEY));
 }
 
 export function setActiveProfileId(id: string): void {
   if (typeof window === "undefined") return;
-  window.localStorage.setItem(ACTIVE_KEY, id);
-  window.localStorage.setItem(SESSION_START_PREFIX + id, Date.now().toString());
+  window.localStorage.setItem(storageKey(ACTIVE_KEY), id);
+  window.localStorage.setItem(storageKey(SESSION_START_PREFIX + id), Date.now().toString());
 }
 
 export function getActiveProfile(): Profile | null {
@@ -72,7 +79,7 @@ export function getActiveProfile(): Profile | null {
 /** Minutes since this profile's play session started (set when the profile was picked). */
 export function getSessionMinutesElapsed(profileId: string): number {
   if (typeof window === "undefined") return 0;
-  const raw = window.localStorage.getItem(SESSION_START_PREFIX + profileId);
+  const raw = window.localStorage.getItem(storageKey(SESSION_START_PREFIX + profileId));
   if (!raw) return 0;
   return (Date.now() - Number(raw)) / 60000;
 }

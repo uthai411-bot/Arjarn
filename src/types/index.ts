@@ -153,6 +153,8 @@ export type CareersContent = Record<string, Career>;
 export interface MissionProgress {
   completed: boolean;
   stars: number;
+  /** ISO date (YYYY-MM-DD) the mission was first completed, used for streaks. */
+  completedAt: string;
 }
 
 /** progress[careerId][stageId][missionId] */

@@ -2,7 +2,7 @@ import { CareerId, Mission, MissionProgress, Profile, Stage } from "@/types";
 
 export type StageStatus = "locked" | "available" | "completed";
 
-function isStageComplete(profile: Profile, careerId: CareerId, stage: Stage): boolean {
+export function isStageComplete(profile: Profile, careerId: CareerId, stage: Stage): boolean {
   const stageProgress = profile.progress[careerId]?.[stage.id];
   if (!stageProgress) return false;
   return stage.missions.every((m) => stageProgress[m.id]?.completed);
@@ -52,6 +52,32 @@ export function totalStars(profile: Profile): number {
   return total;
 }
 
+export function totalMissionsCompleted(profile: Profile): number {
+  let total = 0;
+  for (const stages of Object.values(profile.progress)) {
+    for (const missions of Object.values(stages)) {
+      total += Object.values(missions).filter((m) => m.completed).length;
+    }
+  }
+  return total;
+}
+
+export function completionDates(profile: Profile): string[] {
+  const dates = new Set<string>();
+  for (const stages of Object.values(profile.progress)) {
+    for (const missions of Object.values(stages)) {
+      for (const mission of Object.values(missions)) {
+        if (mission.completed) dates.add(mission.completedAt);
+      }
+    }
+  }
+  return Array.from(dates);
+}
+
+function todayISODate(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
 export function saveMissionResult(
   profile: Profile,
   careerId: CareerId,
@@ -63,7 +89,7 @@ export function saveMissionResult(
   const bestStars = Math.max(existing?.stars ?? 0, stars);
   const careerProgress = { ...(profile.progress[careerId] ?? {}) };
   const stageProgress = { ...(careerProgress[stageId] ?? {}) };
-  stageProgress[mission.id] = { completed: true, stars: bestStars };
+  stageProgress[mission.id] = { completed: true, stars: bestStars, completedAt: todayISODate() };
   careerProgress[stageId] = stageProgress;
   return { ...profile, progress: { ...profile.progress, [careerId]: careerProgress } };
 }

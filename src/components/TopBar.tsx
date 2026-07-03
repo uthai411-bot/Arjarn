@@ -27,10 +27,14 @@ export default function TopBar({ profile, totalStars, onToggleLanguage }: TopBar
       </Link>
 
       <div className="flex items-center gap-2">
-        <div className="flex items-center gap-1 rounded-full bg-[#FFF4D6] px-3 py-2 text-sm font-bold text-[#B8860B] sm:px-4">
+        <Link
+          href="/trophies"
+          title={t("trophyShelf", lang)}
+          className="flex items-center gap-1 rounded-full bg-[#FFF4D6] px-3 py-2 text-sm font-bold text-[#B8860B] transition hover:bg-[#FCE8B8] sm:px-4"
+        >
           <span>⭐</span>
           <span>{totalStars}</span>
-        </div>
+        </Link>
 
         <button
           type="button"
@@ -40,13 +44,13 @@ export default function TopBar({ profile, totalStars, onToggleLanguage }: TopBar
           {lang === "th" ? "TH" : "EN"}
         </button>
 
-        <button
-          type="button"
-          title="Coming soon"
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-soft text-xl text-navy/60 sm:h-11 sm:w-11"
+        <Link
+          href="/parent"
+          title={t("parentDashboard", lang)}
+          className="flex h-10 w-10 items-center justify-center rounded-full bg-soft text-xl text-navy/60 hover:bg-purple/20 sm:h-11 sm:w-11"
         >
           👪
-        </button>
+        </Link>
       </div>
     </header>
   );

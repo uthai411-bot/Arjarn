@@ -1,3 +1,5 @@
+import { storageKey } from "@/lib/mode";
+
 export interface TranscriptMessage {
   role: "user" | "assistant";
   content: string;
@@ -17,7 +19,7 @@ type TranscriptStore = Record<string, TranscriptSession[]>;
 
 function loadStore(): TranscriptStore {
   if (typeof window === "undefined") return {};
-  const raw = window.localStorage.getItem(STORAGE_KEY);
+  const raw = window.localStorage.getItem(storageKey(STORAGE_KEY));
   if (!raw) return {};
   try {
     return JSON.parse(raw) as TranscriptStore;
@@ -28,7 +30,11 @@ function loadStore(): TranscriptStore {
 
 function saveStore(store: TranscriptStore): void {
   if (typeof window === "undefined") return;
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+  window.localStorage.setItem(storageKey(STORAGE_KEY), JSON.stringify(store));
+}
+
+export function saveAllTranscripts(store: TranscriptStore): void {
+  saveStore(store);
 }
 
 export function getProfileSessions(profileId: string): TranscriptSession[] {

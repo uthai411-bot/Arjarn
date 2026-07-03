@@ -1,19 +1,15 @@
 "use client";
 
-import { Language, Stage } from "@/types";
-import { StageStatus } from "@/lib/progress";
+import Link from "next/link";
+import { CareerId, Language, Profile, Stage } from "@/types";
+import { StageStatus, missionProgress, stageMaxStars, stageStars } from "@/lib/progress";
 import { t } from "@/lib/i18n";
 
-const MISSION_ICON: Record<string, string> = {
-  lesson: "📖",
-  activity: "🎮",
-  quiz: "📝",
-};
-
 interface StageNodeProps {
+  careerId: CareerId;
   stage: Stage;
   status: StageStatus;
-  stars: number;
+  profile: Profile;
   align: "start" | "center" | "end";
   color: string;
   language: Language;
@@ -28,9 +24,10 @@ const ALIGN_CLASS: Record<StageNodeProps["align"], string> = {
 };
 
 export default function StageNode({
+  careerId,
   stage,
   status,
-  stars,
+  profile,
   align,
   color,
   language,
@@ -38,6 +35,8 @@ export default function StageNode({
   onToggle,
 }: StageNodeProps) {
   const locked = status === "locked";
+  const stars = stageStars(profile, careerId, stage);
+  const maxStars = stageMaxStars(stage);
 
   return (
     <div className={`relative z-10 flex w-fit flex-col items-center ${ALIGN_CLASS[align]}`}>
@@ -61,26 +60,40 @@ export default function StageNode({
         </p>
         <p className="text-xs font-semibold" style={{ color: locked ? "#9aa3b5" : color }}>
           {status === "completed"
-            ? `⭐ ${stars}/3`
+            ? `⭐ ${stars}/${maxStars}`
             : status === "available"
-              ? t("available", language)
+              ? stars > 0
+                ? `⭐ ${stars}/${maxStars}`
+                : t("available", language)
               : t("locked", language)}
         </p>
       </div>
 
       {expanded && !locked && (
-        <div className="mt-3 flex w-56 flex-col gap-2 rounded-2xl bg-white p-3 text-left shadow-lg sm:w-64">
-          {stage.missions.map((mission) => (
-            <div
-              key={mission.id}
-              className="flex items-center gap-2 rounded-xl bg-soft px-3 py-2 text-sm text-navy"
-            >
-              <span className="text-lg">{MISSION_ICON[mission.type]}</span>
-              <span className="font-semibold">
-                {language === "th" ? mission.title_th : mission.title_en}
-              </span>
-            </div>
-          ))}
+        <div className="mt-3 flex w-60 flex-col gap-2 rounded-2xl bg-white p-3 text-left shadow-lg sm:w-72">
+          {stage.missions.map((mission) => {
+            const progress = missionProgress(profile, careerId, stage.id, mission.id);
+            const [lessonBlock] = mission.blocks;
+            return (
+              <Link
+                key={mission.id}
+                href={`/mission?career=${careerId}&stage=${stage.id}&mission=${mission.id}`}
+                className="flex items-center gap-2 rounded-xl bg-soft px-3 py-2 text-sm text-navy transition hover:bg-purple/10"
+              >
+                <span className="text-lg">{lessonBlock.emoji_visual}</span>
+                <span className="flex-1 font-semibold">
+                  {language === "th" ? mission.title_th : mission.title_en}
+                </span>
+                {progress?.completed ? (
+                  <span className="text-xs font-bold text-amber-500">
+                    {"⭐".repeat(progress.stars)}
+                  </span>
+                ) : (
+                  <span className="text-xs text-muted">▶</span>
+                )}
+              </Link>
+            );
+          })}
         </div>
       )}
     </div>

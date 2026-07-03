@@ -2,15 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import careersDataRaw from "@/content/careers.json";
-import { CareersContent, Profile } from "@/types";
+import { careersData } from "@/lib/careers";
+import { Profile } from "@/types";
 import { deriveTierKey } from "@/lib/tiers";
 import { stageStatus, totalStars } from "@/lib/progress";
 import { getActiveProfile, saveProfile } from "@/lib/storage";
 import TopBar from "@/components/TopBar";
 import StageNode from "@/components/StageNode";
-
-const careersData = careersDataRaw as unknown as CareersContent;
 
 const ALIGN_CYCLE: Array<"start" | "center" | "end"> = ["center", "start", "end"];
 
@@ -76,13 +74,13 @@ export default function JourneyPage() {
           />
           {stages.map((stage, index) => {
             const status = stageStatus(profile, profile.career, stages, index);
-            const stageProgress = profile.progress[profile.career]?.[stage.id];
             return (
               <StageNode
                 key={stage.id}
+                careerId={profile.career}
                 stage={stage}
                 status={status}
-                stars={stageProgress?.stars ?? 0}
+                profile={profile}
                 align={ALIGN_CYCLE[index % ALIGN_CYCLE.length]}
                 color={career.color}
                 language={lang}

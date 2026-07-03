@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { CareerId, Language, Profile } from "@/types";
+import { Language, Profile } from "@/types";
 import { t } from "@/lib/i18n";
+import { listCareers } from "@/lib/careers";
 
 const AVATAR_CHOICES = ["🦁", "🦊", "🐼", "🐯", "🐸", "🐵", "🦄", "🐧", "🐨", "🦉", "🐢", "🦋"];
 
@@ -79,19 +80,18 @@ export default function ProfileEditModal({
           {t("career", lang)}
         </label>
         <div className="mb-4 grid grid-cols-2 gap-2">
-          {(["doctor", "it_engineer"] as CareerId[]).map((career) => (
+          {listCareers().map((career) => (
             <button
-              key={career}
+              key={career.id}
               type="button"
-              onClick={() => setDraft({ ...draft, career })}
+              onClick={() => setDraft({ ...draft, career: career.id })}
               className={`rounded-xl px-4 py-3 text-sm font-bold transition ${
-                draft.career === career
+                draft.career === career.id
                   ? "bg-purple text-white"
                   : "bg-soft text-navy"
               }`}
             >
-              {career === "doctor" ? "🩺 " : "💻 "}
-              {t(career, lang)}
+              {career.emoji} {lang === "th" ? career.name_th : career.name_en}
             </button>
           ))}
         </div>

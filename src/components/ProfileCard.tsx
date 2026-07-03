@@ -3,17 +3,8 @@
 import { Profile } from "@/types";
 import { deriveTierKey, TIER_LABEL } from "@/lib/tiers";
 import { t } from "@/lib/i18n";
+import { getCareer } from "@/lib/careers";
 import { useLongPress } from "@/hooks/useLongPress";
-
-const CAREER_COLOR: Record<string, string> = {
-  doctor: "#EF6461",
-  it_engineer: "#4C6EF5",
-};
-
-const CAREER_EMOJI: Record<string, string> = {
-  doctor: "🩺",
-  it_engineer: "💻",
-};
 
 interface ProfileCardProps {
   profile: Profile;
@@ -32,8 +23,10 @@ export default function ProfileCard({
 }: ProfileCardProps) {
   const { wasLongPress, ...longPressHandlers } = useLongPress(onLongPress);
   const tierKey = deriveTierKey(profile.age);
-  const color = CAREER_COLOR[profile.career];
-  const careerEmoji = CAREER_EMOJI[profile.career];
+  const career = getCareer(profile.career);
+  const color = career?.color ?? "#4A5568";
+  const careerEmoji = career?.emoji ?? "⭐";
+  const careerName = career ? (profile.language === "th" ? career.name_th : career.name_en) : profile.career;
 
   const handleClick = () => {
     if (wasLongPress()) return;
@@ -74,7 +67,7 @@ export default function ProfileCard({
         style={{ backgroundColor: color }}
       >
         <span>{careerEmoji}</span>
-        <span>{t(profile.career, profile.language)}</span>
+        <span>{careerName}</span>
       </div>
     </button>
   );

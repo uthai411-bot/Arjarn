@@ -1,6 +1,12 @@
-import { CareerId, Profile, Stage } from "@/types";
+import { CareerId, Mission, MissionProgress, Profile, Stage } from "@/types";
 
 export type StageStatus = "locked" | "available" | "completed";
+
+function isStageComplete(profile: Profile, careerId: CareerId, stage: Stage): boolean {
+  const stageProgress = profile.progress[careerId]?.[stage.id];
+  if (!stageProgress) return false;
+  return stage.missions.every((m) => stageProgress[m.id]?.completed);
+}
 
 export function stageStatus(
   profile: Profile,
@@ -9,20 +15,63 @@ export function stageStatus(
   index: number
 ): StageStatus {
   const stage = stages[index];
-  const progress = profile.progress[careerId]?.[stage.id];
-  if (progress?.completed) return "completed";
+  if (isStageComplete(profile, careerId, stage)) return "completed";
   if (index === 0) return "available";
   const prevStage = stages[index - 1];
-  const prevProgress = profile.progress[careerId]?.[prevStage.id];
-  return prevProgress?.completed ? "available" : "locked";
+  return isStageComplete(profile, careerId, prevStage) ? "available" : "locked";
+}
+
+export function stageStars(profile: Profile, careerId: CareerId, stage: Stage): number {
+  const stageProgress = profile.progress[careerId]?.[stage.id];
+  if (!stageProgress) return 0;
+  return stage.missions.reduce((sum, m) => sum + (stageProgress[m.id]?.stars ?? 0), 0);
+}
+
+export function stageMaxStars(stage: Stage): number {
+  return stage.missions.length * 3;
+}
+
+export function missionProgress(
+  profile: Profile,
+  careerId: CareerId,
+  stageId: string,
+  missionId: string
+): MissionProgress | undefined {
+  return profile.progress[careerId]?.[stageId]?.[missionId];
 }
 
 export function totalStars(profile: Profile): number {
   let total = 0;
   for (const stages of Object.values(profile.progress)) {
-    for (const stage of Object.values(stages)) {
-      total += stage.stars;
+    for (const missions of Object.values(stages)) {
+      for (const mission of Object.values(missions)) {
+        total += mission.stars;
+      }
     }
   }
   return total;
+}
+
+export function saveMissionResult(
+  profile: Profile,
+  careerId: CareerId,
+  stageId: string,
+  mission: Mission,
+  stars: number
+): Profile {
+  const existing = missionProgress(profile, careerId, stageId, mission.id);
+  const bestStars = Math.max(existing?.stars ?? 0, stars);
+  const careerProgress = { ...(profile.progress[careerId] ?? {}) };
+  const stageProgress = { ...(careerProgress[stageId] ?? {}) };
+  stageProgress[mission.id] = { completed: true, stars: bestStars };
+  careerProgress[stageId] = stageProgress;
+  return { ...profile, progress: { ...profile.progress, [careerId]: careerProgress } };
+}
+
+export function starsFromScore(correct: number, total: number): number {
+  if (total === 0) return 0;
+  const ratio = correct / total;
+  if (ratio >= 0.9) return 3;
+  if (ratio >= 0.6) return 2;
+  return 1;
 }

@@ -14,8 +14,6 @@ const dict = {
   completed: { th: "สำเร็จแล้ว", en: "Completed" },
   parentDashboard: { th: "สำหรับผู้ปกครอง", en: "Parent dashboard" },
   askAjarn: { th: "ถาม AJARN", en: "Ask AJARN" },
-  doctor: { th: "หมอ", en: "Doctor" },
-  it_engineer: { th: "วิศวกรไอที", en: "IT Engineer" },
   save: { th: "บันทึก", en: "Save" },
   cancel: { th: "ยกเลิก", en: "Cancel" },
   name: { th: "ชื่อ", en: "Name" },
@@ -27,6 +25,22 @@ const dict = {
   longPressHint: {
     th: "กดค้างที่โปรไฟล์เพื่อแก้ไข",
     en: "Long-press a profile to edit",
+  },
+  next: { th: "ต่อไป", en: "Next" },
+  startActivity: { th: "เริ่มกิจกรรม", en: "Start activity" },
+  startQuiz: { th: "เริ่มตอบคำถาม", en: "Start quiz" },
+  tryAgain: { th: "ลองอีกครั้งนะ", en: "Try again" },
+  greatJob: { th: "เก่งมาก!", en: "Great job!" },
+  checkAnswer: { th: "ตรวจคำตอบ", en: "Check" },
+  continueBtn: { th: "ไปต่อ", en: "Continue" },
+  missionComplete: { th: "ทำภารกิจสำเร็จ!", en: "Mission complete!" },
+  backToJourney: { th: "กลับไปที่เส้นทาง", en: "Back to journey" },
+  playAgain: { th: "เล่นอีกครั้ง", en: "Play again" },
+  youEarned: { th: "เธอได้รับ", en: "You earned" },
+  missionsInStage: { th: "ภารกิจ", en: "Missions" },
+  goodStoppingPoint: {
+    th: "จุดพักที่ดีเลย! 🌟",
+    en: "Good stopping point! 🌟",
   },
 } as const;
 

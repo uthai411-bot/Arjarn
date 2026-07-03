@@ -2,6 +2,7 @@ import { CareerId, Profile } from "@/types";
 
 const PROFILES_KEY = "ajarn.profiles";
 const ACTIVE_KEY = "ajarn.activeProfileId";
+const SESSION_START_PREFIX = "ajarn.sessionStart.";
 
 function seedProfiles(): Profile[] {
   const now = new Date().toISOString();
@@ -59,10 +60,19 @@ export function getActiveProfileId(): string | null {
 export function setActiveProfileId(id: string): void {
   if (typeof window === "undefined") return;
   window.localStorage.setItem(ACTIVE_KEY, id);
+  window.localStorage.setItem(SESSION_START_PREFIX + id, Date.now().toString());
 }
 
 export function getActiveProfile(): Profile | null {
   const id = getActiveProfileId();
   if (!id) return null;
   return loadProfiles().find((p) => p.id === id) ?? null;
+}
+
+/** Minutes since this profile's play session started (set when the profile was picked). */
+export function getSessionMinutesElapsed(profileId: string): number {
+  if (typeof window === "undefined") return 0;
+  const raw = window.localStorage.getItem(SESSION_START_PREFIX + profileId);
+  if (!raw) return 0;
+  return (Date.now() - Number(raw)) / 60000;
 }

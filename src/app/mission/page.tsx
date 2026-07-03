@@ -13,6 +13,7 @@ import ActivityBlockView from "@/components/mission/ActivityBlockView";
 import QuizBlockView from "@/components/mission/QuizBlockView";
 import ProgressDots from "@/components/mission/ProgressDots";
 import Celebration from "@/components/mission/Celebration";
+import TutorChat from "@/components/tutor/TutorChat";
 
 type Step = "lesson" | "activity" | "quiz" | "complete";
 
@@ -168,6 +169,18 @@ function MissionPageInner() {
           </div>
         )}
       </main>
+
+      {step !== "complete" && (
+        <TutorChat
+          profile={profile}
+          context={{
+            stageTitle_th: stage.title_th,
+            stageTitle_en: stage.title_en,
+            missionTitle_th: mission.title_th,
+            missionTitle_en: mission.title_en,
+          }}
+        />
+      )}
     </div>
   );
 }

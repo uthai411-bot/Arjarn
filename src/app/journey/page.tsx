@@ -9,6 +9,7 @@ import { stageStatus, totalStars } from "@/lib/progress";
 import { getActiveProfile, saveProfile } from "@/lib/storage";
 import TopBar from "@/components/TopBar";
 import StageNode from "@/components/StageNode";
+import TutorChat from "@/components/tutor/TutorChat";
 
 const ALIGN_CYCLE: Array<"start" | "center" | "end"> = ["center", "start", "end"];
 
@@ -93,6 +94,8 @@ export default function JourneyPage() {
           })}
         </div>
       </main>
+
+      <TutorChat profile={profile} context={{}} />
     </div>
   );
 }

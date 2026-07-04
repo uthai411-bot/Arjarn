@@ -148,8 +148,8 @@ function MissionPageInner() {
               tierLabel={tierKey ? TIER_LABEL[tierKey][lang] : ""}
               missionTitle_th={mission.title_th}
               missionTitle_en={mission.title_en}
-              lessonSummary_th={lessonBlock.body_th}
-              lessonSummary_en={lessonBlock.body_en}
+              lessonSummary_th={mission.summary_th}
+              lessonSummary_en={mission.summary_en}
               language={lang}
               onFinish={handleQuizFinish}
             />

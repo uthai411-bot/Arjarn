@@ -20,10 +20,15 @@ export default function FutureMilestoneNode({ milestone, language, align }: Futu
       <div className="flex h-20 w-20 items-center justify-center rounded-full border-4 border-dashed border-soft bg-white text-2xl grayscale sm:h-24 sm:w-24">
         {milestone.emoji}
       </div>
-      <div className="mt-2 max-w-[8rem] text-center sm:max-w-[9rem]">
+      <div className="mt-2 max-w-[10rem] text-center sm:max-w-[11rem]">
         <p className="text-xs font-bold text-navy/50 sm:text-sm">
           {language === "th" ? milestone.label_th : milestone.label_en}
         </p>
+        {(milestone.note_th || milestone.note_en) && (
+          <p className="mt-1 text-[10px] font-medium leading-snug text-navy/40 sm:text-xs">
+            {language === "th" ? milestone.note_th : milestone.note_en}
+          </p>
+        )}
       </div>
     </div>
   );

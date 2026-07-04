@@ -106,8 +106,8 @@ const dict = {
     en: "The path continues...",
   },
   comingWhenOlder: {
-    th: "รอให้โตขึ้นอีกนิดนะ",
-    en: "Coming when you're older",
+    th: "ขั้นตอนต่อไปนี้เกิดขึ้นจริงในชีวิต ไม่ใช่ในแอปนี้",
+    en: "These next steps happen in real life, not in this app",
   },
 } as const;
 

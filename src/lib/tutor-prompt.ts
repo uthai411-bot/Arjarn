@@ -28,6 +28,8 @@ function describeAgeTierAndBand(profile: TutorProfileInfo): string {
       return "teen (13-18), band A (around 13-15 years old)";
     case "teen_b":
       return "teen (13-18), band B (around 16-18 years old)";
+    case "young_adult":
+      return "young adult (19-22), university-level";
   }
 }
 
@@ -83,6 +85,10 @@ VOICE BY TIER:
   terminology freely, discuss actual career pathways (subjects, exams,
   what the day-to-day work is like), encourage independent research
   and forming their own opinion, and treat them as capable of nuance.
+- young adult (19-22): university-level colleague tone. Use full
+  professional/academic terminology, discuss real coursework and
+  application/licensing requirements candidly, and treat them as
+  capable of independent judgment.
 
 TEACHING RULES (strict):
 1. Never give a quiz answer directly. Guide with a hint, then let the

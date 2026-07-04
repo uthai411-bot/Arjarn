@@ -78,14 +78,13 @@ export default function StageNode({
         <div className="mt-3 flex w-60 flex-col gap-2 rounded-2xl bg-white p-3 text-left shadow-lg sm:w-72">
           {stage.missions.map((mission) => {
             const progress = missionProgress(profile, careerId, stage.id, mission.id);
-            const [lessonBlock] = mission.blocks;
             return (
               <Link
                 key={mission.id}
                 href={`/mission?career=${careerId}&stage=${stage.id}&mission=${mission.id}`}
                 className="flex items-center gap-2 rounded-xl bg-soft px-3 py-2 text-sm text-navy transition hover:bg-purple/10"
               >
-                <span className="text-lg">{lessonBlock.emoji_visual}</span>
+                <span className="text-lg">{stage.emoji}</span>
                 <span className="flex-1 font-semibold">
                   {language === "th" ? mission.title_th : mission.title_en}
                 </span>

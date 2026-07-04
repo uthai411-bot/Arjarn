@@ -5,11 +5,26 @@ Each child picks a dream career (Doctor or IT Engineer) and follows an
 illustrated journey of missions (mini-lesson + activity + quiz) with an
 AI tutor called AJARN. Parent dashboard behind a PIN.
 
+PRODUCT VISION — a real curriculum, not a taste of one: the roadmap is
+designed so that a child who plays through every stage from their
+starting age up to young_adult (age 22) ends up with the real subject
+knowledge of that career track (school + university-level, Oxford entry
+requirements-aligned), not just an engaging demo. This app is meant to
+work as a legitimate self-paced "personal professor" alternative to
+school for that knowledge — with one hard exception: careers that
+require formal accreditation/licensing (e.g. becoming a licensed doctor
+requires accredited medical school, licensing exams, and supervised
+residency) are represented in Career.futurePath as required real-world
+next steps the app explicitly cannot substitute for, never claimed as
+completable in-app. Careers with no licensing requirement (e.g. IT
+Engineer) can be framed as a genuine self-taught path all the way through.
+
 CORE PRINCIPLE — careers are configuration, never code:
 All career content lives in src/content/careers.json (stages, missions,
 quizzes per age tier). Adding a career must require ZERO code changes.
-Age tiers: explorer (4-6), discoverer (7-9), builder (10-12).
-Builder tier has difficulty bands: band A (~10y) and band B (~12y).
+Age tiers: explorer (4-6), discoverer (7-9), builder_a (10-11),
+builder_b (12), teen_a (13-15), teen_b (16-18), young_adult (19-22 —
+the last playable tier, university-level subject-stages per career).
 
 STACK: Next.js 16 (App Router) + TypeScript + Tailwind CSS v4. Claude API
 called ONLY from a server route (src/app/api/tutor/route.ts) using

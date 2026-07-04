@@ -6,7 +6,10 @@ export type AgeTier = "explorer" | "discoverer" | "builder" | "teen";
  * Tier key as used in careers.json. Builder splits into two difficulty
  * bands (A ~10y, B ~12y) because their content differs, not just gets harder.
  * Teen extends the roadmap toward the real career (A ~13-15, B ~16-18) so
- * the journey map can show the whole path, not just ages 4-12.
+ * the journey map can show the whole path, not just ages 4-12. young_adult
+ * (19-22) covers real university-level subject matter — the last playable
+ * tier before whatever the real profession legally requires next (see
+ * Career.futurePath).
  */
 export type TierKey =
   | "explorer"
@@ -14,7 +17,8 @@ export type TierKey =
   | "builder_a"
   | "builder_b"
   | "teen_a"
-  | "teen_b";
+  | "teen_b"
+  | "young_adult";
 
 /** Tiers in roadmap order — used to build the full journey path. */
 export const TIER_ORDER: TierKey[] = [
@@ -24,6 +28,7 @@ export const TIER_ORDER: TierKey[] = [
   "builder_b",
   "teen_a",
   "teen_b",
+  "young_adult",
 ];
 
 /**
@@ -32,11 +37,15 @@ export const TIER_ORDER: TierKey[] = [
  */
 export type CareerId = string;
 
+export interface LessonScene {
+  text_th: string;
+  text_en: string;
+  emoji: string;
+}
+
 export interface LessonBlock {
   kind: "lesson";
-  body_th: string;
-  body_en: string;
-  emoji_visual: string;
+  scenes: LessonScene[];
 }
 
 export interface SortItem {
@@ -142,6 +151,9 @@ export interface Mission {
   id: string;
   title_th: string;
   title_en: string;
+  /** Short 1-2 sentence recap used only as context for dynamic quiz generation. */
+  summary_th: string;
+  summary_en: string;
   blocks: [LessonBlock, ActivityBlock, QuizBlock];
 }
 
@@ -161,6 +173,9 @@ export interface FutureMilestone {
   emoji: string;
   label_th: string;
   label_en: string;
+  /** Optional short clarifier, e.g. noting a milestone requires formal accreditation/licensing this app cannot provide. */
+  note_th?: string;
+  note_en?: string;
 }
 
 export interface Career {

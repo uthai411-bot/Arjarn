@@ -7,10 +7,12 @@ import { getCareer } from "@/lib/careers";
 import { getActiveProfile, saveProfile } from "@/lib/storage";
 import { saveMissionResult, starsFromScore } from "@/lib/progress";
 import { t } from "@/lib/i18n";
-import { Mission, Profile, Stage } from "@/types";
+import { TIER_LABEL } from "@/lib/tiers";
+import { Mission, Profile, Stage, TierKey } from "@/types";
 import LessonBlockView from "@/components/mission/LessonBlockView";
 import ActivityBlockView from "@/components/mission/ActivityBlockView";
 import QuizBlockView from "@/components/mission/QuizBlockView";
+import DynamicQuizBlockView from "@/components/mission/DynamicQuizBlockView";
 import ProgressDots from "@/components/mission/ProgressDots";
 import Celebration from "@/components/mission/Celebration";
 import TutorChat from "@/components/tutor/TutorChat";
@@ -55,11 +57,13 @@ function MissionPageInner() {
   const career = getCareer(careerId);
   let stage: Stage | undefined;
   let mission: Mission | undefined;
+  let tierKey: TierKey | undefined;
   if (career) {
-    for (const tierContent of Object.values(career.tiers)) {
+    for (const [tk, tierContent] of Object.entries(career.tiers)) {
       const found = tierContent.stages.find((s) => s.id === stageId);
       if (found) {
         stage = found;
+        tierKey = tk as TierKey;
         break;
       }
     }
@@ -137,9 +141,21 @@ function MissionPageInner() {
           </div>
         )}
 
-        {step === "quiz" && (
-          <QuizBlockView items={quizBlock.items} language={lang} onFinish={handleQuizFinish} />
-        )}
+        {step === "quiz" &&
+          (quizBlock.dynamic ? (
+            <DynamicQuizBlockView
+              career={career}
+              tierLabel={tierKey ? TIER_LABEL[tierKey][lang] : ""}
+              missionTitle_th={mission.title_th}
+              missionTitle_en={mission.title_en}
+              lessonSummary_th={lessonBlock.body_th}
+              lessonSummary_en={lessonBlock.body_en}
+              language={lang}
+              onFinish={handleQuizFinish}
+            />
+          ) : (
+            <QuizBlockView items={quizBlock.items} language={lang} onFinish={handleQuizFinish} />
+          ))}
 
         {step === "complete" && result && (
           <div className="flex flex-col items-center gap-4 text-center">

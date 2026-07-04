@@ -92,6 +92,23 @@ const dict = {
   parentDashboardTitle: { th: "แดชบอร์ดผู้ปกครอง", en: "Parent Dashboard" },
   settings: { th: "ตั้งค่า", en: "Settings" },
   perChild: { th: "ข้อมูลแต่ละคน", en: "Per child" },
+  generatingQuiz: {
+    th: "AJARN กำลังแต่งคำถามพิเศษให้หนู...",
+    en: "AJARN is writing special questions just for you...",
+  },
+  quizGenerationFailed: {
+    th: "AJARN แต่งคำถามไม่สำเร็จ ลองอีกครั้งนะ 😴",
+    en: "AJARN couldn't write the quiz this time, try again 😴",
+  },
+  retryBtn: { th: "ลองอีกครั้ง", en: "Retry" },
+  roadmapContinues: {
+    th: "เส้นทางยังไปต่อ...",
+    en: "The path continues...",
+  },
+  comingWhenOlder: {
+    th: "รอให้โตขึ้นอีกนิดนะ",
+    en: "Coming when you're older",
+  },
 } as const;
 
 export type DictKey = keyof typeof dict;

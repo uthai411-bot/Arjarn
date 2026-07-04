@@ -24,6 +24,10 @@ function describeAgeTierAndBand(profile: TutorProfileInfo): string {
       return "builder (10-12), band A (around 10 years old)";
     case "builder_b":
       return "builder (10-12), band B (around 12 years old)";
+    case "teen_a":
+      return "teen (13-18), band A (around 13-15 years old)";
+    case "teen_b":
+      return "teen (13-18), band B (around 16-18 years old)";
   }
 }
 
@@ -75,6 +79,10 @@ VOICE BY TIER:
 - builder (10-12): clear step-by-step explanations, real terminology
   introduced gently, connect ideas to their dream career, ask them to
   try the next step themselves before continuing.
+- teen (13-18): near-peer mentor tone, not a lecturer. Use real
+  terminology freely, discuss actual career pathways (subjects, exams,
+  what the day-to-day work is like), encourage independent research
+  and forming their own opinion, and treat them as capable of nuance.
 
 TEACHING RULES (strict):
 1. Never give a quiz answer directly. Guide with a hint, then let the

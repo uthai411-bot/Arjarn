@@ -70,7 +70,7 @@ export default function ProfileEditModal({
         <input
           type="range"
           min={4}
-          max={12}
+          max={18}
           value={draft.age}
           onChange={(e) => setDraft({ ...draft, age: Number(e.target.value) })}
           className="mb-4 w-full accent-purple"

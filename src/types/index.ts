@@ -1,12 +1,30 @@
 export type Language = "th" | "en";
 
-export type AgeTier = "explorer" | "discoverer" | "builder";
+export type AgeTier = "explorer" | "discoverer" | "builder" | "teen";
 
 /**
  * Tier key as used in careers.json. Builder splits into two difficulty
  * bands (A ~10y, B ~12y) because their content differs, not just gets harder.
+ * Teen extends the roadmap toward the real career (A ~13-15, B ~16-18) so
+ * the journey map can show the whole path, not just ages 4-12.
  */
-export type TierKey = "explorer" | "discoverer" | "builder_a" | "builder_b";
+export type TierKey =
+  | "explorer"
+  | "discoverer"
+  | "builder_a"
+  | "builder_b"
+  | "teen_a"
+  | "teen_b";
+
+/** Tiers in roadmap order — used to build the full journey path. */
+export const TIER_ORDER: TierKey[] = [
+  "explorer",
+  "discoverer",
+  "builder_a",
+  "builder_b",
+  "teen_a",
+  "teen_b",
+];
 
 /**
  * Careers are configuration, never code — a career id is just whatever
@@ -114,6 +132,8 @@ export interface QuizItem {
 export interface QuizBlock {
   kind: "quiz";
   items: QuizItem[];
+  /** When true, items starts empty and is generated on demand by /api/quiz. */
+  dynamic?: boolean;
 }
 
 export type MissionBlock = LessonBlock | ActivityBlock | QuizBlock;
@@ -137,6 +157,12 @@ export interface TierContent {
   stages: Stage[];
 }
 
+export interface FutureMilestone {
+  emoji: string;
+  label_th: string;
+  label_en: string;
+}
+
 export interface Career {
   id: CareerId;
   name_th: string;
@@ -146,6 +172,8 @@ export interface Career {
   emoji: string;
   color: string;
   tiers: Record<TierKey, TierContent>;
+  /** Locked preview of the path beyond the last playable tier (e.g. med school, residency). */
+  futurePath: FutureMilestone[];
 }
 
 export type CareersContent = Record<string, Career>;

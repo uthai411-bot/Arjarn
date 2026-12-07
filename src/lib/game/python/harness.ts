@@ -195,7 +195,9 @@ def _ajarn_main():
             for k, v in (chk.get("attr") or {}).items():
                 if k not in el["attrs"]:
                     ok = False
-                elif v != "*" and (el["attrs"][k] or "").strip() != v:
+                elif v == "+" and not (el["attrs"][k] or "").strip():
+                    ok = False
+                elif v not in ("*", "+") and (el["attrs"][k] or "").strip() != v:
                     ok = False
             if ok:
                 out.append(el)

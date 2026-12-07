@@ -19,7 +19,7 @@ export interface HtmlCheck {
   minCount?: number;
   /** Case-insensitive substring of the element's text. */
   text?: string;
-  /** Attribute values to match; "*" means "present with any value". */
+  /** Attribute values to match; "*" = present (any value), "+" = present and not empty. */
   attr?: Record<string, string>;
   /** Tag of an ancestor the element must be inside. */
   inside?: string;

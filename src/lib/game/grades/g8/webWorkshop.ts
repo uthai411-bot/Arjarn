@@ -135,7 +135,7 @@ export const WEB_WORKSHOP: CodeLevelData[] = [
     starter: "<h1>Auntie Noi's Noodles</h1>\n<!-- picture here -->\n<table>\n</table>\n",
     tests: [
       { kind: "html", check: { tag: "img", attr: { src: "noodles.jpg" } }, label: { en: "Picture shows noodles.jpg", th: "รูปแสดง noodles.jpg" } },
-      { kind: "html", check: { tag: "img", attr: { alt: "*" } }, label: { en: "Picture has alt text", th: "รูปมีข้อความ alt" } },
+      { kind: "html", check: { tag: "img", attr: { alt: "+" } }, label: { en: "Picture has alt text", th: "รูปมีข้อความ alt" } },
       { kind: "html", check: { tag: "th", inside: "table", count: 2 }, label: { en: "2 header cells <th>", th: "มีช่องหัวตาราง <th> 2 ช่อง" } },
       { kind: "html", check: { tag: "tr", inside: "table", count: 4 }, label: { en: "4 rows: 1 header + 3 dishes", th: "4 แถว: หัว 1 + เมนู 3" } },
       { kind: "html", check: { tag: "td", inside: "tr", minCount: 6 }, label: { en: "6 data cells <td>", th: "มีช่องข้อมูล <td> 6 ช่อง" } },
@@ -236,7 +236,7 @@ export const WEB_WORKSHOP: CodeLevelData[] = [
       { kind: "html", check: { tag: "h1", count: 1 }, label: { en: "Exactly one <h1>", th: "มี <h1> พอดีหนึ่งอัน" } },
       { kind: "html", check: { tag: "h1", text: "Loy Krathong" }, label: { en: "<h1> mentions Loy Krathong", th: "<h1> มีคำว่า Loy Krathong" } },
       { kind: "html", check: { tag: "p" }, label: { en: "A paragraph about the night", th: "มีย่อหน้าเล่าเรื่องงาน" } },
-      { kind: "html", check: { tag: "img", attr: { src: "*", alt: "*" } }, label: { en: "A picture with src and alt", th: "มีรูปที่มี src และ alt" } },
+      { kind: "html", check: { tag: "img", attr: { src: "*", alt: "+" } }, label: { en: "A picture with src and alt", th: "มีรูปที่มี src และ alt" } },
       { kind: "html", check: { tag: "li", inside: "ul", minCount: 3 }, label: { en: "3 things to bring in a <ul>", th: "มีของ 3 อย่างใน <ul>" } },
       { kind: "html", check: { tag: "th", inside: "table", minCount: 2 }, label: { en: "Timetable has <th> headers", th: "ตารางเวลามีหัว <th>" } },
       { kind: "html", check: { tag: "tr", inside: "table", minCount: 3 }, label: { en: "Timetable has a header and 2 event rows", th: "ตารางเวลามีแถวหัวและกิจกรรม 2 แถว" } },

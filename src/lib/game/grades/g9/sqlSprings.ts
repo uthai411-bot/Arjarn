@@ -79,6 +79,7 @@ export const SQL_SPRINGS: CodeLevelData[] = [
     tests: [
       { kind: "rows", expect: ALL_SCORES },
       { kind: "rows", expect: ALL_SCORES, hidden: true },
+      { kind: "rows", pre: "INSERT INTO students VALUES (101, 'Pim', '3/1', 'blue', 99), (102, 'Arm', '3/2', 'green', 62), (103, 'Kaew', '3/1', 'red', 45); UPDATE students SET score = 64 WHERE id = 2;", expect: [["Mali",  78],  ["Ton",  64],  ["Ploy",  55],  ["Nok",  88],  ["Beam",  60],  ["Fah",  71],  ["Korn",  49],  ["Mint",  95],  ["Pim",  99],  ["Arm",  62],  ["Kaew",  45]], hidden: true },
     ],
     optimalLines: 1,
     reference: SELECT_REF,
@@ -122,6 +123,7 @@ export const SQL_SPRINGS: CodeLevelData[] = [
     tests: [
       { kind: "rows", expect: [["Mali"], ["Ton"], ["Beam"]] },
       { kind: "rows", expect: [["Mali"], ["Ton"], ["Beam"]], hidden: true },
+      { kind: "rows", pre: "INSERT INTO students VALUES (101, 'Pim', '3/1', 'blue', 99), (102, 'Arm', '3/2', 'green', 62), (103, 'Kaew', '3/1', 'red', 45); UPDATE students SET score = 64 WHERE id = 2;", expect: [["Mali"],  ["Ton"],  ["Beam"],  ["Pim"]], hidden: true },
     ],
     optimalLines: 1,
     reference: WHERE_REF,
@@ -168,6 +170,7 @@ export const SQL_SPRINGS: CodeLevelData[] = [
     tests: [
       { kind: "rows", expect: [["Mint", 95], ["Ton", 92], ["Nok", 88]] },
       { kind: "rows", expect: [["Mint", 95], ["Ton", 92], ["Nok", 88]], ordered: true, hidden: true },
+      { kind: "rows", pre: "INSERT INTO students VALUES (101, 'Pim', '3/1', 'blue', 99), (102, 'Arm', '3/2', 'green', 62), (103, 'Kaew', '3/1', 'red', 45); UPDATE students SET score = 64 WHERE id = 2;", expect: [["Pim",  99],  ["Mint",  95],  ["Nok",  88]], ordered: true, hidden: true },
     ],
     optimalLines: 1,
     reference: ORDER_REF,
@@ -215,6 +218,7 @@ export const SQL_SPRINGS: CodeLevelData[] = [
     tests: [
       { kind: "rows", expect: [[5, 15]] },
       { kind: "rows", expect: [[5, 15]], hidden: true },
+      { kind: "rows", pre: "INSERT INTO sales VALUES (101, 'fruit', 'rambutan', 20, 10), (102, 'drinks', 'coconut', 35, 2), (103, 'noodles', 'boat noodles', 40, 5);", expect: [[7,  27]], hidden: true },
     ],
     optimalLines: 1,
     reference: COUNT_REF,
@@ -263,6 +267,7 @@ export const SQL_SPRINGS: CodeLevelData[] = [
     tests: [
       { kind: "rows", expect: TAKINGS },
       { kind: "rows", expect: TAKINGS, ordered: true, hidden: true },
+      { kind: "rows", pre: "INSERT INTO sales VALUES (101, 'fruit', 'rambutan', 20, 10), (102, 'drinks', 'coconut', 35, 2), (103, 'noodles', 'boat noodles', 40, 5);", expect: [["noodles",  530],  ["fruit",  510],  ["drinks",  300],  ["sweets",  100]], ordered: true, hidden: true },
     ],
     optimalLines: 4,
     reference: GROUP_REF,

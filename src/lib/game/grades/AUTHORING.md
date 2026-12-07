@@ -32,6 +32,11 @@ in the `Island` union in `../world.ts`, and its own exhaustive verifier script +
 - `setup` = starting variables (python) or the `CREATE TABLE` + `INSERT` script (sql).
   Tests can add `pre` (python run before the learner's code, for that test only) to try
   other values. Mark most of those `hidden: true` so hard-coding the visible answer fails.
+- SQL `rows` tests can also take `pre` (SQL run after `setup`, e.g. extra INSERTs or an
+  UPDATE). Give every SQL level at least one hidden test with changed data so typing the
+  answer rows by hand fails.
+- Choice options are shown shuffled (fixed per level), so write them in any order — but
+  never write options that depend on position ("all of the above").
 - Prefer `io` tests (exact printed output) and `call` tests (`call: "add(2, 3)"`,
   `expect: "5"`). Use `assert` for anything richer; `__stdout__` holds the printed output.
 - `mustUse` / `mustNotUse` keys are AST node names (`For`, `While`, `If`, `FunctionDef`,

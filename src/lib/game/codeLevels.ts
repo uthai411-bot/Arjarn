@@ -34,8 +34,9 @@ export type CodeTest =
   | { kind: "call"; call: string; expect: string; pre?: string; hidden?: boolean }
   /** Run the code, then run these assertions (Python) in the same namespace. `__stdout__` holds what it printed. */
   | { kind: "assert"; code: string; label: Line; pre?: string; hidden?: boolean }
-  /** SQL: the query's rows must equal these (any order unless `ordered`). */
-  | { kind: "rows"; expect: (string | number | null)[][]; ordered?: boolean; hidden?: boolean }
+  /** SQL: the query's rows must equal these (any order unless `ordered`). `pre` is SQL run after the
+   *  level setup for this test only (e.g. extra rows), so hard-coded answers fail hidden tests. */
+  | { kind: "rows"; expect: (string | number | null)[][]; ordered?: boolean; pre?: string; hidden?: boolean }
   /** HTML: the page must contain matching elements. */
   | { kind: "html"; check: HtmlCheck; label: Line };
 

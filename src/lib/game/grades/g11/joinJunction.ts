@@ -91,6 +91,7 @@ export const JOIN_JUNCTION: CodeLevelData[] = [
     tests: [
       { kind: "rows", expect: [["Beam", "5/2"], ["Fah", "5/3"], ["Mali", "5/1"], ["Nok", "5/3"], ["Ploy", "5/1"], ["Ton", "5/2"]] },
       { kind: "rows", expect: [["Beam", "5/2"], ["Fah", "5/3"], ["Mali", "5/1"], ["Nok", "5/3"], ["Ploy", "5/1"], ["Ton", "5/2"]], ordered: true },
+      { kind: "rows", pre: "INSERT INTO students VALUES (101, 'Pim', 3), (102, 'Arm', 1); INSERT INTO scores VALUES (101, 'Science', 95), (101, 'Maths', 70), (102, 'Science', 66);", expect: [["Arm",  "5/1"],  ["Beam",  "5/2"],  ["Fah",  "5/3"],  ["Mali",  "5/1"],  ["Nok",  "5/3"],  ["Pim",  "5/3"],  ["Ploy",  "5/1"],  ["Ton",  "5/2"]], ordered: true, hidden: true },
     ],
     optimalLines: 4,
     reference: ROOMS_REF,
@@ -140,6 +141,7 @@ export const JOIN_JUNCTION: CodeLevelData[] = [
     tests: [
       { kind: "rows", expect: [["Mali", "5/1", 91], ["Fah", "5/3", 88], ["Ploy", "5/1", 72], ["Ton", "5/2", 58]] },
       { kind: "rows", expect: [["Mali", "5/1", 91], ["Fah", "5/3", 88], ["Ploy", "5/1", 72], ["Ton", "5/2", 58]], ordered: true },
+      { kind: "rows", pre: "INSERT INTO students VALUES (101, 'Pim', 3), (102, 'Arm', 1); INSERT INTO scores VALUES (101, 'Science', 95), (101, 'Maths', 70), (102, 'Science', 66);", expect: [["Pim",  "5/3",  95],  ["Mali",  "5/1",  91],  ["Fah",  "5/3",  88],  ["Ploy",  "5/1",  72],  ["Arm",  "5/1",  66],  ["Ton",  "5/2",  58]], ordered: true, hidden: true },
     ],
     optimalLines: 6,
     reference: SCIENCE_REF,
@@ -190,6 +192,7 @@ export const JOIN_JUNCTION: CodeLevelData[] = [
     tests: [
       { kind: "rows", expect: [["Beam", 0], ["Nok", 1], ["Fah", 2], ["Mali", 2], ["Ploy", 2], ["Ton", 2]] },
       { kind: "rows", expect: [["Beam", 0], ["Nok", 1], ["Fah", 2], ["Mali", 2], ["Ploy", 2], ["Ton", 2]], ordered: true },
+      { kind: "rows", pre: "INSERT INTO students VALUES (101, 'Pim', 3), (102, 'Arm', 1); INSERT INTO scores VALUES (101, 'Science', 95), (101, 'Maths', 70), (102, 'Science', 66);", expect: [["Beam",  0],  ["Arm",  1],  ["Nok",  1],  ["Fah",  2],  ["Mali",  2],  ["Pim",  2],  ["Ploy",  2],  ["Ton",  2]], ordered: true, hidden: true },
     ],
     optimalLines: 5,
     reference: MISSING_REF,
@@ -240,6 +243,7 @@ export const JOIN_JUNCTION: CodeLevelData[] = [
     tests: [
       { kind: "rows", expect: [["Durian", 2, 300], ["Roti", 6, 150], ["Thai tea", 4, 140]] },
       { kind: "rows", expect: [["Durian", 2, 300], ["Roti", 6, 150], ["Thai tea", 4, 140]], ordered: true },
+      { kind: "rows", pre: "INSERT INTO products VALUES (101, 'Coconut', 25); INSERT INTO orders VALUES (101, 4, 101, 6), (102, 5, 101, 1), (103, 2, 1, 3);", expect: [["Durian",  2,  300],  ["Thai tea",  7,  245],  ["Coconut",  7,  175],  ["Roti",  6,  150]], ordered: true, hidden: true },
     ],
     optimalLines: 6,
     reference: REVENUE_REF,
@@ -290,6 +294,7 @@ export const JOIN_JUNCTION: CodeLevelData[] = [
     tests: [
       { kind: "rows", expect: [["Malee", 2, 250], ["Somchai", 3, 180], ["Nok", 1, 150]] },
       { kind: "rows", expect: [["Malee", 2, 250], ["Somchai", 3, 180], ["Nok", 1, 150]], ordered: true },
+      { kind: "rows", pre: "INSERT INTO products VALUES (101, 'Coconut', 25); INSERT INTO orders VALUES (101, 4, 101, 6), (102, 5, 101, 1), (103, 2, 1, 3);", expect: [["Malee",  3,  355],  ["Somchai",  3,  180],  ["Nok",  2,  175],  ["Ploy",  1,  150]], ordered: true, hidden: true },
     ],
     optimalLines: 7,
     reference: BIG_SPENDERS_REF,

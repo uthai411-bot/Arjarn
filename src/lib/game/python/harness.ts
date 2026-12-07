@@ -146,10 +146,12 @@ def _ajarn_main():
                 v = int(v)
         return v
 
-    def run_sql(query):
+    def run_sql(query, pre=""):
         conn = sqlite3.connect(":memory:")
         if setup:
             conn.executescript(setup)
+        if pre:
+            conn.executescript(pre)
         q = query.strip()
         while q.endswith(";"):
             q = q[:-1].strip()
@@ -245,7 +247,7 @@ def _ajarn_main():
         o = {"pass": False}
         try:
             if kind == "rows":
-                cols, rows = run_sql(code)
+                cols, rows = run_sql(code, test.get("pre") or "")
                 exp = [[norm_cell(v) for v in r] for r in test["expect"]]
                 got = rows
                 if not test.get("ordered"):

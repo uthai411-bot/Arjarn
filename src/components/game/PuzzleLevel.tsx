@@ -58,6 +58,8 @@ export default function PuzzleLevel({
 
   const round = entry.rounds[index];
   const order = round.kind === "order" ? shuffledOrder(round.items.length, entry.id + ":" + index) : [];
+  // Options are shown in a fixed shuffled order so the answer's position in the data never gives it away.
+  const choiceOrder = round.kind === "choice" ? shuffledOrder(round.options.length, entry.id + ":c" + index) : [];
 
   const start = () => {
     unlockAudio();
@@ -215,7 +217,8 @@ export default function PuzzleLevel({
           <div className="rounded-[28px] bg-gradient-to-b from-[#F5F3FF] to-[#E4DEFF] p-4 shadow-[0_10px_30px_rgba(30,39,97,0.18)]">
             {round.kind === "choice" && (
               <div className="grid gap-2 sm:grid-cols-2">
-                {round.options.map((opt, i) => {
+                {choiceOrder.map((i) => {
+                  const opt = round.options[i];
                   const isWrong = rs.wrongPicks.includes(i);
                   const isRight = rs.solved && i === round.answer;
                   return (

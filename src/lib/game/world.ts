@@ -8,6 +8,7 @@ import { LIST_ISLAND, ShelfLevelData } from "./listLevels";
 import { DATA_ISLAND, DataLevelData } from "./dataLevels";
 import type { CodeLevelData } from "./codeLevels";
 import type { PuzzleLevelData } from "./puzzleLevels";
+import type { LogicLevelData } from "./logicLevels";
 
 export interface ShelfIsland {
   kind: "shelf";
@@ -47,7 +48,17 @@ export interface PuzzleIsland {
   levels: PuzzleLevelData[];
 }
 
-export type Island = RobotIsland | ShelfIsland | DataIsland | CodeIsland | PuzzleIsland;
+/** Logic gate circuits: flip switches, pick gates, fill truth tables. Grade 7+. */
+export interface LogicIsland {
+  kind: "logic";
+  id: string;
+  title: Line;
+  skill: Line;
+  emoji: string;
+  levels: LogicLevelData[];
+}
+
+export type Island = RobotIsland | ShelfIsland | DataIsland | CodeIsland | PuzzleIsland | LogicIsland;
 
 export const LIST_SHELF_ISLAND: ShelfIsland = {
   kind: "shelf",

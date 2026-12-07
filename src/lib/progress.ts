@@ -1,4 +1,5 @@
 import { CareerId, Mission, MissionProgress, Profile, Stage } from "@/types";
+import { syncAjarnMissionPrerequisites } from "@/lib/screentime";
 
 export type StageStatus = "locked" | "available" | "completed";
 
@@ -91,7 +92,9 @@ export function saveMissionResult(
   const stageProgress = { ...(careerProgress[stageId] ?? {}) };
   stageProgress[mission.id] = { completed: true, stars: bestStars, completedAt: todayISODate() };
   careerProgress[stageId] = stageProgress;
-  return { ...profile, progress: { ...profile.progress, [careerId]: careerProgress } };
+  const updated = { ...profile, progress: { ...profile.progress, [careerId]: careerProgress } };
+  syncAjarnMissionPrerequisites(updated);
+  return updated;
 }
 
 export function starsFromScore(correct: number, total: number): number {

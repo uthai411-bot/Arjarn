@@ -11,12 +11,14 @@ import { setPin, verifyPin } from "@/lib/pin";
 import { t } from "@/lib/i18n";
 import PinGate from "@/components/parent/PinGate";
 import ChildDashboardCard from "@/components/parent/ChildDashboardCard";
+import ScreenTimeSettingsCard from "@/components/parent/ScreenTimeSettingsCard";
 
 export default function ParentPage() {
   const [unlocked, setUnlocked] = useState(false);
   const [language, setLanguage] = useState<Language>("th");
   const [mode, setModeState] = useState<AppMode>("real");
   const [profiles, setProfiles] = useState<Profile[]>([]);
+  const [activeTab, setActiveTab] = useState<"overview" | "screentime">("overview");
   const [showChangePin, setShowChangePin] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -142,19 +144,59 @@ export default function ParentPage() {
           {showChangePin && <ChangePinForm language={language} onDone={() => setShowChangePin(false)} />}
         </section>
 
-        <section className="flex flex-col gap-4">
-          <h2 className="text-sm font-bold uppercase tracking-wide text-muted">
-            {t("perChild", language)}
-          </h2>
-          {profiles.map((profile) => (
-            <ChildDashboardCard
-              key={profile.id}
-              profile={profile}
-              language={language}
-              onResetProgress={handleResetProgress}
-            />
+        {/* Tab switcher */}
+        <div className="flex gap-2 rounded-2xl bg-soft p-1">
+          {(["overview", "screentime"] as const).map((tab) => (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => setActiveTab(tab)}
+              className={`flex-1 rounded-xl py-2 text-sm font-bold transition ${
+                activeTab === tab ? "bg-white text-navy shadow-sm" : "text-muted"
+              }`}
+            >
+              {tab === "overview"
+                ? language === "th" ? "📊 ภาพรวม" : "📊 Overview"
+                : language === "th" ? "⏰ ควบคุมเวลา" : "⏰ Screen Time"}
+            </button>
           ))}
-        </section>
+        </div>
+
+        {activeTab === "overview" && (
+          <section className="flex flex-col gap-4">
+            <h2 className="text-sm font-bold uppercase tracking-wide text-muted">
+              {t("perChild", language)}
+            </h2>
+            {profiles.map((profile) => (
+              <ChildDashboardCard
+                key={profile.id}
+                profile={profile}
+                language={language}
+                onResetProgress={handleResetProgress}
+              />
+            ))}
+          </section>
+        )}
+
+        {activeTab === "screentime" && (
+          <section className="flex flex-col gap-4">
+            <h2 className="text-sm font-bold uppercase tracking-wide text-muted">
+              {language === "th" ? "ตั้งค่าเวลาอิสระแต่ละคน" : "Screen time per child"}
+            </h2>
+            {profiles.map((profile) => (
+              <ScreenTimeSettingsCard
+                key={profile.id}
+                profile={profile}
+                language={language}
+                onChange={(updated) =>
+                  setProfiles((prev) =>
+                    prev.map((p) => (p.id === updated.id ? updated : p))
+                  )
+                }
+              />
+            ))}
+          </section>
+        )}
       </div>
     </div>
   );

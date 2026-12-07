@@ -15,8 +15,14 @@ const notoThai = Noto_Sans_Thai({
 });
 
 export const metadata: Metadata = {
-  title: "AJARN Demo",
+  title: "AJARN — เรียนรู้สู่ฝัน",
   description: "AJARN — a learning journey for young dreamers",
+  manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "AJARN",
+  },
 };
 
 export default function RootLayout({
@@ -29,6 +35,16 @@ export default function RootLayout({
       lang="th"
       className={`${baloo.variable} ${notoThai.variable} h-full antialiased`}
     >
+      <head>
+        <meta name="theme-color" content="#5B4FCF" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');`,
+          }}
+        />
+      </head>
       <body className="min-h-full flex flex-col bg-background text-foreground">
         {children}
       </body>

@@ -108,15 +108,33 @@ export interface TapPartsActivityData {
   options: TapPartsOption[];
 }
 
+export interface CodeTestCase {
+  /** Arguments passed to the starter function, as a JS expression string, e.g. "(2, 3)". */
+  input: string;
+  /** Expected return value, as a JS expression string, e.g. "5". */
+  expectedOutput: string;
+}
+
+export interface CodeChallengeActivityData {
+  /** Pre-filled code the child edits/completes, e.g. a function stub. */
+  starterCode: string;
+  /** Name of the function testCases call, e.g. "addNumbers". */
+  functionName: string;
+  testCases: CodeTestCase[];
+  hints_th: string[];
+  hints_en: string[];
+}
+
 export type ActivityData =
   | SortActivityData
   | SequenceActivityData
   | MatchActivityData
-  | TapPartsActivityData;
+  | TapPartsActivityData
+  | CodeChallengeActivityData;
 
 export interface ActivityBlock {
   kind: "activity";
-  activityType: "sort" | "sequence" | "match" | "tap_parts";
+  activityType: "sort" | "sequence" | "match" | "tap_parts" | "code_challenge";
   instructions_th: string;
   instructions_en: string;
   data: ActivityData;
@@ -203,6 +221,41 @@ export interface MissionProgress {
 /** progress[careerId][stageId][missionId] */
 export type Progress = Record<string, Record<string, Record<string, MissionProgress>>>;
 
+// ─── Screen Time / Parental Control ────────────────────────────────────────
+
+export type PrerequisiteType = "ajarn_mission" | "timed_activity";
+
+export interface Prerequisite {
+  id: string;
+  type: PrerequisiteType;
+  label: string;
+  emoji: string;
+  /** ajarn_mission: number of AJARN missions required today */
+  requiredCount?: number;
+  /** timed_activity: how many minutes the child must sit and do the activity */
+  durationMinutes?: number;
+  /** timed_activity: optional name of the external app/course */
+  appName?: string;
+  /** timed_activity: optional URL/deep-link to open that app */
+  appUrl?: string;
+}
+
+export interface ScreenTimeSettings {
+  enabled: boolean;
+  /** Minutes of free time granted after all prerequisites are done */
+  dailyFreeMinutes: number;
+  prerequisites: Prerequisite[];
+}
+
+export interface DailyScreenTimeLog {
+  date: string; // "YYYY-MM-DD"
+  completedPrerequisiteIds: string[];
+  earnedMinutes: number;
+  usedMinutes: number;
+}
+
+// ─── Profile ───────────────────────────────────────────────────────────────
+
 export interface Profile {
   id: string;
   name: string;
@@ -212,4 +265,5 @@ export interface Profile {
   language: Language;
   progress: Progress;
   createdAt: string;
+  screenTime?: ScreenTimeSettings;
 }

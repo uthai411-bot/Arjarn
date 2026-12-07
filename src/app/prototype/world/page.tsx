@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import WorldMap from "@/components/game/WorldMap";
+import GradePicker from "@/components/game/GradePicker";
 
 export const metadata: Metadata = {
-  title: "Code Islands — Prototype",
+  title: "Computer Science Grades — Prototype",
 };
 
-export default function WorldPage() {
-  return <WorldMap />;
+export default function GradesPage() {
+  return <GradePicker />;
 }

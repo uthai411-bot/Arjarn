@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { WORLD, islandHref, levelIdOf } from "@/lib/game/world";
+import { islandHref, levelIdOf } from "@/lib/game/world";
+import { GRADES_HREF, findGrade } from "@/lib/game/grades";
 import {
   EMPTY_PROGRESS,
   WorldProgress,
@@ -15,7 +16,9 @@ import { BitAvatar } from "./GameArt";
 
 const CARD_TINT = ["#DDF4FF", "#FFF4D6", "#FFE4EC", "#E3F9E5", "#EDE9FE", "#FFEBD9", "#E0F7F4", "#F3E8FF"];
 
-export default function WorldMap() {
+export default function WorldMap({ gradeId }: { gradeId: string }) {
+  const grade = findGrade(gradeId);
+  const islands = grade?.islands ?? [];
   const [progress, setProgress] = useState<WorldProgress>(EMPTY_PROGRESS);
 
   useEffect(() => {
@@ -24,8 +27,8 @@ export default function WorldMap() {
     setProgress(loadWorldProgress());
   }, []);
 
-  const total = WORLD.reduce((sum, island) => sum + island.levels.length * 3, 0);
-  const earned = WORLD.reduce((sum, island) => sum + islandStars(island, progress.stars), 0);
+  const total = islands.reduce((sum, island) => sum + island.levels.length * 3, 0);
+  const earned = islands.reduce((sum, island) => sum + islandStars(island, progress.stars), 0);
 
   const toggleUnlockAll = () => {
     const next = { ...progress, unlockAll: !progress.unlockAll };
@@ -38,16 +41,18 @@ export default function WorldMap() {
       <header className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
         <div className="flex items-center gap-3">
           <Link
-            href="/journey"
-            aria-label="Back to journey"
+            href={GRADES_HREF}
+            aria-label="Back to all grades"
             className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-xl shadow-sm"
           >
             ←
           </Link>
           <div>
-            <p className="text-xs font-bold uppercase tracking-wide text-purple">Computer Science · Grade 4</p>
+            <p className="text-xs font-bold uppercase tracking-wide text-purple">
+              Computer Science · Grade {grade?.number} · {grade?.thai}
+            </p>
             <h1 className="text-2xl font-extrabold leading-tight text-navy">
-              Code Islands <span className="font-semibold text-muted">· หมู่เกาะนักโค้ด</span>
+              {grade?.title.en} <span className="font-semibold text-muted">· {grade?.title.th}</span>
             </h1>
           </div>
         </div>
@@ -70,9 +75,15 @@ export default function WorldMap() {
         </div>
       </div>
 
+      {islands.length === 0 && (
+        <p className="mx-auto mt-8 max-w-5xl rounded-3xl bg-white/80 px-6 py-8 text-center text-lg font-extrabold text-navy">
+          🚧 These islands are still being built! · เกาะชั้นนี้กำลังสร้างอยู่นะ
+        </p>
+      )}
+
       <ol className="mx-auto mt-6 grid max-w-5xl gap-4 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-3">
-        {WORLD.map((island, i) => {
-          const unlocked = isIslandUnlocked(i, progress);
+        {islands.map((island, i) => {
+          const unlocked = isIslandUnlocked(islands, i, progress);
           const stars = islandStars(island, progress.stars);
           const max = island.levels.length * 3;
           const done = island.levels.filter((_, j) => Boolean(progress.stars[levelIdOf(island, j)])).length;
@@ -110,7 +121,7 @@ export default function WorldMap() {
               </div>
               {!unlocked && (
                 <p className="mt-3 text-xs font-bold text-muted">
-                  Beat the boss of {WORLD[i - 1].title.en} · ชนะบอสของ{WORLD[i - 1].title.th}ก่อน
+                  Beat the boss of {islands[i - 1].title.en} · ชนะบอสของ{islands[i - 1].title.th}ก่อน
                 </p>
               )}
             </div>

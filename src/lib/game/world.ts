@@ -1,10 +1,13 @@
-// The CS Grade 4 game world: every island in play order. Robot islands share one
+// The CS Grade 4 game world (WORLD): every island in play order. Other grades live in
+// ./grades/ and are listed in ./grades.ts. Robot islands share one
 // mechanic (program the robot); List Island is a shelf puzzle; Data & Network Island
 // has its own bits / pixels / network puzzles.
 import type { Line } from "./robotLevels";
 import { ROBOT_ISLANDS, RobotIsland } from "./robotIslands";
 import { LIST_ISLAND, ShelfLevelData } from "./listLevels";
 import { DATA_ISLAND, DataLevelData } from "./dataLevels";
+import type { CodeLevelData } from "./codeLevels";
+import type { PuzzleLevelData } from "./puzzleLevels";
 
 export interface ShelfIsland {
   kind: "shelf";
@@ -24,7 +27,27 @@ export interface DataIsland {
   levels: DataLevelData[];
 }
 
-export type Island = RobotIsland | ShelfIsland | DataIsland;
+/** Write real code (Python / SQL / HTML) that passes tests. Grade 7+. */
+export interface CodeIsland {
+  kind: "code";
+  id: string;
+  title: Line;
+  skill: Line;
+  emoji: string;
+  levels: CodeLevelData[];
+}
+
+/** Question rounds with explanations: concept islands. */
+export interface PuzzleIsland {
+  kind: "puzzle";
+  id: string;
+  title: Line;
+  skill: Line;
+  emoji: string;
+  levels: PuzzleLevelData[];
+}
+
+export type Island = RobotIsland | ShelfIsland | DataIsland | CodeIsland | PuzzleIsland;
 
 export const LIST_SHELF_ISLAND: ShelfIsland = {
   kind: "shelf",
@@ -46,15 +69,9 @@ export const DATA_NETWORK_ISLAND: DataIsland = {
 
 export const WORLD: Island[] = [...ROBOT_ISLANDS, LIST_SHELF_ISLAND, DATA_NETWORK_ISLAND];
 
-export const WORLD_HREF = "/prototype/world";
-export const islandHref = (id: string) => `/prototype/island/${id}`;
-
-/** Stable id of a level, used as its key in saved progress. */
+/** Stable id of a level, used as its key in saved progress. Unique across all grades. */
 export function levelIdOf(island: Island, index: number): string {
   return island.kind === "robot" ? island.levels[index].level.id : island.levels[index].id;
 }
 
-export function findIsland(id: string): { island: Island; index: number } | null {
-  const index = WORLD.findIndex((i) => i.id === id);
-  return index === -1 ? null : { island: WORLD[index], index };
-}
+export const islandHref = (id: string) => `/prototype/island/${id}`;

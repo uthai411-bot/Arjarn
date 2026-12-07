@@ -1,5 +1,5 @@
 // Prototype-only progress, kept in this browser. Real progress moves to the database (plan P0).
-import { Island, WORLD, levelIdOf } from "./world";
+import { Island, levelIdOf } from "./world";
 
 const STORAGE_KEY = "ajarn.prototype.world.v1";
 
@@ -35,10 +35,10 @@ export function islandStars(island: Island, stars: Record<string, number>): numb
   return island.levels.reduce((sum, _, i) => sum + (stars[levelIdOf(island, i)] ?? 0), 0);
 }
 
-/** An island opens once the previous island's boss (last level) has been beaten. */
-export function isIslandUnlocked(index: number, progress: WorldProgress): boolean {
+/** An island opens once the previous island's boss (last level) in the same grade has been beaten. */
+export function isIslandUnlocked(islands: Island[], index: number, progress: WorldProgress): boolean {
   if (index === 0 || progress.unlockAll) return true;
-  const prev = WORLD[index - 1];
+  const prev = islands[index - 1];
   return Boolean(progress.stars[levelIdOf(prev, prev.levels.length - 1)]);
 }
 

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import IslandPlayer from "@/components/game/IslandPlayer";
-import { WORLD, findIsland } from "@/lib/game/world";
+import { GRADES, findIsland } from "@/lib/game/grades";
 
 export function generateStaticParams() {
-  return WORLD.map((island) => ({ islandId: island.id }));
+  return GRADES.flatMap((g) => g.islands.map((island) => ({ islandId: island.id })));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ islandId: string }> }): Promise<Metadata> {

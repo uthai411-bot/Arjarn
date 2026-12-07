@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { WORLD, WORLD_HREF, findIsland, islandHref, levelIdOf } from "@/lib/game/world";
+import { islandHref, levelIdOf } from "@/lib/game/world";
+import { findIsland, gradeHref } from "@/lib/game/grades";
 import {
   EMPTY_PROGRESS,
   WorldProgress,
@@ -15,6 +16,8 @@ import {
 import RobotLevel from "./RobotLevel";
 import ShelfLevel from "./ShelfLevel";
 import DataLevel from "./DataLevel";
+import CodeLevel from "./CodeLevel";
+import PuzzleLevel from "./PuzzleLevel";
 import { BitAvatar } from "./GameArt";
 
 interface State {
@@ -40,14 +43,16 @@ export default function IslandPlayer({ islandId }: { islandId: string }) {
   }, [islandId]);
 
   if (!found) return null;
-  const { island, index: islandIndex } = found;
+  const { island, index: islandIndex, grade } = found;
+  const WORLD = grade.islands;
+  const worldHref = gradeHref(grade.id);
   const { progress, current } = state;
 
   if (!state.loaded) {
     return <div className="min-h-screen bg-gradient-to-b from-[#BDE7FF] via-[#E6F6FF] to-[#FFF7E6]" />;
   }
 
-  if (!isIslandUnlocked(islandIndex, progress)) {
+  if (!isIslandUnlocked(WORLD, islandIndex, progress)) {
     const prev = WORLD[islandIndex - 1];
     return (
       <div className="flex min-h-screen items-center justify-center bg-gradient-to-b from-[#BDE7FF] via-[#E6F6FF] to-[#FFF7E6] p-4">
@@ -149,7 +154,7 @@ export default function IslandPlayer({ islandId }: { islandId: string }) {
     levelMap,
     hasNext,
     nextIsland,
-    worldHref: WORLD_HREF,
+    worldHref,
     onWin: handleWin,
     onNext: () => goTo(current + 1),
   };
@@ -157,5 +162,7 @@ export default function IslandPlayer({ islandId }: { islandId: string }) {
   if (island.kind === "robot")
     return <RobotLevel key={entryId} island={island} entry={island.levels[current]} {...shell} />;
   if (island.kind === "data") return <DataLevel key={entryId} entry={island.levels[current]} {...shell} />;
+  if (island.kind === "code") return <CodeLevel key={entryId} entry={island.levels[current]} {...shell} />;
+  if (island.kind === "puzzle") return <PuzzleLevel key={entryId} entry={island.levels[current]} {...shell} />;
   return <ShelfLevel key={entryId} entry={island.levels[current]} {...shell} />;
 }

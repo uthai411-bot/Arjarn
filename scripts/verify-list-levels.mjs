@@ -1,5 +1,6 @@
-// Verifies every List Island level before it can ship.
-// Run:  node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/verify-list-levels.mjs
+// Verifies every List Island level before it can ship: Grade 4's List Island and every
+// shelf island of Grades 5–12 (found through src/lib/game/grades/all.ts).
+// Run:  npm run verify:list
 //
 // For each level this proves:
 //   1. The data is sane (known items, unique items/values, positions in range, ascending search shelves).
@@ -11,15 +12,21 @@
 //   4. The limits are achievable (middle-first search finds the target within the limit),
 //      and a search phase can't be passed by a plain scan from at least one end.
 //   5. Difficulty never goes down; the last level is a difficulty-5 boss; 3 hints, the last with "{answer}".
+//   Grade 5 extras: `bubblePasses` on a sort phase equals a real bubble sort's passes (and
+//   the prompt says so); an `unsorted` search phase (linear search) is really out of order
+//   and allows exactly one peek per box, the best worst case without order.
 import {
   LIST_ISLAND,
   SHELF_ITEMS,
+  bubblePassCount,
   countInversions,
   isSortedAscending,
   middleIndex,
   minEditOps,
   worstCasePeeks,
 } from "../src/lib/game/listLevels.ts";
+import { GRADE_ISLANDS } from "../src/lib/game/grades/all.ts";
+import { islandProblems } from "./level-checks.mjs";
 
 const MAX_SHELF = 8; // must match ShelfLevel.tsx
 
@@ -126,6 +133,23 @@ function phaseProblems(p) {
     if (inv !== bfs) problems.push(`inversions ${inv} but BFS says ${bfs}`);
     if (p.optimalSwaps !== bfs) problems.push(`optimalSwaps=${p.optimalSwaps} but fewest is ${bfs}`);
     optimum.push(`sort ${p.values.length} swaps ${bfs}`);
+    if (p.bubblePasses !== undefined) {
+      const passes = bubblePassCount(p.values);
+      if (passes !== p.bubblePasses) problems.push(`bubblePasses=${p.bubblePasses} but bubble sort needs ${passes}`);
+      if (!p.prompt.en.includes(String(passes)) || !p.prompt.th.includes(String(passes)))
+        problems.push(`the prompt should say bubble sort needs ${passes} passes`);
+      optimum.push(`passes ${passes}`);
+    }
+  } else if (p.kind === "search" && p.unsorted) {
+    // Linear search: with no order, any peeking strategy can be unlucky until the last
+    // box, so the best worst case is every box.
+    const n = p.values.length;
+    if (!unique(p.values)) problems.push("values must be unique");
+    if (isSortedAscending(p.values) || isSortedAscending([...p.values].reverse()))
+      problems.push("an unsorted shelf must not be in order");
+    if (!p.values.includes(p.target)) problems.push(`target ${p.target} not on the shelf`);
+    if (p.peekLimit !== n) problems.push(`peekLimit=${p.peekLimit} but a linear search of ${n} boxes may need ${n}`);
+    optimum.push(`linear ${n} peeks ${n} (target at #${p.values.indexOf(p.target) + 1})`);
   } else if (p.kind === "search") {
     const n = p.values.length;
     if (!isSortedAscending(p.values)) problems.push("search values must be strictly ascending");
@@ -145,35 +169,56 @@ function phaseProblems(p) {
   return { problems, optimum };
 }
 
-let failures = 0;
-let prevDifficulty = 0;
 const ids = new Set();
-LIST_ISLAND.forEach((level, li) => {
-  const problems = [];
-  const summary = [];
-  if (ids.has(level.id)) problems.push("duplicate level id");
-  ids.add(level.id);
-  if (!level.phases.length) problems.push("no phases");
-  for (const p of level.phases) {
-    const r = phaseProblems(p);
-    problems.push(...r.problems);
-    summary.push(...r.optimum);
+
+/** Checks one island's levels in order. Returns how many levels failed. */
+function verifyLevels(levels) {
+  let failed = 0;
+  let prevDifficulty = 0;
+  levels.forEach((level, li) => {
+    const problems = [];
+    const summary = [];
+    if (ids.has(level.id)) problems.push("duplicate level id");
+    ids.add(level.id);
+    if (!level.phases.length) problems.push("no phases");
+    for (const p of level.phases) {
+      const r = phaseProblems(p);
+      problems.push(...r.problems);
+      summary.push(...r.optimum);
+    }
+    if (level.difficulty < prevDifficulty) problems.push(`difficulty drops from ${prevDifficulty} to ${level.difficulty}`);
+    prevDifficulty = level.difficulty;
+    if (level.hints.length !== 3) problems.push("needs exactly 3 hints");
+    else if (!level.hints[2].en.includes("{answer}") || !level.hints[2].th.includes("{answer}"))
+      problems.push('hint 3 must contain "{answer}" in en and th');
+    for (const f of ["title", "intro", "detail", "win", "lesson"])
+      if (!level[f]?.en || !level[f]?.th) problems.push(`${f} needs en + th`);
+    const isLast = li === levels.length - 1;
+    if (isLast && !(level.boss && level.difficulty === 5)) problems.push("last level must be a difficulty-5 boss");
+    if (!isLast && level.boss) problems.push("only the last level is a boss");
+
+    console.log(`${problems.length ? "FAIL" : "ok  "} ${level.id.padEnd(20)} diff ${level.difficulty}  ${summary.join(" | ")}`);
+    for (const p of problems) console.log(`       - ${p}`);
+    failed += problems.length ? 1 : 0;
+  });
+  return failed;
+}
+
+// Grade 4 List Island, then every shelf island of Grades 5–12 (found through grades/all.ts).
+let failures = verifyLevels(LIST_ISLAND);
+let total = LIST_ISLAND.length;
+const islandIds = new Set();
+for (const [gradeId, islands] of Object.entries(GRADE_ISLANDS)) {
+  for (const island of islands) {
+    if (island.kind !== "shelf") continue;
+    console.log(`\n${island.emoji} ${gradeId} ${island.title.en} (${island.id})`);
+    const p = islandProblems(gradeId, island, islandIds);
+    for (const m of p) console.log("       - " + m);
+    failures += p.length ? 1 : 0;
+    failures += verifyLevels(island.levels);
+    total += island.levels.length;
   }
-  if (level.difficulty < prevDifficulty) problems.push(`difficulty drops from ${prevDifficulty} to ${level.difficulty}`);
-  prevDifficulty = level.difficulty;
-  if (level.hints.length !== 3) problems.push("needs exactly 3 hints");
-  else if (!level.hints[2].en.includes("{answer}") || !level.hints[2].th.includes("{answer}"))
-    problems.push('hint 3 must contain "{answer}" in en and th');
-  for (const f of ["title", "intro", "detail", "win", "lesson"])
-    if (!level[f]?.en || !level[f]?.th) problems.push(`${f} needs en + th`);
-  const isLast = li === LIST_ISLAND.length - 1;
-  if (isLast && !(level.boss && level.difficulty === 5)) problems.push("last level must be a difficulty-5 boss");
-  if (!isLast && level.boss) problems.push("only the last level is a boss");
+}
 
-  console.log(`${problems.length ? "FAIL" : "ok  "} ${level.id.padEnd(20)} diff ${level.difficulty}  ${summary.join(" | ")}`);
-  for (const p of problems) console.log(`       - ${p}`);
-  failures += problems.length ? 1 : 0;
-});
-
-console.log(failures ? `\n${failures} level(s) failed.` : `\nAll ${LIST_ISLAND.length} levels verified.`);
+console.log(failures ? `\n${failures} level(s) failed.` : `\nAll ${total} levels verified.`);
 process.exit(failures ? 1 : 0);

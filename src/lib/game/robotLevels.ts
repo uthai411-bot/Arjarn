@@ -1,4 +1,4 @@
-import type { Block, BlockKind, Cond, RobotLevel } from "./robotEngine";
+import type { Block, BlockKind, Cond, LogicOp, RobotLevel } from "./robotEngine";
 
 export interface Line {
   en: string;
@@ -30,6 +30,12 @@ export interface IslandLevel {
   palette?: BlockKind[];
   /** Which checks the If block offers on this level (Condition Island). */
   conds?: Cond[];
+  /** Grade 5: how deep loops may nest (1 = no loop inside a loop, the Grade 4 rule). */
+  nest?: number;
+  /** Grade 5: the same limit inside My Block (defaults to `nest`). */
+  nestInMyBlock?: number;
+  /** Grade 5 Logic Island: which logic words the If / Repeat-until blocks offer. */
+  logic?: Array<"not" | LogicOp>;
   wallStyle: "rock" | "water";
   boss?: boolean;
   intro: Line;

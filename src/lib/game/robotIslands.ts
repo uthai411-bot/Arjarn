@@ -8,8 +8,21 @@ import type { IslandLevel, Line } from "./robotLevels";
 // really needed, difficulty never drops). The List Island is a different mechanic and
 // lives in listLevels.ts.
 
-/** How the win screen compares the child's answer. */
-export type IslandStat = "blocks" | "loop" | "debug" | "maps" | "variable" | "function";
+/**
+ * How the win screen compares the child's answer. Grade 5 adds nested (loops in loops),
+ * until (Repeat-until), input (My Block with a number) and logic (not / and / or).
+ */
+export type IslandStat =
+  | "blocks"
+  | "loop"
+  | "debug"
+  | "maps"
+  | "variable"
+  | "function"
+  | "nested"
+  | "until"
+  | "input"
+  | "logic";
 
 export interface RobotIsland {
   kind: "robot";

@@ -265,6 +265,16 @@ async function verifySubject(subject) {
       }
     }
 
+    // Length cue (warning only): a child shouldn't be able to pick the clearly longest option and win.
+    const chq = (set.questions ?? []).filter((q) => q.kind === "choice" && q.options?.length === 4);
+    const longest = chq.filter((q) => {
+      const len = q.options.map((o) => o.length);
+      const other = Math.max(...len.filter((_, i) => i !== q.answer));
+      return len[q.answer] > other * 1.2 && len[q.answer] - other >= 4;
+    }).length;
+    if (chq.length >= 20 && longest / chq.length > 0.3)
+      console.log(`warn ${sid}: correct option is clearly the longest in ${longest}/${chq.length} questions (aim ≤ 25%)`);
+
     // Blind review.
     const reviewPath = join(REVIEW, `${sid}.json`);
     if (existsSync(reviewPath)) {

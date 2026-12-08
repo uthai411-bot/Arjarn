@@ -43,6 +43,8 @@ Set level by number: 1–20 → level 1 (warm-up, ป.4–5 core), 21–80 → l
 
 Within a set, order questions roughly easy → hard *by section*, like real papers.
 Spread the correct option: each letter 10–40% of the answers, never 4 in a row (checked).
+Don't let length give the answer away: the correct option should be the clearly longest in at
+most ~1 in 4 questions — make wrong options just as complete and specific (warned by the checker).
 
 ## Text format (RichText)
 
@@ -133,6 +135,9 @@ Science accuracy (keep consistent across all papers and lessons):
 - Graphite (ไส้ดินสอ) conducts electricity. Wind vanes point to where the wind comes **from**.
 - Don't use tongue-rolling as a simple inherited trait. Write "สนสามใบ", not bare "สน"
   (สนทะเล is a flowering plant). Terms: ไฮกรอมิเตอร์, เส้นแนวฉาก.
+- Avoid cat coat colour for heredity (orange/black is sex-linked); use coat length or human
+  traits like earlobes. Cucumbers/pumpkins have separate male and female flowers — only female
+  flowers become fruit. Observation periods in a table must cover every recorded value.
 - M.1-level ideas (biomagnification, Benedict's test, mixed series-parallel circuits, the law
   of reflection) only as difficulty-3 items whose stem gives what the child needs.
 

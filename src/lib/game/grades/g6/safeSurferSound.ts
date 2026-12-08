@@ -393,11 +393,14 @@ export const SAFE_SURFER_SOUND: PuzzleLevelData[] = [
       },
       {
         kind: "order",
-        prompt: { en: "Put the Stop, Save, Block, Tell steps in order.", th: "เรียงขั้นตอน หยุด เก็บ บล็อก บอก" },
+        prompt: {
+          en: "Someone is being mean online. Put the steps in the order of the rule's name: Stop, Save, Block, Tell.",
+          th: "มีคนใจร้ายในเน็ต เรียงขั้นตอนตามชื่อกฎ: หยุด เก็บ บล็อก บอก",
+        },
         items: ["Stop: don't reply", "Save: take a screenshot", "Block: block the account", "Tell: show a trusted adult"],
         explain: {
-          en: "Stop, Save, Block, Tell. Telling an adult is the most important step, and you can do it at any time.",
-          th: "หยุด เก็บ บล็อก บอก การบอกผู้ใหญ่สำคัญที่สุด และทำได้ทุกเมื่อ",
+          en: "Stop, Save, Block, Tell. Telling an adult is the most important step. You never have to wait: you can tell an adult first, or at any step.",
+          th: "หยุด เก็บ บล็อก บอก การบอกผู้ใหญ่สำคัญที่สุด ไม่ต้องรอ จะบอกผู้ใหญ่ก่อนเลยหรือตอนไหนก็ได้",
         },
         hint: { en: "Save the proof before you block, or you may lose it.", th: "เก็บหลักฐานก่อนบล็อก ไม่อย่างนั้นอาจหายไป" },
       },

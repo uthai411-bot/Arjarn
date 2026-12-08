@@ -178,6 +178,11 @@ async function verifySubject(subject) {
         if (!width || !q.table.rows?.length || q.table.rows.some((r) => r.length !== width)) e.push(`${w}: table rows must match header`);
       }
       if (q.figure) checkSvg(q.figure, w, e);
+      // EP papers: Thai nicknames that are English words read as part of the sentence.
+      if (subject === "ep-math" || subject === "ep-science") {
+        const m = /(?<![Tt]he )\b(Bee|Ice|Bow|Fern|Gift|Gun|Oat|Mint|Pond|Boss|Tan|Mew|Sun|Bank|Win|Earth|First|Sky|Rain|Snow|Cake|Pie|Book|Golf|Ball|Tree|Leaf|Jelly|Honey|Milk|Beer|Bird|Moon|Star|Rose|Grape|Lemon|Coke|Pepsi|Cream|Ink|Pin|Top|Pop)\b(?='s| [a-z]+s\b| is\b| was\b| has\b| did\b| wants\b)/.exec(q.stem ?? "");
+        if (m) e.push(`${w}: name "${m[1]}" is an English word — use another name (AUTHORING-EP.md)`);
+      }
       if (!(q.solution?.length >= 2)) e.push(`${w}: solution needs 2+ steps`);
       for (const [j, s] of (q.solution ?? []).entries()) checkRich(s, `${w}/solution${j + 1}`, e);
       // Solutions and traps talk about the content, never the option letter, so answers can be

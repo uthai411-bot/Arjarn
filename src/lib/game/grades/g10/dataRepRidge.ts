@@ -394,6 +394,10 @@ export const DATA_REP_RIDGE: PuzzleLevelData[] = [
         { en: "Sample rate is samples per second (Hz). Bit depth is bits per sample.", th: "อัตราการสุ่มตัวอย่าง (sample rate) คือจำนวนตัวอย่างต่อวินาที (Hz) ความละเอียดบิต (bit depth) คือจำนวนบิตต่อหนึ่งตัวอย่าง" },
         { en: "On this island: 1 KB = 1000 bytes, 1 MB = 1000 KB, 1 GB = 1000 MB.", th: "บนเกาะนี้: 1 KB = 1000 ไบต์, 1 MB = 1000 KB, 1 GB = 1000 MB" },
         { en: "The binary units are named differently: 1 KiB = 1024 bytes.", th: "หน่วยแบบฐานสองใช้ชื่อต่างกัน: 1 KiB = 1024 ไบต์" },
+        {
+          en: "In Grade 5 we said 1 KB = 1,024 bytes. Many people still say that, but the exact name for 1,024 bytes is 1 KiB.",
+          th: "ตอน ป.5 เราใช้ 1 KB = 1,024 ไบต์ หลายคนยังพูดแบบนั้นอยู่ แต่ชื่อที่ถูกต้องของ 1,024 ไบต์คือ 1 KiB",
+        },
       ],
       example: "2 seconds, 1000 samples per second, 8-bit\n1000 × 8 × 2 = 16,000 bits = 2,000 bytes = 2 KB",
     },

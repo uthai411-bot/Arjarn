@@ -12,6 +12,7 @@ import type { LogicLevelData } from "./logicLevels";
 import type { FsmLevelData } from "./fsmLevels";
 import type { TuringLevelData } from "./turingLevels";
 import type { LmcLevelData } from "./lmcLevels";
+import type { TextRobotLevelData } from "./textRobot";
 
 export interface ShelfIsland {
   kind: "shelf";
@@ -61,6 +62,16 @@ export interface LogicIsland {
   levels: LogicLevelData[];
 }
 
+/** Type Python-style code to drive the robot on the island boards. Grade 6 (the bridge to G7). */
+export interface TextRobotIsland {
+  kind: "textrobot";
+  id: string;
+  title: Line;
+  skill: Line;
+  emoji: string;
+  levels: TextRobotLevelData[];
+}
+
 /** Build a finite-state machine that accepts a language. Grade 12. */
 export interface FsmIsland {
   kind: "fsm";
@@ -98,6 +109,7 @@ export type Island =
   | CodeIsland
   | PuzzleIsland
   | LogicIsland
+  | TextRobotIsland
   | FsmIsland
   | TuringIsland
   | LmcIsland;

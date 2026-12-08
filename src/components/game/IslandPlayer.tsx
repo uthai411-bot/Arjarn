@@ -22,6 +22,7 @@ import LogicLevel from "./LogicLevel";
 import FsmLevel from "./FsmLevel";
 import TuringLevel from "./TuringLevel";
 import LmcLevel from "./LmcLevel";
+import TextRobotLevel from "./TextRobotLevel";
 import { BitAvatar } from "./GameArt";
 
 interface State {
@@ -172,5 +173,6 @@ export default function IslandPlayer({ islandId }: { islandId: string }) {
   if (island.kind === "fsm") return <FsmLevel key={entryId} entry={island.levels[current]} {...shell} />;
   if (island.kind === "turing") return <TuringLevel key={entryId} entry={island.levels[current]} {...shell} />;
   if (island.kind === "lmc") return <LmcLevel key={entryId} entry={island.levels[current]} {...shell} />;
+  if (island.kind === "textrobot") return <TextRobotLevel key={entryId} entry={island.levels[current]} {...shell} />;
   return <ShelfLevel key={entryId} entry={island.levels[current]} {...shell} />;
 }

@@ -165,6 +165,47 @@ export function HintButton({
   );
 }
 
+/** The 3-step hint ladder with every hint shown so far (the last one nearly gives the answer). */
+export function HintsPanel({
+  hints,
+  shown,
+  disabled,
+  onShow,
+}: {
+  hints: Line[];
+  shown: number;
+  disabled?: boolean;
+  onShow: () => void;
+}) {
+  return (
+    <div className="rounded-3xl bg-white p-4 shadow-sm">
+      <button
+        type="button"
+        onClick={onShow}
+        disabled={disabled || shown >= hints.length}
+        className="k-btn k-yellow w-full px-4 py-1.5 text-sm font-extrabold disabled:opacity-50"
+      >
+        💡 Hint {Math.min(shown + 1, hints.length)}/{hints.length} · คำใบ้
+      </button>
+      {shown > 0 && (
+        <ol className="mt-3 space-y-2">
+          {hints.slice(0, shown).map((h, i) => (
+            <li key={i} className="rounded-xl bg-[#FFF8E1] px-3 py-2 text-xs">
+              <p className="whitespace-pre-wrap font-bold text-navy">{h.en}</p>
+              <p className="whitespace-pre-wrap text-muted">{h.th}</p>
+            </li>
+          ))}
+        </ol>
+      )}
+      {shown === hints.length - 1 && (
+        <p className="mt-2 text-[11px] text-muted">
+          The last hint shows the answer (costs a star). · คำใบ้สุดท้ายเฉลยเลย (เสียดาว 1 ดวง)
+        </p>
+      )}
+    </div>
+  );
+}
+
 export function IntroOverlay({
   islandTitle,
   levelNumber,

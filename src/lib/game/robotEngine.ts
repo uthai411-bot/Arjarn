@@ -174,6 +174,105 @@ function turn(dir: Dir, by: 1 | -1): Dir {
 }
 
 /**
+ * The robot on one board, ready to be driven step by step. Shared by the block engine
+ * (`runProgram`) and the Grade 6 typed-code interpreter (`textRobot.ts`), so both move,
+ * sense, record events and judge a run in exactly the same way.
+ */
+export interface RobotSim {
+  x: number;
+  y: number;
+  dir: Dir;
+  /** The variable x (Grade 4 Variable Island). */
+  varX: number;
+  readonly events: TraceEvent[];
+  /** Set after a bump or when the event cap is reached: nothing more should run. */
+  stopped: boolean;
+  emit(blockId: string, kind: TraceEvent["kind"], collected?: boolean, result?: boolean): void;
+  /** One step forward, or a bump (which stops the run). */
+  forward(blockId: string): void;
+  /** Turn left (-1) or right (+1). */
+  turn(blockId: string, by: 1 | -1): void;
+  /** Is a condition true where the robot stands now? */
+  check(cond: Cond): boolean;
+  /** The run's result. `runaway`: the program hit a cap and counts as stuck (unless it bumped). */
+  finish(runaway: boolean): RunResult;
+}
+
+export function createRobotSim(level: RobotLevel): RobotSim {
+  const remaining = new Set(level.coins.map((c) => `${c.x},${c.y}`));
+  const wallSet = new Set(level.walls.map((w) => `${w.x},${w.y}`));
+  const padAt = new Map((level.pads ?? []).map((p) => [`${p.x},${p.y}`, p.color]));
+  const isBlocked = (nx: number, ny: number) =>
+    nx < 0 || ny < 0 || nx >= level.cols || ny >= level.rows || wallSet.has(`${nx},${ny}`);
+
+  const sim: RobotSim = {
+    x: level.start.x,
+    y: level.start.y,
+    dir: level.start.dir,
+    varX: 0,
+    events: [],
+    stopped: false,
+    emit(blockId, kind, collected = false, result) {
+      sim.events.push({
+        blockId,
+        kind,
+        x: sim.x,
+        y: sim.y,
+        dir: sim.dir,
+        collected,
+        bumped: kind === "bump",
+        varX: sim.varX,
+        result,
+      });
+      if (sim.events.length >= MAX_EVENTS) sim.stopped = true;
+    },
+    forward(blockId) {
+      const nx = sim.x + DELTA[sim.dir].dx;
+      const ny = sim.y + DELTA[sim.dir].dy;
+      if (isBlocked(nx, ny)) {
+        sim.emit(blockId, "bump");
+        sim.stopped = true;
+        return;
+      }
+      sim.x = nx;
+      sim.y = ny;
+      sim.emit(blockId, "move", remaining.delete(`${nx},${ny}`));
+    },
+    turn(blockId, by) {
+      sim.dir = turn(sim.dir, by);
+      sim.emit(blockId, "turn");
+    },
+    check(cond) {
+      if (cond === "blocked") return isBlocked(sim.x + DELTA[sim.dir].dx, sim.y + DELTA[sim.dir].dy);
+      if (cond === "goal") return level.goal !== undefined && level.goal.x === sim.x && level.goal.y === sim.y;
+      return padAt.get(`${sim.x},${sim.y}`) === cond;
+    },
+    finish(runaway) {
+      const coinsCollected = level.coins.length - remaining.size;
+      const bumped = sim.events.some((e) => e.bumped);
+      const stuck = runaway && !bumped;
+      const offGoal = level.goal !== undefined && (sim.x !== level.goal.x || sim.y !== level.goal.y);
+      const success = remaining.size === 0 && !bumped && !stuck && !offGoal;
+      return {
+        events: sim.events,
+        coinsCollected,
+        success,
+        failure: success
+          ? "none"
+          : bumped
+            ? "bump"
+            : stuck
+              ? "stuck"
+              : remaining.size > 0
+                ? "incomplete"
+                : "off_goal",
+      };
+    },
+  };
+  return sim;
+}
+
+/**
  * Runs `program`. `myBlock` is the body of "My Block" (Build-a-Block Island): each
  * call block runs it. Its blocks count toward the limit once, however often it is used.
  * A call inside My Block itself does nothing (no recursion for Grade 4).
@@ -183,44 +282,11 @@ export function runProgram(level: RobotLevel, program: Block[], myBlock: Block[]
     return { events: [], coinsCollected: 0, success: false, failure: "too_many_blocks" };
   }
 
-  let { x, y, dir } = level.start;
-  let varX = 0;
-  const remaining = new Set(level.coins.map((c) => `${c.x},${c.y}`));
-  const wallSet = new Set(level.walls.map((w) => `${w.x},${w.y}`));
-  const padAt = new Map((level.pads ?? []).map((p) => [`${p.x},${p.y}`, p.color]));
-  const events: TraceEvent[] = [];
-  let stopped = false;
-
-  const isBlocked = (nx: number, ny: number) =>
-    nx < 0 || ny < 0 || nx >= level.cols || ny >= level.rows || wallSet.has(`${nx},${ny}`);
-
-  const emit = (blockId: string, kind: TraceEvent["kind"], collected = false, result?: boolean) => {
-    events.push({ blockId, kind, x, y, dir, collected, bumped: kind === "bump", varX, result });
-    if (events.length >= MAX_EVENTS) stopped = true;
-  };
-
-  const forwardOne = (blockId: string) => {
-    const nx = x + DELTA[dir].dx;
-    const ny = y + DELTA[dir].dy;
-    if (isBlocked(nx, ny)) {
-      emit(blockId, "bump");
-      stopped = true;
-      return;
-    }
-    x = nx;
-    y = ny;
-    emit(blockId, "move", remaining.delete(`${x},${y}`));
-  };
-
-  const check = (cond: Cond): boolean => {
-    if (cond === "blocked") return isBlocked(x + DELTA[dir].dx, y + DELTA[dir].dy);
-    if (cond === "goal") return level.goal !== undefined && level.goal.x === x && level.goal.y === y;
-    return padAt.get(`${x},${y}`) === cond;
-  };
+  const sim = createRobotSim(level);
   const test = (t: Test): boolean => {
-    const a = check(t.cond) !== Boolean(t.not);
+    const a = sim.check(t.cond) !== Boolean(t.not);
     if (!t.op || !t.cond2) return a;
-    const b = check(t.cond2) !== Boolean(t.not2);
+    const b = sim.check(t.cond2) !== Boolean(t.not2);
     return t.op === "and" ? a && b : a || b;
   };
 
@@ -228,51 +294,50 @@ export function runProgram(level: RobotLevel, program: Block[], myBlock: Block[]
   /** The input n of the My Block call that is running (0 outside a call). */
   let argN = 0;
   const exec = (b: Block) => {
-    if (stopped) return;
+    if (sim.stopped) return;
     switch (b.type) {
       case "forward":
-        forwardOne(b.id);
+        sim.forward(b.id);
         break;
       case "left":
       case "right":
-        dir = turn(dir, b.type === "left" ? -1 : 1);
-        emit(b.id, "turn");
+        sim.turn(b.id, b.type === "left" ? -1 : 1);
         break;
       case "if": {
         const ok = test(b);
-        emit(b.id, "check", false, ok);
+        sim.emit(b.id, "check", false, ok);
         if (ok) for (const inner of b.body) exec(inner);
         break;
       }
       case "set":
-        varX = Math.min(VAR_MAX, Math.max(VAR_MIN, b.value));
-        emit(b.id, "var");
+        sim.varX = Math.min(VAR_MAX, Math.max(VAR_MIN, b.value));
+        sim.emit(b.id, "var");
         break;
       case "change":
-        varX = Math.min(VAR_MAX, Math.max(VAR_MIN, varX + b.delta));
-        emit(b.id, "var");
+        sim.varX = Math.min(VAR_MAX, Math.max(VAR_MIN, sim.varX + b.delta));
+        sim.emit(b.id, "var");
         break;
       case "forwardX":
-        if (varX === 0) emit(b.id, "var");
-        for (let i = 0; i < varX && !stopped; i++) forwardOne(b.id);
+        if (sim.varX === 0) sim.emit(b.id, "var");
+        for (let i = 0; i < sim.varX && !sim.stopped; i++) sim.forward(b.id);
         break;
       case "repeat":
-        for (let i = 0; i < b.count && !stopped; i++) for (const inner of b.body) exec(inner);
+        for (let i = 0; i < b.count && !sim.stopped; i++) for (const inner of b.body) exec(inner);
         break;
       case "repeatN":
-        for (let i = 0; i < argN && !stopped; i++) for (const inner of b.body) exec(inner);
+        for (let i = 0; i < argN && !sim.stopped; i++) for (const inner of b.body) exec(inner);
         break;
       case "until":
-        while (!stopped) {
+        while (!sim.stopped) {
           const done = test(b);
-          emit(b.id, "check", false, done);
-          if (done || stopped) break;
+          sim.emit(b.id, "check", false, done);
+          if (done || sim.stopped) break;
           for (const inner of b.body) exec(inner);
         }
         break;
       case "call":
         if (inCall) break;
-        emit(b.id, "call");
+        sim.emit(b.id, "call");
         inCall = true;
         argN = b.arg ?? 0;
         for (const inner of myBlock) exec(inner);
@@ -284,27 +349,9 @@ export function runProgram(level: RobotLevel, program: Block[], myBlock: Block[]
 
   for (const b of program) exec(b);
 
-  const coinsCollected = level.coins.length - remaining.size;
-  const bumped = events.some((e) => e.bumped);
   // Fixed loops always end, so hitting the event cap only marks a broken program when an
   // until loop is involved (Grade 4 programs have none and keep their old result).
-  const stuck = events.length >= MAX_EVENTS && !bumped && (usesUntil(program) || usesUntil(myBlock));
-  const offGoal = level.goal !== undefined && (x !== level.goal.x || y !== level.goal.y);
-  const success = remaining.size === 0 && !bumped && !stuck && !offGoal;
-  return {
-    events,
-    coinsCollected,
-    success,
-    failure: success
-      ? "none"
-      : bumped
-        ? "bump"
-        : stuck
-          ? "stuck"
-          : remaining.size > 0
-            ? "incomplete"
-            : "off_goal",
-  };
+  return sim.finish(sim.events.length >= MAX_EVENTS && (usesUntil(program) || usesUntil(myBlock)));
 }
 
 /** Run the same program on every board (Condition Island uses several maps). */

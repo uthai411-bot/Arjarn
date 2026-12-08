@@ -150,7 +150,11 @@ Details (from the pilot — follow them in every paper):
   exactly one answer that is both grammatical and logical. Usual traps to avoid: "by/at + time"
   both fitting, "who" vs "which/that" for a named pet, "that" alongside "which", stative verbs in
   -ing forms, "is/was" both fitting in reported speech, "it/its" (or "him/his") both fitting after
-  hear/see/watch + -ing.
+  hear/see/watch + -ing. A grammar/vocabulary item must not contain the answer to a cloze gap
+  (e.g. "tell the difference between" vs a gap before "paper and cloth").
+- Error identification: if the error is a missing word, it must not sit between two underlined
+  parts (underline "will be" + "open", not "will" + "open"). Notices that count days ("3 working
+  days") must say when counting starts.
 - Passage ids: `s001-cloze`, `s001-r1`, `s001-r2` (set number inside the id). Before choosing
   themes, list existing titles: `grep -h '"title"' public/prep/ep-english/set-*.json`.
 - Word counts: cloze 150–220, reading 200–350 (checker allows 140–360).

@@ -74,6 +74,9 @@ Questions 23–25 (fill-in) can come from any topic whose answer is a single num
 Topic coverage: every topic id appears at least once in any 5 consecutive sets of your batch.
 Unknowns: use a letter such as x (or □ for level 1) and say what it stands for. An unknown on
 both sides (3x + 10 = 5x − 30) is above ป.6 — only as a difficulty-3 stretch item.
+The checker rejects a stem identical to any other set's, and (math) one with the same topic
+and the same numbers — write a genuinely different problem, not new wording. Clock-time
+answers as text in the form `"06:40 น."`.
 Context words must fit: กีฬาสี is a school event; if a stem says "read from the graph", show one.
 
 Non-numeric answers (profit vs loss, a clock time, a day of the week): set `value` to the exact

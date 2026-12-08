@@ -126,6 +126,15 @@ async function verifySubject(subject) {
       const key = norm(q.stem) + (q.passage ? `|${q.passage}` : "") + (q.table ? JSON.stringify(q.table) : "");
       if (stems.has(key) && stems.get(key) !== q.id) errs.push(`${q.id}: same stem as ${stems.get(key)}`);
       stems.set(key, q.id);
+      // Math near-duplicates: same topic and the same numbers in the stem = the same problem reworded.
+      if (subject === "math") {
+        const nums = (q.stem.replace(/,(?=\d{3})/g, "").match(/\[\[[^\]]+\]\]|\d+(\.\d+)?/g) ?? []).sort();
+        if (nums.length >= 3) {
+          const nk = `#${q.topic}|${nums.join(" ")}`;
+          if (stems.has(nk) && stems.get(nk) !== q.id) errs.push(`${q.id}: same topic and numbers as ${stems.get(nk)} — write a different problem`);
+          stems.set(nk, q.id);
+        }
+      }
     }
     if (only.length && !only.includes(n)) continue;
 

@@ -19,7 +19,7 @@ Types: `src/lib/prep/types.ts`. Checker: `npm run verify:prep -- <subject> [set 
   (`ตอบ **240 บาท**`), so answers can be re-balanced across A–D (checked). Options may contain `\n`.
 - **Child-appropriate.** Everyday Thai contexts (ตลาด, โรงเรียน, กีฬาสี, ทัศนศึกษา, ร้านขนม, ...),
   diverse Thai names, no brands, no violence, no scary health content, no politics/religion.
-- **No calculator needed.** Numbers that work out by hand. π = [[22/7]] unless the stem says 3.14.
+- **No calculator needed.** Numbers that work out by hand. π = [[22/7]] unless the stem says 3.14 — and every circle question must state which value to use in the stem, e.g. "(ใช้ π ≈ [[22/7]])".
 - **Correct Thai** spelling and maths terms as in IPST (สสวท.) textbooks.
 
 ## File layout

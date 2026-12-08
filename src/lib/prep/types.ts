@@ -40,6 +40,8 @@ interface QuestionBase {
   trap?: RichText;
   /** Science: a process-skills / data question (experiment set-up, variables, reading data). */
   process?: boolean;
+  /** EP math: a multi-step (Singapore/Cambridge-style) word problem. */
+  multiStep?: boolean;
   /**
    * Math only: a Python expression for the answer. The verifier evaluates it and checks it
    * equals `value`, and that `value` appears in the correct option and in no other option.

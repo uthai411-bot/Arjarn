@@ -50,11 +50,31 @@ number; fractions as a/b). `check`/`value` exactly as in AUTHORING.md (Python, t
 allowed for choice questions). Fraction notation `[[3/4]]` works as before; π = 22/7 unless the
 stem says 3.14.
 
-Blueprint (±1): numbers & operations 5 · fractions/decimals/percent 7 · ratio & proportion 2 ·
-algebra/equations 3 · geometry & measurement 7 · coordinates 1 · data & probability 2 ·
-patterns & logic 3. Level 1 (sets 1–20): fewer heavy items; percent, ratio, equations,
-circles and probability may appear at most 4 times in total, at difficulty 1–2.
-About 1 in 5 questions should be a Singapore/Cambridge-style multi-step word problem.
+Blueprint (±1), levels 2–3: numbers & operations 5 · fractions/decimals/percent 7 ·
+ratio & proportion 2 · algebra/equations 3 · geometry & measurement 7 · coordinates 1 ·
+data & probability 2 · patterns & logic 3.
+**Level 1 (sets 1–20)** blueprint: numbers 6 · fractions/decimals/percent 7 · ratio 1 ·
+equations 1 · geometry & measurement 8 · coordinates 1 · data & probability 2 · patterns &
+logic 4; percent, ratio, equations, circles and probability at most 4 in total, difficulty 1–2.
+Groups → topic ids: numbers = whole-numbers, order-of-operations, factors-multiples;
+fractions/decimals/percent = fractions, fraction-problems, decimals, percent; ratio =
+ratio-proportion; equations = equations; geometry & measurement = angles-lines,
+triangles-polygons, area-perimeter, circles, volume-capacity, measurement-units;
+coordinates = coordinates; data & probability = data-graphs, probability; patterns & logic =
+patterns-sequences, logic-counting.
+Q25–30 (numeric) are a mixed section at the end, any topic; they need `check` (and `value`
+is optional). About 1 in 5 questions should be a Singapore/Cambridge-style multi-step word
+problem — mark them `"multiStep": true` (≥ 5 per paper at levels 2–3, ≥ 3 at level 1).
+
+Conventions (keep all 100 papers consistent):
+- Times as text values `"7:36 a.m."` / `"12:35 p.m."`; coordinates `"(3, 5)"`.
+- `figureAlt` in English. Name points/towns P, Q, R, S… (never A–D, which are option labels),
+  and never write "option a / answer b" in solutions.
+- British terms: trapezium, dice, metre. Thai titles for the new topics: `coordinates` =
+  "พิกัดและคู่อันดับ", `probability` = "ความน่าจะเป็น".
+- Beyond the Thai syllabus, allowed when defined in the stem: squares/cubes of small numbers
+  (3², 2³), "BIDMAS" order, simple probability as a fraction, parallel-line angle names
+  (corresponding, alternate — level 3 only).
 
 Topic ids: all 18 math ids from AUTHORING.md, plus:
 
@@ -97,3 +117,20 @@ lessons on passive voice, relative clauses and conditionals inside the matching 
 topics' points.
 
 Level guide: level 1 ≈ A2+ (warm-up), level 2 ≈ B1, level 3 ≈ strong B1 with some B1+.
+
+Details (from the pilot — follow them in every paper):
+- Grammar 15 = 12 sentence completions + **3 error-identification** items at the end (same
+  rules as AUTHORING.md: four underlined parts in sentence order, only one fixable).
+- Vocabulary & word forms 10 = about 6 vocabulary + 4 word forms.
+- Topic ids for grammar beyond the list: passive → `present-tenses` / `past-tenses` (by tense),
+  reported speech → `past-tenses`, relative clauses → `pronouns`, conditionals and `unless` →
+  `connectors`, gerund/infinitive → `word-forms`.
+- Cloze: gap questions use topic `cloze`; gaps numbered (1)–(10) in passage order; every gap has
+  exactly one answer that is both grammatical and logical. Usual traps to avoid: "by/at + time"
+  both fitting, "who" vs "which/that" for a named pet, "that" alongside "which", stative verbs in
+  -ing forms, "is/was" both fitting in reported speech.
+- Passage ids: `s001-cloze`, `s001-r1`, `s001-r2` (set number inside the id). Before choosing
+  themes, list existing titles: `grep -h '"title"' public/prep/ep-english/set-*.json`.
+- Word counts: cloze 150–220, reading 200–350 (checker allows 140–360).
+- Lesson examples end with `Answer: **…**` and must not mirror paper items.
+- `index.json` is rebuilt by a full run (`npm run verify:prep -- ep-english`); the editor runs it.

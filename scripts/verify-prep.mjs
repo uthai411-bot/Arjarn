@@ -129,7 +129,8 @@ async function verifySubject(subject) {
     index.push({ number: n, level: set.level, questions: set.questions?.length ?? 0, timeMinutes: set.timeMinutes });
     // Stems from every set count toward the duplicate check, even when only some sets are checked.
     for (const q of set.questions ?? []) {
-      const key = norm(q.stem) + (q.passage ? `|${q.passage}` : "") + (q.table ? JSON.stringify(q.table) : "");
+      // Questions on a passage belong to that set's own passage, so they're scoped to the set.
+      const key = norm(q.stem) + (q.passage ? `|${sid}|${q.passage}` : "") + (q.table ? JSON.stringify(q.table) : "");
       if (stems.has(key) && stems.get(key) !== q.id) errs.push(`${q.id}: same stem as ${stems.get(key)}`);
       stems.set(key, q.id);
       // Math near-duplicates: same topic and the same numbers in the stem = the same problem reworded.
@@ -243,13 +244,18 @@ async function verifySubject(subject) {
       const proc = (set.questions ?? []).filter((q) => q.process).length;
       if (proc < 12) e.push(`${sid}: ${proc} questions marked "process": true (need 12+)`);
     }
+    if (subject === "ep-math") {
+      const ms = (set.questions ?? []).filter((q) => q.multiStep).length;
+      const need = levelOf(n) === 1 ? 3 : 5;
+      if (ms < need) e.push(`${sid}: ${ms} questions marked "multiStep": true (need ${need}+)`);
+    }
     if (subject === "ep-english") {
       // Cloze passage + 2–3 reading passages; longer B1 texts.
       const ps = set.passages ?? [];
       if (ps.length < 3 || ps.length > 4) e.push(`${sid}: EP English needs 3–4 passages (cloze + reading)`);
       for (const p of ps) {
         const words = p.text.split(/\s+/).filter(Boolean).length;
-        if (words < 120 || words > 380) e.push(`${sid}: passage ${p.id} has ${words} words (aim 150–350)`);
+        if (words < 140 || words > 360) e.push(`${sid}: passage ${p.id} has ${words} words (cloze 150–220, reading 200–350)`);
       }
       const reading = (set.questions ?? []).filter((q) => q.passage).length;
       if (reading < 20 || reading > 28) e.push(`${sid}: ${reading} passage questions (aim 10 cloze + 12–15 reading)`);

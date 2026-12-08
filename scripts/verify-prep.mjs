@@ -202,9 +202,11 @@ async function verifySubject(subject) {
       if (kindOf(subject) === "math") {
         if (!q.check) e.push(`${w}: math needs a Python check`);
         else {
-          // Text mode: when `value` isn't a single number (e.g. "ขาดทุน 5%", "07:44"), the check must
-          // produce exactly that text, the correct option must contain it, and no other option may.
-          const textMode = q.kind === "choice" && typeof q.value === "string" && parseValue(q.value) === null;
+          // Text mode: when `value` isn't a single plain number (it has words, e.g. "ขาดทุน 5%", or several
+          // numbers, e.g. "07:44"), the check must produce exactly that text, the correct option must
+          // contain it, and no other option may.
+          const textMode = q.kind === "choice" && typeof q.value === "string" &&
+            (parseValue(q.value) === null || /[฀-๿A-Za-z]/.test(q.value));
           let got = null;
           try {
             if (textMode) {

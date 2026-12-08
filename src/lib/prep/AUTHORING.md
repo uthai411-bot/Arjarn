@@ -82,7 +82,7 @@ answers as text in the form `"06:40 น."`.
 Context words must fit: กีฬาสี is a school event; if a stem says "read from the graph", show one.
 
 Non-numeric answers (profit vs loss, a clock time, a day of the week): set `value` to the exact
-text (e.g. `"ขาดทุน 5%"`, `"07:44"`) and make `check` a Python expression that *produces that
+text (e.g. `"ขาดทุน 5%"`, `"07:44 น."`; any value containing words is treated as text) and make `check` a Python expression that *produces that
 text* from the numbers (e.g. `"'กำไร' if 540 > 500 else 'ขาดทุน'"` combined with the percent).
 The checker then requires that text in the correct option and in no other option.
 

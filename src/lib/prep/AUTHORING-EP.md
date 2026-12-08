@@ -95,6 +95,23 @@ ids from AUTHORING.md. The science-accuracy list in AUTHORING.md applies. Use co
 scientific vocabulary (photosynthesis, condensation, conductor, friction, orbit …) and explain
 harder words in the stem.
 
+Details (from the pilot — follow them in every paper):
+- Topic coverage: 22 topics in 40 slots, so every topic appears at least once and the busiest
+  (food chains, plants, materials/states, forces, electricity, Earth & Moon) get 2–3. Rotate which
+  topics get the extra slots from set to set.
+- Level 1 (sets 1–20) stays inside Grade 5–6 content; at most 2 stretch ideas per paper
+  (weight vs mass on the Moon, parallel circuits, law of reflection …). Levels 2–3 may use up to
+  M.1 ideas when the stem gives what is needed.
+- Process questions name the question being tested ("a fair test of whether light affects…") so
+  an option can't be a fair test of something else. Conclusions must stay inside the data.
+- Option length: the correct option should be the longest (or tied) in no more than ~30% of
+  questions; the checker warns above that.
+- Thai terms in lessons: use the IPST textbook term (ตัวอ่อน for larva, ดักแด้ pupa, เครื่องวัด
+  ความเร็วลม anemometer, การคายน้ำ transpiration, การควบแน่น condensation). `title.th` is the
+  IPST chapter-style name.
+- Figures: SVG labels and `figureAlt` in English. Render each figure to PNG and look at it.
+- Passage-free sets: no `passages`. Answer letters balanced (each letter 8–12 times).
+
 ## ep-english — 60 questions, 75 minutes, CEFR B1 target
 
 Paper layout (fixed order, ±1):

@@ -19,6 +19,9 @@ import DataLevel from "./DataLevel";
 import CodeLevel from "./CodeLevel";
 import PuzzleLevel from "./PuzzleLevel";
 import LogicLevel from "./LogicLevel";
+import FsmLevel from "./FsmLevel";
+import TuringLevel from "./TuringLevel";
+import LmcLevel from "./LmcLevel";
 import { BitAvatar } from "./GameArt";
 
 interface State {
@@ -166,5 +169,8 @@ export default function IslandPlayer({ islandId }: { islandId: string }) {
   if (island.kind === "code") return <CodeLevel key={entryId} entry={island.levels[current]} {...shell} />;
   if (island.kind === "puzzle") return <PuzzleLevel key={entryId} entry={island.levels[current]} {...shell} />;
   if (island.kind === "logic") return <LogicLevel key={entryId} entry={island.levels[current]} {...shell} />;
+  if (island.kind === "fsm") return <FsmLevel key={entryId} entry={island.levels[current]} {...shell} />;
+  if (island.kind === "turing") return <TuringLevel key={entryId} entry={island.levels[current]} {...shell} />;
+  if (island.kind === "lmc") return <LmcLevel key={entryId} entry={island.levels[current]} {...shell} />;
   return <ShelfLevel key={entryId} entry={island.levels[current]} {...shell} />;
 }

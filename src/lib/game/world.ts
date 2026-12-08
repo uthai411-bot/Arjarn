@@ -9,6 +9,9 @@ import { DATA_ISLAND, DataLevelData } from "./dataLevels";
 import type { CodeLevelData } from "./codeLevels";
 import type { PuzzleLevelData } from "./puzzleLevels";
 import type { LogicLevelData } from "./logicLevels";
+import type { FsmLevelData } from "./fsmLevels";
+import type { TuringLevelData } from "./turingLevels";
+import type { LmcLevelData } from "./lmcLevels";
 
 export interface ShelfIsland {
   kind: "shelf";
@@ -58,7 +61,46 @@ export interface LogicIsland {
   levels: LogicLevelData[];
 }
 
-export type Island = RobotIsland | ShelfIsland | DataIsland | CodeIsland | PuzzleIsland | LogicIsland;
+/** Build a finite-state machine that accepts a language. Grade 12. */
+export interface FsmIsland {
+  kind: "fsm";
+  id: string;
+  title: Line;
+  skill: Line;
+  emoji: string;
+  levels: FsmLevelData[];
+}
+
+/** Write a Turing machine's transition table. Grade 12. */
+export interface TuringIsland {
+  kind: "turing";
+  id: string;
+  title: Line;
+  skill: Line;
+  emoji: string;
+  levels: TuringLevelData[];
+}
+
+/** Little Man Computer assembly programs. Grade 12. */
+export interface LmcIsland {
+  kind: "lmc";
+  id: string;
+  title: Line;
+  skill: Line;
+  emoji: string;
+  levels: LmcLevelData[];
+}
+
+export type Island =
+  | RobotIsland
+  | ShelfIsland
+  | DataIsland
+  | CodeIsland
+  | PuzzleIsland
+  | LogicIsland
+  | FsmIsland
+  | TuringIsland
+  | LmcIsland;
 
 export const LIST_SHELF_ISLAND: ShelfIsland = {
   kind: "shelf",

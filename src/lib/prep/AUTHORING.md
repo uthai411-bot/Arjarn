@@ -140,6 +140,13 @@ Science accuracy (keep consistent across all papers and lessons):
   flowers become fruit. Observation periods in a table must cover every recorded value.
 - M.1-level ideas (biomagnification, Benedict's test, mixed series-parallel circuits, the law
   of reflection) only as difficulty-3 items whose stem gives what the child needs.
+- For chemical change use clear cases (baking soda + vinegar gas, burning, rusting, cooking an
+  egg) — not milk + vinegar curdling. Don't ask for values that need inverse proportion; ask
+  for a range or a direction instead. Limit a weather conclusion to "that day" when the table
+  is one day.
+- No give-aways inside a paper: a stem, table or correct option must not reveal the answer to
+  another question (e.g. a °C table right after "which instrument measures temperature").
+  Distractors must be clearly wrong, not another real cause (e.g. "switch open" for a dead torch).
 
 | topic id | grade | scope |
 |---|---|---|

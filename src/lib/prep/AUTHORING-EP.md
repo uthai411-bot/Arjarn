@@ -110,6 +110,8 @@ Details (from the pilot — follow them in every paper):
   ความเร็วลม anemometer, การคายน้ำ transpiration, การควบแน่น condensation). `title.th` is the
   IPST chapter-style name.
 - Figures: SVG labels and `figureAlt` in English. Render each figure to PNG and look at it.
+- Names: avoid Thai nicknames that are English words (Earth, Ice, Sun, First, Fern …) — they
+  read as part of the sentence. One name = one person and one pronoun throughout a paper.
 - Passage-free sets: no `passages`. Answer letters balanced (each letter 8–12 times).
 
 ## ep-english — 60 questions, 75 minutes, CEFR B1 target

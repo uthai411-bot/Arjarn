@@ -448,7 +448,7 @@ export default function TuringLevel({
               })}
             </ul>
             <p className="mt-2 text-[11px] text-muted">
-              Fewest rules: {entry.optimalRules} · กฎน้อยที่สุด: {entry.optimalRules}
+              3-star target: {entry.optimalRules} rules · เป้า 3 ดาว: {entry.optimalRules} กฎ
             </p>
           </div>
 
@@ -497,8 +497,8 @@ export default function TuringLevel({
           islandTitle={islandTitle}
           lesson={entry.lesson}
           stat={{
-            en: `Your machine: ${won.rules} rules · Fewest: ${entry.optimalRules}`,
-            th: `เครื่องของเรา ${won.rules} กฎ · น้อยที่สุด ${entry.optimalRules} กฎ`,
+            en: `Your machine: ${won.rules} rules · 3-star target: ${entry.optimalRules}`,
+            th: `เครื่องของเรา ${won.rules} กฎ · เป้า 3 ดาว ${entry.optimalRules} กฎ`,
           }}
           tip={
             hintsShown >= 3

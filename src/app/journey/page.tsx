@@ -13,6 +13,8 @@ import FutureMilestoneNode from "@/components/FutureMilestoneNode";
 import TutorChat from "@/components/tutor/TutorChat";
 import { useActivityHeartbeat } from "@/hooks/useActivityHeartbeat";
 import { t } from "@/lib/i18n";
+import { countAjarnMissionsToday, getScreenTimeSettings } from "@/lib/screentime";
+import Link from "next/link";
 
 const ALIGN_CYCLE: Array<"start" | "center" | "end"> = ["center", "start", "end"];
 
@@ -46,6 +48,11 @@ export default function JourneyPage() {
   const career = careersData[profile.career];
   const tierKey = deriveTierKey(profile.age);
   const lang = profile.language;
+  const screenTime = getScreenTimeSettings(profile);
+  const todayMissions = countAjarnMissionsToday(profile);
+  const totalRequired = screenTime.prerequisites
+    .filter((p) => p.type === "ajarn_mission")
+    .reduce((sum, p) => sum + (p.requiredCount ?? 1), 0);
 
   // The roadmap shows the child's current tier through the last playable
   // tier — one continuous path toward actually becoming that career.
@@ -149,6 +156,25 @@ export default function JourneyPage() {
           </div>
         )}
       </main>
+
+      {/* Free Time button — shown when screen time is enabled */}
+      {screenTime.enabled && (
+        <Link
+          href="/screentime"
+          className="fixed bottom-24 right-4 z-40 flex items-center gap-2 rounded-full px-5 py-3 font-bold text-white shadow-lg"
+          style={{ background: "#5B4FCF" }}
+        >
+          <span>⏰</span>
+          <span className="text-sm">
+            {lang === "th" ? "เวลาอิสระ" : "Free Time"}
+          </span>
+          {totalRequired > 0 && (
+            <span className="rounded-full bg-white/30 px-2 py-0.5 text-xs font-bold">
+              {todayMissions}/{totalRequired}
+            </span>
+          )}
+        </Link>
+      )}
 
       <TutorChat profile={profile} context={{}} />
     </div>

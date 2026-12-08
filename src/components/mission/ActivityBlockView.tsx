@@ -2,6 +2,7 @@
 
 import {
   ActivityBlock,
+  CodeChallengeActivityData,
   Language,
   MatchActivityData,
   SequenceActivityData,
@@ -12,6 +13,7 @@ import SortActivity from "./activities/SortActivity";
 import SequenceActivity from "./activities/SequenceActivity";
 import MatchActivity from "./activities/MatchActivity";
 import TapPartsActivity from "./activities/TapPartsActivity";
+import CodeChallengeActivity from "./activities/CodeChallengeActivity";
 
 interface ActivityBlockViewProps {
   block: ActivityBlock;
@@ -41,6 +43,14 @@ export default function ActivityBlockView({ block, language, onComplete }: Activ
       return (
         <TapPartsActivity
           data={block.data as TapPartsActivityData}
+          language={language}
+          onComplete={onComplete}
+        />
+      );
+    case "code_challenge":
+      return (
+        <CodeChallengeActivity
+          data={block.data as CodeChallengeActivityData}
           language={language}
           onComplete={onComplete}
         />

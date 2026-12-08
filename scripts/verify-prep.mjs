@@ -183,7 +183,7 @@ async function verifySubject(subject) {
       // Solutions and traps talk about the content, never the option letter, so answers can be
       // re-balanced across A–D without rewriting them.
       for (const t of [...(q.solution ?? []), q.trap ?? ""])
-        if (/^\s*(ตอบ|คำตอบ(คือ)?)\s*(ข้อ)?\s*[กขคงABCD][.)]?\s*$|(ตอบข้อ|ตัวเลือก(ที่)?|ข้อ)\s*[กขคง](?![\u0E00-\u0E7F])|\b[Oo]ption [A-D]\b|^\s*(Answer|The answer is|The correct answer is)\s*:?\s*\(?[A-D]\)?[.)]?\s*$|\b(choice|answer) [A-D]\b(?! [a-z])/i.test(t)) e.push(`${w}: solution/trap names an option letter (say the answer itself)`);
+        if (/^\s*(ตอบ|คำตอบ(คือ)?)\s*(ข้อ)?\s*[กขคงABCD][.)]?\s*$|(ตอบข้อ|ตัวเลือก(ที่)?|(?<![\u0E00-\u0E7F])ข้อ|ข้อ(?=\s))\s*[กขคง](?![\u0E00-\u0E7F])|\b[Oo]ption [A-D]\b|^\s*(Answer|The answer is|The correct answer is)\s*:?\s*\(?[A-D]\)?[.)]?\s*$|\b(choice|answer) [A-D]\b(?! [a-z])/i.test(t)) e.push(`${w}: solution/trap names an option letter (say the answer itself)`);
 
       if (q.kind === "choice") {
         if (q.options?.length !== 4) e.push(`${w}: needs 4 options`);

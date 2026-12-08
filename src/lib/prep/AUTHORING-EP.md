@@ -149,7 +149,8 @@ Details (from the pilot — follow them in every paper):
 - Cloze: gap questions use topic `cloze`; gaps numbered (1)–(10) in passage order; every gap has
   exactly one answer that is both grammatical and logical. Usual traps to avoid: "by/at + time"
   both fitting, "who" vs "which/that" for a named pet, "that" alongside "which", stative verbs in
-  -ing forms, "is/was" both fitting in reported speech.
+  -ing forms, "is/was" both fitting in reported speech, "it/its" (or "him/his") both fitting after
+  hear/see/watch + -ing.
 - Passage ids: `s001-cloze`, `s001-r1`, `s001-r2` (set number inside the id). Before choosing
   themes, list existing titles: `grep -h '"title"' public/prep/ep-english/set-*.json`.
 - Word counts: cloze 150–220, reading 200–350 (checker allows 140–360).

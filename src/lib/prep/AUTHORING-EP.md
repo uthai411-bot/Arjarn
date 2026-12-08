@@ -137,7 +137,9 @@ Level guide: level 1 ≈ A2+ (warm-up), level 2 ≈ B1, level 3 ≈ strong B1 wi
 
 Details (from the pilot — follow them in every paper):
 - Grammar 15 = 12 sentence completions + **3 error-identification** items at the end (same
-  rules as AUTHORING.md: four underlined parts in sentence order, only one fixable).
+  rules as AUTHORING.md: four underlined parts in sentence order, only one fixable). Never
+  underline both halves of an agreement pair (subject + verb, "last" + tense) — either could be
+  "the" error. Make the other three underlines clearly correct.
 - Vocabulary & word forms 10 = about 6 vocabulary + 4 word forms.
 - Topic ids for grammar beyond the list: passive → `present-tenses` / `past-tenses` (by tense),
   reported speech → `past-tenses`, relative clauses → `pronouns`, conditionals and `unless` →

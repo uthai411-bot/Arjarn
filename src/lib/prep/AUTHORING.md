@@ -147,6 +147,11 @@ Science accuracy (keep consistent across all papers and lessons):
 - No give-aways inside a paper: a stem, table or correct option must not reveal the answer to
   another question (e.g. a °C table right after "which instrument measures temperature").
   Distractors must be clearly wrong, not another real cause (e.g. "switch open" for a dead torch).
+- Human traits (ear lobes, tongue rolling, dimples) are not real single-gene traits: if a
+  question uses them, the stem must say "กำหนดให้ … ถ่ายทอดแบบเด่น–ด้อยอย่างง่าย". In a fair test
+  change only one thing between groups and control position (swap sides). Say from which side
+  a pinhole screen is viewed. Don't build circuits that rely on rainwater alone conducting.
+  "Controlled variable" options name variables, not procedures.
 
 | topic id | grade | scope |
 |---|---|---|

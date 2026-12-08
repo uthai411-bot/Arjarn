@@ -1,7 +1,13 @@
 import type { PrepIndex, PrepQuestion, PrepSet, PrepTopic, Subject } from "./types";
 
+export type Track = "regular" | "ep";
+
 export interface SubjectInfo {
   id: Subject;
+  /** Regular Thai-curriculum entrance exam, or the English Program (EP) exam. */
+  track: Track;
+  /** UI language of this subject's pages (EP pages are entirely in English). */
+  lang: "th" | "en";
   emoji: string;
   title: { th: string; en: string };
   blurb: { th: string; en: string };
@@ -14,6 +20,8 @@ export interface SubjectInfo {
 export const SUBJECTS: SubjectInfo[] = [
   {
     id: "math",
+    track: "regular",
+    lang: "th",
     emoji: "🧮",
     title: { th: "คณิตศาสตร์", en: "Mathematics" },
     blurb: { th: "จำนวน เศษส่วน ทศนิยม ร้อยละ เรขาคณิต โจทย์ปัญหา", en: "Numbers, fractions, percent, geometry, word problems" },
@@ -23,6 +31,8 @@ export const SUBJECTS: SubjectInfo[] = [
   },
   {
     id: "science",
+    track: "regular",
+    lang: "th",
     emoji: "🔬",
     title: { th: "วิทยาศาสตร์", en: "Science" },
     blurb: { th: "สิ่งมีชีวิต สาร แรง พลังงาน โลกและอวกาศ การทดลอง", en: "Living things, matter, forces, energy, Earth & space" },
@@ -32,6 +42,8 @@ export const SUBJECTS: SubjectInfo[] = [
   },
   {
     id: "english",
+    track: "regular",
+    lang: "th",
     emoji: "🔤",
     title: { th: "ภาษาอังกฤษ", en: "English" },
     blurb: { th: "ไวยากรณ์ คำศัพท์ บทสนทนา การอ่าน", en: "Grammar, vocabulary, conversation, reading" },
@@ -39,7 +51,45 @@ export const SUBJECTS: SubjectInfo[] = [
     color: "#DB2777",
     tint: "#FCE7F3",
   },
+  {
+    id: "ep-math",
+    track: "ep",
+    lang: "en",
+    emoji: "📐",
+    title: { th: "คณิตศาสตร์ (EP)", en: "Mathematics (EP)" },
+    blurb: { th: "คณิตศาสตร์ภาษาอังกฤษ จำนวน เศษส่วน เรขาคณิต โจทย์ปัญหา", en: "Numbers, fractions, percent, geometry and word problems, all in English" },
+    labels: ["A", "B", "C", "D"],
+    color: "#EA580C",
+    tint: "#FFEDD5",
+  },
+  {
+    id: "ep-science",
+    track: "ep",
+    lang: "en",
+    emoji: "🧪",
+    title: { th: "วิทยาศาสตร์ (EP)", en: "Science (EP)" },
+    blurb: { th: "วิทยาศาสตร์ภาษาอังกฤษ สิ่งมีชีวิต สาร แรง พลังงาน การทดลอง", en: "Living things, materials, forces, energy, Earth & space and experiments, in English" },
+    labels: ["A", "B", "C", "D"],
+    color: "#0891B2",
+    tint: "#CFFAFE",
+  },
+  {
+    id: "ep-english",
+    track: "ep",
+    lang: "en",
+    emoji: "📚",
+    title: { th: "ภาษาอังกฤษ (EP)", en: "English (EP)" },
+    blurb: { th: "ภาษาอังกฤษระดับ EP ไวยากรณ์ คำศัพท์ การอ่าน การเขียน", en: "Grammar, vocabulary, reading comprehension and writing skills at EP level" },
+    labels: ["A", "B", "C", "D"],
+    color: "#7C3AED",
+    tint: "#EDE9FE",
+  },
 ];
+
+/** The subjects of one track, in display order. */
+export function subjectsByTrack(track: Track): SubjectInfo[] {
+  return SUBJECTS.filter((s) => s.track === track);
+}
 
 export const PREP_HREF = "/prep";
 export const subjectHref = (s: Subject) => `/prep/${s}`;
@@ -51,6 +101,20 @@ export function findSubject(id: string): SubjectInfo | null {
 }
 
 export const setId = (s: Subject, n: number) => `${s}-${String(n).padStart(3, "0")}`;
+
+/**
+ * Splits an attempts key like "ep-english-007" into its subject and set number.
+ * Subject ids contain dashes, so match on the trailing number, never split on "-".
+ */
+export function parseSetId(id: string): { subject: SubjectInfo; number: number } | null {
+  const m = /^(.+)-(\d+)$/.exec(id);
+  const subject = m ? findSubject(m[1]) : null;
+  return m && subject ? { subject, number: Number(m[2]) } : null;
+}
+
+/** Whether an attempts key belongs to this subject ("english-…" never matches "ep-english-…"). */
+export const isSetOf = (id: string, s: Subject) => parseSetId(id)?.subject.id === s;
+
 const setFile = (s: Subject, n: number) => `/prep/${s}/set-${String(n).padStart(3, "0")}.json`;
 
 async function getJson<T>(url: string): Promise<T | null> {
@@ -67,6 +131,7 @@ export const loadIndex = (s: Subject) => getJson<PrepIndex>(`/prep/${s}/index.js
 export const loadTopics = (s: Subject) => getJson<PrepTopic[]>(`/prep/${s}/topics.json`);
 export const loadSet = (s: Subject, n: number) => getJson<PrepSet>(setFile(s, n));
 
+/** Level names and colours. Pages show the name via prepText(lang).levelName (EP names differ). */
 export const LEVEL_LABEL: Record<1 | 2 | 3, { th: string; en: string; color: string }> = {
   1: { th: "อุ่นเครื่อง", en: "Warm-up", color: "#16A34A" },
   2: { th: "มาตรฐานสาธิต", en: "Satit standard", color: "#2563EB" },

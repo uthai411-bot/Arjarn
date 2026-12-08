@@ -16,7 +16,8 @@ import {
   subjectHref,
 } from "@/lib/prep/subjects";
 import { type Attempt, type Draft, clearDraft, loadDraft, saveAttempt, saveDraft } from "@/lib/prep/progress";
-import { PrepFigure, PrepTableView, RichText } from "./RichText";
+import { type PrepText, prepText } from "@/lib/prep/ui";
+import { PrepFigure, PrepLangContext, PrepTableView, RichText } from "./RichText";
 
 type Phase = "loading" | "missing" | "intro" | "exam" | "result";
 
@@ -24,6 +25,7 @@ const fmtTime = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(
 
 export default function ExamPlayer({ subject, number }: { subject: Subject; number: number }) {
   const info = findSubject(subject)!;
+  const t = prepText(info.lang);
   const id = makeSetId(subject, number);
   const [phase, setPhase] = useState<Phase>("loading");
   const [set, setSet] = useState<PrepSet | null>(null);
@@ -140,16 +142,16 @@ export default function ExamPlayer({ subject, number }: { subject: Subject; numb
   const answeredCount = responses.filter((r) => r !== null && r !== "").length;
 
   if (phase === "loading") {
-    return <Shell info={info} subject={subject} title={`ชุดที่ ${number}`}><p className="p-8 text-center text-muted">กำลังโหลดข้อสอบ…</p></Shell>;
+    return <Shell info={info} subject={subject} title={t.setTitle(number)}><p className="p-8 text-center text-muted">{t.loadingPaper}</p></Shell>;
   }
   if (phase === "missing" || !set) {
     return (
-      <Shell info={info} subject={subject} title={`ชุดที่ ${number}`}>
+      <Shell info={info} subject={subject} title={t.setTitle(number)}>
         <div className="rounded-3xl bg-white p-8 text-center shadow-sm">
-          <p className="text-lg font-bold text-navy">ชุดนี้ยังไม่พร้อม</p>
-          <p className="mt-1 text-muted">ข้อสอบชุดนี้กำลังจัดทำอยู่ ลองชุดอื่นก่อนนะ</p>
+          <p className="text-lg font-bold text-navy">{t.setMissingTitle}</p>
+          <p className="mt-1 text-muted">{t.setMissingBody}</p>
           <Link href={subjectHref(subject)} className="mt-4 inline-block rounded-full px-6 py-3 font-bold text-white" style={{ background: info.color }}>
-            กลับไปเลือกชุด
+            {t.backToSets}
           </Link>
         </div>
       </Shell>
@@ -159,42 +161,41 @@ export default function ExamPlayer({ subject, number }: { subject: Subject; numb
   if (phase === "intro") {
     const lvl = LEVEL_LABEL[set.level];
     return (
-      <Shell info={info} subject={subject} title={`ชุดที่ ${number}`}>
+      <Shell info={info} subject={subject} title={t.setTitle(number)}>
         <div className="rounded-3xl bg-white p-6 shadow-sm sm:p-8">
           <span className="rounded-full px-3 py-1 text-xs font-bold text-white" style={{ background: lvl.color }}>
-            {lvl.th}
+            {t.levelName(set.level)}
           </span>
           <h2 className="mt-3 text-2xl font-extrabold text-navy">
-            {info.title.th} · ชุดที่ {number}
+            {t.subjectTitle(info)} · {t.setTitle(number)}
           </h2>
           <ul className="mt-4 grid grid-cols-2 gap-3 text-center">
             <li className="rounded-2xl bg-soft p-4">
               <span className="block text-3xl font-extrabold text-navy">{set.questions.length}</span>
-              <span className="text-sm text-muted">ข้อ</span>
+              <span className="text-sm text-muted">{t.questionsUnit}</span>
             </li>
             <li className="rounded-2xl bg-soft p-4">
               <span className="block text-3xl font-extrabold text-navy">{set.timeMinutes}</span>
-              <span className="text-sm text-muted">นาที</span>
+              <span className="text-sm text-muted">{t.minutesUnit}</span>
             </li>
           </ul>
           <ul className="mt-4 list-disc space-y-1 pl-5 text-sm text-navy/80">
-            <li>เลือกคำตอบที่ถูกที่สุดเพียงข้อเดียว ข้อเติมคำตอบให้พิมพ์เป็นตัวเลข</li>
-            <li>ทำข้อไหนก่อนก็ได้ กด 🚩 เพื่อทำเครื่องหมายข้อที่จะกลับมาดู</li>
-            <li>ห้ามใช้เครื่องคิดเลข เตรียมกระดาษทดไว้ข้าง ๆ เหมือนสอบจริง</li>
-            <li>ส่งแล้วจะเห็นคะแนนและเฉลยวิธีทำทุกข้อ</li>
+            {t.rules.map((rule) => (
+              <li key={rule}>{rule}</li>
+            ))}
           </ul>
           <label className="mt-5 flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl bg-soft px-4">
             <input type="checkbox" checked={timed} onChange={(e) => setTimed(e.target.checked)} className="h-5 w-5" />
-            <span className="font-semibold text-navy">จับเวลาเหมือนสอบจริง</span>
+            <span className="font-semibold text-navy">{t.timedLabel}</span>
           </label>
           <div className="mt-5 flex flex-col gap-3 sm:flex-row">
             {draft && (
               <button type="button" onClick={() => begin(true)} className="min-h-14 flex-1 rounded-2xl border-2 px-6 font-bold" style={{ borderColor: info.color, color: info.color }}>
-                ทำต่อจากที่ค้างไว้ ({draft.responses.filter((r) => r !== null && r !== "").length} ข้อ)
+                {t.resume(draft.responses.filter((r) => r !== null && r !== "").length)}
               </button>
             )}
             <button type="button" onClick={() => begin(false)} className="min-h-14 flex-1 rounded-2xl px-6 text-lg font-extrabold text-white shadow" style={{ background: info.color }}>
-              {draft ? "เริ่มใหม่" : "เริ่มทำข้อสอบ"} ▶
+              {draft ? t.restart : t.start} ▶
             </button>
           </div>
         </div>
@@ -204,8 +205,8 @@ export default function ExamPlayer({ subject, number }: { subject: Subject; numb
 
   if (phase === "result" && result) {
     return (
-      <Shell info={info} subject={subject} title={`ชุดที่ ${number} · ผลสอบ`}>
-        <ResultView set={set} attempt={result} topics={topics} timeUp={timeUp} onRetry={() => setPhase("intro")} />
+      <Shell info={info} subject={subject} title={t.resultTitle(number)}>
+        <ResultView t={t} info={info} set={set} attempt={result} topics={topics} timeUp={timeUp} onRetry={() => setPhase("intro")} />
       </Shell>
     );
   }
@@ -221,224 +222,229 @@ export default function ExamPlayer({ subject, number }: { subject: Subject; numb
     });
 
   return (
-    <div className="min-h-screen bg-soft pb-40">
-      <header className="sticky top-0 z-30 border-b border-navy/10 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2">
-          <div className="min-w-0">
-            <p className="truncate text-xs font-bold" style={{ color: info.color }}>
-              {info.title.th} · ชุดที่ {number}
-            </p>
-            <p className="text-sm font-semibold text-navy">
-              ข้อ {current + 1} / {set.questions.length} · ตอบแล้ว {answeredCount}
-            </p>
-          </div>
-          {secondsLeft !== null ? (
-            <span
-              className="rounded-full px-4 py-1.5 font-mono text-lg font-bold"
-              style={secondsLeft <= 300 ? { background: "#FEE2E2", color: "#B91C1C" } : { background: "var(--soft)", color: "var(--navy)" }}
-              role="timer"
-              aria-label={`เหลือเวลา ${fmtTime(secondsLeft)}`}
-            >
-              ⏱ {fmtTime(secondsLeft)}
-            </span>
-          ) : (
-            <span className="rounded-full bg-soft px-4 py-1.5 text-sm font-bold text-muted">ไม่จับเวลา · {fmtTime(elapsed)}</span>
-          )}
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-5xl px-4 pt-4">
-        <div className={passage ? "grid gap-4 lg:grid-cols-2" : ""}>
-          {passage && (
-            <section className="rounded-3xl bg-white p-5 shadow-sm lg:sticky lg:top-20 lg:max-h-[70vh] lg:overflow-y-auto">
-              {passage.title && (
-                <h3 className="mb-2 font-extrabold text-navy">
-                  <RichText text={passage.title} />
-                </h3>
-              )}
-              <p className="leading-relaxed text-navy">
-                <RichText text={passage.text} />
+    <PrepLangContext value={info.lang}>
+      <div lang={info.lang} className="min-h-screen bg-soft pb-40">
+        <header className="sticky top-0 z-30 border-b border-navy/10 bg-white/95 backdrop-blur">
+          <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2">
+            <div className="min-w-0">
+              <p className="truncate text-xs font-bold" style={{ color: info.color }}>
+                {t.subjectTitle(info)} · {t.setTitle(number)}
               </p>
-            </section>
-          )}
-
-          <section className="rounded-3xl bg-white p-5 shadow-sm sm:p-6" aria-live="polite">
-            <div className="flex items-start justify-between gap-3">
-              <p className="text-lg font-semibold leading-relaxed text-navy">
-                <span className="mr-2 font-extrabold" style={{ color: info.color }}>
-                  {current + 1}.
-                </span>
-                <RichText text={q.stem} />
-              </p>
-              <button
-                type="button"
-                onClick={() =>
-                  setFlags((prev) => {
-                    const next = [...prev];
-                    next[current] = !next[current];
-                    return next;
-                  })
-                }
-                aria-pressed={flags[current]}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-xl"
-                style={{ background: flags[current] ? "#FEF3C7" : "var(--soft)" }}
-                title="ทำเครื่องหมายไว้กลับมาดู"
+              <p className="text-sm font-semibold text-navy">{t.progress(current + 1, set.questions.length, answeredCount)}</p>
+            </div>
+            {secondsLeft !== null ? (
+              <span
+                className="rounded-full px-4 py-1.5 font-mono text-lg font-bold"
+                style={secondsLeft <= 300 ? { background: "#FEE2E2", color: "#B91C1C" } : { background: "var(--soft)", color: "var(--navy)" }}
+                role="timer"
+                aria-label={t.timeLeftAria(fmtTime(secondsLeft))}
               >
-                🚩
-              </button>
-            </div>
-            {q.table && <PrepTableView table={q.table} />}
-            {q.figure && <PrepFigure svg={q.figure} alt={q.figureAlt} />}
-
-            {q.kind === "choice" ? (
-              <div className="mt-4 flex flex-col gap-2.5">
-                {q.options.map((opt, i) => {
-                  const chosen = responses[current] === i;
-                  return (
-                    <button
-                      key={i}
-                      type="button"
-                      onClick={() => setResponse(chosen ? null : i)}
-                      aria-pressed={chosen}
-                      className="flex min-h-14 items-center gap-3 rounded-2xl border-2 px-4 py-2 text-left text-base transition"
-                      style={chosen ? { borderColor: info.color, background: info.tint } : { borderColor: "rgba(30,39,97,0.12)", background: "white" }}
-                    >
-                      <span
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-bold"
-                        style={chosen ? { background: info.color, color: "white" } : { background: "var(--soft)", color: "var(--navy)" }}
-                      >
-                        {info.labels[i]}
-                      </span>
-                      <span className="text-navy">
-                        <RichText text={opt} />
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
+                ⏱ {fmtTime(secondsLeft)}
+              </span>
             ) : (
-              <label className="mt-4 flex items-center gap-3">
-                <span className="font-semibold text-navy">ตอบ:</span>
-                <input
-                  type="text"
-                  inputMode="decimal"
-                  value={typeof responses[current] === "string" ? (responses[current] as string) : ""}
-                  onChange={(e) => setResponse(e.target.value)}
-                  placeholder="พิมพ์ตัวเลข เช่น 36, 2.5 หรือ 3/4"
-                  className="min-h-14 w-full max-w-xs rounded-2xl border-2 border-navy/15 px-4 text-lg text-navy focus:border-purple focus:outline-none"
-                />
-                {q.unit && <span className="text-navy">{q.unit}</span>}
-              </label>
+              <span className="rounded-full bg-soft px-4 py-1.5 text-sm font-bold text-muted">{t.untimed(fmtTime(elapsed))}</span>
             )}
-          </section>
-        </div>
-      </main>
+          </div>
+        </header>
 
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-navy/10 bg-white/95 backdrop-blur" aria-label="กระดาษคำตอบ">
-        <div className="mx-auto max-w-5xl px-4 py-2">
-          <div className="flex gap-1.5 overflow-x-auto pb-2">
-            {set.questions.map((_, i) => {
-              const done = responses[i] !== null && responses[i] !== "";
-              return (
+        <main className="mx-auto max-w-5xl px-4 pt-4">
+          <div className={passage ? "grid gap-4 lg:grid-cols-2" : ""}>
+            {passage && (
+              <section className="rounded-3xl bg-white p-5 shadow-sm lg:sticky lg:top-20 lg:max-h-[70vh] lg:overflow-y-auto">
+                {passage.title && (
+                  <h3 className="mb-2 font-extrabold text-navy">
+                    <RichText text={passage.title} />
+                  </h3>
+                )}
+                <p className="leading-relaxed text-navy">
+                  <RichText text={passage.text} />
+                </p>
+              </section>
+            )}
+
+            <section className="rounded-3xl bg-white p-5 shadow-sm sm:p-6" aria-live="polite">
+              <div className="flex items-start justify-between gap-3">
+                <p className="text-lg font-semibold leading-relaxed text-navy">
+                  <span className="mr-2 font-extrabold" style={{ color: info.color }}>
+                    {current + 1}.
+                  </span>
+                  <RichText text={q.stem} />
+                </p>
                 <button
-                  key={i}
                   type="button"
-                  onClick={() => setCurrent(i)}
-                  aria-label={`ข้อ ${i + 1}${done ? " ตอบแล้ว" : ""}${flags[i] ? " ทำเครื่องหมายไว้" : ""}`}
-                  aria-current={i === current}
-                  className="relative h-10 min-w-10 shrink-0 rounded-xl text-sm font-bold"
-                  style={
-                    i === current
-                      ? { background: "var(--navy)", color: "white" }
-                      : done
-                        ? { background: info.tint, color: info.color }
-                        : { background: "var(--soft)", color: "var(--muted)" }
+                  onClick={() =>
+                    setFlags((prev) => {
+                      const next = [...prev];
+                      next[current] = !next[current];
+                      return next;
+                    })
                   }
+                  aria-pressed={flags[current]}
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-xl"
+                  style={{ background: flags[current] ? "#FEF3C7" : "var(--soft)" }}
+                  title={t.flagTitle}
                 >
-                  {i + 1}
-                  {flags[i] && <span className="absolute -right-0.5 -top-1 text-[10px]">🚩</span>}
+                  🚩
                 </button>
-              );
-            })}
-          </div>
-          <div className="flex gap-2">
-            <button type="button" disabled={current === 0} onClick={() => setCurrent((c) => c - 1)} className="min-h-12 flex-1 rounded-2xl bg-soft font-bold text-navy disabled:opacity-40">
-              ◀ ก่อนหน้า
-            </button>
-            {current < set.questions.length - 1 ? (
-              <button type="button" onClick={() => setCurrent((c) => c + 1)} className="min-h-12 flex-1 rounded-2xl font-bold text-white" style={{ background: info.color }}>
-                ถัดไป ▶
-              </button>
-            ) : (
-              <button type="button" onClick={() => setConfirmSubmit(true)} className="min-h-12 flex-1 rounded-2xl bg-[#16A34A] font-bold text-white">
-                ส่งคำตอบ ✓
-              </button>
-            )}
-            {current < set.questions.length - 1 && (
-              <button type="button" onClick={() => setConfirmSubmit(true)} className="min-h-12 rounded-2xl border-2 border-[#16A34A] px-4 font-bold text-[#16A34A]">
-                ส่ง
-              </button>
-            )}
-          </div>
-        </div>
-      </nav>
+              </div>
+              {q.table && <PrepTableView table={q.table} />}
+              {q.figure && <PrepFigure svg={q.figure} alt={q.figureAlt} />}
 
-      {confirmSubmit && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-navy/40 p-4" role="dialog" aria-modal="true" aria-label="ยืนยันการส่งคำตอบ">
-          <div className="w-full max-w-sm rounded-3xl bg-white p-6 text-center shadow-xl">
-            <p className="text-lg font-extrabold text-navy">ส่งคำตอบเลยไหม?</p>
-            <p className="mt-1 text-muted">
-              ตอบแล้ว {answeredCount} จาก {set.questions.length} ข้อ
-              {answeredCount < set.questions.length && ` · ยังไม่ได้ตอบ ${set.questions.length - answeredCount} ข้อ`}
-            </p>
-            <div className="mt-5 flex gap-2">
-              <button type="button" onClick={() => setConfirmSubmit(false)} className="min-h-12 flex-1 rounded-2xl bg-soft font-bold text-navy">
-                กลับไปทำต่อ
+              {q.kind === "choice" ? (
+                <div className="mt-4 flex flex-col gap-2.5">
+                  {q.options.map((opt, i) => {
+                    const chosen = responses[current] === i;
+                    return (
+                      <button
+                        key={i}
+                        type="button"
+                        onClick={() => setResponse(chosen ? null : i)}
+                        aria-pressed={chosen}
+                        className="flex min-h-14 items-center gap-3 rounded-2xl border-2 px-4 py-2 text-left text-base transition"
+                        style={chosen ? { borderColor: info.color, background: info.tint } : { borderColor: "rgba(30,39,97,0.12)", background: "white" }}
+                      >
+                        <span
+                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-bold"
+                          style={chosen ? { background: info.color, color: "white" } : { background: "var(--soft)", color: "var(--navy)" }}
+                        >
+                          {info.labels[i]}
+                        </span>
+                        <span className="text-navy">
+                          <RichText text={opt} />
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <label className="mt-4 flex items-center gap-3">
+                  <span className="font-semibold text-navy">{t.answerLabel}</span>
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    value={typeof responses[current] === "string" ? (responses[current] as string) : ""}
+                    onChange={(e) => setResponse(e.target.value)}
+                    placeholder={t.numberPlaceholder}
+                    className="min-h-14 w-full max-w-xs rounded-2xl border-2 border-navy/15 px-4 text-lg text-navy focus:border-purple focus:outline-none"
+                  />
+                  {q.unit && <span className="text-navy">{q.unit}</span>}
+                </label>
+              )}
+            </section>
+          </div>
+        </main>
+
+        <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-navy/10 bg-white/95 backdrop-blur" aria-label={t.answerSheetAria}>
+          <div className="mx-auto max-w-5xl px-4 py-2">
+            <div className="flex gap-1.5 overflow-x-auto pb-2">
+              {set.questions.map((_, i) => {
+                const done = responses[i] !== null && responses[i] !== "";
+                return (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => setCurrent(i)}
+                    aria-label={t.sheetItemAria(i + 1, done, flags[i])}
+                    aria-current={i === current}
+                    className="relative h-10 min-w-10 shrink-0 rounded-xl text-sm font-bold"
+                    style={
+                      i === current
+                        ? { background: "var(--navy)", color: "white" }
+                        : done
+                          ? { background: info.tint, color: info.color }
+                          : { background: "var(--soft)", color: "var(--muted)" }
+                    }
+                  >
+                    {i + 1}
+                    {flags[i] && <span className="absolute -right-0.5 -top-1 text-[10px]">🚩</span>}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="flex gap-2">
+              <button type="button" disabled={current === 0} onClick={() => setCurrent((c) => c - 1)} className="min-h-12 flex-1 rounded-2xl bg-soft font-bold text-navy disabled:opacity-40">
+                {t.prev}
               </button>
-              <button type="button" onClick={submit} className="min-h-12 flex-1 rounded-2xl bg-[#16A34A] font-bold text-white">
-                ส่งเลย
-              </button>
+              {current < set.questions.length - 1 ? (
+                <button type="button" onClick={() => setCurrent((c) => c + 1)} className="min-h-12 flex-1 rounded-2xl font-bold text-white" style={{ background: info.color }}>
+                  {t.next}
+                </button>
+              ) : (
+                <button type="button" onClick={() => setConfirmSubmit(true)} className="min-h-12 flex-1 rounded-2xl bg-[#16A34A] font-bold text-white">
+                  {t.submitFull}
+                </button>
+              )}
+              {current < set.questions.length - 1 && (
+                <button type="button" onClick={() => setConfirmSubmit(true)} className="min-h-12 rounded-2xl border-2 border-[#16A34A] px-4 font-bold text-[#16A34A]">
+                  {t.submitShort}
+                </button>
+              )}
             </div>
           </div>
-        </div>
-      )}
-    </div>
+        </nav>
+
+        {confirmSubmit && (
+          <div className="fixed inset-0 z-40 flex items-center justify-center bg-navy/40 p-4" role="dialog" aria-modal="true" aria-label={t.confirmAria}>
+            <div className="w-full max-w-sm rounded-3xl bg-white p-6 text-center shadow-xl">
+              <p className="text-lg font-extrabold text-navy">{t.confirmTitle}</p>
+              <p className="mt-1 text-muted">{t.confirmBody(answeredCount, set.questions.length)}</p>
+              <div className="mt-5 flex gap-2">
+                <button type="button" onClick={() => setConfirmSubmit(false)} className="min-h-12 flex-1 rounded-2xl bg-soft font-bold text-navy">
+                  {t.keepGoing}
+                </button>
+                <button type="button" onClick={submit} className="min-h-12 flex-1 rounded-2xl bg-[#16A34A] font-bold text-white">
+                  {t.submitNow}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </PrepLangContext>
   );
 }
 
 function Shell({ info, subject, title, children }: { info: NonNullable<ReturnType<typeof findSubject>>; subject: Subject; title: string; children: React.ReactNode }) {
+  const t = prepText(info.lang);
   return (
-    <div className="min-h-screen pb-12" style={{ background: `linear-gradient(to bottom, ${info.tint}, #FFF7E6)` }}>
-      <header className="mx-auto flex max-w-4xl items-center gap-3 px-4 py-5 sm:px-6">
-        <Link href={subjectHref(subject)} aria-label="กลับไปเลือกชุดข้อสอบ" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-xl shadow-sm">
-          ←
-        </Link>
-        <span className="text-3xl" aria-hidden>
-          {info.emoji}
-        </span>
-        <h1 className="text-xl font-extrabold text-navy">
-          {info.title.th} · {title}
-        </h1>
-      </header>
-      <main className="mx-auto max-w-4xl px-4 sm:px-6">{children}</main>
-    </div>
+    <PrepLangContext value={info.lang}>
+      <div lang={info.lang} className="min-h-screen pb-12" style={{ background: `linear-gradient(to bottom, ${info.tint}, #FFF7E6)` }}>
+        <header className="mx-auto flex max-w-4xl items-center gap-3 px-4 py-5 sm:px-6">
+          <Link href={subjectHref(subject)} aria-label={t.backToSetsAria} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-xl shadow-sm">
+            ←
+          </Link>
+          <span className="text-3xl" aria-hidden>
+            {info.emoji}
+          </span>
+          <h1 className="text-xl font-extrabold text-navy">
+            {t.subjectTitle(info)} · {title}
+          </h1>
+        </header>
+        <main className="mx-auto max-w-4xl px-4 sm:px-6">{children}</main>
+      </div>
+    </PrepLangContext>
   );
 }
 
+type Info = NonNullable<ReturnType<typeof findSubject>>;
+
 function ResultView({
+  t,
+  info,
   set,
   attempt,
   topics,
   timeUp,
   onRetry,
 }: {
+  t: PrepText;
+  info: Info;
   set: PrepSet;
   attempt: Attempt;
   topics: Record<string, PrepTopic>;
   timeUp: boolean;
   onRetry: () => void;
 }) {
-  const info = findSubject(set.subject)!;
   const pct = Math.round((attempt.score / attempt.total) * 100);
   const [filter, setFilter] = useState<"wrong" | "all">("wrong");
   const [open, setOpen] = useState<Record<number, boolean>>({});
@@ -451,61 +457,60 @@ function ResultView({
     [attempt.topics],
   );
 
-  const message =
-    pct >= 80 ? "เยี่ยมมาก! พร้อมสอบจริงแล้ว 🎉" : pct >= 60 ? "ดีมาก! ทบทวนหัวข้อที่พลาดอีกนิดนะ 💪" : pct >= 40 ? "มาถูกทางแล้ว ลองอ่านเฉลยแล้วทำชุดถัดไป 📘" : "ไม่เป็นไรนะ ทุกข้อที่ผิดคือสิ่งที่ได้เรียนรู้ ลองอ่านบทสรุปก่อน 🌱";
+  const message = t.message(pct);
 
   const shown = set.questions.map((q, i) => ({ q, i })).filter(({ q, i }) => filter === "all" || !isCorrect(q, attempt.responses[i] ?? null));
 
   return (
     <div className="flex flex-col gap-5">
       <section className="rounded-3xl bg-white p-6 text-center shadow-sm">
-        {timeUp && <p className="mb-2 rounded-full bg-[#FEF3C7] px-3 py-1 text-sm font-bold text-[#92400E]">หมดเวลาแล้ว ระบบส่งคำตอบให้อัตโนมัติ</p>}
+        {timeUp && <p className="mb-2 rounded-full bg-[#FEF3C7] px-3 py-1 text-sm font-bold text-[#92400E]">{t.timeUp}</p>}
         <p className="text-6xl font-extrabold" style={{ color: info.color }}>
           {attempt.score}
           <span className="text-2xl text-muted"> / {attempt.total}</span>
         </p>
-        <p className="mt-1 text-lg font-bold text-navy">{pct}% · ใช้เวลา {fmtTime(attempt.seconds)}</p>
+        <p className="mt-1 text-lg font-bold text-navy">{t.scoreLine(pct, fmtTime(attempt.seconds))}</p>
         <p className="mt-2 text-navy/80">{message}</p>
         <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:justify-center">
           <button type="button" onClick={onRetry} className="min-h-12 rounded-2xl bg-soft px-6 font-bold text-navy">
-            ↺ ทำชุดนี้อีกครั้ง
+            {t.retry}
           </button>
           {set.number < 100 && (
-            <Link href={setHref(set.subject, set.number + 1)} className="flex min-h-12 items-center justify-center rounded-2xl px-6 font-bold text-white" style={{ background: info.color }}>
-              ชุดถัดไป ▶
+            <Link href={setHref(info.id, set.number + 1)} className="flex min-h-12 items-center justify-center rounded-2xl px-6 font-bold text-white" style={{ background: info.color }}>
+              {t.nextSet}
             </Link>
           )}
         </div>
       </section>
 
       <section className="rounded-3xl bg-white p-5 shadow-sm">
-        <h3 className="mb-3 font-extrabold text-navy">คะแนนตามหัวข้อ</h3>
+        <h3 className="mb-3 font-extrabold text-navy">{t.byTopic}</h3>
         <ul className="flex flex-col gap-2">
-          {topicRows.map((t) => (
-            <li key={t.id} className="flex items-center gap-3">
-              <Link href={lessonHref(set.subject, t.id)} className="w-40 shrink-0 truncate text-sm font-semibold text-navy underline-offset-2 hover:underline sm:w-56">
-                {topics[t.id]?.title.th ?? t.id}
+          {topicRows.map((row) => (
+            <li key={row.id} className="flex items-center gap-3">
+              <Link href={lessonHref(info.id, row.id)} className="w-40 shrink-0 truncate text-sm font-semibold text-navy underline-offset-2 hover:underline sm:w-56">
+                {topics[row.id] ? t.topicTitle(topics[row.id].title) : row.id}
               </Link>
               <span className="h-3 flex-1 overflow-hidden rounded-full bg-soft">
-                <span className="block h-full rounded-full" style={{ width: `${t.pct}%`, background: t.pct >= 80 ? "#16A34A" : t.pct >= 50 ? "#D97706" : "#DC2626" }} />
+                <span className="block h-full rounded-full" style={{ width: `${row.pct}%`, background: row.pct >= 80 ? "#16A34A" : row.pct >= 50 ? "#D97706" : "#DC2626" }} />
               </span>
               <span className="w-12 text-right text-sm font-bold text-navy">
-                {t.c}/{t.n}
+                {row.c}/{row.n}
               </span>
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-xs text-muted">กดชื่อหัวข้อเพื่ออ่านบทสรุปเนื้อหา</p>
+        <p className="mt-3 text-xs text-muted">{t.byTopicHint}</p>
       </section>
 
       <section>
         <div className="mb-3 flex items-center justify-between gap-2">
-          <h3 className="font-extrabold text-navy">เฉลยวิธีทำ</h3>
+          <h3 className="font-extrabold text-navy">{t.solutions}</h3>
           <div className="flex gap-1 rounded-full bg-white p-1 shadow-sm">
             {(
               [
-                ["wrong", "เฉพาะข้อที่พลาด"],
-                ["all", "ทุกข้อ"],
+                ["wrong", t.filterWrong],
+                ["all", t.filterAll],
               ] as const
             ).map(([id, label]) => (
               <button
@@ -521,16 +526,18 @@ function ResultView({
             ))}
           </div>
         </div>
-        {shown.length === 0 && <p className="rounded-3xl bg-white p-6 text-center font-bold text-[#16A34A]">ถูกทุกข้อเลย! 🎉</p>}
+        {shown.length === 0 && <p className="rounded-3xl bg-white p-6 text-center font-bold text-[#16A34A]">{t.allCorrect}</p>}
         <ol className="flex flex-col gap-3">
           {shown.map(({ q, i }) => (
             <ReviewCard
               key={q.id}
+              t={t}
+              info={info}
               q={q}
               index={i}
               response={attempt.responses[i] ?? null}
               set={set}
-              topicTitle={topics[q.topic]?.title.th}
+              topicTitle={topics[q.topic] ? t.topicTitle(topics[q.topic].title) : undefined}
               open={open[i] ?? filter === "wrong"}
               onToggle={() => setOpen((o) => ({ ...o, [i]: !(o[i] ?? filter === "wrong") }))}
             />
@@ -542,6 +549,8 @@ function ResultView({
 }
 
 function ReviewCard({
+  t,
+  info,
   q,
   index,
   response,
@@ -550,6 +559,8 @@ function ReviewCard({
   open,
   onToggle,
 }: {
+  t: PrepText;
+  info: Info;
   q: PrepQuestion;
   index: number;
   response: Response;
@@ -558,12 +569,11 @@ function ReviewCard({
   open: boolean;
   onToggle: () => void;
 }) {
-  const info = findSubject(set.subject)!;
   const ok = isCorrect(q, response);
   const passage = q.passage ? set.passages?.find((p) => p.id === q.passage) : undefined;
   const yours =
     response === null || response === ""
-      ? "ไม่ได้ตอบ"
+      ? t.noAnswer
       : q.kind === "choice"
         ? `${info.labels[response as number]}`
         : String(response);
@@ -572,7 +582,7 @@ function ReviewCard({
   return (
     <li className="rounded-3xl bg-white p-5 shadow-sm">
       <div className="flex items-start gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-lg font-bold text-white" style={{ background: ok ? "#16A34A" : "#DC2626" }} aria-label={ok ? "ถูก" : "ผิด"}>
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-lg font-bold text-white" style={{ background: ok ? "#16A34A" : "#DC2626" }} aria-label={ok ? t.correctAria : t.wrongAria}>
           {ok ? "✓" : "✗"}
         </span>
         <div className="min-w-0 flex-1">
@@ -580,13 +590,13 @@ function ReviewCard({
             <span className="mr-1 font-extrabold">{index + 1}.</span>
             <RichText text={q.stem} />
           </p>
-          {topicTitle && <p className="mt-1 text-xs font-semibold text-muted">หัวข้อ: {topicTitle}</p>}
+          {topicTitle && <p className="mt-1 text-xs font-semibold text-muted">{t.topicLabel(topicTitle)}</p>}
         </div>
       </div>
 
       {passage && (
         <details className="mt-3 rounded-2xl bg-soft p-3 text-sm">
-          <summary className="cursor-pointer font-bold text-navy">ดูบทอ่าน</summary>
+          <summary className="cursor-pointer font-bold text-navy">{t.showPassage}</summary>
           <p className="mt-2 leading-relaxed text-navy">
             <RichText text={passage.text} />
           </p>
@@ -610,8 +620,8 @@ function ReviewCard({
                 <span className="flex-1 text-navy">
                   <RichText text={opt} />
                 </span>
-                {isAns && <span className="text-xs font-bold text-[#15803D]">คำตอบที่ถูก</span>}
-                {isMine && !isAns && <span className="text-xs font-bold text-[#B91C1C]">ที่เลือก</span>}
+                {isAns && <span className="text-xs font-bold text-[#15803D]">{t.correctOption}</span>}
+                {isMine && !isAns && <span className="text-xs font-bold text-[#B91C1C]">{t.chosenOption}</span>}
               </li>
             );
           })}
@@ -619,12 +629,12 @@ function ReviewCard({
       )}
       {q.kind === "number" && (
         <p className="mt-3 text-sm text-navy">
-          คำตอบของเรา: <strong>{yours}</strong> · คำตอบที่ถูก: <strong className="text-[#15803D]">{correct}</strong>
+          {t.yourAnswerLabel} <strong>{yours}</strong> · {t.correctAnswerLabel} <strong className="text-[#15803D]">{correct}</strong>
         </p>
       )}
 
       <button type="button" onClick={onToggle} aria-expanded={open} className="mt-3 min-h-10 rounded-full px-4 text-sm font-bold" style={{ background: info.tint, color: info.color }}>
-        {open ? "ซ่อนวิธีทำ ▲" : "ดูวิธีทำ ▼"}
+        {open ? t.hideSteps : t.showSteps}
       </button>
       {open && (
         <div className="mt-3 rounded-2xl border-l-4 bg-soft p-4" style={{ borderColor: info.color }}>
@@ -637,12 +647,12 @@ function ReviewCard({
           </ol>
           {q.trap && (
             <p className="mt-3 rounded-xl bg-[#FEF3C7] px-3 py-2 text-sm text-[#92400E]">
-              ⚠️ <strong>กับดักที่พบบ่อย:</strong> <RichText text={q.trap} />
+              ⚠️ <strong>{t.trapLabel}</strong> <RichText text={q.trap} />
             </p>
           )}
           {!ok && (
             <p className="mt-2 text-sm text-muted">
-              ตอบ {yours} · ที่ถูกคือ {correct}
+              {t.wrongSummary(yours, correct)}
             </p>
           )}
         </div>

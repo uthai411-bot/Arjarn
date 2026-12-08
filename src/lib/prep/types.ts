@@ -3,7 +3,8 @@
 // (about 12,000 questions in all would be far too big for one bundle).
 // scripts/verify-prep.mjs checks every file against these rules.
 
-export type Subject = "math" | "science" | "english";
+/** Regular (Thai-curriculum) track, then the English Program (EP) track. */
+export type Subject = "math" | "science" | "english" | "ep-math" | "ep-science" | "ep-english";
 
 /**
  * Inline text format used by stems, options, passages and solution steps:

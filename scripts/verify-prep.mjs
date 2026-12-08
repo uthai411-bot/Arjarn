@@ -29,7 +29,13 @@ export const SPEC = {
   math: { questions: 25, minutes: 60 },
   science: { questions: 50, minutes: 50 },
   english: { questions: 50, minutes: 50 },
+  // English Program (EP) track: same subjects, papers entirely in English.
+  "ep-math": { questions: 30, minutes: 60 },
+  "ep-science": { questions: 40, minutes: 50 },
+  "ep-english": { questions: 60, minutes: 75 },
 };
+/** "ep-math" → "math": the subject kind decides which content rules apply. */
+const kindOf = (subject) => subject.replace(/^ep-/, "");
 const levelOf = (n) => (n <= 20 ? 1 : n <= 80 ? 2 : 3);
 const pad = (n) => String(n).padStart(3, "0");
 
@@ -127,7 +133,7 @@ async function verifySubject(subject) {
       if (stems.has(key) && stems.get(key) !== q.id) errs.push(`${q.id}: same stem as ${stems.get(key)}`);
       stems.set(key, q.id);
       // Math near-duplicates: same topic and the same numbers in the stem = the same problem reworded.
-      if (subject === "math") {
+      if (kindOf(subject) === "math") {
         const nums = (q.stem.replace(/,(?=\d{3})/g, "").match(/\[\[[^\]]+\]\]|\d+(\.\d+)?/g) ?? []).sort();
         if (nums.length >= 3) {
           const nk = `#${q.topic}|${nums.join(" ")}`;
@@ -176,7 +182,7 @@ async function verifySubject(subject) {
       // Solutions and traps talk about the content, never the option letter, so answers can be
       // re-balanced across A–D without rewriting them.
       for (const t of [...(q.solution ?? []), q.trap ?? ""])
-        if (/^\s*(ตอบ|คำตอบ(คือ)?)\s*(ข้อ)?\s*[กขคงABCD][.)]?\s*$|(ตอบข้อ|ตัวเลือก(ที่)?|ข้อ)\s*[กขคง](?![\u0E00-\u0E7F])|\b[Oo]ption [A-D]\b/.test(t)) e.push(`${w}: solution/trap names an option letter (say the answer itself)`);
+        if (/^\s*(ตอบ|คำตอบ(คือ)?)\s*(ข้อ)?\s*[กขคงABCD][.)]?\s*$|(ตอบข้อ|ตัวเลือก(ที่)?|ข้อ)\s*[กขคง](?![\u0E00-\u0E7F])|\b[Oo]ption [A-D]\b|^\s*(Answer|The answer is|The correct answer is)\s*:?\s*\(?[A-D]\)?[.)]?\s*$|\b(choice|answer) [A-D]\b(?! [a-z])/i.test(t)) e.push(`${w}: solution/trap names an option letter (say the answer itself)`);
 
       if (q.kind === "choice") {
         if (q.options?.length !== 4) e.push(`${w}: needs 4 options`);
@@ -188,11 +194,11 @@ async function verifySubject(subject) {
         if (![0, 1, 2, 3].includes(q.answer)) e.push(`${w}: answer must be 0–3`);
         answers.push(q.answer);
       } else if (q.kind === "number") {
-        if (subject !== "math") e.push(`${w}: fill-in numbers are math only`);
+        if (kindOf(subject) !== "math") e.push(`${w}: fill-in numbers are math only`);
         if (parseValue(q.answer) === null) e.push(`${w}: answer "${q.answer}" is not a number`);
       } else e.push(`${w}: kind must be choice or number`);
 
-      if (subject === "math") {
+      if (kindOf(subject) === "math") {
         if (!q.check) e.push(`${w}: math needs a Python check`);
         else {
           // Text mode: when `value` isn't a single number (e.g. "ขาดทุน 5%", "07:44"), the check must
@@ -233,9 +239,20 @@ async function verifySubject(subject) {
       }
     }
     for (const id of passageIds) if (!usedPassages.has(id)) e.push(`${sid}: passage ${id} is not used`);
-    if (subject === "science") {
+    if (kindOf(subject) === "science") {
       const proc = (set.questions ?? []).filter((q) => q.process).length;
       if (proc < 12) e.push(`${sid}: ${proc} questions marked "process": true (need 12+)`);
+    }
+    if (subject === "ep-english") {
+      // Cloze passage + 2–3 reading passages; longer B1 texts.
+      const ps = set.passages ?? [];
+      if (ps.length < 3 || ps.length > 4) e.push(`${sid}: EP English needs 3–4 passages (cloze + reading)`);
+      for (const p of ps) {
+        const words = p.text.split(/\s+/).filter(Boolean).length;
+        if (words < 120 || words > 380) e.push(`${sid}: passage ${p.id} has ${words} words (aim 150–350)`);
+      }
+      const reading = (set.questions ?? []).filter((q) => q.passage).length;
+      if (reading < 20 || reading > 28) e.push(`${sid}: ${reading} passage questions (aim 10 cloze + 12–15 reading)`);
     }
     if (subject === "english") {
       const ps = set.passages ?? [];

@@ -14,11 +14,13 @@ import {
   setId,
 } from "@/lib/prep/subjects";
 import { type Attempt, bestScore, loadAttempts, topicTotals } from "@/lib/prep/progress";
+import { prepText } from "@/lib/prep/ui";
 
 type Tab = "sets" | "lessons";
 
 export default function SubjectHome({ subject }: { subject: Subject }) {
   const info = findSubject(subject)!;
+  const t = prepText(info.lang);
   const [tab, setTab] = useState<Tab>("sets");
   const [index, setIndex] = useState<PrepIndex | null>(null);
   const [topics, setTopics] = useState<PrepTopic[] | null>(null);
@@ -42,13 +44,14 @@ export default function SubjectHome({ subject }: { subject: Subject }) {
   }, [subject]);
 
   const totals = topicTotals(attempts, `${subject}-`);
+  const subtitle = t.homeSubtitle(info);
 
   return (
-    <div className="min-h-screen pb-12" style={{ background: `linear-gradient(to bottom, ${info.tint}, #FFF7E6)` }}>
+    <div lang={info.lang} className="min-h-screen pb-12" style={{ background: `linear-gradient(to bottom, ${info.tint}, #FFF7E6)` }}>
       <header className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-5 sm:px-6">
         <Link
           href={PREP_HREF}
-          aria-label="กลับไปเลือกวิชา"
+          aria-label={t.backToSubjectsAria}
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-xl shadow-sm"
         >
           ←
@@ -58,9 +61,10 @@ export default function SubjectHome({ subject }: { subject: Subject }) {
         </span>
         <div>
           <p className="text-xs font-bold uppercase tracking-wide" style={{ color: info.color }}>
-            ฝึกสอบเข้า ม.1 สาธิต · {info.title.en}
+            {t.homeKicker(info)}
           </p>
-          <h1 className="text-2xl font-extrabold leading-tight text-navy">{info.title.th}</h1>
+          <h1 className="text-2xl font-extrabold leading-tight text-navy">{t.subjectTitle(info)}</h1>
+          {subtitle && <p className="text-sm font-semibold text-muted">{subtitle}</p>}
         </div>
       </header>
 
@@ -68,8 +72,8 @@ export default function SubjectHome({ subject }: { subject: Subject }) {
         <div role="tablist" className="flex gap-2 rounded-full bg-white p-1.5 shadow-sm">
           {(
             [
-              ["sets", "📝 ชุดข้อสอบ"],
-              ["lessons", "📘 บทสรุปเนื้อหา"],
+              ["sets", t.tabSets],
+              ["lessons", t.tabLessons],
             ] as const
           ).map(([id, label]) => (
             <button
@@ -88,7 +92,7 @@ export default function SubjectHome({ subject }: { subject: Subject }) {
 
         {failed && (
           <p className="mt-6 rounded-2xl bg-white p-5 text-center font-semibold text-muted">
-            ยังไม่มีเนื้อหาของวิชานี้ หรือโหลดไม่สำเร็จ ลองใหม่อีกครั้งนะ
+            {t.notReady}
           </p>
         )}
 
@@ -97,15 +101,13 @@ export default function SubjectHome({ subject }: { subject: Subject }) {
             {([1, 2, 3] as const).map((level) => {
               const sets = index.sets.filter((s) => s.level === level);
               if (!sets.length) return null;
-              const label = LEVEL_LABEL[level];
+              const color = LEVEL_LABEL[level].color;
               return (
                 <section key={level}>
                   <h2 className="mb-2 flex items-center gap-2 text-lg font-extrabold text-navy">
-                    <span className="h-3 w-3 rounded-full" style={{ background: label.color }} />
-                    {label.th}
-                    <span className="text-sm font-semibold text-muted">
-                      · ชุดที่ {sets[0].number}–{sets[sets.length - 1].number}
-                    </span>
+                    <span className="h-3 w-3 rounded-full" style={{ background: color }} />
+                    {t.levelName(level)}
+                    <span className="text-sm font-semibold text-muted">{t.setRange(sets[0].number, sets[sets.length - 1].number)}</span>
                   </h2>
                   <ul className="grid grid-cols-4 gap-2 sm:grid-cols-6 md:grid-cols-8">
                     {sets.map((s) => {
@@ -116,7 +118,7 @@ export default function SubjectHome({ subject }: { subject: Subject }) {
                           <Link
                             href={setHref(subject, s.number)}
                             className="flex aspect-square flex-col items-center justify-center rounded-2xl bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
-                            aria-label={`ชุดที่ ${s.number}, ${s.questions} ข้อ, ${s.timeMinutes} นาที${pct !== null ? `, คะแนนดีที่สุด ${pct}%` : ""}`}
+                            aria-label={t.setTileAria(s.number, s.questions, s.timeMinutes, pct)}
                           >
                             <span className="text-lg font-extrabold text-navy">{s.number}</span>
                             {pct !== null ? (
@@ -127,7 +129,7 @@ export default function SubjectHome({ subject }: { subject: Subject }) {
                                 {pct}%
                               </span>
                             ) : (
-                              <span className="text-[11px] font-semibold text-muted">{s.questions} ข้อ</span>
+                              <span className="text-[11px] font-semibold text-muted">{t.questionsShort(s.questions)}</span>
                             )}
                           </Link>
                         </li>
@@ -143,32 +145,32 @@ export default function SubjectHome({ subject }: { subject: Subject }) {
         {tab === "lessons" && topics && (
           <div className="mt-6 flex flex-col gap-6">
             {([4, 5, 6] as const).map((grade) => {
-              const list = topics.filter((t) => t.grade === grade);
+              const list = topics.filter((tp) => tp.grade === grade);
               if (!list.length) return null;
               return (
                 <section key={grade}>
-                  <h2 className="mb-2 text-lg font-extrabold text-navy">เนื้อหา ป.{grade}</h2>
+                  <h2 className="mb-2 text-lg font-extrabold text-navy">{t.gradeHeading(grade)}</h2>
                   <ul className="grid gap-2 sm:grid-cols-2">
-                    {list.map((t) => {
-                      const tot = totals[t.id];
+                    {list.map((tp) => {
+                      const tot = totals[tp.id];
                       const pct = tot && tot[1] > 0 ? Math.round((tot[0] / tot[1]) * 100) : null;
                       return (
-                        <li key={t.id}>
+                        <li key={tp.id}>
                           <Link
-                            href={lessonHref(subject, t.id)}
+                            href={lessonHref(subject, tp.id)}
                             className="flex min-h-16 items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3 shadow-sm transition hover:shadow-md"
                           >
                             <span>
-                              <span className="block font-bold text-navy">{t.title.th}</span>
-                              <span className="block text-xs text-muted">{t.title.en}</span>
+                              <span className="block font-bold text-navy">{t.topicTitle(tp.title)}</span>
+                              {t.showAltTopicTitle && <span className="block text-xs text-muted">{tp.title.en}</span>}
                             </span>
                             {pct !== null && (
                               <span
                                 className="shrink-0 rounded-full px-2 py-0.5 text-xs font-bold text-white"
                                 style={{ background: pct >= 80 ? "#16A34A" : pct >= 50 ? "#D97706" : "#DC2626" }}
-                                title="ตอบถูกในหัวข้อนี้"
+                                title={t.topicScoreTitle}
                               >
-                                {pct < 50 ? "ควรทบทวน · " : ""}
+                                {pct < 50 ? t.needsReview : ""}
                                 {pct}%
                               </span>
                             )}

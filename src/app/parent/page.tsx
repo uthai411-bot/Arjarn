@@ -12,6 +12,7 @@ import { t } from "@/lib/i18n";
 import PinGate from "@/components/parent/PinGate";
 import ChildDashboardCard from "@/components/parent/ChildDashboardCard";
 import ScreenTimeSettingsCard from "@/components/parent/ScreenTimeSettingsCard";
+import PrepResultsCard from "@/components/parent/PrepResultsCard";
 
 export default function ParentPage() {
   const [unlocked, setUnlocked] = useState(false);
@@ -168,12 +169,14 @@ export default function ParentPage() {
               {t("perChild", language)}
             </h2>
             {profiles.map((profile) => (
-              <ChildDashboardCard
-                key={profile.id}
-                profile={profile}
-                language={language}
-                onResetProgress={handleResetProgress}
-              />
+              <div key={profile.id} className="flex flex-col gap-2">
+                <ChildDashboardCard
+                  profile={profile}
+                  language={language}
+                  onResetProgress={handleResetProgress}
+                />
+                <PrepResultsCard profileId={profile.id} name={profile.name} language={language} />
+              </div>
             ))}
           </section>
         )}

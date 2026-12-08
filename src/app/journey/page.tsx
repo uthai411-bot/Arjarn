@@ -95,6 +95,29 @@ export default function JourneyPage() {
           </p>
         </div>
 
+        {/* Satit M.1 entrance practice: for children in Grade 4–6 (about age 9–12). */}
+        {profile.age >= 9 && profile.age <= 12 && (
+          <Link
+            href="/prep"
+            className="mb-8 flex w-full items-center gap-4 rounded-3xl bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+          >
+            <span className="text-4xl" aria-hidden>
+              📝
+            </span>
+            <span className="flex-1">
+              <span className="block font-extrabold text-navy">
+                {lang === "th" ? "ฝึกสอบเข้า ม.1 โรงเรียนสาธิต" : "Satit M.1 entrance practice"}
+              </span>
+              <span className="block text-sm text-muted">
+                {lang === "th" ? "คณิต วิทย์ อังกฤษ · บทสรุป + ข้อสอบพร้อมเฉลย" : "Math, science, English · lessons + papers with solutions"}
+              </span>
+            </span>
+            <span className="text-xl text-purple" aria-hidden>
+              ▶
+            </span>
+          </Link>
+        )}
+
         <div className="flex w-full flex-col gap-8">
           {segments.map((segment) => (
             <section key={segment.tierKey} className="flex w-full flex-col gap-4">

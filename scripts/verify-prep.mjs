@@ -1,0 +1,296 @@
+// Checks every Satit-prep file in public/prep/<subject>/ and rebuilds index.json.
+//
+//   npm run verify:prep                 all subjects
+//   npm run verify:prep -- math         one subject
+//   npm run verify:prep -- math 7 8     only these set numbers (index.json is not rewritten)
+//
+// What it checks (any failure exits non-zero):
+// - topics.json: unique ids, grade 4–6, at least 3 points and 1 worked example per topic.
+// - each set: right id/number/level/time/question count for its subject; unique question ids;
+//   every topic and passage reference exists; 4 distinct non-empty options; a valid answer;
+//   a worked solution of at least 2 steps; tables are rectangular; figures are plain SVG.
+// - answer balance per set: each choice letter is the answer for 10–40% of choice questions,
+//   and never 4 or more times in a row.
+// - math: every question has `check` (Python) and `value`; Python's result equals `value`;
+//   `value` is a number in the correct option and is not the leading number of any other option.
+//   Number (fill-in) questions: Python's result equals the answer.
+// - no two questions in a subject share the same stem (copy-paste guard).
+// - blind review: if content-review/prep/<set>.json exists (answers from a solver that never saw
+//   the key), every answer must agree; disagreements are listed for a human to settle.
+import { readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { loadPyodide } from "pyodide";
+
+const ROOT = new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+const PREP = join(ROOT, "public", "prep");
+const REVIEW = join(ROOT, "content-review", "prep");
+
+export const SPEC = {
+  math: { questions: 25, minutes: 60 },
+  science: { questions: 50, minutes: 50 },
+  english: { questions: 50, minutes: 50 },
+};
+const levelOf = (n) => (n <= 20 ? 1 : n <= 80 ? 2 : 3);
+const pad = (n) => String(n).padStart(3, "0");
+
+const args = process.argv.slice(2);
+const subjects = args[0] && SPEC[args[0]] ? [args[0]] : Object.keys(SPEC);
+const only = args.slice(1).map(Number).filter((n) => n >= 1 && n <= 100);
+
+let py = null;
+async function python() {
+  if (!py) {
+    py = await loadPyodide();
+    py.runPython("from fractions import Fraction\nimport math");
+  }
+  return py;
+}
+
+/** Numbers that appear in a rich-text string ([[a/b]], "2 3/4", 1,200, 2.5, -3). */
+function numbersIn(text) {
+  const out = [];
+  const s = text.replace(/\[\[(-?\d+) (\d+)\/(\d+)\]\]/g, (_, w, a, b) => ` ${Number(w) + Number(a) / Number(b)} `)
+    .replace(/\[\[(-?[\d.]+)\/([\d.]+)\]\]/g, (_, a, b) => ` ${Number(a) / Number(b)} `);
+  for (const m of s.matchAll(/-?\d{1,3}(?:,\d{3})+(?:\.\d+)?|-?\d+(?:\.\d+)?(?:\/\d+(?:\.\d+)?)?/g)) {
+    const raw = m[0].replace(/,/g, "");
+    if (raw.includes("/")) {
+      const [a, b] = raw.split("/").map(Number);
+      if (b) out.push(a / b);
+    } else out.push(Number(raw));
+  }
+  return out;
+}
+
+function parseValue(v) {
+  const nums = numbersIn(String(v));
+  return nums.length === 1 ? nums[0] : null;
+}
+
+const close = (a, b) => Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(a), Math.abs(b));
+const norm = (s) => String(s).replace(/\s+/g, " ").trim().toLowerCase();
+
+function checkSvg(svg, where, errs) {
+  if (!/^\s*<svg[\s>]/.test(svg)) errs.push(`${where}: figure must start with <svg`);
+  if (!/viewBox=/.test(svg)) errs.push(`${where}: figure needs a viewBox`);
+  if (/<script|on\w+\s*=|javascript:|href\s*=\s*["']https?:/i.test(svg)) errs.push(`${where}: figure has script or external links`);
+}
+
+function checkRich(text, where, errs) {
+  if (typeof text !== "string" || !text.trim()) errs.push(`${where}: empty text`);
+  else if ((text.match(/\*\*/g) ?? []).length % 2) errs.push(`${where}: unbalanced **`);
+  else if (/\[\[(?!-?\d+ \d+\/\d+\]\]|-?[\w.]+\/[\w.]+\]\])/.test(text)) errs.push(`${where}: bad [[fraction]]`);
+}
+
+async function verifySubject(subject) {
+  const dir = join(PREP, subject);
+  const errs = [];
+  const warns = [];
+  const topicsPath = join(dir, "topics.json");
+  if (!existsSync(topicsPath)) {
+    console.log(`${subject}: no topics.json yet`);
+    return { errs: [`${subject}: missing topics.json`], sets: 0, questions: 0 };
+  }
+  const topics = JSON.parse(readFileSync(topicsPath, "utf8"));
+  const topicIds = new Set();
+  for (const t of topics) {
+    const w = `${subject}/topics/${t.id}`;
+    if (!/^[a-z0-9-]+$/.test(t.id ?? "")) errs.push(`${w}: bad id`);
+    if (topicIds.has(t.id)) errs.push(`${w}: duplicate id`);
+    topicIds.add(t.id);
+    if (t.subject !== subject) errs.push(`${w}: subject mismatch`);
+    if (![4, 5, 6].includes(t.grade)) errs.push(`${w}: grade must be 4–6`);
+    if (!t.title?.th || !t.title?.en) errs.push(`${w}: needs th and en title`);
+    if (!(t.points?.length >= 3)) errs.push(`${w}: needs 3+ points`);
+    if (!(t.examples?.length >= 1)) errs.push(`${w}: needs a worked example`);
+    for (const [i, ex] of (t.examples ?? []).entries()) {
+      checkRich(ex.question, `${w}/example${i + 1}`, errs);
+      if (!(ex.steps?.length >= 1)) errs.push(`${w}/example${i + 1}: needs steps`);
+    }
+    for (const [i, p] of (t.points ?? []).entries()) checkRich(p, `${w}/point${i + 1}`, errs);
+  }
+
+  const files = readdirSync(dir).filter((f) => /^set-\d{3}\.json$/.test(f)).sort();
+  const index = [];
+  const stems = new Map();
+  let questions = 0;
+  const topicUse = {};
+
+  for (const file of files) {
+    const n = Number(file.slice(4, 7));
+    const set = JSON.parse(readFileSync(join(dir, file), "utf8"));
+    const sid = `${subject}-${pad(n)}`;
+    const spec = SPEC[subject];
+    index.push({ number: n, level: set.level, questions: set.questions?.length ?? 0, timeMinutes: set.timeMinutes });
+    // Stems from every set count toward the duplicate check, even when only some sets are checked.
+    for (const q of set.questions ?? []) {
+      const key = norm(q.stem) + (q.passage ? `|${q.passage}` : "") + (q.table ? JSON.stringify(q.table) : "");
+      if (stems.has(key) && stems.get(key) !== q.id) errs.push(`${q.id}: same stem as ${stems.get(key)}`);
+      stems.set(key, q.id);
+    }
+    if (only.length && !only.includes(n)) continue;
+
+    const e = [];
+    if (set.id !== sid) e.push(`${file}: id should be ${sid}`);
+    if (set.subject !== subject) e.push(`${file}: subject should be ${subject}`);
+    if (set.number !== n) e.push(`${file}: number should be ${n}`);
+    if (set.level !== levelOf(n)) e.push(`${file}: level should be ${levelOf(n)} for set ${n}`);
+    if (set.timeMinutes !== spec.minutes) e.push(`${file}: timeMinutes should be ${spec.minutes}`);
+    if (set.questions?.length !== spec.questions) e.push(`${file}: needs ${spec.questions} questions, has ${set.questions?.length}`);
+
+    const passageIds = new Set((set.passages ?? []).map((p) => p.id));
+    const usedPassages = new Set();
+    for (const p of set.passages ?? []) checkRich(p.text, `${sid}/passage ${p.id}`, e);
+    const ids = new Set();
+    const answers = [];
+
+    for (const [i, q] of (set.questions ?? []).entries()) {
+      const qid = `${sid}-${String(i + 1).padStart(2, "0")}`;
+      const w = q.id ?? qid;
+      if (q.id !== qid) e.push(`${w}: id should be ${qid}`);
+      if (ids.has(q.id)) e.push(`${w}: duplicate id`);
+      ids.add(q.id);
+      if (!topicIds.has(q.topic)) e.push(`${w}: unknown topic "${q.topic}"`);
+      topicUse[q.topic] = (topicUse[q.topic] ?? 0) + 1;
+      if (![1, 2, 3].includes(q.difficulty)) e.push(`${w}: difficulty 1–3`);
+      checkRich(q.stem, `${w}/stem`, e);
+      if (q.passage) {
+        if (!passageIds.has(q.passage)) e.push(`${w}: unknown passage ${q.passage}`);
+        usedPassages.add(q.passage);
+      }
+      if (q.table) {
+        const width = q.table.header?.length ?? 0;
+        if (!width || !q.table.rows?.length || q.table.rows.some((r) => r.length !== width)) e.push(`${w}: table rows must match header`);
+      }
+      if (q.figure) checkSvg(q.figure, w, e);
+      if (!(q.solution?.length >= 2)) e.push(`${w}: solution needs 2+ steps`);
+      for (const [j, s] of (q.solution ?? []).entries()) checkRich(s, `${w}/solution${j + 1}`, e);
+      // Solutions and traps talk about the content, never the option letter, so answers can be
+      // re-balanced across A–D without rewriting them.
+      for (const t of [...(q.solution ?? []), q.trap ?? ""])
+        if (/^\s*(ตอบ|คำตอบ(คือ)?)\s*(ข้อ)?\s*[กขคงABCD][.)]?\s*$|(ตอบข้อ|ตัวเลือก(ที่)?|ข้อ)\s*[กขคง](?![\u0E00-\u0E7F])|\b[Oo]ption [A-D]\b/.test(t)) e.push(`${w}: solution/trap names an option letter (say the answer itself)`);
+
+      if (q.kind === "choice") {
+        if (q.options?.length !== 4) e.push(`${w}: needs 4 options`);
+        else {
+          q.options.forEach((o, j) => checkRich(o, `${w}/option${j + 1}`, e));
+          if (new Set(q.options.map(norm)).size !== 4) e.push(`${w}: options must differ`);
+          if (q.options.some((o) => /ถูกทุกข้อ|ผิดทุกข้อ|all of the above|none of the above/i.test(o))) e.push(`${w}: no "all/none of the above"`);
+        }
+        if (![0, 1, 2, 3].includes(q.answer)) e.push(`${w}: answer must be 0–3`);
+        answers.push(q.answer);
+      } else if (q.kind === "number") {
+        if (subject !== "math") e.push(`${w}: fill-in numbers are math only`);
+        if (parseValue(q.answer) === null) e.push(`${w}: answer "${q.answer}" is not a number`);
+      } else e.push(`${w}: kind must be choice or number`);
+
+      if (subject === "math") {
+        if (!q.check) e.push(`${w}: math needs a Python check`);
+        else {
+          // Text mode: when `value` isn't a single number (e.g. "ขาดทุน 5%", "07:44"), the check must
+          // produce exactly that text, the correct option must contain it, and no other option may.
+          const textMode = q.kind === "choice" && typeof q.value === "string" && parseValue(q.value) === null;
+          let got = null;
+          try {
+            if (textMode) {
+              const r = String((await python()).runPython(`str(${q.check})`));
+              if (r.trim() !== q.value.trim()) e.push(`${w}: Python gives "${r}", value says "${q.value}"`);
+              const opts = q.options ?? [];
+              if (opts[q.answer] && !opts[q.answer].includes(q.value)) e.push(`${w}: value "${q.value}" is not in the correct option`);
+              opts.forEach((o, j) => {
+                if (j !== q.answer && o.includes(q.value)) e.push(`${w}: option ${j + 1} also contains "${q.value}"`);
+              });
+            } else got = Number((await python()).runPython(`float(${q.check})`));
+          } catch (err) {
+            e.push(`${w}: check failed to run: ${String(err.message ?? err).split("\n").slice(-2).join(" ")}`);
+          }
+          if (got !== null && !textMode) {
+            if (q.kind === "number") {
+              const want = parseValue(q.answer);
+              if (want !== null && !close(got, want)) e.push(`${w}: Python gives ${got}, answer says ${q.answer}`);
+            } else {
+              const v = parseValue(q.value ?? "");
+              if (v === null) e.push(`${w}: choice question needs a numeric value`);
+              else {
+                if (!close(got, v)) e.push(`${w}: Python gives ${got}, value says ${q.value}`);
+                const opts = q.options ?? [];
+                if (opts[q.answer] && !numbersIn(opts[q.answer]).some((x) => close(x, v))) e.push(`${w}: value ${q.value} is not in the correct option`);
+                opts.forEach((o, j) => {
+                  if (j !== q.answer && numbersIn(o).length && close(numbersIn(o)[0], v)) e.push(`${w}: option ${j + 1} also leads with ${q.value}`);
+                });
+              }
+            }
+          }
+        }
+      }
+    }
+    for (const id of passageIds) if (!usedPassages.has(id)) e.push(`${sid}: passage ${id} is not used`);
+    if (subject === "science") {
+      const proc = (set.questions ?? []).filter((q) => q.process).length;
+      if (proc < 12) e.push(`${sid}: ${proc} questions marked "process": true (need 12+)`);
+    }
+    if (subject === "english") {
+      const ps = set.passages ?? [];
+      if (ps.length < 2 || ps.length > 3) e.push(`${sid}: English needs 2–3 reading passages`);
+      for (const p of ps) {
+        const words = p.text.split(/\s+/).filter(Boolean).length;
+        if (words < 100 || words > 280) e.push(`${sid}: passage ${p.id} has ${words} words (aim 120–250)`);
+      }
+      const reading = (set.questions ?? []).filter((q) => q.passage).length;
+      if (reading < 10 || reading > 14) e.push(`${sid}: ${reading} reading questions (aim 12)`);
+    }
+
+    // Answer balance.
+    const choice = answers.filter((a) => [0, 1, 2, 3].includes(a));
+    if (choice.length >= 8) {
+      for (let k = 0; k < 4; k++) {
+        const share = choice.filter((a) => a === k).length / choice.length;
+        if (share < 0.1 || share > 0.4) e.push(`${sid}: answer ${"ABCD"[k]} is ${Math.round(share * 100)}% of answers (keep 10–40%)`);
+      }
+      let run = 1;
+      for (let k = 1; k < choice.length; k++) {
+        run = choice[k] === choice[k - 1] ? run + 1 : 1;
+        if (run >= 4) {
+          e.push(`${sid}: same answer 4+ times in a row (around question ${k + 1})`);
+          break;
+        }
+      }
+    }
+
+    // Blind review.
+    const reviewPath = join(REVIEW, `${sid}.json`);
+    if (existsSync(reviewPath)) {
+      const review = JSON.parse(readFileSync(reviewPath, "utf8"));
+      (set.questions ?? []).forEach((q, i) => {
+        const theirs = review.answers?.[i];
+        if (theirs === undefined || theirs === null) return;
+        const same = q.kind === "choice" ? theirs === q.answer : close(parseValue(String(theirs)) ?? NaN, parseValue(q.answer) ?? NaN);
+        if (!same) e.push(`${q.id}: blind solver answered ${q.kind === "choice" ? "ABCD"[theirs] : theirs}, key says ${q.kind === "choice" ? "ABCD"[q.answer] : q.answer}${review.notes?.[i] ? ` (${review.notes[i]})` : ""}`);
+      });
+    } else warns.push(sid);
+
+    questions += set.questions?.length ?? 0;
+    console.log(`${e.length ? "FAIL" : "ok  "} ${sid}  level ${set.level}  ${set.questions?.length ?? 0} questions${existsSync(reviewPath) ? "  reviewed" : ""}`);
+    errs.push(...e);
+  }
+
+  const unusedTopics = [...topicIds].filter((t) => !topicUse[t]);
+  if (!only.length && files.length >= 10 && unusedTopics.length) errs.push(`${subject}: topics never asked: ${unusedTopics.join(", ")}`);
+  if (!only.length) writeFileSync(join(dir, "index.json"), JSON.stringify({ subject, sets: index }, null, 1) + "\n");
+  if (warns.length) console.log(`${subject}: ${warns.length} set(s) not blind-reviewed yet`);
+  return { errs, sets: only.length ? only.length : files.length, questions };
+}
+
+let failed = false;
+const summary = [];
+for (const s of subjects) {
+  const { errs, sets, questions } = await verifySubject(s);
+  if (errs.length) {
+    failed = true;
+    console.log(`\n${s}: ${errs.length} problem(s)`);
+    for (const e of errs.slice(0, 80)) console.log(`  - ${e}`);
+    if (errs.length > 80) console.log(`  … and ${errs.length - 80} more`);
+  }
+  summary.push(`${s} ${sets} sets / ${questions} questions`);
+}
+if (failed) process.exit(1);
+console.log(`All prep content verified (${summary.join("; ")}).`);

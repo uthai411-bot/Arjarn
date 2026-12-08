@@ -9,6 +9,7 @@ import { DATA_ISLAND, DataLevelData } from "./dataLevels";
 import type { CodeLevelData } from "./codeLevels";
 import type { PuzzleLevelData } from "./puzzleLevels";
 import type { LogicLevelData } from "./logicLevels";
+import type { TextRobotLevelData } from "./textRobot";
 
 export interface ShelfIsland {
   kind: "shelf";
@@ -58,7 +59,24 @@ export interface LogicIsland {
   levels: LogicLevelData[];
 }
 
-export type Island = RobotIsland | ShelfIsland | DataIsland | CodeIsland | PuzzleIsland | LogicIsland;
+/** Type Python-style code to drive the robot on the island boards. Grade 6 (the bridge to G7). */
+export interface TextRobotIsland {
+  kind: "textrobot";
+  id: string;
+  title: Line;
+  skill: Line;
+  emoji: string;
+  levels: TextRobotLevelData[];
+}
+
+export type Island =
+  | RobotIsland
+  | ShelfIsland
+  | DataIsland
+  | CodeIsland
+  | PuzzleIsland
+  | LogicIsland
+  | TextRobotIsland;
 
 export const LIST_SHELF_ISLAND: ShelfIsland = {
   kind: "shelf",

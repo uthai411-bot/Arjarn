@@ -3,16 +3,15 @@
 // Code level: write Python (or SQL / HTML), run it, and pass the tests.
 // Code runs in a Pyodide Web Worker (src/lib/game/python/pyRunner.ts).
 
-import { KeyboardEvent, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { CodeLevelData, isCodeOptimal, testLabel } from "@/lib/game/codeLevels";
 import type { HarnessPayload, HarnessResult } from "@/lib/game/python/harness";
 import { runHarness, warmPython } from "@/lib/game/python/pyRunner";
 import type { Line } from "@/lib/game/robotLevels";
 import { unlockAudio } from "@/lib/game/sfx";
-import { GameHeader, IntroOverlay, LevelShellProps, SpeechBubble, WinOverlay, starsFor, useGameVoice } from "./GameChrome";
+import { CodeEditor } from "./CodeEditor";
+import { GameHeader, HintsPanel, IntroOverlay, LevelShellProps, SpeechBubble, WinOverlay, starsFor, useGameVoice } from "./GameChrome";
 import { CodeBox, LearnOverlay } from "./LearnCard";
-
-const INDENT = "    ";
 
 type Output =
   | { kind: "none" }
@@ -34,80 +33,6 @@ function payloadFor(entry: CodeLevelData, code: string, runOnly?: { stdin?: stri
 
 function langLabel(mode: CodeLevelData["mode"]): string {
   return mode === "python" ? "Python" : mode === "sql" ? "SQL" : "HTML";
-}
-
-/** Plain-text editor with line numbers, Tab = 4 spaces, Enter keeps (and after ":" adds) indentation. */
-function CodeEditor({
-  value,
-  onChange,
-  mode,
-  errorLine,
-}: {
-  value: string;
-  onChange: (v: string) => void;
-  mode: CodeLevelData["mode"];
-  errorLine: number | null;
-}) {
-  const ref = useRef<HTMLTextAreaElement>(null);
-  const gutter = useRef<HTMLDivElement>(null);
-  const lineCount = Math.max(value.split("\n").length, 8);
-
-  const replaceSelection = (text: string, el: HTMLTextAreaElement, cursorOffset = text.length) => {
-    const { selectionStart: s, selectionEnd: e } = el;
-    const next = value.slice(0, s) + text + value.slice(e);
-    onChange(next);
-    requestAnimationFrame(() => {
-      el.selectionStart = el.selectionEnd = s + cursorOffset;
-    });
-  };
-
-  const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    const el = e.currentTarget;
-    if (e.key === "Tab" && !e.shiftKey) {
-      e.preventDefault();
-      replaceSelection(INDENT, el);
-    } else if (e.key === "Enter" && mode === "python") {
-      e.preventDefault();
-      const before = value.slice(0, el.selectionStart);
-      const line = before.slice(before.lastIndexOf("\n") + 1);
-      let indent = line.match(/^\s*/)?.[0] ?? "";
-      if (line.trimEnd().endsWith(":")) indent += INDENT;
-      replaceSelection("\n" + indent, el);
-    }
-  };
-
-  return (
-    <div className="flex overflow-hidden rounded-2xl bg-[#1E2761] shadow-inner">
-      <div
-        ref={gutter}
-        aria-hidden
-        className="select-none overflow-hidden bg-[#161D4A] py-3 pl-3 pr-2 text-right font-mono text-[13px] leading-6 text-[#7C86C2]"
-      >
-        {Array.from({ length: lineCount }, (_, i) => (
-          <div key={i} className={errorLine === i + 1 ? "rounded bg-[#E11D48] px-1 text-white" : ""}>
-            {i + 1}
-          </div>
-        ))}
-      </div>
-      <textarea
-        ref={ref}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        onKeyDown={onKeyDown}
-        onScroll={(e) => {
-          if (gutter.current) gutter.current.scrollTop = e.currentTarget.scrollTop;
-        }}
-        aria-label={`${langLabel(mode)} code editor`}
-        spellCheck={false}
-        autoCapitalize="off"
-        autoComplete="off"
-        autoCorrect="off"
-        wrap="off"
-        rows={lineCount}
-        className="min-h-[220px] w-full resize-y bg-transparent px-3 py-3 font-mono text-[13px] leading-6 text-[#E8ECFF] caret-[#FFD166] outline-none"
-      />
-    </div>
-  );
 }
 
 function ResultTable({ columns, rows }: { columns: string[]; rows: (string | number | null)[][] }) {
@@ -372,7 +297,13 @@ export default function CodeLevel({
             </div>
           )}
 
-          <CodeEditor value={code} onChange={setCode} mode={entry.mode} errorLine={errorLine} />
+          <CodeEditor
+            value={code}
+            onChange={setCode}
+            ariaLabel={`${langLabel(entry.mode)} code editor`}
+            autoIndent={entry.mode === "python"}
+            errorLine={errorLine}
+          />
 
           <div className="flex flex-wrap gap-2">
             {entry.mode !== "html" && (
@@ -428,31 +359,7 @@ export default function CodeLevel({
             </ul>
           </div>
 
-          <div className="rounded-3xl bg-white p-4 shadow-sm">
-            <button
-              type="button"
-              onClick={showHint}
-              disabled={busy || hintsShown >= entry.hints.length}
-              className="k-btn k-yellow w-full px-4 py-1.5 text-sm font-extrabold disabled:opacity-50"
-            >
-              💡 Hint {Math.min(hintsShown + 1, entry.hints.length)}/{entry.hints.length} · คำใบ้
-            </button>
-            {hintsShown > 0 && (
-              <ol className="mt-3 space-y-2">
-                {entry.hints.slice(0, hintsShown).map((h, i) => (
-                  <li key={i} className="rounded-xl bg-[#FFF8E1] px-3 py-2 text-xs">
-                    <p className="whitespace-pre-wrap font-bold text-navy">{h.en}</p>
-                    <p className="whitespace-pre-wrap text-muted">{h.th}</p>
-                  </li>
-                ))}
-              </ol>
-            )}
-            {hintsShown === 2 && (
-              <p className="mt-2 text-[11px] text-muted">
-                The last hint shows the answer (costs a star). · คำใบ้สุดท้ายเฉลยเลย (เสียดาว 1 ดวง)
-              </p>
-            )}
-          </div>
+          <HintsPanel hints={entry.hints} shown={hintsShown} disabled={busy} onShow={showHint} />
         </section>
       </main>
 

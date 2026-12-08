@@ -47,15 +47,25 @@ export type ShelfPhase =
       values: number[];
       /** Fewest neighbour swaps = number of inversions; proven by the verifier. */
       optimalSwaps: number;
+      /**
+       * Grade 5: passes of bubble sort (left to right, swapping wrong-way neighbours) that
+       * swap anything. Proven by the verifier, which also checks the prompt mentions it.
+       */
+      bubblePasses?: number;
       prompt: Line;
     }
   | {
       kind: "search";
-      /** Strictly ascending; hidden until peeked. */
+      /** Strictly ascending (unless `unsorted`); hidden until peeked. */
       values: number[];
       target: number;
-      /** Worst case of always peeking in the middle; proven by the verifier. */
+      /**
+       * Worst case of always peeking in the middle; proven by the verifier. For an
+       * `unsorted` shelf it is the number of boxes (a linear search may need them all).
+       */
       peekLimit: number;
+      /** Grade 5 linear search: the boxes are in no order, so a peek only says "not it". */
+      unsorted?: boolean;
       prompt: Line;
     };
 
@@ -90,6 +100,23 @@ export function countInversions(values: number[]): number {
   let n = 0;
   for (let i = 0; i < values.length; i++) for (let j = i + 1; j < values.length; j++) if (values[i] > values[j]) n++;
   return n;
+}
+
+/** Bubble-sort passes (left to right) that make at least one swap. */
+export function bubblePassCount(values: number[]): number {
+  const v = [...values];
+  let passes = 0;
+  for (;;) {
+    let swapped = false;
+    for (let i = 0; i + 1 < v.length; i++) {
+      if (v[i] > v[i + 1]) {
+        [v[i], v[i + 1]] = [v[i + 1], v[i]];
+        swapped = true;
+      }
+    }
+    if (!swapped) return passes;
+    passes++;
+  }
 }
 
 /** Index of the first neighbour pair that is the wrong way round, or -1 when sorted. */

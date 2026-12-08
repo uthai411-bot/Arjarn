@@ -174,6 +174,10 @@ function answerFor(phase: ShelfPhase, ps: PhaseState): Line {
       th: `สลับเลข ${values[i]} กับเลข ${values[i + 1]}`,
     };
   }
+  if (phase.kind === "search" && ps.kind === "search" && phase.unsorted) {
+    const next = phase.values.findIndex((_, i) => !ps.peeked.includes(i)) + 1;
+    return { en: `Peek at box number ${next}, the next one from the left.`, th: `แอบดูกล่องหมายเลข ${next} กล่องถัดไปจากทางซ้าย` };
+  }
   if (phase.kind === "search" && ps.kind === "search") {
     if (ps.outOfPeeks) return { en: "Press Try again, then peek at the middle box.", th: "กดลองใหม่ แล้วแอบดูกล่องตรงกลาง" };
     const mid = middleIndex(ps.lo, ps.hi) + 1;
@@ -349,6 +353,13 @@ export default function ShelfLevel({
           th: `เจอเลข ${v} แล้ว! แอบดูไป ${peeked.length} ครั้ง`,
         },
       );
+      return;
+    }
+    if (phase.unsorted) {
+      // Linear search: no order, so a peek rules out only that box.
+      sfx("turn");
+      setPs({ ...ps, peeked });
+      say({ en: `${v} is not ${target}. Keep looking!`, th: `${v} ไม่ใช่ ${target} หาต่อไปนะ!` });
       return;
     }
     const lo = v < target ? i + 1 : ps.lo;

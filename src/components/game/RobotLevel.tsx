@@ -6,11 +6,15 @@ import {
   BlockKind,
   Cond,
   Dir,
-  InnerBlock,
+  IfBlock,
+  LogicOp,
+  LoopBlock,
   PrimitiveBlock,
   RobotLevel as Board,
+  Test,
   countBlocks,
   countEdits,
+  hasBody,
   runProgram,
 } from "@/lib/game/robotEngine";
 import type { IslandLevel, Line } from "@/lib/game/robotLevels";
@@ -53,6 +57,22 @@ const PRIMS = ["forward", "left", "right"] as const;
 const VAR_KINDS: BlockKind[] = ["set", "change", "forwardX"];
 
 type Status = "idle" | "running" | "won" | "bump" | "incomplete";
+/** How many events of a never-ending until loop are animated before giving up. */
+const STUCK_EVENTS = 40;
+const LOOP_KINDS: BlockKind[] = ["repeat", "until", "repeatN"];
+const isLoopKind = (k: BlockKind) => LOOP_KINDS.includes(k);
+
+/** Grade 5 failure lines (Grade 4 levels never produce these). */
+const G5_COPY = {
+  stuck: {
+    en: "My loop never ended! Check the until condition.",
+    th: "ลูปของฉันไม่จบเลย! ลองตรวจเงื่อนไขของ 'ทำซ้ำจนกว่า' ดูนะ",
+  },
+  offGoal: {
+    en: "I got the coins, but I must stop on the flag!",
+    th: "ฉันเก็บเหรียญครบแล้ว แต่ต้องหยุดบนธงด้วยนะ!",
+  },
+} satisfies Record<string, Line>;
 type MapState = "pending" | "ok" | "fail";
 
 /** `btn` is the Kenney UI button skin (see globals.css). */
@@ -61,6 +81,8 @@ const BLOCK_STYLE: Record<BlockKind, { btn: string; label: string; th: string }>
   left: { btn: "k-orange", label: "Turn Left", th: "เลี้ยวซ้าย" },
   right: { btn: "k-violet", label: "Turn Right", th: "เลี้ยวขวา" },
   repeat: { btn: "k-yellow", label: "Repeat", th: "ทำซ้ำ" },
+  until: { btn: "k-orange", label: "Repeat until", th: "ทำซ้ำจนกว่า" },
+  repeatN: { btn: "k-yellow", label: "Repeat n", th: "ทำซ้ำ n ครั้ง" },
   if: { btn: "k-green", label: "If", th: "ถ้า" },
   set: { btn: "k-purple", label: "Set x", th: "ตั้งค่า x" },
   change: { btn: "k-purple", label: "x + 1", th: "เพิ่ม/ลด x" },
@@ -81,6 +103,8 @@ const ICON: Record<BlockKind, () => React.JSX.Element> = {
   left: IconLeft,
   right: IconRight,
   repeat: IconRepeat,
+  until: IconRepeat,
+  repeatN: IconRepeat,
   if: IconIf,
   set: IconBackpack,
   change: IconBackpack,
@@ -92,6 +116,7 @@ const COND_LABEL: Record<Cond, { icon: string; en: string; th: string }> = {
   blocked: { icon: "🪨", en: "rock or edge ahead", th: "ข้างหน้ามีหินหรือขอบ" },
   red: { icon: "🌺", en: "on a red flower", th: "อยู่บนดอกแดง" },
   blue: { icon: "💠", en: "on a blue flower", th: "อยู่บนดอกฟ้า" },
+  goal: { icon: "🏁", en: "on the flag", th: "อยู่บนธง" },
 };
 
 let nextId = 0;
@@ -102,8 +127,8 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function withFreshIds(program: Block[]): Block[] {
   return program.map((b) => {
-    if (b.type === "repeat") return { ...b, id: newId(), body: withFreshIds(b.body) as InnerBlock[] };
     if (b.type === "if") return { ...b, id: newId(), body: b.body.map((c) => ({ ...c, id: newId() })) };
+    if (hasBody(b)) return { ...b, id: newId(), body: withFreshIds(b.body) } as Block;
     return { ...b, id: newId() };
   });
 }
@@ -113,8 +138,8 @@ function mapBlocks(program: Block[], fn: (b: Block) => Block | null): Block[] {
   for (const b of program) {
     const next = fn(b);
     if (!next) continue;
-    if (next.type === "repeat") out.push({ ...next, body: mapBlocks(next.body, fn) as InnerBlock[] });
-    else if (next.type === "if") out.push({ ...next, body: mapBlocks(next.body, fn) as PrimitiveBlock[] });
+    if (next.type === "if") out.push({ ...next, body: mapBlocks(next.body, fn) as PrimitiveBlock[] });
+    else if (hasBody(next)) out.push({ ...next, body: mapBlocks(next.body, fn) } as Block);
     else out.push(next);
   }
   return out;
@@ -123,7 +148,7 @@ function mapBlocks(program: Block[], fn: (b: Block) => Block | null): Block[] {
 function findBlock(program: Block[], id: string): Block | null {
   for (const b of program) {
     if (b.id === id) return b;
-    if (b.type === "repeat" || b.type === "if") {
+    if (hasBody(b)) {
       const inner = findBlock(b.body, id);
       if (inner) return inner;
     }
@@ -131,21 +156,54 @@ function findBlock(program: Block[], id: string): Block | null {
   return null;
 }
 
-type Container = "root" | "fn" | "repeat" | "if";
-
-/** Which blocks may go inside a container. My Block can't use itself. */
-function allowedIn(kind: BlockKind, container: Container, inMyBlock: boolean): boolean {
-  if (kind === "call" && inMyBlock) return false;
-  if (container === "root" || container === "fn") return true;
-  if (container === "repeat") return kind !== "repeat";
-  return (PRIMS as readonly string[]).includes(kind);
+/** The container block that directly holds `id` (null at the top of a program). */
+function findParent(program: Block[], id: string): Block | null {
+  for (const b of program) {
+    if (!hasBody(b)) continue;
+    if ((b.body as Block[]).some((c) => c.id === id)) return b;
+    const inner = findParent(b.body, id);
+    if (inner) return inner;
+  }
+  return null;
 }
 
-function makeBlock(kind: BlockKind, conds: Cond[]): Block {
+/** How many loops enclose (and include) block `id`: 0 at the top level. */
+function loopDepthAt(program: Block[], id: string, depth = 0): number | null {
+  for (const b of program) {
+    const here = depth + (isLoopKind(b.type) ? 1 : 0);
+    if (b.id === id) return here;
+    if (hasBody(b)) {
+      const inner = loopDepthAt(b.body, id, here);
+      if (inner !== null) return inner;
+    }
+  }
+  return null;
+}
+
+type Container = "root" | "fn" | "repeat" | "until" | "repeatN" | "if";
+
+/**
+ * Which blocks may go inside a container. My Block can't use itself; "Repeat n" only lives
+ * in My Block; a loop may hold a loop only while the level's nesting limit allows it
+ * (`depth` = loops around the spot, `maxDepth` = the level's limit; Grade 4 uses 1).
+ */
+function allowedIn(kind: BlockKind, container: Container, inMyBlock: boolean, depth: number, maxDepth: number): boolean {
+  if (kind === "call" && inMyBlock) return false;
+  if (kind === "repeatN" && !inMyBlock) return false;
+  if (container === "if") return (PRIMS as readonly string[]).includes(kind);
+  if (isLoopKind(kind)) return depth < maxDepth;
+  return true;
+}
+
+function makeBlock(kind: BlockKind, conds: Cond[], withInput: boolean): Block {
   const id = newId();
   switch (kind) {
     case "repeat":
       return { id, type: "repeat", count: 2, body: [] };
+    case "until":
+      return { id, type: "until", cond: conds[0] ?? "blocked", body: [] };
+    case "repeatN":
+      return { id, type: "repeatN", body: [] };
     case "if":
       return { id, type: "if", cond: conds[0] ?? "blocked", body: [] };
     case "set":
@@ -155,10 +213,20 @@ function makeBlock(kind: BlockKind, conds: Cond[]): Block {
     case "forwardX":
       return { id, type: "forwardX" };
     case "call":
-      return { id, type: "call" };
+      return withInput ? { id, type: "call", arg: 2 } : { id, type: "call" };
     default:
       return { id, type: kind };
   }
+}
+
+/** Short text of a test, e.g. "NOT rock ahead AND on a red flower". */
+function testText(t: Test, lang: "en" | "th"): string {
+  const part = (c: Cond, not?: boolean) =>
+    `${not ? (lang === "en" ? "NOT " : "ไม่ ") : ""}${COND_LABEL[c][lang]}`;
+  const first = part(t.cond, t.not);
+  if (!t.op || !t.cond2) return first;
+  const op = lang === "en" ? t.op.toUpperCase() : t.op === "and" ? "และ" : "หรือ";
+  return `${first} ${op} ${part(t.cond2, t.not2)}`;
 }
 
 // ─── component ──────────────────────────────────────────────────────────────
@@ -184,6 +252,11 @@ export default function RobotLevel({
   const conds: Cond[] = entry.conds ?? ["blocked", "red", "blue"];
   const usesVariable = palette.some((k) => VAR_KINDS.includes(k));
   const hasMyBlock = palette.includes("call");
+  /** Grade 5 Input Block Island: calls carry a number, used by "Repeat n" in My Block. */
+  const withInput = palette.includes("repeatN");
+  const nest = entry.nest ?? 1;
+  const nestInMyBlock = entry.nestInMyBlock ?? nest;
+  const logic = entry.logic ?? [];
   const initialProgram = () => (debugMode && entry.buggy ? withFreshIds(entry.buggy) : []);
 
   const voice = useGameVoice(entry.intro);
@@ -216,8 +289,12 @@ export default function RobotLevel({
   const running = status === "running";
   const targetBlock = target === "root" || target === "fn" ? null : (findBlock(program, target) ?? findBlock(myBlock, target));
   const container: Container =
-    targetBlock?.type === "repeat" ? "repeat" : targetBlock?.type === "if" ? "if" : target === "fn" ? "fn" : "root";
+    targetBlock && hasBody(targetBlock) ? targetBlock.type : target === "fn" ? "fn" : "root";
   const inMyBlock = target === "fn" || (targetBlock !== null && findBlock(myBlock, target) !== null);
+  /** Loops around the spot where new blocks go. */
+  const targetDepth = targetBlock ? (loopDepthAt(inMyBlock ? myBlock : program, target) ?? 0) : 0;
+  const canAdd = (kind: BlockKind) =>
+    allowedIn(kind, container, inMyBlock, targetDepth, inMyBlock ? nestInMyBlock : nest);
   const usedFullHint = hintsShown >= entry.hints.length;
 
   const resetBoard = (index = boardIndex) => {
@@ -252,19 +329,17 @@ export default function RobotLevel({
 
   // ── building (build mode) ──
   const addBlock = (kind: BlockKind) => {
-    if (running || atLimit || !allowedIn(kind, container, inMyBlock)) return;
+    if (running || atLimit || !canAdd(kind)) return;
     editStarted();
     sfx("tap");
-    const block = makeBlock(kind, conds);
+    const block = makeBlock(kind, conds, withInput);
     const putInside = (p: Block[]) =>
-      mapBlocks(p, (b) =>
-        b.id === target && (b.type === "repeat" || b.type === "if") ? ({ ...b, body: [...b.body, block] } as Block) : b,
-      );
+      mapBlocks(p, (b) => (b.id === target && hasBody(b) ? ({ ...b, body: [...b.body, block] } as Block) : b));
     if (target === "root") setProgram((p) => [...p, block]);
     else if (target === "fn") setMyBlock((p) => [...p, block]);
     else if (inMyBlock) setMyBlock(putInside);
     else setProgram(putInside);
-    if (kind === "repeat" || kind === "if") setTarget(block.id);
+    if (hasBody(block)) setTarget(block.id);
   };
 
   const removeBlock = (id: string) => {
@@ -291,6 +366,11 @@ export default function RobotLevel({
   const flipDelta = (id: string) => update(id, (b) => (b.type === "change" ? { ...b, delta: b.delta === 1 ? -1 : 1 } : b));
   const cycleCond = (id: string) =>
     update(id, (b) => (b.type === "if" ? { ...b, cond: conds[(conds.indexOf(b.cond) + 1) % conds.length] } : b));
+  /** Grade 5: edit an If / Repeat-until test (condition, NOT, AND / OR, second condition). */
+  const editTest = (id: string, change: (t: Test) => Test) =>
+    update(id, (b) => (b.type === "if" || b.type === "until" ? ({ ...b, ...change(b) } as Block) : b));
+  const changeArg = (id: string, delta: number) =>
+    update(id, (b) => (b.type === "call" ? { ...b, arg: Math.min(9, Math.max(1, (b.arg ?? 1) + delta)) } : b));
   /** Bug Island: tap a move to cycle Forward → Left → Right. */
   const cycleMove = (id: string) =>
     update(id, (b) =>
@@ -327,7 +407,8 @@ export default function RobotLevel({
     setCheckResult(null);
 
     const result = runProgram(b, program, myBlock);
-    for (const ev of result.events) {
+    const events = result.failure === "stuck" ? result.events.slice(0, STUCK_EVENTS) : result.events;
+    for (const ev of events) {
       setActiveBlockId(ev.blockId);
       setCheckResult(ev.kind === "check" ? (ev.result ?? null) : null);
       setVarX(ev.varX);
@@ -376,7 +457,11 @@ export default function RobotLevel({
             ? SHARED_COPY.bump
             : result.failure === "too_many_blocks"
               ? (island.tooMany ?? SHARED_COPY.tooMany)
-              : SHARED_COPY.incomplete;
+              : result.failure === "stuck"
+                ? G5_COPY.stuck
+                : result.failure === "off_goal"
+                  ? G5_COPY.offGoal
+                  : SHARED_COPY.incomplete;
         const line: Line =
           boards.length > 1 ? { en: `Map ${i + 1}: ${copy.en}`, th: `แผนที่ ${i + 1}: ${copy.th}` } : copy;
         setStatus(result.failure === "bump" ? "bump" : result.failure === "too_many_blocks" ? "idle" : "incomplete");
@@ -444,6 +529,26 @@ export default function RobotLevel({
               en: `Without My Block it can't fit in ${level.blockLimit} blocks · You used: ${used}`,
               th: `ถ้าไม่ใช้บล็อกของฉันจะใส่ไม่พอใน ${level.blockLimit} บล็อก เธอใช้ ${used}`,
             };
+      case "nested":
+        return {
+          en: `Without a loop inside a loop it can't fit in ${level.blockLimit} blocks · You used: ${used}`,
+          th: `ถ้าไม่ใช้ลูปซ้อนลูปจะใส่ไม่พอใน ${level.blockLimit} บล็อก เธอใช้ ${used}`,
+        };
+      case "until":
+        return {
+          en: `One program, ${boards.length} maps of different lengths · Blocks: ${used} (best ${entry.optimalBlocks})`,
+          th: `โปรแกรมเดียว ผ่าน ${boards.length} แผนที่ที่ยาวไม่เท่ากัน ใช้ ${used} บล็อก (ดีที่สุด ${entry.optimalBlocks})`,
+        };
+      case "input":
+        return {
+          en: `Without an input number it can't fit in ${level.blockLimit} blocks · You used: ${used}`,
+          th: `ถ้าบล็อกของฉันไม่รับตัวเลข จะใส่ไม่พอใน ${level.blockLimit} บล็อก เธอใช้ ${used}`,
+        };
+      case "logic":
+        return {
+          en: `With one simple check it can't fit in ${level.blockLimit} blocks · You used: ${used}`,
+          th: `ถ้าเช็กเงื่อนไขเดียวแบบธรรมดา จะใส่ไม่พอใน ${level.blockLimit} บล็อก เธอใช้ ${used}`,
+        };
       default:
         return {
           en: `Fewest possible: ${entry.optimalBlocks} blocks · You used: ${used}`,
@@ -458,7 +563,7 @@ export default function RobotLevel({
     : used > entry.optimalBlocks
       ? { en: `it can be done with ${entry.optimalBlocks} blocks.`, th: `ทำได้ด้วย ${entry.optimalBlocks} บล็อกนะ` }
       : { en: "try it without the last hint for 3 stars.", th: "ลองไม่ใช้คำใบ้สุดท้ายเพื่อรับ 3 ดาว" };
-  const introDetail: Line = debugMode
+  const baseDetail: Line = debugMode
     ? {
         en: `Find and fix ${entry.bugs} bug${entry.bugs === 1 ? "" : "s"}.`,
         th: `หาและแก้บั๊ก ${entry.bugs} ตัว`,
@@ -474,6 +579,9 @@ export default function RobotLevel({
           th: `มีบล็อก ${level.blockLimit} อัน และ ${boards.length} แผนที่`,
         }
       : { en: `You have ${level.blockLimit} blocks.`, th: `มีบล็อก ${level.blockLimit} อัน` };
+  const introDetail: Line = boards.some((b) => b.goal)
+    ? { en: `${baseDetail.en} Stop on the flag 🏁.`, th: `${baseDetail.th} และต้องหยุดบนธง 🏁` }
+    : baseDetail;
 
   // ── rendering ──
   const boardW = board.cols * CELL + PAD * 2;
@@ -483,7 +591,7 @@ export default function RobotLevel({
   const renderBlocks = (blocks: Block[]): React.ReactNode =>
     blocks.map((b) => {
       const active = activeBlockId === b.id;
-      if (b.type === "repeat" || b.type === "if") {
+      if (hasBody(b)) {
         const isTarget = target === b.id;
         const ring = active && checkResult !== null
           ? checkResult
@@ -515,6 +623,28 @@ export default function RobotLevel({
                     incLabel="More times"
                   />
                   <span>times</span>
+                </>
+              ) : b.type === "repeatN" ? (
+                <>
+                  <IconRepeat />
+                  <span>Repeat</span>
+                  <span className="rounded-lg bg-white px-2 text-lg text-[#6B3FA0]">n</span>
+                  <span>times</span>
+                  <span className="text-xs font-semibold opacity-80">· ทำซ้ำ n ครั้ง</span>
+                </>
+              ) : b.type === "until" || logic.length > 0 ? (
+                <>
+                  {b.type === "until" ? <IconRepeat /> : <IconIf />}
+                  <span>{b.type === "until" ? "Repeat until" : "If"}</span>
+                  <TestEditor
+                    test={b}
+                    conds={conds}
+                    logic={logic}
+                    onChange={(change) => editTest(b.id, change)}
+                  />
+                  {active && checkResult !== null && (
+                    <span className="rounded-full bg-white px-2 text-sm">{checkResult ? "✓ yes" : "✗ no"}</span>
+                  )}
                 </>
               ) : (
                 <>
@@ -573,6 +703,7 @@ export default function RobotLevel({
           onRemove={() => removeBlock(b.id)}
           onSetValue={(d) => changeSetValue(b.id, d)}
           onFlip={() => flipDelta(b.id)}
+          onArg={(d) => changeArg(b.id, d)}
         />
       );
     });
@@ -694,6 +825,14 @@ export default function RobotLevel({
                 {(board.pads ?? []).map((p) => (
                   <FlowerPad key={`${p.x},${p.y}`} x={p.x} y={p.y} color={p.color} />
                 ))}
+                {board.goal && (
+                  <g transform={`translate(${board.goal.x * CELL + CELL / 2} ${board.goal.y * CELL + CELL / 2})`} aria-label="Flag">
+                    <circle r="30" fill="#FFFFFF" opacity="0.45" />
+                    <text textAnchor="middle" dominantBaseline="central" fontSize="40" y="-4">
+                      🏁
+                    </text>
+                  </g>
+                )}
                 {entry.wallStyle === "rock" && board.walls.map((w) => <Rock key={`${w.x},${w.y}`} x={w.x} y={w.y} />)}
 
                 {trail.map((key, i) => {
@@ -829,9 +968,11 @@ export default function RobotLevel({
               <>
                 <div className="mt-3 flex items-center justify-between text-xs font-bold text-muted">
                   <span>
-                    {container === "repeat"
+                    {container === "repeat" || container === "repeatN"
                       ? "Adding inside Repeat · กำลังใส่ในบล็อกทำซ้ำ"
-                      : container === "if"
+                      : container === "until"
+                        ? "Adding inside Repeat until · กำลังใส่ในบล็อกทำซ้ำจนกว่า"
+                        : container === "if"
                         ? "Adding inside If · กำลังใส่ในบล็อกถ้า"
                         : container === "fn"
                           ? "Adding to My Block · กำลังใส่ในบล็อกของฉัน"
@@ -841,9 +982,7 @@ export default function RobotLevel({
                     <button
                       type="button"
                       onClick={() => {
-                        const parent = [...program, ...myBlock].find(
-                          (b) => b.type === "repeat" && b.body.some((c) => c.id === target),
-                        );
+                        const parent = findParent(program, target) ?? findParent(myBlock, target);
                         const topOfMyBlock = myBlock.some((b) => b.id === target);
                         setTarget(parent ? parent.id : topOfMyBlock ? "fn" : "root");
                       }}
@@ -856,7 +995,7 @@ export default function RobotLevel({
                 <div className="mt-2 grid grid-cols-2 gap-2">
                   {palette.map((kind) => {
                     const Icon = ICON[kind];
-                    const disabled = running || atLimit || !allowedIn(kind, container, inMyBlock);
+                    const disabled = running || atLimit || !canAdd(kind);
                     return (
                       <button
                         key={kind}
@@ -986,6 +1125,88 @@ function Stepper({
   );
 }
 
+/**
+ * Grade 5 condition editor for If / Repeat-until: tap a condition to change it, and (when
+ * the level offers them) tap NOT to flip it or AND / OR to join a second condition.
+ */
+function TestEditor({
+  test,
+  conds,
+  logic,
+  onChange,
+}: {
+  test: Test;
+  conds: Cond[];
+  logic: Array<"not" | LogicOp>;
+  onChange: (change: (t: Test) => Test) => void;
+}) {
+  const ops = logic.filter((k): k is LogicOp => k === "and" || k === "or");
+  const canNot = logic.includes("not");
+  const next = (c: Cond) => conds[(conds.indexOf(c) + 1) % conds.length];
+  const stop = (fn: () => void) => (e: React.MouseEvent) => {
+    e.stopPropagation();
+    fn();
+  };
+  const pill = "rounded-lg bg-white px-2 py-0.5 text-left text-sm leading-tight text-[#14783F]";
+  const notPill = (on: boolean) =>
+    `rounded-lg px-2 py-0.5 text-sm font-extrabold ${on ? "bg-[#E0457B] text-white" : "bg-white/40 text-white"}`;
+  const condButton = (c: Cond, which: 1 | 2) => (
+    <button
+      type="button"
+      aria-label={`Condition: ${COND_LABEL[c].en}. Tap to change.`}
+      onClick={stop(() =>
+        onChange((t) => (which === 1 ? { ...t, cond: next(t.cond) } : { ...t, cond2: next(t.cond2 ?? conds[0]) })),
+      )}
+      className={pill}
+    >
+      {COND_LABEL[c].icon} {COND_LABEL[c].en}
+      <span className="block text-[11px] font-semibold opacity-80">{COND_LABEL[c].th}</span>
+    </button>
+  );
+  const notButton = (on: boolean, which: 1 | 2) =>
+    canNot && (
+      <button
+        type="button"
+        aria-label={on ? "NOT is on. Tap to remove." : "Tap to add NOT"}
+        onClick={stop(() => onChange((t) => (which === 1 ? { ...t, not: !t.not } : { ...t, not2: !t.not2 })))}
+        className={notPill(on)}
+      >
+        NOT · ไม่
+      </button>
+    );
+  const cycleOp = () =>
+    onChange((t) => {
+      const order: Array<LogicOp | undefined> = [undefined, ...ops];
+      const op = order[(order.indexOf(t.op) + 1) % order.length];
+      if (!op) return { cond: t.cond, not: t.not };
+      const cond2 = t.cond2 ?? conds.find((c) => c !== t.cond) ?? conds[0];
+      return { ...t, op, cond2 };
+    });
+  return (
+    <span className="flex flex-wrap items-center gap-1">
+      {notButton(Boolean(test.not), 1)}
+      {condButton(test.cond, 1)}
+      {ops.length > 0 && (
+        <button
+          type="button"
+          aria-label={test.op ? `Joined with ${test.op.toUpperCase()}. Tap to change.` : "Tap to join a second condition"}
+          onClick={stop(cycleOp)}
+          className="rounded-lg bg-[#1E2761] px-2 py-0.5 text-sm font-extrabold text-white"
+        >
+          {test.op === "and" ? "AND · และ" : test.op === "or" ? "OR · หรือ" : "+ and/or"}
+        </button>
+      )}
+      {test.op && test.cond2 && (
+        <>
+          {notButton(Boolean(test.not2), 2)}
+          {condButton(test.cond2, 2)}
+        </>
+      )}
+      <span className="sr-only">{testText(test, "en")}</span>
+    </span>
+  );
+}
+
 function Chip({
   block,
   active,
@@ -994,14 +1215,16 @@ function Chip({
   onRemove,
   onSetValue,
   onFlip,
+  onArg,
 }: {
-  block: Exclude<Block, { type: "repeat" } | { type: "if" }>;
+  block: Exclude<Block, IfBlock | LoopBlock>;
   active: boolean;
   debugMode: boolean;
   onCycle: () => void;
   onRemove: () => void;
   onSetValue: (delta: number) => void;
   onFlip: () => void;
+  onArg: (delta: number) => void;
 }) {
   const style = BLOCK_STYLE[block.type];
   const Icon = ICON[block.type];
@@ -1026,6 +1249,18 @@ function Chip({
       >
         x {block.delta > 0 ? "+ 1" : "− 1"} ⇅
       </button>
+    ) : block.type === "call" && block.arg !== undefined ? (
+      <span className="flex items-center gap-1 text-sm font-extrabold">
+        My Block n =
+        <Stepper
+          label="input"
+          value={block.arg}
+          onDec={() => onArg(-1)}
+          onInc={() => onArg(1)}
+          decLabel="Smaller input"
+          incLabel="Bigger input"
+        />
+      </span>
     ) : (
       <span className="text-sm font-extrabold">{style.label}</span>
     );

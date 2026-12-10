@@ -118,11 +118,12 @@ export default function JourneyPage() {
           </Link>
         )}
 
-        {/* Botopia: 3D robot-coding game (EP, English) from Grade 4 up to university level. */}
+        {/* Botopia: 3D robot-coding game (EP, English) from Grade 4 up to university level.
+            It tucks under the prep card for ages 9-12 (no prep card above it from age 13). */}
         {profile.age >= 9 && (
           <Link
             href="/botopia"
-            className="-mt-4 mb-8 flex w-full items-center gap-4 rounded-3xl bg-gradient-to-r from-[#7ed957] to-[#38b6ff] p-4 text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+            className={`${profile.age <= 12 ? "-mt-4 " : ""}mb-8 flex w-full items-center gap-4 rounded-3xl bg-gradient-to-r from-[#7ed957] to-[#38b6ff] p-4 text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md`}
           >
             <span className="text-4xl" aria-hidden>
               🤖

@@ -867,6 +867,12 @@ export class BotopiaEngine {
             : i < 20
               ? [[-9, -4, -9, -4][i - 16], [11, 11, 18, 18][i - 16]]
               : [UNI_X[(i - 20) % 4], UNI_Z[Math.floor((i - 20) / 4)]];
+    // "Locked" / "Coming soon" tags share one texture each (up to 35 tags, so keep iPad memory low)
+    const tags = new Map<string, THREE.Sprite>();
+    const tag = (text: string, bg: string) => {
+      if (!tags.has(text)) tags.set(text, makeLabel(text, bg));
+      return (tags.get(text) as THREE.Sprite).clone();
+    };
     // the Plaza has room for 36 portals
     for (let i = 0; i < Math.min(portals.length, 36); i++) {
       const [x, z] = spot(i);
@@ -892,7 +898,7 @@ export class BotopiaEngine {
       label.position.set(x + 0.5, 5.6, z + 0.5);
       this.dyn.add(label);
       if (!open) {
-        const lock = makeLabel(soon ? "Coming soon" : "Locked", soon ? "rgba(58,12,163,.7)" : "rgba(0,0,0,.55)");
+        const lock = soon ? tag("Coming soon", "rgba(58,12,163,.7)") : tag("Locked", "rgba(0,0,0,.55)");
         lock.scale.set(2.6, 0.65, 1);
         lock.position.set(x + 0.5, 2.5, z + 0.9);
         this.dyn.add(lock);

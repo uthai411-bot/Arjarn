@@ -668,7 +668,8 @@ function scheduleMusic(m: NonNullable<typeof music>) {
     if (st.comp === "arp") synth(t, [root, tri[1], tri[2], root + 12, tri[2], tri[1], root + 12, tri[2]][e] + 12, eighth * 0.8, 0.4, out);
     if (st.comp === "jazz" && (e === 0 || e === 3)) for (const n of [tri[1], tri[2], sev]) piano(t, n, eighth * 1.2, 0.3, out);
     if (st.comp === "orch") {
-      if (e === 0) for (const n of [...tri, root + 12]) pad(t, n, eighth * 8, 0.9, out);
+      // the strings: st.pad already holds the chord, so only add the octave on top (same loudness as World 4)
+      if (e === 0) pad(t, root + 12, eighth * 8, 0.9, out);
       if (e % 2 === 0) for (const n of tri) piano(t, n, eighth * 1.5, 0.25, out);
     }
     if (st.pad && e === 0) for (const n of tri) pad(t, n, eighth * 8, 1, out);

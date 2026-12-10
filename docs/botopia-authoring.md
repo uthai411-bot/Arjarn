@@ -23,6 +23,32 @@ docs/botopia-curriculum.md and docs/botopia-islands.json; the island file header
   src/lib/botopia/py2.ts.
 - Check with `npm run -s verify:botopia -- <ID>` (3 s) until it passes, then `npx tsc --noEmit -p .`.
 
+## How Nano moves (the rules every map and program must follow)
+Like classic robot-puzzle games, each move does one thing, so a child can't win with one "do everything" block:
+- **Forward** rolls onto flat ground or down any number of steps. A step up is too high ("high").
+- **Jump** moves only when the tile ahead is exactly one step up, or lower (down a step). On flat ground Nano
+  hops in place: a visible hop, no move and no failure. Two steps up is still too high. So a program made only
+  of Jump (or `repeat [Jump]`) does not win a level with flat tiles; a pure staircase (every tile one step up
+  or down) is the only ground where Jump alone works.
+- **Mine** digs the rock right in front of Nano. With no rock there, the run stops gently with the fail reason
+  `nodig`: "Nothing to mine there! Use Mine only when a rock is right in front of Nano." This holds for blocks,
+  typed Python (World 1) and py2. So "mine before every step" loses; a program must look first
+  (`if rock_ahead(): mine()`) or put Mine exactly where the rocks are.
+- Consequences for maps:
+  - Without a rock sensor (Little Bots without If, or no `rockAhead` in `conds`), rocks must sit at the same
+    place in the program's pattern on every test map (for example "a rock on the first step of each zigzag").
+  - A `mine(); forward()` loop can never reach the flag, because the flag tile has no rock. End such a loop one
+    tile early and finish with Forward.
+  - Little Bots have no If / else and no path sensor, so they can't choose between Forward and Jump: put the
+    flat part and the stairs in known places (Repeat for the flat part, then `until flag: Jump` up a pure
+    staircase), or make every tile of a route a step up or down.
+  - Bigger Bots choose the move with `if path_ahead(): forward() else: jump()` (`path_ahead()` is false at a
+    step up).
+- Add `mustFail` programs that show the closed shortcuts where they matter: a Jump-only program on a stair
+  level, a mine-every-step program on a rock or rock-sensor level. They may lose for the new reasons
+  (a hop-forever "loop", or `nodig`); that is fine.
+- Fail reasons a predict level can name: win, fall, noflag, tree, wall, rock, high, dark, nodig, gears, loop.
+
 ## Islands, ids and progression
 
 - **Where things live:**
@@ -93,7 +119,7 @@ A predict level is one member of the `LevelDef` union. Besides `kind: "predict"`
   - `"fails"` needs `tests: MapSpec[]`, the extra maps.
 - `output`: what the program prints. Only for py2 and text views.
 - `choose`: pick from 2–4 `choices` (2–3 for Little Bots), with exactly one right answer.
-  - Blocks and typed views use outcome keys: win, fall, noflag, tree, wall, rock, high, dark, gears, loop.
+  - Blocks and typed views use outcome keys: win, fall, noflag, tree, wall, rock, high, dark, nodig, gears, loop.
   - py2 and text views use the printed text, with lines joined by `\n`.
 - `table`: a trace table, with `table: { cols: string[], fill: number[] }`.
   - Each printed line is one row, split on spaces.
@@ -280,8 +306,15 @@ Break mode differs as follows: add `claim` and `violates`, drop `mutants`, leave
   - The solution must call it.
   - A `mustFail` program must run out of time.
 - **`check: { reach: true, uses: [...] }`:** the level is won by reaching the flag and using the listed features; printed lines are not compared, so leave `out` off.
-  - Block features: rep, until, while, if, ifelse, fn, count. Each must also be in the palette.
-  - py2 features: for, while, if, elif, else, def, return, print, list, dict, recursion, and, or, not, break, continue.
+  - A feature only counts when it really does something: an empty If / Repeat / loop / function body (no
+    blocks, or only `pass`) does not count, and neither does a My Move or `def` that is never used.
+  - Block features: rep, until, while, if (an If without else), ifelse (an If with blocks on both sides), fn,
+    count. Each must also be in the palette.
+  - py2 features: for, while, if, elif, else, ifexpr (`a if test else b`), def, return, print, list, dict, set,
+    tuple, slice, fstring, recursion, and, or, not, break, continue, class, inherit (a class built on another),
+    try, raise, assert, lambda, comprehension, import. The child-facing names are in `BLOCK_FEATURES` /
+    `PY2_FEATURES` in `src/lib/botopia/rules.ts`.
+  - A missing feature reads: "Nano made it! To finish this level, use a for loop in your program."
 
 ### Files changed in the review commit
 All in D:/AI/Code/ajarn-wt/extras:

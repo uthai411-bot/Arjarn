@@ -15,7 +15,10 @@ import { trails } from "./trail.ts";
 // - Twist: Nano wins the moment it steps on the flag, so a "flag right in front" map can never break a
 //   program that walks forward. The breaking maps are "the rocks start later" and "no rocks at all"; the
 //   flag-in-front map is kept as a 4th edge case that must keep working after the fix.
-// - Mine on an empty tile is safe in the engine, so the shortest robust programs mine every step.
+// - Mine with no rock ahead stops the run ("nodig"), so the robust programs look first (rock sensor);
+//   the old "mine every step" programs are mustFail.
+// - Practice: Nano wins on the flag, and a mine-then-move loop can't end on the flag (there is no rock
+//   on it), so the cart-track program ends with one plain Move forward.
 
 export const ISLAND_50: LevelDef[] = [
   {
@@ -95,13 +98,17 @@ export const ISLAND_50: LevelDef[] = [
       ".........",
     ],
     palette: ["F", "L", "R", "M", "rep"],
-    starter: "for i in range(4):\n    mine()\n    forward()\nleft()\nfor i in range(2):\n    mine()\n    forward()",
-    par: 7,
-    solution: "for i in range(4):\n    mine()\n    forward()\nright()\nfor i in range(3):\n    mine()\n    forward()",
+    starter: "for i in range(3):\n    mine()\n    forward()\nleft()\nfor i in range(2):\n    mine()\n    forward()\nforward()",
+    par: 8,
+    solution: "for i in range(4):\n    mine()\n    forward()\nright()\nfor i in range(2):\n    mine()\n    forward()\nforward()",
+    mustFail: [
+      // Mine at every step: Mine with no rock ahead stops the run
+      "for i in range(4):\n    mine()\n    forward()\nright()\nfor i in range(2):\n    mine()\n    forward()\nmine()\nforward()",
+    ],
     hints: [
       "Fix one, run again! Watch where Nano goes wrong first.",
-      "At the corner Nano must face the flag. Then count the tiles from the corner to the flag.",
-      "Change Turn left to Turn right. Then change the second Repeat from 2 to 3.",
+      "Count the rocks before the corner. At the corner Nano must face the flag.",
+      "Change the first Repeat from 3 to 4. Then change Turn left to Turn right.",
     ],
     ai: {
       title: "Testers keep apps safe",
@@ -134,18 +141,19 @@ export const ISLAND_50: LevelDef[] = [
     palette: ["F", "M", "rep", "until", "while"],
     conds: ["rockAhead"],
     starter: "while rock_ahead():\n    mine()\n    forward()\nforward()",
-    par: 3,
-    solution: "while not at_flag():\n    mine()\n    forward()",
+    par: 4,
+    solution: "while not at_flag():\n    while rock_ahead():\n        mine()\n    forward()",
     // Map 2 is 13 steps long, more than one Repeat can count (12), so "just count" does not pass the tests.
     mustFail: [
       "for i in range(4):\n    mine()\n    forward()",
       "for i in range(12):\n    mine()\n    forward()",
       "while rock_ahead():\n    mine()\n    forward()\nwhile not at_flag():\n    forward()",
+      "while not at_flag():\n    mine()\n    forward()",
     ],
     hints: [
       "Run it on every map. On which maps does Nano stop too soon?",
       "Repeat while rock ahead stops when there is no rock. Counting steps fails on the long tunnel. Nano should only stop at the flag.",
-      "Use Repeat until flag with Mine and Move forward inside. Mine on an empty tile does no harm.",
+      "Use Repeat until flag. Inside: Repeat while rock ahead: Mine. Then Move forward.",
     ],
     ai: {
       title: "Strange cases matter",
@@ -189,6 +197,10 @@ export const ISLAND_50: LevelDef[] = [
     starter: "for i in range(3):\n    for j in range(2):\n        forward()\n        jump()",
     par: 5,
     solution: "for i in range(3):\n    for j in range(2):\n        mine()\n        forward()\n    jump()",
+    mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "for i in range(3):\n    for j in range(2):\n        mine()\n        jump()\n    jump()",
+    ],
     hints: [
       "Run it. Nano bumps a rock straight away. Which block is missing?",
       "Each terrace has 2 rocks, so the inner loop digs and moves 2 times. How many times should Nano jump on each terrace?",
@@ -223,18 +235,19 @@ export const ISLAND_50: LevelDef[] = [
     ),
     palette: ["F", "L", "R", "M", "rep", "until", "while", "if", "ifelse"],
     conds: ["rockAhead", "pathAhead", "pathLeft", "pathRight"],
-    par: 7,
+    par: 8,
     solution:
-      "while not at_flag():\n    mine()\n    if path_ahead():\n        forward()\n    else:\n        if path_left():\n            left()\n        else:\n            right()",
+      "while not at_flag():\n    if rock_ahead():\n        mine()\n    if path_ahead():\n        forward()\n    else:\n        if path_left():\n            left()\n        else:\n            right()",
     mustFail: [
+      "while not at_flag():\n    mine()\n    if path_ahead():\n        forward()\n    else:\n        if path_left():\n            left()\n        else:\n            right()",
       "while not at_flag():\n    mine()\n    forward()",
       "while not at_flag():\n    mine()\n    if path_ahead():\n        forward()\n    else:\n        right()",
       "for i in range(3):\n    mine()\n    forward()\nright()\nfor i in range(2):\n    forward()\nleft()\nfor i in range(3):\n    mine()\n    forward()\nleft()\nfor i in range(3):\n    mine()\n    forward()\nright()\nfor i in range(2):\n    forward()",
     ],
     hints: [
       "Start with Repeat until flag. What should Nano do on every step?",
-      "Mine first, then Move forward if there is a path. If not, Nano is at a corner: is the path on the left or the right?",
-      "Inside Repeat until flag: Mine. If path ahead: Move forward. Else: if path left, Turn left, else Turn right.",
+      "If a rock is ahead, Mine. Then Move forward if there is a path. If not, Nano is at a corner: is the path on the left or the right?",
+      "Inside Repeat until flag: If rock ahead: Mine. If path ahead: Move forward. Else: if path left, Turn left, else Turn right.",
     ],
     ai: {
       title: "Found a bug? Report it!",

@@ -6,7 +6,7 @@
 //   2. Practice (py2, parsons): 6 correct lines out of order with indentation removed (no distractors). Order and indent them so Nano collects 3 gears on a zigzag tunnel.
 //   3. Twist (py2, test-cases): The same program must pass 2 test maps with different tunnel lengths and a rock in a different place: swap the for-loop for while not at_flag(): plus if rock_ahead(): mine(). The fixed for-loop is a mustFail.
 //   4. Debug (py2, fix-bug): The program first fails with an IndentationError, then with a NameError ('foward'). A hint shows how the line number points to the bug. Fix them one at a time.
-//   5. Boss (py2, write-program): A mine staircase with rocks and steps on 2 test maps: at most 8 lines (par star) using one loop, if rock_ahead(): mine(), and jump().
+//   5. Boss (py2, write-program): A mine staircase with rocks and steps on 2 test maps: at most 11 lines (par star) using one loop, if rock_ahead(): mine(), and forward() / jump() chosen with path_ahead().
 //
 // Adaptations (the engine judges one program on every map, and a starter must parse):
 //   1. One program can't be "finished" and then "changed" for a second map, so the mine is simply 2 tiles longer
@@ -18,8 +18,10 @@
 import type { LevelDef } from "../levels.ts";
 import { trail, trails } from "./trail.ts";
 
-const STAIRS =
-  "while not at_flag():\n    if rock_ahead():\n        mine()\n    if path_left():\n        left()\n    if path_right():\n        right()\n    jump()";
+// Jump only moves up one step or down (on flat ground Nano hops in place), so each lap steps with
+// forward() when the path is clear and jump() when it is not (a step up).
+const TURNS = "while not at_flag():\n    if rock_ahead():\n        mine()\n    if path_left():\n        left()\n    if path_right():\n        right()\n";
+const STAIRS = TURNS + "    if path_ahead():\n        forward()\n    else:\n        jump()";
 
 const DEBUG_FIXED = "for i in range(4):\n    if rock_ahead():\n        mine()\n    forward()\nleft()\njump()\nforward()";
 
@@ -175,8 +177,8 @@ export const ISLAND_68: LevelDef[] = [
     py2: true,
     py2Tags: ["logic"],
     mission:
-      "Boss! Climb out of the mine on twisting staircases. They turn left AND right, have steps to jump and rocks to mine, and the two maps are different. Write ONE loop that reaches the flag on both. Can you do it in 8 lines?",
-    learn: "One while loop can handle any staircase: in each lap, check for a rock, check for a turn, then jump. jump() works on flat tiles and on steps.",
+      "Boss! Climb out of the mine on twisting staircases. They turn left AND right, have steps to jump and rocks to mine, and the two maps are different. Write ONE loop that reaches the flag on both. Can you do it in 11 lines?",
+    learn: "One while loop can handle any staircase: in each lap, check for a rock, check for a turn, then step. forward() rolls on flat ground, jump() climbs a step.",
     heights: ["...........", ".....33344.", ".....3.....", ".....2.....", ".11222.....", "..........."],
     objects: ["...........", ".......R.F.", "...........", "...........", ".E..R......", "..........."],
     tests: [
@@ -186,18 +188,22 @@ export const ISLAND_68: LevelDef[] = [
       },
     ],
     palette: ["F", "L", "R", "J", "M", "while", "if"],
-    conds: ["rockAhead", "pathLeft", "pathRight", "atFlag"],
-    par: 8,
+    conds: ["rockAhead", "pathAhead", "pathLeft", "pathRight", "atFlag"],
+    par: 11,
     solution: STAIRS,
     mustFail: [
-      STAIRS.replace("jump()", "forward()"),
+      TURNS + "    forward()",
+      // jump() as the only move: on flat ground it hops in place
+      TURNS + "    jump()",
       "while not at_flag():\n    if rock_ahead():\n        mine()\n    jump()",
-      "while not at_flag():\n    if path_left():\n        left()\n    if path_right():\n        right()\n    jump()",
+      "while not at_flag():\n    if path_left():\n        left()\n    if path_right():\n        right()\n    if path_ahead():\n        forward()\n    else:\n        jump()",
+      // mines at every lap
+      "while not at_flag():\n    mine()\n    if path_left():\n        left()\n    if path_right():\n        right()\n    if path_ahead():\n        forward()\n    else:\n        jump()",
     ],
     hints: [
       "Use one  while not at_flag():  loop. In each lap Nano moves exactly one tile.",
-      "Inside the loop: if rock_ahead(): mine(). Then turn if there is a path on the left or on the right. Then jump() instead of forward(), so steps are no problem.",
-      "Inside the loop: if rock_ahead(): mine() / if path_left(): left() / if path_right(): right() / jump(). Indent each body line 4 more spaces.",
+      "Inside the loop: if rock_ahead(): mine(). Then turn if there is a path on the left or on the right. Then step: forward() if path_ahead(), else jump() up the step.",
+      "Inside the loop: if rock_ahead(): mine() / if path_left(): left() / if path_right(): right() / if path_ahead(): forward() / else: jump(). Indent each body line 4 more spaces.",
     ],
     ai: {
       title: "A ladder of languages",

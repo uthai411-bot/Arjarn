@@ -71,6 +71,10 @@ export const ISLAND_28: LevelDef[] = [
     par: 7,
     starter: prog(J, F, L, M, F, R, F),
     solution: prog(F, R, J, M, F, L, F),
+    mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "jump()\nright()\njump()\nmine()\njump()\nleft()\njump()",
+    ],
     hints: [
       "What must Nano do first? Look at the tile in front of it.",
       "Roll, turn Right, then Jump up. Mine the rock next.",
@@ -99,6 +103,10 @@ export const ISLAND_28: LevelDef[] = [
     buildHeight: 1,
     par: 12,
     solution: prog(F, R, F, R, F, R, F, L, M, F, F, J),
+    mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "jump()\nright()\njump()\nright()\njump()\nright()\njump()\nleft()\nmine()\njump()\njump()\njump()",
+    ],
     hints: [
       "Tap the ore, then tap the glowing water to make the bridge.",
       "The gears make a little ring. Go round it, back to the start.",
@@ -127,8 +135,12 @@ export const ISLAND_28: LevelDef[] = [
     par: 8,
     starter: prog(F, L, F, M, F, R, M, F),
     solution: prog(F, L, F, M, F, R, J, F),
+    mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "jump()\nleft()\njump()\nmine()\njump()\nright()\njump()\njump()",
+    ],
     hints: [
-      "Tap Step. Where does Nano bump?",
+      "Tap Step. Where does Nano stop?",
       "There is no rock at the step. Nano needs to go up.",
       "Swap the second Mine for a Jump.",
     ],
@@ -154,6 +166,10 @@ export const ISLAND_28: LevelDef[] = [
     palette: ["F", "L", "R", "J", "M"],
     par: 10,
     solution: prog(J, F, L, M, F, F, R, F, J, F),
+    mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "jump()\njump()\nleft()\nmine()\njump()\njump()\nright()\njump()\njump()\njump()",
+    ],
     hints: [
       "Point at each tile. Is it a step up? Is there a rock?",
       "Jump up first. At the rock, turn Left and Mine it.",

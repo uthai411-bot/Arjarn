@@ -135,7 +135,11 @@ export const ISLAND_61: LevelDef[] = [
     // The lesson is definition vs calls, so the win needs hop(n) to be called: plain repeat loops
     // without the function (the mustFail below) reach the flag but do not win.
     check: { reach: true, uses: ["fn"] },
-    mustFail: ["for i in range(2):\n    forward()\n    jump()\nright()\nfor i in range(3):\n    forward()\n    jump()"],
+    mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "def hop(n):\n    for i in range(n):\n        jump()\n        jump()\n\nhop(2)\nright()\nhop(3)",
+      "for i in range(2):\n    forward()\n    jump()\nright()\nfor i in range(3):\n    forward()\n    jump()",
+    ],
     starter: "def hop(n):\n    right()\n    for i in range(n):\n        jump()\n        forward()\n\nhop(3)\nhop(2)",
     par: 6,
     solution: "def hop(n):\n    for i in range(n):\n        forward()\n        jump()\n\nhop(2)\nright()\nhop(3)",

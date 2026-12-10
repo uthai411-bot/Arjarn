@@ -147,7 +147,12 @@ export const ISLAND_53: LevelDef[] = [
     // the 12-spot map and hint 2 steer the child to 'Repeat until flag'.
     starter: "for i in range(4):\n    if rock_ahead():\n        mine()\n    forward()\n    counter += 1",
     solution: SEARCH,
-    mustFail: ["for i in range(4):\n    if rock_ahead():\n        mine()\n    forward()\n    counter += 1", "while not at_flag():\n    forward()\n    counter += 1"],
+    mustFail: [
+      // Mine at every step: Mine with no rock ahead stops the run
+      "while not at_flag():\n    mine()\n    forward()\n    counter += 1",
+      "for i in range(4):\n    if rock_ahead():\n        mine()\n    forward()\n    counter += 1",
+      "while not at_flag():\n    forward()\n    counter += 1",
+    ],
     hints: [
       "Run it and watch the long halls. Where does Nano stop, and why there?",
       "The loop always runs 4 times. A bigger number only helps until an even longer hall comes along.",

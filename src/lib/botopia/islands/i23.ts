@@ -37,6 +37,10 @@ export const ISLAND_23: LevelDef[] = [
     par: 3,
     starter: "forward()\njump()",
     solution: "forward()\njump()\nforward()",
+    mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "jump()\njump()\njump()",
+    ],
     hints: [
       "Tap Run and watch where Nano stops.",
       "Nano is up on the ledge. The flag is one more tile.",
@@ -65,6 +69,10 @@ export const ISLAND_23: LevelDef[] = [
     par: 4,
     starter: "forward()\njump()\njump()\nforward()",
     solution: "jump()\nforward()\nforward()\njump()",
+    mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "jump()\njump()\njump()\njump()",
+    ],
     hints: [
       "Look at the first tile. Is it flat, or a step up?",
       "Start with Jump. Then roll along the flat top.",
@@ -92,6 +100,10 @@ export const ISLAND_23: LevelDef[] = [
     palette: ["F", "L", "R", "J"],
     par: 6,
     solution: "forward()\njump()\nforward()\nright()\njump()\nforward()",
+    mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "jump()\njump()\njump()\nright()\njump()\njump()",
+    ],
     hints: [
       "Trace the path with your finger first.",
       "Get the gear, then turn right to face the next step.",
@@ -120,6 +132,10 @@ export const ISLAND_23: LevelDef[] = [
     par: 5,
     starter: "jump()\nforward()\nforward()\nforward()\nforward()",
     solution: "jump()\njump()\nforward()\nforward()\nforward()",
+    mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "jump()\njump()\njump()\njump()\njump()",
+    ],
     hints: [
       "Tap Step. Watch where Nano bumps.",
       "Nano bumps on a step up. A step up needs a Jump.",
@@ -148,6 +164,10 @@ export const ISLAND_23: LevelDef[] = [
     palette: ["F", "L", "R", "J"],
     par: 6,
     solution: "forward()\nforward()\nforward()\njump()\njump()\nforward()",
+    mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "jump()\njump()\njump()\njump()\njump()\njump()",
+    ],
     hints: [
       "Build the bridge first: tap the ore, then the glowing water.",
       "Cross the bridge with Forward. Then climb the steps.",

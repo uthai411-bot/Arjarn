@@ -71,33 +71,45 @@ export const ARENAS: ArenaDef[] = [
     id: 1,
     name: "Rusty's Stair Rally",
     theme: "meadow",
-    mission: "Race up the stairs to the flag! Round 1 is flat, Round 2 has stairs. One program must win both.",
-    learn: "Some commands work in more places than others. A jump works on flat ground AND on stairs.",
+    mission: "Race to the flag! Round 1 starts flat, Round 2 starts with steps down. Then the stairs go up. One program must win both.",
+    learn: "Pick the command that fits the ground. Forward rolls on flat ground and down steps. Jump climbs up a step.",
     rival: {
       name: "Rusty",
       icon: "🔧",
       line: "I only use single steps. Slow and steady, kid!",
-      program: "jump()\njump()\njump()\njump()\njump()\njump()\nleft()\nforward()\nforward()\nforward()",
+      program: "forward()\nforward()\nforward()\njump()\njump()\njump()\nleft()\njump()\njump()\njump()",
     },
     battery: 10,
     chips: ["dash", "u_turn", "stair_climb"],
     palette: ["F", "L", "R", "J"],
+    // Jump only moves up one step or down (on flat ground it hops in place), so the flat or
+    // downhill start needs Dash and the stairs need Stair Climber
     rounds: [
-      flat([
-        ".........",
-        ".......F.",
-        ".......#.",
-        ".......#.",
-        ".E######.",
-        ".........",
-      ]),
       pad({
         heights: [
           ".........",
-          ".......4.",
-          ".......4.",
-          ".......4.",
-          ".1233444.",
+          ".......7.",
+          ".......6.",
+          ".......5.",
+          ".1111234.",
+          ".........",
+        ],
+        objects: [
+          ".........",
+          ".......F.",
+          ".........",
+          ".........",
+          ".E.......",
+          ".........",
+        ],
+      }),
+      pad({
+        heights: [
+          ".........",
+          ".......7.",
+          ".......6.",
+          ".......5.",
+          ".4321234.",
           ".........",
         ],
         objects: [
@@ -113,10 +125,10 @@ export const ARENAS: ArenaDef[] = [
     mystery: pad({
       heights: [
         ".........",
-        ".......5.",
-        ".......5.",
-        ".......4.",
-        ".1223334.",
+        ".......8.",
+        ".......7.",
+        ".......6.",
+        ".3332345.",
         ".........",
       ],
       objects: [
@@ -127,12 +139,12 @@ export const ARENAS: ArenaDef[] = [
         ".E.......",
         ".........",
       ],
-    }),
-    solution: "stair_climb()\nstair_climb()\nleft()\nstair_climb()",
+      }),
+    solution: "dash()\nstair_climb()\nleft()\nstair_climb()",
     hints: [
-      "Dash moves fast, but try it on Round 2. Can Nano walk up a step?",
-      "Jump forward works on flat ground too. Which chip does 3 jumps for only 1 energy?",
-      "Stair Climber, Stair Climber, Turn left, Stair Climber.",
+      "Can Dash climb a step? Can Stair Climber move on flat ground?",
+      "Dash rolls on flat ground and down steps. Stair Climber jumps up 3 steps.",
+      "Dash, Stair Climber, Turn left, Stair Climber.",
     ],
   },
   // ------------------------------------------------------------------ 2 Loop Mines

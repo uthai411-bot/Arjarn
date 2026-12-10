@@ -48,6 +48,10 @@ export const ISLAND_30: LevelDef[] = [
     par: 3,
     starter: "for i in range(3):\n    forward()",
     solution: "for i in range(3):\n    forward()\n    jump()",
+    mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "for i in range(3):\n    jump()\n    jump()",
+    ],
     hints: [
       "Look at the steps: flat, then up. Flat, then up.",
       "Forward is for flat. Jump is for up.",
@@ -100,6 +104,10 @@ export const ISLAND_30: LevelDef[] = [
     par: 3,
     starter: "jump()\nforward()\nfor i in range(4):\n    pass",
     solution: "for i in range(4):\n    forward()\n    jump()",
+    mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "for i in range(4):\n    jump()\n    jump()",
+    ],
     hints: [
       "Each step is flat, then up. Which two blocks do that?",
       "Move Forward and Jump into Repeat. Forward goes first.",
@@ -167,7 +175,7 @@ export const ISLAND_30: LevelDef[] = [
     title: "Pond Steps",
     tag: "Debug",
     theme: "forest",
-    mission: "Nano bumps into the first step! Two blocks in the loop are swapped. Find them and fix it.",
+    mission: "Nano hops in place, then stops short of the flag! Two blocks in the loop are swapped. Find them and fix it.",
     learn: "Order inside a loop matters. A wrong order goes wrong every time.",
     heights: [
       ".......",
@@ -195,8 +203,12 @@ export const ISLAND_30: LevelDef[] = [
     par: 3,
     starter: "for i in range(3):\n    jump()\n    forward()",
     solution: "for i in range(3):\n    forward()\n    jump()",
+    mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "for i in range(3):\n    jump()\n    jump()",
+    ],
     hints: [
-      "Tap Step. Watch where Nano bumps.",
+      "Tap Step. Watch the first Jump. Does Nano move?",
       "First the path is flat, then it goes up. Which block is first?",
       "Swap them: Forward first, then Jump.",
     ],
@@ -235,6 +247,8 @@ export const ISLAND_30: LevelDef[] = [
     par: 4,
     solution: "for i in range(3):\n    mine()\n    forward()\n    jump()",
     mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "for i in range(3):\n    mine()\n    jump()\n    jump()",
       // walking first: Nano bumps the rock
       "for i in range(3):\n    forward()\n    mine()\n    jump()",
       // forgetting to climb

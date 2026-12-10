@@ -341,6 +341,8 @@ export const ISLAND_66: LevelDef[] = [
     // Dead-end stubs (straight on past each corner, and one side cable per network) make a plain
     // "follow any open cable" loop get lost, so counted hops with hop(n) are needed.
     mustFail: [
+      // Mine at every step: Mine with no rock ahead stops the run
+      "def hop(n):\n    for i in range(n):\n        mine()\n        forward()\n\ndef turn():\n    if path_left():\n        left()\n    else:\n        right()\n\nhop(3)\nturn()\nhop(2)\nturn()\nhop(3)",
       // the classic wall-follower: runs into a dead end past a corner and goes back and forth
       "while not at_flag():\n    if rock_ahead():\n        mine()\n    if path_ahead():\n        forward()\n    else:\n        if path_left():\n            left()\n        else:\n            right()",
       // fixed turns copied from one map: the corners turn differently on the other networks

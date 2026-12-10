@@ -62,6 +62,10 @@ export const ISLAND_24: LevelDef[] = [
     par: 5,
     starter: prog(J, F, L, F, F),
     solution: prog(F, F, L, J, F),
+    mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "jump()\njump()\nleft()\njump()\njump()",
+    ],
     hints: [
       "What does Nano need to do first? Look at the dock.",
       "Roll to the end of the dock. Then turn left.",
@@ -119,6 +123,10 @@ export const ISLAND_24: LevelDef[] = [
     par: 7,
     starter: prog(F, R, F, F, L, F),
     solution: prog(F, R, F, J, F, L, F),
+    mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "jump()\nright()\njump()\njump()\njump()\nleft()\njump()",
+    ],
     hints: [
       "Tap Step. Where does Nano get stuck?",
       "The tall tile needs a Jump, not a Forward.",
@@ -146,6 +154,10 @@ export const ISLAND_24: LevelDef[] = [
     palette: ["F", "L", "R", "J"],
     par: 7,
     solution: prog(F, F, J, F, L, F, F),
+    mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "jump()\njump()\njump()\njump()\nleft()\njump()\njump()",
+    ],
     hints: [
       "Point at each tile on the pier. Is it tall or flat?",
       "Jump up the step. Turn left at the end of the pier.",

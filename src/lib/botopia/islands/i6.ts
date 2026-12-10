@@ -118,6 +118,10 @@ export const ISLAND_6: LevelDef[] = [
     par: 8,
     solution:
       "def climb():\n    jump()\n    forward()\n    forward()\n\nfor i in range(3):\n    climb()\nright()\nfor i in range(3):\n    climb()",
+    mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "def climb():\n    jump()\n    jump()\n    jump()\n\nfor i in range(3):\n    climb()\nright()\nfor i in range(3):\n    climb()",
+    ],
     hints: [
       "Each stair is 3 squares long. How does Nano get up one stair and across it?",
       "One stair is: Jump forward, Move forward, Move forward. Put that in a function called climb.",

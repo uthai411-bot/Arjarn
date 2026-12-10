@@ -12,14 +12,12 @@
 // - Tutorial: a predict level shows ONE program, so there is no "pick one of three programs" mode. The level
 //   shows Plan A (repeat 5) on 3 waterfall ledges of different lengths and asks on how many it FAILS; the
 //   mission, hints and learn line compare it with 'repeat until at the flag'.
-// - Practice, Twist, Debug, Boss: in this engine Mine on an empty square does nothing (no harm), so
-//   "always mine" would beat the par without the If the lesson is about. These levels use the open check
-//   (check.uses) so the program must use the Repeat until and If blocks; the story says mining costs energy,
-//   so Nano only mines when its rock sensor sees a rock. A brute-force search confirmed that with the check
-//   no shorter program wins Practice, Twist or Debug. On the Boss, 7-block tricks still exist, but only by
-//   mining at EVERY step (e.g. "mine; if path ahead: forward, then if not path ahead: left; else: right"),
-//   which the story rules out; the par (8) counts the plan the level teaches. The pool deck on the Boss's
-//   main map stops the 7-block wall followers ("turn left whenever you can").
+// - Practice, Twist, Debug, Boss: Mine with no rock ahead stops the run ("nodig"), so "always mine" loses;
+//   these levels also use the open check (check.uses) so the program must use the Repeat until and If
+//   blocks, and an empty If does not count. The mining-at-every-step tricks are now mustFail programs.
+//   The pool deck on the Boss's main map stops the 7-block wall followers ("turn left whenever you can").
+// - Debug: Jump only moves up one step or down (on flat ground Nano hops in place), so the waterfall is
+//   a pure staircase: every tile is one step up, and "until flag: if rock [M]; J" climbs it.
 import type { LevelDef } from "../levels.ts";
 import { grid, trail, trails } from "./trail.ts";
 
@@ -113,6 +111,8 @@ export const ISLAND_47: LevelDef[] = [
     solution:
       "while not at_flag():\n    if rock_ahead():\n        mine()\n    if path_ahead():\n        forward()\n    else:\n        right()",
     mustFail: [
+      // Mine at every step: Mine with no rock ahead stops the run
+      "while not at_flag():\n    mine()\n    if path_ahead():\n        forward()\n    else:\n        right()",
       "while not at_flag():\n    if path_ahead():\n        forward()\n    else:\n        right()",
       "while not at_flag():\n    if rock_ahead():\n        mine()\n    forward()",
       "while not at_flag():\n    if rock_ahead():\n        mine()\n    if path_ahead():\n        forward()\n    else:\n        left()",
@@ -142,13 +142,13 @@ export const ISLAND_47: LevelDef[] = [
     learn: "A check before a loop runs only once. Put it inside the loop to check at every step.",
     heights: [
       "............",
-      ".1122334455.",
+      ".123456789..",
       "............",
       ".11.........",
     ],
     objects: [
       "............",
-      ".ER..R..R.F.",
+      ".ER..R..RF..",
       "............",
       ".P..........",
     ],
@@ -156,13 +156,13 @@ export const ISLAND_47: LevelDef[] = [
       {
         heights: [
           "............",
-          ".1222333444.",
+          "..12345678..",
           "............",
           ".11.........",
         ],
         objects: [
           "............",
-          ".ER.R..R..F.",
+          "..ER.R..RF..",
           "............",
           ".P..........",
         ],
@@ -174,6 +174,7 @@ export const ISLAND_47: LevelDef[] = [
     starter: "if rock_ahead():\n    mine()\nwhile not at_flag():\n    jump()",
     par: 4,
     solution: "while not at_flag():\n    if rock_ahead():\n        mine()\n    jump()",
+    mustFail: ["while not at_flag():\n    mine()\n    jump()", "while not at_flag():\n    jump()"],
     hints: [
       "Press Run and watch: where does Nano stop? How many rocks did it mine?",
       "The If block checks for a rock only once, before the loop starts. Rock two comes later.",
@@ -211,6 +212,8 @@ export const ISLAND_47: LevelDef[] = [
     solution:
       "while not at_flag():\n    if rock_ahead():\n        mine()\n    if path_ahead():\n        forward()\n    else:\n        if path_left():\n            left()\n        else:\n            right()",
     mustFail: [
+      // Mine at every step: Mine with no rock ahead stops the run
+      "while not at_flag():\n    mine()\n    if path_ahead():\n        forward()\n    else:\n        if path_left():\n            left()\n        else:\n            right()",
       "while not at_flag():\n    if rock_ahead():\n        mine()\n    if path_ahead():\n        forward()\n    else:\n        right()",
       "while not at_flag():\n    if path_ahead():\n        forward()\n    else:\n        if path_left():\n            left()\n        else:\n            right()",
       "while not at_flag():\n    mine()\n    if path_left():\n        left()\n    if path_ahead():\n        forward()\n    else:\n        right()",

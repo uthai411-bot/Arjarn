@@ -11,14 +11,14 @@
 // Adaptations (the engine is the judge):
 // - Practice (parsons): code levels have no shuffle mode, so the starter holds every right block in a
 //   mixed-up order and the child drags them into place.
-// - Debug: Jump also walks on flat ground, so "Jump where Forward is needed" can never fail. The bug is
-//   turned around: My Move has Forward where a Jump is needed, so Nano bumps into the first step.
+// - Debug: My Move has Forward where a Jump is needed, so Nano bumps into the first step. (Since Jump
+//   now hops in place on flat ground, the brief's "J where F is needed" would also fail; the level
+//   keeps the Forward bug.)
 // - Boss: the player's bridge only exists on the main map, so test map 2 has a stone bridge already.
 //   The open showcase is the Boss itself (check: reach the flag using My Move, Repeat until and If, so
 //   many programs win), and every Little Bots block is in its palette.
-// - Twist: Mine with no rock ahead does nothing, so "repeat until flag: mine, forward" (no If) would
-//   also bring every robot home under par. An open check (uses: if) makes the If part of the win, and
-//   that program is a mustFail.
+// - Twist: Mine with no rock ahead stops the run, so "repeat until flag: mine, forward" (no If) loses.
+//   An open check (uses: if) also makes the If part of the win, and that program is a mustFail.
 import type { AiCard, LevelDef } from "../levels.ts";
 
 const card = (title: string, body: string, question: string, options: string[], answer: number, why: string, whyEach?: string[]): AiCard => ({
@@ -32,14 +32,16 @@ const card = (title: string, body: string, question: string, options: string[], 
 });
 
 // Boss: the same route shape on both maps (3 steps east, turn left, go to the flag), but the rocks,
-// steps and gears are in new places.
+// steps and gears are in new places. Every tile on the route is a step up or down (the bridges are
+// height 2 between height-3 land), because Jump only moves up one step or down: on flat ground it
+// hops in place. So My Move = [if rock [M]; J] climbs the whole bumpy route.
 const BOSS_MAIN = {
-  heights: ["1113112", "1113111", "1112111", ".......", ".......", "1113111", "1112111", "1222111"],
-  objects: ["...F..L", "...G...", "...R.f.", "...B...", "...B...", "...R...", ".....QQ", "ER...P."],
+  heights: ["1114112", "1113111", ".......", "1113111", ".......", "1113111", "1112111", "2121111"],
+  objects: ["...F..L", "...G...", "...B...", "...R.f.", "...B...", "...R...", ".....QQ", "ER...P."],
 };
 const BOSS_TEST = {
-  heights: ["1114111", "1113111", "1113111", "...2...", "...2...", "1112111", "1112111", "1112111"],
-  objects: ["...F...", "...R...", ".......", ".......", ".......", "...G...", "...R.f.", "E.R..P."],
+  heights: ["1111111", "1114111", "1113111", "...2...", "...3...", "1112111", "1113111", "1212111"],
+  objects: [".......", "...F...", ".......", "...R...", ".......", "...G.f.", ".......", "E.R..P."],
 };
 
 // Twist: three dock lanes. Every robot sees all the rocks; each map has its own robot and flag.
@@ -96,6 +98,10 @@ export const ISLAND_44: LevelDef[] = [
       "def my_move():\n    forward()\n    if rock_ahead():\n        mine()\n\nleft()\nwhile not at_flag():\n    my_move()\nmy_move()\nmy_move()",
     solution:
       "def my_move():\n    if rock_ahead():\n        mine()\n    forward()\n\nmy_move()\nmy_move()\nleft()\nwhile not at_flag():\n    my_move()",
+    mustFail: [
+      // Mine at every step: Mine with no rock ahead stops the run
+      "def my_move():\n    mine()\n    forward()\n\nmy_move()\nmy_move()\nleft()\nwhile not at_flag():\n    my_move()",
+    ],
     hints: [
       "Plan the trip first: go 2 tiles, turn, then go up to the flag.",
       "In My Move, Nano must mine the rock BEFORE it moves.",
@@ -159,6 +165,10 @@ export const ISLAND_44: LevelDef[] = [
     par: 8,
     starter: "def my_move():\n    forward()\n    forward()\n\nforward()\nmy_move()\nmy_move()\nright()\nforward()\nmy_move()",
     solution: "def my_move():\n    jump()\n    forward()\n\nforward()\nmy_move()\nmy_move()\nright()\nforward()\nmy_move()",
+    mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "def my_move():\n    jump()\n    jump()\n\njump()\nmy_move()\nmy_move()\nright()\njump()\nmy_move()",
+    ],
     hints: [
       "Tap Step and watch. Where does Nano get stuck?",
       "Nano bumps into a step. Forward can't go up!",
@@ -191,6 +201,7 @@ export const ISLAND_44: LevelDef[] = [
     mustFail: [
       "def my_move():\n    if rock_ahead():\n        mine()\n    forward()\n\nfor i in range(3):\n    my_move()\nleft()\nwhile not at_flag():\n    my_move()",
       "def my_move():\n    jump()\n\nfor i in range(3):\n    my_move()\nleft()\nwhile not at_flag():\n    my_move()",
+      "def my_move():\n    mine()\n    jump()\n\nfor i in range(3):\n    my_move()\nleft()\nwhile not at_flag():\n    my_move()",
     ],
     solution:
       "def my_move():\n    if rock_ahead():\n        mine()\n    jump()\n\nfor i in range(3):\n    my_move()\nleft()\nwhile not at_flag():\n    my_move()",

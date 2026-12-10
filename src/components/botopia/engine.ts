@@ -5,7 +5,7 @@
 
 import * as THREE from "three";
 import type { Look } from "@/lib/botopia/save";
-import type { Cell, ParsedLevel, Theme } from "@/lib/botopia/levels";
+import { type Cell, type ParsedLevel, type Theme, avatarStart } from "@/lib/botopia/levels";
 import type { SimStep } from "@/lib/botopia/sim";
 import { type Surface, footstep, nanoSay, sfx } from "@/lib/botopia/sound";
 import { Blocky, NanoBot, box, lamb } from "./avatar";
@@ -1001,16 +1001,17 @@ export class BotopiaEngine {
     if (keep && (lv.h[kz]?.[kx] ?? 0) > 0) {
       this.ready = true;
       this.pos.set(keep.pos.x, Math.max(keep.pos.y, lv.h[kz][kx]), keep.pos.z);
-      this.spawn.set(lv.player.x + 0.5, lv.h[lv.player.z][lv.player.x], lv.player.z + 0.5);
+      const p = avatarStart(lv);
+      this.spawn.set(p.x + 0.5, lv.h[p.z][p.x], p.z + 0.5);
       this.vel.set(0, 0, 0);
       this.yaw = keep.yaw;
       Object.assign(this.cam, keep.cam);
     } else if (keep) {
-      const p = lv.player;
+      const p = avatarStart(lv);
       this.placeAvatar(p.x + 0.5, lv.h[p.z][p.x], p.z + 0.5, keep.yaw);
       Object.assign(this.cam, keep.cam);
     } else {
-      const p = lv.player;
+      const p = avatarStart(lv);
       this.placeAvatar(p.x + 0.5, lv.h[p.z][p.x], p.z + 0.5, Math.PI);
       this.cam.yaw = 0.35;
       this.cam.pitch = 0.62;

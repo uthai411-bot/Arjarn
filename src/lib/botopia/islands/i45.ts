@@ -59,8 +59,8 @@ export const ISLAND_45: LevelDef[] = [
       why: "The tractor does the same steps for every row, so its program uses a loop.",
     },
   },
-  // Brief adapted: "2 steps forward then a jump" in a straight line can be solved by Repeat 12 [Jump]
-  // (Jump also works on flat ground), so no inner loop is needed. Here the terraces wrap round a hill:
+  // Brief adapted: "2 steps forward then a jump" in a straight line could be solved by Repeat 12 [Jump]
+  // back when Jump also walked on flat ground (now it hops in place there), so no inner loop was needed. Here the terraces wrap round a hill:
   // walk 3, turn left, jump up. The turn keeps Jump apart from the walking, so the inner Repeat is
   // what gets the par star (Repeat 3 [Repeat 3 [forward], left, jump] = 5 blocks; one Repeat = 6).
   {
@@ -95,6 +95,8 @@ export const ISLAND_45: LevelDef[] = [
     par: 5,
     solution: "for i in range(3):\n    for j in range(3):\n        forward()\n    left()\n    jump()",
     mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "for i in range(3):\n    for j in range(3):\n        jump()\n    left()\n    jump()",
       "for i in range(3):\n    for j in range(3):\n        forward()\n    jump()\n    left()",
       "for i in range(3):\n    for j in range(4):\n        forward()\n    left()\n    jump()",
     ],
@@ -242,6 +244,8 @@ export const ISLAND_45: LevelDef[] = [
     parRequired: true,
     solution: "for i in range(3):\n    for j in range(3):\n        forward()\n    left()\n    jump()\n    jump()\n    right()",
     mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "for i in range(3):\n    for j in range(3):\n        jump()\n    left()\n    jump()\n    jump()\n    right()",
       "for i in range(3):\n    forward()\n    forward()\n    forward()\n    left()\n    jump()\n    jump()\n    right()",
       "for i in range(3):\n    for j in range(3):\n        forward()\n    left()\n    jump()\n    right()",
     ],

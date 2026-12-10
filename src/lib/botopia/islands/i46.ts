@@ -73,6 +73,10 @@ export const ISLAND_46: LevelDef[] = [
     par: 6,
     starter: "left()\nfor i in range(3):\n    forward()\n    jump()\nforward()\nforward()",
     solution: "forward()\nfor i in range(3):\n    jump()\n    forward()\nleft()\nforward()",
+    mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "jump()\nfor i in range(3):\n    jump()\n    jump()\nleft()\njump()",
+    ],
     hints: [
       "Look at the hill first. Where does Nano need to jump, and where does it walk?",
       "Nano walks one step before the first jump. On each terrace it jumps up, then walks one step.",
@@ -204,6 +208,10 @@ export const ISLAND_46: LevelDef[] = [
     par: 6,
     starter: "for i in range(2):\n    jump()\n    forward()\nright()\nfor i in range(4):\n    forward()",
     solution: "for i in range(2):\n    jump()\n    forward()\nright()\nfor i in range(5):\n    forward()",
+    mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "for i in range(2):\n    jump()\n    jump()\nright()\nfor i in range(5):\n    jump()",
+    ],
     hints: [
       "Run it and watch where Nano stops. How far is it from the flag?",
       "The climb is fine. Count the squares from the hilltop corner down to the flag.",
@@ -260,7 +268,11 @@ export const ISLAND_46: LevelDef[] = [
     solution:
       "forward()\nfor i in range(2):\n    jump()\n    forward()\n    left()\n    for j in range(3):\n        forward()\n    left()",
     // forgetting the first step onto the flag: Nano bumps into the first hill
-    mustFail: ["for i in range(2):\n    jump()\n    forward()\n    left()\n    for j in range(3):\n        forward()\n    left()"],
+    mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "jump()\nfor i in range(2):\n    jump()\n    jump()\n    left()\n    for j in range(3):\n        jump()\n    left()",
+      "for i in range(2):\n    jump()\n    forward()\n    left()\n    for j in range(3):\n        forward()\n    left()",
+    ],
     hints: [
       "Trace the trip with your finger. The first half of the loop and the second half look the same.",
       "Half a loop is: jump onto a hill, step down, turn left, walk 3 squares, turn left. Do not forget the first step onto the flag.",

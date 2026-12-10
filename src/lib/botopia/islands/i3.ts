@@ -262,7 +262,7 @@ export const ISLAND_3: LevelDef[] = [
     tag: "Debug",
     theme: "forest",
     mission:
-      "This program should mine the rocks on the trail and turn at the corners, but Nano never gets past the first rock. Find the wrong sensor and fix it.",
+      "This program should mine the rocks on the trail and turn at the corners, but Nano swings at empty air on its very first step. Find the wrong sensor and fix it.",
     learn: "A program with the wrong sensor in an If asks the wrong question, so it makes the wrong choice.",
     heights: [
       "...........",
@@ -315,8 +315,12 @@ export const ISLAND_3: LevelDef[] = [
     par: 6,
     solution:
       "while not at_flag():\n    if rock_ahead():\n        mine()\n    if path_ahead():\n        forward()\n    else:\n        right()",
+    mustFail: [
+      // Mine at every step: Mine with no rock ahead stops the run
+      "while not at_flag():\n    mine()\n    if path_ahead():\n        forward()\n    else:\n        right()",
+    ],
     hints: [
-      "Run it and watch what Nano does when it reaches the first rock.",
+      "Run it and watch what Nano does on its very first step. Is there a rock in front?",
       "Nano should only mine when there is a ROCK ahead. Look at the condition in the first If block.",
       "Change the first 'If path ahead' to 'If rock ahead'.",
     ],

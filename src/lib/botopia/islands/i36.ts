@@ -161,6 +161,10 @@ export const ISLAND_36: LevelDef[] = [
     palette: ["F", "L", "R", "J", "rep"],
     par: 3,
     solution: "for i in range(3):\n    forward()\n    jump()",
+    mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "for i in range(3):\n    jump()\n    jump()",
+    ],
     hints: [
       "Look at the steps. Flat, then up. Flat, then up.",
       "Forward on the flat tile. Jump up the step.",
@@ -218,7 +222,7 @@ export const ISLAND_36: LevelDef[] = [
     tag: "Boss",
     theme: "city",
     mission: "Boxes block the parade! Mine them, grab every gear and reach the stage. Make it work on both maps!",
-    learn: "Until plus a pattern works on long and short routes. Mine clears the way.",
+    learn: "Until plus a pattern works on long and short routes. Mine clears the boxes.",
     heights: SQUARE,
     objects: [
       ".........",
@@ -226,10 +230,10 @@ export const ISLAND_36: LevelDef[] = [
       ".H.......",
       "......F..",
       "......R..",
-      "....RG...",
-      ".........",
+      "....GR...",
+      "....R....",
       "..GR.....",
-      ".E.......",
+      ".ER......",
       ".........",
     ],
     tests: [
@@ -241,8 +245,8 @@ export const ISLAND_36: LevelDef[] = [
           ".H.......",
           ".....F...",
           "....GR...",
-          "...R.....",
-          "..E......",
+          "....R....",
+          "..ER.....",
           ".........",
           ".........",
           ".........",
@@ -250,17 +254,18 @@ export const ISLAND_36: LevelDef[] = [
       },
     ],
     palette: ["F", "L", "R", "M", "rep", "until"],
-    par: 7,
+    par: 6,
     check: { reach: true, uses: ["until"] },
-    solution: "while not at_flag():\n    mine()\n    forward()\n    left()\n    mine()\n    forward()\n    right()",
+    solution: "while not at_flag():\n    mine()\n    forward()\n    left()\n    forward()\n    right()",
     mustFail: [
-      "for i in range(5):\n    mine()\n    forward()\n    left()\n    mine()\n    forward()\n    right()",
+      "for i in range(5):\n    mine()\n    forward()\n    left()\n    forward()\n    right()",
       "while not at_flag():\n    forward()\n    left()\n    forward()\n    right()",
+      "while not at_flag():\n    mine()\n    forward()\n    left()\n    mine()\n    forward()\n    right()",
     ],
     hints: [
       "The route goes like stairs: right, up, right, up.",
-      "Mine before each Forward. Then a box is never in the way.",
-      "Until flag: Mine, Forward, Left, Mine, Forward, Right.",
+      "A box sits on every step to the right. Mine it, then roll.",
+      "Until flag: Mine, Forward, Left, Forward, Right.",
     ],
     ai: card(
       "Tell an adult",

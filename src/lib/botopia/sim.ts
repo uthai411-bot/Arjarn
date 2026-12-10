@@ -28,7 +28,21 @@ export interface SimStep {
   counter?: number;
 }
 
-export type FailReason = "fall" | "tree" | "wall" | "rock" | "high" | "dark" | "noflag" | "gears" | "empty" | "loop" | "output" | "error" | "counter";
+export type FailReason =
+  | "fall"
+  | "tree"
+  | "wall"
+  | "rock"
+  | "high"
+  | "dark"
+  | "nodig"
+  | "noflag"
+  | "gears"
+  | "empty"
+  | "loop"
+  | "output"
+  | "error"
+  | "counter";
 
 export interface SimResult {
   win: boolean;
@@ -78,6 +92,7 @@ const MESSAGES: Record<FailReason, string> = {
   rock: "A rock is in the way! Use Mine to dig through it.",
   high: "That step is too high! Nano needs Jump forward to climb one block.",
   dark: "Nano stepped off the path into the dark. Stay on the glowing path!",
+  nodig: "Nothing to mine there! Use Mine only when a rock is right in front of Nano.",
   noflag: "Nano finished the program but didn't reach the flag.",
   gears: "Nano reached the flag, but it still needs every gear. Collect them first!",
   empty: "The program is empty. Add some blocks first!",
@@ -226,11 +241,12 @@ export class Run {
     const { x: nx, z: nz } = this.cell(s.dir);
     const k = cellKey(nx, nz);
     const rockThere = has(lv.rocks, nx, nz) && !this.dug.has(k);
+    // Mine only works on a rock: swinging at empty air stops the run (so "mine before every step"
+    // can't stand in for looking first)
     if (c === "M") {
-      if (rockThere) {
-        this.dug.add(k);
-        push("dig", s, { rock: k });
-      } else push("dig", s);
+      push("dig", s, rockThere ? { rock: k } : {});
+      if (!rockThere) throw new Halt(false, "nodig", path);
+      this.dug.add(k);
       return;
     }
     if (has(lv.trees, nx, nz)) {
@@ -253,6 +269,11 @@ export class Run {
     if ((c === "F" && nh > s.y) || (c === "J" && nh > s.y + 1)) {
       push("bump", s);
       throw new Halt(false, "high", path);
+    }
+    // Jump moves only up one step or down: on flat ground Nano hops in place (no move, no failure)
+    if (c === "J" && nh === s.y) {
+      push("jump", s);
+      return;
     }
     if (lv.lineOnly && !has(lv.line, nx, nz)) {
       push("bump", s);

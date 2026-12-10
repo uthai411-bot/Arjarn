@@ -124,6 +124,10 @@ export const ISLAND_1: LevelDef[] = [
     palette: ["F", "L", "R", "J"],
     par: 11,
     solution: "forward()\nforward()\nforward()\nleft()\nforward()\nforward()\nforward()\njump()\nforward()\nforward()\nforward()",
+    mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "jump()\njump()\njump()\nleft()\njump()\njump()\njump()\njump()\njump()\njump()\njump()",
+    ],
     hints: [
       "Nano can't walk up a step. Jump forward climbs one block.",
       "Both gears are on the way to the hill if you go down first, then turn towards the hill.",
@@ -175,6 +179,10 @@ export const ISLAND_1: LevelDef[] = [
     starter: "forward()\nforward()\nright()\nforward()\nforward()\nright()\njump()\nforward()\nforward()\nright()\nforward()\nforward()\nforward()",
     par: 12,
     solution: "forward()\nforward()\nforward()\nright()\nforward()\njump()\nforward()\nforward()\nforward()\nleft()\nforward()\nforward()",
+    mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "jump()\njump()\njump()\nright()\njump()\njump()\njump()\njump()\njump()\nleft()\njump()\njump()",
+    ],
     hints: [
       "Press Run and watch carefully. On which block does Nano go the wrong way?",
       "After Nano walks down to the step, it should face the hill (east), not the water.",
@@ -222,6 +230,10 @@ export const ISLAND_1: LevelDef[] = [
     buildHeight: 1,
     par: 12,
     solution: "forward()\nforward()\nforward()\nforward()\nforward()\nforward()\nforward()\nforward()\nleft()\nforward()\njump()\nforward()",
+    mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "jump()\njump()\njump()\njump()\njump()\njump()\njump()\njump()\nleft()\njump()\njump()\njump()",
+    ],
     hints: [
       "First build the bridge: tap an ore block to mine it, then tap a glowing spot on the river.",
       "With the bridge built, Nano walks across, then turns and jumps up the hill.",

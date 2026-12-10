@@ -9,9 +9,10 @@
 //   5. Boss (blocks, mini-project): Kite Rescue: collect 4 kites up a 3-level cliff with rocks; one program for 2 maps; the counter must show kites rescued.
 // AI / society thread: misinformation. Before you share, ask who made it, when, and what the evidence is.
 // Notes: the Tutorial trace table needs printed rows, so it uses a read-only pseudocode view (with a
-// matching Python reference). In the Boss, mine() is harmless when no rock is ahead, so one loop that
-// always mines before it jumps works on both maps (the rocks are in different places); the second
-// map is the same climb turned a quarter turn, so the moves really differ.
+// matching Python reference). In the Boss, mine() with no rock ahead stops the run, and the palette has
+// no If, so both cliffs put a rock on the first step of each zigzag and none on the second (the loop
+// is "mine, jump" then just "jump"); "mine before every jump" is a mustFail. The second map is the same
+// climb turned a quarter turn, so the moves really differ.
 import type { LevelDef } from "../levels.ts";
 
 export const ISLAND_55: LevelDef[] = [
@@ -225,8 +226,12 @@ export const ISLAND_55: LevelDef[] = [
     starter: "for i in range(3):\n    jump()\n    forward()\nright()\nforward()\nforward()",
     par: 6,
     solution: "for i in range(4):\n    forward()\n    jump()\nright()\nforward()\nforward()",
+    mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "for i in range(4):\n    jump()\n    jump()\nright()\njump()\njump()",
+    ],
     hints: [
-      "Press Run and watch the first time Nano bumps into a step. What did Nano do just before?",
+      "Press Run and watch the first jump. On a flat tile Nano only hops in place. What should Nano do first?",
       "Each stair is a flat block and then a higher block: walk first, then jump. Swap jump and forward in the loop.",
       "Count the high steps: there are 4. Change the repeat from 3 to 4.",
     ],
@@ -252,11 +257,11 @@ export const ISLAND_55: LevelDef[] = [
     tag: "Boss",
     theme: "mine",
     mission:
-      "4 kites are stuck on the zigzag cliff (each gear is a stuck kite). Climb up, rescue every kite, and add 1 to the counter for each one. Rocks block some steps. One program must work on BOTH cliffs, and the counter must show 4 at the flag.",
+      "4 kites are stuck on the zigzag cliff (each gear is a stuck kite). Climb up, rescue every kite, and add 1 to the counter for each one. A rock blocks the first step of each zigzag. One program must work on BOTH cliffs, and the counter must show 4 at the flag.",
     learn: "A loop, jumps, mining and a counter can work together, and a good program works on more than one map.",
     heights: [
       "........",
-      "..34444.",
+      "..34454.",
       "..33444.",
       ".233344.",
       ".12233..",
@@ -279,7 +284,7 @@ export const ISLAND_55: LevelDef[] = [
         heights: [
           "........",
           "..4443..",
-          "..4443..",
+          "..5443..",
           "...3332.",
           "...3322.",
           "....211.",
@@ -289,9 +294,9 @@ export const ISLAND_55: LevelDef[] = [
         objects: [
           "........",
           "........",
-          "..FG....",
+          "..FGR...",
           "...TG...",
-          "....RG..",
+          ".....GR.",
           "......G.",
           ".....PN.",
           "........",
@@ -300,21 +305,27 @@ export const ISLAND_55: LevelDef[] = [
     ],
     palette: ["F", "L", "R", "J", "M", "rep", "count"],
     counterGoal: 4,
-    par: 11,
+    par: 10,
     solution:
-      "for i in range(2):\n    forward()\n    counter += 1\n    mine()\n    jump()\n    left()\n    forward()\n    counter += 1\n    mine()\n    jump()\n    right()",
+      "for i in range(2):\n    forward()\n    counter += 1\n    mine()\n    jump()\n    left()\n    forward()\n    counter += 1\n    jump()\n    right()",
     mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "for i in range(2):\n    jump()\n    counter += 1\n    mine()\n    jump()\n    left()\n    jump()\n    counter += 1\n    jump()\n    right()",
+      // Mine at every step: Mine with no rock ahead stops the run
+      "for i in range(2):\n    mine()\n    forward()\n    counter += 1\n    mine()\n    jump()\n    left()\n    mine()\n    forward()\n    counter += 1\n    jump()\n    right()",
       // forgets the rocks
       "for i in range(2):\n    forward()\n    counter += 1\n    jump()\n    left()\n    forward()\n    counter += 1\n    jump()\n    right()",
       // forgets to count
-      "for i in range(2):\n    forward()\n    mine()\n    jump()\n    left()\n    forward()\n    mine()\n    jump()\n    right()",
+      "for i in range(2):\n    forward()\n    mine()\n    jump()\n    left()\n    forward()\n    jump()\n    right()",
       // counts only once per loop round
-      "for i in range(2):\n    forward()\n    counter += 1\n    mine()\n    jump()\n    left()\n    forward()\n    mine()\n    jump()\n    right()",
+      "for i in range(2):\n    forward()\n    counter += 1\n    mine()\n    jump()\n    left()\n    forward()\n    jump()\n    right()",
+      // mines before every jump: there is no rock on the second step
+      "for i in range(2):\n    forward()\n    counter += 1\n    mine()\n    jump()\n    left()\n    forward()\n    counter += 1\n    mine()\n    jump()\n    right()",
     ],
     hints: [
       "Watch the path: walk to a kite, jump up a step, turn, walk to a kite, jump, turn the other way. It repeats!",
-      "Mine before every jump. If there is no rock, mine() does nothing, so it is safe on both cliffs.",
-      "Repeat 2 times: forward, counter + 1, mine, jump, left, forward, counter + 1, mine, jump, right.",
+      "A rock sits on the first step of each zigzag: Mine, then Jump. The second step has no rock, so just Jump.",
+      "Repeat 2 times: forward, counter + 1, mine, jump, left, forward, counter + 1, jump, right.",
     ],
     ai: {
       title: "Rescue the truth",

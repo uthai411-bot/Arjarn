@@ -20,6 +20,7 @@ export const OUTCOMES: Record<string, { text: string; icon: string }> = {
   rock: { text: "Nano bumps into a rock", icon: "🪨" },
   high: { text: "Nano is stuck below a high step", icon: "⛰️" },
   dark: { text: "Nano steps off the glowing path", icon: "🌙" },
+  nodig: { text: "Nano tries to mine, but no rock is there", icon: "⛏️" },
   gears: { text: "Nano reaches the flag without every gear", icon: "⚙️" },
   loop: { text: "Nano never stops", icon: "♾️" },
 };

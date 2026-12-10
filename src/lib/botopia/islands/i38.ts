@@ -3,20 +3,17 @@
 // Strands: PRG, SYS, DBG. Theme: mine. Full brief: docs/botopia-islands.json ("38").
 //   1. Tutorial (blocks, faded-copy): A quarry track: starter until [ if rock_ahead [ ] ; F ]; the child drops M into the if. Palette adds if + rock_ahead.
 //   2. Practice (blocks, test-cases): Three test maps with rocks in different places; the same if-program must pass all three while the child watches it choose.
-//   3. Twist (blocks, write-program): Make My Move = [if rock_ahead [M]; F] and use it with until on a rocky track that ends in steps (revisits Jump and fn).
+//   3. Twist (blocks, write-program): Make My Move = [if rock_ahead [M]; F], repeat it along a rocky track, then Jump until the flag up the steps (revisits Jump and fn).
 //   4. Debug (blocks, fix-bug): F was put inside the if, so Nano only moves when a rock is there and yawns at an empty tile. Drag F out of the if.
 //   5. Boss (blocks, write-program): A long quarry with rocks and gears on 3 test maps. One program using until, if and fn (par star).
 //
-// Note on the If: the engine lets Mine dig at empty air without failing, so "mine every step" (and, where
-// Jump is offered, "jump onto every rock") also reaches the flag. Every level therefore uses the open
-// check `check: { reach: true, uses: [...] }` so the If (the lesson) is part of the win, and lists those
-// shortcuts in mustFail. Twist adaptation: in this engine Jump can do everything Forward can (flat, down,
-// and one step up), so with Jump in the palette "My Move = [if rock [M]; J]; until [My Move]" (5 blocks)
-// always beats a My Move with Forward. The Twist therefore makes that the lesson: the brief's Forward
-// trick works on the rocky flat part but bumps at the steps at the end, and the child swaps Forward for
-// Jump inside My Move (par 5 is then honest). The Forward trick is listed in mustFail.
-// Known engine gap: the open check counts an empty If, so Mine dropped UNDER the empty If (not inside it)
-// still wins. Only an engine change (an empty If does not count, or Mine at empty air fails) can stop that.
+// Note on the If: Mine with no rock ahead stops the run ("nodig") and an empty If does not count
+// for the open check, so "mine every step" and "Mine under an empty If" both lose. Every level still
+// uses the open check `check: { reach: true, uses: [...] }` so the If (the lesson) is part of the win,
+// and lists those shortcuts in mustFail. Twist: Jump only moves up one step or down (on flat ground
+// Nano hops in place), so it is no longer a do-everything move. My Move = [if rock [M]; F] runs the
+// rocky flat part (Repeat 6), then "until flag: Jump" climbs the steps. "Until flag: Jump" alone hops
+// forever, and "until flag: My Move" bumps at the first step: both are mustFail.
 import type { AiCard, LevelDef } from "../levels.ts";
 
 const card = (title: string, body: string, question: string, options: string[], answer: number, why: string): AiCard => ({
@@ -106,25 +103,28 @@ export const ISLAND_38: LevelDef[] = [
     title: "Climb the Quarry",
     tag: "Twist",
     theme: "mine",
-    mission: "A rocky track, then steps up! Make a My Move that mines rocks and can climb too. Use it until the flag.",
-    learn: "Put an If inside My Move. Jump works on flat ground and up a step.",
+    mission: "Rocks, then steps up! My Move: if rock, mine, then roll. Use it on the flat part, then Jump up.",
+    learn: "Put an If inside My Move. Forward rolls on flat ground. Jump climbs a step.",
     heights: ["1111111234", "1111111234", ".........."],
-    objects: ["HHHHHHHHHH", "E.R..RG.RF", ".........."],
-    palette: ["F", "J", "M", "until", "if", "fn"],
+    objects: ["HHHHHHHHHH", "E.R..RG..F", ".........."],
+    palette: ["F", "J", "M", "rep", "until", "if", "fn"],
     conds: ["rockAhead"],
-    par: 5,
-    solution: MY_JUMP + "while not at_flag():\n    my_move()",
+    par: 7,
+    solution: MY_MOVE + "for i in range(6):\n    my_move()\nwhile not at_flag():\n    jump()",
     check: { reach: true, uses: ["until", "if", "fn"] },
     mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "def my_move():\n    if rock_ahead():\n        mine()\n    jump()\n\nfor i in range(6):\n    my_move()\nwhile not at_flag():\n    jump()",
       MY_MOVE + "while not at_flag():\n    my_move()",
       "while not at_flag():\n    jump()",
-      "def my_move():\n    mine()\n    jump()\n\nwhile not at_flag():\n    my_move()",
-      "while not at_flag():\n    if rock_ahead():\n        mine()\n    jump()",
+      MY_JUMP + "while not at_flag():\n    my_move()",
+      "def my_move():\n    mine()\n    forward()\n\nfor i in range(6):\n    my_move()\nwhile not at_flag():\n    jump()",
+      "for i in range(6):\n    if rock_ahead():\n        mine()\n    forward()\nwhile not at_flag():\n    jump()",
     ],
     hints: [
       "Forward can't climb a step. Which move can?",
-      "In My Move: If rock, Mine. Then Jump.",
-      "Until flag: My Move. That is the whole program!",
+      "My Move: If rock, Mine. Then Forward. Repeat it 6 times.",
+      "Then Repeat until flag: Jump.",
     ],
     ai: card(
       "Doors that see you",

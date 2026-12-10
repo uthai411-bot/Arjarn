@@ -412,7 +412,7 @@ export default function HubScreen() {
                         <span className="min-w-0 flex-1">
                           <span className="block text-xs font-extrabold uppercase text-[#6b7a88]">
                             {l.tag}
-                            {lab && " · AI lab"}
+                            {lab && (l.kind === "bits" ? " · Bits lab" : " · AI lab")}
                             {l.kind === "predict" && " · Predict"}
                             {l.kind === "code" && l.python && " · Python"}
                           </span>

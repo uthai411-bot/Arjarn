@@ -1,6 +1,8 @@
 // Botopia — level types and the map parser. Pure data code, no browser APIs and no path aliases:
 // scripts/verify-botopia.mjs imports these files directly with Node, so imports use ".ts".
 //
+import type { BitsRound } from "./bits.ts";
+
 // Map legend (each level has a heights grid and an objects grid of the same size)
 //   heights:  '.' = water (0), '1'..'9' = number of blocks in that column (Nano stands on top)
 //   objects:  'N' 'E' 'S' 'W'  Nano's start and facing
@@ -84,6 +86,8 @@ interface LevelBase extends MapSpec {
   buildHeight?: number;
   hints: [string, string, string];
   ai: AiCard;
+  /** Little Bots (ages 6-8): picture-first, dot numbers, short voice-friendly missions. */
+  little?: boolean;
 }
 
 /** A level where the child programs Nano (with blocks, or typed Python when `python` is set). */
@@ -273,7 +277,21 @@ export interface PredictLevelDef extends LevelBase {
   little?: boolean;
 }
 
-export type LevelDef = CodeLevelDef | SortLevelDef | TrainLevelDef | RewardLevelDef | ChatLevelDef | PredictLevelDef;
+
+// ---------------------------------------------------------------- bits (data representation)
+
+/** Lamps, pixels, run-length, letters, parity and colour rounds (see bits.ts for every round's fields). */
+export interface BitsLevelDef extends LevelBase {
+  kind: "bits";
+  /** card values and run counts as dots (little kids) or as numbers */
+  labels: "dots" | "numbers";
+  /** 1-6 rounds, played in order */
+  rounds: BitsRound[];
+  /** Bonus star: finish in at most this many taps. Without par the star is for no wrong checks. */
+  par?: number;
+}
+
+export type LevelDef = CodeLevelDef | SortLevelDef | TrainLevelDef | RewardLevelDef | ChatLevelDef | PredictLevelDef | BitsLevelDef;
 type Placed = { n: number; island: number; idx: number };
 /** A level placed in the world: n is the global level number (1..60), idx is 1..5 on its island. */
 export type BotLevel = LevelDef & Placed;

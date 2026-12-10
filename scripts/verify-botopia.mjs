@@ -23,6 +23,12 @@
 //   - Debug starters fail; every "mustFail" program (the simpler idea the level teaches past) fails
 // Lab levels
 //   - the reference solution reaches the target (and the bonus-star limit); the starter does not
+// Bits levels (data representation: lamps, pixels, rle, letters, parity, rgb)
+//   - every round is recomputed from its data (lamps add up to the target, runs expand to the picture
+//     and are fully squeezed, letter codes match the table, parity is even and finds exactly one
+//     flipped bit, colours are reachable bytes); the start never wins; Debug starters have exactly
+//     one wrong item (or a lamp row back to front); par fits the fewest taps; Little Bots limits. Sample levels in
+//     scripts/fixtures/bits-levels.ts, plus broken copies that must be caught.
 // My Blocks (the child's own functions, with up to 2 number inputs)
 //   - Python with inputs round-trips; every World 1 solution prints back to the same program
 //   - inputs reach Repeat and nested calls in the simulator; block counts and error messages;
@@ -66,6 +72,8 @@ import { parseTeam, runTeam, teamBlocks, teamShortest, soloReach, flatten } from
 import { TEAM_LEVELS } from "../src/lib/botopia/team-levels.ts";
 import { sortScore, knnScore, parseMaze, freshQ, trainQ, testQ, chatScore, wordCount } from "../src/lib/botopia/labs.ts";
 import { readFileSync } from "node:fs";
+import { checkBitsLevel, initialAnswer, solutionOf, isSolved, wrongItems, feedback, readout, minMoves } from "../src/lib/botopia/bits.ts";
+import { BITS_FIXTURES } from "./fixtures/bits-levels.ts";
 import { SHOP, DEFAULT_LOOK, STYLE_LISTS, SKIN_TONES, cleanLook } from "../src/lib/botopia/looks.ts";
 import { cleanPlayer } from "../src/lib/together/protocol.ts";
 import { Blocky } from "../src/components/botopia/avatar.ts";
@@ -346,6 +354,7 @@ for (const isl of ISLANDS) {
       else if (lv.kind === "reward") info = checkReward(lv);
       else if (lv.kind === "chat") info = checkChat(lv);
       else if (lv.kind === "predict") info = checkPredictLevel(lv);
+      else if (lv.kind === "bits") info = checkBits(lv);
       else fail(lv, `unknown kind ${lv.kind}`);
     } catch (e) {
       fail(lv, `crashed: ${e.stack}`);
@@ -932,6 +941,72 @@ if (!only) {
     }
   }
   if (problems === caughtBefore) console.log(`  ✓ ${broken.length} broken samples are caught`);
+}
+
+// ---------------------------------------------------------------- bits levels (sample fixtures)
+// checkBits also runs on real island levels of kind "bits" (see the island loop above).
+function checkBits(lv) {
+  checkMap(lv, lv, "map", false);
+  for (const m of checkBitsLevel(lv)) fail(lv, m);
+  let taps = 0;
+  let uncounted = false;
+  lv.rounds.forEach((r, i) => {
+    // the panel's own judging: the solution wins with nothing glowing, the start gets a real explanation
+    const start = initialAnswer(r);
+    if (!isSolved(r, solutionOf(r)) || wrongItems(r, solutionOf(r)).length) fail(lv, `round ${i + 1}: the panel does not accept the solution`);
+    if (!isSolved(r, start) && (!wrongItems(r, start).length || !feedback(r, start) || !readout(r, start))) fail(lv, `round ${i + 1}: a wrong start gets no explanation`);
+    const m = minMoves(r);
+    if (m === null) uncounted = true;
+    else taps += m;
+  });
+  const modes = [...new Set(lv.rounds.map((r) => r.mode))].join("+");
+  return `${lv.rounds.length} round${lv.rounds.length > 1 ? "s" : ""} (${modes}), fewest taps ${taps}${uncounted ? " (+ rle encode)" : ""}${lv.par !== undefined ? `, par ${lv.par}` : ""}`;
+}
+if (!only) {
+  console.log("Bits levels (sample fixtures, on no island)");
+  const tagged = (lv, i) => ({ ...lv, n: 0, island: "bits", idx: i + 1 });
+  BITS_FIXTURES.forEach((f, i) => {
+    const lv = tagged(f, i);
+    const before = problems;
+    const info = checkBits(lv);
+    if (problems === before) console.log(`  ✓ ${lv.tag.padEnd(8)} ${lv.title} — ${info}${lv.little ? ", Little Bots" : ""}`);
+  });
+  for (const m of ["lamps", "pixels", "rle", "letters", "parity", "rgb"])
+    if (BITS_FIXTURES.flatMap((l) => l.rounds).filter((r) => r.mode === m).length < 2) {
+      problems++;
+      console.log(`  ✗ fixtures need at least 2 ${m} rounds`);
+    }
+  // broken copies of the samples: each must be caught with a clear message
+  const byTitle = (t) => structuredClone(BITS_FIXTURES.find((l) => l.title === t));
+  const broken = [
+    ["target that the lamps don't make", () => { const l = byTitle("Light It Up"); l.rounds[0].target = 6; return l; }, "target is 6 but the solution lamps 101 make 5"],
+    ["start that already wins", () => { const l = byTitle("Light It Up"); l.rounds[1].starter = "011"; return l; }, "the start already wins"],
+    ["Little Bots with 4 lamps", () => { const l = byTitle("Light It Up"); Object.assign(l.rounds[2], { cards: 4, solution: "0110" }); return l; }, "at most 3 lamps"],
+    ["Debug starter with 3 wrong lamps", () => { const l = byTitle("Wonky Lamps"); l.rounds[0].starter = "001"; return l; }, "this one has 3"],
+    ["Debug round without a starter", () => { const l = byTitle("Smudged Codes"); delete l.rounds[1].starter; return l; }, "Debug rounds need a starter"],
+    ["runs that don't make the picture", () => { const l = byTitle("Paint by Code"); l.rounds[2].runs[1] = [[1, 3]]; return l; }, 'makes "111" but the picture row is "1111"'],
+    ["runs not fully squeezed", () => { const l = byTitle("Paint by Code"); l.rounds[2].runs[1] = [[1, 2], [1, 2]]; return l; }, "side by side"],
+    ["colour not in the palette", () => { const l = byTitle("Paint by Code"); l.rounds[1].picture[0] = "030"; return l; }, "may only use digits 0-2"],
+    ["letter code off by one", () => { const l = byTitle("Bazaar Bytes"); l.rounds[1].codes[1] = 66; return l; }, 'codes[1] is 66 but "A" is 65'],
+    ["colour step that skips 255", () => { const l = byTitle("Bazaar Bytes"); l.rounds[2].step = 50; return l; }, "must divide 255"],
+    ["colour step too small to tap", () => { const l = byTitle("Bazaar Bytes"); l.rounds[2].step = 3; return l; }, "at least 15"],
+    ["Debug lamps neither one-off nor reversed", () => { const l = byTitle("Mixed-Up Messages"); l.rounds[4].starter = "00110001"; return l; }, "exactly one wrong item"],
+    ["rle starter with a colour below 0", () => { const l = byTitle("Smudged Codes"); l.rounds[0].starter[0][0] = [-1, 1]; return l; }, "encode starter needs"],
+    ["two flipped parity bits", () => { const l = byTitle("Mixed-Up Messages"); l.rounds[1].bits[3] = "0001"; return l; }, "exactly one bit"],
+    ["parity solution with an odd row", () => { const l = byTitle("Checksum Creek"); l.rounds[0].solution = ["11010000"]; return l; }, "odd number of ones"],
+    ["par below the fewest taps", () => { const l = byTitle("Palace Numbers"); l.par = 20; return l; }, "the fewest taps are 32"],
+    ["par on an rle encode level", () => { const l = byTitle("Checksum Creek"); l.par = 40; return l; }, "par can't be used with rle encode"],
+  ];
+  let caught = 0;
+  for (const [what, make, expect] of broken) {
+    const msgs = checkBitsLevel(make());
+    if (msgs.some((m) => m.includes(expect))) caught++;
+    else {
+      problems++;
+      console.log(`  ✗ broken sample "${what}" was not caught as "${expect}" (got: ${msgs.join(" | ") || "no problems"})`);
+    }
+  }
+  if (caught === broken.length) console.log(`  ✓ ${caught} broken samples caught with clear messages`);
 }
 
 console.log(

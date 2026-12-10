@@ -9,6 +9,7 @@ import PyPanel from "./PyPanel";
 import Py2Panel from "./Py2Panel";
 import PredictPanel from "./PredictPanel";
 import { ChatLab, RewardLab, SortLab, TrainLab } from "./Labs";
+import BitsPanel from "./BitsPanel";
 import { SaveBlocksRow } from "./MyBlocks";
 import { type TestState, playMaps } from "./playback";
 import { Hud, Modal, Recap, RewardToasts, StarRow, StopHere, TouchControls, nextClass, playedEnough, useBotopiaSave, usePlayClock, useSoundScene } from "./ui";
@@ -45,6 +46,8 @@ function bonusGoal(level: BotLevel): string {
       return `Use ${level.maxWords} keywords or fewer`;
     case "predict":
       return "Predict right in 2 tries or fewer";
+    case "bits":
+      return level.par !== undefined ? `Finish in ${level.par} taps or fewer` : "Get every round right on the first check";
   }
 }
 
@@ -439,7 +442,7 @@ export default function LevelScreen({ n }: { n: number }) {
       </div>
 
       <section
-        aria-label={lab ? "AI lab" : "Nano's program"}
+        aria-label={level.kind === "bits" ? "Bits lab" : lab ? "AI lab" : "Nano's program"}
         className={`flex w-full shrink-0 flex-col gap-3 overflow-y-auto border-t-4 border-[#1d2a36] bg-[#f4f7fb] p-3 lg:h-full lg:border-l-4 lg:border-t-0 lg:p-4 ${
           lab ? "h-[66%] lg:w-[460px]" : "h-[48%] lg:w-[400px]"
         }`}
@@ -472,6 +475,7 @@ export default function LevelScreen({ n }: { n: number }) {
             }}
           />
         )}
+        {level.kind === "bits" && <BitsPanel key={n} level={level} onWin={winLevel} say={say} />}
 
         {fail && (
           <div className="rounded-2xl border-2 border-[#e5383b] bg-[#fff0f0] p-3 text-sm font-bold text-[#8c1d1f]" role="status">

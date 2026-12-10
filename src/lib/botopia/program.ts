@@ -39,6 +39,8 @@ export const emptyProgram = (): Program => ({ main: [], fns: {} });
 /** Names a child may not give a function or an input. */
 export const ACTION_NAMES = ["forward", "left", "right", "jump", "mine", "wait"];
 export const PY_RESERVED = ["def", "for", "in", "range", "while", "if", "else", "elif", "not", "and", "or", "pass", "return", "print", "true", "false", "none", "len", "int", "str", "i"];
+/** Names the game itself uses inside (like constructor): a function or input with one would break lookups. */
+export const isInnerName = (name: string) => name in Object.prototype;
 
 const ACT_PY: Record<Cmd, string> = { F: "forward", L: "left", R: "right", J: "jump", M: "mine", Z: "wait" };
 const PY_ACT: Record<string, Cmd> = { forward: "F", left: "L", right: "R", jump: "J", mine: "M", wait: "Z" };
@@ -286,12 +288,13 @@ export function parsePython(src: string, known: string[] = []): Program {
     if (ACTION_NAMES.includes(name) || SENSOR_NAMES.includes(name)) throw new PyError(l.n, `"${name}" is already a Nano command. Pick another name.`);
     if (known.includes(name)) throw new PyError(l.n, `"${name}" is already a power chip. Pick another name.`);
     if (PY_RESERVED.includes(name.toLowerCase())) throw new PyError(l.n, `"${name}" is a Python word, so it can't be a function name.`);
+    if (isInnerName(name)) throw new PyError(l.n, `"${name}" is a special word here. Pick another name.`);
     if (defs.has(name)) throw new PyError(l.n, `you already made ${name}() above. Give this one another name.`);
     const params = m[2].trim() ? m[2].split(",").map((x) => x.trim()) : [];
     if (params.length > 2) throw new PyError(l.n, "a function can have at most 2 inputs.");
     for (const p of params) {
       if (!NAME_RE.test(p)) throw new PyError(l.n, `"${p}" can't be an input name. Use letters, like  def ${name}(steps):`);
-      if (ACTION_NAMES.includes(p) || SENSOR_NAMES.includes(p) || PY_RESERVED.includes(p.toLowerCase()) || p === name)
+      if (ACTION_NAMES.includes(p) || SENSOR_NAMES.includes(p) || PY_RESERVED.includes(p.toLowerCase()) || isInnerName(p) || p === name)
         throw new PyError(l.n, `"${p}" is already used for something else. Pick another input name, like steps.`);
     }
     if (new Set(params).size < params.length) throw new PyError(l.n, "two inputs can't have the same name.");

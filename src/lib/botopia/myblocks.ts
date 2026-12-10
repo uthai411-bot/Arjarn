@@ -7,7 +7,7 @@
 // every block and sensor it uses.
 
 import type { Cond, Pal } from "./levels.ts";
-import { ACTION_NAMES, COND_PY, PY_RESERVED, type Block, type Program, defsPython, fnDeps, parsePython, renameFn } from "./program.ts";
+import { ACTION_NAMES, COND_PY, PY_RESERVED, type Block, type Program, defsPython, fnDeps, isInnerName, parsePython, renameFn } from "./program.ts";
 import { CHIP_IDS } from "./chips.ts";
 import { RUDE_EN } from "../together/protocol.ts";
 
@@ -53,6 +53,7 @@ export function checkBlockName(name: string, taken: string[] = []): string | nul
   if (ACTION_NAMES.includes(name) || Object.values(COND_PY).includes(name)) return `${name} is already one of Nano's commands.`;
   if (CHIP_IDS.includes(name)) return `${name} is already a power chip.`;
   if (PY_RESERVED.includes(name)) return `${name} is a Python word. Pick another name.`;
+  if (isInnerName(name)) return `${name} is a special word in Botopia. Pick another name.`;
   if (name === MY_MOVE || taken.includes(name)) return `You already have a block called ${name}.`;
   return null;
 }
@@ -129,9 +130,25 @@ export function addMyBlock(p: Program, b: MyBlock): { prog: Program } | { error:
   for (const [f, body] of Object.entries(lib.fns)) {
     if (q.fns[f]?.length) continue;
     q.fns[f] = body;
-    const params = lib.params?.[f];
-    if (params?.length) (q.params ??= {})[f] = params;
+    const params = lib.params?.[f] ?? [];
+    if (params.length) (q.params ??= {})[f] = params;
     else if (q.params) delete q.params[f];
+    // calls already placed for an empty block of this name get one number per input
+    const fit = (list: Block[]) =>
+      list.forEach((b) => {
+        if (b.k === "call" && b.f === f) {
+          const args = params.map((_, k) => b.args?.[k] ?? 2);
+          if (args.length) b.args = args;
+          else delete b.args;
+        }
+        if (b.k === "rep" || b.k === "while") fit(b.body);
+        if (b.k === "if") {
+          fit(b.then);
+          if (b.else) fit(b.else);
+        }
+      });
+    fit(q.main);
+    Object.values(q.fns).forEach(fit);
   }
   q.look = { ...q.look, ...lib.look };
   return { prog: q };

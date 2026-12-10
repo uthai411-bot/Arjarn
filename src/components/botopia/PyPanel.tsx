@@ -130,7 +130,7 @@ export default function PyPanel({ level, running, active, failPath, onRun, onSto
             type="button"
             disabled={running}
             onClick={() => addSaved(b)}
-            className="min-h-10 rounded-xl px-2.5 py-1 font-mono text-sm font-bold text-white shadow-[0_3px_0_rgba(0,0,0,.25)] active:translate-y-0.5 disabled:opacity-50"
+            className="min-h-11 rounded-xl px-2.5 py-1 font-mono text-sm font-bold text-white shadow-[0_3px_0_rgba(0,0,0,.25)] active:translate-y-0.5 disabled:opacity-50"
             style={{ background: b.color }}
             aria-label={`Add my block ${b.name} at the top`}
           >

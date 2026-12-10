@@ -516,6 +516,8 @@ if (!only) {
     [WALK + "walk(25)", "1 to 20"],
     [WALK + "walk(steps)", "only works inside a function"],
     [WALK + "wlk(2)", "Did you mean walk()"],
+    ["def constructor():\n    left()", "special word"],
+    ["def a(toString):\n    left()", "used for something else"],
   ];
   for (const [src, want] of errs) {
     try {
@@ -534,7 +536,7 @@ if (!only) {
 
   // block names
   for (const ok of ["hop", "zig_zag", "walk2"]) if (checkBlockName(ok)) fail(tag, `name ${ok} should be fine: ${checkBlockName(ok)}`);
-  for (const bad of ["h", "1hop", "Hop", "hop-on", "forward", "path_ahead", "dash", "range", MY_MOVE, "stupid_hop", "abcdefghijklmnopq"])
+  for (const bad of ["h", "1hop", "Hop", "hop-on", "forward", "path_ahead", "dash", "range", "constructor", MY_MOVE, "stupid_hop", "abcdefghijklmnopq"])
     if (!checkBlockName(bad)) fail(tag, `name ${bad} should be refused`);
   if (!checkBlockName("hop", ["hop"])) fail(tag, "a name already in the program should be refused");
 
@@ -546,6 +548,9 @@ if (!only) {
     if (!loadMyBlock(saved)) fail(tag, "a saved block must load again");
     const into = addMyBlock({ main: [], fns: { [MY_MOVE]: [] } }, saved);
     if (!("prog" in into) || countBlocks(into.prog) !== 5 || into.prog.params?.square?.join() !== "k") fail(tag, "copying a saved block into a program went wrong");
+    // calls already placed for an empty block of the same name get a number for each input
+    const placed = addMyBlock({ main: [{ k: "call", f: "square" }], fns: { square: [] } }, saved);
+    if (!("prog" in placed) || JSON.stringify(placed.prog.main[0].args) !== "[2]") fail(tag, "calls to a filled-in empty block must get its inputs");
     const clash = addMyBlock(py("def walk(n):\n    left()\n\nwalk(1)"), saved);
     if (!("error" in clash)) fail(tag, "a different block with the same name must not be overwritten");
     if (fitsLevel(loadMyBlock(saved), ["F", "fn"], [])) fail(tag, "a block with Repeat must not fit a level without Repeat");

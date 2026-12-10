@@ -117,7 +117,7 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
       case "ifelse":
         return { k: "if", cond: firstCond, neg: false, then: [], else: [] };
       case "fn":
-        return { k: "call", f: FN_NAME };
+        return callTo(FN_NAME);
       default:
         return { k: "act", c: p };
     }
@@ -407,7 +407,7 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
             disabled={running}
             onClick={() => del(path)}
             aria-label="Remove block"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#eef2f6] text-lg font-extrabold text-[#6b7a88] disabled:opacity-40"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#eef2f6] text-lg font-extrabold text-[#6b7a88] disabled:opacity-40"
           >
             ×
           </button>

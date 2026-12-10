@@ -11,7 +11,7 @@ import { ARENAS } from "./arena";
 import { CHIPS, type Chip } from "./chips";
 import { type SkillId, SKILLS, skillPct } from "./skills";
 import { MAX_MADE } from "./custom";
-import { MAX_MY_BLOCKS, type MyBlock, checkBlockName, renameInCode } from "./myblocks";
+import { BLOCK_COLORS, MAX_MY_BLOCKS, type MyBlock, blockLabel, checkBlockName, renameInCode } from "./myblocks";
 import { getMode, storageKey } from "@/lib/mode";
 import { getActiveProfileId } from "@/lib/storage";
 
@@ -172,7 +172,13 @@ function parseSave(raw: string | null): BotopiaSave {
   if (s.myBlocks !== undefined)
     s.myBlocks = (Array.isArray(s.myBlocks) ? s.myBlocks : [])
       .filter((b) => b && typeof b.name === "string" && typeof b.code === "string")
-      .map((b) => ({ ...b, params: Array.isArray(b.params) ? b.params : [] }))
+      .map((b, i) => ({
+        ...b,
+        id: typeof b.id === "string" ? b.id : `B${i}`,
+        icon: typeof b.icon === "string" ? b.icon : "🧩",
+        color: typeof b.color === "string" ? b.color : BLOCK_COLORS[0],
+        params: Array.isArray(b.params) ? b.params : [],
+      }))
       .slice(0, MAX_MY_BLOCKS);
   if (s.daily.date !== today()) s.daily = { date: today(), done: false };
   if (s.minutesToday.date !== today()) s.minutesToday = { date: today(), ms: 0 };
@@ -762,7 +768,7 @@ export function saveMyBlock(s: BotopiaSave, b: Omit<MyBlock, "id">): Reward[] | 
   if (i >= 0) s.myBlocks[i] = { ...b, id: s.myBlocks[i].id };
   else if (s.myBlocks.length >= MAX_MY_BLOCKS) return null;
   else s.myBlocks.push({ ...b, id: `B${Date.now().toString(36)}${s.myBlocks.length}` });
-  out.push({ kind: "star", text: `${b.icon} ${b.name} is in My Blocks!` });
+  out.push({ kind: "star", text: `${b.icon} ${blockLabel(b.name)} is in My Blocks!` });
   if (!s.badges.includes("block-maker")) {
     giveBadge(s, "block-maker", out);
     addXp(s, 30, out);
@@ -782,7 +788,11 @@ export function renameMyBlock(s: BotopiaSave, id: string, name: string): string 
   const helpers = [...b.code.matchAll(/^def\s+(\w+)/gm)].map((m) => m[1]);
   const err = checkBlockName(name, [...(s.myBlocks ?? []).map((x) => x.name), ...helpers]);
   if (err) return err;
-  b.code = renameInCode(b.code, b.name, name);
+  try {
+    b.code = renameInCode(b.code, b.name, name);
+  } catch {
+    return `${b.name} can't be read any more. Delete it from My Blocks.`;
+  }
   b.name = name;
   return null;
 }

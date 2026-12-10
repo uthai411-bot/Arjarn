@@ -29,8 +29,8 @@ function ScoreDots({ right, total }: { right: number; total: number }) {
   );
 }
 
-const feedback = (right: number, total: number, what: string) =>
-  right === total ? `All ${total} are right!` : `${right} of ${total} are right. Look at the ${what} with a question mark, and try again!`;
+const feedback = (right: number, total: number) =>
+  right === total ? `All ${total} are right!` : `${right} of ${total} are right. Look at the ones with a question mark, and try again!`;
 
 // ---------------------------------------------------------------- Basket Barn (sort)
 
@@ -51,7 +51,7 @@ export function LittleSortLab({ level, onWin }: LabProps<SortLevelDef>) {
   const sort = () => {
     const s = sortScore(level.items, { rules, otherwise });
     setDone(true);
-    sayAloud(feedback(s.right, level.items.length, "fruit"));
+    sayAloud(feedback(s.right, level.items.length));
     if (s.acc >= level.target) onWin(rules.length <= level.maxRules, Math.round(s.acc * 100));
   };
   const score = done ? sortScore(level.items, { rules, otherwise }) : null;
@@ -205,13 +205,17 @@ export function LittleTrainLab({ level, onWin }: LabProps<TrainLevelDef>) {
 
   const test = () => {
     const t = knnScore(level.test, all, level.k);
-    const exam = level.exam ? knnScore(level.exam, all, level.k).acc : 1;
+    const exam = level.exam ? knnScore(level.exam, all, level.k).acc : undefined;
     setTested(true);
-    sayAloud(feedback(t.right, level.test.length, "fruit"));
-    if (t.acc >= level.target && exam >= level.target) onWin(added.length <= level.maxAdd, Math.round(t.acc * 100));
-    else if (t.acc >= level.target) sayAloud("Good! But Nano still mixes up some secret fruit. Add more examples!");
+    // same goal and score as the grown-up lab: the secret exam counts too
+    if (t.acc >= level.target && (exam === undefined || exam >= level.target)) {
+      sayAloud(feedback(t.right, level.test.length));
+      onWin(added.length <= level.maxAdd, Math.round((exam ?? t.acc) * 100));
+    } else if (t.acc >= level.target) sayAloud("Good! But Nano still mixes up some secret ones. Add more examples!");
+    else sayAloud(feedback(t.right, level.test.length));
   };
   const result = tested ? knnScore(level.test, all, level.k) : null;
+  const secret = tested && level.exam ? knnScore(level.exam, all, level.k) : null;
 
   const emoji = (p: Pt, r: number, mine: boolean) => (
     <g>
@@ -289,6 +293,14 @@ export function LittleTrainLab({ level, onWin }: LabProps<TrainLevelDef>) {
         🔍 Test Nano
       </button>
       {result && <ScoreDots right={result.right} total={level.test.length} />}
+      {secret && (
+        <div className="flex items-center justify-center gap-2">
+          <span className="text-2xl" aria-hidden>
+            🔒
+          </span>
+          <ScoreDots right={secret.right} total={secret.results.length} />
+        </div>
+      )}
     </div>
   );
 }

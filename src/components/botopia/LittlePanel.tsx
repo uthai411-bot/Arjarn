@@ -118,7 +118,8 @@ export default function LittlePanel({ level, running, active, failPath, failed, 
       return null;
     }
   }, [level.solution]);
-  const bug: Bug | null = missed && level.tag === "Debug" && solution ? oneBlockBug(prog, solution) : null;
+  // memoised: a drag re-renders on every pointer move, and the diff grows with the program
+  const bug: Bug | null = useMemo(() => (missed && level.tag === "Debug" && solution ? oneBlockBug(prog, solution) : null), [missed, level.tag, solution, prog]);
 
   const edit = (p: Program, c: Spot, pick: string | null = null) => {
     setProg(p);

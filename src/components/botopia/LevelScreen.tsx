@@ -84,9 +84,9 @@ export default function LevelScreen({ n }: { n: number }) {
   const engRef = useRef<BotopiaEngine | null>(null);
   const loaded = save !== null;
   const shown = useRef(0); // which test map the 3D scene shows
-  // Step mode: the run being stepped through and how far it got (see stepCode)
-  const stepRef = useRef<{ key: string; r: SimResult; steps: SimStep[]; i: number; all: boolean } | null>(null);
-  const stepping = useRef(false);
+  // Step mode: the run being stepped through, how far it got and whether a step is playing (see
+  // stepCode). Edit, Run, Stop and map changes clear it; they also drop the playing step's tween.
+  const stepRef = useRef<{ key: string; r: SimResult; steps: SimStep[]; i: number; all: boolean; busy: boolean } | null>(null);
 
   const [running, setRunning] = useState(false);
   const [active, setActive] = useState<string | null>(null);
@@ -306,7 +306,7 @@ export default function LevelScreen({ n }: { n: number }) {
    */
   const stepCode = async (prog: Program) => {
     const e = engRef.current;
-    if (!e || running || !code || stepping.current) return;
+    if (!e || running || !code || stepRef.current?.busy) return;
     const key = JSON.stringify(prog);
     let st = stepRef.current;
     if (!st || st.key !== key || shown.current !== 0) {
@@ -317,18 +317,21 @@ export default function LevelScreen({ n }: { n: number }) {
       setTestState(maps.map(() => "wait"));
       if (shown.current !== 0) showMap(0);
       else e.resetNano();
-      st = stepRef.current = { key, r, steps: r.reason === "loop" ? r.steps.slice(0, 40) : r.steps, i: 0, all: results.every((x) => x.win) };
+      st = stepRef.current = { key, r, steps: r.reason === "loop" ? r.steps.slice(0, 40) : r.steps, i: 0, all: results.every((x) => x.win), busy: false };
     }
     // a step that reaches the flag also plays the flag's celebration
     let i = st.i;
     const chunk = [st.steps[i++]];
     while (i < st.steps.length && st.steps[i].event === "win") chunk.push(st.steps[i++]);
-    stepRef.current = { ...st, i };
-    stepping.current = true;
+    const cur: typeof st = { ...st, i, busy: true };
+    stepRef.current = cur;
     const played = await e.play([chunk], fast ? 260 : 520, setActive);
-    stepping.current = false;
-    if (!played || i < st.steps.length) return;
+    // an edit, Run or Stop during the step started over (its tween may never finish)
+    if (stepRef.current !== cur) return;
+    cur.busy = false;
+    if (played && i < st.steps.length) return;
     stepRef.current = null;
+    if (!played) return;
     if (!st.r.win) {
       setActive(null);
       setFail({ msg: multi ? `Map 1: ${st.r.message}` : st.r.message, path: st.r.failPath ?? null });
@@ -513,8 +516,15 @@ export default function LevelScreen({ n }: { n: number }) {
         {hints > 0 && (
           <ol className="space-y-1 rounded-2xl bg-[#eef9ff] p-3 text-sm font-bold text-[#0b5f86]">
             {level.hints.slice(0, hints).map((h, i) => (
-              <li key={i}>
-                Hint {i + 1}: {h}
+              <li key={i} className={little ? "flex items-center gap-2" : undefined}>
+                {little && (
+                  <button type="button" onClick={() => sayAloud(h)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-xl shadow" aria-label={`Hear hint ${i + 1}`}>
+                    🔊
+                  </button>
+                )}
+                <span>
+                  Hint {i + 1}: {h}
+                </span>
               </li>
             ))}
           </ol>

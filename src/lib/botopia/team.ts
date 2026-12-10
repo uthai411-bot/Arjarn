@@ -210,6 +210,11 @@ export function tick(t: ParsedTeam, s: TeamState, acts: [Act | null, Act | null]
       bump("high");
       continue;
     }
+    // Jump moves only up one step or down: on flat ground the robot hops in place
+    if (a.c === "J" && nh === b.y) {
+      steps[i] = { path: a.path, event: "jump", state: st(b) };
+      continue;
+    }
     want[i] = { x: nx, z: nz, y: nh, event: a.c === "J" ? "jump" : nh < b.y ? "drop" : "move" };
   }
 

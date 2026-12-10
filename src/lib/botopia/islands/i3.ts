@@ -315,6 +315,10 @@ export const ISLAND_3: LevelDef[] = [
     par: 6,
     solution:
       "while not at_flag():\n    if rock_ahead():\n        mine()\n    if path_ahead():\n        forward()\n    else:\n        right()",
+    mustFail: [
+      // Mine at every step: Mine with no rock ahead stops the run
+      "while not at_flag():\n    mine()\n    if path_ahead():\n        forward()\n    else:\n        right()",
+    ],
     hints: [
       "Run it and watch what Nano does when it reaches the first rock.",
       "Nano should only mine when there is a ROCK ahead. Look at the condition in the first If block.",

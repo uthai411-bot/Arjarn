@@ -36,6 +36,10 @@ export const ISLAND_37: LevelDef[] = [
     par: 5,
     starter: MY_MOVE_FJ + "my_move()\nmy_move()",
     solution: MY_MOVE_FJ + "my_move()\nmy_move()\nmy_move()",
+    mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "def my_move():\n    jump()\n    jump()\n\nmy_move()\nmy_move()\nmy_move()",
+    ],
     hints: [
       "Press Run. How far does Nano get?",
       "Each My Move climbs one root. One root is left.",
@@ -94,6 +98,8 @@ export const ISLAND_37: LevelDef[] = [
     starter: "forward()\nforward()\nleft()\njump()\nforward()\nforward()\nleft()\njump()\nforward()\nforward()\nleft()\njump()",
     solution: "def my_move():\n    forward()\n    forward()\n    left()\n    jump()\n\nmy_move()\nmy_move()\nmy_move()",
     mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "def my_move():\n    jump()\n    jump()\n    left()\n    jump()\n\nmy_move()\nmy_move()\nmy_move()",
       "forward()\nforward()\nleft()\njump()\nforward()\nforward()\nleft()\njump()\nforward()\nforward()\nleft()\njump()",
     ],
     hints: [
@@ -151,6 +157,10 @@ export const ISLAND_37: LevelDef[] = [
     palette: ["F", "L", "R", "J", "rep", "fn"],
     par: 9,
     solution: "def my_move():\n    forward()\n    forward()\n    jump()\n    right()\n\nfor i in range(3):\n    my_move()\nforward()\nleft()\nmy_move()",
+    mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "def my_move():\n    jump()\n    jump()\n    jump()\n    right()\n\nfor i in range(3):\n    my_move()\njump()\nleft()\nmy_move()",
+    ],
     hints: [
       "Each side of the hollow is step, step, jump, then turn.",
       "Make My Move: Forward, Forward, Jump, Right. Repeat it 3 times.",

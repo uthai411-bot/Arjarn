@@ -13,9 +13,9 @@ import type { LevelDef } from "../levels.ts";
 const MY_MOVE_F = "def my_move():\n    if rock_ahead():\n        mine()\n    forward()\n\n";
 const MY_MOVE_J = "def my_move():\n    if rock_ahead():\n        mine()\n    jump()\n\n";
 
-// Mining an empty tile does nothing, so "mine, then step" with no If would also win (and in fewer
-// blocks). The code levels use an open check so the If (and My Move / until where the brief asks)
-// must really be in the program; the mustFail lists hold that no-If shortcut.
+// Mining an empty tile stops the run ("nodig"), so "mine, then step" with no If loses. The code
+// levels also use an open check so the If (and My Move / until where the brief asks) must really be
+// in the program; the mustFail lists hold the no-If shortcuts.
 
 // Twist: three docks side by side in one harbor. Every robot sees all the rocks, but each one
 // walks only its own dock (water between the docks), and the rocks sit in different places.
@@ -24,10 +24,13 @@ const ROCKS_A = "...R..R...";
 const ROCKS_B = ".....R....";
 const ROCKS_C = ".R..R...R.";
 
-// Boss: a short dock east, a turn, then a pier with steps up and down to the lighthouse.
-const BOSS_A_H = [".......", "11111..", "....1..", "....2..", "....2..", "....3..", "....3..", "....3..", "11....."];
-const BOSS_B_H = [".......", "11111..", "....2..", "....2..", "....3..", "....3..", "....2..", "....2..", "....2..", "11....."];
-const BOSS_C_H = [".......", "11111..", "....1..", "....2..", "....3..", "....3..", "11....."];
+// Boss: a short flat dock east (rocks in different places: My Move with an If), a turn, then a pier
+// where every tile is a step up or down to the lighthouse. Jump only moves up one step or down (on
+// flat ground it hops in place), so the pier has no flat tiles and "until flag: Jump" climbs it,
+// while a Jump-only My Move hops in place on the dock.
+const BOSS_A_H = [".......", "11111..", "....2..", "....3..", "....4..", "....5..", "11....."];
+const BOSS_B_H = [".......", "11111..", "....2..", "....3..", "....2..", "....3..", "....4..", "11....."];
+const BOSS_C_H = [".......", "11111..", "....2..", "....3..", "11....."];
 
 export const ISLAND_40: LevelDef[] = [
   // The brief asks for until + "tap where the second rock is mined". A predict level can only ask
@@ -77,6 +80,10 @@ export const ISLAND_40: LevelDef[] = [
     check: { reach: true, uses: ["fn", "if", "until"] },
     starter: "def my_move():\n    forward()\n\nwhile not at_flag():\n    if rock_ahead():\n        my_move()\n    mine()",
     solution: `${MY_MOVE_F}while not at_flag():\n    my_move()`,
+    mustFail: [
+      // Mine at every step: Mine with no rock ahead stops the run
+      "def my_move():\n    mine()\n    forward()\n\nwhile not at_flag():\n    my_move()",
+    ],
     hints: [
       "My Move is the trick. The loop is the main part.",
       "Put If rock and Mine in My Move. Then Forward.",
@@ -142,6 +149,10 @@ export const ISLAND_40: LevelDef[] = [
     check: { reach: true, uses: ["fn", "if", "until"] },
     starter: `${MY_MOVE_F}my_move()\nwhile not at_flag():\n    pass`,
     solution: `${MY_MOVE_F}while not at_flag():\n    my_move()`,
+    mustFail: [
+      // Mine at every step: Mine with no rock ahead stops the run
+      "def my_move():\n    mine()\n    forward()\n\nwhile not at_flag():\n    my_move()",
+    ],
     hints: [
       "Tap Step. Which block runs only one time?",
       "The until loop is empty. It has no job to do!",
@@ -165,25 +176,28 @@ export const ISLAND_40: LevelDef[] = [
     mission: "Walk the dock, turn, and climb the pier to the lighthouse! Get 3 gears. One program for 3 maps.",
     learn: "Mix a trick, If, Repeat and until to solve a big job.",
     heights: BOSS_A_H,
-    objects: [".......", "E.RG...", "....G..", "....R..", ".......", "....G..", "....R..", "....F..", "P......"],
+    objects: [".......", "E.RG...", "....G..", ".......", "....G..", "....F..", "P......"],
     tests: [
-      { heights: BOSS_B_H, objects: [".......", "EG.R...", ".......", "....G..", "....R..", ".......", "....R..", "....G..", "....F..", "P......"] },
-      { heights: BOSS_C_H, objects: [".......", "E.G.R..", "....R..", "....G..", "....G..", "....F..", "P......"] },
+      { heights: BOSS_B_H, objects: [".......", "EG.R...", ".......", "....G..", "....G..", ".......", "....F..", "P......"] },
+      { heights: BOSS_C_H, objects: [".......", "EGG.R..", "....G..", "....F..", "P......"] },
     ],
     palette: ["F", "L", "R", "J", "M", "rep", "until", "if", "fn"],
     conds: ["rockAhead"],
     par: 8,
     check: { reach: true, uses: ["fn", "if", "until"] },
-    solution: `${MY_MOVE_J}for i in range(4):\n    my_move()\nright()\nwhile not at_flag():\n    my_move()`,
+    solution: `${MY_MOVE_F}for i in range(4):\n    my_move()\nright()\nwhile not at_flag():\n    jump()`,
     mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "def my_move():\n    if rock_ahead():\n        mine()\n    jump()\n\nfor i in range(4):\n    my_move()\nright()\nwhile not at_flag():\n    jump()",
       `${MY_MOVE_F}for i in range(4):\n    my_move()\nright()\nwhile not at_flag():\n    my_move()`,
+      `${MY_MOVE_J}for i in range(4):\n    my_move()\nright()\nwhile not at_flag():\n    my_move()`,
       "def my_move():\n    jump()\n\nfor i in range(4):\n    my_move()\nright()\nwhile not at_flag():\n    my_move()",
-      "def my_move():\n    mine()\n    jump()\n\nfor i in range(4):\n    my_move()\nright()\nwhile not at_flag():\n    my_move()",
+      "def my_move():\n    mine()\n    forward()\n\nfor i in range(4):\n    my_move()\nright()\nwhile not at_flag():\n    jump()",
     ],
     hints: [
       "The dock is always 4 steps. The pier is a different size.",
-      "Forward can't climb a step. Jump works on flat tiles too!",
-      "My Move: If rock, Mine, then Jump. Repeat 4, Right, until flag.",
+      "On the pier, every tile is a step up or down. Jump does both!",
+      "My Move: If rock, Mine, then Forward. Repeat 4, Right, until: Jump.",
     ],
     ai: {
       title: "Stop, think, ask",

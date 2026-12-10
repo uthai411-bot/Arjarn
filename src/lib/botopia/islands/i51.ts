@@ -94,6 +94,8 @@ export const ISLAND_51: LevelDef[] = [
     solution:
       "forward()\nleft()\nfor i in range(3):\n    forward()\n    jump()\n    forward()\n    forward()\n    right()",
     mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "jump()\nleft()\nfor i in range(3):\n    jump()\n    jump()\n    jump()\n    jump()\n    right()",
       // reaches the flag with all 3 gears, but it is 16 blocks long: the checklist says 8 or fewer
       "forward()\nleft()\nforward()\njump()\nforward()\nforward()\nright()\nforward()\njump()\nforward()\nforward()\nright()\nforward()\njump()\nforward()\nforward()",
     ],
@@ -239,6 +241,10 @@ export const ISLAND_51: LevelDef[] = [
     par: 6,
     starter: "forward()\nfor i in range(3):\n    for j in range(2):\n        jump()\n        forward()\n        left()",
     solution: "forward()\nfor i in range(3):\n    for j in range(2):\n        jump()\n        forward()\n    left()",
+    mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "jump()\nfor i in range(3):\n    for j in range(2):\n        jump()\n        jump()\n    left()",
+    ],
     hints: [
       "Run it and watch closely. After how many humps does the cart turn?",
       "The cart should turn once per side, after BOTH humps. Which loop is Turn left inside?",
@@ -292,6 +298,12 @@ export const ISLAND_51: LevelDef[] = [
     par: 7,
     solution:
       "for i in range(3):\n    mine()\n    forward()\n    for j in range(2):\n        jump()\n        forward()\n    right()",
+    mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "for i in range(3):\n    mine()\n    jump()\n    for j in range(2):\n        jump()\n        jump()\n    right()",
+      // Mine at every step: Mine with no rock ahead stops the run
+      "for i in range(3):\n    mine()\n    forward()\n    for j in range(2):\n        jump()\n        mine()\n        forward()\n    right()",
+    ],
     hints: [
       "Build the bridge first: mine an ore block on the stage, then place it on the glowing spot.",
       "Each side of the parade is the same: mine the rock, step in, ride over 2 hills, then turn right.",

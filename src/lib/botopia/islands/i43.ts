@@ -105,6 +105,10 @@ export const ISLAND_43: LevelDef[] = [
     par: 7,
     starter: "def my_move():\n    forward()\n    forward()\n    jump()\nmy_move()\nmy_move()",
     solution: "def my_move():\n    forward()\n    forward()\n    jump()\nmy_move()\nmy_move()\nright()\nmy_move()",
+    mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "def my_move():\n    jump()\n    jump()\n    jump()\nmy_move()\nmy_move()\nright()\nmy_move()",
+    ],
     hints: [
       "Run Pip's program. Where does Nano stop now?",
       "Nano must turn to go down the new hall.",
@@ -134,6 +138,10 @@ export const ISLAND_43: LevelDef[] = [
     par: 4,
     starter: "while not at_flag():\n    if at_flag():\n        mine()\n    forward()",
     solution: "while not at_flag():\n    if rock_ahead():\n        mine()\n    forward()",
+    mustFail: [
+      // Mine at every step: Mine with no rock ahead stops the run
+      "while not at_flag():\n    mine()\n    forward()",
+    ],
     hints: [
       "Tap Step. Does Nano ever mine?",
       "Look at the If block. What does it look for?",
@@ -169,6 +177,10 @@ export const ISLAND_43: LevelDef[] = [
     par: 5,
     starter: "def my_move():\n    forward()\n    if rock_ahead():\n        mine()\nwhile not at_flag():\n    my_move()",
     solution: "def my_move():\n    if rock_ahead():\n        mine()\n    forward()\nwhile not at_flag():\n    my_move()",
+    mustFail: [
+      // Mine at every step: Mine with no rock ahead stops the run
+      "def my_move():\n    mine()\n    forward()\nwhile not at_flag():\n    my_move()",
+    ],
     hints: [
       "Run it. Watch each map. Which one goes bump?",
       "On that map the rock is right next to Nano at the start.",

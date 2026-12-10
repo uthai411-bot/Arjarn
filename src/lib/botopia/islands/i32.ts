@@ -86,6 +86,12 @@ export const ISLAND_32: LevelDef[] = [
     par: 4,
     starter: "forward()\nfor i in range(3):\n    jump()\n    mine()",
     solution: "for i in range(3):\n    mine()\n    jump()\n    forward()",
+    mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "for i in range(3):\n    mine()\n    jump()\n    jump()",
+      // Mine at every step: Mine with no rock ahead stops the run
+      "for i in range(3):\n    mine()\n    jump()\n    mine()\n    forward()",
+    ],
     hints: [
       "Look at one stair. What is in Nano's way first?",
       "First mine the rock. Then jump up. Then go one tile.",
@@ -172,6 +178,10 @@ export const ISLAND_32: LevelDef[] = [
     par: 4,
     starter: "for i in range(3):\n    forward()\n    left()",
     solution: "for i in range(3):\n    jump()\n    forward()\n    left()",
+    mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "for i in range(3):\n    jump()\n    jump()\n    left()",
+    ],
     hints: [
       "Tap Step. Where does Nano stop?",
       "The first tile is one block higher. Forward can't climb.",
@@ -215,6 +225,12 @@ export const ISLAND_32: LevelDef[] = [
     palette: ["F", "R", "L", "J", "M", "rep"],
     par: 7,
     solution: "for i in range(2):\n    mine()\n    jump()\n    forward()\nright()\nfor i in range(4):\n    forward()",
+    mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "for i in range(2):\n    mine()\n    jump()\n    jump()\nright()\nfor i in range(4):\n    jump()",
+      // Mine at every step: Mine with no rock ahead stops the run
+      "for i in range(2):\n    mine()\n    jump()\n    mine()\n    forward()\nright()\nfor i in range(4):\n    mine()\n    forward()",
+    ],
     hints: [
       "Split the trip in two: the stairs, then the road down.",
       "Stairs: Repeat 2 of Mine, Jump, Forward. Then turn right.",

@@ -9,7 +9,9 @@ import { countBlocks, type Block, type Program } from "./program.ts";
 import { runPy2All, type Py2Program, type Py2Result } from "./py2.ts";
 import { runAll, type WorldChanges } from "./sim.ts";
 
-/** Feature names an open checker may ask for, with how the child reads them. */
+/** Feature names an open checker may ask for, with how the child reads them. A feature only counts
+ *  when it really does something: an empty Repeat / If / My Move (or one that is never used) does
+ *  not count. */
 export const BLOCK_FEATURES: Record<string, string> = {
   rep: "a Repeat block",
   until: "a Repeat until block",
@@ -25,68 +27,169 @@ export const PY2_FEATURES: Record<string, string> = {
   if: "an if",
   elif: "an elif",
   else: "an else",
+  ifexpr: "an if inside a line (a if test else b)",
   def: "a def function",
   return: "return",
   print: "print( )",
   list: "a list [ ]",
   dict: "a dictionary { }",
+  set: "a set { }",
+  tuple: "a tuple ( , )",
+  slice: "a slice [a:b]",
+  fstring: 'an f-string f"..."',
   recursion: "a function that calls itself",
   and: "and",
   or: "or",
   not: "not",
   break: "break",
   continue: "continue",
+  class: "a class",
+  inherit: "a class built on another class",
+  try: "try / except",
+  raise: "raise",
+  assert: "assert",
+  lambda: "a lambda",
+  comprehension: "a comprehension [x for x in ...]",
+  import: "import",
 };
 
-/** Which block features a program uses (names as in BLOCK_FEATURES). */
+/** Which block features a program uses (names as in BLOCK_FEATURES). Only code Nano can reach counts:
+ *  main, and the My Moves it calls; empty bodies don't count. */
 export function blockFeatures(p: Program): Set<string> {
   const out = new Set<string>();
+  const seen = new Set<string>();
   const walk = (list: Block[]) =>
     list.forEach((b) => {
       if (b.k === "count") out.add("count");
-      else if (b.k === "call") out.add("fn");
-      else if (b.k === "rep") {
-        out.add("rep");
+      else if (b.k === "call") {
+        const body = p.fns[b.f];
+        if (!body || seen.has(b.f)) return;
+        seen.add(b.f);
+        if (body.length) out.add("fn");
+        walk(body);
+      } else if (b.k === "rep") {
+        if (b.body.length) out.add("rep");
         walk(b.body);
       } else if (b.k === "while") {
-        out.add(b.cond === "atFlag" && b.neg ? "until" : "while");
+        if (b.body.length) out.add(b.cond === "atFlag" && b.neg ? "until" : "while");
         walk(b.body);
       } else if (b.k === "if") {
-        out.add(b.else ? "ifelse" : "if");
+        const els = b.else ?? [];
+        if (b.then.length && els.length) out.add("ifelse");
+        else if (b.then.length || els.length) out.add("if");
         walk(b.then);
-        if (b.else) walk(b.else);
+        walk(els);
       }
     });
   walk(p.main);
-  Object.values(p.fns).forEach(walk);
   return out;
 }
 
-/** Which Python features a World 2+ program uses (names as in PY2_FEATURES). */
+type Node = { k?: unknown; [key: string]: unknown };
+const isNode = (x: unknown): x is Node => !!x && typeof x === "object" && !Array.isArray(x);
+/** a line that does nothing: pass, or a lone value such as a docstring */
+const filler = (s: unknown) =>
+  isNode(s) && (s.k === "pass" || (s.k === "expr" && isNode(s.e) && ["str", "num", "const", "float"].includes(s.e.k as string)));
+/** a body with at least one line that does something */
+const full = (body: unknown) => Array.isArray(body) && body.some((s) => !filler(s));
+const nameOf = (e: unknown) => (isNode(e) && e.k === "name" ? (e.v as string) : null);
+
+/** Which Python features a World 2+ program uses (names as in PY2_FEATURES). Empty bodies (only
+ *  pass) don't count, and a def counts only when the program uses it somewhere outside itself. */
 export function py2Features(p: Py2Program): Set<string> {
   const out = new Set<string>();
+  // every name the program reads, and where: a function counts as used when its name appears
+  // outside its own body (a call, or passing it along)
+  const refs: Array<{ name: string; inFn: string | null }> = [];
+  const defs: Array<{ name: string; body: unknown; method: boolean }> = [];
   // the syntax tree is plain objects tagged with k: walk every one of them
-  const walk = (x: unknown, fn: string | null) => {
-    if (Array.isArray(x)) return x.forEach((y) => walk(y, fn));
-    if (!x || typeof x !== "object") return;
-    const n = x as { k?: unknown; f?: unknown; op?: unknown; arms?: unknown[]; else?: unknown };
-    if (n.k === "for" || n.k === "while" || n.k === "return" || n.k === "break" || n.k === "continue" || n.k === "list" || n.k === "dict" || n.k === "not")
-      out.add(n.k);
-    if (n.k === "if") {
-      out.add("if");
-      if ((n.arms?.length ?? 0) > 1) out.add("elif");
-      if (n.else) out.add("else");
+  const walk = (x: unknown, fn: string | null, inClass: boolean): void => {
+    if (Array.isArray(x)) return x.forEach((y) => walk(y, fn, inClass));
+    if (!isNode(x)) return;
+    const n = x;
+    switch (n.k) {
+      case "for":
+      case "while":
+        if (full(n.body)) out.add(n.k);
+        break;
+      case "if":
+        if (Array.isArray(n.arms)) {
+          const arms = n.arms as Array<{ body: unknown }>;
+          if (arms.some((a) => full(a.body)) || full(n.else)) out.add("if");
+          if (arms.slice(1).some((a) => full(a.body))) out.add("elif");
+          if (full(n.else)) out.add("else");
+        } else out.add("ifexpr");
+        break;
+      case "def": {
+        const f = n.fn as { name: string; body: unknown };
+        defs.push({ name: f.name, body: f.body, method: inClass });
+        walk(f.body, f.name, false);
+        return;
+      }
+      case "class":
+        if (full(n.body)) out.add("class");
+        if (Array.isArray(n.bases) && n.bases.length) out.add("inherit");
+        walk(n.bases, fn, false);
+        walk(n.body, fn, true);
+        return;
+      case "try":
+        if (full(n.body)) out.add("try");
+        break;
+      case "return":
+      case "break":
+      case "continue":
+      case "not":
+      case "raise":
+      case "assert":
+      case "lambda":
+      case "import":
+        out.add(n.k);
+        break;
+      case "comp":
+        out.add("comprehension");
+        if (n.kind === "list" || n.kind === "dict" || n.kind === "set") out.add(n.kind);
+        break;
+      case "list":
+      case "dict":
+      case "tuple":
+        out.add(n.k);
+        break;
+      case "set":
+        // a set literal {1, 2} (an assignment line is a "set" too, but it has targets, not items)
+        if (Array.isArray(n.items)) out.add("set");
+        break;
+      case "slice":
+        out.add("slice");
+        break;
+      case "fstr":
+        out.add("fstring");
+        break;
+      case "bin":
+        if (n.op === "and" || n.op === "or") out.add(n.op);
+        break;
+      case "call": {
+        const f = nameOf(n.f);
+        if (f === "print") out.add("print");
+        if (f !== null && fn !== null && f === fn) out.add("recursion");
+        break;
+      }
+      case "name":
+        refs.push({ name: n.v as string, inFn: fn });
+        break;
+      case "method":
+      case "attr":
+        // obj.name( ): a method of the program's own class counts as using that def
+        refs.push({ name: (n.m ?? n.name) as string, inFn: fn });
+        break;
     }
-    if (n.k === "call" && n.f === "print") out.add("print");
-    if (n.k === "call" && fn !== null && n.f === fn) out.add("recursion");
-    if (n.k === "bin" && (n.op === "and" || n.op === "or")) out.add(n.op);
-    for (const v of Object.values(n)) walk(v, fn);
+    for (const v of Object.values(n)) walk(v, fn, inClass);
   };
-  walk(p.main, null);
-  for (const [name, f] of Object.entries(p.fns)) {
-    out.add("def");
-    walk(f.body, name);
-  }
+  walk(p.main, null, false);
+  // functions the parser lifted out of main (top-level defs are kept there too, so skip repeats)
+  for (const f of Object.values(p.fns)) if (!defs.some((d) => d.name === f.name)) walk({ k: "def", fn: f }, null, false);
+  // a def counts when it does something and is used outside its own body (a class's methods count
+  // when they do something: Python calls __init__ and friends for you)
+  if (defs.some((d) => full(d.body) && (d.method || refs.some((r) => r.name === d.name && r.inFn !== d.name)))) out.add("def");
   return out;
 }
 
@@ -101,7 +204,7 @@ export function extraRules(lv: CodeLevelDef, size: number, used: Set<string>): s
   const missing = (lv.check?.uses ?? []).filter((f) => !used.has(f));
   if (missing.length) {
     const names = lv.py2 ? PY2_FEATURES : BLOCK_FEATURES;
-    return `Nano made it! Now show off: this showcase needs ${missing.map((f) => names[f] ?? f).join(" and ")} in your program.`;
+    return `Nano made it! To finish this level, use ${missing.map((f) => names[f] ?? f).join(" and ")} in your program.`;
   }
   return null;
 }

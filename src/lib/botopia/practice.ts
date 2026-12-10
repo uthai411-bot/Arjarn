@@ -1376,6 +1376,7 @@ const OUTCOME: Record<string, string> = {
   tree: "Nano bumps into a tree 🌳",
   rock: "Nano bumps into a rock 🪨",
   high: "Nano is stuck below a high step",
+  nodig: "Nano tries to mine, but no rock is there ⛏️",
   gears: "Nano reaches the flag without the gear",
   loop: "Nano never stops",
 };
@@ -1431,7 +1432,7 @@ function printOptions(r: Rng, answer: string, others: string[]): { options: stri
   return { options, answer: options.indexOf(answer) };
 }
 
-const ORDER = ["win", "fall", "noflag", "tree", "rock", "high", "gears", "loop"];
+const ORDER = ["win", "fall", "noflag", "tree", "rock", "high", "nodig", "gears", "loop"];
 
 /** Turn a draft into a level and add the challenge. Returns null if the challenge can't be made. */
 function build(topic: Topic, tier: number, seed: number, kind: Challenge, r: Rng, d: Draft): PracticeLevel | null {

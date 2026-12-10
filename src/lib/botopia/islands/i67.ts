@@ -99,6 +99,10 @@ export const ISLAND_67: LevelDef[] = [
     par: 6,
     starter: "while not at_flag():\n    forward()\n    if not path_ahead():\n        left()\n    if rock_ahead():\n        mine()",
     solution: "while not at_flag():\n    if rock_ahead():\n        mine()\n    if not path_ahead():\n        left()\n    forward()",
+    mustFail: [
+      // Mine at every step: Mine with no rock ahead stops the run
+      "while not at_flag():\n    mine()\n    if not path_ahead():\n        left()\n    forward()",
+    ],
     hints: [
       "Run it first. Nano walks into a rock at the very start. Which step in the plan should happen before moving?",
       "The plan's order is: the while line, then the rock check, then the blocked check, then forward(). Keep each line's spaces.",
@@ -182,6 +186,8 @@ export const ISLAND_67: LevelDef[] = [
     solution:
       "while not at_flag():\n    if rock_ahead():\n        mine()\n    if path_ahead():\n        forward()\n    else:\n        if path_left():\n            left()\n        else:\n            right()",
     mustFail: [
+      // Mine at every step: Mine with no rock ahead stops the run
+      "while not at_flag():\n    mine()\n    if path_ahead():\n        forward()\n    else:\n        if path_left():\n            left()\n        else:\n            right()",
       // reaches the pad on both maps, but forward() is written three times: 10 blocks
       "while not at_flag():\n    if rock_ahead():\n        mine()\n    if path_ahead():\n        forward()\n    else:\n        if path_left():\n            left()\n            forward()\n        else:\n            right()\n            forward()",
     ],
@@ -250,6 +256,10 @@ export const ISLAND_67: LevelDef[] = [
     solution:
       "while not at_flag():\n    if rock_ahead():\n        mine()\n    if path_ahead():\n        forward()\n    else:\n        if path_left():\n            left()\n        else:\n            jump()",
     mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "while not at_flag():\n    if rock_ahead():\n        mine()\n    if path_ahead():\n        jump()\n    else:\n        if path_left():\n            left()\n        else:\n            jump()",
+      // Mine at every step: Mine with no rock ahead stops the run
+      "while not at_flag():\n    mine()\n    if path_ahead():\n        forward()\n    else:\n        if path_left():\n            left()\n        else:\n            jump()",
       // the Tutorial's plan, reused as it is: it turns at the doorstep instead of jumping, and falls
       "while not at_flag():\n    if rock_ahead():\n        mine()\n    if not path_ahead():\n        left()\n    forward()",
     ],
@@ -309,6 +319,10 @@ export const ISLAND_67: LevelDef[] = [
       "def climb():\n    for i in range(2):\n        jump()\n\nfor i in range(4):\n    forward()\nclimb()\nleft()\nclimb_up()\nforward()\nforward()",
     solution:
       "def climb():\n    for i in range(2):\n        jump()\n\nfor i in range(3):\n    forward()\nclimb()\nleft()\nclimb()\nforward()\nforward()",
+    mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "def climb():\n    for i in range(2):\n        jump()\n\nfor i in range(3):\n    jump()\nclimb()\nleft()\nclimb()\njump()\njump()",
+    ],
     hints: [
       "Press Run and read the error. Then fix it and run again: the second bug shows up after the first one is gone.",
       "Mo only made one function, climb(). Look for a call with a different name. Then count the flat squares before the first step up.",
@@ -353,6 +367,10 @@ export const ISLAND_67: LevelDef[] = [
     solution:
       "def run_lane():\n    while path_ahead():\n        forward()\n        if rock_ahead():\n            mine()\n\nrun_lane()\nif path_left():\n    left()\nelse:\n    right()\nrun_lane()\nfor i in range(3):\n    jump()",
     mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "def run_lane():\n    while path_ahead():\n        jump()\n        if rock_ahead():\n            mine()\n\nrun_lane()\nif path_left():\n    left()\nelse:\n    right()\nrun_lane()\nfor i in range(3):\n    jump()",
+      // Mine at every step: Mine with no rock ahead stops the run
+      "def run_lane():\n    while path_ahead():\n        forward()\n        mine()\n\nrun_lane()\nif path_left():\n    left()\nelse:\n    right()\nrun_lane()\nfor i in range(3):\n    jump()",
       // follows the lanes but forgets to mine: the rocks stop every robot
       "def run_lane():\n    while path_ahead():\n        forward()\n\nrun_lane()\nif path_left():\n    left()\nelse:\n    right()\nrun_lane()\nfor i in range(3):\n    jump()",
       // always turns left: robot 1's bend goes right, into the water

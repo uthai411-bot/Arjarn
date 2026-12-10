@@ -67,6 +67,7 @@ const FAIL_PIC: Record<FailReason, [string, string]> = {
   rock: ["🪨", "A rock is in the way. Mine it!"],
   high: ["⬆️", "Too high! Nano needs to jump."],
   dark: ["🌙", "Stay on the glowing path."],
+  nodig: ["⛏️", "No rock there! Mine only when a rock is in front."],
   noflag: ["🚩", "Nano stopped before the flag."],
   gears: ["⚙️", "Get every gear first."],
   empty: ["🧩", "Add some blocks first!"],

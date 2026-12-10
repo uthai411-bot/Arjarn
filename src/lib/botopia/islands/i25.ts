@@ -51,6 +51,10 @@ export const ISLAND_25: LevelDef[] = [
     par: 4,
     starter: "forward()\nmine()\nforward()",
     solution: "forward()\nmine()\nforward()\nforward()",
+    mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "jump()\nmine()\njump()\njump()",
+    ],
     hints: [
       "Tap Run. Where does Nano stop?",
       "Nano stops one tile before the flag.",
@@ -98,6 +102,8 @@ export const ISLAND_25: LevelDef[] = [
     starter: "forward()\nforward()\nforward()",
     solution: "forward()\nmine()\nforward()\njump()\nforward()",
     mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "jump()\nmine()\njump()\njump()\njump()",
       "forward()\njump()\nforward()\nmine()\nforward()",
       "forward()\nmine()\nforward()\nmine()\nforward()",
       "forward()\njump()\nforward()\njump()\nforward()",
@@ -148,6 +154,10 @@ export const ISLAND_25: LevelDef[] = [
     palette: PAL,
     par: 7,
     solution: "mine()\nforward()\nleft()\nmine()\nforward()\nforward()\nforward()",
+    mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "mine()\njump()\nleft()\nmine()\njump()\njump()\njump()",
+    ],
     hints: [
       "The first rock is right in front of Nano.",
       "Mine it and go. Then turn left to face the next rock.",
@@ -195,6 +205,10 @@ export const ISLAND_25: LevelDef[] = [
     par: 6,
     starter: "forward()\nright()\nmine()\nforward()\nforward()\nforward()",
     solution: "forward()\nright()\nforward()\nmine()\nforward()\nforward()",
+    mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "jump()\nright()\njump()\nmine()\njump()\njump()",
+    ],
     hints: [
       "Tap Step. Watch when Nano mines.",
       "Nano mines when no rock is in front yet.",
@@ -239,6 +253,10 @@ export const ISLAND_25: LevelDef[] = [
     palette: PAL,
     par: 8,
     solution: "mine()\nforward()\nforward()\njump()\nright()\nmine()\nforward()\nforward()",
+    mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "mine()\njump()\njump()\njump()\nright()\nmine()\njump()\njump()",
+    ],
     hints: [
       "Go one bit at a time. What is in front now?",
       "Rock: Mine. Step: Jump. Corner: Turn right.",

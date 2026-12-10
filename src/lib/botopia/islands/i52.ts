@@ -11,12 +11,13 @@
 // Adaptations (the engine is the judge):
 // - Level 1: a predict level asks ONE thing, so it asks for the stop tile (end_tile). The final facing is
 //   talked through in the hints instead of being a second question.
-// - Level 2: Mine on an empty square does nothing in the simulator, so "mine(); forward()" would also reach
-//   the flag in fewer blocks. The open check (reach + until + if) makes the If the lesson asks for required.
+// - Level 2: Mine with no rock ahead stops the run ("nodig"), so "mine(); forward()" loses (a mustFail). The
+//   open check (reach + until + if) also makes the If the lesson asks for required.
 // - Level 3: a Parsons puzzle in blocks = a starter that holds exactly the solution's blocks with the three
 //   move blocks in the wrong slots.
-// - Levels 4 and 5: Mine on an empty square does nothing, so a program that mines on every step (no rock
-//   check) also wins, one block under par. That needs an engine change to block; the hints teach the check.
+// - Levels 4 and 5: Mine with no rock ahead stops the run, so a program must check for a rock first. Level 5:
+//   Jump only moves up one step or down (on flat ground Nano hops in place), so the trail needs
+//   "if path ahead: Forward, else: Jump"; Jump-only and mine-every-step programs are mustFail.
 import type { LevelDef } from "../levels.ts";
 import { trails } from "./trail.ts";
 
@@ -212,7 +213,7 @@ export const ISLAND_52: LevelDef[] = [
     tag: "Boss",
     theme: "forest",
     mission:
-      "Leaf Trail! The trail turns, climbs and drops, and rocks sit on it. Collect all 4 gears and reach the flag. One program must win on both maps. Can you do it in 8 blocks?",
+      "Leaf Trail! The trail turns, climbs and drops, and rocks sit on it. Collect all 4 gears and reach the flag. One program must win on both maps. Can you do it in 10 blocks?",
     learn: "A big program is small ideas joined together: a loop, a few If checks and the right move.",
     heights: [
       ".............",
@@ -262,19 +263,25 @@ export const ISLAND_52: LevelDef[] = [
     ],
     palette: ["F", "L", "R", "J", "M", "until", "if", "ifelse"],
     conds: ["pathAhead", "pathLeft", "pathRight", "rockAhead"],
-    par: 8,
+    par: 10,
     solution:
-      "while not at_flag():\n    if path_left():\n        left()\n    if path_right():\n        right()\n    if rock_ahead():\n        mine()\n    jump()",
+      "while not at_flag():\n    if path_left():\n        left()\n    if path_right():\n        right()\n    if rock_ahead():\n        mine()\n    if path_ahead():\n        forward()\n    else:\n        jump()",
     mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "while not at_flag():\n    if path_left():\n        left()\n    if path_right():\n        right()\n    if rock_ahead():\n        mine()\n    if path_ahead():\n        jump()\n    else:\n        jump()",
       // Forward can't climb the steps
       "while not at_flag():\n    if path_left():\n        left()\n    if path_right():\n        right()\n    if rock_ahead():\n        mine()\n    forward()",
+      // Jump as the only move: on flat ground it only hops in place
+      "while not at_flag():\n    if path_left():\n        left()\n    if path_right():\n        right()\n    if rock_ahead():\n        mine()\n    jump()",
       // forgot the rocks
-      "while not at_flag():\n    if path_left():\n        left()\n    if path_right():\n        right()\n    jump()",
+      "while not at_flag():\n    if path_left():\n        left()\n    if path_right():\n        right()\n    if path_ahead():\n        forward()\n    else:\n        jump()",
+      // mines at every step
+      "while not at_flag():\n    if path_left():\n        left()\n    if path_right():\n        right()\n    mine()\n    if path_ahead():\n        forward()\n    else:\n        jump()",
     ],
     hints: [
       "Think about one square at a time: does Nano need to turn? Is a rock in the way? Then move.",
-      "Forward can't climb a step, but Jump can climb one block, and it works on flat ground too. So Jump can be your only move.",
-      "Repeat until at the flag: If path on the left: Turn left. If path on the right: Turn right. If rock ahead: Mine. Jump.",
+      "Forward can't climb a step, but Jump can. On flat ground Jump only hops in place, so use If / else: path ahead? Forward. If not, Jump.",
+      "Repeat until at the flag: If path left: Turn left. If path right: Turn right. If rock ahead: Mine. If path ahead: Forward, else: Jump.",
     ],
     ai: {
       title: "Your screen time plan",

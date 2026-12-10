@@ -111,6 +111,10 @@ export const ISLAND_26: LevelDef[] = [
     par: 6,
     starter: "mine()\nforward()\nleft()\njump()\nforward()",
     solution: "mine()\nforward()\nforward()\nleft()\njump()\nforward()",
+    mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "mine()\njump()\njump()\nleft()\njump()\njump()",
+    ],
     hints: [
       "Tap Step. Where does Nano turn?",
       "Nano turns one tile too soon. It needs one more step down.",
@@ -146,6 +150,10 @@ export const ISLAND_26: LevelDef[] = [
     par: 7,
     starter: "forward()\njump()\nmine()\nforward()\nright()\nforward()\nforward()",
     solution: "forward()\njump()\nmine()\nforward()\nleft()\nforward()\nforward()",
+    mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "jump()\njump()\nmine()\njump()\nleft()\njump()\njump()",
+    ],
     hints: [
       "Tap Step. Stop when Nano bumps a hedge.",
       "The jump and the mine work. Which way is the flag after the rock?",

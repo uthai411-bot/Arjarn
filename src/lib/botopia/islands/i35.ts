@@ -5,7 +5,8 @@
 //   1. Tutorial (blocks, faded-copy): A long cave tunnel: starter until [ ] with an empty body; the child adds F. Palette adds the 'until flag' loop.
 //   2. Practice (blocks, test-cases): Three test tunnels of 3, 6 and 9 tiles. repeat 3 [F] fails on two of them (mustFail) and until [F] passes all three.
 //   3. Twist (blocks, write-program): Staircases of unknown height on 2 test maps: until [F J] (revisits Pattern Grove).
-//   4. Debug (blocks, fix-bug): until [F M] should be [M F], so Nano bumps the first rock on test map B. Swap them.
+//   4. Debug (blocks, fix-bug): until [F M F] should be [M F F] (a rock, then a gap, over and over), so Nano bumps the first rock. Move Mine to the top.
+//      (Mine with no rock ahead stops the run, so until [M F] is a mustFail.)
 //   5. Boss (blocks, write-program): Three rocky caves of different lengths with a repeated rock-then-step pattern; one until loop must pass them all.
 import type { AiCard, LevelDef } from "../levels.ts";
 
@@ -129,8 +130,8 @@ export const ISLAND_35: LevelDef[] = [
     ),
   },
 
-  // 3. Twist: stairs of unknown height. Adapted from until [F J]: Jump also walks on flat ground,
-  // so on straight stairs until [J] alone would win and no pattern would be needed. Zigzag stairs
+  // 3. Twist: stairs of unknown height. Adapted from until [F J]: on straight stairs until [J] alone
+  // would win (each jump climbs a step) and no pattern would be needed. Zigzag stairs
   // (step, turn, jump, turn) keep the brief's Forward + Jump pattern and make the pattern matter.
   {
     little: true,
@@ -184,6 +185,8 @@ export const ISLAND_35: LevelDef[] = [
     par: 5,
     solution: "while not at_flag():\n    forward()\n    left()\n    jump()\n    right()",
     mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "while not at_flag():\n    jump()\n    left()\n    jump()\n    right()",
       "for i in range(3):\n    forward()\n    left()\n    jump()\n    right()",
       "while not at_flag():\n    forward()\n    jump()",
       "while not at_flag():\n    forward()\n    left()\n    forward()\n    right()",
@@ -203,15 +206,16 @@ export const ISLAND_35: LevelDef[] = [
     ),
   },
 
-  // 4. Debug: until [F M] works on map 1 (the first tile is free) but bumps the rock right in
-  // front of Nano on map 2. Mine first, then step: Mine on an empty tile does no harm.
+  // 4. Debug: both tunnels repeat "rock, gap" up to the flag. until [F M F] bumps the rock right in
+  // front of Nano; until [M F F] wins. Mine with no rock ahead stops the run, so until [M F] (mine
+  // before every step) is a mustFail.
   {
     little: true,
     kind: "code",
     title: "Rock Mix-Up",
     tag: "Debug",
     theme: "mine",
-    mission: "Nano must get past every rock. It works on map 1, but on map 2 it bumps a rock! Fix the order.",
+    mission: "Nano must mine each rock, then roll on. But it bumps the very first rock! Fix the order.",
     learn: "Order inside a loop matters: Mine first, then step.",
     heights: [
       "2222222222",
@@ -220,7 +224,7 @@ export const ISLAND_35: LevelDef[] = [
     ],
     objects: [
       "..........",
-      ".E.R.RR.F.",
+      "..ER.R.RF.",
       "..........",
     ],
     tests: [
@@ -232,20 +236,25 @@ export const ISLAND_35: LevelDef[] = [
         ],
         objects: [
           ".........",
-          ".ERR.R.F.",
+          ".ER.RF...",
           ".........",
         ],
       },
     ],
     palette: ["F", "M", "until"],
-    par: 3,
-    starter: "while not at_flag():\n    forward()\n    mine()",
-    solution: "while not at_flag():\n    mine()\n    forward()",
-    mustFail: ["while not at_flag():\n    forward()"],
+    par: 4,
+    starter: "while not at_flag():\n    forward()\n    mine()\n    forward()",
+    solution: "while not at_flag():\n    mine()\n    forward()\n    forward()",
+    mustFail: [
+      // Mine at every step: Mine with no rock ahead stops the run
+      "while not at_flag():\n    mine()\n    forward()\n    mine()\n    forward()",
+      "while not at_flag():\n    forward()",
+      "while not at_flag():\n    mine()\n    forward()",
+    ],
     hints: [
-      "Run it. Look at map 2. Where does Nano bump?",
-      "On map 2, a rock is right in front at the start.",
-      "Swap them: Mine first, then Forward.",
+      "Run it. Where does Nano bump?",
+      "A rock is right in front at the start. Mine must come first.",
+      "Move Mine to the top: Mine, Forward, Forward.",
     ],
     ai: card(
       "Steps in the right order",
@@ -325,6 +334,10 @@ export const ISLAND_35: LevelDef[] = [
     par: 6,
     solution: "while not at_flag():\n    mine()\n    forward()\n    right()\n    forward()\n    left()",
     mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "while not at_flag():\n    mine()\n    jump()\n    right()\n    jump()\n    left()",
+      // Mine at every step: Mine with no rock ahead stops the run
+      "while not at_flag():\n    mine()\n    forward()\n    right()\n    mine()\n    forward()\n    left()",
       "for i in range(3):\n    mine()\n    forward()\n    right()\n    forward()\n    left()",
       "while not at_flag():\n    forward()\n    mine()\n    right()\n    forward()\n    left()",
       "while not at_flag():\n    forward()\n    right()\n    forward()\n    left()",

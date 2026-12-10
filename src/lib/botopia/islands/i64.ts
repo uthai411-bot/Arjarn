@@ -78,6 +78,8 @@ export const ISLAND_64: LevelDef[] = [
     solution:
       "def climb():\n    forward()\n    jump()\n\nfor i in range(3):\n    climb()\nwhile not at_flag():\n    if rock_ahead():\n        mine()\n    else:\n        forward()",
     mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "def climb():\n    jump()\n    jump()\n\nfor i in range(3):\n    climb()\nwhile not at_flag():\n    if rock_ahead():\n        mine()\n    else:\n        jump()",
       // jump() lost its indent, so it is no longer part of climb()
       "def climb():\n    forward()\njump()\nfor i in range(3):\n    climb()\nwhile not at_flag():\n    if rock_ahead():\n        mine()\n    else:\n        forward()",
       // the two branches swapped: Nano only moves when a rock is in the way

@@ -38,6 +38,10 @@
 //     oracles (the slow mustFail runs out of time), open checks; Test Lab: authored tests catch every
 //     mutant with the fewest tests possible, break-mode counterexamples really break the claim
 //   - broken copies of every sample level must be caught by the check aimed at them
+//   - the move rules: Jump hops in place on flat ground (moves only one step up or down), Mine with
+//     no rock ahead stops the run ("nodig") in blocks and typed Python, open checks ignore empty
+//     bodies and unused functions and see the newer Python features, and every level's avatar
+//     starts on land (no "Splash!" when a level opens)
 // Power Chips
 //   - every chip parses, uses no other chip, and costs less energy than building it from blocks
 // Arenas (one per island)
@@ -64,10 +68,10 @@ import { render as renderCurriculum } from "./gen-curriculum.mjs";
 // Practice Arcade (generated puzzles)
 //   - 150 seeds per topic per tier: every puzzle builds, passes its own generation checks
 //     (checkPractice) and the island-level checks above, and the same seed gives the same puzzle
-import { parseLevel } from "../src/lib/botopia/levels.ts";
+import { avatarStart, parseLevel } from "../src/lib/botopia/levels.ts";
 import { parsePython, countBlocks, toPython, PyError } from "../src/lib/botopia/program.ts";
 import { checkBlockName, makeMyBlock, loadMyBlock, addMyBlock, fitsLevel, renameInCode, MY_MOVE } from "../src/lib/botopia/myblocks.ts";
-import { parsePy2, py2Options, runPy2All } from "../src/lib/botopia/py2.ts";
+import { parsePy2, py2Options, runPy2, runPy2All } from "../src/lib/botopia/py2.ts";
 import { heightAt, runAll, runProgram, shortestFlat, noChanges } from "../src/lib/botopia/sim.ts";
 import { ARENAS, arenaLevel, rivalEnergy, mysteryMap } from "../src/lib/botopia/arena.ts";
 import { CHIPS, chipById, energyOf, parseWithChips, rawEnergy } from "../src/lib/botopia/chips.ts";
@@ -109,7 +113,7 @@ import { TOPICS, TIERS, EXPERT, practiceLevel, checkPractice, adaptTier, blankPr
 import { checkPredict, describeTruth, predictTruth, predictRight } from "../src/lib/botopia/predict.ts";
 import { PREDICT_SAMPLES } from "./fixtures/predict-levels.ts";
 // Engine extras (counter, parRequired, mustFail on blocks, oracle, open checker) and the Test Lab kind
-import { extraRules, levelPy2, py2Wins } from "../src/lib/botopia/rules.ts";
+import { blockFeatures, extraRules, levelPy2, py2Features, py2Wins } from "../src/lib/botopia/rules.ts";
 import { checkCodeExtras, checkTestLab } from "./botopia-extras-checks.ts";
 import { gives, litRepr, missingPartition, parseLit, runLab } from "../src/lib/botopia/testlab.ts";
 import { EXTRA_FIXTURES } from "./fixtures/extras-levels.ts";
@@ -1274,6 +1278,88 @@ if (!only) {
   expect("oracle: the linear scan runs out of time on the big secret", !slow[0].win && /ran out of time/.test(slow[0].message) && slow[1].win);
   expect("oracle: a child's own def can't replace the oracle", levelPy2(grotto, parsePy2(`def guess(x):\n    return "mine"\nprint(guess(737))`))[0].output[0] === "yes");
   expect("open check: printing anything is fine, but the features are required", py2Wins(show, parsePy2(show.solution)) && !py2Wins(show, parsePy2(`print("hi")\n${show.mustFail[0]}`)));
+  // Jump and Mine: no shortcuts. Jump moves only up one step or down (on flat ground Nano hops in
+  // place, a visible hop and no failure); Mine with no rock ahead stops the run gently ("nodig").
+  const strip = parseLevel({ heights: [".....", ".1112", "....."], objects: [".....", ".E..F", "....."] });
+  const hop = runProgram(strip, parsePython("jump()\nforward()"));
+  expect(
+    "jump: on flat ground Nano hops in place without failing",
+    hop.steps[0].event === "jump" && hop.steps[0].state.x === 1 && hop.steps[0].state.y === 1 && hop.steps[1].state.x === 2 && hop.reason === "noflag",
+  );
+  expect("jump: climbs one step up", runProgram(strip, parsePython("forward()\nforward()\njump()")).win);
+  const downhill = parseLevel({ heights: ["....", ".321", "...."], objects: ["....", ".E.F", "...."] });
+  expect("jump: hops down a step (or more)", runProgram(downhill, parsePython("jump()\njump()")).win);
+  expect("jump: still too high for two steps up", runProgram(parseLevel({ heights: [".13"], objects: [".EF"] }), parsePython("jump()")).reason === "high");
+  expect("jump: a Jump-only loop hops forever on flat ground", runProgram(strip, parsePython("while not at_flag():\n    jump()")).reason === "loop");
+  const rocky = parseLevel({ heights: [".....", ".1111", "....."], objects: [".....", ".ER.F", "....."] });
+  expect("mine: digs the rock ahead", runProgram(rocky, parsePython("mine()\nforward()\nforward()\nforward()")).win);
+  const air = runProgram(rocky, parsePython("mine()\nmine()"));
+  expect(
+    "mine: no rock ahead stops the run with its own message",
+    !air.win && air.reason === "nodig" && air.failPath === "m:1" && air.steps.filter((st) => st.event === "dig").length === 2 && /Nothing to mine there/.test(air.message),
+  );
+  expect("mine: mining before every step loses", runProgram(rocky, parsePython("while not at_flag():\n    mine()\n    forward()")).reason === "nodig");
+  expect("mine: the rock check wins", runProgram(rocky, parsePython("while not at_flag():\n    if rock_ahead():\n        mine()\n    forward()")).win);
+  const pyAir = runPy2({ heights: [".1111"], objects: [".ER.F"] }, parsePy2("mine()\nforward()\nmine()"));
+  expect("mine: typed Python stops with nodig too", pyAir.reason === "nodig" && pyAir.failPath === "py:3");
+  const pyHop = runPy2({ heights: [".1112"], objects: [".E..F"] }, parsePy2("jump()\nforward()\nforward()\njump()"));
+  expect("jump: typed Python hops in place on flat ground too", pyHop.win && pyHop.steps[0].event === "jump" && pyHop.steps[0].state.x === 1);
+  // the player's avatar starts on land, so no "Splash!" when a level opens
+  for (const lv of ALL_LEVELS) {
+    if (!lv.heights || !lv.objects) continue;
+    const m = parseLevel({ heights: lv.heights, objects: lv.objects, buildHeight: lv.buildHeight });
+    const a = avatarStart(m);
+    if (!(m.h[a.z]?.[a.x] > 0)) expect(`avatar start of L${lv.n} ${lv.title} is on water`, false);
+  }
+  expect("avatar: a map with no P starts the avatar on land next to Nano", (() => {
+    const a = avatarStart(parseLevel({ heights: ["....", ".11.", "...."], objects: ["....", ".E..", "...."] }));
+    return a.x === 2 && a.z === 1;
+  })());
+  // open checks: a feature counts only when it does something
+  const usesB = (src) => blockFeatures(parsePython(src));
+  expect("open check: an empty If does not count", !usesB("if rock_ahead():\n    pass\nforward()").has("if"));
+  expect("open check: an If with a block inside counts", usesB("if rock_ahead():\n    mine()\nforward()").has("if"));
+  expect("open check: an empty Repeat / until does not count", !usesB("for i in range(3):\n    pass\nwhile not at_flag():\n    pass").has("rep") && !usesB("while not at_flag():\n    pass").has("until"));
+  expect("open check: an empty or unused My Move does not count", !usesB("def my_move():\n    pass\n\nmy_move()\nforward()").has("fn") && !usesB("def my_move():\n    forward()\n\nforward()").has("fn"));
+  expect("open check: If / else needs both sides", usesB("if rock_ahead():\n    mine()\nelse:\n    forward()").has("ifelse") && !usesB("if rock_ahead():\n    mine()\nelse:\n    pass").has("ifelse"));
+  const usesP = (src) => py2Features(parsePy2(src, { uni: true }));
+  expect("open check: an empty py2 if / for / while / def does not count", (() => {
+    const f = usesP("if x:\n    pass\nfor i in range(2):\n    pass\nwhile False:\n    pass\ndef f():\n    pass\nf()\nx = 1");
+    return !f.has("if") && !f.has("for") && !f.has("while") && !f.has("def");
+  })());
+  expect("open check: a def that is never called does not count", !usesP("def f():\n    forward()\nforward()").has("def") && usesP("def f():\n    forward()\nf()").has("def"));
+  expect("open check: print and recursion are seen", (() => {
+    const f = usesP("def f(n):\n    if n > 0:\n        f(n - 1)\nf(2)\nprint(1)");
+    return f.has("print") && f.has("recursion") && f.has("def") && f.has("if");
+  })());
+  expect("open check: the new Python features are seen", (() => {
+    const src = [
+      "import math",
+      "class A:",
+      "    def go(self):",
+      "        return 1",
+      "class B(A):",
+      "    pass",
+      "try:",
+      "    x = [i * 2 for i in range(3)]",
+      "except ValueError:",
+      "    x = []",
+      "assert len(x) == 3",
+      "f = lambda n: n + 1",
+      "s = {1, 2}",
+      "t = (1, 2)",
+      'print(f"{x[1:2]}", s, t, 1 if x else 2)',
+      "raise_it = False",
+      "if raise_it:",
+      "    raise ValueError()",
+    ].join("\n");
+    const f = usesP(src);
+    const want = ["import", "class", "inherit", "def", "try", "comprehension", "list", "assert", "lambda", "set", "tuple", "fstring", "slice", "ifexpr", "raise"];
+    const miss = want.filter((w) => !f.has(w));
+    if (miss.length) console.log(`    (missing: ${miss.join(", ")})`);
+    return !miss.length && !f.has("dict");
+  })());
+  expect("open check: the message fits any level", /^Nano made it! To finish this level, use a for loop in your program\.$/.test(extraRules({ ...show, check: { reach: true, uses: ["for"] } }, 1, new Set()) ?? ""));
   // broken copies: each must be caught by the check aimed at it
   const broken = (label, problemsOf, re) => expect(`broken copy not caught: ${label}`, problemsOf().some((m) => re.test(m)));
   const lab = (lv, edit) => () => (edit(lv), checkTestLab(lv).problems);
@@ -1293,7 +1379,7 @@ if (!only) {
   broken("parRequired without a longer program", code(fx("Backpack Sample"), (l) => (l.mustFail = [])), /parRequired needs a mustFail/);
   broken("an oracle level without a slow program", code(fx("Guess Grotto Sample"), (l) => (l.mustFail = ["forward()\nprint(1)"])), /runs out of time/);
   broken("an oracle with a built-in's name", code(fx("Guess Grotto Sample"), (l) => (l.oracle.name = "len")), /must be a new lowercase name/);
-  broken("an unknown open-check feature", code(fx("Showcase Sample"), (l) => l.check.uses.push("lambda")), /unknown feature "lambda"/);
+  broken("an unknown open-check feature", code(fx("Showcase Sample"), (l) => l.check.uses.push("yield")), /unknown feature "yield"/);
   broken("an open check the solution fails", code(fx("Showcase Sample"), (l) => l.check.uses.push("while")), /doesn't pass the open check/);
   if (problems === atRules) console.log("  ✓ the rules judge the samples as the lessons need, and every broken copy is caught");
 }

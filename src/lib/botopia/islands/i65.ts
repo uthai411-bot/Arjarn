@@ -106,6 +106,10 @@ export const ISLAND_65: LevelDef[] = [
     par: 4,
     starter: "for i in range(4)\n    mine()\n    forward()\n    forward()",
     solution: "for i in range(4):\n    mine()\n    forward()\n    forward()",
+    mustFail: [
+      // Mine at every step: Mine with no rock ahead stops the run
+      "for i in range(4):\n    mine()\n    forward()\n    mine()\n    forward()",
+    ],
     hints: [
       "Read the red message from the start. \"Line 1\" tells you WHERE the problem is. The words after it tell you WHAT is wrong.",
       "In Python, a line that starts a loop, like for, must end with a colon ( : ). Look at the very end of line 1.",
@@ -158,6 +162,10 @@ export const ISLAND_65: LevelDef[] = [
     par: 6,
     starter: "def zig():\n    fowrard()\n    left()\n    jump()\n    Rigth()\n\nfor i in range(4):\n    zig()",
     solution: "def zig():\n    forward()\n    left()\n    jump()\n    right()\n\nfor i in range(4):\n    zig()",
+    mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "def zig():\n    jump()\n    left()\n    jump()\n    right()\n\nfor i in range(4):\n    zig()",
+    ],
     hints: [
       "Run it and read the message. Which line does it name, and which word does Nano not know?",
       "Python only knows names spelt exactly right, and capital letters count: Right() is not the same as right(). After one fix, run again: the next message shows the next bug.",

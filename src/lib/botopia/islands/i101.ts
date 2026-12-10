@@ -77,8 +77,9 @@ const READ_B = [
   [1, 0],
 ];
 
+// mine() with no rock ahead stops the run, so the "dig" half of the rule checks for the rock first
 const TWIST_SOLUTION =
-  "while not at_flag():\n    if not path_ahead() and not rock_ahead():\n        right()\n    else:\n        mine()\n        forward()";
+  "while not at_flag():\n    if not path_ahead() and not rock_ahead():\n        right()\n    else:\n        if rock_ahead():\n            mine()\n        forward()";
 const twistWith = (cond: string) => TWIST_SOLUTION.replace("not path_ahead() and not rock_ahead()", cond);
 
 const DEBUG_SOLUTION =
@@ -178,7 +179,7 @@ export const ISLAND_101: LevelDef[] = [
     py2: true,
     py2Tags: ["logic"],
     mission:
-      "The head gardener's rule for the hedge maze: \"Turn right only when there is no path ahead and no rock ahead. Otherwise dig and step forward.\" Turn the rule into ONE if condition. It must work in both mazes.",
+      "The head gardener's rule for the hedge maze: \"Turn right only when there is no path ahead and no rock ahead. Otherwise dig any rock and step forward.\" Turn the rule into ONE if condition. It must work in both mazes.",
     learn:
       "A written rule becomes a circuit of sensors: \"no path and no rock\" is not path_ahead() and not rock_ahead(). By De Morgan that equals not (path_ahead() or rock_ahead()), but it is NOT the same as not (path_ahead() and rock_ahead()).",
     ...trails(
@@ -197,8 +198,8 @@ export const ISLAND_101: LevelDef[] = [
       },
     ),
     palette: ["F", "L", "R", "M", "while", "ifelse"],
-    par: 6,
-    starter: "while not at_flag():\n    if not path_ahead():\n        right()\n    else:\n        mine()\n        forward()",
+    par: 7,
+    starter: "while not at_flag():\n    if not path_ahead():\n        right()\n    else:\n        if rock_ahead():\n            mine()\n        forward()",
     solution: TWIST_SOLUTION,
     mustFail: [
       // the rock half of the rule is missing: Nano turns away from every rock
@@ -207,11 +208,13 @@ export const ISLAND_101: LevelDef[] = [
       twistWith("not (path_ahead() and rock_ahead())"),
       // AND and OR swapped
       twistWith("not path_ahead() or not rock_ahead()"),
+      // digs at every step, rock or not
+      TWIST_SOLUTION.replace("if rock_ahead():\n            mine()", "mine()"),
     ],
     hints: [
       "Run the starter and watch what Nano does at the first rock. The rule talks about TWO sensors, but the starter checks only one.",
       "\"No path ahead\" is not path_ahead(). \"No rock ahead\" is not rock_ahead(). The rule needs both at once.",
-      "if not path_ahead() and not rock_ahead(): right(), else: mine() then forward().",
+      "if not path_ahead() and not rock_ahead(): right(), else: if rock_ahead(): mine(), then forward().",
     ],
     ai: {
       title: "Rules or learning?",

@@ -89,8 +89,12 @@ export interface Oracle {
 }
 
 /** Open checker for showcase / free-build levels: win by reaching the flag and using these features
- *  (printed lines are not compared). Blocks: palette names ("rep", "if", "fn"...). py2: "for" "while"
- *  "if" "elif" "else" "def" "return" "print" "list" "dict" "recursion" "and" "or" "not" "break" "continue". */
+ *  (printed lines are not compared). Names and child-facing words: BLOCK_FEATURES / PY2_FEATURES in
+ *  rules.ts. Blocks: "rep" "until" "while" "if" "ifelse" "fn" "count". py2: "for" "while" "if" "elif"
+ *  "else" "ifexpr" "def" "return" "print" "list" "dict" "set" "tuple" "slice" "fstring" "recursion"
+ *  "and" "or" "not" "break" "continue" "class" "inherit" "try" "raise" "assert" "lambda"
+ *  "comprehension" "import". An empty body (no blocks, or only pass) never counts, and neither does a
+ *  My Move / def that is never used. */
 export interface OpenCheck {
   reach: true;
   uses: string[];
@@ -489,3 +493,23 @@ export function parseLevel(level: MapSpec & { buildHeight?: number; lineOnly?: b
 }
 
 export const cellKey = (x: number, z: number) => `${x},${z}`;
+
+/**
+ * Where the player's avatar starts. The 'P' tile when the map has one on free land; otherwise (no 'P',
+ * so the parser's default corner, which is often water) the free land tile nearest Nano. Starting on
+ * water dropped the avatar straight into the sea and said "Splash!" the moment a level opened.
+ */
+export function avatarStart(lv: ParsedLevel): Cell {
+  const blocked = [...lv.trees, ...lv.walls, ...lv.rocks, ...lv.ore, ...lv.build];
+  const free = (x: number, z: number) => (lv.h[z]?.[x] ?? 0) > 0 && !blocked.some((c) => c.x === x && c.z === z);
+  if (free(lv.player.x, lv.player.z)) return lv.player;
+  let best: Cell | null = null;
+  let bestD = Infinity;
+  for (let z = 0; z < lv.d; z++)
+    for (let x = 0; x < lv.w; x++) {
+      if (!free(x, z) || (x === lv.nano.x && z === lv.nano.z) || (x === lv.flag.x && z === lv.flag.z)) continue;
+      const d = Math.abs(x - lv.nano.x) + Math.abs(z - lv.nano.z);
+      if (d < bestD) [best, bestD] = [{ x, z }, d];
+    }
+  return best ?? { x: lv.nano.x, z: lv.nano.z };
+}

@@ -73,6 +73,10 @@ export const ISLAND_2: LevelDef[] = [
     palette: ["F", "L", "R", "M", "rep"],
     par: 4,
     solution: "for i in range(6):\n    mine()\n    forward()\nforward()",
+    mustFail: [
+      // Mine at every step: Mine with no rock ahead stops the run
+      "for i in range(6):\n    mine()\n    forward()\nmine()\nforward()",
+    ],
     hints: [
       "To pass one rock, Nano needs two blocks: Mine, then Move forward.",
       "Put Mine and Move forward inside a Repeat block. There are 6 rocks.",
@@ -122,6 +126,10 @@ export const ISLAND_2: LevelDef[] = [
     palette: ["F", "L", "R", "J", "rep"],
     par: 5,
     solution: "for i in range(4):\n    forward()\n    left()\n    jump()\n    right()",
+    mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "for i in range(4):\n    jump()\n    left()\n    jump()\n    right()",
+    ],
     hints: [
       "Look at one stair: walk, turn, climb, turn back. The next stair is the same!",
       "The pattern is Move forward, Turn left, Jump forward, Turn right. How many stairs are there?",
@@ -166,6 +174,10 @@ export const ISLAND_2: LevelDef[] = [
     starter: "for i in range(3):\n    mine()\n    forward()\n    forward()",
     par: 4,
     solution: "for i in range(4):\n    mine()\n    forward()\n    jump()",
+    mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "for i in range(4):\n    mine()\n    jump()\n    jump()",
+    ],
     hints: [
       "Press Run and watch the first time through the loop. What happens at the step?",
       "Nano can't walk up a step. One block inside the loop must be Jump forward. Then count the steps: is 3 enough?",
@@ -214,6 +226,10 @@ export const ISLAND_2: LevelDef[] = [
     palette: ["F", "L", "R", "J", "M", "rep"],
     par: 7,
     solution: "for i in range(3):\n    for j in range(3):\n        mine()\n        forward()\n    left()\n    jump()\n    right()",
+    mustFail: [
+      // Jump everywhere: on flat ground Jump only hops in place
+      "for i in range(3):\n    for j in range(3):\n        mine()\n        jump()\n    left()\n    jump()\n    right()",
+    ],
     hints: [
       "Each part of the tunnel is the same: dig 3 rocks, then climb up to the next part.",
       "Inside a Repeat 3, put another Repeat 3 with Mine and Move forward. After it: Turn left, Jump forward, Turn right.",

@@ -162,6 +162,8 @@ export const ISLAND_60: LevelDef[] = [
     solution:
       "def dig(n):\n    for i in range(n):\n        mine()\n        forward()\n\nforward()\ndig(2)\nright()\ndig(4)\nleft()\ndig(3)\nforward()",
     mustFail: [
+      // Mine at every step: Mine with no rock ahead stops the run
+      "def dig(n):\n    for i in range(n):\n        mine()\n        forward()\n\nmine()\nforward()\ndig(2)\nright()\ndig(4)\nleft()\ndig(3)\nmine()\nforward()",
       "forward()\nmine()\nforward()\nmine()\nforward()\nright()\nmine()\nforward()\nmine()\nforward()\nmine()\nforward()\nmine()\nforward()\nleft()\nmine()\nforward()\nmine()\nforward()\nmine()\nforward()\nforward()",
       "forward()\nfor i in range(2):\n    mine()\n    forward()\nright()\nfor i in range(4):\n    mine()\n    forward()\nleft()\nfor i in range(3):\n    mine()\n    forward()\nforward()",
     ],

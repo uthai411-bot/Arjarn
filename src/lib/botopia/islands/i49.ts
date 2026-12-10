@@ -231,7 +231,11 @@ export const ISLAND_49: LevelDef[] = [
     par: 8,
     solution:
       "while not at_flag():\n    if rock_ahead():\n        mine()\n    if path_ahead():\n        forward()\n    else:\n        if path_left():\n            left()\n        else:\n            right()",
-    mustFail: [FOLLOW],
+    mustFail: [
+      // Mine at every step: Mine with no rock ahead stops the run
+      "while not at_flag():\n    mine()\n    if path_ahead():\n        forward()\n    else:\n        if path_left():\n            left()\n        else:\n            right()",
+      FOLLOW,
+    ],
     hints: [
       "Start from your street-following program. What new thing can stop Nano on this lane?",
       "Before Nano checks the path, add an If: if rock ahead, Mine. A mined rock leaves the path free.",

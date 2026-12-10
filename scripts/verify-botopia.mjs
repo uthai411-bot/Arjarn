@@ -444,7 +444,7 @@ if (!only) {
   const before = problems;
   for (const k of SKILLS) if (k.soon !== !k.levels.length) fail(tag, `skill ${k.id}: "coming soon" must mean it has no levels`);
   if (new Set(SKILLS.map((k) => k.id)).size !== SKILLS.length) fail(tag, "two skills share an id");
-  for (const l of ALL_LEVELS) if (!SKILLS.some((k) => k.id !== "efficiency" && k.levels.includes(l))) fail(tag, `level ${l.n} trains no skill`);
+  for (const l of ALL_LEVELS) if (!SKILLS.some((k) => k.id !== "efficiency" && k.levels.includes(l))) fail(tag, `level ${l.n} trains no skill (a Grade 7-12 code level needs py2Tags such as "var", "logic" or "algo"; any other level needs an island strand some skill in skills.ts counts)`);
   const all = Object.fromEntries(ALL_LEVELS.map((l) => [l.n, { done: true, parStar: true, first: 9, bestBlocks: 5 }]));
   if (skillScores(all).some((x) => !x.skill.soon && x.pct !== 100)) fail(tag, "finishing every level should master every skill");
   if (skillScores({}).some((x) => x.pct !== 0)) fail(tag, "a new save should have 0% in every skill");
@@ -808,6 +808,14 @@ if (!only) {
   if (new Set(badges).size !== badges.length) bad("two islands share a badge id");
   if (badges.includes("first-steps")) bad('island badge "first-steps" clashes with the First Steps badge');
   if (Object.keys(ISLAND_META).length !== ISLANDS.length) bad("ISLAND_META and the island files disagree");
+  // new ids follow the JSON order, so inserting an island there would shift every later id (and saved
+  // levels): each island file's header names its island, and that name must still match the id
+  for (const isl of ISLANDS.slice(20)) {
+    const head = readFileSync(new URL(`../src/lib/botopia/islands/i${isl.id}.ts`, import.meta.url), "utf8").match(/^\/\/ Island (\d+) "([^"]*)"/);
+    if (!head) bad(`islands/i${isl.id}.ts must keep its header line: // Island ${isl.id} "${isl.name}" ...`);
+    else if (Number(head[1]) !== isl.id || head[2] !== isl.name)
+      bad(`islands/i${isl.id}.ts says island ${head[1]} "${head[2]}" but id ${isl.id} is "${isl.name}": an island was inserted, removed or moved in docs/botopia-curriculum.json and every later id shifted (saved levels too). Put it back; never reorder islands there once ids are given out`);
+  }
 
   // progression rules on synthetic saves
   const expect = (ok, msg) => ok || bad(`progression: ${msg}`);

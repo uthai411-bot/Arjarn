@@ -11,10 +11,10 @@ import { PRACTICE_BITS_PER_DAY, practiceOpen, practicePaidToday, practiceRec, pr
 import { ISLANDS } from "@/lib/botopia/world";
 
 const WORLDS = [
-  { n: 1, name: "World 1: Blocks & first Python", color: "#ff8a1f" },
-  { n: 2, name: "World 2: Real Python", color: "#12a689" },
-  { n: 3, name: "World 3: Algorithms", color: "#e0662b" },
-  { n: 4, name: "World 4: Data & AI", color: "#d6336c" },
+  { n: 1, name: "Grades 4-6: Blocks & first Python", color: "#ff8a1f" },
+  { n: 2, name: "Grades 7-8: Real Python", color: "#12a689" },
+  { n: 3, name: "Grades 9-10: Algorithms", color: "#e0662b" },
+  { n: 4, name: "Grades 11-12: Data & AI", color: "#d6336c" },
 ] as const;
 
 export default function PracticeHome() {

@@ -161,8 +161,9 @@ const key = () => keyFor(getActiveProfileId() ?? "guest");
 
 export const activeProfile = () => getActiveProfileId() ?? "guest";
 
-/** The child's age from their AJARN profile, if known. */
+/** The child's age from their AJARN profile, if known (a guest has none: don't make loadProfiles seed demo profiles). */
 function profileAge(profileId: string): number | null {
+  if (profileId === "guest") return null;
   try {
     return loadProfiles().find((p) => p.id === profileId)?.age ?? null;
   } catch {
@@ -348,6 +349,9 @@ const GRADE_BADGES: Array<{ id: string; name: string; grades: GradeId[]; color: 
 const gradeIslands = (grades: GradeId[]) => GRADES.filter((g) => grades.includes(g.id)).flatMap((g) => g.islands);
 const gradesReady = (grades: GradeId[]) => gradeIslands(grades).every(islandReady);
 
+/** The Practice Arcade's four topic groups (topic.world 1-4), named by grade like the Plaza signs. */
+const PRACTICE_GROUP = ["Grades 4-6", "Grades 7-8", "Grades 9-10", "Grades 11-12"] as const;
+
 export const BADGES: Array<{ id: string; name: string; how: string; color: string }> = [
   { id: "first-steps", name: "First Steps", how: "Finish your first level", color: "#5fc24a" },
   { id: "turn-master", name: "Turn Master", how: "Finish Sprout Isle level 2", color: "#3d6fe0" },
@@ -365,10 +369,10 @@ export const BADGES: Array<{ id: string; name: string; how: string; color: strin
   { id: "arena-rookie", name: "Arena Rookie", how: "Win your first Arena", color: "#ff5d8f" },
   { id: "arena-champ", name: "Arena Champion", how: "Win all 8 Arenas", color: "#e08a00" },
   { id: "rival-buster", name: "Rival Buster", how: "Beat a rival's energy in 3 Arenas", color: "#8e44ec" },
-  { id: "botopia-master", name: "Botopia Master", how: "Finish all 40 levels of World 1", color: "#7c4dff" },
-  { id: "botopia-legend", name: "Botopia Legend", how: "Finish every level of World 2 (Python islands)", color: "#c13fe0" },
-  { id: "algorithm-ace", name: "Algorithm Ace", how: "Finish every level of World 3 (Algorithms)", color: "#e0662b" },
-  { id: "grand-master", name: "Botopia Grand Master", how: "Finish every level of World 4 (AI & Data)", color: "#d6336c" },
+  { id: "botopia-master", name: "Botopia Master", how: "Finish all 40 levels of the Grade 4-6 islands (Sprout Isle to Smart City)", color: "#7c4dff" },
+  { id: "botopia-legend", name: "Botopia Legend", how: "Finish every level of the Grade 7-8 Python islands (Variable Valley to Neural Peak)", color: "#c13fe0" },
+  { id: "algorithm-ace", name: "Algorithm Ace", how: "Finish every level of the Grade 9-10 algorithm islands (Function Forge to Cipher Citadel)", color: "#e0662b" },
+  { id: "grand-master", name: "Botopia Grand Master", how: "Finish every level of the Grade 11-12 islands (Dictionary Delta to AI Summit)", color: "#d6336c" },
   ...GRADE_BADGES.map((b) => ({ id: b.id, name: b.name, how: `Clear every island of ${b.what}${gradesReady(b.grades) ? "" : " (coming soon)"}`, color: b.color })),
   { id: "sky-runner", name: "Sky Runner", how: "Finish the Sky Run", color: "#7c4dff" },
   { id: "speedster", name: "Speedster", how: "Finish the Sky Run in under 40 seconds", color: "#ff5ca8" },
@@ -380,7 +384,7 @@ export const BADGES: Array<{ id: string; name: string; how: string; color: strin
   { id: "dream-team", name: "Dream Team", how: "Finish all 8 Team Island levels", color: "#e5383b" },
   { id: "family-challenger", name: "Family Challenger", how: "Beat a family member's energy in an Arena", color: "#c2185b" },
   { id: "block-maker", name: "Block Maker", how: "Save your own block to My Blocks", color: "#d6457a" },
-  ...([1, 2, 3, 4] as const).map((w) => ({ id: `practice-pro-${w}`, name: `Practice Pro: World ${w}`, how: `Reach Expert in a World ${w} Practice Arcade topic`, color: ["#ff8a1f", "#12a689", "#e0662b", "#d6336c"][w - 1] })),
+  ...([1, 2, 3, 4] as const).map((w) => ({ id: `practice-pro-${w}`, name: `Practice Pro: ${PRACTICE_GROUP[w - 1]}`, how: `Reach Expert in a ${PRACTICE_GROUP[w - 1]} Practice Arcade topic`, color: ["#ff8a1f", "#12a689", "#e0662b", "#d6336c"][w - 1] })),
 ];
 
 // ---------- daily quests (one per day, bonus only)

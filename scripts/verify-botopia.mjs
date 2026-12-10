@@ -992,7 +992,8 @@ if (!only) {
   p = computePath(done([first(m1), first(m1) + 4]), { startGrade: "G1" }, withG1);
   expect(p.islands[m2].open && p.islands[m1].done, "beating the first G1 boss opens the second G1 island");
   // while Grade 1 is still being built, a G1 child starts on the first ready island after it
-  p = computePath({}, { startGrade: "G1" });
+  const old20 = (id) => id <= 20; // the game as it was before the new islands were written
+  p = computePath({}, { startGrade: "G1" }, old20);
   expect(p.islands[1].open && PLAY_ORDER.filter((id) => p.islands[id].open).length === 1, "fresh G1 child with no G1 islands ready: only Sprout Isle opens");
   // an old save (levels 1-5 done): starts at G4, G1-G3 become Side Trails, island 2 is the main path
   const old = done([1, 5]);
@@ -1009,9 +1010,9 @@ if (!only) {
   expect(p.islands[nook].open && p.islands[dell].open && !p.islands[nook].side && p.islands[3].open, "islands behind the furthest progress open (and are not optional)");
   expect(p.current === nook, "Continue picks up a new island behind the child's progress, in order");
   // the grade limit stops new islands, never started ones
-  p = computePath(done([1, 15]), { startGrade: "G4", maxGrade: "G4" });
+  p = computePath(done([1, 15]), { startGrade: "G4", maxGrade: "G4" }, old20);
   expect(!p.islands[4].open, "grade limit G4: Data Farm (G5) stays closed");
-  expect(computePath(done([1, 15]), { startGrade: "G4" }).islands[4].open, "no limit: Data Farm opens after Sensor Forest");
+  expect(computePath(done([1, 15]), { startGrade: "G4" }, old20).islands[4].open, "no limit: Data Farm opens after Sensor Forest");
   expect(computePath(done([1, 16]), { startGrade: "G4", maxGrade: "G4" }).islands[4].open, "grade limit never closes an island already started");
   // levels, Next and demo
   p = computePath(old, { startGrade: "G4" });

@@ -194,6 +194,17 @@ export function blockLines(code: string): Map<string, number> {
   return pathLines(parsePython(code));
 }
 
+/** The count stepper's top number (a count answer must fit it). */
+export const COUNT_MAX = 99;
+
+/** Code without its print lines and blank lines (a py2 tracing copy = the program plus prints). */
+const withoutPrints = (code: string) =>
+  code
+    .split("\n")
+    .map((l) => l.trimEnd())
+    .filter((l) => l.trim() && !/^print\(/.test(l.trim()))
+    .join("\n");
+
 const ASKS = ["end_tile", "facing", "count", "output", "choose", "table", "tap_lines"];
 const VIEWS = ["blocks", "typed", "py2", "text"];
 const LANGS = ["pseudocode", "sql", "asm", "c", "js", "lambda", "shell", "java"];
@@ -248,6 +259,9 @@ export function checkPredict(lv: PredictLevelDef): string[] {
     const prog2 = runPredict(lv, lv.program, true)[0];
     if (normOutput((prog2.output ?? []).join("\n")) !== normOutput(out.join("\n"))) bad.push("program and reference print different things");
   }
+  // a py2 tracing copy may only add print lines, so the table really traces the program the child reads
+  if (lv.view === "py2" && lv.reference && lv.ask === "table" && withoutPrints(lv.reference) !== withoutPrints(lv.program))
+    bad.push("a py2 table reference must be the program plus print lines (one print per table row)");
   if (lv.little && !["end_tile", "facing", "choose"].includes(lv.ask)) bad.push("Little Bots levels only ask end_tile, facing or choose (picture answers)");
   if (lv.little && lv.ask === "choose" && !robot) bad.push("Little Bots choose questions need a blocks or typed view (picture outcomes)");
   if (lv.choices && !["end_tile", "choose"].includes(lv.ask)) bad.push(`choices are not used by ${lv.ask} questions`);
@@ -285,7 +299,9 @@ export function checkPredict(lv: PredictLevelDef): string[] {
       } else {
         if (looping) bad.push("Nano never stops, so the count never ends");
         if (Number(t.value) < 1) bad.push(`the answer is ${t.value}: count something that happens at least once`);
+        if (m === "moves" && r.reason === "fall") bad.push('Nano falls into the water, so "how many squares" is unclear: use a run that stays on land');
       }
+      if (Number(t.value) > COUNT_MAX) bad.push(`the answer is ${t.value}: the number stepper only goes up to ${COUNT_MAX}`);
       if (m === "blocks" && prog && Number(t.value) === countBlocks(prog) && /\b(for|while)\b/.test(lv.program))
         bad.push("with loops, the number of blocks that run should differ from the number of blocks shown");
       break;

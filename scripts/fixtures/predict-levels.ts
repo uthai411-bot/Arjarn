@@ -96,6 +96,20 @@ export const PREDICT_SAMPLES: PredictLevelDef[] = [
   {
     ...base,
     kind: "predict",
+    title: "Tripling Trace",
+    mission: "Trace the Python program. Fill in the empty rows of the table.",
+    view: "py2",
+    program: "x = 1\nfor i in range(3):\n    x = x * 3",
+    // the tracing copy: the program plus one print per table row
+    reference: "x = 1\nfor i in range(3):\n    x = x * 3\n    print(i, x)",
+    ask: "table",
+    table: { cols: ["i", "x"], fill: [1, 2] },
+    heights: ["111"],
+    objects: ["E.F"],
+  },
+  {
+    ...base,
+    kind: "predict",
     title: "Four-Legged Friends",
     mission: "Read the SQL query. Which rows will it give back?",
     view: "text",

@@ -1267,7 +1267,13 @@ export class BotopiaEngine {
   /** Predict levels: answer labels (A, B, C... or N, E, S, W) floating over tiles; [] removes them.
    *  x / z may lie outside the map (compass labels); they stay visible through trees. */
   setMarks(marks: Array<{ x: number; z: number; text: string; color: string; big?: boolean }>) {
-    for (const c of this.dyn.children.filter((o) => o.userData.mark)) this.dyn.remove(c);
+    for (const c of this.dyn.children.filter((o) => o.userData.mark)) {
+      this.dyn.remove(c);
+      // each label owns a canvas texture: free it, or every re-shuffle leaks GPU memory
+      const mat = (c as THREE.Sprite).material;
+      mat.map?.dispose();
+      mat.dispose();
+    }
     const lv = this.level;
     for (const m of marks) {
       const inside = lv && m.x >= 0 && m.z >= 0 && m.x < lv.w && m.z < lv.d;

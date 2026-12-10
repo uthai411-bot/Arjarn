@@ -464,6 +464,7 @@ export default function LevelScreen({ n }: { n: number }) {
             setActive={setActive}
             fast={fast}
             setFast={setFast}
+            ready={!intro}
             onWin={(tries) => {
               // stars: right first time 3 (with the AI card), second time 2, later 1; score = 100 / tries %
               predictTries.current = tries;
@@ -529,7 +530,7 @@ export default function LevelScreen({ n }: { n: number }) {
         <Modal label="Level complete">
           <div className="text-center">
             <div className="text-sm font-extrabold uppercase text-[#43c463]">Level complete!</div>
-            <h2 className="text-3xl font-extrabold text-[#1d2a36]">{lab ? "Nano learned it!" : "Nano made it!"}</h2>
+            <h2 className="text-3xl font-extrabold text-[#1d2a36]">{level.kind === "predict" ? "You predicted it!" : lab ? "Nano learned it!" : "Nano made it!"}</h2>
           </div>
           <div className="mt-4 rounded-2xl bg-gradient-to-br from-[#e8fbff] to-[#f0ebff] p-4">
             <div className="text-xs font-extrabold uppercase text-[#0a8fa3]">Nano&apos;s AI card</div>

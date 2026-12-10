@@ -9,12 +9,13 @@ import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import type { BotopiaEngine } from "./engine";
 import { ACT_STYLE, IF_BG, LOOP_BG } from "./CodePanel";
 import { showVar } from "./Py2Panel";
-import { type TestState, playMaps } from "./playback";
-import { nanoSay, sfx } from "@/lib/botopia/sound";
+import type { TestState } from "./playback";
+import { getSoundPrefs, sfx } from "@/lib/botopia/sound";
+import { speakEnglish, stopSpeaking } from "@/lib/game/narrate";
 import { CMD_LABEL, COND_LABEL, type PredictLevelDef } from "@/lib/botopia/levels";
 import { type Block, type Program, parsePython } from "@/lib/botopia/program";
 import { MY_MOVE, lookOf } from "@/lib/botopia/myblocks";
-import { OUTCOMES, blockLines, fixedProgram, predictMaps, predictRight, predictTruth, runPredict } from "@/lib/botopia/predict";
+import { COUNT_MAX, OUTCOMES, type PredictResult, blockLines, fixedProgram, predictMaps, predictRight, predictTruth, runPredict } from "@/lib/botopia/predict";
 
 interface Props {
   level: PredictLevelDef;
@@ -28,6 +29,8 @@ interface Props {
   setActive: (p: string | null) => void;
   fast: boolean;
   setFast: (f: boolean) => void;
+  /** false while the mission card is still open (Little Bots hear the question once it closes) */
+  ready: boolean;
   /** the child predicted right after this many tries */
   onWin: (tries: number) => void;
 }
@@ -40,6 +43,9 @@ const DIR_NAME: Record<string, string> = { N: "North", E: "East", S: "South", W:
 const DIR_ARROW: Record<string, string> = { N: "⬆", E: "➡", S: "⬇", W: "⬅" };
 /** a long stuck loop only shows its first steps */
 const CAP = 40;
+
+/** Little Bots: words read aloud (the browser's English voice), unless sounds are off */
+const speak = (text: string) => speakEnglish(text, !getSoundPrefs().sfx);
 
 const shuffled = (n: number) => {
   const a = [...Array(n).keys()];
@@ -90,20 +96,33 @@ const LANG_WORDS: Record<string, string[]> = {
   asm: [],
 };
 const CASELESS = ["pseudocode", "sql", "asm"];
+/** where a comment starts in each language (C's "i--" and SQL's ";" are not comments) */
+const COMMENT: Record<string, string> = {
+  python: "#.*",
+  shell: "#.*",
+  pseudocode: "\\/\\/.*",
+  c: "\\/\\/.*",
+  java: "\\/\\/.*",
+  js: "\\/\\/.*",
+  sql: "--.*",
+  lambda: "--.*",
+  asm: ";.*",
+};
 
 /** One line of code as coloured spans: keywords, strings, numbers and comments. */
 function Colored({ line, lang }: { line: string; lang: string }) {
   const words = lang === "python" ? PY_WORDS : (LANG_WORDS[lang] ?? []);
   const caseless = CASELESS.includes(lang);
-  const parts = line.match(/(#.*|\/\/.*|--.*|;.*$)|("[^"]*"?|'[^']*'?)|(\b\d+\b)|([A-Za-z_]\w*)|(λ|\\)|(\s+|.)/g) ?? [];
+  const comment = COMMENT[lang] ?? "#.*";
+  const parts = line.match(new RegExp(`(${comment})|("[^"]*"?|'[^']*'?)|(\\b\\d+\\b)|([A-Za-z_]\\w*)|(λ|\\\\)|(\\s+|.)`, "g")) ?? [];
+  const isComment = (p: string) => new RegExp(`^(${comment})$`).test(p);
   // assembly: the first word on a line is the instruction
   const firstWord = lang === "asm" ? parts.findIndex((p) => /^[A-Za-z_]/.test(p)) : -1;
   return (
     <>
       {parts.map((p, i) => {
         let color: string | undefined;
-        const comment = /^(#|\/\/|--)/.test(p) || (lang === "asm" && p.startsWith(";"));
-        if (comment) color = "#7f97ad";
+        if (isComment(p)) color = "#7f97ad";
         else if (/^["']/.test(p)) color = "#ffd08a";
         else if (/^\d/.test(p)) color = "#b9f18c";
         else if (p === "λ" || p === "\\") color = "#ff9ad5";
@@ -176,7 +195,7 @@ function BlockView(p: { prog: Program; active: string | null; failPath: string |
     const line = p.tapLines?.get(path);
     const tapped = line !== undefined && !!p.taps?.has(line);
     const ring = p.active === path ? "ring-4 ring-[#ffd23f]" : tapped ? "ring-4 ring-[#e5383b]" : p.failPath === path ? "ring-4 ring-[#e5383b]/60" : "";
-    const cls = `flex w-full items-center gap-2 rounded-lg px-2 py-1 text-left font-extrabold text-white shadow-[0_2px_0_rgba(0,0,0,.2)] ${p.big ? "min-h-14 text-xl" : "min-h-10"}`;
+    const cls = `flex w-full items-center gap-2 rounded-lg px-2 py-1 text-left font-extrabold text-white shadow-[0_2px_0_rgba(0,0,0,.2)] ${p.big ? "min-h-14 text-xl" : "min-h-11"}`;
     return (
       <div key={path} className={`my-0.5 rounded-xl ${ring}`}>
         {p.onTap && line !== undefined ? (
@@ -219,7 +238,7 @@ function BlockView(p: { prog: Program; active: string | null; failPath: string |
 
 // ---------------------------------------------------------------- the panel
 
-export default function PredictPanel({ level, engRef, shownRef, showMap, running, setRunning, active, setActive, fast, setFast, onWin }: Props) {
+export default function PredictPanel({ level, engRef, shownRef, showMap, running, setRunning, active, setActive, fast, setFast, ready, onWin }: Props) {
   const truth = useMemo(() => predictTruth(level), [level]);
   const maps = useMemo(() => predictMaps(level), [level]);
   const little = !!level.little;
@@ -230,7 +249,9 @@ export default function PredictPanel({ level, engRef, shownRef, showMap, running
 
   const [phase, setPhase] = useState<Phase>("ask");
   const [tries, setTries] = useState(0);
-  const [order, setOrder] = useState(() => [...Array(truth.choices?.length ?? 0).keys()]);
+  // answer order: shuffled, so the right answer's place says nothing (the compass stays N, E, S, W)
+  const shuffleChoices = () => (level.ask === "facing" ? [0, 1, 2, 3] : shuffled(truth.choices?.length ?? 0));
+  const [order, setOrder] = useState(shuffleChoices);
   const [picked, setPicked] = useState<string | null>(null);
   const [text, setText] = useState("");
   const [count, setCount] = useState(0);
@@ -259,10 +280,11 @@ export default function PredictPanel({ level, engRef, shownRef, showMap, running
   const failPath = phase === "replay" && step >= steps.length ? (main.failPath ?? null) : null;
   const failLine = failPath?.startsWith("py:") ? Number(failPath.slice(3)) : failPath && linesOf ? linesOf.get(failPath) : undefined;
 
-  // Little Bots: Nano reads the question aloud
+  // Little Bots: the question is read aloud (once the mission card is closed)
   useEffect(() => {
-    if (little && phase === "ask") nanoSay(question);
-  }, [little, phase, question]);
+    if (little && ready && phase === "ask") speak(question);
+  }, [little, ready, phase, question]);
+  useEffect(() => () => stopSpeaking(), []);
 
   // answer labels over the map: letters on candidate tiles, compass letters around the map
   useEffect(() => {
@@ -291,13 +313,30 @@ export default function PredictPanel({ level, engRef, shownRef, showMap, running
 
   const ms = fast ? 260 : 520;
 
+  /** count "fails": play EVERY map (unlike playMaps, which stops at the first failure), so the child can count them */
+  const playEveryMap = async (e: BotopiaEngine, rs: PredictResult[]) => {
+    const states = rs.map((): TestState => "wait");
+    for (let i = 0; i < rs.length; i++) {
+      if (shownRef.current !== i) showMap(i);
+      else e.resetNano();
+      states[i] = "run";
+      setMapStates([...states]);
+      const r = rs[i];
+      if (!(await e.play([r.reason === "loop" ? r.steps.slice(0, CAP) : r.steps], ms, setActive))) return false;
+      states[i] = r.win ? "ok" : "bad";
+      setMapStates([...states]);
+      if (i < rs.length - 1) await new Promise((res) => window.setTimeout(res, 700));
+    }
+    return true;
+  };
+
   /** play the whole run in 3D (every map for a "fails" question); false if stopped */
   const playAll = async (rs = results) => {
     const e = engRef.current;
     if (!e) return false;
     setRunning(true);
     let ok: boolean;
-    if (fails) ok = (await playMaps(e, rs, { shown: () => shownRef.current, show: showMap, ms, cap: CAP, setActive, setStates: setMapStates })) !== null;
+    if (fails) ok = await playEveryMap(e, rs);
     else {
       if (shownRef.current !== 0) showMap(0);
       else e.resetNano();
@@ -319,7 +358,7 @@ export default function PredictPanel({ level, engRef, shownRef, showMap, running
     if (predictRight(level, truth, given)) {
       sfx("correct");
       setNote({ ok: true, text: little ? "Yes! You got it! Watch Nano do it!" : "Yes! You predicted it! Now watch it run." });
-      if (little) nanoSay("Yes! You got it!");
+      if (little) speak("Yes! You got it! Watch Nano do it!");
       setPhase("done");
       // a code review level runs the FIXED program, so the child sees the fixes work
       const run = tapLevel ? { code: fixedProgram(level), py2: level.view === "py2" } : null;
@@ -332,7 +371,7 @@ export default function PredictPanel({ level, engRef, shownRef, showMap, running
     }
     sfx("wrong");
     setNote({ ok: false, text: wrongText(given) });
-    if (little) nanoSay("Good try! Let's watch Nano, one step at a time.");
+    if (little) speak("Good try! Let's watch Nano, one step at a time.");
     setShownRun(null);
     setPhase("replay");
     setStep(0);
@@ -386,7 +425,7 @@ export default function PredictPanel({ level, engRef, shownRef, showMap, running
     if (shownRef.current !== 0) showMap(0);
     setActive(null);
     setRunning(false);
-    setOrder(shuffled(truth.choices?.length ?? 0));
+    setOrder(shuffleChoices());
     setPicked(null);
     setNote(null);
     setStep(0);
@@ -487,7 +526,7 @@ export default function PredictPanel({ level, engRef, shownRef, showMap, running
               <span className="min-w-16 text-center text-4xl font-extrabold text-[#1d2a36]" aria-live="polite">
                 {count}
               </span>
-              <button type="button" disabled={phase !== "ask" || count >= 99} onClick={() => setCount(count + 1)} className="h-14 w-14 rounded-2xl bg-white text-3xl font-extrabold text-[#1d2a36] shadow disabled:opacity-40" aria-label="One more">
+              <button type="button" disabled={phase !== "ask" || count >= COUNT_MAX} onClick={() => setCount(count + 1)} className="h-14 w-14 rounded-2xl bg-white text-3xl font-extrabold text-[#1d2a36] shadow disabled:opacity-40" aria-label="One more">
                 +
               </button>
             </div>
@@ -547,7 +586,7 @@ export default function PredictPanel({ level, engRef, shownRef, showMap, running
                               value={cells[k] ?? ""}
                               disabled={phase !== "ask"}
                               onChange={(e) => setCells({ ...cells, [k]: e.target.value })}
-                              inputMode={truth.rows.every((x) => /^-?\d+$/.test(x[c])) ? "numeric" : "text"}
+                              inputMode={truth.rows.every((x) => /^\d+$/.test(x[c])) ? "numeric" : "text"}
                               autoCapitalize="off"
                               autoCorrect="off"
                               aria-label={`${cols[c]}, row ${r + 1}`}
@@ -653,7 +692,7 @@ export default function PredictPanel({ level, engRef, shownRef, showMap, running
         <div className="flex items-start justify-between gap-2">
           <h3 className={`font-extrabold text-[#1d2a36] ${little ? "text-2xl" : "text-lg"}`}>{question}</h3>
           {little && (
-            <button type="button" onClick={() => nanoSay(question)} className="h-12 w-12 shrink-0 rounded-2xl bg-white text-2xl shadow" aria-label="Hear the question">
+            <button type="button" onClick={() => speak(question)} className="h-12 w-12 shrink-0 rounded-2xl bg-white text-2xl shadow" aria-label="Hear the question">
               🔊
             </button>
           )}

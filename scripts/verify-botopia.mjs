@@ -807,6 +807,9 @@ if (!only) {
     ["not a real bug", { ...byTitle("Two Little Bugs"), bugLines: [1, 2, 4], fixes: ["count = 0 + 0", "for i in range(3):", "count = count + 1"] }, "not really a bug"],
     ["no bug at all", { ...byTitle("One Wrong Turn"), program: "forward()\nforward()\nright()\nforward()\nforward()", fixes: ["left()"] }, "already works"],
     ["fix doesn't fix", { ...byTitle("One Wrong Turn"), fixes: ["forward()"] }, "still doesn't"],
+    ["tracing copy changes the program", { ...byTitle("Tripling Trace"), program: "x = 1\nfor i in range(3):\n    x = x * 2" }, "plus print lines"],
+    ["count past the stepper", { ...byTitle("Stair Count"), heights: ["1".repeat(120)], objects: ["E" + ".".repeat(118) + "F"], program: "for i in range(10):\n    for j in range(10):\n        forward()" }, "stepper"],
+    ["moves into the water", { ...byTitle("Splash or Flag?"), little: false, choices: undefined, ask: "count" }, "unclear"],
   ];
   const caughtBefore = problems;
   for (const [what, lv, want] of broken) {

@@ -526,7 +526,7 @@ export function completeLevel(s: BotopiaSave, n: number, bonus: boolean, quizRig
     giveBadge(s, isl.badge.id, out);
     if (firstClear) out.push({ kind: "star", text: `New part for Nano: ${isl.part}!` });
   }
-  if (lv && lv.kind !== "code") giveBadge(s, "lab-scientist", out);
+  if (lv && lv.kind !== "code" && lv.kind !== "predict") giveBadge(s, "lab-scientist", out);
   if (lv?.kind === "code" && lv.python) giveBadge(s, "python-pro", out);
   if (rec.stars === 3) questEvent(s, "stars3", out);
   if (bonus) questEvent(s, "par", out);

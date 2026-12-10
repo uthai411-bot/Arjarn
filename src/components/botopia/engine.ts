@@ -8,6 +8,7 @@ import type { Look } from "@/lib/botopia/save";
 import type { Cell, ParsedLevel, Theme } from "@/lib/botopia/levels";
 import type { SimStep } from "@/lib/botopia/sim";
 import { type Surface, footstep, nanoSay, sfx } from "@/lib/botopia/sound";
+import { Blocky, NanoBot, box, lamb } from "./avatar";
 
 type BT =
   | "grass" | "dirt" | "stone" | "sand" | "log" | "leaves" | "ore" | "plank"
@@ -287,178 +288,6 @@ class Voxels {
 
 // ---------------------------------------------------------------- models
 
-const box = (w: number, h: number, d: number, mat: THREE.Material, x = 0, y = 0, z = 0) => {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-  m.position.set(x, y, z);
-  m.castShadow = true;
-  return m;
-};
-const lamb = (c: string, emissive?: string) =>
-  new THREE.MeshLambertMaterial(emissive ? { color: c, emissive, emissiveIntensity: 0.9 } : { color: c });
-
-class Blocky {
-  root = new THREE.Group();
-  private body = new THREE.Group();
-  private legL = new THREE.Group();
-  private legR = new THREE.Group();
-  private armL = new THREE.Group();
-  private armR = new THREE.Group();
-  private head = new THREE.Group();
-  private hat = new THREE.Group();
-  private skin = lamb("#f1c27d");
-  private shirt = lamb("#ff8a1f");
-  private pants = lamb("#2f5fb8");
-  private hair = lamb("#3b2a20");
-  private phase = 0;
-  constructor() {
-    const shoe = lamb("#2b2f36");
-    const dark = lamb("#1d2a36");
-    for (const [leg, x] of [[this.legL, -0.14], [this.legR, 0.14]] as const) {
-      leg.position.set(x, 0.72, 0);
-      leg.add(box(0.26, 0.6, 0.28, this.pants, 0, -0.3, 0), box(0.27, 0.12, 0.32, shoe, 0, -0.66, 0.02));
-      this.body.add(leg);
-    }
-    this.body.add(box(0.58, 0.62, 0.32, this.shirt, 0, 1.03, 0));
-    for (const [arm, x] of [[this.armL, -0.4], [this.armR, 0.4]] as const) {
-      arm.position.set(x, 1.3, 0);
-      arm.add(box(0.2, 0.5, 0.24, this.shirt, 0, -0.22, 0), box(0.2, 0.14, 0.24, this.skin, 0, -0.53, 0));
-      this.body.add(arm);
-    }
-    this.head.position.set(0, 1.34, 0);
-    this.head.add(box(0.46, 0.44, 0.44, this.skin, 0, 0.22, 0));
-    this.head.add(box(0.07, 0.08, 0.02, dark, -0.1, 0.25, 0.225), box(0.07, 0.08, 0.02, dark, 0.1, 0.25, 0.225));
-    this.head.add(box(0.14, 0.03, 0.02, lamb("#b5523b"), 0, 0.12, 0.225));
-    this.head.add(box(0.48, 0.1, 0.48, this.hair, 0, 0.47, 0), box(0.48, 0.3, 0.08, this.hair, 0, 0.3, -0.22));
-    this.head.add(this.hat);
-    this.body.add(this.head);
-    this.root.add(this.body);
-  }
-  setLook(l: Look) {
-    this.skin.color.set(l.skin);
-    this.shirt.color.set(l.shirt);
-    this.pants.color.set(l.pants);
-    this.hair.color.set(l.hair);
-    this.hat.clear();
-    const h = this.hat;
-    if (l.hat === "helmet") {
-      const y = lamb("#ffc928");
-      h.add(box(0.52, 0.16, 0.52, y, 0, 0.54, 0), box(0.56, 0.04, 0.2, y, 0, 0.47, 0.3), box(0.08, 0.1, 0.54, lamb("#f0a800"), 0, 0.62, 0));
-    } else if (l.hat === "cap") {
-      const c = lamb("#2f6fe0");
-      h.add(box(0.5, 0.13, 0.5, c, 0, 0.53, 0), box(0.4, 0.04, 0.24, c, 0, 0.47, 0.34));
-    } else if (l.hat === "phones") {
-      const c = lamb("#30343b");
-      h.add(box(0.56, 0.06, 0.1, c, 0, 0.56, 0), box(0.08, 0.22, 0.2, lamb("#ff5ca8"), -0.27, 0.26, 0), box(0.08, 0.22, 0.2, lamb("#ff5ca8"), 0.27, 0.26, 0));
-    } else if (l.hat === "antenna") {
-      h.add(box(0.5, 0.08, 0.5, lamb("#9aa7b6"), 0, 0.52, 0), box(0.04, 0.35, 0.04, lamb("#5b6676"), 0, 0.72, 0));
-      h.add(box(0.12, 0.12, 0.12, lamb("#ff4d4d", "#ff2a2a"), 0, 0.94, 0));
-    } else if (l.hat === "visor") {
-      const v = new THREE.MeshLambertMaterial({ color: "#3fd3e6", emissive: "#1aa9c0", transparent: true, opacity: 0.85 });
-      h.add(box(0.5, 0.14, 0.06, v, 0, 0.26, 0.25), box(0.5, 0.06, 0.48, lamb("#2b2f36"), 0, 0.33, 0));
-    } else if (l.hat === "crown") {
-      const g = lamb("#ffd23f", "#b88a00");
-      h.add(box(0.5, 0.12, 0.5, g, 0, 0.54, 0));
-      for (const [x, z] of [[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]]) h.add(box(0.1, 0.14, 0.1, g, x, 0.66, z));
-      h.add(box(0.1, 0.1, 0.04, lamb("#e5383b"), 0, 0.55, 0.26));
-    }
-  }
-  animate(dt: number, speed: number, airborne: boolean) {
-    const moving = speed > 0.2;
-    this.phase += dt * (moving ? 10 : 0);
-    const a = airborne ? 0.5 : moving ? Math.sin(this.phase) * 0.7 : this.legL.rotation.x * 0.8;
-    this.legL.rotation.x = a;
-    this.legR.rotation.x = airborne ? -0.3 : -a;
-    this.armL.rotation.x = airborne ? -2.4 : -a * 0.9;
-    this.armR.rotation.x = airborne ? -2.4 : a * 0.9;
-  }
-}
-
-class NanoBot {
-  root = new THREE.Group();
-  private paint = lamb("#d8e4ef");
-  private paint2 = lamb("#c4d3e1");
-  private eye = new THREE.MeshLambertMaterial({ color: "#26e6ff", emissive: "#26e6ff", emissiveIntensity: 1 });
-  inner = new THREE.Group();
-  private partsG = new THREE.Group();
-  rotors: THREE.Object3D[] = [];
-  constructor() {
-    const dark = lamb("#2b2f36");
-    const i = this.inner;
-    i.add(box(0.62, 0.36, 0.52, this.paint, 0, 0.3, 0));
-    for (const x of [-0.34, 0.34])
-      for (const z of [-0.16, 0.16]) {
-        const w = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.08, 10), dark);
-        w.rotation.z = Math.PI / 2;
-        w.position.set(x, 0.12, z);
-        i.add(w);
-      }
-    i.add(box(0.56, 0.4, 0.46, this.paint2, 0, 0.7, 0));
-    i.add(box(0.44, 0.24, 0.02, lamb("#16243a"), 0, 0.72, 0.235));
-    i.add(box(0.08, 0.1, 0.02, this.eye, -0.1, 0.73, 0.25), box(0.08, 0.1, 0.02, this.eye, 0.1, 0.73, 0.25));
-    i.add(box(0.04, 0.22, 0.04, dark, 0, 1.0, 0), box(0.11, 0.11, 0.11, this.eye, 0, 1.15, 0));
-    i.add(box(0.08, 0.2, 0.12, this.paint, -0.35, 0.36, 0.05), box(0.08, 0.2, 0.12, this.paint, 0.35, 0.36, 0.05));
-    i.add(this.partsG);
-    this.root.add(i);
-  }
-  setLook(l: Look) {
-    this.paint.color.set(l.nano);
-    this.paint2.color.set(l.nano).offsetHSL(0, 0, -0.06);
-    this.eye.color.set(l.eyes);
-    this.eye.emissive.set(l.eyes);
-  }
-  /** Parts Nano earns by beating each island's boss (n = islands cleared). */
-  setParts(n: number) {
-    const g = this.partsG;
-    for (const c of [...g.children]) g.remove(c);
-    this.rotors = [];
-    const gold = lamb("#ffc928", "#b88a00");
-    const dark = lamb("#2b2f36");
-    if (n >= 1) for (const x of [-0.39, 0.39]) for (const z of [-0.16, 0.16]) g.add(box(0.02, 0.12, 0.12, gold, x, 0.12, z));
-    if (n >= 2) {
-      g.add(box(0.06, 0.06, 0.3, dark, 0.38, 0.45, 0.2));
-      const drill = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.22, 8), lamb("#c9d3dc"));
-      drill.rotation.x = Math.PI / 2;
-      drill.position.set(0.38, 0.45, 0.45);
-      g.add(drill);
-    }
-    if (n >= 3)
-      for (const x of [-0.18, 0.18]) {
-        const s = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.05, 10), lamb("#ff5c5c", "#ff2a2a"));
-        s.rotation.x = Math.PI / 2;
-        s.position.set(x, 0.32, 0.28);
-        g.add(s);
-      }
-    if (n >= 4) g.add(box(0.26, 0.18, 0.03, lamb("#2ec46b", "#119a46"), 0, 0.72, -0.245));
-    if (n >= 5) {
-      const dome = new THREE.Mesh(
-        new THREE.SphereGeometry(0.17, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2),
-        new THREE.MeshLambertMaterial({ color: n >= 6 ? "#7ff0ff" : "#ff8ad8", emissive: n >= 6 ? "#22c7e0" : "#e0409f", emissiveIntensity: 0.6, transparent: true, opacity: 0.85 }),
-      );
-      dome.position.set(0, 0.9, 0);
-      g.add(dome);
-    }
-    if (n >= 6) {
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.025, 6, 20), gold);
-      ring.rotation.x = Math.PI / 2;
-      ring.position.set(0, 0.92, 0);
-      g.add(ring);
-    }
-    if (n >= 7) {
-      const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.05, 12), dark);
-      sp.rotation.z = Math.PI / 2;
-      sp.position.set(-0.31, 0.72, 0);
-      g.add(sp, box(0.3, 0.12, 0.02, lamb("#4fc3f7", "#1f8fd0"), 0, 0.45, 0.27));
-    }
-    if (n >= 8)
-      for (const [x, z] of [[-0.32, -0.26], [0.32, -0.26], [-0.32, 0.26], [0.32, 0.26]]) {
-        g.add(box(0.04, 0.04, 0.04, dark, x, 1.0, z));
-        const rot = box(0.3, 0.015, 0.05, lamb("#e8eef5"), x, 1.03, z);
-        g.add(rot);
-        this.rotors.push(rot);
-      }
-  }
-}
-
 function makeGear(color: string, size = 1) {
   const g = new THREE.Group();
   const m = new THREE.MeshLambertMaterial({ color, emissive: color, emissiveIntensity: 0.35 });
@@ -583,12 +412,14 @@ export class BotopiaEngine {
   private camT = new THREE.Vector3();
   input = { x: 0, y: 0, jump: false };
   paused = false;
+  /** a full-screen panel covers the world: skip moving and drawing it (saves an iPad's battery) */
+  frozen = false;
   private stepAcc = 0;
   /** Team Island: gates, buttons and whether the gates are open */
   private team: { gates: THREE.Object3D[]; buttons: THREE.Mesh[]; open: boolean } | null = null;
   private tags: THREE.Sprite[] = [];
   /** Play together: the other children walking around the Plaza */
-  private peers = new Map<string, { av: Blocky; tag: THREE.Sprite; to: THREE.Vector3; yaw: number; last: THREE.Vector3; bubble: THREE.Sprite | null }>();
+  private peers = new Map<string, { av: Blocky; look: string; tag: THREE.Sprite; to: THREE.Vector3; yaw: number; last: THREE.Vector3; bubble: THREE.Sprite | null }>();
 
   constructor(private host: HTMLElement, private ev: EngineEvents, lowPower = false) {
     this.renderer = new THREE.WebGLRenderer({ antialias: !lowPower, powerPreference: "high-performance" });
@@ -893,7 +724,7 @@ export class BotopiaEngine {
         if (wall) for (let y = 1; y <= 2; y++) this.vox.set(x, y, z, "brick");
         this.vox.set(x, 3, z, "plank");
       }
-    const ws = makeLabel("Workshop", "#7c4dff");
+    const ws = makeLabel("Avatar Studio", "#7c4dff");
     ws.position.set(5.5, 4.6, 22.5);
     this.dyn.add(ws);
     this.stations.push({ id: "workshop", p: new THREE.Vector3(5.5, 1, 21.5), r: 2.2 });
@@ -1612,6 +1443,7 @@ export class BotopiaEngine {
     for (const [id, p] of this.peers)
       if (!keep.has(id)) {
         this.scene.remove(p.av.root);
+        p.av.dispose();
         this.peers.delete(id);
       }
     for (const q of list) {
@@ -1626,8 +1458,14 @@ export class BotopiaEngine {
         av.root.add(tag);
         av.root.position.set(q.x, q.y, q.z);
         this.scene.add(av.root);
-        p = { av, tag, to: new THREE.Vector3(q.x, q.y, q.z), yaw: q.yaw, last: new THREE.Vector3(q.x, q.y, q.z), bubble: null };
+        p = { av, look: JSON.stringify(q.look), tag, to: new THREE.Vector3(q.x, q.y, q.z), yaw: q.yaw, last: new THREE.Vector3(q.x, q.y, q.z), bubble: null };
         this.peers.set(q.id, p);
+      }
+      // they changed clothes in their Avatar Studio
+      const look = JSON.stringify(q.look);
+      if (look !== p.look) {
+        p.look = look;
+        p.av.setLook(q.look);
       }
       p.to.set(q.x, q.y, q.z);
       p.yaw = q.yaw;
@@ -1669,6 +1507,7 @@ export class BotopiaEngine {
     const now = performance.now();
     const dt = this.last ? Math.min((now - this.last) / 1000, 0.05) : 0.016;
     this.last = now;
+    if (this.frozen) return;
     this.elapsed += dt;
     const t = this.elapsed;
     if (this.ready) {

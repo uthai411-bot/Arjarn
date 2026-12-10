@@ -11,21 +11,15 @@ import { ARENAS, rivalEnergy } from "@/lib/botopia/arena";
 import { CHIPS, type Chip } from "@/lib/botopia/chips";
 import { ChipCard } from "./Chips";
 import { FamilyIsland, SkillMap } from "./FamilyPanels";
+import AvatarStudio from "./AvatarStudio";
 import { ChatBox, InviteBanner, TeamPanel } from "./TogetherPanels";
 import { onChat, onSay, resumeRoom, sendLevel, sendPose, useTogether } from "@/lib/together/client";
 import { sayText } from "@/lib/together/protocol";
-import { family, teamStars } from "@/lib/botopia/family";
 import {
   BADGES,
   QUEST_REWARD,
-  SHOP,
-  SKIN_TONES,
   type Reward,
-  type ShopKind,
-  buyItem,
   finishSkyRun,
-  isOwned,
-  itemLock,
   MAX_STARS,
   ARENA_MAX_STARS,
   arenaOpen,
@@ -43,7 +37,7 @@ import {
 } from "@/lib/botopia/save";
 
 const STATION_TEXT: Record<string, string> = {
-  workshop: "Open the Workshop",
+  workshop: "Open the Avatar Studio",
   trophies: "View trophies",
   daily: "Daily quest",
 };
@@ -189,7 +183,10 @@ export default function HubScreen() {
   }, [lookKey]);
 
   useEffect(() => {
-    if (engRef.current) engRef.current.paused = panel !== null;
+    if (!engRef.current) return;
+    engRef.current.paused = panel !== null;
+    // the Avatar Studio has its own 3D preview: the Plaza stops drawing behind it
+    engRef.current.frozen = panel === "workshop";
   }, [panel]);
 
   useEffect(() => {
@@ -472,7 +469,7 @@ export default function HubScreen() {
             </Modal>
           )}
 
-          {panel === "workshop" && <Workshop save={save} update={update} onReward={(r) => setRewards((x) => [...x, ...r])} onClose={() => setPanel(null)} />}
+          {panel === "workshop" && <AvatarStudio save={save} update={update} onReward={(r) => setRewards((x) => [...x, ...r])} onClose={() => setPanel(null)} />}
 
           {panel === "trophies" && (
             <Modal label="Trophies" onClose={() => setPanel(null)} wide>
@@ -529,104 +526,6 @@ export default function HubScreen() {
         </>
       )}
     </div>
-  );
-}
-
-const TABS: Array<{ kind: ShopKind | "skin"; label: string }> = [
-  { kind: "hat", label: "Hats" },
-  { kind: "shirt", label: "Shirts" },
-  { kind: "pants", label: "Pants" },
-  { kind: "hair", label: "Hair" },
-  { kind: "skin", label: "Skin" },
-  { kind: "nano", label: "Nano paint" },
-  { kind: "eyes", label: "Nano eyes" },
-];
-
-function Workshop({
-  save,
-  update,
-  onReward,
-  onClose,
-}: {
-  save: NonNullable<ReturnType<typeof useBotopiaSave>["save"]>;
-  update: ReturnType<typeof useBotopiaSave>["update"];
-  onReward: (r: Reward[]) => void;
-  onClose: () => void;
-}) {
-  const [tab, setTab] = useState<ShopKind | "skin">("hat");
-  const [msg, setMsg] = useState("");
-  const [team] = useState(() => teamStars(family(save)));
-  return (
-    <Modal label="Workshop" onClose={onClose} wide>
-      <div className="flex flex-wrap items-center justify-between gap-2 pr-12">
-        <h2 className="text-2xl font-extrabold text-[#1d2a36]">Workshop</h2>
-        <span className="rounded-xl bg-[#e3faf4] px-3 py-1 font-extrabold text-[#12866c]">◆ {save.bits} Bits</span>
-      </div>
-      <p className="text-sm font-bold text-[#6b7a88]">Earn Bits by playing. Everything here is bought with Bits only, never real money.</p>
-      <div className="mt-3 flex flex-wrap gap-2">
-        {TABS.map((t) => (
-          <button
-            key={t.kind}
-            type="button"
-            onClick={() => setTab(t.kind)}
-            className={`min-h-11 rounded-xl px-3 py-2 text-sm font-extrabold ${tab === t.kind ? "bg-[#1d2a36] text-white" : "bg-[#eef2f6] text-[#1d2a36]"}`}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
-      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {tab === "skin"
-          ? SKIN_TONES.map((c) => (
-              <button
-                key={c}
-                type="button"
-                aria-label={`Skin tone ${c}`}
-                onClick={() => update((s) => (s.look.skin = c))}
-                className={`flex h-16 items-center justify-center rounded-2xl border-4 ${save.look.skin === c ? "border-[#ff8a1f]" : "border-transparent"}`}
-                style={{ background: c }}
-              />
-            ))
-          : SHOP.filter((i) => i.kind === tab).map((item) => {
-              const owned = isOwned(save, item, team);
-              const lock = itemLock(save, item, team);
-              const kind = item.kind as keyof typeof save.look;
-              const worn = save.look[kind] === item.value;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => {
-                    if (lock)
-                      return setMsg(
-                        item.team ? `Team gear: your family needs ${lock.replace("Team ", "")} stars together (now ★${team}).` : `Skill gear: reach ${lock} to earn it. Bits can't buy it!`,
-                      );
-                    if (!owned) {
-                      const r = update((s) => buyItem(s, item));
-                      if (r === null) return setMsg(`You need ${item.price - save.bits} more Bits. Play levels to earn them!`);
-                      if (r) onReward(r);
-                      setMsg(`You bought the ${item.name}!`);
-                    }
-                    update((s) => (s.look[kind] = item.value));
-                  }}
-                  className={`flex flex-col items-center gap-1 rounded-2xl border-4 p-2 text-center ${worn ? "border-[#ff8a1f] bg-[#fff6e5]" : "border-[#eef2f6] bg-white"}`}
-                >
-                  {item.kind === "hat" ? (
-                    <span className="flex h-10 items-center text-sm font-extrabold text-[#1d2a36]">{item.name}</span>
-                  ) : (
-                    <span className="h-10 w-10 rounded-xl border-2 border-black/10" style={{ background: item.value }} />
-                  )}
-                  {item.kind !== "hat" && <span className="text-xs font-bold text-[#1d2a36]">{item.name}</span>}
-                  <span className={`text-xs font-extrabold ${owned ? "text-[#43a047]" : "text-[#12866c]"}`}>
-                    {worn ? "Wearing" : owned ? (item.skill ? "Earned ✓" : item.team ? "Team ✓" : "Owned") : lock ? `🔒 ${lock}` : `◆ ${item.price}`}
-                  </span>
-                </button>
-              );
-            })}
-      </div>
-      {msg && <p className="mt-3 font-extrabold text-[#7c4dff]">{msg}</p>}
-      <p className="mt-2 text-xs font-bold text-[#6b7a88]">Close the Workshop to see your new look in the world.</p>
-    </Modal>
   );
 }
 

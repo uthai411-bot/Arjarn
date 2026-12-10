@@ -6,7 +6,8 @@
 // tablet is kept in that tablet's chat log on the parent page. A name and an emoji come from the
 // child's AJARN profile, and everything is cut to size and checked on the server.
 
-import type { Look } from "@/lib/botopia/save";
+// the look's style ids live in one place, shared with the game (relative: wrangler and Node load this)
+import { cleanLook, type Look } from "../botopia/looks.ts";
 
 export const PHRASES = [
   "Hi!",
@@ -100,9 +101,6 @@ export type ClientOp =
 
 // ---------------------------------------------------------------- checks (server side)
 
-const HEX = /^#[0-9a-f]{6}$/i;
-const HATS = ["none", "helmet", "cap", "phones", "antenna", "visor", "crown"];
-
 const clip = (v: unknown, n: number) => (typeof v === "string" ? [...v].slice(0, n).join("") : "");
 
 /** A player as the server will store it: anything odd is replaced by a safe default. */
@@ -113,17 +111,8 @@ export function cleanPlayer(p: unknown): Player | null {
   if (!/^[a-z0-9]{8,24}$/i.test(id)) return null;
   const name = clip(o.name, 16).replace(/[\u0000-\u001f<>]/g, "").trim() || "Player";
   const emoji = clip(o.emoji, 2) || "🙂";
-  const l = (o.look ?? {}) as Record<string, unknown>;
-  const col = (v: unknown, d: string) => (typeof v === "string" && HEX.test(v) ? v : d);
-  const look: Look = {
-    skin: col(l.skin, "#f1c27d"),
-    hair: col(l.hair, "#3b2a20"),
-    shirt: col(l.shirt, "#ff8a1f"),
-    pants: col(l.pants, "#2f5fb8"),
-    hat: (typeof l.hat === "string" && HATS.includes(l.hat) ? l.hat : "none") as Look["hat"],
-    nano: col(l.nano, "#d8e4ef"),
-    eyes: col(l.eyes, "#26e6ff"),
-  };
+  // colours must be #rrggbb and styles known ids; anything else becomes the default look's
+  const look: Look = cleanLook(o.look);
   return { id, name, emoji, look };
 }
 

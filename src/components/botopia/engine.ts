@@ -7,6 +7,7 @@ import * as THREE from "three";
 import type { Look } from "@/lib/botopia/save";
 import type { ParsedLevel, Theme } from "@/lib/botopia/levels";
 import type { SimStep } from "@/lib/botopia/sim";
+import { type Surface, footstep, nanoSay, sfx } from "@/lib/botopia/sound";
 
 type BT =
   | "grass" | "dirt" | "stone" | "sand" | "log" | "leaves" | "ore" | "plank"
@@ -20,6 +21,14 @@ export interface EngineEvents {
   onSplash?: () => void;
   onSky?: (ev: "armed" | "start" | "checkpoint" | "finish" | "fail", seconds?: number) => void;
 }
+
+/** What a footstep sounds like on each block. */
+const SURFACE: Partial<Record<BT, Surface>> = {
+  grass: "grass", dirt: "grass", leaves: "grass", path: "grass",
+  sand: "sand",
+  log: "wood", plank: "wood",
+  tile: "tile", tile2: "tile", check: "tile", pad: "tile", glass: "tile", road: "tile", metal: "tile", gold: "tile",
+};
 
 // ---------------------------------------------------------------- textures
 
@@ -556,6 +565,7 @@ export class BotopiaEngine {
   private camT = new THREE.Vector3();
   input = { x: 0, y: 0, jump: false };
   paused = false;
+  private stepAcc = 0;
 
   constructor(private host: HTMLElement, private ev: EngineEvents, lowPower = false) {
     this.renderer = new THREE.WebGLRenderer({ antialias: !lowPower, powerPreference: "high-performance" });
@@ -1138,6 +1148,7 @@ export class BotopiaEngine {
     const y = lv.h[z][x];
     this.vox.del(x, y, z);
     this.vox.rebuild();
+    sfx("mine");
     this.burst(new THREE.Vector3(x + 0.5, y + 0.5, z + 0.5), ["#9aa0a6", "#3fd3e6", "#ffb020"], 14);
   }
 
@@ -1149,6 +1160,7 @@ export class BotopiaEngine {
     const [x, z] = k.split(",").map(Number);
     this.vox.set(x, 0, z, "plank");
     this.vox.rebuild();
+    sfx("build");
     this.burst(new THREE.Vector3(x + 0.5, 1, z + 0.5), ["#c08a52", "#ffffff"], 10);
   }
 
@@ -1200,6 +1212,7 @@ export class BotopiaEngine {
     for (const st of steps) {
       if (token !== this.runToken) return;
       onStep?.(st.path);
+      if (main) nanoSound(st);
       const from = n.position.clone();
       const fromYaw = n.rotation.y;
       const s = st.state;
@@ -1248,11 +1261,15 @@ export class BotopiaEngine {
         if (main && st.event === "gear" && st.gear !== undefined) {
           const g = this.gearMeshes[st.gear];
           if (g) {
+            sfx("gear");
             g.visible = false;
             this.burst(g.position.clone(), ["#c9d3dc", "#ffffff", "#ffd23f"], 12);
           }
         }
-        if (st.event === "win") this.celebrate(to);
+        if (st.event === "win") {
+          if (main) sfx("flag");
+          this.celebrate(to);
+        }
         if (main && st.event === "print" && st.text !== undefined) this.speak(to, st.text);
       }
     }
@@ -1314,7 +1331,10 @@ export class BotopiaEngine {
     if ((this.keys.has(" ") || this.input.jump) && this.onGround && !this.paused) {
       this.vel.y = 8.7;
       this.onGround = false;
+      sfx("jump");
     }
+    const wasGround = this.onGround;
+    const fallSpeed = -this.vel.y;
     this.vel.y = Math.max(-30, this.vel.y - 25 * dt);
     const steps = Math.max(1, Math.ceil((Math.max(Math.abs(this.vel.x), Math.abs(this.vel.y), Math.abs(this.vel.z)) * dt) / 0.3));
     const h = dt / steps;
@@ -1336,6 +1356,15 @@ export class BotopiaEngine {
       }
     }
     const moving = Math.hypot(mx, mz) > 0.1;
+    if (!wasGround && this.onGround && fallSpeed > 9) sfx("land");
+    if (moving && this.onGround) {
+      this.stepAcc += speed * dt;
+      if (this.stepAcc > 0.8) {
+        this.stepAcc = 0;
+        const under = this.vox.get(Math.floor(this.pos.x), Math.floor(this.pos.y - 0.5), Math.floor(this.pos.z));
+        footstep((under && SURFACE[under]) || "stone");
+      }
+    }
     if (moving || this.vel.y > 0) this.follow = "avatar";
     if (moving) {
       const target = Math.atan2(mx, mz);
@@ -1349,6 +1378,7 @@ export class BotopiaEngine {
     this.avatar.root.rotation.y = this.yaw;
     if (this.pos.y < 0.45) {
       this.burst(new THREE.Vector3(this.pos.x, 0.7, this.pos.z), ["#bfe9ff", "#ffffff"], 14);
+      sfx("splash");
       this.ev.onSplash?.();
       if (this.sky && this.sky.state === "running" && this.sky.check) {
         const c = this.sky.pads[5];
@@ -1522,4 +1552,29 @@ export class BotopiaEngine {
     this.camera.lookAt(this.camT);
     this.renderer.render(this.scene, this.camera);
   };
+}
+
+/** Nano's sound for one replayed step (the main robot only, so a swarm doesn't become a din). */
+function nanoSound(st: SimStep) {
+  switch (st.event) {
+    case "move":
+      return sfx("nanoStep");
+    case "turn":
+      return sfx("nanoTurn");
+    case "bump":
+      return sfx("nanoBump");
+    case "dig":
+      return sfx(st.rock ? "rock" : "nanoDig");
+    case "jump":
+      return sfx("nanoJump");
+    case "drop":
+      return sfx("nanoDrop");
+    case "fall":
+      return sfx("nanoFall");
+    case "gear":
+      return sfx("nanoStep");
+    case "print":
+      sfx("print");
+      return nanoSay(st.text ?? "");
+  }
 }

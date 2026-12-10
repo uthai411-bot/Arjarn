@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BotopiaEngine } from "./engine";
 import CodePanel from "./CodePanel";
-import { Hud, Modal, Recap, RewardToasts, StopHere, TouchControls, nextClass, playedEnough, useBotopiaSave, usePlayClock } from "./ui";
+import { Hud, Modal, Recap, RewardToasts, StopHere, TouchControls, nextClass, playedEnough, useBotopiaSave, usePlayClock, useSoundScene } from "./ui";
 import { type ParsedLevel } from "@/lib/botopia/levels";
 import { type Program, getBlock, toPython } from "@/lib/botopia/program";
 import { type SimResult, levelMaps, runAll, runProgram } from "@/lib/botopia/sim";
@@ -42,6 +42,7 @@ export default function ArenaScreen({ id }: { id: number }) {
   const rounds = maps.length - 1; // the last map is the Mystery Round
   const island = ISLANDS[id - 1];
   const { save, update } = useBotopiaSave();
+  useSoundScene(ISLANDS[id - 1]?.world ?? 1, arena.theme ?? "meadow", false, save);
   usePlayClock(update);
   const hostRef = useRef<HTMLDivElement>(null);
   const engRef = useRef<BotopiaEngine | null>(null);

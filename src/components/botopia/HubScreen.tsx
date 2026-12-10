@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { BotopiaEngine } from "./engine";
-import { BreakReminder, Hud, Modal, RewardToasts, StarRow, TouchControls, useBotopiaSave, usePlayClock } from "./ui";
+import { BreakReminder, Hud, Modal, RewardToasts, StarRow, TouchControls, useBotopiaSave, usePlayClock, useSoundScene } from "./ui";
+import { sfx } from "@/lib/botopia/sound";
 import { ISLANDS, LOST_LEVELS } from "@/lib/botopia/world";
 import { ARENAS, rivalEnergy } from "@/lib/botopia/arena";
 import { CHIPS, type Chip } from "@/lib/botopia/chips";
@@ -61,10 +62,15 @@ const WORLD_TEXT: Record<number, string> = {
 export default function HubScreen() {
   const router = useRouter();
   const { save, update } = useBotopiaSave();
+  useSoundScene("hub", "hub", false, save);
   usePlayClock(update);
   const hostRef = useRef<HTMLDivElement>(null);
   const engRef = useRef<BotopiaEngine | null>(null);
   const [near, setNear] = useState<string | null>(null);
+  // a soft shimmer when you walk up to a portal or a station
+  useEffect(() => {
+    if (near) sfx("near");
+  }, [near]);
   const [panel, setPanel] = useState<Panel>(null);
   const [rewards, setRewards] = useState<Reward[]>([]);
   const [sky, setSky] = useState<{ msg: string; t: number | null }>({ msg: "", t: null });
@@ -82,6 +88,10 @@ export default function HubScreen() {
   const skyRef = useRef<(ev: string, sec?: number) => void>(() => {});
   useEffect(() => {
     skyRef.current = (ev, sec) => {
+      if (ev === "start") sfx("skyStart");
+      if (ev === "checkpoint") sfx("checkpoint");
+      if (ev === "fail") sfx("skyFail");
+      if (ev === "finish") sfx("skyFinish");
       if (ev === "armed") setSky({ msg: "Sky Run! Jump onto the first platform to start the timer.", t: null });
       else if (ev === "start") setSky({ msg: "", t: 0 });
       else if (ev === "checkpoint") setSky((s) => ({ ...s, msg: "Checkpoint! If you fall, you'll come back here." }));
@@ -245,7 +255,10 @@ export default function HubScreen() {
                         key={l.n}
                         type="button"
                         disabled={!ok}
-                        onClick={() => router.push(`/botopia/level/${l.n}`)}
+                        onClick={() => {
+                          sfx("portal");
+                          router.push(`/botopia/level/${l.n}`);
+                        }}
                         className={`flex items-center gap-3 rounded-2xl border-2 p-3 text-left transition ${
                           ok ? "border-[#e3e9ef] bg-white hover:-translate-y-0.5 hover:border-[#ff8a1f]" : "border-dashed border-[#d5dde5] bg-[#f4f6f8] opacity-70"
                         }`}
@@ -281,7 +294,10 @@ export default function HubScreen() {
                     <button
                       type="button"
                       disabled={!open}
-                      onClick={() => router.push(`/botopia/arena/${a.id}`)}
+                      onClick={() => {
+                        sfx("portal");
+                        router.push(`/botopia/arena/${a.id}`);
+                      }}
                       className={`mt-3 flex w-full items-center gap-3 rounded-2xl border-4 p-3 text-left transition ${
                         open ? "border-[#e5383b] bg-gradient-to-r from-[#fff0f0] to-white hover:-translate-y-0.5" : "border-dashed border-[#d5dde5] bg-[#f4f6f8] opacity-75"
                       }`}

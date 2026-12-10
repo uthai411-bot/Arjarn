@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BotopiaEngine } from "./engine";
 import CodePanel from "./CodePanel";
-import { Hud, Modal, Recap, RewardToasts, StopHere, TouchControls, nextClass, playedEnough, useBotopiaSave, usePlayClock } from "./ui";
+import { Hud, Modal, Recap, RewardToasts, StopHere, TouchControls, nextClass, playedEnough, useBotopiaSave, usePlayClock, useSoundScene } from "./ui";
 import { type Program, countBlocks } from "@/lib/botopia/program";
 import { runProgram } from "@/lib/botopia/sim";
 import { customCodeLevel, knownPalette, parseCustom } from "@/lib/botopia/custom";
@@ -16,6 +16,7 @@ import { type Reward, completeFamilyLevel, islandsCleared } from "@/lib/botopia/
 
 export default function FamilyLevelScreen({ owner, id }: { owner: string; id: string }) {
   const { save, update } = useBotopiaSave();
+  useSoundScene("hub", "meadow", false, save);
   usePlayClock(update);
   const hostRef = useRef<HTMLDivElement>(null);
   const engRef = useRef<BotopiaEngine | null>(null);

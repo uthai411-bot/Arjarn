@@ -11,7 +11,7 @@ import { ARENAS } from "./arena";
 import { CHIPS, type Chip } from "./chips";
 import { type SkillId, SKILLS, skillPct } from "./skills";
 import { MAX_MADE } from "./custom";
-import { storageKey } from "@/lib/mode";
+import { getMode, storageKey } from "@/lib/mode";
 import { getActiveProfileId } from "@/lib/storage";
 
 export interface Look {
@@ -192,12 +192,22 @@ export function peekSave(profileId: string): BotopiaSave | null {
   }
 }
 
-export function writeSave(s: BotopiaSave): void {
+/** The storage key the current save lives under (changes with the active child and with demo mode). */
+export const saveKey = (): string => key();
+
+/**
+ * Writes the save under `k`, the key it was loaded from. If demo mode or the active child has changed
+ * since (in /parent, another tab, or a test), nothing is written: a page still holding one save must
+ * never write it over another child's progress. Returns false when the write was refused.
+ */
+export function writeSave(s: BotopiaSave, k: string): boolean {
+  if (k !== key()) return false;
   try {
-    window.localStorage.setItem(key(), JSON.stringify(s));
+    window.localStorage.setItem(k, JSON.stringify(s));
   } catch {
     /* storage full or blocked: progress stays for this visit only */
   }
+  return true;
 }
 
 // ---------- ranks
@@ -433,6 +443,9 @@ export function totalStars(s: BotopiaSave): number {
 }
 
 /** Islands whose boss has been beaten = parts Nano has earned. */
+/** Demo mode (the parent's switch) opens every island, level and arena so a parent can try any of them. */
+const demoOpen = () => getMode() === "demo";
+
 export function islandsCleared(s: BotopiaSave): number {
   return ISLANDS.filter((i) => i.levels.length === 5 && s.levels[i.levels[4].n]?.done).length;
 }
@@ -440,6 +453,7 @@ export function islandsCleared(s: BotopiaSave): number {
 /** Island i opens once the boss of island i-1 is beaten. */
 export function islandOpen(s: BotopiaSave, i: number): boolean {
   if (i === 1) return true;
+  if (demoOpen()) return ISLANDS[i - 1]?.levels.length === 5;
   const prev = ISLANDS[i - 2];
   return !!prev && prev.levels.length === 5 && !!s.levels[prev.levels[4].n]?.done && ISLANDS[i - 1].levels.length === 5;
 }
@@ -572,6 +586,7 @@ export const ARENA_MAX_STARS = ARENAS.length * 3;
 /** Arena i opens once the boss of island i is beaten. */
 export function arenaOpen(s: BotopiaSave, id: number): boolean {
   const isl = ISLANDS[id - 1];
+  if (demoOpen()) return !!isl && isl.levels.length === 5;
   return !!isl && isl.levels.length === 5 && !!s.levels[isl.levels[4].n]?.done;
 }
 
@@ -619,7 +634,7 @@ export function completeArena(s: BotopiaSave, id: number, energy: number, beatRi
 
 /** Level n is open when the level before it has been finished. */
 export function levelOpen(s: BotopiaSave, n: number): boolean {
-  return n === 1 || !!s.levels[n - 1]?.done;
+  return n === 1 || demoOpen() || !!s.levels[n - 1]?.done;
 }
 
 /** The single next goal shown in the HUD. */

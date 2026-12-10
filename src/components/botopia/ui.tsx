@@ -2,7 +2,7 @@
 
 // Shared Botopia UI: save hook, HUD, reward toasts, touch controls, break reminder, modal.
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import {
   type BotopiaSave,
   type Reward,
@@ -13,18 +13,92 @@ import {
   totalStars,
   loadSave,
   rankOf,
+  saveKey,
   writeSave,
 } from "@/lib/botopia/save";
 import { getLevel } from "@/lib/botopia/world";
 import { getArena } from "@/lib/botopia/arena";
+import type { Theme } from "@/lib/botopia/levels";
+import {
+  type SfxName,
+  getSoundPrefs,
+  installAudioUnlock,
+  onSoundPrefs,
+  setScene,
+  setSoundPrefs,
+  setTired,
+  sfx,
+} from "@/lib/botopia/sound";
+
+/**
+ * Picks this screen's music and ambience, starts audio on the first tap, gives every button a
+ * soft click, and lets the music fade once the 20-minute break time is reached.
+ */
+export function useSoundScene(music: "hub" | 1 | 2 | 3 | 4 | null, theme: Theme | "hub", night: boolean, save: BotopiaSave | null) {
+  useEffect(() => {
+    installAudioUnlock();
+    setScene(music, theme, night);
+  }, [music, theme, night]);
+  const tired = save ? playedEnough(save) : false;
+  useEffect(() => setTired(tired), [tired]);
+  useEffect(() => {
+    const f = (e: PointerEvent) => {
+      const el = e.target instanceof Element ? e.target.closest("button, a") : null;
+      if (el && !el.hasAttribute("data-nosound")) sfx("tap");
+    };
+    window.addEventListener("pointerdown", f);
+    return () => window.removeEventListener("pointerdown", f);
+  }, []);
+}
+
+const prefsSnapshot = () => getSoundPrefs();
+const serverPrefs = { sfx: true, music: true };
+
+/** Two switches in the top bar: sound effects and music. */
+export function SoundToggles() {
+  const p = useSyncExternalStore(onSoundPrefs, prefsSnapshot, () => serverPrefs);
+  const btn = "flex h-11 w-11 items-center justify-center rounded-2xl bg-white/92 text-xl shadow-lg";
+  return (
+    <div className="flex gap-1.5">
+      <button
+        type="button"
+        data-nosound
+        aria-pressed={p.sfx}
+        aria-label={p.sfx ? "Sound effects on (tap to turn off)" : "Sound effects off (tap to turn on)"}
+        onClick={() => setSoundPrefs({ sfx: !p.sfx })}
+        className={btn}
+      >
+        <span aria-hidden>{p.sfx ? "🔊" : "🔇"}</span>
+      </button>
+      <button
+        type="button"
+        data-nosound
+        aria-pressed={p.music}
+        aria-label={p.music ? "Music on (tap to turn off)" : "Music off (tap to turn on)"}
+        onClick={() => setSoundPrefs({ music: !p.music })}
+        className={`${btn} relative`}
+      >
+        <span aria-hidden className={p.music ? "" : "opacity-35"}>
+          🎵
+        </span>
+        {!p.music && <span aria-hidden className="absolute h-0.5 w-7 rotate-45 rounded bg-[#e5383b]" />}
+      </button>
+    </div>
+  );
+}
+
+const REWARD_SFX: Record<Reward["kind"], SfxName> = { xp: "xp", bits: "bits", badge: "badge", rank: "rank", quest: "quest", star: "star" };
 
 /** Loads the save after mount; `update` mutates a copy, persists it and returns its result. */
 export function useBotopiaSave() {
   const [save, setSave] = useState<BotopiaSave | null>(null);
   const ref = useRef<BotopiaSave | null>(null);
+  // the key this save came from: every write goes back to exactly this key
+  const keyRef = useRef("");
   useEffect(() => {
     // localStorage only exists in the browser, so the save loads after mount.
     const s = loadSave();
+    keyRef.current = saveKey();
     ref.current = s;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSave(s);
@@ -33,8 +107,13 @@ export function useBotopiaSave() {
     if (!ref.current) return undefined;
     const copy = structuredClone(ref.current);
     const out = fn(copy);
+    if (!writeSave(copy, keyRef.current)) {
+      // demo mode or the active child changed under this page: reload with the right save
+      ref.current = null;
+      window.location.reload();
+      return undefined;
+    }
     ref.current = copy;
-    writeSave(copy);
     setSave(copy);
     return out;
   }, []);
@@ -71,6 +150,7 @@ export function Hud({ save, children }: { save: BotopiaSave; children?: ReactNod
       </div>
       {children}
       <div className="pointer-events-auto flex items-center gap-2">
+        <SoundToggles />
         <Stat color="#ffb020" label="Stars" value={`${totalStars(save)}/${MAX_STARS}`} icon="★" />
         <Stat color="#2ec4a0" label="Bits" value={save.bits.toLocaleString("en-US")} icon="◆" />
       </div>
@@ -115,7 +195,10 @@ export function RewardToasts({ rewards }: { rewards: Reward[] }) {
     seen.current = rewards.length;
     fresh.forEach((r, i) => {
       const id = Math.random();
-      window.setTimeout(() => setShown((s) => [...s, { ...r, id }]), i * 350);
+      window.setTimeout(() => {
+        sfx(REWARD_SFX[r.kind]);
+        setShown((s) => [...s, { ...r, id }]);
+      }, i * 350);
       window.setTimeout(() => setShown((s) => s.filter((x) => x.id !== id)), i * 350 + 3200);
     });
   }, [rewards]);
@@ -332,6 +415,7 @@ export function StopHere({ save, onStop }: { save: BotopiaSave; onStop: () => vo
 }
 
 export function Modal({ children, onClose, wide, label }: { children: ReactNode; onClose?: () => void; wide?: boolean; label: string }) {
+  useEffect(() => sfx("open"), []);
   useEffect(() => {
     if (!onClose) return;
     const f = (e: KeyboardEvent) => e.key === "Escape" && onClose();

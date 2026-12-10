@@ -8,7 +8,8 @@ import CodePanel from "./CodePanel";
 import PyPanel from "./PyPanel";
 import Py2Panel from "./Py2Panel";
 import { ChatLab, RewardLab, SortLab, TrainLab } from "./Labs";
-import { Hud, Modal, Recap, RewardToasts, StarRow, StopHere, TouchControls, nextClass, playedEnough, useBotopiaSave, usePlayClock } from "./ui";
+import { Hud, Modal, Recap, RewardToasts, StarRow, StopHere, TouchControls, nextClass, playedEnough, useBotopiaSave, usePlayClock, useSoundScene } from "./ui";
+import { duck, nanoSay, sfx } from "@/lib/botopia/sound";
 import { type BotLevel, type CodeLevel, type Dir, type ParsedLevel, parseLevel } from "@/lib/botopia/levels";
 import { type Program, countBlocks } from "@/lib/botopia/program";
 import { type Py2Program, py2Maps, runPy2All } from "@/lib/botopia/py2";
@@ -101,7 +102,34 @@ export default function LevelScreen({ n }: { n: number }) {
   const swarm = !!code?.swarm;
   const multi = !!code && maps.length > 1 && !swarm;
 
+  useSoundScene(island.world, level.theme ?? "meadow", !!level.night, save);
+  // Nano greets you with the mission, "Let's go!" plays the Botopia motif
+  const introSeen = useRef(false);
+  useEffect(() => {
+    if (!save) return;
+    if (intro) {
+      const id = window.setTimeout(() => nanoSay(level.mission), 300);
+      return () => window.clearTimeout(id);
+    }
+    if (!introSeen.current) sfx("levelStart");
+    introSeen.current = true;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [intro, !!save]);
+  // Run powers Nano up and turns the music down; a failed test gets a soft "oops"
+  const wasRunning = useRef(false);
+  useEffect(() => {
+    if (running && !wasRunning.current) sfx("run");
+    wasRunning.current = running;
+    duck(running);
+  }, [running]);
+  useEffect(() => {
+    if (fail) sfx("oops");
+  }, [fail]);
+  useEffect(() => () => duck(false), []);
+
   const say = (t: string) => {
+    if (t.startsWith("Nano")) nanoSay(t);
+    else sfx("toast");
     setToast(t);
     window.setTimeout(() => setToast((x) => (x === t ? "" : x)), 2800);
   };
@@ -133,6 +161,7 @@ export default function LevelScreen({ n }: { n: number }) {
         }
       },
       lost: () => {
+        sfx("lostGear");
         const r = update((s) => collectLostGear(s, n));
         if (r) setRewards((x) => [...x, ...r]);
       },
@@ -195,6 +224,7 @@ export default function LevelScreen({ n }: { n: number }) {
 
   const winLevel = (bonus: boolean, score: number) => {
     setPick(null);
+    sfx("win");
     setWon({ bonus, bonusText: bonusGoal(level), score, right: false, rewards: [] });
     window.setTimeout(() => setFlow("card"), 900);
   };
@@ -305,6 +335,7 @@ export default function LevelScreen({ n }: { n: number }) {
   };
 
   const stop = () => {
+    if (running) sfx("stop");
     engRef.current?.resetNano();
     setRunning(false);
     setActive(null);
@@ -324,6 +355,7 @@ export default function LevelScreen({ n }: { n: number }) {
   const answer = (i: number) => {
     if (pick !== null || !won) return;
     setPick(i);
+    sfx(opinion || i === level.ai.answer ? "correct" : "wrong");
     setWon({ ...won, right: opinion || i === level.ai.answer });
   };
   const finish = () => {

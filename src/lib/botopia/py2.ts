@@ -25,8 +25,10 @@
 // numbers only, so "/" and 3.5 stay errors with a "use //" hint, exactly as before.
 // Small differences from CPython, on purpose: a set keeps insertion order (so {3, 1} prints {3, 1});
 // d.keys() / d.values() / d.items(), map, filter, zip, enumerate, reversed and (x for ...) give lists;
+// those (and generators) skip the list size limit, since they stand in for one-at-a-time iterators;
 // a for loop walks a snapshot of its list; a function may read a global name it later assigns (no
 // UnboundLocalError); and functions defined at the top may be called from lines above their def.
+// Slow work inside one line (maths on huge numbers, sum(range(10**5))) also uses up ticks (see heavy).
 // A level may switch some built-ins off (py2Ban), e.g. sorted() on a level where you write the sort, and
 // raise the safety limits (py2Limits). A program runs to the end. It wins if Nano FINISHES on the flag
 // (with every gear) and printed exactly the lines the map asks for.
@@ -64,11 +66,11 @@ const ESC: Record<string, string> = { n: "\n", t: "\t", r: "\r", "0": "\0", a: "
 
 /** Read the quoted text that starts at text[i]: its value, and the position after the closing quote. */
 function readStr(text: string, i: number, line: number, raw: boolean): [string, number] {
-  const q = text[i];
+  const q = text.startsWith(text[i].repeat(3), i) ? text[i].repeat(3) : text[i]; // "text" or """text"""
   let v = "";
-  for (let j = i + 1; j < text.length; j++) {
+  for (let j = i + q.length; j < text.length; j++) {
     const c = text[j];
-    if (c === q) return [v, j + 1];
+    if (text.startsWith(q, j)) return [v, j + q.length];
     if (c !== "\\" || j + 1 >= text.length) {
       v += c;
       continue;
@@ -303,7 +305,8 @@ export const PY2_NAMES = [...Object.keys(ACT), ...SENSORS, ...BUILTINS, ...ALL_M
 /** a def or class may not reuse these names */
 const reserved = (name: string) => name in ACT || SENSORS.includes(name) || BUILTINS.includes(name);
 
-function closest(word: string, options: string[]): string | null {
+/** the option nearest to word (2 typos at most); strict also skips guesses that change half the word (walk -> all) */
+function closest(word: string, options: string[], strict = false): string | null {
   const dist = (a: string, b: string) => {
     const dp = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
     for (let j = 1; j <= b.length; j++) dp[0][j] = j;
@@ -316,7 +319,7 @@ function closest(word: string, options: string[]): string | null {
   let bd = 3;
   for (const o of options) {
     const d = dist(word.toLowerCase(), o.toLowerCase());
-    if (d < bd) {
+    if (d < bd && !(strict && d * 2 >= word.length)) {
       bd = d;
       best = o;
     }
@@ -756,32 +759,47 @@ export function parsePy2(src: string, opts: Py2Options = {}): Py2Program {
   // a line whose brackets are still open continues on the next line, as in Python
   let pend: { n: number; ind: number; text: string } | null = null;
   let depth = 0;
+  /** the quotes of a """text""" still open at the end of the line above */
+  let open: string | null = null;
   const raws = src.split(/\r?\n/);
   for (let i = 0; i < raws.length; i++) {
     const raw = raws[i];
+    const inText = open !== null;
     // strip a comment that is not inside a string, and count open brackets
     let cut = raw.length;
-    let q: string | null = null;
+    let q: string | null = open;
     for (let j = 0; j < raw.length; j++) {
       const c = raw[j];
       if (q) {
         if (c === "\\") j++;
-        else if (c === q) q = null;
-      } else if (c === '"' || c === "'") q = c;
-      else if (c === "#") {
+        else if (raw.startsWith(q, j)) {
+          j += q.length - 1;
+          q = null;
+        }
+      } else if (c === '"' || c === "'") {
+        q = raw.startsWith(c.repeat(3), j) ? c.repeat(3) : c;
+        j += q.length - 1;
+      } else if (c === "#") {
         cut = j;
         break;
       } else if ("([{".includes(c)) depth++;
       else if (")]}".includes(c)) depth = Math.max(0, depth - 1);
     }
-    if (q) depth = 0; // an unclosed quote: let the tokenizer report it on this line
+    open = q && q.length === 3 ? q : null;
+    if (q && !open) depth = 0; // an unclosed quote: let the tokenizer report it on this line
     const code = raw.slice(0, cut).replace(/\s+$/, "");
-    if (!code.trim()) continue;
-    count++;
-    if (/\t/.test(code)) throw new Py2Error(i + 1, "please use spaces, not tabs, to indent.");
-    if (pend) pend.text += " " + code.trim();
-    else pend = { n: i + 1, ind: code.length - code.trimStart().length, text: code.trim() };
-    if (depth > 0) continue;
+    if (inText && pend) {
+      // a line inside a """text""" is kept as it is, newline included
+      pend.text += "\n" + (open ? raw : code);
+      if (code.trim()) count++;
+    } else {
+      if (!code.trim()) continue;
+      count++;
+      if (/\t/.test(code)) throw new Py2Error(i + 1, "please use spaces, not tabs, to indent.");
+      if (pend) pend.text += " " + code.trim();
+      else pend = { n: i + 1, ind: code.length - code.trimStart().length, text: code.trim() };
+    }
+    if (depth > 0 || open) continue;
     lines.push({ ...pend, toks: tokenize(pend.text, pend.n, uni) });
     pend = null;
   }
@@ -1121,6 +1139,12 @@ const toBig = (x: Int): bigint => (typeof x === "bigint" ? x : BigInt(x));
 const bitLen = (b: bigint) => (b === B0 ? 0 : (b < B0 ? -b : b).toString(2).length);
 /** the biggest whole number Nano works with: about 10 000 digits */
 const MAX_BITS = 33000;
+/** a whole number's size in 64-bit machine words (what BigInt maths costs) */
+const words = (x: Int): number => (typeof x === "bigint" ? bitLen(x) / 64 + 1 : 1);
+/** CPython (3.11+) won't turn a whole number of more than 4300 digits into text, or back */
+const MAX_DIGITS = 4300;
+let tenToMax: bigint | null = null;
+const tooManyDigits = (b: bigint) => bitLen(b) > 14280 && (b < B0 ? -b : b) >= (tenToMax ??= BigInt(10) ** BigInt(MAX_DIGITS));
 /** the longest range( ) sum( ), list( ) and friends may walk through at once */
 const RANGE_MAX = 100000;
 
@@ -1583,15 +1607,14 @@ class Interp {
   }
   /** the items a for loop, sorted( ) or list( ) walks through (a copy) */
   items(v: Val, line: number, what: string): Val[] {
+    if (v instanceof PyRange && v.size > RANGE_MAX) this.err(line, `that range is too big for Nano (more than ${RANGE_MAX}).`);
+    this.walk(v, line);
     if (Array.isArray(v)) return [...v];
     if (typeof v === "string") return [...v];
     if (v instanceof PyDict) return v.keys();
     if (v instanceof PyTuple || v instanceof PyDeque) return [...v.items];
     if (v instanceof PySet) return [...v.m.values()];
-    if (v instanceof PyRange) {
-      if (v.size > RANGE_MAX) this.err(line, `that range is too big for Nano (more than ${RANGE_MAX}).`);
-      return [...this.iter(v, line, what)];
-    }
+    if (v instanceof PyRange) return [...this.iter(v, line, what)];
     if (v instanceof PyInst) {
       const f = this.clsLookup(v.cls, "__iter__");
       if (f instanceof PyFn) return this.items(this.callFn(f, [v], [], line), line, what);
@@ -1602,6 +1625,13 @@ class Interp {
       "TypeError",
       `'${pyType(v)}' object is not iterable`,
     );
+  }
+  /** On university levels, a built-in that walks through a long range, list or text (sum, sorted, in, ...) uses up
+   *  ticks too (about one per 125 items), so a loop around it can't freeze the tablet. World 2's lists stay small. */
+  walk(v: Val, line: number) {
+    if (!this.uni) return;
+    const n = Array.isArray(v) || typeof v === "string" ? v.length : v instanceof PyTuple || v instanceof PyDeque ? v.items.length : v instanceof PyDict || v instanceof PySet || v instanceof PyRange ? v.size : 0;
+    this.heavy(n / 5, line);
   }
   /** like items( ), but a range is walked one number at a time */
   iter(v: Val, line: number, what: string): Iterable<Val> {
@@ -1725,7 +1755,7 @@ class Interp {
         const x = intOf(v);
         if (e.k === "pos") return x;
         if (e.k === "inv") return normInt(-toBig(x) - B1);
-        return typeof x === "number" ? -x : normInt(-x);
+        return typeof x === "number" ? 0 - x : normInt(-x); // 0 - x: Python has no -0 whole number
       }
       case "if":
         return this.truthy(this.eval(e.cond, line, scope)) ? this.eval(e.a, line, scope) : this.eval(e.b, line, scope);
@@ -1833,7 +1863,7 @@ class Interp {
           this.dset(d, k, this.eval(e.val!, line, inner), line);
           this.dictCap(d, line);
         } else if (s) this.sadd(s, this.eval(e.elt, line, inner), line);
-        else this.listCap(list, line).push(this.eval(e.elt, line, inner));
+        else (e.kind === "gen" ? list : this.listCap(list, line)).push(this.eval(e.elt, line, inner));
         return;
       }
       const f = e.fors[i];
@@ -1844,7 +1874,8 @@ class Interp {
       }
     };
     walk(0);
-    return d ?? s ?? this.listCap(list, line);
+    // (x for ...) stands in for Python's one-at-a-time generator, so it isn't held to the list size limit (ticks bound it)
+    return d ?? s ?? (e.kind === "gen" ? list : this.listCap(list, line));
   }
   fstr(parts: FPart[], line: number, scope: Scope): string {
     let s = "";
@@ -1888,7 +1919,7 @@ class Interp {
         if (typeof seq === "string") return seq.repeat(k);
         const xs = Array.isArray(seq) ? seq : seq.items;
         const out: Val[] = [];
-        for (let i = 0; i < k; i++) out.push(...xs);
+        for (let i = 0; i < k && xs.length; i++) out.push(...xs); // [] * 10**12 stays quick
         return Array.isArray(seq) ? out : new PyTuple(out);
       };
       const seq = (v: Val) => typeof v === "string" || Array.isArray(v) || v instanceof PyTuple;
@@ -1919,9 +1950,10 @@ class Interp {
 
   /** maths on numbers: whole numbers stay exact (BigInt when big), decimals follow CPython */
   arith(op: string, a: number | bigint | boolean | PyFloat, b: number | bigint | boolean | PyFloat, line: number): Val {
-    if (a instanceof PyFloat || b instanceof PyFloat || op === "/") return this.farith(op, toF(a), toF(b), line);
+    if (a instanceof PyFloat || b instanceof PyFloat) return this.farith(op, this.flt(a, line), this.flt(b, line), line);
     const x = intOf(a);
     const y = intOf(b);
+    if (op === "/") return this.intDiv(x, y, line);
     const big = (r: bigint): Int => {
       if (bitLen(r) > MAX_BITS) this.err(line, "that number is too big for Nano.");
       return normInt(r);
@@ -1929,7 +1961,7 @@ class Interp {
     const plain = typeof x === "number" && typeof y === "number";
     const small = (fast: (a: number, b: number) => number, slow: (a: bigint, b: bigint) => bigint) => {
       const r = plain ? fast(x as number, y as number) : NaN;
-      return Number.isSafeInteger(r) ? r : big(slow(toBig(x), toBig(y)));
+      return Number.isSafeInteger(r) ? r + 0 : big(slow(toBig(x), toBig(y))); // + 0 turns 0 * -1's -0 into 0
     };
     switch (op) {
       case "+":
@@ -1937,23 +1969,27 @@ class Interp {
       case "-":
         return small((a, b) => a - b, (a, b) => a - b);
       case "*":
+        this.heavy(1 + (words(x) * words(y)) / 400, line);
         return small((a, b) => a * b, (a, b) => a * b);
       case "**": {
         if (y < 0) {
           if (!this.uni) this.err(line, "Nano uses whole numbers, so ** needs a power of 0 or more.", "ValueError");
-          return this.farith("**", Number(x), Number(y), line);
+          return this.farith("**", this.flt(x, line), this.flt(y, line), line);
         }
         const r = Number(x) ** Number(y);
         if (Number.isSafeInteger(r)) return r;
         if (!this.uni) this.err(line, "that number is too big for Nano.", "OverflowError");
-        if (Number(y) * Math.log2(Math.abs(Number(x)) || 1) > MAX_BITS) this.err(line, "that number is too big for Nano.");
+        const bits = Number(y) * Math.log2(Math.abs(Number(x)) || 1);
+        if (bits > MAX_BITS) this.err(line, "that number is too big for Nano.");
+        this.heavy((bits / 64) ** 2 / 400, line);
         return big(toBig(x) ** toBig(y));
       }
       case "//":
       case "%": {
         if (y === 0) this.err(line, "you can't divide by zero.", "ZeroDivisionError", "division by zero");
         if (typeof x === "number" && typeof y === "number" && Math.abs(x) <= 2 ** 31 && Math.abs(y) <= 2 ** 31)
-          return op === "//" ? Math.floor(x / y) : ((x % y) + y) % y;
+          return (op === "//" ? Math.floor(x / y) : ((x % y) + y) % y) + 0; // + 0: no -0 (0 // -5, 6 % -3)
+        this.heavy(1 + (words(x) * words(y)) / 150, line); // dividing is slower than multiplying
         const p = toBig(x);
         const q = toBig(y);
         let d = p / q;
@@ -1977,6 +2013,43 @@ class Interp {
         return normInt(toBig(x) ^ toBig(y));
     }
     return this.err(line, `${op} doesn't work on numbers.`, "TypeError");
+  }
+
+  /** Slow work inside one step (maths on huge whole numbers, a built-in walking 10 000 items) also uses up Nano's
+   *  ticks: one per 25 microseconds it is guessed to take. So a loop of giant sums still meets the limit instead of
+   *  freezing the tablet, while everyday numbers cost nothing extra. */
+  heavy(us: number, line: number) {
+    const t = Math.floor(us / 25);
+    if (t < 1) return;
+    if (t > this.lim.ticks) this.err(line, "that number is too big for Nano: the sum would take far too long.");
+    this.run.ticks += t - 1;
+    this.run.tick(`py:${line}`);
+  }
+
+  /** a number as a decimal; a whole number too big for one is an OverflowError, as in CPython */
+  flt(v: number | bigint | boolean | PyFloat, line: number): number {
+    const x = toF(v);
+    if (typeof v === "bigint" && !Number.isFinite(x)) this.err(line, "that number is too big to become a decimal number.", "OverflowError", "int too large to convert to float");
+    return x;
+  }
+
+  /** a / b for whole numbers: like CPython, the exact answer rounded once, even for huge numbers */
+  intDiv(x: Int, y: Int, line: number): Val {
+    if (typeof x === "number" && typeof y === "number") return this.farith("/", x, y, line);
+    if (!this.uni) this.err(line, FLOAT_MSG);
+    const n = toBig(x) < B0 ? -toBig(x) : toBig(x);
+    const d = toBig(y) < B0 ? -toBig(y) : toBig(y);
+    if (d === B0) this.err(line, "you can't divide by zero.", "ZeroDivisionError", "division by zero");
+    this.heavy(1 + (words(x) * words(y)) / 150, line);
+    // scale so the whole quotient has 64+ bits; a set last bit marks a remainder, so rounding to a float is exact
+    const s = Math.max(0, 64 - (bitLen(n) - bitLen(d)));
+    const big = n << BigInt(s);
+    let q = big / d;
+    if (big % d !== B0) q |= B1;
+    let v = Number(q);
+    for (let k = s; k > 0; k -= 1000) v /= 2 ** Math.min(k, 1000);
+    if (!Number.isFinite(v)) this.err(line, "that answer is too big for a decimal number.", "OverflowError", "integer division result too large for a float");
+    return new PyFloat(toBig(x) < B0 !== toBig(y) < B0 ? -v : v);
   }
 
   /** decimal-number maths, with CPython's rules for // % and ** */
@@ -2115,7 +2188,10 @@ class Interp {
         this.err(line, `to look inside text, the left side must be text too, not ${typeName(x)}.`, "TypeError", `'in <string>' requires string as left operand, not ${pyType(x)}`);
       return c.includes(x as string);
     }
-    if (Array.isArray(c) || c instanceof PyTuple || c instanceof PyDeque) return (Array.isArray(c) ? c : c.items).some((y) => this.eq(y, x, line));
+    if (Array.isArray(c) || c instanceof PyTuple || c instanceof PyDeque) {
+      this.walk(c, line);
+      return (Array.isArray(c) ? c : c.items).some((y) => this.eq(y, x, line));
+    }
     if (c instanceof PyDict || c instanceof PySet) return c.m.has(this.hkey(x, line));
     if (c instanceof PyRange) {
       if (!isNum(x) || !Number.isInteger(toF(x))) return false;
@@ -2394,6 +2470,7 @@ class Interp {
     if (v === null) return "None";
     if (v === true) return "True";
     if (v === false) return "False";
+    if (typeof v === "bigint") this.digits(v, line);
     if (typeof v === "number" || typeof v === "bigint") return String(v);
     if (typeof v === "string") return strRepr(v);
     if (v instanceof PyFloat) return floatRepr(v.v);
@@ -2417,6 +2494,12 @@ class Interp {
     else s = `deque([${(v as PyDeque).items.map(r).join(", ")}]${(v as PyDeque).maxlen !== null ? `, maxlen=${(v as PyDeque).maxlen}` : ""})`;
     seen.delete(v);
     return s;
+  }
+  /** a huge whole number about to become text (or be read from text): CPython's digit limit, and its cost */
+  digits(b: bigint, line: number) {
+    if (tooManyDigits(b))
+      this.err(line, `that number has more than ${MAX_DIGITS} digits, too many to show.`, "ValueError", `Exceeds the limit (${MAX_DIGITS} digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit`);
+    this.heavy(4 + words(b) ** 2 / 150, line);
   }
   str(v: Val, line: number): string {
     if (typeof v === "string") return v;
@@ -2459,6 +2542,8 @@ class Interp {
     let fill = fillCh ?? " ";
     let align = alignCh;
     const prec = precS === undefined ? null : Number(precS);
+    const width = widthS ? Number(widthS) : 0;
+    if (width > this.lim.size) this.err(line, "that text is getting far too long.");
     const bad = (): never => this.err(line, `the format code "${type}" doesn't work on ${typeName(v)}.`, "ValueError", `Unknown format code '${type}' for object of type '${pyType(v)}'`);
     let sign = "";
     let prefix = "";
@@ -2473,13 +2558,17 @@ class Interp {
       if (prec !== null) body = body.slice(0, prec);
       align ??= typeof v === "boolean" ? ">" : "<";
     } else {
-      const fl = v instanceof PyFloat || (type && "eEfFgG%".includes(type)) ? toF(v) : null;
+      const fl = v instanceof PyFloat || (type && "eEfFgG%".includes(type)) ? this.flt(v, line) : null;
       if (fl === null) {
         const x = toBig(intOf(v as number | bigint | boolean));
         if (!"dnbcoxX".includes(type)) bad();
-        if (type === "c") body = String.fromCodePoint(Number(x));
+        if (type === "c") {
+          if (x < B0 || x > BigInt(0x10ffff)) this.err(line, `the format code "c" needs a code from 0 to 1114111.`, "OverflowError", "%c arg not in range(0x110000)");
+          body = String.fromCodePoint(Number(x));
+        }
         else {
           const base = type === "b" ? 2 : type === "o" ? 8 : type === "x" || type === "X" ? 16 : 10;
+          if (base === 10) this.digits(x, line);
           body = (x < B0 ? -x : x).toString(base);
           if (type === "X") body = body.toUpperCase();
           if (alt && base !== 10) prefix = "0" + (type === "b" ? "b" : type === "o" ? "o" : type);
@@ -2487,6 +2576,7 @@ class Interp {
         if (x < B0) sign = "-";
       } else {
         if (type && "dnbcoxX".includes(type)) bad();
+        if (prec !== null && prec > 100) this.err(line, "Nano shows at most 100 digits after the point.");
         const a = Math.abs(fl);
         const neg = fl < 0 || Object.is(fl, -0);
         const up = type === "F" || type === "E" || type === "G";
@@ -2520,7 +2610,6 @@ class Interp {
       }
       align ??= ">";
     }
-    const width = widthS ? Number(widthS) : 0;
     const len = sign.length + prefix.length + [...body].length;
     const pad = Math.max(0, width - len);
     if (align === "=") return sign + prefix + fill.repeat(pad) + body;
@@ -2599,7 +2688,10 @@ class Interp {
       if (typeof v !== "string") return this.err(line, `.${m}( ) needs text for ${what}, not ${typeName(v)}.`, "TypeError", `must be str, not ${pyType(v)}`);
       return v;
     };
-    const find = (xs: Val[], v: Val) => xs.findIndex((x) => this.eq(x, v, line));
+    const find = (xs: Val[], v: Val) => {
+      this.walk(xs, line);
+      return xs.findIndex((x) => this.eq(x, v, line));
+    };
     if (Array.isArray(obj)) {
       switch (m) {
         case "append":
@@ -2676,6 +2768,7 @@ class Interp {
       const just = (side: "l" | "r" | "c") => {
         n(1, 2);
         const w = this.int_(args[0], line, `.${m}( )`);
+        if (w > this.lim.size) this.err(line, "that text is getting far too long.");
         const f = args.length > 1 ? text(args[1], "the fill letter") : " ";
         if ([...f].length !== 1) this.err(line, `.${m}( ) fills with exactly one letter.`, "TypeError", "The fill character must be exactly one character long");
         const pad = Math.max(0, w - obj.length);
@@ -2790,6 +2883,7 @@ class Interp {
         case "zfill": {
           n(1);
           const w = this.int_(args[0], line, ".zfill( )");
+          if (w > this.lim.size) this.err(line, "that text is getting far too long.");
           const sg = /^[+-]/.test(obj) ? obj[0] : "";
           return sg + "0".repeat(Math.max(0, w - obj.length)) + obj.slice(sg.length);
         }
@@ -3041,7 +3135,7 @@ class Interp {
     const b = this.builtinValue(f, true);
     if (b !== undefined && this.callable(b)) return this.callValue(b, args, kw, line, scope);
     if (v !== undefined) this.err(line, `"${f}" is ${typeName(v)} ${this.repr(v, line)}, not a function, so it can't be called with ( ).`, "TypeError", `'${pyType(v)}' object is not callable`);
-    const s = closest(f, [...PY2_NAMES, ...Object.keys(this.prog.fns)]);
+    const s = closest(f, [...PY2_NAMES, ...Object.keys(this.prog.fns)], true);
     return this.err(line, `I don't know "${f}()".${s ? ` Did you mean ${s}()?` : ""}`, "NameError", `name '${f}' is not defined`);
   }
   callValue(f: Val, args: Val[], kw: Kw, line: number, scope: Scope): Val {
@@ -3210,7 +3304,7 @@ class Interp {
       }
       case "sorted":
         none(1);
-        return this.sortVals(this.items(args[0], line, "sorted( )"), line, kwv("key") ?? null, this.truthy(kwv("reverse") ?? false));
+        return this.sortVals(this.listCap(this.items(args[0], line, "sorted( )"), line), line, kwv("key") ?? null, this.truthy(kwv("reverse") ?? false));
       case "list":
         opt(0, 1);
         return this.listCap(args.length ? this.items(args[0], line, "list( )") : [], line);
@@ -3337,6 +3431,7 @@ class Interp {
             if (!(d < base)) return this.err(line, `int( ) can't read ${this.repr(v, line)} in base ${base}.`, "ValueError", `invalid literal for int() with base ${base}: ${this.repr(v, line)}`);
             x = x * BigInt(base) + BigInt(d);
           }
+          if ((base & (base - 1)) !== 0) this.digits(x, line);
           if (!t) this.err(line, `int( ) can't read ${this.repr(v, line)}.`, "ValueError", `invalid literal for int() with base ${base}: ${this.repr(v, line)}`);
           return normInt(neg ? -x : x);
         }
@@ -3349,7 +3444,10 @@ class Interp {
         }
         if (typeof v === "string" && /^\s*[+-]?\d+(_\d+)*\s*$/.test(v)) {
           const t = v.trim().replace(/_/g, "");
-          return t.length < 16 ? Number(t) + 0 : normInt(BigInt(t));
+          if (t.length < 16) return Number(t) + 0;
+          const b = BigInt(t);
+          this.digits(b, line);
+          return normInt(b);
         }
         return this.err(line, `int( ) can't turn ${this.repr(v, line)} into a number.`, typeof v === "string" ? "ValueError" : "TypeError", `invalid literal for int() with base 10: ${this.repr(v, line)}`);
       }
@@ -3358,7 +3456,7 @@ class Interp {
         opt(0, 1);
         if (!args.length) return F(0);
         const v = args[0];
-        if (isNum(v)) return F(toF(v));
+        if (isNum(v)) return F(this.flt(v, line));
         if (typeof v === "string") {
           const t = v.trim().toLowerCase().replace(/(\d)_(?=\d)/g, "$1");
           if (/^[+-]?(inf|infinity)$/.test(t)) return F(t.startsWith("-") ? -Infinity : Infinity);
@@ -3407,6 +3505,8 @@ class Interp {
           base = inv!;
           e = -e;
         }
+        // about 2 multiplications (with a division each) by numbers as long as the modulus for each bit of the power
+        this.heavy(2 * bitLen(e < B0 ? -e : e) * (4 + words(am) ** 2 / 200), line);
         let res = B1 % am;
         while (e > B0) {
           if (e & B1) res = (res * base) % am;
@@ -3418,18 +3518,18 @@ class Interp {
       case "enumerate": {
         opt(1, 2);
         const start = this.int_(args.length > 1 ? args[1] : (kwv("start") ?? 0), line, "enumerate( )");
-        return this.listCap(this.items(args[0], line, "enumerate( )").map((x, i) => new PyTuple([start + i, x])), line);
+        return this.items(args[0], line, "enumerate( )").map((x, i) => new PyTuple([start + i, x]));
       }
       case "zip": {
         const lists = args.map((a) => this.items(a, line, "zip( )"));
         const n = lists.length ? Math.min(...lists.map((l) => l.length)) : 0;
-        return this.listCap(Array.from({ length: n }, (_, i) => new PyTuple(lists.map((l) => l[i]))), line);
+        return Array.from({ length: n }, (_, i) => new PyTuple(lists.map((l) => l[i])));
       }
       case "map": {
         if (args.length < 2) this.err(line, "map( ) needs a function and a list, like map(str, xs).", "TypeError");
         const lists = args.slice(1).map((a) => this.items(a, line, "map( )"));
         const n = Math.min(...lists.map((l) => l.length));
-        return this.listCap(Array.from({ length: n }, (_, i) => this.callValue(args[0], lists.map((l) => l[i]), [], line, scope)), line);
+        return Array.from({ length: n }, (_, i) => this.callValue(args[0], lists.map((l) => l[i]), [], line, scope));
       }
       case "filter": {
         none(2);
@@ -3551,7 +3651,7 @@ class Interp {
     const arity = (lo: number, hi = lo) => {
       if (args.length < lo || args.length > hi) this.err(line, `math.${f}( ) takes ${lo === hi ? lo : `${lo} to ${hi}`} value${hi === 1 ? "" : "s"}.`, "TypeError");
     };
-    const x = () => toF(num(args[0]));
+    const x = () => this.flt(num(args[0]), line);
     const domain = (ok: boolean, msg: string) => {
       if (!ok) this.err(line, `math.${f}( ) can't use ${this.repr(args[0], line)}.`, "ValueError", msg);
     };
@@ -3559,6 +3659,11 @@ class Interp {
       if (Number.isNaN(v)) this.err(line, "nan can't become a whole number.", "ValueError", "cannot convert float NaN to integer");
       if (!Number.isFinite(v)) this.err(line, "infinity can't become a whole number.", "OverflowError", "cannot convert float infinity to integer");
       return normInt(BigInt(v));
+    };
+    /** the guessed microseconds of Euclid's steps for gcd / lcm: about one division per bit */
+    const euclid = () => {
+      const ws = args.map((a) => words(whole(a)));
+      return ws.length < 2 ? 0 : (ws.length - 1) * 64 * Math.min(...ws) * (1 + Math.max(...ws) / 40);
     };
     const gcd = (a: bigint, b: bigint) => {
       a = a < B0 ? -a : a;
@@ -3580,8 +3685,10 @@ class Interp {
         return toInt(f === "floor" ? Math.floor(v) : f === "ceil" ? Math.ceil(v) : Math.trunc(v));
       }
       case "gcd":
+        this.heavy(euclid(), line);
         return normInt(args.map((a) => toBig(whole(a))).reduce(gcd, B0));
       case "lcm":
+        this.heavy(euclid(), line);
         return normInt(
           args
             .map((a) => toBig(whole(a)))
@@ -3596,7 +3703,7 @@ class Interp {
         domain(x() > 0, "expected a positive input");
         const v = Math.log(x());
         if (args.length < 2) return F(v);
-        const b = toF(num(args[1]));
+        const b = this.flt(num(args[1]), line);
         if (!(b > 0) || b === 1) this.err(line, "math.log( ) needs a base above 0 and not 1.", b === 1 ? "ZeroDivisionError" : "ValueError", b === 1 ? "division by zero" : "expected a positive input");
         return F(v / Math.log(b));
       }
@@ -3610,9 +3717,10 @@ class Interp {
         const n = toBig(whole(args[0]));
         if (n < B0) this.err(line, "math.isqrt( ) needs a number of 0 or more.", "ValueError", "isqrt() argument must be nonnegative");
         if (n < B2) return normInt(n);
-        let r = BigInt(Math.floor(Math.sqrt(Number(n))));
-        while (r * r > n) r -= B1;
-        while ((r + B1) * (r + B1) <= n) r += B1;
+        this.heavy(5 * Math.log2(bitLen(n)) + (3 * words(n) ** 2) / 200, line);
+        // Newton's method from a guess above the root: it only goes down, and stops at the whole root
+        let r = B1 << BigInt((bitLen(n) >> 1) + 1);
+        for (let y = (r + n / r) >> B1; y < r; y = (r + n / r) >> B1) r = y;
         return normInt(r);
       }
       case "factorial": {
@@ -3620,6 +3728,7 @@ class Interp {
         const n = Number(whole(args[0]));
         if (n < 0) this.err(line, "math.factorial( ) needs a number of 0 or more.", "ValueError", "factorial() not defined for negative values");
         if (n > 3000) this.err(line, "that number is too big for Nano.");
+        this.heavy(n * (0.5 + (n * Math.log2(n + 1)) / 6400), line); // n multiplications of a number up to n·log2(n) bits long
         let p = B1;
         for (let i = 2; i <= n; i++) p *= BigInt(i);
         return normInt(p);
@@ -3640,22 +3749,22 @@ class Interp {
         return F(Math[f](x()));
       case "atan2":
         arity(2);
-        return F(Math.atan2(x(), toF(num(args[1]))));
+        return F(Math.atan2(x(), this.flt(num(args[1]), line)));
       case "hypot":
-        return F(Math.hypot(...args.map((a) => toF(num(a)))));
+        return F(Math.hypot(...args.map((a) => this.flt(num(a), line))));
       case "pow": {
         arity(2);
-        const v = x() ** toF(num(args[1]));
+        const v = x() ** this.flt(num(args[1]), line);
         if (Number.isNaN(v) && !Number.isNaN(x())) this.err(line, "math.pow( ) can't do that.", "ValueError", "math domain error");
         return F(v);
       }
       case "isclose": {
         arity(2);
         const a = x();
-        const b = toF(num(args[1]));
+        const b = this.flt(num(args[1]), line);
         const kv = (k: string, d: number) => {
           const v = kw.find(([n]) => n === k)?.[1];
-          return v === undefined ? d : toF(num(v));
+          return v === undefined ? d : this.flt(num(v), line);
         };
         const rel = kv("rel_tol", 1e-9);
         const abs = kv("abs_tol", 0);
@@ -3804,6 +3913,8 @@ class Interp {
               this.block(h.body, scope);
             } finally {
               this.handling.pop();
+              // as in Python, the "as e" name is gone after the except block
+              if (h.as) (scope.globals?.has(h.as) ? this.globals : scope).vars.delete(h.as);
             }
           }
           if (ok && s.else) this.block(s.else, scope);

@@ -216,6 +216,17 @@ const T = [
   ["isinstance classes tuple", "class A:\n    pass\nclass B(A):\n    pass\nprint(isinstance(B(), (int, A)), isinstance(A(), B), isinstance(3, (A, str)))"],
   ["finally runs on return", "def f():\n    try:\n        return 'try'\n    finally:\n        print('finally first')\nprint(f())"],
   ["except order", "try:\n    raise KeyError('x')\nexcept IndexError:\n    print('index')\nexcept LookupError:\n    print('lookup')\nexcept Exception:\n    print('exception')"],
+  // ---- review fixes
+  ["no negative zero", "print(float(0 * -1), 0 * -1 / 5, float(0 // -5), float(-0), f'{6 % -3:.2f}', format(0 * -1, '.1f'))"],
+  ["huge int true division", "print(10 ** 400 / 10 ** 399, (10 ** 20 + 1) / 3, -(10 ** 25) / 4, 2 ** 80 / 2 ** 79, 0 / -5)"],
+  ["huge int to float", "print(float(10 ** 400))"],
+  ["huge int plus float", "print(10 ** 400 + 1.5)"],
+  ["isqrt huge", "import math\nprint(math.isqrt(10 ** 60 + 12345), math.isqrt(99), math.isqrt(10 ** 4000) == 10 ** 2000)"],
+  ["except name cleared", "try:\n    1 // 0\nexcept ZeroDivisionError as e:\n    print('caught')\nprint(e)"],
+  ["docstrings", "def f():\n    \"\"\"Return one.\n\n    # not a comment\n    \"\"\"\n    return 1\nclass A:\n    '''A class.'''\n    x = 2\nprint(f(), A.x)"],
+  ["triple quoted text", "t = '''a\n  b # kept\n\nc'''\nprint(t)\nprint(repr(t), len(t), \"\"\"it's \"so\" \"\"\")"],
+  ["format c range", "print(format(65, 'c'), f'{97:c}')\nformat(-1, 'c')"],
+  ["iterators skip list cap", "t = 0\nfor i in reversed(range(300)):\n    t += i\nprint(t, sum(x * x for x in range(1000)), len(list(enumerate(range(150)))))"],
 ];
 
 /** the same programs under World 2 rules (whole numbers only) must still match CPython */
@@ -336,6 +347,15 @@ const RULES = [
   ["print line limit raised", () => run("for i in range(60):\n    print(i)", { limits: { lines: 100 } }).output.length === 60],
   ["limits are not catchable", () => run("try:\n    xs = list(range(999))\nexcept Exception:\n    print('caught')").output.length === 0],
   ["def may not reuse a built-in", () => parseErr("def len(x):\n    return 0").includes("already a Python or Nano name")],
+  ["no far-fetched hint", () => !run("walk(3)", { uni: false }).message.includes("Did you mean")],
+  ["close hint kept", () => run("prnt(3)", { uni: false }).message.includes("Did you mean print()?")],
+  ["huge width is too long", () => run("print(len(format(1, '99999999')))").message.includes("far too long")],
+  ["huge precision", () => run("print(f'{1.5:.120f}')").message.includes("at most 100 digits")],
+  ["CPython's 4300-digit limit", () => run("try:\n    s = str(7 ** 6000)\nexcept ValueError:\n    print('limit')").output[0] === "limit"],
+  ["huge pow( ) stops at once", () => run("print(pow(3, 10 ** 3000, 10 ** 3000 + 7))").message.includes("far too long")],
+  ["loop of huge maths stops", () => run("x = 7 ** 11000\nfor i in range(15000):\n    q = x // 3 ** 6000").reason === "loop"],
+  ["loop of long sums stops", () => run("for i in range(1000):\n    t = sum(range(100000))").reason === "loop"],
+  ["[] * huge is quick", () => run("print([] * 10 ** 12, len('' * 10 ** 12))").output[0] === "[] 0"],
 ];
 let ruleBad = 0;
 for (const [name, check] of RULES) {

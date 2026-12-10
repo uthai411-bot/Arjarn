@@ -503,6 +503,8 @@ export class BotopiaEngine {
       }
     });
     this.renderer.dispose();
+    // free the GPU context now, not at garbage collection: the Practice Arcade builds a scene per puzzle
+    this.renderer.forceContextLoss();
     this.renderer.domElement.remove();
   }
 

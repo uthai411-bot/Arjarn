@@ -41,6 +41,9 @@
 //     pile up meshes; old saves get the new style fields; the play-together server keeps every
 //     shop look and turns junk into the default
 import { ISLANDS, ALL_LEVELS, READY_COUNT } from "../src/lib/botopia/world.ts";
+// Practice Arcade (generated puzzles)
+//   - 150 seeds per topic per tier: every puzzle builds, passes its own generation checks
+//     (checkPractice) and the island-level checks above, and the same seed gives the same puzzle
 import { parseLevel } from "../src/lib/botopia/levels.ts";
 import { parsePython, countBlocks, toPython, PyError } from "../src/lib/botopia/program.ts";
 import { checkBlockName, makeMyBlock, loadMyBlock, addMyBlock, fitsLevel, renameInCode, MY_MOVE } from "../src/lib/botopia/myblocks.ts";
@@ -57,6 +60,7 @@ import { readFileSync } from "node:fs";
 import { SHOP, DEFAULT_LOOK, STYLE_LISTS, SKIN_TONES, cleanLook } from "../src/lib/botopia/looks.ts";
 import { cleanPlayer } from "../src/lib/together/protocol.ts";
 import { Blocky } from "../src/components/botopia/avatar.ts";
+import { TOPICS, TIERS, EXPERT, practiceLevel, checkPractice, adaptTier, blankPractice } from "../src/lib/botopia/practice.ts";
 
 const only = Number(process.argv[2]) || 0;
 let problems = 0;
@@ -701,9 +705,62 @@ if (!only) {
   if (problems === before) console.log(`  ✓ ${SHOP.length} Avatar Studio items: known ids, drawn in 3D, fair prices, safe for play together`);
 }
 
+// ---------------------------------------------------------------- Practice Arcade (generated)
+const SEEDS = 150;
+if (!only) {
+  console.log("\nPractice Arcade");
+  for (const t of TOPICS) {
+    const before = problems;
+    const t0 = Date.now();
+    const seen = new Set();
+    TIERS.forEach((tier, ti) => {
+      for (let seed = 1; seed <= SEEDS; seed++) {
+        const tag = `${t.id} ${tier} seed ${seed}`;
+        let lv;
+        try {
+          lv = practiceLevel(t.id, ti, seed);
+        } catch (e) {
+          problems++;
+          console.log(`  ✗ ${tag}: ${e.message}`);
+          continue;
+        }
+        seen.add(lv.solution + lv.heights.join("") + lv.objects.join("") + JSON.stringify(lv.vars ?? {}));
+        for (const m of checkPractice(lv)) fail(lv, `${tag} (${lv.practice.kind}): ${m}`);
+        // Predict asks about one map and is never coded, so the par rules don't apply to it
+        if (lv.practice.kind !== "predict") {
+          const n = problems;
+          checkCode(lv);
+          if (problems > n) console.log(`    (${tag}, ${lv.practice.kind})`);
+        }
+        if (seed % 10 === 0 && JSON.stringify(practiceLevel(t.id, ti, seed)) !== JSON.stringify(lv)) fail(lv, `${tag}: the same seed made a different puzzle`);
+      }
+    });
+    if (problems === before) console.log(`  ✓ ${t.icon} ${t.name}: ${TIERS.length * SEEDS} puzzles, ${seen.size} different (${Date.now() - t0} ms)`);
+  }
+  // adaptive tiers: 3 clean wins go up, 2 struggles go down, never past Easy or Expert
+  const rec = blankPractice();
+  const moves = [];
+  for (const o of ["clean", "clean", "ok", "clean", "struggle", "struggle", "struggle", "struggle"]) moves.push(adaptTier(rec, o));
+  if (moves.join() !== "0,0,0,1,0,-1,0,0" || rec.tier !== 0) {
+    problems++;
+    console.log(`  ✗ adaptive tiers moved ${moves.join()} (tier ${rec.tier})`);
+  }
+  rec.tier = rec.top = EXPERT;
+  for (let i = 0; i < 6; i++) adaptTier(rec, "clean");
+  if (rec.tier !== EXPERT) {
+    problems++;
+    console.log("  ✗ adaptive tiers went past Expert");
+  }
+  // every topic opens after an island that exists
+  for (const t of TOPICS) if (!ISLANDS[t.island - 1] || ISLANDS[t.island - 1].world !== t.world) {
+    problems++;
+    console.log(`  ✗ ${t.id}: island ${t.island} is not in World ${t.world}`);
+  }
+}
+
 console.log(
   problems
     ? `\n${problems} problem(s)`
-    : `\nAll Botopia levels verified (${ALL_LEVELS.length} playable levels on ${READY_COUNT} islands, ${ISLANDS.length - READY_COUNT} islands coming soon, ${CHIPS.length} chips, ${ARENAS.length} arenas, ${SKILLS.length} skills, Creator Mode, ${TEAM_LEVELS.length} team levels).`,
+    : `\nAll Botopia levels verified (${ALL_LEVELS.length} playable levels on ${READY_COUNT} islands, ${ISLANDS.length - READY_COUNT} islands coming soon, ${CHIPS.length} chips, ${ARENAS.length} arenas, ${SKILLS.length} skills, Creator Mode, ${TEAM_LEVELS.length} team levels${only ? "" : `, ${TOPICS.length} practice topics`}).`,
 );
 process.exit(problems ? 1 : 0);

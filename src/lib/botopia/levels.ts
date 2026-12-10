@@ -24,7 +24,27 @@ export type Cond = "pathAhead" | "pathLeft" | "pathRight" | "rockAhead" | "atFla
 /** What a code level lets the child use. */
 export type Pal = Cmd | "rep" | "until" | "while" | "if" | "ifelse" | "fn";
 /** World 2 Python ideas a level uses (snippet buttons and the Skill Map). */
-export type Py2Tag = "var" | "print" | "list" | "logic" | "param" | "string" | "dict" | "recursion" | "algo" | "graph" | "ml";
+export type Py2Tag =
+  | "var"
+  | "print"
+  | "list"
+  | "logic"
+  | "param"
+  | "string"
+  | "dict"
+  | "recursion"
+  | "algo"
+  | "graph"
+  | "ml"
+  // university islands (21+)
+  | "tuple"
+  | "comp"
+  | "lambda"
+  | "set"
+  | "float"
+  | "class"
+  | "error"
+  | "module";
 /** World 2+ map data: numbers, texts, True/False, lists and dictionaries (plain JSON). */
 export type PyData = number | string | boolean | PyData[] | { [k: string]: PyData };
 /** 0 = north (-z), 1 = east (+x), 2 = south (+z), 3 = west (-x) */
@@ -95,6 +115,25 @@ export interface CodeLevelDef extends LevelBase {
   mustFail?: string[];
   /** World 2+: built-ins / methods switched off on this level, e.g. ["sorted", ".sort"] when the child writes the sort */
   py2Ban?: string[];
+  /** University islands (21+): "uni" switches on decimal numbers (2.5, 7 / 2, float( ), round(x, 2)),
+   *  import (math, collections.deque, heapq), huge ** results, range( ) past 200, chr( ) past 126, and
+   *  checks attribute names when the program runs. Levels without it keep World 2's rules: whole numbers
+   *  only, where "/" and 3.5 are errors with a "use //" hint. */
+  py2Mode?: "uni";
+  /** Heavier programs may raise the interpreter's safety limits (see Py2Limits for the defaults). */
+  py2Limits?: Py2Limits;
+}
+
+/** Safety limits for one World 2+ Python run. */
+export interface Py2Limits {
+  /** units of work before Nano calls it an endless loop (default 20000) */
+  ticks?: number;
+  /** most items in one list, text, set or dictionary, and the biggest range( ) outside "uni" levels (default 200) */
+  size?: number;
+  /** deepest chain of functions calling functions (default 60) */
+  depth?: number;
+  /** most lines one run may print (default 50) */
+  lines?: number;
 }
 
 // ---------------------------------------------------------------- labs

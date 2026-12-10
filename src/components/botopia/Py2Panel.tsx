@@ -1,12 +1,13 @@
 "use client";
 
-// World 2: full typed Python (variables, print, lists, and / or / elif, def with inputs). Helper
+// World 2+: full typed Python (variables, print, lists, and / or / elif, def with inputs; on
+// university levels also classes, try / except, import and decimal numbers). Helper
 // buttons insert snippets with the right indentation, the running line lights up, and an output box
 // shows what the program printed, like a real Python console.
 
 import { useMemo, useRef, useState } from "react";
 import type { CodeLevel, MapSpec } from "@/lib/botopia/levels";
-import { type Py2Program, Py2Error, parsePy2 } from "@/lib/botopia/py2";
+import { type Py2Program, Py2Error, parsePy2, py2Options } from "@/lib/botopia/py2";
 import { ISLANDS } from "@/lib/botopia/world";
 
 interface Props {
@@ -64,6 +65,24 @@ function snippets(level: CodeLevel): Snip[] {
   add(t.includes("graph"), "queue (BFS)", "queue = [start]\nseen = {}\nwhile len(queue) > 0:\n    cell = queue.pop(0)\n    ");
   add(t.includes("graph"), "facing()", "facing()", true);
   add(t.includes("ml"), "nearest", "best = 0\nfor i in range(len(xs)):\n    if abs(xs[i] - x) < abs(xs[best] - x):\n        best = i");
+  add(t.includes("tuple"), "a, b = b, a", "a, b = b, a");
+  add(t.includes("tuple"), "for i, x in enumerate", "for i, x in enumerate(xs):\n    ");
+  add(t.includes("tuple"), "for k, v in d.items()", "for key, value in counts.items():\n    ");
+  add(t.includes("comp"), "[x for x in xs]", "[x * 2 for x in xs if x > 0]", true);
+  add(t.includes("comp"), "{k: v for …}", "{x: x * x for x in xs}", true);
+  add(t.includes("lambda"), "lambda", "lambda p: p[1]", true);
+  add(t.includes("lambda"), "sorted(key=…)", "sorted(pairs, key=lambda p: p[1], reverse=True)", true);
+  add(t.includes("set"), "seen = set()", "seen = set()");
+  add(t.includes("set"), ".add( )", "seen.add(x)");
+  add(t.includes("float"), "round(x, 2)", "round(x, 2)", true);
+  add(t.includes("float"), 'f"{x:.2f}"', 'print(f"{x:.2f}")');
+  add(t.includes("class"), "class", "class Robot:\n    def __init__(self, name):\n        self.name = name\n\n    def hello(self):\n        return \"Hi, I'm \" + self.name");
+  add(t.includes("class"), "class Child(Parent)", "class Rover(Robot):\n    def __init__(self, name, wheels):\n        super().__init__(name)\n        self.wheels = wheels");
+  add(t.includes("error"), "try / except", "try:\n    n = int(text)\nexcept ValueError:\n    n = 0");
+  add(t.includes("error"), "raise", 'raise ValueError("bad value")');
+  add(t.includes("module"), "import math", "import math");
+  add(t.includes("module"), "deque", "from collections import deque\nqueue = deque([start])");
+  add(t.includes("module"), "heapq", "import heapq\nheap = []\nheapq.heappush(heap, (0, start))");
   return out;
 }
 
@@ -110,7 +129,7 @@ export default function Py2Panel({ level, maps, running, active, failPath, outpu
   const sensors = useMemo(() => sensorList(level, maps), [level, maps]);
   let lines: number | null = null;
   try {
-    lines = parsePy2(code).lines;
+    lines = parsePy2(code, py2Options(level)).lines;
   } catch {
     lines = null;
   }
@@ -147,7 +166,7 @@ export default function Py2Panel({ level, maps, running, active, failPath, outpu
 
   const run = () => {
     try {
-      const p = parsePy2(code);
+      const p = parsePy2(code, py2Options(level));
       setErr(null);
       onRun(p);
     } catch (e) {
@@ -174,7 +193,7 @@ export default function Py2Panel({ level, maps, running, active, failPath, outpu
             type="button"
             disabled={running}
             onClick={() => insert(s.code, s.inline)}
-            className="min-h-10 rounded-xl bg-[#3776ab] px-2.5 py-1 font-mono text-sm font-bold text-white shadow-[0_3px_0_#22507a] active:translate-y-0.5 disabled:opacity-50"
+            className="min-h-11 rounded-xl bg-[#3776ab] px-2.5 py-1 font-mono text-sm font-bold text-white shadow-[0_3px_0_#22507a] active:translate-y-0.5 disabled:opacity-50"
           >
             {s.label}
           </button>

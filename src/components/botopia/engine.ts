@@ -63,7 +63,17 @@ const STONE = ["#9aa0a6", "#8c9299", "#a7adb3", "#7f858c"];
 
 function buildTextures() {
   const T = (seed: number, f: (g: CanvasRenderingContext2D, r: () => number) => void) => canvasTex(seed, f);
-  const grassTop = T(1, (g, r) => speckle(g, r, GRASS));
+  // a thin darker line on two edges of each walkable top: side by side they draw a grid, so a child
+  // can count the steps Nano has to take
+  const edge = (g: CanvasRenderingContext2D, line: string) => {
+    g.fillStyle = line;
+    g.fillRect(0, 0, 16, 1);
+    g.fillRect(0, 0, 1, 16);
+  };
+  const grassTop = T(1, (g, r) => {
+    speckle(g, r, GRASS);
+    edge(g, "#46922b");
+  });
   const dirt = T(2, (g, r) => speckle(g, r, DIRT));
   const grassSide = T(3, (g, r) => {
     speckle(g, r, DIRT);
@@ -81,7 +91,9 @@ function buildTextures() {
       g.fillStyle = "#6d737a";
       g.fillRect(Math.floor(r() * 15), Math.floor(r() * 15), 2, 1);
     }
+    edge(g, "#767c83");
   });
+  // no grid on sand: it is also the sea floor, and lines under the water would look walkable
   const sand = T(5, (g, r) => speckle(g, r, ["#ecd593", "#e3ca85", "#f2dea2", "#d9bd74"]));
   const logSide = T(6, (g, r) => {
     for (let x = 0; x < 16; x++) {

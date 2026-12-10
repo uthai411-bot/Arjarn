@@ -22,7 +22,7 @@ export type Cmd = "F" | "L" | "R" | "J" | "M" | "Z";
 /** Sensors Nano can check. */
 export type Cond = "pathAhead" | "pathLeft" | "pathRight" | "rockAhead" | "atFlag";
 /** What a code level lets the child use. */
-export type Pal = Cmd | "rep" | "until" | "while" | "if" | "ifelse" | "fn";
+export type Pal = Cmd | "rep" | "until" | "while" | "if" | "ifelse" | "fn" | "count";
 /** World 2 Python ideas a level uses (snippet buttons and the Skill Map). */
 export type Py2Tag = "var" | "print" | "list" | "logic" | "param" | "string" | "dict" | "recursion" | "algo" | "graph" | "ml";
 /** World 2+ map data: numbers, texts, True/False, lists and dictionaries (plain JSON). */
@@ -51,6 +51,27 @@ export interface MapSpec {
   out?: string[];
   /** World 2: data this map gives the program, ready-made variables (e.g. route = ["left", "right"]) */
   vars?: Record<string, PyData>;
+  /** Counter levels (palette "count"): Nano's counter must show this number when it reaches the
+   *  flag, like gears. A test map without its own value uses the level's. */
+  counterGoal?: number;
+  /** py2 levels: a provided expensive function (see Oracle). A test map without one uses the level's. */
+  oracle?: Oracle;
+}
+
+/** A function the level gives the program, e.g. guess(x) or is_bad(commit): name(i) returns data[i]
+ *  and costs `cost` ticks per call, so a linear scan honestly runs out of time where binary search wins. */
+export interface Oracle {
+  name: string;
+  data: PyData[];
+  cost: number;
+}
+
+/** Open checker for showcase / free-build levels: win by reaching the flag and using these features
+ *  (printed lines are not compared). Blocks: palette names ("rep", "if", "fn"...). py2: "for" "while"
+ *  "if" "elif" "else" "def" "return" "print" "list" "dict" "recursion" "and" "or" "not" "break" "continue". */
+export interface OpenCheck {
+  reach: true;
+  uses: string[];
 }
 
 interface LevelBase extends MapSpec {
@@ -95,6 +116,10 @@ export interface CodeLevelDef extends LevelBase {
   mustFail?: string[];
   /** World 2+: built-ins / methods switched off on this level, e.g. ["sorted", ".sort"] when the child writes the sort */
   py2Ban?: string[];
+  /** The par is a rule, not just a star: the win needs blocks (or lines) <= par ("the backpack holds N blocks"). */
+  parRequired?: boolean;
+  /** Showcase / free-build levels: reach the flag and use the listed features instead of exact output. */
+  check?: OpenCheck;
 }
 
 // ---------------------------------------------------------------- labs
@@ -192,7 +217,56 @@ export interface ChatLevelDef extends LevelBase {
   solution: Record<string, string[]>;
 }
 
-export type LevelDef = CodeLevelDef | SortLevelDef | TrainLevelDef | RewardLevelDef | ChatLevelDef;
+// ---------------------------------------------------------------- testlab (writing tests)
+
+/** One input of a Test Lab function and the values it may take (its domain). */
+export interface TestArg {
+  /** int = whole number, str = text, bool = True / False, list = list of whole numbers, strlist = list of texts */
+  type: "int" | "str" | "bool" | "list" | "strlist";
+  /** int (and every number in a list): the smallest and biggest value allowed */
+  min?: number;
+  max?: number;
+  /** str / list / strlist: the shortest and longest length allowed (default 0 and 8) */
+  minLen?: number;
+  maxLen?: number;
+  /** str / strlist: the letters allowed (default a-z) */
+  chars?: string;
+  /** int: special values worth a test (the edges of the rule), used for the "boundary" hint */
+  edges?: number[];
+}
+/** One test: Python literals as text, exactly what the child types (want = the expected answer, kill mode). */
+export interface TestCase {
+  args: string[];
+  want?: string;
+}
+export interface TestLabLevelDef extends LevelBase {
+  kind: "testlab";
+  /** kill: write tests (inputs + expected answers) that catch every broken version (mutant).
+   *  break: find one input that makes the function break its claim (a counterexample). */
+  mode: "kill" | "break";
+  /** what the function should do, in plain English */
+  spec: string;
+  /** e.g. "is_leap(year) -> bool" */
+  signature: string;
+  domain: { text: string; args: TestArg[] };
+  /** py2 code that defines the function (the real one in kill mode, the claimed one in break mode) */
+  reference: string;
+  maxCases: number;
+  /** Bonus star: use at most this many tests (the authored solution uses exactly this many). */
+  parCases: number;
+  /** kill mode: 3-8 broken versions of the reference, each with a hint for when it survives */
+  mutants?: Array<{ code: string; hint: string }>;
+  /** break mode: what the function claims, in plain English */
+  claim?: string;
+  /** break mode: py2 code defining violates(<inputs>, out) -> True when out breaks the claim
+   *  (a crash of the function always breaks it) */
+  violates?: string;
+  /** the author's tests (kill: they catch every mutant; break: one of them breaks the claim) */
+  solution: TestCase[];
+  starter?: TestCase[];
+}
+
+export type LevelDef = CodeLevelDef | SortLevelDef | TrainLevelDef | RewardLevelDef | ChatLevelDef | TestLabLevelDef;
 type Placed = { n: number; island: number; idx: number };
 /** A level placed in the world: n is the global level number (1..60), idx is 1..5 on its island. */
 export type BotLevel = LevelDef & Placed;
@@ -246,6 +320,8 @@ export interface ParsedLevel {
   crystals: Cell[];
   buildHeight: number;
   lineOnly: boolean;
+  /** what Nano's counter must show at the flag (null = no counter on this level) */
+  counterGoal: number | null;
 }
 
 const DIRS: Record<string, Dir> = { N: 0, E: 1, S: 2, W: 3 };
@@ -278,6 +354,7 @@ export function parseLevel(level: MapSpec & { buildHeight?: number; lineOnly?: b
     crystals: [],
     buildHeight: level.buildHeight ?? 1,
     lineOnly: !!level.lineOnly,
+    counterGoal: level.counterGoal ?? null,
   };
   level.objects.forEach((row, z) =>
     [...row].forEach((c, x) => {

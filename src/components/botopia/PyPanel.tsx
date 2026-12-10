@@ -34,6 +34,7 @@ const SNIPPETS: Array<{ need: string; label: string; code: string }> = [
   { need: "if", label: "if …:", code: "if path_ahead():\n    " },
   { need: "ifelse", label: "if … else", code: "if path_ahead():\n    forward()\nelse:\n    " },
   { need: "fn", label: "def …", code: "def deliver():\n    " },
+  { need: "count", label: "counter += 1", code: "counter += 1" },
 ];
 
 export default function PyPanel({ level, running, active, failPath, onRun, onStop, onEdit, fast, setFast, myBlocks = [] }: Props) {

@@ -9,6 +9,7 @@
 //   def climb():  ...   then  climb()                   define and call a function (top level only)
 //   def hop(n):  for i in range(n): ...  then  hop(3)   a function with up to 2 number inputs
 //   sensors: path_ahead() path_left() path_right() rock_ahead() at_flag()
+//   counter += 1   counter = 0                         Nano's counter (levels with a counter goal)
 
 import type { Cmd, Cond } from "./levels.ts";
 
@@ -19,7 +20,9 @@ export type Block =
   | { k: "while"; cond: Cond; neg: boolean; body: Block[]; line?: number }
   | { k: "if"; cond: Cond; neg: boolean; then: Block[]; else: Block[] | null; line?: number }
   /** args: numbers, or (inside a function) names of its own inputs passed along */
-  | { k: "call"; f: string; args?: Array<number | string>; line?: number };
+  | { k: "call"; f: string; args?: Array<number | string>; line?: number }
+  /** Nano's counter: add 1, or (zero) set it back to 0 */
+  | { k: "count"; zero?: boolean; line?: number };
 
 export interface Program {
   main: Block[];
@@ -120,6 +123,7 @@ export function toPython(p: Program): string {
     if (list.length === 0) out.push(`${ind}pass`);
     for (const b of list) {
       if (b.k === "act") out.push(`${ind}${ACT_PY[b.c]}()`);
+      else if (b.k === "count") out.push(`${ind}counter ${b.zero ? "= 0" : "+= 1"}`);
       else if (b.k === "call") out.push(`${ind}${b.f}(${(b.args ?? []).join(", ")})`);
       else if (b.k === "rep") {
         out.push(`${ind}for i in range(${b.n}):`);
@@ -127,7 +131,7 @@ export function toPython(p: Program): string {
       } else if (b.k === "while") {
         out.push(`${ind}while ${b.neg ? "not " : ""}${COND_PY[b.cond]}():`);
         emit(b.body, ind + "    ");
-      } else {
+      } else if (b.k === "if") {
         out.push(`${ind}if ${b.neg ? "not " : ""}${COND_PY[b.cond]}():`);
         emit(b.then, ind + "    ");
         if (b.else) {
@@ -381,6 +385,12 @@ export function parsePython(src: string, known: string[] = []): Program {
         continue;
       }
       if (/^(else|elif)\b/.test(t)) throw new PyError(l.n, `"${t.split(/[\s:]/)[0]}" needs an if just above it.`);
+      if ((m = /^counter\s*(\+=|=)\s*(.*)$/.exec(t))) {
+        const zero = m[1] === "=";
+        if (m[2] !== (zero ? "0" : "1")) throw new PyError(l.n, "Nano's counter goes up by 1 or back to 0: write  counter += 1  or  counter = 0");
+        out.push({ k: "count", ...(zero ? { zero } : {}), line: l.n });
+        continue;
+      }
       if ((m = /^([a-z_][a-z0-9_]*)\s*\(([^()]*)\)$/i.exec(t))) {
         const name = m[1];
         const args = m[2].trim() ? m[2].split(",").map((x) => x.trim()) : [];

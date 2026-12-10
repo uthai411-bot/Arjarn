@@ -83,6 +83,7 @@ export function needsOf(p: Program): { pal: Set<Pal>; conds: Set<Cond> } {
   const walk = (list: Block[]) =>
     list.forEach((b) => {
       if (b.k === "act") pal.add(b.c);
+      else if (b.k === "count") pal.add("count");
       else if (b.k === "call") pal.add("fn");
       else if (b.k === "rep") {
         pal.add("rep");

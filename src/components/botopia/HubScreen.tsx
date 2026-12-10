@@ -393,7 +393,7 @@ export default function HubScreen() {
                           <span className="flex flex-wrap items-center gap-2 text-xs font-bold text-[#6b7a88]">
                             <StarRow n={rec?.stars ?? 0} size={16} />
                             {rec?.lostGear && <span className="text-[#d4a017]">⚙ Lost Gear</span>}
-                            {rec?.bestBlocks != null && (l.kind === "code" ? <span>Best {rec.bestBlocks} {l.py2 ? "lines" : "blocks"} · par {l.par}</span> : <span>Best {rec.bestBlocks}%</span>)}
+                            {rec?.bestBlocks != null && (l.kind === "code" ? <span>Best {rec.bestBlocks} {l.py2 ? "lines" : "blocks"} · par {l.par}</span> : l.kind === "testlab" ? <span>Best {rec.bestBlocks} tests · par {l.parCases}</span> : <span>Best {rec.bestBlocks}%</span>)}
                           </span>
                         </span>
                       </button>

@@ -38,6 +38,7 @@ const ACT_STYLE: Record<Cmd, { bg: string; icon: string }> = {
 const LOOP_BG = "#f0a020";
 const IF_BG = "#16a2b8";
 const FN_BG = "#d6457a";
+const COUNT_BG = "#2f9e8f";
 
 interface Props {
   level: CodeLevel;
@@ -118,6 +119,8 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
         return { k: "if", cond: firstCond, neg: false, then: [], else: [] };
       case "fn":
         return callTo(FN_NAME);
+      case "count":
+        return { k: "count" };
       default:
         return { k: "act", c: p };
     }
@@ -254,6 +257,7 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
     if (p === "if") return { text: "If", icon: "❓", bg: IF_BG };
     if (p === "ifelse") return { text: "If / else", icon: "❓", bg: IF_BG };
     if (p === "fn") return { text: "Do My Move", icon: lookOf(prog, FN_NAME).icon, bg: lookOf(prog, FN_NAME).color };
+    if (p === "count") return { text: "Add 1 to counter", icon: "🔢", bg: COUNT_BG };
     return { text: CMD_LABEL[p], icon: ACT_STYLE[p].icon, bg: ACT_STYLE[p].bg };
   };
 
@@ -370,6 +374,27 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
           times
         </span>
       );
+    } else if (b.k === "count") {
+      bg = COUNT_BG;
+      label = (
+        <span className="flex flex-wrap items-center gap-1">
+          🔢 {b.zero ? "Set counter to 0" : "Add 1 to counter"}
+          <button
+            type="button"
+            disabled={running}
+            onClick={(e) => {
+              e.stopPropagation();
+              change(path, (x) => {
+                if (x.k === "count") x.zero = !x.zero || undefined;
+              });
+            }}
+            className="min-h-11 rounded-md bg-white/25 px-2 text-sm font-extrabold"
+            aria-label={b.zero ? "Change to add 1 to counter" : "Change to set counter to 0"}
+          >
+            {b.zero ? "→ +1" : "→ 0"}
+          </button>
+        </span>
+      );
     } else if (b.k === "while") {
       bg = LOOP_BG;
       label =
@@ -428,8 +453,12 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-lg font-extrabold text-[#1d2a36]">{arena ? "Nano's loadout" : `${bot}'s program`}</h2>
         {!arena && (
-          <span className={`rounded-xl px-2.5 py-1 text-sm font-extrabold ${parOk ? "bg-[#fff1c7] text-[#9a6b00]" : "bg-white text-[#1d2a36]"}`}>
-            {noPar ? `${blocks} blocks` : <>{blocks} blocks · par {level.par} {parOk && "★"}</>}
+          <span
+            className={`rounded-xl px-2.5 py-1 text-sm font-extrabold ${
+              parOk ? "bg-[#fff1c7] text-[#9a6b00]" : level.parRequired && blocks > level.par ? "bg-[#fff0f0] text-[#b04345]" : "bg-white text-[#1d2a36]"
+            }`}
+          >
+            {noPar ? `${blocks} blocks` : <>{blocks} blocks · {level.parRequired ? "🎒 holds" : "par"} {level.par} {parOk && "★"}</>}
           </span>
         )}
       </div>

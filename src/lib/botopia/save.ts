@@ -506,7 +506,7 @@ export function completeLevel(s: BotopiaSave, n: number, bonus: boolean, quizRig
   rec.parStar ||= bonus;
   rec.quizStar ||= quizRight;
   rec.stars = 1 + (rec.parStar ? 1 : 0) + (rec.quizStar ? 1 : 0);
-  const lowerIsBetter = lv?.kind === "code";
+  const lowerIsBetter = lv?.kind === "code" || lv?.kind === "testlab";
   rec.bestBlocks = rec.bestBlocks === null ? score : lowerIsBetter ? Math.min(rec.bestBlocks, score) : Math.max(rec.bestBlocks, score);
   s.levels[n] = rec;
   if (newStars) out.push({ kind: "star", text: `+${newStars} star${newStars > 1 ? "s" : ""}`, amount: newStars });

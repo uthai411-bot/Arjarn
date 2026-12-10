@@ -39,6 +39,7 @@ function blockText(p: Program): string[] {
   const emit = (list: Block[], ind: string) =>
     list.forEach((b) => {
       if (b.k === "act") out.push(ind + CMD_LABEL[b.c]);
+      else if (b.k === "count") out.push(`${ind}🔢 ${b.zero ? "Set counter to 0" : "Add 1 to counter"}`);
       else if (b.k === "call") out.push(`${ind}⭐ Do My Move`);
       else if (b.k === "rep") {
         out.push(`${ind}🔁 Repeat ${b.n} times:`);

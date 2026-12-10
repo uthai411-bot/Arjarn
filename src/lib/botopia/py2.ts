@@ -22,6 +22,7 @@
 
 import { parseLevel, type CodeLevelDef, type Cmd, type MapSpec, type PyData } from "./levels.ts";
 import { Halt, Run, failMessage, noChanges, type SimResult } from "./sim.ts";
+import { oracleExtras } from "./oracle.ts";
 
 // ---------------------------------------------------------------- errors
 
@@ -553,16 +554,25 @@ class Return {
 class Break {}
 class Continue {}
 
+/** A function the level provides (an oracle such as guess(x)). Each call costs `cost` ticks; fn may
+ *  throw an Error whose message the child sees on the calling line. */
+export interface Py2Extra {
+  cost: number;
+  fn: (args: unknown[]) => PyData;
+}
+
 class Interp {
   run: Run;
   prog: Py2Program;
   out: string[] = [];
   depth = 0;
   ban: string[];
-  constructor(run: Run, prog: Py2Program, ban: string[] = []) {
+  extra: Record<string, Py2Extra>;
+  constructor(run: Run, prog: Py2Program, ban: string[] = [], extra: Record<string, Py2Extra> = {}) {
     this.run = run;
     this.prog = prog;
     this.ban = ban;
+    this.extra = extra;
   }
   banned(name: string, line: number) {
     if (this.ban.includes(name)) this.err(line, `${name}( ) is switched off on this level: the mission is to write it yourself!`);
@@ -874,6 +884,16 @@ class Interp {
       return null;
     }
     this.banned(f, line);
+    if (Object.hasOwn(this.extra, f)) {
+      const ext = this.extra[f];
+      r.ticks += ext.cost - 1;
+      r.tick(path); // runs out of time like an endless loop
+      try {
+        return fromData(ext.fn(args));
+      } catch (e) {
+        return this.err(line, (e as Error).message);
+      }
+    }
     switch (f) {
       case "facing":
         none();
@@ -1095,10 +1115,10 @@ export interface Py2Result extends SimResult {
 }
 
 /** Run a World 2 program on one map. `expect` = the lines it must print (if any). */
-export function runPy2(map: MapSpec, prog: Py2Program, opts: { lineOnly?: boolean; buildHeight?: number; ban?: string[] } = {}): Py2Result {
+export function runPy2(map: MapSpec, prog: Py2Program, opts: { lineOnly?: boolean; buildHeight?: number; ban?: string[]; extra?: Record<string, Py2Extra> } = {}): Py2Result {
   const lv = parseLevel({ heights: map.heights, objects: map.objects, lineOnly: opts.lineOnly, buildHeight: opts.buildHeight });
   const run = new Run(lv, noChanges(), { haltOnFlag: false, maxSteps: 600, maxTicks: 20000 });
-  const it = new Interp(run, prog, opts.ban);
+  const it = new Interp(run, prog, opts.ban, opts.extra);
   const done = (r: Omit<Py2Result, "steps" | "output">): Py2Result => ({ ...r, steps: run.steps, output: it.out });
   if (prog.main.length === 0) return done({ win: false, reason: "empty", message: failMessage("empty") });
   it.globals = new Map<string, Val>(Object.entries(map.vars ?? {}).map(([k, v]) => [k, fromData(v)]));
@@ -1139,5 +1159,5 @@ export function py2Maps(lv: CodeLevelDef): MapSpec[] {
 }
 
 export function runPy2All(lv: CodeLevelDef, prog: Py2Program): Py2Result[] {
-  return py2Maps(lv).map((m) => runPy2(m, prog, { lineOnly: lv.lineOnly, buildHeight: lv.buildHeight, ban: lv.py2Ban }));
+  return py2Maps(lv).map((m) => runPy2(m, prog, { lineOnly: lv.lineOnly, buildHeight: lv.buildHeight, ban: lv.py2Ban, extra: oracleExtras(m.oracle ?? lv.oracle) }));
 }

@@ -123,8 +123,8 @@ export default function ParentPage() {
               <p className="font-bold text-navy">{language === "th" ? "🤝 เล่นด้วยกันใน Botopia" : "🤝 Play together in Botopia"}</p>
               <p className="text-xs text-muted">
                 {language === "th"
-                  ? "เด็กๆ ในบ้านเข้าห้องเดียวกันด้วยรหัส 4 หลัก แล้วเล่น Team Island คนละหุ่น ใช้ได้เฉพาะ Wi-Fi บ้าน (คอมเครื่องนี้ต้องเปิดอยู่) คุยกันได้ทั้งพิมพ์แชต ประโยคสำเร็จรูป และสติกเกอร์ เกมจะไม่ยอมส่งเบอร์โทร ที่อยู่ ลิงก์ และคำหยาบ ผู้ปกครองอ่านแชตย้อนหลังได้ด้านล่าง ตั้งค่านี้ใช้กับเครื่องนี้เท่านั้น"
-                  : "Children at home join one room with a 4-digit code and play Team Island, one robot each. Home Wi-Fi only (this computer must be on). They can type chat messages, phrases and stickers; the game blocks phone numbers, addresses, links and rude words, and you can read the chat log below. This setting is for this device."}
+                  ? "เด็กๆ ในบ้านเข้าห้องเดียวกันด้วยรหัส 4 หลัก แล้วเล่น Team Island คนละหุ่น ถ้าเล่นผ่านคอมที่บ้าน ต้องต่อ Wi-Fi บ้านและเปิดคอมไว้ ถ้าเล่นผ่านเว็บ Cloudflare เล่นได้ทุกที่ คุยกันได้ทั้งพิมพ์แชต ประโยคสำเร็จรูป และสติกเกอร์ เกมจะไม่ยอมส่งเบอร์โทร ที่อยู่ ลิงก์ และคำหยาบ ผู้ปกครองอ่านแชตย้อนหลังได้ด้านล่าง ตั้งค่านี้ใช้กับเครื่องนี้เท่านั้น"
+                  : "Children at home join one room with a 4-digit code and play Team Island, one robot each. On the home computer this needs the home Wi-Fi with the computer on; on the Cloudflare site it works anywhere. They can type chat messages, phrases and stickers; the game blocks phone numbers, addresses, links and rude words, and you can read the chat log below. This setting is for this device."}
               </p>
             </div>
             <button

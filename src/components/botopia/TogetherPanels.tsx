@@ -94,7 +94,7 @@ export function TeamPanel({ save, onPlay }: { save: BotopiaSave; onPlay: (id: nu
               <button type="button" onClick={() => setJoining(true)} className="min-h-12 rounded-xl bg-white px-4 font-extrabold text-[#2f6fe0] shadow">
                 🔢 Join with a code
               </button>
-              <p className="text-xs font-bold text-[#6b7a88] sm:col-span-2">Play together works on your home Wi-Fi. Chat with typed messages, phrases and stickers.</p>
+              <p className="text-xs font-bold text-[#6b7a88] sm:col-span-2">Play together with your family. Chat with typed messages, phrases and stickers.</p>
             </div>
           )}
           {live.error && (

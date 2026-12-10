@@ -146,7 +146,7 @@ async function post(op: ClientOp): Promise<{ ok: boolean; error?: string; room?:
     const r = await fetch("/api/together", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(op) });
     return await r.json();
   } catch {
-    return { ok: false, error: "Can't reach the home computer. Is it on, and are you on the home Wi-Fi?" };
+    return { ok: false, error: "Can't reach the game server. Check the Wi-Fi or internet (at home, the computer must be on)." };
   }
 }
 

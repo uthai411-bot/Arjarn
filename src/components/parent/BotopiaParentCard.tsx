@@ -1,14 +1,17 @@
 "use client";
 
-// Botopia for parents: play time over the last 7 days, skills, levels the child built, and
+// Botopia for parents: play time over the last 7 days, progress per grade (with the start grade and an
+// optional grade limit the parent can set), skills, levels the child built, and
 // conversation starters taken from what the child actually did. Starters are fixed templates
 // (no AI call). The weekly note is an invitation to talk, never an alarm: play time alone says
 // nothing about why a child plays more.
 
 import { useEffect, useState } from "react";
-import { type BotopiaSave, arenaStars, dayKey, peekSave, totalStars } from "@/lib/botopia/save";
+import { type BotopiaSave, arenaStars, dayKey, gradeProgress, peekSave, planOf, setGradePlan, totalStars } from "@/lib/botopia/save";
 import { type SkillId, growth, skillScores } from "@/lib/botopia/skills";
-import { ALL_LEVELS, getLevel } from "@/lib/botopia/world";
+import { ALL_LEVELS, getLevel, gradeName } from "@/lib/botopia/world";
+import { GRADES, type GradeId } from "@/lib/botopia/curriculum";
+import { gradeIdx } from "@/lib/botopia/progress";
 
 const SKILL_TH: Record<SkillId, string> = {
   sequence: "เรียงคำสั่งเป็นลำดับ",
@@ -35,6 +38,22 @@ const SKILL_TH: Record<SkillId, string> = {
   compilers: "ภาษาโปรแกรมและคอมไพเลอร์",
   mleng: "วิศวกรรมการเรียนรู้ของเครื่อง (ML)",
   softeng: "วิศวกรรมซอฟต์แวร์: ทดสอบ ดีบัก ออกแบบ",
+  reading: "อ่านโค้ด ทำนายผล และทดสอบโปรแกรม",
+  bits: "เลขฐานสองและการแทนข้อมูลด้วย 0 กับ 1",
+  networks: "เครือข่ายและอินเทอร์เน็ต",
+  safety: "ความปลอดภัยออนไลน์: รหัสผ่าน ความเป็นส่วนตัว",
+  computers: "การทำงานของคอมพิวเตอร์",
+  data: "ข้อมูล: เก็บ จัดกลุ่ม และตั้งคำถามกับข้อมูล",
+  maths: "คณิตศาสตร์สำหรับการเขียนโปรแกรม",
+  design: "การออกแบบและทำโปรเจกต์ร่วมกับผู้อื่น",
+  society: "เทคโนโลยี AI กับสังคมและจริยธรรม",
+};
+
+/** Thai grade names for the parent: ป.1-ม.6, then university years. */
+const gradeTh = (g: string) => {
+  const n = Number(g.slice(1));
+  if (g.startsWith("Y")) return `มหาวิทยาลัยปี ${n}`;
+  return n <= 6 ? `ป.${n}` : `ม.${n - 6}`;
 };
 
 function starters(s: BotopiaSave, th: boolean): string[] {
@@ -62,7 +81,7 @@ function starters(s: BotopiaSave, th: boolean): string[] {
       th ? "ถามว่าใน Arena ลูกเลือก Power Chip ตัวไหน และทำไมตัวที่ดูเก่งที่สุดถึงไม่ได้เหมาะเสมอไป" : "Ask which Power Chip they picked in an Arena, and why the strongest-looking chip is not always best.",
     );
   const best = skillScores(s.levels)
-    .filter((k) => k.pct > 0 && k.skill.id !== "efficiency")
+    .filter((k) => k.pct > 0 && !k.skill.soon && k.skill.id !== "efficiency")
     .sort((a, b) => b.pct - a.pct)[0];
   if (best)
     out.push(
@@ -98,6 +117,12 @@ export default function BotopiaParentCard({ profileId, name, language }: { profi
   const top = Math.max(20, ...days.map(mins));
   const more = lastWeek > 0 && week > lastWeek * 1.5 && week >= 60;
   const done = ALL_LEVELS.filter((l) => save.levels[l.n]?.done).length;
+  const plan = planOf(save);
+  const setPlan = (start: GradeId, max: GradeId | null) => {
+    const s = setGradePlan(profileId, start, max);
+    if (s) setSave(s);
+  };
+  const gName = (g: string) => (th ? `${gradeTh(g)} (${g})` : gradeName(g));
   const arenas = Object.values(save.arena ?? {}).filter((a) => a.done).length;
   const weekday = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(th ? "th-TH" : "en-GB", { weekday: "short" });
 
@@ -140,9 +165,77 @@ export default function BotopiaParentCard({ profileId, name, language }: { profi
         </p>
       )}
 
+      <p className="mt-4 text-sm font-bold text-navy">{th ? "ความคืบหน้าแต่ละชั้น" : "Progress by grade"}</p>
+      <p className="text-xs text-muted">
+        {th
+          ? "ตัวเลขคือจำนวนเกาะที่ผ่านด่านบอสแล้ว เกาะที่ยังสร้างไม่เสร็จจะแสดงเป็น 'เร็ว ๆ นี้'"
+          : "Islands whose boss is beaten. Islands still being built show as coming soon."}
+      </p>
+      <ul className="mt-1 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+        {gradeProgress(save).map(({ grade, ready, cleared, total }) => (
+          <li key={grade.id} className={`rounded-xl p-2 text-xs ${grade.id === plan.startGrade ? "bg-purple/15 ring-2 ring-purple" : "bg-soft"}`}>
+            <div className="flex justify-between font-bold text-navy">
+              <span>{gName(grade.id)}</span>
+              <span>
+                {cleared}/{total}
+              </span>
+            </div>
+            <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white">
+              <div className="h-full rounded-full bg-purple" style={{ width: `${(cleared / total) * 100}%` }} />
+            </div>
+            {ready < total && <p className="mt-0.5 text-[10px] text-muted">{th ? `เร็ว ๆ นี้ ${total - ready} เกาะ` : `${total - ready} coming soon`}</p>}
+          </li>
+        ))}
+      </ul>
+
+      <div className="mt-3 grid gap-3 rounded-2xl bg-soft p-3 sm:grid-cols-2">
+        <label className="text-sm font-bold text-navy">
+          {th ? "ชั้นเริ่มต้น" : "Start grade"}
+          <select
+            value={plan.startGrade}
+            onChange={(e) => {
+              const start = e.target.value as GradeId;
+              setPlan(start, plan.maxGrade && gradeIdx(plan.maxGrade) < gradeIdx(start) ? start : plan.maxGrade);
+            }}
+            className="mt-1 block min-h-11 w-full rounded-xl border border-black/10 bg-white px-2 text-sm"
+          >
+            {GRADES.map((g) => (
+              <option key={g.id} value={g.id}>
+                {gName(g.id)} · {th ? "อายุ" : "age"} {g.age}
+              </option>
+            ))}
+          </select>
+          <span className="mt-1 block text-xs font-normal text-muted">
+            {th
+              ? "เกาะของชั้นก่อนหน้าจะเป็นทางเลือกเสริม (Side trail) เล่นทบทวนได้ ไม่บังคับ ความคืบหน้าเดิมไม่หาย"
+              : "Islands of earlier grades become optional Side trails for review. No progress is ever lost."}
+          </span>
+        </label>
+        <label className="text-sm font-bold text-navy">
+          {th ? "จำกัดชั้นสูงสุด (ไม่บังคับ)" : "Grade limit (optional)"}
+          <select
+            value={plan.maxGrade ?? ""}
+            onChange={(e) => setPlan(plan.startGrade, (e.target.value || null) as GradeId | null)}
+            className="mt-1 block min-h-11 w-full rounded-xl border border-black/10 bg-white px-2 text-sm"
+          >
+            <option value="">{th ? "ไม่จำกัด" : "No limit"}</option>
+            {GRADES.filter((g) => gradeIdx(g.id) >= gradeIdx(plan.startGrade)).map((g) => (
+              <option key={g.id} value={g.id}>
+                {th ? `ถึง ${gName(g.id)}` : `Up to ${gName(g.id)}`}
+              </option>
+            ))}
+          </select>
+          <span className="mt-1 block text-xs font-normal text-muted">
+            {th
+              ? "เกาะใหม่ที่สูงกว่าชั้นนี้จะยังไม่เปิด (เกาะที่เล่นไปแล้วยังเล่นได้ตามเดิม)"
+              : "New islands above this grade stay closed (islands already started stay open)."}
+          </span>
+        </label>
+      </div>
+
       <p className="mt-4 text-sm font-bold text-navy">{th ? "ทักษะ" : "Skills"}</p>
       <ul className="mt-1 grid gap-1.5 sm:grid-cols-2">
-        {skillScores(save.levels).map(({ skill, pct }) => (
+        {skillScores(save.levels).filter((k) => !k.skill.soon).map(({ skill, pct }) => (
           <li key={skill.id} className="text-xs text-navy">
             <div className="flex justify-between">
               <span>

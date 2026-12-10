@@ -22,6 +22,9 @@ export interface HubPortal {
   open: boolean;
   /** the island has no levels yet */
   soon: boolean;
+  /** sign text (default "N · name") and station id (default "portal-N"): Grade Gates set both */
+  label?: string;
+  station?: string;
 }
 
 export interface EngineEvents {
@@ -644,7 +647,7 @@ export class BotopiaEngine {
     this.avatar.root.traverse((o) => (o.castShadow = true));
   }
 
-  /** Hub plaza: one portal per island, workshop, trophies, daily-quest Nano, Sky Run. */
+  /** Hub plaza: island portals and Grade Gates, workshop, trophies, daily-quest Nano, Sky Run. */
   loadHub(look: Look, portals: HubPortal[], parts = 0) {
     this.resetScene();
     this.applyTheme("meadow", false);
@@ -652,8 +655,8 @@ export class BotopiaEngine {
     this.setLook(look);
     const C = 17,
       R = 16.5;
-    // the round plaza, a paved west wing for the World 4 portals, and the University wing in the east
-    // (Worlds 5-8) joined to the plaza by a walkway
+    // the round plaza, a paved west wing for the Grade 11-12 portals, and the Grade Gates wing in the east
+    // (one gate per grade, G1 to University Year 4) joined to the plaza by a walkway
     const wing = (x: number, z: number) =>
       (x >= -12 && x <= 0 && z >= 8 && z <= 24) || (x >= 36 && x <= 53 && z >= 0 && z <= 24) || (x >= 32 && x < 36 && z >= 11 && z <= 13);
     for (let x = -14; x < 56; x++)
@@ -667,29 +670,29 @@ export class BotopiaEngine {
           this.vox.set(x, 0, z, d < 3 ? "gold" : Math.floor(d / 3) % 2 ? "tile2" : "tile");
         } else this.vox.set(x, -1, z, "sand");
       }
-    // University wing: one row of 4 portals per world (rows at z 3, 9, 15, 21), islands left to right
+    // Grade Gates wing: rows of 4 gates (rows at z 3, 9, 15, 21), grades left to right
     const UNI_X = [39, 43, 47, 51];
     const UNI_Z = [3, 9, 15, 21];
     for (const [text, x, y, z] of [
-      ["World 2 · Python", 17, 8.2, 13.5],
-      ["World 3 · Algorithms", 17, 8.2, 20.5],
-      ["World 4 · AI & Data", -6, 7.6, 9],
-      ["World 5 · Year 1", 45.5, 7.6, UNI_Z[0] + 0.5],
-      ["World 6 · Year 2", 45.5, 7.6, UNI_Z[1] + 0.5],
-      ["World 7 · Year 3", 45.5, 7.6, UNI_Z[2] + 0.5],
-      ["World 8 · Year 4", 45.5, 7.6, UNI_Z[3] + 0.5],
+      ["Grades 7-8 · Python", 17, 8.2, 13.5],
+      ["Grades 9-10 · Algorithms", 17, 8.2, 20.5],
+      ["Grades 11-12 · AI & Data", -6, 7.6, 9],
+      ["Grades 1-4 · Little & Big Bots", 45.5, 7.6, UNI_Z[0] + 0.5],
+      ["Grades 5-8 · Big Bots & Python", 45.5, 7.6, UNI_Z[1] + 0.5],
+      ["Grades 9-12 · Python & Code Craft", 45.5, 7.6, UNI_Z[2] + 0.5],
+      ["🎓 University Years 1-4", 45.5, 7.6, UNI_Z[3] + 0.5],
     ] as const) {
       const l = makeLabel(text, "#1d3557");
       l.scale.set(4.6, 1.15, 1);
       l.position.set(x, y, z);
       this.dyn.add(l);
     }
-    const uni = makeLabel("🎓 University", "#3a0ca3");
+    const uni = makeLabel("🚪 Grade Gates", "#3a0ca3");
     uni.scale.set(3.6, 0.9, 1);
     uni.position.set(33, 3.4, 12.5);
     this.dyn.add(uni);
-    // portal spots: World 1 curves along the top, World 2 and World 3 stand in rows two on each side of
-    // the statue, World 4 is in the west wing, Worlds 5-8 in the University wing
+    // portal spots: Grade 4-6 islands curve along the top, Grades 7-8 and 9-10 stand in rows two on each
+    // side of the statue, Grades 11-12 are in the west wing, the 16 Grade Gates in the east wing
     const spot = (i: number): [number, number] =>
       i < 8
         ? [3 + i * 4, 5 + Math.round(((i - 3.5) / 3.5) ** 2 * 5)]
@@ -709,7 +712,7 @@ export class BotopiaEngine {
     // the Plaza has room for 36 portals
     for (let i = 0; i < Math.min(portals.length, 36); i++) {
       const [x, z] = spot(i);
-      const { name, color, open, soon } = portals[i];
+      const { name, color, open, soon, label: sign, station } = portals[i];
       const mat: BT = open ? "metal" : "stone";
       for (let y = 1; y <= 3; y++) {
         this.vox.set(x - 1, y, z, mat);
@@ -727,7 +730,7 @@ export class BotopiaEngine {
       plane.userData.pulse = open;
       this.dyn.add(plane);
       this.spin.push(plane);
-      const label = makeLabel(`${i + 1} · ${name}`, open ? "#ff8a1f" : "rgba(30,45,60,.82)");
+      const label = makeLabel(sign ?? `${i + 1} · ${name}`, open ? "#ff8a1f" : "rgba(30,45,60,.82)");
       label.position.set(x + 0.5, 5.6, z + 0.5);
       this.dyn.add(label);
       if (!open) {
@@ -736,7 +739,7 @@ export class BotopiaEngine {
         lock.position.set(x + 0.5, 2.5, z + 0.9);
         this.dyn.add(lock);
       }
-      this.stations.push({ id: `portal-${i + 1}`, p: new THREE.Vector3(x + 0.5, 1, z + 1.6), r: 1.7 });
+      this.stations.push({ id: station ?? `portal-${i + 1}`, p: new THREE.Vector3(x + 0.5, 1, z + 1.6), r: 1.7 });
     }
     // workshop booth
     for (let x = 3; x <= 7; x++)

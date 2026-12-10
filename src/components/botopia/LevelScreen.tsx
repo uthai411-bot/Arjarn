@@ -16,7 +16,7 @@ import { type BotLevel, type CodeLevel, type Dir, type ParsedLevel, parseLevel }
 import { type Program, countBlocks } from "@/lib/botopia/program";
 import { type Py2Program, py2Maps, runPy2All } from "@/lib/botopia/py2";
 import { type SimStep, levelMaps, runAll } from "@/lib/botopia/sim";
-import { type Reward, collectLostGear, completeLevel, islandsCleared, levelOpen } from "@/lib/botopia/save";
+import { type Reward, collectLostGear, completeLevel, islandsCleared, levelOpen, nextAfterLevel } from "@/lib/botopia/save";
 import { getLevel, islandOf } from "@/lib/botopia/world";
 
 type Flow = null | "card" | "quiz" | "stars";
@@ -353,9 +353,9 @@ export default function LevelScreen({ n }: { n: number }) {
       <div className="fixed inset-0 flex items-center justify-center bg-[#8fd3ff] p-4" lang="en">
         <div className="max-w-sm rounded-3xl bg-white p-6 text-center shadow-xl">
           <h1 className="text-2xl font-extrabold text-[#1d2a36]">Locked</h1>
-          <p className="mt-2 font-bold text-[#6b7a88]">Finish the level before this one to open it.</p>
-          <Link href="/botopia" className="mt-4 inline-block rounded-2xl bg-[#ff8a1f] px-5 py-3 font-extrabold text-white">
-            Back to the plaza
+          <p className="mt-2 font-bold text-[#6b7a88]">Not open yet. The Grade Map shows the way there!</p>
+          <Link href={`/botopia/map?grade=${island.gradeId}&island=${island.id}`} className="mt-4 inline-block rounded-2xl bg-[#ff8a1f] px-5 py-3 font-extrabold text-white">
+            See the Grade Map
           </Link>
         </div>
       </div>
@@ -589,15 +589,26 @@ export default function LevelScreen({ n }: { n: number }) {
           {code && !py2 && wonProg && <SaveBlocksRow prog={wonProg} save={save} update={update} onReward={(r) => setRewards((x) => [...x, ...r])} />}
           <StopHere save={save} onStop={() => setRecap(true)} />
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
-            {boss || !getLevel(n + 1) ? (
-              <Link href="/botopia" className={nextClass(playedEnough(save))}>
-                {getLevel(n + 1) ? "Next island →" : "Back to the plaza"}
-              </Link>
-            ) : (
-              <button type="button" onClick={() => router.push(`/botopia/level/${n + 1}`)} className={nextClass(playedEnough(save))}>
-                Next level →
-              </button>
-            )}
+            {(() => {
+              // the next level in play order; after a boss, the next island opens on the Grade Map
+              const next = save ? nextAfterLevel(save, n) : null;
+              if (!next)
+                return (
+                  <Link href="/botopia" className={nextClass(playedEnough(save))}>
+                    Back to the plaza
+                  </Link>
+                );
+              const isl = islandOf(next.level.n);
+              return next.newIsland ? (
+                <Link href={`/botopia/map?grade=${isl.gradeId}&island=${isl.id}`} className={nextClass(playedEnough(save))}>
+                  Next island: {isl.name} →
+                </Link>
+              ) : (
+                <button type="button" onClick={() => router.push(`/botopia/level/${next.level.n}`)} className={nextClass(playedEnough(save))}>
+                  Next level →
+                </button>
+              );
+            })()}
             <button type="button" onClick={replay} className="rounded-2xl bg-white py-3 text-lg font-extrabold text-[#1d2a36] shadow ring-2 ring-[#e3e9ef]">
               Improve my score
             </button>

@@ -6,7 +6,8 @@ import { useEffect, useRef, useState } from "react";
 import { BotopiaEngine } from "./engine";
 import { BreakReminder, Hud, Modal, RewardToasts, StarRow, TouchControls, useBotopiaSave, usePlayClock, useSoundScene } from "./ui";
 import { sfx } from "@/lib/botopia/sound";
-import { ISLANDS, LOST_LEVELS, islandReady } from "@/lib/botopia/world";
+import { ISLANDS, LOST_LEVELS, gradeName, islandReady } from "@/lib/botopia/world";
+import { BANDS, GRADES } from "@/lib/botopia/curriculum";
 import { ARENAS, rivalEnergy } from "@/lib/botopia/arena";
 import { CHIPS, type Chip } from "@/lib/botopia/chips";
 import { ChipCard } from "./Chips";
@@ -28,10 +29,13 @@ import {
   arenaOpen,
   arenaStars,
   chipUnlocked,
+  continueLevel,
   islandOpen,
   islandStars,
   islandsCleared,
+  isSideTrail,
   levelOpen,
+  lockedHint,
   nextGoal,
   rankOf,
   todaysQuest,
@@ -44,30 +48,21 @@ const STATION_TEXT: Record<string, string> = {
   daily: "Daily quest",
 };
 
-type Panel = null | "workshop" | "trophies" | "daily" | "help" | "family" | "skills" | "blocks" | "islands" | "team" | { island: number } | { locked: number };
+type Panel = null | "workshop" | "trophies" | "daily" | "help" | "family" | "skills" | "blocks" | "team" | { island: number } | { locked: number };
 
-const WORLD_NAME: Record<number, string> = {
-  1: "World 1 · Blocks to Python",
-  2: "World 2 · Python",
-  3: "World 3 · Algorithms",
-  4: "World 4 · AI & Data",
-  5: "World 5 · University Year 1 · Foundations",
-  6: "World 6 · University Year 2 · Algorithms & Machines",
-  7: "World 7 · University Year 3 · Systems & Theory",
-  8: "World 8 · University Year 4 · Specialisms & Capstone",
-};
 const WORLD_TEXT: Record<number, string> = {
-  2: "World 2: you type real Python with variables, lists and logic.",
-  3: "World 3: real algorithms in Python: functions, recursion, searching, sorting and codes.",
-  4: "World 4: dictionaries, recursion, graphs and real machine learning, like a computer science course.",
-  5: "World 5 is university Year 1: the same logic, objects, data structures and Big-O that computer science students learn first.",
-  6: "World 6 is university Year 2: trees, graphs, clever optimising and how a real computer chip works.",
-  7: "World 7 is university Year 3: operating systems, networks, databases, and what computers can never do.",
-  8: "World 8 is university Year 4: security, compilers, machine learning and your own capstone project. Finish it to become a Bachelor of Botopia!",
+  2: "Grades 7-8: you type real Python with variables, lists and logic.",
+  3: "Grades 9-10: real algorithms in Python: functions, recursion, searching, sorting and codes.",
+  4: "Grades 11-12: dictionaries, recursion, graphs and real machine learning, like a computer science course.",
 };
 
-/** The button text when you stand at a portal. */
-function portalText(save: BotopiaSave, id: number): string {
+/** The Plaza keeps one portal for each of the 20 first islands; the east wing holds one Grade Gate per grade. */
+const PORTAL_ISLANDS = 20;
+
+/** The button text when you stand at a portal or a Grade Gate. */
+function portalText(save: BotopiaSave, station: string): string {
+  if (station.startsWith("grade-")) return `🗺️ ${gradeName(station.slice(6))} map`;
+  const id = Number(station.slice(7));
   const name = ISLANDS[id - 1]?.name;
   if (!islandReady(id)) return `🚧 ${name}: coming soon`;
   return `${islandOpen(save, id) ? "Enter" : "🔒"} ${name}`;
@@ -184,7 +179,18 @@ export default function HubScreen() {
     if (save)
       e.loadHub(
         save.look,
-        ISLANDS.map((i) => ({ name: i.name, color: i.color, open: islandOpen(save, i.id), soon: !islandReady(i.id) })),
+        [
+          ...ISLANDS.slice(0, PORTAL_ISLANDS).map((i) => ({ name: i.name, color: i.color, open: islandOpen(save, i.id), soon: !islandReady(i.id) })),
+          // Grade Gates: walk in to open the Grade Map at that grade
+          ...GRADES.map((g) => ({
+            name: gradeName(g.id),
+            label: `🚪 ${gradeName(g.id)}`,
+            station: `grade-${g.id}`,
+            color: BANDS.find((b) => b.grades.includes(g.id))?.color ?? "#3a0ca3",
+            open: g.islands.some((id) => islandOpen(save, id)),
+            soon: !g.islands.some(islandReady),
+          })),
+        ],
         islandsCleared(save),
       );
     engRef.current = e;
@@ -230,8 +236,10 @@ export default function HubScreen() {
     if (id.startsWith("portal-")) {
       const i = Number(id.slice(7));
       setPanel(save && islandOpen(save, i) ? { island: i } : { locked: i });
-    }
-    else setPanel(id as Panel);
+    } else if (id.startsWith("grade-")) {
+      sfx("portal");
+      router.push(`/botopia/map?grade=${id.slice(6)}`);
+    } else setPanel(id as Panel);
   };
   useEffect(() => {
     const f = (e: KeyboardEvent) => {
@@ -250,7 +258,24 @@ export default function HubScreen() {
       {save && (
         <>
           <Hud save={save}>
-            <div className="pointer-events-auto order-last flex w-full justify-center sm:order-none sm:w-auto">
+            <div className="pointer-events-auto order-last flex w-full flex-wrap items-center justify-center gap-2 sm:order-none sm:w-auto">
+              {(() => {
+                const next = continueLevel(save);
+                return (
+                  next && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        sfx("portal");
+                        router.push(`/botopia/level/${next.n}`);
+                      }}
+                      className="min-h-12 rounded-2xl bg-[#43c463] px-5 text-lg font-extrabold text-white shadow-[0_4px_0_#2c8c45] active:translate-y-0.5"
+                    >
+                      ▶ Continue
+                    </button>
+                  )
+                );
+              })()}
               <div className="rounded-2xl bg-[#1d2a36]/80 px-4 py-2 text-sm font-extrabold text-white shadow-lg">{nextGoal(save)}</div>
             </div>
           </Hud>
@@ -278,9 +303,9 @@ export default function HubScreen() {
             <button type="button" onClick={() => setPanel("skills")} className="rounded-2xl bg-white/92 flex min-h-11 items-center px-4 text-sm font-extrabold text-[#1d2a36] shadow-lg">
               📈 Skills
             </button>
-            <button type="button" onClick={() => setPanel("islands")} className="rounded-2xl bg-white/92 flex min-h-11 items-center px-4 text-sm font-extrabold text-[#1d2a36] shadow-lg">
-              🗺️ Islands
-            </button>
+            <Link href="/botopia/map" className="rounded-2xl bg-white/92 flex min-h-11 items-center px-4 text-sm font-extrabold text-[#1d2a36] shadow-lg">
+              🗺️ Grade Map
+            </Link>
           </div>
           {sky.t !== null && (
             <div className="absolute left-1/2 top-24 z-30 -translate-x-1/2 rounded-2xl bg-[#7c4dff] px-5 py-2 text-3xl font-extrabold tabular-nums text-white shadow-xl">
@@ -302,7 +327,7 @@ export default function HubScreen() {
                 onClick={() => open(near)}
                 className="botopia-pop rounded-2xl bg-[#ff8a1f] px-6 py-4 text-xl font-extrabold text-white shadow-2xl ring-4 ring-white active:scale-95"
               >
-                {STATION_TEXT[near] ?? portalText(save, Number(near.slice(7)))}
+                {STATION_TEXT[near] ?? portalText(save, near)}
                 <span className="ml-2 hidden rounded-lg bg-white/25 px-2 py-0.5 text-sm sm:inline">E</span>
               </button>
             </div>
@@ -339,7 +364,7 @@ export default function HubScreen() {
           {firstVisit && panel === null && !near && !room && (
             <div className="absolute inset-x-0 bottom-20 z-20 flex justify-center px-3 pointer-coarse:bottom-auto pointer-coarse:top-40">
               <div className="max-w-xs rounded-2xl bg-white/95 px-3 py-2 text-center text-sm font-bold text-[#1d2a36] shadow-xl">
-                Welcome to Botopia! Walk to the <span className="text-[#2cc767]">glowing green portal</span> to start your first mission.
+                Welcome to Botopia! Tap <span className="text-[#2cc767]">▶ Continue</span> to start your first mission, or walk to a glowing portal.
                 <div className="mt-1 text-xs text-[#6b7a88]">Move: WASD / arrows or the joystick · Jump: Space · Look around: drag</div>
               </div>
             </div>
@@ -351,7 +376,8 @@ export default function HubScreen() {
               <Modal label={`${isl.name} levels`} onClose={() => setPanel(null)} wide>
                 <div className="flex flex-wrap items-baseline justify-between gap-2 pr-12">
                   <h2 className="text-2xl font-extrabold text-[#1d2a36]">
-                    Island {isl.id} · {isl.name}
+                    {isl.name} <span className="text-base text-[#6b7a88]">· {gradeName(isl.gradeId)}</span>
+                    {isSideTrail(save, isl.id) && <span className="ml-2 rounded-lg bg-[#fff1c9] px-2 py-0.5 align-middle text-xs font-extrabold text-[#8a6100]">Side trail</span>}
                   </h2>
                   <span className="rounded-xl px-2.5 py-1 text-sm font-extrabold text-white" style={{ background: isl.color }}>
                     ★ {islandStars(save, isl.id)}/15
@@ -442,70 +468,31 @@ export default function HubScreen() {
                   Stars: finish the level · reach the bonus goal · answer Nano&apos;s AI card.{" "}
                   {isl.world === 1
                     ? `Beat the boss to give Nano a new part: ${isl.part}, open the Arena and unlock new Power Chips!`
-                    : `${WORLD_TEXT[isl.world]} Beat the boss to earn the ${isl.badge.name} badge${islandReady(isl.id + 1) ? " and open the next island" : ""}!`}
+                    : `${WORLD_TEXT[isl.world] ?? ""} Beat the boss to earn the ${isl.badge.name} badge and open the next island!`}
                 </p>
               </Modal>
             );
           })()}
-
-          {panel === "islands" && (
-            <Modal label="All islands" onClose={() => setPanel(null)} wide>
-              <h2 className="pr-12 text-2xl font-extrabold text-[#1d2a36]">🗺️ Islands</h2>
-              <p className="text-sm font-bold text-[#6b7a88]">Tap an island to see its levels. You can also walk to its portal in the plaza.</p>
-              {[1, 2, 3, 4, 5, 6, 7, 8].map((w) => {
-                const list = ISLANDS.filter((i) => i.world === w);
-                if (!list.length) return null;
-                return (
-                  <section key={w} className="mt-4">
-                    <h3 className="text-sm font-extrabold uppercase text-[#7c4dff]">{WORLD_NAME[w]}</h3>
-                    <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                      {list.map((isl) => {
-                        const ok = islandOpen(save, isl.id);
-                        const soon = !islandReady(isl.id);
-                        return (
-                          <button
-                            key={isl.id}
-                            type="button"
-                            onClick={() => setPanel(ok ? { island: isl.id } : { locked: isl.id })}
-                            className={`flex min-h-12 items-center gap-3 rounded-2xl border-2 p-2 text-left ${ok ? "border-transparent bg-[#f4f6f8] hover:-translate-y-0.5" : `border-dashed border-[#d5dde5] ${soon ? "opacity-50" : "opacity-70"}`}`}
-                          >
-                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl font-extrabold text-white" style={{ background: ok ? isl.color : soon ? "#c9d3dc" : "#9aa7b6" }}>
-                              {ok ? isl.id : soon ? "🚧" : "🔒"}
-                            </span>
-                            <span className="min-w-0 flex-1">
-                              <span className="block truncate font-extrabold text-[#1d2a36]">{isl.name}</span>
-                              <span className="block text-xs font-bold text-[#6b7a88]">
-                                {isl.grade} · {soon ? "Coming soon" : `★ ${islandStars(save, isl.id)}/15`}
-                              </span>
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </section>
-                );
-              })}
-            </Modal>
-          )}
 
           {typeof panel === "object" && panel !== null && "locked" in panel && (() => {
             const soon = !islandReady(panel.locked);
             return (
               <Modal label={soon ? "Coming soon" : "Locked island"} onClose={() => setPanel(null)}>
                 <h2 className="text-2xl font-extrabold text-[#1d2a36]">
-                  Island {panel.locked} · {ISLANDS[panel.locked - 1]?.name}
+                  {ISLANDS[panel.locked - 1]?.name}
                 </h2>
                 <p className="mt-1 text-sm font-extrabold text-[#7c4dff]">
-                  {ISLANDS[panel.locked - 1]?.grade} · {soon ? "coming soon" : "locked"}
+                  {gradeName(ISLANDS[panel.locked - 1]?.gradeId ?? "G4")} · {soon ? "coming soon" : "locked"}
                 </p>
                 <p className="mt-3 text-[#1d2a36]">
                   {ISLANDS[panel.locked - 1]?.cs}. {ISLANDS[panel.locked - 1]?.ai}.
                 </p>
                 <p className="mt-3 text-sm font-bold text-[#6b7a88]">
-                  {soon
-                    ? "Our builders are still making this island's levels. Its portal will open here as soon as it is ready."
-                    : `To open it: beat the boss of ${ISLANDS[panel.locked - 2]?.name}.`}
+                  {lockedHint(save, panel.locked)}
                 </p>
+                <Link href={`/botopia/map?grade=${ISLANDS[panel.locked - 1]?.gradeId ?? ""}`} className="mt-3 flex min-h-11 items-center justify-center rounded-2xl bg-[#7c4dff] px-4 font-extrabold text-white">
+                  🗺️ See the Grade Map
+                </Link>
               </Modal>
             );
           })()}
@@ -572,10 +559,9 @@ export default function HubScreen() {
                 <li>Look around: drag the screen. Zoom: mouse wheel</li>
                 <li>Use things: walk up to them and press E or tap the orange button</li>
                 <li>In a level: build Nano&apos;s program with blocks (or Python on Smart City), then press Run</li>
-                <li>World 2 (the row in front of the statue): after Smart City, type real Python with variables, lists, logic and even a learning neuron</li>
-                <li>World 3 (the row next to where you start) and World 4 (the west wing): algorithms, recursion, dictionaries, graphs and machine learning, up to high-school computer science</li>
-                <li>Worlds 5-8 (the 🎓 University wing in the east, over the walkway): university computer science, one world for each year. Islands marked &quot;Coming soon&quot; are still being built</li>
-                <li>🗺️ Islands: see every island and jump straight to its levels</li>
+                <li>The first portals are the 20 classic islands, from Grade 4 blocks up to Grade 12 AI (Python from Grade 7)</li>
+                <li>🚪 Grade Gates (the east wing, over the walkway): one gate for every grade, from Grade 1 to University Year 4. Walk in to see that grade on the Grade Map</li>
+                <li>🗺️ Grade Map: every grade and island in order. ▶ Continue always takes you to your next level. Side trails are optional islands for review. Islands marked &quot;Coming soon&quot; are still being built</li>
                 <li>AI labs: teach Nano with data, examples, rewards or keywords, then test it</li>
                 <li>Tap glowing ore to mine it, and tap glowing spots to build</li>
                 <li>Arenas: beat an island boss to open its Arena. Equip Power Chips (ready-made command blocks) and beat the rival robot</li>

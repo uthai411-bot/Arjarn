@@ -13,7 +13,7 @@ import { type Program, getBlock, toPython } from "@/lib/botopia/program";
 import { type SimResult, levelMaps, runAll, runProgram } from "@/lib/botopia/sim";
 import { CHIPS, chipById, energyOf, parseWithChips, withChips } from "@/lib/botopia/chips";
 import { ARENAS, arenaLevel, getArena, mysteryMap, rivalEnergy } from "@/lib/botopia/arena";
-import { type Reward, arenaOpen, beatFamily, completeArena, islandsCleared } from "@/lib/botopia/save";
+import { type Reward, arenaIslandsCleared, arenaOpen, beatFamily, completeArena, islandsCleared } from "@/lib/botopia/save";
 import { arenaChallengers, family } from "@/lib/botopia/family";
 import { ISLANDS } from "@/lib/botopia/world";
 
@@ -220,7 +220,7 @@ export default function ArenaScreen({ id }: { id: number }) {
     );
 
   const rec = save?.arena?.[id];
-  const lockedChips = save ? CHIPS.filter((c) => c.unlock > islandsCleared(save) && c.unlock <= 8).length : 0;
+  const lockedChips = save ? CHIPS.filter((c) => c.unlock > arenaIslandsCleared(save) && c.unlock <= 8).length : 0;
   const next = ARENAS.find((a) => a.id === id + 1);
 
   return (

@@ -3,7 +3,7 @@
 //       npm run verify:botopia -- 3        (only island 3)
 //
 // Islands
-//   - an island with no levels yet is "Coming soon" (islands 21-36 start empty): it is skipped with a note
+//   - an island with no levels yet is "Coming soon" (the new curriculum islands 21-178 start empty): it is skipped
 //   - any other island needs exactly 5 levels tagged Tutorial, Practice, Twist, Debug, Boss
 // Every level
 //   - map: rows the same width, exactly one player start, objects on land (build spots on water),
@@ -40,7 +40,16 @@
 //   - the 3D avatar draws every style differently (no silent fallback) and rebuilding a look doesn't
 //     pile up meshes; old saves get the new style fields; the play-together server keeps every
 //     shop look and turns junk into the default
-import { ISLANDS, ALL_LEVELS, READY_COUNT } from "../src/lib/botopia/world.ts";
+import { ISLANDS, ALL_LEVELS, READY_COUNT, PLAY_ORDER } from "../src/lib/botopia/world.ts";
+import { GRADES, ISLAND_META } from "../src/lib/botopia/curriculum.ts";
+import { computePath, defaultStartGrade, levelOpenIn, nextAfter } from "../src/lib/botopia/progress.ts";
+import { render as renderCurriculum } from "./gen-curriculum.mjs";
+// Curriculum and progression (16 grades, 178 islands)
+//   - curriculum.ts, islands/index.ts and docs/botopia-islands.json match docs/botopia-curriculum.json
+//     (regenerated and compared), every grade's island ids exist, the play order holds every island
+//     exactly once, islands 1-20 keep their names, badges and worlds, island badge ids are unique
+//   - the progression rules on synthetic saves: a fresh child's start, an old save (side trails),
+//     the grade limit, Next / Continue, demo mode
 // Practice Arcade (generated puzzles)
 //   - 150 seeds per topic per tier: every puzzle builds, passes its own generation checks
 //     (checkPractice) and the island-level checks above, and the same seed gives the same puzzle
@@ -318,7 +327,7 @@ for (const isl of ISLANDS) {
     soon.push(isl.id);
     continue;
   }
-  console.log(`Island ${isl.id} · ${isl.name}${isl.levels.length === 5 && isl.id > READY_COUNT ? ` (stays "Coming soon" until island ${READY_COUNT + 1} has its 5 levels)` : ""}`);
+  console.log(`Island ${isl.id} · ${isl.name} (${isl.gradeId})`);
   if (isl.levels.length !== 5) {
     fail({ n: isl.id * 5 - 4, island: isl.id, idx: 0, title: isl.name }, `has ${isl.levels.length} levels, needs 5`);
     continue;
@@ -433,10 +442,11 @@ if (!only) {
   console.log("\nSkills and Creator Mode");
   const tag = { n: 0, island: 0, idx: 0, title: "skills/creator" };
   const before = problems;
-  for (const k of SKILLS) if (!k.levels.length) fail(tag, `skill ${k.id} has no levels`);
+  for (const k of SKILLS) if (k.soon !== !k.levels.length) fail(tag, `skill ${k.id}: "coming soon" must mean it has no levels`);
+  if (new Set(SKILLS.map((k) => k.id)).size !== SKILLS.length) fail(tag, "two skills share an id");
   for (const l of ALL_LEVELS) if (!SKILLS.some((k) => k.id !== "efficiency" && k.levels.includes(l))) fail(tag, `level ${l.n} trains no skill`);
   const all = Object.fromEntries(ALL_LEVELS.map((l) => [l.n, { done: true, parStar: true, first: 9, bestBlocks: 5 }]));
-  if (skillScores(all).some((x) => x.pct !== 100)) fail(tag, "finishing every level should master every skill");
+  if (skillScores(all).some((x) => !x.skill.soon && x.pct !== 100)) fail(tag, "finishing every level should master every skill");
   if (skillScores({}).some((x) => x.pct !== 0)) fail(tag, "a new save should have 0% in every skill");
   if (!growth(all).length) fail(tag, "growth() found nothing");
 
@@ -468,7 +478,7 @@ if (!only) {
   if (runAll(lv, parsePython("for i in range(5):\n    forward()")).some((x) => !x.win)) fail(tag, "custom code level does not run");
   if (/[^ -~]/.test([...NAME_A, ...NAME_B].join(""))) fail(tag, "EP mode: level name words must be English only");
   if (lv.n <= ISLANDS.length * 5) fail(tag, `custom level number ${lv.n} collides with real level numbers`);
-  if (problems === before) console.log(`  ✓ ${SKILLS.length} skills cover all ${ALL_LEVELS.length} levels; Creator Mode maps, checks and palettes work`);
+  if (problems === before) console.log(`  ✓ ${SKILLS.filter((k) => !k.soon).length} skills (+${SKILLS.filter((k) => k.soon).length} coming soon) cover all ${ALL_LEVELS.length} levels; Creator Mode maps, checks and palettes work`);
 }
 
 // ---------------------------------------------------------------- My Blocks (functions with inputs)
@@ -756,6 +766,100 @@ if (!only) {
     problems++;
     console.log(`  ✗ ${t.id}: island ${t.island} is not in World ${t.world}`);
   }
+}
+
+// ---------------------------------------------------------------- curriculum and progression
+if (!only) {
+  console.log("\nCurriculum and progression");
+  const before = problems;
+  const bad = (msg) => {
+    problems++;
+    console.log(`  ✗ ${msg}`);
+  };
+  // the generated files must match the JSON (run npm run gen:curriculum after changing it)
+  for (const [path, text] of Object.entries(renderCurriculum())) {
+    let disk = "";
+    try {
+      disk = readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+    } catch {
+      /* missing: reported below */
+    }
+    if (disk.replace(/\r\n/g, "\n") !== text) bad(`${path} is out of date: run npm run gen:curriculum`);
+  }
+  const ids = GRADES.flatMap((g) => g.islands);
+  for (const id of ids) if (!ISLANDS[id - 1] || ISLANDS[id - 1].gradeId !== GRADES.find((g) => g.islands.includes(id)).id) bad(`grade island ${id} does not exist or has the wrong grade`);
+  if (PLAY_ORDER.length !== ISLANDS.length || new Set(PLAY_ORDER).size !== ISLANDS.length) bad(`play order has ${PLAY_ORDER.length} entries (${new Set(PLAY_ORDER).size} different) for ${ISLANDS.length} islands`);
+  for (const isl of ISLANDS) if (!PLAY_ORDER.includes(isl.id)) bad(`island ${isl.id} is missing from the play order`);
+  ISLANDS.forEach((isl, k) => isl.id !== k + 1 && bad(`ISLANDS[${k}] has id ${isl.id}`));
+  // saves key levels by number and store badge ids: the first 20 islands must never move
+  const FIRST = [
+    ["Sprout Isle", "bridge-builder", 1], ["Loop Mines", "loop-legend", 1], ["Sensor Forest", "path-finder", 1], ["Data Farm", "data-farmer", 1],
+    ["Nano's Training Hall", "ai-teacher", 1], ["Reward Maze", "maze-master", 1], ["Chatty Harbor", "chat-champ", 1], ["Smart City", "city-hero", 1],
+    ["Variable Valley", "variable-voyager", 2], ["Logic Lighthouse", "logic-keeper", 2], ["List Canyon", "list-ranger", 2], ["Neural Peak", "neural-pilot", 2],
+    ["Function Forge", "function-smith", 3], ["Search Sands", "search-scout", 3], ["Sort Station", "sort-master", 3], ["Cipher Citadel", "code-breaker", 3],
+    ["Dictionary Delta", "data-wrangler", 4], ["Recursion Ridge", "recursion-ranger", 4], ["Graph Galaxy", "path-planner", 4], ["AI Summit", "ai-engineer", 4],
+  ];
+  FIRST.forEach(([name, badge, world], k) => {
+    const isl = ISLANDS[k];
+    if (isl.name !== name || isl.badge.id !== badge || isl.world !== world) bad(`island ${k + 1} must stay "${name}" (badge ${badge}, world ${world}), got "${isl.name}" (${isl.badge.id}, world ${isl.world})`);
+    if (isl.levels.length !== 5) bad(`island ${k + 1} ${name} lost its levels`);
+  });
+  const badges = ISLANDS.map((i) => i.badge.id);
+  if (new Set(badges).size !== badges.length) bad("two islands share a badge id");
+  if (badges.includes("first-steps")) bad('island badge "first-steps" clashes with the First Steps badge');
+  if (Object.keys(ISLAND_META).length !== ISLANDS.length) bad("ISLAND_META and the island files disagree");
+
+  // progression rules on synthetic saves
+  const expect = (ok, msg) => ok || bad(`progression: ${msg}`);
+  const done = (...ranges) => Object.fromEntries(ranges.flatMap(([a, b]) => Array.from({ length: b - a + 1 }, (_, k) => [a + k, { done: true }])));
+  const g = (id) => GRADES.find((x) => x.id === id).islands;
+  const all = () => true;
+  const withG1 = (id) => id <= 20 || g("G1").includes(id);
+  const first = (id) => (id - 1) * 5 + 1;
+  // ages
+  const ages = [[3, "G1"], [6, "G1"], [7, "G2"], [9, "G4"], [12, "G7"], [17, "G12"], [18, "Y1"], [30, "Y1"]];
+  for (const [age, want] of ages) expect(defaultStartGrade(false, age) === want, `age ${age} should start at ${want}, got ${defaultStartGrade(false, age)}`);
+  expect(defaultStartGrade(false, null) === "G4", "no age should start at G4");
+  expect(defaultStartGrade(true, 6) === "G4", "a child who already played starts at G4");
+  // a fresh 6-year-old (G1)
+  let p = computePath({}, { startGrade: "G1" }, withG1);
+  const [m1, m2] = g("G1");
+  expect(p.islands[m1].open && !p.islands[m1].side, "fresh G1 child: the first G1 island is open on the main path");
+  expect(!p.islands[m2].open && !p.islands[1].open, "fresh G1 child: the second G1 island and Sprout Isle are locked");
+  expect(p.current === m1, "fresh G1 child: You are here is on the first G1 island");
+  p = computePath(done([first(m1), first(m1) + 4]), { startGrade: "G1" }, withG1);
+  expect(p.islands[m2].open && p.islands[m1].done, "beating the first G1 boss opens the second G1 island");
+  // while Grade 1 is still being built, a G1 child starts on the first ready island after it
+  p = computePath({}, { startGrade: "G1" });
+  expect(p.islands[1].open && PLAY_ORDER.filter((id) => p.islands[id].open).length === 1, "fresh G1 child with no G1 islands ready: only Sprout Isle opens");
+  // an old save (levels 1-5 done): starts at G4, G1-G3 become Side Trails, island 2 is the main path
+  const old = done([1, 5]);
+  p = computePath(old, { startGrade: defaultStartGrade(true, 7) }, all);
+  for (const id of [...g("G1"), ...g("G2"), ...g("G3")]) expect(p.islands[id].open && p.islands[id].side, `old save: island ${id} (G1-G3) is an open side trail`);
+  expect(p.islands[2].open && !p.islands[2].side, "old save: Loop Mines is open on the main path");
+  expect(!p.islands[g("G4")[2]].open, "old save: the island after Loop Mines is still locked");
+  expect(p.current === 2 && p.next?.n === 6, "old save: Continue plays level 6");
+  p = computePath(old, { startGrade: "G4" });
+  expect(p.islands[2].open && !p.islands[3].open, "old save, today's islands: island 2 open, island 3 locked");
+  // islands before the furthest progress are side trails (a new island added behind the child)
+  p = computePath(done([1, 10], [11, 12]), { startGrade: "G4" }, all);
+  const [, , nook, dell] = g("G4");
+  expect(p.islands[nook].side && p.islands[dell].side && p.islands[3].open && !p.islands[3].side, "islands behind the furthest progress are side trails");
+  expect(p.current === 3 && p.next?.n === 13, "side trails never pull Continue back: it plays Sensor Forest level 3");
+  // the grade limit stops new islands, never started ones
+  p = computePath(done([1, 15]), { startGrade: "G4", maxGrade: "G4" });
+  expect(!p.islands[4].open, "grade limit G4: Data Farm (G5) stays closed");
+  expect(computePath(done([1, 15]), { startGrade: "G4" }).islands[4].open, "no limit: Data Farm opens after Sensor Forest");
+  expect(computePath(done([1, 16]), { startGrade: "G4", maxGrade: "G4" }).islands[4].open, "grade limit never closes an island already started");
+  // levels, Next and demo
+  p = computePath(old, { startGrade: "G4" });
+  expect(levelOpenIn(p, old, ISLANDS[1].levels[0]) && !levelOpenIn(p, old, ISLANDS[1].levels[1]), "only the first level of a new island is open");
+  const nx = nextAfter(p, old, ISLANDS[0].levels[4]);
+  expect(nx?.newIsland && nx.level.n === 6, "Next after Sprout Isle's boss goes to Loop Mines level 1");
+  expect(nextAfter(p, old, ISLANDS[0].levels[1])?.level.n === 3, "Next after level 2 is level 3");
+  p = computePath({}, { startGrade: "G1", demo: true });
+  expect(ISLANDS.every((i) => p.islands[i.id].open === p.islands[i.id].ready), "demo mode opens every ready island");
+  if (problems === before) console.log(`  ✓ ${GRADES.length} grades, ${ISLANDS.length} islands in play order, generated files up to date, progression rules hold`);
 }
 
 console.log(

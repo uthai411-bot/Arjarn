@@ -6,7 +6,9 @@
 //   - the daily quest is a bonus only: missing a day costs nothing (no streak loss, no FOMO timers)
 //   - there is always a clear next goal on screen
 
-import { ALL_LEVELS, ISLANDS, LOST_LEVELS, READY_COUNT, WORLD1_COUNT, getLevel, islandOf, islandReady } from "./world";
+import { ALL_LEVELS, ISLANDS, LOST_LEVELS, PLAY_ORDER, WORLD1_COUNT, getLevel, gradeName, islandOf, islandReady } from "./world";
+import { BANDS, GRADES, type GradeId } from "./curriculum";
+import { type Path, computePath, defaultStartGrade, gradeIdx, isGradeId, levelOpenIn, nextAfter } from "./progress";
 import { ARENAS } from "./arena";
 import { CHIPS, type Chip } from "./chips";
 import { SKILLS, skillPct } from "./skills";
@@ -14,7 +16,7 @@ import { MAX_MADE } from "./custom";
 import { BLOCK_COLORS, MAX_MY_BLOCKS, type MyBlock, blockLabel, checkBlockName, renameInCode } from "./myblocks";
 import { EXPERT, type PracticeOutcome, type PracticeRecord, type Topic, type TopicId, adaptTier, blankPractice } from "./practice";
 import { getMode, storageKey } from "@/lib/mode";
-import { getActiveProfileId } from "@/lib/storage";
+import { getActiveProfileId, loadProfiles } from "@/lib/storage";
 import { DEFAULT_LOOK, SHOP, SKIN_TONES, cleanLook, itemFor, type Look, type ShopItem, type ShopKind } from "./looks";
 
 export { DEFAULT_LOOK, SHOP, SKIN_TONES, type Look, type ShopItem, type ShopKind };
@@ -99,6 +101,10 @@ export interface BotopiaSave {
   myBlocks?: MyBlock[];
   /** Practice Arcade per topic, and how many wins paid Bits today (missing in older saves) */
   practice?: { topics: Partial<Record<TopicId, PracticeRecord>>; today: { date: string; rewarded: number } };
+  /** curriculum grade the child starts at (older saves get one on load: G4 if they already played) */
+  startGrade?: string;
+  /** parent's grade limit: no new island opens beyond this grade (missing = no limit) */
+  maxGrade?: string;
 }
 
 function today(): string {
@@ -155,8 +161,22 @@ const key = () => keyFor(getActiveProfileId() ?? "guest");
 
 export const activeProfile = () => getActiveProfileId() ?? "guest";
 
-function parseSave(raw: string | null): BotopiaSave {
+/** The child's age from their AJARN profile, if known. */
+function profileAge(profileId: string): number | null {
+  try {
+    return loadProfiles().find((p) => p.id === profileId)?.age ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function parseSave(raw: string | null, profileId: string): BotopiaSave {
   const s = raw ? ({ ...fresh(), ...JSON.parse(raw) } as BotopiaSave) : fresh();
+  // the start grade is chosen once (and kept): a child who already played starts at G4, else by age
+  if (!isGradeId(s.startGrade)) s.startGrade = defaultStartGrade(ALL_LEVELS.some((l) => s.levels[l.n]?.done), profileAge(profileId));
+  if (s.maxGrade !== undefined && !isGradeId(s.maxGrade)) delete s.maxGrade;
+  // skill gear already earned stays owned for good, even when new levels lower a skill's percentage
+  keepSkillGear(s);
   if (s.myBlocks !== undefined)
     s.myBlocks = (Array.isArray(s.myBlocks) ? s.myBlocks : [])
       .filter((b) => b && typeof b.name === "string" && typeof b.code === "string")
@@ -192,7 +212,7 @@ function parseSave(raw: string | null): BotopiaSave {
 export function loadSave(): BotopiaSave {
   if (typeof window === "undefined") return fresh();
   try {
-    return parseSave(window.localStorage.getItem(key()));
+    return parseSave(window.localStorage.getItem(key()), activeProfile());
   } catch {
     return fresh();
   }
@@ -203,7 +223,7 @@ export function peekSave(profileId: string): BotopiaSave | null {
   if (typeof window === "undefined") return null;
   try {
     const raw = window.localStorage.getItem(keyFor(profileId));
-    return raw ? parseSave(raw) : null;
+    return raw ? parseSave(raw, profileId) : null;
   } catch {
     return null;
   }
@@ -225,6 +245,27 @@ export function writeSave(s: BotopiaSave, k: string): boolean {
     /* storage full or blocked: progress stays for this visit only */
   }
   return true;
+}
+
+/**
+ * The parent page (behind the PIN) sets a child's start grade and optional grade limit. Only these two
+ * fields change: everything else in the stored save is written back exactly as it was. Returns the new save.
+ */
+export function setGradePlan(profileId: string, startGrade: GradeId, maxGrade: GradeId | null): BotopiaSave | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const k = keyFor(profileId);
+    const raw = window.localStorage.getItem(k);
+    const stored = raw ? (JSON.parse(raw) as Partial<BotopiaSave>) : parseSave(null, profileId);
+    stored.startGrade = startGrade;
+    if (maxGrade) stored.maxGrade = maxGrade;
+    else delete stored.maxGrade;
+    const text = JSON.stringify(stored);
+    window.localStorage.setItem(k, text);
+    return parseSave(text, profileId);
+  } catch {
+    return null;
+  }
 }
 
 // ---------- ranks
@@ -255,6 +296,22 @@ export const RANKS = [
   { xp: 22300, title: "Lab Lead" },
   { xp: 24800, title: "Professor Bot" },
   { xp: 27400, title: "Botopia Dean" },
+  // the full curriculum (about 890 levels, roughly 130 000 XP): ranks keep coming all the way
+  { xp: 31000, title: "Code Sage" },
+  { xp: 35000, title: "Logic Legend" },
+  { xp: 39500, title: "Bug Whisperer" },
+  { xp: 44500, title: "Data Wizard" },
+  { xp: 50000, title: "Network Navigator" },
+  { xp: 56000, title: "Systems Sage" },
+  { xp: 62500, title: "Algorithm Artisan" },
+  { xp: 69500, title: "Compiler Crafter" },
+  { xp: 77000, title: "Machine Learning Mentor" },
+  { xp: 85000, title: "Distributed Dreamer" },
+  { xp: 93500, title: "Theory Titan" },
+  { xp: 102500, title: "Principal Engineer" },
+  { xp: 112000, title: "Chief Scientist" },
+  { xp: 122000, title: "Botopia Laureate" },
+  { xp: 132500, title: "Botopia Hall of Fame" },
 ];
 
 export function rankOf(xp: number) {
@@ -268,19 +325,28 @@ export function rankOf(xp: number) {
 
 // ---------- badges
 
-/** University world badges: earned by finishing every level of that world. */
-const WORLD_BADGES = [
-  { world: 5, id: "year1-grad", name: "Year 1 Graduate", color: "#4cc9f0" },
-  { world: 6, id: "year2-grad", name: "Year 2 Graduate", color: "#6a4c93" },
-  { world: 7, id: "year3-grad", name: "Year 3 Graduate", color: "#9d4edd" },
-  { world: 8, id: "year4-grad", name: "Year 4 Graduate", color: "#d00000" },
-];
-
-/** Every island of world w exists and can be played (none is "Coming soon"). */
-const worldReady = (w: number) => {
-  const isl = ISLANDS.filter((i) => i.world === w);
-  return isl.length > 0 && isl.every((i) => islandReady(i.id));
+/** The original worlds' badges keep their islands (Botopia Master: the 40 levels of islands 1-8). */
+const OLD_WORLDS: Record<string, [number, number]> = {
+  "botopia-legend": [9, 12],
+  "algorithm-ace": [13, 16],
+  "grand-master": [17, 20],
 };
+
+const isUni = (g: GradeId) => g.startsWith("Y");
+/** Grade badges: earned by clearing every island of the grade(s); only possible once all of them are ready. */
+const GRADE_BADGES: Array<{ id: string; name: string; grades: GradeId[]; color: string; what: string }> = [
+  ...GRADES.map((g) => ({
+    id: `${isUni(g.id) ? "year" : "grade"}${g.id.slice(1)}-grad`,
+    name: `${isUni(g.id) ? "Year" : "Grade"} ${g.id.slice(1)} Graduate`,
+    grades: [g.id],
+    color: BANDS.find((b) => b.grades.includes(g.id))?.color ?? "#7c4dff",
+    what: gradeName(g.id),
+  })),
+  { id: "little-bots-grad", name: "Little Bots Graduate", grades: ["G1", "G2", "G3"], color: "#ff8a1f", what: "Little Bots (Grades 1-3)" },
+  { id: "bachelor", name: "Bachelor of Botopia", grades: ["Y1", "Y2", "Y3", "Y4"], color: "#ffb703", what: "all four university years" },
+];
+const gradeIslands = (grades: GradeId[]) => GRADES.filter((g) => grades.includes(g.id)).flatMap((g) => g.islands);
+const gradesReady = (grades: GradeId[]) => gradeIslands(grades).every(islandReady);
 
 export const BADGES: Array<{ id: string; name: string; how: string; color: string }> = [
   { id: "first-steps", name: "First Steps", how: "Finish your first level", color: "#5fc24a" },
@@ -303,8 +369,7 @@ export const BADGES: Array<{ id: string; name: string; how: string; color: strin
   { id: "botopia-legend", name: "Botopia Legend", how: "Finish every level of World 2 (Python islands)", color: "#c13fe0" },
   { id: "algorithm-ace", name: "Algorithm Ace", how: "Finish every level of World 3 (Algorithms)", color: "#e0662b" },
   { id: "grand-master", name: "Botopia Grand Master", how: "Finish every level of World 4 (AI & Data)", color: "#d6336c" },
-  ...WORLD_BADGES.map((b) => ({ id: b.id, name: b.name, how: `Finish every level of World ${b.world} (University Year ${b.world - 4})${worldReady(b.world) ? "" : " (coming soon)"}`, color: b.color })),
-  { id: "bachelor", name: "Bachelor of Botopia", how: `Finish every level on all ${ISLANDS.length} islands${READY_COUNT < ISLANDS.length ? " (coming soon)" : ""}`, color: "#ffb703" },
+  ...GRADE_BADGES.map((b) => ({ id: b.id, name: b.name, how: `Clear every island of ${b.what}${gradesReady(b.grades) ? "" : " (coming soon)"}`, color: b.color })),
   { id: "sky-runner", name: "Sky Runner", how: "Finish the Sky Run", color: "#7c4dff" },
   { id: "speedster", name: "Speedster", how: "Finish the Sky Run in under 40 seconds", color: "#ff5ca8" },
   { id: "stylish", name: "Stylish", how: "Buy something in the Avatar Studio", color: "#ff8a1f" },
@@ -345,10 +410,22 @@ export function itemLock(s: BotopiaSave, item: ShopItem, team = 0): string | nul
   if (item.badge) return s.badges.includes(item.badge) ? null : `🏅 ${BADGES.find((b) => b.id === item.badge)?.name ?? "Badge"}`;
   if (item.skill) {
     const sk = SKILLS.find((k) => k.id === item.skill!.id)!;
+    if (s.owned.includes(item.id)) return null;
+    if (sk.soon) return `${sk.icon} ${sk.name} (coming soon)`;
     return skillPct(s.levels, item.skill.id) >= item.skill.pct ? null : `${sk.icon} ${sk.name} ${item.skill.pct}%`;
   }
   if (item.team) return team >= item.team ? null : `Team ★${item.team}`;
   return null;
+}
+
+/**
+ * Skill gear the child has reached is written into s.owned, so it stays theirs for good: new levels can
+ * lower a skill's percentage, but they never take gear away. Returns the items that just unlocked.
+ */
+function keepSkillGear(s: BotopiaSave): ShopItem[] {
+  const got = SHOP.filter((i) => i.skill && !s.owned.includes(i.id) && !SKILLS.find((k) => k.id === i.skill!.id)?.soon && skillPct(s.levels, i.skill.id) >= i.skill.pct);
+  for (const i of got) s.owned.push(i.id);
+  return got;
 }
 
 export function isOwned(s: BotopiaSave, item: ShopItem, team = 0): boolean {
@@ -446,41 +523,99 @@ export function totalStars(s: BotopiaSave): number {
   return ALL_LEVELS.reduce((t, l) => t + (s.levels[l.n]?.stars ?? 0), 0);
 }
 
-/** Islands whose boss has been beaten = parts Nano has earned. */
 /** Demo mode (the parent's switch) opens every island, level and arena so a parent can try any of them. */
 const demoOpen = () => getMode() === "demo";
 
+const bossDone = (s: BotopiaSave, id: number) => islandReady(id) && !!s.levels[id * 5]?.done;
+
+/** Islands whose boss has been beaten = parts Nano has earned. */
 export function islandsCleared(s: BotopiaSave): number {
-  return ISLANDS.filter((i) => islandReady(i.id) && s.levels[i.levels[4].n]?.done).length;
+  return ISLANDS.filter((i) => bossDone(s, i.id)).length;
 }
 
-/** Island i opens once the boss of island i-1 is beaten. "Coming soon" islands never open. */
+// ---------- the curriculum path (rules in progress.ts)
+
+/** The child's start grade and the parent's grade limit. */
+export function planOf(s: BotopiaSave) {
+  return {
+    startGrade: isGradeId(s.startGrade) ? s.startGrade : ("G4" as GradeId),
+    maxGrade: isGradeId(s.maxGrade) ? s.maxGrade : null,
+    demo: demoOpen(),
+  };
+}
+
+// one path per save state: the Grade Map asks about many islands at once
+const paths = new WeakMap<BotopiaSave, { sig: string; path: Path }>();
+/** Every island's state (open / side trail / locked / coming soon / done), the current island and the Continue level. */
+export function pathOf(s: BotopiaSave): Path {
+  const plan = planOf(s);
+  const sig = `${plan.startGrade}|${plan.maxGrade}|${plan.demo}|${Object.keys(s.levels).filter((n) => s.levels[Number(n)]?.done).join(",")}`;
+  const hit = paths.get(s);
+  if (hit?.sig === sig) return hit.path;
+  const path = computePath(s.levels, plan);
+  paths.set(s, { sig, path });
+  return path;
+}
+
+/** Can the child play this island now (main path or Side Trail)? "Coming soon" islands never open. */
 export function islandOpen(s: BotopiaSave, i: number): boolean {
-  if (!islandReady(i)) return false;
-  if (i === 1 || demoOpen()) return true;
-  return !!s.levels[ISLANDS[i - 2].levels[4].n]?.done;
+  return !!pathOf(s).islands[i]?.open;
+}
+
+/** An optional review island: open, but not on the child's main path. */
+export function isSideTrail(s: BotopiaSave, i: number): boolean {
+  return !!pathOf(s).islands[i]?.side;
 }
 
 export const openIslandCount = (s: BotopiaSave) => ISLANDS.filter((i) => islandOpen(s, i.id)).length;
+
+/** The level the Continue button plays (null when every open level is done). */
+export const continueLevel = (s: BotopiaSave) => pathOf(s).next;
+
+/** Where Next goes after level n: the next level, or after a boss the next island's first unfinished level. */
+export function nextAfterLevel(s: BotopiaSave, n: number) {
+  const lv = getLevel(n);
+  return lv ? nextAfter(pathOf(s), s.levels, lv) : null;
+}
+
+/** Why an island is not open yet, in words for the child. */
+export function lockedHint(s: BotopiaSave, id: number): string {
+  if (!islandReady(id)) return "Our builders are still making this island's levels. It opens as soon as it is ready!";
+  const plan = planOf(s);
+  const isl = ISLANDS[id - 1];
+  if (plan.maxGrade && gradeIdx(isl.gradeId) > gradeIdx(plan.maxGrade))
+    return `A grown-up set your grade limit to ${gradeName(plan.maxGrade)}. Ask them when you are ready for ${gradeName(isl.gradeId)}!`;
+  const before = PLAY_ORDER.slice(0, Math.max(0, PLAY_ORDER.indexOf(id))).filter(islandReady).pop();
+  return before ? `Beat the boss of ${ISLANDS[before - 1].name} to open it.` : "Keep playing to open it.";
+}
+
+/** The parent page: how far the child is in each grade. */
+export function gradeProgress(s: BotopiaSave) {
+  return GRADES.map((g) => ({
+    grade: g,
+    ready: g.islands.filter(islandReady).length,
+    cleared: g.islands.filter((id) => bossDone(s, id)).length,
+    total: g.islands.length,
+  }));
+}
 
 function progressChecks(s: BotopiaSave, out: Reward[]) {
   for (const isl of ISLANDS) {
     if (!islandReady(isl.id)) continue;
     if (islandStars(s, isl.id) === 15) giveBadge(s, "perfect-isle", out);
-    if (isl.world === 1 && isl.levels.every((l) => s.levels[l.n]?.lostGear)) giveBadge(s, "explorer", out);
+    if (isl.id <= 8 && isl.levels.every((l) => s.levels[l.n]?.lostGear)) giveBadge(s, "explorer", out);
   }
   if (ALL_LEVELS.filter((l) => l.kind === "code" && s.levels[l.n]?.parStar).length >= 3) giveBadge(s, "gold-coder", out);
   if (ALL_LEVELS.filter((l) => s.levels[l.n]?.quizStar).length >= 5) giveBadge(s, "nano-friend", out);
   if (totalStars(s) >= 60) giveBadge(s, "star-collector", out);
   if (ALL_LEVELS.filter((l) => s.levels[l.n]?.lostGear).length >= 20) giveBadge(s, "gear-hunter", out);
   if (ALL_LEVELS.filter((l) => l.n <= WORLD1_COUNT).every((l) => s.levels[l.n]?.done)) giveBadge(s, "botopia-master", out);
-  // a world badge needs every island of that world to exist (none "Coming soon") and be finished
-  const worldDone = (w: number) => worldReady(w) && ISLANDS.filter((i) => i.world === w).every((i) => i.levels.every((l) => s.levels[l.n]?.done));
-  if (worldDone(2)) giveBadge(s, "botopia-legend", out);
-  if (worldDone(3)) giveBadge(s, "algorithm-ace", out);
-  if (worldDone(4)) giveBadge(s, "grand-master", out);
-  for (const b of WORLD_BADGES) if (worldDone(b.world)) giveBadge(s, b.id, out);
-  if (READY_COUNT === ISLANDS.length && ALL_LEVELS.every((l) => s.levels[l.n]?.done)) giveBadge(s, "bachelor", out);
+  // the original worlds' badges keep their islands
+  for (const [id, [a, b]] of Object.entries(OLD_WORLDS))
+    if (ISLANDS.slice(a - 1, b).every((i) => islandReady(i.id) && i.levels.every((l) => s.levels[l.n]?.done))) giveBadge(s, id, out);
+  // a grade badge needs every island of the grade(s) to exist (none "Coming soon") and its boss beaten
+  for (const b of GRADE_BADGES) if (gradesReady(b.grades) && gradeIslands(b.grades).every((id) => bossDone(s, id))) giveBadge(s, b.id, out);
+  for (const i of keepSkillGear(s)) out.push({ kind: "star", text: `New skill gear: ${i.name}!` });
 }
 
 const LEVEL_BADGE: Record<number, string> = {
@@ -596,9 +731,12 @@ export function arenaStars(s: BotopiaSave): number {
   return ARENAS.reduce((t, a) => t + (s.arena?.[a.id]?.stars ?? 0), 0);
 }
 
-/** A chip unlocks when Nano has earned enough parts (island bosses beaten). */
+/** Bosses beaten on islands that have an Arena: what Power Chips count. */
+export const arenaIslandsCleared = (s: BotopiaSave) => ARENAS.filter((a) => bossDone(s, a.id)).length;
+
+/** A chip unlocks when enough Arena islands are cleared (the chips are for the Arenas). */
 export function chipUnlocked(s: BotopiaSave, c: Chip): boolean {
-  return islandsCleared(s) >= c.unlock;
+  return arenaIslandsCleared(s) >= c.unlock;
 }
 
 export const unlockedChips = (s: BotopiaSave) => CHIPS.filter((c) => chipUnlocked(s, c));
@@ -637,23 +775,25 @@ export function completeArena(s: BotopiaSave, id: number, energy: number, beatRi
 /** Level n is open when its island is open and the level before it has been finished. */
 export function levelOpen(s: BotopiaSave, n: number): boolean {
   const lv = getLevel(n);
-  if (!lv || !islandOpen(s, lv.island)) return false;
-  return lv.idx === 1 || demoOpen() || !!s.levels[n - 1]?.done;
+  return !!lv && levelOpenIn(pathOf(s), s.levels, lv, demoOpen());
 }
 
 /** The single next goal shown in the HUD. */
 export function nextGoal(s: BotopiaSave): string {
-  const open = ALL_LEVELS.find((l) => !s.levels[l.n]?.done && levelOpen(s, l.n));
+  const open = continueLevel(s);
   if (open) return `Next: ${islandOf(open.n).name} level ${open.idx} — ${open.title}`;
   const total = totalStars(s);
   const arena = ARENAS.find((a) => arenaOpen(s, a.id) && !s.arena?.[a.id]?.done);
   if (arena) return `Next: win the Arena "${arena.name}" on ${ISLANDS[arena.id - 1].name}`;
-  const missing = ISLANDS.find((i) => islandReady(i.id) && islandStars(s, i.id) < 15);
+  const missing = PLAY_ORDER.map((id) => ISLANDS[id - 1]).find((i) => islandOpen(s, i.id) && islandStars(s, i.id) < 15);
   if (missing) return `Next: earn all 15 stars on ${missing.name} (${islandStars(s, missing.id)}/15)`;
   const lost = LOST_LEVELS.filter((l) => s.levels[l.n]?.lostGear).length;
   if (lost < LOST_LEVELS.length) return `Next: find the hidden Lost Gears (${lost}/${LOST_LEVELS.length})`;
   if (!s.skyGear) return "Next: climb the Sky Run";
-  if (READY_COUNT < ISLANDS.length) return `You finished every island so far! ${total}/${MAX_STARS} stars. New university islands are being built. Try to beat your Sky Run time!`;
+  const plan = planOf(s);
+  if (plan.maxGrade && ISLANDS.some((i) => islandReady(i.id) && !islandOpen(s, i.id)))
+    return `You finished everything up to ${gradeName(plan.maxGrade)}! ${total}/${MAX_STARS} stars. Ask a grown-up when you are ready for the next grade.`;
+  if (ISLANDS.some((i) => !islandReady(i.id))) return `You finished every island so far! ${total}/${MAX_STARS} stars. New islands are being built. Try to beat your Sky Run time!`;
   return `You are a Bachelor of Botopia! ${total}/${MAX_STARS} stars. Build your own levels or beat your Sky Run time!`;
 }
 
@@ -794,9 +934,11 @@ export function setMyBlockLook(s: BotopiaSave, id: string, look: { icon?: string
 export const PRACTICE_BITS_PER_DAY = 10;
 const PRACTICE_BITS = 4;
 
-/** A practice topic opens once the island that teaches it is finished (its boss is beaten). */
+/** A practice topic opens once the island that teaches it is finished, or when it is below the start grade. */
 export function practiceOpen(s: BotopiaSave, t: Topic): boolean {
-  return demoOpen() || !!s.levels[t.island * 5]?.done;
+  if (demoOpen() || !!s.levels[t.island * 5]?.done) return true;
+  // a child who started in a later grade already knows the ideas of the grades below it
+  return gradeIdx(ISLANDS[t.island - 1].gradeId) < gradeIdx(planOf(s).startGrade);
 }
 
 export function practiceRec(s: BotopiaSave, id: TopicId): PracticeRecord {

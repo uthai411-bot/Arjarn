@@ -349,6 +349,9 @@ export function cleanMade(raw: unknown): MadeLevel[] {
       created: typeof l.created === "string" ? l.created : "",
     };
     const rules = cleanRules(l.rules);
+    // the maker's own program fitted the backpack, so a backpack smaller than the par is damage:
+    // grow it back (or drop it) so the level stays solvable
+    if (rules && rules.backpack !== null && rules.backpack < lv.par) rules.backpack = lv.par <= MAX_BACKPACK ? lv.par : null;
     if (rules) lv.rules = rules;
     out.push(lv);
   }

@@ -15,8 +15,8 @@ import { Hud, Modal, Recap, RewardToasts, StopHere, TouchControls, nextClass, pl
 import { type Program, countBlocks, toPython } from "@/lib/botopia/program";
 import { runProgram } from "@/lib/botopia/sim";
 import type { Py2Program } from "@/lib/botopia/py2";
-import type { Pal } from "@/lib/botopia/levels";
-import { runCustomPy } from "@/lib/botopia/custom-py";
+import type { MapSpec, Pal } from "@/lib/botopia/levels";
+import { customPyWins, runCustomPy } from "@/lib/botopia/custom-py";
 import {
   type CellObj,
   type Grid,
@@ -30,6 +30,7 @@ import {
   checkBackpack,
   checkRuleSetup,
   checkRules,
+  customWins,
   defaultRules,
   knowsPython,
   sortBlocks,
@@ -149,7 +150,8 @@ export default function CreatorScreen() {
   const [active, setActive] = useState<string | null>(null);
   const [fail, setFail] = useState<{ msg: string; path: string | null } | null>(null);
   const [fast, setFast] = useState(false);
-  const [win, setWin] = useState<{ blocks: number; py: string; prog: Program | null } | null>(null);
+  // the map and rules the maker's program won on: those (and only those) are saved
+  const [win, setWin] = useState<{ blocks: number; py: string; prog: Program | null; spec: MapSpec; rules: LevelRules } | null>(null);
   const [name, setName] = useState({ icon: 0, a: 0, b: 0 });
   const [saved, setSaved] = useState<string | null>(null);
   const [rewards, setRewards] = useState<Reward[]>([]);
@@ -231,7 +233,8 @@ export default function CreatorScreen() {
     setRunning(false);
     if (!finished) return;
     if (!r.win) return setFail({ msg: r.message, path: r.failPath ?? null });
-    window.setTimeout(() => setWin({ blocks: countBlocks(prog), py: toPython(prog), prog }), 600);
+    // spec and rules are the ones this run started with (the map can't change while Nano runs)
+    window.setTimeout(() => setWin({ blocks: countBlocks(prog), py: toPython(prog), prog, spec, rules }), 600);
   };
 
   /** Python rules: the maker solves the level in Python; the line count becomes the par. */
@@ -252,7 +255,7 @@ export default function CreatorScreen() {
     setOutput([r.output]);
     if (!finished) return;
     if (!r.win) return setFail({ msg: r.message, path: r.failPath ?? null });
-    window.setTimeout(() => setWin({ blocks: prog.lines, py: src, prog: null }), 600);
+    window.setTimeout(() => setWin({ blocks: prog.lines, py: src, prog: null, spec, rules }), 600);
   };
 
   const stop = () => {
@@ -265,9 +268,16 @@ export default function CreatorScreen() {
 
   const publish = () => {
     if (!win) return;
-    const r = update((s) =>
-      publishLevel(s, { name: levelName, heights: spec.heights, objects: spec.objects, par: win.blocks, solution: win.py, rules: { ...rules, blocks: sortBlocks(rules.blocks) } }),
-    );
+    // only a level whose map and rules are exactly the ones the maker's program just won on is saved
+    const proven = { ...win.spec, rules: { ...win.rules, blocks: sortBlocks(win.rules.blocks) } };
+    const same = JSON.stringify(win.spec) === specKey && JSON.stringify(win.rules) === JSON.stringify(rules);
+    const wins = win.prog ? customWins(proven, win.prog) : customPyWins(proven, win.py);
+    if (!same || !wins) {
+      setWin(null);
+      setFail({ msg: "Your level changed after the test. Run your program again to prove it still works!", path: null });
+      return;
+    }
+    const r = update((s) => publishLevel(s, { name: levelName, heights: proven.heights, objects: proven.objects, par: win.blocks, solution: win.py, rules: proven.rules }));
     if (!r) return;
     setRewards((x) => [...x, ...r]);
     setSaved(levelName);

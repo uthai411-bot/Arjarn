@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { type BotopiaSave, SHOP, deleteLevel, itemLock } from "@/lib/botopia/save";
 import { family, familyGames, familyLevels, memberStars, playersOf, teamStars, winnersOf } from "@/lib/botopia/family";
-import { GAME_MIN, MAX_GAMES, MAX_MADE, gamesLostWith, rulesOf, type MadeLevel } from "@/lib/botopia/custom";
+import { GAME_MIN, MAX_GAMES, MAX_MADE, gamesLostWith, nextGameLevel, rulesOf, type MadeLevel } from "@/lib/botopia/custom";
 import { growth, skillScores } from "@/lib/botopia/skills";
 import { islandOf } from "@/lib/botopia/world";
 import type { useBotopiaSave } from "./ui";
@@ -190,6 +190,7 @@ export function FamilyIsland({ save, update }: { save: BotopiaSave; update: Retu
           {otherGames.map(({ owner, game }) => {
             const p = save.gamePlays?.[`${owner.profile.id}/${game.id}`];
             const cleared = p ? game.levels.filter((id) => p.cleared.includes(id)).length : 0;
+            const next = nextGameLevel(game, p);
             return (
               <Link
                 key={`${owner.profile.id}/${game.id}`}
@@ -201,7 +202,13 @@ export function FamilyIsland({ save, update }: { save: BotopiaSave; update: Retu
                   by {owner.profile.avatarEmoji} {owner.profile.name} · {game.levels.length} levels
                 </span>
                 <span className="mt-1 block text-sm font-extrabold text-[#c2185b]">
-                  {p?.done ? "🏆 You won it!" : cleared ? `Level ${cleared + 1} of ${game.levels.length} next ▶` : "New! Play ▶"}
+                  {p?.done
+                    ? "🏆 You won it!"
+                    : !next
+                      ? "Play once more for the trophy ▶"
+                      : cleared
+                        ? `Level ${game.levels.indexOf(next) + 1} of ${game.levels.length} next ▶`
+                        : "New! Play ▶"}
                 </span>
               </Link>
             );

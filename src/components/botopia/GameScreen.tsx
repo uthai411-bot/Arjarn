@@ -133,7 +133,7 @@ export default function GameScreen({ owner, gameId }: { owner: string; gameId: s
               onClick={() => start(startAt)}
               className="mt-4 w-full rounded-2xl bg-[#43c463] py-3 text-xl font-extrabold text-white shadow-[0_4px_0_#2c8c45]"
             >
-              {play?.done ? "Play again ▶" : started && !mine ? `Continue: level ${startAt + 1} ▶` : "Start the game ▶"}
+              {play?.done ? "Play again ▶" : started && !mine && nextId ? `Continue: level ${startAt + 1} ▶` : "Start the game ▶"}
             </button>
             {mine && <p className="mt-2 text-center text-xs font-bold text-[#6b7a88]">This is your game. Test it as much as you like!</p>}
           </div>

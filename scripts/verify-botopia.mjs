@@ -600,6 +600,8 @@ if (!only) {
   expect("old saves: no games is an empty list", cleanGames(undefined, loaded).length === 0);
   const junk = cleanRules({ goal: "lava", blocks: ["F", "rocket", "rep"], backpack: 9999, theme: "moon", night: "yes" });
   expect("damaged rules are cleaned", junk.goal === "gears" && junk.blocks.join() === "F,rep" && junk.backpack === 40 && junk.theme === "meadow" && junk.night === false);
+  const shrunk = cleanMade([{ ...lv({ goal: "flag", backpack: 1 }), par: 5 }, { ...lv({ goal: "flag", backpack: 1 }), id: "L2", par: 99 }]);
+  expect("a damaged backpack smaller than the maker's score is grown back (or dropped)", shrunk[0].rules.backpack === 5 && shrunk[1].rules.backpack === null);
   expect("rules survive a save round trip", JSON.stringify(cleanMade(JSON.parse(JSON.stringify([lv({ goal: "flag", backpack: 7, night: true, theme: "city" })])))[0].rules) === JSON.stringify(rules({ goal: "flag", backpack: 7, night: true, theme: "city" })));
 
   // games

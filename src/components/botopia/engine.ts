@@ -1267,6 +1267,29 @@ export class BotopiaEngine {
     window.setTimeout(() => this.dyn.remove(l), 1600);
   }
 
+  /** Predict levels: answer labels (A, B, C... or N, E, S, W) floating over tiles; [] removes them.
+   *  x / z may lie outside the map (compass labels); they stay visible through trees. */
+  setMarks(marks: Array<{ x: number; z: number; text: string; color: string; big?: boolean }>) {
+    for (const c of this.dyn.children.filter((o) => o.userData.mark)) {
+      this.dyn.remove(c);
+      // each label owns a canvas texture: free it, or every re-shuffle leaks GPU memory
+      const mat = (c as THREE.Sprite).material;
+      mat.map?.dispose();
+      mat.dispose();
+    }
+    const lv = this.level;
+    for (const m of marks) {
+      const inside = lv && m.x >= 0 && m.z >= 0 && m.x < lv.w && m.z < lv.d;
+      const l = makeLabel(m.text, m.color);
+      l.userData.mark = true;
+      l.scale.set(m.big ? 6 : 4, m.big ? 1.5 : 1, 1);
+      (l.material as THREE.SpriteMaterial).depthTest = false;
+      l.renderOrder = 10;
+      l.position.set(m.x + 0.5, (inside ? lv.h[Math.floor(m.z)][Math.floor(m.x)] : 1) + (m.big ? 1.9 : 1.5), m.z + 0.5);
+      this.dyn.add(l);
+    }
+  }
+
   celebrate(at?: THREE.Vector3) {
     const p = at ?? this.nano.root.position.clone();
     this.burst(p.clone().add(new THREE.Vector3(0, 1.5, 0)), ["#ff4d4d", "#ffd23f", "#43e97b", "#3fd3e6", "#b36bff"], 60, 7);

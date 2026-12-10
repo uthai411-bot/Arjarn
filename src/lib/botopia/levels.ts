@@ -231,7 +231,49 @@ export interface ChatLevelDef extends LevelBase {
   solution: Record<string, string[]>;
 }
 
-export type LevelDef = CodeLevelDef | SortLevelDef | TrainLevelDef | RewardLevelDef | ChatLevelDef;
+// ---------------------------------------------------------------- predict (PRIMM: Predict before Run)
+
+/** How the program is shown: blocks, typed blocks (Python subset), World 2 Python, or another language. */
+export type PredictView = "blocks" | "typed" | "py2" | "text";
+/** Languages a "text" view can show (read only; a py2 reference computes the answer). */
+export type PredictLang = "pseudocode" | "sql" | "asm" | "c" | "js" | "lambda" | "shell" | "java";
+export type PredictAsk = "end_tile" | "facing" | "count" | "output" | "choose" | "table" | "tap_lines";
+export type PredictMetric = "moves" | "blocks" | "fails" | "gears";
+
+/**
+ * The child reads a program and predicts what it does BEFORE Run unlocks. The true answer is always
+ * worked out by running the simulators (see predict.ts), never typed into the level by hand.
+ */
+export interface PredictLevelDef extends LevelBase {
+  kind: "predict";
+  view: PredictView;
+  /** blocks / typed: block program as typed-blocks Python; py2: World 2 Python; text: the code to read */
+  program: string;
+  /** text view: the language shown (for colours and the label) */
+  lang?: PredictLang;
+  /** py2 code that does the same thing: required for text views; for a py2 table it prints the trace rows */
+  reference?: string;
+  ask: PredictAsk;
+  /** the question shown (a kind default is used when missing) */
+  question?: string;
+  /** choose: the answers to pick from (outcome keys for block / typed views, printed text for py2 / text);
+   *  end_tile: up to 4 candidate tiles as "x,z" (left out = picked from Nano's path) */
+  choices?: string[];
+  /** count: what to count (default "moves") */
+  metric?: PredictMetric;
+  /** table: column names (one per printed value) and the rows (from 0) the child fills in */
+  table?: { cols: string[]; fill: number[] };
+  /** tap_lines: the wrong lines (from 1) and, in the same order, the fixed line for each */
+  bugLines?: number[];
+  fixes?: string[];
+  /** count "fails": more maps the same program runs on */
+  tests?: MapSpec[];
+  lineOnly?: boolean;
+  /** Little Bots (ages 6-8): picture-first and read aloud, very large targets */
+  little?: boolean;
+}
+
+export type LevelDef = CodeLevelDef | SortLevelDef | TrainLevelDef | RewardLevelDef | ChatLevelDef | PredictLevelDef;
 type Placed = { n: number; island: number; idx: number };
 /** A level placed in the world: n is the global level number (1..60), idx is 1..5 on its island. */
 export type BotLevel = LevelDef & Placed;

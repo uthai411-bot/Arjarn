@@ -27,7 +27,7 @@ import { NewBlockForm } from "./MyBlocks";
 
 export const FN_NAME = MY_MOVE;
 
-const ACT_STYLE: Record<Cmd, { bg: string; icon: string }> = {
+export const ACT_STYLE: Record<Cmd, { bg: string; icon: string }> = {
   F: { bg: "#3d6fe0", icon: "↑" },
   L: { bg: "#7c4dff", icon: "↺" },
   R: { bg: "#7c4dff", icon: "↻" },
@@ -35,8 +35,8 @@ const ACT_STYLE: Record<Cmd, { bg: string; icon: string }> = {
   M: { bg: "#8d6e63", icon: "⛏" },
   Z: { bg: "#5b6b7a", icon: "⏸" },
 };
-const LOOP_BG = "#f0a020";
-const IF_BG = "#16a2b8";
+export const LOOP_BG = "#f0a020";
+export const IF_BG = "#16a2b8";
 const FN_BG = "#d6457a";
 
 interface Props {

@@ -390,7 +390,7 @@ export default function HubScreen() {
                   {isl.levels.map((l) => {
                     const rec = save.levels[l.n];
                     const ok = levelOpen(save, l.n);
-                    const lab = l.kind !== "code";
+                    const lab = l.kind !== "code" && l.kind !== "predict";
                     return (
                       <button
                         key={l.n}
@@ -413,6 +413,7 @@ export default function HubScreen() {
                           <span className="block text-xs font-extrabold uppercase text-[#6b7a88]">
                             {l.tag}
                             {lab && " · AI lab"}
+                            {l.kind === "predict" && " · Predict"}
                             {l.kind === "code" && l.python && " · Python"}
                           </span>
                           <span className="block font-extrabold text-[#1d2a36]">{l.title}</span>

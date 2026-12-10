@@ -44,7 +44,8 @@ export function build(cur) {
       ids.push(id);
       islands.push({ id, src: i, grade: g });
     }
-    grades.push({ id: g.grade, title: g.title, age: g.age, summary: g.summary, band: band.name, islands: ids });
+    if (!g.blurb) throw new Error(`grade ${g.grade} needs a blurb (what the child sees)`);
+    grades.push({ id: g.grade, title: g.title, age: g.age, summary: g.summary, blurb: g.blurb, band: band.name, islands: ids });
   }
   islands.sort((a, b) => a.id - b.id);
   islands.forEach((x, k) => {
@@ -91,7 +92,10 @@ function curriculumTs({ grades, islands }) {
   L.push("  id: GradeId;");
   L.push("  title: string;");
   L.push("  age: string;");
+  L.push("  /** for parents and authors */");
   L.push("  summary: string;");
+  L.push("  /** what the child sees on the Grade Map */");
+  L.push("  blurb: string;");
   L.push("  band: string;");
   L.push("  /** island ids in play order */");
   L.push("  islands: number[];");

@@ -102,7 +102,7 @@ export default function GradeMap({ grade, island }: { grade?: string; island?: n
                         {cleared}/{g.islands.length} islands cleared{ready < g.islands.length ? ` · ${g.islands.length - ready} coming soon` : ""}
                       </span>
                     </div>
-                    <p className="mt-1 text-sm text-[#4a5966]">{g.summary}</p>
+                    <p className="mt-1 text-sm text-[#4a5966]">{g.blurb}</p>
                     <ol className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                       {g.islands.map((id, k) => (
                         <li key={id}>

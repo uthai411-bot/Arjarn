@@ -152,7 +152,8 @@ export function FamilyIsland({ save, update }: { save: BotopiaSave; update: Retu
 }
 
 export function SkillMap({ save }: { save: BotopiaSave }) {
-  const scores = skillScores(save.levels);
+  // skills with no ready levels yet ("Coming soon") go last
+  const scores = skillScores(save.levels).sort((a, b) => Number(a.skill.soon) - Number(b.skill.soon));
   const grew = growth(save.levels).slice(-5).reverse();
   const items = SHOP.filter((i) => i.skill);
   return (
@@ -175,9 +176,7 @@ export function SkillMap({ save }: { save: BotopiaSave }) {
             </div>
             <div className="mt-1 flex justify-between text-xs font-bold text-[#6b7a88]">
               <span>{skill.what}</span>
-              <span>
-                {done}/{total}
-              </span>
+              <span>{skill.soon ? "coming soon" : `${done}/${total}`}</span>
             </div>
           </div>
         ))}

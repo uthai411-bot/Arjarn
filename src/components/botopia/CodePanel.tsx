@@ -18,6 +18,8 @@ import {
   toPython,
   updateBlock,
 } from "@/lib/botopia/program";
+import { type Chip, TIER_STYLE, chipById, energyOf, withChips } from "@/lib/botopia/chips";
+import { ChipButton, ChipCard } from "./Chips";
 
 export const FN_NAME = "my_move";
 
@@ -42,6 +44,8 @@ interface Props {
   onEdit: () => void;
   fast: boolean;
   setFast: (f: boolean) => void;
+  /** Arena mode: Power Chips to equip, the battery limit and the rival's energy. */
+  arena?: { chips: Chip[]; battery: number; rival: number };
 }
 
 function starterProgram(level: CodeLevel): Program {
@@ -53,7 +57,7 @@ function starterProgram(level: CodeLevel): Program {
   }
 }
 
-export default function CodePanel({ level, running, active, failPath, onRun, onStop, onEdit, fast, setFast }: Props) {
+export default function CodePanel({ level, running, active, failPath, onRun, onStop, onEdit, fast, setFast, arena }: Props) {
   const [prog, setProg] = useState<Program>(() => starterProgram(level));
   const [cursor, setCursor] = useState<{ list: string; i: number }>(() => ({ list: "m", i: starterProgram(level).main.length }));
   const [showPy, setShowPy] = useState(false);
@@ -61,6 +65,9 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
   const hasFn = level.palette.includes("fn");
   const blocks = countBlocks(prog);
   const parOk = blocks > 0 && blocks <= level.par;
+  const energy = arena ? energyOf(prog) : 0;
+  const overload = !!arena && energy > arena.battery;
+  const [peek, setPeek] = useState<Chip | null>(null);
 
   const edit = (p: Program, c: { list: string; i: number }) => {
     setProg(p);
@@ -88,12 +95,12 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
     }
   };
 
-  const add = (p: Pal) => {
+  const add = (p: Pal | Chip) => {
     if (running) return;
-    const b = make(p);
+    const b: Block | null = typeof p === "object" ? { k: "call", f: p.id } : make(p);
     if (!b) return;
     let base = prog;
-    if (b.k === "call" && !base.fns[FN_NAME]) base = { ...base, fns: { ...base.fns, [FN_NAME]: [] } };
+    if (b.k === "call" && b.f === FN_NAME && !base.fns[FN_NAME]) base = { ...base, fns: { ...base.fns, [FN_NAME]: [] } };
     // a cursor inside a list that no longer exists falls back to the end of main
     const list = getList(base, cursor.list) ? cursor : { list: "m", i: base.main.length };
     const next = insertBlock(base, list.list, list.i, b);
@@ -208,6 +215,15 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
           <span className="text-lg leading-none">{ACT_STYLE[b.c].icon}</span> {CMD_LABEL[b.c]}
         </>
       );
+    } else if (b.k === "call" && chipById(b.f)) {
+      const c = chipById(b.f)!;
+      bg = TIER_STYLE[c.tier].color;
+      label = (
+        <span className="flex items-center gap-1.5">
+          <span className="text-lg leading-none">{c.icon}</span> {c.name}
+          <span className="rounded-md bg-white/25 px-1 text-xs">⚡{c.energy}</span>
+        </span>
+      );
     } else if (b.k === "call") label = "⭐ Do My Move";
     else if (b.k === "rep") {
       bg = LOOP_BG;
@@ -298,11 +314,49 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
   return (
     <div className="flex flex-1 shrink-0 flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-lg font-extrabold text-[#1d2a36]">Nano&apos;s program</h2>
-        <span className={`rounded-xl px-2.5 py-1 text-sm font-extrabold ${parOk ? "bg-[#fff1c7] text-[#9a6b00]" : "bg-white text-[#1d2a36]"}`}>
-          {blocks} blocks · par {level.par} {parOk && "★"}
-        </span>
+        <h2 className="text-lg font-extrabold text-[#1d2a36]">{arena ? "Nano's loadout" : "Nano's program"}</h2>
+        {!arena && (
+          <span className={`rounded-xl px-2.5 py-1 text-sm font-extrabold ${parOk ? "bg-[#fff1c7] text-[#9a6b00]" : "bg-white text-[#1d2a36]"}`}>
+            {blocks} blocks · par {level.par} {parOk && "★"}
+          </span>
+        )}
       </div>
+
+      {arena && (
+        <div className="rounded-2xl bg-white p-2 shadow" aria-label="Battery">
+          <div className="flex items-center justify-between text-sm font-extrabold">
+            <span className={overload ? "text-[#e5383b]" : "text-[#1d2a36]"}>
+              🔋 {energy} / {arena.battery} energy {overload && "· Overload!"}
+            </span>
+            <span className={energy > 0 && energy < arena.rival ? "text-[#2c8c45]" : "text-[#6b7a88]"}>
+              Rival: ⚡{arena.rival} {energy > 0 && energy < arena.rival && "★"}
+            </span>
+          </div>
+          <div className="mt-1 h-3 overflow-hidden rounded-full bg-[#e3e9ef]">
+            <div
+              className="h-full rounded-full transition-all"
+              style={{ width: `${Math.min(100, (energy / arena.battery) * 100)}%`, background: overload ? "#e5383b" : energy < arena.rival ? "#43c463" : "#ffb020" }}
+            />
+          </div>
+        </div>
+      )}
+
+      {arena && (
+        <div>
+          <div className="mb-1 text-xs font-extrabold uppercase text-[#6b7a88]">Power chips · tap ⓘ to look inside</div>
+          <div className="flex flex-wrap gap-2">
+            {arena.chips.map((c) => (
+              <ChipButton key={c.id} chip={c} disabled={running} onAdd={() => add(c)} onInfo={() => setPeek(peek?.id === c.id ? null : c)} />
+            ))}
+          </div>
+          {peek && (
+            <div className="mt-2">
+              <ChipCard chip={peek} onClose={() => setPeek(null)} />
+            </div>
+          )}
+          <div className="mt-2 mb-1 text-xs font-extrabold uppercase text-[#6b7a88]">Plain blocks · ⚡1 each, sensor blocks ⚡2</div>
+        </div>
+      )}
 
       <div className="flex flex-wrap gap-2">
         {level.palette.map((p) => {
@@ -347,7 +401,7 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
 
       {showPy && (
         <pre className="max-h-40 overflow-auto rounded-2xl bg-[#1d2a36] p-3 text-xs font-bold leading-relaxed text-[#bde8ff]" aria-label="Your program in Python">
-          {toPython(prog)}
+          {toPython(arena ? withChips(prog) : prog)}
         </pre>
       )}
 
@@ -359,10 +413,11 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
         ) : (
           <button
             type="button"
+            disabled={overload}
             onClick={() => onRun(prog)}
-            className="min-h-12 flex-1 rounded-2xl bg-[#43c463] px-4 text-lg font-extrabold text-white shadow-[0_4px_0_#2c8c45] active:translate-y-0.5"
+            className="min-h-12 flex-1 rounded-2xl bg-[#43c463] px-4 text-lg font-extrabold text-white shadow-[0_4px_0_#2c8c45] active:translate-y-0.5 disabled:bg-[#b9c4cf] disabled:shadow-none"
           >
-            ▶ Run
+            {overload ? "🔋 Too much energy" : "▶ Run"}
           </button>
         )}
         <button type="button" onClick={() => setFast(!fast)} className="min-h-12 rounded-2xl bg-white px-3 text-sm font-extrabold text-[#1d2a36] shadow">

@@ -22,6 +22,9 @@ export interface Program {
   main: Block[];
   /** function name -> body, in definition order */
   fns: Record<string, Block[]>;
+  /** Power chips: ready-made functions the child can call but not edit (see chips.ts). Their steps
+   *  are reported as the calling block, so the chip block lights up while it runs. */
+  lib?: Record<string, Block[]>;
 }
 
 export const emptyProgram = (): Program => ({ main: [], fns: {} });
@@ -120,6 +123,24 @@ export function toPython(p: Program): string {
       }
     }
   };
+  const used = new Set<string>();
+  const findCalls = (list: Block[]) =>
+    list.forEach((b) => {
+      if (b.k === "call") used.add(b.f);
+      if (b.k === "rep" || b.k === "while") findCalls(b.body);
+      if (b.k === "if") {
+        findCalls(b.then);
+        if (b.else) findCalls(b.else);
+      }
+    });
+  findCalls(p.main);
+  Object.values(p.fns).forEach(findCalls);
+  for (const [name, body] of Object.entries(p.lib ?? {})) {
+    if (!used.has(name)) continue;
+    out.push(`def ${name}():  # power chip`);
+    emit(body, "    ");
+    out.push("");
+  }
   for (const [name, body] of Object.entries(p.fns)) {
     out.push(`def ${name}():`);
     emit(body, "    ");
@@ -158,8 +179,9 @@ function closest(word: string, options: string[]): string | null {
   return best;
 }
 
-/** Parse the Python subset. Throws PyError with a kid-friendly message. */
-export function parsePython(src: string): Program {
+/** Parse the Python subset. Throws PyError with a kid-friendly message.
+ *  `known` lists extra function names that may be called without a def (power chips). */
+export function parsePython(src: string, known: string[] = []): Program {
   type Line = { n: number; ind: number; text: string };
   const lines: Line[] = [];
   src.split(/\r?\n/).forEach((raw, i) => {
@@ -169,7 +191,7 @@ export function parsePython(src: string): Program {
     lines.push({ n: i + 1, ind: noComment.length - noComment.trimStart().length, text: noComment.trim() });
   });
   const prog: Program = { main: [], fns: {} };
-  const defined = new Set<string>();
+  const defined = new Set<string>(known);
   // first pass: function names, so calls before the def still work
   for (const l of lines) {
     const m = /^def\s+([a-z_][a-z0-9_]*)\s*\(\s*\)\s*:$/i.exec(l.text);

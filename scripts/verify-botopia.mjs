@@ -14,10 +14,19 @@
 //   - Debug levels: the starter program fails; Boss levels with build spots need the bridge
 // Lab levels
 //   - the reference solution reaches the target (and the bonus-star limit); the starter does not
+// Power Chips
+//   - every chip parses, uses no other chip, and costs less energy than building it from blocks
+// Arenas (one per island)
+//   - maps are valid; the solution only uses the chips / blocks / sensors on offer, fits the battery,
+//     wins every round AND the Mystery Round, and uses less energy than the rival
+//   - the rival's program wins every round; rounds really differ (except Arena 1, where the lesson
+//     is that one command works on every kind of ground)
 import { ISLANDS, ALL_LEVELS } from "../src/lib/botopia/world.ts";
 import { parseLevel } from "../src/lib/botopia/levels.ts";
 import { parsePython, countBlocks } from "../src/lib/botopia/program.ts";
-import { heightAt, runAll, shortestFlat, noChanges } from "../src/lib/botopia/sim.ts";
+import { heightAt, runAll, runProgram, shortestFlat, noChanges } from "../src/lib/botopia/sim.ts";
+import { ARENAS, arenaLevel, rivalEnergy, mysteryMap } from "../src/lib/botopia/arena.ts";
+import { CHIPS, chipById, energyOf, parseWithChips, rawEnergy } from "../src/lib/botopia/chips.ts";
 import { sortScore, knnScore, parseMaze, freshQ, trainQ, testQ, chatScore, wordCount } from "../src/lib/botopia/labs.ts";
 
 const only = Number(process.argv[2]) || 0;
@@ -258,5 +267,81 @@ for (const isl of ISLANDS) {
   }
 }
 
-console.log(problems ? `\n${problems} problem(s)` : `\nAll Botopia levels verified (${ALL_LEVELS.length}).`);
+// ---------------------------------------------------------------- chips and arenas
+if (!only) {
+  console.log("Power Chips");
+  const ids = new Set();
+  for (const c of CHIPS) {
+    const before = problems;
+    const tag = { n: 0, island: "chip", idx: c.id, title: c.name };
+    if (ids.has(c.id)) fail(tag, "duplicate id");
+    ids.add(c.id);
+    try {
+      const raw = rawEnergy(c);
+      if (c.energy >= raw) fail(tag, `costs ${c.energy} but blocks cost ${raw}: a chip must save energy`);
+    } catch (e) {
+      fail(tag, `code does not parse: ${e.message}`);
+    }
+    if (/[฀-๿]/.test(JSON.stringify(c))) fail(tag, "EP mode: text must be English only");
+    if (problems === before) console.log(`  ✓ ${c.icon} ${c.name} ⚡${c.energy} (blocks ⚡${rawEnergy(c)}, unlock ${c.unlock})`);
+  }
+  console.log("Arenas");
+  for (const a of ARENAS) {
+    const before = problems;
+    const lv = arenaLevel(a);
+    const tag = { n: lv.n, island: "arena", idx: a.id, title: a.name };
+    const sub = { ...lv, n: tag.n, island: tag.island, idx: tag.idx };
+    [...a.rounds, a.mystery].forEach((m, i) => checkMap(sub, m, i === a.rounds.length ? "mystery" : `round ${i + 1}`, true));
+    for (const id of a.chips) {
+      const c = chipById(id);
+      if (!c) fail(tag, `unknown chip ${id}`);
+      else if (c.unlock > a.id) fail(tag, `chip ${id} unlocks after ${c.unlock} bosses, but the arena opens after ${a.id}`);
+    }
+    let sol, riv;
+    try {
+      sol = parseWithChips(a.solution);
+      riv = parseWithChips(a.rival.program);
+    } catch (e) {
+      fail(tag, `program does not parse: ${e.message}`);
+      continue;
+    }
+    const used = new Set();
+    const walk = (list) =>
+      list.forEach((b) => {
+        if (b.k === "call") used.add(b.f);
+        if (b.k === "rep" || b.k === "while") walk(b.body);
+        if (b.k === "if") {
+          walk(b.then);
+          if (b.else) walk(b.else);
+        }
+      });
+    walk(sol.main);
+    for (const f of used) if (!a.chips.includes(f)) fail(tag, `solution uses chip ${f} that the arena doesn't offer`);
+    const { pal, conds } = needs({ main: sol.main, fns: {} });
+    pal.delete("fn"); // chip calls look like function calls
+    for (const p of pal)
+      if (!a.palette.includes(p) && !(p === "if" && a.palette.includes("ifelse")) && !(p === "until" && a.palette.includes("while")))
+        fail(tag, `solution uses "${p}" but the palette doesn't offer it`);
+    for (const c of conds) if (!(a.conds ?? []).includes(c)) fail(tag, `solution uses sensor "${c}" but conds doesn't offer it`);
+    const e = energyOf(sol);
+    const r = rivalEnergy(a);
+    if (e > a.battery) fail(tag, `solution needs ⚡${e}, battery is ${a.battery}`);
+    if (e >= r) fail(tag, `solution ⚡${e} doesn't beat the rival ⚡${r}`);
+    const res = runAll(lv, sol);
+    res.forEach((x, i) => !x.win && fail(tag, `solution fails round ${i + 1}: ${x.message}`));
+    const m = runProgram(mysteryMap(a), sol);
+    if (!m.win) fail(tag, `solution fails the Mystery Round: ${m.message}`);
+    runAll(lv, riv).forEach((x, i) => !x.win && fail(tag, `rival fails round ${i + 1}: ${x.message}`));
+    if (a.id > 1) {
+      const sig = (x) => x.steps.filter((s) => s.event !== "win").map((s) => s.event + s.state.dir).join(",");
+      if (res.every((x) => sig(x) === sig(res[0]))) fail(tag, "every round takes the same moves, so a memorised path would win");
+    }
+    if (a.hints.length !== 3) fail(tag, "needs exactly 3 hints");
+    if (/[฀-๿]/.test(JSON.stringify(a))) fail(tag, "EP mode: text must be English only");
+    if (problems === before)
+      console.log(`  ✓ Arena ${a.id} ${a.name}: ${a.rounds.length} rounds + mystery, solution ⚡${e} / battery ${a.battery}, rival ⚡${r}`);
+  }
+}
+
+console.log(problems ? `\n${problems} problem(s)` : `\nAll Botopia levels verified (${ALL_LEVELS.length} levels, ${CHIPS.length} chips, ${ARENAS.length} arenas).`);
 process.exit(problems ? 1 : 0);

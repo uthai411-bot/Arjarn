@@ -6,6 +6,9 @@ import { useEffect, useRef, useState } from "react";
 import { BotopiaEngine } from "./engine";
 import { BreakReminder, Hud, Modal, RewardToasts, StarRow, TouchControls, useBotopiaSave, usePlayClock } from "./ui";
 import { ALL_LEVELS, ISLANDS } from "@/lib/botopia/world";
+import { ARENAS, rivalEnergy } from "@/lib/botopia/arena";
+import { CHIPS, type Chip } from "@/lib/botopia/chips";
+import { ChipCard } from "./Chips";
 import {
   BADGES,
   QUEST_REWARD,
@@ -17,6 +20,10 @@ import {
   finishSkyRun,
   isOwned,
   MAX_STARS,
+  ARENA_MAX_STARS,
+  arenaOpen,
+  arenaStars,
+  chipUnlocked,
   islandOpen,
   islandStars,
   islandsCleared,
@@ -228,8 +235,43 @@ export default function HubScreen() {
                     );
                   })}
                 </div>
+                {(() => {
+                  const a = ARENAS[isl.id - 1];
+                  if (!a) return null;
+                  const open = arenaOpen(save, a.id);
+                  const ar = save.arena?.[a.id];
+                  return (
+                    <button
+                      type="button"
+                      disabled={!open}
+                      onClick={() => router.push(`/botopia/arena/${a.id}`)}
+                      className={`mt-3 flex w-full items-center gap-3 rounded-2xl border-4 p-3 text-left transition ${
+                        open ? "border-[#e5383b] bg-gradient-to-r from-[#fff0f0] to-white hover:-translate-y-0.5" : "border-dashed border-[#d5dde5] bg-[#f4f6f8] opacity-75"
+                      }`}
+                    >
+                      <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-2xl ${open ? "bg-[#e5383b]" : "bg-[#c9d3dc]"}`}>
+                        {open ? a.rival.icon : "🔒"}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-xs font-extrabold uppercase text-[#e5383b]">⚔ Arena challenge · harder!</span>
+                        <span className="block font-extrabold text-[#1d2a36]">{a.name}</span>
+                        <span className="flex flex-wrap items-center gap-2 text-xs font-bold text-[#6b7a88]">
+                          {open ? (
+                            <>
+                              <StarRow n={ar?.stars ?? 0} size={16} />
+                              <span>Power Chips · rival used ⚡{rivalEnergy(a)}</span>
+                              {ar?.best != null && <span>· your best ⚡{ar.best}</span>}
+                            </>
+                          ) : (
+                            <span>Beat the boss to open the Arena</span>
+                          )}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })()}
                 <p className="mt-4 text-sm font-bold text-[#6b7a88]">
-                  Stars: finish the level · reach the bonus goal · answer Nano&apos;s AI card. Beat the boss to give Nano a new part: {isl.part}!
+                  Stars: finish the level · reach the bonus goal · answer Nano&apos;s AI card. Beat the boss to give Nano a new part: {isl.part}, open the Arena and unlock new Power Chips!
                 </p>
               </Modal>
             );
@@ -283,6 +325,7 @@ export default function HubScreen() {
                 <li>In a level: build Nano&apos;s program with blocks (or Python on Smart City), then press Run</li>
                 <li>AI labs: teach Nano with data, examples, rewards or keywords, then test it</li>
                 <li>Tap glowing ore to mine it, and tap glowing spots to build</li>
+                <li>Arenas: beat an island boss to open its Arena. Equip Power Chips (ready-made command blocks) and beat the rival robot</li>
               </ul>
             </Modal>
           )}
@@ -398,9 +441,10 @@ function Trophies({ save }: { save: NonNullable<ReturnType<typeof useBotopiaSave
         </div>
         <div className="mt-1 text-sm font-bold">{r.next ? `${r.next.xp - save.xp} XP to ${r.next.title}` : "Highest rank!"}</div>
       </div>
-      <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+      <div className="mt-3 grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
         {[
           ["Stars", `${totalStars(save)}/${MAX_STARS}`],
+          ["Arena stars", `${arenaStars(save)}/${ARENA_MAX_STARS}`],
           ["Lost Gears", `${lost + (save.skyGear ? 1 : 0)}/${ALL_LEVELS.length + 1}`],
           ["Sky Run best", save.skyBest !== null ? `${save.skyBest} s` : "—"],
         ].map(([k, v]) => (
@@ -410,6 +454,7 @@ function Trophies({ save }: { save: NonNullable<ReturnType<typeof useBotopiaSave
           </div>
         ))}
       </div>
+      <ChipCollection save={save} />
       <h3 className="mt-4 font-extrabold text-[#1d2a36]">
         Badges {save.badges.length}/{BADGES.length}
       </h3>
@@ -432,6 +477,41 @@ function Trophies({ save }: { save: NonNullable<ReturnType<typeof useBotopiaSave
           );
         })}
       </div>
+    </>
+  );
+}
+
+function ChipCollection({ save }: { save: NonNullable<ReturnType<typeof useBotopiaSave>["save"]> }) {
+  const [open, setOpen] = useState<Chip | null>(null);
+  const got = CHIPS.filter((c) => chipUnlocked(save, c)).length;
+  return (
+    <>
+      <h3 className="mt-4 font-extrabold text-[#1d2a36]">
+        Power Chips {got}/{CHIPS.length}
+      </h3>
+      <p className="text-xs font-bold text-[#6b7a88]">Ready-made command blocks for the Arenas. Beat island bosses to unlock more. Tap a chip to look inside.</p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {CHIPS.map((c) => {
+          const ok = chipUnlocked(save, c);
+          return (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => setOpen(open?.id === c.id ? null : c)}
+              className={`flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-sm font-extrabold ${ok ? "bg-white text-[#1d2a36] shadow" : "bg-[#eef2f6] text-[#8a97a4]"}`}
+              aria-label={`${c.name}${ok ? "" : " (locked)"}`}
+            >
+              <span aria-hidden>{ok ? c.icon : "🔒"}</span>
+              {c.name}
+            </button>
+          );
+        })}
+      </div>
+      {open && (
+        <div className="mt-2">
+          <ChipCard chip={open} locked={!chipUnlocked(save, open)} onClose={() => setOpen(null)} />
+        </div>
+      )}
     </>
   );
 }

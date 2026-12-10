@@ -206,7 +206,7 @@ export default function LevelScreen({ n }: { n: number }) {
       e.resetNano();
       setTestState(maps.map(() => "run"));
       const finished = await e.play(
-        results.map((r) => r.steps),
+        results.map((r) => (r.reason === "loop" ? r.steps.slice(0, 40) : r.steps)),
         ms,
         setActive,
       );
@@ -226,7 +226,9 @@ export default function LevelScreen({ n }: { n: number }) {
         else e.resetNano();
         states[i] = "run";
         setTestState([...states]);
-        const finished = await e.play([results[i].steps], ms, setActive);
+        // a stuck loop can run for hundreds of steps: show the first few, then stop
+        const r0 = results[i];
+        const finished = await e.play([r0.reason === "loop" ? r0.steps.slice(0, 40) : r0.steps], ms, setActive);
         setActive(null);
         if (!finished) {
           setRunning(false);

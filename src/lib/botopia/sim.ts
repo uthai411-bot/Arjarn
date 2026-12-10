@@ -216,31 +216,36 @@ class Run {
   }
 }
 
-function runList(run: Run, prog: Program, list: Block[], listId: string, depth: number) {
-  if (depth > 40) throw new Halt(false, "loop", listId);
+function runList(run: Run, prog: Program, list: Block[], listId: string, depth: number, pin?: string) {
+  if (depth > 40) throw new Halt(false, "loop", pin ?? listId);
   for (let i = 0; i < list.length; i++) {
     const b = list[i];
-    const path = `${listId}:${i}`;
+    // inside a power chip every step is reported as the chip block that called it
+    const path = pin ?? `${listId}:${i}`;
     if (b.k === "act") run.act(b.c, path);
     else if (b.k === "call") {
       run.tick(path);
-      const body = prog.fns[b.f];
-      if (body) runList(run, prog, body, `f:${b.f}`, depth + 1);
+      const chip = prog.lib?.[b.f];
+      if (chip) runList(run, prog, chip, `c:${b.f}`, depth + 1, path);
+      else {
+        const body = prog.fns[b.f];
+        if (body) runList(run, prog, body, `f:${b.f}`, depth + 1, pin);
+      }
     } else if (b.k === "rep") {
       for (let r = 0; r < b.n; r++) {
         run.tick(path);
-        runList(run, prog, b.body, `${path}/b`, depth + 1);
+        runList(run, prog, b.body, `${path}/b`, depth + 1, pin);
       }
     } else if (b.k === "while") {
       for (;;) {
         run.tick(path);
         if (run.sense(b.cond) === b.neg) break;
-        runList(run, prog, b.body, `${path}/b`, depth + 1);
+        runList(run, prog, b.body, `${path}/b`, depth + 1, pin);
       }
     } else {
       run.tick(path);
-      if (run.sense(b.cond) !== b.neg) runList(run, prog, b.then, `${path}/t`, depth + 1);
-      else if (b.else) runList(run, prog, b.else, `${path}/e`, depth + 1);
+      if (run.sense(b.cond) !== b.neg) runList(run, prog, b.then, `${path}/t`, depth + 1, pin);
+      else if (b.else) runList(run, prog, b.else, `${path}/e`, depth + 1, pin);
     }
   }
 }

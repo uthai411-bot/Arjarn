@@ -30,7 +30,7 @@
 import { ISLANDS, ALL_LEVELS } from "../src/lib/botopia/world.ts";
 import { parseLevel } from "../src/lib/botopia/levels.ts";
 import { parsePython, countBlocks } from "../src/lib/botopia/program.ts";
-import { parsePy2, runPy2All } from "../src/lib/botopia/py2.ts";
+import { parsePy2, py2Options, runPy2All } from "../src/lib/botopia/py2.ts";
 import { heightAt, runAll, runProgram, shortestFlat, noChanges } from "../src/lib/botopia/sim.ts";
 import { ARENAS, arenaLevel, rivalEnergy, mysteryMap } from "../src/lib/botopia/arena.ts";
 import { CHIPS, chipById, energyOf, parseWithChips, rawEnergy } from "../src/lib/botopia/chips.ts";
@@ -119,7 +119,7 @@ function checkPy2(lv) {
   if (!lv.python) fail(lv, "World 2 levels must be typed Python (python: true)");
   const parse = (src, what) => {
     try {
-      return parsePy2(src);
+      return parsePy2(src, py2Options(lv));
     } catch (e) {
       fail(lv, `${what} does not parse: ${e.message}`);
       return null;
@@ -129,7 +129,7 @@ function checkPy2(lv) {
   if (!prog) return;
   if (prog.lines !== lv.par) fail(lv, `par is ${lv.par} but the solution has ${prog.lines} lines`);
   runPy2All(lv, prog).forEach((r, i) => !r.win && fail(lv, `solution fails on ${i ? `test ${i}` : "the main map"}: ${r.message} (${r.failPath})`));
-  if (runPy2All(lv, parsePy2("")).some((r) => r.win)) fail(lv, "empty program wins");
+  if (runPy2All(lv, parsePy2("", py2Options(lv))).some((r) => r.win)) fail(lv, "empty program wins");
   const specs = [lv, ...(lv.tests ?? [])];
   const outs = specs.map((m) => (m.out ?? []).join("\n"));
   if (outs.some((o) => o) && new Set(outs).size !== outs.length) fail(lv, "two maps expect the same printed answer, so a typed-in answer could pass");

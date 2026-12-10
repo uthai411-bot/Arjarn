@@ -73,6 +73,29 @@ import { ARENAS, arenaLevel, rivalEnergy, mysteryMap } from "../src/lib/botopia/
 import { CHIPS, chipById, energyOf, parseWithChips, rawEnergy } from "../src/lib/botopia/chips.ts";
 import { SKILLS, skillScores, growth } from "../src/lib/botopia/skills.ts";
 import { starterGrid, gridToSpec, specToGrid, checkGrid, parseCustom, knownPalette, customCodeLevel, NAME_A, NAME_B } from "../src/lib/botopia/custom.ts";
+import {
+  checkRules,
+  checkRuleSetup,
+  cleanRules,
+  cleanMade,
+  cleanGames,
+  checkGame,
+  customWins,
+  defaultRules,
+  gamesWithout,
+  gamesLostWith,
+  nextGameLevel,
+  advanceGame,
+  rulesOf,
+  GAME_A,
+  GAME_B,
+  GAME_C,
+  GAME_STORIES,
+  GOALS,
+  THEMES,
+  PAL_NAME,
+} from "../src/lib/botopia/custom.ts";
+import { customPyWins } from "../src/lib/botopia/custom-py.ts";
 import { parseTeam, runTeam, teamBlocks, teamShortest, soloReach, flatten } from "../src/lib/botopia/team.ts";
 import { TEAM_LEVELS } from "../src/lib/botopia/team-levels.ts";
 import { sortScore, knnScore, parseMaze, freshQ, trainQ, testQ, chatScore, wordCount } from "../src/lib/botopia/labs.ts";
@@ -511,6 +534,101 @@ if (!only) {
   if (/[^ -~]/.test([...NAME_A, ...NAME_B].join(""))) fail(tag, "EP mode: level name words must be English only");
   if (lv.n <= ISLANDS.length * 5) fail(tag, `custom level number ${lv.n} collides with real level numbers`);
   if (problems === before) console.log(`  ✓ ${SKILLS.filter((k) => !k.soon).length} skills (+${SKILLS.filter((k) => k.soon).length} coming soon) cover all ${ALL_LEVELS.length} levels; Creator Mode maps, checks and palettes work`);
+}
+
+// ---------------------------------------------------------------- Game Maker (level rules and games)
+// Synthetic made levels and saves: the rules judge programs the way the maker set them, games
+// survive deleted levels, and saves from before rules and games still load and play.
+if (!only) {
+  console.log("\nGame Maker (level rules and games)");
+  const before = problems;
+  const expect = (label, ok) => {
+    if (ok) return;
+    problems++;
+    console.log(`  ✗ ${label}`);
+  };
+  // the starter strip with a gear one step off the path: (3,2), above the strip
+  const g = starterGrid();
+  g[2][3] = { h: 1, o: "G" };
+  const spec = gridToSpec(g);
+  const straight = parsePython("for i in range(5):\n    forward()");
+  const flat5 = parsePython("forward()\nforward()\nforward()\nforward()\nforward()");
+  const viaGear = parsePython(["forward()", "forward()", "left()", "forward()", "right()", "right()", "forward()", "left()", "forward()", "forward()", "forward()"].join("\n"));
+  const all = ["F", "L", "R", "J", "M", "rep", "until", "while", "if", "ifelse", "fn"];
+  const rules = (r) => ({ goal: "gears", blocks: all, backpack: null, theme: "meadow", night: false, ...r });
+  const lv = (r) => ({ id: "L1", name: "Test", ...spec, par: 2, solution: "", created: "", rules: rules(r) });
+
+  // goal
+  const gearGoal = lv({ goal: "gears" });
+  const gearRun = runProgram(parseCustom(gearGoal), straight);
+  expect("gear goal: reaching the flag without the gear must fail", !gearRun.win && gearRun.reason === "gears" && !customWins(gearGoal, straight));
+  expect("gear goal: collecting the gear, then the flag wins", customWins(gearGoal, viaGear));
+  expect("flag goal: the gear is a bonus, the flag alone wins", customWins(lv({ goal: "flag" }), straight) && customWins(lv({ goal: "flag" }), viaGear));
+  expect("flag goal: the block editor's level agrees (runAll)", runAll(customCodeLevel(lv({ goal: "flag" }), all), straight).every((r) => r.win));
+  expect("gear goal: the block editor's level agrees (runAll)", runAll(customCodeLevel(gearGoal, all), straight).every((r) => !r.win));
+  expect("an old level without rules still needs every gear", !customWins({ ...spec }, straight) && customWins({ ...spec }, viaGear));
+  expect("a gear goal on a map without gears is refused in the Rules step", !!checkRuleSetup(rules({ goal: "gears" }), starterGrid()) && !checkRuleSetup(rules({ goal: "flag" }), starterGrid()));
+  expect("default rules pick the gear goal only when the map has gears", defaultRules(all, true).goal === "gears" && defaultRules(all, false).goal === "flag");
+
+  // backpack
+  const pack = lv({ goal: "flag", backpack: 4 });
+  expect("backpack: a program over the backpack fails", /backpack only holds 4 blocks, and this program has 5/.test(checkRules(pack, flat5) ?? "") && !customWins(pack, flat5));
+  expect("backpack: a program that fits wins", checkRules(pack, straight) === null && customWins(pack, straight));
+
+  // allowed blocks
+  const noLoops = lv({ goal: "flag", blocks: ["F", "L", "R"] });
+  expect("blocks: a block outside the allowed set fails", /don't allow Repeat/.test(checkRules(noLoops, straight) ?? "") && !customWins(noLoops, straight));
+  expect("blocks: only allowed blocks may run", checkRules(noLoops, flat5) === null && customWins(noLoops, flat5));
+  const ifOnly = parsePython("while not at_flag():\n    if path_ahead():\n        forward()");
+  expect("blocks: an If fits an If / else rule, Repeat until fits Repeat while", checkRules(lv({ goal: "flag", blocks: ["F", "while", "ifelse"] }), ifOnly) === null);
+  expect("blocks: a level shows only the allowed blocks", customCodeLevel(noLoops, all).palette.join() === "F,L,R");
+  expect("blocks: every block has a name for rule messages", all.every((p) => PAL_NAME[p]));
+
+  // Python rules
+  const py = lv({ goal: "flag", python: true, backpack: 3 });
+  expect("python: a loop in Python wins", customPyWins(py, "for i in range(5):\n    forward()"));
+  expect("python: a program over the backpack (in lines) fails", !customPyWins(py, "forward()\nforward()\nforward()\nforward()\nforward()"));
+  expect("python: the gear goal holds in Python too", !customPyWins(lv({ goal: "gears", python: true }), "for i in range(5):\n    forward()"));
+  expect("python: a Python level refuses block programs", !!checkRules(py, straight) && customCodeLevel(py, all).py2 === true);
+
+  // saves from before rules and games
+  const old = { id: "L0", name: "⭐ Tiny Trail", heights: spec.heights, objects: spec.objects, par: 11, solution: toPython(viaGear), created: "2026-01-01" };
+  const loaded = cleanMade([old, { id: 5 }, null, { ...old, id: "L9", heights: ["1"], objects: [] }]);
+  expect("old saves: a level without rules still loads (junk entries are dropped)", loaded.length === 1 && loaded[0].rules === undefined && loaded[0].name === old.name);
+  expect("old saves: it plays as before (every gear, blocks the player knows, meadow by day)", rulesOf(loaded[0]).goal === "gears" && rulesOf(loaded[0]).blocks === null && rulesOf(loaded[0]).theme === "meadow");
+  expect("old saves: its stored solution still wins", customWins(loaded[0], parsePython(loaded[0].solution)));
+  expect("old saves: no games is an empty list", cleanGames(undefined, loaded).length === 0);
+  const junk = cleanRules({ goal: "lava", blocks: ["F", "rocket", "rep"], backpack: 9999, theme: "moon", night: "yes" });
+  expect("damaged rules are cleaned", junk.goal === "gears" && junk.blocks.join() === "F,rep" && junk.backpack === 40 && junk.theme === "meadow" && junk.night === false);
+  const shrunk = cleanMade([{ ...lv({ goal: "flag", backpack: 1 }), par: 5 }, { ...lv({ goal: "flag", backpack: 1 }), id: "L2", par: 99 }]);
+  expect("a damaged backpack smaller than the maker's score is grown back (or dropped)", shrunk[0].rules.backpack === 5 && shrunk[1].rules.backpack === null);
+  expect("rules survive a save round trip", JSON.stringify(cleanMade(JSON.parse(JSON.stringify([lv({ goal: "flag", backpack: 7, night: true, theme: "city" })])))[0].rules) === JSON.stringify(rules({ goal: "flag", backpack: 7, night: true, theme: "city" })));
+
+  // games
+  const made = ["A", "B", "C"].map((id) => ({ ...old, id }));
+  const game = { id: "G1", name: "🎮 The Great Robot Quest", story: 2, levels: ["A", "B", "C"], created: "" };
+  const pair = { id: "G2", name: "🏆 The Lost Gear Trip", story: 0, levels: ["A", "B"], created: "" };
+  expect("games: a good game passes", checkGame(game, made, []) === null);
+  expect("games: one level is too few, 6 is too many, twice is refused", !!checkGame({ ...game, levels: ["A"] }, made, []) && !!checkGame({ ...game, levels: ["A", "B", "C", "A", "B", "C"] }, made, []) && !!checkGame({ ...game, levels: ["A", "A"] }, made, []));
+  expect("games: at most 6 games", !!checkGame(game, made, Array.from({ length: 6 }, (_, i) => ({ ...game, id: `G${i}` }))));
+  const after = gamesWithout([game, pair], "B");
+  expect("games: a saved game survives a deleted level", after.length === 1 && after[0].id === "G1" && after[0].levels.join() === "A,C");
+  expect("games: a game left with 1 level is removed (and the maker is warned first)", !after.some((x) => x.id === "G2") && gamesLostWith([game, pair], "B").map((x) => x.id).join() === "G2");
+  const reloaded = cleanGames([game, pair, { id: "G3", name: "x", story: 99, levels: ["A", "C", "C", "Z"] }, "junk"], made.filter((l) => l.id !== "B"));
+  expect("games: loading drops missing levels, repeats and games under 2 levels", reloaded.map((x) => `${x.id}:${x.levels.join("")}:${x.story}`).join() === "G1:AC:2,G3:AC:0");
+  let play;
+  const steps = [];
+  for (const id of ["A", "C", "B"]) {
+    const r = advanceGame(game, play, id);
+    play = r.play;
+    steps.push(r.trophy);
+  }
+  expect("games: the trophy comes once, after the last level", steps.join() === "false,false,true" && play.done && nextGameLevel(game, play) === null);
+  expect("games: next level follows the maker's order", nextGameLevel(game, { cleared: ["A"], done: false }) === "B" && nextGameLevel(game, undefined) === "A");
+  expect("games: winning again gives no second trophy", advanceGame(game, play, "A").trophy === false);
+  expect("games: a deleted level doesn't block a trophy", advanceGame(after[0], { cleared: ["A"], done: false }, "C").trophy === true);
+  expect("games: 8 stories, English word lists", GAME_STORIES.length === 8 && !/[^ -~]/.test([...GAME_A, ...GAME_B, ...GAME_C, ...GAME_STORIES.flatMap((x) => [x.title, x.text]), ...GOALS.map((x) => x.label), ...THEMES.map((x) => x.label)].join("")));
+  if (problems === before) console.log("  ✓ goals, backpacks, allowed blocks and Python rules judge programs right; games survive deleted levels; old saves load and play");
 }
 
 // ---------------------------------------------------------------- My Blocks (functions with inputs)

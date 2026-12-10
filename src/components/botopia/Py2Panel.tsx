@@ -18,11 +18,16 @@ interface Props {
   failPath: string | null;
   /** what the last run printed, per map (null = not run yet) */
   output: string[][] | null;
-  onRun: (p: Py2Program) => void;
+  /** the parsed program, and the text it was read from */
+  onRun: (p: Py2Program, src: string) => void;
   onStop: () => void;
   onEdit: () => void;
   fast: boolean;
   setFast: (f: boolean) => void;
+  /** Creator Mode: no par yet (the maker's own line count becomes the par) */
+  noPar?: boolean;
+  /** Family levels with a backpack rule: the most lines a winning program may have */
+  backpack?: number | null;
 }
 
 /** inline snippets go where the cursor is (inside a line); the rest start a new line */
@@ -119,7 +124,7 @@ export const showVar = (k: string, v: unknown): string =>
     ? `${k} = [\n${v.map((r) => `  "${r}",`).join("\n")}\n]`
     : `${k} = ${showVal(v)}`;
 
-export default function Py2Panel({ level, maps, running, active, failPath, output, onRun, onStop, onEdit, fast, setFast }: Props) {
+export default function Py2Panel({ level, maps, running, active, failPath, output, onRun, onStop, onEdit, fast, setFast, noPar, backpack = null }: Props) {
   const [code, setCode] = useState(level.starter ?? "");
   const [err, setErr] = useState<Py2Error | null>(null);
   const ta = useRef<HTMLTextAreaElement>(null);
@@ -168,7 +173,7 @@ export default function Py2Panel({ level, maps, running, active, failPath, outpu
     try {
       const p = parsePy2(code, py2Options(level));
       setErr(null);
-      onRun(p);
+      onRun(p, code);
     } catch (e) {
       if (e instanceof Py2Error) setErr(e);
       else throw e;
@@ -181,8 +186,15 @@ export default function Py2Panel({ level, maps, running, active, failPath, outpu
     <div className="flex flex-1 shrink-0 flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-lg font-extrabold text-[#1d2a36]">Python 🐍 {ISLANDS[level.island - 1] ? gradeName(ISLANDS[level.island - 1].gradeId) : "Practice"}</h2>
-        <span className={`rounded-xl px-2.5 py-1 text-sm font-extrabold ${parOk ? "bg-[#fff1c7] text-[#9a6b00]" : "bg-white text-[#1d2a36]"}`}>
-          {lines ?? "?"} lines · par {level.par} {parOk && "★"}
+        <span className="flex flex-wrap justify-end gap-1.5">
+          <span className={`rounded-xl px-2.5 py-1 text-sm font-extrabold ${parOk && !noPar ? "bg-[#fff1c7] text-[#9a6b00]" : "bg-white text-[#1d2a36]"}`}>
+            {noPar ? `${lines ?? "?"} lines` : <>{lines ?? "?"} lines · par {level.par} {parOk && "★"}</>}
+          </span>
+          {backpack !== null && (
+            <span className={`rounded-xl px-2.5 py-1 text-sm font-extrabold ${(lines ?? 0) > backpack ? "bg-[#fff0f0] text-[#b04345]" : "bg-[#e6fafa] text-[#007a7a]"}`}>
+              🎒 {lines ?? "?"}/{backpack}
+            </span>
+          )}
         </span>
       </div>
 

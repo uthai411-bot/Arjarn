@@ -123,12 +123,17 @@ export class Run {
     this.lv = lv;
     this.ch = ch;
     this.s = startState(lv);
-    this.need = allGears(lv);
+    // a "reach the flag" level needs no gears (any gears Nano picks up are a bonus)
+    this.need = lv.gearsOptional ? 0 : allGears(lv);
     this.haltOnFlag = opts.haltOnFlag ?? true;
     this.maxSteps = opts.maxSteps ?? 400;
     this.maxTicks = opts.maxTicks ?? 3000;
   }
 
+  /** Nano carries every gear the level needs. */
+  hasGears(s: BotState) {
+    return (s.gears & this.need) === this.need;
+  }
   atFlag() {
     return this.s.x === this.lv.flag.x && this.s.z === this.lv.flag.z;
   }
@@ -194,7 +199,7 @@ export class Run {
     if (this.steps.length >= this.maxSteps) throw new Halt(false, "loop", path);
     this.counter = zero ? 0 : this.counter + 1;
     this.steps.push({ path, event: "count", state: this.s, counter: this.counter });
-    if (!this.haltOnFlag || !this.atFlag() || this.s.gears !== this.need) return;
+    if (!this.haltOnFlag || !this.atFlag() || !this.hasGears(this.s)) return;
     if (this.lv.counterGoal === null || this.counter === this.lv.counterGoal) {
       this.steps.push({ path, event: "win", state: this.s });
       throw new Halt(true);
@@ -266,11 +271,11 @@ export class Run {
     push(event, next, gear !== undefined ? { gear } : {});
     if (this.haltOnFlag && nx === lv.flag.x && nz === lv.flag.z) {
       const countOk = lv.counterGoal === null || this.counter === lv.counterGoal;
-      if (next.gears === this.need && countOk) {
+      if (this.hasGears(next) && countOk) {
         push("win", next);
         throw new Halt(true);
       }
-      if (next.gears !== this.need) this.reachedFlagWithoutGears = true;
+      if (!this.hasGears(next)) this.reachedFlagWithoutGears = true;
       else this.wrongCount = this.counter;
     }
   }
@@ -336,7 +341,7 @@ export function runProgram(lv: ParsedLevel, prog: Program, ch: WorldChanges = no
 
 /** Every map a code level is tested on: the main map first, then its extra tests. */
 export function levelMaps(lv: CodeLevelDef): ParsedLevel[] {
-  const base = { buildHeight: lv.buildHeight, lineOnly: lv.lineOnly };
+  const base = { buildHeight: lv.buildHeight, lineOnly: lv.lineOnly, gearsOptional: lv.gearsOptional };
   const maps = [parseLevel({ ...base, heights: lv.heights, objects: lv.objects, counterGoal: lv.counterGoal })];
   for (const t of lv.tests ?? []) maps.push(parseLevel({ ...base, heights: t.heights, objects: t.objects, counterGoal: t.counterGoal ?? lv.counterGoal }));
   return maps;

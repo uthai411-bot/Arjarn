@@ -1,35 +1,107 @@
 "use client";
 
-// Play a level that someone in the family built in Creator Mode.
-//   ★ reach the flag   ★ use no more blocks than the level's creator
+// Play a level that someone in the family built in Creator Mode, by the rules its maker set.
+//   ★ win by the level's goal (the flag, or every gear and then the flag)
+//   ★ use no more blocks (or Python lines) than the level's maker
+// Rules can also forbid blocks and give Nano a backpack (a hard limit on blocks). FamilyPlay is
+// shared with GameScreen, which plays a maker's levels one after another as a game.
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BotopiaEngine } from "./engine";
 import CodePanel from "./CodePanel";
+import Py2Panel from "./Py2Panel";
 import { Hud, Modal, Recap, RewardToasts, StopHere, TouchControls, nextClass, playedEnough, useBotopiaSave, usePlayClock, useSoundScene } from "./ui";
 import { type Program, countBlocks } from "@/lib/botopia/program";
+import type { Py2Program } from "@/lib/botopia/py2";
 import { runProgram } from "@/lib/botopia/sim";
-import { customCodeLevel, knownPalette, parseCustom } from "@/lib/botopia/custom";
-import { family } from "@/lib/botopia/family";
-import { type Reward, completeFamilyLevel, islandsCleared } from "@/lib/botopia/save";
+import { GOALS, PAL_NAME, checkBackpack, checkRules, customCodeLevel, knownPalette, parseCustom, rulesOf, withPlayerIsland } from "@/lib/botopia/custom";
+import { runCustomPy } from "@/lib/botopia/custom-py";
+import { type Member, family } from "@/lib/botopia/family";
+import { type BotopiaSave, type CustomLevel, type MadeGame, type Reward, completeFamilyLevel, completeGameLevel, islandsCleared } from "@/lib/botopia/save";
 
-export default function FamilyLevelScreen({ owner, id }: { owner: string; id: string }) {
-  const { save, update } = useBotopiaSave();
-  useSoundScene("hub", "meadow", false, save);
-  usePlayClock(update);
-  const hostRef = useRef<HTMLDivElement>(null);
-  const engRef = useRef<BotopiaEngine | null>(null);
-  const loaded = save !== null;
+export interface FoundLevel {
+  member: Member;
+  lv: CustomLevel;
+}
 
-  // read the creator's save once, after this child's save has loaded (both live in localStorage)
-  const found = useMemo(() => {
+/** Read a family member's level once the player's own save has loaded (both live in localStorage).
+ *  undefined while loading, null when it is gone. */
+export function useFamilyLevel(owner: string, id: string, loaded: boolean): FoundLevel | null | undefined {
+  return useMemo(() => {
     if (!loaded) return undefined;
     const m = family().find((x) => x.profile.id === owner);
     const lv = m?.save?.made?.find((l) => l.id === id);
     return m && lv ? { member: m, lv } : null;
   }, [loaded, owner, id]);
+}
+
+/** Where a level sits in a game, and what to do after winning it. */
+export interface GameStep {
+  game: MadeGame;
+  index: number;
+  count: number;
+  onNext: () => void;
+}
+
+export default function FamilyLevelScreen({ owner, id }: { owner: string; id: string }) {
+  const { save, update } = useBotopiaSave();
+  usePlayClock(update);
+  const found = useFamilyLevel(owner, id, save !== null);
+  const look = rulesOf(found?.lv ?? {});
+  useSoundScene("hub", look.theme, look.night, save);
+  return <FamilyPlay save={save} update={update} owner={owner} id={id} found={found} />;
+}
+
+/** The rules of a made level, as short lines for the player. */
+export function RuleList({ lv, mine, who }: { lv: CustomLevel; mine: boolean; who: string }) {
+  const r = rulesOf(lv);
+  const unit = r.python ? "lines" : "blocks";
+  const goal = GOALS.find((g) => g.id === r.goal)!;
+  const gears = lv.objects.join("").includes("G");
+  return (
+    <ul className="mt-3 space-y-1.5 font-bold text-[#1d2a36]">
+      <li>
+        ★ {r.goal === "gears" && !gears ? "Get Nano to the flag" : goal.short} <span aria-hidden>{gears || r.goal === "flag" ? goal.icon : "🚩"}</span>
+      </li>
+      {!mine && (
+        <li>
+          ★ Use {lv.par} {unit} or fewer ({who}&apos;s score)
+        </li>
+      )}
+      {r.goal === "flag" && gears && <li className="text-sm text-[#6b7a88]">Gears are a bonus here: you don&apos;t have to collect them.</li>}
+      {r.backpack !== null && (
+        <li className="rounded-xl bg-[#e6fafa] px-2 py-1 text-[#007a7a]">
+          🎒 Rule: Nano&apos;s backpack holds {r.backpack} {unit}. A longer program can&apos;t win.
+        </li>
+      )}
+      {r.python && <li className="rounded-xl bg-[#e8f1fb] px-2 py-1 text-[#22507a]">🐍 Rule: write your program in Python.</li>}
+      {!r.python && r.blocks && <li className="text-sm text-[#6b7a88]">Blocks you may use: {r.blocks.map((p) => PAL_NAME[p]).join(", ")}.</li>}
+    </ul>
+  );
+}
+
+export function FamilyPlay({
+  save,
+  update,
+  owner,
+  id,
+  found,
+  game,
+}: {
+  save: BotopiaSave | null;
+  update: ReturnType<typeof useBotopiaSave>["update"];
+  owner: string;
+  id: string;
+  found: FoundLevel | null | undefined;
+  game?: GameStep;
+}) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const engRef = useRef<BotopiaEngine | null>(null);
+  const loaded = save !== null;
+
   const mine = !!found?.member.me;
+  const rules = useMemo(() => rulesOf(found?.lv ?? {}), [found]);
   const parsed = useMemo(() => (found ? parseCustom(found.lv) : null), [found]);
   const level = useMemo(
     () => (found && save ? customCodeLevel(found.lv, knownPalette(save.levels)) : null),
@@ -37,6 +109,7 @@ export default function FamilyLevelScreen({ owner, id }: { owner: string; id: st
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [found, loaded],
   );
+  const pyMaps = useMemo(() => (found ? [withPlayerIsland(found.lv)] : []), [found]);
 
   const [running, setRunning] = useState(false);
   const [active, setActive] = useState<string | null>(null);
@@ -46,6 +119,7 @@ export default function FamilyLevelScreen({ owner, id }: { owner: string; id: st
   const [won, setWon] = useState<{ blocks: number; rewards: Reward[] } | null>(null);
   const [rewards, setRewards] = useState<Reward[]>([]);
   const [recap, setRecap] = useState(false);
+  const [output, setOutput] = useState<string[][] | null>(null);
 
   useEffect(() => {
     if (!save || !parsed || !hostRef.current) return;
@@ -53,7 +127,7 @@ export default function FamilyLevelScreen({ owner, id }: { owner: string; id: st
     const e = new BotopiaEngine(hostRef.current, {}, low);
     engRef.current = e;
     e.setParts(islandsCleared(save));
-    e.loadLevel(parsed, save.look, { placed: new Set(), mined: new Set(), lostTaken: true, theme: "meadow" });
+    e.loadLevel(parsed, save.look, { placed: new Set(), mined: new Set(), lostTaken: true, theme: rules.theme, night: rules.night });
     return () => {
       e.dispose();
       engRef.current = null;
@@ -81,11 +155,23 @@ export default function FamilyLevelScreen({ owner, id }: { owner: string; id: st
 
   const who = found?.member.profile;
   const rec = save?.played?.[`${owner}/${id}`];
+  const unit = rules.python ? "lines" : "blocks";
+
+  /** Record the win (and the game step) in this child's save, then celebrate. */
+  const winWith = (blocks: number) => {
+    if (!found) return;
+    const out =
+      update((s) => [...completeFamilyLevel(s, owner, id, blocks, found.lv.par), ...(game ? completeGameLevel(s, owner, game.game, id) : [])]) ?? [];
+    setRewards((x) => [...x, ...out]);
+    window.setTimeout(() => setWon({ blocks, rewards: out }), 600);
+  };
 
   const runCode = async (prog: Program) => {
     const e = engRef.current;
     if (!e || running || !parsed || !found) return;
     setFail(null);
+    const why = checkRules(found.lv, prog);
+    if (why) return setFail({ msg: why, path: null });
     const r = runProgram(parsed, prog);
     if (!r.steps.length) return setFail({ msg: r.message, path: null });
     setRunning(true);
@@ -95,10 +181,27 @@ export default function FamilyLevelScreen({ owner, id }: { owner: string; id: st
     setRunning(false);
     if (!finished) return;
     if (!r.win) return setFail({ msg: r.message, path: r.failPath ?? null });
-    const blocks = countBlocks(prog);
-    const out = update((s) => completeFamilyLevel(s, owner, id, blocks, found.lv.par)) ?? [];
-    setRewards((x) => [...x, ...out]);
-    window.setTimeout(() => setWon({ blocks, rewards: out }), 600);
+    winWith(countBlocks(prog));
+  };
+
+  const runPy = async (prog: Py2Program) => {
+    const e = engRef.current;
+    if (!e || running || !found) return;
+    setFail(null);
+    const why = checkBackpack(found.lv, prog.lines);
+    if (why) return setFail({ msg: why, path: null });
+    const r = runCustomPy(found.lv, prog);
+    if (r.reason === "empty") return setFail({ msg: r.message, path: null });
+    setOutput(null);
+    setRunning(true);
+    e.resetNano();
+    const finished = r.steps.length ? await e.play([r.reason === "loop" ? r.steps.slice(0, 60) : r.steps], fast ? 240 : 480, setActive) : true;
+    setActive(null);
+    setRunning(false);
+    setOutput([r.output]);
+    if (!finished) return;
+    if (!r.win) return setFail({ msg: r.message, path: r.failPath ?? null });
+    winWith(prog.lines);
   };
 
   const stop = () => {
@@ -106,6 +209,12 @@ export default function FamilyLevelScreen({ owner, id }: { owner: string; id: st
     setRunning(false);
     setActive(null);
   };
+  const onEdit = () => {
+    setFail(null);
+    if (!running) engRef.current?.resetNano();
+  };
+  const last = game ? game.index + 1 >= game.count : false;
+  const goal = GOALS.find((g) => g.id === rules.goal)!;
 
   return (
     <div className="fixed inset-0 flex flex-col overflow-hidden bg-[#8fd3ff] select-none lg:flex-row" lang="en">
@@ -119,6 +228,7 @@ export default function FamilyLevelScreen({ owner, id }: { owner: string; id: st
                   ← Family Island
                 </Link>
                 <button type="button" onClick={() => setIntro(true)} className="rounded-2xl bg-[#00a6a6]/95 px-4 py-2 text-sm font-extrabold text-white shadow-lg">
+                  {game ? `${game.index + 1}/${game.count} · ` : ""}
                   {found.lv.name}
                 </button>
               </div>
@@ -140,24 +250,45 @@ export default function FamilyLevelScreen({ owner, id }: { owner: string; id: st
         aria-label="Nano's program"
         className="flex h-[52%] w-full shrink-0 flex-col gap-3 overflow-y-auto border-t-4 border-[#1d2a36] bg-[#f4f7fb] p-3 lg:h-full lg:w-[420px] lg:border-l-4 lg:border-t-0 lg:p-4"
       >
-        {level && (
-          <CodePanel
-            key={id}
-            level={level}
-            running={running}
-            active={active}
-            failPath={fail?.path ?? null}
-            onRun={runCode}
-            onStop={stop}
-            onEdit={() => {
-              setFail(null);
-              if (!running) engRef.current?.resetNano();
-            }}
-            fast={fast}
-            setFast={setFast}
-            myBlocks={save?.myBlocks}
-          />
+        {found && (
+          <p className="rounded-2xl bg-[#e6fafa] px-3 py-2 text-sm font-extrabold text-[#007a7a]">
+            <span aria-hidden>{goal.icon}</span> Goal: {rules.goal === "gears" && !found.lv.objects.join("").includes("G") ? "Get Nano to the flag" : goal.short}
+            {rules.backpack !== null && ` · 🎒 ${rules.backpack} ${unit} max`}
+          </p>
         )}
+        {level &&
+          (rules.python ? (
+            <Py2Panel
+              key={id}
+              level={level}
+              maps={pyMaps}
+              running={running}
+              active={active}
+              failPath={fail?.path ?? null}
+              output={output}
+              onRun={runPy}
+              onStop={stop}
+              onEdit={onEdit}
+              fast={fast}
+              setFast={setFast}
+              backpack={rules.backpack}
+            />
+          ) : (
+            <CodePanel
+              key={id}
+              level={level}
+              running={running}
+              active={active}
+              failPath={fail?.path ?? null}
+              onRun={runCode}
+              onStop={stop}
+              onEdit={onEdit}
+              fast={fast}
+              setFast={setFast}
+              myBlocks={save?.myBlocks}
+              backpack={rules.backpack}
+            />
+          ))}
         {fail && (
           <div className="rounded-2xl border-2 border-[#e5383b] bg-[#fff0f0] p-3 text-sm font-bold text-[#8c1d1f]" role="status">
             {fail.msg}
@@ -166,30 +297,26 @@ export default function FamilyLevelScreen({ owner, id }: { owner: string; id: st
         {rec?.done && (
           <p className="text-xs font-bold text-[#6b7a88]">
             Your best: {"★".repeat(rec.stars)}
-            {"☆".repeat(2 - rec.stars)} · {rec.best} blocks
+            {"☆".repeat(2 - rec.stars)} · {rec.best} {unit}
           </p>
         )}
       </section>
 
       {save && found && intro && (
         <Modal label="Family level" onClose={() => setIntro(false)}>
-          <span className="inline-block rounded-lg bg-[#00a6a6] px-2 py-0.5 text-xs font-extrabold uppercase text-white">Family Island</span>
+          <span className="inline-block rounded-lg bg-[#00a6a6] px-2 py-0.5 text-xs font-extrabold uppercase text-white">
+            {game ? `${game.game.name} · Level ${game.index + 1} of ${game.count}` : "Family Island"}
+          </span>
           <h1 className="mt-2 text-3xl font-extrabold text-[#1d2a36]">{found.lv.name}</h1>
           <p className="mt-1 font-bold text-[#6b7a88]">
             Built by {who?.avatarEmoji} {mine ? "you" : who?.name}
           </p>
-          {mine ? (
+          {mine && (
             <p className="mt-3 rounded-2xl bg-[#fff6e5] p-3 font-bold text-[#9a6b00]">
               This is your level! Test it as much as you like. Your family plays it from Family Island.
             </p>
-          ) : (
-            <ul className="mt-3 space-y-1 font-bold text-[#1d2a36]">
-              <li>★ Get Nano to the flag</li>
-              <li>
-                ★ Use {found.lv.par} blocks or fewer ({who?.name}&apos;s score)
-              </li>
-            </ul>
           )}
+          <RuleList lv={found.lv} mine={mine} who={who?.name ?? ""} />
           <button type="button" onClick={() => setIntro(false)} className="mt-4 w-full rounded-2xl bg-[#00a6a6] py-3 text-xl font-extrabold text-white shadow-[0_4px_0_#007a7a]">
             Let&apos;s go!
           </button>
@@ -199,7 +326,14 @@ export default function FamilyLevelScreen({ owner, id }: { owner: string; id: st
       {save && found && won && (
         <Modal label="Level finished">
           <div className="text-center">
-            <h2 className="text-3xl font-extrabold text-[#1d2a36]">{mine ? "Your level works!" : "You did it!"}</h2>
+            {game && (
+              <div className="text-5xl" aria-hidden>
+                {last ? "🏆" : "🎉"}
+              </div>
+            )}
+            <h2 className="text-3xl font-extrabold text-[#1d2a36]">
+              {game ? (last ? "Last level done!" : `Level ${game.index + 1} of ${game.count} done!`) : mine ? "Your level works!" : "You did it!"}
+            </h2>
             {!mine && (
               <div className="mt-2 flex justify-center gap-2 text-6xl">
                 {[true, won.blocks <= found.lv.par].map((ok, i) => (
@@ -210,7 +344,7 @@ export default function FamilyLevelScreen({ owner, id }: { owner: string; id: st
               </div>
             )}
             <p className="mt-2 font-bold text-[#1d2a36]">
-              You used {won.blocks} blocks.{" "}
+              You used {won.blocks} {unit}.{" "}
               {!mine &&
                 (won.blocks < found.lv.par
                   ? `That's fewer than ${who?.name}'s ${found.lv.par}! Tell them!`
@@ -230,9 +364,15 @@ export default function FamilyLevelScreen({ owner, id }: { owner: string; id: st
           )}
           <StopHere save={save} onStop={() => setRecap(true)} />
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
-            <Link href="/botopia#family" className={nextClass(playedEnough(save))}>
-              Family Island
-            </Link>
+            {game ? (
+              <button type="button" onClick={game.onNext} className={nextClass(playedEnough(save))}>
+                {last ? "Finish the game 🏆" : "Next level ▶"}
+              </button>
+            ) : (
+              <Link href="/botopia#family" className={nextClass(playedEnough(save))}>
+                Family Island
+              </Link>
+            )}
             <button
               type="button"
               onClick={() => {
@@ -241,7 +381,7 @@ export default function FamilyLevelScreen({ owner, id }: { owner: string; id: st
               }}
               className="rounded-2xl bg-white py-3 text-lg font-extrabold text-[#1d2a36] shadow ring-2 ring-[#e3e9ef]"
             >
-              Try fewer blocks
+              Try fewer {unit}
             </button>
           </div>
         </Modal>

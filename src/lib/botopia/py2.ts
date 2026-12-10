@@ -4022,10 +4022,14 @@ export interface Py2Result extends SimResult {
 }
 
 /** Run a World 2+ program on one map. */
-export function runPy2(map: MapSpec, prog: Py2Program, opts: { lineOnly?: boolean; buildHeight?: number; ban?: string[]; limits?: Py2Limits; extra?: Record<string, Py2Extra> } = {}): Py2Result {
+export function runPy2(
+  map: MapSpec,
+  prog: Py2Program,
+  opts: { lineOnly?: boolean; buildHeight?: number; ban?: string[]; limits?: Py2Limits; extra?: Record<string, Py2Extra>; gearsOptional?: boolean } = {},
+): Py2Result {
   const l = opts.limits ?? {};
   const lim: Required<Py2Limits> = { ticks: l.ticks ?? 20000, size: l.size ?? 200, depth: l.depth ?? 60, lines: l.lines ?? 50 };
-  const lv = parseLevel({ heights: map.heights, objects: map.objects, lineOnly: opts.lineOnly, buildHeight: opts.buildHeight });
+  const lv = parseLevel({ heights: map.heights, objects: map.objects, lineOnly: opts.lineOnly, buildHeight: opts.buildHeight, gearsOptional: opts.gearsOptional });
   const run = new Run(lv, noChanges(), { haltOnFlag: false, maxSteps: 550 + lim.lines, maxTicks: lim.ticks });
   const it = new Interp(run, prog, opts.ban ?? [], lim, opts.extra);
   const done = (r: Omit<Py2Result, "steps" | "output">): Py2Result => ({ ...r, steps: run.steps, output: it.out });
@@ -4050,7 +4054,7 @@ export function runPy2(map: MapSpec, prog: Py2Program, opts: { lineOnly?: boolea
         : failMessage("noflag");
     return done({ win: false, reason: "noflag", failPath: lastPath, message: msg });
   }
-  if (run.s.gears !== run.need) return done({ win: false, reason: "gears", failPath: lastPath, message: failMessage("gears") });
+  if (!run.hasGears(run.s)) return done({ win: false, reason: "gears", failPath: lastPath, message: failMessage("gears") });
   const want = map.out ?? [];
   const got = it.out;
   if (want.join("\n") !== got.join("\n")) {
@@ -4071,5 +4075,7 @@ export function py2Maps(lv: CodeLevelDef): MapSpec[] {
 }
 
 export function runPy2All(lv: CodeLevelDef, prog: Py2Program): Py2Result[] {
-  return py2Maps(lv).map((m) => runPy2(m, prog, { lineOnly: lv.lineOnly, buildHeight: lv.buildHeight, ban: lv.py2Ban, limits: lv.py2Limits, extra: oracleExtras(m.oracle ?? lv.oracle) }));
+  return py2Maps(lv).map((m) =>
+    runPy2(m, prog, { lineOnly: lv.lineOnly, buildHeight: lv.buildHeight, ban: lv.py2Ban, limits: lv.py2Limits, extra: oracleExtras(m.oracle ?? lv.oracle), gearsOptional: lv.gearsOptional }),
+  );
 }

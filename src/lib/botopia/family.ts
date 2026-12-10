@@ -7,7 +7,7 @@
 
 import type { Profile } from "@/types";
 import { loadProfiles } from "@/lib/storage";
-import { type BotopiaSave, type CustomLevel, activeProfile, arenaStars, peekSave, totalStars } from "./save";
+import { type BotopiaSave, type CustomLevel, type MadeGame, activeProfile, arenaStars, peekSave, totalStars } from "./save";
 
 export interface Member {
   profile: Profile;
@@ -38,6 +38,20 @@ export interface FamilyLevel {
 
 export function familyLevels(members: Member[]): FamilyLevel[] {
   return members.flatMap((owner) => (owner.save?.made ?? []).map((level) => ({ owner, level })));
+}
+
+export interface FamilyGame {
+  owner: Member;
+  game: MadeGame;
+}
+
+export function familyGames(members: Member[]): FamilyGame[] {
+  return members.flatMap((owner) => (owner.save?.games ?? []).map((game) => ({ owner, game })));
+}
+
+/** Family members who won the trophy of this game. */
+export function winnersOf(members: Member[], ownerId: string, gameId: string): Member[] {
+  return members.filter((m) => !m.me && m.save?.gamePlays?.[`${ownerId}/${gameId}`]?.done);
 }
 
 /** Who in the family finished this level (and their best). */

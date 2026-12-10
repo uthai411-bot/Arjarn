@@ -151,6 +151,8 @@ export interface CodeLevelDef extends LevelBase {
   parRequired?: boolean;
   /** Showcase / free-build levels: reach the flag and use the listed features instead of exact output. */
   check?: OpenCheck;
+  /** Creator Mode "reach the flag" levels: gears are a bonus, Nano may reach the flag without them. */
+  gearsOptional?: boolean;
 }
 
 /** Safety limits for one World 2+ Python run. */
@@ -422,11 +424,13 @@ export interface ParsedLevel {
   lineOnly: boolean;
   /** what Nano's counter must show at the flag (null = no counter on this level) */
   counterGoal: number | null;
+  /** gears are a bonus: reaching the flag wins without them (Creator Mode "reach the flag" goal) */
+  gearsOptional?: boolean;
 }
 
 const DIRS: Record<string, Dir> = { N: 0, E: 1, S: 2, W: 3 };
 
-export function parseLevel(level: MapSpec & { buildHeight?: number; lineOnly?: boolean }): ParsedLevel {
+export function parseLevel(level: MapSpec & { buildHeight?: number; lineOnly?: boolean; gearsOptional?: boolean }): ParsedLevel {
   const d = level.heights.length;
   const w = level.heights[0].length;
   const h = level.heights.map((row) => [...row].map((c) => (c === "." ? 0 : Number(c))));
@@ -455,6 +459,7 @@ export function parseLevel(level: MapSpec & { buildHeight?: number; lineOnly?: b
     buildHeight: level.buildHeight ?? 1,
     lineOnly: !!level.lineOnly,
     counterGoal: level.counterGoal ?? null,
+    ...(level.gearsOptional ? { gearsOptional: true } : {}),
   };
   level.objects.forEach((row, z) =>
     [...row].forEach((c, x) => {

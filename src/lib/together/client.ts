@@ -6,7 +6,8 @@
 import { useSyncExternalStore } from "react";
 import { getActiveProfileId, loadProfiles } from "@/lib/storage";
 import { loadSave } from "@/lib/botopia/save";
-import type { ClientOp, Player, Pose, RoomView, ServerEvent } from "./protocol";
+import { storageKey } from "@/lib/mode";
+import { checkChat, type ChatMsg, type ClientOp, type Player, type Pose, type RoomView, type ServerEvent } from "./protocol";
 
 const SESSION_KEY = "botopia.together.v1";
 /** Parent switch on /parent. Playing together is on unless a parent turned it off. */
@@ -30,9 +31,11 @@ interface State {
   /** shown to the child when something went wrong (not their fault) */
   error: string | null;
   status: "off" | "joining" | "live" | "reconnecting";
+  /** the room's recent chat, oldest first */
+  chat: ChatMsg[];
 }
 
-let state: State = { room: null, poses: {}, me: null, error: null, status: "off" };
+let state: State = { room: null, poses: {}, me: null, error: null, status: "off", chat: [] };
 const listeners = new Set<() => void>();
 const sayListeners = new Set<(id: string, say: number) => void>();
 const runListeners = new Set<(e: Extract<ServerEvent, { type: "run" }>) => void>();
@@ -43,7 +46,54 @@ function set(p: Partial<State>) {
   listeners.forEach((l) => l());
 }
 
-const SERVER_STATE: State = { room: null, poses: {}, me: null, error: null, status: "off" };
+const SERVER_STATE: State = { room: null, poses: {}, me: null, error: null, status: "off", chat: [] };
+const chatListeners = new Set<(m: ChatMsg) => void>();
+
+// ---- chat log for parents: every message this tablet sees, and messages it refused to send
+const LOG_KEY = "ajarn.chatlog";
+const LOG_MAX = 500;
+const LOG_DAYS = 30;
+export interface ChatLogEntry {
+  room: string;
+  mid: number | null;
+  name: string;
+  emoji: string;
+  text: string;
+  at: number;
+  /** why the game refused to send it (only for this tablet's own attempts) */
+  blocked?: string;
+}
+export function readChatLog(): ChatLogEntry[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const v = JSON.parse(window.localStorage.getItem(storageKey(LOG_KEY)) ?? "[]");
+    return Array.isArray(v) ? v : [];
+  } catch {
+    return [];
+  }
+}
+export function clearChatLog() {
+  window.localStorage.removeItem(storageKey(LOG_KEY));
+}
+function logChat(entries: ChatLogEntry[]) {
+  const log = readChatLog();
+  const seen = new Set(log.map((e) => `${e.room}:${e.mid}`));
+  const fresh = entries.filter((e) => e.mid === null || !seen.has(`${e.room}:${e.mid}`));
+  if (!fresh.length) return;
+  const cut = Date.now() - LOG_DAYS * 86_400_000;
+  const next = [...log, ...fresh].filter((e) => e.at > cut).slice(-LOG_MAX);
+  try {
+    window.localStorage.setItem(storageKey(LOG_KEY), JSON.stringify(next));
+  } catch {
+    /* storage full: the game goes on */
+  }
+}
+const asLog = (room: string, m: ChatMsg): ChatLogEntry => ({ room, mid: m.mid, name: m.name, emoji: m.emoji, text: m.text, at: m.at });
+
+export function onChat(fn: (m: ChatMsg) => void) {
+  chatListeners.add(fn);
+  return () => void chatListeners.delete(fn);
+}
 
 export function useTogether(): State {
   return useSyncExternalStore(
@@ -117,6 +167,14 @@ function listen(code: string, id: string) {
     if (e.type === "room") set({ room: e.room });
     else if (e.type === "poses") set({ poses: e.poses });
     else if (e.type === "say") sayListeners.forEach((f) => f(e.id, e.say));
+    else if (e.type === "chat") {
+      if (!state.chat.some((x) => x.mid === e.msg.mid)) set({ chat: [...state.chat, e.msg].slice(-30) });
+      logChat([asLog(code, e.msg)]);
+      chatListeners.forEach((f) => f(e.msg));
+    } else if (e.type === "chatlog") {
+      set({ chat: e.msgs });
+      logChat(e.msgs.map((x) => asLog(code, x)));
+    }
     else if (e.type === "run") runListeners.forEach((f) => f(e));
     else if (e.type === "closed") {
       drop();
@@ -129,7 +187,7 @@ function drop() {
   es?.close();
   es = null;
   window.sessionStorage.removeItem(SESSION_KEY);
-  set({ room: null, poses: {}, me: null, status: "off" });
+  set({ room: null, poses: {}, me: null, status: "off", chat: [] });
 }
 
 async function enter(op: "create" | "join", code?: string): Promise<boolean> {
@@ -142,7 +200,7 @@ async function enter(op: "create" | "join", code?: string): Promise<boolean> {
     return false;
   }
   window.sessionStorage.setItem(SESSION_KEY, JSON.stringify({ code: r.room.code, id }));
-  set({ room: r.room, me: id, status: "joining" });
+  set({ room: r.room, me: id, status: "joining", chat: state.room?.code === r.room.code ? state.chat : [] });
   listen(r.room.code, id);
   return true;
 }
@@ -179,6 +237,19 @@ export function sendPose(pose: Pose) {
 export function sendSay(say: number) {
   const c = ctx();
   if (c) void post({ op: "say", ...c, say });
+}
+/** Sends a chat message; resolves to an error to show the child, or null when it was sent. */
+export async function sendChat(text: string): Promise<string | null> {
+  const c = ctx();
+  if (!c) return "You are not in a room.";
+  const check = checkChat(text);
+  if (!check.ok) {
+    const me = state.room?.players.find((p) => p.id === c.id);
+    logChat([{ room: c.code, mid: null, name: me?.name ?? "Player", emoji: me?.emoji ?? "🙂", text: text.slice(0, 120), at: Date.now(), blocked: check.error }]);
+    return check.error;
+  }
+  const r = await post({ op: "chat", ...c, text: check.text });
+  return r.ok ? null : (r.error ?? "Try again.");
 }
 export function sendLevel(level: number | null) {
   const c = ctx();

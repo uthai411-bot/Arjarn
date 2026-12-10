@@ -6,9 +6,12 @@ import {
   MAX_PLAYERS,
   MAX_PROGRAM,
   SAY_COUNT,
+  CHAT_KEEP,
+  checkChat,
   cleanPlayer,
   cleanPose,
   isCode,
+  type ChatMsg,
   type ClientOp,
   type Player,
   type Pose,
@@ -27,6 +30,7 @@ interface Member {
   /** when the last stream closed; a member with no stream for a while is removed */
   goneAt: number | null;
   lastSay: number;
+  lastChat: number;
 }
 
 interface Room {
@@ -36,6 +40,8 @@ interface Room {
   team: TeamView;
   poseDirty: boolean;
   touched: number;
+  chat: ChatMsg[];
+  mid: number;
 }
 
 const GRACE_MS = 20_000; // time to move between pages without losing your place
@@ -134,7 +140,7 @@ export function handle(raw: unknown): OpResult {
       if (store.rooms.size >= MAX_ROOMS) return { ok: false, error: "Too many rooms are open right now." };
       const code = newCode();
       if (!code) return { ok: false, error: "Try again." };
-      r = { code, host: player.id, members: new Map(), team: blankTeam(), poseDirty: false, touched: Date.now() };
+      r = { code, host: player.id, members: new Map(), team: blankTeam(), poseDirty: false, touched: Date.now(), chat: [], mid: 0 };
       store.rooms.set(code, r);
     } else {
       if (!isCode(o.code)) return { ok: false, error: "A room code has 4 numbers." };
@@ -143,7 +149,7 @@ export function handle(raw: unknown): OpResult {
       if (!r.members.has(player.id) && r.members.size >= MAX_PLAYERS) return { ok: false, error: `That room is full (${MAX_PLAYERS} players).` };
     }
     const old = r.members.get(player.id);
-    r.members.set(player.id, { player, pose: old?.pose ?? null, streams: old?.streams ?? new Set(), goneAt: old?.goneAt ?? Date.now(), lastSay: 0 });
+    r.members.set(player.id, { player, pose: old?.pose ?? null, streams: old?.streams ?? new Set(), goneAt: old?.goneAt ?? Date.now(), lastSay: 0, lastChat: 0 });
     r.touched = Date.now();
     ensureTimer();
     roomChanged(r);
@@ -174,6 +180,17 @@ export function handle(raw: unknown): OpResult {
       if (now - m.lastSay < 800) return { ok: true }; // no spamming
       m.lastSay = now;
       broadcast(r, { type: "say", id: o.id, say: o.say });
+      return { ok: true };
+    }
+    case "chat": {
+      const now = Date.now();
+      if (now - m.lastChat < 1200) return { ok: false, error: "Slow down a little! 🙂" };
+      const c = checkChat(o.text);
+      if (!c.ok) return c;
+      m.lastChat = now;
+      const msg: ChatMsg = { mid: ++r.mid, id: o.id, name: m.player.name, emoji: m.player.emoji, text: c.text, at: now };
+      r.chat = [...r.chat, msg].slice(-CHAT_KEEP);
+      broadcast(r, { type: "chat", msg });
       return { ok: true };
     }
     case "level": {
@@ -229,6 +246,7 @@ export function attach(code: string, id: string, send: Send): (() => void) | nul
   const poses: Record<string, Pose> = {};
   for (const [pid, x] of r.members) if (x.pose) poses[pid] = x.pose;
   send({ type: "poses", poses });
+  if (r.chat.length) send({ type: "chatlog", msgs: r.chat });
   return () => {
     m.streams.delete(send);
     if (!m.streams.size) m.goneAt = Date.now();

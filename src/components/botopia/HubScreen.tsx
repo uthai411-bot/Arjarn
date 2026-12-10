@@ -11,8 +11,8 @@ import { ARENAS, rivalEnergy } from "@/lib/botopia/arena";
 import { CHIPS, type Chip } from "@/lib/botopia/chips";
 import { ChipCard } from "./Chips";
 import { FamilyIsland, SkillMap } from "./FamilyPanels";
-import { InviteBanner, PhraseBar, TeamPanel } from "./TogetherPanels";
-import { onSay, resumeRoom, sendLevel, sendPose, useTogether } from "@/lib/together/client";
+import { ChatBox, InviteBanner, TeamPanel } from "./TogetherPanels";
+import { onChat, onSay, resumeRoom, sendLevel, sendPose, useTogether } from "@/lib/together/client";
 import { sayText } from "@/lib/together/protocol";
 import { family, teamStars } from "@/lib/botopia/family";
 import {
@@ -134,6 +134,14 @@ export default function HubScreen() {
       }),
     [live.me],
   );
+  useEffect(
+    () =>
+      onChat((m) => {
+        engRef.current?.peerSay(m.id === live.me ? null : m.id, m.text);
+        sfx("sticker");
+      }),
+    [live.me],
+  );
   const playTeam = (id: number) => {
     if (room) sendLevel(id);
     router.push(`/botopia/team/${id}`);
@@ -200,6 +208,8 @@ export default function HubScreen() {
   };
   useEffect(() => {
     const f = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) return;
       if ((e.key === "e" || e.key === "E" || e.key === "Enter") && panel === null && near) open(near);
     };
     window.addEventListener("keydown", f);
@@ -282,8 +292,8 @@ export default function HubScreen() {
               <div className="pointer-events-none absolute inset-x-0 top-28 z-30 flex justify-center px-3 sm:top-24">
                 <InviteBanner onJoin={(id) => router.push(`/botopia/team/${id}`)} />
               </div>
-              <div className="pointer-events-none absolute inset-x-0 bottom-3 z-20 flex flex-col items-center gap-1 px-28">
-                <PhraseBar />
+              <div className="pointer-events-none absolute inset-x-0 bottom-3 z-40 flex flex-col items-center gap-1 px-28">
+                <ChatBox />
                 <span className="rounded-xl bg-[#1d2a36]/75 px-2.5 py-0.5 text-xs font-extrabold text-white">
                   🤝 Room {room.code} · {room.players.length} here{live.status === "reconnecting" ? " · reconnecting…" : ""}
                 </span>
@@ -296,7 +306,7 @@ export default function HubScreen() {
             </Modal>
           )}
 
-          {firstVisit && panel === null && !near && (
+          {firstVisit && panel === null && !near && !room && (
             <div className="absolute inset-x-0 bottom-20 z-20 flex justify-center px-3 pointer-coarse:bottom-auto pointer-coarse:top-40">
               <div className="max-w-xs rounded-2xl bg-white/95 px-3 py-2 text-center text-sm font-bold text-[#1d2a36] shadow-xl">
                 Welcome to Botopia! Walk to the <span className="text-[#2cc767]">glowing green portal</span> to start your first mission.

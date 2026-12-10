@@ -3,11 +3,11 @@
 // Plaza pieces for Team Island and Play together: the level list with the room controls, the
 // phrase-and-sticker bar, and the invite banner when someone in the room picks a team level.
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { TEAM_LEVELS } from "@/lib/botopia/team-levels";
 import { type BotopiaSave, teamOpen } from "@/lib/botopia/save";
-import { PHRASES, STICKERS, MAX_PLAYERS } from "@/lib/together/protocol";
-import { clearError, createRoom, joinRoom, leaveRoom, sendSay, togetherAllowed, useTogether } from "@/lib/together/client";
+import { MAX_CHAT, MAX_PLAYERS, PHRASES, STICKERS } from "@/lib/together/protocol";
+import { clearError, createRoom, joinRoom, leaveRoom, sendChat, sendSay, togetherAllowed, useTogether } from "@/lib/together/client";
 
 export function TeamPanel({ save, onPlay }: { save: BotopiaSave; onPlay: (id: number) => void }) {
   const live = useTogether();
@@ -94,7 +94,7 @@ export function TeamPanel({ save, onPlay }: { save: BotopiaSave; onPlay: (id: nu
               <button type="button" onClick={() => setJoining(true)} className="min-h-12 rounded-xl bg-white px-4 font-extrabold text-[#2f6fe0] shadow">
                 🔢 Join with a code
               </button>
-              <p className="text-xs font-bold text-[#6b7a88] sm:col-span-2">Play together works on your home Wi-Fi. Everyone talks with ready-made phrases and stickers.</p>
+              <p className="text-xs font-bold text-[#6b7a88] sm:col-span-2">Play together works on your home Wi-Fi. Chat with typed messages, phrases and stickers.</p>
             </div>
           )}
           {live.error && (
@@ -135,48 +135,113 @@ export function TeamPanel({ save, onPlay }: { save: BotopiaSave; onPlay: (id: nu
   );
 }
 
-/** Ready-made phrases and stickers (the only way to talk in a room). */
-export function PhraseBar() {
+/** Room chat: typed messages (checked for private details and rude words), ready-made phrases and
+ *  stickers. Collapsed to a button with an unread count. */
+export function ChatBox({ up = true }: { up?: boolean }) {
+  const { chat, me } = useTogether();
   const [open, setOpen] = useState(false);
-  return (
-    <div className="pointer-events-auto flex max-w-[min(92vw,560px)] flex-col items-center gap-1.5">
-      {open && (
-        <div className="botopia-pop rounded-2xl bg-white/95 p-2 shadow-xl">
-          <div className="flex flex-wrap justify-center gap-1.5">
-            {PHRASES.map((p, i) => (
-              <button
-                key={p}
-                type="button"
-                onClick={() => {
-                  sendSay(i);
-                  setOpen(false);
-                }}
-                className="min-h-10 rounded-xl bg-[#e8f0ff] px-3 text-sm font-extrabold text-[#1d3f8a]"
-              >
-                {p}
-              </button>
-            ))}
+  const [text, setText] = useState("");
+  const [err, setErr] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
+  const [seen, setSeen] = useState(0);
+  const listRef = useRef<HTMLDivElement>(null);
+  const last = chat.length ? chat[chat.length - 1].mid : 0;
+  const unread = open ? 0 : chat.filter((m) => m.mid > seen && m.id !== me).length;
+
+  useEffect(() => {
+    if (!open) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSeen(last);
+    listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
+  }, [open, last]);
+
+  const send = async () => {
+    if (sending || !text.trim()) return;
+    setSending(true);
+    const e = await sendChat(text);
+    setSending(false);
+    setErr(e);
+    if (!e) setText("");
+  };
+
+  const panel = open && (
+    <div className="botopia-pop flex w-[min(94vw,440px)] flex-col gap-2 rounded-2xl bg-white/97 p-2.5 shadow-xl" role="dialog" aria-label="Room chat">
+      <div className="flex items-center justify-between">
+        <span className="text-sm font-extrabold text-[#1d2a36]">💬 Room chat</span>
+        <button type="button" onClick={() => setOpen(false)} className="h-9 w-9 rounded-xl bg-[#eef2f6] text-lg font-extrabold text-[#1d2a36]" aria-label="Close chat">
+          ×
+        </button>
+      </div>
+      <div ref={listRef} className="flex max-h-[34vh] min-h-16 flex-col gap-1 overflow-y-auto rounded-xl bg-[#f4f7fb] p-2" aria-live="polite">
+        {chat.length === 0 && <p className="m-auto text-center text-xs font-bold text-[#8a97a4]">No messages yet. Say hi! 👋</p>}
+        {chat.map((m) => (
+          <div key={m.mid} className={`max-w-[85%] rounded-xl px-2.5 py-1 text-sm ${m.id === me ? "self-end bg-[#2f6fe0] text-white" : "self-start bg-white text-[#1d2a36] shadow-sm"}`}>
+            {m.id !== me && (
+              <span className="mr-1 font-extrabold">
+                {m.emoji} {m.name}:
+              </span>
+            )}
+            <span className="font-semibold break-words">{m.text}</span>
           </div>
-          <div className="mt-1.5 flex flex-wrap justify-center gap-1.5">
-            {STICKERS.map((s, i) => (
-              <button
-                key={s}
-                type="button"
-                onClick={() => {
-                  sendSay(PHRASES.length + i);
-                  setOpen(false);
-                }}
-                className="h-11 w-11 rounded-xl bg-[#fff6e5] text-2xl"
-                aria-label={`Sticker ${s}`}
-              >
-                {s}
-              </button>
-            ))}
-          </div>
-        </div>
+        ))}
+      </div>
+      <form
+        className="flex gap-1.5"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void send();
+        }}
+      >
+        <input
+          value={text}
+          onChange={(e) => {
+            setText(e.target.value);
+            setErr(null);
+          }}
+          maxLength={MAX_CHAT}
+          placeholder="Type a message…"
+          aria-label="Chat message"
+          autoComplete="off"
+          enterKeyHint="send"
+          className="min-h-11 min-w-0 flex-1 rounded-xl border-2 border-[#d5dde5] bg-white px-3 text-base font-semibold text-[#1d2a36] outline-none focus:border-[#2f6fe0]"
+        />
+        <button type="submit" disabled={sending || !text.trim()} className="min-h-11 rounded-xl bg-[#2f6fe0] px-4 font-extrabold text-white disabled:opacity-40">
+          Send
+        </button>
+      </form>
+      {err && (
+        <p className="rounded-xl bg-[#fff6e5] px-2.5 py-1.5 text-sm font-bold text-[#8a5300]" role="status">
+          {err}
+        </p>
       )}
-      <button type="button" onClick={() => setOpen(!open)} className="min-h-11 rounded-2xl bg-[#2f6fe0] px-4 text-sm font-extrabold text-white shadow-lg" aria-expanded={open}>
-        💬 Say something
+      <div className="flex gap-1.5 overflow-x-auto pb-0.5">
+        {PHRASES.map((p, i) => (
+          <button key={p} type="button" onClick={() => sendSay(i)} className="min-h-9 shrink-0 rounded-xl bg-[#e8f0ff] px-2.5 text-xs font-extrabold text-[#1d3f8a]">
+            {p}
+          </button>
+        ))}
+      </div>
+      <div className="flex flex-wrap justify-center gap-1.5">
+        {STICKERS.map((s, i) => (
+          <button key={s} type="button" onClick={() => sendSay(PHRASES.length + i)} className="h-10 w-10 rounded-xl bg-[#fff6e5] text-xl" aria-label={`Sticker ${s}`}>
+            {s}
+          </button>
+        ))}
+      </div>
+      <p className="text-center text-[11px] font-bold text-[#8a97a4]">Be kind! Grown-ups can read the chat. Never share your address or phone number.</p>
+    </div>
+  );
+
+  return (
+    <div className={`pointer-events-auto flex flex-col items-center gap-1.5 ${up ? "" : "flex-col-reverse"}`}>
+      {panel}
+      <button type="button" onClick={() => setOpen(!open)} className="relative min-h-11 rounded-2xl bg-[#2f6fe0] px-4 text-sm font-extrabold text-white shadow-lg" aria-expanded={open}>
+        💬 Chat
+        {unread > 0 && (
+          <span className="absolute -right-2 -top-2 flex h-6 min-w-6 items-center justify-center rounded-full bg-[#e5383b] px-1.5 text-xs font-extrabold text-white" aria-label={`${unread} new messages`}>
+            {unread}
+          </span>
+        )}
       </button>
     </div>
   );

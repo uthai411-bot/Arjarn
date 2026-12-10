@@ -491,7 +491,13 @@ function makeLabel(text: string, bg: string, fg = "#ffffff") {
   c.width = 512;
   c.height = 128;
   const g = c.getContext("2d") as CanvasRenderingContext2D;
-  g.font = "bold 58px 'Baloo 2', system-ui, sans-serif";
+  let size = 58;
+  g.font = `bold ${size}px 'Baloo 2', system-ui, sans-serif`;
+  // long text (chat bubbles): shrink until it fits
+  while (size > 30 && g.measureText(text).width > 440) {
+    size -= 4;
+    g.font = `bold ${size}px 'Baloo 2', system-ui, sans-serif`;
+  }
   const w = Math.min(500, g.measureText(text).width + 64);
   g.fillStyle = bg;
   g.beginPath();
@@ -1634,7 +1640,8 @@ export class BotopiaEngine {
     if (!host) return;
     const old = id === null ? (host.userData.bubble as THREE.Sprite | undefined) : this.peers.get(id)?.bubble;
     if (old) host.remove(old);
-    const b = makeLabel(text, "#ffffff", "#1d2a36");
+    const short = [...text].length > 26 ? [...text].slice(0, 25).join("") + "…" : text;
+    const b = makeLabel(short, "#ffffff", "#1d2a36");
     b.scale.set(3.4, 0.85, 1);
     b.position.set(0, 2.95, 0);
     host.add(b);

@@ -14,13 +14,15 @@ import ChildDashboardCard from "@/components/parent/ChildDashboardCard";
 import ScreenTimeSettingsCard from "@/components/parent/ScreenTimeSettingsCard";
 import PrepResultsCard from "@/components/parent/PrepResultsCard";
 import BotopiaParentCard from "@/components/parent/BotopiaParentCard";
-import { setTogetherAllowed, togetherAllowed } from "@/lib/together/client";
+import { type ChatLogEntry, clearChatLog, readChatLog, setTogetherAllowed, togetherAllowed } from "@/lib/together/client";
 
 export default function ParentPage() {
   const [unlocked, setUnlocked] = useState(false);
   const [language, setLanguage] = useState<Language>("th");
   const [mode, setModeState] = useState<AppMode>("real");
   const [together, setTogether] = useState(true);
+  const [chatLog, setChatLog] = useState<ChatLogEntry[]>([]);
+  const [chatAll, setChatAll] = useState(false);
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [activeTab, setActiveTab] = useState<"overview" | "screentime">("overview");
   const [showChangePin, setShowChangePin] = useState(false);
@@ -32,6 +34,7 @@ export default function ParentPage() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setModeState(getMode());
     setTogether(togetherAllowed());
+    setChatLog(readChatLog());
     setProfiles(loadProfiles());
   }, [unlocked]);
 
@@ -120,8 +123,8 @@ export default function ParentPage() {
               <p className="font-bold text-navy">{language === "th" ? "🤝 เล่นด้วยกันใน Botopia" : "🤝 Play together in Botopia"}</p>
               <p className="text-xs text-muted">
                 {language === "th"
-                  ? "เด็กๆ ในบ้านเข้าห้องเดียวกันด้วยรหัส 4 หลัก แล้วเล่น Team Island คนละหุ่น ใช้ได้เฉพาะ Wi-Fi บ้าน (คอมเครื่องนี้ต้องเปิดอยู่) คุยกันได้แค่ประโยคสำเร็จรูปและสติกเกอร์ พิมพ์ข้อความเองไม่ได้ ตั้งค่านี้ใช้กับเครื่องนี้เท่านั้น"
-                  : "Children at home join one room with a 4-digit code and play Team Island, one robot each. Home Wi-Fi only (this computer must be on). They talk only with ready-made phrases and stickers; nobody can type messages. This setting is for this device."}
+                  ? "เด็กๆ ในบ้านเข้าห้องเดียวกันด้วยรหัส 4 หลัก แล้วเล่น Team Island คนละหุ่น ใช้ได้เฉพาะ Wi-Fi บ้าน (คอมเครื่องนี้ต้องเปิดอยู่) คุยกันได้ทั้งพิมพ์แชต ประโยคสำเร็จรูป และสติกเกอร์ เกมจะไม่ยอมส่งเบอร์โทร ที่อยู่ ลิงก์ และคำหยาบ ผู้ปกครองอ่านแชตย้อนหลังได้ด้านล่าง ตั้งค่านี้ใช้กับเครื่องนี้เท่านั้น"
+                  : "Children at home join one room with a 4-digit code and play Team Island, one robot each. Home Wi-Fi only (this computer must be on). They can type chat messages, phrases and stickers; the game blocks phone numbers, addresses, links and rude words, and you can read the chat log below. This setting is for this device."}
               </p>
             </div>
             <button
@@ -137,6 +140,61 @@ export default function ParentPage() {
             >
               <span className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow transition ${together ? "left-7 bg-white" : "left-1 bg-navy/30"}`} />
             </button>
+          </div>
+
+          <div className="mt-3 rounded-2xl bg-soft p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="font-bold text-navy">{language === "th" ? "💬 บันทึกแชต Botopia (เครื่องนี้)" : "💬 Botopia chat log (this device)"}</p>
+              {chatLog.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!window.confirm(language === "th" ? "ลบบันทึกแชตทั้งหมดในเครื่องนี้?" : "Delete the whole chat log on this device?")) return;
+                    clearChatLog();
+                    setChatLog([]);
+                  }}
+                  className="rounded-xl bg-white px-3 py-1.5 text-xs font-bold text-navy"
+                >
+                  {language === "th" ? "ลบบันทึก" : "Clear log"}
+                </button>
+              )}
+            </div>
+            <p className="text-xs text-muted">
+              {language === "th"
+                ? "ทุกข้อความที่เด็กๆ คุยกันในห้องเล่นด้วยกัน ที่มาถึงเครื่องนี้ (เก็บ 30 วัน) รวมข้อความที่เกมไม่ยอมส่ง เช่น เบอร์โทร ที่อยู่ หรือลิงก์"
+                : "Every room message that reached this device (kept 30 days), including messages the game refused to send, such as phone numbers, addresses or links."}
+            </p>
+            {chatLog.length === 0 ? (
+              <p className="mt-2 text-sm text-muted">{language === "th" ? "ยังไม่มีข้อความ" : "No messages yet."}</p>
+            ) : (
+              <ul className="mt-2 max-h-80 space-y-1 overflow-y-auto">
+                {[...chatLog]
+                  .reverse()
+                  .slice(0, chatAll ? undefined : 60)
+                  .map((e, i) => (
+                    <li key={`${e.room}-${e.mid ?? "x"}-${e.at}-${i}`} className={`rounded-xl px-3 py-1.5 text-sm ${e.blocked ? "bg-[#fff0f0]" : "bg-white"}`}>
+                      <span className="text-xs text-muted">
+                        {new Date(e.at).toLocaleString(language === "th" ? "th-TH" : "en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} · {language === "th" ? "ห้อง" : "Room"} {e.room}
+                      </span>
+                      <br />
+                      <span className="font-bold text-navy">
+                        {e.emoji} {e.name}:
+                      </span>{" "}
+                      <span className="text-navy">{e.text}</span>
+                      {e.blocked && (
+                        <span className="ml-1 rounded-lg bg-[#e5383b] px-1.5 py-0.5 text-[11px] font-bold text-white">
+                          {language === "th" ? "ไม่ได้ส่ง" : "not sent"}
+                        </span>
+                      )}
+                    </li>
+                  ))}
+              </ul>
+            )}
+            {chatLog.length > 60 && !chatAll && (
+              <button type="button" onClick={() => setChatAll(true)} className="mt-2 text-xs font-bold text-purple">
+                {language === "th" ? `ดูทั้งหมด (${chatLog.length})` : `Show all (${chatLog.length})`}
+              </button>
+            )}
           </div>
 
           <div className="mt-3 flex flex-wrap gap-2">

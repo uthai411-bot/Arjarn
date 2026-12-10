@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BotopiaEngine } from "./engine";
 import CodePanel from "./CodePanel";
+import { ChatBox } from "./TogetherPanels";
 import {
   Hud,
   Modal,
@@ -474,6 +475,9 @@ export default function TeamScreen({ id }: { id: number }) {
                 {([0, 1] as const).map(seatButton)}
               </div>
             )}
+            <div className="mt-2 flex justify-center">
+              <ChatBox up={false} />
+            </div>
           </div>
         )}
         <div

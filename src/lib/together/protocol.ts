@@ -1,8 +1,10 @@
 // Play together — what the browser and the home server say to each other. Shared by both sides.
 //
-// Safety by design: there is no free text anywhere. Children talk with PHRASES and STICKERS, sent as
-// a number. A name and an emoji come from the child's AJARN profile, and everything is cut to size
-// and checked on the server. Rooms live only in the home computer's memory.
+// Safety by design: children talk with PHRASES and STICKERS (sent as a number) and with short typed
+// chat. Chat is checked on both sides by checkChat(): links, emails, app IDs, phone numbers, home
+// addresses and passwords are refused, and rude words become ★★★. Every chat message that reaches a
+// tablet is kept in that tablet's chat log on the parent page. A name and an emoji come from the
+// child's AJARN profile, and everything is cut to size and checked on the server.
 
 import type { Look } from "@/lib/botopia/save";
 
@@ -25,6 +27,9 @@ export const SAY_COUNT = PHRASES.length + STICKERS.length;
 export const sayText = (i: number): string => (i < PHRASES.length ? PHRASES[i] : (STICKERS[i - PHRASES.length] ?? ""));
 
 export const MAX_PLAYERS = 4;
+export const MAX_CHAT = 120;
+/** chat messages a room keeps, so a child who arrives (or changes page) sees the conversation */
+export const CHAT_KEEP = 30;
 export const MAX_PROGRAM = 2000;
 
 export interface Player {
@@ -55,6 +60,16 @@ export interface TeamView {
   by: string | null;
 }
 
+export interface ChatMsg {
+  /** counts up in each room */
+  mid: number;
+  id: string;
+  name: string;
+  emoji: string;
+  text: string;
+  at: number;
+}
+
 export interface RoomView {
   code: string;
   host: string;
@@ -66,6 +81,8 @@ export type ServerEvent =
   | { type: "room"; room: RoomView }
   | { type: "poses"; poses: Record<string, Pose> }
   | { type: "say"; id: string; say: number }
+  | { type: "chat"; msg: ChatMsg }
+  | { type: "chatlog"; msgs: ChatMsg[] }
   | { type: "run"; runId: number; level: number; progs: [string, string] }
   | { type: "closed"; reason: string };
 
@@ -75,6 +92,7 @@ export type ClientOp =
   | { op: "leave"; code: string; id: string }
   | { op: "pose"; code: string; id: string; pose: Pose }
   | { op: "say"; code: string; id: string; say: number }
+  | { op: "chat"; code: string; id: string; text: string }
   | { op: "level"; code: string; id: string; level: number | null }
   | { op: "seat"; code: string; id: string; seat: 0 | 1; take: boolean }
   | { op: "prog"; code: string; id: string; seat: 0 | 1; prog: string }
@@ -121,3 +139,27 @@ export function cleanPose(p: unknown): Pose | null {
 }
 
 export const isCode = (c: unknown): c is string => typeof c === "string" && /^\d{4}$/.test(c);
+
+// ---------------------------------------------------------------- chat check (both sides)
+
+// English words are matched as whole words; Thai has no spaces, so Thai words are matched anywhere
+// (only words that don't hide inside everyday words).
+const RUDE_EN = ["fuck", "fucking", "shit", "bitch", "bastard", "asshole", "ass", "dick", "pussy", "cunt", "crap", "damn", "stupid", "idiot", "dumb", "loser", "moron", "shut up", "hate you", "wtf", "stfu"];
+const RUDE_TH = ["เหี้ย", "เชี่ย", "สัส", "ไอ้สัตว์", "อีสัตว์", "ควาย", "ควย", "เย็ด", "แม่ง", "ชิบหาย", "ตอแหล", "อีดอก", "ส้นตีน", "พ่อมึง", "แม่มึง", "ไอ้บ้า", "อีบ้า", "โง่", "ไอ้เวร", "อีเวร"];
+const RUDE = new RegExp(`\\b(?:${RUDE_EN.map((w) => w.replace(/ /g, "\\s+")).join("|")})\\b|${RUDE_TH.join("|")}`, "gi");
+const LINK = /(https?:\/\/|www\.|\b[\w-]+\.(com|net|org|th|co|io|me|ly|gg|app|xyz)\b|[\w.-]+@[\w-]+|\bline\s*id\b|ไลน์|ไอดีไลน์|instagram|\big\s*:|facebook|\bfb\b|tiktok|discord|youtube\.)/i;
+const PHONE = /[0-9๐-๙](?:[\s\-.()]*[0-9๐-๙]){5,}/;
+const PRIVATE = /(my address|home address|i live (at|on|in)|\bpassword\b|\bpasscode\b|\bpin code\b|บ้านเลขที่|ที่อยู่|ซอย|หมู่บ้าน|ตำบล|อำเภอ|รหัสไปรษณีย์|รหัสผ่าน|เบอร์โทร|เบอร์มือถือ|เบอร์ฉัน|เบอร์เรา)/i;
+
+export type ChatCheck = { ok: true; text: string } | { ok: false; error: string };
+
+/** Checks a chat message and makes it safe to show. */
+export function checkChat(raw: unknown): ChatCheck {
+  if (typeof raw !== "string") return { ok: false, error: "Type a message first." };
+  const text = [...raw.replace(/[\u0000-\u001f\u007f<>]/g, " ").replace(/\s+/g, " ").trim()].slice(0, MAX_CHAT).join("");
+  if (!text) return { ok: false, error: "Type a message first." };
+  if (LINK.test(text)) return { ok: false, error: "Links, emails and app names like LINE or Facebook can't be sent here." };
+  if (PHONE.test(text)) return { ok: false, error: "Long numbers like phone numbers stay private. 🙂" };
+  if (PRIVATE.test(text)) return { ok: false, error: "Home addresses, phone numbers and passwords stay private. 🙂" };
+  return { ok: true, text: text.replace(RUDE, "★★★") };
+}

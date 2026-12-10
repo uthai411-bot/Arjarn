@@ -15,7 +15,7 @@ import { type Program, countBlocks } from "@/lib/botopia/program";
 import { type Py2Program, py2Maps, runPy2All } from "@/lib/botopia/py2";
 import { type SimStep, levelMaps, runAll } from "@/lib/botopia/sim";
 import { type Reward, collectLostGear, completeLevel, islandsCleared, levelOpen } from "@/lib/botopia/save";
-import { LEVEL_COUNT, getLevel, islandOf } from "@/lib/botopia/world";
+import { getLevel, islandOf } from "@/lib/botopia/world";
 
 type Flow = null | "card" | "quiz" | "stars";
 interface Won {
@@ -611,9 +611,9 @@ export default function LevelScreen({ n }: { n: number }) {
           {won.rewards.length === 0 && <p className="mt-3 text-sm font-bold text-[#6b7a88]">No new stars this time. Beat your best to earn more!</p>}
           <StopHere save={save} onStop={() => setRecap(true)} />
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
-            {boss || n >= LEVEL_COUNT ? (
+            {boss || !getLevel(n + 1) ? (
               <Link href="/botopia" className={nextClass(playedEnough(save))}>
-                {n >= LEVEL_COUNT ? "Back to the plaza" : "Next island →"}
+                {getLevel(n + 1) ? "Next island →" : "Back to the plaza"}
               </Link>
             ) : (
               <button type="button" onClick={() => router.push(`/botopia/level/${n + 1}`)} className={nextClass(playedEnough(save))}>

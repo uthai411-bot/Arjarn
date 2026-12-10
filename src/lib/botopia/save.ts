@@ -6,7 +6,7 @@
 //   - the daily quest is a bonus only: missing a day costs nothing (no streak loss, no FOMO timers)
 //   - there is always a clear next goal on screen
 
-import { ALL_LEVELS, ISLANDS, LOST_LEVELS, WORLD1_COUNT, islandOf } from "./world";
+import { ALL_LEVELS, ISLANDS, LOST_LEVELS, READY_COUNT, WORLD1_COUNT, getLevel, islandOf, islandReady } from "./world";
 import { ARENAS } from "./arena";
 import { CHIPS, type Chip } from "./chips";
 import { type SkillId, SKILLS, skillPct } from "./skills";
@@ -234,6 +234,12 @@ export const RANKS = [
   { xp: 11200, title: "Data Scientist" },
   { xp: 13200, title: "AI Engineer" },
   { xp: 15400, title: "Botopia Grand Master" },
+  // university ranks (Worlds 5-8)
+  { xp: 17600, title: "Junior Researcher" },
+  { xp: 19900, title: "Research Scientist" },
+  { xp: 22300, title: "Lab Lead" },
+  { xp: 24800, title: "Professor Bot" },
+  { xp: 27400, title: "Botopia Dean" },
 ];
 
 export function rankOf(xp: number) {
@@ -247,12 +253,26 @@ export function rankOf(xp: number) {
 
 // ---------- badges
 
+/** University world badges: earned by finishing every level of that world. */
+const WORLD_BADGES = [
+  { world: 5, id: "year1-grad", name: "Year 1 Graduate", color: "#4cc9f0" },
+  { world: 6, id: "year2-grad", name: "Year 2 Graduate", color: "#6a4c93" },
+  { world: 7, id: "year3-grad", name: "Year 3 Graduate", color: "#9d4edd" },
+  { world: 8, id: "year4-grad", name: "Year 4 Graduate", color: "#d00000" },
+];
+
+/** Every island of world w exists and can be played (none is "Coming soon"). */
+const worldReady = (w: number) => {
+  const isl = ISLANDS.filter((i) => i.world === w);
+  return isl.length > 0 && isl.every((i) => islandReady(i.id));
+};
+
 export const BADGES: Array<{ id: string; name: string; how: string; color: string }> = [
   { id: "first-steps", name: "First Steps", how: "Finish your first level", color: "#5fc24a" },
   { id: "turn-master", name: "Turn Master", how: "Finish Sprout Isle level 2", color: "#3d6fe0" },
   { id: "gear-getter", name: "Gear Getter", how: "Finish Sprout Isle level 3", color: "#f5b80f" },
   { id: "bug-buster", name: "Bug Buster", how: "Fix the bug in Sprout Isle level 4", color: "#e5383b" },
-  ...ISLANDS.map((i) => ({ id: i.badge.id, name: i.badge.name, how: `Beat the boss of ${i.name}`, color: i.color })),
+  ...ISLANDS.map((i) => ({ id: i.badge.id, name: i.badge.name, how: `Beat the boss of ${i.name}${islandReady(i.id) ? "" : " (coming soon)"}`, color: i.color })),
   { id: "perfect-isle", name: "Perfect Island", how: "Get all 15 stars on one island", color: "#ffc928" },
   { id: "explorer", name: "Explorer", how: "Find all 5 Lost Gears on one island", color: "#12b5c9" },
   { id: "gold-coder", name: "Gold Coder", how: "Solve 3 code levels in par (fewest blocks)", color: "#d4a017" },
@@ -268,6 +288,8 @@ export const BADGES: Array<{ id: string; name: string; how: string; color: strin
   { id: "botopia-legend", name: "Botopia Legend", how: "Finish every level of World 2 (Python islands)", color: "#c13fe0" },
   { id: "algorithm-ace", name: "Algorithm Ace", how: "Finish every level of World 3 (Algorithms)", color: "#e0662b" },
   { id: "grand-master", name: "Botopia Grand Master", how: "Finish every level of World 4 (AI & Data)", color: "#d6336c" },
+  ...WORLD_BADGES.map((b) => ({ id: b.id, name: b.name, how: `Finish every level of World ${b.world} (University Year ${b.world - 4})${worldReady(b.world) ? "" : " (coming soon)"}`, color: b.color })),
+  { id: "bachelor", name: "Bachelor of Botopia", how: `Finish every level on all ${ISLANDS.length} islands${READY_COUNT < ISLANDS.length ? " (coming soon)" : ""}`, color: "#ffb703" },
   { id: "sky-runner", name: "Sky Runner", how: "Finish the Sky Run", color: "#7c4dff" },
   { id: "speedster", name: "Speedster", how: "Finish the Sky Run in under 40 seconds", color: "#ff5ca8" },
   { id: "stylish", name: "Stylish", how: "Buy something in the Workshop", color: "#ff8a1f" },
@@ -451,22 +473,21 @@ export function totalStars(s: BotopiaSave): number {
 const demoOpen = () => getMode() === "demo";
 
 export function islandsCleared(s: BotopiaSave): number {
-  return ISLANDS.filter((i) => i.levels.length === 5 && s.levels[i.levels[4].n]?.done).length;
+  return ISLANDS.filter((i) => islandReady(i.id) && s.levels[i.levels[4].n]?.done).length;
 }
 
-/** Island i opens once the boss of island i-1 is beaten. */
+/** Island i opens once the boss of island i-1 is beaten. "Coming soon" islands never open. */
 export function islandOpen(s: BotopiaSave, i: number): boolean {
-  if (i === 1) return true;
-  if (demoOpen()) return ISLANDS[i - 1]?.levels.length === 5;
-  const prev = ISLANDS[i - 2];
-  return !!prev && prev.levels.length === 5 && !!s.levels[prev.levels[4].n]?.done && ISLANDS[i - 1].levels.length === 5;
+  if (!islandReady(i)) return false;
+  if (i === 1 || demoOpen()) return true;
+  return !!s.levels[ISLANDS[i - 2].levels[4].n]?.done;
 }
 
 export const openIslandCount = (s: BotopiaSave) => ISLANDS.filter((i) => islandOpen(s, i.id)).length;
 
 function progressChecks(s: BotopiaSave, out: Reward[]) {
   for (const isl of ISLANDS) {
-    if (isl.levels.length !== 5) continue;
+    if (!islandReady(isl.id)) continue;
     if (islandStars(s, isl.id) === 15) giveBadge(s, "perfect-isle", out);
     if (isl.world === 1 && isl.levels.every((l) => s.levels[l.n]?.lostGear)) giveBadge(s, "explorer", out);
   }
@@ -475,13 +496,13 @@ function progressChecks(s: BotopiaSave, out: Reward[]) {
   if (totalStars(s) >= 60) giveBadge(s, "star-collector", out);
   if (ALL_LEVELS.filter((l) => s.levels[l.n]?.lostGear).length >= 20) giveBadge(s, "gear-hunter", out);
   if (ALL_LEVELS.filter((l) => l.n <= WORLD1_COUNT).every((l) => s.levels[l.n]?.done)) giveBadge(s, "botopia-master", out);
-  const worldDone = (w: number) => {
-    const isl = ISLANDS.filter((i) => i.world === w);
-    return isl.length > 0 && isl.every((i) => i.levels.every((l) => s.levels[l.n]?.done));
-  };
+  // a world badge needs every island of that world to exist (none "Coming soon") and be finished
+  const worldDone = (w: number) => worldReady(w) && ISLANDS.filter((i) => i.world === w).every((i) => i.levels.every((l) => s.levels[l.n]?.done));
   if (worldDone(2)) giveBadge(s, "botopia-legend", out);
   if (worldDone(3)) giveBadge(s, "algorithm-ace", out);
   if (worldDone(4)) giveBadge(s, "grand-master", out);
+  for (const b of WORLD_BADGES) if (worldDone(b.world)) giveBadge(s, b.id, out);
+  if (READY_COUNT === ISLANDS.length && ALL_LEVELS.every((l) => s.levels[l.n]?.done)) giveBadge(s, "bachelor", out);
 }
 
 const LEVEL_BADGE: Record<number, string> = {
@@ -589,9 +610,8 @@ export const ARENA_MAX_STARS = ARENAS.length * 3;
 
 /** Arena i opens once the boss of island i is beaten. */
 export function arenaOpen(s: BotopiaSave, id: number): boolean {
-  const isl = ISLANDS[id - 1];
-  if (demoOpen()) return !!isl && isl.levels.length === 5;
-  return !!isl && isl.levels.length === 5 && !!s.levels[isl.levels[4].n]?.done;
+  if (!islandReady(id)) return false;
+  return demoOpen() || !!s.levels[ISLANDS[id - 1].levels[4].n]?.done;
 }
 
 export function arenaStars(s: BotopiaSave): number {
@@ -636,9 +656,11 @@ export function completeArena(s: BotopiaSave, id: number, energy: number, beatRi
   return out;
 }
 
-/** Level n is open when the level before it has been finished. */
+/** Level n is open when its island is open and the level before it has been finished. */
 export function levelOpen(s: BotopiaSave, n: number): boolean {
-  return n === 1 || demoOpen() || !!s.levels[n - 1]?.done;
+  const lv = getLevel(n);
+  if (!lv || !islandOpen(s, lv.island)) return false;
+  return lv.idx === 1 || demoOpen() || !!s.levels[n - 1]?.done;
 }
 
 /** The single next goal shown in the HUD. */
@@ -648,12 +670,13 @@ export function nextGoal(s: BotopiaSave): string {
   const total = totalStars(s);
   const arena = ARENAS.find((a) => arenaOpen(s, a.id) && !s.arena?.[a.id]?.done);
   if (arena) return `Next: win the Arena "${arena.name}" on ${ISLANDS[arena.id - 1].name}`;
-  const missing = ISLANDS.find((i) => islandStars(s, i.id) < 15);
+  const missing = ISLANDS.find((i) => islandReady(i.id) && islandStars(s, i.id) < 15);
   if (missing) return `Next: earn all 15 stars on ${missing.name} (${islandStars(s, missing.id)}/15)`;
   const lost = LOST_LEVELS.filter((l) => s.levels[l.n]?.lostGear).length;
   if (lost < LOST_LEVELS.length) return `Next: find the hidden Lost Gears (${lost}/${LOST_LEVELS.length})`;
   if (!s.skyGear) return "Next: climb the Sky Run";
-  return `You are a Botopia Master! ${total}/${MAX_STARS} stars. Try to beat your Sky Run time!`;
+  if (READY_COUNT < ISLANDS.length) return `You finished every island so far! ${total}/${MAX_STARS} stars. New university islands are being built. Try to beat your Sky Run time!`;
+  return `You are a Bachelor of Botopia! ${total}/${MAX_STARS} stars. Build your own levels or beat your Sky Run time!`;
 }
 
 export const SESSION_BREAK_MS = 20 * 60 * 1000;

@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { BotopiaEngine } from "./engine";
 import { BreakReminder, Hud, Modal, RewardToasts, StarRow, TouchControls, useBotopiaSave, usePlayClock, useSoundScene } from "./ui";
 import { sfx } from "@/lib/botopia/sound";
-import { ISLANDS, LOST_LEVELS } from "@/lib/botopia/world";
+import { ISLANDS, LOST_LEVELS, islandReady } from "@/lib/botopia/world";
 import { ARENAS, rivalEnergy } from "@/lib/botopia/arena";
 import { CHIPS, type Chip } from "@/lib/botopia/chips";
 import { ChipCard } from "./Chips";
@@ -20,6 +20,7 @@ import {
   QUEST_REWARD,
   SHOP,
   SKIN_TONES,
+  type BotopiaSave,
   type Reward,
   type ShopKind,
   buyItem,
@@ -36,7 +37,6 @@ import {
   islandsCleared,
   levelOpen,
   nextGoal,
-  openIslandCount,
   rankOf,
   todaysQuest,
   totalStars,
@@ -55,12 +55,27 @@ const WORLD_NAME: Record<number, string> = {
   2: "World 2 · Python",
   3: "World 3 · Algorithms",
   4: "World 4 · AI & Data",
+  5: "World 5 · University Year 1 · Foundations",
+  6: "World 6 · University Year 2 · Algorithms & Machines",
+  7: "World 7 · University Year 3 · Systems & Theory",
+  8: "World 8 · University Year 4 · Specialisms & Capstone",
 };
 const WORLD_TEXT: Record<number, string> = {
   2: "World 2: you type real Python with variables, lists and logic.",
   3: "World 3: real algorithms in Python: functions, recursion, searching, sorting and codes.",
   4: "World 4: dictionaries, recursion, graphs and real machine learning, like a computer science course.",
+  5: "World 5 is university Year 1: the same logic, objects, data structures and Big-O that computer science students learn first.",
+  6: "World 6 is university Year 2: trees, graphs, clever optimising and how a real computer chip works.",
+  7: "World 7 is university Year 3: operating systems, networks, databases, and what computers can never do.",
+  8: "World 8 is university Year 4: security, compilers, machine learning and your own capstone project. Finish it to become a Bachelor of Botopia!",
 };
+
+/** The button text when you stand at a portal. */
+function portalText(save: BotopiaSave, id: number): string {
+  const name = ISLANDS[id - 1]?.name;
+  if (!islandReady(id)) return `🚧 ${name}: coming soon`;
+  return `${islandOpen(save, id) ? "Enter" : "🔒"} ${name}`;
+}
 
 export default function HubScreen() {
   const router = useRouter();
@@ -170,7 +185,12 @@ export default function HubScreen() {
     if (!loaded || !hostRef.current) return;
     const low = (navigator.hardwareConcurrency ?? 8) <= 4;
     const e = new BotopiaEngine(hostRef.current, { onNear: setNear, onSky: (ev, sec) => skyRef.current(ev, sec) }, low);
-    if (save) e.loadHub(save.look, openIslandCount(save), islandsCleared(save));
+    if (save)
+      e.loadHub(
+        save.look,
+        ISLANDS.map((i) => ({ name: i.name, color: i.color, open: islandOpen(save, i.id), soon: !islandReady(i.id) })),
+        islandsCleared(save),
+      );
     engRef.current = e;
     if (process.env.NODE_ENV !== "production") (window as unknown as { __botopia?: BotopiaEngine }).__botopia = e;
     return () => {
@@ -272,7 +292,7 @@ export default function HubScreen() {
                 onClick={() => open(near)}
                 className="botopia-pop rounded-2xl bg-[#ff8a1f] px-6 py-4 text-xl font-extrabold text-white shadow-2xl ring-4 ring-white active:scale-95"
               >
-                {STATION_TEXT[near] ?? `${islandOpen(save, Number(near.slice(7))) ? "Enter" : "🔒"} ${ISLANDS[Number(near.slice(7)) - 1]?.name}`}
+                {STATION_TEXT[near] ?? portalText(save, Number(near.slice(7)))}
                 <span className="ml-2 hidden rounded-lg bg-white/25 px-2 py-0.5 text-sm sm:inline">E</span>
               </button>
             </div>
@@ -412,7 +432,7 @@ export default function HubScreen() {
                   Stars: finish the level · reach the bonus goal · answer Nano&apos;s AI card.{" "}
                   {isl.world === 1
                     ? `Beat the boss to give Nano a new part: ${isl.part}, open the Arena and unlock new Power Chips!`
-                    : `${WORLD_TEXT[isl.world]} Beat the boss to earn the ${isl.badge.name} badge${isl.id < ISLANDS.length ? " and open the next island" : ""}!`}
+                    : `${WORLD_TEXT[isl.world]} Beat the boss to earn the ${isl.badge.name} badge${islandReady(isl.id + 1) ? " and open the next island" : ""}!`}
                 </p>
               </Modal>
             );
@@ -422,7 +442,7 @@ export default function HubScreen() {
             <Modal label="All islands" onClose={() => setPanel(null)} wide>
               <h2 className="pr-12 text-2xl font-extrabold text-[#1d2a36]">🗺️ Islands</h2>
               <p className="text-sm font-bold text-[#6b7a88]">Tap an island to see its levels. You can also walk to its portal in the plaza.</p>
-              {[1, 2, 3, 4].map((w) => {
+              {[1, 2, 3, 4, 5, 6, 7, 8].map((w) => {
                 const list = ISLANDS.filter((i) => i.world === w);
                 if (!list.length) return null;
                 return (
@@ -431,20 +451,21 @@ export default function HubScreen() {
                     <div className="mt-2 grid gap-2 sm:grid-cols-2">
                       {list.map((isl) => {
                         const ok = islandOpen(save, isl.id);
+                        const soon = !islandReady(isl.id);
                         return (
                           <button
                             key={isl.id}
                             type="button"
                             onClick={() => setPanel(ok ? { island: isl.id } : { locked: isl.id })}
-                            className={`flex min-h-12 items-center gap-3 rounded-2xl border-2 p-2 text-left ${ok ? "border-transparent bg-[#f4f6f8] hover:-translate-y-0.5" : "border-dashed border-[#d5dde5] opacity-70"}`}
+                            className={`flex min-h-12 items-center gap-3 rounded-2xl border-2 p-2 text-left ${ok ? "border-transparent bg-[#f4f6f8] hover:-translate-y-0.5" : `border-dashed border-[#d5dde5] ${soon ? "opacity-50" : "opacity-70"}`}`}
                           >
-                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl font-extrabold text-white" style={{ background: ok ? isl.color : "#9aa7b6" }}>
-                              {ok ? isl.id : "🔒"}
+                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl font-extrabold text-white" style={{ background: ok ? isl.color : soon ? "#c9d3dc" : "#9aa7b6" }}>
+                              {ok ? isl.id : soon ? "🚧" : "🔒"}
                             </span>
                             <span className="min-w-0 flex-1">
                               <span className="block truncate font-extrabold text-[#1d2a36]">{isl.name}</span>
                               <span className="block text-xs font-bold text-[#6b7a88]">
-                                {isl.grade} · ★ {islandStars(save, isl.id)}/15
+                                {isl.grade} · {soon ? "Coming soon" : `★ ${islandStars(save, isl.id)}/15`}
                               </span>
                             </span>
                           </button>
@@ -457,20 +478,27 @@ export default function HubScreen() {
             </Modal>
           )}
 
-          {typeof panel === "object" && panel !== null && "locked" in panel && (
-            <Modal label="Locked island" onClose={() => setPanel(null)}>
-              <h2 className="text-2xl font-extrabold text-[#1d2a36]">
-                Island {panel.locked} · {ISLANDS[panel.locked - 1]?.name}
-              </h2>
-              <p className="mt-1 text-sm font-extrabold text-[#7c4dff]">{ISLANDS[panel.locked - 1]?.grade} · locked</p>
-              <p className="mt-3 text-[#1d2a36]">
-                {ISLANDS[panel.locked - 1]?.cs}. {ISLANDS[panel.locked - 1]?.ai}.
-              </p>
-              <p className="mt-3 text-sm font-bold text-[#6b7a88]">
-                To open it: beat the boss of {ISLANDS[panel.locked - 2]?.name}.
-              </p>
-            </Modal>
-          )}
+          {typeof panel === "object" && panel !== null && "locked" in panel && (() => {
+            const soon = !islandReady(panel.locked);
+            return (
+              <Modal label={soon ? "Coming soon" : "Locked island"} onClose={() => setPanel(null)}>
+                <h2 className="text-2xl font-extrabold text-[#1d2a36]">
+                  Island {panel.locked} · {ISLANDS[panel.locked - 1]?.name}
+                </h2>
+                <p className="mt-1 text-sm font-extrabold text-[#7c4dff]">
+                  {ISLANDS[panel.locked - 1]?.grade} · {soon ? "coming soon" : "locked"}
+                </p>
+                <p className="mt-3 text-[#1d2a36]">
+                  {ISLANDS[panel.locked - 1]?.cs}. {ISLANDS[panel.locked - 1]?.ai}.
+                </p>
+                <p className="mt-3 text-sm font-bold text-[#6b7a88]">
+                  {soon
+                    ? "Our builders are still making this island's levels. Its portal will open here as soon as it is ready."
+                    : `To open it: beat the boss of ${ISLANDS[panel.locked - 2]?.name}.`}
+                </p>
+              </Modal>
+            );
+          })()}
 
           {panel === "workshop" && <Workshop save={save} update={update} onReward={(r) => setRewards((x) => [...x, ...r])} onClose={() => setPanel(null)} />}
 
@@ -517,6 +545,7 @@ export default function HubScreen() {
                 <li>In a level: build Nano&apos;s program with blocks (or Python on Smart City), then press Run</li>
                 <li>World 2 (the row in front of the statue): after Smart City, type real Python with variables, lists, logic and even a learning neuron</li>
                 <li>World 3 (the row next to where you start) and World 4 (the west wing): algorithms, recursion, dictionaries, graphs and machine learning, up to high-school computer science</li>
+                <li>Worlds 5-8 (the 🎓 University wing in the east, over the walkway): university computer science, one world for each year. Islands marked &quot;Coming soon&quot; are still being built</li>
                 <li>🗺️ Islands: see every island and jump straight to its levels</li>
                 <li>AI labs: teach Nano with data, examples, rewards or keywords, then test it</li>
                 <li>Tap glowing ore to mine it, and tap glowing spots to build</li>

@@ -1,6 +1,8 @@
 // Botopia — the islands and every level (island i, level j => n = (i-1)*5 + j).
 // World 1 = islands 1-8 (Grade 4-6, blocks then Python), World 2 = islands 9-12 (Grade 7-8, full typed Python),
 // World 3 = islands 13-16 (Grade 9-10, algorithms), World 4 = islands 17-20 (Grade 11-12, data structures, graphs and AI).
+// Worlds 5-8 = islands 21-36: university computer science, one world per year (Year 1 to Year 4).
+// An island is "Coming soon" until it (and every island before it) has all 5 levels: see islandReady().
 
 import type { BotLevel, LevelDef, Theme } from "./levels.ts";
 import { ISLAND_1 } from "./islands/i1.ts";
@@ -23,6 +25,22 @@ import { ISLAND_17 } from "./islands/i17.ts";
 import { ISLAND_18 } from "./islands/i18.ts";
 import { ISLAND_19 } from "./islands/i19.ts";
 import { ISLAND_20 } from "./islands/i20.ts";
+import { ISLAND_21 } from "./islands/i21.ts";
+import { ISLAND_22 } from "./islands/i22.ts";
+import { ISLAND_23 } from "./islands/i23.ts";
+import { ISLAND_24 } from "./islands/i24.ts";
+import { ISLAND_25 } from "./islands/i25.ts";
+import { ISLAND_26 } from "./islands/i26.ts";
+import { ISLAND_27 } from "./islands/i27.ts";
+import { ISLAND_28 } from "./islands/i28.ts";
+import { ISLAND_29 } from "./islands/i29.ts";
+import { ISLAND_30 } from "./islands/i30.ts";
+import { ISLAND_31 } from "./islands/i31.ts";
+import { ISLAND_32 } from "./islands/i32.ts";
+import { ISLAND_33 } from "./islands/i33.ts";
+import { ISLAND_34 } from "./islands/i34.ts";
+import { ISLAND_35 } from "./islands/i35.ts";
+import { ISLAND_36 } from "./islands/i36.ts";
 
 export interface Island {
   id: number;
@@ -30,8 +48,8 @@ export interface Island {
   grade: string;
   theme: Theme;
   color: string;
-  /** 1 = Grade 4-6 islands, 2 = Grade 7-8, 3 = Grade 9-10, 4 = Grade 11-12 */
-  world: 1 | 2 | 3 | 4;
+  /** 1 = Grade 4-6 islands, 2 = Grade 7-8, 3 = Grade 9-10, 4 = Grade 11-12, 5-8 = University Years 1-4 */
+  world: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
   /** computing topic (Thai IPST curriculum) */
   cs: string;
   /** AI big idea (AI4K12) */
@@ -243,6 +261,167 @@ const META: Array<Omit<Island, "id" | "levels" | "world">> = [
     part: "AI core",
     badge: { id: "ai-engineer", name: "AI Engineer" },
   },
+  // Worlds 5-8: university computer science (levels 101-180, filled in island by island)
+  {
+    name: "Logic Lighthouse",
+    grade: "Uni Y1",
+    theme: "harbor",
+    color: "#4cc9f0",
+    cs: "Logic, sets and proofs: truth tables, sets, invariants, induction",
+    ai: "Knowledge and reasoning: rules and inference",
+    part: "Logic lens",
+    badge: { id: "logician", name: "Logician" },
+  },
+  {
+    name: "Object Orchard",
+    grade: "Uni Y1",
+    theme: "farm",
+    color: "#80b918",
+    cs: "Objects and classes: attributes, methods, inheritance",
+    ai: "Agents are objects with state",
+    part: "Modular chassis",
+    badge: { id: "class-act", name: "Class Act" },
+  },
+  {
+    name: "Stack Harbor",
+    grade: "Uni Y1",
+    theme: "city",
+    color: "#f77f00",
+    cs: "Data structures: stacks, queues, linked lists, hash maps",
+    ai: "How agents remember",
+    part: "Cargo hold",
+    badge: { id: "structure-smith", name: "Structure Smith" },
+  },
+  {
+    name: "Big-O Canyon",
+    grade: "Uni Y1",
+    theme: "mine",
+    color: "#bc6c25",
+    cs: "Complexity: Big-O, binary search, efficient sorting",
+    ai: "Search spaces and efficiency",
+    part: "Overclock core",
+    badge: { id: "complexity-tamer", name: "Complexity Tamer" },
+  },
+  {
+    name: "Heap Grove",
+    grade: "Uni Y2",
+    theme: "forest",
+    color: "#2d6a4f",
+    cs: "Trees: binary search trees, heaps, traversals",
+    ai: "Decision trees",
+    part: "Root sensors",
+    badge: { id: "tree-climber", name: "Tree Climber" },
+  },
+  {
+    name: "Graph Wilds",
+    grade: "Uni Y2",
+    theme: "maze",
+    color: "#6a4c93",
+    cs: "Graphs: BFS, DFS, Dijkstra, topological order",
+    ai: "Planning and route finding",
+    part: "Navigator",
+    badge: { id: "graph-ranger", name: "Graph Ranger" },
+  },
+  {
+    name: "Memo Mesa",
+    grade: "Uni Y2",
+    theme: "farm",
+    color: "#e9c46a",
+    cs: "Dynamic programming, greedy and divide-and-conquer",
+    ai: "Optimisation",
+    part: "Memory crystal",
+    badge: { id: "optimizer", name: "Optimizer" },
+  },
+  {
+    name: "Circuit City",
+    grade: "Uni Y2",
+    theme: "city",
+    color: "#00b4d8",
+    cs: "Computer systems: binary, logic gates, a tiny CPU, memory",
+    ai: "How AI runs on chips",
+    part: "Silicon heart",
+    badge: { id: "chip-designer", name: "Chip Designer" },
+  },
+  {
+    name: "Kernel Keep",
+    grade: "Uni Y3",
+    theme: "hall",
+    color: "#9d4edd",
+    cs: "Operating systems: processes, scheduling, deadlock, caches",
+    ai: "Sharing computers fairly",
+    part: "Multi-core brain",
+    badge: { id: "kernel-keeper", name: "Kernel Keeper" },
+  },
+  {
+    name: "Packet Port",
+    grade: "Uni Y3",
+    theme: "harbor",
+    color: "#0077b6",
+    cs: "Networks: packets, routing, checksums, reliable delivery",
+    ai: "Data on the move and privacy",
+    part: "Antenna array",
+    badge: { id: "net-navigator", name: "Net Navigator" },
+  },
+  {
+    name: "Query Quarry",
+    grade: "Uni Y3",
+    theme: "mine",
+    color: "#8d99ae",
+    cs: "Databases: tables, queries, joins, indexes",
+    ai: "Data quality and bias in datasets",
+    part: "Data vault",
+    badge: { id: "query-master", name: "Query Master" },
+  },
+  {
+    name: "Automata Atoll",
+    grade: "Uni Y3",
+    theme: "maze",
+    color: "#ff006e",
+    cs: "Theory: automata, regular expressions, grammars, Turing machines",
+    ai: "What computers and AI cannot do",
+    part: "Logic engine",
+    badge: { id: "theory-wizard", name: "Theory Wizard" },
+  },
+  {
+    name: "Cipher Citadel",
+    grade: "Uni Y4",
+    theme: "hall",
+    color: "#d00000",
+    cs: "Security: hashing, ciphers, keys, RSA, safe passwords",
+    ai: "AI, trust and deepfakes",
+    part: "Shield module",
+    badge: { id: "cipher-keeper", name: "Cipher Keeper" },
+  },
+  {
+    name: "Compiler Cove",
+    grade: "Uni Y4",
+    theme: "harbor",
+    color: "#3a86ff",
+    cs: "Compilers: tokens, parsing, evaluation, a tiny language",
+    ai: "Language models read tokens too",
+    part: "Translator",
+    badge: { id: "compiler-crafter", name: "Compiler Crafter" },
+  },
+  {
+    name: "Neural Nexus",
+    grade: "Uni Y4",
+    theme: "city",
+    color: "#ff7b00",
+    cs: "Machine learning: regression, gradient descent, trees, neural networks",
+    ai: "Training, testing and fairness",
+    part: "Neural core",
+    badge: { id: "ml-engineer", name: "ML Engineer" },
+  },
+  {
+    name: "Capstone Summit",
+    grade: "Uni Y4",
+    theme: "meadow",
+    color: "#ffd60a",
+    cs: "Software engineering: testing, debugging, design, a capstone project",
+    ai: "Responsible AI: building for people",
+    part: "Graduation cap",
+    badge: { id: "graduate", name: "Graduate" },
+  },
 ];
 
 const DEFS: LevelDef[][] = [
@@ -250,20 +429,38 @@ const DEFS: LevelDef[][] = [
   ISLAND_9, ISLAND_10, ISLAND_11, ISLAND_12,
   ISLAND_13, ISLAND_14, ISLAND_15, ISLAND_16,
   ISLAND_17, ISLAND_18, ISLAND_19, ISLAND_20,
+  ISLAND_21, ISLAND_22, ISLAND_23, ISLAND_24,
+  ISLAND_25, ISLAND_26, ISLAND_27, ISLAND_28,
+  ISLAND_29, ISLAND_30, ISLAND_31, ISLAND_32,
+  ISLAND_33, ISLAND_34, ISLAND_35, ISLAND_36,
 ];
+
+/** World of the island at index i (0-based): 8 islands in World 1, then 4 per world. */
+const worldOf = (i: number): Island["world"] => (i < 8 ? 1 : ((Math.floor((i - 8) / 4) + 2) as Island["world"]));
 
 export const ISLANDS: Island[] = META.map((m, i) => ({
   ...m,
   id: i + 1,
-  world: i < 8 ? 1 : i < 12 ? 2 : i < 16 ? 3 : 4,
+  world: worldOf(i),
   levels: DEFS[i].map((d, j) => ({ ...d, theme: d.theme ?? m.theme, n: i * 5 + j + 1, island: i + 1, idx: j + 1 }) as BotLevel),
 }));
 
-export const ALL_LEVELS: BotLevel[] = ISLANDS.flatMap((i) => i.levels);
+/** Islands 1..READY_COUNT all have their 5 levels. Islands after the first unfinished one are "Coming soon",
+ *  even if some later island is already filled in, so islands always open in order. */
+const firstSoon = ISLANDS.findIndex((i) => i.levels.length !== 5);
+export const READY_COUNT = firstSoon < 0 ? ISLANDS.length : firstSoon;
+
+/** Can this island be played? False for "Coming soon" islands: never open, never counted. */
+export function islandReady(id: number): boolean {
+  return id >= 1 && id <= READY_COUNT;
+}
+
+/** Every playable level (only from ready islands), in order. Level numbers stay (island - 1) * 5 + idx. */
+export const ALL_LEVELS: BotLevel[] = ISLANDS.slice(0, READY_COUNT).flatMap((i) => i.levels);
 export const LEVEL_COUNT = ALL_LEVELS.length;
 /** levels in World 1 (islands 1-8) */
 export const WORLD1_COUNT = 40;
-/** levels that hide a golden Lost Gear (Worlds 2-4 have none) */
+/** levels that hide a golden Lost Gear (Worlds 2 and up have none) */
 export const LOST_LEVELS = ALL_LEVELS.filter((l) => l.objects.some((r) => r.includes("L")));
 
 export function getLevel(n: number): BotLevel | null {

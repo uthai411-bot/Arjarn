@@ -108,7 +108,8 @@ export function customCodeLevel(
       "Rocks need Mine. A step up needs Jump forward.",
     ],
     ai: { title: "", body: "", question: "", options: [], answer: -1, why: "" },
-    n: 200,
+    // far above real level and arena numbers, so it never matches a saved level
+    n: 9900,
     island: 0,
     idx: 0,
   };

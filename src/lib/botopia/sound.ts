@@ -6,7 +6,8 @@
 // "ready?". It opens every level, comes back resolved (… G C) in the win fanfare, badges and
 // the hub tune, and Nano's chirps are built from the same notes. Each world plays it on its
 // own instrument: World 1 wooden marimba (blocks), World 2 kalimba (Python), World 3 chip-tune
-// arpeggios (algorithms), World 4 glass bells over a soft pad (AI & data).
+// arpeggios (algorithms), World 4 glass bells over a soft pad (AI & data), and the university
+// worlds: World 5 electric piano, World 6 synth lead, World 7 vibraphone, World 8 brass.
 //
 // Gentle by design: soft levels behind a limiter, no alarms, countdowns or harsh buzzers, the
 // music ducks while Nano runs, pauses with the tab, and fades away once the 20-minute break
@@ -254,7 +255,55 @@ const glass: Inst = (t, m, dur, vel, out) => {
   mod.stop(end + 0.05);
 };
 
-/** Soft sustained pad (World 4 chords). */
+/** World 5: warm electric piano (lo-fi keys) with a gentle wobble. */
+const epiano: Inst = (t, m, dur, vel, out) => {
+  const f = mtof(m);
+  const len = 0.5 + Math.min(dur, 1) * 0.6;
+  tone("sine", f, t, 0.004, len, 0.3 * vel, out);
+  tone("sine", f * 1.003, t, 0.004, len, 0.1 * vel, out);
+  tone("triangle", f * 2, t, 0.002, 0.12, 0.06 * vel, out, { filter: "lowpass", ff: 2500 });
+};
+
+/** World 6: bright synth lead, two detuned saws through a closing filter. */
+const synth: Inst = (t, m, dur, vel, out) => {
+  const f = mtof(m);
+  for (const det of [-0.004, 0.004]) tone("sawtooth", f * (1 + det), t, 0.004, Math.min(0.12 + dur * 0.5, 0.6), 0.07 * vel, out, { filter: "lowpass", ff: 4200, ffTo: 900 });
+};
+
+/** World 7: vibraphone, soft metal bars with a slow shimmer (tremolo). */
+const vibes: Inst = (t, m, dur, vel, out) => {
+  const c = ctx as AudioContext;
+  const f = mtof(m);
+  const end = t + 0.9 + Math.min(dur, 1) * 0.6;
+  const o = c.createOscillator();
+  o.frequency.value = f;
+  const g = c.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(0.28 * vel, t + 0.004);
+  g.gain.exponentialRampToValueAtTime(0.0001, end);
+  const trem = c.createGain();
+  trem.gain.value = 1;
+  const lfo = c.createOscillator();
+  lfo.frequency.value = 5.5;
+  const depth = c.createGain();
+  depth.gain.value = 0.3;
+  lfo.connect(depth).connect(trem.gain);
+  o.connect(g).connect(trem).connect(out);
+  o.start(t);
+  lfo.start(t);
+  o.stop(end + 0.05);
+  lfo.stop(end + 0.05);
+  tone("sine", f * 4, t, 0.001, 0.05, 0.05 * vel, out);
+};
+
+/** World 8: bright brass, two saws with a filter that opens on the attack like a trumpet. */
+const brass: Inst = (t, m, dur, vel, out) => {
+  const f = mtof(m);
+  const len = Math.min(0.15 + dur * 0.8, 1.2);
+  for (const det of [-0.003, 0.003]) tone("sawtooth", f * (1 + det), t, 0.03, len, 0.075 * vel, out, { filter: "lowpass", ff: 2800, ffTo: 1000, q: 1.2 });
+};
+
+/** Soft sustained pad (World 4 chords, World 8 strings). */
 const pad: Inst = (t, m, dur, vel, out) => {
   const c = ctx as AudioContext;
   const f = mtof(m);
@@ -420,6 +469,13 @@ const drums = {
   wood: (t: number, v: number, out: AudioNode) => tone("sine", 1250, t, 0.002, 0.035, 0.12 * v, out, { to: 900 }),
   tom: (t: number, f: number, v: number, out: AudioNode) => tone("sine", f, t, 0.002, 0.22, 0.4 * v, out, { to: f * 0.6 }),
   crash: (t: number, v: number, out: AudioNode) => noise(t, 1.2, 0.06 * v, out, "highpass", 5000, { attack: 0.002 }),
+  /** a brush swept across the snare */
+  brush: (t: number, v: number, out: AudioNode) => noise(t, 0.16, 0.07 * v, out, "bandpass", 3200, { q: 0.6, attack: 0.02 }),
+  /** jazz ride cymbal: a ping with a long shimmer */
+  ride: (t: number, v: number, out: AudioNode) => {
+    noise(t, 0.35, 0.03 * v, out, "highpass", 6000);
+    tone("sine", 3400, t, 0.001, 0.12, 0.012 * v, out);
+  },
 };
 
 // ------------------------------------------------------------ the Botopia motif
@@ -432,9 +488,9 @@ const MOTIF_END = [-5, 0, 4, 2, 7, 12];
 
 // ------------------------------------------------------------ music
 
-type MusicId = "hub" | 1 | 2 | 3 | 4;
-type Comp = "uke" | "bounce" | "pick" | "rock" | "piano";
-type Beat = "pop" | "march" | "light" | "rock" | "soft";
+export type MusicId = "hub" | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+type Comp = "uke" | "bounce" | "pick" | "rock" | "piano" | "lofi" | "arp" | "jazz" | "orch";
+type Beat = "pop" | "march" | "light" | "rock" | "soft" | "brush" | "synth" | "swing" | "anthem";
 
 interface Style {
   key: number;
@@ -449,6 +505,10 @@ interface Style {
   sparkle: boolean;
   pad: boolean;
   seed: number;
+  /** the bass walks up the chord on every beat (jazz) */
+  walk?: boolean;
+  /** off-beat eighths come a little late, for a swing feel */
+  swing?: boolean;
 }
 
 // Each world has its own little band (all built from the same tune, the Botopia motif):
@@ -457,18 +517,28 @@ interface Style {
 //   World 2 piano + finger-picked guitar + bass + light drums          (Python)
 //   World 3 chip-tune + strummed guitar + bass + full drum kit          (algorithms)
 //   World 4 glass bells + soft piano chords + pad + soft drums         (AI & data)
+//   World 5 lo-fi electric piano + lazy piano chords + bass + brushed drums  (university Year 1)
+//   World 6 synthwave lead + synth arpeggios + bass + electronic drums      (Year 2)
+//   World 7 jazz trio: vibraphone + piano comping + walking bass + swing ride (Year 3)
+//   World 8 orchestral pop: brass + strings + piano + big drums + glockenspiel (Year 4, the finale)
 const STYLES: Record<MusicId, Style> = {
   hub: { key: 72, bpm: 108, prog: [0, 4, 5, 3], lead: piano, comp: "uke", beat: "pop", sparkle: true, pad: false, seed: 11 },
   1: { key: 72, bpm: 100, prog: [0, 3, 0, 4], lead: xylo, comp: "bounce", beat: "march", sparkle: false, pad: false, seed: 21 },
   2: { key: 74, bpm: 96, prog: [0, 5, 3, 4], lead: piano, comp: "pick", beat: "light", sparkle: false, pad: false, seed: 31 },
   3: { key: 69, bpm: 112, prog: [5, 3, 0, 4], lead: chip, comp: "rock", beat: "rock", sparkle: false, pad: false, seed: 41 },
   4: { key: 71, bpm: 84, prog: [0, 2, 3, 4], lead: glass, comp: "piano", beat: "soft", sparkle: true, pad: true, seed: 51 },
+  5: { key: 70, bpm: 80, prog: [0, 5, 1, 4], lead: epiano, comp: "lofi", beat: "brush", sparkle: false, pad: false, seed: 61 },
+  6: { key: 73, bpm: 116, prog: [5, 3, 0, 4], lead: synth, comp: "arp", beat: "synth", sparkle: false, pad: false, seed: 71 },
+  7: { key: 72, bpm: 104, prog: [1, 4, 0, 5], lead: vibes, comp: "jazz", beat: "swing", sparkle: false, pad: false, seed: 81, walk: true, swing: true },
+  8: { key: 74, bpm: 96, prog: [0, 4, 5, 3], lead: brass, comp: "orch", beat: "anthem", sparkle: true, pad: true, seed: 91 },
 };
 
 const SCALE = [0, 2, 4, 5, 7, 9, 11];
 function triad(deg: number) {
   return [0, 2, 4].map((k) => SCALE[(deg + k) % 7] + ((deg + k) >= 7 ? 12 : 0));
 }
+/** The chord's seventh, above its triad (lo-fi and jazz chords). */
+const seventh = (deg: number) => SCALE[(deg + 6) % 7] + (deg + 6 >= 7 ? 12 : 0);
 
 const RHYTHMS: Array<Array<[number, number]>> = [
   [[0, 2], [2, 2], [4, 2], [6, 2]],
@@ -504,12 +574,16 @@ function barMelody(st: Style, bar: number): Note[] {
 }
 
 // drum patterns, one character per eighth note ("x" hit, "o" soft hit)
-const BEATS: Record<Beat, Partial<Record<"kick" | "snare" | "clap" | "hat" | "tamb" | "shaker" | "wood" | "openHat", string>>> = {
+const BEATS: Record<Beat, Partial<Record<"kick" | "snare" | "clap" | "hat" | "tamb" | "shaker" | "wood" | "openHat" | "brush" | "ride", string>>> = {
   pop: { kick: "x..x.x..", clap: "..x...x.", hat: "xoxoxoxo", tamb: ".x.x.x.x" },
   march: { kick: "x...x...", snare: "..x...xo", wood: ".x.x.x.x" },
   light: { kick: "x.....x.", clap: "....x...", shaker: "oxoxoxox" },
   rock: { kick: "x..xx...", snare: "..x...x.", hat: "xxxxxxxx", openHat: ".......x" },
   soft: { kick: "x.......", hat: "..o...o.", shaker: "....o..." },
+  brush: { kick: "x.....o.", brush: "..x...x.", shaker: "oooooooo" },
+  synth: { kick: "x...x...", clap: "..x...x.", hat: ".x.x.x.x", openHat: ".......o" },
+  swing: { kick: "x.......", ride: "x.xxx.xx", brush: "..o...o." },
+  anthem: { kick: "x..xx...", snare: "..x...x.", hat: "xoxoxoxo", tamb: ".x.x.x.x" },
 };
 
 let music: { id: MusicId; st: Style; next: number; step: number; timer: number; melody: Note[] } | null = null;
@@ -547,9 +621,9 @@ function scheduleMusic(m: NonNullable<typeof music>) {
   const eighth = 60 / st.bpm / 2;
   const out = musicBus;
   while (m.next < now() + 0.2) {
-    const t = m.next;
-    const bar = Math.floor(m.step / 8);
     const e = m.step % 8;
+    const t = m.next + (st.swing && e % 2 ? eighth / 3 : 0);
+    const bar = Math.floor(m.step / 8);
     const deg = st.prog[bar % st.prog.length];
     const tri = triad(deg).map((x) => x + st.key - 12); // around middle C
     const root = tri[0];
@@ -558,9 +632,19 @@ function scheduleMusic(m: NonNullable<typeof music>) {
     // bass guitar: root, and the fifth on beat 3
     let bassNote = root - 24;
     if (bassNote < 40) bassNote += 12;
-    if (e === 0) bassGtr(t, bassNote, eighth * 3, 1, out);
-    if (e === 4) bassGtr(t, bassNote + (st.beat === "rock" ? 0 : 7), eighth * 3, 0.9, out);
-    if (st.beat === "rock" && (e === 3 || e === 6)) bassGtr(t, bassNote, eighth, 0.7, out);
+    if (st.walk) {
+      // walking bass: root, third, fifth, then a step toward the next chord's root
+      if (e % 2 === 0) {
+        const nextRoot = SCALE[st.prog[(bar + 1) % st.prog.length]];
+        const steps = [0, tri[1] - root, tri[2] - root, nextRoot - SCALE[deg] + (nextRoot >= SCALE[deg] ? -1 : 1)];
+        const n = bassNote + steps[e / 2];
+        bassGtr(t, n < 38 ? n + 12 : n, eighth * 2, e === 0 ? 1 : 0.85, out);
+      }
+    } else {
+      if (e === 0) bassGtr(t, bassNote, eighth * 3, 1, out);
+      if (e === 4) bassGtr(t, bassNote + (st.beat === "rock" ? 0 : 7), eighth * 3, 0.9, out);
+      if (st.beat === "rock" && (e === 3 || e === 6)) bassGtr(t, bassNote, eighth, 0.7, out);
+    }
 
     // chords
     const gtr = [root - 12, tri[2] - 12, root, tri[1], tri[2], root + 12];
@@ -579,6 +663,14 @@ function scheduleMusic(m: NonNullable<typeof music>) {
       if (pat !== ".") strum(guitar, t, gtr.slice(0, 4), eighth * 1.2, 0.7, pat === "D", out);
     }
     if (st.comp === "piano" && (e === 0 || e === 3 || e === 6)) for (const n of tri) piano(t, n, eighth * 2.5, 0.4, out);
+    const sev = seventh(deg) + st.key - 12;
+    if (st.comp === "lofi" && (e === 0 || e === 5)) for (const n of [...tri, sev]) piano(t + 0.02, n, eighth * 3, e === 0 ? 0.32 : 0.22, out);
+    if (st.comp === "arp") synth(t, [root, tri[1], tri[2], root + 12, tri[2], tri[1], root + 12, tri[2]][e] + 12, eighth * 0.8, 0.4, out);
+    if (st.comp === "jazz" && (e === 0 || e === 3)) for (const n of [tri[1], tri[2], sev]) piano(t, n, eighth * 1.2, 0.3, out);
+    if (st.comp === "orch") {
+      if (e === 0) for (const n of [...tri, root + 12]) pad(t, n, eighth * 8, 0.9, out);
+      if (e % 2 === 0) for (const n of tri) piano(t, n, eighth * 1.5, 0.25, out);
+    }
     if (st.pad && e === 0) for (const n of tri) pad(t, n, eighth * 8, 1, out);
 
     // the tune (and a glockenspiel on the motif)
@@ -599,11 +691,11 @@ function scheduleMusic(m: NonNullable<typeof music>) {
         const v = h === "x" ? 1 : 0.5;
         (drums[name] as (t: number, v: number, out: AudioNode) => void)(t, v, out);
       }
-      if (fill && st.beat !== "soft") {
+      if (fill && st.beat !== "soft" && st.beat !== "brush" && st.beat !== "swing") {
         drums.tom(t, [220, 180, 150, 120][e - 4], 0.8, out);
         if (e === 7) drums.snare(t + eighth / 2, 0.7, out);
       }
-      if (bar % 8 === 0 && e === 0 && st.beat !== "soft") drums.crash(t, 0.8, out);
+      if (bar % 8 === 0 && e === 0 && st.beat !== "soft" && st.beat !== "brush") drums.crash(t, st.beat === "swing" ? 0.5 : 0.8, out);
     }
     m.next += eighth;
     m.step++;
@@ -721,7 +813,8 @@ let scene: { music: MusicId | null; theme: Theme | "hub"; night: boolean } = { m
 let tired = false;
 let ducked = false;
 
-const duckTarget = () => (ducked ? MUSIC_LEVEL * 0.45 : MUSIC_LEVEL) * (music?.id === 4 ? 0.8 : 1);
+// styles with a sustained pad sound fuller, so they play a little quieter
+const duckTarget = () => (ducked ? MUSIC_LEVEL * 0.45 : MUSIC_LEVEL) * (music?.st.pad ? 0.8 : 1);
 
 /** What should be playing on this screen. Starts after the first tap if audio is still locked. */
 export function setScene(musicId: MusicId | null, theme: Theme | "hub" = "hub", night = false): void {

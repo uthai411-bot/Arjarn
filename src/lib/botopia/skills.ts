@@ -20,7 +20,18 @@ export type SkillId =
   | "ml"
   | "algorithms"
   | "structures"
-  | "aieng";
+  | "aieng"
+  | "reasoning"
+  | "oop"
+  | "dsa"
+  | "complexity"
+  | "graphs"
+  | "systems"
+  | "databases"
+  | "security"
+  | "compilers"
+  | "mleng"
+  | "softeng";
 
 export interface SkillDef {
   id: SkillId;
@@ -31,8 +42,8 @@ export interface SkillDef {
   what: string;
   /** levels that train this skill */
   levels: BotLevel[];
-  /** 1 = islands 1-8, 2 = islands 9-12, 3 = islands 13-20 (Worlds 3 and 4) */
-  world: 1 | 2 | 3;
+  /** 1 = islands 1-8, 2 = islands 9-12, 3 = islands 13-20 (Worlds 3 and 4), 5 = islands 21-36 (university, Worlds 5-8) */
+  world: 1 | 2 | 3 | 5;
 }
 
 const has = (l: BotLevel, ...p: string[]) => l.kind === "code" && l.palette.some((x) => p.includes(x));
@@ -42,7 +53,9 @@ const tagged = (l: BotLevel, ...t: string[]) => l.kind === "code" && (l.py2Tags 
 // (and the Workshop gear it unlocked) never drops when new islands are added.
 const W1 = ALL_LEVELS.filter((l) => l.island <= 8);
 const W2 = ALL_LEVELS.filter((l) => l.island > 8 && l.island <= 12);
-const W3 = ALL_LEVELS.filter((l) => l.island > 12);
+const W3 = ALL_LEVELS.filter((l) => l.island > 12 && l.island <= 20);
+/** University skills are mapped by island: each island trains the skills that list it. */
+const uni = (...islands: number[]) => ALL_LEVELS.filter((l) => islands.includes(l.island));
 
 const WORLD1: Array<Omit<SkillDef, "world">> = [
   {
@@ -73,10 +86,26 @@ const WORLD3: Array<Omit<SkillDef, "world">> = [
   { id: "aieng", name: "AI engineering", icon: "🛰️", color: "#d6336c", what: "Building, training and testing AI models", levels: W3.filter((l) => tagged(l, "ml") || l.island === 20) },
 ];
 
+// Islands 21-36. A skill whose islands are all "Coming soon" has no levels yet and stays hidden.
+const UNI: Array<Omit<SkillDef, "world">> = [
+  { id: "reasoning", name: "Logic & proofs", icon: "🔦", color: "#4cc9f0", what: "Truth tables, sets, proofs and machines that follow rules", levels: uni(21, 32) },
+  { id: "oop", name: "Objects & classes", icon: "🧱", color: "#80b918", what: "Building programs out of objects that keep their own data", levels: uni(22, 36) },
+  { id: "dsa", name: "Stacks, queues & trees", icon: "🌳", color: "#2d6a4f", what: "Clever ways to store data: stacks, queues, hash maps, trees and heaps", levels: uni(23, 25) },
+  { id: "complexity", name: "Fast algorithms", icon: "⚡", color: "#bc6c25", what: "Counting steps with Big-O and finding much faster ways", levels: uni(24, 27) },
+  { id: "graphs", name: "Graphs & routes", icon: "🕸️", color: "#6a4c93", what: "Exploring maps and networks to find the best route", levels: uni(26) },
+  { id: "systems", name: "Computer systems", icon: "💾", color: "#00b4d8", what: "How chips, operating systems and networks really work", levels: uni(28, 29, 30) },
+  { id: "databases", name: "Databases", icon: "🗄️", color: "#8d99ae", what: "Storing data in tables and asking it smart questions", levels: uni(31) },
+  { id: "security", name: "Security", icon: "🛡️", color: "#d00000", what: "Keeping secrets safe with hashes, ciphers and keys", levels: uni(33) },
+  { id: "compilers", name: "Languages & compilers", icon: "🔤", color: "#3a86ff", what: "Turning code into tokens, trees and answers", levels: uni(34) },
+  { id: "mleng", name: "ML engineering", icon: "🧪", color: "#ff7b00", what: "Training, testing and improving machine learning models", levels: uni(35) },
+  { id: "softeng", name: "Software engineering", icon: "🎓", color: "#ffb703", what: "Testing, debugging and designing a big project with care", levels: uni(36) },
+];
+
 export const SKILLS: SkillDef[] = [
   ...WORLD1.map((k) => ({ ...k, world: 1 as const })),
   ...WORLD2.map((k) => ({ ...k, world: 2 as const })),
   ...WORLD3.map((k) => ({ ...k, world: 3 as const })),
+  ...UNI.map((k) => ({ ...k, world: 5 as const })),
 ].filter((k) => k.levels.length > 0);
 
 export type LevelRecs = Record<number, { done?: boolean; parStar?: boolean; bestBlocks?: number | null; first?: number | null } | undefined>;

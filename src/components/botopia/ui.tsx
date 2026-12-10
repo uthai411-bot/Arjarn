@@ -20,6 +20,7 @@ import { getLevel } from "@/lib/botopia/world";
 import { getArena } from "@/lib/botopia/arena";
 import type { Theme } from "@/lib/botopia/levels";
 import {
+  type MusicId,
   type SfxName,
   getSoundPrefs,
   installAudioUnlock,
@@ -34,7 +35,7 @@ import {
  * Picks this screen's music and ambience, starts audio on the first tap, gives every button a
  * soft click, and lets the music fade once the 20-minute break time is reached.
  */
-export function useSoundScene(music: "hub" | 1 | 2 | 3 | 4 | null, theme: Theme | "hub", night: boolean, save: BotopiaSave | null) {
+export function useSoundScene(music: MusicId | null, theme: Theme | "hub", night: boolean, save: BotopiaSave | null) {
   useEffect(() => {
     installAudioUnlock();
     setScene(music, theme, night);

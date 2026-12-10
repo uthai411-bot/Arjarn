@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import LevelScreen from "@/components/botopia/LevelScreen";
-import { LEVEL_COUNT } from "@/lib/botopia/world";
+import { getLevel } from "@/lib/botopia/world";
 
 export const metadata: Metadata = { title: "Botopia — AJARN" };
 
 export default async function BotopiaLevelPage({ params }: { params: Promise<{ n: string }> }) {
   const { n } = await params;
   const num = Number(n);
-  if (!Number.isInteger(num) || num < 1 || num > LEVEL_COUNT) notFound();
+  // getLevel only knows levels of playable islands, so "Coming soon" islands 404 too
+  if (!Number.isInteger(num) || !getLevel(num)) notFound();
   return <LevelScreen key={num} n={num} />;
 }

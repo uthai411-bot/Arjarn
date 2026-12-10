@@ -2,6 +2,9 @@
 // Run:  npm run verify:botopia            (all islands)
 //       npm run verify:botopia -- 3        (only island 3)
 //
+// Islands
+//   - an island with no levels yet is "Coming soon" (islands 21-36 start empty): it is skipped with a note
+//   - any other island needs exactly 5 levels tagged Tutorial, Practice, Twist, Debug, Boss
 // Every level
 //   - map: rows the same width, exactly one player start, objects on land (build spots on water),
 //     Lost Gear reachable with one avatar jump, text English only (EP mode), 3 hints, a valid AI card
@@ -12,7 +15,7 @@
 //   - levels with extra test maps: the maps really differ, and the solution's path is not the same
 //     flat program on all of them (sensors are needed)
 //   - Debug levels: the starter program fails; Boss levels with build spots need the bridge
-// Worlds 2-4 levels (typed Python with variables, islands 9-20)
+// Worlds 2+ levels (typed Python with variables, islands 9 and up)
 //   - the solution wins on every map (finishing ON the flag and printing exactly the expected lines),
 //     its line count equals par, and an empty program does not win
 //   - maps with expected output print different answers (a typed-in answer can't pass), maps with
@@ -27,7 +30,7 @@
 //     wins every round AND the Mystery Round, and uses less energy than the rival
 //   - the rival's program wins every round; rounds really differ (except Arena 1, where the lesson
 //     is that one command works on every kind of ground)
-import { ISLANDS, ALL_LEVELS } from "../src/lib/botopia/world.ts";
+import { ISLANDS, ALL_LEVELS, READY_COUNT } from "../src/lib/botopia/world.ts";
 import { parseLevel } from "../src/lib/botopia/levels.ts";
 import { parsePython, countBlocks } from "../src/lib/botopia/program.ts";
 import { parsePy2, runPy2All } from "../src/lib/botopia/py2.ts";
@@ -148,7 +151,7 @@ function checkPy2(lv) {
     const st = lv.starter ? parse(lv.starter, "starter") : null;
     if (st && runPy2All(lv, st).every((r) => r.win)) fail(lv, "starter program already wins");
   }
-  if (lv.island > 12 && !(lv.mustFail ?? []).length) fail(lv, "Worlds 3-4 levels need a mustFail program (the simpler idea that must lose)");
+  if (lv.island > 12 && !(lv.mustFail ?? []).length) fail(lv, "World 3 and later levels need a mustFail program (the simpler idea that must lose)");
   for (const [i, src] of (lv.mustFail ?? []).entries()) {
     const p = parse(src, `mustFail ${i + 1}`);
     if (p && runPy2All(lv, p).every((r) => r.win)) fail(lv, `mustFail program ${i + 1} wins, so the lesson isn't needed`);
@@ -289,9 +292,14 @@ function checkChat(lv) {
   return `${(s.acc * 100).toFixed(0)}% with ${wordCount(lv.solution)} keywords`;
 }
 
+const soon = [];
 for (const isl of ISLANDS) {
   if (only && isl.id !== only) continue;
-  console.log(`Island ${isl.id} · ${isl.name}`);
+  if (!isl.levels.length) {
+    soon.push(isl.id);
+    continue;
+  }
+  console.log(`Island ${isl.id} · ${isl.name}${isl.levels.length === 5 && isl.id > READY_COUNT ? ` (stays "Coming soon" until island ${READY_COUNT + 1} has its 5 levels)` : ""}`);
   if (isl.levels.length !== 5) {
     fail({ n: isl.id * 5 - 4, island: isl.id, idx: 0, title: isl.name }, `has ${isl.levels.length} levels, needs 5`);
     continue;
@@ -322,6 +330,8 @@ for (const isl of ISLANDS) {
   }
 }
 
+if (soon.length) console.log(`Coming soon (no levels yet, skipped): ${soon.length} island${soon.length > 1 ? "s" : ""} (${soon.join(", ")})`);
+
 // ---------------------------------------------------------------- chips and arenas
 if (!only) {
   console.log("Power Chips");
@@ -346,6 +356,7 @@ if (!only) {
     const lv = arenaLevel(a);
     const tag = { n: lv.n, island: "arena", idx: a.id, title: a.name };
     const sub = { ...lv, n: tag.n, island: tag.island, idx: tag.idx };
+    if (lv.n <= ISLANDS.length * 5) fail(tag, `arena level number ${lv.n} collides with real level numbers`);
     [...a.rounds, a.mystery].forEach((m, i) => checkMap(sub, m, i === a.rounds.length ? "mystery" : `round ${i + 1}`, true));
     for (const id of a.chips) {
       const c = chipById(id);
@@ -437,6 +448,7 @@ if (!only) {
   const lv = customCodeLevel({ name: "Test", ...spec, par: 5, solution: "" }, pal);
   if (runAll(lv, parsePython("for i in range(5):\n    forward()")).some((x) => !x.win)) fail(tag, "custom code level does not run");
   if (/[^ -~]/.test([...NAME_A, ...NAME_B].join(""))) fail(tag, "EP mode: level name words must be English only");
+  if (lv.n <= ISLANDS.length * 5) fail(tag, `custom level number ${lv.n} collides with real level numbers`);
   if (problems === before) console.log(`  ✓ ${SKILLS.length} skills cover all ${ALL_LEVELS.length} levels; Creator Mode maps, checks and palettes work`);
 }
 
@@ -483,5 +495,9 @@ if (!only) {
   if (problems === before) console.log(`  ✓ ${TEAM_LEVELS.length} Team Island levels: solvable, par right, teamwork needed`);
 }
 
-console.log(problems ? `\n${problems} problem(s)` : `\nAll Botopia levels verified (${ALL_LEVELS.length} levels, ${CHIPS.length} chips, ${ARENAS.length} arenas, ${SKILLS.length} skills, Creator Mode, ${TEAM_LEVELS.length} team levels).`);
+console.log(
+  problems
+    ? `\n${problems} problem(s)`
+    : `\nAll Botopia levels verified (${ALL_LEVELS.length} playable levels on ${READY_COUNT} islands, ${ISLANDS.length - READY_COUNT} islands coming soon, ${CHIPS.length} chips, ${ARENAS.length} arenas, ${SKILLS.length} skills, Creator Mode, ${TEAM_LEVELS.length} team levels).`,
+);
 process.exit(problems ? 1 : 0);

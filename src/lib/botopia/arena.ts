@@ -685,7 +685,8 @@ export function arenaLevel(a: ArenaDef): CodeLevel {
     solution: a.solution,
     hints: a.hints,
     ai: { title: "", body: "", question: "", options: [], answer: -1, why: "" },
-    n: 100 + a.id,
+    // far above real level numbers (1-180), so it never matches a saved level
+    n: 9000 + a.id,
     island: a.id,
     idx: 6,
   };

@@ -1,113 +1,262 @@
 // Verifies every Botopia level before it can ship.
-// Run:  npm run verify:botopia
+// Run:  npm run verify:botopia            (all islands)
+//       npm run verify:botopia -- 3        (only island 3)
 //
-// Every level:
-//   - map data is sane: rows the same width, objects on land (build spots on water), exactly one
-//     Nano / flag / player, nothing stacked on a tree, Lost Gear reachable by the avatar's jump
-//   - the stored par is the true optimum (breadth-first search over every program the palette
-//     allows) and an empty program does not win
-//   - every palette block is offered for a reason: Jump is needed wherever it is offered first
-//   - Debug levels: the starter program fails, and changing ONE block of it wins
-//   - Boss: no program wins before the bridge is built, building it makes a win possible, and
-//     there is enough ore to mine
-//   - text: 3 hints, an AI card with a valid answer, English only (EP mode)
-import { ISLAND1, parseLevel } from "../src/lib/botopia/levels.ts";
-import { heightAt, runBot, shortestProgram } from "../src/lib/botopia/sim.ts";
+// Every level
+//   - map: rows the same width, exactly one player start, objects on land (build spots on water),
+//     Lost Gear reachable with one avatar jump, text English only (EP mode), 3 hints, a valid AI card
+// Code levels (blocks or Python)
+//   - the reference solution parses, uses only the palette / sensors on offer, wins on EVERY test
+//     map, and its block count equals par; an empty program does not win
+//   - levels that offer loops: no flat program (no loops) fits in par, so the par star needs loops
+//   - levels with extra test maps: the maps really differ, and the solution's path is not the same
+//     flat program on all of them (sensors are needed)
+//   - Debug levels: the starter program fails; Boss levels with build spots need the bridge
+// Lab levels
+//   - the reference solution reaches the target (and the bonus-star limit); the starter does not
+import { ISLANDS, ALL_LEVELS } from "../src/lib/botopia/world.ts";
+import { parseLevel } from "../src/lib/botopia/levels.ts";
+import { parsePython, countBlocks } from "../src/lib/botopia/program.ts";
+import { heightAt, runAll, shortestFlat, noChanges } from "../src/lib/botopia/sim.ts";
+import { sortScore, knnScore, parseMaze, freshQ, trainQ, testQ, chatScore, wordCount } from "../src/lib/botopia/labs.ts";
 
+const only = Number(process.argv[2]) || 0;
 let problems = 0;
 const fail = (lv, msg) => {
   problems++;
-  console.log(`  ✗ L${lv.n} ${lv.title}: ${msg}`);
+  console.log(`  ✗ L${lv.n} (${lv.island}.${lv.idx}) ${lv.title}: ${msg}`);
 };
-const none = () => ({ placed: new Set(), mined: new Set() });
 
-for (const lv of ISLAND1) {
-  const p = parseLevel(lv);
-  const before = problems;
-
-  // --- map sanity
-  if (lv.objects.length !== lv.heights.length) fail(lv, "objects and heights have different row counts");
-  for (const rows of [lv.heights, lv.objects])
-    rows.forEach((r, z) => r.length !== p.w && fail(lv, `row ${z} is ${r.length} wide, expected ${p.w}`));
-  const count = (chars) => lv.objects.join("").split("").filter((c) => chars.includes(c)).length;
-  if (count("NESW") !== 1) fail(lv, "needs exactly one Nano");
-  if (count("F") !== 1) fail(lv, "needs exactly one flag");
-  if (count("P") !== 1) fail(lv, "needs exactly one player start");
-  lv.objects.forEach((r, z) =>
+function checkMap(lv, spec, label, needNano) {
+  const p = parseLevel({ ...spec, buildHeight: lv.buildHeight, lineOnly: lv.lineOnly });
+  if (spec.objects.length !== spec.heights.length) fail(lv, `${label}: objects and heights have different row counts`);
+  for (const rows of [spec.heights, spec.objects])
+    rows.forEach((r, z) => r.length !== p.w && fail(lv, `${label}: row ${z} is ${r.length} wide, expected ${p.w}`));
+  const count = (chars) => spec.objects.join("").split("").filter((c) => chars.includes(c)).length;
+  if (needNano) {
+    if (count("NESW") !== 1) fail(lv, `${label}: needs exactly one Nano`);
+    if (count("F") !== 1) fail(lv, `${label}: needs exactly one flag`);
+  }
+  if (count("P") > 1) fail(lv, `${label}: more than one player start`);
+  spec.objects.forEach((r, z) =>
     [...r].forEach((c, x) => {
-      const land = p.h[z][x] > 0;
-      if (c === "B" && land) fail(lv, `build spot at ${x},${z} must be on water`);
-      if (c !== "." && c !== "B" && !land) fail(lv, `'${c}' at ${x},${z} is on water`);
+      const land = (p.h[z]?.[x] ?? 0) > 0;
+      if (c === "B" && land) fail(lv, `${label}: build spot at ${x},${z} must be on water`);
+      if (c !== "." && c !== "B" && !land) fail(lv, `${label}: '${c}' at ${x},${z} is on water`);
     }),
   );
-  if (p.lost) {
-    const lh = p.h[p.lost.z][p.lost.x];
-    const near = [
-      [1, 0],
-      [-1, 0],
-      [0, 1],
-      [0, -1],
-    ].some(([dx, dz]) => {
-      const x = p.lost.x + dx,
-        z = p.lost.z + dz;
-      return x >= 0 && z >= 0 && x < p.w && z < p.d && p.h[z][x] >= lh - 1 && p.h[z][x] > 0;
+  return p;
+}
+
+function lostReachable(lv, p) {
+  if (!p.lost) return;
+  const lh = p.h[p.lost.z][p.lost.x];
+  const ok = [
+    [1, 0],
+    [-1, 0],
+    [0, 1],
+    [0, -1],
+  ].some(([dx, dz]) => {
+    const x = p.lost.x + dx,
+      z = p.lost.z + dz;
+    return x >= 0 && z >= 0 && x < p.w && z < p.d && p.h[z][x] >= lh - 1 && p.h[z][x] > 0;
+  });
+  if (!ok) fail(lv, "Lost Gear pillar can't be reached with one jump from a neighbour");
+}
+
+// which palette entries a program needs
+function needs(prog) {
+  const pal = new Set();
+  const conds = new Set();
+  const walk = (list) =>
+    list.forEach((b) => {
+      if (b.k === "act") pal.add(b.c);
+      else if (b.k === "call") pal.add("fn");
+      else if (b.k === "rep") {
+        pal.add("rep");
+        walk(b.body);
+      } else if (b.k === "while") {
+        pal.add(b.cond === "atFlag" && b.neg ? "until" : "while");
+        if (!(b.cond === "atFlag" && b.neg)) conds.add(b.cond);
+        walk(b.body);
+      } else {
+        pal.add(b.else ? "ifelse" : "if");
+        conds.add(b.cond);
+        walk(b.then);
+        if (b.else) walk(b.else);
+      }
     });
-    if (!near) fail(lv, "Lost Gear pillar can't be reached with one jump from a neighbour");
+  walk(prog.main);
+  for (const body of Object.values(prog.fns)) {
+    pal.add("fn");
+    walk(body);
   }
+  return { pal, conds };
+}
 
-  // --- solvability and par
-  const ch = none();
-  if (p.build.length) for (const b of p.build) ch.placed.add(`${b.x},${b.z}`);
-  const best = shortestProgram(p, ch, lv.palette);
-  if (!best) fail(lv, "no program solves this level");
-  else if (best.length !== lv.par) fail(lv, `par is ${lv.par} but the shortest solution has ${best.length} blocks (${best.join(" ")})`);
-  else {
-    const r = runBot(p, best, ch);
-    if (!r.win) fail(lv, "BFS solution does not win in runBot");
+function checkCode(lv) {
+  const maps = [lv, ...(lv.tests ?? [])].map((m, i) => checkMap(lv, m, i ? `test ${i}` : "map", true));
+  lostReachable(lv, maps[0]);
+  let prog;
+  try {
+    prog = parsePython(lv.solution);
+  } catch (e) {
+    return fail(lv, `solution does not parse: ${e.message}`);
   }
-  if (runBot(p, [], ch).win) fail(lv, "empty program wins");
+  const ch = noChanges();
+  for (const b of maps[0].build) ch.placed.add(`${b.x},${b.z}`);
+  const blocks = countBlocks(prog);
+  if (blocks !== lv.par) fail(lv, `par is ${lv.par} but the solution has ${blocks} blocks`);
+  const res = runAll(lv, prog, ch);
+  res.forEach((r, i) => !r.win && fail(lv, `solution fails on ${i ? `test ${i}` : "the main map"}: ${r.message} (${r.failPath})`));
+  if (runAll(lv, { main: [], fns: {} }, ch).every((r) => r.win)) fail(lv, "empty program wins");
 
-  // --- Jump must be needed on the level that first offers it
-  const firstJ = ISLAND1.find((l) => l.palette.includes("J"));
-  if (firstJ === lv && shortestProgram(p, ch, lv.palette.filter((c) => c !== "J")))
-    fail(lv, "introduces Jump but can be solved without it");
+  const { pal, conds } = needs(prog);
+  for (const p of pal)
+    if (!lv.palette.includes(p) && !(p === "if" && lv.palette.includes("ifelse")) && !(p === "until" && lv.palette.includes("while")))
+      fail(lv, `solution uses "${p}" but the palette doesn't offer it`);
+  for (const c of conds) if (!(lv.conds ?? []).includes(c)) fail(lv, `solution uses sensor "${c}" but conds doesn't offer it`);
+  if (lv.palette.some((p) => ["if", "ifelse", "while"].includes(p)) && !(lv.conds ?? []).length) fail(lv, "offers If/While but no sensors (conds)");
 
-  // --- debug level
+  const acts = lv.palette.filter((p) => ["F", "L", "R", "J", "M"].includes(p));
+  if (lv.palette.includes("rep") && !lv.tests) {
+    const flat = shortestFlat(maps[0], acts, ch, Math.min(lv.par + 1, 40));
+    if (flat !== null && flat <= lv.par) fail(lv, `offers loops but a flat program of ${flat} blocks already fits par ${lv.par}`);
+  }
+  if (lv.tests?.length) {
+    const sigs = new Set([lv, ...lv.tests].map((m) => m.heights.join("|") + m.objects.join("|")));
+    if (sigs.size !== lv.tests.length + 1) fail(lv, "two test maps are identical");
+    const firstFlat = res[0].steps.filter((s) => s.event !== "win").map((s) => s.event + s.state.dir).join(",");
+    if (res.every((r) => r.steps.filter((s) => s.event !== "win").map((s) => s.event + s.state.dir).join(",") === firstFlat))
+      fail(lv, "every test map takes the same moves, so sensors aren't needed");
+  }
   if (lv.tag === "Debug") {
     if (!lv.starter) fail(lv, "debug level without a starter program");
     else {
-      if (runBot(p, lv.starter, ch).win) fail(lv, "starter program already wins");
-      let oneFix = false;
-      lv.starter.forEach((_, i) =>
-        lv.palette.forEach((c) => {
-          const t = [...lv.starter];
-          t[i] = c;
-          if (runBot(p, t, ch).win) oneFix = true;
-        }),
-      );
-      if (!oneFix) fail(lv, "no single-block change fixes the starter program");
+      try {
+        const st = parsePython(lv.starter);
+        if (runAll(lv, st, ch).every((r) => r.win)) fail(lv, "starter program already wins");
+      } catch (e) {
+        if (!lv.python) fail(lv, `starter does not parse: ${e.message}`);
+      }
     }
   }
-
-  // --- boss: building is required
-  if (lv.tag === "Boss") {
-    if (!p.build.length) fail(lv, "boss has no build spots");
-    if (shortestProgram(p, none(), lv.palette)) fail(lv, "boss can be solved without building the bridge");
-    if (p.ore.length < p.build.length) fail(lv, "not enough ore to build every spot");
-    for (const b of p.build) if (heightAt(p, ch, b.x, b.z) !== lv.buildHeight) fail(lv, "build height mismatch");
+  if (maps[0].build.length) {
+    if (shortestFlat(maps[0], acts, noChanges(), 30) !== null) fail(lv, "can be solved without building the bridge");
+    if (maps[0].ore.length < maps[0].build.length) fail(lv, "not enough ore to build every spot");
+    for (const b of maps[0].build) if (heightAt(maps[0], ch, b.x, b.z) !== (lv.buildHeight ?? 1)) fail(lv, "build height mismatch");
   }
-
-  // --- text
-  if (lv.hints.length !== 3) fail(lv, "needs exactly 3 hints");
-  if (!(lv.ai.answer >= 0 && lv.ai.answer < lv.ai.options.length)) fail(lv, "AI card answer out of range");
-  const text = JSON.stringify([lv.title, lv.mission, lv.learn, lv.hints, lv.ai]);
-  if (/[฀-๿]/.test(text)) fail(lv, "EP mode: text must be English only");
-
-  if (problems === before) console.log(`  ✓ L${lv.n} ${lv.title} — par ${lv.par} (${best?.join(" ")})`);
+  if (lv.swarm && lv.tests?.some((t) => t.heights.join() !== lv.heights.join())) fail(lv, "swarm tests must share the main map's heights");
+  return `par ${lv.par}${lv.tests ? `, ${lv.tests.length + 1} maps` : ""}`;
 }
 
-if (ISLAND1.length !== 5) fail({ n: 0, title: "island" }, "Island 1 needs 5 levels");
-if (ISLAND1[4].tag !== "Boss") fail({ n: 5, title: "island" }, "the boss must be the last level");
+function checkSort(lv) {
+  checkMap(lv, lv, "map", false);
+  const ids = new Set(lv.baskets.map((b) => b.id));
+  const feats = new Set(lv.features.map((f) => f.id));
+  for (const it of lv.items) {
+    if (!ids.has(it.truth)) fail(lv, `item ${it.name} has unknown basket ${it.truth}`);
+    for (const f of feats) if (typeof it.f[f] !== "number") fail(lv, `item ${it.name} is missing ${f}`);
+  }
+  const s = sortScore(lv.items, lv.solution);
+  if (s.acc < lv.target) fail(lv, `solution only reaches ${(s.acc * 100).toFixed(0)}% (target ${lv.target * 100}%)`);
+  if (lv.solution.rules.length > lv.maxRules) fail(lv, "solution uses more rules than maxRules");
+  for (const r of lv.solution.rules) if (!feats.has(r.feat) || !ids.has(r.basket)) fail(lv, "solution rule uses unknown feature/basket");
+  const start = lv.starter ?? { rules: [], otherwise: lv.baskets[0].id };
+  const st = sortScore(lv.items, start);
+  if (st.acc >= lv.target) fail(lv, "the starting rules already win");
+  return `${lv.items.length} items, ${(s.acc * 100).toFixed(0)}% with ${lv.solution.rules.length} rules`;
+}
 
-console.log(problems ? `\n${problems} problem(s)` : "\nAll Botopia levels verified.");
+function checkTrain(lv) {
+  checkMap(lv, lv, "map", false);
+  const cls = new Set(lv.classes.map((c) => c.id));
+  for (const p of [...lv.start, ...lv.test, ...(lv.exam ?? []), ...lv.solution.add]) {
+    if (!cls.has(p.c)) fail(lv, `point with unknown class ${p.c}`);
+    if (p.x < 0 || p.x > 10 || p.y < 0 || p.y > 10) fail(lv, "point outside 0..10");
+  }
+  const ex = lv.start.map((p) => ({ ...p }));
+  for (const r of lv.solution.relabel ?? []) ex[r.i].c = r.c;
+  ex.push(...lv.solution.add);
+  if (lv.solution.add.length > lv.maxAdd) fail(lv, "solution adds more examples than maxAdd");
+  const t = knnScore(lv.test, ex, lv.k);
+  if (t.acc < lv.target) fail(lv, `solution scores ${(t.acc * 100).toFixed(0)}% on the test set (target ${lv.target * 100}%)`);
+  if (lv.exam) {
+    const e = knnScore(lv.exam, ex, lv.k);
+    if (e.acc < lv.target) fail(lv, `solution scores ${(e.acc * 100).toFixed(0)}% on the exam`);
+  }
+  if (knnScore(lv.test, lv.start, lv.k).acc >= lv.target) fail(lv, "Nano's starting examples already reach the target");
+  if (lv.solution.relabel?.length && !lv.canRelabel) fail(lv, "solution relabels but canRelabel is off");
+  return `${(t.acc * 100).toFixed(0)}% with ${lv.solution.add.length} new examples`;
+}
+
+function checkReward(lv) {
+  checkMap(lv, lv, "map", false);
+  const m = parseMaze(lv.maze);
+  if (lv.maze.join("").split("S").length !== 2 || lv.maze.join("").split("F").length !== 2) fail(lv, "maze needs one S and one F");
+  const { st } = trainQ(m, freshQ(m), lv.solution, lv.solution.episodes);
+  const r = testQ(m, st, lv.solution, lv.maxSteps);
+  if (r.end !== "flag") fail(lv, `solution rewards don't teach Nano the way out (${r.end} after ${lv.solution.episodes} tries)`);
+  if (lv.solution.episodes > lv.maxEpisodes) fail(lv, "solution needs more tries than maxEpisodes");
+  for (const s of lv.sliders) {
+    const v = lv.solution[s.id];
+    if (v < s.min || v > s.max) fail(lv, `solution ${s.id}=${v} is outside its slider`);
+  }
+  if (lv.tag === "Debug") {
+    const bad = trainQ(m, freshQ(m), lv.start, lv.maxEpisodes * 3);
+    if (testQ(m, bad.st, lv.start, lv.maxSteps).end === "flag") fail(lv, "the starting rewards already work");
+  }
+  return `flag in ${r.steps} steps after ${lv.solution.episodes} tries`;
+}
+
+function checkChat(lv) {
+  checkMap(lv, lv, "map", false);
+  const ids = lv.intents.map((i) => i.id);
+  for (const m of [...lv.train, ...lv.test]) if (!ids.includes(m.intent)) fail(lv, `message "${m.text}" has unknown intent`);
+  const s = chatScore(lv.test, ids, lv.solution);
+  if (s.acc < lv.target) {
+    const wrong = s.results.filter((r) => r.intent !== r.m.intent).map((r) => `"${r.m.text}"→${r.intent}`);
+    fail(lv, `solution scores ${(s.acc * 100).toFixed(0)}% (target ${lv.target * 100}%): ${wrong.join("; ")}`);
+  }
+  if (wordCount(lv.solution) > lv.maxWords) fail(lv, `solution uses ${wordCount(lv.solution)} words, maxWords is ${lv.maxWords}`);
+  if (chatScore(lv.test, ids, lv.start).acc >= lv.target) fail(lv, "starting keywords already win");
+  const overlap = lv.test.filter((t) => lv.train.some((r) => r.text.toLowerCase() === t.text.toLowerCase()));
+  if (overlap.length) fail(lv, "test messages must be different from training messages");
+  return `${(s.acc * 100).toFixed(0)}% with ${wordCount(lv.solution)} keywords`;
+}
+
+for (const isl of ISLANDS) {
+  if (only && isl.id !== only) continue;
+  console.log(`Island ${isl.id} · ${isl.name}`);
+  if (isl.levels.length !== 5) {
+    fail({ n: isl.id * 5 - 4, island: isl.id, idx: 0, title: isl.name }, `has ${isl.levels.length} levels, needs 5`);
+    continue;
+  }
+  const tags = isl.levels.map((l) => l.tag).join(",");
+  if (tags !== "Tutorial,Practice,Twist,Debug,Boss") fail({ n: isl.id * 5 - 4, island: isl.id, idx: 0, title: isl.name }, `tags are ${tags}`);
+  for (const lv of isl.levels) {
+    const before = problems;
+    let info = "";
+    try {
+      if (lv.kind === "code") info = checkCode(lv);
+      else if (lv.kind === "sort") info = checkSort(lv);
+      else if (lv.kind === "train") info = checkTrain(lv);
+      else if (lv.kind === "reward") info = checkReward(lv);
+      else if (lv.kind === "chat") info = checkChat(lv);
+      else fail(lv, `unknown kind ${lv.kind}`);
+    } catch (e) {
+      fail(lv, `crashed: ${e.stack}`);
+    }
+    if (lv.hints?.length !== 3) fail(lv, "needs exactly 3 hints");
+    const a = lv.ai;
+    if (a.answer === -1) {
+      if (!a.whyEach || a.whyEach.length !== a.options.length) fail(lv, "opinion card needs whyEach for every option");
+    } else if (!(a.answer >= 0 && a.answer < a.options.length)) fail(lv, "AI card answer out of range");
+    const text = JSON.stringify(lv);
+    if (/[฀-๿]/.test(text)) fail(lv, "EP mode: text must be English only");
+    if (problems === before) console.log(`  ✓ L${lv.n} ${lv.kind.padEnd(6)} ${lv.title} — ${info}`);
+  }
+}
+
+console.log(problems ? `\n${problems} problem(s)` : `\nAll Botopia levels verified (${ALL_LEVELS.length}).`);
 process.exit(problems ? 1 : 0);

@@ -6,9 +6,9 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import {
   type BotopiaSave,
   type Reward,
-  ISLAND_MAX_STARS,
+  MAX_STARS,
   SESSION_BREAK_MS,
-  islandStars,
+  totalStars,
   loadSave,
   rankOf,
   writeSave,
@@ -67,7 +67,7 @@ export function Hud({ save, children }: { save: BotopiaSave; children?: ReactNod
       </div>
       {children}
       <div className="pointer-events-auto flex items-center gap-2">
-        <Stat color="#ffb020" label="Stars" value={`${islandStars(save)}/${ISLAND_MAX_STARS}`} icon="★" />
+        <Stat color="#ffb020" label="Stars" value={`${totalStars(save)}/${MAX_STARS}`} icon="★" />
         <Stat color="#2ec4a0" label="Bits" value={save.bits.toLocaleString("en-US")} icon="◆" />
       </div>
     </div>

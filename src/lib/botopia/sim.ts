@@ -1,7 +1,8 @@
-// Botopia — Nano's program simulator. Pure and deterministic; the 3D scene only replays the
-// steps it returns, and scripts/verify-botopia.mjs uses the same code to prove each level.
+// Botopia — Nano's program simulator. Pure and deterministic: the 3D scene only replays the steps
+// it returns, and scripts/verify-botopia.mjs uses the same code to prove every level.
 
-import { cellKey, type Cmd, type Dir, type ParsedLevel } from "./levels.ts";
+import { cellKey, parseLevel, type Cmd, type CodeLevelDef, type Cond, type Dir, type ParsedLevel } from "./levels.ts";
+import type { Block, Program } from "./program.ts";
 
 export interface BotState {
   x: number;
@@ -11,43 +12,50 @@ export interface BotState {
   gears: number; // bitmask of collected gears
 }
 
-export type StepEvent = "move" | "drop" | "jump" | "turn" | "gear" | "bump" | "fall" | "win";
+export type StepEvent = "move" | "drop" | "jump" | "turn" | "gear" | "bump" | "fall" | "dig" | "win";
 
 export interface SimStep {
-  index: number; // program index that produced this step
+  /** block path that produced this step (see program.ts) */
+  path: string;
   event: StepEvent;
   state: BotState;
   gear?: number;
+  /** cell key of a rock Nano just dug away */
+  rock?: string;
 }
 
-export type FailReason = "fall" | "bump" | "tree" | "high" | "noflag" | "gears" | "empty";
+export type FailReason = "fall" | "tree" | "wall" | "rock" | "high" | "dark" | "noflag" | "gears" | "empty" | "loop";
 
 export interface SimResult {
   win: boolean;
   reason?: FailReason;
-  failIndex?: number;
+  failPath?: string;
   steps: SimStep[];
   message: string;
 }
 
 export interface WorldChanges {
-  placed: Set<string>; // build spots that now have a block
+  placed: Set<string>; // build spots that now have a block (player)
   mined: Set<string>; // ore blocks the player has removed
 }
+
+export const noChanges = (): WorldChanges => ({ placed: new Set(), mined: new Set() });
 
 const DX = [0, 1, 0, -1];
 const DZ = [-1, 0, 1, 0];
 
-export function heightAt(lv: ParsedLevel, ch: WorldChanges, x: number, z: number): number {
+const has = (cells: Array<{ x: number; z: number }>, x: number, z: number) => cells.some((c) => c.x === x && c.z === z);
+
+/** Height of the top of a column, including rocks Nano hasn't dug and the player's changes. */
+export function heightAt(lv: ParsedLevel, ch: WorldChanges, x: number, z: number, dug?: Set<string>): number {
   if (x < 0 || z < 0 || x >= lv.w || z >= lv.d) return 0;
   const k = cellKey(x, z);
-  if (lv.build.some((b) => b.x === x && b.z === z)) return ch.placed.has(k) ? lv.buildHeight : 0;
+  if (has(lv.build, x, z)) return ch.placed.has(k) ? lv.buildHeight : 0;
   let h = lv.h[z][x];
-  if (lv.ore.some((o) => o.x === x && o.z === z) && !ch.mined.has(k)) h += 1;
+  if (has(lv.ore, x, z) && !ch.mined.has(k)) h += 1;
+  if (has(lv.rocks, x, z) && !dug?.has(k)) h += 1;
   return h;
 }
-
-const isTree = (lv: ParsedLevel, x: number, z: number) => lv.trees.some((t) => t.x === x && t.z === z);
 
 export function startState(lv: ParsedLevel): BotState {
   return { x: lv.nano.x, z: lv.nano.z, y: lv.h[lv.nano.z][lv.nano.x], dir: lv.nano.dir, gears: 0 };
@@ -57,95 +65,242 @@ export function allGears(lv: ParsedLevel): number {
   return (1 << lv.gears.length) - 1;
 }
 
-/** One instruction from a state. Returns the next state and event, or a failure. */
-export function stepBot(
-  lv: ParsedLevel,
-  ch: WorldChanges,
-  s: BotState,
-  cmd: Cmd,
-): { state: BotState; event: StepEvent; fail?: FailReason; gear?: number } {
-  if (cmd === "L" || cmd === "R") {
-    const dir = ((s.dir + (cmd === "L" ? 3 : 1)) % 4) as Dir;
-    return { state: { ...s, dir }, event: "turn" };
-  }
-  const nx = s.x + DX[s.dir];
-  const nz = s.z + DZ[s.dir];
-  if (isTree(lv, nx, nz)) return { state: s, event: "bump", fail: "tree" };
-  const nh = heightAt(lv, ch, nx, nz);
-  if (nh === 0) return { state: { ...s, x: nx, z: nz, y: 0 }, event: "fall", fail: "fall" };
-  if (cmd === "F" && nh > s.y) return { state: s, event: "bump", fail: "high" };
-  if (cmd === "J" && nh > s.y + 1) return { state: s, event: "bump", fail: "high" };
-  let next: BotState = { ...s, x: nx, z: nz, y: nh };
-  let event: StepEvent = cmd === "J" ? "jump" : nh < s.y ? "drop" : "move";
-  const gi = lv.gears.findIndex((g) => g.x === nx && g.z === nz);
-  let gear: number | undefined;
-  if (gi >= 0 && !(next.gears & (1 << gi))) {
-    next = { ...next, gears: next.gears | (1 << gi) };
-    event = "gear";
-    gear = gi;
-  }
-  return { state: next, event, gear };
-}
-
 const MESSAGES: Record<FailReason, string> = {
   fall: "Splash! Nano fell into the water. Check which way Nano was facing.",
-  bump: "Bonk! Nano bumped into something.",
   tree: "Bonk! Nano walked into a tree. Find a way around it.",
+  wall: "Bonk! Nano walked into a wall.",
+  rock: "A rock is in the way! Use Mine to dig through it.",
   high: "That step is too high! Nano needs Jump forward to climb one block.",
-  noflag: "Nano finished the program but didn't reach the flag. Add more blocks!",
+  dark: "Nano stepped off the path into the dark. Stay on the glowing path!",
+  noflag: "Nano finished the program but didn't reach the flag.",
   gears: "Nano reached the flag, but it still needs every gear. Collect them first!",
   empty: "The program is empty. Add some blocks first!",
+  loop: "Nano's loop never ended! Something inside the loop has to change so it can stop.",
 };
 
 export function failMessage(r: FailReason): string {
   return MESSAGES[r];
 }
 
-export function runBot(lv: ParsedLevel, prog: Cmd[], ch: WorldChanges): SimResult {
-  if (prog.length === 0) return { win: false, reason: "empty", steps: [], message: MESSAGES.empty };
-  let s = startState(lv);
-  const steps: SimStep[] = [];
-  const need = allGears(lv);
-  let reachedFlagWithoutGears = false;
-  for (let i = 0; i < prog.length; i++) {
-    const r = stepBot(lv, ch, s, prog[i]);
-    steps.push({ index: i, event: r.event, state: r.state, gear: r.gear });
-    if (r.fail) return { win: false, reason: r.fail, failIndex: i, steps, message: MESSAGES[r.fail] };
-    s = r.state;
-    if (s.x === lv.flag.x && s.z === lv.flag.z) {
-      if (s.gears === need) {
-        steps.push({ index: i, event: "win", state: s });
-        return { win: true, steps, message: "You did it! Nano reached the flag!" };
-      }
-      reachedFlagWithoutGears = true;
-    }
+class Halt {
+  win: boolean;
+  reason?: FailReason;
+  path?: string;
+  constructor(win: boolean, reason?: FailReason, path?: string) {
+    this.win = win;
+    this.reason = reason;
+    this.path = path;
   }
-  const reason: FailReason = reachedFlagWithoutGears ? "gears" : "noflag";
-  return { win: false, reason, failIndex: prog.length - 1, steps, message: MESSAGES[reason] };
 }
 
-/** Breadth-first search for the shortest winning program (used by the verifier and hints). */
-export function shortestProgram(lv: ParsedLevel, ch: WorldChanges, palette: Cmd[]): Cmd[] | null {
-  const start = startState(lv);
-  const key = (s: BotState) => `${s.x},${s.z},${s.dir},${s.gears}`;
-  const need = allGears(lv);
+/** The world one robot sees while it runs. */
+class Run {
+  s: BotState;
+  dug = new Set<string>();
+  steps: SimStep[] = [];
+  ticks = 0;
+  need: number;
+  reachedFlagWithoutGears = false;
+  lv: ParsedLevel;
+  ch: WorldChanges;
+  constructor(lv: ParsedLevel, ch: WorldChanges) {
+    this.lv = lv;
+    this.ch = ch;
+    this.s = startState(lv);
+    this.need = allGears(lv);
+  }
+
+  private cell(dir: Dir) {
+    return { x: this.s.x + DX[dir], z: this.s.z + DZ[dir] };
+  }
+
+  /** Could Nano walk (Move forward) into the neighbour in direction dir without failing? */
+  canWalk(dir: Dir): boolean {
+    const { x, z } = this.cell(dir);
+    const lv = this.lv;
+    if (has(lv.trees, x, z) || has(lv.walls, x, z)) return false;
+    if (has(lv.rocks, x, z) && !this.dug.has(cellKey(x, z))) return false;
+    const nh = heightAt(lv, this.ch, x, z, this.dug);
+    if (nh === 0 || nh > this.s.y) return false;
+    if (lv.lineOnly && !has(lv.line, x, z)) return false;
+    return true;
+  }
+
+  sense(c: Cond): boolean {
+    const d = this.s.dir;
+    switch (c) {
+      case "pathAhead":
+        return this.canWalk(d);
+      case "pathLeft":
+        return this.canWalk(((d + 3) % 4) as Dir);
+      case "pathRight":
+        return this.canWalk(((d + 1) % 4) as Dir);
+      case "rockAhead": {
+        const { x, z } = this.cell(d);
+        return has(this.lv.rocks, x, z) && !this.dug.has(cellKey(x, z));
+      }
+      case "atFlag":
+        return this.s.x === this.lv.flag.x && this.s.z === this.lv.flag.z;
+    }
+  }
+
+  tick(path: string) {
+    if (++this.ticks > 3000) throw new Halt(false, "loop", path);
+  }
+
+  act(c: Cmd, path: string) {
+    this.tick(path);
+    if (this.steps.length >= 400) throw new Halt(false, "loop", path);
+    const s = this.s;
+    const lv = this.lv;
+    const push = (event: StepEvent, state: BotState, extra: Partial<SimStep> = {}) =>
+      this.steps.push({ path, event, state, ...extra });
+    if (c === "L" || c === "R") {
+      this.s = { ...s, dir: ((s.dir + (c === "L" ? 3 : 1)) % 4) as Dir };
+      push("turn", this.s);
+      return;
+    }
+    const { x: nx, z: nz } = this.cell(s.dir);
+    const k = cellKey(nx, nz);
+    const rockThere = has(lv.rocks, nx, nz) && !this.dug.has(k);
+    if (c === "M") {
+      if (rockThere) {
+        this.dug.add(k);
+        push("dig", s, { rock: k });
+      } else push("dig", s);
+      return;
+    }
+    if (has(lv.trees, nx, nz)) {
+      push("bump", s);
+      throw new Halt(false, "tree", path);
+    }
+    if (has(lv.walls, nx, nz)) {
+      push("bump", s);
+      throw new Halt(false, "wall", path);
+    }
+    if (rockThere) {
+      push("bump", s);
+      throw new Halt(false, "rock", path);
+    }
+    const nh = heightAt(lv, this.ch, nx, nz, this.dug);
+    if (nh === 0) {
+      push("fall", { ...s, x: nx, z: nz, y: 0 });
+      throw new Halt(false, "fall", path);
+    }
+    if ((c === "F" && nh > s.y) || (c === "J" && nh > s.y + 1)) {
+      push("bump", s);
+      throw new Halt(false, "high", path);
+    }
+    if (lv.lineOnly && !has(lv.line, nx, nz)) {
+      push("bump", s);
+      throw new Halt(false, "dark", path);
+    }
+    let next: BotState = { ...s, x: nx, z: nz, y: nh };
+    let event: StepEvent = c === "J" ? "jump" : nh < s.y ? "drop" : "move";
+    const gi = lv.gears.findIndex((g) => g.x === nx && g.z === nz);
+    let gear: number | undefined;
+    if (gi >= 0 && !(next.gears & (1 << gi))) {
+      next = { ...next, gears: next.gears | (1 << gi) };
+      event = "gear";
+      gear = gi;
+    }
+    this.s = next;
+    push(event, next, gear !== undefined ? { gear } : {});
+    if (nx === lv.flag.x && nz === lv.flag.z) {
+      if (next.gears === this.need) {
+        push("win", next);
+        throw new Halt(true);
+      }
+      this.reachedFlagWithoutGears = true;
+    }
+  }
+}
+
+function runList(run: Run, prog: Program, list: Block[], listId: string, depth: number) {
+  if (depth > 40) throw new Halt(false, "loop", listId);
+  for (let i = 0; i < list.length; i++) {
+    const b = list[i];
+    const path = `${listId}:${i}`;
+    if (b.k === "act") run.act(b.c, path);
+    else if (b.k === "call") {
+      run.tick(path);
+      const body = prog.fns[b.f];
+      if (body) runList(run, prog, body, `f:${b.f}`, depth + 1);
+    } else if (b.k === "rep") {
+      for (let r = 0; r < b.n; r++) {
+        run.tick(path);
+        runList(run, prog, b.body, `${path}/b`, depth + 1);
+      }
+    } else if (b.k === "while") {
+      for (;;) {
+        run.tick(path);
+        if (run.sense(b.cond) === b.neg) break;
+        runList(run, prog, b.body, `${path}/b`, depth + 1);
+      }
+    } else {
+      run.tick(path);
+      if (run.sense(b.cond) !== b.neg) runList(run, prog, b.then, `${path}/t`, depth + 1);
+      else if (b.else) runList(run, prog, b.else, `${path}/e`, depth + 1);
+    }
+  }
+}
+
+/** Run a program on one map. */
+export function runProgram(lv: ParsedLevel, prog: Program, ch: WorldChanges = noChanges()): SimResult {
+  if (prog.main.length === 0) return { win: false, reason: "empty", steps: [], message: MESSAGES.empty };
+  const run = new Run(lv, ch);
+  try {
+    runList(run, prog, prog.main, "m", 0);
+  } catch (e) {
+    if (!(e instanceof Halt)) throw e;
+    if (e.win) return { win: true, steps: run.steps, message: "You did it! Nano reached the flag!" };
+    return { win: false, reason: e.reason, failPath: e.path, steps: run.steps, message: MESSAGES[e.reason!] };
+  }
+  const reason: FailReason = run.reachedFlagWithoutGears ? "gears" : "noflag";
+  const last = run.steps[run.steps.length - 1];
+  return { win: false, reason, failPath: last?.path, steps: run.steps, message: MESSAGES[reason] };
+}
+
+/** Every map a code level is tested on: the main map first, then its extra tests. */
+export function levelMaps(lv: CodeLevelDef): ParsedLevel[] {
+  const base = { buildHeight: lv.buildHeight, lineOnly: lv.lineOnly };
+  const maps = [parseLevel({ ...base, heights: lv.heights, objects: lv.objects })];
+  for (const t of lv.tests ?? []) maps.push(parseLevel({ ...base, heights: t.heights, objects: t.objects }));
+  return maps;
+}
+
+/** Run a program on every test map. The player's world changes only apply to the main map. */
+export function runAll(lv: CodeLevelDef, prog: Program, ch: WorldChanges = noChanges()): SimResult[] {
+  return levelMaps(lv).map((m, i) => runProgram(m, prog, i === 0 ? ch : noChanges()));
+}
+
+/** Breadth-first search for the shortest flat program (no loops) — used by the verifier. */
+export function shortestFlat(lv: ParsedLevel, palette: Cmd[], ch: WorldChanges = noChanges(), limit = 40): number | null {
+  type Node = { s: BotState; dug: string };
+  const start: Node = { s: startState(lv), dug: "" };
+  const key = (n: Node) => `${n.s.x},${n.s.z},${n.s.dir},${n.s.gears},${n.dug}`;
   const seen = new Set([key(start)]);
-  let frontier: Array<{ s: BotState; prog: Cmd[] }> = [{ s: start, prog: [] }];
-  while (frontier.length) {
-    const next: typeof frontier = [];
-    for (const { s, prog } of frontier) {
+  let frontier = [start];
+  for (let depth = 1; depth <= limit && frontier.length; depth++) {
+    const next: Node[] = [];
+    for (const n of frontier)
       for (const c of palette) {
-        const r = stepBot(lv, ch, s, c);
-        if (r.fail) continue;
-        const p = [...prog, c];
-        if (r.state.x === lv.flag.x && r.state.z === lv.flag.z && r.state.gears === need) return p;
-        const k = key(r.state);
+        const run = new Run(lv, ch);
+        run.s = n.s;
+        run.dug = new Set(n.dug ? n.dug.split(";") : []);
+        try {
+          run.act(c, "m:0");
+        } catch (e) {
+          if (e instanceof Halt && e.win) return depth;
+          continue;
+        }
+        const node = { s: run.s, dug: [...run.dug].sort().join(";") };
+        const k = key(node);
         if (!seen.has(k)) {
           seen.add(k);
-          next.push({ s: r.state, prog: p });
+          next.push(node);
         }
       }
-    }
     frontier = next;
   }
   return null;

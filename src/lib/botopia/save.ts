@@ -6,7 +6,7 @@
 //   - the daily quest is a bonus only: missing a day costs nothing (no streak loss, no FOMO timers)
 //   - there is always a clear next goal on screen
 
-import { ISLAND1 } from "./levels";
+import { ALL_LEVELS, ISLANDS, islandOf } from "./world";
 import { storageKey } from "@/lib/mode";
 import { getActiveProfileId } from "@/lib/storage";
 
@@ -26,6 +26,7 @@ export interface LevelRecord {
   flag: boolean;
   parStar: boolean;
   quizStar: boolean;
+  /** code levels: fewest blocks used; labs: best accuracy in % */
   bestBlocks: number | null;
   lostGear: boolean;
 }
@@ -127,15 +128,20 @@ export function rankOf(xp: number) {
 // ---------- badges
 
 export const BADGES: Array<{ id: string; name: string; how: string; color: string }> = [
-  { id: "first-steps", name: "First Steps", how: "Finish level 1", color: "#5fc24a" },
-  { id: "turn-master", name: "Turn Master", how: "Finish level 2", color: "#3d6fe0" },
-  { id: "gear-getter", name: "Gear Getter", how: "Finish level 3", color: "#f5b80f" },
-  { id: "bug-buster", name: "Bug Buster", how: "Fix the bug in level 4", color: "#e5383b" },
-  { id: "bridge-builder", name: "Bridge Builder", how: "Beat the Broken Bridge boss", color: "#8d5c2c" },
-  { id: "perfect-isle", name: "Perfect Island", how: "Get all 15 stars on Sprout Isle", color: "#ffc928" },
-  { id: "explorer", name: "Explorer", how: "Find all 5 Lost Gears on Sprout Isle", color: "#12b5c9" },
-  { id: "gold-coder", name: "Gold Coder", how: "Solve 3 levels in par (fewest blocks)", color: "#d4a017" },
-  { id: "nano-friend", name: "Nano's Friend", how: "Answer all 5 AI cards right", color: "#26c6da" },
+  { id: "first-steps", name: "First Steps", how: "Finish your first level", color: "#5fc24a" },
+  { id: "turn-master", name: "Turn Master", how: "Finish Sprout Isle level 2", color: "#3d6fe0" },
+  { id: "gear-getter", name: "Gear Getter", how: "Finish Sprout Isle level 3", color: "#f5b80f" },
+  { id: "bug-buster", name: "Bug Buster", how: "Fix the bug in Sprout Isle level 4", color: "#e5383b" },
+  ...ISLANDS.map((i) => ({ id: i.badge.id, name: i.badge.name, how: `Beat the boss of ${i.name}`, color: i.color })),
+  { id: "perfect-isle", name: "Perfect Island", how: "Get all 15 stars on one island", color: "#ffc928" },
+  { id: "explorer", name: "Explorer", how: "Find all 5 Lost Gears on one island", color: "#12b5c9" },
+  { id: "gold-coder", name: "Gold Coder", how: "Solve 3 code levels in par (fewest blocks)", color: "#d4a017" },
+  { id: "nano-friend", name: "Nano's Friend", how: "Answer 5 AI cards right", color: "#26c6da" },
+  { id: "lab-scientist", name: "Lab Scientist", how: "Finish your first AI lab", color: "#2ec4a0" },
+  { id: "python-pro", name: "Python Pro", how: "Finish a level with typed Python", color: "#3776ab" },
+  { id: "star-collector", name: "Star Collector", how: "Collect 60 stars", color: "#ffb020" },
+  { id: "gear-hunter", name: "Gear Hunter", how: "Find 20 Lost Gears", color: "#c99a00" },
+  { id: "botopia-master", name: "Botopia Master", how: "Finish all 40 levels", color: "#7c4dff" },
   { id: "sky-runner", name: "Sky Runner", how: "Finish the Sky Run", color: "#7c4dff" },
   { id: "speedster", name: "Speedster", how: "Finish the Sky Run in under 40 seconds", color: "#ff5ca8" },
   { id: "stylish", name: "Stylish", how: "Buy something in the Workshop", color: "#ff8a1f" },
@@ -149,7 +155,7 @@ const QUESTS: Array<{ ev: QuestEvent; text: string }> = [
   { ev: "stars3", text: "Get 3 stars on any level" },
   { ev: "lostGear", text: "Find a Lost Gear" },
   { ev: "skyRun", text: "Finish the Sky Run" },
-  { ev: "par", text: "Solve a level in par (fewest blocks)" },
+  { ev: "par", text: "Earn a bonus star (par or lab goal)" },
   { ev: "aiRight", text: "Answer an AI card correctly" },
 ];
 
@@ -268,17 +274,41 @@ function blankRecord(): LevelRecord {
   return { done: false, stars: 0, flag: false, parStar: false, quizStar: false, bestBlocks: null, lostGear: false };
 }
 
-export const ISLAND_MAX_STARS = ISLAND1.length * 3;
+export const MAX_STARS = ALL_LEVELS.length * 3;
 
-export function islandStars(s: BotopiaSave): number {
-  return ISLAND1.reduce((t, l) => t + (s.levels[l.n]?.stars ?? 0), 0);
+export function islandStars(s: BotopiaSave, island = 1): number {
+  return (ISLANDS[island - 1]?.levels ?? []).reduce((t, l) => t + (s.levels[l.n]?.stars ?? 0), 0);
 }
 
-function islandChecks(s: BotopiaSave, out: Reward[]) {
-  if (islandStars(s) === ISLAND1.length * 3) giveBadge(s, "perfect-isle", out);
-  if (ISLAND1.every((l) => s.levels[l.n]?.lostGear)) giveBadge(s, "explorer", out);
-  if (ISLAND1.filter((l) => s.levels[l.n]?.parStar).length >= 3) giveBadge(s, "gold-coder", out);
-  if (ISLAND1.every((l) => s.levels[l.n]?.quizStar)) giveBadge(s, "nano-friend", out);
+export function totalStars(s: BotopiaSave): number {
+  return ALL_LEVELS.reduce((t, l) => t + (s.levels[l.n]?.stars ?? 0), 0);
+}
+
+/** Islands whose boss has been beaten = parts Nano has earned. */
+export function islandsCleared(s: BotopiaSave): number {
+  return ISLANDS.filter((i) => i.levels.length === 5 && s.levels[i.levels[4].n]?.done).length;
+}
+
+/** Island i opens once the boss of island i-1 is beaten. */
+export function islandOpen(s: BotopiaSave, i: number): boolean {
+  if (i === 1) return true;
+  const prev = ISLANDS[i - 2];
+  return !!prev && prev.levels.length === 5 && !!s.levels[prev.levels[4].n]?.done && ISLANDS[i - 1].levels.length === 5;
+}
+
+export const openIslandCount = (s: BotopiaSave) => ISLANDS.filter((i) => islandOpen(s, i.id)).length;
+
+function progressChecks(s: BotopiaSave, out: Reward[]) {
+  for (const isl of ISLANDS) {
+    if (isl.levels.length !== 5) continue;
+    if (islandStars(s, isl.id) === 15) giveBadge(s, "perfect-isle", out);
+    if (isl.levels.every((l) => s.levels[l.n]?.lostGear)) giveBadge(s, "explorer", out);
+  }
+  if (ALL_LEVELS.filter((l) => l.kind === "code" && s.levels[l.n]?.parStar).length >= 3) giveBadge(s, "gold-coder", out);
+  if (ALL_LEVELS.filter((l) => s.levels[l.n]?.quizStar).length >= 5) giveBadge(s, "nano-friend", out);
+  if (totalStars(s) >= 60) giveBadge(s, "star-collector", out);
+  if (ALL_LEVELS.filter((l) => s.levels[l.n]?.lostGear).length >= 20) giveBadge(s, "gear-hunter", out);
+  if (ALL_LEVELS.length === 40 && ALL_LEVELS.every((l) => s.levels[l.n]?.done)) giveBadge(s, "botopia-master", out);
 }
 
 const LEVEL_BADGE: Record<number, string> = {
@@ -286,31 +316,44 @@ const LEVEL_BADGE: Record<number, string> = {
   2: "turn-master",
   3: "gear-getter",
   4: "bug-buster",
-  5: "bridge-builder",
 };
 
-/** Record a finished level. Only NEW stars pay out, so replaying is for improving. */
-export function completeLevel(s: BotopiaSave, n: number, blocks: number, par: number, quizRight: boolean): Reward[] {
+/**
+ * Record a finished level. Only NEW stars pay out, so replaying is for improving.
+ * bonus = the second star (within par for code, the lab's bonus goal for labs);
+ * score = blocks used (code) or accuracy % (labs), for the "your best" line.
+ */
+export function completeLevel(s: BotopiaSave, n: number, bonus: boolean, quizRight: boolean, score: number): Reward[] {
   const out: Reward[] = [];
+  const lv = ALL_LEVELS.find((l) => l.n === n);
   const rec = { ...blankRecord(), ...s.levels[n] };
   const firstClear = !rec.done;
-  const gotPar = blocks <= par;
-  const newStars = (!rec.flag ? 1 : 0) + (gotPar && !rec.parStar ? 1 : 0) + (quizRight && !rec.quizStar ? 1 : 0);
+  const newStars = (!rec.flag ? 1 : 0) + (bonus && !rec.parStar ? 1 : 0) + (quizRight && !rec.quizStar ? 1 : 0);
   rec.done = true;
   rec.flag = true;
-  rec.parStar ||= gotPar;
+  rec.parStar ||= bonus;
   rec.quizStar ||= quizRight;
   rec.stars = 1 + (rec.parStar ? 1 : 0) + (rec.quizStar ? 1 : 0);
-  rec.bestBlocks = rec.bestBlocks === null ? blocks : Math.min(rec.bestBlocks, blocks);
+  const lowerIsBetter = lv?.kind === "code";
+  rec.bestBlocks = rec.bestBlocks === null ? score : lowerIsBetter ? Math.min(rec.bestBlocks, score) : Math.max(rec.bestBlocks, score);
   s.levels[n] = rec;
   if (newStars) out.push({ kind: "star", text: `+${newStars} star${newStars > 1 ? "s" : ""}`, amount: newStars });
-  addXp(s, (firstClear ? 60 : 0) + newStars * 25, out);
-  addBits(s, newStars * 15 + (firstClear ? 10 : 0), out);
+  const boss = lv?.idx === 5;
+  addXp(s, (firstClear ? (boss ? 100 : 60) : 0) + newStars * 25, out);
+  addBits(s, newStars * 15 + (firstClear ? (boss ? 40 : 10) : 0), out);
+  if (firstClear) giveBadge(s, "first-steps", out);
   if (LEVEL_BADGE[n]) giveBadge(s, LEVEL_BADGE[n], out);
+  if (lv && boss) {
+    const isl = islandOf(n);
+    giveBadge(s, isl.badge.id, out);
+    if (firstClear) out.push({ kind: "star", text: `New part for Nano: ${isl.part}!` });
+  }
+  if (lv && lv.kind !== "code") giveBadge(s, "lab-scientist", out);
+  if (lv?.kind === "code" && lv.python) giveBadge(s, "python-pro", out);
   if (rec.stars === 3) questEvent(s, "stars3", out);
-  if (gotPar) questEvent(s, "par", out);
+  if (bonus) questEvent(s, "par", out);
   if (quizRight) questEvent(s, "aiRight", out);
-  islandChecks(s, out);
+  progressChecks(s, out);
   return out;
 }
 
@@ -324,7 +367,7 @@ export function collectLostGear(s: BotopiaSave, n: number): Reward[] {
   addXp(s, 30, out);
   addBits(s, 25, out);
   questEvent(s, "lostGear", out);
-  islandChecks(s, out);
+  progressChecks(s, out);
   return out;
 }
 
@@ -367,14 +410,16 @@ export function levelOpen(s: BotopiaSave, n: number): boolean {
 
 /** The single next goal shown in the HUD. */
 export function nextGoal(s: BotopiaSave): string {
-  const open = ISLAND1.find((l) => !s.levels[l.n]?.done);
-  if (open) return `Next: Sprout Isle level ${open.n} — ${open.title}`;
-  const stars = islandStars(s);
-  if (stars < 15) return `Next: earn all 15 stars on Sprout Isle (${stars}/15)`;
-  const lost = ISLAND1.filter((l) => s.levels[l.n]?.lostGear).length;
-  if (lost < 5) return `Next: find the hidden Lost Gears (${lost}/5)`;
+  const open = ALL_LEVELS.find((l) => !s.levels[l.n]?.done && levelOpen(s, l.n));
+  if (open) return `Next: ${islandOf(open.n).name} level ${open.idx} — ${open.title}`;
+  const total = totalStars(s);
+  if (ALL_LEVELS.length < 40) return "More islands are on the way!";
+  const missing = ISLANDS.find((i) => islandStars(s, i.id) < 15);
+  if (missing) return `Next: earn all 15 stars on ${missing.name} (${islandStars(s, missing.id)}/15)`;
+  const lost = ALL_LEVELS.filter((l) => s.levels[l.n]?.lostGear).length;
+  if (lost < ALL_LEVELS.length) return `Next: find the hidden Lost Gears (${lost}/${ALL_LEVELS.length})`;
   if (!s.skyGear) return "Next: climb the Sky Run";
-  return "Island 2: Loop Mines opens in the next update!";
+  return `You are a Botopia Master! ${total}/${MAX_STARS} stars. Try to beat your Sky Run time!`;
 }
 
 export const SESSION_BREAK_MS = 20 * 60 * 1000;

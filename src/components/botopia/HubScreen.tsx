@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { BotopiaEngine } from "./engine";
 import { BreakReminder, Hud, Modal, RewardToasts, StarRow, TouchControls, useBotopiaSave, usePlayClock } from "./ui";
-import { ISLAND1 } from "@/lib/botopia/levels";
+import { ALL_LEVELS, ISLANDS } from "@/lib/botopia/world";
 import {
   BADGES,
   QUEST_REWARD,
@@ -16,32 +16,25 @@ import {
   buyItem,
   finishSkyRun,
   isOwned,
+  MAX_STARS,
+  islandOpen,
   islandStars,
+  islandsCleared,
   levelOpen,
   nextGoal,
+  openIslandCount,
   rankOf,
   todaysQuest,
+  totalStars,
 } from "@/lib/botopia/save";
 
-const TEASERS = [
-  null,
-  { name: "Loop Mines", grade: "G4", idea: "Loops and patterns. Is automation the same as AI?" },
-  { name: "Sensor Forest", grade: "G4–5", idea: "If / else with light, colour and distance sensors. How machines perceive." },
-  { name: "Data Farm", grade: "G5", idea: "Collect and sort data. How a computer sees a fruit as numbers." },
-  { name: "Nano's Training Hall", grade: "G5", idea: "Train Nano's AI brain with examples, then test it." },
-  { name: "Reward Maze", grade: "G6", idea: "Functions and debugging. Teach Nano with rewards." },
-  { name: "Chatty Harbor", grade: "G6", idea: "Messages and networks. How AI turns words into actions." },
-  { name: "Smart City", grade: "G6", idea: "Python-style code, robot fleets, and fair, safe AI." },
-];
-
 const STATION_TEXT: Record<string, string> = {
-  "portal-1": "Enter Sprout Isle",
   workshop: "Open the Workshop",
   trophies: "View trophies",
   daily: "Daily quest",
 };
 
-type Panel = null | "map" | "workshop" | "trophies" | "daily" | "help" | { locked: number };
+type Panel = null | "workshop" | "trophies" | "daily" | "help" | { island: number } | { locked: number };
 
 export default function HubScreen() {
   const router = useRouter();
@@ -75,7 +68,7 @@ export default function HubScreen() {
     if (!loaded || !hostRef.current) return;
     const low = (navigator.hardwareConcurrency ?? 8) <= 4;
     const e = new BotopiaEngine(hostRef.current, { onNear: setNear, onSky: (ev, sec) => skyRef.current(ev, sec) }, low);
-    if (save) e.loadHub(save.look);
+    if (save) e.loadHub(save.look, openIslandCount(save), islandsCleared(save));
     engRef.current = e;
     if (process.env.NODE_ENV !== "production") (window as unknown as { __botopia?: BotopiaEngine }).__botopia = e;
     return () => {
@@ -105,8 +98,10 @@ export default function HubScreen() {
 
   const open = (id: string | null) => {
     if (!id) return;
-    if (id === "portal-1") setPanel("map");
-    else if (id.startsWith("portal-")) setPanel({ locked: Number(id.slice(7)) });
+    if (id.startsWith("portal-")) {
+      const i = Number(id.slice(7));
+      setPanel(save && islandOpen(save, i) ? { island: i } : { locked: i });
+    }
     else setPanel(id as Panel);
   };
   useEffect(() => {
@@ -156,7 +151,7 @@ export default function HubScreen() {
                 onClick={() => open(near)}
                 className="botopia-pop rounded-2xl bg-[#ff8a1f] px-6 py-4 text-xl font-extrabold text-white shadow-2xl ring-4 ring-white active:scale-95"
               >
-                {STATION_TEXT[near] ?? `Island ${near.slice(7)}: ${TEASERS[Number(near.slice(7)) - 1]?.name}`}
+                {STATION_TEXT[near] ?? `${islandOpen(save, Number(near.slice(7))) ? "Enter" : "🔒"} ${ISLANDS[Number(near.slice(7)) - 1]?.name}`}
                 <span className="ml-2 hidden rounded-lg bg-white/25 px-2 py-0.5 text-sm sm:inline">E</span>
               </button>
             </div>
@@ -181,57 +176,76 @@ export default function HubScreen() {
             </div>
           )}
 
-          {panel === "map" && (
-            <Modal label="Sprout Isle levels" onClose={() => setPanel(null)} wide>
-              <h2 className="text-2xl font-extrabold text-[#1d2a36]">Island 1 · Sprout Isle</h2>
-              <p className="text-sm font-bold text-[#6b7a88]">How robots work · sequences, turns, jumps and debugging</p>
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                {ISLAND1.map((l) => {
-                  const rec = save.levels[l.n];
-                  const ok = levelOpen(save, l.n);
-                  return (
-                    <button
-                      key={l.n}
-                      type="button"
-                      disabled={!ok}
-                      onClick={() => router.push(`/botopia/level/${l.n}`)}
-                      className={`flex items-center gap-3 rounded-2xl border-2 p-3 text-left transition ${
-                        ok ? "border-[#e3e9ef] bg-white hover:-translate-y-0.5 hover:border-[#ff8a1f]" : "border-dashed border-[#d5dde5] bg-[#f4f6f8] opacity-70"
-                      }`}
-                    >
-                      <span
-                        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-xl font-extrabold text-white ${l.tag === "Boss" ? "bg-[#e5383b]" : "bg-[#43c463]"}`}
+          {typeof panel === "object" && panel !== null && "island" in panel && (() => {
+            const isl = ISLANDS[panel.island - 1];
+            return (
+              <Modal label={`${isl.name} levels`} onClose={() => setPanel(null)} wide>
+                <div className="flex flex-wrap items-baseline justify-between gap-2 pr-12">
+                  <h2 className="text-2xl font-extrabold text-[#1d2a36]">
+                    Island {isl.id} · {isl.name}
+                  </h2>
+                  <span className="rounded-xl px-2.5 py-1 text-sm font-extrabold text-white" style={{ background: isl.color }}>
+                    ★ {islandStars(save, isl.id)}/15
+                  </span>
+                </div>
+                <p className="text-sm font-bold text-[#6b7a88]">
+                  {isl.cs} · AI idea: {isl.ai}
+                </p>
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  {isl.levels.map((l) => {
+                    const rec = save.levels[l.n];
+                    const ok = levelOpen(save, l.n);
+                    const lab = l.kind !== "code";
+                    return (
+                      <button
+                        key={l.n}
+                        type="button"
+                        disabled={!ok}
+                        onClick={() => router.push(`/botopia/level/${l.n}`)}
+                        className={`flex items-center gap-3 rounded-2xl border-2 p-3 text-left transition ${
+                          ok ? "border-[#e3e9ef] bg-white hover:-translate-y-0.5 hover:border-[#ff8a1f]" : "border-dashed border-[#d5dde5] bg-[#f4f6f8] opacity-70"
+                        }`}
                       >
-                        {ok ? l.n : "🔒"}
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-xs font-extrabold uppercase text-[#6b7a88]">{l.tag}</span>
-                        <span className="block font-extrabold text-[#1d2a36]">{l.title}</span>
-                        <span className="flex items-center gap-2 text-xs font-bold text-[#6b7a88]">
-                          <StarRow n={rec?.stars ?? 0} size={16} />
-                          {rec?.lostGear && <span className="text-[#d4a017]">⚙ Lost Gear</span>}
-                          {rec?.bestBlocks != null && <span>Best {rec.bestBlocks} blocks · par {l.par}</span>}
+                        <span
+                          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-xl font-extrabold text-white ${l.tag === "Boss" ? "bg-[#e5383b]" : lab ? "bg-[#7c4dff]" : "bg-[#43c463]"}`}
+                        >
+                          {ok ? l.idx : "🔒"}
                         </span>
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-              <p className="mt-4 text-sm font-bold text-[#6b7a88]">
-                Stars: reach the flag · use no more blocks than par · answer Nano&apos;s AI card. Each level also hides a golden Lost Gear!
-              </p>
-            </Modal>
-          )}
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-xs font-extrabold uppercase text-[#6b7a88]">
+                            {l.tag}
+                            {lab && " · AI lab"}
+                            {l.kind === "code" && l.python && " · Python"}
+                          </span>
+                          <span className="block font-extrabold text-[#1d2a36]">{l.title}</span>
+                          <span className="flex flex-wrap items-center gap-2 text-xs font-bold text-[#6b7a88]">
+                            <StarRow n={rec?.stars ?? 0} size={16} />
+                            {rec?.lostGear && <span className="text-[#d4a017]">⚙ Lost Gear</span>}
+                            {rec?.bestBlocks != null && (l.kind === "code" ? <span>Best {rec.bestBlocks} blocks · par {l.par}</span> : <span>Best {rec.bestBlocks}%</span>)}
+                          </span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="mt-4 text-sm font-bold text-[#6b7a88]">
+                  Stars: finish the level · reach the bonus goal · answer Nano&apos;s AI card. Beat the boss to give Nano a new part: {isl.part}!
+                </p>
+              </Modal>
+            );
+          })()}
 
           {typeof panel === "object" && panel !== null && "locked" in panel && (
             <Modal label="Locked island" onClose={() => setPanel(null)}>
               <h2 className="text-2xl font-extrabold text-[#1d2a36]">
-                Island {panel.locked} · {TEASERS[panel.locked - 1]?.name}
+                Island {panel.locked} · {ISLANDS[panel.locked - 1]?.name}
               </h2>
-              <p className="mt-1 text-sm font-extrabold text-[#7c4dff]">{TEASERS[panel.locked - 1]?.grade} · coming in the next update</p>
-              <p className="mt-3 text-[#1d2a36]">{TEASERS[panel.locked - 1]?.idea}</p>
+              <p className="mt-1 text-sm font-extrabold text-[#7c4dff]">{ISLANDS[panel.locked - 1]?.grade} · locked</p>
+              <p className="mt-3 text-[#1d2a36]">
+                {ISLANDS[panel.locked - 1]?.cs}. {ISLANDS[panel.locked - 1]?.ai}.
+              </p>
               <p className="mt-3 text-sm font-bold text-[#6b7a88]">
-                Get ready: finish Sprout Isle ({islandStars(save)}/15 stars) and find its Lost Gears.
+                To open it: beat the boss of {ISLANDS[panel.locked - 2]?.name}.
               </p>
             </Modal>
           )}
@@ -266,7 +280,8 @@ export default function HubScreen() {
                 <li>Jump: Space (or the Jump button)</li>
                 <li>Look around: drag the screen. Zoom: mouse wheel</li>
                 <li>Use things: walk up to them and press E or tap the orange button</li>
-                <li>In a level: build Nano&apos;s program with blocks, then press Run</li>
+                <li>In a level: build Nano&apos;s program with blocks (or Python on Smart City), then press Run</li>
+                <li>AI labs: teach Nano with data, examples, rewards or keywords, then test it</li>
                 <li>Tap glowing ore to mine it, and tap glowing spots to build</li>
               </ul>
             </Modal>
@@ -371,7 +386,7 @@ function Workshop({
 
 function Trophies({ save }: { save: NonNullable<ReturnType<typeof useBotopiaSave>["save"]> }) {
   const r = rankOf(save.xp);
-  const lost = ISLAND1.filter((l) => save.levels[l.n]?.lostGear).length;
+  const lost = ALL_LEVELS.filter((l) => save.levels[l.n]?.lostGear).length;
   return (
     <>
       <h2 className="text-2xl font-extrabold text-[#1d2a36]">Trophies</h2>
@@ -385,8 +400,8 @@ function Trophies({ save }: { save: NonNullable<ReturnType<typeof useBotopiaSave
       </div>
       <div className="mt-3 grid grid-cols-3 gap-2 text-center">
         {[
-          ["Stars", `${islandStars(save)}/15`],
-          ["Lost Gears", `${lost + (save.skyGear ? 1 : 0)}/6`],
+          ["Stars", `${totalStars(save)}/${MAX_STARS}`],
+          ["Lost Gears", `${lost + (save.skyGear ? 1 : 0)}/${ALL_LEVELS.length + 1}`],
           ["Sky Run best", save.skyBest !== null ? `${save.skyBest} s` : "—"],
         ].map(([k, v]) => (
           <div key={k} className="rounded-2xl bg-[#eef2f6] p-3">

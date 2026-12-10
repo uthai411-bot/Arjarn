@@ -1,280 +1,199 @@
-// Botopia — Island 1 "Sprout Isle" (Phase 1). Pure data + parser, no browser APIs, no path
-// aliases: scripts/verify-botopia.mjs imports this file directly with Node.
+// Botopia — level types and the map parser. Pure data code, no browser APIs and no path aliases:
+// scripts/verify-botopia.mjs imports these files directly with Node, so imports use ".ts".
 //
-// Map legend
+// Map legend (each level has a heights grid and an objects grid of the same size)
 //   heights:  '.' = water (0), '1'..'9' = number of blocks in that column (Nano stands on top)
 //   objects:  'N' 'E' 'S' 'W'  Nano's start and facing
 //             'F' flag          'G' gear Nano must collect      'L' Lost Gear (avatar collectible)
 //             'P' player start  'B' build spot (water; the player places one block there)
-//             'Q' ore block on top of the column (the player mines it for building)
-//             'T' tree          'f' flowers (decoration)        '.' nothing
+//             'Q' ore block on top (the PLAYER mines it to build)
+//             'R' rock on top of the column (NANO digs it with the Mine block)
+//             'T' tree (obstacle)   'H' wall / building (obstacle, looks depend on the theme)
+//             'l' path tile: on levels with lineOnly, Nano may only walk on these
+//             'C' crops (decoration)  'f' flowers (decoration)  '.' nothing
+//             'X' lava tile, 'c' coin (only used to show the Reward Maze lab in 3D)
 
-export type Cmd = "F" | "L" | "R" | "J";
+/** Actions: move forward, turn left, turn right, jump forward (up one block), mine the rock ahead. */
+export type Cmd = "F" | "L" | "R" | "J" | "M";
+/** Sensors Nano can check. */
+export type Cond = "pathAhead" | "pathLeft" | "pathRight" | "rockAhead" | "atFlag";
+/** What a code level lets the child use. */
+export type Pal = Cmd | "rep" | "until" | "while" | "if" | "ifelse" | "fn";
 /** 0 = north (-z), 1 = east (+x), 2 = south (+z), 3 = west (-x) */
 export type Dir = 0 | 1 | 2 | 3;
+export type Theme = "meadow" | "mine" | "forest" | "farm" | "hall" | "maze" | "harbor" | "city";
+export type Tag = "Tutorial" | "Practice" | "Twist" | "Debug" | "Boss";
 
 export interface AiCard {
   title: string;
   body: string;
   question: string;
   options: string[];
+  /** Index of the right option, or -1 for an opinion question where every thoughtful answer counts. */
   answer: number;
   why: string;
+  /** For opinion questions: what each choice would mean (shown after picking). */
+  whyEach?: string[];
 }
 
-export interface BotLevel {
-  n: number;
-  title: string;
-  tag: "Tutorial" | "Practice" | "Twist" | "Debug" | "Boss";
-  mission: string;
-  learn: string;
+export interface MapSpec {
   heights: string[];
   objects: string[];
-  palette: Cmd[];
-  /** Fewest blocks that can solve the level (checked by verify:botopia). */
-  par: number;
-  /** Debug levels start with this (buggy) program already in the editor. */
-  starter?: Cmd[];
-  /** Top height of a build spot once a block is placed on it. */
+}
+
+interface LevelBase extends MapSpec {
+  title: string;
+  tag: Tag;
+  mission: string;
+  learn: string;
+  theme?: Theme;
+  night?: boolean;
+  /** Top height of a build spot once the player places a block on it. */
   buildHeight?: number;
   hints: [string, string, string];
   ai: AiCard;
 }
+
+/** A level where the child programs Nano (with blocks, or typed Python when `python` is set). */
+export interface CodeLevelDef extends LevelBase {
+  kind: "code";
+  palette: Pal[];
+  /** Sensors offered in If / While blocks. */
+  conds?: Cond[];
+  /** Fewest blocks needed (every block counts 1, including Repeat / If / Call). */
+  par: number;
+  /** Reference solution in Python syntax (also how block programs are written in data). */
+  solution: string;
+  /** Debug levels: the buggy program the child starts with (Python syntax). */
+  starter?: string;
+  /** Extra test maps: the same program must win on every one ("does it work everywhere?"). */
+  tests?: MapSpec[];
+  /** Tests share one map and their robots run at the same time (a swarm). */
+  swarm?: boolean;
+  /** Nano may only walk on 'l' path tiles. */
+  lineOnly?: boolean;
+  /** Typed Python instead of blocks. */
+  python?: boolean;
+}
+
+// ---------------------------------------------------------------- labs
+
+export interface SortItem {
+  name: string;
+  emoji: string;
+  /** feature values, keyed by the lab's feature ids */
+  f: Record<string, number>;
+  /** the basket this item really belongs in */
+  truth: string;
+}
+export interface SortRule {
+  feat: string;
+  op: ">" | "<";
+  val: number;
+  basket: string;
+}
+export interface SortSolution {
+  rules: SortRule[];
+  otherwise: string;
+}
+export interface SortLevelDef extends LevelBase {
+  kind: "sort";
+  features: Array<{ id: string; label: string; unit: string; step: number; min: number; max: number }>;
+  baskets: Array<{ id: string; label: string; emoji: string }>;
+  items: SortItem[];
+  /** Accuracy needed to win, 0..1 */
+  target: number;
+  /** Bonus star: use at most this many rules. */
+  maxRules: number;
+  starter?: SortSolution;
+  solution: SortSolution;
+}
+
+export interface Pt {
+  x: number;
+  y: number;
+  c: string;
+}
+export interface TrainLevelDef extends LevelBase {
+  kind: "train";
+  /** axis names; both axes run 0..10 */
+  axes: { x: string; y: string };
+  classes: Array<{ id: string; label: string; color: string }>;
+  /** k for k-nearest neighbours */
+  k: number;
+  /** examples Nano already has (may be biased or mislabeled on purpose) */
+  start: Pt[];
+  /** visible test set (child sees results after pressing Test) */
+  test: Pt[];
+  /** hidden exam (boss only): the win is judged on this set as well */
+  exam?: Pt[];
+  target: number;
+  /** Bonus star: add at most this many examples. */
+  maxAdd: number;
+  /** Debug levels: the child can tap Nano's examples to change their label. */
+  canRelabel?: boolean;
+  /** Reference fix: examples to add and start examples to relabel. */
+  solution: { add: Pt[]; relabel?: Array<{ i: number; c: string }> };
+}
+
+export type RewardKey = "flag" | "step" | "lava" | "coin";
+export type Rewards = Record<RewardKey, number>;
+export interface RewardLevelDef extends LevelBase {
+  kind: "reward";
+  /** grid rows: '#' wall, '.' floor, 'S' start, 'F' flag, 'X' lava, 'c' coin (pays every visit) */
+  maze: string[];
+  /** which reward values the child may change */
+  sliders: Array<{ id: RewardKey; label: string; min: number; max: number }>;
+  start: Rewards;
+  /** the test run must reach the flag in at most this many steps */
+  maxSteps: number;
+  /** Bonus star: succeed after at most this many training tries */
+  maxEpisodes: number;
+  solution: Rewards & { episodes: number };
+}
+
+export interface ChatMsg {
+  text: string;
+  intent: string;
+}
+export interface ChatLevelDef extends LevelBase {
+  kind: "chat";
+  /** the last intent is the fallback when no keyword matches */
+  intents: Array<{ id: string; label: string; reply: string }>;
+  /** messages the child can read while building rules */
+  train: ChatMsg[];
+  /** messages Nano is tested on */
+  test: ChatMsg[];
+  start: Record<string, string[]>;
+  target: number;
+  /** Bonus star: use at most this many keywords in total */
+  maxWords: number;
+  solution: Record<string, string[]>;
+}
+
+export type LevelDef = CodeLevelDef | SortLevelDef | TrainLevelDef | RewardLevelDef | ChatLevelDef;
+type Placed = { n: number; island: number; idx: number };
+/** A level placed in the world: n is the global level number (1..40), idx is 1..5 on its island. */
+export type BotLevel = LevelDef & Placed;
+export type CodeLevel = CodeLevelDef & Placed;
 
 export const CMD_LABEL: Record<Cmd, string> = {
   F: "Move forward",
   L: "Turn left",
   R: "Turn right",
   J: "Jump forward",
+  M: "Mine",
 };
 
-export const ISLAND1: BotLevel[] = [
-  {
-    n: 1,
-    title: "Wake Up, Nano!",
-    tag: "Tutorial",
-    mission:
-      "Nano is a brand-new robot. It can't do anything until you give it a program. Get Nano to the flag!",
-    learn: "A program is a list of instructions that runs in order.",
-    heights: [
-      "...........",
-      "..1111111..",
-      ".111111111.",
-      ".111111111.",
-      ".111111112.",
-      "..1111123..",
-      "...........",
-    ],
-    objects: [
-      "...........",
-      "..T.....T..",
-      "..P........",
-      "...E...F...",
-      "...........",
-      ".....f..L..",
-      "...........",
-    ],
-    palette: ["F"],
-    par: 4,
-    hints: [
-      "Count the squares between Nano and the flag.",
-      "Nano is already facing the flag. You only need Move forward blocks.",
-      "Use 4 Move forward blocks, then press Run.",
-    ],
-    ai: {
-      title: "Sense → Think → Act",
-      body:
-        "Every robot does three things. It SENSES the world with sensors. It THINKS about what to do with its program. Then it ACTS: its motors make it move. You just wrote Nano's 'think' part!",
-      question: "Which part of Nano is the ACT part?",
-      options: ["The motors and wheels", "The program you wrote", "The light sensor"],
-      answer: 0,
-      why: "Motors and wheels make Nano move. Moving is acting.",
-    },
-  },
-  {
-    n: 2,
-    title: "Turn the Corner",
-    tag: "Practice",
-    mission: "Trees are in the way! Teach Nano to turn so it can walk around them to the flag.",
-    learn: "Direction matters. Left and right depend on which way the robot is facing.",
-    heights: [
-      "..........",
-      ".11111111.",
-      ".11111112.",
-      ".11111113.",
-      ".11111111.",
-      ".11111111.",
-      "..........",
-    ],
-    objects: [
-      "..........",
-      ".E...T....",
-      ".P..T.....",
-      "...T....L.",
-      "......F...",
-      "..........",
-      "..........",
-    ],
-    palette: ["F", "L", "R"],
-    par: 10,
-    hints: [
-      "Imagine you are Nano. Which way are you facing after each turn?",
-      "Walk one step, go down past the trees, then turn towards the flag.",
-      "Move forward, turn right, move forward 3 times, turn left, then move forward 4 times.",
-    ],
-    ai: {
-      title: "Robots do exactly what you say",
-      body:
-        "Nano never guesses what you mean. If you say 'turn right' but you meant left, Nano turns right! Computers follow instructions exactly, one by one, in order.",
-      question: "Your robot turned the wrong way. What is the most likely reason?",
-      options: [
-        "The robot was being naughty",
-        "The program had the wrong instruction",
-        "The robot was tired",
-      ],
-      answer: 1,
-      why: "Robots have no feelings and don't get tired. They follow the program, so the mistake is in the program.",
-    },
-  },
-  {
-    n: 3,
-    title: "Gears on the Hill",
-    tag: "Twist",
-    mission:
-      "Nano needs 2 gears to fix the island's windmill. Collect both gears, then jump up the hill to the flag.",
-    learn: "Plan the order of your steps. Some moves need a new instruction: Jump.",
-    heights: [
-      "..........",
-      ".11111111.",
-      ".11111111.",
-      ".11112222.",
-      ".11112222.",
-      ".11111111.",
-      ".11111111.",
-      "..........",
-    ],
-    objects: [
-      "..........",
-      ".S........",
-      "..........",
-      ".G........",
-      "...G....F.",
-      "..........",
-      "...P....T.",
-      "..........",
-    ],
-    palette: ["F", "L", "R", "J"],
-    par: 11,
-    hints: [
-      "Nano can't walk up a step. Jump forward climbs one block.",
-      "Both gears are on the way to the hill if you go down first, then turn towards the hill.",
-      "Move forward 3 times, turn left, move forward 3 times, jump up the hill, then move forward 3 times.",
-    ],
-    ai: {
-      title: "Is every robot an AI?",
-      body:
-        "No! Nano follows your steps one by one. It doesn't learn and it doesn't make its own choices. That's a robot without AI. An AI can learn from examples and decide things by itself. You'll train Nano's AI brain on later islands!",
-      question: "Which machine uses AI?",
-      options: [
-        "A toy car that always drives forward 3 steps",
-        "A robot vacuum that learns the shape of your room",
-        "A music box that plays the same song",
-      ],
-      answer: 1,
-      why: "The vacuum learns from what it senses and changes what it does. The others always do the same thing.",
-    },
-  },
-  {
-    n: 4,
-    title: "Bug Busters",
-    tag: "Debug",
-    mission:
-      "Oh no! Someone wrote a program for Nano, but it has a bug and Nano falls in the water. Find the bug and fix it.",
-    learn: "Debugging: run the program, watch where it goes wrong, and fix that step.",
-    heights: [
-      "..........",
-      ".1111.....",
-      ".1111.....",
-      ".1112222..",
-      "....222...",
-      "....222...",
-      "....22223.",
-      "..........",
-    ],
-    objects: [
-      "..........",
-      ".E........",
-      "..P.......",
-      "..........",
-      "..........",
-      "..........",
-      "......F.L.",
-      "..........",
-    ],
-    palette: ["F", "L", "R", "J"],
-    starter: ["F", "F", "R", "F", "F", "R", "J", "F", "F", "R", "F", "F", "F"],
-    par: 12,
-    hints: [
-      "Press Run and watch carefully. On which block does Nano go the wrong way?",
-      "After Nano walks down to the step, it should face the hill (east), not the water.",
-      "Change the second 'Turn right' to 'Turn left'.",
-    ],
-    ai: {
-      title: "Bugs and debugging",
-      body:
-        "A bug is a mistake in a program. Debugging means finding it and fixing it. Engineers watch what the robot does, find the exact step where it went wrong, and change only that step.",
-      question: "Nano fell into the water on step 7. What should you check first?",
-      options: ["Step 7 and the steps just before it", "Delete the whole program", "Step 1 only"],
-      answer: 0,
-      why: "The problem shows up at step 7, so the bug is at step 7 or a little before it.",
-    },
-  },
-  {
-    n: 5,
-    title: "The Broken Bridge",
-    tag: "Boss",
-    mission:
-      "The bridge across the river is broken! Mine 3 glowing ore blocks, place them on the glowing spots to build a bridge, then program Nano across to the flag.",
-    learn: "Engineers build, test and improve. Your bridge and your program both have to work.",
-    heights: [
-      "............",
-      ".111...1111.",
-      ".111...1221.",
-      ".111...1221.",
-      ".111...1111.",
-      ".111...1111.",
-      ".111...1123.",
-      "............",
-    ],
-    objects: [
-      "............",
-      ".QQQ........",
-      ".Q.......F..",
-      "..P.........",
-      "..........T.",
-      ".E..BBB.....",
-      "..........L.",
-      "............",
-    ],
-    palette: ["F", "L", "R", "J"],
-    buildHeight: 1,
-    par: 12,
-    hints: [
-      "First build the bridge: tap an ore block to mine it, then tap a glowing spot on the river.",
-      "With the bridge built, Nano walks across, then turns and jumps up the hill.",
-      "Move forward 8 times to cross, turn left, move forward, jump up the hill, then move forward once more.",
-    ],
-    ai: {
-      title: "Engineers test and improve",
-      body:
-        "Real engineers rarely get it right the first time. They plan, build, test and improve, again and again. AI engineers work the same way: they test their AI, find its mistakes and make it better.",
-      question: "What do engineers do after a test fails?",
-      options: ["Give up", "Find what went wrong and improve the design", "Blame the robot"],
-      answer: 1,
-      why: "A failed test is useful information. It shows what to improve next.",
-    },
-  },
-];
+export const COND_LABEL: Record<Cond, string> = {
+  pathAhead: "path ahead",
+  pathLeft: "path on the left",
+  pathRight: "path on the right",
+  rockAhead: "rock ahead",
+  atFlag: "at the flag",
+};
+
+// ---------------------------------------------------------------- parser
 
 export interface Cell {
   x: number;
@@ -292,14 +211,21 @@ export interface ParsedLevel {
   player: Cell;
   build: Cell[];
   ore: Cell[];
+  rocks: Cell[];
   trees: Cell[];
+  walls: Cell[];
+  line: Cell[];
+  crops: Cell[];
   flowers: Cell[];
+  lava: Cell[];
+  coins: Cell[];
   buildHeight: number;
+  lineOnly: boolean;
 }
 
 const DIRS: Record<string, Dir> = { N: 0, E: 1, S: 2, W: 3 };
 
-export function parseLevel(level: Pick<BotLevel, "heights" | "objects" | "buildHeight">): ParsedLevel {
+export function parseLevel(level: MapSpec & { buildHeight?: number; lineOnly?: boolean }): ParsedLevel {
   const d = level.heights.length;
   const w = level.heights[0].length;
   const h = level.heights.map((row) => [...row].map((c) => (c === "." ? 0 : Number(c))));
@@ -314,9 +240,16 @@ export function parseLevel(level: Pick<BotLevel, "heights" | "objects" | "buildH
     player: { x: 0, z: 0 },
     build: [],
     ore: [],
+    rocks: [],
     trees: [],
+    walls: [],
+    line: [],
+    crops: [],
     flowers: [],
+    lava: [],
+    coins: [],
     buildHeight: level.buildHeight ?? 1,
+    lineOnly: !!level.lineOnly,
   };
   level.objects.forEach((row, z) =>
     [...row].forEach((c, x) => {
@@ -327,10 +260,18 @@ export function parseLevel(level: Pick<BotLevel, "heights" | "objects" | "buildH
       else if (c === "P") out.player = { x, z };
       else if (c === "B") out.build.push({ x, z });
       else if (c === "Q") out.ore.push({ x, z });
+      else if (c === "R") out.rocks.push({ x, z });
       else if (c === "T") out.trees.push({ x, z });
+      else if (c === "H") out.walls.push({ x, z });
+      else if (c === "l") out.line.push({ x, z });
+      else if (c === "C") out.crops.push({ x, z });
       else if (c === "f") out.flowers.push({ x, z });
+      else if (c === "X") out.lava.push({ x, z });
+      else if (c === "c") out.coins.push({ x, z });
     }),
   );
+  // On a path level, Nano's start, the flag and the gears always count as path.
+  if (out.lineOnly) for (const c of [out.nano, out.flag, ...out.gears]) out.line.push({ x: c.x, z: c.z });
   return out;
 }
 

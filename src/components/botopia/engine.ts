@@ -5,12 +5,13 @@
 
 import * as THREE from "three";
 import type { Look } from "@/lib/botopia/save";
-import type { ParsedLevel } from "@/lib/botopia/levels";
+import type { ParsedLevel, Theme } from "@/lib/botopia/levels";
 import type { SimStep } from "@/lib/botopia/sim";
 
 type BT =
   | "grass" | "dirt" | "stone" | "sand" | "log" | "leaves" | "ore" | "plank"
-  | "tile" | "tile2" | "brick" | "metal" | "pad" | "check" | "gold";
+  | "tile" | "tile2" | "brick" | "metal" | "pad" | "check" | "gold"
+  | "rock" | "road" | "glass" | "path" | "lava" | "roof";
 
 export interface EngineEvents {
   onNear?: (id: string | null) => void;
@@ -139,7 +140,40 @@ function buildTextures() {
           g.fillRect(x, y, 1, 1);
         }
     });
+  const rock = T(18, (g, r) => {
+    speckle(g, r, ["#7d7368", "#6e655b", "#8a8075", "#5f574e"]);
+    g.fillStyle = "#463f37";
+    for (let i = 0; i < 5; i++) {
+      const x = Math.floor(r() * 13),
+        y = Math.floor(r() * 13);
+      g.fillRect(x, y, 3, 1);
+      g.fillRect(x + 2, y, 1, 3);
+    }
+  });
+  const road = T(19, (g, r) => {
+    speckle(g, r, ["#4a4f57", "#454a52", "#50565e"]);
+    g.fillStyle = "#e8e8e8";
+    g.fillRect(7, 1, 2, 5);
+    g.fillRect(7, 10, 2, 5);
+  });
+  const glass = T(20, (g, r) => {
+    speckle(g, r, ["#c9d1d9", "#bfc8d1"]);
+    for (const y of [2, 9])
+      for (const x of [2, 9]) {
+        g.fillStyle = r() < 0.3 ? "#ffe9a8" : "#6fb7e8";
+        g.fillRect(x, y, 5, 5);
+      }
+  });
+  const path = T(21, (g, r) => {
+    speckle(g, r, ["#ffcf5a", "#ffd977", "#f5bd3c"]);
+    g.fillStyle = "#fff2b8";
+    g.fillRect(0, 0, 16, 1);
+    g.fillRect(0, 15, 16, 1);
+  });
+  const lava = T(22, (g, r) => speckle(g, r, ["#ff5a1f", "#ff7a1f", "#ffb020", "#e0401a"]));
+  const roof = T(23, (g, r) => speckle(g, r, ["#5d6b7a", "#56636f", "#64727f"]));
   return {
+    rock, road, glass, path, lava, roof,
     grassTop, grassSide, dirt, stone, sand, logSide, logTop, leaves, ore, plank, tile, tile2, brick, metal,
     pad: glowTile("#43e97b", "#2cc767", 15),
     check: glowTile("#4fc3f7", "#2aa5df", 16),
@@ -174,6 +208,12 @@ function blockMaterials(): Record<BT, THREE.Material[]> {
     pad: six(lam(t.pad, 0.45)),
     check: six(lam(t.check, 0.45)),
     gold: six(lam(t.gold, 0.4)),
+    rock: six(lam(t.rock)),
+    road: six(lam(t.stone), lam(t.road), lam(t.stone)),
+    glass: six(lam(t.glass), lam(t.roof), lam(t.roof)),
+    path: six(dirt, lam(t.path, 0.6), dirt),
+    lava: six(lam(t.lava, 0.7)),
+    roof: six(lam(t.roof)),
   };
 }
 
@@ -318,6 +358,8 @@ class NanoBot {
   private paint2 = lamb("#c4d3e1");
   private eye = new THREE.MeshLambertMaterial({ color: "#26e6ff", emissive: "#26e6ff", emissiveIntensity: 1 });
   inner = new THREE.Group();
+  private partsG = new THREE.Group();
+  rotors: THREE.Object3D[] = [];
   constructor() {
     const dark = lamb("#2b2f36");
     const i = this.inner;
@@ -334,6 +376,7 @@ class NanoBot {
     i.add(box(0.08, 0.1, 0.02, this.eye, -0.1, 0.73, 0.25), box(0.08, 0.1, 0.02, this.eye, 0.1, 0.73, 0.25));
     i.add(box(0.04, 0.22, 0.04, dark, 0, 1.0, 0), box(0.11, 0.11, 0.11, this.eye, 0, 1.15, 0));
     i.add(box(0.08, 0.2, 0.12, this.paint, -0.35, 0.36, 0.05), box(0.08, 0.2, 0.12, this.paint, 0.35, 0.36, 0.05));
+    i.add(this.partsG);
     this.root.add(i);
   }
   setLook(l: Look) {
@@ -341,6 +384,57 @@ class NanoBot {
     this.paint2.color.set(l.nano).offsetHSL(0, 0, -0.06);
     this.eye.color.set(l.eyes);
     this.eye.emissive.set(l.eyes);
+  }
+  /** Parts Nano earns by beating each island's boss (n = islands cleared). */
+  setParts(n: number) {
+    const g = this.partsG;
+    for (const c of [...g.children]) g.remove(c);
+    this.rotors = [];
+    const gold = lamb("#ffc928", "#b88a00");
+    const dark = lamb("#2b2f36");
+    if (n >= 1) for (const x of [-0.39, 0.39]) for (const z of [-0.16, 0.16]) g.add(box(0.02, 0.12, 0.12, gold, x, 0.12, z));
+    if (n >= 2) {
+      g.add(box(0.06, 0.06, 0.3, dark, 0.38, 0.45, 0.2));
+      const drill = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.22, 8), lamb("#c9d3dc"));
+      drill.rotation.x = Math.PI / 2;
+      drill.position.set(0.38, 0.45, 0.45);
+      g.add(drill);
+    }
+    if (n >= 3)
+      for (const x of [-0.18, 0.18]) {
+        const s = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.05, 10), lamb("#ff5c5c", "#ff2a2a"));
+        s.rotation.x = Math.PI / 2;
+        s.position.set(x, 0.32, 0.28);
+        g.add(s);
+      }
+    if (n >= 4) g.add(box(0.26, 0.18, 0.03, lamb("#2ec46b", "#119a46"), 0, 0.72, -0.245));
+    if (n >= 5) {
+      const dome = new THREE.Mesh(
+        new THREE.SphereGeometry(0.17, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2),
+        new THREE.MeshLambertMaterial({ color: n >= 6 ? "#7ff0ff" : "#ff8ad8", emissive: n >= 6 ? "#22c7e0" : "#e0409f", emissiveIntensity: 0.6, transparent: true, opacity: 0.85 }),
+      );
+      dome.position.set(0, 0.9, 0);
+      g.add(dome);
+    }
+    if (n >= 6) {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.025, 6, 20), gold);
+      ring.rotation.x = Math.PI / 2;
+      ring.position.set(0, 0.92, 0);
+      g.add(ring);
+    }
+    if (n >= 7) {
+      const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.05, 12), dark);
+      sp.rotation.z = Math.PI / 2;
+      sp.position.set(-0.31, 0.72, 0);
+      g.add(sp, box(0.3, 0.12, 0.02, lamb("#4fc3f7", "#1f8fd0"), 0, 0.45, 0.27));
+    }
+    if (n >= 8)
+      for (const [x, z] of [[-0.32, -0.26], [0.32, -0.26], [-0.32, 0.26], [0.32, 0.26]]) {
+        g.add(box(0.04, 0.04, 0.04, dark, x, 1.0, z));
+        const rot = box(0.3, 0.015, 0.05, lamb("#e8eef5"), x, 1.03, z);
+        g.add(rot);
+        this.rotors.push(rot);
+      }
   }
 }
 
@@ -423,6 +517,12 @@ export class BotopiaEngine {
   private vox: Voxels;
   private avatar = new Blocky();
   private nano = new NanoBot();
+  private extra: NanoBot[] = []; // swarm robots
+  private extraStarts: ParsedLevel[] = [];
+  private partCount = 0;
+  private dug = new Set<string>();
+  private hemi: THREE.HemisphereLight;
+  private waterMat = new THREE.MeshLambertMaterial({ color: "#2f9fe0", transparent: true, opacity: 0.78 });
   private dyn = new THREE.Group(); // per-scene meshes (flags, gears, labels, ghosts)
   private spin: THREE.Object3D[] = [];
   private tweens: Tween[] = [];
@@ -471,7 +571,8 @@ export class BotopiaEngine {
     const s = this.scene;
     s.background = new THREE.Color("#8fd3ff");
     s.fog = new THREE.Fog("#bfe6ff", 40, 110);
-    s.add(new THREE.HemisphereLight("#ffffff", "#6d8a52", 1.9));
+    this.hemi = new THREE.HemisphereLight("#ffffff", "#6d8a52", 1.9);
+    s.add(this.hemi);
     const sun = new THREE.DirectionalLight("#fff4dc", 2.3);
     sun.position.set(18, 30, 12);
     sun.castShadow = !lowPower;
@@ -485,7 +586,7 @@ export class BotopiaEngine {
     this.sun = sun;
     const water = new THREE.Mesh(
       new THREE.PlaneGeometry(400, 400),
-      new THREE.MeshLambertMaterial({ color: "#2f9fe0", transparent: true, opacity: 0.78 }),
+      this.waterMat,
     );
     water.rotation.x = -Math.PI / 2;
     water.position.y = 0.62;
@@ -577,15 +678,16 @@ export class BotopiaEngine {
     const ndc = new THREE.Vector2(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
     const ray = new THREE.Raycaster();
     ray.setFromCamera(ndc, this.camera);
-    const targets: THREE.Object3D[] = [...this.ghosts.values(), this.nano.root];
+    const targets: THREE.Object3D[] = [...this.ghosts.values(), this.nano.root, ...this.extra.map((b) => b.root)];
     const ore = this.vox.group.children.find((m) => m.userData.type === "ore");
     if (ore) targets.push(ore);
     const hit = ray.intersectObjects(targets, true).find((h) => h.object.type !== "LineSegments");
     if (!hit) return;
     const dist = hit.point.distanceTo(this.pos);
     let o: THREE.Object3D | null = hit.object;
-    while (o && o !== this.nano.root) o = o.parent;
-    if (o === this.nano.root) return this.ev.onPick?.("nano", "", dist);
+    const bots: THREE.Object3D[] = [this.nano.root, ...this.extra.map((b) => b.root)];
+    while (o && !bots.includes(o)) o = o.parent;
+    if (o) return this.ev.onPick?.("nano", "", dist);
     if (hit.object.userData.type === "ore" && hit.instanceId !== undefined) {
       const [x, , z] = (hit.object.userData.keys[hit.instanceId] as string).split(",").map(Number);
       return this.ev.onPick?.("ore", `${x},${z}`, dist);
@@ -606,6 +708,10 @@ export class BotopiaEngine {
     this.lostMesh = null;
     this.sky = null;
     this.level = null;
+    for (const b of this.extra) this.scene.remove(b.root);
+    this.extra = [];
+    this.extraStarts = [];
+    this.dug.clear();
     this.near = null;
     this.tweens = [];
     this.runToken++;
@@ -656,12 +762,15 @@ export class BotopiaEngine {
   setLook(l: Look) {
     this.avatar.setLook(l);
     this.nano.setLook(l);
+    for (const b of this.extra) b.setLook(l);
     this.avatar.root.traverse((o) => (o.castShadow = true));
   }
 
   /** Hub plaza: portals (island 1 open), workshop, trophies, daily-quest Nano, Sky Run. */
-  loadHub(look: Look) {
+  loadHub(look: Look, openIslands = 1, parts = 0) {
     this.resetScene();
+    this.applyTheme("meadow", false);
+    this.setParts(parts);
     this.setLook(look);
     const C = 17,
       R = 16.5;
@@ -678,7 +787,7 @@ export class BotopiaEngine {
     for (let i = 0; i < 8; i++) {
       const x = 3 + i * 4,
         z = 5 + Math.round(((i - 3.5) / 3.5) ** 2 * 5);
-      const open = i === 0;
+      const open = i < openIslands;
       const mat: BT = open ? "metal" : "stone";
       for (let y = 1; y <= 3; y++) {
         this.vox.set(x - 1, y, z, mat);
@@ -700,12 +809,12 @@ export class BotopiaEngine {
       label.position.set(x + 0.5, 5.6, z + 0.5);
       this.dyn.add(label);
       if (!open) {
-        const lock = makeLabel("Coming soon", "rgba(0,0,0,.55)");
+        const lock = makeLabel("Locked", "rgba(0,0,0,.55)");
         lock.scale.set(2.6, 0.65, 1);
         lock.position.set(x + 0.5, 2.5, z + 0.9);
         this.dyn.add(lock);
       }
-      this.stations.push({ id: open ? "portal-1" : `portal-${i + 1}`, p: new THREE.Vector3(x + 0.5, 1, z + 1.6), r: 1.7 });
+      this.stations.push({ id: `portal-${i + 1}`, p: new THREE.Vector3(x + 0.5, 1, z + 1.6), r: 1.7 });
     }
     // workshop booth
     for (let x = 3; x <= 7; x++)
@@ -780,10 +889,82 @@ export class BotopiaEngine {
   }
 
   /** A level island. `taken` = lost gear already collected. */
-  loadLevel(lv: ParsedLevel, look: Look, opts: { placed: Set<string>; mined: Set<string>; lostTaken: boolean }) {
+  setParts(n: number) {
+    this.partCount = n;
+    this.nano.setParts(n);
+    for (const b of this.extra) b.setParts(n);
+  }
+
+  private applyTheme(theme: Theme, night: boolean) {
+    const s = this.scene;
+    const sky = night ? "#0e1a33" : theme === "mine" ? "#a8c4d8" : "#8fd3ff";
+    s.background = new THREE.Color(sky);
+    s.fog = new THREE.Fog(night ? "#14223f" : "#bfe6ff", night ? 18 : 40, night ? 60 : 110);
+    this.hemi.intensity = night ? 0.55 : 1.9;
+    this.waterMat.color.set(night ? "#0c2546" : "#2f9fe0");
+    this.hemi.color.set(night ? "#9fb6ff" : "#ffffff");
+    this.sun.intensity = night ? 0.45 : 2.3;
+    this.sun.color.set(night ? "#a9bcff" : "#fff4dc");
+    for (const c of s.children) if (c.userData.cloud) c.visible = !night;
+  }
+
+  private wallStack(theme: Theme, x: number, z: number): BT[] {
+    switch (theme) {
+      case "mine":
+        return ["stone", "stone", "stone"];
+      case "forest":
+        return ["stone", "stone"];
+      case "farm":
+        return ["plank", "plank", "brick"];
+      case "hall":
+        return ["metal", "metal"];
+      case "harbor":
+        return ["plank", "plank"];
+      case "city": {
+        const h = 2 + ((x * 7 + z * 3) % 3);
+        return [...Array(h - 1).fill("glass"), "roof"];
+      }
+      default:
+        return ["brick", "brick"];
+    }
+  }
+
+  private crop(x: number, h: number, z: number) {
+    const stem = lamb("#7fbf3f");
+    const top = lamb("#f2c94c");
+    for (let i = 0; i < 4; i++) {
+      const px = x + 0.25 + (i % 2) * 0.5,
+        pz = z + 0.25 + Math.floor(i / 2) * 0.5;
+      this.dyn.add(box(0.05, 0.4, 0.05, stem, px, h + 0.2, pz), box(0.1, 0.16, 0.1, top, px, h + 0.46, pz));
+    }
+  }
+
+  /**
+   * Build a level island. theme picks the blocks, night darkens the sky, swarm adds extra robots
+   * (each with its own flag) that run at the same time, noFlag hides the flag (lab levels).
+   */
+  loadLevel(
+    lv: ParsedLevel,
+    look: Look,
+    opts: {
+      placed: Set<string>;
+      mined: Set<string>;
+      lostTaken: boolean;
+      theme?: Theme;
+      night?: boolean;
+      swarm?: ParsedLevel[];
+      noFlag?: boolean;
+      keepAvatar?: boolean;
+    },
+  ) {
+    const keep = opts.keepAvatar && this.ready ? { pos: this.pos.clone(), yaw: this.yaw, cam: { ...this.cam } } : null;
     this.resetScene();
     this.level = lv;
-    this.setLook(look);
+    const theme = opts.theme ?? "meadow";
+    this.applyTheme(theme, !!opts.night);
+    const top: BT = theme === "mine" ? "stone" : theme === "hall" ? "tile" : theme === "maze" ? "tile2" : theme === "harbor" ? "sand" : theme === "city" ? "road" : "grass";
+    const sub: BT = theme === "harbor" ? "sand" : theme === "mine" || theme === "city" || theme === "hall" || theme === "maze" ? "stone" : "dirt";
+    const isIn = (cells: Array<{ x: number; z: number }>, x: number, z: number) => cells.some((c) => c.x === x && c.z === z);
     for (let z = -6; z < lv.d + 6; z++)
       for (let x = -6; x < lv.w + 6; x++) {
         const h = x >= 0 && z >= 0 && x < lv.w && z < lv.d ? lv.h[z][x] : 0;
@@ -792,20 +973,37 @@ export class BotopiaEngine {
           continue;
         }
         this.vox.set(x, -1, z, "stone");
-        for (let y = 0; y < h; y++) this.vox.set(x, y, z, y === h - 1 ? "grass" : y === h - 2 ? "dirt" : "stone");
+        const t: BT = isIn(lv.line, x, z) ? "path" : isIn(lv.lava, x, z) ? "lava" : top;
+        for (let y = 0; y < h; y++) this.vox.set(x, y, z, y === h - 1 ? t : y === h - 2 ? sub : "stone");
       }
     for (const t of lv.trees) this.tree(t.x, lv.h[t.z][t.x], t.z);
+    for (const w of lv.walls) this.wallStack(theme, w.x, w.z).forEach((b, i) => this.vox.set(w.x, lv.h[w.z][w.x] + i, w.z, b));
+    for (const r of lv.rocks) this.vox.set(r.x, lv.h[r.z][r.x], r.z, "rock");
     lv.flowers.forEach((f, i) => this.flowers(f.x, lv.h[f.z][f.x], f.z, i));
+    for (const c of lv.crops) this.crop(c.x, lv.h[c.z][c.x], c.z);
+    for (const c of lv.coins) {
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.06, 16), lamb("#ffd23f", "#c99a00"));
+      m.rotation.x = Math.PI / 2;
+      const g = new THREE.Group();
+      g.add(m);
+      g.position.set(c.x + 0.5, lv.h[c.z][c.x] + 0.5, c.z + 0.5);
+      this.dyn.add(g);
+      this.spin.push(g);
+    }
     for (const o of lv.ore) if (!opts.mined.has(`${o.x},${o.z}`)) this.vox.set(o.x, lv.h[o.z][o.x], o.z, "ore");
     for (const b of lv.build) {
       const k = `${b.x},${b.z}`;
       if (opts.placed.has(k)) this.vox.set(b.x, 0, b.z, "plank");
       else this.addGhost(b.x, b.z, k);
     }
-    const flag = makeFlag();
-    flag.position.set(lv.flag.x + 0.5, lv.h[lv.flag.z][lv.flag.x], lv.flag.z + 0.5);
-    this.dyn.add(flag);
-    this.spin.push(flag);
+    const flagColors = ["#ff4d4d", "#3d8bff", "#2ec46b", "#ffb020"];
+    const addFlag = (p: ParsedLevel, i: number) => {
+      const flag = makeFlag(flagColors[i % 4]);
+      flag.position.set(p.flag.x + 0.5, lv.h[p.flag.z][p.flag.x], p.flag.z + 0.5);
+      this.dyn.add(flag);
+      this.spin.push(flag);
+    };
+    if (!opts.noFlag) addFlag(lv, 0);
     this.gearMeshes = lv.gears.map((g) => {
       const m = makeGear("#c9d3dc");
       m.position.set(g.x + 0.5, lv.h[g.z][g.x] + 0.55, g.z + 0.5);
@@ -820,14 +1018,33 @@ export class BotopiaEngine {
       this.spin.push(m);
       this.lostMesh = m;
     }
+    this.extraStarts = opts.swarm ?? [];
+    this.extra = this.extraStarts.map((p, i) => {
+      const b = new NanoBot();
+      b.setLook(look);
+      b.setParts(this.partCount);
+      b.root.traverse((o) => (o.castShadow = true));
+      this.scene.add(b.root);
+      addFlag(p, i + 1);
+      return b;
+    });
     this.vox.rebuild();
     this.nano.root.visible = true;
+    this.setLook(look);
     this.resetNano();
-    const p = lv.player;
-    this.placeAvatar(p.x + 0.5, lv.h[p.z][p.x], p.z + 0.5, Math.PI);
-    this.cam.yaw = 0.35;
-    this.cam.pitch = 0.62;
-    this.cam.dist = 10;
+    if (keep) {
+      this.ready = true;
+      this.pos.copy(keep.pos);
+      this.vel.set(0, 0, 0);
+      this.yaw = keep.yaw;
+      Object.assign(this.cam, keep.cam);
+    } else {
+      const p = lv.player;
+      this.placeAvatar(p.x + 0.5, lv.h[p.z][p.x], p.z + 0.5, Math.PI);
+      this.cam.yaw = 0.35;
+      this.cam.pitch = 0.62;
+      this.cam.dist = Math.max(10, Math.min(15, Math.max(lv.w, lv.d) * 0.85));
+    }
     const cx = lv.w / 2,
       cz = lv.d / 2;
     this.sun.position.set(cx + 14, 30, cz + 10);
@@ -874,11 +1091,22 @@ export class BotopiaEngine {
     if (!lv) return;
     this.runToken++;
     this.tweens = [];
-    const n = this.nano.root;
-    n.position.set(lv.nano.x + 0.5, lv.h[lv.nano.z][lv.nano.x], lv.nano.z + 0.5);
-    n.rotation.set(0, YAW[lv.nano.dir], 0);
-    this.nano.inner.rotation.set(0, 0, 0);
-    this.nano.inner.position.set(0, 0, 0);
+    if (this.dug.size) {
+      for (const k of this.dug) {
+        const [x, z] = k.split(",").map(Number);
+        this.vox.set(x, lv.h[z][x], z, "rock");
+      }
+      this.dug.clear();
+      this.vox.rebuild();
+    }
+    const place = (b: NanoBot, p: ParsedLevel) => {
+      b.root.position.set(p.nano.x + 0.5, lv.h[p.nano.z][p.nano.x], p.nano.z + 0.5);
+      b.root.rotation.set(0, YAW[p.nano.dir], 0);
+      b.inner.rotation.set(0, 0, 0);
+      b.inner.position.set(0, 0, 0);
+    };
+    place(this.nano, lv);
+    this.extra.forEach((b, i) => place(b, this.extraStarts[i]));
     for (const g of this.gearMeshes) g.visible = true;
   }
 
@@ -886,37 +1114,61 @@ export class BotopiaEngine {
     return new Promise<void>((done) => this.tweens.push({ t: 0, dur, fn, done }));
   }
 
-  /** Replays simulator steps. Resolves false if interrupted by a reset. */
-  async play(steps: SimStep[], msPerStep: number, onStep?: (index: number) => void): Promise<boolean> {
+  /**
+   * Replays simulator steps: one list per robot (the first is Nano, the rest are swarm robots, all
+   * moving at the same time). Resolves false if interrupted by a reset.
+   */
+  async play(runs: SimStep[][], msPerStep: number, onStep?: (path: string) => void): Promise<boolean> {
     const token = ++this.runToken;
-    const n = this.nano.root;
     this.follow = "nano";
     const d = msPerStep / 1000;
+    const bots = [this.nano, ...this.extra];
+    await Promise.all(runs.map((steps, i) => (bots[i] ? this.playOne(bots[i], i === 0, steps, token, d, i === 0 ? onStep : undefined) : null)));
+    return token === this.runToken;
+  }
+
+  private async playOne(bot: NanoBot, main: boolean, steps: SimStep[], token: number, d: number, onStep?: (path: string) => void) {
+    const n = bot.root;
     for (const st of steps) {
-      if (token !== this.runToken) return false;
-      onStep?.(st.index);
+      if (token !== this.runToken) return;
+      onStep?.(st.path);
       const from = n.position.clone();
       const fromYaw = n.rotation.y;
       const s = st.state;
       const to = new THREE.Vector3(s.x + 0.5, s.y, s.z + 0.5);
+      const ahead = new THREE.Vector3(Math.sin(fromYaw), 0, Math.cos(fromYaw));
       if (st.event === "turn") {
         let dy = YAW[s.dir] - fromYaw;
         while (dy > Math.PI) dy -= Math.PI * 2;
         while (dy < -Math.PI) dy += Math.PI * 2;
         await this.tween(d * 0.7, (k) => (n.rotation.y = fromYaw + dy * k));
       } else if (st.event === "bump") {
-        const dir = new THREE.Vector3(Math.sin(fromYaw), 0, Math.cos(fromYaw)).multiplyScalar(0.3);
+        const dir = ahead.clone().multiplyScalar(0.3);
         await this.tween(d * 0.8, (k) => {
           const b = Math.sin(k * Math.PI);
           n.position.copy(from).addScaledVector(dir, b);
-          this.nano.inner.rotation.z = Math.sin(k * 30) * 0.15 * b;
+          bot.inner.rotation.z = Math.sin(k * 30) * 0.15 * b;
         });
         this.burst(from.clone().add(new THREE.Vector3(0, 0.8, 0)).addScaledVector(dir, 1.6), ["#ffd23f", "#ffffff"], 8);
+      } else if (st.event === "dig") {
+        await this.tween(d * 0.8, (k) => {
+          const b = Math.sin(k * Math.PI);
+          n.position.copy(from).addScaledVector(ahead, 0.18 * b);
+          bot.inner.rotation.x = 0.25 * b;
+        });
+        const lv = this.level;
+        if (st.rock && lv) {
+          const [x, z] = st.rock.split(",").map(Number);
+          this.vox.del(x, lv.h[z][x], z);
+          this.vox.rebuild();
+          this.dug.add(st.rock);
+          this.burst(new THREE.Vector3(x + 0.5, lv.h[z][x] + 0.5, z + 0.5), ["#7d7368", "#a39686", "#ffd23f"], 16);
+        } else this.burst(from.clone().add(new THREE.Vector3(0, 0.5, 0)).addScaledVector(ahead, 0.7), ["#ffffff"], 5, 2);
       } else if (st.event === "fall") {
         await this.tween(d, (k) => {
           n.position.lerpVectors(from, to, k);
           n.position.y = from.y + 0.4 * Math.sin(k * Math.PI) - k * (from.y - 0.1);
-          this.nano.inner.rotation.x = k * 0.9;
+          bot.inner.rotation.x = k * 0.9;
         });
         this.burst(new THREE.Vector3(to.x, 0.7, to.z), ["#bfe9ff", "#ffffff", "#2f9fe0"], 16);
       } else {
@@ -925,7 +1177,7 @@ export class BotopiaEngine {
           n.position.lerpVectors(from, to, k);
           n.position.y += arc * Math.sin(k * Math.PI);
         });
-        if (st.event === "gear" && st.gear !== undefined) {
+        if (main && st.event === "gear" && st.gear !== undefined) {
           const g = this.gearMeshes[st.gear];
           if (g) {
             g.visible = false;
@@ -935,7 +1187,6 @@ export class BotopiaEngine {
         if (st.event === "win") this.celebrate(to);
       }
     }
-    return token === this.runToken;
   }
 
   celebrate(at?: THREE.Vector3) {
@@ -1156,6 +1407,7 @@ export class BotopiaEngine {
         o.position.y += Math.sin(t * 3) * 0.002;
       }
     }
+    for (const b of [this.nano, ...this.extra]) for (const rt of b.rotors) rt.rotation.y += dt * 18;
     for (const c of this.scene.children) if (c.userData.cloud) c.position.x = ((c.position.x + dt * c.userData.cloud + 60) % 120) - 60;
     for (let i = this.tweens.length - 1; i >= 0; i--) {
       const tw = this.tweens[i];

@@ -7,6 +7,7 @@ import { BotopiaEngine } from "./engine";
 import CodePanel from "./CodePanel";
 import PyPanel from "./PyPanel";
 import Py2Panel from "./Py2Panel";
+import PredictPanel from "./PredictPanel";
 import { ChatLab, RewardLab, SortLab, TrainLab } from "./Labs";
 import { SaveBlocksRow } from "./MyBlocks";
 import { type TestState, playMaps } from "./playback";
@@ -16,6 +17,7 @@ import { type BotLevel, type CodeLevel, type Dir, type ParsedLevel, parseLevel }
 import { type Program, countBlocks } from "@/lib/botopia/program";
 import { type Py2Program, py2Maps, runPy2All } from "@/lib/botopia/py2";
 import { type SimStep, levelMaps, runAll } from "@/lib/botopia/sim";
+import { predictMaps } from "@/lib/botopia/predict";
 import { type Reward, collectLostGear, completeLevel, islandsCleared, levelOpen } from "@/lib/botopia/save";
 import { getLevel, islandOf } from "@/lib/botopia/world";
 
@@ -41,6 +43,8 @@ function bonusGoal(level: BotLevel): string {
       return `Train in ${level.maxEpisodes} tries or fewer`;
     case "chat":
       return `Use ${level.maxWords} keywords or fewer`;
+    case "predict":
+      return "Predict right in 2 tries or fewer";
   }
 }
 
@@ -72,7 +76,7 @@ export default function LevelScreen({ n }: { n: number }) {
   const level = getLevel(n)!;
   const island = islandOf(n);
   const code = level.kind === "code" ? (level as CodeLevel) : null;
-  const maps = useMemo<ParsedLevel[]>(() => (code ? levelMaps(code) : [parseLevel(level)]), [code, level]);
+  const maps = useMemo<ParsedLevel[]>(() => (code ? levelMaps(code) : level.kind === "predict" ? predictMaps(level) : [parseLevel(level)]), [code, level]);
   const parsed = maps[0];
   const { save, update } = useBotopiaSave();
   usePlayClock(update);
@@ -184,7 +188,7 @@ export default function LevelScreen({ n }: { n: number }) {
       theme: level.theme,
       night: level.night,
       swarm: swarm ? maps.slice(1) : undefined,
-      noFlag: !code,
+      noFlag: !code && level.kind !== "predict",
       keepAvatar,
     });
   };
@@ -328,12 +332,16 @@ export default function LevelScreen({ n }: { n: number }) {
     if (end !== "flag") window.setTimeout(() => engRef.current?.resetNano(), 600);
   };
 
+  /** Predict levels: tries until the prediction was right (3 stars only for right first time) */
+  const predictTries = useRef(0);
+  /** Predict levels: "Improve my score" starts a fresh prediction */
+  const [predictRound, setPredictRound] = useState(0);
   const opinion = level.ai.answer === -1;
   const answer = (i: number) => {
     if (pick !== null || !won) return;
     setPick(i);
     sfx(opinion || i === level.ai.answer ? "correct" : "wrong");
-    setWon({ ...won, right: opinion || i === level.ai.answer });
+    setWon({ ...won, right: (opinion || i === level.ai.answer) && predictTries.current <= 1 });
   };
   const finish = () => {
     if (!won) return;
@@ -346,6 +354,7 @@ export default function LevelScreen({ n }: { n: number }) {
     setFlow(null);
     setWon(null);
     stop();
+    setPredictRound((r) => r + 1);
   };
 
   if (save && !levelOpen(save, n))
@@ -362,7 +371,7 @@ export default function LevelScreen({ n }: { n: number }) {
     );
 
   const rec = save?.levels[n];
-  const lab = level.kind !== "code";
+  const lab = level.kind !== "code" && level.kind !== "predict";
   const boss = level.idx === 5;
   const panelProps = { running, active, failPath: fail?.path ?? null, onRun: runCode, onStop: stop, onEdit, fast, setFast, myBlocks: save?.myBlocks };
 
@@ -442,6 +451,26 @@ export default function LevelScreen({ n }: { n: number }) {
         {level.kind === "train" && <TrainLab key={n} level={level} onWin={winLevel} say={say} />}
         {level.kind === "reward" && <RewardLab key={n} level={level} onWin={winLevel} say={say} playPath={playMaze} />}
         {level.kind === "chat" && <ChatLab key={n} level={level} onWin={winLevel} say={say} />}
+        {level.kind === "predict" && save && (
+          <PredictPanel
+            key={`${n}:${predictRound}`}
+            level={level}
+            engRef={engRef}
+            shownRef={shown}
+            showMap={showMap}
+            running={running}
+            setRunning={setRunning}
+            active={active}
+            setActive={setActive}
+            fast={fast}
+            setFast={setFast}
+            onWin={(tries) => {
+              // stars: right first time 3 (with the AI card), second time 2, later 1; score = 100 / tries %
+              predictTries.current = tries;
+              winLevel(tries <= 2, Math.round(100 / tries));
+            }}
+          />
+        )}
 
         {fail && (
           <div className="rounded-2xl border-2 border-[#e5383b] bg-[#fff0f0] p-3 text-sm font-bold text-[#8c1d1f]" role="status">
@@ -569,12 +598,14 @@ export default function LevelScreen({ n }: { n: number }) {
             </div>
           </div>
           <ul className="mt-3 space-y-1 font-bold text-[#1d2a36]">
-            <li>✓ {lab ? "Reached the lab goal" : "Nano reached the flag"}</li>
+            <li>✓ {level.kind === "predict" ? "Predicted what the program does" : lab ? "Reached the lab goal" : "Nano reached the flag"}</li>
             <li className={won.bonus ? "" : "text-[#8a97a4]"}>
               {won.bonus ? "✓" : "○"} {won.bonusText}
               {code && ` (you used ${won.score})`}
             </li>
-            <li className={won.right ? "" : "text-[#8a97a4]"}>{won.right ? "✓" : "○"} Answered the AI card</li>
+            <li className={won.right ? "" : "text-[#8a97a4]"}>
+              {won.right ? "✓" : "○"} {level.kind === "predict" ? "Right first time and answered the AI card" : "Answered the AI card"}
+            </li>
           </ul>
           {won.rewards.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-2">

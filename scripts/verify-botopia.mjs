@@ -61,6 +61,8 @@ import { SHOP, DEFAULT_LOOK, STYLE_LISTS, SKIN_TONES, cleanLook } from "../src/l
 import { cleanPlayer } from "../src/lib/together/protocol.ts";
 import { Blocky } from "../src/components/botopia/avatar.ts";
 import { TOPICS, TIERS, EXPERT, practiceLevel, checkPractice, adaptTier, blankPractice } from "../src/lib/botopia/practice.ts";
+import { checkPredict, describeTruth, predictTruth, predictRight } from "../src/lib/botopia/predict.ts";
+import { PREDICT_SAMPLES } from "./fixtures/predict-levels.ts";
 
 const only = Number(process.argv[2]) || 0;
 let problems = 0;
@@ -334,6 +336,7 @@ for (const isl of ISLANDS) {
       else if (lv.kind === "train") info = checkTrain(lv);
       else if (lv.kind === "reward") info = checkReward(lv);
       else if (lv.kind === "chat") info = checkChat(lv);
+      else if (lv.kind === "predict") info = checkPredictLevel(lv);
       else fail(lv, `unknown kind ${lv.kind}`);
     } catch (e) {
       fail(lv, `crashed: ${e.stack}`);
@@ -756,6 +759,64 @@ if (!only) {
     problems++;
     console.log(`  ✗ ${t.id}: island ${t.island} is not in World ${t.world}`);
   }
+}
+
+// ---------------------------------------------------------------- predict levels (PRIMM)
+// Predict levels (on islands, and the samples in scripts/fixtures/predict-levels.ts)
+//   - the program parses and is not empty; text views have a lang and a py2 reference that runs
+//   - the true answer is computed by the simulators: choices hold it exactly once, end_tile / facing
+//     / count answers are not trivial, output / table programs print, table rows fit the columns
+//   - tap_lines: the fixes make the program win (or print what the reference prints), the program
+//     fails without them, and every listed line is really needed
+//   - Little Bots levels only ask picture questions (end_tile, facing, choose outcomes)
+function checkPredictLevel(lv) {
+  [lv, ...(lv.tests ?? [])].forEach((m, i) => checkMap(lv, m, i ? `test ${i}` : "map", true));
+  for (const m of checkPredict(lv)) fail(lv, m);
+  return describeTruth(lv);
+}
+if (!only) {
+  console.log("\nPredict samples (verifier fixtures)");
+  const asks = new Set();
+  const views = new Set();
+  PREDICT_SAMPLES.forEach((s, i) => {
+    const lv = { ...s, n: 9000 + i, island: "predict", idx: i + 1 };
+    const before = problems;
+    const info = checkPredictLevel(lv);
+    asks.add(lv.ask);
+    views.add(lv.view);
+    // the true answer is accepted, and a different answer is not
+    const t = predictTruth(lv);
+    if (!predictRight(lv, t, t.value)) fail(lv, "the true answer is not accepted");
+    if (predictRight(lv, t, lv.ask === "count" ? String(Number(t.value) + 1) : `${t.value}x`)) fail(lv, "a wrong answer is accepted");
+    if (problems === before) console.log(`  ✓ ${lv.title} — ${info}`);
+  });
+  for (const a of ["end_tile", "facing", "count", "output", "choose", "table", "tap_lines"]) if (!asks.has(a)) fail({ n: 0, island: "predict", idx: 0, title: "samples" }, `no sample asks ${a}`);
+  for (const v of ["blocks", "typed", "py2", "text"]) if (!views.has(v)) fail({ n: 0, island: "predict", idx: 0, title: "samples" }, `no sample uses the ${v} view`);
+  // broken copies of the samples: each must be caught, so an author always gets an error
+  const byTitle = (t) => PREDICT_SAMPLES.find((s) => s.title === t);
+  const broken = [
+    ["no right tile", { ...byTitle("Where will Nano stop?"), choices: ["0,0", "1,0", "3,0"] }, "exactly once"],
+    ["two right choices", { ...byTitle("Splash or Flag?"), choices: ["fall", "fall", "win"] }, "same"],
+    ["unknown outcome", { ...byTitle("Splash or Flag?"), choices: ["fall", "splash"] }, "not an outcome"],
+    ["text without reference", { ...byTitle("Doubling Trace"), reference: undefined }, "reference"],
+    ["table columns", { ...byTitle("Doubling Trace"), table: { cols: ["i"], fill: [1] } }, "columns"],
+    ["facing without turns", { ...byTitle("Spin Spot"), program: "forward()" }, "never turns"],
+    ["little output", { ...byTitle("Big Totals"), little: true }, "Little Bots"],
+    ["does not parse", { ...byTitle("Big Totals"), program: "print(" }, "parse"],
+    ["empty program", { ...byTitle("Stair Count"), program: "  " }, "empty"],
+    ["not a real bug", { ...byTitle("Two Little Bugs"), bugLines: [1, 2, 4], fixes: ["count = 0 + 0", "for i in range(3):", "count = count + 1"] }, "not really a bug"],
+    ["no bug at all", { ...byTitle("One Wrong Turn"), program: "forward()\nforward()\nright()\nforward()\nforward()", fixes: ["left()"] }, "already works"],
+    ["fix doesn't fix", { ...byTitle("One Wrong Turn"), fixes: ["forward()"] }, "still doesn't"],
+  ];
+  const caughtBefore = problems;
+  for (const [what, lv, want] of broken) {
+    const got = checkPredict(lv);
+    if (!got.some((m) => m.includes(want))) {
+      problems++;
+      console.log(`  ✗ broken sample "${what}" was not caught (expected "${want}", got ${JSON.stringify(got)})`);
+    }
+  }
+  if (problems === caughtBefore) console.log(`  ✓ ${broken.length} broken samples are caught`);
 }
 
 console.log(

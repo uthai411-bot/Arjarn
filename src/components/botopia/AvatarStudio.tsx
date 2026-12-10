@@ -58,7 +58,7 @@ function lockText(item: ShopItem, lock: string, team: number): string {
   if (item.team) return `Team gear: your family needs ${lock.replace("Team ", "")} stars together (now ★${team}).`;
   if (item.badge) {
     const b = BADGES.find((x) => x.id === item.badge);
-    return `Trophy gear: earn the ${b?.name} badge (${b?.how?.toLowerCase()}) to unlock it. Bits can't buy it!`;
+    return `Trophy gear: earn the ${b?.name} badge to unlock it. How: ${b?.how}. Bits can't buy it!`;
   }
   return `Skill gear: reach ${lock} to earn it. Bits can't buy it!`;
 }
@@ -76,7 +76,12 @@ export default function AvatarStudio({ save, update, onReward, onClose }: { save
   const previewKey = JSON.stringify(preview);
   useEffect(() => {
     if (!hostRef.current) return;
-    const st = new AvatarStage(hostRef.current, JSON.parse(previewKey) as Look, islandsCleared(save));
+    let st: AvatarStage;
+    try {
+      st = new AvatarStage(hostRef.current, JSON.parse(previewKey) as Look, islandsCleared(save));
+    } catch {
+      return; // no WebGL left (an iPad allows only a few): the cards still work without the preview
+    }
     stageRef.current = st;
     return () => {
       st.dispose();

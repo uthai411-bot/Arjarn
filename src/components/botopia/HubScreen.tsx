@@ -13,7 +13,8 @@ import { ChipCard } from "./Chips";
 import { FamilyIsland, SkillMap } from "./FamilyPanels";
 import AvatarStudio from "./AvatarStudio";
 import { ChatBox, InviteBanner, TeamPanel } from "./TogetherPanels";
-import { onChat, onSay, resumeRoom, sendLevel, sendPose, useTogether } from "@/lib/together/client";
+import { onChat, onSay, resumeRoom, sendLevel, sendLook, sendPose, useTogether } from "@/lib/together/client";
+import { cleanLook } from "@/lib/botopia/looks";
 import { sayText } from "@/lib/together/protocol";
 import {
   BADGES,
@@ -181,6 +182,14 @@ export default function HubScreen() {
     if (look) engRef.current?.setLook(look);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lookKey]);
+
+  // play together: once the Avatar Studio closes, the room gets the new clothes (not every try-on)
+  const roomLook = JSON.stringify(room?.players.find((p) => p.id === live.me)?.look ?? null);
+  useEffect(() => {
+    if (!look || roomLook === "null" || panel === "workshop") return;
+    if (JSON.stringify(cleanLook(look)) !== JSON.stringify(cleanLook(JSON.parse(roomLook)))) sendLook(look);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lookKey, roomLook, panel]);
 
   useEffect(() => {
     if (!engRef.current) return;

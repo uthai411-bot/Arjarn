@@ -155,7 +155,10 @@ function parseSave(raw: string | null): BotopiaSave {
   if (s.minutesToday.date !== today()) s.minutesToday = { date: today(), ms: 0 };
   // older saves have no style fields yet: fill in defaults (and drop anything unknown)
   s.look = cleanLook(s.look);
-  if (s.outfits) s.outfits = Array.from({ length: OUTFIT_SLOTS }, (_, i) => (s.outfits?.[i] ? cleanLook(s.outfits[i]) : null));
+  if (s.outfits) {
+    const o: unknown[] = Array.isArray(s.outfits) ? s.outfits : [];
+    s.outfits = Array.from({ length: OUTFIT_SLOTS }, (_, i) => (o[i] && typeof o[i] === "object" ? cleanLook(o[i]) : null));
+  }
   // keep two weeks of daily logs
   const oldest = dayKey(13);
   for (const d of Object.keys(s.log)) if (d < oldest) delete s.log[d];

@@ -94,6 +94,8 @@ interface Kit {
   pants: THREE.Material;
   hair: THREE.Material;
   shoes: THREE.Material;
+  /** glows in the eye colour (robot armor's chest light) */
+  glow: THREE.Material;
   /** a hat that covers the top of the head: tall hair stays underneath */
   covered: boolean;
   fx: Fx;
@@ -183,7 +185,7 @@ const TOPS: Record<Top, (k: Kit) => void> = {
     torso(k, k.shirt);
     sleeves(k, k.shirt, true);
     part(k.body, 0.64, 0.36, 0.36, metal, 0, 1.14, 0);
-    part(k.body, 0.14, 0.14, 0.03, paint(k.l.eyes, k.l.eyes), 0, 1.14, 0.19);
+    part(k.body, 0.14, 0.14, 0.03, k.glow, 0, 1.14, 0.19);
     for (const y of [0.9, 0.82]) part(k.body, 0.5, 0.05, 0.34, metal, 0, y, 0);
     part(k.body, 0.6, 0.06, 0.34, steel, 0, 0.75, 0);
     for (const a of k.arms) {
@@ -458,6 +460,7 @@ export class Blocky {
   private pants = lamb(DEFAULT_LOOK.pants);
   private hair = lamb(DEFAULT_LOOK.hair);
   private shoes = lamb(DEFAULT_LOOK.shoes);
+  private glow = lamb(DEFAULT_LOOK.eyes, DEFAULT_LOOK.eyes);
   private fx: Fx = { wings: [], cape: null, flames: [], balloon: null };
   private phase = 0;
   private t = 0;
@@ -480,6 +483,8 @@ export class Blocky {
     this.pants.color.set(l.pants);
     this.hair.color.set(l.hair);
     this.shoes.color.set(l.shoes);
+    this.glow.color.set(l.eyes);
+    this.glow.emissive.set(l.eyes);
     for (const g of [this.body, this.legL, this.legR, this.armL, this.armR, this.head])
       for (const c of [...g.children]) if (c.userData.part) g.remove(c);
     this.fx = { wings: [], cape: null, flames: [], balloon: null };
@@ -496,6 +501,7 @@ export class Blocky {
       pants: this.pants,
       hair: this.hair,
       shoes: this.shoes,
+      glow: this.glow,
       covered: COVERING.has(l.hat),
       fx: this.fx,
     };
@@ -536,7 +542,7 @@ export class Blocky {
   }
   /** Frees this avatar's own colours (shared shapes and paints stay for other avatars). */
   dispose() {
-    for (const m of [this.skin, this.shirt, this.shirt2, this.pants, this.hair, this.shoes]) m.dispose();
+    for (const m of [this.skin, this.shirt, this.shirt2, this.pants, this.hair, this.shoes, this.glow]) m.dispose();
   }
 }
 

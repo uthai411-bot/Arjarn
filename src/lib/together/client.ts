@@ -234,6 +234,11 @@ export function sendPose(pose: Pose) {
   const c = ctx();
   if (c) void post({ op: "pose", ...c, pose });
 }
+/** New clothes from the Avatar Studio: everyone in the room sees them. */
+export function sendLook(look: Player["look"]) {
+  const c = ctx();
+  if (c) void post({ op: "look", ...c, look });
+}
 export function sendSay(say: number) {
   const c = ctx();
   if (c) void post({ op: "say", ...c, say });

@@ -92,6 +92,7 @@ export type ClientOp =
   | { op: "join"; code: string; player: Player }
   | { op: "leave"; code: string; id: string }
   | { op: "pose"; code: string; id: string; pose: Pose }
+  | { op: "look"; code: string; id: string; look: Look }
   | { op: "say"; code: string; id: string; say: number }
   | { op: "chat"; code: string; id: string; text: string }
   | { op: "level"; code: string; id: string; level: number | null }

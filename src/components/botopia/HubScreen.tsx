@@ -1,0 +1,422 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { BotopiaEngine } from "./engine";
+import { BreakReminder, Hud, Modal, RewardToasts, StarRow, TouchControls, useBotopiaSave, usePlayClock } from "./ui";
+import { ISLAND1 } from "@/lib/botopia/levels";
+import {
+  BADGES,
+  QUEST_REWARD,
+  SHOP,
+  SKIN_TONES,
+  type Reward,
+  type ShopKind,
+  buyItem,
+  finishSkyRun,
+  isOwned,
+  islandStars,
+  levelOpen,
+  nextGoal,
+  rankOf,
+  todaysQuest,
+} from "@/lib/botopia/save";
+
+const TEASERS = [
+  null,
+  { name: "Loop Mines", grade: "G4", idea: "Loops and patterns. Is automation the same as AI?" },
+  { name: "Sensor Forest", grade: "G4–5", idea: "If / else with light, colour and distance sensors. How machines perceive." },
+  { name: "Data Farm", grade: "G5", idea: "Collect and sort data. How a computer sees a fruit as numbers." },
+  { name: "Nano's Training Hall", grade: "G5", idea: "Train Nano's AI brain with examples, then test it." },
+  { name: "Reward Maze", grade: "G6", idea: "Functions and debugging. Teach Nano with rewards." },
+  { name: "Chatty Harbor", grade: "G6", idea: "Messages and networks. How AI turns words into actions." },
+  { name: "Smart City", grade: "G6", idea: "Python-style code, robot fleets, and fair, safe AI." },
+];
+
+const STATION_TEXT: Record<string, string> = {
+  "portal-1": "Enter Sprout Isle",
+  workshop: "Open the Workshop",
+  trophies: "View trophies",
+  daily: "Daily quest",
+};
+
+type Panel = null | "map" | "workshop" | "trophies" | "daily" | "help" | { locked: number };
+
+export default function HubScreen() {
+  const router = useRouter();
+  const { save, update } = useBotopiaSave();
+  usePlayClock(update);
+  const hostRef = useRef<HTMLDivElement>(null);
+  const engRef = useRef<BotopiaEngine | null>(null);
+  const [near, setNear] = useState<string | null>(null);
+  const [panel, setPanel] = useState<Panel>(null);
+  const [rewards, setRewards] = useState<Reward[]>([]);
+  const [sky, setSky] = useState<{ msg: string; t: number | null }>({ msg: "", t: null });
+  const loaded = save !== null;
+  const firstVisit = loaded && save.xp === 0 && Object.keys(save.levels).length === 0;
+
+  const skyRef = useRef<(ev: string, sec?: number) => void>(() => {});
+  useEffect(() => {
+    skyRef.current = (ev, sec) => {
+      if (ev === "armed") setSky({ msg: "Sky Run! Jump onto the first platform to start the timer.", t: null });
+      else if (ev === "start") setSky({ msg: "", t: 0 });
+      else if (ev === "checkpoint") setSky((s) => ({ ...s, msg: "Checkpoint! If you fall, you'll come back here." }));
+      else if (ev === "fail") setSky({ msg: "You fell! Go back to the green pad to try again.", t: null });
+      else if (ev === "finish" && sec !== undefined) {
+        setSky({ msg: `Finished in ${sec.toFixed(1)} s!`, t: null });
+        const r = update((s) => finishSkyRun(s, sec));
+        if (r) setRewards((x) => [...x, ...r]);
+      }
+    };
+  });
+
+  useEffect(() => {
+    if (!loaded || !hostRef.current) return;
+    const low = (navigator.hardwareConcurrency ?? 8) <= 4;
+    const e = new BotopiaEngine(hostRef.current, { onNear: setNear, onSky: (ev, sec) => skyRef.current(ev, sec) }, low);
+    if (save) e.loadHub(save.look);
+    engRef.current = e;
+    if (process.env.NODE_ENV !== "production") (window as unknown as { __botopia?: BotopiaEngine }).__botopia = e;
+    return () => {
+      e.dispose();
+      engRef.current = null;
+    };
+    // the engine is created once the save has loaded; later look changes only recolour (below)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loaded]);
+
+  const look = save?.look;
+  const lookKey = JSON.stringify(look);
+  useEffect(() => {
+    if (look) engRef.current?.setLook(look);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lookKey]);
+
+  useEffect(() => {
+    if (engRef.current) engRef.current.paused = panel !== null;
+  }, [panel]);
+
+  useEffect(() => {
+    if (sky.t === null) return;
+    const id = window.setInterval(() => setSky((s) => ({ ...s, t: engRef.current?.skyElapsed() ?? null })), 100);
+    return () => window.clearInterval(id);
+  }, [sky.t === null]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const open = (id: string | null) => {
+    if (!id) return;
+    if (id === "portal-1") setPanel("map");
+    else if (id.startsWith("portal-")) setPanel({ locked: Number(id.slice(7)) });
+    else setPanel(id as Panel);
+  };
+  useEffect(() => {
+    const f = (e: KeyboardEvent) => {
+      if ((e.key === "e" || e.key === "E" || e.key === "Enter") && panel === null && near) open(near);
+    };
+    window.addEventListener("keydown", f);
+    return () => window.removeEventListener("keydown", f);
+  });
+
+  return (
+    <div className="fixed inset-0 overflow-hidden bg-[#8fd3ff] select-none" lang="en">
+      <div ref={hostRef} className="absolute inset-0" />
+      {!loaded && <div className="absolute inset-0 flex items-center justify-center text-2xl font-extrabold text-white">Loading Botopia…</div>}
+      {save && (
+        <>
+          <Hud save={save}>
+            <div className="pointer-events-auto order-last flex w-full justify-center sm:order-none sm:w-auto">
+              <div className="rounded-2xl bg-[#1d2a36]/80 px-4 py-2 text-sm font-extrabold text-white shadow-lg">{nextGoal(save)}</div>
+            </div>
+          </Hud>
+          <div className="absolute bottom-3 left-3 z-20 flex gap-2 pointer-coarse:bottom-44 pointer-coarse:flex-col pointer-coarse:items-start">
+            <Link href="/journey" className="rounded-2xl bg-white/92 px-4 py-3 text-sm font-extrabold text-[#1d2a36] shadow-lg">
+              ← AJARN
+            </Link>
+            <button type="button" onClick={() => setPanel("help")} className="rounded-2xl bg-white/92 px-4 py-3 text-sm font-extrabold text-[#1d2a36] shadow-lg">
+              How to play
+            </button>
+          </div>
+          {sky.t !== null && (
+            <div className="absolute left-1/2 top-24 z-30 -translate-x-1/2 rounded-2xl bg-[#7c4dff] px-5 py-2 text-3xl font-extrabold tabular-nums text-white shadow-xl">
+              {sky.t.toFixed(1)} s
+            </div>
+          )}
+          {sky.msg && panel === null && (
+            <div className="absolute inset-x-0 top-40 z-30 flex justify-center px-3">
+              <div className="rounded-2xl bg-white/95 px-4 py-2 text-center font-extrabold text-[#1d2a36] shadow-lg">
+                {sky.msg}
+                {save.skyBest !== null && <span className="ml-2 text-[#7c4dff]">Best: {save.skyBest} s</span>}
+              </div>
+            </div>
+          )}
+          {near && panel === null && (
+            <div className="absolute inset-x-0 bottom-36 z-30 flex justify-center sm:bottom-24">
+              <button
+                type="button"
+                onClick={() => open(near)}
+                className="botopia-pop rounded-2xl bg-[#ff8a1f] px-6 py-4 text-xl font-extrabold text-white shadow-2xl ring-4 ring-white active:scale-95"
+              >
+                {STATION_TEXT[near] ?? `Island ${near.slice(7)}: ${TEASERS[Number(near.slice(7)) - 1]?.name}`}
+                <span className="ml-2 hidden rounded-lg bg-white/25 px-2 py-0.5 text-sm sm:inline">E</span>
+              </button>
+            </div>
+          )}
+          <TouchControls
+            onMove={(x, y) => {
+              if (engRef.current) Object.assign(engRef.current.input, { x, y });
+            }}
+            onJump={(d) => {
+              if (engRef.current) engRef.current.input.jump = d;
+            }}
+          />
+          <RewardToasts rewards={rewards} />
+          <BreakReminder save={save} />
+
+          {firstVisit && panel === null && !near && (
+            <div className="absolute inset-x-0 bottom-20 z-20 flex justify-center px-3 pointer-coarse:bottom-auto pointer-coarse:top-40">
+              <div className="max-w-xs rounded-2xl bg-white/95 px-3 py-2 text-center text-sm font-bold text-[#1d2a36] shadow-xl">
+                Welcome to Botopia! Walk to the <span className="text-[#2cc767]">glowing green portal</span> to start your first mission.
+                <div className="mt-1 text-xs text-[#6b7a88]">Move: WASD / arrows or the joystick · Jump: Space · Look around: drag</div>
+              </div>
+            </div>
+          )}
+
+          {panel === "map" && (
+            <Modal label="Sprout Isle levels" onClose={() => setPanel(null)} wide>
+              <h2 className="text-2xl font-extrabold text-[#1d2a36]">Island 1 · Sprout Isle</h2>
+              <p className="text-sm font-bold text-[#6b7a88]">How robots work · sequences, turns, jumps and debugging</p>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                {ISLAND1.map((l) => {
+                  const rec = save.levels[l.n];
+                  const ok = levelOpen(save, l.n);
+                  return (
+                    <button
+                      key={l.n}
+                      type="button"
+                      disabled={!ok}
+                      onClick={() => router.push(`/botopia/level/${l.n}`)}
+                      className={`flex items-center gap-3 rounded-2xl border-2 p-3 text-left transition ${
+                        ok ? "border-[#e3e9ef] bg-white hover:-translate-y-0.5 hover:border-[#ff8a1f]" : "border-dashed border-[#d5dde5] bg-[#f4f6f8] opacity-70"
+                      }`}
+                    >
+                      <span
+                        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-xl font-extrabold text-white ${l.tag === "Boss" ? "bg-[#e5383b]" : "bg-[#43c463]"}`}
+                      >
+                        {ok ? l.n : "🔒"}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-xs font-extrabold uppercase text-[#6b7a88]">{l.tag}</span>
+                        <span className="block font-extrabold text-[#1d2a36]">{l.title}</span>
+                        <span className="flex items-center gap-2 text-xs font-bold text-[#6b7a88]">
+                          <StarRow n={rec?.stars ?? 0} size={16} />
+                          {rec?.lostGear && <span className="text-[#d4a017]">⚙ Lost Gear</span>}
+                          {rec?.bestBlocks != null && <span>Best {rec.bestBlocks} blocks · par {l.par}</span>}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="mt-4 text-sm font-bold text-[#6b7a88]">
+                Stars: reach the flag · use no more blocks than par · answer Nano&apos;s AI card. Each level also hides a golden Lost Gear!
+              </p>
+            </Modal>
+          )}
+
+          {typeof panel === "object" && panel !== null && "locked" in panel && (
+            <Modal label="Locked island" onClose={() => setPanel(null)}>
+              <h2 className="text-2xl font-extrabold text-[#1d2a36]">
+                Island {panel.locked} · {TEASERS[panel.locked - 1]?.name}
+              </h2>
+              <p className="mt-1 text-sm font-extrabold text-[#7c4dff]">{TEASERS[panel.locked - 1]?.grade} · coming in the next update</p>
+              <p className="mt-3 text-[#1d2a36]">{TEASERS[panel.locked - 1]?.idea}</p>
+              <p className="mt-3 text-sm font-bold text-[#6b7a88]">
+                Get ready: finish Sprout Isle ({islandStars(save)}/15 stars) and find its Lost Gears.
+              </p>
+            </Modal>
+          )}
+
+          {panel === "workshop" && <Workshop save={save} update={update} onReward={(r) => setRewards((x) => [...x, ...r])} onClose={() => setPanel(null)} />}
+
+          {panel === "trophies" && (
+            <Modal label="Trophies" onClose={() => setPanel(null)} wide>
+              <Trophies save={save} />
+            </Modal>
+          )}
+
+          {panel === "daily" && (
+            <Modal label="Daily quest" onClose={() => setPanel(null)}>
+              <h2 className="text-2xl font-extrabold text-[#1d2a36]">Today&apos;s quest</h2>
+              <div className={`mt-3 rounded-2xl p-4 ${save.daily.done ? "bg-[#e7f7ea]" : "bg-[#fff6e5]"}`}>
+                <div className="text-lg font-extrabold text-[#1d2a36]">{todaysQuest().text}</div>
+                <div className="mt-1 text-sm font-bold text-[#6b7a88]">
+                  Reward: +{QUEST_REWARD.xp} XP and +{QUEST_REWARD.bits} Bits
+                </div>
+                <div className="mt-2 font-extrabold">{save.daily.done ? <span className="text-[#43a047]">Done! Come back tomorrow for a new one.</span> : <span className="text-[#ff8a1f]">Not done yet</span>}</div>
+              </div>
+              <p className="mt-3 text-sm font-bold text-[#6b7a88]">Missed a day? No problem. Quests are a bonus and nothing is lost.</p>
+            </Modal>
+          )}
+
+          {panel === "help" && (
+            <Modal label="How to play" onClose={() => setPanel(null)}>
+              <h2 className="text-2xl font-extrabold text-[#1d2a36]">How to play</h2>
+              <ul className="mt-3 space-y-2 font-bold text-[#1d2a36]">
+                <li>Walk: WASD or arrow keys (or the joystick on a tablet)</li>
+                <li>Jump: Space (or the Jump button)</li>
+                <li>Look around: drag the screen. Zoom: mouse wheel</li>
+                <li>Use things: walk up to them and press E or tap the orange button</li>
+                <li>In a level: build Nano&apos;s program with blocks, then press Run</li>
+                <li>Tap glowing ore to mine it, and tap glowing spots to build</li>
+              </ul>
+            </Modal>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+const TABS: Array<{ kind: ShopKind | "skin"; label: string }> = [
+  { kind: "hat", label: "Hats" },
+  { kind: "shirt", label: "Shirts" },
+  { kind: "pants", label: "Pants" },
+  { kind: "hair", label: "Hair" },
+  { kind: "skin", label: "Skin" },
+  { kind: "nano", label: "Nano paint" },
+  { kind: "eyes", label: "Nano eyes" },
+];
+
+function Workshop({
+  save,
+  update,
+  onReward,
+  onClose,
+}: {
+  save: NonNullable<ReturnType<typeof useBotopiaSave>["save"]>;
+  update: ReturnType<typeof useBotopiaSave>["update"];
+  onReward: (r: Reward[]) => void;
+  onClose: () => void;
+}) {
+  const [tab, setTab] = useState<ShopKind | "skin">("hat");
+  const [msg, setMsg] = useState("");
+  return (
+    <Modal label="Workshop" onClose={onClose} wide>
+      <div className="flex flex-wrap items-center justify-between gap-2 pr-12">
+        <h2 className="text-2xl font-extrabold text-[#1d2a36]">Workshop</h2>
+        <span className="rounded-xl bg-[#e3faf4] px-3 py-1 font-extrabold text-[#12866c]">◆ {save.bits} Bits</span>
+      </div>
+      <p className="text-sm font-bold text-[#6b7a88]">Earn Bits by playing. Everything here is bought with Bits only, never real money.</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {TABS.map((t) => (
+          <button
+            key={t.kind}
+            type="button"
+            onClick={() => setTab(t.kind)}
+            className={`min-h-11 rounded-xl px-3 py-2 text-sm font-extrabold ${tab === t.kind ? "bg-[#1d2a36] text-white" : "bg-[#eef2f6] text-[#1d2a36]"}`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {tab === "skin"
+          ? SKIN_TONES.map((c) => (
+              <button
+                key={c}
+                type="button"
+                aria-label={`Skin tone ${c}`}
+                onClick={() => update((s) => (s.look.skin = c))}
+                className={`flex h-16 items-center justify-center rounded-2xl border-4 ${save.look.skin === c ? "border-[#ff8a1f]" : "border-transparent"}`}
+                style={{ background: c }}
+              />
+            ))
+          : SHOP.filter((i) => i.kind === tab).map((item) => {
+              const owned = isOwned(save, item);
+              const kind = item.kind as keyof typeof save.look;
+              const worn = save.look[kind] === item.value;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    if (!owned) {
+                      const r = update((s) => buyItem(s, item));
+                      if (r === null) return setMsg(`You need ${item.price - save.bits} more Bits. Play levels to earn them!`);
+                      if (r) onReward(r);
+                      setMsg(`You bought the ${item.name}!`);
+                    }
+                    update((s) => (s.look[kind] = item.value));
+                  }}
+                  className={`flex flex-col items-center gap-1 rounded-2xl border-4 p-2 text-center ${worn ? "border-[#ff8a1f] bg-[#fff6e5]" : "border-[#eef2f6] bg-white"}`}
+                >
+                  {item.kind === "hat" ? (
+                    <span className="flex h-10 items-center text-sm font-extrabold text-[#1d2a36]">{item.name}</span>
+                  ) : (
+                    <span className="h-10 w-10 rounded-xl border-2 border-black/10" style={{ background: item.value }} />
+                  )}
+                  {item.kind !== "hat" && <span className="text-xs font-bold text-[#1d2a36]">{item.name}</span>}
+                  <span className={`text-xs font-extrabold ${owned ? "text-[#43a047]" : "text-[#12866c]"}`}>
+                    {worn ? "Wearing" : owned ? "Owned" : `◆ ${item.price}`}
+                  </span>
+                </button>
+              );
+            })}
+      </div>
+      {msg && <p className="mt-3 font-extrabold text-[#7c4dff]">{msg}</p>}
+      <p className="mt-2 text-xs font-bold text-[#6b7a88]">Close the Workshop to see your new look in the world.</p>
+    </Modal>
+  );
+}
+
+function Trophies({ save }: { save: NonNullable<ReturnType<typeof useBotopiaSave>["save"]> }) {
+  const r = rankOf(save.xp);
+  const lost = ISLAND1.filter((l) => save.levels[l.n]?.lostGear).length;
+  return (
+    <>
+      <h2 className="text-2xl font-extrabold text-[#1d2a36]">Trophies</h2>
+      <div className="mt-3 rounded-2xl bg-gradient-to-r from-[#7c4dff] to-[#b36bff] p-4 text-white">
+        <div className="text-sm font-extrabold opacity-90">Rank {r.level}</div>
+        <div className="text-2xl font-extrabold">{r.title}</div>
+        <div className="mt-2 h-3 overflow-hidden rounded-full bg-white/30">
+          <div className="h-full rounded-full bg-white" style={{ width: `${Math.round(r.pct * 100)}%` }} />
+        </div>
+        <div className="mt-1 text-sm font-bold">{r.next ? `${r.next.xp - save.xp} XP to ${r.next.title}` : "Highest rank!"}</div>
+      </div>
+      <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+        {[
+          ["Stars", `${islandStars(save)}/15`],
+          ["Lost Gears", `${lost + (save.skyGear ? 1 : 0)}/6`],
+          ["Sky Run best", save.skyBest !== null ? `${save.skyBest} s` : "—"],
+        ].map(([k, v]) => (
+          <div key={k} className="rounded-2xl bg-[#eef2f6] p-3">
+            <div className="text-xl font-extrabold text-[#1d2a36]">{v}</div>
+            <div className="text-xs font-bold text-[#6b7a88]">{k}</div>
+          </div>
+        ))}
+      </div>
+      <h3 className="mt-4 font-extrabold text-[#1d2a36]">
+        Badges {save.badges.length}/{BADGES.length}
+      </h3>
+      <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+        {BADGES.map((b) => {
+          const got = save.badges.includes(b.id);
+          return (
+            <div key={b.id} className={`flex items-center gap-2 rounded-2xl p-2 ${got ? "bg-white shadow" : "bg-[#f4f6f8]"}`}>
+              <span
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-lg font-extrabold text-white"
+                style={{ background: got ? b.color : "#c9d3dc" }}
+              >
+                {got ? "✓" : "?"}
+              </span>
+              <span className="min-w-0">
+                <span className={`block text-sm font-extrabold ${got ? "text-[#1d2a36]" : "text-[#8a97a4]"}`}>{b.name}</span>
+                <span className="block text-xs font-bold text-[#6b7a88]">{b.how}</span>
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </>
+  );
+}

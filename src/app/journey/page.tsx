@@ -118,6 +118,27 @@ export default function JourneyPage() {
           </Link>
         )}
 
+        {/* Botopia: 3D robot-coding game (EP, English) for Grade 4–6. */}
+        {profile.age >= 9 && profile.age <= 12 && (
+          <Link
+            href="/botopia"
+            className="-mt-4 mb-8 flex w-full items-center gap-4 rounded-3xl bg-gradient-to-r from-[#7ed957] to-[#38b6ff] p-4 text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+          >
+            <span className="text-4xl" aria-hidden>
+              🤖
+            </span>
+            <span className="flex-1">
+              <span className="block font-extrabold">Botopia · Robot Builders (EP)</span>
+              <span className="block text-sm text-white/90">
+                {lang === "th" ? "เกม 3D เขียนโปรแกรมสั่งหุ่นยนต์ · เรียนรู้ AI ระหว่างเล่น" : "3D game: code robots, learn about AI as you play"}
+              </span>
+            </span>
+            <span className="text-xl" aria-hidden>
+              ▶
+            </span>
+          </Link>
+        )}
+
         <div className="flex w-full flex-col gap-8">
           {segments.map((segment) => (
             <section key={segment.tierKey} className="flex w-full flex-col gap-4">

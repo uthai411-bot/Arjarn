@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Botopia Game Design</title>
+<meta name="claude:search" content="Game design proposal for Botopia, a voxel block-building adventure for upper primary pupils (grades 4–6) that teaches robotics and AI. It shows an illustrated isometric map of eight islands that rise as difficulty grows, a world-by-world curriculum table, a gameplay screen mock-up with block coding, and a small interactive AI training lab where you add examples and watch a nearest-neighbour classifier change. Written in Thai.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=Anuphan:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion for children, presented to an adult decision-maker: bright but ordered
+   IDEA a game's own world-map poster: islands that rise higher as the challenge grows
+   PICTURE an isometric voxel archipelago of 8 numbered islands on open sea, joined by a dashed route
+   COLOUR sea blue field, grass green, robot orange accent, AI cyan for every AI moment
+   TYPE Mitr (rounded Thai display) + Anuphan (text)
+   LAYOUT title over the full-bleed map, figures strip; then sections each full width; phone stacks, map scrolls sideways */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1720);--ink:light-dark(#13222e,#e6f0f6);--mute:light-dark(#4b5f6e,#9fb4c3);--line:light-dark(#d9e4eb,#243645);--panel:light-dark(#f1f7fa,#132431);--sea:#2f95d6;--grass:light-dark(#2f9a2a,#6fd25a);--acc:#ff8a1f;--ai:light-dark(#0a8fa3,#3fd3e6)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Anuphan,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Mitr,Anuphan,sans-serif;font-weight:500;line-height:1.2;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:10px}
+h3{font-size:19px;margin-bottom:6px}
+p{margin:0 0 10px;max-width:70ch}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.hero{background:linear-gradient(#5ec2f0,#3aa3e0 60%,#2f95d6);color:#fff;padding-bottom:0}
+.hero p{font-size:18px;color:#f2fbff}
+.status{display:inline-block;background:#0d4f7a;color:#fff;border-radius:999px;padding:4px 12px;font-size:14px;margin-bottom:14px}
+.mapwrap{overflow-x:auto;margin:10px calc(-1*max(5vw,16px)) 0}
+#map{display:block;width:100%;min-width:760px;height:auto}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.figs div{padding:16px 18px;border-right:1px solid var(--line)}
+.figs b{display:block;font:500 clamp(28px,3.4vw,40px)/1.1 Mitr,sans-serif;color:var(--ink)}
+.figs span{color:var(--mute);font-size:14px}
+nav.scroll{display:flex;gap:8px;overflow-x:auto;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:15px}
+nav.scroll a:hover,nav.scroll a:focus-visible{border-color:var(--acc);outline:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.lead{font-size:18px;color:var(--mute);max-width:62ch;margin-bottom:22px}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card ul{margin:6px 0 0;padding-left:20px}
+.card li{margin-bottom:4px}
+.card.own{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 9%,var(--panel))}
+.note{font-size:14px;color:var(--mute);margin-top:14px}
+.loop{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.st{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.st svg{width:38px;height:38px;display:block;margin-bottom:6px}
+.st b{display:block;font-family:Mitr,sans-serif;font-weight:500}
+.st span{font-size:14px;color:var(--mute)}
+.st.ai{border-color:var(--ai)}
+.stars{margin-top:16px;padding:14px 18px;border-radius:12px;background:color-mix(in srgb,#ffc928 18%,var(--bg));border:1px solid color-mix(in srgb,#ffc928 60%,var(--line))}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{font:500 14px Mitr,sans-serif;text-align:left;color:var(--mute);border-bottom:2px solid var(--ink);padding:8px 10px;vertical-align:bottom}
+td{border-bottom:1px solid var(--line);padding:10px;vertical-align:top}
+td:first-child{font-family:Mitr,sans-serif;font-weight:500;white-space:nowrap}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:8px;vertical-align:-2px}
+.aitag{color:var(--ai);font-weight:600}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+.stair{display:flex;align-items:flex-end;gap:8px;height:150px;margin:10px 0 8px}
+.stair i{flex:1;border-radius:8px 8px 0 0;display:block}
+.stairl{display:flex;gap:8px}
+.stairl div{flex:1;font-size:14px;color:var(--mute)}
+.stairl b{display:block;color:var(--ink);font-family:Mitr,sans-serif;font-weight:500;font-size:15px}
+.grades{display:grid;gap:10px}
+.grades div{border-left:6px solid var(--g);padding:6px 0 6px 14px}
+.grades b{font-family:Mitr,sans-serif;font-weight:500}
+.game{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);background:#0f2230;color:#eaf4fb;border-radius:18px;overflow:hidden;border:1px solid #23394a}
+.view{position:relative;background:linear-gradient(#7fd0f5,#bfe9fb)}
+.view svg{display:block;width:100%;height:auto;aspect-ratio:520/380}
+.chip{position:absolute;max-width:56%;background:rgba(10,30,45,.82);color:#fff;border-radius:10px;padding:6px 10px;font-size:14px}
+.bubble{position:absolute;left:10px;bottom:10px;background:#fff;color:#13222e;border:2px solid #3fd3e6;border-radius:12px;padding:8px 10px;font-size:13px;width:min(250px,62%);line-height:1.4}
+.bubble b{color:#0a8fa3}
+.code{padding:16px;border-left:1px solid #23394a;font-size:14px}
+.code h3{font-size:16px;color:#cfe3f1}
+.blk{border-radius:8px;padding:7px 10px;margin:4px 0;color:#fff;font-weight:500}
+.ev{background:#f5b80f;color:#2b2100}
+.lp{background:#ef7d14}
+.cn{background:#0e9fb8}
+.mv{background:#3d6fe0}
+.ind{margin-left:18px}
+.meter{margin-top:12px;color:#9fc0d6}
+.hot{grid-column:1/-1;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:10px;background:#0a1923;border-top:1px solid #23394a}
+.hot div{width:62px;text-align:center;font-size:12px;color:#b8cfdf;border:2px solid #2a4254;border-radius:10px;padding:4px 2px}
+.hot div.on{border-color:#ffc928;color:#fff}
+.hot svg{width:34px;height:34px;display:block;margin:0 auto}
+.lab{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;margin-top:28px;align-items:start}
+.fig{position:relative;min-height:340px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+svg text{paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.big{font:500 clamp(40px,6vw,64px)/1 Mitr,sans-serif;color:var(--ai)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+button{font:500 16px Anuphan,sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.msg{padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--ai) 12%,var(--bg));border:1px solid var(--ai);margin-top:10px}
+.mom{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.mom .card b{color:var(--ai);font-family:Mitr,sans-serif;font-weight:500;display:block;margin-bottom:4px}
+.phase{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.phase div{border-top:6px solid var(--line);padding-top:10px;font-size:15px}
+.phase div.now{border-color:var(--acc)}
+.phase b{display:block;font-family:Mitr,sans-serif;font-weight:500}
+.dec{counter-reset:d;display:grid;gap:12px}
+.dec .card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.rec{color:var(--grass);font-weight:600}
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:900px){.cols3,.two,.lab{grid-template-columns:minmax(0,1fr)}.phase{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}
+@media(max-width:700px){.game{grid-template-columns:minmax(0,1fr)}.code{border-left:0;border-top:1px solid #23394a}.dec .card{grid-template-columns:minmax(0,1fr);gap:6px}.bubble{font-size:12px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-family:Anuphan,sans-serif;font-weight:400}.stairl div{font-size:12px}}
+@media(prefers-reduced-motion:no-preference){.pulse{animation:p 2.4s ease-in-out infinite}@keyframes p{50%{opacity:.35}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band hero">
+ <div class="in">
+  <span class="status">ร่างออกแบบ v0.1 · ขออนุมัติก่อนเริ่มสร้าง</span>
+  <h1>Botopia เกาะนักสร้างหุ่นยนต์</h1>
+  <p>เกมโลกบล็อกสำหรับเด็ก ป.4–ป.6 เด็กจะขุด เก็บวัตถุดิบ ประกอบหุ่นยนต์ และสอน AI คู่หูชื่อ “นาโน” ให้ฉลาดขึ้นทีละเกาะ เกาะยิ่งสูง ด่านก็ยิ่งยาก</p>
+ </div>
+ <div class="mapwrap"><svg id="map" viewBox="0 0 1240 640" role="img" aria-label="แผนที่ 8 เกาะ ไล่ระดับจากเกาะต้นกล้าไปจนถึงเมืองอัจฉริยะ เกาะยิ่งสูงยิ่งยาก"></svg></div>
+</header>
+<div class="figs in">
+ <div><b>8</b><span>เกาะ ไล่ความยากขึ้นตามลำดับ</span></div>
+ <div><b>40</b><span>ด่าน (เกาะละ 5 ด่าน ด่านสุดท้ายเป็นบอส)</span></div>
+ <div><b>ป.4–6</b><span>อายุประมาณ 9–12 ปี</span></div>
+ <div><b>15–20</b><span>นาทีต่อด่าน หยุดพักได้ทุกด่าน</span></div>
+ <div><b>5</b><span>แนวคิดหลักด้าน AI (AI4K12) ครบทุกข้อ</span></div>
+</div>
+<nav class="scroll" aria-label="หัวข้อในหน้านี้">
+ <a href="#concept">แนวคิด</a><a href="#loop">วงจรการเล่น</a><a href="#worlds">8 เกาะ</a><a href="#curve">ความยาก</a><a href="#screens">หน้าจอ</a><a href="#ai">AI ในเกม</a><a href="#safe">ความปลอดภัย</a><a href="#tech">เทคนิค</a><a href="#roblox">บทเรียนจาก Roblox</a><a href="#plan">แผนงาน</a><a href="#decide">สิ่งที่ตัดสินใจแล้ว</a>
+</nav>
+
+<section class="band" id="concept"><div class="in">
+ <h2>นำจุดเด่นของเกมสองแนวมารวมกัน ส่วนโลก ตัวละคร และภาพเราออกแบบเอง</h2>
+ <p class="lead">เราหยิบมาแค่ “แนวการเล่น” ซึ่งใช้กันทั่วไปในเกม ไม่ใช้ชื่อ ตัวละคร เสียง หรือหน้าตาของเกมที่มีอยู่จริง</p>
+ <div class="cols3">
+  <div class="card"><h3>จากเกมแนวโลกบล็อก</h3><ul><li>ขุด เก็บ และวางบล็อกได้อิสระ</li><li>คราฟต์ชิ้นส่วนหุ่นยนต์จากวัตถุดิบ เช่น หิน + ทองแดง = มอเตอร์</li><li>มีกลางวันและกลางคืน ตอนกลางคืนต้องพึ่งเซนเซอร์แสง</li><li>มีโหมดสร้างอิสระในห้องทำงานวิศวกร</li></ul></div>
+  <div class="card"><h3>จากแพลตฟอร์มโลกออนไลน์</h3><ul><li>แต่งอวตารได้ด้วยชิ้นส่วนบล็อก</li><li>มีลานกลางเมืองเป็นประตูไปยังเกาะต่าง ๆ</li><li>สะสมตรา ฉายา และสกินหุ่น</li><li>ไปเยี่ยมเกาะเพื่อน และทำภารกิจเป็นทีม</li></ul></div>
+  <div class="card own"><h3>สิ่งที่มีเฉพาะใน Botopia</h3><ul><li><b>นาโน</b> หุ่นคู่หูที่ยัง “ไม่ฉลาด” เด็กต้องประกอบและสอนเอง</li><li>ทุกด่านแทรกเรื่อง AI ผ่านสิ่งที่นาโนทำ ทั้งตอนที่ทำถูกและทำผิด</li><li>ทุกด่านเดินตามวงจรออกแบบแบบวิศวกร</li><li>มีการ์ดอาชีพสาย IT, AI และหุ่นยนต์</li></ul></div>
+ </div>
+</div></section>
+
+<section class="band" id="loop" style="background:var(--panel)"><div class="in">
+ <h2>ทุกด่านเล่นตาม 7 ขั้นเดียวกัน ซึ่งเป็นวิธีที่วิศวกรใช้ทำงานจริง</h2>
+ <p class="lead">ถาม → คิด → วางแผน → สร้าง → ทดสอบ → ปรับปรุง เด็กทำซ้ำวงจรนี้ 40 ครั้งตลอดเกม จนติดเป็นนิสัย</p>
+ <div class="loop" id="loopv"></div>
+ <div class="stars"><b>3 ดาวต่อด่าน:</b> ผ่านภารกิจ · ใช้บล็อกคำสั่งไม่เกินจำนวนที่กำหนด · ตอบคำถามในการ์ด AI ถูก ดาวใช้ปลดล็อกด่านโบนัสและชิ้นส่วนตกแต่ง ไม่มีการซื้อด้วยเงินจริง</div>
+</div></section>
+
+<section class="band" id="worlds"><div class="in">
+ <h2>8 เกาะ เริ่มจากหุ่นยนต์ขั้นพื้นฐาน ไปจนถึง AI ที่ทำงานทั้งเมือง</h2>
+ <p class="lead">แต่ละเกาะสอนหัวข้อวิทยาการคำนวณตามหลักสูตร สสวท. ป.4–6 ควบคู่กับเรื่อง AI ตามแนวคิดหลัก 5 ข้อของ AI4K12 ผ่านเกาะแรกแล้วจะได้ชิ้นส่วนใหม่ไปติดให้นาโน</p>
+ <div class="scroll"><table class="stack">
+  <thead><tr><th>เกาะ</th><th>ชั้น</th><th>วิทยาการคำนวณ</th><th>AI ที่สอดแทรก</th><th>ชิ้นส่วนที่ได้</th><th>ด่านบอส</th><th>การ์ดอาชีพ</th></tr></thead>
+  <tbody id="wt"></tbody>
+ </table></div>
+</div></section>
+
+<section class="band" id="curve" style="background:var(--panel)"><div class="in two">
+ <div>
+  <h2>ในแต่ละเกาะ ความยากไต่ขึ้นเป็น 5 ขั้น</h2>
+  <p>ตัวช่วยจะค่อย ๆ ลดลง ส่วนเงื่อนไขจะค่อย ๆ เพิ่มขึ้น ถ้าตกด่านเดิม 3 ครั้ง นาโนจะเสนอคำใบ้ทีละขั้น ถ้าผ่านเร็วมาก จะเปิดด่านโบนัสที่ยากกว่าให้</p>
+  <div class="stair" aria-hidden="true"><i style="height:30%;background:#8fdc6a"></i><i style="height:46%;background:#5fc24a"></i><i style="height:62%;background:#f5c02a"></i><i style="height:80%;background:#ff9f2a"></i><i style="height:100%;background:#ef5a2a"></i></div>
+  <div class="stairl"><div><b>1 สอนเล่น</b>มีลูกศรนำ และคำใบ้ 3 ขั้น</div><div><b>2 ฝึก</b>โจทย์คล้ายกัน แต่ตัวช่วยน้อยลง</div><div><b>3 พลิก</b>เพิ่มเงื่อนไขใหม่ เช่น กลางคืน หรือสิ่งกีดขวาง</div><div><b>4 ประหยัด</b>จำกัดจำนวนบล็อกคำสั่ง</div><div><b>5 บอส</b>รวมทุกอย่าง และไม่มีคำใบ้อัตโนมัติ</div></div>
+ </div>
+ <div>
+  <h2>เมื่อเปลี่ยนชั้น เครื่องมือก็ยากขึ้นด้วย</h2>
+  <div class="grades">
+   <div style="--g:#5fc24a"><b>ป.4 · เกาะ 1–3</b><br>ใช้บล็อกคำสั่งไม่เกิน 10 ชิ้น มีวนซ้ำและเงื่อนไขแบบง่าย หุ่นมีเซนเซอร์ตัวเดียว ฝึกแก้บั๊กจากการดูหุ่นเดิน</div>
+   <div style="--g:#f5c02a"><b>ป.5 · เกาะ 4–5</b><br>ใช้ตัวแปรและตารางข้อมูล 20–50 แถว เริ่มสอน AI ด้วยตัวอย่าง แบ่งชุดฝึกกับชุดทดสอบ และวัดความแม่นยำเป็นร้อยละ</div>
+   <div style="--g:#ef5a2a"><b>ป.6 · เกาะ 6–8</b><br>ใช้ฟังก์ชัน คุมหุ่นหลายตัวพร้อมกัน และดูโค้ดเป็นตัวอักษรแบบ Python ได้ ซึ่งต่อยอดไปยังเกม CS ชั้น ป.6 ที่ AJARN มีอยู่แล้ว</div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="screens"><div class="in">
+ <h2>หน้าจอตอนเล่น: เกาะ 3 ด่าน 3 “เดินตามเส้นในป่ามืด”</h2>
+ <p class="lead">ฉากเป็นโลกบล็อกสามมิติ มองจากกล้องด้านหลังตัวละคร ฝั่งขวาเป็นแผงเขียนโปรแกรม ด้านล่างเป็นช่องเก็บของ ส่วนนาโนพูดแทรกเรื่อง AI เป็นประโยคสั้น ๆ ระหว่างเล่น</p>
+ <div class="game">
+  <div class="view"><svg id="scene" viewBox="0 0 520 380" aria-label="ภาพร่างฉากเกม: อวตารเด็กสวมหมวกนิรภัยยืนข้างหุ่นนาโนบนเส้นทางสีดำในป่า"></svg>
+   <div class="chip" style="left:10px;top:10px">ภารกิจ: พานาโนไปถึงธงโดยเดินตามเส้นดำ</div>
+   <div class="chip" style="right:10px;top:10px">บิต 1,240 · ดาว 2/3</div>
+   <div class="bubble" id="bub"><b>นาโน:</b> เซนเซอร์ของผมเห็นแค่ตัวเลขค่าสี ไม่ได้เห็นเป็น “ภาพ” แบบที่คนเห็นนะครับ</div>
+  </div>
+  <div class="code">
+   <h3>โปรแกรมของนาโน</h3>
+   <div class="blk ev">เมื่อกด ▶ เริ่ม</div>
+   <div class="blk lp">ทำซ้ำจนกว่าจะถึงธง</div>
+   <div class="ind"><div class="blk cn">ถ้า เซนเซอร์สี = ดำ</div>
+    <div class="ind"><div class="blk mv">เดินหน้า 1 ช่อง</div></div>
+    <div class="blk cn">มิฉะนั้น</div>
+    <div class="ind"><div class="blk mv">เลี้ยวซ้าย</div></div></div>
+   <div class="meter">ใช้ไป 6 จาก 8 บล็อก · <span class="pulse">กด ▶ เพื่อทดสอบ</span></div>
+  </div>
+  <div class="hot" id="hot"></div>
+ </div>
+
+ <div class="lab">
+  <div>
+   <h2>ห้องฝึก AI: สอนนาโนแยกมะม่วงสุกกับมะม่วงดิบ (ลองแตะกราฟได้)</h2>
+   <p>นาโนตัดสินจากตัวอย่าง 3 ลูกที่อยู่ใกล้ที่สุด (k-nearest neighbours) วงกลมทึบคือตัวอย่างที่ใช้สอน วงกลมกลวงคือมะม่วง 10 ลูกที่ใช้ทดสอบ ลูกที่ทายผิดจะมีวงแดงล้อมไว้ เลือกชนิดของตัวอย่างก่อน แล้วแตะกราฟตรงที่ต้องการเพิ่ม</p>
+   <div class="fig"><svg id="lab" aria-label="กราฟจำแนกมะม่วง แกนนอนคือสีเปลือก แกนตั้งคือความนิ่ม"></svg></div>
+   <div class="key" style="margin-top:8px"><span><i class="dot" style="background:#ff9f1c"></i>สุก</span><span><i class="dot" style="background:#3aa655"></i>ยังไม่สุก</span><span>พื้นหลังแรเงา = คำตอบที่นาโนจะทาย</span></div>
+  </div>
+  <div>
+   <div class="card">
+    <div style="color:var(--mute)">นาโนทายมะม่วงทดสอบถูก</div>
+    <div class="big" id="acc">–</div>
+    <div id="accn" style="color:var(--mute)"></div>
+    <div class="btns" role="group" aria-label="ชนิดของตัวอย่างที่จะเพิ่ม"><button id="bR" aria-pressed="true">เพิ่มลูกสุก</button><button id="bU" aria-pressed="false">เพิ่มลูกดิบ</button><button id="bX">เริ่มใหม่</button></div>
+    <div class="msg" id="msg"></div>
+    <p class="note">บทเรียนจากห้องนี้: AI เรียนจากตัวอย่างที่เราให้ ถ้าตัวอย่างไม่ครอบคลุมทุกแบบ AI ก็จะเดาผิดอย่างมั่นใจ ในเกมจริงห้องนี้อยู่ที่เกาะ 5</p>
+   </div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="ai" style="background:var(--panel)"><div class="in">
+ <h2>เรื่อง AI ไม่ได้แยกเป็นบทเรียนต่างหาก แต่แทรกอยู่ในสิ่งที่นาโนทำตลอดเกม</h2>
+ <p class="lead">นาโนพูดเสมอว่าตัวเองเป็นโปรแกรมและไม่มีความรู้สึก เพื่อไม่ให้เด็กเข้าใจผิดว่า AI มีชีวิต ต่อไปนี้คือตัวอย่างช่วงที่สอดแทรกการสอน</p>
+ <div class="mom">
+  <div class="card"><b>นาโนตอบผิดทั้งที่มั่นใจ</b>เกาะ 2: นาโนบอกว่าในเหมืองมีทอง 99% แต่ขุดแล้วเจอแค่หิน เด็กได้เรียนว่า AI ผิดได้ จึงต้องตรวจสอบเสมอ</div>
+  <div class="card"><b>เครื่องจักรรับรู้ได้แค่ตัวเลข</b>เกาะ 3: สลับไปดูโลกผ่าน “ตาของนาโน” จะเห็นแต่ค่าตัวเลขของเซนเซอร์ ไม่เห็นเป็นภาพ</div>
+  <div class="card"><b>ข้อมูลลำเอียง ผลก็ลำเอียง</b>เกาะ 5: ถ้าสอนด้วยมะม่วงเขียวอย่างเดียว นาโนจะแยกมะม่วงเหลืองไม่ได้ เด็กต้องหาตัวอย่างมาเติมให้ครบ</div>
+  <div class="card"><b>ตั้งรางวัลผิด หุ่นจะหาทางลัด</b>เกาะ 6: ถ้าให้แต้มทุกครั้งที่เก็บเหรียญ นาโนจะวนเก็บเหรียญเดิมซ้ำไม่จบ เด็กต้องแก้กติกาการให้รางวัลเอง</div>
+  <div class="card"><b>AI กับสังคม</b>เกาะ 8: ชาวเมืองโหวตว่ากล้องในเมืองควรเก็บภาพไว้นานแค่ไหน และใครดูได้บ้าง ผลโหวตเปลี่ยนสภาพเมืองจริงในเกม</div>
+ </div>
+</div></section>
+
+<section class="band" id="safe"><div class="in two">
+ <div>
+  <h2>ออกแบบให้ปลอดภัยสำหรับเด็กอายุ 9–12 ปีตั้งแต่แรก</h2>
+  <ul>
+   <li>ไม่มีช่องแชตให้พิมพ์อิสระ คุยกันได้เฉพาะประโยคสำเร็จรูปและสติกเกอร์</li>
+   <li>เพิ่มเพื่อนได้เฉพาะผ่านรหัสห้องเรียน หรือเมื่อผู้ปกครองอนุมัติ</li>
+   <li>ไม่มีการซื้อด้วยเงินจริงและไม่มีกล่องสุ่ม ของทุกชิ้นได้จากการเล่น</li>
+   <li>เวลาเล่นนับรวมในระบบ screen time ของ AJARN และพักได้ทุกด่าน</li>
+   <li>ไม่ใช้กล้องหรือไมโครโฟน และ AI ทั้งหมดทำงานในเครื่อง</li>
+   <li>ผลงานที่แชร์ให้คนอื่นดู ต้องให้ครูหรือผู้ปกครองกดอนุมัติก่อน</li>
+  </ul>
+ </div>
+ <div id="tech">
+  <h2>วิธีสร้าง: ต่อยอดจากแอป AJARN ที่มีอยู่</h2>
+  <ul>
+   <li>ทำเป็นหน้าใหม่ <code>/botopia</code> ในแอป Next.js เดิม ใช้บัญชี ดาว และตราชุดเดียวกัน</li>
+   <li>ภาพสามมิติใช้ Three.js ขนาดเกาะละประมาณ 32×32×16 บล็อก และมีโหมดประหยัดสำหรับแท็บเล็ตรุ่นเก่า</li>
+   <li>AI ในเกมเขียนเองด้วย JavaScript ทั้งหมด (kNN, perceptron, Q-learning แบบตาราง) เด็กเห็นได้ทุกขั้น ไม่ต้องเรียก API และไม่ส่งข้อมูลออกนอกเครื่อง</li>
+   <li>ทุกด่านมีสคริปต์ตรวจอัตโนมัติว่าผ่านได้จริง แบบเดียวกับ <code>verify:levels</code> ของเกม CS</li>
+   <li>ระยะแรกบันทึกความคืบหน้าในเครื่อง ส่วนการเล่นพร้อมกันแบบ real-time ต้องมีเซิร์ฟเวอร์ จึงยกไปทำระยะหลัง</li>
+  </ul>
+ </div>
+</div></section>
+
+<section class="band" id="roblox" style="background:var(--panel)"><div class="in">
+ <h2>บทเรียนจาก Roblox: อะไรทำให้เด็กอยากกลับมาเล่น และเราเลือกใช้แบบไหน</h2>
+ <p>สรุปจากคู่มือนักพัฒนาของ Roblox เรื่องการออกแบบเกม การพาผู้เล่นใหม่เข้าเกม (onboarding) และการรักษาผู้เล่น (retention) แล้วนำมาปรับใช้ใน Botopia ระยะที่ 1</p>
+ <div class="cols3">
+  <div class="card"><h3>1. สนุกให้เร็วที่สุด</h3><ul><li>Roblox: ผู้เล่นต้องเจอความสนุกภายในไม่กี่วินาที</li><li><b>Botopia:</b> เปิดเกมมาก็เดินได้ทันที ประตูเกาะ 1 เรืองแสงสีเขียวอยู่ตรงหน้า ด่านแรกชนะได้ด้วยบล็อกเพียง 4 ก้อน</li></ul></div>
+  <div class="card"><h3>2. มีเป้าหมายถัดไปให้เห็นเสมอ</h3><ul><li>Roblox: บอกผู้เล่นทุกครั้งว่าทำอะไรต่อ</li><li><b>Botopia:</b> แถบ “Next:” ด้านบนจอเปลี่ยนตามความคืบหน้า และหลังชนะมีปุ่ม “Next level” ให้กดต่อได้เลย</li></ul></div>
+  <div class="card"><h3>3. สอนระหว่างเล่น</h3><ul><li>Roblox: สอนทีละอย่างตอนที่ต้องใช้จริง และจบช่วงแนะนำด้วยความสำเร็จ</li><li><b>Botopia:</b> ปุ่มคำสั่งใหม่โผล่ทีละด่าน (เดิน → เลี้ยว → กระโดด) และด่านแรกจบด้วยพลุ ดาว และตราแรก</li></ul></div>
+  <div class="card"><h3>4. ความคืบหน้าที่มองเห็น</h3><ul><li>Roblox: เลเวล ฉายา และของสะสม</li><li><b>Botopia:</b> XP และฉายา 12 ขั้น (Rookie Builder → Master Inventor) ด่านละ 3 ดาว เหรียญ Bits และตรา 13 แบบ</li></ul></div>
+  <div class="card"><h3>5. ความลับและการสำรวจ</h3><ul><li>Roblox: เกมยอดนิยมซ่อนของไว้ให้ค้นหา</li><li><b>Botopia:</b> ทุกด่านซ่อนเฟืองทอง (Lost Gear) ไว้ให้ปีนหา และมีด่าน Sky Run แบบ obby จับเวลาให้ทำสถิติของตัวเอง</li></ul></div>
+  <div class="card"><h3>6. แต่งตัวและแสดงตัวตน</h3><ul><li>Roblox: อวตารเป็นหัวใจของเกม</li><li><b>Botopia:</b> ร้าน Workshop มีหมวก เสื้อ กางเกง ผม และสีนาโน ซื้อได้ด้วย Bits ที่ได้จากการเล่นเท่านั้น</li></ul></div>
+ </div>
+ <div class="two" style="margin-top:24px">
+  <div class="card own"><h3>รับมาใช้ (ทำให้อยากเล่นต่ออย่างสุขภาพดี)</h3><ul><li>ภารกิจประจำวันเป็นโบนัส ถ้าไม่ได้เล่นก็ไม่เสียอะไร</li><li>ทำด่านเดิมซ้ำเพื่อเก็บดาวที่ขาด ได้รางวัลเฉพาะดาวใหม่</li><li>ฉลองทุกครั้งที่เลื่อนฉายา</li><li>จะเพิ่มการเยี่ยมเกาะเพื่อนและการเล่นเป็นทีมในระยะที่ 4 (Roblox พบว่าการเล่นเป็นกลุ่มทำให้กลับมาเล่นมากที่สุด)</li></ul></div>
+  <div class="card"><h3>ไม่ใช้ (เพราะเป็นกลไกบังคับให้ติด)</h3><ul><li>ไม่มีกล่องสุ่ม ไม่มีเงินจริง ไม่มีของที่ขายแค่ช่วงเวลาจำกัด</li><li>ไม่มีสถิติเล่นต่อเนื่องที่จะหายไปถ้าวันไหนไม่ได้เล่น</li><li>ไม่มีการแจ้งเตือนเร่งให้กลับมาเล่น</li><li>เล่นครบ 20 นาที จะมีป้ายบอกว่าเป็นจุดพักที่ดี (ไม่ล็อกเกม)</li><li>Roblox เองก็พบว่ารางวัลรายวันอย่างเดียวไม่ได้ทำให้ผู้เล่นกลับมา สิ่งที่ได้ผลคือเนื้อหาที่สนุก</li></ul></div>
+ </div>
+ <p style="margin-top:16px;font-size:14px">แหล่งที่มา: create.roblox.com/docs — get-started/strategies, production/game-design/onboarding, production/analytics/retention</p>
+</div></section>
+
+<section class="band" id="plan" style="background:var(--panel)"><div class="in">
+ <h2>ทำทีละระยะ และให้เด็กได้ลองเล่นตั้งแต่ระยะที่ 1</h2>
+ <div class="phase">
+  <div><b>0 ออกแบบ</b>หน้านี้ (เสร็จแล้ว)</div>
+  <div class="now"><b>1 ชุดทดลองเล่น</b>ลานกลางเมือง อวตาร นาโน เกาะ 1 ครบ 5 ด่าน และ Sky Run (สร้างเสร็จแล้ว เป็นภาษาอังกฤษแบบ EP)</div>
+  <div><b>2 เกาะ 2–4</b>วนซ้ำ เซนเซอร์ และข้อมูล</div>
+  <div><b>3 เกาะ 5–8</b>ห้องฝึก AI เต็มรูปแบบ และเมืองอัจฉริยะ</div>
+  <div><b>4 โลกสังคม</b>โหมดสร้างอิสระ เยี่ยมเกาะเพื่อน และเล่นเป็นทีม</div>
+ </div>
+</div></section>
+
+<section class="band" id="decide"><div class="in">
+ <h2>4 เรื่องที่ตัดสินใจแล้ว (ข้อ 4 เปลี่ยนเป็นทำเกมภาษาอังกฤษแบบ EP ตั้งแต่ระยะที่ 1)</h2>
+ <div class="dec">
+  <div class="card"><div><b>1. มุมมองภาพ</b><br>แบบสามมิติเต็มรูปแบบ ที่เดินสำรวจได้เหมือนโลกบล็อก หรือแบบมุมเฉียงสองมิติครึ่ง ซึ่งเบากว่าและเล่นบนเครื่องเก่าได้</div><div class="rec">แนะนำ: สามมิติ มองจากกล้องด้านหลังตัวละคร และมีโหมดประหยัดให้เลือก</div></div>
+  <div class="card"><div><b>2. ความสัมพันธ์กับเกม CS ที่มีอยู่ (ป.4–ม.6)</b><br>จะทำเป็นเกมใหม่แยกต่างหาก หรือเป็นโลกพิเศษในแผนที่เดิม</div><div class="rec">แนะนำ: ทำเป็นโหมดใหม่แยกออกมา แต่ใช้บัญชี ดาว และตราชุดเดียวกัน</div></div>
+  <div class="card"><div><b>3. การเล่นกับเพื่อน</b><br>จะเล่นพร้อมกันแบบ real-time ตั้งแต่แรก หรือเริ่มจากเล่นคนเดียวแล้วไปเยี่ยมเกาะเพื่อนได้</div><div class="rec">แนะนำ: เริ่มจากเล่นคนเดียวและเยี่ยมเกาะเพื่อน แล้วค่อยเพิ่มเล่นเป็นทีมในระยะที่ 4</div></div>
+  <div class="card"><div><b>4. ภาษาและชื่อเกม</b><br>ใช้ภาษาไทยเป็นหลักโดยกำกับศัพท์อังกฤษ หรือทำโหมด English Program ด้วย ส่วนชื่อ “Botopia” ยังเป็นชื่อชั่วคราว</div><div class="rec">แนะนำ: ใช้ภาษาไทยเป็นหลักและกำกับศัพท์เทคนิคภาษาอังกฤษ แล้วค่อยเพิ่มโหมด EP ภายหลัง</div></div>
+ </div>
+</div></section>
+<footer class="band"><div class="in">ภาพทุกภาพในหน้านี้เป็นภาพร่างประกอบการออกแบบ ยังไม่ใช่ภาพจากเกมจริง ส่วนชื่อเกาะ ตัวละคร และตัวเลขทั้งหมดเป็นข้อเสนอที่ยังปรับได้</div></footer>
+
+<script>
+{
+const T={grass:['#72d14b','#4f9e33','#3d7f28'],dirt:['#b77f4a','#946336','#764d2a'],stone:['#aab1b9','#888f98','#6c727b'],sand:['#f3d68c','#dab967','#bf9d4f'],leaf:['#34b057','#258a40','#1b6c32'],wood:['#8d5c2c','#6f4720','#583719'],metal:['#d3dce6','#aab7c6','#8896a8'],nano:['#e6f6ff','#a6d8f5','#7dbce2'],glow:['#ffbd2e','#e8961b','#c47813'],crystal:['#86d0ff','#56aae8','#3e88c6'],road:['#3f4652','#323842','#272c34'],brick:['#e66d4d','#c4553a','#9f432d'],glass:['#bfeaf7','#8fcfe6','#6eb3cf'],denim:['#3c63b8','#2f4f95','#253f78'],shirt:['#ff8a1f','#e0700f','#bd5c0a'],head:['#ffc928','#f0bd8f','#d8a070'],flag:['#ff4d4d','#d93636','#b32727']};
+let s=11;const rnd=()=>(s=s*16807%2147483647)/2147483647;
+const cube=(px,py,m,w,h,d)=>{const c=T[m];return `<g stroke="rgba(0,0,0,.14)" stroke-width=".8" stroke-linejoin="round"><polygon points="${px},${py} ${px+w},${py+h} ${px},${py+2*h} ${px-w},${py+h}" fill="${c[0]}"/><polygon points="${px-w},${py+h} ${px},${py+2*h} ${px},${py+2*h+d} ${px-w},${py+h+d}" fill="${c[1]}"/><polygon points="${px+w},${py+h} ${px},${py+2*h} ${px},${py+2*h+d} ${px+w},${py+h+d}" fill="${c[2]}"/></g>`};
+const scene=(cs,ox,oy,w,h,d)=>{cs.sort((a,b)=>(a.x+a.y)-(b.x+b.y)||a.z-b.z);let out='',eyes='',minY=1e9,pos={};for(const c of cs){const px=ox+(c.x-c.y)*w,py=oy+(c.x+c.y)*h-c.z*d;minY=Math.min(minY,py);out+=cube(px,py,c.m,w,h,d);if(c.e){const cx=px+w/2,cy=py+1.5*h+d/2;for(const t of[-.22,.22])eyes+=`<circle cx="${cx+t*w}" cy="${cy-t*h-2}" r="${w/7}" fill="${c.e}"/>`}if(c.id)pos[c.id]=[px,py]}return{svg:out+eyes,minY,pos}};
+const prop=(k,x,y,z)=>{const r=[],a=(dx,dy,dz,m,e)=>r.push({x:x+dx,y:y+dy,z:z+dz,m,e});
+ if(k=='tree'){a(0,0,0,'wood');a(0,0,1,'wood');for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)if(i*j==0)a(i,j,2,'leaf');a(0,0,3,'leaf')}
+ if(k=='bot'){a(0,0,0,'metal');a(0,0,1,'nano','#26e6ff')}
+ if(k=='ore')a(0,0,0,'glow');
+ if(k=='crop')a(0,0,0,'leaf');
+ if(k=='barn'){a(0,0,0,'brick');a(0,0,1,'brick')}
+ if(k=='wall')a(0,0,0,'brick');
+ if(k=='tower'){a(0,0,0,'stone');a(0,0,1,'stone');a(0,0,2,'crystal')}
+ if(k=='antenna'){a(0,0,0,'metal');a(0,0,1,'metal');a(0,0,2,'metal');a(0,0,3,'glow')}
+ if(k=='tall'){a(0,0,0,'glass');a(0,0,1,'glass');a(0,0,2,'glass')}
+ return r};
+const W=[
+ {n:'เกาะต้นกล้า',g:'ป.4',H:1,t:'grass',u:'dirt',p:[['tree',1,1],['bot',3,3]],cs:'ลำดับคำสั่ง ทิศทาง การแก้บั๊กขั้นแรก',ai:'หุ่นยนต์ทำงานอย่างไร: รับรู้ → คิด → ลงมือทำ และหุ่นยนต์ไม่จำเป็นต้องมี AI',pt:'ล้อ + มอเตอร์',bs:'พานาโนข้ามสะพานที่ขาด',cr:'วิศวกรหุ่นยนต์'},
+ {n:'เหมืองวนซ้ำ',g:'ป.4',H:2,t:'stone',u:'stone',p:[['ore',1,3],['ore',3,1],['bot',2,2]],cs:'วนซ้ำ แบบรูป และการลดจำนวนคำสั่ง',ai:'ระบบอัตโนมัติไม่เท่ากับ AI และ AI ตอบผิดได้แม้จะมั่นใจ',pt:'แขนกล + สว่าน',bs:'ขุดอุโมงค์โดยใช้คำสั่งน้อยที่สุด',cr:'โปรแกรมเมอร์'},
+ {n:'ป่าเซนเซอร์',g:'ป.4–5',H:2,t:'grass',u:'dirt',p:[['tree',1,1],['tree',3,3],['bot',3,1]],cs:'เงื่อนไข ถ้า…มิฉะนั้น และการรับค่าจากเซนเซอร์',ai:'การรับรู้ (Perception): เครื่องจักรรับรู้โลกผ่านค่าตัวเลขจากเซนเซอร์',pt:'เซนเซอร์แสง สี และระยะ',bs:'เดินตามเส้นในป่ามืด',cr:'วิศวกรอิเล็กทรอนิกส์'},
+ {n:'ฟาร์มข้อมูล',g:'ป.5',H:3,t:'grass',u:'dirt',p:[['crop',1,1],['crop',1,2],['crop',2,1],['crop',1,3],['barn',3,3]],cs:'เก็บข้อมูล ทำตาราง เรียงลำดับ และคัดกรอง',ai:'การแทนข้อมูล (Representation): ผลไม้หนึ่งลูกกลายเป็นชุดตัวเลข สี ขนาด และน้ำหนัก',pt:'ชิปความจำ',bs:'คัดแยกผลผลิต 50 ชิ้นด้วยกฎที่ตั้งเอง',cr:'นักวิทยาศาสตร์ข้อมูล'},
+ {n:'ห้องฝึกนาโน',g:'ป.5',H:3,t:'sand',u:'stone',p:[['tower',2,2],['bot',3,3]],cs:'ตัวแปร การนับ และการทดสอบอย่างเป็นระบบ',ai:'การเรียนรู้ (Learning): สอนด้วยตัวอย่าง แบ่งชุดฝึกกับชุดทดสอบ วัดความแม่นยำ และรู้จักข้อมูลลำเอียง',pt:'สมอง AI รุ่น 1',bs:'นาโนต้องแยกผลไม้ที่ไม่เคยเห็นได้ถูกอย่างน้อย 90%',cr:'วิศวกร AI'},
+ {n:'เขาวงกตรางวัล',g:'ป.6',H:4,t:'stone',u:'dirt',p:[['wall',1,1],['wall',1,2],['wall',3,2],['wall',3,3],['ore',3,1]],cs:'ฟังก์ชัน และการแก้บั๊กที่ซับซ้อน',ai:'การเรียนรู้แบบมีรางวัล: ลองผิดลองถูก แผนที่ความร้อน และการตั้งรางวัลที่ไม่ดี',pt:'สมอง AI รุ่น 2',bs:'ฝึกนาโนให้ออกจากเขาวงกตที่เปลี่ยนรูปได้',cr:'นักวิจัย AI'},
+ {n:'ท่าเรือพูดคุย',g:'ป.6',H:4,t:'sand',u:'stone',p:[['antenna',2,2],['bot',1,3]],cs:'เหตุการณ์ การส่งข้อความ และเครือข่าย',ai:'การโต้ตอบแบบธรรมชาติ (Natural Interaction): AI แปลคำพูดเป็นเจตนา โดยไม่ได้เข้าใจหรือรู้สึกเหมือนคน',pt:'ลำโพง + จอแสดงผล',bs:'หุ่นรับออเดอร์ร้านค้าบนท่าเรือ',cr:'นักพัฒนาซอฟต์แวร์ / UX'},
+ {n:'เมืองอัจฉริยะ',g:'ป.6',H:5,t:'road',u:'stone',p:[['tall',1,1],['tall',3,1],['barn',1,3],['tower',3,3]],cs:'รวมทุกเรื่อง เขียนโค้ดตัวอักษรแบบ Python และคุมหลายหุ่นพร้อมกัน',ai:'AI กับสังคม (Societal Impact): ความเป็นส่วนตัว ความยุติธรรม ความปลอดภัย และให้มนุษย์ตัดสินใจขั้นสุดท้าย',pt:'ฝูงหุ่นส่งของ',bs:'ออกแบบฝูงหุ่นส่งของทั้งเมือง และโหวตกติกาจริยธรรม',cr:'วิศวกรระบบและเครือข่าย'}];
+// map
+const n=5,w=20,h=10,d=18;
+const place=[[140,440],[420,440],[700,440],[980,440],[1100,180],[820,180],[540,180],[260,180]];
+let isl=[];
+W.forEach((I,i)=>{const cs=[],hm={};for(let x=0;x<n;x++)for(let y=0;y<n;y++){const edge=x==0||y==0||x==n-1||y==n-1,corner=(x==0||x==n-1)&&(y==0||y==n-1);if(corner&&rnd()<.6)continue;const hh=Math.max(1,I.H-(edge?1:0)+(rnd()<.22?1:0));hm[x+','+y]=hh;for(let z=0;z<hh;z++)cs.push({x,y,z,m:z==hh-1?I.t:I.u})}
+ for(const[k,x,y]of I.p)cs.push(...prop(k,x,y,hm[x+','+y]||I.H));
+ const[ox,oy]=place[i];isl.push({i,ox,oy,r:scene(cs,ox,oy,w,h,d)})});
+let waves='';for(let k=0;k<46;k++){const x=rnd()*1240,y=rnd()*640;waves+=`<path d="M${x} ${y} q8 -6 16 0 t16 0" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2.4" stroke-linecap="round"/>`}
+const pts=place.map(([x,y])=>[x,y+70]);
+let route=`M${pts[0][0]} ${pts[0][1]}`;for(let k=1;k<pts.length;k++){const[a,b]=pts[k-1],[c,e]=pts[k];route+=` C${a+(c-a)*.5} ${b+60} ${a+(c-a)*.5} ${e+60} ${c} ${e}`}
+let body=`<defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f95d6"/><stop offset="1" stop-color="#1f74b5"/></linearGradient></defs><rect width="1240" height="640" fill="url(#sea)"/>${waves}`;
+for(const I of isl)body+=`<ellipse cx="${I.ox}" cy="${I.oy+n*h+d+6}" rx="132" ry="66" fill="#bfe9ff" opacity=".28"/>`;
+body+=`<path d="${route}" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round" opacity=".85"/>`;
+const order=[...isl].sort((a,b)=>a.oy-b.oy);
+for(const I of order)body+=I.r.svg;
+for(const I of isl){const py=I.r.minY-26;body+=`<g font-family="Mitr,sans-serif"><circle cx="${I.ox}" cy="${py}" r="18" fill="#ff8a1f" stroke="#fff" stroke-width="3"/><text x="${I.ox}" y="${py+7}" text-anchor="middle" font-size="20" font-weight="600" fill="#fff" style="stroke:none">${I.i+1}</text><text x="${I.ox}" y="${I.oy+2*n*h+d+30}" text-anchor="middle" font-size="21" font-weight="500" fill="#fff" style="stroke:#145a88;stroke-width:5px">${W[I.i].n}</text><text x="${I.ox}" y="${I.oy+2*n*h+d+52}" text-anchor="middle" font-size="16" fill="#e8f7ff" style="stroke:#145a88;stroke-width:4px">${W[I.i].g}</text></g>`}
+document.getElementById('map').innerHTML=body;
+// world table
+const sw=I=>T[I.t][0];
+document.getElementById('wt').innerHTML=W.map((I,i)=>`<tr><td><i class="sw" style="background:${sw(I)}"></i>${i+1} ${I.n}</td><td>${I.g}</td><td>${I.cs}</td><td><span class="aitag">AI:</span> ${I.ai}</td><td>${I.pt}</td><td>${I.bs}</td><td>${I.cr}</td></tr>`).join('');
+// loop stations
+const icon=m=>`<svg viewBox="0 0 38 38" aria-hidden="true">${cube(19,4,m,14,7,14)}</svg>`;
+const L=[['flag','รับภารกิจ','ชาวเกาะเล่าปัญหาจริงที่ต้องแก้'],['stone','สำรวจและเก็บบล็อก','ขุดวัตถุดิบเพื่อเอามาคราฟต์'],['metal','ประกอบหุ่น','เลือกมอเตอร์ เซนเซอร์ และแบตเตอรี่ให้พอดีงบ'],['nano','เขียนโปรแกรมหรือสอน AI','ใช้บล็อกคำสั่ง หรือให้ตัวอย่างแก่นาโน'],['grass','ทดสอบ','ปล่อยหุ่นวิ่งในฉากจริงของเกม'],['brick','แก้บั๊กและปรับปรุง','ย้อนดูทีละคำสั่งว่าผิดตรงไหน'],['crystal','รับรางวัลและการ์ด AI','การ์ดสั้น 30 วินาที พร้อมคำถาม 1 ข้อ']];
+document.getElementById('loopv').innerHTML=L.map((x,i)=>`<div class="st${i==3||i==6?' ai':''}">${icon(x[0])}<b>${x[1]}</b><span>${x[2]}</span></div>`).join('');
+// hotbar
+const H=[['grass','หญ้า'],['stone','หิน'],['wood','ไม้'],['metal','มอเตอร์'],['denim','ล้อ'],['nano','เซนเซอร์สี'],['glow','แบตเตอรี่'],['crystal','ชิป'],['flag','ธง']];
+document.getElementById('hot').innerHTML=H.map((x,i)=>`<div class="${i==5?'on':''}"><svg viewBox="0 0 34 34" aria-hidden="true">${cube(17,3,x[0],12,6,12)}</svg>${x[1]}</div>`).join('');
+// gameplay scene
+const path=['6,1','5,1','4,1','4,2','4,3','3,3','2,3','2,4','2,5'];
+const gs=[];for(let x=0;x<7;x++)for(let y=0;y<7;y++){const hh=(x==0||y==0)?2:1;for(let z=0;z<hh;z++)gs.push({x,y,z,m:z==hh-1?(path.includes(x+','+y)?'road':'grass'):'dirt'})}
+gs.push(...prop('tree',0,3,2),...prop('tree',3,0,2),...prop('tree',6,0,2));
+gs.push({x:4,y:2,z:1,m:'metal'},{x:4,y:2,z:2,m:'nano',e:'#26e6ff',id:'nano'});
+gs.push({x:5,y:5,z:1,m:'denim'},{x:5,y:5,z:2,m:'shirt'},{x:5,y:5,z:3,m:'head',e:'#1d2a36'});
+gs.push({x:2,y:6,z:1,m:'flag'},{x:2,y:6,z:2,m:'glow'});
+const G=scene(gs,260,96,26,13,26);
+document.getElementById('scene').innerHTML=`<rect width="520" height="380" fill="none"/>${G.svg}`;
+
+// AI lab: kNN k=3
+const base=[[.75,.8,1],[.85,.7,1],[.6,.9,1],[.9,.9,1],[.7,.65,1],[.55,.75,1],[.1,.2,0],[.2,.4,0],[.3,.15,0],[.15,.6,0],[.35,.35,0],[.45,.2,0],[.6,.2,0]];
+const test=[[.8,.85,1],[.65,.7,1],[.25,.3,0],[.4,.5,0],[.1,.8,0],[.9,.5,1],[.9,.25,1],[.5,.1,0],[.95,.75,1],[.75,.3,1]];
+let tr=base.map(p=>p.slice()),cur=1;
+const pred=(x,y)=>{const k=tr.map(p=>[(p[0]-x)**2+(p[1]-y)**2,p[2]]).sort((a,b)=>a[0]-b[0]).slice(0,3);return k.reduce((t,p)=>t+p[1],0)>=2?1:0};
+const lab=document.getElementById('lab');const C=['#3aa655','#ff9f1c'];
+const M={l:46,r:14,t:14,b:44};
+const draw=()=>{const Wd=lab.clientWidth,Ht=lab.clientHeight;if(!Wd||!Ht)return;const pw=Wd-M.l-M.r,ph=Ht-M.t-M.b,X=v=>M.l+v*pw,Y=v=>M.t+(1-v)*ph;let o='';const gx=24,gy=16;for(let i=0;i<gx;i++)for(let j=0;j<gy;j++){const c=pred((i+.5)/gx,(j+.5)/gy);o+=`<rect x="${X(i/gx)}" y="${Y((j+1)/gy)}" width="${pw/gx+.5}" height="${ph/gy+.5}" fill="${C[c]}" opacity=".16"/>`}
+ o+=`<rect x="${M.l}" y="${M.t}" width="${pw}" height="${ph}" fill="none" stroke="currentColor" stroke-opacity=".25"/>`;
+ const sm=Wd<520;o+=`<g fill="currentColor" font-size="14"><text x="${M.l}" y="${Ht-12}">${sm?'เขียว':'สีเปลือก: เขียว'}</text><text x="${M.l+pw}" y="${Ht-12}" text-anchor="end">${sm?'เหลือง →':'เหลือง →'}</text><text transform="translate(18 ${M.t+ph}) rotate(-90)">${sm?'แข็ง':'ความนิ่ม: แข็ง'}</text><text transform="translate(18 ${M.t}) rotate(-90)" text-anchor="end">นิ่ม →</text></g>`;
+ let ok=0;for(const p of test){const g=pred(p[0],p[1]);if(g==p[2])ok++;else o+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="15" fill="none" stroke="#e5383b" stroke-width="2.5" stroke-dasharray="4 3"/>`;o+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="8" fill="var(--panel)" stroke="${C[p[2]]}" stroke-width="3.5"/>`}
+ for(const p of tr)o+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="7" fill="${C[p[2]]}" stroke="#fff" stroke-width="2"/>`;
+ lab.innerHTML=o;document.getElementById('acc').textContent=ok*10+'%';document.getElementById('accn').textContent=`${ok} จาก ${test.length} ลูก · ใช้ตัวอย่างสอน ${tr.length} ลูก`;
+ document.getElementById('msg').textContent=ok<test.length?`นาโนยังทายผิด ${test.length-ok} ลูก คือมะม่วงที่เปลือกเหลืองแล้วแต่เนื้อยังแน่น ลองเลือก “เพิ่มลูกสุก” แล้วแตะแถวมุมขวาล่างของกราฟ`:'ทายถูกครบทั้ง 10 ลูกแล้ว ตัวอย่างที่ครอบคลุมขึ้นทำให้นาโนเก่งขึ้น ทั้งที่เราไม่ได้แก้โปรแกรมเลยสักบรรทัด'};
+const ro=new ResizeObserver(draw);ro.observe(lab);
+lab.addEventListener('click',e=>{const b=lab.getBoundingClientRect(),pw=b.width-M.l-M.r,ph=b.height-M.t-M.b,x=(e.clientX-b.left-M.l)/pw,y=1-(e.clientY-b.top-M.t)/ph;if(x<0||x>1||y<0||y>1)return;tr.push([x,y,cur]);draw()});
+const bR=document.getElementById('bR'),bU=document.getElementById('bU');
+const setL=v=>{cur=v;bR.setAttribute('aria-pressed',v==1);bU.setAttribute('aria-pressed',v==0)};
+bR.onclick=()=>setL(1);bU.onclick=()=>setL(0);
+document.getElementById('bX').onclick=()=>{tr=base.map(p=>p.slice());draw()};
+}
+</script>
+</body>
+</html>

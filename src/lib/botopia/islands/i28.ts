@@ -140,7 +140,7 @@ export const ISLAND_28: LevelDef[] = [
       "jump()\nleft()\njump()\nmine()\njump()\nright()\njump()\njump()",
     ],
     hints: [
-      "Tap Step. Where does Nano bump?",
+      "Tap Step. Where does Nano stop?",
       "There is no rock at the step. Nano needs to go up.",
       "Swap the second Mine for a Jump.",
     ],

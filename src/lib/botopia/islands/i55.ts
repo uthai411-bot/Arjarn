@@ -231,7 +231,7 @@ export const ISLAND_55: LevelDef[] = [
       "for i in range(4):\n    jump()\n    jump()\nright()\njump()\njump()",
     ],
     hints: [
-      "Press Run and watch the first time Nano bumps into a step. What did Nano do just before?",
+      "Press Run and watch the first jump. On a flat tile Nano only hops in place. What should Nano do first?",
       "Each stair is a flat block and then a higher block: walk first, then jump. Swap jump and forward in the loop.",
       "Count the high steps: there are 4. Change the repeat from 3 to 4.",
     ],

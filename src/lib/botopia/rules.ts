@@ -178,8 +178,10 @@ export function py2Features(p: Py2Program): Set<string> {
         break;
       case "method":
       case "attr":
-        // obj.name( ): a method of the program's own class counts as using that def
+        // obj.name( ): a method of the program's own class counts as using that def, and
+        // self.name( ) inside method name is recursion too
         refs.push({ name: (n.m ?? n.name) as string, inFn: fn });
+        if (n.k === "method" && fn !== null && n.m === fn) out.add("recursion");
         break;
     }
     for (const v of Object.values(n)) walk(v, fn, inClass);

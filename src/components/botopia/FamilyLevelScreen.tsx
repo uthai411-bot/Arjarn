@@ -16,13 +16,16 @@ import { type Program, countBlocks } from "@/lib/botopia/program";
 import type { Py2Program } from "@/lib/botopia/py2";
 import { runProgram } from "@/lib/botopia/sim";
 import { GOALS, PAL_NAME, checkBackpack, checkRules, customCodeLevel, knownPalette, parseCustom, rulesOf, withPlayerIsland } from "@/lib/botopia/custom";
-import { runCustomPy } from "@/lib/botopia/custom-py";
+import { madeStillWins, relaxMade, runCustomPy } from "@/lib/botopia/custom-py";
 import { type Member, family } from "@/lib/botopia/family";
 import { type BotopiaSave, type CustomLevel, type MadeGame, type Reward, completeFamilyLevel, completeGameLevel, islandsCleared } from "@/lib/botopia/save";
 
 export interface FoundLevel {
   member: Member;
   lv: CustomLevel;
+  /** the maker's saved program no longer wins (Nano's moves changed since): the level plays without
+   *  its backpack, and any win earns both stars */
+  stale: boolean;
 }
 
 /** Read a family member's level once the player's own save has loaded (both live in localStorage).
@@ -32,7 +35,9 @@ export function useFamilyLevel(owner: string, id: string, loaded: boolean): Foun
     if (!loaded) return undefined;
     const m = family().find((x) => x.profile.id === owner);
     const lv = m?.save?.made?.find((l) => l.id === id);
-    return m && lv ? { member: m, lv } : null;
+    if (!m || !lv) return null;
+    const stale = !madeStillWins(lv);
+    return { member: m, lv: stale ? relaxMade(lv) : lv, stale };
   }, [loaded, owner, id]);
 }
 
@@ -54,7 +59,7 @@ export default function FamilyLevelScreen({ owner, id }: { owner: string; id: st
 }
 
 /** The rules of a made level, as short lines for the player. */
-export function RuleList({ lv, mine, who }: { lv: CustomLevel; mine: boolean; who: string }) {
+export function RuleList({ lv, mine, who, stale = false }: { lv: CustomLevel; mine: boolean; who: string; stale?: boolean }) {
   const r = rulesOf(lv);
   const unit = r.python ? "lines" : "blocks";
   const goal = GOALS.find((g) => g.id === r.goal)!;
@@ -64,9 +69,16 @@ export function RuleList({ lv, mine, who }: { lv: CustomLevel; mine: boolean; wh
       <li>
         ★ {r.goal === "gears" && !gears ? "Get Nano to the flag" : goal.short} <span aria-hidden>{gears || r.goal === "flag" ? goal.icon : "🚩"}</span>
       </li>
-      {!mine && (
+      {!mine && !stale && (
         <li>
           ★ Use {lv.par} {unit} or fewer ({who}&apos;s score)
+        </li>
+      )}
+      {stale && (
+        <li className="rounded-xl bg-[#fff6e5] px-2 py-1 text-sm text-[#9a6b00]">
+          {mine
+            ? "Nano's moves changed since you made this level: Jump only climbs or drops a step, and Mine needs a rock. Your old program needs a new plan. Can you find one?"
+            : "Nano's moves changed since this level was made: Jump only climbs or drops a step, and Mine needs a rock. Any win earns both stars!"}
         </li>
       )}
       {r.goal === "flag" && gears && <li className="text-sm text-[#6b7a88]">Gears are a bonus here: you don&apos;t have to collect them.</li>}
@@ -161,7 +173,7 @@ export function FamilyPlay({
   const winWith = (blocks: number) => {
     if (!found) return;
     const out =
-      update((s) => [...completeFamilyLevel(s, owner, id, blocks, found.lv.par), ...(game ? completeGameLevel(s, owner, game.game, id) : [])]) ?? [];
+      update((s) => [...completeFamilyLevel(s, owner, id, blocks, found.stale ? blocks : found.lv.par), ...(game ? completeGameLevel(s, owner, game.game, id) : [])]) ?? [];
     setRewards((x) => [...x, ...out]);
     window.setTimeout(() => setWon({ blocks, rewards: out }), 600);
   };
@@ -316,7 +328,7 @@ export function FamilyPlay({
               This is your level! Test it as much as you like. Your family plays it from Family Island.
             </p>
           )}
-          <RuleList lv={found.lv} mine={mine} who={who?.name ?? ""} />
+          <RuleList lv={found.lv} mine={mine} who={who?.name ?? ""} stale={found.stale} />
           <button type="button" onClick={() => setIntro(false)} className="mt-4 w-full rounded-2xl bg-[#00a6a6] py-3 text-xl font-extrabold text-white shadow-[0_4px_0_#007a7a]">
             Let&apos;s go!
           </button>
@@ -336,7 +348,7 @@ export function FamilyPlay({
             </h2>
             {!mine && (
               <div className="mt-2 flex justify-center gap-2 text-6xl">
-                {[true, won.blocks <= found.lv.par].map((ok, i) => (
+                {[true, found.stale || won.blocks <= found.lv.par].map((ok, i) => (
                   <span key={i} className="botopia-star" style={{ color: ok ? "#ffb020" : "#d5dde5", animationDelay: `${i * 0.25}s` }} aria-hidden>
                     ★
                   </span>
@@ -346,6 +358,7 @@ export function FamilyPlay({
             <p className="mt-2 font-bold text-[#1d2a36]">
               You used {won.blocks} {unit}.{" "}
               {!mine &&
+                !found.stale &&
                 (won.blocks < found.lv.par
                   ? `That's fewer than ${who?.name}'s ${found.lv.par}! Tell them!`
                   : won.blocks === found.lv.par

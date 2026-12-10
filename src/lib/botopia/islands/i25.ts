@@ -179,7 +179,7 @@ export const ISLAND_25: LevelDef[] = [
     title: "Too Soon!",
     tag: "Debug",
     theme: "mine",
-    mission: "Nano mines too soon! It digs air, then bumps the rock. Move Mine to the right place.",
+    mission: "Nano mines too soon! It digs at air, so it stops. Move Mine to the right place.",
     learn: "The right block at the wrong time is a bug too.",
     heights: [
       "1111.", //

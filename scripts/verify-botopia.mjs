@@ -47,8 +47,7 @@
 // Arenas (one per island)
 //   - maps are valid; the solution only uses the chips / blocks / sensors on offer, fits the battery,
 //     wins every round AND the Mystery Round, and uses less energy than the rival
-//   - the rival's program wins every round; rounds really differ (except Arena 1, where the lesson
-//     is that one command works on every kind of ground)
+//   - the rival's program wins every round; rounds really differ
 // Avatar Studio (wardrobe)
 //   - every shop item has a known style id or a #rrggbb colour, every style id is in the shop, the
 //     default look is valid and free, earned gear can't be bought, prices stay on the fair curve
@@ -99,7 +98,7 @@ import {
   THEMES,
   PAL_NAME,
 } from "../src/lib/botopia/custom.ts";
-import { customPyWins } from "../src/lib/botopia/custom-py.ts";
+import { customPyWins, madeStillWins, relaxMade } from "../src/lib/botopia/custom-py.ts";
 import { parseTeam, runTeam, teamBlocks, teamShortest, soloReach, flatten } from "../src/lib/botopia/team.ts";
 import { TEAM_LEVELS } from "../src/lib/botopia/team-levels.ts";
 import { sortScore, knnScore, parseMaze, freshQ, trainQ, testQ, chatScore, wordCount } from "../src/lib/botopia/labs.ts";
@@ -485,10 +484,8 @@ if (!only) {
     const m = runProgram(mysteryMap(a), sol);
     if (!m.win) fail(tag, `solution fails the Mystery Round: ${m.message}`);
     runAll(lv, riv).forEach((x, i) => !x.win && fail(tag, `rival fails round ${i + 1}: ${x.message}`));
-    if (a.id > 1) {
-      const sig = (x) => x.steps.filter((s) => s.event !== "win").map((s) => s.event + s.state.dir).join(",");
-      if (res.every((x) => sig(x) === sig(res[0]))) fail(tag, "every round takes the same moves, so a memorised path would win");
-    }
+    const sig = (x) => x.steps.filter((s) => s.event !== "win").map((s) => s.event + s.state.dir).join(",");
+    if (res.every((x) => sig(x) === sig(res[0]))) fail(tag, "every round takes the same moves, so a memorised path would win");
     if (a.hints.length !== 3) fail(tag, "needs exactly 3 hints");
     if (/[฀-๿]/.test(JSON.stringify(a))) fail(tag, "EP mode: text must be English only");
     if (problems === before)
@@ -601,6 +598,14 @@ if (!only) {
   expect("old saves: a level without rules still loads (junk entries are dropped)", loaded.length === 1 && loaded[0].rules === undefined && loaded[0].name === old.name);
   expect("old saves: it plays as before (every gear, blocks the player knows, meadow by day)", rulesOf(loaded[0]).goal === "gears" && rulesOf(loaded[0]).blocks === null && rulesOf(loaded[0]).theme === "meadow");
   expect("old saves: its stored solution still wins", customWins(loaded[0], parsePython(loaded[0].solution)));
+  // Nano's moves changed (Jump hops in place on flat ground, Mine needs a rock): a level saved before
+  // that, whose maker's program no longer wins, stays playable without its backpack
+  const hopOld = { ...lv({ goal: "flag", backpack: 2 }), id: "L7", par: 2, solution: "for i in range(5):\n    jump()" };
+  expect("old moves: a level whose saved program still wins is not flagged", madeStillWins({ ...hopOld, solution: "for i in range(5):\n    forward()" }) && madeStillWins({ ...hopOld, solution: "" }) && madeStillWins(loaded[0]));
+  expect("old moves: a saved Jump-only program on flat ground is flagged", !madeStillWins(hopOld));
+  const relaxed = relaxMade(hopOld);
+  expect("old moves: the flagged level drops its backpack and stays winnable", relaxed.rules.backpack === null && hopOld.rules.backpack === 2 && customWins(relaxed, flat5) && !customWins(hopOld, flat5));
+  expect("old moves: a saved Python program that mines at air is flagged", !madeStillWins({ ...hopOld, rules: rules({ goal: "flag", python: true }), solution: "mine()\nfor i in range(5):\n    forward()" }));
   expect("old saves: no games is an empty list", cleanGames(undefined, loaded).length === 0);
   const junk = cleanRules({ goal: "lava", blocks: ["F", "rocket", "rep"], backpack: 9999, theme: "moon", night: "yes" });
   expect("damaged rules are cleaned", junk.goal === "gears" && junk.blocks.join() === "F,rep" && junk.backpack === 40 && junk.theme === "meadow" && junk.night === false);
@@ -1328,6 +1333,7 @@ if (!only) {
     return !f.has("if") && !f.has("for") && !f.has("while") && !f.has("def");
   })());
   expect("open check: a def that is never called does not count", !usesP("def f():\n    forward()\nforward()").has("def") && usesP("def f():\n    forward()\nf()").has("def"));
+  expect("open check: a method that calls itself through self is recursion", usesP("class A:\n    def go(self, n):\n        if n > 0:\n            self.go(n - 1)\nA().go(2)").has("recursion"));
   expect("open check: print and recursion are seen", (() => {
     const f = usesP("def f(n):\n    if n > 0:\n        f(n - 1)\nf(2)\nprint(1)");
     return f.has("print") && f.has("recursion") && f.has("def") && f.has("if");

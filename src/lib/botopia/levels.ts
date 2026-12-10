@@ -8,6 +8,7 @@ import type { BitsRound } from "./bits.ts";
 //   objects:  'N' 'E' 'S' 'W'  Nano's start and facing
 //             'F' flag          'G' gear Nano must collect      'L' Lost Gear (avatar collectible)
 //             'P' player start  'B' build spot (water; the player places one block there)
+//                 (no 'P': the avatar starts on the free land tile nearest Nano, see avatarStart)
 //             'Q' ore block on top (the PLAYER mines it to build)
 //             'R' rock on top of the column (NANO digs it with the Mine block)
 //             'T' tree (obstacle)   'H' wall / building (obstacle, looks depend on the theme)

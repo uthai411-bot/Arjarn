@@ -11,15 +11,15 @@
 // - Practice: there is no drag-the-lines Parsons kind for typed Python, so the starter holds the
 //   10 lines shuffled and with no indentation. The child puts them in order and indents them.
 //   (A non-Debug starter is only shown as text, so it does not need to run.)
-// - Debug: in Nano's world mine() on an empty square does nothing, so "mines on every step" cannot
-//   make Nano lose, and real Python refuses an if with no indented line under it. The indentation bug
-//   is kept but moved to the other line of the pair: forward() is wrongly indented under the if, so
-//   Nano only moves after it digs a rock and soon stands still.
+// - Debug: real Python refuses an if with no indented line under it, so the brief's indentation bug
+//   is moved to the other line of the pair: forward() is wrongly indented under the if, so Nano only
+//   moves after it digs a rock and soon stands still. (mine() with no rock ahead stops the run, so
+//   "mines on every step" loses too: it is a mustFail.)
 // - Boss: typed-blocks par counts blocks (each line that does something; def and else lines are free).
 //   The open check makes sure the program really uses def, a for loop, while and if / else.
-// - Practice, Twist and Debug also have an open check (the features the level teaches), because mine()
-//   on an empty square does nothing: "mine() then forward() on every step" would otherwise win with
-//   fewer blocks than par and skip the if.
+// - Practice, Twist and Debug also have an open check (the features the level teaches), so the if is
+//   part of the win. ("mine() then forward() on every step" also stops at the first tile with no
+//   rock: mine() needs a rock ahead.)
 import type { LevelDef } from "../levels.ts";
 import { trail, trails } from "./trail.ts";
 

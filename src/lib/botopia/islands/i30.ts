@@ -175,7 +175,7 @@ export const ISLAND_30: LevelDef[] = [
     title: "Pond Steps",
     tag: "Debug",
     theme: "forest",
-    mission: "Nano bumps into the first step! Two blocks in the loop are swapped. Find them and fix it.",
+    mission: "Nano hops in place, then stops short of the flag! Two blocks in the loop are swapped. Find them and fix it.",
     learn: "Order inside a loop matters. A wrong order goes wrong every time.",
     heights: [
       ".......",
@@ -208,7 +208,7 @@ export const ISLAND_30: LevelDef[] = [
       "for i in range(3):\n    jump()\n    jump()",
     ],
     hints: [
-      "Tap Step. Watch where Nano bumps.",
+      "Tap Step. Watch the first Jump. Does Nano move?",
       "First the path is flat, then it goes up. Which block is first?",
       "Swap them: Forward first, then Jump.",
     ],

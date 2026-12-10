@@ -86,7 +86,7 @@ interface LevelBase extends MapSpec {
   buildHeight?: number;
   hints: [string, string, string];
   ai: AiCard;
-  /** Little Bots (ages 6-8): picture-first, dot numbers, short voice-friendly missions. */
+  /** Little Bots mode (Grades 1-3, ages 6-8): picture blocks, read-aloud, Step and dots (see little.ts) */
   little?: boolean;
 }
 

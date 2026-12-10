@@ -1009,6 +1009,78 @@ if (!only) {
   if (caught === broken.length) console.log(`  ✓ ${caught} broken samples caught with clear messages`);
 }
 
+// ---------------------------------------------------------------- Little Bots mode (ages 6-8)
+// Real little levels must pass littleProblems (little palette, <= 12 blocks, <= 10 dots, short
+// read-aloud texts, picture AI options, Debug = exactly one wrong block). Sample levels in
+// fixtures/little.ts run every check, and broken copies of them must be caught.
+{
+  const { littleProblems, oneBlockBug, isPicLabel } = await import("../src/lib/botopia/little.ts");
+  const { LITTLE_FIXTURES } = await import("../src/lib/botopia/fixtures/little.ts");
+  console.log("\nLittle Bots");
+  const before = problems;
+  for (const lv of ALL_LEVELS.filter((l) => l.little)) for (const m of littleProblems(lv)) fail(lv, `little: ${m}`);
+  const kindCheck = { code: checkCode, sort: checkSort, train: checkTrain };
+  for (const lv of LITTLE_FIXTURES) {
+    const n = problems;
+    kindCheck[lv.kind](lv);
+    for (const m of littleProblems(lv)) fail(lv, `little: ${m}`);
+    if (problems > n) console.log(`    (fixture ${lv.title})`);
+  }
+  // the Debug glow: which block differs from the solution, and only when exactly one does
+  const bug = (a, b) => JSON.stringify(oneBlockBug(parsePython(a), parsePython(b)));
+  const glow = [
+    ["forward()\nleft()", "forward()\nright()", { kind: "wrong", path: "m:1" }],
+    ["forward()\nforward()\nforward()", "forward()\nforward()", { kind: "extra", path: "m:2" }],
+    ["forward()\nforward()", "forward()\njump()\nforward()", { kind: "missing", path: "m:1" }],
+    ["mine()\nforward()\nforward()", "forward()\nmine()\nforward()", { kind: "moved", path: "m:0" }],
+    ["for i in range(4):\n    forward()", "for i in range(3):\n    forward()", { kind: "wrong", path: "m:0" }],
+    ["for i in range(4):\n    forward()", "while not at_flag():\n    forward()", { kind: "wrong", path: "m:0" }],
+    ["while not at_flag():\n    if rock_ahead():\n        mine()\n        forward()", "while not at_flag():\n    if rock_ahead():\n        mine()\n    forward()", { kind: "moved", path: "m:0/b:0/t:1" }],
+    ["def my_move():\n    left()\n    forward()\n\nmy_move()\nmy_move()", "def my_move():\n    right()\n    forward()\n\nmy_move()\nmy_move()", { kind: "wrong", path: "f:my_move:0" }],
+    ["forward()\nleft()\nleft()", "forward()\nright()\nright()", null],
+    ["forward()", "forward()", null],
+  ];
+  for (const [a, b, want] of glow)
+    if (bug(a, b) !== JSON.stringify(want)) {
+      problems++;
+      console.log(`  ✗ glow for ${JSON.stringify(a)} vs ${JSON.stringify(b)}: got ${bug(a, b)}, expected ${JSON.stringify(want)}`);
+    }
+  for (const [label, ok] of [["🍎 apple", true], ["🔴 red", true], ["🙋‍♀️ Ask a grown-up", false], ["apple", false], ["🍎", false], ["🇹🇭 Thailand", true]])
+    if (isPicLabel(label) !== ok) {
+      problems++;
+      console.log(`  ✗ picture label "${label}" should be ${ok ? "accepted" : "refused"}`);
+    }
+  // every rule must catch a level that breaks it
+  const [tut, prac, twist, debug, sort, train] = LITTLE_FIXTURES;
+  const broken = [
+    ["long mission", { ...tut, mission: "x".repeat(121) }, "mission is 121"],
+    ["long hint", { ...tut, hints: [tut.hints[0], "y".repeat(71), tut.hints[2]] }, "hint 2"],
+    ["word-only AI option", { ...tut, ai: { ...tut.ai, options: ["You do", "🌧️ The rain"] } }, "AI option 1"],
+    ["four AI options", { ...prac, ai: { ...prac.ai, options: [...prac.ai.options, "🐶 Dog"] } }, "2 or 3 pictures"],
+    ["while in the palette", { ...twist, palette: [...twist.palette, "while"] }, `palette offers "while"`],
+    ["path sensor", { ...twist, conds: ["rockAhead", "pathAhead"] }, `conds offers "pathAhead"`],
+    ["11 dots", { ...prac, solution: "for i in range(11):\n    forward()" }, "repeats 11 times"],
+    ["13 blocks", { ...tut, par: 13, solution: Array(13).fill("forward()").join("\n") }, "has 13 blocks"],
+    ["typed Python", { ...tut, python: true }, "not typed Python"],
+    ["two bugs", { ...debug, starter: "forward()\nleft()\nleft()\nforward()\nforward()" }, "exactly ONE wrong block"],
+    ["no bug", { ...debug, starter: debug.solution }, "exactly ONE wrong block"],
+    ["starter outside palette", { ...debug, starter: "forward()\nforward()\njump()\nforward()\nforward()" }, `starter uses "J"`],
+    ["0..5 feature", { ...sort, features: [{ ...sort.features[0], max: 5 }, sort.features[1]] }, "0/1 picture feature"],
+    ["word feature", { ...sort, features: [{ ...sort.features[0], label: "red" }, sort.features[1]] }, "feature red label"],
+    ["number rule", { ...sort, solution: { rules: [{ feat: "red", op: ">", val: 2, basket: "redb" }], otherwise: "greenb" } }, "can't be shown as a picture"],
+    ["word group", { ...train, classes: [{ ...train.classes[0], label: "Apple" }, train.classes[1]] }, "group apple label"],
+    ["half-step point", { ...train, solution: { add: [{ x: 4.5, y: 3, c: "melon" }] } }, "whole numbers"],
+  ];
+  for (const [why, lv, want] of broken)
+    if (!littleProblems(lv).some((m) => m.includes(want))) {
+      problems++;
+      console.log(`  ✗ a little level with ${why} was not caught (expected "${want}")`);
+    }
+  const real = ALL_LEVELS.filter((l) => l.little).length;
+  if (problems === before)
+    console.log(`  ✓ ${real} little level${real === 1 ? "" : "s"} and ${LITTLE_FIXTURES.length} samples pass; ${glow.length} glow cases and ${broken.length} broken samples are caught`);
+}
+
 console.log(
   problems
     ? `\n${problems} problem(s)`

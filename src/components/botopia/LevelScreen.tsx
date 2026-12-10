@@ -10,6 +10,9 @@ import Py2Panel from "./Py2Panel";
 import PredictPanel from "./PredictPanel";
 import { ChatLab, RewardLab, SortLab, TrainLab } from "./Labs";
 import BitsPanel from "./BitsPanel";
+import LittlePanel from "./LittlePanel";
+import { LittleSortLab, LittleTrainLab } from "./LittleLabs";
+import { Confetti, HearButton, LittleAiFlow, LittleFail, useLittleVoice } from "./Little";
 import { SaveBlocksRow } from "./MyBlocks";
 import { type TestState, playMaps } from "./playback";
 import { Hud, Modal, Recap, RewardToasts, StarRow, StopHere, TouchControls, nextClass, playedEnough, useBotopiaSave, usePlayClock, useSoundScene } from "./ui";
@@ -17,10 +20,11 @@ import { duck, nanoSay, sfx } from "@/lib/botopia/sound";
 import { type BotLevel, type CodeLevel, type Dir, type ParsedLevel, parseLevel } from "@/lib/botopia/levels";
 import { type Program, countBlocks } from "@/lib/botopia/program";
 import { type Py2Program, py2Maps, runPy2All } from "@/lib/botopia/py2";
-import { type SimStep, levelMaps, runAll } from "@/lib/botopia/sim";
+import { type SimResult, type SimStep, levelMaps, runAll } from "@/lib/botopia/sim";
 import { predictMaps } from "@/lib/botopia/predict";
 import { type Reward, collectLostGear, completeLevel, islandsCleared, levelOpen, nextAfterLevel } from "@/lib/botopia/save";
 import { getLevel, islandOf } from "@/lib/botopia/world";
+import { sayAloud } from "@/lib/botopia/voice";
 
 type Flow = null | "card" | "quiz" | "stars";
 interface Won {
@@ -87,6 +91,9 @@ export default function LevelScreen({ n }: { n: number }) {
   const engRef = useRef<BotopiaEngine | null>(null);
   const loaded = save !== null;
   const shown = useRef(0); // which test map the 3D scene shows
+  // Step mode: the run being stepped through, how far it got and whether a step is playing (see
+  // stepCode). Edit, Run, Stop and map changes clear it; they also drop the playing step's tween.
+  const stepRef = useRef<{ key: string; r: SimResult; steps: SimStep[]; i: number; all: boolean; busy: boolean } | null>(null);
 
   const [running, setRunning] = useState(false);
   const [active, setActive] = useState<string | null>(null);
@@ -112,6 +119,9 @@ export default function LevelScreen({ n }: { n: number }) {
   const isBuild = parsed.build.length > 0;
   const swarm = !!code?.swarm;
   const multi = !!code && maps.length > 1 && !swarm;
+  /** Little Bots mode (ages 6-8): picture blocks, read-aloud, dots (see Little.tsx) */
+  const little = !!level.little;
+  useLittleVoice(level, intro, hints, flow);
 
   useSoundScene(island.world, level.theme ?? "meadow", !!level.night, save);
   // Nano greets you with the mission, "Let's go!" plays the Botopia motif
@@ -141,6 +151,7 @@ export default function LevelScreen({ n }: { n: number }) {
   const say = (t: string) => {
     if (t.startsWith("Nano")) nanoSay(t);
     else sfx("toast");
+    if (little) sayAloud(t);
     setToast(t);
     window.setTimeout(() => setToast((x) => (x === t ? "" : x)), 2800);
   };
@@ -184,6 +195,7 @@ export default function LevelScreen({ n }: { n: number }) {
     const e = engRef.current;
     if (!e || !save) return;
     shown.current = i;
+    stepRef.current = null;
     e.loadLevel(maps[i], save.look, {
       placed: new Set(i === 0 ? placed : []),
       mined: new Set(i === 0 ? mined : []),
@@ -227,6 +239,8 @@ export default function LevelScreen({ n }: { n: number }) {
   const onEdit = () => {
     setFail(null);
     setOutput(null);
+    stepRef.current = null;
+    setActive(null);
     if (running) return;
     setTestState(maps.map(() => "wait"));
     if (shown.current !== 0) showMap(0);
@@ -236,6 +250,7 @@ export default function LevelScreen({ n }: { n: number }) {
   const winLevel = (bonus: boolean, score: number) => {
     setPick(null);
     sfx("win");
+    if (little) window.setTimeout(() => engRef.current?.celebrate(), 450);
     setWon({ bonus, bonusText: bonusGoal(level), score, right: false, rewards: [] });
     window.setTimeout(() => setFlow("card"), 900);
   };
@@ -244,6 +259,7 @@ export default function LevelScreen({ n }: { n: number }) {
     const e = engRef.current;
     if (!e || running || !code) return;
     setFail(null);
+    stepRef.current = null;
     const results = runAll(code, prog, { placed: new Set(placed), mined: new Set(mined) });
     if (!results[0].steps.length) return setFail({ msg: results[0].message, path: null });
     const ms = fast ? 260 : 520;
@@ -291,6 +307,48 @@ export default function LevelScreen({ n }: { n: number }) {
     }
   };
 
+  /**
+   * Step: one block at a time on the first map. The block lights up and Nano makes its move (the
+   * same playback as Run); the next press plays the next block. Editing starts over.
+   */
+  const stepCode = async (prog: Program) => {
+    const e = engRef.current;
+    if (!e || running || !code || stepRef.current?.busy) return;
+    const key = JSON.stringify(prog);
+    let st = stepRef.current;
+    if (!st || st.key !== key || shown.current !== 0) {
+      const results = runAll(code, prog, { placed: new Set(placed), mined: new Set(mined) });
+      const r = results[0];
+      if (!r.steps.length) return setFail({ msg: r.message, path: null });
+      setFail(null);
+      setTestState(maps.map(() => "wait"));
+      if (shown.current !== 0) showMap(0);
+      else e.resetNano();
+      st = stepRef.current = { key, r, steps: r.reason === "loop" ? r.steps.slice(0, 40) : r.steps, i: 0, all: results.every((x) => x.win), busy: false };
+    }
+    // a step that reaches the flag also plays the flag's celebration
+    let i = st.i;
+    const chunk = [st.steps[i++]];
+    while (i < st.steps.length && st.steps[i].event === "win") chunk.push(st.steps[i++]);
+    const cur: typeof st = { ...st, i, busy: true };
+    stepRef.current = cur;
+    const played = await e.play([chunk], fast ? 260 : 520, setActive);
+    // an edit, Run or Stop during the step started over (its tween may never finish)
+    if (stepRef.current !== cur) return;
+    cur.busy = false;
+    if (played && i < st.steps.length) return;
+    stepRef.current = null;
+    if (!played) return;
+    if (!st.r.win) {
+      setActive(null);
+      setFail({ msg: multi ? `Map 1: ${st.r.message}` : st.r.message, path: st.r.failPath ?? null });
+    } else if (st.all && !swarm) {
+      setWonProg(prog);
+      const blocks = countBlocks(prog);
+      winLevel(blocks <= code.par, blocks);
+    } else say("Nano made it on map 1! Press Run to try every map.");
+  };
+
   /** World 2: run typed Python on every map, one after another, then show what it printed. */
   const runPy2 = async (prog: Py2Program) => {
     const e = engRef.current;
@@ -320,6 +378,7 @@ export default function LevelScreen({ n }: { n: number }) {
 
   const stop = () => {
     if (running) sfx("stop");
+    stepRef.current = null;
     engRef.current?.resetNano();
     setRunning(false);
     setActive(null);
@@ -386,10 +445,10 @@ export default function LevelScreen({ n }: { n: number }) {
           <>
             <Hud save={save}>
               <div className="pointer-events-auto order-last flex w-full justify-center gap-2 sm:order-none sm:w-auto">
-                <Link href="/botopia" className="rounded-2xl bg-white/92 px-4 py-2 text-sm font-extrabold text-[#1d2a36] shadow-lg">
+                <Link href="/botopia" className="flex min-h-11 items-center rounded-2xl bg-white/92 px-4 text-sm font-extrabold text-[#1d2a36] shadow-lg">
                   ← Plaza
                 </Link>
-                <button type="button" onClick={() => setIntro(true)} className="rounded-2xl bg-[#1d2a36]/85 px-4 py-2 text-sm font-extrabold text-white shadow-lg">
+                <button type="button" onClick={() => setIntro(true)} className="min-h-11 rounded-2xl bg-[#1d2a36]/85 px-4 text-sm font-extrabold text-white shadow-lg">
                   {island.id}-{level.idx}. {level.title}
                 </button>
               </div>
@@ -411,7 +470,7 @@ export default function LevelScreen({ n }: { n: number }) {
                         type="button"
                         disabled={running || swarm}
                         onClick={() => showMap(i)}
-                        className="rounded-xl px-2 py-0.5 text-xs font-extrabold"
+                        className={`rounded-xl font-extrabold ${little ? "min-h-11 px-3 text-base" : "px-2 py-0.5 text-xs"}`}
                         style={{ background: bg, color: st === "wait" ? "#1d2a36" : "white" }}
                         aria-label={`${swarm ? "Robot" : "Map"} ${i + 1}${st === "ok" ? " passed" : st === "bad" ? " failed" : ""}`}
                       >
@@ -447,11 +506,14 @@ export default function LevelScreen({ n }: { n: number }) {
           lab ? "h-[66%] lg:w-[460px]" : "h-[48%] lg:w-[400px]"
         }`}
       >
-        {code && !code.python && <CodePanel key={n} level={code} {...panelProps} />}
+        {code && !code.python && !little && <CodePanel key={n} level={code} {...panelProps} onStep={swarm ? undefined : stepCode} />}
+        {code && little && <LittlePanel key={n} level={code} {...panelProps} failed={!!fail} onStep={swarm ? undefined : stepCode} />}
         {code?.python && !py2 && <PyPanel key={n} level={code} {...panelProps} />}
         {code && py2 && <Py2Panel key={n} level={code} maps={specs} output={output} {...panelProps} onRun={runPy2} />}
-        {level.kind === "sort" && <SortLab key={n} level={level} onWin={winLevel} say={say} />}
-        {level.kind === "train" && <TrainLab key={n} level={level} onWin={winLevel} say={say} />}
+        {level.kind === "sort" && !little && <SortLab key={n} level={level} onWin={winLevel} say={say} />}
+        {level.kind === "train" && !little && <TrainLab key={n} level={level} onWin={winLevel} say={say} />}
+        {level.kind === "sort" && little && <LittleSortLab key={n} level={level} onWin={winLevel} say={say} />}
+        {level.kind === "train" && little && <LittleTrainLab key={n} level={level} onWin={winLevel} say={say} />}
         {level.kind === "reward" && <RewardLab key={n} level={level} onWin={winLevel} say={say} playPath={playMaze} />}
         {level.kind === "chat" && <ChatLab key={n} level={level} onWin={winLevel} say={say} />}
         {level.kind === "predict" && save && (
@@ -477,7 +539,8 @@ export default function LevelScreen({ n }: { n: number }) {
         )}
         {level.kind === "bits" && <BitsPanel key={n} level={level} onWin={winLevel} say={say} />}
 
-        {fail && (
+        {fail && little && <LittleFail msg={fail.msg} />}
+        {fail && !little && (
           <div className="rounded-2xl border-2 border-[#e5383b] bg-[#fff0f0] p-3 text-sm font-bold text-[#8c1d1f]" role="status">
             {fail.msg}
             {fail.path && <span className="block text-xs text-[#b04345]">{py2 ? "The red line number is where it went wrong." : "The red block is where Nano stopped."}</span>}
@@ -487,8 +550,15 @@ export default function LevelScreen({ n }: { n: number }) {
         {hints > 0 && (
           <ol className="space-y-1 rounded-2xl bg-[#eef9ff] p-3 text-sm font-bold text-[#0b5f86]">
             {level.hints.slice(0, hints).map((h, i) => (
-              <li key={i}>
-                Hint {i + 1}: {h}
+              <li key={i} className={little ? "flex items-center gap-2" : undefined}>
+                {little && (
+                  <button type="button" onClick={() => sayAloud(h)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-xl shadow" aria-label={`Hear hint ${i + 1}`}>
+                    🔊
+                  </button>
+                )}
+                <span>
+                  Hint {i + 1}: {h}
+                </span>
               </li>
             ))}
           </ol>
@@ -517,6 +587,11 @@ export default function LevelScreen({ n }: { n: number }) {
           </span>
           <h1 className="mt-2 text-3xl font-extrabold text-[#1d2a36]">{level.title}</h1>
           <p className="mt-2 text-lg font-bold text-[#1d2a36]">{level.mission}</p>
+          {little && (
+            <div className="mt-2">
+              <HearButton text={level.mission} />
+            </div>
+          )}
           <p className="mt-3 rounded-2xl bg-[#eef9ff] p-3 text-sm font-bold text-[#0b5f86]">You&apos;ll learn: {level.learn}</p>
           {multi && <p className="mt-2 text-sm font-bold text-[#9a6b00]">Your program must work on all {maps.length} maps. Tap a map button to look at it.</p>}
           {swarm && <p className="mt-2 text-sm font-bold text-[#9a6b00]">{maps.length} robots run your program at the same time. All of them must reach their flag.</p>}
@@ -530,7 +605,9 @@ export default function LevelScreen({ n }: { n: number }) {
         </Modal>
       )}
 
-      {flow === "card" && (
+      {little && (flow === "card" || flow === "quiz") && <LittleAiFlow level={level} flow={flow} lab={lab} pick={pick} onAnswer={answer} onQuiz={() => setFlow("quiz")} onFinish={finish} />}
+      {little && flow !== null && <Confetti key={flow === "stars" ? "stars" : "won"} />}
+      {flow === "card" && !little && (
         <Modal label="Level complete">
           <div className="text-center">
             <div className="text-sm font-extrabold uppercase text-[#43c463]">Level complete!</div>
@@ -547,7 +624,7 @@ export default function LevelScreen({ n }: { n: number }) {
         </Modal>
       )}
 
-      {flow === "quiz" && (
+      {flow === "quiz" && !little && (
         <Modal label="AI question">
           <div className="text-xs font-extrabold uppercase text-[#0a8fa3]">{opinion ? "What do you think? (no wrong answer)" : "Question for the third star"}</div>
           <h2 className="mt-1 text-2xl font-extrabold text-[#1d2a36]">{level.ai.question}</h2>

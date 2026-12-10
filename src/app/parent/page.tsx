@@ -15,12 +15,14 @@ import ScreenTimeSettingsCard from "@/components/parent/ScreenTimeSettingsCard";
 import PrepResultsCard from "@/components/parent/PrepResultsCard";
 import BotopiaParentCard from "@/components/parent/BotopiaParentCard";
 import { type ChatLogEntry, clearChatLog, readChatLog, setTogetherAllowed, togetherAllowed } from "@/lib/together/client";
+import { setVoiceOn, voiceOn } from "@/lib/botopia/voice";
 
 export default function ParentPage() {
   const [unlocked, setUnlocked] = useState(false);
   const [language, setLanguage] = useState<Language>("th");
   const [mode, setModeState] = useState<AppMode>("real");
   const [together, setTogether] = useState(true);
+  const [readAloud, setReadAloud] = useState(true);
   const [chatLog, setChatLog] = useState<ChatLogEntry[]>([]);
   const [chatAll, setChatAll] = useState(false);
   const [profiles, setProfiles] = useState<Profile[]>([]);
@@ -34,6 +36,7 @@ export default function ParentPage() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setModeState(getMode());
     setTogether(togetherAllowed());
+    setReadAloud(voiceOn());
     setChatLog(readChatLog());
     setProfiles(loadProfiles());
   }, [unlocked]);
@@ -139,6 +142,30 @@ export default function ParentPage() {
               className={`relative h-8 w-14 shrink-0 rounded-full transition ${together ? "bg-purple" : "bg-white"}`}
             >
               <span className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow transition ${together ? "left-7 bg-white" : "left-1 bg-navy/30"}`} />
+            </button>
+          </div>
+
+          <div className="mt-3 flex items-center justify-between gap-4 rounded-2xl bg-soft p-4">
+            <div>
+              <p className="font-bold text-navy">{language === "th" ? "🔊 อ่านออกเสียงใน Little Bots" : "🔊 Read-aloud in Little Bots"}</p>
+              <p className="text-xs text-muted">
+                {language === "th"
+                  ? "ด่าน Little Bots (ป.1-ป.3) อ่านภารกิจ คำใบ้ และการ์ด AI ออกเสียงเป็นภาษาอังกฤษด้วยเสียงของเบราว์เซอร์ ตั้งค่านี้ใช้กับเครื่องนี้เท่านั้น"
+                  : "Little Bots levels (Grades 1-3) read the mission, hints and AI card aloud in English with the browser's voice. This setting is for this device."}
+              </p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={readAloud}
+              aria-label={language === "th" ? "อ่านออกเสียง" : "Read aloud"}
+              onClick={() => {
+                setVoiceOn(!readAloud);
+                setReadAloud(!readAloud);
+              }}
+              className={`relative h-8 w-14 shrink-0 rounded-full transition ${readAloud ? "bg-purple" : "bg-white"}`}
+            >
+              <span className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow transition ${readAloud ? "left-7 bg-white" : "left-1 bg-navy/30"}`} />
             </button>
           </div>
 

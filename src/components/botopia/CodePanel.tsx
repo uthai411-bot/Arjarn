@@ -62,6 +62,8 @@ interface Props {
   bot?: string;
   /** the child's saved blocks: a drawer offers them on levels with functions */
   myBlocks?: MyBlock[];
+  /** Step: run one block at a time (island levels) */
+  onStep?: (p: Program) => void;
 }
 
 /** The function a block path belongs to ("f:hop:0/b:1" -> "hop"), or null in the main program. */
@@ -76,7 +78,7 @@ function starterProgram(level: CodeLevel): Program {
   }
 }
 
-export default function CodePanel({ level, running, active, failPath, onRun, onStop, onEdit, fast, setFast, arena, noPar, onChange, runLabel, initial, bot = "Nano", myBlocks = [] }: Props) {
+export default function CodePanel({ level, running, active, failPath, onRun, onStop, onEdit, fast, setFast, arena, noPar, onChange, runLabel, initial, bot = "Nano", myBlocks = [], onStep }: Props) {
   const [prog, setProg] = useState<Program>(() => initial ?? starterProgram(level));
   const [cursor, setCursor] = useState<{ list: string; i: number }>(() => ({ list: "m", i: (initial ?? starterProgram(level)).main.length }));
   const [showPy, setShowPy] = useState(false);
@@ -626,6 +628,11 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
             className="min-h-12 flex-1 rounded-2xl bg-[#43c463] px-4 text-lg font-extrabold text-white shadow-[0_4px_0_#2c8c45] active:translate-y-0.5 disabled:bg-[#b9c4cf] disabled:shadow-none"
           >
             {overload ? "🔋 Too much energy" : (runLabel ?? "▶ Run")}
+          </button>
+        )}
+        {onStep && !running && (
+          <button type="button" onClick={() => onStep(prog)} className="min-h-12 rounded-2xl bg-[#2f6fe0] px-3 text-sm font-extrabold text-white shadow" aria-label="Step: run one block at a time">
+            👣 Step
           </button>
         )}
         <button type="button" onClick={() => setFast(!fast)} className="min-h-12 rounded-2xl bg-white px-3 text-sm font-extrabold text-[#1d2a36] shadow">

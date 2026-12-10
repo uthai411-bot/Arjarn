@@ -61,6 +61,7 @@ export function Dots({ n, max = n, color = "#ffffff", empty = "rgba(255,255,255,
 
 const FAIL_PIC: Record<FailReason, [string, string]> = {
   fall: ["💦", "Splash! Nano fell in the water."],
+  counter: ["🔢", "Count again! The number is not right."],
   tree: ["🌳", "Bonk! A tree is in the way."],
   wall: ["🧱", "Bonk! A wall is in the way."],
   rock: ["🪨", "A rock is in the way. Mine it!"],

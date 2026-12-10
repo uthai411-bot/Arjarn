@@ -430,6 +430,8 @@ export class BotopiaEngine {
   /** Team Island: gates, buttons and whether the gates are open */
   private team: { gates: THREE.Object3D[]; buttons: THREE.Mesh[]; open: boolean } | null = null;
   private tags: THREE.Sprite[] = [];
+  /** counter levels: the little screen above Nano's head */
+  private counterTag: THREE.Sprite | null = null;
   /** Play together: the other children walking around the Plaza */
   private peers = new Map<string, { av: Blocky; look: string; tag: THREE.Sprite; to: THREE.Vector3; yaw: number; last: THREE.Vector3; bubble: THREE.Sprite | null }>();
 
@@ -590,6 +592,7 @@ export class BotopiaEngine {
     this.extra = [];
     this.extraStarts = [];
     this.team = null;
+    this.setCounter(null);
     for (const t of this.tags) t.parent?.remove(t);
     this.tags = [];
     this.dug.clear();
@@ -1137,8 +1140,28 @@ export class BotopiaEngine {
     };
     place(this.nano, lv);
     this.extra.forEach((b, i) => place(b, this.extraStarts[i]));
+    this.setCounter(lv.counterGoal !== null ? 0 : null);
     for (const g of this.gearMeshes) g.visible = true;
     if (this.team) this.setGates(false, true);
+  }
+
+  /** Show a number on Nano's counter screen (null removes the screen). */
+  private setCounter(v: number | null) {
+    const t = this.counterTag;
+    if (t && t.userData.v === v) return;
+    if (t) {
+      t.parent?.remove(t);
+      t.material.map?.dispose();
+      t.material.dispose();
+      this.counterTag = null;
+    }
+    if (v === null) return;
+    const l = makeLabel(`🔢 ${v}`, "#12866c");
+    l.scale.set(2.2, 0.55, 1);
+    l.position.set(0, 1.75, 0);
+    l.userData.v = v;
+    this.nano.root.add(l);
+    this.counterTag = l;
   }
 
   private tween(dur: number, fn: (k: number) => void) {
@@ -1200,6 +1223,10 @@ export class BotopiaEngine {
       const ahead = new THREE.Vector3(Math.sin(fromYaw), 0, Math.cos(fromYaw));
       if (st.event === "wait") {
         await this.tween(d * 0.8, (k) => (bot.inner.position.y = 0.07 * Math.sin(k * Math.PI * 2)));
+      } else if (st.event === "count") {
+        // only levels with a counter goal show the screen (placed by resetNano)
+        if (main && this.counterTag) this.setCounter(st.counter ?? 0);
+        await this.tween(d * 0.6, (k) => (bot.inner.position.y = 0.12 * Math.sin(k * Math.PI)));
       } else if (st.event === "turn") {
         let dy = YAW[s.dir] - fromYaw;
         while (dy > Math.PI) dy -= Math.PI * 2;
@@ -1654,6 +1681,8 @@ function nanoSound(st: SimStep) {
       return sfx("nanoFall");
     case "gear":
       return sfx("nanoStep");
+    case "count":
+      return sfx("tap");
     case "print":
       sfx("print");
       return nanoSay(st.text ?? "");

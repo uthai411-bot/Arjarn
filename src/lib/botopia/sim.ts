@@ -12,7 +12,7 @@ export interface BotState {
   gears: number; // bitmask of collected gears
 }
 
-export type StepEvent = "move" | "drop" | "jump" | "turn" | "gear" | "bump" | "fall" | "dig" | "win" | "print" | "wait";
+export type StepEvent = "move" | "drop" | "jump" | "turn" | "gear" | "bump" | "fall" | "dig" | "win" | "print" | "wait" | "count";
 
 export interface SimStep {
   /** block path that produced this step (see program.ts) */
@@ -24,9 +24,11 @@ export interface SimStep {
   rock?: string;
   /** World 2: the line Nano printed */
   text?: string;
+  /** count steps: what Nano's counter shows now */
+  counter?: number;
 }
 
-export type FailReason = "fall" | "tree" | "wall" | "rock" | "high" | "dark" | "noflag" | "gears" | "empty" | "loop" | "output" | "error";
+export type FailReason = "fall" | "tree" | "wall" | "rock" | "high" | "dark" | "noflag" | "gears" | "empty" | "loop" | "output" | "error" | "counter";
 
 export interface SimResult {
   win: boolean;
@@ -82,6 +84,7 @@ const MESSAGES: Record<FailReason, string> = {
   loop: "Nano's loop never ended! Something inside the loop has to change so it can stop.",
   output: "Nano finished on the flag, but printed the wrong answer.",
   error: "Python stopped with an error.",
+  counter: "Nano reached the flag, but its counter shows the wrong number. Count again!",
 };
 
 export function failMessage(r: FailReason): string {
@@ -107,6 +110,9 @@ export class Run {
   ticks = 0;
   need: number;
   reachedFlagWithoutGears = false;
+  /** Nano's counter, and what it showed when Nano reached the flag with the wrong number (null = never) */
+  counter = 0;
+  wrongCount: number | null = null;
   lv: ParsedLevel;
   ch: WorldChanges;
   /** World 1 stops the moment Nano reaches the flag; World 2 programs run to the end. */
@@ -181,6 +187,21 @@ export class Run {
     if (++this.ticks > this.maxTicks) throw new Halt(false, "loop", path);
   }
 
+  /** counter += 1 (or counter = 0): Nano's screen shows the new number. Counting while standing on
+   *  the flag counts too, so "forward() then counter += 1" wins on the last step. */
+  count(zero: boolean, path: string) {
+    this.tick(path);
+    if (this.steps.length >= this.maxSteps) throw new Halt(false, "loop", path);
+    this.counter = zero ? 0 : this.counter + 1;
+    this.steps.push({ path, event: "count", state: this.s, counter: this.counter });
+    if (!this.haltOnFlag || !this.atFlag() || this.s.gears !== this.need) return;
+    if (this.lv.counterGoal === null || this.counter === this.lv.counterGoal) {
+      this.steps.push({ path, event: "win", state: this.s });
+      throw new Halt(true);
+    }
+    this.wrongCount = this.counter;
+  }
+
   act(c: Cmd, path: string) {
     this.tick(path);
     if (this.steps.length >= this.maxSteps) throw new Halt(false, "loop", path);
@@ -244,11 +265,13 @@ export class Run {
     this.s = next;
     push(event, next, gear !== undefined ? { gear } : {});
     if (this.haltOnFlag && nx === lv.flag.x && nz === lv.flag.z) {
-      if (next.gears === this.need) {
+      const countOk = lv.counterGoal === null || this.counter === lv.counterGoal;
+      if (next.gears === this.need && countOk) {
         push("win", next);
         throw new Halt(true);
       }
-      this.reachedFlagWithoutGears = true;
+      if (next.gears !== this.need) this.reachedFlagWithoutGears = true;
+      else this.wrongCount = this.counter;
     }
   }
 }
@@ -262,6 +285,7 @@ function runList(run: Run, prog: Program, list: Block[], listId: string, depth: 
     // inside a power chip every step is reported as the chip block that called it
     const path = pin ?? `${listId}:${i}`;
     if (b.k === "act") run.act(b.c, path);
+    else if (b.k === "count") run.count(!!b.zero, path);
     else if (b.k === "call") {
       run.tick(path);
       const chip = prog.lib?.[b.f];
@@ -303,16 +327,18 @@ export function runProgram(lv: ParsedLevel, prog: Program, ch: WorldChanges = no
     if (e.win) return { win: true, steps: run.steps, message: "You did it! Nano reached the flag!" };
     return { win: false, reason: e.reason, failPath: e.path, steps: run.steps, message: MESSAGES[e.reason!] };
   }
-  const reason: FailReason = run.reachedFlagWithoutGears ? "gears" : "noflag";
+  const reason: FailReason = run.reachedFlagWithoutGears ? "gears" : run.wrongCount !== null ? "counter" : "noflag";
   const last = run.steps[run.steps.length - 1];
-  return { win: false, reason, failPath: last?.path, steps: run.steps, message: MESSAGES[reason] };
+  const message =
+    reason === "counter" ? `Nano reached the flag, but its counter says ${run.wrongCount} and the goal is ${lv.counterGoal}. Count again!` : MESSAGES[reason];
+  return { win: false, reason, failPath: last?.path, steps: run.steps, message };
 }
 
 /** Every map a code level is tested on: the main map first, then its extra tests. */
 export function levelMaps(lv: CodeLevelDef): ParsedLevel[] {
   const base = { buildHeight: lv.buildHeight, lineOnly: lv.lineOnly };
-  const maps = [parseLevel({ ...base, heights: lv.heights, objects: lv.objects })];
-  for (const t of lv.tests ?? []) maps.push(parseLevel({ ...base, heights: t.heights, objects: t.objects }));
+  const maps = [parseLevel({ ...base, heights: lv.heights, objects: lv.objects, counterGoal: lv.counterGoal })];
+  for (const t of lv.tests ?? []) maps.push(parseLevel({ ...base, heights: t.heights, objects: t.objects, counterGoal: t.counterGoal ?? lv.counterGoal }));
   return maps;
 }
 

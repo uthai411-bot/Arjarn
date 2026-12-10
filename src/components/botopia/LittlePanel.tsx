@@ -28,7 +28,7 @@ interface Props {
   onEdit: () => void;
 }
 
-type PalBlock = Exclude<Pal, "while" | "ifelse" | "Z">;
+type PalBlock = Exclude<Pal, "while" | "ifelse" | "Z" | "count">;
 
 /** Picture, colour, a short word, and what the voice says when the block is tapped. */
 const LOOK: Record<PalBlock, { bg: string; word: string; say: string }> = {
@@ -324,7 +324,7 @@ export default function LittlePanel({ level, running, active, failPath, failed, 
         {face}
       </button>
     );
-    if (b.k === "act" || b.k === "call") return head;
+    if (b.k === "act" || b.k === "call" || b.k === "count") return head;
     const inner = b.k === "if" ? b.then : b.body;
     return (
       <div className="flex flex-1 flex-col gap-1 rounded-2xl p-1.5" style={{ background: `${LOOK[p].bg}26`, border: `3px solid ${LOOK[p].bg}` }}>

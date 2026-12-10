@@ -35,6 +35,7 @@
 
 import { parseLevel, type CodeLevelDef, type Cmd, type MapSpec, type PyData, type Py2Limits } from "./levels.ts";
 import { Halt, Run, failMessage, noChanges, type SimResult } from "./sim.ts";
+import { oracleExtras } from "./oracle.ts";
 
 // ---------------------------------------------------------------- errors
 
@@ -1547,6 +1548,13 @@ const KW: Record<string, string[]> = {
   "math.isclose": ["rel_tol", "abs_tol"],
 };
 
+/** A function the level provides (an oracle such as guess(x)). Each call costs `cost` ticks; fn may
+ *  throw an Error whose message the child sees on the calling line. */
+export interface Py2Extra {
+  cost: number;
+  fn: (args: unknown[]) => PyData;
+}
+
 class Interp {
   run: Run;
   prog: Py2Program;
@@ -1564,12 +1572,15 @@ class Interp {
   handling: Py2Error[] = [];
   /** top-level functions made before their def ran */
   fnCache = new Map<FnDef, PyFn>();
-  constructor(run: Run, prog: Py2Program, ban: string[], lim: Required<Py2Limits>) {
+  /** functions the level provides (oracles); each call costs extra ticks */
+  extra: Record<string, Py2Extra>;
+  constructor(run: Run, prog: Py2Program, ban: string[], lim: Required<Py2Limits>, extra: Record<string, Py2Extra> = {}) {
     this.run = run;
     this.prog = prog;
     this.ban = ban;
     this.lim = lim;
     this.uni = prog.uni;
+    this.extra = extra;
   }
   banned(name: string, line: number) {
     if (this.ban.includes(name)) this.err(line, `${name}( ) is switched off on this level: the mission is to write it yourself!`);
@@ -1663,6 +1674,8 @@ class Interp {
   }
   /** a name that is not a variable: a built-in, an exception class, or a top-level function */
   builtinValue(name: string, call: boolean): Val | undefined {
+    // a function the level provides (oracle) wins over the child's own def of the same name
+    if (Object.hasOwn(this.extra, name)) return bi(name);
     if (BUILTINS.includes(name) || (call && SENSORS.includes(name))) return bi(name);
     if (name in EXC) return EXC[name];
     if (name === "object") return OBJECT;
@@ -1729,6 +1742,7 @@ class Interp {
         return obj instanceof PyTuple ? new PyTuple(out as Val[]) : out;
       }
       case "name": {
+        if (Object.hasOwn(this.extra, e.v)) return bi(e.v);
         const v = this.lookup(e.v, scope);
         if (v !== undefined) return v;
         const b = this.builtinValue(e.v, false);
@@ -3129,6 +3143,8 @@ class Interp {
       this.run.act(ACT[f], `py:${line}`);
       return null;
     }
+    // a function the level provides (oracle) wins over the child's own def of the same name
+    if (Object.hasOwn(this.extra, f)) return this.builtin(f, args, kw, line, scope);
     const v = this.lookup(f, scope);
     if (v !== undefined && this.callable(v)) return this.callValue(v, args, kw, line, scope);
     // World 2 keeps variables and functions apart: max = 3 still leaves max( ) working
@@ -3231,6 +3247,16 @@ class Interp {
     const path = `py:${line}`;
     const r = this.run;
     this.banned(f, line);
+    if (Object.hasOwn(this.extra, f)) {
+      const ext = this.extra[f];
+      r.ticks += ext.cost - 1;
+      r.tick(path); // runs out of time like an endless loop
+      try {
+        return fromData(ext.fn(args.map((v) => (typeof v === "bigint" ? Number(v) : v))));
+      } catch (e) {
+        return this.err(line, (e as Error).message);
+      }
+    }
     if (f !== "dict")
       for (const [k] of kw)
         if (!(KW[f] ?? []).includes(k)) this.err(line, `${f}() has no input called "${k}".`, "TypeError", `${f}() got an unexpected keyword argument '${k}'`);
@@ -3996,12 +4022,12 @@ export interface Py2Result extends SimResult {
 }
 
 /** Run a World 2+ program on one map. */
-export function runPy2(map: MapSpec, prog: Py2Program, opts: { lineOnly?: boolean; buildHeight?: number; ban?: string[]; limits?: Py2Limits } = {}): Py2Result {
+export function runPy2(map: MapSpec, prog: Py2Program, opts: { lineOnly?: boolean; buildHeight?: number; ban?: string[]; limits?: Py2Limits; extra?: Record<string, Py2Extra> } = {}): Py2Result {
   const l = opts.limits ?? {};
   const lim: Required<Py2Limits> = { ticks: l.ticks ?? 20000, size: l.size ?? 200, depth: l.depth ?? 60, lines: l.lines ?? 50 };
   const lv = parseLevel({ heights: map.heights, objects: map.objects, lineOnly: opts.lineOnly, buildHeight: opts.buildHeight });
   const run = new Run(lv, noChanges(), { haltOnFlag: false, maxSteps: 550 + lim.lines, maxTicks: lim.ticks });
-  const it = new Interp(run, prog, opts.ban ?? [], lim);
+  const it = new Interp(run, prog, opts.ban ?? [], lim, opts.extra);
   const done = (r: Omit<Py2Result, "steps" | "output">): Py2Result => ({ ...r, steps: run.steps, output: it.out });
   if (prog.main.length === 0) return done({ win: false, reason: "empty", message: failMessage("empty") });
   for (const [k, v] of Object.entries(map.vars ?? {})) it.globals.vars.set(k, fromData(v));
@@ -4045,5 +4071,5 @@ export function py2Maps(lv: CodeLevelDef): MapSpec[] {
 }
 
 export function runPy2All(lv: CodeLevelDef, prog: Py2Program): Py2Result[] {
-  return py2Maps(lv).map((m) => runPy2(m, prog, { lineOnly: lv.lineOnly, buildHeight: lv.buildHeight, ban: lv.py2Ban, limits: lv.py2Limits }));
+  return py2Maps(lv).map((m) => runPy2(m, prog, { lineOnly: lv.lineOnly, buildHeight: lv.buildHeight, ban: lv.py2Ban, limits: lv.py2Limits, extra: oracleExtras(m.oracle ?? lv.oracle) }));
 }

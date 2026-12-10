@@ -13,14 +13,16 @@ import BitsPanel from "./BitsPanel";
 import LittlePanel from "./LittlePanel";
 import { LittleSortLab, LittleTrainLab } from "./LittleLabs";
 import { Confetti, HearButton, LittleAiFlow, LittleFail, useLittleVoice } from "./Little";
+import TestLabPanel from "./TestLabPanel";
 import { SaveBlocksRow } from "./MyBlocks";
 import { type TestState, playMaps } from "./playback";
 import { Hud, Modal, Recap, RewardToasts, StarRow, StopHere, TouchControls, nextClass, playedEnough, useBotopiaSave, usePlayClock, useSoundScene } from "./ui";
 import { duck, nanoSay, sfx } from "@/lib/botopia/sound";
 import { type BotLevel, type CodeLevel, type Dir, type ParsedLevel, parseLevel } from "@/lib/botopia/levels";
 import { type Program, countBlocks } from "@/lib/botopia/program";
-import { type Py2Program, py2Maps, runPy2All } from "@/lib/botopia/py2";
+import { type Py2Program, py2Maps } from "@/lib/botopia/py2";
 import { type SimResult, type SimStep, levelMaps, runAll } from "@/lib/botopia/sim";
+import { blockFeatures, extraRules, levelPy2, py2Features } from "@/lib/botopia/rules";
 import { predictMaps } from "@/lib/botopia/predict";
 import { type Reward, collectLostGear, completeLevel, islandsCleared, levelOpen, nextAfterLevel } from "@/lib/botopia/save";
 import { getLevel, islandOf } from "@/lib/botopia/world";
@@ -52,6 +54,8 @@ function bonusGoal(level: BotLevel): string {
       return "Predict right in 2 tries or fewer";
     case "bits":
       return level.par !== undefined ? `Finish in ${level.par} taps or fewer` : "Get every round right on the first check";
+    case "testlab":
+      return `Use ${level.parCases} test${level.parCases > 1 ? "s" : ""} or fewer`;
   }
 }
 
@@ -301,8 +305,11 @@ export default function LevelScreen({ n }: { n: number }) {
       }
     }
     if (ok) {
-      setWonProg(prog);
       const blocks = countBlocks(prog);
+      // every map passed: the backpack (parRequired) and the open checker can still say "not yet"
+      const why = extraRules(code, blocks, blockFeatures(prog));
+      if (why) return setFail({ msg: why, path: null });
+      setWonProg(prog);
       winLevel(blocks <= code.par, blocks);
     }
   };
@@ -354,7 +361,7 @@ export default function LevelScreen({ n }: { n: number }) {
     const e = engRef.current;
     if (!e || running || !code) return;
     setFail(null);
-    const results = runPy2All(code, prog);
+    const results = levelPy2(code, prog);
     if (results[0].reason === "empty") return setFail({ msg: results[0].message, path: null });
     const ms = fast ? 240 : 480;
     setRunning(true);
@@ -373,7 +380,11 @@ export default function LevelScreen({ n }: { n: number }) {
     if (bad >= 0) {
       const r = results[bad];
       setFail({ msg: multi ? `Map ${bad + 1}: ${r.message}` : r.message, path: r.failPath ?? null });
-    } else winLevel(prog.lines <= code.par, prog.lines);
+    } else {
+      const why = extraRules(code, prog.lines, py2Features(prog));
+      if (why) setFail({ msg: why, path: null });
+      else winLevel(prog.lines <= code.par, prog.lines);
+    }
   };
 
   const stop = () => {
@@ -501,7 +512,7 @@ export default function LevelScreen({ n }: { n: number }) {
       </div>
 
       <section
-        aria-label={level.kind === "bits" ? "Bits lab" : lab ? "AI lab" : "Nano's program"}
+        aria-label={level.kind === "bits" ? "Bits lab" : level.kind === "testlab" ? "Test Lab" : lab ? "AI lab" : "Nano's program"}
         className={`flex w-full shrink-0 flex-col gap-3 overflow-y-auto border-t-4 border-[#1d2a36] bg-[#f4f7fb] p-3 lg:h-full lg:border-l-4 lg:border-t-0 lg:p-4 ${
           lab ? "h-[66%] lg:w-[460px]" : "h-[48%] lg:w-[400px]"
         }`}
@@ -538,6 +549,7 @@ export default function LevelScreen({ n }: { n: number }) {
           />
         )}
         {level.kind === "bits" && <BitsPanel key={n} level={level} onWin={winLevel} say={say} />}
+        {level.kind === "testlab" && <TestLabPanel key={n} level={level} onWin={winLevel} say={say} />}
 
         {fail && little && <LittleFail msg={fail.msg} />}
         {fail && !little && (
@@ -574,7 +586,7 @@ export default function LevelScreen({ n }: { n: number }) {
           </button>
           {rec?.done && rec.bestBlocks !== null && (
             <p className="text-xs font-bold text-[#6b7a88]">
-              Your best: <StarRow n={rec.stars} size={14} /> · {code ? `${rec.bestBlocks} ${py2 ? "lines" : "blocks"}` : `${rec.bestBlocks}%`}
+              Your best: <StarRow n={rec.stars} size={14} /> · {code ? `${rec.bestBlocks} ${py2 ? "lines" : "blocks"}` : level.kind === "testlab" ? `${rec.bestBlocks} tests` : `${rec.bestBlocks}%`}
             </p>
           )}
         </div>
@@ -596,6 +608,17 @@ export default function LevelScreen({ n }: { n: number }) {
           {multi && <p className="mt-2 text-sm font-bold text-[#9a6b00]">Your program must work on all {maps.length} maps. Tap a map button to look at it.</p>}
           {swarm && <p className="mt-2 text-sm font-bold text-[#9a6b00]">{maps.length} robots run your program at the same time. All of them must reach their flag.</p>}
           {level.night && <p className="mt-2 text-sm font-bold text-[#5530c4]">It&apos;s night! Nano can only walk on the glowing path.</p>}
+          {code?.counterGoal !== undefined && (
+            <p className="mt-2 text-sm font-bold text-[#12866c]">
+              🔢 Nano has a counter on its screen. It must show {code.counterGoal} when Nano is on the flag
+              {multi && code.tests?.some((t) => t.counterGoal !== undefined) ? " (each map has its own number)" : ""}.
+            </p>
+          )}
+          {code?.parRequired && (
+            <p className="mt-2 text-sm font-bold text-[#9a6b00]">
+              🎒 Nano&apos;s backpack holds only {code.par} {py2 ? "lines" : "blocks"}: a longer program can&apos;t win.
+            </p>
+          )}
           {parsed.lost && !rec?.lostGear && <p className="mt-2 text-sm font-bold text-[#9a6b00]">Secret: a golden Lost Gear is hidden on this island. Jump to find it!</p>}
           {n === 1 && <p className="mt-2 text-sm font-bold text-[#6b7a88]">Walk with WASD or the joystick, jump with Space, drag to look around.</p>}
           <p className="mt-2 text-sm font-bold text-[#6b7a88]">Star 2: {bonusGoal(level)}.</p>
@@ -683,7 +706,7 @@ export default function LevelScreen({ n }: { n: number }) {
             <li>✓ {level.kind === "predict" ? "Predicted what the program does" : lab ? "Reached the lab goal" : "Nano reached the flag"}</li>
             <li className={won.bonus ? "" : "text-[#8a97a4]"}>
               {won.bonus ? "✓" : "○"} {won.bonusText}
-              {code && ` (you used ${won.score})`}
+              {(code || level.kind === "testlab") && ` (you used ${won.score})`}
             </li>
             <li className={won.right ? "" : "text-[#8a97a4]"}>
               {won.right ? "✓" : "○"} {level.kind === "predict" ? "Right first time and answered the AI card" : "Answered the AI card"}

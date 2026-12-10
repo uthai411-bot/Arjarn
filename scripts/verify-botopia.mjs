@@ -33,6 +33,11 @@
 //   - Python with inputs round-trips; every World 1 solution prints back to the same program
 //   - inputs reach Repeat and nested calls in the simulator; block counts and error messages;
 //     block names are checked; saved blocks copy into a program (and count toward par)
+// Engine extras and Test Lab (sample levels in scripts/fixtures, checks in botopia-extras-checks.ts)
+//   - counter goals, parRequired (a longer mustFail must be stopped by the backpack), block mustFail,
+//     oracles (the slow mustFail runs out of time), open checks; Test Lab: authored tests catch every
+//     mutant with the fewest tests possible, break-mode counterexamples really break the claim
+//   - broken copies of every sample level must be caught by the check aimed at them
 // Power Chips
 //   - every chip parses, uses no other chip, and costs less energy than building it from blocks
 // Arenas (one per island)
@@ -80,6 +85,11 @@ import { Blocky } from "../src/components/botopia/avatar.ts";
 import { TOPICS, TIERS, EXPERT, practiceLevel, checkPractice, adaptTier, blankPractice } from "../src/lib/botopia/practice.ts";
 import { checkPredict, describeTruth, predictTruth, predictRight } from "../src/lib/botopia/predict.ts";
 import { PREDICT_SAMPLES } from "./fixtures/predict-levels.ts";
+// Engine extras (counter, parRequired, mustFail on blocks, oracle, open checker) and the Test Lab kind
+import { extraRules, levelPy2, py2Wins } from "../src/lib/botopia/rules.ts";
+import { checkCodeExtras, checkTestLab } from "./botopia-extras-checks.ts";
+import { gives, litRepr, missingPartition, parseLit, runLab } from "../src/lib/botopia/testlab.ts";
+import { EXTRA_FIXTURES } from "./fixtures/extras-levels.ts";
 
 const only = Number(process.argv[2]) || 0;
 let problems = 0;
@@ -132,6 +142,7 @@ function needs(prog) {
   const walk = (list) =>
     list.forEach((b) => {
       if (b.k === "act") pal.add(b.c);
+      else if (b.k === "count") pal.add("count");
       else if (b.k === "call") pal.add("fn");
       else if (b.k === "rep") {
         pal.add("rep");
@@ -169,7 +180,7 @@ function checkPy2(lv) {
   const prog = parse(lv.solution, "solution");
   if (!prog) return;
   if (prog.lines !== lv.par) fail(lv, `par is ${lv.par} but the solution has ${prog.lines} lines`);
-  runPy2All(lv, prog).forEach((r, i) => !r.win && fail(lv, `solution fails on ${i ? `test ${i}` : "the main map"}: ${r.message} (${r.failPath})`));
+  levelPy2(lv, prog).forEach((r, i) => !r.win && fail(lv, `solution fails on ${i ? `test ${i}` : "the main map"}: ${r.message} (${r.failPath})`));
   if (runPy2All(lv, parsePy2("", py2Options(lv))).some((r) => r.win)) fail(lv, "empty program wins");
   const specs = [lv, ...(lv.tests ?? [])];
   const outs = specs.map((m) => (m.out ?? []).join("\n"));
@@ -187,18 +198,19 @@ function checkPy2(lv) {
   if (lv.tag === "Debug" || lv.starter) {
     if (lv.tag === "Debug" && !lv.starter) fail(lv, "debug level without a starter program");
     const st = lv.starter ? parse(lv.starter, "starter") : null;
-    if (st && runPy2All(lv, st).every((r) => r.win)) fail(lv, "starter program already wins");
+    if (st && py2Wins(lv, st)) fail(lv, "starter program already wins");
   }
   if (lv.island > 12 && !(lv.mustFail ?? []).length) fail(lv, "World 3 and later levels need a mustFail program (the simpler idea that must lose)");
   for (const [i, src] of (lv.mustFail ?? []).entries()) {
     const p = parse(src, `mustFail ${i + 1}`);
-    if (p && runPy2All(lv, p).every((r) => r.win)) fail(lv, `mustFail program ${i + 1} wins, so the lesson isn't needed`);
+    if (p && py2Wins(lv, p)) fail(lv, `mustFail program ${i + 1} wins, so the lesson isn't needed`);
   }
   void maps;
   return `par ${lv.par} lines${lv.tests ? `, ${lv.tests.length + 1} maps` : ""}${outs[0] ? ", checks output" : ""}`;
 }
 
 function checkCode(lv) {
+  for (const m of checkCodeExtras(lv)) fail(lv, m);
   if (lv.py2) return checkPy2(lv);
   const maps = [lv, ...(lv.tests ?? [])].map((m, i) => checkMap(lv, m, i ? `test ${i}` : "map", true));
   lostReachable(lv, maps[0]);
@@ -330,6 +342,13 @@ function checkChat(lv) {
   return `${(s.acc * 100).toFixed(0)}% with ${wordCount(lv.solution)} keywords`;
 }
 
+function checkLab(lv) {
+  checkMap(lv, lv, "map", false);
+  const r = checkTestLab(lv);
+  for (const m of r.problems) fail(lv, m);
+  return r.info;
+}
+
 const soon = [];
 for (const isl of ISLANDS) {
   if (only && isl.id !== only) continue;
@@ -355,6 +374,7 @@ for (const isl of ISLANDS) {
       else if (lv.kind === "chat") info = checkChat(lv);
       else if (lv.kind === "predict") info = checkPredictLevel(lv);
       else if (lv.kind === "bits") info = checkBits(lv);
+      else if (lv.kind === "testlab") info = checkLab(lv);
       else fail(lv, `unknown kind ${lv.kind}`);
     } catch (e) {
       fail(lv, `crashed: ${e.stack}`);
@@ -1079,6 +1099,80 @@ if (!only) {
   const real = ALL_LEVELS.filter((l) => l.little).length;
   if (problems === before)
     console.log(`  ✓ ${real} little level${real === 1 ? "" : "s"} and ${LITTLE_FIXTURES.length} samples pass; ${glow.length} glow cases and ${broken.length} broken samples are caught`);
+}
+
+// ---------------------------------------------------------------- engine extras and Test Lab (sample levels)
+// The sample levels (scripts/fixtures, not in any island) must pass every check, the game's rules must
+// judge them the way the lesson needs, and a broken copy of each must be caught by the check it targets.
+if (!only) {
+  console.log("\nEngine extras and Test Lab (sample levels)");
+  for (const lv of EXTRA_FIXTURES) {
+    const before = problems;
+    let info = "";
+    try {
+      info = lv.kind === "testlab" ? checkLab(lv) : checkCode(lv);
+    } catch (e) {
+      fail(lv, `crashed: ${e.stack}`);
+    }
+    if (lv.hints?.length !== 3) fail(lv, "needs exactly 3 hints");
+    if (problems === before) console.log(`  ✓ L${lv.n} ${lv.kind.padEnd(7)} ${lv.title} — ${info}`);
+  }
+  const fx = (title) => structuredClone(EXTRA_FIXTURES.find((l) => l.title === title));
+  const expect = (label, ok) => {
+    if (ok) return;
+    problems++;
+    console.log(`  ✗ ${label}`);
+  };
+  const leap = fx("Leap Year Lab"), total = fx("Total Trouble"), claim = fx("Biggest Claim");
+  const tally = fx("Tally Trail Sample"), pack = fx("Backpack Sample"), grotto = fx("Guess Grotto Sample"), show = fx("Showcase Sample");
+  // the rules, as the child meets them
+  const atRules = problems;
+  const one = runLab(leap, [{ args: ["2000"], want: "True" }]);
+  expect("testlab: one test catches only the 400-rule robot", !one.win && one.caughtBy.join() === "0,-1,-1");
+  const yellow = runLab(leap, [...leap.solution.slice(0, 2), { args: ["2022"], want: "True" }]);
+  expect("testlab: a wrong expected answer is a yellow row and can't win", !yellow.win && yellow.rows[2].res?.wrong && yellow.rows[2].res.real.out === "False");
+  expect("testlab: the authored tests win", runLab(leap, leap.solution).win && runLab(total, total.solution).win && runLab(claim, claim.solution).win);
+  expect("testlab: a claim that holds doesn't win break mode", !runLab(claim, [{ args: ["[1, 5]"] }]).win);
+  expect("testlab: missing-partition hint suggests an empty list", /empty/.test(missingPartition(total, runLab(total, total.starter).rows) ?? ""));
+  expect("testlab: missing-partition hint suggests a negative number", /negative/.test(missingPartition(claim, runLab(claim, [{ args: ["[1, 5]"] }, { args: ["[3]"] }]).rows) ?? ""));
+  expect("testlab: inputs outside the domain are refused", !!runLab(total, [{ args: ["[10]"], want: "10" }]).rows[0].error);
+  expect('testlab: "true" gets a capital-letter tip', /capital/.test(parseLit("true").error ?? ""));
+  expect("testlab: curly iPad quotes read as straight ones", parseLit("\u201cab\u201d").v === "ab" && parseLit("\u2018ab\u2019").v === "ab");
+  expect("testlab: dictionary answers compare like Python ==", gives({ out: "{'b': 2, 'a': 1}" }, parseLit('{"a": 1, "b": 2}').v) && !gives({ out: "{'a': 2}" }, parseLit('{"a": 1}').v));
+  expect("testlab: literals print back the Python way", litRepr(parseLit(`[1, "a", {"k": None}, False]`).v) === "[1, 'a', {'k': None}, False]");
+  const counted = parsePython("for i in range(4):\n    forward()\n    counter += 1\ncounter = 0");
+  expect("counter: Python round-trip", toPython(parsePython(toPython(counted))) === toPython(counted) && countBlocks(counted) === 4);
+  const noCount = runAll(tally, parsePython("while not at_flag():\n    forward()"))[0];
+  expect("counter: reaching the flag with the wrong count says so", !noCount.win && noCount.reason === "counter" && /says 0 and the goal is 4/.test(noCount.message));
+  expect("counter: count steps carry the counter for Nano's screen", runAll(tally, parsePython(tally.solution))[1].steps.filter((st) => st.event === "count").pop()?.counter === 6);
+  const flat = parsePython(pack.mustFail[0]);
+  expect("parRequired: the long program reaches the flag but the backpack stops it", runAll(pack, flat)[0].win && /backpack only holds 2 blocks/.test(extraRules(pack, countBlocks(flat), new Set()) ?? ""));
+  const slow = levelPy2(grotto, parsePy2(grotto.mustFail[0]));
+  expect("oracle: the linear scan runs out of time on the big secret", !slow[0].win && /ran out of time/.test(slow[0].message) && slow[1].win);
+  expect("oracle: a child's own def can't replace the oracle", levelPy2(grotto, parsePy2(`def guess(x):\n    return "mine"\nprint(guess(737))`))[0].output[0] === "yes");
+  expect("open check: printing anything is fine, but the features are required", py2Wins(show, parsePy2(show.solution)) && !py2Wins(show, parsePy2(`print("hi")\n${show.mustFail[0]}`)));
+  // broken copies: each must be caught by the check aimed at it
+  const broken = (label, problemsOf, re) => expect(`broken copy not caught: ${label}`, problemsOf().some((m) => re.test(m)));
+  const lab = (lv, edit) => () => (edit(lv), checkTestLab(lv).problems);
+  const code = (lv, edit) => () => (edit(lv), checkCodeExtras(lv));
+  broken("a solution that misses a mutant", lab(fx("Leap Year Lab"), (l) => ((l.solution = l.solution.slice(1)), (l.parCases = 2))), /doesn't catch mutant 1/);
+  broken("a wrong expected answer", lab(fx("Leap Year Lab"), (l) => (l.solution[1].want = "True")), /expects True but the reference gives False/);
+  broken("an equivalent mutant", lab(fx("Leap Year Lab"), (l) => l.mutants.push({ code: "def is_leap(year):\n    return year % 400 == 0 or (year % 4 == 0 and year % 100 != 0)", hint: "x" })), /equivalent mutant/);
+  broken("two mutants with the same bug", lab(fx("Leap Year Lab"), (l) => l.mutants.push({ code: "def is_leap(year):\n    return year % 4 == 0", hint: "x" })), /mutants 2 and 4 give the same answers/);
+  broken("a parCases above the fewest tests", lab(fx("Total Trouble"), (l) => (l.solution.push({ args: ["[1]"], want: "1" }), (l.parCases = 3))), /parCases should be 2/);
+  broken("a test outside the domain", lab(fx("Total Trouble"), (l) => (l.solution[1].args = ["[10]"])), /solution test 2: xs must be a list/);
+  broken("a counterexample that doesn't break the claim", lab(fx("Biggest Claim"), (l) => (l.solution = [{ args: ["[1, 5]"] }])), /no solution test breaks the claim/);
+  broken("break mode with parCases above 1", lab(fx("Biggest Claim"), (l) => ((l.parCases = 2), l.solution.push({ args: ["[1]"] }))), /parCases must be 1/);
+  broken("a solution test with a missing input", lab(fx("Leap Year Lab"), (l) => (l.solution[0].args = [])), /solution test 1 has 0 inputs/);
+  broken("a claim broken by every input", lab(fx("Biggest Claim"), (l) => (l.violates = "def violates(xs, out):\n    return True")), /every sampled input breaks the claim/);
+  broken("a counter level without a goal", code(fx("Tally Trail Sample"), (l) => delete l.counterGoal), /no counterGoal/);
+  broken("a block mustFail that wins", code(fx("Tally Trail Sample"), (l) => l.mustFail.push(l.solution)), /mustFail program 3 wins/);
+  broken("parRequired without a longer program", code(fx("Backpack Sample"), (l) => (l.mustFail = [])), /parRequired needs a mustFail/);
+  broken("an oracle level without a slow program", code(fx("Guess Grotto Sample"), (l) => (l.mustFail = ["forward()\nprint(1)"])), /runs out of time/);
+  broken("an oracle with a built-in's name", code(fx("Guess Grotto Sample"), (l) => (l.oracle.name = "len")), /must be a new lowercase name/);
+  broken("an unknown open-check feature", code(fx("Showcase Sample"), (l) => l.check.uses.push("lambda")), /unknown feature "lambda"/);
+  broken("an open check the solution fails", code(fx("Showcase Sample"), (l) => l.check.uses.push("while")), /doesn't pass the open check/);
+  if (problems === atRules) console.log("  ✓ the rules judge the samples as the lessons need, and every broken copy is caught");
 }
 
 console.log(

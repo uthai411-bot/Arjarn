@@ -182,6 +182,9 @@ function BlockView(p: { prog: Program; active: string | null; failPath: string |
     } else if (b.k === "call") {
       bg = lookOf(prog, b.f).color;
       label = `${lookOf(prog, b.f).icon} ${b.f === MY_MOVE ? "Do My Move" : b.f}${b.args?.length ? ` (${b.args.join(", ")})` : ""}`;
+    } else if (b.k === "count") {
+      bg = LOOP_BG;
+      label = b.zero ? "🔢 Counter = 0" : "🔢 Counter + 1";
     } else if (b.k === "rep") {
       bg = LOOP_BG;
       label = `🔁 Repeat ${b.n} times`;

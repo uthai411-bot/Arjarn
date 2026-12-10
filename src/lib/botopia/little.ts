@@ -47,6 +47,7 @@ function tokens(p: Program): Tok[] {
       const path = `${id}:${i}`;
       if (b.k === "act") out.push({ t: b.c, path, atom: true });
       else if (b.k === "call") out.push({ t: `call ${b.f}(${(b.args ?? []).join(",")})`, path, atom: true });
+      else if (b.k === "count") out.push({ t: b.zero ? "counter = 0" : "counter += 1", path, atom: true });
       else if (b.k === "rep") {
         out.push({ t: `rep ${b.n}`, path, atom: false });
         walk(b.body, `${path}/b`);

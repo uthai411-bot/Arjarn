@@ -253,7 +253,7 @@ export function parseWithChips(src: string): Program {
 export function energyOf(p: Program): number {
   const cost = (list: Block[]): number =>
     list.reduce((t, b) => {
-      if (b.k === "act") return t + 1;
+      if (b.k === "act" || b.k === "count") return t + 1;
       if (b.k === "call") return t + (chipById(b.f)?.energy ?? 1);
       if (b.k === "rep") return t + 1 + cost(b.body);
       if (b.k === "while") return t + 2 + cost(b.body);

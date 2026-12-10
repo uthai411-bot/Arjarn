@@ -1541,7 +1541,7 @@ export function checkPractice(lv: PracticeLevel): string[] {
   }
   if (specs.length > 1 && new Set(specs.map((m) => m.heights.join("|") + m.objects.join("|") + JSON.stringify(m.vars ?? {}))).size !== specs.length) bad.push("two maps are the same");
   if (lv.hints.length !== 3) bad.push("needs 3 hints");
-  if (/[฀-๿]/.test(JSON.stringify(lv))) bad.push("text must be English only");
+  if (/[\u0E00-\u0E7F]/.test(JSON.stringify(lv))) bad.push("text must be English only");
   const p = lv.practice;
   if (lv.py2) {
     const prog = parsePy2(lv.solution);

@@ -96,6 +96,8 @@ export interface BotopiaSave {
   log: Record<string, DayLog>;
   made: CustomLevel[];
   played: Record<string, PlayedRecord>;
+  /** Team Island levels by id (missing in saves from before Team Island) */
+  team?: Record<number, PlayedRecord>;
 }
 
 export const DEFAULT_LOOK: Look = {
@@ -272,6 +274,8 @@ export const BADGES: Array<{ id: string; name: string; how: string; color: strin
   { id: "daily-doer", name: "Daily Doer", how: "Complete a daily quest", color: "#43a047" },
   { id: "level-maker", name: "Level Maker", how: "Build your own level in Creator Mode", color: "#ff7a45" },
   { id: "family-player", name: "Family Player", how: "Finish a level made by someone in your family", color: "#00a6a6" },
+  { id: "team-player", name: "Team Player", how: "Finish a Team Island level", color: "#2f6fe0" },
+  { id: "dream-team", name: "Dream Team", how: "Finish all 8 Team Island levels", color: "#e5383b" },
   { id: "family-challenger", name: "Family Challenger", how: "Beat a family member's energy in an Arena", color: "#c2185b" },
 ];
 
@@ -695,6 +699,37 @@ export function completeFamilyLevel(s: BotopiaSave, owner: string, id: string, b
   addXp(s, (firstClear ? 20 : 0) + (newPar ? 15 : 0), out);
   addBits(s, (firstClear ? 10 : 0) + (newPar ? 5 : 0), out);
   giveBadge(s, "family-player", out);
+  return out;
+}
+
+/** Team Island opens after Sprout Isle (level 5); then each team level opens the next. */
+export function teamOpen(s: BotopiaSave, id: number): boolean {
+  if (demoOpen()) return true;
+  if (id === 1) return !!s.levels[5]?.done;
+  return !!s.team?.[id - 1]?.done;
+}
+
+export const teamStars = (s: BotopiaSave) => Object.values(s.team ?? {}).reduce((t, r) => t + r.stars, 0);
+
+/** Finish a Team Island level: ★ both robots home, ★ both programs together use par blocks or fewer. */
+export function completeTeamLevel(s: BotopiaSave, id: number, blocks: number, par: number, count: number): Reward[] {
+  const out: Reward[] = [];
+  s.team ??= {};
+  const blank: PlayedRecord = { done: false, stars: 0, best: null };
+  const rec: PlayedRecord = { ...blank, ...s.team[id] };
+  const parStar = blocks <= par;
+  const firstClear = !rec.done;
+  const newStars = (firstClear ? 1 : 0) + (parStar && rec.stars < 2 ? 1 : 0);
+  rec.done = true;
+  rec.stars = Math.max(rec.stars, parStar ? 2 : 1);
+  rec.best = rec.best === null ? blocks : Math.min(rec.best, blocks);
+  s.team[id] = rec;
+  if (newStars) out.push({ kind: "star", text: `+${newStars} star${newStars > 1 ? "s" : ""}`, amount: newStars });
+  addXp(s, (firstClear ? 50 : 0) + newStars * 20, out);
+  addBits(s, (firstClear ? 15 : 0) + newStars * 10, out);
+  giveBadge(s, "team-player", out);
+  if (Object.values(s.team).filter((r) => r.done).length >= count) giveBadge(s, "dream-team", out);
+  progressChecks(s, out);
   return out;
 }
 

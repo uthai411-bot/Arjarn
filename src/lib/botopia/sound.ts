@@ -812,7 +812,8 @@ export type SfxName =
   | "oops" | "win" | "correct" | "wrong"
   | "star" | "xp" | "bits" | "badge" | "rank" | "quest"
   | "jump" | "land" | "splash" | "mine" | "build" | "lostGear"
-  | "near" | "portal" | "checkpoint" | "skyStart" | "skyFinish" | "skyFail";
+  | "near" | "portal" | "checkpoint" | "skyStart" | "skyFinish" | "skyFail"
+  | "gateOpen" | "gateClose" | "friendJoin" | "friendLeave" | "sticker" | "ready";
 
 const lastPlayed = new Map<string, number>();
 const MIN_GAP: Partial<Record<SfxName | "step", number>> = { tap: 0.05, nanoStep: 0.04, step: 0.12, xp: 0.08, near: 0.4, toast: 0.15 };
@@ -1008,6 +1009,29 @@ export function sfx(name: SfxName): void {
     case "portal":
       noise(t, 0.5, 0.12, o, "bandpass", 300, { q: 2, fTo: 3200, attack: 0.15 });
       MOTIF.forEach((n, i) => glass(t + 0.15 + i * 0.07, K + 12 + n, 0.1, 0.4, o));
+      break;
+    case "gateOpen":
+      // a clunk, then the bars sliding down
+      drums.wood(t, 0.5, o);
+      tone("square", 220, t + 0.03, 0.01, 0.22, 0.05, o, { to: 110, filter: "lowpass", ff: 900 });
+      break;
+    case "gateClose":
+      tone("square", 110, t, 0.01, 0.18, 0.05, o, { to: 200, filter: "lowpass", ff: 900 });
+      drums.wood(t + 0.17, 0.5, o);
+      break;
+    case "friendJoin":
+      // the Botopia motif, bright: someone new is here
+      MOTIF.forEach((n, i) => kalimba(t + i * 0.08, K + 12 + n, 0.25, 0.6, o));
+      break;
+    case "friendLeave":
+      [7, 4, 0].forEach((n, i) => kalimba(t + i * 0.09, K + n, 0.25, 0.45, o));
+      break;
+    case "sticker":
+      glass(t, K + 24, 0.12, 0.3, o);
+      glass(t + 0.06, K + 31, 0.12, 0.3, o);
+      break;
+    case "ready":
+      [0, 7].forEach((n, i) => chip(t + i * 0.07, K + 12 + n, 0.08, 0.6, o));
       break;
     case "checkpoint":
       [12, 19, 24].forEach((n, i) => kalimba(t + i * 0.07, K + n, 0.2, 0.6, o));

@@ -16,8 +16,9 @@
 //             '1'..'9' number tile (number() reads it)   '<' '>' turn sign (sign() is "left" / "right")
 //             'k' crystal Nano can stand on (on_crystal() is True there)
 
-/** Actions: move forward, turn left, turn right, jump forward (up one block), mine the rock ahead. */
-export type Cmd = "F" | "L" | "R" | "J" | "M";
+/** Actions: move forward, turn left, turn right, jump forward (up one block), mine the rock ahead,
+ *  and wait one step (Team Island: lets the other robot go first). */
+export type Cmd = "F" | "L" | "R" | "J" | "M" | "Z";
 /** Sensors Nano can check. */
 export type Cond = "pathAhead" | "pathLeft" | "pathRight" | "rockAhead" | "atFlag";
 /** What a code level lets the child use. */
@@ -203,6 +204,7 @@ export const CMD_LABEL: Record<Cmd, string> = {
   R: "Turn right",
   J: "Jump forward",
   M: "Mine",
+  Z: "Wait",
 };
 
 export const COND_LABEL: Record<Cond, string> = {

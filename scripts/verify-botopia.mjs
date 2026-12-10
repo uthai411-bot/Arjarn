@@ -36,6 +36,8 @@ import { ARENAS, arenaLevel, rivalEnergy, mysteryMap } from "../src/lib/botopia/
 import { CHIPS, chipById, energyOf, parseWithChips, rawEnergy } from "../src/lib/botopia/chips.ts";
 import { SKILLS, skillScores, growth } from "../src/lib/botopia/skills.ts";
 import { starterGrid, gridToSpec, specToGrid, checkGrid, parseCustom, knownPalette, customCodeLevel, NAME_A, NAME_B } from "../src/lib/botopia/custom.ts";
+import { parseTeam, runTeam, teamBlocks, teamShortest, soloReach, flatten } from "../src/lib/botopia/team.ts";
+import { TEAM_LEVELS } from "../src/lib/botopia/team-levels.ts";
 import { sortScore, knnScore, parseMaze, freshQ, trainQ, testQ, chatScore, wordCount } from "../src/lib/botopia/labs.ts";
 
 const only = Number(process.argv[2]) || 0;
@@ -438,5 +440,48 @@ if (!only) {
   if (problems === before) console.log(`  ✓ ${SKILLS.length} skills cover all ${ALL_LEVELS.length} levels; Creator Mode maps, checks and palettes work`);
 }
 
-console.log(problems ? `\n${problems} problem(s)` : `\nAll Botopia levels verified (${ALL_LEVELS.length} levels, ${CHIPS.length} chips, ${ARENAS.length} arenas, ${SKILLS.length} skills, Creator Mode).`);
+// ---------------------------------------------------------------- Team Island (two robots)
+{
+  const before = problems;
+  const failT = (tag, msg) => {
+    problems++;
+    console.log(`  ✗ ${tag}: ${msg}`);
+  };
+  TEAM_LEVELS.forEach((lv, i) => {
+    const tag = `Team ${lv.id} ${lv.name}`;
+    if (lv.id !== i + 1) failT(tag, "team level ids must be 1, 2, 3, ...");
+    const t = parseTeam(lv);
+    const rows = lv.heights.length, cols = lv.heights[0].length;
+    if (lv.objects.length !== rows || lv.objects.some((r) => r.length !== cols) || lv.heights.some((r) => r.length !== cols)) failT(tag, "heights and objects must be the same size");
+    const count = (c) => lv.objects.join("").split(c).length - 1;
+    if ([..."NESW"].reduce((n, c) => n + count(c), 0) !== 1 || [..."nesw"].reduce((n, c) => n + count(c), 0) !== 1) failT(tag, "needs exactly one Nano and one Bolt");
+    if (count("F") !== 1 || count("V") !== 1 || count("P") !== 1) failT(tag, "needs one flag each and one player start");
+    lv.objects.forEach((row, z) =>
+      [...row].forEach((c, x) => {
+        if (c !== "." && lv.heights[z][x] === ".") failT(tag, `'${c}' at ${x},${z} is on water`);
+      }),
+    );
+    if (count("o") > 0 !== count("D") > 0) failT(tag, "buttons and gates come together");
+    if (/[^ -~]/.test([lv.name, lv.mission, lv.learn, lv.tip].join(""))) failT(tag, "EP mode: English only");
+    const progs = lv.solution.map((s) => parsePython(s));
+    for (const p of progs) {
+      for (const c of (p.main.length ? flatten(p) ?? [] : [])) if (!lv.palette.includes(c.c)) failT(tag, `solution uses ${c.c}, not in the palette`);
+    }
+    const r = runTeam(t, progs);
+    if (!r.win) failT(tag, `reference programs don't win: ${r.message}`);
+    if (teamBlocks(progs) !== lv.par) failT(tag, `par ${lv.par} but the reference uses ${teamBlocks(progs)} blocks`);
+    if (teamShortest(t, lv.palette) === null) failT(tag, "the solver found no way to win");
+    for (const m of lv.mustFail ?? []) if (runTeam(t, m.map((s) => parsePython(s))).win) failT(tag, "a must-fail program pair wins");
+    if (!lv.intro && !(lv.mustFail ?? []).length) failT(tag, "every level after the tutorial needs a must-fail pair (the lesson must matter)");
+    const solo = [soloReach(t, 0, lv.palette), soloReach(t, 1, lv.palette)];
+    if (t.gates.length && solo[0] && solo[1]) failT(tag, "a gate level must need teamwork: one robot can't finish alone");
+  });
+  // the rules themselves
+  const tiny = parseTeam({ ...TEAM_LEVELS[1], solution: ["", ""] });
+  const crash = runTeam(tiny, ["for i in range(4):\n    forward()", "for i in range(4):\n    forward()"].map((s) => parsePython(s)));
+  if (crash.win || crash.reason !== "crash") failT("Team rules", "robots meeting in one square must bump");
+  if (problems === before) console.log(`  ✓ ${TEAM_LEVELS.length} Team Island levels: solvable, par right, teamwork needed`);
+}
+
+console.log(problems ? `\n${problems} problem(s)` : `\nAll Botopia levels verified (${ALL_LEVELS.length} levels, ${CHIPS.length} chips, ${ARENAS.length} arenas, ${SKILLS.length} skills, Creator Mode, ${TEAM_LEVELS.length} team levels).`);
 process.exit(problems ? 1 : 0);

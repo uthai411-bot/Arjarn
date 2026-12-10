@@ -5,7 +5,7 @@
 
 import * as THREE from "three";
 import type { Look } from "@/lib/botopia/save";
-import type { ParsedLevel, Theme } from "@/lib/botopia/levels";
+import type { Cell, ParsedLevel, Theme } from "@/lib/botopia/levels";
 import type { SimStep } from "@/lib/botopia/sim";
 import { type Surface, footstep, nanoSay, sfx } from "@/lib/botopia/sound";
 
@@ -573,11 +573,16 @@ export class BotopiaEngine {
     gear: THREE.Object3D | null;
   } | null = null;
   private ready = false;
-  private follow: "avatar" | "nano" = "avatar";
+  private follow: "avatar" | "nano" | "team" = "avatar";
   private camT = new THREE.Vector3();
   input = { x: 0, y: 0, jump: false };
   paused = false;
   private stepAcc = 0;
+  /** Team Island: gates, buttons and whether the gates are open */
+  private team: { gates: THREE.Object3D[]; buttons: THREE.Mesh[]; open: boolean } | null = null;
+  private tags: THREE.Sprite[] = [];
+  /** Play together: the other children walking around the Plaza */
+  private peers = new Map<string, { av: Blocky; tag: THREE.Sprite; to: THREE.Vector3; yaw: number; last: THREE.Vector3; bubble: THREE.Sprite | null }>();
 
   constructor(private host: HTMLElement, private ev: EngineEvents, lowPower = false) {
     this.renderer = new THREE.WebGLRenderer({ antialias: !lowPower, powerPreference: "high-performance" });
@@ -733,6 +738,9 @@ export class BotopiaEngine {
     for (const b of this.extra) this.scene.remove(b.root);
     this.extra = [];
     this.extraStarts = [];
+    this.team = null;
+    for (const t of this.tags) t.parent?.remove(t);
+    this.tags = [];
     this.dug.clear();
     this.near = null;
     this.tweens = [];
@@ -1011,6 +1019,8 @@ export class BotopiaEngine {
       swarm?: ParsedLevel[];
       noFlag?: boolean;
       keepAvatar?: boolean;
+      /** Team Island: buttons and gates, a look for the second robot, and name tags */
+      team?: { buttons: Cell[]; gates: Cell[]; botLook: Look; names: [string, string] };
     },
   ) {
     const keep = opts.keepAvatar && this.ready ? { pos: this.pos.clone(), yaw: this.yaw, cam: { ...this.cam } } : null;
@@ -1110,9 +1120,11 @@ export class BotopiaEngine {
       addFlag(p, i + 1);
       return b;
     });
+    if (opts.team) this.buildTeam(lv, opts.team);
     this.vox.rebuild();
     this.nano.root.visible = true;
     this.setLook(look);
+    if (opts.team) for (const b of this.extra) b.setLook(opts.team.botLook);
     this.resetNano();
     // keep the player where they stand when the next test map has land there; otherwise back to its pad
     const kx = keep ? Math.floor(keep.pos.x) : -1,
@@ -1139,6 +1151,66 @@ export class BotopiaEngine {
       cz = lv.d / 2;
     this.sun.position.set(cx + 14, 30, cz + 10);
     this.sun.target.position.set(cx, 0, cz);
+  }
+
+  private buildTeam(lv: ParsedLevel, t: { buttons: Cell[]; gates: Cell[]; names: [string, string] }) {
+    const buttons = t.buttons.map((c) => {
+      const h = lv.h[c.z][c.x];
+      this.dyn.add(box(0.8, 0.08, 0.8, lamb("#5b6676"), c.x + 0.5, h + 0.04, c.z + 0.5));
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.12, 20), new THREE.MeshLambertMaterial({ color: "#ffb020", emissive: "#ff7a00", emissiveIntensity: 0.25 }));
+      m.position.set(c.x + 0.5, h + 0.14, c.z + 0.5);
+      this.dyn.add(m);
+      return m;
+    });
+    const gates = t.gates.map((c) => {
+      const h = lv.h[c.z][c.x];
+      const g = new THREE.Group();
+      const bar = lamb("#ffb020", "#c47a00");
+      const post = lamb("#5b6676");
+      g.add(box(0.12, 1.5, 0.12, post, 0.06, 0.75, 0.5), box(0.12, 1.5, 0.12, post, 0.94, 0.75, 0.5));
+      for (const y of [0.35, 0.75, 1.15]) g.add(box(0.76, 0.16, 0.16, bar, 0.5, y, 0.5));
+      // bars run across the way through: turn the gate when the path runs north-south
+      const ns = (lv.h[c.z - 1]?.[c.x] ?? 0) > 0 || (lv.h[c.z + 1]?.[c.x] ?? 0) > 0;
+      const ew = (lv.h[c.z]?.[c.x - 1] ?? 0) > 0 || (lv.h[c.z]?.[c.x + 1] ?? 0) > 0;
+      if (ew && !ns) {
+        g.rotation.y = Math.PI / 2;
+        g.position.set(c.x, h, c.z + 1);
+      } else g.position.set(c.x, h, c.z);
+      g.userData.base = h;
+      g.traverse((o) => (o.castShadow = true));
+      // an orange pad under the gate, so it is easy to spot from any side
+      this.dyn.add(box(0.92, 0.04, 0.92, lamb("#ffb020", "#7a4a00"), c.x + 0.5, h + 0.02, c.z + 0.5));
+      this.dyn.add(g);
+      return g;
+    });
+    this.team = { gates, buttons, open: false };
+    // name tags so two players know which robot is theirs
+    [this.nano, ...this.extra].forEach((b, i) => {
+      const tag = makeLabel(t.names[i] ?? "", i === 0 ? "#e5383b" : "#2f6fe0");
+      tag.scale.set(2.2, 0.55, 1);
+      tag.position.set(0, 1.75, 0);
+      b.root.add(tag);
+      this.tags.push(tag);
+    });
+  }
+
+  /** Team Island: lift (open) or drop (close) every gate, and light the buttons while open. */
+  setGates(open: boolean, instant = false) {
+    const t = this.team;
+    if (!t || (t.open === open && !instant)) return;
+    t.open = open;
+    for (const b of t.buttons) {
+      const m = b.material as THREE.MeshLambertMaterial;
+      m.emissiveIntensity = open ? 0.9 : 0.25;
+      b.scale.y = open ? 0.4 : 1;
+    }
+    if (!instant) sfx(open ? "gateOpen" : "gateClose");
+    for (const g of t.gates) {
+      const from = g.position.y;
+      const to = g.userData.base + (open ? -1.45 : 0);
+      if (instant) g.position.y = to;
+      else void this.tween(0.25, (k) => (g.position.y = from + (to - from) * k));
+    }
   }
 
   private addGhost(x: number, z: number, k: string) {
@@ -1200,6 +1272,7 @@ export class BotopiaEngine {
     place(this.nano, lv);
     this.extra.forEach((b, i) => place(b, this.extraStarts[i]));
     for (const g of this.gearMeshes) g.visible = true;
+    if (this.team) this.setGates(false, true);
   }
 
   private tween(dur: number, fn: (k: number) => void) {
@@ -1219,18 +1292,49 @@ export class BotopiaEngine {
     return token === this.runToken;
   }
 
+  /**
+   * Team Island: both robots move one step at a time, together. Each frame says whether the gates
+   * are open during it. onStep gets the robot (0 / 1) and the block that made the step.
+   */
+  async playTeam(frames: Array<{ steps: Array<SimStep | null>; open: boolean }>, msPerStep: number, onStep?: (bot: number, path: string) => void): Promise<boolean> {
+    const token = ++this.runToken;
+    this.follow = "team";
+    const d = msPerStep / 1000;
+    const bots = [this.nano, ...this.extra];
+    for (const f of frames) {
+      if (token !== this.runToken) return false;
+      if (this.team && f.open !== this.team.open) {
+        this.setGates(f.open);
+        await this.tween(0.12, () => {});
+      }
+      f.steps.forEach((st, i) => st && onStep?.(i, st.path));
+      // one robot's sounds per step is enough; Bolt only sounds when Nano is quiet
+      const voice = f.steps[0] && f.steps[0].event !== "wait" ? 0 : 1;
+      await Promise.all(f.steps.map((st, i) => (st && bots[i] ? this.playStep(bots[i], i === voice, st, d, true) : null)));
+    }
+    return token === this.runToken;
+  }
+
   private async playOne(bot: NanoBot, main: boolean, steps: SimStep[], token: number, d: number, onStep?: (path: string) => void) {
-    const n = bot.root;
     for (const st of steps) {
       if (token !== this.runToken) return;
       onStep?.(st.path);
+      await this.playStep(bot, main, st, d, false);
+    }
+  }
+
+  private async playStep(bot: NanoBot, main: boolean, st: SimStep, d: number, team: boolean) {
+    const n = bot.root;
+    {
       if (main) nanoSound(st);
       const from = n.position.clone();
       const fromYaw = n.rotation.y;
       const s = st.state;
       const to = new THREE.Vector3(s.x + 0.5, s.y, s.z + 0.5);
       const ahead = new THREE.Vector3(Math.sin(fromYaw), 0, Math.cos(fromYaw));
-      if (st.event === "turn") {
+      if (st.event === "wait") {
+        await this.tween(d * 0.8, (k) => (bot.inner.position.y = 0.07 * Math.sin(k * Math.PI * 2)));
+      } else if (st.event === "turn") {
         let dy = YAW[s.dir] - fromYaw;
         while (dy > Math.PI) dy -= Math.PI * 2;
         while (dy < -Math.PI) dy += Math.PI * 2;
@@ -1270,7 +1374,7 @@ export class BotopiaEngine {
           n.position.lerpVectors(from, to, k);
           n.position.y += arc * Math.sin(k * Math.PI);
         });
-        if (main && st.event === "gear" && st.gear !== undefined) {
+        if ((main || team) && st.event === "gear" && st.gear !== undefined) {
           const g = this.gearMeshes[st.gear];
           if (g) {
             sfx("gear");
@@ -1279,7 +1383,7 @@ export class BotopiaEngine {
           }
         }
         if (st.event === "win") {
-          if (main) sfx("flag");
+          if (main || team) sfx("flag");
           this.celebrate(to);
         }
         if (main && st.event === "print" && st.text !== undefined) this.speak(to, st.text);
@@ -1488,6 +1592,71 @@ export class BotopiaEngine {
     this.camera.updateProjectionMatrix();
   }
 
+  // ------------------------------------------------------------ play together (Plaza)
+
+  /** Where the player stands, for sending to the other children in the room. */
+  pose(): { x: number; y: number; z: number; yaw: number } | null {
+    if (!this.ready) return null;
+    return { x: Math.round(this.pos.x * 100) / 100, y: Math.round(this.pos.y * 100) / 100, z: Math.round(this.pos.z * 100) / 100, yaw: Math.round(this.yaw * 100) / 100 };
+  }
+
+  /** The other children in the room: added, moved (smoothly) and removed by id. */
+  setPeers(list: Array<{ id: string; name: string; look: Look; x: number; y: number; z: number; yaw: number }>) {
+    const keep = new Set(list.map((p) => p.id));
+    for (const [id, p] of this.peers)
+      if (!keep.has(id)) {
+        this.scene.remove(p.av.root);
+        this.peers.delete(id);
+      }
+    for (const q of list) {
+      let p = this.peers.get(q.id);
+      if (!p) {
+        const av = new Blocky();
+        av.setLook(q.look);
+        av.root.traverse((o) => (o.castShadow = true));
+        const tag = makeLabel(q.name, "#1d2a36");
+        tag.scale.set(2.4, 0.6, 1);
+        tag.position.set(0, 2.25, 0);
+        av.root.add(tag);
+        av.root.position.set(q.x, q.y, q.z);
+        this.scene.add(av.root);
+        p = { av, tag, to: new THREE.Vector3(q.x, q.y, q.z), yaw: q.yaw, last: new THREE.Vector3(q.x, q.y, q.z), bubble: null };
+        this.peers.set(q.id, p);
+      }
+      p.to.set(q.x, q.y, q.z);
+      p.yaw = q.yaw;
+    }
+  }
+
+  /** A ready-made phrase or sticker pops up over someone's head (null id = the player). */
+  peerSay(id: string | null, text: string) {
+    const host = id === null ? this.avatar.root : this.peers.get(id)?.av.root;
+    if (!host) return;
+    const old = id === null ? (host.userData.bubble as THREE.Sprite | undefined) : this.peers.get(id)?.bubble;
+    if (old) host.remove(old);
+    const b = makeLabel(text, "#ffffff", "#1d2a36");
+    b.scale.set(3.4, 0.85, 1);
+    b.position.set(0, 2.95, 0);
+    host.add(b);
+    if (id === null) host.userData.bubble = b;
+    else this.peers.get(id)!.bubble = b;
+    window.setTimeout(() => host.remove(b), 3000);
+  }
+
+  private peerTick(dt: number) {
+    for (const p of this.peers.values()) {
+      const r = p.av.root;
+      p.last.copy(r.position);
+      r.position.lerp(p.to, Math.min(1, dt * 8));
+      let dy = p.yaw - r.rotation.y;
+      while (dy > Math.PI) dy -= Math.PI * 2;
+      while (dy < -Math.PI) dy += Math.PI * 2;
+      r.rotation.y += dy * Math.min(1, dt * 10);
+      const speed = Math.hypot(r.position.x - p.last.x, r.position.z - p.last.z) / Math.max(dt, 0.001);
+      p.av.animate(dt, speed, p.to.y - r.position.y > 0.3);
+    }
+  }
+
   private loop = () => {
     this.raf = requestAnimationFrame(this.loop);
     const now = performance.now();
@@ -1553,8 +1722,10 @@ export class BotopiaEngine {
       }
     }
     // camera
-    const focus = this.follow === "nano" && this.nano.root.visible ? this.nano.root.position : this.pos;
-    const target = focus.clone().add(new THREE.Vector3(0, this.follow === "nano" ? 0.6 : 1.3, 0));
+    const both = this.follow === "team" && this.extra[0] ? this.nano.root.position.clone().lerp(this.extra[0].root.position, 0.5) : null;
+    const focus = both ?? (this.follow !== "avatar" && this.nano.root.visible ? this.nano.root.position : this.pos);
+    const target = focus.clone().add(new THREE.Vector3(0, this.follow === "avatar" ? 1.3 : 0.6, 0));
+    this.peerTick(dt);
     const { yaw, pitch, dist } = this.cam;
     this.camT.lerp(target, Math.min(1, dt * 7));
     const want = this.camT

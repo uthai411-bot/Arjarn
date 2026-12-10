@@ -29,6 +29,7 @@ const ACT_STYLE: Record<Cmd, { bg: string; icon: string }> = {
   R: { bg: "#7c4dff", icon: "↻" },
   J: { bg: "#ef7d14", icon: "⤴" },
   M: { bg: "#8d6e63", icon: "⛏" },
+  Z: { bg: "#5b6b7a", icon: "⏸" },
 };
 const LOOP_BG = "#f0a020";
 const IF_BG = "#16a2b8";
@@ -48,6 +49,13 @@ interface Props {
   arena?: { chips: Chip[]; battery: number; rival: number };
   /** Creator Mode: there is no par yet (the creator's own block count becomes the par). */
   noPar?: boolean;
+  /** Team Island: told about every change (to share it with a teammate), and the Run button's text */
+  onChange?: (p: Program) => void;
+  runLabel?: string;
+  /** Team Island: the program to start with (kept when switching robots) */
+  initial?: Program;
+  /** Team Island: which robot this program drives (default Nano) */
+  bot?: string;
 }
 
 function starterProgram(level: CodeLevel): Program {
@@ -59,9 +67,9 @@ function starterProgram(level: CodeLevel): Program {
   }
 }
 
-export default function CodePanel({ level, running, active, failPath, onRun, onStop, onEdit, fast, setFast, arena, noPar }: Props) {
-  const [prog, setProg] = useState<Program>(() => starterProgram(level));
-  const [cursor, setCursor] = useState<{ list: string; i: number }>(() => ({ list: "m", i: starterProgram(level).main.length }));
+export default function CodePanel({ level, running, active, failPath, onRun, onStop, onEdit, fast, setFast, arena, noPar, onChange, runLabel, initial, bot = "Nano" }: Props) {
+  const [prog, setProg] = useState<Program>(() => initial ?? starterProgram(level));
+  const [cursor, setCursor] = useState<{ list: string; i: number }>(() => ({ list: "m", i: (initial ?? starterProgram(level)).main.length }));
   const [showPy, setShowPy] = useState(false);
   const conds = level.conds ?? [];
   const hasFn = level.palette.includes("fn");
@@ -75,6 +83,7 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
     setProg(p);
     setCursor(c);
     onEdit();
+    onChange?.(p);
   };
 
   const make = (p: Pal): Block | null => {
@@ -316,7 +325,7 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
   return (
     <div className="flex flex-1 shrink-0 flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-lg font-extrabold text-[#1d2a36]">{arena ? "Nano's loadout" : "Nano's program"}</h2>
+        <h2 className="text-lg font-extrabold text-[#1d2a36]">{arena ? "Nano's loadout" : `${bot}'s program`}</h2>
         {!arena && (
           <span className={`rounded-xl px-2.5 py-1 text-sm font-extrabold ${parOk ? "bg-[#fff1c7] text-[#9a6b00]" : "bg-white text-[#1d2a36]"}`}>
             {noPar ? `${blocks} blocks` : <>{blocks} blocks · par {level.par} {parOk && "★"}</>}
@@ -388,7 +397,7 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
         )}
         {hasFn && <div className="mb-1 text-sm font-extrabold text-[#1d2a36]">Main program</div>}
         {prog.main.length === 0 && !(cursor.list === "m") && <p className="p-2 text-center text-sm font-bold text-[#8a97a4]">Tap here to add blocks to the main program.</p>}
-        {prog.main.length === 0 && cursor.list === "m" && <p className="p-2 text-center text-sm font-bold text-[#8a97a4]">Tap the coloured blocks above to build Nano&apos;s program.</p>}
+        {prog.main.length === 0 && cursor.list === "m" && <p className="p-2 text-center text-sm font-bold text-[#8a97a4]">Tap the coloured blocks above to build {bot}&apos;s program.</p>}
         {renderList(prog.main, "m")}
         {cursor.list !== "m" && (
           <button
@@ -419,7 +428,7 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
             onClick={() => onRun(prog)}
             className="min-h-12 flex-1 rounded-2xl bg-[#43c463] px-4 text-lg font-extrabold text-white shadow-[0_4px_0_#2c8c45] active:translate-y-0.5 disabled:bg-[#b9c4cf] disabled:shadow-none"
           >
-            {overload ? "🔋 Too much energy" : "▶ Run"}
+            {overload ? "🔋 Too much energy" : (runLabel ?? "▶ Run")}
           </button>
         )}
         <button type="button" onClick={() => setFast(!fast)} className="min-h-12 rounded-2xl bg-white px-3 text-sm font-extrabold text-[#1d2a36] shadow">

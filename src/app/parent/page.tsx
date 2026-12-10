@@ -14,11 +14,13 @@ import ChildDashboardCard from "@/components/parent/ChildDashboardCard";
 import ScreenTimeSettingsCard from "@/components/parent/ScreenTimeSettingsCard";
 import PrepResultsCard from "@/components/parent/PrepResultsCard";
 import BotopiaParentCard from "@/components/parent/BotopiaParentCard";
+import { setTogetherAllowed, togetherAllowed } from "@/lib/together/client";
 
 export default function ParentPage() {
   const [unlocked, setUnlocked] = useState(false);
   const [language, setLanguage] = useState<Language>("th");
   const [mode, setModeState] = useState<AppMode>("real");
+  const [together, setTogether] = useState(true);
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [activeTab, setActiveTab] = useState<"overview" | "screentime">("overview");
   const [showChangePin, setShowChangePin] = useState(false);
@@ -29,6 +31,7 @@ export default function ParentPage() {
     // localStorage isn't available during SSR, so this loads post-mount / post-unlock.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setModeState(getMode());
+    setTogether(togetherAllowed());
     setProfiles(loadProfiles());
   }, [unlocked]);
 
@@ -109,6 +112,30 @@ export default function ParentPage() {
                   mode === "demo" ? "left-7 bg-white" : "left-1 bg-navy/30"
                 }`}
               />
+            </button>
+          </div>
+
+          <div className="mt-3 flex items-center justify-between gap-4 rounded-2xl bg-soft p-4">
+            <div>
+              <p className="font-bold text-navy">{language === "th" ? "🤝 เล่นด้วยกันใน Botopia" : "🤝 Play together in Botopia"}</p>
+              <p className="text-xs text-muted">
+                {language === "th"
+                  ? "เด็กๆ ในบ้านเข้าห้องเดียวกันด้วยรหัส 4 หลัก แล้วเล่น Team Island คนละหุ่น ใช้ได้เฉพาะ Wi-Fi บ้าน (คอมเครื่องนี้ต้องเปิดอยู่) คุยกันได้แค่ประโยคสำเร็จรูปและสติกเกอร์ พิมพ์ข้อความเองไม่ได้ ตั้งค่านี้ใช้กับเครื่องนี้เท่านั้น"
+                  : "Children at home join one room with a 4-digit code and play Team Island, one robot each. Home Wi-Fi only (this computer must be on). They talk only with ready-made phrases and stickers; nobody can type messages. This setting is for this device."}
+              </p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={together}
+              aria-label={language === "th" ? "เล่นด้วยกัน" : "Play together"}
+              onClick={() => {
+                setTogetherAllowed(!together);
+                setTogether(!together);
+              }}
+              className={`relative h-8 w-14 shrink-0 rounded-full transition ${together ? "bg-purple" : "bg-white"}`}
+            >
+              <span className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow transition ${together ? "left-7 bg-white" : "left-1 bg-navy/30"}`} />
             </button>
           </div>
 

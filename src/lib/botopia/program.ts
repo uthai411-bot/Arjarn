@@ -2,7 +2,7 @@
 // level data stores every solution / starter program as Python text.
 //
 // Python subset (indentation = any consistent number of spaces):
-//   forward()  left()  right()  jump()  mine()          actions
+//   forward()  left()  right()  jump()  mine()  wait()  actions
 //   for i in range(4):                                  repeat a fixed number of times
 //   while not at_flag():   while path_ahead():          repeat while / until a sensor
 //   if path_ahead():  ...  else:  ...                   choose (also "if not ...:")
@@ -29,8 +29,8 @@ export interface Program {
 
 export const emptyProgram = (): Program => ({ main: [], fns: {} });
 
-const ACT_PY: Record<Cmd, string> = { F: "forward", L: "left", R: "right", J: "jump", M: "mine" };
-const PY_ACT: Record<string, Cmd> = { forward: "F", left: "L", right: "R", jump: "J", mine: "M" };
+const ACT_PY: Record<Cmd, string> = { F: "forward", L: "left", R: "right", J: "jump", M: "mine", Z: "wait" };
+const PY_ACT: Record<string, Cmd> = { forward: "F", left: "L", right: "R", jump: "J", mine: "M", wait: "Z" };
 export const COND_PY: Record<Cond, string> = {
   pathAhead: "path_ahead",
   pathLeft: "path_left",

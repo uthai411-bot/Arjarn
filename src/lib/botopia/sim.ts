@@ -12,7 +12,7 @@ export interface BotState {
   gears: number; // bitmask of collected gears
 }
 
-export type StepEvent = "move" | "drop" | "jump" | "turn" | "gear" | "bump" | "fall" | "dig" | "win" | "print";
+export type StepEvent = "move" | "drop" | "jump" | "turn" | "gear" | "bump" | "fall" | "dig" | "win" | "print" | "wait";
 
 export interface SimStep {
   /** block path that produced this step (see program.ts) */
@@ -188,6 +188,10 @@ export class Run {
     const lv = this.lv;
     const push = (event: StepEvent, state: BotState, extra: Partial<SimStep> = {}) =>
       this.steps.push({ path, event, state, ...extra });
+    if (c === "Z") {
+      push("wait", s);
+      return;
+    }
     if (c === "L" || c === "R") {
       this.s = { ...s, dir: ((s.dir + (c === "L" ? 3 : 1)) % 4) as Dir };
       push("turn", this.s);

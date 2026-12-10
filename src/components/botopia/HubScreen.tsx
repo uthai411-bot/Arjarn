@@ -11,6 +11,9 @@ import { ARENAS, rivalEnergy } from "@/lib/botopia/arena";
 import { CHIPS, type Chip } from "@/lib/botopia/chips";
 import { ChipCard } from "./Chips";
 import { FamilyIsland, SkillMap } from "./FamilyPanels";
+import { InviteBanner, PhraseBar, TeamPanel } from "./TogetherPanels";
+import { onSay, resumeRoom, sendLevel, sendPose, useTogether } from "@/lib/together/client";
+import { sayText } from "@/lib/together/protocol";
 import { family, teamStars } from "@/lib/botopia/family";
 import {
   BADGES,
@@ -45,7 +48,7 @@ const STATION_TEXT: Record<string, string> = {
   daily: "Daily quest",
 };
 
-type Panel = null | "workshop" | "trophies" | "daily" | "help" | "family" | "skills" | "islands" | { island: number } | { locked: number };
+type Panel = null | "workshop" | "trophies" | "daily" | "help" | "family" | "skills" | "islands" | "team" | { island: number } | { locked: number };
 
 const WORLD_NAME: Record<number, string> = {
   1: "World 1 · Blocks to Python",
@@ -77,13 +80,64 @@ export default function HubScreen() {
   const loaded = save !== null;
   const firstVisit = loaded && save.xp === 0 && Object.keys(save.levels).length === 0;
 
-  // links back from Family Island levels and Creator Mode land on /botopia#family
+  // links back from Family Island levels and Creator Mode land on /botopia#family, Team Island on #team
   useEffect(() => {
-    if (!loaded || window.location.hash !== "#family") return;
+    const h = window.location.hash;
+    if (!loaded || (h !== "#family" && h !== "#team")) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setPanel("family");
+    setPanel(h === "#team" ? "team" : "family");
     history.replaceState(null, "", "/botopia");
   }, [loaded]);
+
+  // ---- play together: other children in the room walk around this Plaza too
+  const live = useTogether();
+  const room = live.room;
+  useEffect(() => {
+    void resumeRoom();
+  }, []);
+  useEffect(() => {
+    const e = engRef.current;
+    if (!e) return;
+    const others = (room?.players ?? []).filter((p) => p.id !== live.me && live.poses[p.id]);
+    e.setPeers(others.map((p) => ({ id: p.id, name: `${p.emoji} ${p.name}`, look: p.look, ...live.poses[p.id] })));
+  }, [room, live.poses, live.me, loaded]);
+  // a little tune when someone arrives or leaves
+  const ids = (room?.players ?? []).map((p) => p.id).join(",");
+  const prevIds = useRef(ids);
+  useEffect(() => {
+    const before = prevIds.current ? prevIds.current.split(",").length : 0;
+    const now = ids ? ids.split(",").length : 0;
+    if (prevIds.current && ids && now !== before) sfx(now > before ? "friendJoin" : "friendLeave");
+    prevIds.current = ids;
+  }, [ids]);
+  // send where I stand, a few times a second, only when it changed
+  const inRoom = !!room;
+  useEffect(() => {
+    if (!inRoom) return;
+    let last = "";
+    const t = window.setInterval(() => {
+      const p = engRef.current?.pose();
+      if (!p) return;
+      const k = JSON.stringify(p);
+      if (k !== last) {
+        last = k;
+        sendPose(p);
+      }
+    }, 200);
+    return () => window.clearInterval(t);
+  }, [inRoom]);
+  useEffect(
+    () =>
+      onSay((id, say) => {
+        engRef.current?.peerSay(id === live.me ? null : id, sayText(say));
+        sfx("sticker");
+      }),
+    [live.me],
+  );
+  const playTeam = (id: number) => {
+    if (room) sendLevel(id);
+    router.push(`/botopia/team/${id}`);
+  };
 
   const skyRef = useRef<(ev: string, sec?: number) => void>(() => {});
   useEffect(() => {
@@ -175,6 +229,9 @@ export default function HubScreen() {
             <Link href="/botopia/create" className="rounded-2xl bg-[#ff7a45] flex min-h-11 items-center px-4 text-sm font-extrabold text-white shadow-lg">
               🛠 Build
             </Link>
+            <button type="button" onClick={() => setPanel("team")} className="rounded-2xl bg-[#2f6fe0] flex min-h-11 items-center px-4 text-sm font-extrabold text-white shadow-lg">
+              🤝 Team{room ? ` · ${room.players.length}` : ""}
+            </button>
             <button type="button" onClick={() => setPanel("family")} className="rounded-2xl bg-[#00a6a6] flex min-h-11 items-center px-4 text-sm font-extrabold text-white shadow-lg">
               🏝️ Family
             </button>
@@ -220,6 +277,24 @@ export default function HubScreen() {
           />
           <RewardToasts rewards={rewards} />
           <BreakReminder save={save} />
+          {room && panel === null && (
+            <>
+              <div className="pointer-events-none absolute inset-x-0 top-28 z-30 flex justify-center px-3 sm:top-24">
+                <InviteBanner onJoin={(id) => router.push(`/botopia/team/${id}`)} />
+              </div>
+              <div className="pointer-events-none absolute inset-x-0 bottom-3 z-20 flex flex-col items-center gap-1 px-28">
+                <PhraseBar />
+                <span className="rounded-xl bg-[#1d2a36]/75 px-2.5 py-0.5 text-xs font-extrabold text-white">
+                  🤝 Room {room.code} · {room.players.length} here{live.status === "reconnecting" ? " · reconnecting…" : ""}
+                </span>
+              </div>
+            </>
+          )}
+          {panel === "team" && (
+            <Modal label="Team Island" onClose={() => setPanel(null)} wide>
+              <TeamPanel save={save} onPlay={playTeam} />
+            </Modal>
+          )}
 
           {firstVisit && panel === null && !near && (
             <div className="absolute inset-x-0 bottom-20 z-20 flex justify-center px-3 pointer-coarse:bottom-auto pointer-coarse:top-40">

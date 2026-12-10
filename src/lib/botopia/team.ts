@@ -101,7 +101,7 @@ export function flatten(p: Program, limit = 400): Act[] | null {
       if (b.k === "act") {
         if (out.length >= limit) return false;
         out.push({ c: b.c, path });
-      } else if (b.k === "rep") {
+      } else if (b.k === "rep" && typeof b.n === "number") {
         for (let r = 0; r < b.n; r++) if (!walk(b.body, `${path}/b`, depth + 1, pin)) return false;
       } else if (b.k === "call") {
         const body = p.fns[b.f];

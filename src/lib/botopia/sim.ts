@@ -253,8 +253,10 @@ export class Run {
   }
 }
 
-function runList(run: Run, prog: Program, list: Block[], listId: string, depth: number, pin?: string) {
+/** env: the inputs of the function that is running (name -> number). */
+function runList(run: Run, prog: Program, list: Block[], listId: string, depth: number, pin?: string, env: Record<string, number> = {}) {
   if (depth > 40) throw new Halt(false, "loop", pin ?? listId);
+  const num = (v: number | string) => (typeof v === "number" ? v : (env[v] ?? 0));
   for (let i = 0; i < list.length; i++) {
     const b = list[i];
     // inside a power chip every step is reported as the chip block that called it
@@ -266,23 +268,26 @@ function runList(run: Run, prog: Program, list: Block[], listId: string, depth: 
       if (chip) runList(run, prog, chip, `c:${b.f}`, depth + 1, path);
       else {
         const body = prog.fns[b.f];
-        if (body) runList(run, prog, body, `f:${b.f}`, depth + 1, pin);
+        const args = (b.args ?? []).map(num);
+        const inputs = Object.fromEntries((prog.params?.[b.f] ?? []).map((p, k) => [p, args[k] ?? 0]));
+        if (body) runList(run, prog, body, `f:${b.f}`, depth + 1, pin, inputs);
       }
     } else if (b.k === "rep") {
-      for (let r = 0; r < b.n; r++) {
+      const n = num(b.n);
+      for (let r = 0; r < n; r++) {
         run.tick(path);
-        runList(run, prog, b.body, `${path}/b`, depth + 1, pin);
+        runList(run, prog, b.body, `${path}/b`, depth + 1, pin, env);
       }
     } else if (b.k === "while") {
       for (;;) {
         run.tick(path);
         if (run.sense(b.cond) === b.neg) break;
-        runList(run, prog, b.body, `${path}/b`, depth + 1, pin);
+        runList(run, prog, b.body, `${path}/b`, depth + 1, pin, env);
       }
     } else {
       run.tick(path);
-      if (run.sense(b.cond) !== b.neg) runList(run, prog, b.then, `${path}/t`, depth + 1, pin);
-      else if (b.else) runList(run, prog, b.else, `${path}/e`, depth + 1, pin);
+      if (run.sense(b.cond) !== b.neg) runList(run, prog, b.then, `${path}/t`, depth + 1, pin, env);
+      else if (b.else) runList(run, prog, b.else, `${path}/e`, depth + 1, pin, env);
     }
   }
 }

@@ -23,6 +23,10 @@
 //   - Debug starters fail; every "mustFail" program (the simpler idea the level teaches past) fails
 // Lab levels
 //   - the reference solution reaches the target (and the bonus-star limit); the starter does not
+// My Blocks (the child's own functions, with up to 2 number inputs)
+//   - Python with inputs round-trips; every World 1 solution prints back to the same program
+//   - inputs reach Repeat and nested calls in the simulator; block counts and error messages;
+//     block names are checked; saved blocks copy into a program (and count toward par)
 // Power Chips
 //   - every chip parses, uses no other chip, and costs less energy than building it from blocks
 // Arenas (one per island)
@@ -38,7 +42,8 @@
 //     shop look and turns junk into the default
 import { ISLANDS, ALL_LEVELS, READY_COUNT } from "../src/lib/botopia/world.ts";
 import { parseLevel } from "../src/lib/botopia/levels.ts";
-import { parsePython, countBlocks } from "../src/lib/botopia/program.ts";
+import { parsePython, countBlocks, toPython, PyError } from "../src/lib/botopia/program.ts";
+import { checkBlockName, makeMyBlock, loadMyBlock, addMyBlock, fitsLevel, renameInCode, MY_MOVE } from "../src/lib/botopia/myblocks.ts";
 import { parsePy2, runPy2All } from "../src/lib/botopia/py2.ts";
 import { heightAt, runAll, runProgram, shortestFlat, noChanges } from "../src/lib/botopia/sim.ts";
 import { ARENAS, arenaLevel, rivalEnergy, mysteryMap } from "../src/lib/botopia/arena.ts";
@@ -460,6 +465,123 @@ if (!only) {
   if (/[^ -~]/.test([...NAME_A, ...NAME_B].join(""))) fail(tag, "EP mode: level name words must be English only");
   if (lv.n <= ISLANDS.length * 5) fail(tag, `custom level number ${lv.n} collides with real level numbers`);
   if (problems === before) console.log(`  ✓ ${SKILLS.length} skills cover all ${ALL_LEVELS.length} levels; Creator Mode maps, checks and palettes work`);
+}
+
+// ---------------------------------------------------------------- My Blocks (functions with inputs)
+if (!only) {
+  console.log("\nMy Blocks");
+  const tag = { n: 0, island: 0, idx: 0, title: "my blocks" };
+  const before = problems;
+  const py = (src, known) => {
+    try {
+      return parsePython(src, known);
+    } catch (e) {
+      fail(tag, `does not parse: ${JSON.stringify(src)}: ${e.message}`);
+      return null;
+    }
+  };
+  // round trips: print -> parse -> print gives the same text
+  const roundTrip = (src, what) => {
+    const p = py(src);
+    if (!p) return;
+    const once = toPython(p);
+    const again = py(once);
+    if (again && toPython(again) !== once) fail(tag, `${what}: Python round trip changed the program`);
+    if (again && countBlocks(again) !== countBlocks(p)) fail(tag, `${what}: round trip changed the block count`);
+  };
+  const HOP = "def jump_over(n):\n    for i in range(n):\n        jump()\n    forward()\n\ndef hop(a, b):\n    jump_over(a)\n    for i in range(b):\n        forward()\n\nhop(2, 3)\njump_over(1)";
+  roundTrip(HOP, "inputs");
+  const hp = py(HOP);
+  if (hp && (hp.params?.hop?.join() !== "a,b" || hp.params?.jump_over?.join() !== "n" || JSON.stringify(hp.main[0].args) !== "[2,3]" || hp.fns.jump_over[0].n !== "n"))
+    fail(tag, "inputs, arguments or range(n) were not read right");
+  if (hp && !toPython(hp).includes("def hop(a, b):\n    jump_over(a)")) fail(tag, "toPython lost an input");
+  for (const l of ALL_LEVELS) if (l.kind === "code" && !l.py2) roundTrip(l.solution, `L${l.n} solution`);
+
+  // the simulator: 5 squares from Nano to the flag on the starter map
+  const map = parseCustom(gridToSpec(starterGrid()));
+  const sim = (src) => runProgram(map, py(src) ?? { main: [], fns: {} });
+  const WALK = "def walk(n):\n    for i in range(n):\n        forward()\n\n";
+  const cases = [
+    [WALK + "walk(2)\nwalk(3)", true, 5, "two calls with numbers"],
+    [WALK + "walk(2)\nwalk(2)", false, 4, "input decides the repeat count"],
+    [WALK + "def twice(k):\n    walk(k)\n    walk(k)\n\ntwice(2)\nforward()", true, 5, "nested call passing its input on"],
+    ["def grid(a, b):\n    for i in range(a):\n        for i in range(b):\n            forward()\n\ngrid(1, 5)", true, 5, "two inputs, nested repeats"],
+    ["def grid(a, b):\n    for i in range(a):\n        for i in range(b):\n            forward()\n\ngrid(2, 2)", false, 4, "two inputs multiply"],
+  ];
+  for (const [src, win, moves, what] of cases) {
+    const r = sim(src);
+    const n = r.steps.filter((x) => x.event === "move" || x.event === "gear").length;
+    if (r.win !== win || n !== moves) fail(tag, `${what}: expected win=${win} with ${moves} moves, got win=${r.win} with ${n} (${r.message})`);
+  }
+  if (sim("def spin(n):\n    spin(n)\n\nspin(1)").reason !== "loop") fail(tag, "endless calls must stop as a loop");
+  const inFn = sim(WALK + "walk(2)\nwalk(3)").steps.map((x) => x.path);
+  if (!inFn.includes("f:walk:0/b:0")) fail(tag, "steps inside a function must point at the function's blocks");
+
+  // block counts: a call is 1, each definition counts once
+  const cnt = py(WALK + "walk(2)\nwalk(3)");
+  if (cnt && countBlocks(cnt) !== 4) fail(tag, `countBlocks with inputs: expected 4, got ${countBlocks(cnt)}`);
+
+  // friendly errors
+  const errs = [
+    ["def walk():\n    forward()\n\nwalk(2)", "has no inputs"],
+    [WALK + "walk()", "needs 1 number"],
+    ["def hop(a, b):\n    forward()\n\nhop(1)", "needs 2 numbers"],
+    ["def forward():\n    left()", "already a Nano command"],
+    ["def range(n):\n    left()", "Python word"],
+    ["def a(n, m, k):\n    left()", "at most 2 inputs"],
+    ["def a(n, n):\n    left()", "same name"],
+    ["def a(i):\n    left()", "used for something else"],
+    ["def a():\n    left()\n\ndef a():\n    right()", "already made a()"],
+    ["for i in range(n):\n    forward()", "only works inside a function"],
+    ["def a(n):\n    for i in range(x):\n        forward()", "you can use n"],
+    ["forward(3)", "doesn't take a number"],
+    [WALK + "walk(25)", "1 to 20"],
+    [WALK + "walk(steps)", "only works inside a function"],
+    [WALK + "wlk(2)", "Did you mean walk()"],
+    ["def constructor():\n    left()", "special word"],
+    ["def a(toString):\n    left()", "used for something else"],
+  ];
+  for (const [src, want] of errs) {
+    try {
+      parsePython(src);
+      fail(tag, `expected an error "${want}" for ${JSON.stringify(src)}`);
+    } catch (e) {
+      if (!(e instanceof PyError) || !e.message.includes(want)) fail(tag, `expected "${want}", got "${e.message}"`);
+    }
+  }
+  try {
+    parsePython("def dash():\n    forward()", ["dash"]);
+    fail(tag, "a block named like a power chip must be refused");
+  } catch (e) {
+    if (!e.message.includes("power chip")) fail(tag, `chip name clash: got "${e.message}"`);
+  }
+
+  // block names
+  for (const ok of ["hop", "zig_zag", "walk2"]) if (checkBlockName(ok)) fail(tag, `name ${ok} should be fine: ${checkBlockName(ok)}`);
+  for (const bad of ["h", "1hop", "Hop", "hop-on", "forward", "path_ahead", "dash", "range", "constructor", MY_MOVE, "stupid_hop", "abcdefghijklmnopq"])
+    if (!checkBlockName(bad)) fail(tag, `name ${bad} should be refused`);
+  if (!checkBlockName("hop", ["hop"])) fail(tag, "a name already in the program should be refused");
+
+  // the library: a block travels with the blocks it calls and counts toward par where it lands
+  const lib = py(WALK + "def square(k):\n    for i in range(4):\n        walk(k)\n        right()\n\nsquare(2)");
+  if (lib) {
+    const saved = { id: "t", ...makeMyBlock(lib, "square") };
+    if (!saved.code.includes("def walk(n):") || saved.params.join() !== "k") fail(tag, "a saved block must bring the blocks it calls");
+    if (!loadMyBlock(saved)) fail(tag, "a saved block must load again");
+    const into = addMyBlock({ main: [], fns: { [MY_MOVE]: [] } }, saved);
+    if (!("prog" in into) || countBlocks(into.prog) !== 5 || into.prog.params?.square?.join() !== "k") fail(tag, "copying a saved block into a program went wrong");
+    // calls already placed for an empty block of the same name get a number for each input
+    const placed = addMyBlock({ main: [{ k: "call", f: "square" }], fns: { square: [] } }, saved);
+    if (!("prog" in placed) || JSON.stringify(placed.prog.main[0].args) !== "[2]") fail(tag, "calls to a filled-in empty block must get its inputs");
+    const clash = addMyBlock(py("def walk(n):\n    left()\n\nwalk(1)"), saved);
+    if (!("error" in clash)) fail(tag, "a different block with the same name must not be overwritten");
+    if (fitsLevel(loadMyBlock(saved), ["F", "fn"], [])) fail(tag, "a block with Repeat must not fit a level without Repeat");
+    if (!fitsLevel(loadMyBlock(saved), ["F", "R", "rep", "fn"], [])) fail(tag, "the block should fit a level that has its blocks");
+    const renamed = renameInCode(saved.code, "walk", "stride");
+    const rp = py(renamed);
+    if (!rp || rp.fns.walk || !rp.fns.stride || !renamed.includes("        stride(k)")) fail(tag, "renaming a saved block's helper must rename its calls too");
+  }
+  if (problems === before) console.log("  ✓ inputs parse, print, run (nested and in Repeat) and count right; errors, names and the library work");
 }
 
 // ---------------------------------------------------------------- Team Island (two robots)

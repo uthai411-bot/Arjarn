@@ -155,6 +155,7 @@ export default function FamilyLevelScreen({ owner, id }: { owner: string; id: st
             }}
             fast={fast}
             setFast={setFast}
+            myBlocks={save?.myBlocks}
           />
         )}
         {fail && (

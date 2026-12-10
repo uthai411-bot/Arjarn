@@ -11,6 +11,7 @@ import { ARENAS } from "./arena";
 import { CHIPS, type Chip } from "./chips";
 import { SKILLS, skillPct } from "./skills";
 import { MAX_MADE } from "./custom";
+import { BLOCK_COLORS, MAX_MY_BLOCKS, type MyBlock, blockLabel, checkBlockName, renameInCode } from "./myblocks";
 import { getMode, storageKey } from "@/lib/mode";
 import { getActiveProfileId } from "@/lib/storage";
 import { DEFAULT_LOOK, SHOP, SKIN_TONES, cleanLook, itemFor, type Look, type ShopItem, type ShopKind } from "./looks";
@@ -93,6 +94,8 @@ export interface BotopiaSave {
   team?: Record<number, PlayedRecord>;
   /** Avatar Studio outfit slots: whole looks saved by the child (null = empty slot) */
   outfits?: Array<Look | null>;
+  /** My Blocks: the child's own saved functions (missing in saves from before My Blocks) */
+  myBlocks?: MyBlock[];
 }
 
 function today(): string {
@@ -151,6 +154,17 @@ export const activeProfile = () => getActiveProfileId() ?? "guest";
 
 function parseSave(raw: string | null): BotopiaSave {
   const s = raw ? ({ ...fresh(), ...JSON.parse(raw) } as BotopiaSave) : fresh();
+  if (s.myBlocks !== undefined)
+    s.myBlocks = (Array.isArray(s.myBlocks) ? s.myBlocks : [])
+      .filter((b) => b && typeof b.name === "string" && typeof b.code === "string")
+      .map((b, i) => ({
+        ...b,
+        id: typeof b.id === "string" ? b.id : `B${i}`,
+        icon: typeof b.icon === "string" ? b.icon : "🧩",
+        color: typeof b.color === "string" ? b.color : BLOCK_COLORS[0],
+        params: Array.isArray(b.params) ? b.params : [],
+      }))
+      .slice(0, MAX_MY_BLOCKS);
   if (s.daily.date !== today()) s.daily = { date: today(), done: false };
   if (s.minutesToday.date !== today()) s.minutesToday = { date: today(), ms: 0 };
   // older saves have no style fields yet: fill in defaults (and drop anything unknown)
@@ -290,6 +304,7 @@ export const BADGES: Array<{ id: string; name: string; how: string; color: strin
   { id: "team-player", name: "Team Player", how: "Finish a Team Island level", color: "#2f6fe0" },
   { id: "dream-team", name: "Dream Team", how: "Finish all 8 Team Island levels", color: "#e5383b" },
   { id: "family-challenger", name: "Family Challenger", how: "Beat a family member's energy in an Arena", color: "#c2185b" },
+  { id: "block-maker", name: "Block Maker", how: "Save your own block to My Blocks", color: "#d6457a" },
 ];
 
 // ---------- daily quests (one per day, bonus only)
@@ -713,4 +728,51 @@ export function beatFamily(s: BotopiaSave): Reward[] {
   const out: Reward[] = [];
   giveBadge(s, "family-challenger", out);
   return out;
+}
+
+// ---------------------------------------------------------------- My Blocks (the child's own functions)
+
+/**
+ * Save a block from a won level. A block with the same name is updated. Only the very first save
+ * pays (a badge and a little XP), so saving is for reuse, not for farming points. Null when full.
+ */
+export function saveMyBlock(s: BotopiaSave, b: Omit<MyBlock, "id">): Reward[] | null {
+  s.myBlocks ??= [];
+  const out: Reward[] = [];
+  const i = s.myBlocks.findIndex((x) => x.name === b.name);
+  if (i >= 0) s.myBlocks[i] = { ...b, id: s.myBlocks[i].id };
+  else if (s.myBlocks.length >= MAX_MY_BLOCKS) return null;
+  else s.myBlocks.push({ ...b, id: `B${Date.now().toString(36)}${s.myBlocks.length}` });
+  out.push({ kind: "star", text: `${b.icon} ${blockLabel(b.name)} is in My Blocks!` });
+  if (!s.badges.includes("block-maker")) {
+    giveBadge(s, "block-maker", out);
+    addXp(s, 30, out);
+  }
+  return out;
+}
+
+export function deleteMyBlock(s: BotopiaSave, id: string) {
+  s.myBlocks = (s.myBlocks ?? []).filter((b) => b.id !== id);
+}
+
+/** Rename a saved block (its code too). Returns why the name can't be used, or null when done. */
+export function renameMyBlock(s: BotopiaSave, id: string, name: string): string | null {
+  const b = s.myBlocks?.find((x) => x.id === id);
+  if (!b || b.name === name) return null;
+  // its helper blocks travel inside its code, so their names are taken too
+  const helpers = [...b.code.matchAll(/^def\s+(\w+)/gm)].map((m) => m[1]);
+  const err = checkBlockName(name, [...(s.myBlocks ?? []).map((x) => x.name), ...helpers]);
+  if (err) return err;
+  try {
+    b.code = renameInCode(b.code, b.name, name);
+  } catch {
+    return `${b.name} can't be read any more. Delete it from My Blocks.`;
+  }
+  b.name = name;
+  return null;
+}
+
+export function setMyBlockLook(s: BotopiaSave, id: string, look: { icon?: string; color?: string }) {
+  const b = s.myBlocks?.find((x) => x.id === id);
+  if (b) Object.assign(b, look);
 }

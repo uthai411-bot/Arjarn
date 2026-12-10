@@ -1,8 +1,9 @@
 "use client";
 
-// Block editor for Nano's programs: actions, Repeat, Repeat until / while, If / else and one
-// function ("My Move"). Tap a block to put the orange cursor after it; tap "+ inside" to add
-// blocks into a loop or an If. New loops and Ifs put the cursor inside them straight away.
+// Block editor for Nano's programs: actions, Repeat, Repeat until / while, If / else and functions:
+// "My Move" plus the child's own named blocks (with number inputs), which can be saved to and
+// copied from the My Blocks library. Tap a block to put the orange cursor after it; tap "+ inside"
+// to add blocks into a loop or an If. New loops and Ifs put the cursor inside them straight away.
 
 import { useState } from "react";
 import { CMD_LABEL, COND_LABEL, type Cmd, type CodeLevel, type Cond, type Pal } from "@/lib/botopia/levels";
@@ -15,13 +16,16 @@ import {
   insertBlock,
   parsePython,
   removeBlock,
+  removeFn,
   toPython,
   updateBlock,
 } from "@/lib/botopia/program";
 import { type Chip, TIER_STYLE, chipById, energyOf, withChips } from "@/lib/botopia/chips";
+import { type MyBlock, MY_MOVE, addMyBlock, blockLabel, fitsLevel, loadMyBlock, lookOf } from "@/lib/botopia/myblocks";
 import { ChipButton, ChipCard } from "./Chips";
+import { NewBlockForm } from "./MyBlocks";
 
-export const FN_NAME = "my_move";
+export const FN_NAME = MY_MOVE;
 
 const ACT_STYLE: Record<Cmd, { bg: string; icon: string }> = {
   F: { bg: "#3d6fe0", icon: "↑" },
@@ -56,7 +60,12 @@ interface Props {
   initial?: Program;
   /** Team Island: which robot this program drives (default Nano) */
   bot?: string;
+  /** the child's saved blocks: a drawer offers them on levels with functions */
+  myBlocks?: MyBlock[];
 }
+
+/** The function a block path belongs to ("f:hop:0/b:1" -> "hop"), or null in the main program. */
+const fnOf = (path: string) => (path.startsWith("f:") ? path.slice(2).split(/[:/]/)[0] : null);
 
 function starterProgram(level: CodeLevel): Program {
   if (!level.starter) return emptyProgram();
@@ -67,7 +76,7 @@ function starterProgram(level: CodeLevel): Program {
   }
 }
 
-export default function CodePanel({ level, running, active, failPath, onRun, onStop, onEdit, fast, setFast, arena, noPar, onChange, runLabel, initial, bot = "Nano" }: Props) {
+export default function CodePanel({ level, running, active, failPath, onRun, onStop, onEdit, fast, setFast, arena, noPar, onChange, runLabel, initial, bot = "Nano", myBlocks = [] }: Props) {
   const [prog, setProg] = useState<Program>(() => initial ?? starterProgram(level));
   const [cursor, setCursor] = useState<{ list: string; i: number }>(() => ({ list: "m", i: (initial ?? starterProgram(level)).main.length }));
   const [showPy, setShowPy] = useState(false);
@@ -78,10 +87,18 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
   const energy = arena ? energyOf(prog) : 0;
   const overload = !!arena && energy > arena.battery;
   const [peek, setPeek] = useState<Chip | null>(null);
+  // the child's own blocks: My Move first (on "fn" levels), then the ones they made
+  const fnNames = [...(hasFn ? [FN_NAME] : []), ...Object.keys(prog.fns).filter((f) => f !== FN_NAME)];
+  const [making, setMaking] = useState(false);
+  const [drawer, setDrawer] = useState(false);
+  const [note, setNote] = useState("");
+  const [confirmDel, setConfirmDel] = useState<string | null>(null);
 
   const edit = (p: Program, c: { list: string; i: number }) => {
     setProg(p);
     setCursor(c);
+    setNote("");
+    setConfirmDel(null);
     onEdit();
     onChange?.(p);
   };
@@ -100,18 +117,26 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
       case "ifelse":
         return { k: "if", cond: firstCond, neg: false, then: [], else: [] };
       case "fn":
-        return { k: "call", f: FN_NAME };
+        return callTo(FN_NAME);
       default:
         return { k: "act", c: p };
     }
   };
 
-  const add = (p: Pal | Chip) => {
+  /** a call to one of the child's blocks, with a starting number for each input */
+  const callTo = (f: string): Block => {
+    const params = prog.params?.[f] ?? [];
+    return params.length ? { k: "call", f, args: params.map(() => 2) } : { k: "call", f };
+  };
+
+  const add = (p: Pal | Chip | { fn: string }) => {
     if (running) return;
-    const b: Block | null = typeof p === "object" ? { k: "call", f: p.id } : make(p);
+    const b: Block | null = typeof p !== "object" ? make(p) : "fn" in p ? callTo(p.fn) : { k: "call", f: p.id };
     if (!b) return;
     let base = prog;
-    if (b.k === "call" && b.f === FN_NAME && !base.fns[FN_NAME]) base = { ...base, fns: { ...base.fns, [FN_NAME]: [] } };
+    // My Move exists as soon as it is used or something is added inside it
+    if (((b.k === "call" && b.f === FN_NAME) || cursor.list === `f:${FN_NAME}`) && hasFn && !base.fns[FN_NAME])
+      base = { ...base, fns: { ...base.fns, [FN_NAME]: [] } };
     // a cursor inside a list that no longer exists falls back to the end of main
     const list = getList(base, cursor.list) ? cursor : { list: "m", i: base.main.length };
     const next = insertBlock(base, list.list, list.i, b);
@@ -134,13 +159,101 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
     edit(p, { list: "m", i: p.main.length });
   };
 
+  const makeBlock = (name: string, params: string[], look: { icon: string; color: string }) => {
+    const next: Program = {
+      ...prog,
+      fns: { ...prog.fns, [name]: [] },
+      params: params.length ? { ...prog.params, [name]: params } : prog.params,
+      look: { ...prog.look, [name]: look },
+    };
+    setMaking(false);
+    edit(next, { list: `f:${name}`, i: 0 });
+  };
+
+  const deleteBlock = (name: string) => {
+    if (running) return;
+    if (confirmDel !== name) return setConfirmDel(name);
+    const next = removeFn(prog, name);
+    edit(next, { list: "m", i: next.main.length });
+  };
+
+  const dropSaved = (b: MyBlock) => {
+    if (running) return;
+    const r = addMyBlock(prog, b);
+    if ("error" in r) return setNote(r.error);
+    setDrawer(false);
+    edit(r.prog, cursor);
+    setNote(`${b.icon} ${blockLabel(b.name)} is ready. Tap its button above to use it.`);
+  };
+
+  /** − number + stepper (stops taps from moving the cursor) */
+  const stepper = (v: number, min: number, max: number, set: (n: number) => void, what: string) => (
+    <>
+      <button
+        type="button"
+        disabled={running || v <= min}
+        onClick={(e) => {
+          e.stopPropagation();
+          set(Math.max(min, v - 1));
+        }}
+        className="h-11 w-11 rounded-md bg-white/30 text-lg font-extrabold disabled:opacity-40"
+        aria-label={`Fewer ${what}`}
+      >
+        −
+      </button>
+      <span className="min-w-6 rounded-md bg-white px-1.5 text-center text-[#1d2a36]">{v}</span>
+      <button
+        type="button"
+        disabled={running || v >= max}
+        onClick={(e) => {
+          e.stopPropagation();
+          set(Math.min(max, v + 1));
+        }}
+        className="h-11 w-11 rounded-md bg-white/30 text-lg font-extrabold disabled:opacity-40"
+        aria-label={`More ${what}`}
+      >
+        +
+      </button>
+    </>
+  );
+
+  /**
+   * A number or, inside a block with inputs, one of its inputs. Tapping an input's name uses it;
+   * tapping it again goes back to a number.
+   */
+  const valuePicker = (path: string, v: number | string, min: number, set: (x: Block, v: number | string) => void, what: string) => {
+    const inputs = prog.params?.[fnOf(path) ?? ""] ?? [];
+    const put = (val: number | string) => change(path, (x) => set(x, val));
+    return (
+      <>
+        {typeof v === "number" && stepper(v, min, 12, put, what)}
+        {inputs.map((p) => (
+          <button
+            key={p}
+            type="button"
+            disabled={running}
+            onClick={(e) => {
+              e.stopPropagation();
+              put(v === p ? 3 : p);
+            }}
+            className={`min-h-11 rounded-md px-2 text-sm font-extrabold ${v === p ? "bg-white text-[#5530c4]" : "bg-white/25 text-white"}`}
+            aria-pressed={v === p}
+            aria-label={v === p ? `Use a number instead of ${p}` : `Use the input ${p}`}
+          >
+            🔢 {p}
+          </button>
+        ))}
+      </>
+    );
+  };
+
   const paletteLabel = (p: Pal): { text: string; icon: string; bg: string } => {
     if (p === "rep") return { text: "Repeat", icon: "🔁", bg: LOOP_BG };
     if (p === "until") return { text: "Repeat until flag", icon: "🔁", bg: LOOP_BG };
     if (p === "while") return { text: "Repeat while", icon: "🔁", bg: LOOP_BG };
     if (p === "if") return { text: "If", icon: "❓", bg: IF_BG };
     if (p === "ifelse") return { text: "If / else", icon: "❓", bg: IF_BG };
-    if (p === "fn") return { text: "Do My Move", icon: "⭐", bg: FN_BG };
+    if (p === "fn") return { text: "Do My Move", icon: lookOf(prog, FN_NAME).icon, bg: lookOf(prog, FN_NAME).color };
     return { text: CMD_LABEL[p], icon: ACT_STYLE[p].icon, bg: ACT_STYLE[p].bg };
   };
 
@@ -235,37 +348,25 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
           <span className="rounded-md bg-white/25 px-1 text-xs">⚡{c.energy}</span>
         </span>
       );
-    } else if (b.k === "call") label = "⭐ Do My Move";
-    else if (b.k === "rep") {
+    } else if (b.k === "call") {
+      const look = lookOf(prog, b.f);
+      bg = look.color;
+      label = (
+        <span className="flex flex-wrap items-center gap-1">
+          <span className="text-lg leading-none">{look.icon}</span> {b.f === FN_NAME ? "Do My Move" : b.f}
+          {(b.args ?? []).map((a, k) => (
+            <span key={k} className="flex items-center gap-1">
+              {valuePicker(path, a, 1, (x, v) => x.k === "call" && x.args && (x.args[k] = v), (prog.params?.[b.f] ?? [])[k] ?? "")}
+            </span>
+          ))}
+        </span>
+      );
+    } else if (b.k === "rep") {
       bg = LOOP_BG;
       label = (
-        <span className="flex items-center gap-1">
+        <span className="flex flex-wrap items-center gap-1">
           🔁 Repeat
-          <button
-            type="button"
-            disabled={running || b.n <= 2}
-            onClick={(e) => {
-              e.stopPropagation();
-              change(path, (x) => x.k === "rep" && (x.n = Math.max(2, x.n - 1)));
-            }}
-            className="h-7 w-7 rounded-md bg-white/30 font-extrabold disabled:opacity-40"
-            aria-label="Fewer times"
-          >
-            −
-          </button>
-          <span className="min-w-6 rounded-md bg-white px-1.5 text-center text-[#1d2a36]">{b.n}</span>
-          <button
-            type="button"
-            disabled={running || b.n >= 12}
-            onClick={(e) => {
-              e.stopPropagation();
-              change(path, (x) => x.k === "rep" && (x.n = Math.min(12, x.n + 1)));
-            }}
-            className="h-7 w-7 rounded-md bg-white/30 font-extrabold disabled:opacity-40"
-            aria-label="More times"
-          >
-            +
-          </button>
+          {valuePicker(path, b.n, 2, (x, v) => x.k === "rep" && (x.n = v), "times")}
           times
         </span>
       );
@@ -306,7 +407,7 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
             disabled={running}
             onClick={() => del(path)}
             aria-label="Remove block"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#eef2f6] text-lg font-extrabold text-[#6b7a88] disabled:opacity-40"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#eef2f6] text-lg font-extrabold text-[#6b7a88] disabled:opacity-40"
           >
             ×
           </button>
@@ -386,16 +487,112 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
             </button>
           );
         })}
+        {fnNames
+          .filter((f) => f !== FN_NAME)
+          .map((f) => {
+            const look = lookOf(prog, f);
+            return (
+              <button
+                key={f}
+                type="button"
+                disabled={running}
+                onClick={() => add({ fn: f })}
+                className="flex min-h-11 items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-extrabold text-white shadow-[0_3px_0_rgba(0,0,0,.25)] active:translate-y-0.5 disabled:opacity-50"
+                style={{ background: look.color }}
+              >
+                <span className="text-lg leading-none">{look.icon}</span>
+                {f}
+                {(prog.params?.[f] ?? []).length > 0 && <span className="rounded-md bg-white/25 px-1 text-xs">( {prog.params![f].join(", ")} )</span>}
+              </button>
+            );
+          })}
       </div>
 
-      <div className="min-h-24 flex-1 overflow-y-auto rounded-2xl bg-white p-2 shadow-inner" aria-label="Program blocks">
-        {hasFn && (
-          <div className="mb-2 rounded-xl bg-[#fde8f0] p-2">
-            <div className="text-sm font-extrabold text-[#a3285a]">⭐ Define My Move</div>
-            {inside(`f:${FN_NAME}`, prog.fns[FN_NAME] ?? [])}
+      {hasFn && !arena && (
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            disabled={running}
+            onClick={() => setMaking(!making)}
+            aria-expanded={making}
+            className="min-h-11 rounded-xl border-2 border-dashed border-[#d6457a] bg-white px-3 text-sm font-extrabold text-[#a3285a] disabled:opacity-50"
+          >
+            + New block
+          </button>
+          {myBlocks.length > 0 && (
+            <button
+              type="button"
+              disabled={running}
+              onClick={() => setDrawer(!drawer)}
+              aria-expanded={drawer}
+              className="min-h-11 rounded-xl bg-white px-3 text-sm font-extrabold text-[#1d2a36] shadow disabled:opacity-50"
+            >
+              🧰 My Blocks ({myBlocks.length})
+            </button>
+          )}
+        </div>
+      )}
+      {making && <NewBlockForm taken={fnNames} onMake={makeBlock} onCancel={() => setMaking(false)} />}
+      {drawer && (
+        <div className="rounded-2xl bg-white p-2 shadow" aria-label="My Blocks">
+          <div className="mb-1 text-xs font-extrabold uppercase text-[#6b7a88]">My Blocks · tap one to copy it into this program</div>
+          <div className="flex flex-wrap gap-2">
+            {myBlocks.map((b) => {
+              const p = loadMyBlock(b);
+              const fits = !!p && fitsLevel(p, level.palette, conds);
+              return (
+                <button
+                  key={b.id}
+                  type="button"
+                  disabled={running || !fits}
+                  onClick={() => dropSaved(b)}
+                  className="flex min-h-11 items-center gap-1.5 rounded-xl px-3 py-1.5 text-left text-sm font-extrabold text-white shadow-[0_3px_0_rgba(0,0,0,.25)] disabled:opacity-40 disabled:shadow-none"
+                  style={{ background: b.color }}
+                >
+                  <span className="text-lg leading-none">{b.icon}</span>
+                  {blockLabel(b.name)}
+                  {b.params.length > 0 && <span className="text-xs">( {b.params.join(", ")} )</span>}
+                  {!fits && <span className="text-xs font-bold">· needs blocks this level doesn&apos;t have</span>}
+                </button>
+              );
+            })}
           </div>
-        )}
-        {hasFn && <div className="mb-1 text-sm font-extrabold text-[#1d2a36]">Main program</div>}
+        </div>
+      )}
+      {note && (
+        <p className="rounded-xl bg-[#fde8f0] px-3 py-2 text-sm font-bold text-[#a3285a]" role="status">
+          {note}
+        </p>
+      )}
+
+      <div className="min-h-24 flex-1 overflow-y-auto rounded-2xl bg-white p-2 shadow-inner" aria-label="Program blocks">
+        {fnNames.map((f) => {
+          const look = lookOf(prog, f);
+          const params = prog.params?.[f] ?? [];
+          return (
+            <div key={f} className="mb-2 rounded-xl p-2" style={{ background: `${look.color}22` }}>
+              <div className="flex items-center justify-between gap-2">
+                <div className="text-sm font-extrabold" style={{ color: look.color }}>
+                  {look.icon} Define {blockLabel(f)}
+                  {params.length > 0 && <span className="ml-1 rounded-md bg-white px-1.5 text-[#5530c4]">🔢 {params.join(", ")}</span>}
+                </div>
+                {f !== FN_NAME && (
+                  <button
+                    type="button"
+                    disabled={running}
+                    onClick={() => deleteBlock(f)}
+                    className="min-h-11 shrink-0 rounded-lg bg-white px-2 text-xs font-extrabold text-[#8c1d1f] disabled:opacity-40"
+                  >
+                    {confirmDel === f ? "Tap again to delete" : "🗑 Delete"}
+                  </button>
+                )}
+              </div>
+              {params.length > 0 && <p className="text-xs font-bold text-[#6b7a88]">Tap 🔢 {params[0]} on a Repeat inside to use the number you give this block.</p>}
+              {inside(`f:${f}`, prog.fns[f] ?? [])}
+            </div>
+          );
+        })}
+        {fnNames.length > 0 && <div className="mb-1 text-sm font-extrabold text-[#1d2a36]">Main program</div>}
         {prog.main.length === 0 && !(cursor.list === "m") && <p className="p-2 text-center text-sm font-bold text-[#8a97a4]">Tap here to add blocks to the main program.</p>}
         {prog.main.length === 0 && cursor.list === "m" && <p className="p-2 text-center text-sm font-bold text-[#8a97a4]">Tap the coloured blocks above to build {bot}&apos;s program.</p>}
         {renderList(prog.main, "m")}

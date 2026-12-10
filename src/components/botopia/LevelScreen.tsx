@@ -8,6 +8,7 @@ import CodePanel from "./CodePanel";
 import PyPanel from "./PyPanel";
 import Py2Panel from "./Py2Panel";
 import { ChatLab, RewardLab, SortLab, TrainLab } from "./Labs";
+import { SaveBlocksRow } from "./MyBlocks";
 import { Hud, Modal, Recap, RewardToasts, StarRow, StopHere, TouchControls, nextClass, playedEnough, useBotopiaSave, usePlayClock, useSoundScene } from "./ui";
 import { duck, nanoSay, sfx } from "@/lib/botopia/sound";
 import { type BotLevel, type CodeLevel, type Dir, type ParsedLevel, parseLevel } from "@/lib/botopia/levels";
@@ -95,6 +96,8 @@ export default function LevelScreen({ n }: { n: number }) {
   const [fast, setFast] = useState(false);
   const [recap, setRecap] = useState(false);
   const [output, setOutput] = useState<string[][] | null>(null);
+  /** the World 1 program that won, so its blocks can be saved to My Blocks */
+  const [wonProg, setWonProg] = useState<Program | null>(null);
   const py2 = !!code?.py2;
   const specs = useMemo(() => (code?.py2 ? py2Maps(code) : []), [code]);
   const inv = mined.length - placed.length;
@@ -288,6 +291,7 @@ export default function LevelScreen({ n }: { n: number }) {
       setRunning(false);
     }
     if (ok) {
+      setWonProg(prog);
       const blocks = countBlocks(prog);
       winLevel(blocks <= code.par, blocks);
     }
@@ -387,7 +391,7 @@ export default function LevelScreen({ n }: { n: number }) {
   const rec = save?.levels[n];
   const lab = level.kind !== "code";
   const boss = level.idx === 5;
-  const panelProps = { running, active, failPath: fail?.path ?? null, onRun: runCode, onStop: stop, onEdit, fast, setFast };
+  const panelProps = { running, active, failPath: fail?.path ?? null, onRun: runCode, onStop: stop, onEdit, fast, setFast, myBlocks: save?.myBlocks };
 
   return (
     <div className="fixed inset-0 flex flex-col overflow-hidden bg-[#8fd3ff] select-none lg:flex-row" lang="en">
@@ -609,6 +613,7 @@ export default function LevelScreen({ n }: { n: number }) {
             </div>
           )}
           {won.rewards.length === 0 && <p className="mt-3 text-sm font-bold text-[#6b7a88]">No new stars this time. Beat your best to earn more!</p>}
+          {code && !py2 && wonProg && <SaveBlocksRow prog={wonProg} save={save} update={update} onReward={(r) => setRewards((x) => [...x, ...r])} />}
           <StopHere save={save} onStop={() => setRecap(true)} />
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
             {boss || !getLevel(n + 1) ? (

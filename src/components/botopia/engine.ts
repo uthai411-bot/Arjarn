@@ -14,6 +14,15 @@ type BT =
   | "tile" | "tile2" | "brick" | "metal" | "pad" | "check" | "gold"
   | "rock" | "road" | "glass" | "path" | "lava" | "roof";
 
+/** One island portal in the Plaza (in island order). */
+export interface HubPortal {
+  name: string;
+  color: string;
+  open: boolean;
+  /** the island has no levels yet */
+  soon: boolean;
+}
+
 export interface EngineEvents {
   onNear?: (id: string | null) => void;
   onPick?: (kind: "ore" | "build" | "nano", key: string, dist: number) => void;
@@ -802,17 +811,19 @@ export class BotopiaEngine {
     this.avatar.root.traverse((o) => (o.castShadow = true));
   }
 
-  /** Hub plaza: portals (island 1 open), workshop, trophies, daily-quest Nano, Sky Run. */
-  loadHub(look: Look, openIslands = 1, parts = 0) {
+  /** Hub plaza: one portal per island, workshop, trophies, daily-quest Nano, Sky Run. */
+  loadHub(look: Look, portals: HubPortal[], parts = 0) {
     this.resetScene();
     this.applyTheme("meadow", false);
     this.setParts(parts);
     this.setLook(look);
     const C = 17,
       R = 16.5;
-    // the round plaza, plus a paved west wing for the World 4 portals
-    const wing = (x: number, z: number) => x >= -12 && x <= 0 && z >= 8 && z <= 24;
-    for (let x = -14; x < 42; x++)
+    // the round plaza, a paved west wing for the World 4 portals, and the University wing in the east
+    // (Worlds 5-8) joined to the plaza by a walkway
+    const wing = (x: number, z: number) =>
+      (x >= -12 && x <= 0 && z >= 8 && z <= 24) || (x >= 36 && x <= 53 && z >= 0 && z <= 24) || (x >= 32 && x < 36 && z >= 11 && z <= 13);
+    for (let x = -14; x < 56; x++)
       for (let z = -2; z < 42; z++) {
         const d = Math.hypot(x + 0.5 - C, z + 0.5 - C);
         if (wing(x, z)) {
@@ -823,30 +834,29 @@ export class BotopiaEngine {
           this.vox.set(x, 0, z, d < 3 ? "gold" : Math.floor(d / 3) % 2 ? "tile2" : "tile");
         } else this.vox.set(x, -1, z, "sand");
       }
-    const names = [
-      "Sprout Isle", "Loop Mines", "Sensor Forest", "Data Farm", "Nano's Training Hall", "Reward Maze", "Chatty Harbor", "Smart City",
-      "Variable Valley", "Logic Lighthouse", "List Canyon", "Neural Peak",
-      "Function Forge", "Search Sands", "Sort Station", "Cipher Citadel",
-      "Dictionary Delta", "Recursion Ridge", "Graph Galaxy", "AI Summit",
-    ];
-    const colors = [
-      "#43e97b", "#9aa7b6", "#2f9e4a", "#f5c02a", "#3fd3e6", "#ff8a1f", "#4fc3f7", "#b36bff",
-      "#12a689", "#3d5afe", "#c5662b", "#c13fe0",
-      "#e0662b", "#d9a441", "#2b9be0", "#5b3fd1",
-      "#1f9e8f", "#3f8f3a", "#2d3aa8", "#d6336c",
-    ];
+    // University wing: one row of 4 portals per world (rows at z 3, 9, 15, 21), islands left to right
+    const UNI_X = [39, 43, 47, 51];
+    const UNI_Z = [3, 9, 15, 21];
     for (const [text, x, y, z] of [
       ["World 2 · Python", 17, 8.2, 13.5],
       ["World 3 · Algorithms", 17, 8.2, 20.5],
       ["World 4 · AI & Data", -6, 7.6, 9],
+      ["World 5 · Year 1", 45.5, 7.6, UNI_Z[0] + 0.5],
+      ["World 6 · Year 2", 45.5, 7.6, UNI_Z[1] + 0.5],
+      ["World 7 · Year 3", 45.5, 7.6, UNI_Z[2] + 0.5],
+      ["World 8 · Year 4", 45.5, 7.6, UNI_Z[3] + 0.5],
     ] as const) {
       const l = makeLabel(text, "#1d3557");
       l.scale.set(4.6, 1.15, 1);
       l.position.set(x, y, z);
       this.dyn.add(l);
     }
+    const uni = makeLabel("🎓 University", "#3a0ca3");
+    uni.scale.set(3.6, 0.9, 1);
+    uni.position.set(33, 3.4, 12.5);
+    this.dyn.add(uni);
     // portal spots: World 1 curves along the top, World 2 and World 3 stand in rows two on each side of
-    // the statue, World 4 is in the west wing
+    // the statue, World 4 is in the west wing, Worlds 5-8 in the University wing
     const spot = (i: number): [number, number] =>
       i < 8
         ? [3 + i * 4, 5 + Math.round(((i - 3.5) / 3.5) ** 2 * 5)]
@@ -854,10 +864,19 @@ export class BotopiaEngine {
           ? [[6, 10, 24, 28][i - 8], 13]
           : i < 16
             ? [[9, 13, 21, 25][i - 12], 20]
-            : [[-9, -4, -9, -4][i - 16], [11, 11, 18, 18][i - 16]];
-    for (let i = 0; i < names.length; i++) {
+            : i < 20
+              ? [[-9, -4, -9, -4][i - 16], [11, 11, 18, 18][i - 16]]
+              : [UNI_X[(i - 20) % 4], UNI_Z[Math.floor((i - 20) / 4)]];
+    // "Locked" / "Coming soon" tags share one texture each (up to 35 tags, so keep iPad memory low)
+    const tags = new Map<string, THREE.Sprite>();
+    const tag = (text: string, bg: string) => {
+      if (!tags.has(text)) tags.set(text, makeLabel(text, bg));
+      return (tags.get(text) as THREE.Sprite).clone();
+    };
+    // the Plaza has room for 36 portals
+    for (let i = 0; i < Math.min(portals.length, 36); i++) {
       const [x, z] = spot(i);
-      const open = i < openIslands;
+      const { name, color, open, soon } = portals[i];
       const mat: BT = open ? "metal" : "stone";
       for (let y = 1; y <= 3; y++) {
         this.vox.set(x - 1, y, z, mat);
@@ -865,7 +884,7 @@ export class BotopiaEngine {
       }
       for (let dx = -1; dx <= 1; dx++) this.vox.set(x + dx, 4, z, open ? "gold" : mat);
       const pm = new THREE.MeshBasicMaterial({
-        color: open ? colors[i] : "#5d6b7a",
+        color: open ? color : "#5d6b7a",
         transparent: true,
         opacity: open ? 0.75 : 0.45,
         side: THREE.DoubleSide,
@@ -875,11 +894,11 @@ export class BotopiaEngine {
       plane.userData.pulse = open;
       this.dyn.add(plane);
       this.spin.push(plane);
-      const label = makeLabel(`${i + 1} · ${names[i]}`, open ? "#ff8a1f" : "rgba(30,45,60,.82)");
+      const label = makeLabel(`${i + 1} · ${name}`, open ? "#ff8a1f" : "rgba(30,45,60,.82)");
       label.position.set(x + 0.5, 5.6, z + 0.5);
       this.dyn.add(label);
       if (!open) {
-        const lock = makeLabel("Locked", "rgba(0,0,0,.55)");
+        const lock = soon ? tag("Coming soon", "rgba(58,12,163,.7)") : tag("Locked", "rgba(0,0,0,.55)");
         lock.scale.set(2.6, 0.65, 1);
         lock.position.set(x + 0.5, 2.5, z + 0.9);
         this.dyn.add(lock);
@@ -954,8 +973,13 @@ export class BotopiaEngine {
     this.placeAvatar(17.5, 1, 26.5, Math.PI);
     this.cam.pitch = 0.38;
     this.cam.dist = 8;
-    this.sun.position.set(C + 14, 30, C + 10);
-    this.sun.target.position.set(C, 0, C);
+    // the shadow box covers both wings (only this Plaza is that wide)
+    const sc = this.sun.shadow.camera;
+    sc.left = sc.bottom = -37;
+    sc.right = sc.top = 37;
+    sc.updateProjectionMatrix();
+    this.sun.position.set(20 + 14, 30, 19 + 10);
+    this.sun.target.position.set(20, 0, 19);
   }
 
   /** A level island. `taken` = lost gear already collected. */

@@ -7,6 +7,7 @@
 import { useMemo, useRef, useState } from "react";
 import type { CodeLevel, MapSpec } from "@/lib/botopia/levels";
 import { type Py2Program, Py2Error, parsePy2 } from "@/lib/botopia/py2";
+import { ISLANDS } from "@/lib/botopia/world";
 
 interface Props {
   level: CodeLevel;
@@ -160,7 +161,7 @@ export default function Py2Panel({ level, maps, running, active, failPath, outpu
   return (
     <div className="flex flex-1 shrink-0 flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-lg font-extrabold text-[#1d2a36]">Python 🐍 World {level.island <= 12 ? 2 : level.island <= 16 ? 3 : 4}</h2>
+        <h2 className="text-lg font-extrabold text-[#1d2a36]">Python 🐍 World {ISLANDS[level.island - 1]?.world ?? 2}</h2>
         <span className={`rounded-xl px-2.5 py-1 text-sm font-extrabold ${parOk ? "bg-[#fff1c7] text-[#9a6b00]" : "bg-white text-[#1d2a36]"}`}>
           {lines ?? "?"} lines · par {level.par} {parOk && "★"}
         </span>

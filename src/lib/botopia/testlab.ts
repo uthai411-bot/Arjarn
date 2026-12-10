@@ -15,7 +15,8 @@ export type Lit = number | string | boolean | null | Lit[] | { d: Array<[Lit, Li
 
 /** Read one Python literal. Errors are written for a child. */
 export function parseLit(text: string): { v: Lit } | { error: string } {
-  const s = text.trim();
+  // an iPad keyboard may type curly quotes: read them as straight ones
+  const s = text.trim().replace(/[\u201c\u201d]/g, '"').replace(/[\u2018\u2019]/g, "'");
   let i = 0;
   const fail = (msg: string): never => {
     throw new Error(msg);
@@ -107,6 +108,19 @@ export function litRepr(v: Lit): string {
   return `{${v.d.map(([k, x]) => `${litRepr(k)}: ${litRepr(x)}`).join(", ")}}`;
 }
 
+/** Like litRepr, but dictionary items in a fixed order: Python's == ignores their order. */
+function canonRepr(v: Lit): string {
+  if (Array.isArray(v)) return `[${v.map(canonRepr).join(", ")}]`;
+  if (v !== null && typeof v === "object") return `{${v.d.map(([k, x]) => `${litRepr(k)}: ${canonRepr(x)}`).sort().join(", ")}}`;
+  return litRepr(v);
+}
+
+/** A printed value in the form used to compare answers (falls back to the text itself). */
+function outKey(out: string): string {
+  const p = parseLit(out);
+  return "v" in p ? canonRepr(p.v) : out;
+}
+
 /** The literal as Python source (a text with a ' inside is written with " quotes). */
 function litSource(v: Lit): string {
   if (typeof v === "string") return v.includes("'") ? `"${v}"` : `'${v}'`;
@@ -166,7 +180,10 @@ export function checkArg(v: Lit, a: TestArg, name: string): string | null {
 /** What one call gave: its value (as Python shows it) or why it crashed. */
 export type Outcome = { out: string } | { crash: string };
 
-export const sameOutcome = (a: Outcome, b: Outcome) => ("out" in a && "out" in b ? a.out === b.out : "crash" in a && "crash" in b);
+export const sameOutcome = (a: Outcome, b: Outcome) => ("out" in a && "out" in b ? outKey(a.out) === outKey(b.out) : "crash" in a && "crash" in b);
+
+/** Kill mode: does the function give this expected answer (Python ==, so dictionary order doesn't matter)? */
+export const gives = (got: Outcome, want: Lit) => "out" in got && outKey(got.out) === canonRepr(want);
 
 /** a 1-tile island: the function runs here, Nano never moves */
 const NOWHERE = { heights: ["1"], objects: ["E"] };
@@ -251,7 +268,7 @@ export function runLab(lv: TestLabLevelDef, cases: TestCase[]): LabRun {
   for (const r of rows) {
     if (r.error || !r.args) continue;
     const real = callFn(lv.reference, sig, r.args);
-    const wrong = lv.mode === "kill" && !("out" in real && real.out === litRepr(r.want ?? null));
+    const wrong = lv.mode === "kill" && !gives(real, r.want ?? null);
     const breaks = lv.mode === "break" && breaksClaim(lv, sig, r.args, real) === true;
     r.res = { real, wrong, breaks };
   }

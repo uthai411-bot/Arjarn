@@ -16,7 +16,7 @@ export default function TestLabPanel({ level, onWin, say }: LabProps<TestLabLeve
   const sig = useMemo(() => parseSignature(level.signature)!, [level.signature]);
   const kill = level.mode === "kill";
   const blank = (): TestCase => ({ args: sig.params.map(() => ""), want: "" });
-  const [cases, setCases] = useState<TestCase[]>(() => level.starter?.map((c) => ({ args: [...c.args], want: c.want ?? "" })) ?? [blank()]);
+  const [cases, setCases] = useState<TestCase[]>(() => level.starter?.map((c) => ({ args: sig.params.map((_, k) => c.args[k] ?? ""), want: c.want ?? "" })) ?? [blank()]);
   const [result, setResult] = useState<LabRun | null>(null);
   const [runs, setRuns] = useState(0);
   /** kill mode: which robots were still hiding after the last run (kept for the hints while editing) */

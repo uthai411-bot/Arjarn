@@ -7,7 +7,7 @@ import { countBlocks, parsePython, type Program } from "../src/lib/botopia/progr
 import { PY2_NAMES, parsePy2 } from "../src/lib/botopia/py2.ts";
 import { BLOCK_FEATURES, PY2_FEATURES, blockFeatures, blocksWin, extraRules, levelPy2, py2Features } from "../src/lib/botopia/rules.ts";
 import { noChanges, runAll } from "../src/lib/botopia/sim.ts";
-import { breaksClaim, callFn, domainSample, litRepr, parseSignature, readCase, runLab, sameOutcome, type Lit, type Outcome } from "../src/lib/botopia/testlab.ts";
+import { breaksClaim, callFn, domainSample, gives, litRepr, parseLit, parseSignature, readCase, runLab, sameOutcome, type Lit, type Outcome } from "../src/lib/botopia/testlab.ts";
 
 
 /** Problems with a code level's extras (empty when it has none). */
@@ -151,6 +151,10 @@ export function checkTestLab(lv: TestLabLevelDef): { problems: string[]; info: s
   if (lv.maxCases < 1 || lv.maxCases > 10) out.push("maxCases must be from 1 to 10 (the table must fit on an iPad)");
   if (lv.parCases < 1 || lv.parCases > lv.maxCases) out.push("parCases must be from 1 to maxCases");
   if (lv.solution.length !== lv.parCases) out.push(`parCases is ${lv.parCases} but the solution has ${lv.solution.length} tests`);
+  if ((lv.starter?.length ?? 0) > lv.maxCases) out.push("the starter has more tests than maxCases");
+  [...lv.solution, ...(lv.starter ?? [])].forEach((c, i) => {
+    if (c.args.length !== lv.domain.args.length) out.push(`${i < lv.solution.length ? `solution test ${i + 1}` : `starter test ${i + 1 - lv.solution.length}`} has ${c.args.length} inputs, not ${lv.domain.args.length}`);
+  });
   const defines = (code: string, name: string, n: number, what: string) => {
     try {
       const p = parsePy2(code);
@@ -172,6 +176,7 @@ export function checkTestLab(lv: TestLabLevelDef): { problems: string[]; info: s
     if (!lv.claim?.trim()) out.push("break mode needs a claim in words");
     if (lv.mutants?.length) out.push("break mode has no mutants (the child breaks the reference itself)");
     if (lv.solution.some((c) => c.want !== undefined)) out.push("break mode tests have no expected answer");
+    if (lv.parCases !== 1) out.push("break mode: one counterexample is always enough, so parCases must be 1");
     if (!defines(lv.violates ?? "", "violates", sig.params.length + 1, "violates")) return { problems: out, info: "" };
     const verdicts = inputs.map((args, i) => breaksClaim(lv, sig, args, real[i]));
     const bad = verdicts.findIndex((v) => v === null);
@@ -195,9 +200,13 @@ export function checkTestLab(lv: TestLabLevelDef): { problems: string[]; info: s
   if (out.length) return { problems: out, info: "" };
   const crash = real.findIndex((o) => "crash" in o);
   if (crash >= 0) out.push(`the reference crashes on ${call(inputs[crash])}: ${show(real[crash])}`);
+  // the child types every expected answer, so each answer must be a literal they can type
+  // (py2 shows a text with ' inside as 'it's': the child can still type "it's")
+  const untypeable = real.findIndex((o) => "out" in o && !o.out.startsWith("'") && "error" in parseLit(o.out));
+  if (untypeable >= 0) out.push(`the reference gives ${show(real[untypeable])} for ${call(inputs[untypeable])}, which a child can't type as an answer`);
   rows.forEach((r, i) => {
     const o = real[inputs.length - rows.length + i];
-    if (!("out" in o && o.out === litRepr(r.want!))) out.push(`solution test ${i + 1} expects ${litRepr(r.want!)} but the reference gives ${show(o)} for ${call(r.args!)}`);
+    if (!gives(o, r.want!)) out.push(`solution test ${i + 1} expects ${litRepr(r.want!)} but the reference gives ${show(o)} for ${call(r.args!)}`);
   });
   // which inputs catch which mutants
   const outs = mutants.map((m) => inputs.map((args) => callFn(m.code, sig, args)));

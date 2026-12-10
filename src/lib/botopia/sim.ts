@@ -195,7 +195,7 @@ export class Run {
     this.counter = zero ? 0 : this.counter + 1;
     this.steps.push({ path, event: "count", state: this.s, counter: this.counter });
     if (!this.haltOnFlag || !this.atFlag() || this.s.gears !== this.need) return;
-    if (this.counter === this.lv.counterGoal) {
+    if (this.lv.counterGoal === null || this.counter === this.lv.counterGoal) {
       this.steps.push({ path, event: "win", state: this.s });
       throw new Halt(true);
     }

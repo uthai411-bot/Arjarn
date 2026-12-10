@@ -1221,7 +1221,8 @@ export class BotopiaEngine {
       if (st.event === "wait") {
         await this.tween(d * 0.8, (k) => (bot.inner.position.y = 0.07 * Math.sin(k * Math.PI * 2)));
       } else if (st.event === "count") {
-        if (main) this.setCounter(st.counter ?? 0);
+        // only levels with a counter goal show the screen (placed by resetNano)
+        if (main && this.counterTag) this.setCounter(st.counter ?? 0);
         await this.tween(d * 0.6, (k) => (bot.inner.position.y = 0.12 * Math.sin(k * Math.PI)));
       } else if (st.event === "turn") {
         let dy = YAW[s.dir] - fromYaw;

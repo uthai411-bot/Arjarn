@@ -69,7 +69,7 @@ import { TOPICS, TIERS, EXPERT, practiceLevel, checkPractice, adaptTier, blankPr
 // Engine extras (counter, parRequired, mustFail on blocks, oracle, open checker) and the Test Lab kind
 import { extraRules, levelPy2, py2Wins } from "../src/lib/botopia/rules.ts";
 import { checkCodeExtras, checkTestLab } from "./botopia-extras-checks.ts";
-import { litRepr, missingPartition, parseLit, runLab } from "../src/lib/botopia/testlab.ts";
+import { gives, litRepr, missingPartition, parseLit, runLab } from "../src/lib/botopia/testlab.ts";
 import { EXTRA_FIXTURES } from "./fixtures/extras-levels.ts";
 
 const only = Number(process.argv[2]) || 0;
@@ -814,6 +814,8 @@ if (!only) {
   expect("testlab: missing-partition hint suggests a negative number", /negative/.test(missingPartition(claim, runLab(claim, [{ args: ["[1, 5]"] }, { args: ["[3]"] }]).rows) ?? ""));
   expect("testlab: inputs outside the domain are refused", !!runLab(total, [{ args: ["[10]"], want: "10" }]).rows[0].error);
   expect('testlab: "true" gets a capital-letter tip', /capital/.test(parseLit("true").error ?? ""));
+  expect("testlab: curly iPad quotes read as straight ones", parseLit("\u201cab\u201d").v === "ab" && parseLit("\u2018ab\u2019").v === "ab");
+  expect("testlab: dictionary answers compare like Python ==", gives({ out: "{'b': 2, 'a': 1}" }, parseLit('{"a": 1, "b": 2}').v) && !gives({ out: "{'a': 2}" }, parseLit('{"a": 1}').v));
   expect("testlab: literals print back the Python way", litRepr(parseLit(`[1, "a", {"k": None}, False]`).v) === "[1, 'a', {'k': None}, False]");
   const counted = parsePython("for i in range(4):\n    forward()\n    counter += 1\ncounter = 0");
   expect("counter: Python round-trip", toPython(parsePython(toPython(counted))) === toPython(counted) && countBlocks(counted) === 4);
@@ -837,6 +839,8 @@ if (!only) {
   broken("a parCases above the fewest tests", lab(fx("Total Trouble"), (l) => (l.solution.push({ args: ["[1]"], want: "1" }), (l.parCases = 3))), /parCases should be 2/);
   broken("a test outside the domain", lab(fx("Total Trouble"), (l) => (l.solution[1].args = ["[10]"])), /solution test 2: xs must be a list/);
   broken("a counterexample that doesn't break the claim", lab(fx("Biggest Claim"), (l) => (l.solution = [{ args: ["[1, 5]"] }])), /no solution test breaks the claim/);
+  broken("break mode with parCases above 1", lab(fx("Biggest Claim"), (l) => ((l.parCases = 2), l.solution.push({ args: ["[1]"] }))), /parCases must be 1/);
+  broken("a solution test with a missing input", lab(fx("Leap Year Lab"), (l) => (l.solution[0].args = [])), /solution test 1 has 0 inputs/);
   broken("a claim broken by every input", lab(fx("Biggest Claim"), (l) => (l.violates = "def violates(xs, out):\n    return True")), /every sampled input breaks the claim/);
   broken("a counter level without a goal", code(fx("Tally Trail Sample"), (l) => delete l.counterGoal), /no counterGoal/);
   broken("a block mustFail that wins", code(fx("Tally Trail Sample"), (l) => l.mustFail.push(l.solution)), /mustFail program 3 wins/);

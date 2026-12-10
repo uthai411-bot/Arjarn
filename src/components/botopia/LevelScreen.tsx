@@ -8,6 +8,7 @@ import CodePanel from "./CodePanel";
 import PyPanel from "./PyPanel";
 import Py2Panel from "./Py2Panel";
 import { ChatLab, RewardLab, SortLab, TrainLab } from "./Labs";
+import BitsPanel from "./BitsPanel";
 import { SaveBlocksRow } from "./MyBlocks";
 import { type TestState, playMaps } from "./playback";
 import { Hud, Modal, Recap, RewardToasts, StarRow, StopHere, TouchControls, nextClass, playedEnough, useBotopiaSave, usePlayClock, useSoundScene } from "./ui";
@@ -41,6 +42,8 @@ function bonusGoal(level: BotLevel): string {
       return `Train in ${level.maxEpisodes} tries or fewer`;
     case "chat":
       return `Use ${level.maxWords} keywords or fewer`;
+    case "bits":
+      return level.par !== undefined ? `Finish in ${level.par} taps or fewer` : "Get every round right on the first check";
   }
 }
 
@@ -442,6 +445,7 @@ export default function LevelScreen({ n }: { n: number }) {
         {level.kind === "train" && <TrainLab key={n} level={level} onWin={winLevel} say={say} />}
         {level.kind === "reward" && <RewardLab key={n} level={level} onWin={winLevel} say={say} playPath={playMaze} />}
         {level.kind === "chat" && <ChatLab key={n} level={level} onWin={winLevel} say={say} />}
+        {level.kind === "bits" && <BitsPanel key={n} level={level} onWin={winLevel} say={say} />}
 
         {fail && (
           <div className="rounded-2xl border-2 border-[#e5383b] bg-[#fff0f0] p-3 text-sm font-bold text-[#8c1d1f]" role="status">

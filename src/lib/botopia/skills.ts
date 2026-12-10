@@ -7,7 +7,20 @@
 import type { BotLevel } from "./levels.ts";
 import { ALL_LEVELS } from "./world.ts";
 
-export type SkillId = "sequence" | "loops" | "conditions" | "functions" | "debugging" | "efficiency" | "ai" | "variables" | "logic" | "ml";
+export type SkillId =
+  | "sequence"
+  | "loops"
+  | "conditions"
+  | "functions"
+  | "debugging"
+  | "efficiency"
+  | "ai"
+  | "variables"
+  | "logic"
+  | "ml"
+  | "algorithms"
+  | "structures"
+  | "aieng";
 
 export interface SkillDef {
   id: SkillId;
@@ -18,16 +31,18 @@ export interface SkillDef {
   what: string;
   /** levels that train this skill */
   levels: BotLevel[];
-  world: 1 | 2;
+  /** 1 = islands 1-8, 2 = islands 9-12, 3 = islands 13-20 (Worlds 3 and 4) */
+  world: 1 | 2 | 3;
 }
 
 const has = (l: BotLevel, ...p: string[]) => l.kind === "code" && l.palette.some((x) => p.includes(x));
 const tagged = (l: BotLevel, ...t: string[]) => l.kind === "code" && (l.py2Tags ?? []).some((x) => t.includes(x));
 
-// The first seven skills only count World 1 (islands 1-8), so a skill a child has already mastered
-// (and the Workshop gear it unlocked) never drops when new islands are added. World 2 has its own.
+// Each group of skills only counts its own islands, so a skill a child has already mastered
+// (and the Workshop gear it unlocked) never drops when new islands are added.
 const W1 = ALL_LEVELS.filter((l) => l.island <= 8);
-const W2 = ALL_LEVELS.filter((l) => l.island > 8);
+const W2 = ALL_LEVELS.filter((l) => l.island > 8 && l.island <= 12);
+const W3 = ALL_LEVELS.filter((l) => l.island > 12);
 
 const WORLD1: Array<Omit<SkillDef, "world">> = [
   {
@@ -52,7 +67,17 @@ const WORLD2: Array<Omit<SkillDef, "world">> = [
   { id: "ml", name: "Machine learning", icon: "🤖", color: "#c13fe0", what: "Building neurons and letting Nano learn from data", levels: W2.filter((l) => l.island === 12) },
 ];
 
-export const SKILLS: SkillDef[] = [...WORLD1.map((k) => ({ ...k, world: 1 as const })), ...WORLD2.map((k) => ({ ...k, world: 2 as const }))];
+const WORLD3: Array<Omit<SkillDef, "world">> = [
+  { id: "algorithms", name: "Algorithms", icon: "🧮", color: "#e0662b", what: "Searching, sorting, recursion and shortest paths", levels: W3.filter((l) => tagged(l, "algo", "recursion", "graph", "param", "logic")) },
+  { id: "structures", name: "Data structures", icon: "🗃️", color: "#2b9be0", what: "Text, dictionaries, grids and graphs", levels: W3.filter((l) => tagged(l, "string", "dict", "graph", "list", "var", "print")) },
+  { id: "aieng", name: "AI engineering", icon: "🛰️", color: "#d6336c", what: "Building, training and testing AI models", levels: W3.filter((l) => tagged(l, "ml") || l.island === 20) },
+];
+
+export const SKILLS: SkillDef[] = [
+  ...WORLD1.map((k) => ({ ...k, world: 1 as const })),
+  ...WORLD2.map((k) => ({ ...k, world: 2 as const })),
+  ...WORLD3.map((k) => ({ ...k, world: 3 as const })),
+].filter((k) => k.levels.length > 0);
 
 export type LevelRecs = Record<number, { done?: boolean; parStar?: boolean; bestBlocks?: number | null; first?: number | null } | undefined>;
 

@@ -44,7 +44,19 @@ const STATION_TEXT: Record<string, string> = {
   daily: "Daily quest",
 };
 
-type Panel = null | "workshop" | "trophies" | "daily" | "help" | "family" | "skills" | { island: number } | { locked: number };
+type Panel = null | "workshop" | "trophies" | "daily" | "help" | "family" | "skills" | "islands" | { island: number } | { locked: number };
+
+const WORLD_NAME: Record<number, string> = {
+  1: "World 1 · Blocks to Python",
+  2: "World 2 · Python",
+  3: "World 3 · Algorithms",
+  4: "World 4 · AI & Data",
+};
+const WORLD_TEXT: Record<number, string> = {
+  2: "World 2: you type real Python with variables, lists and logic.",
+  3: "World 3: real algorithms in Python: functions, recursion, searching, sorting and codes.",
+  4: "World 4: dictionaries, recursion, graphs and real machine learning, like a computer science course.",
+};
 
 export default function HubScreen() {
   const router = useRouter();
@@ -158,6 +170,9 @@ export default function HubScreen() {
             </button>
             <button type="button" onClick={() => setPanel("skills")} className="rounded-2xl bg-white/92 flex min-h-11 items-center px-4 text-sm font-extrabold text-[#1d2a36] shadow-lg">
               📈 Skills
+            </button>
+            <button type="button" onClick={() => setPanel("islands")} className="rounded-2xl bg-white/92 flex min-h-11 items-center px-4 text-sm font-extrabold text-[#1d2a36] shadow-lg">
+              🗺️ Islands
             </button>
           </div>
           {sky.t !== null && (
@@ -296,11 +311,50 @@ export default function HubScreen() {
                   Stars: finish the level · reach the bonus goal · answer Nano&apos;s AI card.{" "}
                   {isl.world === 1
                     ? `Beat the boss to give Nano a new part: ${isl.part}, open the Arena and unlock new Power Chips!`
-                    : `World 2: you type real Python with variables, lists and logic. Beat the boss to earn the ${isl.badge.name} badge${isl.id < ISLANDS.length ? " and open the next island" : ""}!`}
+                    : `${WORLD_TEXT[isl.world]} Beat the boss to earn the ${isl.badge.name} badge${isl.id < ISLANDS.length ? " and open the next island" : ""}!`}
                 </p>
               </Modal>
             );
           })()}
+
+          {panel === "islands" && (
+            <Modal label="All islands" onClose={() => setPanel(null)} wide>
+              <h2 className="pr-12 text-2xl font-extrabold text-[#1d2a36]">🗺️ Islands</h2>
+              <p className="text-sm font-bold text-[#6b7a88]">Tap an island to see its levels. You can also walk to its portal in the plaza.</p>
+              {[1, 2, 3, 4].map((w) => {
+                const list = ISLANDS.filter((i) => i.world === w);
+                if (!list.length) return null;
+                return (
+                  <section key={w} className="mt-4">
+                    <h3 className="text-sm font-extrabold uppercase text-[#7c4dff]">{WORLD_NAME[w]}</h3>
+                    <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                      {list.map((isl) => {
+                        const ok = islandOpen(save, isl.id);
+                        return (
+                          <button
+                            key={isl.id}
+                            type="button"
+                            onClick={() => setPanel(ok ? { island: isl.id } : { locked: isl.id })}
+                            className={`flex min-h-12 items-center gap-3 rounded-2xl border-2 p-2 text-left ${ok ? "border-transparent bg-[#f4f6f8] hover:-translate-y-0.5" : "border-dashed border-[#d5dde5] opacity-70"}`}
+                          >
+                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl font-extrabold text-white" style={{ background: ok ? isl.color : "#9aa7b6" }}>
+                              {ok ? isl.id : "🔒"}
+                            </span>
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate font-extrabold text-[#1d2a36]">{isl.name}</span>
+                              <span className="block text-xs font-bold text-[#6b7a88]">
+                                {isl.grade} · ★ {islandStars(save, isl.id)}/15
+                              </span>
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </section>
+                );
+              })}
+            </Modal>
+          )}
 
           {typeof panel === "object" && panel !== null && "locked" in panel && (
             <Modal label="Locked island" onClose={() => setPanel(null)}>
@@ -360,7 +414,9 @@ export default function HubScreen() {
                 <li>Look around: drag the screen. Zoom: mouse wheel</li>
                 <li>Use things: walk up to them and press E or tap the orange button</li>
                 <li>In a level: build Nano&apos;s program with blocks (or Python on Smart City), then press Run</li>
-                <li>World 2 (the portals at the bottom of the plaza): after Smart City, type real Python with variables, lists, logic and even a learning neuron</li>
+                <li>World 2 (the row in front of the statue): after Smart City, type real Python with variables, lists, logic and even a learning neuron</li>
+                <li>World 3 (the row next to where you start) and World 4 (the west wing): algorithms, recursion, dictionaries, graphs and machine learning, up to high-school computer science</li>
+                <li>🗺️ Islands: see every island and jump straight to its levels</li>
                 <li>AI labs: teach Nano with data, examples, rewards or keywords, then test it</li>
                 <li>Tap glowing ore to mine it, and tap glowing spots to build</li>
                 <li>Arenas: beat an island boss to open its Arena. Equip Power Chips (ready-made command blocks) and beat the rival robot</li>

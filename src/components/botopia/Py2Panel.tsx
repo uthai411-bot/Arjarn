@@ -50,7 +50,19 @@ function snippets(level: CodeLevel): Snip[] {
   add(t.includes("logic"), "or", " or ", true);
   add(t.includes("logic"), '== "left"', 'sign() == "left"', true);
   add(p.includes("fn") || t.includes("param"), "def f(n):", "def walk(n):\n    ");
-  add(t.includes("param"), "return", "return ");
+  add(t.includes("param") || t.includes("recursion"), "return", "return ");
+  add(t.includes("string"), "for ch in text", "for ch in text:\n    ");
+  add(t.includes("string"), "ord / chr", "chr(ord(ch) + 1)", true);
+  add(t.includes("string"), ".upper( )", ".upper()", true);
+  add(t.includes("dict"), "d = { }", "counts = {}");
+  add(t.includes("dict"), "if key in d", "if key in counts:\n    counts[key] += 1\nelse:\n    counts[key] = 1");
+  add(t.includes("dict"), "for k in d", "for key in counts:\n    ");
+  add(t.includes("recursion"), "recursive def", "def solve(n):\n    if n == 0:\n        return 0\n    return n + solve(n - 1)");
+  add(t.includes("algo"), "for i in range(len)", "for i in range(len(xs)):\n    ");
+  add(t.includes("algo"), "swap", "tmp = xs[i]\nxs[i] = xs[j]\nxs[j] = tmp");
+  add(t.includes("graph"), "queue (BFS)", "queue = [start]\nseen = {}\nwhile len(queue) > 0:\n    cell = queue.pop(0)\n    ");
+  add(t.includes("graph"), "facing()", "facing()", true);
+  add(t.includes("ml"), "nearest", "best = 0\nfor i in range(len(xs)):\n    if abs(xs[i] - x) < abs(xs[best] - x):\n        best = i");
   return out;
 }
 
@@ -66,11 +78,26 @@ function sensorList(level: CodeLevel, maps: MapSpec[]): string[] {
   if (/[<>]/.test(all)) out.push("sign()");
   if (all.includes("k")) out.push("on_crystal()");
   if (all.includes("R") && !out.includes("rock_ahead()")) out.push("rock_ahead()");
+  if (level.py2Tags?.includes("graph")) out.push("facing()");
   return out;
 }
 
+/** Python-style text for map data (lists, dictionaries, texts, numbers). */
 const showVal = (v: unknown): string =>
-  Array.isArray(v) ? `[${v.map((x) => (typeof x === "string" ? `"${x}"` : String(x))).join(", ")}]` : typeof v === "string" ? `"${v}"` : String(v);
+  Array.isArray(v)
+    ? `[${v.map(showVal).join(", ")}]`
+    : typeof v === "string"
+      ? `"${v}"`
+      : typeof v === "boolean"
+        ? (v ? "True" : "False")
+        : v !== null && typeof v === "object"
+          ? `{${Object.entries(v).map(([k, x]) => `"${k}": ${showVal(x)}`).join(", ")}}`
+          : String(v);
+/** a grid of texts reads best one row per line */
+const showVar = (k: string, v: unknown): string =>
+  Array.isArray(v) && v.length > 2 && v.every((r) => typeof r === "string" && r.length > 2 && r.length === (v[0] as string).length)
+    ? `${k} = [\n${v.map((r) => `  "${r}",`).join("\n")}\n]`
+    : `${k} = ${showVal(v)}`;
 
 export default function Py2Panel({ level, maps, running, active, failPath, output, onRun, onStop, onEdit, fast, setFast }: Props) {
   const [code, setCode] = useState(level.starter ?? "");
@@ -133,7 +160,7 @@ export default function Py2Panel({ level, maps, running, active, failPath, outpu
   return (
     <div className="flex flex-1 shrink-0 flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-lg font-extrabold text-[#1d2a36]">Python 🐍 World 2</h2>
+        <h2 className="text-lg font-extrabold text-[#1d2a36]">Python 🐍 World {level.island <= 12 ? 2 : level.island <= 16 ? 3 : 4}</h2>
         <span className={`rounded-xl px-2.5 py-1 text-sm font-extrabold ${parOk ? "bg-[#fff1c7] text-[#9a6b00]" : "bg-white text-[#1d2a36]"}`}>
           {lines ?? "?"} lines · par {level.par} {parOk && "★"}
         </span>
@@ -155,11 +182,14 @@ export default function Py2Panel({ level, maps, running, active, failPath, outpu
       </div>
 
       {withVars.length > 0 && (
-        <div className="rounded-2xl bg-[#fff8e6] p-2.5 font-mono text-xs font-bold text-[#7a5200]" aria-label="Data each map gives your program">
+        <div
+          className="max-h-48 overflow-auto rounded-2xl bg-[#fff8e6] p-2.5 font-mono text-xs font-bold break-all whitespace-pre-wrap text-[#7a5200]"
+          aria-label="Data each map gives your program"
+        >
           <div className="mb-1 font-sans font-extrabold">Map data (ready-made variables):</div>
           {withVars.map(({ i, vars }) => (
-            <div key={i}>
-              <span className="font-sans">Map {i + 1}:</span> {vars.map(([k, v]) => `${k} = ${showVal(v)}`).join("   ")}
+            <div key={i} className="mb-1">
+              <span className="font-sans">Map {i + 1}:</span> {vars.map(([k, v]) => showVar(k, v)).join("   ")}
             </div>
           ))}
         </div>

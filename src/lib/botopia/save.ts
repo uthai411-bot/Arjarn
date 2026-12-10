@@ -218,6 +218,10 @@ export const RANKS = [
   { xp: 5200, title: "Python Pilot" },
   { xp: 6400, title: "Neural Navigator" },
   { xp: 7800, title: "AI Architect" },
+  { xp: 9400, title: "Algorithm Ace" },
+  { xp: 11200, title: "Data Scientist" },
+  { xp: 13200, title: "AI Engineer" },
+  { xp: 15400, title: "Botopia Grand Master" },
 ];
 
 export function rankOf(xp: number) {
@@ -250,6 +254,8 @@ export const BADGES: Array<{ id: string; name: string; how: string; color: strin
   { id: "rival-buster", name: "Rival Buster", how: "Beat a rival's energy in 3 Arenas", color: "#8e44ec" },
   { id: "botopia-master", name: "Botopia Master", how: "Finish all 40 levels of World 1", color: "#7c4dff" },
   { id: "botopia-legend", name: "Botopia Legend", how: "Finish every level of World 2 (Python islands)", color: "#c13fe0" },
+  { id: "algorithm-ace", name: "Algorithm Ace", how: "Finish every level of World 3 (Algorithms)", color: "#e0662b" },
+  { id: "grand-master", name: "Botopia Grand Master", how: "Finish every level of World 4 (AI & Data)", color: "#d6336c" },
   { id: "sky-runner", name: "Sky Runner", how: "Finish the Sky Run", color: "#7c4dff" },
   { id: "speedster", name: "Speedster", how: "Finish the Sky Run in under 40 seconds", color: "#ff5ca8" },
   { id: "stylish", name: "Stylish", how: "Buy something in the Workshop", color: "#ff8a1f" },
@@ -451,7 +457,13 @@ function progressChecks(s: BotopiaSave, out: Reward[]) {
   if (totalStars(s) >= 60) giveBadge(s, "star-collector", out);
   if (ALL_LEVELS.filter((l) => s.levels[l.n]?.lostGear).length >= 20) giveBadge(s, "gear-hunter", out);
   if (ALL_LEVELS.filter((l) => l.n <= WORLD1_COUNT).every((l) => s.levels[l.n]?.done)) giveBadge(s, "botopia-master", out);
-  if (ALL_LEVELS.length > WORLD1_COUNT && ALL_LEVELS.every((l) => s.levels[l.n]?.done)) giveBadge(s, "botopia-legend", out);
+  const worldDone = (w: number) => {
+    const isl = ISLANDS.filter((i) => i.world === w);
+    return isl.length > 0 && isl.every((i) => i.levels.every((l) => s.levels[l.n]?.done));
+  };
+  if (worldDone(2)) giveBadge(s, "botopia-legend", out);
+  if (worldDone(3)) giveBadge(s, "algorithm-ace", out);
+  if (worldDone(4)) giveBadge(s, "grand-master", out);
 }
 
 const LEVEL_BADGE: Record<number, string> = {

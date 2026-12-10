@@ -23,7 +23,9 @@ export type Cond = "pathAhead" | "pathLeft" | "pathRight" | "rockAhead" | "atFla
 /** What a code level lets the child use. */
 export type Pal = Cmd | "rep" | "until" | "while" | "if" | "ifelse" | "fn";
 /** World 2 Python ideas a level uses (snippet buttons and the Skill Map). */
-export type Py2Tag = "var" | "print" | "list" | "logic" | "param";
+export type Py2Tag = "var" | "print" | "list" | "logic" | "param" | "string" | "dict" | "recursion" | "algo" | "graph" | "ml";
+/** World 2+ map data: numbers, texts, True/False, lists and dictionaries (plain JSON). */
+export type PyData = number | string | boolean | PyData[] | { [k: string]: PyData };
 /** 0 = north (-z), 1 = east (+x), 2 = south (+z), 3 = west (-x) */
 export type Dir = 0 | 1 | 2 | 3;
 export type Theme = "meadow" | "mine" | "forest" | "farm" | "hall" | "maze" | "harbor" | "city";
@@ -47,7 +49,7 @@ export interface MapSpec {
   /** World 2: the lines the program must print on this map (checked when the program ends). */
   out?: string[];
   /** World 2: data this map gives the program, ready-made variables (e.g. route = ["left", "right"]) */
-  vars?: Record<string, number[] | string[] | number>;
+  vars?: Record<string, PyData>;
 }
 
 interface LevelBase extends MapSpec {
@@ -90,6 +92,8 @@ export interface CodeLevelDef extends LevelBase {
   py2Tags?: Py2Tag[];
   /** World 2: simpler programs that must NOT win (the verifier checks the lesson is really needed) */
   mustFail?: string[];
+  /** World 2+: built-ins / methods switched off on this level, e.g. ["sorted", ".sort"] when the child writes the sort */
+  py2Ban?: string[];
 }
 
 // ---------------------------------------------------------------- labs

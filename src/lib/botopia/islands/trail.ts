@@ -126,3 +126,36 @@ export function trails(main: TrailSpec, ...tests: TrailSpec[]) {
   const m = trail(main);
   return { ...m, tests: tests.length ? tests.map(trail) : undefined };
 }
+
+/**
+ * Worlds 3-4 map builder: draw the map as text, one string per row, for open areas, loops and mazes.
+ *   '#' water   '.' road   'S' Nano (facing `dir`)   'F' flag   'R' rock   'G' gear   'k' crystal
+ *   '1'..'9' number tile   '<' '>' turn sign
+ * With gridVar the program also gets the map as data: grid = the same rows, where '#' is water,
+ * 'S' Nano, 'F' the flag, 'R' a rock and '.' road (so it can plan a route with BFS).
+ */
+export function grid(rows: string[], dir: "N" | "E" | "S" | "W", opts: { out?: string[]; vars?: MapSpec["vars"]; gridVar?: boolean } = {}): MapSpec {
+  const w = Math.max(...rows.map((r) => r.length));
+  if (rows.join("").split("S").length !== 2 || rows.join("").split("F").length !== 2) throw new Error("grid needs exactly one S and one F");
+  const pad = (r: string) => r.padEnd(w, "#");
+  const heights: string[] = [];
+  const objects: string[] = [];
+  const blank = ".".repeat(Math.max(w + 2, 5));
+  heights.push(blank);
+  objects.push(blank);
+  for (const r of rows.map(pad)) {
+    let h = ".",
+      o = ".";
+    for (const c of r) {
+      h += c === "#" ? "." : "1";
+      o += c === "#" || c === "." ? "." : c === "S" ? dir : c;
+    }
+    heights.push(h.padEnd(blank.length, "."));
+    objects.push(o.padEnd(blank.length, "."));
+  }
+  heights.push(blank, "." + "11" + ".".repeat(blank.length - 3));
+  objects.push(blank, "." + "P." + ".".repeat(blank.length - 3));
+  const vars = { ...(opts.vars ?? {}) };
+  if (opts.gridVar) vars.grid = rows.map(pad).map((r) => r.replace(/[^#SFR]/g, "."));
+  return { heights, objects, out: opts.out, vars: Object.keys(vars).length ? vars : undefined };
+}

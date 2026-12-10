@@ -3,19 +3,24 @@
 //
 // What it understands (a real subset of Python 3, so the code a child writes here runs in real
 // Python too, apart from Nano's own functions):
-//   values      whole numbers, "strings", True / False, None, [lists]
-//   variables   x = 1   x += 1   x -= 1   xs[i] = v
-//   maths       + - * // %   comparisons == != < > <= >=   and  or  not   ( )
-//   statements  if / elif / else   while   for v in range(...) / for v in a_list   break  continue  pass
-//               def name(a, b): ... return value      print(...)
-//   built-ins   print len range max min sum abs str int   xs.append(v)
+//   values      whole numbers, "strings", True / False, None, [lists], {dictionaries}
+//   variables   x = 1   x += 1 (-= *= //= %=)   xs[i] = v   d[key] = v   xs[i] += 1
+//   maths       + - * // % **   comparisons == != < > <= >=   in   not in   and  or  not   ( )
+//   slices      text[1:3]  xs[:2]  xs[2:]
+//   statements  if / elif / else   while   for v in range(...) / a list / a text / a dict   break  continue  pass
+//               def name(a, b): ... return value (functions may call themselves: recursion)   print(...)
+//   built-ins   print len range max min sum abs str int ord chr sorted list
+//   methods     list: append pop insert index count remove reverse sort
+//               text: upper lower find index count split join replace isdigit startswith strip
+//               dict: get keys values
 //   Nano        forward() left() right() jump() mine()
 //               path_ahead() path_left() path_right() rock_ahead() at_flag()
-//               number()  sign()  on_crystal()
+//               number()  sign()  on_crystal()  facing() ("N" "E" "S" "W")
+// A level may switch some built-ins off (py2Ban), e.g. sorted() on a level where you write the sort.
 // A program runs to the end. It wins if Nano FINISHES on the flag (with every gear) and printed
 // exactly the lines the map asks for.
 
-import { parseLevel, type CodeLevelDef, type Cmd, type MapSpec } from "./levels.ts";
+import { parseLevel, type CodeLevelDef, type Cmd, type MapSpec, type PyData } from "./levels.ts";
 import { Halt, Run, failMessage, noChanges, type SimResult } from "./sim.ts";
 
 // ---------------------------------------------------------------- errors
@@ -32,7 +37,7 @@ export class Py2Error extends Error {
 
 type Tok = { t: "num" | "str" | "name" | "op"; v: string };
 
-const OPS = ["//=", "==", "!=", "<=", ">=", "+=", "-=", "*=", "//", "+", "-", "*", "/", "%", "<", ">", "=", "(", ")", "[", "]", ",", ":", "."];
+const OPS = ["//=", "**", "==", "!=", "<=", ">=", "+=", "-=", "*=", "%=", "//", "+", "-", "*", "/", "%", "<", ">", "=", "(", ")", "[", "]", "{", "}", ",", ":", "."];
 
 function tokenize(text: string, line: number): Tok[] {
   const out: Tok[] = [];
@@ -81,6 +86,8 @@ type Expr =
   | { k: "const"; v: boolean | null }
   | { k: "name"; v: string }
   | { k: "list"; items: Expr[] }
+  | { k: "dict"; items: Array<[Expr, Expr]> }
+  | { k: "slice"; obj: Expr; a: Expr | null; b: Expr | null }
   | { k: "bin"; op: string; a: Expr; b: Expr }
   | { k: "not"; a: Expr }
   | { k: "neg"; a: Expr }
@@ -91,7 +98,7 @@ type Expr =
 type Stmt =
   | { k: "expr"; e: Expr; line: number }
   | { k: "set"; name: string; op: string; e: Expr; line: number }
-  | { k: "setIndex"; obj: Expr; i: Expr; e: Expr; line: number }
+  | { k: "setIndex"; obj: Expr; i: Expr; op: string; e: Expr; line: number }
   | { k: "if"; arms: Array<{ cond: Expr; body: Stmt[] }>; else: Stmt[] | null; line: number }
   | { k: "while"; cond: Expr; body: Stmt[]; line: number }
   | { k: "for"; v: string; it: Expr; body: Stmt[]; line: number }
@@ -112,12 +119,18 @@ export interface Py2Program {
 }
 
 const ACT: Record<string, Cmd> = { forward: "F", left: "L", right: "R", jump: "J", mine: "M" };
-const SENSORS = ["path_ahead", "path_left", "path_right", "rock_ahead", "at_flag", "number", "sign", "on_crystal"];
-const BUILTINS = ["print", "len", "range", "max", "min", "sum", "abs", "str", "int"];
+const SENSORS = ["path_ahead", "path_left", "path_right", "rock_ahead", "at_flag", "number", "sign", "on_crystal", "facing"];
+const BUILTINS = ["print", "len", "range", "max", "min", "sum", "abs", "str", "int", "ord", "chr", "sorted", "list"];
+const METHODS: Record<string, string[]> = {
+  list: ["append", "pop", "insert", "index", "count", "remove", "reverse", "sort"],
+  text: ["upper", "lower", "find", "index", "count", "split", "join", "replace", "isdigit", "startswith", "strip"],
+  dict: ["get", "keys", "values"],
+};
+const ALL_METHODS = [...new Set(Object.values(METHODS).flat())];
 const KEYWORDS = ["if", "elif", "else", "while", "for", "in", "def", "return", "and", "or", "not", "True", "False", "None", "break", "continue", "pass"];
 
 /** Every name the editor's "Did you mean" can suggest. */
-export const PY2_NAMES = [...Object.keys(ACT), ...SENSORS, ...BUILTINS, "append"];
+export const PY2_NAMES = [...Object.keys(ACT), ...SENSORS, ...BUILTINS, ...ALL_METHODS];
 
 function closest(word: string, options: string[]): string | null {
   const dist = (a: string, b: string) => {
@@ -190,6 +203,12 @@ class ExprParser {
       if (t?.t === "op" && ["==", "!=", "<", ">", "<=", ">="].includes(t.v)) {
         this.pos++;
         a = { k: "bin", op: t.v, a, b: this.sum() };
+      } else if (t?.t === "name" && t.v === "in") {
+        this.pos++;
+        a = { k: "bin", op: "in", a, b: this.sum() };
+      } else if (t?.t === "name" && t.v === "not" && this.toks[this.pos + 1]?.t === "name" && this.toks[this.pos + 1].v === "in") {
+        this.pos += 2;
+        a = { k: "bin", op: "not in", a, b: this.sum() };
       } else if (t?.t === "op" && t.v === "=") throw new Py2Error(this.line, "to compare two values use == (two equals signs). One = stores a value.");
       else return a;
     }
@@ -217,7 +236,9 @@ class ExprParser {
   }
   unary(): Expr {
     if (this.eat("-")) return { k: "neg", a: this.unary() };
-    return this.post();
+    const a = this.post();
+    if (this.eat("**")) return { k: "bin", op: "**", a, b: this.unary() };
+    return a;
   }
   args(): Expr[] {
     const out: Expr[] = [];
@@ -232,14 +253,23 @@ class ExprParser {
     let e = this.atom();
     for (;;) {
       if (this.eat("[")) {
-        const i = this.expr();
+        const a = this.peek(":") ? null : this.expr();
+        if (this.eat(":")) {
+          const b = this.peek("]") ? null : this.expr();
+          this.need("]", "close the square bracket with ].");
+          e = { k: "slice", obj: e, a, b };
+          continue;
+        }
         this.need("]", "close the square bracket with ].");
-        e = { k: "index", obj: e, i };
+        e = { k: "index", obj: e, i: a! };
       } else if (this.eat(".")) {
         const t = this.toks[this.pos++];
         if (t?.t !== "name") throw new Py2Error(this.line, "write a name after the dot, like scores.append(3).");
-        if (t.v !== "append") throw new Py2Error(this.line, `Nano's lists only know .append( ). "${t.v}" isn't available here.`);
-        this.need("(", "add brackets: .append(value)");
+        if (!ALL_METHODS.includes(t.v)) {
+          const s = closest(t.v, ALL_METHODS);
+          throw new Py2Error(this.line, `Nano doesn't know the method .${t.v}( ).${s ? ` Did you mean .${s}( )?` : ""}`);
+        }
+        this.need("(", `add brackets: .${t.v}( )`);
         e = { k: "method", obj: e, m: t.v, args: this.args() };
       } else return e;
     }
@@ -253,6 +283,18 @@ class ExprParser {
       const e = this.expr();
       this.need(")", "close the bracket with ).");
       return e;
+    }
+    if (t.t === "op" && t.v === "{") {
+      const items: Array<[Expr, Expr]> = [];
+      if (!this.eat("}"))
+        for (;;) {
+          const k = this.expr();
+          this.need(":", 'a dictionary item is  key: value, like {"left": 3}.');
+          items.push([k, this.expr()]);
+          if (this.eat("}")) break;
+          this.need(",", "put commas between dictionary items, and close it with }.");
+        }
+      return { k: "dict", items };
     }
     if (t.t === "op" && t.v === "[") {
       const items: Expr[] = [];
@@ -407,7 +449,7 @@ export function parsePy2(src: string): Py2Program {
         continue;
       }
       // assignment:  name = e   name += e   xs[i] = e
-      const eq = tk.findIndex((t) => t.t === "op" && ["=", "+=", "-=", "*=", "//="].includes(t.v));
+      const eq = tk.findIndex((t) => t.t === "op" && ["=", "+=", "-=", "*=", "//=", "%="].includes(t.v));
       if (eq > 0) {
         if (tk[tk.length - 1].t === "op" && tk[tk.length - 1].v === ":") throw new Py2Error(l.n, "a line that stores a value doesn't end with a colon.");
         const op = tk[eq].v;
@@ -420,8 +462,9 @@ export function parsePy2(src: string): Py2Program {
         }
         const p = new ExprParser(tk.slice(0, eq), l.n);
         const target = p.expr();
-        if (!p.done() || target.k !== "index" || op !== "=") throw new Py2Error(l.n, "the left side of = must be a variable name, like count = 0.");
-        out.push({ k: "setIndex", obj: target.obj, i: target.i, e, line: l.n });
+        if (!p.done() || target.k !== "index")
+          throw new Py2Error(l.n, "the left side of = must be a variable name, like count = 0, or an item, like xs[0] = 5.");
+        out.push({ k: "setIndex", obj: target.obj, i: target.i, op, e, line: l.n });
         continue;
       }
       if (tk[tk.length - 1].t === "op" && tk[tk.length - 1].v === ":") throw new Py2Error(l.n, `I can't read "${l.text}". Lines ending in : start with if, elif, else, while, for or def.`);
@@ -441,7 +484,30 @@ export function parsePy2(src: string): Py2Program {
 
 // ---------------------------------------------------------------- running
 
-type Val = number | string | boolean | null | Val[];
+/** A Python dictionary: keeps insertion order; keys are numbers, texts or True/False. */
+export class PyDict {
+  m = new Map<string, [Val, Val]>();
+  get size() {
+    return this.m.size;
+  }
+  has(k: Val) {
+    return this.m.has(pyRepr(k, true));
+  }
+  get(k: Val): Val | undefined {
+    return this.m.get(pyRepr(k, true))?.[1];
+  }
+  set(k: Val, v: Val) {
+    this.m.set(pyRepr(k, true), [k, v]);
+  }
+  keys(): Val[] {
+    return [...this.m.values()].map((e) => e[0]);
+  }
+  values(): Val[] {
+    return [...this.m.values()].map((e) => e[1]);
+  }
+}
+
+type Val = number | string | boolean | null | Val[] | PyDict;
 
 /** Python's way of showing a value. */
 export function pyRepr(v: Val, inner = false): string {
@@ -450,11 +516,33 @@ export function pyRepr(v: Val, inner = false): string {
   if (v === false) return "False";
   if (typeof v === "string") return inner ? `'${v}'` : v;
   if (Array.isArray(v)) return `[${v.map((x) => pyRepr(x, true)).join(", ")}]`;
+  if (v instanceof PyDict) return `{${[...v.m.values()].map(([k, x]) => `${pyRepr(k, true)}: ${pyRepr(x, true)}`).join(", ")}}`;
   return String(v);
 }
 
 const typeName = (v: Val) =>
-  v === null ? "None" : typeof v === "boolean" ? "True/False" : typeof v === "number" ? "number" : typeof v === "string" ? "text" : "list";
+  v === null
+    ? "None"
+    : typeof v === "boolean"
+      ? "True/False"
+      : typeof v === "number"
+        ? "number"
+        : typeof v === "string"
+          ? "text"
+          : v instanceof PyDict
+            ? "dictionary"
+            : "list";
+
+/** Map data (plain JSON) -> Python values; every run gets its own fresh copy. */
+function fromData(d: PyData): Val {
+  if (Array.isArray(d)) return d.map(fromData);
+  if (d !== null && typeof d === "object") {
+    const out = new PyDict();
+    for (const [k, v] of Object.entries(d)) out.set(k, fromData(v));
+    return out;
+  }
+  return d;
+}
 
 class Return {
   v: Val;
@@ -470,9 +558,14 @@ class Interp {
   prog: Py2Program;
   out: string[] = [];
   depth = 0;
-  constructor(run: Run, prog: Py2Program) {
+  ban: string[];
+  constructor(run: Run, prog: Py2Program, ban: string[] = []) {
     this.run = run;
     this.prog = prog;
+    this.ban = ban;
+  }
+  banned(name: string, line: number) {
+    if (this.ban.includes(name)) this.err(line, `${name}( ) is switched off on this level: the mission is to write it yourself!`);
   }
   err(line: number, msg: string): never {
     throw new Py2Error(line, msg);
@@ -484,7 +577,15 @@ class Interp {
   }
   truthy(v: Val): boolean {
     if (Array.isArray(v)) return v.length > 0;
+    if (v instanceof PyDict) return v.size > 0;
     return !!v;
+  }
+  /** the items a for loop, sorted( ) or list( ) walks through */
+  items(v: Val, line: number, what: string): Val[] {
+    if (Array.isArray(v)) return [...v];
+    if (typeof v === "string") return [...v];
+    if (v instanceof PyDict) return v.keys();
+    return this.err(line, typeof v === "number" ? `${what} can't go through a number. Use range(${v}).` : `${what} needs a list, text or dictionary, not ${typeName(v)}.`);
   }
 
   eval(e: Expr, line: number, scope: Map<string, Val>): Val {
@@ -495,6 +596,22 @@ class Interp {
         return e.v;
       case "list":
         return e.items.map((x) => this.eval(x, line, scope));
+      case "dict": {
+        const d = new PyDict();
+        for (const [k, v] of e.items) d.set(this.key(this.eval(k, line, scope), line), this.eval(v, line, scope));
+        return d;
+      }
+      case "slice": {
+        const obj = this.eval(e.obj, line, scope);
+        if (!Array.isArray(obj) && typeof obj !== "string") return this.err(line, `only lists and text can be sliced with [a:b], not ${typeName(obj)}.`);
+        const n = obj.length;
+        const at = (x: Expr | null, dflt: number) => {
+          if (!x) return dflt;
+          const i = this.num(this.eval(x, line, scope), line, "a slice");
+          return Math.max(0, Math.min(n, i < 0 ? n + i : i));
+        };
+        return obj.slice(at(e.a, 0), at(e.b, n));
+      }
       case "name": {
         if (scope.has(e.v)) return scope.get(e.v)!;
         if (this.globals !== scope && this.globals.has(e.v)) return this.globals.get(e.v)!;
@@ -517,6 +634,16 @@ class Interp {
         }
         const a = this.eval(e.a, line, scope);
         const b = this.eval(e.b, line, scope);
+        if (e.op === "in" || e.op === "not in") {
+          let found: boolean;
+          if (typeof b === "string") {
+            if (typeof a !== "string") this.err(line, `to look inside text, the left side must be text too, not ${typeName(a)}.`);
+            found = b.includes(a as string);
+          } else if (Array.isArray(b)) found = b.some((x) => pyRepr(x, true) === pyRepr(a, true));
+          else if (b instanceof PyDict) found = b.has(a);
+          else return this.err(line, `"in" looks inside a list, text or dictionary, not ${typeName(b)}.`);
+          return e.op === "in" ? found : !found;
+        }
         if (e.op === "==") return pyRepr(a, true) === pyRepr(b, true);
         if (e.op === "!=") return pyRepr(a, true) !== pyRepr(b, true);
         if (e.op === "+") {
@@ -538,12 +665,24 @@ class Interp {
           y = this.num(b, line, e.op);
         if (e.op === "-") return x - y;
         if (e.op === "*") return x * y;
+        if (e.op === "**") {
+          if (y < 0) this.err(line, "Nano uses whole numbers, so ** needs a power of 0 or more.");
+          const r = x ** y;
+          if (!Number.isSafeInteger(r)) this.err(line, "that number is too big for Nano.");
+          return r;
+        }
         if (y === 0) this.err(line, "you can't divide by zero.");
         if (e.op === "//") return Math.floor(x / y);
         return ((x % y) + y) % y;
       }
       case "index": {
         const obj = this.eval(e.obj, line, scope);
+        if (obj instanceof PyDict) {
+          const k = this.eval(e.i, line, scope);
+          const v = obj.get(k);
+          if (v === undefined) return this.err(line, `KeyError: the dictionary has no key ${pyRepr(k, true)}. Check first with  if key in d:  or use d.get(key, 0).`);
+          return v;
+        }
         const i = this.num(this.eval(e.i, line, scope), line, "a list position");
         if (!Array.isArray(obj) && typeof obj !== "string") this.err(line, `only lists and text have positions [ ], not ${typeName(obj)}.`);
         const n = obj.length;
@@ -551,17 +690,165 @@ class Interp {
         if (j < 0 || j >= n) this.err(line, `list index out of range: position ${i} doesn't exist. This list has ${n} item${n === 1 ? "" : "s"}, at positions 0 to ${n - 1}.`);
         return obj[j];
       }
-      case "method": {
-        const obj = this.eval(e.obj, line, scope);
-        if (!Array.isArray(obj)) this.err(line, `.append( ) only works on a list, not ${typeName(obj)}.`);
-        if (e.args.length !== 1) this.err(line, ".append( ) adds exactly one value.");
-        obj.push(this.eval(e.args[0], line, scope));
-        this.listCap(obj, line);
-        return null;
-      }
+      case "method":
+        return this.method(this.eval(e.obj, line, scope), e.m, e.args.map((a) => this.eval(a, line, scope)), line);
       case "call":
         return this.call(e.f, e.args.map((a) => this.eval(a, line, scope)), line);
     }
+  }
+
+  key(k: Val, line: number): Val {
+    if (Array.isArray(k) || k instanceof PyDict) this.err(line, "a dictionary key must be a number or text, not a list or dictionary.");
+    return k;
+  }
+
+  method(obj: Val, m: string, args: Val[], line: number): Val {
+    this.banned(`.${m}`, line);
+    const kind = Array.isArray(obj) ? "list" : typeof obj === "string" ? "text" : obj instanceof PyDict ? "dict" : null;
+    if (!kind || !METHODS[kind].includes(m)) {
+      const on = Object.entries(METHODS)
+        .filter(([, ms]) => ms.includes(m))
+        .map(([k]) => (k === "dict" ? "a dictionary" : k === "text" ? "text" : "a list"));
+      return this.err(line, `.${m}( ) works on ${on.join(" or ")}, not on ${typeName(obj)}.`);
+    }
+    const n = (lo: number, hi = lo) => {
+      if (args.length < lo || args.length > hi)
+        this.err(line, `.${m}( ) takes ${lo === hi ? (lo === 0 ? "nothing" : lo === 1 ? "one value" : `${lo} values`) : `${lo} to ${hi} values`} inside the brackets.`);
+    };
+    const text = (v: Val, what: string): string => {
+      if (typeof v !== "string") return this.err(line, `.${m}( ) needs text for ${what}, not ${typeName(v)}.`);
+      return v;
+    };
+    if (Array.isArray(obj)) {
+      const find = (v: Val) => obj.findIndex((x) => pyRepr(x, true) === pyRepr(v, true));
+      switch (m) {
+        case "append":
+          n(1);
+          obj.push(args[0]);
+          this.listCap(obj, line);
+          return null;
+        case "pop": {
+          n(0, 1);
+          if (!obj.length) this.err(line, "pop from an empty list: there is nothing left to take out.");
+          const i = args.length ? this.num(args[0], line, ".pop( )") : obj.length - 1;
+          const j = i < 0 ? obj.length + i : i;
+          if (j < 0 || j >= obj.length) this.err(line, `pop index out of range: this list has ${obj.length} items.`);
+          return obj.splice(j, 1)[0];
+        }
+        case "insert": {
+          n(2);
+          const i = this.num(args[0], line, ".insert( )");
+          obj.splice(Math.max(0, Math.min(obj.length, i < 0 ? obj.length + i : i)), 0, args[1]);
+          this.listCap(obj, line);
+          return null;
+        }
+        case "index": {
+          n(1);
+          const i = find(args[0]);
+          if (i < 0) this.err(line, `ValueError: ${pyRepr(args[0], true)} is not in the list.`);
+          return i;
+        }
+        case "count":
+          n(1);
+          return obj.filter((x) => pyRepr(x, true) === pyRepr(args[0], true)).length;
+        case "remove": {
+          n(1);
+          const i = find(args[0]);
+          if (i < 0) this.err(line, `ValueError: can't remove ${pyRepr(args[0], true)}, it is not in the list.`);
+          obj.splice(i, 1);
+          return null;
+        }
+        case "reverse":
+          n(0);
+          obj.reverse();
+          return null;
+        case "sort":
+          n(0);
+          obj.splice(0, obj.length, ...this.sorted(obj, line));
+          return null;
+      }
+    }
+    if (typeof obj === "string") {
+      switch (m) {
+        case "upper":
+          n(0);
+          return obj.toUpperCase();
+        case "lower":
+          n(0);
+          return obj.toLowerCase();
+        case "strip":
+          n(0);
+          return obj.trim();
+        case "isdigit":
+          n(0);
+          return /^[0-9]+$/.test(obj);
+        case "find":
+          n(1);
+          return obj.indexOf(text(args[0], "what to find"));
+        case "index": {
+          n(1);
+          const i = obj.indexOf(text(args[0], "what to find"));
+          if (i < 0) this.err(line, `ValueError: substring not found, ${pyRepr(args[0], true)} is not in the text.`);
+          return i;
+        }
+        case "count": {
+          n(1);
+          const sub = text(args[0], "what to count");
+          return sub ? obj.split(sub).length - 1 : obj.length + 1;
+        }
+        case "startswith":
+          n(1);
+          return obj.startsWith(text(args[0], "the start"));
+        case "replace":
+          n(2);
+          return this.short(obj.split(text(args[0], "the old part")).join(text(args[1], "the new part")), line);
+        case "split": {
+          n(0, 1);
+          const parts = args.length ? obj.split(text(args[0], "the separator")) : obj.trim().split(/\s+/).filter(Boolean);
+          return this.listCap(parts, line);
+        }
+        case "join": {
+          n(1);
+          const xs = args[0];
+          if (!Array.isArray(xs) || xs.some((x) => typeof x !== "string")) this.err(line, '.join( ) needs a list of texts, like "-".join(["a", "b"]).');
+          return this.short((xs as string[]).join(obj), line);
+        }
+      }
+    }
+    const d = obj as PyDict;
+    switch (m) {
+      case "get": {
+        n(1, 2);
+        const v = d.get(args[0]);
+        return v === undefined ? (args.length > 1 ? args[1] : null) : v;
+      }
+      case "keys":
+        n(0);
+        return d.keys();
+      case "values":
+        n(0);
+        return d.values();
+    }
+    return this.err(line, `.${m}( ) isn't available.`);
+  }
+
+  sorted(xs: Val[], line: number): Val[] {
+    const isN = (x: Val) => typeof x === "number" || typeof x === "boolean";
+    if (!(xs.every(isN) || xs.every((x) => typeof x === "string") || xs.every((x) => Array.isArray(x))))
+      this.err(line, "Python can only sort a list of all numbers, all texts, or all lists.");
+    const cmp = (a: Val, b: Val): number => {
+      if (Array.isArray(a) && Array.isArray(b)) {
+        for (let i = 0; i < Math.min(a.length, b.length); i++) {
+          const c = cmp(a[i], b[i]);
+          if (c) return c;
+        }
+        return a.length - b.length;
+      }
+      if (typeof a === "string" && typeof b === "string") return a < b ? -1 : a > b ? 1 : 0;
+      if (isN(a) && isN(b)) return Number(a) - Number(b);
+      return this.err(line, `can't compare ${typeName(a)} with ${typeName(b)} while sorting.`);
+    };
+    return [...xs].sort(cmp);
   }
 
   short(s: string, line: number) {
@@ -586,7 +873,28 @@ class Interp {
       r.act(ACT[f], path);
       return null;
     }
+    this.banned(f, line);
     switch (f) {
+      case "facing":
+        none();
+        r.tick(path);
+        return "NESW"[r.s.dir];
+      case "ord":
+        none(1);
+        if (typeof args[0] !== "string" || args[0].length !== 1) this.err(line, `ord( ) needs one letter, like ord("A"), not ${pyRepr(args[0], true)}.`);
+        return (args[0] as string).charCodeAt(0);
+      case "chr": {
+        none(1);
+        const c = this.num(args[0], line, "chr( )");
+        if (c < 32 || c > 126) this.err(line, `chr( ) needs a letter code from 32 to 126, not ${c}.`);
+        return String.fromCharCode(c);
+      }
+      case "sorted":
+        none(1);
+        return this.sorted(this.items(args[0], line, "sorted( )"), line);
+      case "list":
+        none(1);
+        return this.listCap(this.items(args[0], line, "list( )"), line);
       case "path_ahead":
       case "path_left":
       case "path_right":
@@ -619,20 +927,23 @@ class Interp {
       }
       case "len":
         none(1);
-        if (!Array.isArray(args[0]) && typeof args[0] !== "string") this.err(line, `len( ) needs a list or text, not ${typeName(args[0])}.`);
+        if (args[0] instanceof PyDict) return args[0].size;
+        if (!Array.isArray(args[0]) && typeof args[0] !== "string") this.err(line, `len( ) needs a list, text or dictionary, not ${typeName(args[0])}.`);
         return (args[0] as Val[] | string).length;
       case "range": {
-        if (args.length < 1 || args.length > 2) this.err(line, "range( ) takes one or two numbers, like range(5) or range(1, 5).");
+        if (args.length < 1 || args.length > 3) this.err(line, "range( ) takes one to three numbers, like range(5), range(1, 5) or range(10, 0, -1).");
         const [a, b] = args.length === 1 ? [0, this.num(args[0], line, "range( )")] : [this.num(args[0], line, "range( )"), this.num(args[1], line, "range( )")];
-        if (b - a > 200) this.err(line, "that range is too big for Nano (more than 200).");
+        const step = args.length === 3 ? this.num(args[2], line, "range( )") : 1;
+        if (step === 0) this.err(line, "range( ) can't count in steps of 0.");
+        if ((b - a) / step > 200) this.err(line, "that range is too big for Nano (more than 200).");
         const out: Val[] = [];
-        for (let i = a; i < b; i++) out.push(i);
+        for (let i = a; step > 0 ? i < b : i > b; i += step) out.push(i);
         return out;
       }
       case "max":
       case "min":
       case "sum": {
-        const xs = args.length === 1 && Array.isArray(args[0]) ? args[0] : args;
+        const xs = args.length === 1 && (Array.isArray(args[0]) || args[0] instanceof PyDict) ? this.items(args[0], line, `${f}( )`) : args;
         if (!xs.length) this.err(line, `${f}( ) of an empty list has no answer.`);
         const ns = xs.map((x) => this.num(x, line, `${f}( )`));
         return f === "sum" ? ns.reduce((t, x) => t + x, 0) : f === "max" ? Math.max(...ns) : Math.min(...ns);
@@ -658,7 +969,8 @@ class Interp {
     }
     if (args.length !== fn.params.length)
       this.err(line, `${f}() needs ${fn.params.length} value${fn.params.length === 1 ? "" : "s"} in the brackets, but got ${args.length}.`);
-    if (++this.depth > 30) this.err(line, "functions are calling each other too many times (more than 30 deep).");
+    if (++this.depth > 60)
+      this.err(line, "RecursionError: functions are calling each other too many times (more than 60 deep). Does your recursive function have a base case that stops it?");
     r.tick(path);
     const scope = new Map<string, Val>(fn.params.map((p, i) => [p, args[i]]));
     try {
@@ -704,11 +1016,26 @@ class Interp {
       }
       case "setIndex": {
         const obj = this.eval(s.obj, s.line, scope);
+        if (obj instanceof PyDict) {
+          const k = this.key(this.eval(s.i, s.line, scope), s.line);
+          const v = this.eval(s.e, s.line, scope);
+          if (s.op === "=") obj.set(k, v);
+          else {
+            const old = obj.get(k);
+            if (old === undefined)
+              this.err(s.line, `KeyError: the dictionary has no key ${pyRepr(k, true)} yet, so ${s.op} can't change it. Set it first, like d[key] = 0.`);
+            obj.set(k, this.evalBin(s.op.slice(0, -1), old as Val, v, s.line));
+          }
+          if (obj.size > 200) this.err(s.line, "that dictionary is getting far too big (more than 200 keys).");
+          return;
+        }
+        if (typeof obj === "string") this.err(s.line, "text can't be changed letter by letter. Build a new text instead, like new = new + letter.");
         const i = this.num(this.eval(s.i, s.line, scope), s.line, "a list position");
-        if (!Array.isArray(obj)) this.err(s.line, `only a list's items can be changed with [ ], not ${typeName(obj)}.`);
+        if (!Array.isArray(obj)) return this.err(s.line, `only a list's items can be changed with [ ], not ${typeName(obj)}.`);
         const j = i < 0 ? obj.length + i : i;
         if (j < 0 || j >= obj.length) this.err(s.line, `list index out of range: this list has ${obj.length} items, at positions 0 to ${obj.length - 1}.`);
-        obj[j] = this.eval(s.e, s.line, scope);
+        const v = this.eval(s.e, s.line, scope);
+        obj[j] = s.op === "=" ? v : this.evalBin(s.op.slice(0, -1), obj[j], v, s.line);
         return;
       }
       case "if": {
@@ -728,9 +1055,8 @@ class Interp {
         }
       case "for": {
         const it = this.eval(s.it, s.line, scope);
-        if (!Array.isArray(it) && typeof it !== "string")
-          this.err(s.line, typeof it === "number" ? `to repeat ${it} times write  for ${s.v} in range(${it}):` : `a for loop needs a list or range( ), not ${typeName(it)}.`);
-        for (const v of [...it]) {
+        if (typeof it === "number") this.err(s.line, `to repeat ${it} times write  for ${s.v} in range(${it}):`);
+        for (const v of this.items(it, s.line, "a for loop")) {
           this.run.tick(path);
           scope.set(s.v, v);
           if (this.loopBody(s.body, scope)) return;
@@ -769,13 +1095,13 @@ export interface Py2Result extends SimResult {
 }
 
 /** Run a World 2 program on one map. `expect` = the lines it must print (if any). */
-export function runPy2(map: MapSpec, prog: Py2Program, opts: { lineOnly?: boolean; buildHeight?: number } = {}): Py2Result {
+export function runPy2(map: MapSpec, prog: Py2Program, opts: { lineOnly?: boolean; buildHeight?: number; ban?: string[] } = {}): Py2Result {
   const lv = parseLevel({ heights: map.heights, objects: map.objects, lineOnly: opts.lineOnly, buildHeight: opts.buildHeight });
   const run = new Run(lv, noChanges(), { haltOnFlag: false, maxSteps: 600, maxTicks: 20000 });
-  const it = new Interp(run, prog);
+  const it = new Interp(run, prog, opts.ban);
   const done = (r: Omit<Py2Result, "steps" | "output">): Py2Result => ({ ...r, steps: run.steps, output: it.out });
   if (prog.main.length === 0) return done({ win: false, reason: "empty", message: failMessage("empty") });
-  it.globals = new Map<string, Val>(Object.entries(map.vars ?? {}).map(([k, v]) => [k, Array.isArray(v) ? [...v] : v]));
+  it.globals = new Map<string, Val>(Object.entries(map.vars ?? {}).map(([k, v]) => [k, fromData(v)]));
   try {
     it.block(prog.main, it.globals);
   } catch (e) {
@@ -813,5 +1139,5 @@ export function py2Maps(lv: CodeLevelDef): MapSpec[] {
 }
 
 export function runPy2All(lv: CodeLevelDef, prog: Py2Program): Py2Result[] {
-  return py2Maps(lv).map((m) => runPy2(m, prog, { lineOnly: lv.lineOnly, buildHeight: lv.buildHeight }));
+  return py2Maps(lv).map((m) => runPy2(m, prog, { lineOnly: lv.lineOnly, buildHeight: lv.buildHeight, ban: lv.py2Ban }));
 }

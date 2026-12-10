@@ -12,7 +12,7 @@
 //   - levels with extra test maps: the maps really differ, and the solution's path is not the same
 //     flat program on all of them (sensors are needed)
 //   - Debug levels: the starter program fails; Boss levels with build spots need the bridge
-// World 2 levels (typed Python with variables, islands 9+)
+// Worlds 2-4 levels (typed Python with variables, islands 9-20)
 //   - the solution wins on every map (finishing ON the flag and printing exactly the expected lines),
 //     its line count equals par, and an empty program does not win
 //   - maps with expected output print different answers (a typed-in answer can't pass), maps with
@@ -146,6 +146,7 @@ function checkPy2(lv) {
     const st = lv.starter ? parse(lv.starter, "starter") : null;
     if (st && runPy2All(lv, st).every((r) => r.win)) fail(lv, "starter program already wins");
   }
+  if (lv.island > 12 && !(lv.mustFail ?? []).length) fail(lv, "Worlds 3-4 levels need a mustFail program (the simpler idea that must lose)");
   for (const [i, src] of (lv.mustFail ?? []).entries()) {
     const p = parse(src, `mustFail ${i + 1}`);
     if (p && runPy2All(lv, p).every((r) => r.win)) fail(lv, `mustFail program ${i + 1} wins, so the lesson isn't needed`);

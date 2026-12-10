@@ -774,25 +774,53 @@ export class BotopiaEngine {
     this.setLook(look);
     const C = 17,
       R = 16.5;
-    for (let x = -2; x < 42; x++)
+    // the round plaza, plus a paved west wing for the World 4 portals
+    const wing = (x: number, z: number) => x >= -12 && x <= 0 && z >= 8 && z <= 24;
+    for (let x = -14; x < 42; x++)
       for (let z = -2; z < 42; z++) {
         const d = Math.hypot(x + 0.5 - C, z + 0.5 - C);
-        if (d < R) {
+        if (wing(x, z)) {
+          this.vox.set(x, -1, z, "stone");
+          this.vox.set(x, 0, z, (x + z) % 2 ? "tile2" : "tile");
+        } else if (d < R) {
           this.vox.set(x, -1, z, "stone");
           this.vox.set(x, 0, z, d < 3 ? "gold" : Math.floor(d / 3) % 2 ? "tile2" : "tile");
         } else this.vox.set(x, -1, z, "sand");
       }
-    const names = ["Sprout Isle", "Loop Mines", "Sensor Forest", "Data Farm", "Nano's Training Hall", "Reward Maze", "Chatty Harbor", "Smart City", "Variable Valley", "Logic Lighthouse", "List Canyon", "Neural Peak"];
-    const colors = ["#43e97b", "#9aa7b6", "#2f9e4a", "#f5c02a", "#3fd3e6", "#ff8a1f", "#4fc3f7", "#b36bff", "#12a689", "#3d5afe", "#c5662b", "#c13fe0"];
-    const w2 = makeLabel("World 2 · Python", "#1d3557");
-    w2.scale.set(4.4, 1.1, 1);
-    w2.position.set(17, 8.2, 13.5);
-    this.dyn.add(w2);
+    const names = [
+      "Sprout Isle", "Loop Mines", "Sensor Forest", "Data Farm", "Nano's Training Hall", "Reward Maze", "Chatty Harbor", "Smart City",
+      "Variable Valley", "Logic Lighthouse", "List Canyon", "Neural Peak",
+      "Function Forge", "Search Sands", "Sort Station", "Cipher Citadel",
+      "Dictionary Delta", "Recursion Ridge", "Graph Galaxy", "AI Summit",
+    ];
+    const colors = [
+      "#43e97b", "#9aa7b6", "#2f9e4a", "#f5c02a", "#3fd3e6", "#ff8a1f", "#4fc3f7", "#b36bff",
+      "#12a689", "#3d5afe", "#c5662b", "#c13fe0",
+      "#e0662b", "#d9a441", "#2b9be0", "#5b3fd1",
+      "#1f9e8f", "#3f8f3a", "#2d3aa8", "#d6336c",
+    ];
+    for (const [text, x, y, z] of [
+      ["World 2 · Python", 17, 8.2, 13.5],
+      ["World 3 · Algorithms", 17, 8.2, 20.5],
+      ["World 4 · AI & Data", -6, 7.6, 9],
+    ] as const) {
+      const l = makeLabel(text, "#1d3557");
+      l.scale.set(4.6, 1.15, 1);
+      l.position.set(x, y, z);
+      this.dyn.add(l);
+    }
+    // portal spots: World 1 curves along the top, World 2 and World 3 stand in rows two on each side of
+    // the statue, World 4 is in the west wing
+    const spot = (i: number): [number, number] =>
+      i < 8
+        ? [3 + i * 4, 5 + Math.round(((i - 3.5) / 3.5) ** 2 * 5)]
+        : i < 12
+          ? [[6, 10, 24, 28][i - 8], 13]
+          : i < 16
+            ? [[9, 13, 21, 25][i - 12], 20]
+            : [[-9, -4, -9, -4][i - 16], [11, 11, 18, 18][i - 16]];
     for (let i = 0; i < names.length; i++) {
-      // World 1 portals curve along the top; World 2 portals stand in an inner row, two on each side of the statue
-      const top = i < 8;
-      const x = top ? 3 + i * 4 : [6, 10, 24, 28][i - 8],
-        z = top ? 5 + Math.round(((i - 3.5) / 3.5) ** 2 * 5) : 13;
+      const [x, z] = spot(i);
       const open = i < openIslands;
       const mat: BT = open ? "metal" : "stone";
       for (let y = 1; y <= 3; y++) {
@@ -857,9 +885,9 @@ export class BotopiaEngine {
     this.dyn.add(dq);
     this.stations.push({ id: "daily", p: new THREE.Vector3(17, 1, 19.4), r: 1.8 });
     // trees and flowers around the edge
-    for (const [x, z] of [[3, 18], [30, 9], [9, 30], [14, 31], [10, 19], [26, 20]]) this.tree(x, 1, z);
+    for (const [x, z] of [[3, 18], [30, 9], [9, 30], [14, 31], [-12, 24]]) this.tree(x, 1, z);
     let seed = 1;
-    for (const [x, z] of [[6, 17], [21, 21], [10, 25], [14, 27], [19, 28]]) this.flowers(x, 1, z, seed++);
+    for (const [x, z] of [[6, 17], [10, 25], [14, 27], [19, 28], [-11, 15], [-1, 22]]) this.flowers(x, 1, z, seed++);
     // Sky Run: start pad + 10 rising platforms in a ring
     const pads: Array<{ x: number; z: number; top: number }> = [];
     const pad = { x0: 23, z0: 25 };
@@ -887,7 +915,7 @@ export class BotopiaEngine {
     this.sky = { pads, pad, state: "idle", t0: 0, check: false, gear: sg };
     this.vox.rebuild();
     this.nano.root.visible = false;
-    this.placeAvatar(17.5, 1, 23.5, Math.PI);
+    this.placeAvatar(17.5, 1, 26.5, Math.PI);
     this.cam.pitch = 0.38;
     this.cam.dist = 8;
     this.sun.position.set(C + 14, 30, C + 10);
@@ -1064,11 +1092,19 @@ export class BotopiaEngine {
     this.nano.root.visible = true;
     this.setLook(look);
     this.resetNano();
-    if (keep) {
+    // keep the player where they stand when the next test map has land there; otherwise back to its pad
+    const kx = keep ? Math.floor(keep.pos.x) : -1,
+      kz = keep ? Math.floor(keep.pos.z) : -1;
+    if (keep && (lv.h[kz]?.[kx] ?? 0) > 0) {
       this.ready = true;
-      this.pos.copy(keep.pos);
+      this.pos.set(keep.pos.x, Math.max(keep.pos.y, lv.h[kz][kx]), keep.pos.z);
+      this.spawn.set(lv.player.x + 0.5, lv.h[lv.player.z][lv.player.x], lv.player.z + 0.5);
       this.vel.set(0, 0, 0);
       this.yaw = keep.yaw;
+      Object.assign(this.cam, keep.cam);
+    } else if (keep) {
+      const p = lv.player;
+      this.placeAvatar(p.x + 0.5, lv.h[p.z][p.x], p.z + 0.5, keep.yaw);
       Object.assign(this.cam, keep.cam);
     } else {
       const p = lv.player;

@@ -27,6 +27,9 @@
 //     wins every round AND the Mystery Round, and uses less energy than the rival
 //   - the rival's program wins every round; rounds really differ (except Arena 1, where the lesson
 //     is that one command works on every kind of ground)
+// Practice Arcade (generated puzzles)
+//   - 150 seeds per topic per tier: every puzzle builds, passes its own generation checks
+//     (checkPractice) and the island-level checks above, and the same seed gives the same puzzle
 import { ISLANDS, ALL_LEVELS } from "../src/lib/botopia/world.ts";
 import { parseLevel } from "../src/lib/botopia/levels.ts";
 import { parsePython, countBlocks } from "../src/lib/botopia/program.ts";
@@ -39,6 +42,7 @@ import { starterGrid, gridToSpec, specToGrid, checkGrid, parseCustom, knownPalet
 import { parseTeam, runTeam, teamBlocks, teamShortest, soloReach, flatten } from "../src/lib/botopia/team.ts";
 import { TEAM_LEVELS } from "../src/lib/botopia/team-levels.ts";
 import { sortScore, knnScore, parseMaze, freshQ, trainQ, testQ, chatScore, wordCount } from "../src/lib/botopia/labs.ts";
+import { TOPICS, TIERS, practiceLevel, checkPractice } from "../src/lib/botopia/practice.ts";
 
 const only = Number(process.argv[2]) || 0;
 let problems = 0;
@@ -483,5 +487,39 @@ if (!only) {
   if (problems === before) console.log(`  ✓ ${TEAM_LEVELS.length} Team Island levels: solvable, par right, teamwork needed`);
 }
 
-console.log(problems ? `\n${problems} problem(s)` : `\nAll Botopia levels verified (${ALL_LEVELS.length} levels, ${CHIPS.length} chips, ${ARENAS.length} arenas, ${SKILLS.length} skills, Creator Mode, ${TEAM_LEVELS.length} team levels).`);
+// ---------------------------------------------------------------- Practice Arcade (generated)
+const SEEDS = 150;
+if (!only) {
+  console.log("\nPractice Arcade");
+  for (const t of TOPICS) {
+    const before = problems;
+    const t0 = Date.now();
+    const seen = new Set();
+    TIERS.forEach((tier, ti) => {
+      for (let seed = 1; seed <= SEEDS; seed++) {
+        const tag = `${t.id} ${tier} seed ${seed}`;
+        let lv;
+        try {
+          lv = practiceLevel(t.id, ti, seed);
+        } catch (e) {
+          problems++;
+          console.log(`  ✗ ${tag}: ${e.message}`);
+          continue;
+        }
+        seen.add(lv.solution + lv.heights.join("") + lv.objects.join("") + JSON.stringify(lv.vars ?? {}));
+        for (const m of checkPractice(lv)) fail(lv, `${tag} (${lv.practice.kind}): ${m}`);
+        // Predict asks about one map and is never coded, so the par rules don't apply to it
+        if (lv.practice.kind !== "predict") {
+          const n = problems;
+          checkCode(lv);
+          if (problems > n) console.log(`    (${tag}, ${lv.practice.kind})`);
+        }
+        if (seed % 10 === 0 && JSON.stringify(practiceLevel(t.id, ti, seed)) !== JSON.stringify(lv)) fail(lv, `${tag}: the same seed made a different puzzle`);
+      }
+    });
+    if (problems === before) console.log(`  ✓ ${t.icon} ${t.name}: ${TIERS.length * SEEDS} puzzles, ${seen.size} different (${Date.now() - t0} ms)`);
+  }
+}
+
+console.log(problems ? `\n${problems} problem(s)` : `\nAll Botopia levels verified (${ALL_LEVELS.length} levels, ${CHIPS.length} chips, ${ARENAS.length} arenas, ${SKILLS.length} skills, Creator Mode, ${TEAM_LEVELS.length} team levels${only ? "" : `, ${TOPICS.length} practice topics`}).`);
 process.exit(problems ? 1 : 0);

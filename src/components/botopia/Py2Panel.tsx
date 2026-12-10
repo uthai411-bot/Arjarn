@@ -94,7 +94,7 @@ const showVal = (v: unknown): string =>
           ? `{${Object.entries(v).map(([k, x]) => `"${k}": ${showVal(x)}`).join(", ")}}`
           : String(v);
 /** a grid of texts reads best one row per line */
-const showVar = (k: string, v: unknown): string =>
+export const showVar = (k: string, v: unknown): string =>
   Array.isArray(v) && v.length > 2 && v.every((r) => typeof r === "string" && r.length > 2 && r.length === (v[0] as string).length)
     ? `${k} = [\n${v.map((r) => `  "${r}",`).join("\n")}\n]`
     : `${k} = ${showVal(v)}`;

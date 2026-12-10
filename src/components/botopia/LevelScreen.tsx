@@ -8,6 +8,7 @@ import CodePanel from "./CodePanel";
 import PyPanel from "./PyPanel";
 import Py2Panel from "./Py2Panel";
 import { ChatLab, RewardLab, SortLab, TrainLab } from "./Labs";
+import { type TestState, playMaps } from "./playback";
 import { Hud, Modal, Recap, RewardToasts, StarRow, StopHere, TouchControls, nextClass, playedEnough, useBotopiaSave, usePlayClock, useSoundScene } from "./ui";
 import { duck, nanoSay, sfx } from "@/lib/botopia/sound";
 import { type BotLevel, type CodeLevel, type Dir, type ParsedLevel, parseLevel } from "@/lib/botopia/levels";
@@ -82,7 +83,7 @@ export default function LevelScreen({ n }: { n: number }) {
   const [running, setRunning] = useState(false);
   const [active, setActive] = useState<string | null>(null);
   const [fail, setFail] = useState<{ msg: string; path: string | null } | null>(null);
-  const [testState, setTestState] = useState<Array<"wait" | "run" | "ok" | "bad">>(() => maps.map(() => "wait"));
+  const [testState, setTestState] = useState<TestState[]>(() => maps.map(() => "wait"));
   const [placed, setPlaced] = useState<string[]>([]);
   const [mined, setMined] = useState<string[]>([]);
   const [hints, setHints] = useState(0);
@@ -257,35 +258,21 @@ export default function LevelScreen({ n }: { n: number }) {
         setFail({ msg: `Robot ${bad + 1}: ${results[bad].message}`, path: results[bad].failPath ?? null });
       }
     } else {
-      const states = maps.map(() => "wait" as "wait" | "run" | "ok" | "bad");
-      for (let i = 0; i < results.length; i++) {
-        if (i !== shown.current) showMap(i);
-        else e.resetNano();
-        states[i] = "run";
-        setTestState([...states]);
-        // a stuck loop can run for hundreds of steps: show the first few, then stop
-        const r0 = results[i];
-        const finished = await e.play([r0.reason === "loop" ? r0.steps.slice(0, 40) : r0.steps], ms, setActive);
-        setActive(null);
-        if (!finished) {
-          setRunning(false);
-          setTestState(maps.map(() => "wait"));
-          return;
-        }
-        const r = results[i];
-        states[i] = r.win ? "ok" : "bad";
-        setTestState([...states]);
-        if (!r.win) {
-          ok = false;
-          let msg = r.message;
-          if (r.reason === "fall" && i === 0 && isBuild && placed.length < parsed.build.length)
-            msg = "The bridge isn't finished! Mine ore and build on every glowing spot first.";
-          setFail({ msg: multi ? `Map ${i + 1}: ${msg}` : msg, path: r.failPath ?? null });
-          break;
-        }
-        if (i < results.length - 1) await new Promise((res) => window.setTimeout(res, 700));
-      }
+      // a stuck loop can run for hundreds of steps: show the first few, then stop
+      const bad = await playMaps(e, results, { shown: () => shown.current, show: showMap, ms, cap: 40, setActive, setStates: setTestState });
       setRunning(false);
+      if (bad === null) {
+        setTestState(maps.map(() => "wait"));
+        return;
+      }
+      if (bad >= 0) {
+        ok = false;
+        const r = results[bad];
+        let msg = r.message;
+        if (r.reason === "fall" && bad === 0 && isBuild && placed.length < parsed.build.length)
+          msg = "The bridge isn't finished! Mine ore and build on every glowing spot first.";
+        setFail({ msg: multi ? `Map ${bad + 1}: ${msg}` : msg, path: r.failPath ?? null });
+      }
     }
     if (ok) {
       const blocks = countBlocks(prog);
@@ -303,35 +290,21 @@ export default function LevelScreen({ n }: { n: number }) {
     const ms = fast ? 240 : 480;
     setRunning(true);
     setOutput(null);
-    const states = maps.map(() => "wait" as "wait" | "run" | "ok" | "bad");
     const printed: string[][] = [];
-    let ok = true;
-    for (let i = 0; i < results.length; i++) {
-      if (i !== shown.current) showMap(i);
-      else e.resetNano();
-      states[i] = "run";
-      setTestState([...states]);
-      const r = results[i];
-      const finished = await e.play([r.reason === "loop" ? r.steps.slice(0, 60) : r.steps], ms, setActive);
-      setActive(null);
-      if (!finished) {
-        setRunning(false);
-        setTestState(maps.map(() => "wait"));
-        return;
-      }
-      printed.push(r.output);
+    const done = (i: number) => {
+      printed.push(results[i].output);
       setOutput([...printed]);
-      states[i] = r.win ? "ok" : "bad";
-      setTestState([...states]);
-      if (!r.win) {
-        ok = false;
-        setFail({ msg: multi ? `Map ${i + 1}: ${r.message}` : r.message, path: r.failPath ?? null });
-        break;
-      }
-      if (i < results.length - 1) await new Promise((res) => window.setTimeout(res, 700));
-    }
+    };
+    const bad = await playMaps(e, results, { shown: () => shown.current, show: showMap, ms, cap: 60, setActive, setStates: setTestState, done });
     setRunning(false);
-    if (ok) winLevel(prog.lines <= code.par, prog.lines);
+    if (bad === null) {
+      setTestState(maps.map(() => "wait"));
+      return;
+    }
+    if (bad >= 0) {
+      const r = results[bad];
+      setFail({ msg: multi ? `Map ${bad + 1}: ${r.message}` : r.message, path: r.failPath ?? null });
+    } else winLevel(prog.lines <= code.par, prog.lines);
   };
 
   const stop = () => {

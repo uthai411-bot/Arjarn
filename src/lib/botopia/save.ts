@@ -11,6 +11,7 @@ import { ARENAS } from "./arena";
 import { CHIPS, type Chip } from "./chips";
 import { type SkillId, SKILLS, skillPct } from "./skills";
 import { MAX_MADE } from "./custom";
+import { EXPERT, type PracticeOutcome, type PracticeRecord, type Topic, type TopicId, adaptTier, blankPractice } from "./practice";
 import { getMode, storageKey } from "@/lib/mode";
 import { getActiveProfileId } from "@/lib/storage";
 
@@ -98,6 +99,8 @@ export interface BotopiaSave {
   played: Record<string, PlayedRecord>;
   /** Team Island levels by id (missing in saves from before Team Island) */
   team?: Record<number, PlayedRecord>;
+  /** Practice Arcade per topic, and how many wins paid Bits today (missing in older saves) */
+  practice?: { topics: Partial<Record<TopicId, PracticeRecord>>; today: { date: string; rewarded: number } };
 }
 
 export const DEFAULT_LOOK: Look = {
@@ -168,6 +171,13 @@ function parseSave(raw: string | null): BotopiaSave {
   const s = raw ? ({ ...fresh(), ...JSON.parse(raw) } as BotopiaSave) : fresh();
   if (s.daily.date !== today()) s.daily = { date: today(), done: false };
   if (s.minutesToday.date !== today()) s.minutesToday = { date: today(), ms: 0 };
+  // practice records merge onto blank ones, so fields added later get their defaults
+  if (s.practice) {
+    const topics: Partial<Record<TopicId, PracticeRecord>> = {};
+    for (const [id, rec] of Object.entries(s.practice.topics ?? {})) topics[id as TopicId] = { ...blankPractice(), ...rec };
+    const t = s.practice.today;
+    s.practice = { topics, today: t?.date === today() ? { date: t.date, rewarded: t.rewarded ?? 0 } : { date: today(), rewarded: 0 } };
+  }
   // keep two weeks of daily logs
   const oldest = dayKey(13);
   for (const d of Object.keys(s.log)) if (d < oldest) delete s.log[d];
@@ -277,6 +287,7 @@ export const BADGES: Array<{ id: string; name: string; how: string; color: strin
   { id: "team-player", name: "Team Player", how: "Finish a Team Island level", color: "#2f6fe0" },
   { id: "dream-team", name: "Dream Team", how: "Finish all 8 Team Island levels", color: "#e5383b" },
   { id: "family-challenger", name: "Family Challenger", how: "Beat a family member's energy in an Arena", color: "#c2185b" },
+  ...([1, 2, 3, 4] as const).map((w) => ({ id: `practice-pro-${w}`, name: `Practice Pro: World ${w}`, how: `Reach Expert in a World ${w} Practice Arcade topic`, color: ["#ff8a1f", "#12a689", "#e0662b", "#d6336c"][w - 1] })),
 ];
 
 // ---------- daily quests (one per day, bonus only)
@@ -738,4 +749,75 @@ export function beatFamily(s: BotopiaSave): Reward[] {
   const out: Reward[] = [];
   giveBadge(s, "family-challenger", out);
   return out;
+}
+
+// ---------------------------------------------------------------- Practice Arcade
+
+/** Bits are paid for this many practice wins a day; after that, wins still give XP. */
+export const PRACTICE_BITS_PER_DAY = 10;
+const PRACTICE_BITS = 4;
+
+/** A practice topic opens once the island that teaches it is finished (its boss is beaten). */
+export function practiceOpen(s: BotopiaSave, t: Topic): boolean {
+  return demoOpen() || !!s.levels[t.island * 5]?.done;
+}
+
+export function practiceRec(s: BotopiaSave, id: TopicId): PracticeRecord {
+  return { ...blankPractice(), ...s.practice?.topics[id] };
+}
+
+function practiceStore(s: BotopiaSave) {
+  s.practice ??= { topics: {}, today: { date: today(), rewarded: 0 } };
+  if (s.practice.today.date !== today()) s.practice.today = { date: today(), rewarded: 0 };
+  return s.practice;
+}
+
+/** Practice wins today that still paid Bits. */
+export const practicePaidToday = (s: BotopiaSave) => (s.practice?.today.date === today() ? s.practice.today.rewarded : 0);
+
+/** The puzzle made from `seed` is done with ("Next puzzle"): the next one starts from the seed after it. */
+export function practiceNext(s: BotopiaSave, id: TopicId, seed: number) {
+  const p = practiceStore(s);
+  p.topics[id] = { ...practiceRec(s, id), seed: seed + 1 };
+}
+
+/** The child picks a tier (any tier up to the highest reached, or one above it with "Harder"). */
+export function practiceSetTier(s: BotopiaSave, id: TopicId, tier: number) {
+  const p = practiceStore(s);
+  const rec = practiceRec(s, id);
+  rec.tier = Math.max(0, Math.min(EXPERT, tier));
+  rec.top = Math.max(rec.top, rec.tier);
+  rec.clean = rec.rough = 0;
+  p.topics[id] = rec;
+}
+
+/**
+ * A finished practice puzzle: a little XP every time (more on higher tiers), Bits only for the first
+ * PRACTICE_BITS_PER_DAY wins of the day. Never a streak, never a penalty. Returns the rewards and the
+ * tier change (adaptive difficulty).
+ */
+export function completePractice(s: BotopiaSave, t: Topic, o: PracticeOutcome, perfect: boolean): { rewards: Reward[]; moved: number } {
+  const out: Reward[] = [];
+  const p = practiceStore(s);
+  const rec = practiceRec(s, t.id);
+  rec.wins++;
+  if (perfect) rec.perfect++;
+  addXp(s, 6 + 3 * rec.tier, out);
+  if (p.today.rewarded < PRACTICE_BITS_PER_DAY) {
+    p.today.rewarded++;
+    addBits(s, PRACTICE_BITS, out);
+  }
+  const moved = adaptTier(rec, o);
+  if (rec.tier === EXPERT) giveBadge(s, `practice-pro-${t.world}`, out);
+  p.topics[t.id] = rec;
+  return { rewards: out, moved };
+}
+
+/** Skipping a puzzle after trying hard counts as a struggle (it can make the next ones easier). */
+export function practiceSkipped(s: BotopiaSave, id: TopicId): number {
+  const p = practiceStore(s);
+  const rec = practiceRec(s, id);
+  const moved = adaptTier(rec, "struggle");
+  p.topics[id] = rec;
+  return moved;
 }

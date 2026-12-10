@@ -239,6 +239,9 @@ export default function HubScreen() {
             <Link href="/botopia/create" className="rounded-2xl bg-[#ff7a45] flex min-h-11 items-center px-4 text-sm font-extrabold text-white shadow-lg">
               🛠 Build
             </Link>
+            <Link href="/botopia/practice" className="rounded-2xl bg-[#7c4dff] flex min-h-11 items-center px-4 text-sm font-extrabold text-white shadow-lg">
+              🎯 Practice
+            </Link>
             <button type="button" onClick={() => setPanel("team")} className="rounded-2xl bg-[#2f6fe0] flex min-h-11 items-center px-4 text-sm font-extrabold text-white shadow-lg">
               🤝 Team{room ? ` · ${room.players.length}` : ""}
             </button>

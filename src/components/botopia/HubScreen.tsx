@@ -11,6 +11,7 @@ import { ARENAS, rivalEnergy } from "@/lib/botopia/arena";
 import { CHIPS, type Chip } from "@/lib/botopia/chips";
 import { ChipCard } from "./Chips";
 import { FamilyIsland, SkillMap } from "./FamilyPanels";
+import { MyBlocksPanel } from "./MyBlocks";
 import { ChatBox, InviteBanner, TeamPanel } from "./TogetherPanels";
 import { onChat, onSay, resumeRoom, sendLevel, sendPose, useTogether } from "@/lib/together/client";
 import { sayText } from "@/lib/together/protocol";
@@ -48,7 +49,7 @@ const STATION_TEXT: Record<string, string> = {
   daily: "Daily quest",
 };
 
-type Panel = null | "workshop" | "trophies" | "daily" | "help" | "family" | "skills" | "islands" | "team" | { island: number } | { locked: number };
+type Panel = null | "workshop" | "trophies" | "daily" | "help" | "family" | "skills" | "blocks" | "islands" | "team" | { island: number } | { locked: number };
 
 const WORLD_NAME: Record<number, string> = {
   1: "World 1 · Blocks to Python",
@@ -486,9 +487,28 @@ export default function HubScreen() {
             </Modal>
           )}
 
-          {panel === "skills" && (
-            <Modal label="My skills" onClose={() => setPanel(null)} wide>
-              <SkillMap save={save} />
+          {(panel === "skills" || panel === "blocks") && (
+            <Modal label={panel === "skills" ? "My skills" : "My Blocks"} onClose={() => setPanel(null)} wide>
+              <div className="mb-3 flex gap-2 pr-12" role="tablist">
+                {(
+                  [
+                    ["skills", "📈 Skills"],
+                    ["blocks", `🧰 My Blocks (${save.myBlocks?.length ?? 0})`],
+                  ] as const
+                ).map(([id, text]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    role="tab"
+                    aria-selected={panel === id}
+                    onClick={() => setPanel(id)}
+                    className={`min-h-11 rounded-xl px-4 text-sm font-extrabold ${panel === id ? "bg-[#1d2a36] text-white" : "bg-[#eef2f6] text-[#1d2a36]"}`}
+                  >
+                    {text}
+                  </button>
+                ))}
+              </div>
+              {panel === "skills" ? <SkillMap save={save} /> : <MyBlocksPanel save={save} update={update} />}
             </Modal>
           )}
 

@@ -144,7 +144,7 @@ export const isCode = (c: unknown): c is string => typeof c === "string" && /^\d
 
 // English words are matched as whole words; Thai has no spaces, so Thai words are matched anywhere
 // (only words that don't hide inside everyday words).
-const RUDE_EN = ["fuck", "fucking", "shit", "bitch", "bastard", "asshole", "ass", "dick", "pussy", "cunt", "crap", "damn", "stupid", "idiot", "dumb", "loser", "moron", "shut up", "hate you", "wtf", "stfu"];
+export const RUDE_EN = ["fuck", "fucking", "shit", "bitch", "bastard", "asshole", "ass", "dick", "pussy", "cunt", "crap", "damn", "stupid", "idiot", "dumb", "loser", "moron", "shut up", "hate you", "wtf", "stfu"];
 const RUDE_TH = ["เหี้ย", "เชี่ย", "สัส", "ไอ้สัตว์", "อีสัตว์", "ควาย", "ควย", "เย็ด", "แม่ง", "ชิบหาย", "ตอแหล", "อีดอก", "ส้นตีน", "พ่อมึง", "แม่มึง", "ไอ้บ้า", "อีบ้า", "โง่", "ไอ้เวร", "อีเวร"];
 const RUDE = new RegExp(`\\b(?:${RUDE_EN.map((w) => w.replace(/ /g, "\\s+")).join("|")})\\b|${RUDE_TH.join("|")}`, "gi");
 const LINK = /(https?:\/\/|www\.|\b[\w-]+\.(com|net|org|th|co|io|me|ly|gg|app|xyz)\b|[\w.-]+@[\w-]+|\bline\s*id\b|ไลน์|ไอดีไลน์|instagram|\big\s*:|facebook|\bfb\b|tiktok|discord|youtube\.)/i;

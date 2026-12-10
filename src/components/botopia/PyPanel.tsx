@@ -2,10 +2,12 @@
 
 // Typed Python for Smart City. Helper buttons insert lines with the right indentation, so a
 // child on a tablet never has to type everything. While Nano runs, the current line lights up.
+// On levels with functions, saved My Blocks can be added as ready-made defs at the top.
 
 import { useMemo, useRef, useState } from "react";
 import type { CodeLevel } from "@/lib/botopia/levels";
 import { type Program, PyError, countBlocks, parsePython, pathLines } from "@/lib/botopia/program";
+import { type MyBlock, fitsLevel, loadMyBlock } from "@/lib/botopia/myblocks";
 
 interface Props {
   level: CodeLevel;
@@ -17,6 +19,7 @@ interface Props {
   onEdit: () => void;
   fast: boolean;
   setFast: (f: boolean) => void;
+  myBlocks?: MyBlock[];
 }
 
 const SNIPPETS: Array<{ need: string; label: string; code: string }> = [
@@ -33,7 +36,7 @@ const SNIPPETS: Array<{ need: string; label: string; code: string }> = [
   { need: "fn", label: "def …", code: "def deliver():\n    " },
 ];
 
-export default function PyPanel({ level, running, active, failPath, onRun, onStop, onEdit, fast, setFast }: Props) {
+export default function PyPanel({ level, running, active, failPath, onRun, onStop, onEdit, fast, setFast, myBlocks = [] }: Props) {
   const [code, setCode] = useState(level.starter ?? "");
   const [err, setErr] = useState<PyError | null>(null);
   const [ran, setRan] = useState<Program | null>(null);
@@ -69,6 +72,23 @@ export default function PyPanel({ level, running, active, failPath, onRun, onSto
     });
   };
 
+  // saved blocks this level can use (they still count as commands toward par)
+  const usable = level.palette.includes("fn")
+    ? myBlocks.filter((b) => {
+        const p = loadMyBlock(b);
+        return !!p && fitsLevel(p, level.palette, level.conds ?? []);
+      })
+    : [];
+  /** put a saved block's defs at the top, skipping any function the code already defines */
+  const addSaved = (b: MyBlock) => {
+    const has = (def: string) => new RegExp(`^def\\s+${/^def\s+(\w+)/.exec(def)?.[1]}\\s*\\(`, "m").test(code);
+    const missing = b.code.split("\n\n").filter((d) => !has(d));
+    if (!missing.length) return;
+    setCode(missing.join("\n\n") + "\n\n" + code);
+    setErr(null);
+    onEdit();
+  };
+
   const run = () => {
     try {
       const p = parsePython(code);
@@ -102,6 +122,19 @@ export default function PyPanel({ level, running, active, failPath, onRun, onSto
             className="min-h-10 rounded-xl bg-[#3776ab] px-2.5 py-1 font-mono text-sm font-bold text-white shadow-[0_3px_0_#22507a] active:translate-y-0.5 disabled:opacity-50"
           >
             {s.label}
+          </button>
+        ))}
+        {usable.map((b) => (
+          <button
+            key={b.id}
+            type="button"
+            disabled={running}
+            onClick={() => addSaved(b)}
+            className="min-h-10 rounded-xl px-2.5 py-1 font-mono text-sm font-bold text-white shadow-[0_3px_0_rgba(0,0,0,.25)] active:translate-y-0.5 disabled:opacity-50"
+            style={{ background: b.color }}
+            aria-label={`Add my block ${b.name} at the top`}
+          >
+            {b.icon} def {b.name}({b.params.join(", ")})
           </button>
         ))}
         {(level.conds ?? []).length > 0 && (

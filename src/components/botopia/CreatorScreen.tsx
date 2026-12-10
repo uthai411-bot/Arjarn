@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BotopiaEngine } from "./engine";
 import CodePanel from "./CodePanel";
+import { SaveBlocksRow } from "./MyBlocks";
 import { Hud, Modal, Recap, RewardToasts, StopHere, TouchControls, nextClass, playedEnough, useBotopiaSave, usePlayClock, useSoundScene } from "./ui";
 import { type Program, countBlocks, toPython } from "@/lib/botopia/program";
 import { runProgram } from "@/lib/botopia/sim";
@@ -108,7 +109,7 @@ export default function CreatorScreen() {
   const [active, setActive] = useState<string | null>(null);
   const [fail, setFail] = useState<{ msg: string; path: string | null } | null>(null);
   const [fast, setFast] = useState(false);
-  const [win, setWin] = useState<{ blocks: number; py: string } | null>(null);
+  const [win, setWin] = useState<{ blocks: number; py: string; prog: Program } | null>(null);
   const [name, setName] = useState({ icon: 0, a: 0, b: 0 });
   const [saved, setSaved] = useState<string | null>(null);
   const [rewards, setRewards] = useState<Reward[]>([]);
@@ -171,7 +172,7 @@ export default function CreatorScreen() {
     setRunning(false);
     if (!finished) return;
     if (!r.win) return setFail({ msg: r.message, path: r.failPath ?? null });
-    window.setTimeout(() => setWin({ blocks: countBlocks(prog), py: toPython(prog) }), 600);
+    window.setTimeout(() => setWin({ blocks: countBlocks(prog), py: toPython(prog), prog }), 600);
   };
 
   const stop = () => {
@@ -330,6 +331,7 @@ export default function CreatorScreen() {
               fast={fast}
               setFast={setFast}
               noPar
+              myBlocks={save?.myBlocks}
             />
             {fail && (
               <div className="rounded-2xl border-2 border-[#e5383b] bg-[#fff0f0] p-3 text-sm font-bold text-[#8c1d1f]" role="status">
@@ -367,6 +369,7 @@ export default function CreatorScreen() {
                 <h2 className="text-3xl font-extrabold text-[#1d2a36]">Nano solved your level</h2>
                 <p className="font-bold text-[#6b7a88]">You used {win.blocks} blocks. That is the score to beat.</p>
               </div>
+              <SaveBlocksRow prog={win.prog} save={save} update={update} onReward={(r) => setRewards((x) => [...x, ...r])} />
               <h3 className="mt-4 font-extrabold text-[#1d2a36]">Name your level</h3>
               <div className="mt-1 rounded-2xl bg-[#fff6e5] p-3 text-center text-2xl font-extrabold text-[#1d2a36]">{levelName}</div>
               {(

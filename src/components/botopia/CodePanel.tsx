@@ -46,6 +46,8 @@ interface Props {
   setFast: (f: boolean) => void;
   /** Arena mode: Power Chips to equip, the battery limit and the rival's energy. */
   arena?: { chips: Chip[]; battery: number; rival: number };
+  /** Creator Mode: there is no par yet (the creator's own block count becomes the par). */
+  noPar?: boolean;
 }
 
 function starterProgram(level: CodeLevel): Program {
@@ -57,7 +59,7 @@ function starterProgram(level: CodeLevel): Program {
   }
 }
 
-export default function CodePanel({ level, running, active, failPath, onRun, onStop, onEdit, fast, setFast, arena }: Props) {
+export default function CodePanel({ level, running, active, failPath, onRun, onStop, onEdit, fast, setFast, arena, noPar }: Props) {
   const [prog, setProg] = useState<Program>(() => starterProgram(level));
   const [cursor, setCursor] = useState<{ list: string; i: number }>(() => ({ list: "m", i: starterProgram(level).main.length }));
   const [showPy, setShowPy] = useState(false);
@@ -317,7 +319,7 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
         <h2 className="text-lg font-extrabold text-[#1d2a36]">{arena ? "Nano's loadout" : "Nano's program"}</h2>
         {!arena && (
           <span className={`rounded-xl px-2.5 py-1 text-sm font-extrabold ${parOk ? "bg-[#fff1c7] text-[#9a6b00]" : "bg-white text-[#1d2a36]"}`}>
-            {blocks} blocks · par {level.par} {parOk && "★"}
+            {noPar ? `${blocks} blocks` : <>{blocks} blocks · par {level.par} {parOk && "★"}</>}
           </span>
         )}
       </div>

@@ -7,18 +7,27 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BotopiaEngine } from "./engine";
 import CodePanel from "./CodePanel";
-import { BreakReminder, Hud, Modal, RewardToasts, TouchControls, useBotopiaSave, usePlayClock } from "./ui";
+import { Hud, Modal, Recap, RewardToasts, StopHere, TouchControls, nextClass, playedEnough, useBotopiaSave, usePlayClock } from "./ui";
 import { type ParsedLevel } from "@/lib/botopia/levels";
 import { type Program, getBlock, toPython } from "@/lib/botopia/program";
 import { type SimResult, levelMaps, runAll, runProgram } from "@/lib/botopia/sim";
 import { CHIPS, chipById, energyOf, parseWithChips, withChips } from "@/lib/botopia/chips";
 import { ARENAS, arenaLevel, getArena, mysteryMap, rivalEnergy } from "@/lib/botopia/arena";
-import { type Reward, arenaOpen, completeArena, islandsCleared } from "@/lib/botopia/save";
+import { type Reward, arenaOpen, beatFamily, completeArena, islandsCleared } from "@/lib/botopia/save";
+import { arenaChallengers, family } from "@/lib/botopia/family";
 import { ISLANDS } from "@/lib/botopia/world";
 
 type RoundState = "wait" | "run" | "ok" | "bad";
+interface Target {
+  name: string;
+  emoji: string;
+  best: number;
+  py?: string;
+}
 interface Result {
   energy: number;
+  /** the family challenge, if the child picked one */
+  target: Target | null;
   beatRival: boolean;
   mystery: boolean;
   rewards: Reward[];
@@ -50,6 +59,17 @@ export default function ArenaScreen({ id }: { id: number }) {
   const [rewards, setRewards] = useState<Reward[]>([]);
   const [toast, setToast] = useState("");
   const [fast, setFast] = useState(false);
+  const [recap, setRecap] = useState(false);
+  const [target, setTarget] = useState<Target | null>(null);
+  const [showFam, setShowFam] = useState(false);
+  // family members who already won this Arena (read once from this device's saves)
+  const challengers = useMemo(
+    () =>
+      loaded
+        ? arenaChallengers(family(), id).map((c) => ({ name: c.member.profile.name, emoji: c.member.profile.avatarEmoji, best: c.best, py: c.py }))
+        : [],
+    [loaded, id],
+  );
 
   const say = (t: string) => {
     setToast(t);
@@ -173,9 +193,10 @@ export default function ArenaScreen({ id }: { id: number }) {
     st[rounds] = m.win ? "ok" : "bad";
     setStates([...st]);
     const beatRival = energy < rival;
-    const r = update((s) => completeArena(s, id, energy, beatRival, m.win)) ?? [];
+    const r =
+      update((s) => [...completeArena(s, id, energy, beatRival, m.win, toPython(raw)), ...(target && energy < target.best ? beatFamily(s) : [])]) ?? [];
     setRewards((x) => [...x, ...r]);
-    window.setTimeout(() => setResult({ energy, beatRival, mystery: m.win, rewards: r }), 700);
+    window.setTimeout(() => setResult({ energy, target, beatRival, mystery: m.win, rewards: r }), 700);
   };
 
   const stop = () => {
@@ -252,7 +273,6 @@ export default function ArenaScreen({ id }: { id: number }) {
               }}
             />
             <RewardToasts rewards={rewards} />
-            <BreakReminder save={save} />
           </>
         )}
       </div>
@@ -279,6 +299,11 @@ export default function ArenaScreen({ id }: { id: number }) {
             {fail.msg}
             {fail.path && <span className="block text-xs text-[#b04345]">The red block is where Nano stopped. Check that chip&apos;s weakness!</span>}
           </div>
+        )}
+        {target && (
+          <p className="rounded-2xl bg-[#fde7f0] p-2 text-sm font-extrabold text-[#9c1458]">
+            🎯 Family challenge: use less than {target.emoji} {target.name}&apos;s ⚡{target.best}
+          </p>
         )}
         {hints > 0 && (
           <ol className="space-y-1 rounded-2xl bg-[#eef9ff] p-3 text-sm font-bold text-[#0b5f86]">
@@ -343,6 +368,31 @@ export default function ArenaScreen({ id }: { id: number }) {
             <li>★ Use less energy than {arena.rival.name} (less than ⚡{rival})</li>
             <li>★ Win the secret Mystery Round too</li>
           </ul>
+          {challengers.length > 0 && (
+            <div className="mt-3 rounded-2xl bg-[#fde7f0] p-3">
+              <div className="text-sm font-extrabold text-[#9c1458]">🎯 Family challenge (only if you want!)</div>
+              <div className="mt-1 space-y-1">
+                {challengers.map((c) => {
+                  const on = target?.name === c.name;
+                  return (
+                    <div key={c.name} className="flex items-center justify-between gap-2 text-sm font-bold text-[#1d2a36]">
+                      <span>
+                        {c.emoji} {c.name} won with ⚡{c.best}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setTarget(on ? null : c)}
+                        aria-pressed={on}
+                        className={`min-h-10 rounded-xl px-3 text-sm font-extrabold ${on ? "bg-[#c2185b] text-white" : "bg-white text-[#c2185b] shadow"}`}
+                      >
+                        {on ? "Challenging ✓" : "Challenge"}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
           {lockedChips > 0 && <p className="mt-2 text-xs font-bold text-[#6b7a88]">Beat more island bosses to unlock {lockedChips} more chips for your collection.</p>}
           <button type="button" onClick={() => setIntro(false)} className="mt-4 w-full rounded-2xl bg-[#e5383b] py-3 text-xl font-extrabold text-white shadow-[0_4px_0_#a52628]">
             Equip Nano!
@@ -372,6 +422,33 @@ export default function ArenaScreen({ id }: { id: number }) {
               {result.mystery ? "✓ Survived the Mystery Round!" : "○ The Mystery Round beat Nano. Smarter chips handle surprises!"}
             </li>
           </ul>
+          {result.target && (
+            <p className={`mt-3 rounded-2xl p-3 text-sm font-extrabold ${result.energy < result.target.best ? "bg-[#fde7f0] text-[#9c1458]" : "bg-[#f4f6f8] text-[#6b7a88]"}`}>
+              {result.energy < result.target.best
+                ? `🎯 You beat ${result.target.emoji} ${result.target.name}'s ⚡${result.target.best}! Show them your loadout.`
+                : `🎯 ${result.target.name}'s ⚡${result.target.best} still stands. Can you find a cheaper loadout?`}
+            </p>
+          )}
+          {challengers.some((c) => c.py) && (
+            <>
+              <button type="button" onClick={() => setShowFam(!showFam)} className="mt-3 w-full rounded-2xl bg-[#fde7f0] p-2 text-sm font-extrabold text-[#9c1458]">
+                {showFam ? "Hide your family's programs" : "Compare with your family's programs"}
+              </button>
+              {showFam &&
+                challengers
+                  .filter((c) => c.py)
+                  .map((c) => (
+                    <div key={c.name} className="mt-2">
+                      <div className="text-xs font-extrabold text-[#1d2a36]">
+                        {c.emoji} {c.name} · ⚡{c.best}
+                      </div>
+                      <pre className="mt-1 max-h-40 overflow-auto rounded-2xl bg-[#1d2a36] p-3 text-xs font-bold leading-relaxed text-[#ffd1e6]">
+                        {toPython(parseWithChips(c.py!))}
+                      </pre>
+                    </div>
+                  ))}
+            </>
+          )}
           <button type="button" onClick={() => setShowRival(!showRival)} className="mt-3 w-full rounded-2xl bg-[#f4f7fb] p-2 text-sm font-extrabold text-[#1d2a36]">
             {showRival ? "Hide" : "See"} {arena.rival.name}&apos;s program (⚡{rival})
           </button>
@@ -391,8 +468,9 @@ export default function ArenaScreen({ id }: { id: number }) {
           ) : (
             <p className="mt-3 text-sm font-bold text-[#6b7a88]">No new stars this time. Try a cheaper or smarter loadout!</p>
           )}
-          <div className="mt-4 grid gap-2 sm:grid-cols-2">
-            <Link href="/botopia" className="rounded-2xl bg-[#43c463] py-3 text-center text-lg font-extrabold text-white shadow-[0_4px_0_#2c8c45]">
+          <StopHere save={save} onStop={() => setRecap(true)} />
+          <div className="mt-2 grid gap-2 sm:grid-cols-2">
+            <Link href="/botopia" className={nextClass(playedEnough(save))}>
               {next ? "Back to the plaza" : "Back to the plaza 🏆"}
             </Link>
             <button
@@ -411,6 +489,7 @@ export default function ArenaScreen({ id }: { id: number }) {
           </div>
         </Modal>
       )}
+      {recap && save && <Recap save={save} onClose={() => setRecap(false)} />}
     </div>
   );
 }

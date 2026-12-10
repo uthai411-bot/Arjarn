@@ -8,11 +8,15 @@ import {
   type Reward,
   MAX_STARS,
   SESSION_BREAK_MS,
+  addPlayTime,
+  todayKey,
   totalStars,
   loadSave,
   rankOf,
   writeSave,
 } from "@/lib/botopia/save";
+import { getLevel } from "@/lib/botopia/world";
+import { getArena } from "@/lib/botopia/arena";
 
 /** Loads the save after mount; `update` mutates a copy, persists it and returns its result. */
 export function useBotopiaSave() {
@@ -41,7 +45,7 @@ export function useBotopiaSave() {
 export function usePlayClock(update: ReturnType<typeof useBotopiaSave>["update"]) {
   useEffect(() => {
     const id = window.setInterval(() => {
-      if (document.visibilityState === "visible") update((s) => (s.minutesToday.ms += 15000));
+      if (document.visibilityState === "visible") update((s) => addPlayTime(s, 15000));
     }, 15000);
     return () => window.clearInterval(id);
   }, [update]);
@@ -211,26 +215,119 @@ export function TouchControls({ onMove, onJump, jumpRight = 16 }: { onMove: (x: 
   );
 }
 
-/** After 20 minutes of play today, a friendly (never blocking) break suggestion. */
+export const playedEnough = (save: BotopiaSave) => save.minutesToday.ms >= SESSION_BREAK_MS;
+
+/** In the plaza only (never in the middle of a level): after 20 minutes, a friendly break suggestion. */
 export function BreakReminder({ save }: { save: BotopiaSave }) {
   const [dismissedAt, setDismissedAt] = useState(0);
+  const [recap, setRecap] = useState(false);
   const ms = save.minutesToday.ms;
+  if (recap) return <Recap save={save} onClose={() => setRecap(false)} />;
   if (ms < SESSION_BREAK_MS || ms - dismissedAt < SESSION_BREAK_MS / 2) return null;
   return (
-    <div className="absolute inset-x-0 bottom-28 z-40 flex justify-center px-3">
-      <div className="flex max-w-md items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-2xl">
+    <div className="pointer-events-none absolute inset-x-0 bottom-28 z-40 flex justify-center px-3">
+      <div className="pointer-events-auto flex max-w-md flex-col gap-2 rounded-2xl bg-white px-4 py-3 shadow-2xl sm:flex-row sm:items-center sm:gap-3">
         <p className="text-sm font-bold text-[#1d2a36]">
           You&apos;ve built for {Math.round(ms / 60000)} minutes today. Great stopping point! Stretch, drink some water, and Nano
           will be here when you come back.
         </p>
-        <a href="/journey" className="shrink-0 rounded-xl bg-[#43a047] px-3 py-2 text-sm font-extrabold text-white">
-          Take a break
-        </a>
-        <button type="button" className="shrink-0 rounded-xl px-2 py-2 text-sm font-extrabold text-[#6b7a88]" onClick={() => setDismissedAt(ms)}>
-          Later
-        </button>
+        <div className="flex shrink-0 gap-2">
+          <button type="button" onClick={() => setRecap(true)} className="min-h-11 flex-1 rounded-xl bg-[#43a047] px-3 text-sm font-extrabold text-white">
+            Take a break
+          </button>
+          <button type="button" className="min-h-11 rounded-xl px-3 text-sm font-extrabold text-[#6b7a88]" onClick={() => setDismissedAt(ms)}>
+            Later
+          </button>
+        </div>
       </div>
     </div>
+  );
+}
+
+/**
+ * The end of a session, like the last page of a chapter: what you did and learned today.
+ * Shown when the child picks "Stop here" (on every win screen) or "Take a break".
+ */
+export function Recap({ save, onClose }: { save: BotopiaSave; onClose?: () => void }) {
+  const day = save.log?.[todayKey()] ?? { ms: 0, levels: [], arenas: [], stars: 0, made: 0 };
+  const mins = Math.max(1, Math.round(save.minutesToday.ms / 60000));
+  const levels = day.levels.map((n) => getLevel(n)).filter((l) => l !== null);
+  const learned = [...new Set(levels.map((l) => l.learn))].slice(-4);
+  const arenas = day.arenas.map((id) => getArena(id)).filter((a) => a !== null);
+  return (
+    <Modal label="Today in Botopia" onClose={onClose}>
+      <div className="text-center">
+        <div className="text-5xl" aria-hidden>
+          🌙
+        </div>
+        <h2 className="mt-1 text-3xl font-extrabold text-[#1d2a36]">Great session!</h2>
+        <p className="font-bold text-[#6b7a88]">Here&apos;s what you did today in {mins} minute{mins > 1 ? "s" : ""}.</p>
+      </div>
+      <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+        {[
+          ["Levels", levels.length],
+          ["New stars", day.stars],
+          ["Arenas", arenas.length],
+        ].map(([k, v]) => (
+          <div key={k} className="rounded-2xl bg-[#eef2f6] p-2">
+            <div className="text-2xl font-extrabold text-[#1d2a36]">{v}</div>
+            <div className="text-xs font-bold text-[#6b7a88]">{k}</div>
+          </div>
+        ))}
+      </div>
+      {learned.length > 0 ? (
+        <div className="mt-3 rounded-2xl bg-[#e7f7ea] p-3">
+          <div className="text-sm font-extrabold uppercase text-[#2c8c45]">What you learned</div>
+          <ul className="mt-1 space-y-1 text-sm font-bold text-[#1d2a36]">
+            {learned.map((t) => (
+              <li key={t}>💡 {t}</li>
+            ))}
+          </ul>
+        </div>
+      ) : (
+        <p className="mt-3 rounded-2xl bg-[#eef9ff] p-3 text-sm font-bold text-[#0b5f86]">You explored Botopia today. Every builder starts by looking around!</p>
+      )}
+      {day.made > 0 && <p className="mt-2 text-sm font-extrabold text-[#ff7a45]">🛠 You built {day.made} level{day.made > 1 ? "s" : ""} for your family!</p>}
+      <p className="mt-3 text-sm font-bold text-[#6b7a88]">Tell someone at home one thing you learned. Nano will keep your progress safe.</p>
+      <div className="mt-4 grid gap-2 sm:grid-cols-2">
+        <a href="/journey" className="rounded-2xl bg-[#43c463] py-3 text-center text-lg font-extrabold text-white shadow-[0_4px_0_#2c8c45]">
+          Bye for now 👋
+        </a>
+        {onClose && (
+          <button type="button" onClick={onClose} className="rounded-2xl bg-white py-3 text-lg font-extrabold text-[#1d2a36] shadow ring-2 ring-[#e3e9ef]">
+            Back
+          </button>
+        )}
+      </div>
+    </Modal>
+  );
+}
+
+/**
+ * "Stop here" for win screens: always offered next to "Next". After 20 minutes it becomes the
+ * main button, so the game itself suggests a natural ending instead of an endless "play again".
+ */
+export function StopHere({ save, onStop }: { save: BotopiaSave; onStop: () => void }) {
+  const tired = playedEnough(save);
+  return (
+    <>
+      {tired && (
+        <p className="mt-3 rounded-2xl bg-[#fff6e5] p-3 text-sm font-bold text-[#9a6b00]">
+          You&apos;ve played {Math.round(save.minutesToday.ms / 60000)} minutes today. This is a perfect place to stop!
+        </p>
+      )}
+      <button
+        type="button"
+        onClick={onStop}
+        className={
+          tired
+            ? "mt-2 w-full rounded-2xl bg-[#43c463] py-3 text-lg font-extrabold text-white shadow-[0_4px_0_#2c8c45]"
+            : "mt-2 w-full rounded-2xl bg-[#eef2f6] py-2.5 font-extrabold text-[#1d2a36]"
+        }
+      >
+        Stop here 🌙
+      </button>
+    </>
   );
 }
 
@@ -271,3 +368,9 @@ export function StarRow({ n, size = 22 }: { n: number; size?: number }) {
     </span>
   );
 }
+
+/** "Next" is the main button, until 20 minutes have passed: then "Stop here" is. */
+export const nextClass = (tired: boolean) =>
+  tired
+    ? "rounded-2xl bg-white py-3 text-center text-lg font-extrabold text-[#1d2a36] shadow ring-2 ring-[#e3e9ef]"
+    : "rounded-2xl bg-[#43c463] py-3 text-center text-lg font-extrabold text-white shadow-[0_4px_0_#2c8c45]";

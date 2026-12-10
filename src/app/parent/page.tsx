@@ -13,6 +13,7 @@ import PinGate from "@/components/parent/PinGate";
 import ChildDashboardCard from "@/components/parent/ChildDashboardCard";
 import ScreenTimeSettingsCard from "@/components/parent/ScreenTimeSettingsCard";
 import PrepResultsCard from "@/components/parent/PrepResultsCard";
+import BotopiaParentCard from "@/components/parent/BotopiaParentCard";
 
 export default function ParentPage() {
   const [unlocked, setUnlocked] = useState(false);
@@ -176,6 +177,7 @@ export default function ParentPage() {
                   onResetProgress={handleResetProgress}
                 />
                 <PrepResultsCard profileId={profile.id} name={profile.name} language={language} />
+                <BotopiaParentCard profileId={profile.id} name={profile.name} language={language} />
               </div>
             ))}
           </section>

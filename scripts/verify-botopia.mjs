@@ -27,6 +27,8 @@ import { parsePython, countBlocks } from "../src/lib/botopia/program.ts";
 import { heightAt, runAll, runProgram, shortestFlat, noChanges } from "../src/lib/botopia/sim.ts";
 import { ARENAS, arenaLevel, rivalEnergy, mysteryMap } from "../src/lib/botopia/arena.ts";
 import { CHIPS, chipById, energyOf, parseWithChips, rawEnergy } from "../src/lib/botopia/chips.ts";
+import { SKILLS, skillScores, growth } from "../src/lib/botopia/skills.ts";
+import { starterGrid, gridToSpec, specToGrid, checkGrid, parseCustom, knownPalette, customCodeLevel, NAME_A, NAME_B } from "../src/lib/botopia/custom.ts";
 import { sortScore, knnScore, parseMaze, freshQ, trainQ, testQ, chatScore, wordCount } from "../src/lib/botopia/labs.ts";
 
 const only = Number(process.argv[2]) || 0;
@@ -343,5 +345,47 @@ if (!only) {
   }
 }
 
-console.log(problems ? `\n${problems} problem(s)` : `\nAll Botopia levels verified (${ALL_LEVELS.length} levels, ${CHIPS.length} chips, ${ARENAS.length} arenas).`);
+// ---------------------------------------------------------------- skill map and creator mode
+if (!only) {
+  console.log("\nSkills and Creator Mode");
+  const tag = { n: 0, island: 0, idx: 0, title: "skills/creator" };
+  const before = problems;
+  for (const k of SKILLS) if (!k.levels.length) fail(tag, `skill ${k.id} has no levels`);
+  for (const l of ALL_LEVELS) if (!SKILLS.some((k) => k.id !== "efficiency" && k.levels.includes(l))) fail(tag, `level ${l.n} trains no skill`);
+  const all = Object.fromEntries(ALL_LEVELS.map((l) => [l.n, { done: true, parStar: true, first: 9, bestBlocks: 5 }]));
+  if (skillScores(all).some((x) => x.pct !== 100)) fail(tag, "finishing every level should master every skill");
+  if (skillScores({}).some((x) => x.pct !== 0)) fail(tag, "a new save should have 0% in every skill");
+  if (!growth(all).length) fail(tag, "growth() found nothing");
+
+  const g = starterGrid();
+  if (checkGrid(g)) fail(tag, `starter map invalid: ${checkGrid(g)}`);
+  const spec = gridToSpec(g);
+  if (JSON.stringify(gridToSpec(specToGrid(spec))) !== JSON.stringify(spec)) fail(tag, "grid <-> map round trip changed the map");
+  const win = runProgram(parseCustom(spec), parsePython("for i in range(5):\n    forward()"));
+  if (!win.win) fail(tag, `starter map not solvable: ${win.message}`);
+  // the player's island must never look like a path to Nano at the bottom edge
+  const edge = specToGrid(spec);
+  edge[3].forEach((c) => (c.o = ""));
+  edge[7][1] = { h: 1, o: "F" };
+  edge[7][2] = { h: 1, o: "S" };
+  edge[7][3] = { h: 1, o: "" };
+  // facing the bottom edge: wins only if path_ahead is false there (right turn, then the flag)
+  const sens = runProgram(parseCustom(gridToSpec(edge)), parsePython(["if path_ahead():", "    left()", "else:", "    right()", "forward()"].join("\n")));
+  if (!sens.win) fail(tag, "player island is visible to Nano's sensors");
+  const noNano = specToGrid(spec);
+  noNano[3][1].o = "";
+  if (!checkGrid(noNano)) fail(tag, "checkGrid accepted a map with no Nano");
+  const floating = specToGrid(spec);
+  floating[0][0].o = "R";
+  if (!checkGrid(floating)) fail(tag, "checkGrid accepted a rock on water");
+  const pal = knownPalette({});
+  if (pal.join("") !== "FLRJM") fail(tag, `new players should know only actions, got ${pal.join(",")}`);
+  if (!knownPalette(Object.fromEntries(ALL_LEVELS.map((l) => [l.n, { done: true }]))).includes("ifelse")) fail(tag, "finished players should know If / else");
+  const lv = customCodeLevel({ name: "Test", ...spec, par: 5, solution: "" }, pal);
+  if (runAll(lv, parsePython("for i in range(5):\n    forward()")).some((x) => !x.win)) fail(tag, "custom code level does not run");
+  if (/[^ -~]/.test([...NAME_A, ...NAME_B].join(""))) fail(tag, "EP mode: level name words must be English only");
+  if (problems === before) console.log(`  ✓ ${SKILLS.length} skills cover all ${ALL_LEVELS.length} levels; Creator Mode maps, checks and palettes work`);
+}
+
+console.log(problems ? `\n${problems} problem(s)` : `\nAll Botopia levels verified (${ALL_LEVELS.length} levels, ${CHIPS.length} chips, ${ARENAS.length} arenas, ${SKILLS.length} skills, Creator Mode).`);
 process.exit(problems ? 1 : 0);

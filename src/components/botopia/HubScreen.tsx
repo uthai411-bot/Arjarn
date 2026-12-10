@@ -9,6 +9,8 @@ import { ALL_LEVELS, ISLANDS } from "@/lib/botopia/world";
 import { ARENAS, rivalEnergy } from "@/lib/botopia/arena";
 import { CHIPS, type Chip } from "@/lib/botopia/chips";
 import { ChipCard } from "./Chips";
+import { FamilyIsland, SkillMap } from "./FamilyPanels";
+import { family, teamStars } from "@/lib/botopia/family";
 import {
   BADGES,
   QUEST_REWARD,
@@ -19,6 +21,7 @@ import {
   buyItem,
   finishSkyRun,
   isOwned,
+  itemLock,
   MAX_STARS,
   ARENA_MAX_STARS,
   arenaOpen,
@@ -41,7 +44,7 @@ const STATION_TEXT: Record<string, string> = {
   daily: "Daily quest",
 };
 
-type Panel = null | "workshop" | "trophies" | "daily" | "help" | { island: number } | { locked: number };
+type Panel = null | "workshop" | "trophies" | "daily" | "help" | "family" | "skills" | { island: number } | { locked: number };
 
 export default function HubScreen() {
   const router = useRouter();
@@ -55,6 +58,14 @@ export default function HubScreen() {
   const [sky, setSky] = useState<{ msg: string; t: number | null }>({ msg: "", t: null });
   const loaded = save !== null;
   const firstVisit = loaded && save.xp === 0 && Object.keys(save.levels).length === 0;
+
+  // links back from Family Island levels and Creator Mode land on /botopia#family
+  useEffect(() => {
+    if (!loaded || window.location.hash !== "#family") return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setPanel("family");
+    history.replaceState(null, "", "/botopia");
+  }, [loaded]);
 
   const skyRef = useRef<(ev: string, sec?: number) => void>(() => {});
   useEffect(() => {
@@ -136,6 +147,17 @@ export default function HubScreen() {
             </Link>
             <button type="button" onClick={() => setPanel("help")} className="rounded-2xl bg-white/92 px-4 py-3 text-sm font-extrabold text-[#1d2a36] shadow-lg">
               How to play
+            </button>
+          </div>
+          <div className="absolute right-3 top-64 z-20 flex flex-col sm:top-[42%] sm:-translate-y-1/2 items-end gap-1.5">
+            <Link href="/botopia/create" className="rounded-2xl bg-[#ff7a45] flex min-h-11 items-center px-4 text-sm font-extrabold text-white shadow-lg">
+              🛠 Build
+            </Link>
+            <button type="button" onClick={() => setPanel("family")} className="rounded-2xl bg-[#00a6a6] flex min-h-11 items-center px-4 text-sm font-extrabold text-white shadow-lg">
+              🏝️ Family
+            </button>
+            <button type="button" onClick={() => setPanel("skills")} className="rounded-2xl bg-white/92 flex min-h-11 items-center px-4 text-sm font-extrabold text-[#1d2a36] shadow-lg">
+              📈 Skills
             </button>
           </div>
           {sky.t !== null && (
@@ -300,6 +322,18 @@ export default function HubScreen() {
             </Modal>
           )}
 
+          {panel === "family" && (
+            <Modal label="Family Island" onClose={() => setPanel(null)} wide>
+              <FamilyIsland save={save} update={update} />
+            </Modal>
+          )}
+
+          {panel === "skills" && (
+            <Modal label="My skills" onClose={() => setPanel(null)} wide>
+              <SkillMap save={save} />
+            </Modal>
+          )}
+
           {panel === "daily" && (
             <Modal label="Daily quest" onClose={() => setPanel(null)}>
               <h2 className="text-2xl font-extrabold text-[#1d2a36]">Today&apos;s quest</h2>
@@ -308,9 +342,9 @@ export default function HubScreen() {
                 <div className="mt-1 text-sm font-bold text-[#6b7a88]">
                   Reward: +{QUEST_REWARD.xp} XP and +{QUEST_REWARD.bits} Bits
                 </div>
-                <div className="mt-2 font-extrabold">{save.daily.done ? <span className="text-[#43a047]">Done! Come back tomorrow for a new one.</span> : <span className="text-[#ff8a1f]">Not done yet</span>}</div>
+                <div className="mt-2 font-extrabold">{save.daily.done ? <span className="text-[#43a047]">Done! Great work.</span> : <span className="text-[#ff8a1f]">Not done yet</span>}</div>
               </div>
-              <p className="mt-3 text-sm font-bold text-[#6b7a88]">Missed a day? No problem. Quests are a bonus and nothing is lost.</p>
+              <p className="mt-3 text-sm font-bold text-[#6b7a88]">Quests are just a bonus. Skipping a day is fine and nothing is ever lost.</p>
             </Modal>
           )}
 
@@ -326,6 +360,8 @@ export default function HubScreen() {
                 <li>AI labs: teach Nano with data, examples, rewards or keywords, then test it</li>
                 <li>Tap glowing ore to mine it, and tap glowing spots to build</li>
                 <li>Arenas: beat an island boss to open its Arena. Equip Power Chips (ready-made command blocks) and beat the rival robot</li>
+                <li>🛠 Build: make your own level. Test it with a program, then your family can play it on 🏝️ Family Island</li>
+                <li>📈 Skills: see what you are getting good at, and earn special gear by skill</li>
               </ul>
             </Modal>
           )}
@@ -358,6 +394,7 @@ function Workshop({
 }) {
   const [tab, setTab] = useState<ShopKind | "skin">("hat");
   const [msg, setMsg] = useState("");
+  const [team] = useState(() => teamStars(family(save)));
   return (
     <Modal label="Workshop" onClose={onClose} wide>
       <div className="flex flex-wrap items-center justify-between gap-2 pr-12">
@@ -390,7 +427,8 @@ function Workshop({
               />
             ))
           : SHOP.filter((i) => i.kind === tab).map((item) => {
-              const owned = isOwned(save, item);
+              const owned = isOwned(save, item, team);
+              const lock = itemLock(save, item, team);
               const kind = item.kind as keyof typeof save.look;
               const worn = save.look[kind] === item.value;
               return (
@@ -398,6 +436,10 @@ function Workshop({
                   key={item.id}
                   type="button"
                   onClick={() => {
+                    if (lock)
+                      return setMsg(
+                        item.team ? `Team gear: your family needs ${lock.replace("Team ", "")} stars together (now ★${team}).` : `Skill gear: reach ${lock} to earn it. Bits can't buy it!`,
+                      );
                     if (!owned) {
                       const r = update((s) => buyItem(s, item));
                       if (r === null) return setMsg(`You need ${item.price - save.bits} more Bits. Play levels to earn them!`);
@@ -415,7 +457,7 @@ function Workshop({
                   )}
                   {item.kind !== "hat" && <span className="text-xs font-bold text-[#1d2a36]">{item.name}</span>}
                   <span className={`text-xs font-extrabold ${owned ? "text-[#43a047]" : "text-[#12866c]"}`}>
-                    {worn ? "Wearing" : owned ? "Owned" : `◆ ${item.price}`}
+                    {worn ? "Wearing" : owned ? (item.skill ? "Earned ✓" : item.team ? "Team ✓" : "Owned") : lock ? `🔒 ${lock}` : `◆ ${item.price}`}
                   </span>
                 </button>
               );

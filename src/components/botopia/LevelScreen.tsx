@@ -7,7 +7,7 @@ import { BotopiaEngine } from "./engine";
 import CodePanel from "./CodePanel";
 import PyPanel from "./PyPanel";
 import { ChatLab, RewardLab, SortLab, TrainLab } from "./Labs";
-import { BreakReminder, Hud, Modal, RewardToasts, StarRow, TouchControls, useBotopiaSave, usePlayClock } from "./ui";
+import { Hud, Modal, Recap, RewardToasts, StarRow, StopHere, TouchControls, nextClass, playedEnough, useBotopiaSave, usePlayClock } from "./ui";
 import { type BotLevel, type CodeLevel, type Dir, type ParsedLevel, parseLevel } from "@/lib/botopia/levels";
 import { type Program, countBlocks } from "@/lib/botopia/program";
 import { type SimStep, levelMaps, runAll } from "@/lib/botopia/sim";
@@ -90,6 +90,7 @@ export default function LevelScreen({ n }: { n: number }) {
   const [rewards, setRewards] = useState<Reward[]>([]);
   const [toast, setToast] = useState("");
   const [fast, setFast] = useState(false);
+  const [recap, setRecap] = useState(false);
   const inv = mined.length - placed.length;
   const isBuild = parsed.build.length > 0;
   const swarm = !!code?.swarm;
@@ -368,7 +369,6 @@ export default function LevelScreen({ n }: { n: number }) {
               />
             )}
             <RewardToasts rewards={rewards} />
-            <BreakReminder save={save} />
           </>
         )}
       </div>
@@ -529,17 +529,14 @@ export default function LevelScreen({ n }: { n: number }) {
             </div>
           )}
           {won.rewards.length === 0 && <p className="mt-3 text-sm font-bold text-[#6b7a88]">No new stars this time. Beat your best to earn more!</p>}
-          <div className="mt-4 grid gap-2 sm:grid-cols-2">
+          <StopHere save={save} onStop={() => setRecap(true)} />
+          <div className="mt-2 grid gap-2 sm:grid-cols-2">
             {boss || n >= LEVEL_COUNT ? (
-              <Link href="/botopia" className="rounded-2xl bg-[#43c463] py-3 text-center text-lg font-extrabold text-white shadow-[0_4px_0_#2c8c45]">
+              <Link href="/botopia" className={nextClass(playedEnough(save))}>
                 {n >= LEVEL_COUNT ? "Back to the plaza" : "Next island →"}
               </Link>
             ) : (
-              <button
-                type="button"
-                onClick={() => router.push(`/botopia/level/${n + 1}`)}
-                className="rounded-2xl bg-[#43c463] py-3 text-lg font-extrabold text-white shadow-[0_4px_0_#2c8c45]"
-              >
+              <button type="button" onClick={() => router.push(`/botopia/level/${n + 1}`)} className={nextClass(playedEnough(save))}>
                 Next level →
               </button>
             )}
@@ -549,6 +546,7 @@ export default function LevelScreen({ n }: { n: number }) {
           </div>
         </Modal>
       )}
+      {recap && save && <Recap save={save} onClose={() => setRecap(false)} />}
     </div>
   );
 }

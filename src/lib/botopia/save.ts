@@ -9,6 +9,8 @@
 import { ALL_LEVELS, ISLANDS, islandOf } from "./world";
 import { ARENAS } from "./arena";
 import { CHIPS, type Chip } from "./chips";
+import { type SkillId, SKILLS, skillPct } from "./skills";
+import { MAX_MADE } from "./custom";
 import { storageKey } from "@/lib/mode";
 import { getActiveProfileId } from "@/lib/storage";
 
@@ -30,6 +32,8 @@ export interface LevelRecord {
   quizStar: boolean;
   /** code levels: fewest blocks used; labs: best accuracy in % */
   bestBlocks: number | null;
+  /** score on the very first clear, to show growth ("Then vs Now") */
+  first?: number | null;
   lostGear: boolean;
 }
 
@@ -40,6 +44,38 @@ export interface ArenaRecord {
   mysteryStar: boolean;
   stars: number;
   /** least energy used */
+  best: number | null;
+  /** the winning program with the least energy (Python with chip calls), for family challenges */
+  py?: string;
+}
+
+/** What happened on one day: feeds the stopping-point recap and the parent page. */
+export interface DayLog {
+  ms: number;
+  levels: number[];
+  arenas: number[];
+  stars: number;
+  made: number;
+}
+
+/** A level a child built in Creator Mode. The creator's own program proves it can be solved. */
+export interface CustomLevel {
+  id: string;
+  name: string;
+  /** the map without the player's island (pad() adds it) */
+  heights: string[];
+  objects: string[];
+  /** blocks the creator used: the score to match for the second star */
+  par: number;
+  /** the creator's winning program (Python) */
+  solution: string;
+  created: string;
+}
+
+/** A family level this child has played. Key: "ownerProfileId/levelId". */
+export interface PlayedRecord {
+  done: boolean;
+  stars: number;
   best: number | null;
 }
 
@@ -56,6 +92,10 @@ export interface BotopiaSave {
   skyGear: boolean;
   daily: { date: string; done: boolean };
   minutesToday: { date: string; ms: number };
+  /** last 14 days, keyed YYYY-MM-DD */
+  log: Record<string, DayLog>;
+  made: CustomLevel[];
+  played: Record<string, PlayedRecord>;
 }
 
 export const DEFAULT_LOOK: Look = {
@@ -87,21 +127,68 @@ function fresh(): BotopiaSave {
     skyGear: false,
     daily: { date: today(), done: false },
     minutesToday: { date: today(), ms: 0 },
+    log: {},
+    made: [],
+    played: {},
   };
 }
 
-const key = () => storageKey(`ajarn.botopia.v1.${getActiveProfileId() ?? "guest"}`);
+/** Today's log entry (created on first use). */
+export function dayLog(s: BotopiaSave): DayLog {
+  s.log ??= {};
+  const d = today();
+  s.log[d] ??= { ms: 0, levels: [], arenas: [], stars: 0, made: 0 };
+  return s.log[d];
+}
+
+/** Add play time (called every 15 s while the game is visible). */
+export function addPlayTime(s: BotopiaSave, ms: number) {
+  if (s.minutesToday.date !== today()) s.minutesToday = { date: today(), ms: 0 };
+  s.minutesToday.ms += ms;
+  dayLog(s).ms += ms;
+}
+
+export const todayKey = today;
+
+/** YYYY-MM-DD for `back` days ago. */
+export function dayKey(back: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() - back);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+const keyFor = (profileId: string) => storageKey(`ajarn.botopia.v1.${profileId}`);
+const key = () => keyFor(getActiveProfileId() ?? "guest");
+
+export const activeProfile = () => getActiveProfileId() ?? "guest";
+
+function parseSave(raw: string | null): BotopiaSave {
+  const s = raw ? ({ ...fresh(), ...JSON.parse(raw) } as BotopiaSave) : fresh();
+  if (s.daily.date !== today()) s.daily = { date: today(), done: false };
+  if (s.minutesToday.date !== today()) s.minutesToday = { date: today(), ms: 0 };
+  // keep two weeks of daily logs
+  const oldest = dayKey(13);
+  for (const d of Object.keys(s.log)) if (d < oldest) delete s.log[d];
+  return s;
+}
 
 export function loadSave(): BotopiaSave {
   if (typeof window === "undefined") return fresh();
   try {
-    const raw = window.localStorage.getItem(key());
-    const s = raw ? ({ ...fresh(), ...JSON.parse(raw) } as BotopiaSave) : fresh();
-    if (s.daily.date !== today()) s.daily = { date: today(), done: false };
-    if (s.minutesToday.date !== today()) s.minutesToday = { date: today(), ms: 0 };
-    return s;
+    return parseSave(window.localStorage.getItem(key()));
   } catch {
     return fresh();
+  }
+}
+
+/** Read another profile's save (read-only: family levels, team stars, parent page). Null if none. */
+export function peekSave(profileId: string): BotopiaSave | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(keyFor(profileId));
+    return raw ? parseSave(raw) : null;
+  } catch {
+    return null;
   }
 }
 
@@ -163,6 +250,9 @@ export const BADGES: Array<{ id: string; name: string; how: string; color: strin
   { id: "speedster", name: "Speedster", how: "Finish the Sky Run in under 40 seconds", color: "#ff5ca8" },
   { id: "stylish", name: "Stylish", how: "Buy something in the Workshop", color: "#ff8a1f" },
   { id: "daily-doer", name: "Daily Doer", how: "Complete a daily quest", color: "#43a047" },
+  { id: "level-maker", name: "Level Maker", how: "Build your own level in Creator Mode", color: "#ff7a45" },
+  { id: "family-player", name: "Family Player", how: "Finish a level made by someone in your family", color: "#00a6a6" },
+  { id: "family-challenger", name: "Family Challenger", how: "Beat a family member's energy in an Arena", color: "#c2185b" },
 ];
 
 // ---------- daily quests (one per day, bonus only)
@@ -194,6 +284,10 @@ export interface ShopItem {
   name: string;
   price: number;
   value: string;
+  /** earned by skill, never bought: unlocks when this skill reaches pct % */
+  skill?: { id: SkillId; pct: number };
+  /** earned by the whole family together: unlocks at this many team stars */
+  team?: number;
 }
 
 export const SHOP: ShopItem[] = [
@@ -239,11 +333,38 @@ export const SHOP: ShopItem[] = [
     ["Pink", "#ff7ad9", 35],
     ["Amber", "#ffb020", 35],
   ].map(([n, v, p]) => ({ id: `eyes-${n}`, kind: "eyes" as const, name: `${n} eyes`, price: p as number, value: v as string })),
+
+  // Earned by skill only: Bits can't buy these.
+  ...([
+    ["shirt", "Loop Legend shirt", "#f0a020", "loops", 100],
+    ["eyes", "Sensor glow eyes", "#b6ff3b", "conditions", 100],
+    ["hair", "Function pink hair", "#d6457a", "functions", 100],
+    ["nano", "Bug Hunter paint", "#5a8f29", "debugging", 100],
+    ["pants", "Short-code gold pants", "#d4a017", "efficiency", 50],
+    ["shirt", "Data lab shirt", "#0f8b8d", "ai", 100],
+    ["nano", "Step-by-step blue", "#4f7cff", "sequence", 100],
+  ] as const).map(([kind, name, value, id, pct]) => ({ id: `skill-${id}`, kind, name, price: 0, value, skill: { id, pct } })),
+  // Earned by the whole family's stars together.
+  { id: "shirt-Team", kind: "shirt", name: "Team shirt", price: 0, value: "#00a6a6", team: 30 },
+  { id: "eyes-Star", kind: "eyes", name: "Family star eyes", price: 0, value: "#fff35c", team: 80 },
+  { id: "nano-Coral", kind: "nano", name: "Team coral paint", price: 0, value: "#ff7a5c", team: 160 },
+  { id: "pants-Team", kind: "pants", name: "Team purple pants", price: 0, value: "#5b3cc4", team: 260 },
 ];
 
 export const SKIN_TONES = ["#f6d5b0", "#f1c27d", "#d9a066", "#b57a4a", "#8d5a3b", "#5c3a28"];
 
-export function isOwned(s: BotopiaSave, item: ShopItem): boolean {
+/** Why a skill or team item is still locked (null when it can be worn). */
+export function itemLock(s: BotopiaSave, item: ShopItem, team = 0): string | null {
+  if (item.skill) {
+    const sk = SKILLS.find((k) => k.id === item.skill!.id)!;
+    return skillPct(s.levels, item.skill.id) >= item.skill.pct ? null : `${sk.icon} ${sk.name} ${item.skill.pct}%`;
+  }
+  if (item.team) return team >= item.team ? null : `Team ★${item.team}`;
+  return null;
+}
+
+export function isOwned(s: BotopiaSave, item: ShopItem, team = 0): boolean {
+  if (item.skill || item.team) return itemLock(s, item, team) === null;
   return item.price === 0 || s.owned.includes(item.id);
 }
 
@@ -358,7 +479,13 @@ export function completeLevel(s: BotopiaSave, n: number, bonus: boolean, quizRig
   const boss = lv?.idx === 5;
   addXp(s, (firstClear ? (boss ? 100 : 60) : 0) + newStars * 25, out);
   addBits(s, newStars * 15 + (firstClear ? (boss ? 40 : 10) : 0), out);
-  if (firstClear) giveBadge(s, "first-steps", out);
+  if (firstClear) {
+    rec.first = score;
+    giveBadge(s, "first-steps", out);
+  }
+  const day = dayLog(s);
+  if (!day.levels.includes(n)) day.levels.push(n);
+  day.stars += newStars;
   if (LEVEL_BADGE[n]) giveBadge(s, LEVEL_BADGE[n], out);
   if (lv && boss) {
     const isl = islandOf(n);
@@ -411,6 +538,7 @@ export function finishSkyRun(s: BotopiaSave, seconds: number): Reward[] {
 }
 
 export function buyItem(s: BotopiaSave, item: ShopItem): Reward[] | null {
+  if (item.skill || item.team) return null; // earned, never bought
   if (isOwned(s, item)) return [];
   if (s.bits < item.price) return null;
   s.bits -= item.price;
@@ -445,7 +573,7 @@ export const unlockedChips = (s: BotopiaSave) => CHIPS.filter((c) => chipUnlocke
  * Record an Arena win. Stars: won every round, beat the rival's energy, won the Mystery Round.
  * Only new stars pay out, like levels.
  */
-export function completeArena(s: BotopiaSave, id: number, energy: number, beatRival: boolean, mystery: boolean): Reward[] {
+export function completeArena(s: BotopiaSave, id: number, energy: number, beatRival: boolean, mystery: boolean, py?: string): Reward[] {
   const out: Reward[] = [];
   s.arena ??= {};
   const blank: ArenaRecord = { done: false, rivalStar: false, mysteryStar: false, stars: 0, best: null };
@@ -456,8 +584,12 @@ export function completeArena(s: BotopiaSave, id: number, energy: number, beatRi
   rec.rivalStar ||= beatRival;
   rec.mysteryStar ||= mystery;
   rec.stars = 1 + (rec.rivalStar ? 1 : 0) + (rec.mysteryStar ? 1 : 0);
+  if (rec.best === null || energy < rec.best || (energy === rec.best && !rec.py)) rec.py = py ?? rec.py;
   rec.best = rec.best === null ? energy : Math.min(rec.best, energy);
   s.arena[id] = rec;
+  const day = dayLog(s);
+  if (!day.arenas.includes(id)) day.arenas.push(id);
+  day.stars += newStars;
   if (newStars) out.push({ kind: "star", text: `+${newStars} Arena star${newStars > 1 ? "s" : ""}`, amount: newStars });
   addXp(s, (firstClear ? 80 : 0) + newStars * 25, out);
   addBits(s, newStars * 15 + (firstClear ? 30 : 0), out);
@@ -490,3 +622,54 @@ export function nextGoal(s: BotopiaSave): string {
 }
 
 export const SESSION_BREAK_MS = 20 * 60 * 1000;
+
+// ---------------------------------------------------------------- Creator Mode and family levels
+
+/** Save a level the child built (its creator already won on it). */
+export function publishLevel(s: BotopiaSave, lv: Omit<CustomLevel, "id" | "created">): Reward[] | null {
+  s.made ??= [];
+  if (s.made.length >= MAX_MADE) return null;
+  const out: Reward[] = [];
+  s.made.push({ ...lv, id: `L${Date.now().toString(36)}`, created: today() });
+  dayLog(s).made += 1;
+  out.push({ kind: "star", text: `"${lv.name}" is on Family Island!` });
+  // only the first 3 levels pay XP, so building is for fun, not for farming points
+  if (s.made.length <= 3) addXp(s, 40, out);
+  giveBadge(s, "level-maker", out);
+  return out;
+}
+
+export function deleteLevel(s: BotopiaSave, id: string) {
+  s.made = (s.made ?? []).filter((l) => l.id !== id);
+}
+
+/**
+ * Record a finished family level. Stars: reach the flag, and use no more blocks than its creator.
+ * Your own levels are for testing: they give no rewards.
+ */
+export function completeFamilyLevel(s: BotopiaSave, owner: string, id: string, blocks: number, par: number): Reward[] {
+  const out: Reward[] = [];
+  if (owner === activeProfile()) return out;
+  s.played ??= {};
+  const k = `${owner}/${id}`;
+  const blank: PlayedRecord = { done: false, stars: 0, best: null };
+  const rec: PlayedRecord = { ...blank, ...s.played[k] };
+  const parStar = blocks <= par;
+  const firstClear = !rec.done;
+  const newPar = parStar && rec.stars < 2;
+  rec.done = true;
+  rec.stars = Math.max(rec.stars, parStar ? 2 : 1);
+  rec.best = rec.best === null ? blocks : Math.min(rec.best, blocks);
+  s.played[k] = rec;
+  addXp(s, (firstClear ? 20 : 0) + (newPar ? 15 : 0), out);
+  addBits(s, (firstClear ? 10 : 0) + (newPar ? 5 : 0), out);
+  giveBadge(s, "family-player", out);
+  return out;
+}
+
+/** Beat a family member's energy in an Arena. */
+export function beatFamily(s: BotopiaSave): Reward[] {
+  const out: Reward[] = [];
+  giveBadge(s, "family-challenger", out);
+  return out;
+}

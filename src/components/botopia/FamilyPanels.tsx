@@ -202,7 +202,7 @@ export function SkillMap({ save }: { save: BotopiaSave }) {
       )}
 
       <h3 className="mt-4 font-extrabold text-[#1d2a36]">Skill gear</h3>
-      <p className="text-xs font-bold text-[#6b7a88]">Earned by skill only: Bits can&apos;t buy these. Wear them from the Workshop.</p>
+      <p className="text-xs font-bold text-[#6b7a88]">Earned by skill only: Bits can&apos;t buy these. Wear them from the Avatar Studio.</p>
       <div className="mt-2 flex flex-wrap gap-1.5">
         {items.map((i) => {
           const lock = itemLock(save, i);

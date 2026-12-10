@@ -30,6 +30,12 @@
 //     wins every round AND the Mystery Round, and uses less energy than the rival
 //   - the rival's program wins every round; rounds really differ (except Arena 1, where the lesson
 //     is that one command works on every kind of ground)
+// Avatar Studio (wardrobe)
+//   - every shop item has a known style id or a #rrggbb colour, every style id is in the shop, the
+//     default look is valid and free, earned gear can't be bought, prices stay on the fair curve
+//   - the 3D avatar draws every style differently (no silent fallback) and rebuilding a look doesn't
+//     pile up meshes; old saves get the new style fields; the play-together server keeps every
+//     shop look and turns junk into the default
 import { ISLANDS, ALL_LEVELS, READY_COUNT } from "../src/lib/botopia/world.ts";
 import { parseLevel } from "../src/lib/botopia/levels.ts";
 import { parsePython, countBlocks } from "../src/lib/botopia/program.ts";
@@ -42,6 +48,10 @@ import { starterGrid, gridToSpec, specToGrid, checkGrid, parseCustom, knownPalet
 import { parseTeam, runTeam, teamBlocks, teamShortest, soloReach, flatten } from "../src/lib/botopia/team.ts";
 import { TEAM_LEVELS } from "../src/lib/botopia/team-levels.ts";
 import { sortScore, knnScore, parseMaze, freshQ, trainQ, testQ, chatScore, wordCount } from "../src/lib/botopia/labs.ts";
+import { readFileSync } from "node:fs";
+import { SHOP, DEFAULT_LOOK, STYLE_LISTS, SKIN_TONES, cleanLook } from "../src/lib/botopia/looks.ts";
+import { cleanPlayer } from "../src/lib/together/protocol.ts";
+import { Blocky } from "../src/components/botopia/avatar.ts";
 
 const only = Number(process.argv[2]) || 0;
 let problems = 0;
@@ -493,6 +503,80 @@ if (!only) {
   const crash = runTeam(tiny, ["for i in range(4):\n    forward()", "for i in range(4):\n    forward()"].map((s) => parsePython(s)));
   if (crash.win || crash.reason !== "crash") failT("Team rules", "robots meeting in one square must bump");
   if (problems === before) console.log(`  ✓ ${TEAM_LEVELS.length} Team Island levels: solvable, par right, teamwork needed`);
+}
+
+// ---------------------------------------------------------------- Avatar Studio (wardrobe)
+{
+  const before = problems;
+  const failW = (tag, msg) => {
+    problems++;
+    console.log(`  ✗ Wardrobe ${tag}: ${msg}`);
+  };
+  const HEX = /^#[0-9a-f]{6}$/i;
+  const COLOUR_KINDS = ["shirt", "pants", "hair", "shoes", "nano", "eyes"];
+  const saveSrc = readFileSync(new URL("../src/lib/botopia/save.ts", import.meta.url), "utf8");
+  const ids = new Set();
+  const pairs = new Set();
+  for (const i of SHOP) {
+    if (ids.has(i.id)) failW(i.id, "duplicate id");
+    ids.add(i.id);
+    if (pairs.has(`${i.kind}=${i.value}`)) failW(i.id, `another ${i.kind} item has the same value`);
+    pairs.add(`${i.kind}=${i.value}`);
+    if (STYLE_LISTS[i.kind]) {
+      if (!STYLE_LISTS[i.kind].includes(i.value)) failW(i.id, `"${i.value}" is not a known ${i.kind} id`);
+    } else if (COLOUR_KINDS.includes(i.kind)) {
+      if (!HEX.test(i.value)) failW(i.id, `"${i.value}" is not a #rrggbb colour`);
+    } else failW(i.id, `unknown kind ${i.kind}`);
+    const locks = [i.skill, i.team, i.badge].filter(Boolean).length;
+    if (locks > 1) failW(i.id, "earned in more than one way");
+    if (locks && i.price !== 0) failW(i.id, "earned gear must not have a Bits price");
+    if (i.price < 0 || i.price > 400) failW(i.id, `price ${i.price} is off the fair curve (0-400)`);
+    if (i.badge && !saveSrc.includes(`id: "${i.badge}"`)) failW(i.id, `badge "${i.badge}" does not exist`);
+    if (/[^ -~]/.test(i.name)) failW(i.id, "EP mode: item names English only");
+  }
+  for (const [kind, list] of Object.entries(STYLE_LISTS))
+    for (const v of list) if (!SHOP.some((i) => i.kind === kind && i.value === v)) failW(kind, `"${v}" has no shop item`);
+  // defaults: valid, and free for everyone
+  if (JSON.stringify(cleanLook(DEFAULT_LOOK)) !== JSON.stringify(DEFAULT_LOOK)) failW("defaults", "DEFAULT_LOOK does not survive cleanLook");
+  if (!SKIN_TONES.includes(DEFAULT_LOOK.skin) || SKIN_TONES.some((c) => !HEX.test(c))) failW("defaults", "skin tones must be colours and include the default");
+  for (const [k, v] of Object.entries(DEFAULT_LOOK)) {
+    if (k === "skin") continue;
+    const it = SHOP.find((i) => i.kind === k && i.value === v);
+    if (!it || it.price !== 0 || it.skill || it.team || it.badge) failW("defaults", `default ${k} "${v}" must be a free shop item`);
+  }
+  // old saves (before styles) keep their colours and get the new fields
+  const old = { skin: "#8d5a3b", hair: "#e2b84d", shirt: "#7c4dff", pants: "#26292e", hat: "crown", nano: "#f0c24b", eyes: "#ffb020" };
+  const up = cleanLook(old);
+  if (Object.entries(old).some(([k, v]) => up[k] !== v) || up.top !== DEFAULT_LOOK.top || up.back !== DEFAULT_LOOK.back) failW("old save", "an old look does not merge onto the defaults");
+  // the 3D avatar: every style looks different from the base (an unknown id would quietly draw the default)
+  const sig = (b) => {
+    const out = [];
+    b.root.traverse((o) => o.isMesh && out.push(`${o.parent === b.root ? "" : o.parent.position.toArray()}|${o.position.toArray()}|${o.geometry.parameters.width},${o.geometry.parameters.height},${o.geometry.parameters.depth}|${o.material.color.getHexString()}`));
+    return out.sort().join(";");
+  };
+  const bot = new Blocky();
+  const base = { ...DEFAULT_LOOK, hat: "none" };
+  bot.setLook(base);
+  const baseSig = sig(bot);
+  const baseParts = bot.partCount();
+  for (const i of SHOP) {
+    if (i.kind === "nano" || i.kind === "eyes" || base[i.kind] === i.value) continue;
+    bot.setLook({ ...base, [i.kind]: i.value });
+    if (sig(bot) === baseSig) failW(i.id, "the 3D avatar draws it the same as the default (not rendered?)");
+  }
+  bot.setLook(base);
+  if (bot.partCount() !== baseParts || sig(bot) !== baseSig) failW("avatar", "changing looks leaves extra meshes behind");
+  // play together: the server keeps every shop look and cleans junk
+  const player = (look) => cleanPlayer({ id: "verify1234", name: "Tester", emoji: "🙂", look });
+  for (const i of SHOP) {
+    const p = player({ ...DEFAULT_LOOK, [i.kind]: i.value });
+    if (p?.look[i.kind] !== i.value) failW(i.id, "cleanPlayer drops it");
+  }
+  const junk = player({ hairStyle: "<b>", face: 42, top: "constructor", hat: "toString", shirt: "red", shoes: "#12345", back: null, held: "rocket", extra: "x" });
+  if (JSON.stringify(junk?.look) !== JSON.stringify(DEFAULT_LOOK)) failW("cleanPlayer", `junk must become the default look, got ${JSON.stringify(junk?.look)}`);
+  if (JSON.stringify(player("not a look")?.look) !== JSON.stringify(DEFAULT_LOOK)) failW("cleanPlayer", "a missing look must become the default");
+  if (player(old)?.look.skin !== old.skin) failW("cleanPlayer", "a look from an older tablet loses its colours");
+  if (problems === before) console.log(`  ✓ ${SHOP.length} Avatar Studio items: known ids, drawn in 3D, fair prices, safe for play together`);
 }
 
 console.log(

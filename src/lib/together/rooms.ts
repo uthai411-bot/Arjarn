@@ -174,6 +174,14 @@ export function handle(raw: unknown): OpResult {
       r.poseDirty = true;
       return { ok: true };
     }
+    case "look": {
+      // new clothes from the Avatar Studio: cleaned like a joining player's look
+      const p = cleanPlayer({ ...m.player, look: o.look });
+      if (!p) return { ok: false, error: "Bad look." };
+      m.player = p;
+      roomChanged(r);
+      return { ok: true };
+    }
     case "say": {
       const now = Date.now();
       if (!Number.isInteger(o.say) || o.say < 0 || o.say >= SAY_COUNT) return { ok: false, error: "Bad phrase." };

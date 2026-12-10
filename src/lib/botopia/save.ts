@@ -9,20 +9,13 @@
 import { ALL_LEVELS, ISLANDS, LOST_LEVELS, READY_COUNT, WORLD1_COUNT, getLevel, islandOf, islandReady } from "./world";
 import { ARENAS } from "./arena";
 import { CHIPS, type Chip } from "./chips";
-import { type SkillId, SKILLS, skillPct } from "./skills";
+import { SKILLS, skillPct } from "./skills";
 import { MAX_MADE } from "./custom";
 import { getMode, storageKey } from "@/lib/mode";
 import { getActiveProfileId } from "@/lib/storage";
+import { DEFAULT_LOOK, SHOP, SKIN_TONES, cleanLook, itemFor, type Look, type ShopItem, type ShopKind } from "./looks";
 
-export interface Look {
-  skin: string;
-  hair: string;
-  shirt: string;
-  pants: string;
-  hat: string;
-  nano: string;
-  eyes: string;
-}
+export { DEFAULT_LOOK, SHOP, SKIN_TONES, type Look, type ShopItem, type ShopKind };
 
 export interface LevelRecord {
   done: boolean;
@@ -98,17 +91,9 @@ export interface BotopiaSave {
   played: Record<string, PlayedRecord>;
   /** Team Island levels by id (missing in saves from before Team Island) */
   team?: Record<number, PlayedRecord>;
+  /** Avatar Studio outfit slots: whole looks saved by the child (null = empty slot) */
+  outfits?: Array<Look | null>;
 }
-
-export const DEFAULT_LOOK: Look = {
-  skin: "#f1c27d",
-  hair: "#3b2a20",
-  shirt: "#ff8a1f",
-  pants: "#2f5fb8",
-  hat: "helmet",
-  nano: "#d8e4ef",
-  eyes: "#26e6ff",
-};
 
 function today(): string {
   const d = new Date();
@@ -168,6 +153,12 @@ function parseSave(raw: string | null): BotopiaSave {
   const s = raw ? ({ ...fresh(), ...JSON.parse(raw) } as BotopiaSave) : fresh();
   if (s.daily.date !== today()) s.daily = { date: today(), done: false };
   if (s.minutesToday.date !== today()) s.minutesToday = { date: today(), ms: 0 };
+  // older saves have no style fields yet: fill in defaults (and drop anything unknown)
+  s.look = cleanLook(s.look);
+  if (s.outfits) {
+    const o: unknown[] = Array.isArray(s.outfits) ? s.outfits : [];
+    s.outfits = Array.from({ length: OUTFIT_SLOTS }, (_, i) => (o[i] && typeof o[i] === "object" ? cleanLook(o[i]) : null));
+  }
   // keep two weeks of daily logs
   const oldest = dayKey(13);
   for (const d of Object.keys(s.log)) if (d < oldest) delete s.log[d];
@@ -292,7 +283,7 @@ export const BADGES: Array<{ id: string; name: string; how: string; color: strin
   { id: "bachelor", name: "Bachelor of Botopia", how: `Finish every level on all ${ISLANDS.length} islands${READY_COUNT < ISLANDS.length ? " (coming soon)" : ""}`, color: "#ffb703" },
   { id: "sky-runner", name: "Sky Runner", how: "Finish the Sky Run", color: "#7c4dff" },
   { id: "speedster", name: "Speedster", how: "Finish the Sky Run in under 40 seconds", color: "#ff5ca8" },
-  { id: "stylish", name: "Stylish", how: "Buy something in the Workshop", color: "#ff8a1f" },
+  { id: "stylish", name: "Stylish", how: "Buy something in the Avatar Studio", color: "#ff8a1f" },
   { id: "daily-doer", name: "Daily Doer", how: "Complete a daily quest", color: "#43a047" },
   { id: "level-maker", name: "Level Maker", how: "Build your own level in Creator Mode", color: "#ff7a45" },
   { id: "family-player", name: "Family Player", how: "Finish a level made by someone in your family", color: "#00a6a6" },
@@ -323,84 +314,9 @@ export const QUEST_REWARD = { xp: 40, bits: 30 };
 
 // ---------- shop
 
-export type ShopKind = "shirt" | "pants" | "hat" | "nano" | "eyes" | "hair";
-export interface ShopItem {
-  id: string;
-  kind: ShopKind;
-  name: string;
-  price: number;
-  value: string;
-  /** earned by skill, never bought: unlocks when this skill reaches pct % */
-  skill?: { id: SkillId; pct: number };
-  /** earned by the whole family together: unlocks at this many team stars */
-  team?: number;
-}
-
-export const SHOP: ShopItem[] = [
-  { id: "hat-helmet", kind: "hat", name: "Safety helmet", price: 0, value: "helmet" },
-  { id: "hat-none", kind: "hat", name: "No hat", price: 0, value: "none" },
-  { id: "hat-cap", kind: "hat", name: "Coder cap", price: 40, value: "cap" },
-  { id: "hat-phones", kind: "hat", name: "Headphones", price: 70, value: "phones" },
-  { id: "hat-antenna", kind: "hat", name: "Antenna hat", price: 90, value: "antenna" },
-  { id: "hat-visor", kind: "hat", name: "VR visor", price: 140, value: "visor" },
-  { id: "hat-crown", kind: "hat", name: "Inventor crown", price: 260, value: "crown" },
-  ...[
-    ["Orange", "#ff8a1f", 0],
-    ["Sky blue", "#29a8e8", 20],
-    ["Mint", "#2ec4a0", 20],
-    ["Purple", "#7c4dff", 25],
-    ["Red", "#e5383b", 25],
-    ["Lab white", "#f2f4f7", 35],
-  ].map(([n, v, p]) => ({ id: `shirt-${n}`, kind: "shirt" as const, name: `${n} shirt`, price: p as number, value: v as string })),
-  ...[
-    ["Denim", "#2f5fb8", 0],
-    ["Black", "#26292e", 20],
-    ["Khaki", "#b59a63", 20],
-    ["Green", "#3c8f3a", 25],
-  ].map(([n, v, p]) => ({ id: `pants-${n}`, kind: "pants" as const, name: `${n} pants`, price: p as number, value: v as string })),
-  ...[
-    ["Brown", "#3b2a20", 0],
-    ["Black", "#151515", 0],
-    ["Blonde", "#e2b84d", 15],
-    ["Blue", "#3d7bff", 45],
-    ["Pink", "#ff6fb5", 45],
-  ].map(([n, v, p]) => ({ id: `hair-${n}`, kind: "hair" as const, name: `${n} hair`, price: p as number, value: v as string })),
-  ...[
-    ["Silver", "#d8e4ef", 0],
-    ["Sunny yellow", "#ffd23f", 30],
-    ["Robot red", "#ef4b4b", 30],
-    ["Ocean teal", "#1fb5a8", 40],
-    ["Midnight", "#3a3f5c", 50],
-    ["Gold", "#f0c24b", 180],
-  ].map(([n, v, p]) => ({ id: `nano-${n}`, kind: "nano" as const, name: `${n} paint`, price: p as number, value: v as string })),
-  ...[
-    ["Cyan", "#26e6ff", 0],
-    ["Green", "#6bff6b", 35],
-    ["Pink", "#ff7ad9", 35],
-    ["Amber", "#ffb020", 35],
-  ].map(([n, v, p]) => ({ id: `eyes-${n}`, kind: "eyes" as const, name: `${n} eyes`, price: p as number, value: v as string })),
-
-  // Earned by skill only: Bits can't buy these.
-  ...([
-    ["shirt", "Loop Legend shirt", "#f0a020", "loops", 100],
-    ["eyes", "Sensor glow eyes", "#b6ff3b", "conditions", 100],
-    ["hair", "Function pink hair", "#d6457a", "functions", 100],
-    ["nano", "Bug Hunter paint", "#5a8f29", "debugging", 100],
-    ["pants", "Short-code gold pants", "#d4a017", "efficiency", 50],
-    ["shirt", "Data lab shirt", "#0f8b8d", "ai", 100],
-    ["nano", "Step-by-step blue", "#4f7cff", "sequence", 100],
-  ] as const).map(([kind, name, value, id, pct]) => ({ id: `skill-${id}`, kind, name, price: 0, value, skill: { id, pct } })),
-  // Earned by the whole family's stars together.
-  { id: "shirt-Team", kind: "shirt", name: "Team shirt", price: 0, value: "#00a6a6", team: 30 },
-  { id: "eyes-Star", kind: "eyes", name: "Family star eyes", price: 0, value: "#fff35c", team: 80 },
-  { id: "nano-Coral", kind: "nano", name: "Team coral paint", price: 0, value: "#ff7a5c", team: 160 },
-  { id: "pants-Team", kind: "pants", name: "Team purple pants", price: 0, value: "#5b3cc4", team: 260 },
-];
-
-export const SKIN_TONES = ["#f6d5b0", "#f1c27d", "#d9a066", "#b57a4a", "#8d5a3b", "#5c3a28"];
-
-/** Why a skill or team item is still locked (null when it can be worn). */
+/** Why a skill, badge or team item is still locked (null when it can be worn). */
 export function itemLock(s: BotopiaSave, item: ShopItem, team = 0): string | null {
+  if (item.badge) return s.badges.includes(item.badge) ? null : `🏅 ${BADGES.find((b) => b.id === item.badge)?.name ?? "Badge"}`;
   if (item.skill) {
     const sk = SKILLS.find((k) => k.id === item.skill!.id)!;
     return skillPct(s.levels, item.skill.id) >= item.skill.pct ? null : `${sk.icon} ${sk.name} ${item.skill.pct}%`;
@@ -410,8 +326,44 @@ export function itemLock(s: BotopiaSave, item: ShopItem, team = 0): string | nul
 }
 
 export function isOwned(s: BotopiaSave, item: ShopItem, team = 0): boolean {
-  if (item.skill || item.team) return itemLock(s, item, team) === null;
+  if (item.skill || item.team || item.badge) return itemLock(s, item, team) === null;
   return item.price === 0 || s.owned.includes(item.id);
+}
+
+/** Can this child wear this value for this part of the look? (Skin tones are all free.) */
+export function canWear(s: BotopiaSave, kind: ShopKind | "skin", value: string, team = 0): boolean {
+  if (kind === "skin") return SKIN_TONES.includes(value);
+  const item = itemFor(kind, value);
+  return !!item && isOwned(s, item, team);
+}
+
+/** The Avatar Studio's "Surprise me": a random mix of things the child already owns (skin stays). */
+export function surpriseLook(s: BotopiaSave, team = 0): Look {
+  const look: Look = { ...s.look };
+  const kinds: ShopKind[] = ["hairStyle", "face", "top", "bottom", "shoes", "back", "held", "hat", "hair", "shirt", "pants"];
+  for (const k of kinds) {
+    const mine = SHOP.filter((i) => i.kind === k && isOwned(s, i, team));
+    if (mine.length) look[k] = mine[Math.floor(Math.random() * mine.length)].value;
+  }
+  return look;
+}
+
+export const OUTFIT_SLOTS = 3;
+
+export function saveOutfit(s: BotopiaSave, slot: number) {
+  s.outfits = Array.from({ length: OUTFIT_SLOTS }, (_, i) => (i === slot ? { ...s.look } : (s.outfits?.[i] ?? null)));
+}
+
+/** Put on a saved outfit. Anything that can't be worn (yet) keeps what is worn now. */
+export function wearOutfit(s: BotopiaSave, slot: number, team = 0) {
+  const o = s.outfits?.[slot];
+  if (!o) return;
+  const look = { ...s.look };
+  for (const k of Object.keys(o) as Array<keyof Look>) {
+    const v = o[k];
+    if (v !== undefined && canWear(s, k, v, team)) look[k] = v;
+  }
+  s.look = look;
 }
 
 // ---------- rewards
@@ -594,7 +546,7 @@ export function finishSkyRun(s: BotopiaSave, seconds: number): Reward[] {
 }
 
 export function buyItem(s: BotopiaSave, item: ShopItem): Reward[] | null {
-  if (item.skill || item.team) return null; // earned, never bought
+  if (item.skill || item.team || item.badge) return null; // earned, never bought
   if (isOwned(s, item)) return [];
   if (s.bits < item.price) return null;
   s.bits -= item.price;

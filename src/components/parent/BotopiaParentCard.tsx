@@ -70,7 +70,14 @@ function starters(s: BotopiaSave, th: boolean): string[] {
         : `The latest level taught: "${lastLevel.learn}" Ask your child to explain it with an example.`,
     );
   const made = s.made?.[s.made.length - 1];
-  if (made)
+  const game = s.games?.[s.games.length - 1];
+  if (game)
+    out.push(
+      th
+        ? `ขอเล่นเกม "${game.name}" ที่ลูกสร้างจากด่านของตัวเอง แล้วถามว่าตั้งกติกาแต่ละด่านไว้อย่างไร`
+        : `Ask to play "${game.name}", the game your child made from their levels, and ask about the rules they chose.`,
+    );
+  else if (made)
     out.push(
       th
         ? `ขอเล่นด่าน "${made.name}" ที่ลูกสร้างเอง แล้วให้ลูกเป็นคนสอนวิธีผ่านด่าน`
@@ -135,7 +142,7 @@ export default function BotopiaParentCard({ profileId, name, language }: { profi
           [th ? "ด่านที่ผ่าน" : "Levels", `${done}/${ALL_LEVELS.length}`],
           [th ? "ดาว" : "Stars", String(totalStars(save) + arenaStars(save))],
           [th ? "Arena ที่ชนะ" : "Arenas won", String(arenas)],
-          [th ? "ด่านที่สร้างเอง" : "Levels built", String(save.made?.length ?? 0)],
+          [th ? "ด่าน / เกมที่สร้างเอง" : "Levels / games built", `${save.made?.length ?? 0} / ${save.games?.length ?? 0}`],
         ].map(([k, v]) => (
           <div key={k} className="rounded-2xl bg-soft p-2">
             <p className="text-lg font-extrabold text-navy">{v}</p>

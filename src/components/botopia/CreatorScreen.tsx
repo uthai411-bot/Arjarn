@@ -1,21 +1,39 @@
 "use client";
 
-// Creator Mode: build a level, prove it can be solved with your own program, then put it on
-// Family Island for your brothers and sisters. Your block count becomes the score to beat.
+// Creator Mode: build a level, set its rules (goal, blocks, backpack, look, Python), prove it can be
+// solved under those rules with your own program, then put it on Family Island for your brothers
+// and sisters. Your block count becomes the score to beat.
 // Names are picked from word lists (no free typing), so nothing personal ends up in a level.
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { BotopiaEngine } from "./engine";
 import CodePanel from "./CodePanel";
+import Py2Panel from "./Py2Panel";
 import { SaveBlocksRow } from "./MyBlocks";
 import { Hud, Modal, Recap, RewardToasts, StopHere, TouchControls, nextClass, playedEnough, useBotopiaSave, usePlayClock, useSoundScene } from "./ui";
 import { type Program, countBlocks, toPython } from "@/lib/botopia/program";
 import { runProgram } from "@/lib/botopia/sim";
+import type { Py2Program } from "@/lib/botopia/py2";
+import type { Pal } from "@/lib/botopia/levels";
+import { runCustomPy } from "@/lib/botopia/custom-py";
 import {
   type CellObj,
   type Grid,
+  type LevelRules,
+  GOALS,
   GRID,
+  MAX_BACKPACK,
+  MIN_BACKPACK,
+  PAL_NAME,
+  THEMES,
+  checkBackpack,
+  checkRuleSetup,
+  checkRules,
+  defaultRules,
+  knowsPython,
+  sortBlocks,
+  withPlayerIsland,
   MAX_GEARS,
   MAX_HEIGHT,
   MAX_MADE,
@@ -93,9 +111,28 @@ function applyTool(g: Grid, x: number, z: number, tool: Tool): Grid {
   return next;
 }
 
+const STEPS = [
+  { id: "build", label: "Build" },
+  { id: "rules", label: "Rules" },
+  { id: "test", label: "Test" },
+] as const;
+type Step = (typeof STEPS)[number]["id"];
+
+/** One rule card in the Rules step. */
+function RuleCard({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="rounded-2xl bg-white p-3 shadow">
+      <h3 className="mb-2 font-extrabold text-[#1d2a36]">{title}</h3>
+      {children}
+    </div>
+  );
+}
+
+const chip = (on: boolean) =>
+  `flex min-h-11 items-center gap-1 rounded-xl px-3 text-sm font-extrabold disabled:opacity-50 ${on ? "bg-[#ff7a45] text-white shadow-[0_3px_0_#c0501f]" : "bg-[#eef2f6] text-[#1d2a36]"}`;
+
 export default function CreatorScreen() {
   const { save, update } = useBotopiaSave();
-  useSoundScene("hub", "meadow", false, save);
   usePlayClock(update);
   const hostRef = useRef<HTMLDivElement>(null);
   const engRef = useRef<BotopiaEngine | null>(null);
@@ -103,13 +140,16 @@ export default function CreatorScreen() {
 
   const [grid, setGrid] = useState<Grid>(starterGrid);
   const [tool, setTool] = useState<Tool>("up");
-  const [mode, setMode] = useState<"build" | "test">("build");
+  const [mode, setMode] = useState<Step>("build");
+  // null until the maker changes a rule: the defaults follow the map (gears on it = the gear goal)
+  const [ruleEdit, setRuleEdit] = useState<LevelRules | null>(null);
+  const [output, setOutput] = useState<string[][] | null>(null);
   const [intro, setIntro] = useState(true);
   const [running, setRunning] = useState(false);
   const [active, setActive] = useState<string | null>(null);
   const [fail, setFail] = useState<{ msg: string; path: string | null } | null>(null);
   const [fast, setFast] = useState(false);
-  const [win, setWin] = useState<{ blocks: number; py: string; prog: Program } | null>(null);
+  const [win, setWin] = useState<{ blocks: number; py: string; prog: Program | null } | null>(null);
   const [name, setName] = useState({ icon: 0, a: 0, b: 0 });
   const [saved, setSaved] = useState<string | null>(null);
   const [rewards, setRewards] = useState<Reward[]>([]);
@@ -119,13 +159,27 @@ export default function CreatorScreen() {
   const specKey = JSON.stringify(spec);
   const problem = checkGrid(grid);
   const palette = useMemo(() => (save ? knownPalette(save.levels) : knownPalette({})), [save]);
-  const level = useMemo(() => customCodeLevel({ name: "My level", ...spec, par: 0, solution: "" }, palette), [spec, palette]);
+  const canPy = save ? knowsPython(save.levels) : false;
+  const hasGears = spec.objects.join("").includes("G");
+  const rules = useMemo(() => ruleEdit ?? defaultRules(palette, hasGears), [ruleEdit, palette, hasGears]);
+  const ruleProblem = problem ? null : checkRuleSetup(rules, grid);
+  const level = useMemo(() => customCodeLevel({ name: "My level", ...spec, par: 0, solution: "", rules }, palette), [spec, palette, rules]);
+  const pyMaps = useMemo(() => [withPlayerIsland(spec)], [spec]);
   const made = save?.made?.length ?? 0;
+  useSoundScene("hub", rules.theme, rules.night, save);
+  const setRules = (r: Partial<LevelRules>) => {
+    setFail(null);
+    setRuleEdit({ ...rules, ...r });
+  };
+  const toggleBlock = (p: Pal) => {
+    if (p === "F") return;
+    setRules({ blocks: sortBlocks(rules.blocks.includes(p) ? rules.blocks.filter((x) => x !== p) : [...rules.blocks, p]) });
+  };
 
   const showMap = (keepAvatar = true) => {
     const e = engRef.current;
     if (!e || !save || checkGrid(grid)) return;
-    e.loadLevel(parseCustom(spec), save.look, { placed: new Set(), mined: new Set(), lostTaken: true, theme: "meadow", keepAvatar });
+    e.loadLevel(parseCustom({ ...spec, rules }), save.look, { placed: new Set(), mined: new Set(), lostTaken: true, theme: rules.theme, night: rules.night, keepAvatar });
   };
 
   useEffect(() => {
@@ -143,11 +197,11 @@ export default function CreatorScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded]);
 
-  // redraw the 3D preview whenever the map changes (an invalid map keeps the last good preview)
+  // redraw the 3D preview whenever the map or its look changes (an invalid map keeps the last good preview)
   useEffect(() => {
     showMap();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [specKey]);
+  }, [specKey, rules.theme, rules.night]);
 
   useEffect(() => {
     if (engRef.current) engRef.current.paused = intro || win !== null;
@@ -159,11 +213,16 @@ export default function CreatorScreen() {
     setGrid((g) => applyTool(g, x, z, tool));
   };
 
+  /** a rule broken by the maker's own program: say how to fix it either way */
+  const ruleFail = (msg: string) => setFail({ msg: `${msg} Or change your rules.`, path: null });
+
   const runCode = async (prog: Program) => {
     const e = engRef.current;
-    if (!e || running || problem) return;
+    if (!e || running || problem || ruleProblem) return;
     setFail(null);
-    const r = runProgram(parseCustom(spec), prog);
+    const why = checkRules({ rules }, prog);
+    if (why) return ruleFail(why);
+    const r = runProgram(parseCustom({ ...spec, rules }), prog);
     if (!r.steps.length) return setFail({ msg: r.message, path: null });
     setRunning(true);
     e.resetNano();
@@ -173,6 +232,27 @@ export default function CreatorScreen() {
     if (!finished) return;
     if (!r.win) return setFail({ msg: r.message, path: r.failPath ?? null });
     window.setTimeout(() => setWin({ blocks: countBlocks(prog), py: toPython(prog), prog }), 600);
+  };
+
+  /** Python rules: the maker solves the level in Python; the line count becomes the par. */
+  const runPy = async (prog: Py2Program, src: string) => {
+    const e = engRef.current;
+    if (!e || running || problem || ruleProblem) return;
+    setFail(null);
+    const why = checkBackpack({ rules }, prog.lines);
+    if (why) return ruleFail(why);
+    const r = runCustomPy({ ...spec, rules }, prog);
+    if (r.reason === "empty") return setFail({ msg: r.message, path: null });
+    setOutput(null);
+    setRunning(true);
+    e.resetNano();
+    const finished = r.steps.length ? await e.play([r.reason === "loop" ? r.steps.slice(0, 60) : r.steps], fast ? 240 : 480, setActive) : true;
+    setActive(null);
+    setRunning(false);
+    setOutput([r.output]);
+    if (!finished) return;
+    if (!r.win) return setFail({ msg: r.message, path: r.failPath ?? null });
+    window.setTimeout(() => setWin({ blocks: prog.lines, py: src, prog: null }), 600);
   };
 
   const stop = () => {
@@ -185,7 +265,9 @@ export default function CreatorScreen() {
 
   const publish = () => {
     if (!win) return;
-    const r = update((s) => publishLevel(s, { name: levelName, heights: spec.heights, objects: spec.objects, par: win.blocks, solution: win.py }));
+    const r = update((s) =>
+      publishLevel(s, { name: levelName, heights: spec.heights, objects: spec.objects, par: win.blocks, solution: win.py, rules: { ...rules, blocks: sortBlocks(rules.blocks) } }),
+    );
     if (!r) return;
     setRewards((x) => [...x, ...r]);
     setSaved(levelName);
@@ -193,6 +275,8 @@ export default function CreatorScreen() {
 
   const buildAnother = () => {
     setGrid(starterGrid());
+    setRuleEdit(null);
+    setOutput(null);
     setMode("build");
     setWin(null);
     setSaved(null);
@@ -237,22 +321,22 @@ export default function CreatorScreen() {
         aria-label={mode === "build" ? "Build your map" : "Test your level"}
         className="flex h-[55%] w-full shrink-0 flex-col gap-3 overflow-y-auto border-t-4 border-[#1d2a36] bg-[#f4f7fb] p-3 lg:h-full lg:w-[420px] lg:border-l-4 lg:border-t-0 lg:p-4"
       >
-        <div className="grid grid-cols-2 gap-2" role="tablist">
-          {(["build", "test"] as const).map((m, i) => (
+        <div className="grid grid-cols-3 gap-2" role="tablist">
+          {STEPS.map((m, i) => (
             <button
-              key={m}
+              key={m.id}
               type="button"
               role="tab"
-              aria-selected={mode === m}
-              disabled={running || (m === "test" && !!problem)}
+              aria-selected={mode === m.id}
+              disabled={running || (m.id !== "build" && !!problem) || (m.id === "test" && !!ruleProblem)}
               onClick={() => {
-                setMode(m);
+                setMode(m.id);
                 setFail(null);
                 engRef.current?.resetNano();
               }}
-              className={`min-h-11 rounded-2xl font-extrabold disabled:opacity-40 ${mode === m ? "bg-[#1d2a36] text-white" : "bg-white text-[#1d2a36] shadow"}`}
+              className={`min-h-11 rounded-2xl font-extrabold disabled:opacity-40 ${mode === m.id ? "bg-[#1d2a36] text-white" : "bg-white text-[#1d2a36] shadow"}`}
             >
-              {i + 1}. {m === "build" ? "Build the map" : "Test it"}
+              {i + 1}. {m.label}
             </button>
           ))}
         </div>
@@ -292,7 +376,7 @@ export default function CreatorScreen() {
               )}
             </div>
             <p className="text-xs font-bold text-[#6b7a88]">
-              Tap a square to use the tool. Tap Nano again to turn it. Nano can jump up 1 step, mine rocks and must collect every gear before the flag.
+              Tap a square to use the tool. Tap Nano again to turn it. Nano can jump up 1 step and mine rocks. You choose if gears are needed in the next step.
             </p>
             <div className="flex gap-2">
               <button type="button" onClick={() => setGrid(starterGrid())} className="min-h-11 rounded-2xl bg-white px-3 text-sm font-extrabold text-[#1d2a36] shadow">
@@ -301,41 +385,173 @@ export default function CreatorScreen() {
               <button
                 type="button"
                 disabled={!!problem}
-                onClick={() => {
-                  setMode("test");
-                  engRef.current?.resetNano();
-                }}
+                onClick={() => setMode("rules")}
                 className="min-h-11 flex-1 rounded-2xl bg-[#43c463] text-lg font-extrabold text-white shadow-[0_4px_0_#2c8c45] disabled:opacity-40"
               >
-                Next: test it ▶
+                Next: rules ▶
               </button>
             </div>
+          </>
+        ) : mode === "rules" ? (
+          <>
+            <p className="rounded-2xl bg-[#fff6e5] p-3 text-sm font-bold text-[#9a6b00]">
+              You make the rules! Your family plays by them, and so do you when you test.
+            </p>
+            <RuleCard title="🎯 Goal">
+              <div className="grid gap-2" role="radiogroup" aria-label="Goal">
+                {GOALS.map((g) => (
+                  <button key={g.id} type="button" role="radio" aria-checked={rules.goal === g.id} onClick={() => setRules({ goal: g.id })} className={chip(rules.goal === g.id)}>
+                    <span aria-hidden>{g.icon}</span> {g.label}
+                  </button>
+                ))}
+              </div>
+              {rules.goal === "flag" && hasGears && <p className="mt-2 text-xs font-bold text-[#6b7a88]">Gears are a bonus: Nano can pick them up, but doesn&apos;t have to.</p>}
+            </RuleCard>
+            {canPy && (
+              <RuleCard title="🐍 How players code">
+                <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="How players code">
+                  {[false, true].map((py) => (
+                    <button key={String(py)} type="button" role="radio" aria-checked={!!rules.python === py} onClick={() => setRules({ python: py || undefined })} className={chip(!!rules.python === py)}>
+                      {py ? "🐍 Players write Python" : "🧱 Players use blocks"}
+                    </button>
+                  ))}
+                </div>
+                {rules.python && <p className="mt-2 text-xs font-bold text-[#6b7a88]">You will solve it in Python too. Your line count becomes the score to beat.</p>}
+              </RuleCard>
+            )}
+            {!rules.python && (
+              <RuleCard title="🧱 Blocks players may use">
+                <div className="flex flex-wrap gap-1.5" role="group" aria-label="Blocks players may use">
+                  {palette.map((p) => (
+                    <button key={p} type="button" aria-pressed={rules.blocks.includes(p)} disabled={p === "F"} onClick={() => toggleBlock(p)} className={chip(rules.blocks.includes(p))}>
+                      {rules.blocks.includes(p) ? "✓" : "＋"} {PAL_NAME[p]}
+                    </button>
+                  ))}
+                </div>
+                <p className="mt-2 text-xs font-bold text-[#6b7a88]">Move forward is always in. Your own program must use only these blocks.</p>
+              </RuleCard>
+            )}
+            <RuleCard title="🎒 Backpack">
+              <div className="flex flex-wrap items-center gap-2">
+                <button type="button" aria-pressed={rules.backpack === null} onClick={() => setRules({ backpack: null })} className={chip(rules.backpack === null)}>
+                  No limit
+                </button>
+                <button type="button" aria-pressed={rules.backpack !== null} onClick={() => rules.backpack === null && setRules({ backpack: 10 })} className={chip(rules.backpack !== null)}>
+                  🎒 A backpack
+                </button>
+                {rules.backpack !== null && (
+                  <span className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      aria-label="Smaller backpack"
+                      disabled={rules.backpack <= MIN_BACKPACK}
+                      onClick={() => setRules({ backpack: Math.max(MIN_BACKPACK, (rules.backpack ?? 10) - 1) })}
+                      className="h-11 w-11 rounded-xl bg-[#eef2f6] text-xl font-extrabold text-[#1d2a36] disabled:opacity-40"
+                    >
+                      −
+                    </button>
+                    <span className="min-w-10 text-center text-xl font-extrabold text-[#1d2a36]">{rules.backpack}</span>
+                    <button
+                      type="button"
+                      aria-label="Bigger backpack"
+                      disabled={rules.backpack >= MAX_BACKPACK}
+                      onClick={() => setRules({ backpack: Math.min(MAX_BACKPACK, (rules.backpack ?? 10) + 1) })}
+                      className="h-11 w-11 rounded-xl bg-[#eef2f6] text-xl font-extrabold text-[#1d2a36] disabled:opacity-40"
+                    >
+                      +
+                    </button>
+                  </span>
+                )}
+              </div>
+              <p className="mt-2 text-xs font-bold text-[#6b7a88]">
+                {rules.backpack === null
+                  ? "Players can use as many blocks as they like."
+                  : `A program can have at most ${rules.backpack} ${rules.python ? "lines" : "blocks"}. Yours must fit too!`}
+              </p>
+            </RuleCard>
+            <RuleCard title="🎨 Look">
+              <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Theme">
+                {THEMES.map((t) => (
+                  <button key={t.id} type="button" role="radio" aria-checked={rules.theme === t.id} onClick={() => setRules({ theme: t.id })} className={chip(rules.theme === t.id)}>
+                    <span aria-hidden>{t.icon}</span> {t.label}
+                  </button>
+                ))}
+              </div>
+              <div className="mt-2 grid grid-cols-2 gap-2" role="radiogroup" aria-label="Day or night">
+                {[false, true].map((n) => (
+                  <button key={String(n)} type="button" role="radio" aria-checked={rules.night === n} onClick={() => setRules({ night: n })} className={chip(rules.night === n)}>
+                    {n ? "🌙 Night" : "☀️ Day"}
+                  </button>
+                ))}
+              </div>
+            </RuleCard>
+            {ruleProblem && (
+              <p className="rounded-2xl bg-[#fff0f0] p-3 text-sm font-bold text-[#8c1d1f]" role="status">
+                {ruleProblem}
+              </p>
+            )}
+            <button
+              type="button"
+              disabled={!!ruleProblem}
+              onClick={() => {
+                setMode("test");
+                engRef.current?.resetNano();
+              }}
+              className="min-h-12 rounded-2xl bg-[#43c463] text-lg font-extrabold text-white shadow-[0_4px_0_#2c8c45] disabled:opacity-40"
+            >
+              Next: test it ▶
+            </button>
           </>
         ) : (
           <>
             <p className="rounded-2xl bg-[#fff6e5] p-3 text-sm font-bold text-[#9a6b00]">
-              Prove your level can be solved: program Nano to reach the flag. Your block count becomes the score your family tries to beat!
+              Prove your level can be solved: {GOALS.find((g) => g.id === rules.goal)?.short.toLowerCase()}
+              {rules.backpack !== null ? `, with ${rules.backpack} ${rules.python ? "lines" : "blocks"} or fewer` : ""}. Your{" "}
+              {rules.python ? "line" : "block"} count becomes the score your family tries to beat!
             </p>
-            <CodePanel
-              key="creator"
-              level={level}
-              running={running}
-              active={active}
-              failPath={fail?.path ?? null}
-              onRun={runCode}
-              onStop={stop}
-              onEdit={() => {
-                setFail(null);
-                if (!running) engRef.current?.resetNano();
-              }}
-              fast={fast}
-              setFast={setFast}
-              noPar
-              myBlocks={save?.myBlocks}
-            />
+            {rules.python ? (
+              <Py2Panel
+                key="creator-py"
+                level={level}
+                maps={pyMaps}
+                running={running}
+                active={active}
+                failPath={fail?.path ?? null}
+                output={output}
+                onRun={runPy}
+                onStop={stop}
+                onEdit={() => {
+                  setFail(null);
+                  if (!running) engRef.current?.resetNano();
+                }}
+                fast={fast}
+                setFast={setFast}
+                noPar
+                backpack={rules.backpack}
+              />
+            ) : (
+              <CodePanel
+                key="creator"
+                level={level}
+                running={running}
+                active={active}
+                failPath={fail?.path ?? null}
+                onRun={runCode}
+                onStop={stop}
+                onEdit={() => {
+                  setFail(null);
+                  if (!running) engRef.current?.resetNano();
+                }}
+                fast={fast}
+                setFast={setFast}
+                noPar
+                myBlocks={save?.myBlocks}
+                backpack={rules.backpack}
+              />
+            )}
             {fail && (
               <div className="rounded-2xl border-2 border-[#e5383b] bg-[#fff0f0] p-3 text-sm font-bold text-[#8c1d1f]" role="status">
-                {fail.msg} <span className="block text-xs text-[#b04345]">Fix the program, or go back and change the map.</span>
+                {fail.msg} <span className="block text-xs text-[#b04345]">Fix the program, or go back and change the map or the rules.</span>
               </div>
             )}
           </>
@@ -348,11 +564,12 @@ export default function CreatorScreen() {
           <p className="mt-2 font-bold text-[#1d2a36]">Build your own level for your family to play!</p>
           <ol className="mt-3 space-y-2 font-bold text-[#1d2a36]">
             <li>1. Build the map: land, steps, water, rocks, trees and gears.</li>
-            <li>2. Test it: write a program that gets Nano to the flag.</li>
-            <li>3. Save it to Family Island. Can your family use fewer blocks than you?</li>
+            <li>2. Set the rules: the goal, the blocks, a backpack and the look.</li>
+            <li>3. Test it: write a program that wins by your rules.</li>
+            <li>4. Save it to Family Island. Can your family use fewer blocks than you?</li>
           </ol>
           <p className="mt-3 text-sm font-bold text-[#6b7a88]">
-            Your levels: {made}/{MAX_MADE}. Tip: a great level is tricky but fair.
+            Your levels: {made}/{MAX_MADE}. Tip: a great level is tricky but fair. Made 2 levels? Put them together into your own game!
           </p>
           <button type="button" onClick={() => setIntro(false)} className="mt-4 w-full rounded-2xl bg-[#ff7a45] py-3 text-xl font-extrabold text-white shadow-[0_4px_0_#c0501f]">
             Start building!
@@ -367,9 +584,11 @@ export default function CreatorScreen() {
               <div className="text-center">
                 <div className="text-sm font-extrabold uppercase text-[#43c463]">It works!</div>
                 <h2 className="text-3xl font-extrabold text-[#1d2a36]">Nano solved your level</h2>
-                <p className="font-bold text-[#6b7a88]">You used {win.blocks} blocks. That is the score to beat.</p>
+                <p className="font-bold text-[#6b7a88]">
+                  You used {win.blocks} {rules.python ? "lines" : "blocks"}. That is the score to beat.
+                </p>
               </div>
-              <SaveBlocksRow prog={win.prog} save={save} update={update} onReward={(r) => setRewards((x) => [...x, ...r])} />
+              {win.prog && <SaveBlocksRow prog={win.prog} save={save} update={update} onReward={(r) => setRewards((x) => [...x, ...r])} />}
               <h3 className="mt-4 font-extrabold text-[#1d2a36]">Name your level</h3>
               <div className="mt-1 rounded-2xl bg-[#fff6e5] p-3 text-center text-2xl font-extrabold text-[#1d2a36]">{levelName}</div>
               {(
@@ -427,6 +646,14 @@ export default function CreatorScreen() {
                   Build another
                 </button>
               </div>
+              {made >= 2 && (
+                <Link
+                  href="/botopia/create/game"
+                  className="mt-2 block rounded-2xl bg-[#ff5d8f] py-3 text-center text-lg font-extrabold text-white shadow-[0_4px_0_#c2185b]"
+                >
+                  🎮 Make a game from your levels
+                </Link>
+              )}
             </>
           )}
         </Modal>

@@ -65,6 +65,8 @@ interface Props {
   myBlocks?: MyBlock[];
   /** Step: run one block at a time (island levels) */
   onStep?: (p: Program) => void;
+  /** Family levels with a backpack rule: the most blocks a winning program may have */
+  backpack?: number | null;
 }
 
 /** The function a block path belongs to ("f:hop:0/b:1" -> "hop"), or null in the main program. */
@@ -79,7 +81,7 @@ function starterProgram(level: CodeLevel): Program {
   }
 }
 
-export default function CodePanel({ level, running, active, failPath, onRun, onStop, onEdit, fast, setFast, arena, noPar, onChange, runLabel, initial, bot = "Nano", myBlocks = [], onStep }: Props) {
+export default function CodePanel({ level, running, active, failPath, onRun, onStop, onEdit, fast, setFast, arena, noPar, onChange, runLabel, initial, bot = "Nano", myBlocks = [], onStep, backpack = null }: Props) {
   const [prog, setProg] = useState<Program>(() => initial ?? starterProgram(level));
   const [cursor, setCursor] = useState<{ list: string; i: number }>(() => ({ list: "m", i: (initial ?? starterProgram(level)).main.length }));
   const [showPy, setShowPy] = useState(false);
@@ -461,6 +463,14 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
             }`}
           >
             {noPar ? `${blocks} blocks` : <>{blocks} blocks · {level.parRequired ? "🎒 holds" : "par"} {level.par} {parOk && "★"}</>}
+          </span>
+        )}
+        {!arena && backpack !== null && (
+          <span
+            className={`rounded-xl px-2.5 py-1 text-sm font-extrabold ${blocks > backpack ? "bg-[#fff0f0] text-[#b04345]" : "bg-[#e6fafa] text-[#007a7a]"}`}
+            aria-label={`Backpack: ${blocks} of ${backpack} blocks`}
+          >
+            🎒 {blocks}/{backpack}
           </span>
         )}
       </div>

@@ -5,7 +5,10 @@
 // saved after its creator's own program wins on it, so every family level is solvable, and the
 // creator's block count becomes the par for the second star.
 
-import { parseLevel, type CodeLevel, type Cond, type MapSpec, type Pal, type ParsedLevel } from "./levels.ts";
+import { CMD_LABEL, parseLevel, type Cmd, type CodeLevel, type Cond, type MapSpec, type Pal, type ParsedLevel, type Theme } from "./levels.ts";
+import { needsOf } from "./myblocks.ts";
+import { countBlocks, type Program } from "./program.ts";
+import { runProgram } from "./sim.ts";
 import { ALL_LEVELS } from "./world.ts";
 
 export const GRID = 8;
@@ -54,7 +57,9 @@ export function withPlayerIsland(m: MapSpec): MapSpec {
   };
 }
 
-export const parseCustom = (m: MapSpec): ParsedLevel => parseLevel(withPlayerIsland(m));
+/** The map Nano plays, with the level's goal: on a "reach the flag" level gears are a bonus. */
+export const parseCustom = (m: MapSpec & { rules?: LevelRules }): ParsedLevel =>
+  parseLevel({ ...withPlayerIsland(m), gearsOptional: rulesOf(m).goal === "flag" });
 
 /** What is wrong with the map, in words for a child, or null if it is ready to test. */
 export function checkGrid(g: Grid): string | null {
@@ -83,25 +88,30 @@ export const NAME_A = ["Tricky", "Sneaky", "Rocky", "Windy", "Super", "Secret", 
 export const NAME_B = ["Trail", "Bridge", "Maze", "Climb", "Island", "Run", "Castle", "Path", "Tower", "Garden", "Cave", "Puzzle"];
 export const NAME_ICON = ["🏝️", "🏔️", "🏰", "🌋", "🌲", "⭐", "🚀", "🐉", "🍀", "💎"];
 
-/** A saved family level dressed as a code level, for the block editor and simulator. */
+/** A saved family level dressed as a code level, for the block editor, the Python panel and the
+ *  simulator. Python levels count lines; `palette` is used by block levels without rules. */
 export function customCodeLevel(
-  c: { name: string; heights: string[]; objects: string[]; par: number; solution: string },
+  c: { name: string; heights: string[]; objects: string[]; par: number; solution: string; rules?: LevelRules },
   palette: Pal[],
 ): CodeLevel {
   const m = withPlayerIsland(c);
+  const r = rulesOf(c);
   return {
     kind: "code",
     title: c.name,
     tag: "Practice",
-    mission: "Get Nano to the flag!",
+    mission: r.goal === "gears" && c.objects.join("").includes("G") ? "Collect every gear, then get Nano to the flag!" : "Get Nano to the flag!",
     learn: "Every map can be solved in more than one way.",
-    theme: "meadow",
+    theme: r.theme,
+    night: r.night,
     heights: m.heights,
     objects: m.objects,
-    palette,
+    palette: r.python ? ORDER : (r.blocks ?? palette),
     conds: SENSORS,
     par: c.par,
     solution: c.solution,
+    ...(r.goal === "flag" ? { gearsOptional: true } : {}),
+    ...(r.python ? { py2: true, py2Tags: ["var", "logic"] as CodeLevel["py2Tags"] } : {}),
     hints: [
       "Walk around the map with your builder first and count the steps.",
       "Which way is Nano facing? Turn before you move.",
@@ -113,4 +123,286 @@ export function customCodeLevel(
     island: 0,
     idx: 0,
   };
+}
+
+// ---------------------------------------------------------------- level rules
+// A maker sets the rules of their level before testing it: the goal, which blocks players may use,
+// an optional backpack (a hard block limit), the look, and (for older makers) Python instead of
+// blocks. Rules are stored on the level; levels saved before rules existed have none and play as
+// they always did (every gear, then the flag; the player's own blocks; meadow by day).
+
+export type Goal = "flag" | "gears";
+
+export interface LevelRules {
+  goal: Goal;
+  /** blocks players may use (Move forward is always in); the maker's program must use only these */
+  blocks: Pal[];
+  /** the most blocks (or Python lines) a winning program may have; null = no backpack */
+  backpack: number | null;
+  theme: Theme;
+  night: boolean;
+  /** players write Python (the World 2 panel) instead of blocks */
+  python?: boolean;
+}
+
+/** What a level plays by. blocks is null on old levels: players use the blocks they know. */
+export interface EffectiveRules {
+  goal: Goal;
+  blocks: Pal[] | null;
+  backpack: number | null;
+  theme: Theme;
+  night: boolean;
+  python: boolean;
+}
+
+export const GOALS: Array<{ id: Goal; icon: string; label: string; short: string }> = [
+  { id: "flag", icon: "🚩", label: "Reach the flag", short: "Get Nano to the flag" },
+  { id: "gears", icon: "⚙️", label: "Collect every gear, then the flag", short: "Collect every gear, then reach the flag" },
+];
+
+export const THEMES: Array<{ id: Theme; icon: string; label: string }> = [
+  { id: "meadow", icon: "🌼", label: "Meadow" },
+  { id: "forest", icon: "🌲", label: "Forest" },
+  { id: "farm", icon: "🚜", label: "Farm" },
+  { id: "mine", icon: "⛏️", label: "Mine" },
+  { id: "harbor", icon: "⚓", label: "Harbor" },
+  { id: "city", icon: "🏙️", label: "City" },
+  { id: "hall", icon: "🏛️", label: "Hall" },
+  { id: "maze", icon: "🧩", label: "Maze" },
+];
+
+export const MIN_BACKPACK = 1;
+export const MAX_BACKPACK = 40;
+
+/** How a child reads each block in a rule message. */
+export const PAL_NAME: Record<Pal, string> = {
+  ...(CMD_LABEL as Record<Cmd, string>),
+  rep: "Repeat",
+  until: "Repeat until flag",
+  while: "Repeat while",
+  if: "If",
+  ifelse: "If / else",
+  fn: "My Move and your own blocks",
+  count: "the counter",
+};
+
+export function rulesOf(level: { rules?: LevelRules }): EffectiveRules {
+  const r = level.rules;
+  if (!r) return { goal: "gears", blocks: null, backpack: null, theme: "meadow", night: false, python: false };
+  return { goal: r.goal, blocks: r.blocks, backpack: r.backpack, theme: r.theme, night: r.night, python: !!r.python };
+}
+
+/** A maker's starting rules: every block they know, the goal that fits the map, no backpack. */
+export function defaultRules(palette: Pal[], hasGears: boolean): LevelRules {
+  return { goal: hasGears ? "gears" : "flag", blocks: [...palette], backpack: null, theme: "meadow", night: false };
+}
+
+/** Keep the blocks in the palette's usual order, always with Move forward. */
+export function sortBlocks(blocks: Pal[]): Pal[] {
+  const set = new Set<Pal>(["F", ...blocks]);
+  return ORDER.filter((p) => set.has(p));
+}
+
+/** Rules read from a save: anything unknown is dropped, so a damaged save can't break a level. */
+export function cleanRules(raw: unknown): LevelRules | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const r = raw as Record<string, unknown>;
+  const blocks = Array.isArray(r.blocks) ? sortBlocks(r.blocks.filter((p): p is Pal => ORDER.includes(p as Pal))) : [...BASIC];
+  const bp = typeof r.backpack === "number" && Number.isInteger(r.backpack) ? Math.min(MAX_BACKPACK, Math.max(MIN_BACKPACK, r.backpack)) : null;
+  const out: LevelRules = {
+    goal: r.goal === "flag" ? "flag" : "gears",
+    blocks,
+    backpack: bp,
+    theme: THEMES.some((t) => t.id === r.theme) ? (r.theme as Theme) : "meadow",
+    night: r.night === true,
+  };
+  if (r.python === true) out.python = true;
+  return out;
+}
+
+/** Before testing: do the rules fit the map? A message for the maker, or null. */
+export function checkRuleSetup(rules: LevelRules, g: Grid): string | null {
+  const gears = g.flat().filter((c) => c.o === "G").length;
+  if (rules.goal === "gears" && gears === 0) return "Your goal is to collect gears, but the map has none. Add a gear ⚙️, or pick Reach the flag.";
+  if (!rules.python && !rules.blocks.includes("F")) return "Players need Move forward.";
+  if (rules.backpack !== null && (rules.backpack < MIN_BACKPACK || rules.backpack > MAX_BACKPACK))
+    return `The backpack can hold ${MIN_BACKPACK} to ${MAX_BACKPACK} ${rules.python ? "lines" : "blocks"}.`;
+  return null;
+}
+
+/**
+ * Do a block program's blocks follow the level's rules? Checked before Nano runs, for the maker and
+ * the players alike. A message for the child, or null when the program may run.
+ */
+export function checkRules(level: { rules?: LevelRules }, prog: Program): string | null {
+  const r = rulesOf(level);
+  if (r.python) return "This level is played with Python.";
+  if (r.blocks) {
+    const allowed = r.blocks;
+    const ok = (x: Pal) => allowed.includes(x) || (x === "if" && allowed.includes("ifelse")) || (x === "until" && allowed.includes("while"));
+    const extra = [...needsOf(prog).pal].filter((p) => !ok(p));
+    if (extra.length) return `This level's rules don't allow ${extra.map((p) => PAL_NAME[p]).join(" or ")}. Use only the blocks on offer.`;
+  }
+  return checkBackpack(level, countBlocks(prog));
+}
+
+/** The backpack rule on its own: size is blocks, or lines of Python. */
+export function checkBackpack(level: { rules?: LevelRules }, size: number): string | null {
+  const r = rulesOf(level);
+  const unit = r.python ? "line" : "block";
+  if (r.backpack !== null && size > r.backpack)
+    return `Nano's backpack only holds ${r.backpack} ${unit}${r.backpack === 1 ? "" : "s"}, and this program has ${size}. Can you make it shorter?`;
+  return null;
+}
+
+/** Does a block program win a made level (its rules, then the map with the level's goal)? */
+export function customWins(level: MapSpec & { rules?: LevelRules }, prog: Program): boolean {
+  return checkRules(level, prog) === null && runProgram(parseCustom(level), prog).win;
+}
+
+/** Has this child finished a World 2+ Python level (so they may make Python levels)? */
+export function knowsPython(levels: Record<number, { done?: boolean } | undefined>): boolean {
+  return ALL_LEVELS.some((l) => l.kind === "code" && l.py2 && levels[l.n]?.done);
+}
+
+// ---------------------------------------------------------------- made levels and games
+// A game is 2 to 5 of a child's own levels in an order they choose, with a name made from word
+// lists and a story picked from a list (no free typing anywhere). Family members play it level by
+// level; each player's progress lives in their own save.
+
+/** A level a child built in Creator Mode. The creator's own program proves it can be solved. */
+export interface MadeLevel {
+  id: string;
+  name: string;
+  /** the map without the player's island (withPlayerIsland adds it) */
+  heights: string[];
+  objects: string[];
+  /** blocks (or Python lines) the creator used: the score to match for the second star */
+  par: number;
+  /** the creator's winning program (Python) */
+  solution: string;
+  created: string;
+  /** missing on levels saved before rules existed */
+  rules?: LevelRules;
+}
+
+export interface MadeGame {
+  id: string;
+  name: string;
+  /** index into GAME_STORIES */
+  story: number;
+  /** made level ids, in play order */
+  levels: string[];
+  created: string;
+}
+
+/** One player's progress in one game (key "ownerProfileId/gameId" in the player's save). */
+export interface GamePlay {
+  /** level ids this player has finished in this game */
+  cleared: string[];
+  /** the trophy is won */
+  done: boolean;
+}
+
+export const MAX_GAMES = 6;
+export const GAME_MIN = 2;
+export const GAME_MAX = 5;
+
+export const GAME_ICON = ["🎮", "🏆", "🗺️", "🚀", "🐉", "👑", "🌈", "⚡"];
+export const GAME_A = ["The Great", "The Secret", "The Lost", "The Magic", "The Brave", "The Wild", "The Golden", "The Hidden"];
+export const GAME_B = ["Robot", "Gear", "Island", "Dragon", "Rocket", "Treasure", "Castle", "Forest"];
+export const GAME_C = ["Quest", "Adventure", "Journey", "Race", "Mystery", "Challenge", "Rescue", "Trip"];
+
+export const GAME_STORIES: Array<{ icon: string; title: string; text: string }> = [
+  { icon: "⚙️", title: "The Lost Gears", text: "A storm blew Nano's gears all over the islands. Help Nano find the way home, one island at a time!" },
+  { icon: "🎂", title: "Party Time", text: "It's Nano's birthday party! Guide Nano across every island to reach the party flag in time for cake." },
+  { icon: "🐉", title: "The Friendly Dragon", text: "A friendly dragon wants to show Nano its favourite places. Can you follow the trail over every island?" },
+  { icon: "🚀", title: "Space Robot", text: "Nano landed on strange new islands far from home. Explore each one and plant the flag!" },
+  { icon: "🏴‍☠️", title: "Treasure Map", text: "Nano found an old treasure map. Each island is one piece of the map. Find them all!" },
+  { icon: "🌋", title: "Volcano Valley", text: "The ground is wobbly and the paths are tricky. Plan carefully and Nano will make it across." },
+  { icon: "🏰", title: "The Castle Gate", text: "The castle gate only opens for a robot who crosses every island. Are you that clever coder?" },
+  { icon: "🌈", title: "Rainbow Bridge", text: "Each island you finish adds a colour to the rainbow bridge. Finish them all to light it up!" },
+];
+
+export function gameName(p: { icon: number; a: number; b: number; c: number }): string {
+  return `${GAME_ICON[p.icon] ?? GAME_ICON[0]} ${GAME_A[p.a] ?? GAME_A[0]} ${GAME_B[p.b] ?? GAME_B[0]} ${GAME_C[p.c] ?? GAME_C[0]}`;
+}
+
+const isStrList = (x: unknown): x is string[] => Array.isArray(x) && x.every((v) => typeof v === "string");
+
+/** Made levels read from a save: broken entries are dropped, rules are cleaned, old levels keep no rules. */
+export function cleanMade(raw: unknown): MadeLevel[] {
+  if (!Array.isArray(raw)) return [];
+  const out: MadeLevel[] = [];
+  for (const x of raw) {
+    if (!x || typeof x !== "object") continue;
+    const l = x as Record<string, unknown>;
+    if (typeof l.id !== "string" || typeof l.name !== "string" || !isStrList(l.heights) || !isStrList(l.objects) || typeof l.par !== "number") continue;
+    if (!l.heights.length || l.heights.length !== l.objects.length || out.some((o) => o.id === l.id)) continue;
+    const lv: MadeLevel = {
+      id: l.id,
+      name: l.name,
+      heights: l.heights,
+      objects: l.objects,
+      par: l.par,
+      solution: typeof l.solution === "string" ? l.solution : "",
+      created: typeof l.created === "string" ? l.created : "",
+    };
+    const rules = cleanRules(l.rules);
+    if (rules) lv.rules = rules;
+    out.push(lv);
+  }
+  return out;
+}
+
+/** Games read from a save: only levels that still exist (once each); a game with fewer than 2 is dropped. */
+export function cleanGames(raw: unknown, made: MadeLevel[]): MadeGame[] {
+  if (!Array.isArray(raw)) return [];
+  const ids = new Set(made.map((l) => l.id));
+  const out: MadeGame[] = [];
+  for (const x of raw) {
+    if (!x || typeof x !== "object") continue;
+    const g = x as Record<string, unknown>;
+    if (typeof g.id !== "string" || typeof g.name !== "string" || !isStrList(g.levels) || out.some((o) => o.id === g.id)) continue;
+    const levels = [...new Set(g.levels.filter((id) => ids.has(id)))].slice(0, GAME_MAX);
+    if (levels.length < GAME_MIN) continue;
+    const story = typeof g.story === "number" && Number.isInteger(g.story) && g.story >= 0 && g.story < GAME_STORIES.length ? g.story : 0;
+    out.push({ id: g.id, name: g.name.slice(0, 80), story, levels, created: typeof g.created === "string" ? g.created : "" });
+    if (out.length >= MAX_GAMES) break;
+  }
+  return out;
+}
+
+/** Can this game be saved? A message for the maker, or null. */
+export function checkGame(g: { levels: string[]; story: number }, made: MadeLevel[], games: MadeGame[]): string | null {
+  if (games.length >= MAX_GAMES) return `You already have ${MAX_GAMES} games. Delete one to make room.`;
+  if (g.levels.length < GAME_MIN) return `Pick at least ${GAME_MIN} of your levels.`;
+  if (g.levels.length > GAME_MAX) return `A game can have up to ${GAME_MAX} levels.`;
+  if (new Set(g.levels).size !== g.levels.length) return "Each level can be in a game only once.";
+  if (g.levels.some((id) => !made.some((l) => l.id === id))) return "One of those levels is gone. Pick again.";
+  if (!(g.story >= 0 && g.story < GAME_STORIES.length)) return "Pick a story for your game.";
+  return null;
+}
+
+/** The games after a level is deleted: the level leaves every game; a game left with fewer than 2 levels is removed. */
+export function gamesWithout(games: MadeGame[], levelId: string): MadeGame[] {
+  return games.map((g) => ({ ...g, levels: g.levels.filter((id) => id !== levelId) })).filter((g) => g.levels.length >= GAME_MIN);
+}
+
+/** Games that would be removed if this level were deleted (to warn the maker first). */
+export function gamesLostWith(games: MadeGame[], levelId: string): MadeGame[] {
+  return games.filter((g) => g.levels.includes(levelId) && g.levels.length - 1 < GAME_MIN);
+}
+
+/** The next level this player should play in the game, or null when every level is finished. */
+export function nextGameLevel(game: MadeGame, play: GamePlay | undefined): string | null {
+  return game.levels.find((id) => !play?.cleared.includes(id)) ?? null;
+}
+
+/** A player finished one level of a game: their progress after it, and whether the trophy was just won. */
+export function advanceGame(game: MadeGame, play: GamePlay | undefined, levelId: string): { play: GamePlay; trophy: boolean } {
+  const cleared = play?.cleared.includes(levelId) || !game.levels.includes(levelId) ? [...(play?.cleared ?? [])] : [...(play?.cleared ?? []), levelId];
+  const all = game.levels.every((id) => cleared.includes(id));
+  const trophy = all && !play?.done;
+  return { play: { cleared, done: !!play?.done || all }, trophy };
 }

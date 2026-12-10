@@ -12,7 +12,7 @@ import { type Path, computePath, defaultStartGrade, gradeIdx, isGradeId, levelOp
 import { ARENAS } from "./arena";
 import { CHIPS, type Chip } from "./chips";
 import { SKILLS, skillPct } from "./skills";
-import { MAX_MADE } from "./custom";
+import { MAX_GAMES, MAX_MADE, type GamePlay, type MadeGame, type MadeLevel, advanceGame, checkGame, cleanGames, cleanMade, gamesWithout } from "./custom";
 import { BLOCK_COLORS, MAX_MY_BLOCKS, type MyBlock, blockLabel, checkBlockName, renameInCode } from "./myblocks";
 import { EXPERT, type PracticeOutcome, type PracticeRecord, type Topic, type TopicId, adaptTier, blankPractice } from "./practice";
 import { getMode, storageKey } from "@/lib/mode";
@@ -55,19 +55,9 @@ export interface DayLog {
   made: number;
 }
 
-/** A level a child built in Creator Mode. The creator's own program proves it can be solved. */
-export interface CustomLevel {
-  id: string;
-  name: string;
-  /** the map without the player's island (pad() adds it) */
-  heights: string[];
-  objects: string[];
-  /** blocks the creator used: the score to match for the second star */
-  par: number;
-  /** the creator's winning program (Python) */
-  solution: string;
-  created: string;
-}
+/** A level a child built in Creator Mode (see custom.ts). The creator's own program proves it can be solved. */
+export type CustomLevel = MadeLevel;
+export type { GamePlay, MadeGame };
 
 /** A family level this child has played. Key: "ownerProfileId/levelId". */
 export interface PlayedRecord {
@@ -93,6 +83,10 @@ export interface BotopiaSave {
   log: Record<string, DayLog>;
   made: CustomLevel[];
   played: Record<string, PlayedRecord>;
+  /** games the child made from their own levels (missing in saves from before games) */
+  games?: MadeGame[];
+  /** this child's progress in family games. Key: "ownerProfileId/gameId" */
+  gamePlays?: Record<string, GamePlay>;
   /** Team Island levels by id (missing in saves from before Team Island) */
   team?: Record<number, PlayedRecord>;
   /** Avatar Studio outfit slots: whole looks saved by the child (null = empty slot) */
@@ -203,6 +197,16 @@ function parseSave(raw: string | null, profileId: string): BotopiaSave {
     for (const [id, rec] of Object.entries(s.practice.topics ?? {})) topics[id as TopicId] = { ...blankPractice(), ...rec };
     const t = s.practice.today;
     s.practice = { topics, today: t?.date === today() ? { date: t.date, rewarded: t.rewarded ?? 0 } : { date: today(), rewarded: 0 } };
+  }
+  // made levels and games: broken entries are dropped, old levels keep playing without rules, and a
+  // game only keeps levels that still exist
+  s.made = cleanMade(s.made);
+  if (s.games !== undefined) s.games = cleanGames(s.games, s.made);
+  if (s.gamePlays !== undefined) {
+    const plays: Record<string, GamePlay> = {};
+    for (const [k, v] of Object.entries(s.gamePlays && typeof s.gamePlays === "object" ? s.gamePlays : {}))
+      if (v && Array.isArray(v.cleared)) plays[k] = { cleared: v.cleared.filter((x) => typeof x === "string"), done: v.done === true };
+    s.gamePlays = plays;
   }
   // keep two weeks of daily logs
   const oldest = dayKey(13);
@@ -380,6 +384,8 @@ export const BADGES: Array<{ id: string; name: string; how: string; color: strin
   { id: "daily-doer", name: "Daily Doer", how: "Complete a daily quest", color: "#43a047" },
   { id: "level-maker", name: "Level Maker", how: "Build your own level in Creator Mode", color: "#ff7a45" },
   { id: "family-player", name: "Family Player", how: "Finish a level made by someone in your family", color: "#00a6a6" },
+  { id: "game-maker", name: "Game Maker", how: "Make your own game from your levels", color: "#ff5d8f" },
+  { id: "game-winner", name: "Game Winner", how: "Win a game made by someone in your family", color: "#f5b80f" },
   { id: "team-player", name: "Team Player", how: "Finish a Team Island level", color: "#2f6fe0" },
   { id: "dream-team", name: "Dream Team", how: "Finish all 8 Team Island levels", color: "#e5383b" },
   { id: "family-challenger", name: "Family Challenger", how: "Beat a family member's energy in an Arena", color: "#c2185b" },
@@ -819,8 +825,47 @@ export function publishLevel(s: BotopiaSave, lv: Omit<CustomLevel, "id" | "creat
   return out;
 }
 
+/** Delete a made level. It also leaves every game; a game left with fewer than 2 levels is removed. */
 export function deleteLevel(s: BotopiaSave, id: string) {
   s.made = (s.made ?? []).filter((l) => l.id !== id);
+  if (s.games) s.games = gamesWithout(s.games, id);
+}
+
+/** Save a game made from the child's own levels. Null (nothing saved) when it breaks a rule or there is no room. */
+export function publishGame(s: BotopiaSave, g: Omit<MadeGame, "id" | "created">): Reward[] | null {
+  s.games ??= [];
+  if (s.games.length >= MAX_GAMES || checkGame(g, s.made ?? [], s.games)) return null;
+  const out: Reward[] = [];
+  s.games.push({ ...g, levels: [...g.levels], id: `G${Date.now().toString(36)}`, created: today() });
+  out.push({ kind: "star", text: `"${g.name}" is ready to play!` });
+  // only the first game pays XP: making games is for fun, not for farming points
+  if (!s.badges.includes("game-maker")) addXp(s, 60, out);
+  giveBadge(s, "game-maker", out);
+  return out;
+}
+
+export function deleteGame(s: BotopiaSave, id: string) {
+  s.games = (s.games ?? []).filter((g) => g.id !== id);
+}
+
+/**
+ * Record a finished level of a family game in this child's own save. Finishing every level wins
+ * the game's trophy (once). Your own games are for testing: they give no rewards and keep no record.
+ */
+export function completeGameLevel(s: BotopiaSave, owner: string, game: MadeGame, levelId: string): Reward[] {
+  const out: Reward[] = [];
+  if (owner === activeProfile()) return out;
+  s.gamePlays ??= {};
+  const k = `${owner}/${game.id}`;
+  const r = advanceGame(game, s.gamePlays[k], levelId);
+  s.gamePlays[k] = r.play;
+  if (r.trophy) {
+    out.push({ kind: "star", text: `🏆 Trophy: ${game.name}` });
+    addXp(s, 50, out);
+    addBits(s, 20, out);
+    giveBadge(s, "game-winner", out);
+  }
+  return out;
 }
 
 /**

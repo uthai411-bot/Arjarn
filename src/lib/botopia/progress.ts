@@ -52,10 +52,12 @@ export const gradeIdx = (g: GradeId): number => GRADE_IDS.indexOf(g);
 export const isGradeId = (x: unknown): x is GradeId => typeof x === "string" && (GRADE_IDS as string[]).includes(x);
 
 /** Default start grade: G4 for a child who already played (the old game started at G4), else by age. */
-export function defaultStartGrade(hasProgress: boolean, age?: number | null): GradeId {
-  if (hasProgress || typeof age !== "number" || !Number.isFinite(age)) return "G4";
-  if (age >= 18) return "Y1";
-  return GRADE_IDS[Math.max(0, Math.min(11, Math.floor(age) - 6))];
+export function defaultStartGrade(_hasProgress: boolean, age?: number | null): GradeId {
+  // Botopia is where coding starts, so nobody is dropped mid-way: ages 6-8 begin in Little Bots at their
+  // own grade (G1-G3), everyone else at Big Bots 1 (G4 re-teaches the Little Bots ideas). A parent can
+  // move the start grade on the parent page.
+  if (typeof age !== "number" || !Number.isFinite(age) || age >= 9) return "G4";
+  return GRADE_IDS[Math.max(0, Math.floor(age) - 6)];
 }
 
 const lvDone = (levels: DoneRecs, id: number, idx: number) => !!levels[(id - 1) * 5 + idx]?.done;
@@ -74,14 +76,17 @@ export function computePath(levels: DoneRecs, plan: Plan, ready: (id: number) =>
     const ok = ready(id);
     const done = ok && lvDone(levels, id, 5);
     const main = id === entry || (prev !== null && lvDone(levels, prev, 5));
+    // islands behind the child's furthest progress open too (so a new island never blocks the way), but
+    // only islands below the start grade are optional Side Trails
     const sideWay = playPos(id) < furthest || g < startIdx;
     const open = ok && (!!plan.demo || started(levels, id) || (g <= limitIdx && (main || sideWay)));
-    const side = open && !done && sideWay;
+    const side = open && !done && g < startIdx;
     const kind: IslandStateKind = !ok ? "soon" : done ? "done" : !open ? "locked" : side ? "side" : "open";
     islands[id] = { id, ready: ok, open, side, done, kind };
     if (ok) prev = id;
   }
-  // "You are here": the first unfinished open island on the main path, else the first unfinished Side Trail
+  // "You are here": the first unfinished open island from the start grade on (an island added behind the
+  // child's progress is picked up in order), else the first unfinished Side Trail
   const unfinished = (id: number) => islands[id].open && [1, 2, 3, 4, 5].some((j) => !lvDone(levels, id, j));
   const current = PLAY_ORDER.find((id) => unfinished(id) && !islands[id].side) ?? PLAY_ORDER.find(unfinished) ?? null;
   const next = current === null ? null : (ISLANDS[current - 1].levels.find((l) => !levels[l.n]?.done) ?? null);

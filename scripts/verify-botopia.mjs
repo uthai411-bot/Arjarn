@@ -856,13 +856,17 @@ if (!only) {
   const all = () => true;
   const withG1 = (id) => id <= 20 || g("G1").includes(id);
   const first = (id) => (id - 1) * 5 + 1;
+  let p;
   // ages
-  const ages = [[3, "G1"], [6, "G1"], [7, "G2"], [9, "G4"], [12, "G7"], [17, "G12"], [18, "Y1"], [30, "Y1"]];
+  const ages = [[3, "G1"], [6, "G1"], [7, "G2"], [8, "G3"], [9, "G4"], [12, "G4"], [17, "G4"], [30, "G4"]];
   for (const [age, want] of ages) expect(defaultStartGrade(false, age) === want, `age ${age} should start at ${want}, got ${defaultStartGrade(false, age)}`);
   expect(defaultStartGrade(false, null) === "G4", "no age should start at G4");
-  expect(defaultStartGrade(true, 6) === "G4", "a child who already played starts at G4");
+  expect(defaultStartGrade(true, 6) === "G1", "a 6-year-old who already played still starts in Little Bots");
+  // a 6-year-old who played Sprout Isle before Grade 1 existed: Continue leads into Grade 1, not Grade 4
+  p = computePath(done([1, 5]), { startGrade: "G1" }, all);
+  expect(p.current === g("G1")[0] && !p.islands[g("G1")[0]].side, "played-before G1 child: Continue goes to the first G1 island");
   // a fresh 6-year-old (G1)
-  let p = computePath({}, { startGrade: "G1" }, withG1);
+  p = computePath({}, { startGrade: "G1" }, withG1);
   const [m1, m2] = g("G1");
   expect(p.islands[m1].open && !p.islands[m1].side, "fresh G1 child: the first G1 island is open on the main path");
   expect(!p.islands[m2].open && !p.islands[1].open, "fresh G1 child: the second G1 island and Sprout Isle are locked");
@@ -874,7 +878,7 @@ if (!only) {
   expect(p.islands[1].open && PLAY_ORDER.filter((id) => p.islands[id].open).length === 1, "fresh G1 child with no G1 islands ready: only Sprout Isle opens");
   // an old save (levels 1-5 done): starts at G4, G1-G3 become Side Trails, island 2 is the main path
   const old = done([1, 5]);
-  p = computePath(old, { startGrade: defaultStartGrade(true, 7) }, all);
+  p = computePath(old, { startGrade: defaultStartGrade(true, 10) }, all);
   for (const id of [...g("G1"), ...g("G2"), ...g("G3")]) expect(p.islands[id].open && p.islands[id].side, `old save: island ${id} (G1-G3) is an open side trail`);
   expect(p.islands[2].open && !p.islands[2].side, "old save: Loop Mines is open on the main path");
   expect(!p.islands[g("G4")[2]].open, "old save: the island after Loop Mines is still locked");
@@ -884,8 +888,8 @@ if (!only) {
   // islands before the furthest progress are side trails (a new island added behind the child)
   p = computePath(done([1, 10], [11, 12]), { startGrade: "G4" }, all);
   const [, , nook, dell] = g("G4");
-  expect(p.islands[nook].side && p.islands[dell].side && p.islands[3].open && !p.islands[3].side, "islands behind the furthest progress are side trails");
-  expect(p.current === 3 && p.next?.n === 13, "side trails never pull Continue back: it plays Sensor Forest level 3");
+  expect(p.islands[nook].open && p.islands[dell].open && !p.islands[nook].side && p.islands[3].open, "islands behind the furthest progress open (and are not optional)");
+  expect(p.current === nook, "Continue picks up a new island behind the child's progress, in order");
   // the grade limit stops new islands, never started ones
   p = computePath(done([1, 15]), { startGrade: "G4", maxGrade: "G4" });
   expect(!p.islands[4].open, "grade limit G4: Data Farm (G5) stays closed");

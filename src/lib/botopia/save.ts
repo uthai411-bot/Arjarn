@@ -6,7 +6,7 @@
 //   - the daily quest is a bonus only: missing a day costs nothing (no streak loss, no FOMO timers)
 //   - there is always a clear next goal on screen
 
-import { ALL_LEVELS, ISLANDS, islandOf } from "./world";
+import { ALL_LEVELS, ISLANDS, LOST_LEVELS, WORLD1_COUNT, islandOf } from "./world";
 import { ARENAS } from "./arena";
 import { CHIPS, type Chip } from "./chips";
 import { type SkillId, SKILLS, skillPct } from "./skills";
@@ -215,6 +215,9 @@ export const RANKS = [
   { xp: 2750, title: "Systems Architect" },
   { xp: 3400, title: "Chief Inventor" },
   { xp: 4200, title: "Master Inventor" },
+  { xp: 5200, title: "Python Pilot" },
+  { xp: 6400, title: "Neural Navigator" },
+  { xp: 7800, title: "AI Architect" },
 ];
 
 export function rankOf(xp: number) {
@@ -245,7 +248,8 @@ export const BADGES: Array<{ id: string; name: string; how: string; color: strin
   { id: "arena-rookie", name: "Arena Rookie", how: "Win your first Arena", color: "#ff5d8f" },
   { id: "arena-champ", name: "Arena Champion", how: "Win all 8 Arenas", color: "#e08a00" },
   { id: "rival-buster", name: "Rival Buster", how: "Beat a rival's energy in 3 Arenas", color: "#8e44ec" },
-  { id: "botopia-master", name: "Botopia Master", how: "Finish all 40 levels", color: "#7c4dff" },
+  { id: "botopia-master", name: "Botopia Master", how: "Finish all 40 levels of World 1", color: "#7c4dff" },
+  { id: "botopia-legend", name: "Botopia Legend", how: "Finish every level of World 2 (Python islands)", color: "#c13fe0" },
   { id: "sky-runner", name: "Sky Runner", how: "Finish the Sky Run", color: "#7c4dff" },
   { id: "speedster", name: "Speedster", how: "Finish the Sky Run in under 40 seconds", color: "#ff5ca8" },
   { id: "stylish", name: "Stylish", how: "Buy something in the Workshop", color: "#ff8a1f" },
@@ -440,13 +444,14 @@ function progressChecks(s: BotopiaSave, out: Reward[]) {
   for (const isl of ISLANDS) {
     if (isl.levels.length !== 5) continue;
     if (islandStars(s, isl.id) === 15) giveBadge(s, "perfect-isle", out);
-    if (isl.levels.every((l) => s.levels[l.n]?.lostGear)) giveBadge(s, "explorer", out);
+    if (isl.world === 1 && isl.levels.every((l) => s.levels[l.n]?.lostGear)) giveBadge(s, "explorer", out);
   }
   if (ALL_LEVELS.filter((l) => l.kind === "code" && s.levels[l.n]?.parStar).length >= 3) giveBadge(s, "gold-coder", out);
   if (ALL_LEVELS.filter((l) => s.levels[l.n]?.quizStar).length >= 5) giveBadge(s, "nano-friend", out);
   if (totalStars(s) >= 60) giveBadge(s, "star-collector", out);
   if (ALL_LEVELS.filter((l) => s.levels[l.n]?.lostGear).length >= 20) giveBadge(s, "gear-hunter", out);
-  if (ALL_LEVELS.length === 40 && ALL_LEVELS.every((l) => s.levels[l.n]?.done)) giveBadge(s, "botopia-master", out);
+  if (ALL_LEVELS.filter((l) => l.n <= WORLD1_COUNT).every((l) => s.levels[l.n]?.done)) giveBadge(s, "botopia-master", out);
+  if (ALL_LEVELS.length > WORLD1_COUNT && ALL_LEVELS.every((l) => s.levels[l.n]?.done)) giveBadge(s, "botopia-legend", out);
 }
 
 const LEVEL_BADGE: Record<number, string> = {
@@ -612,11 +617,10 @@ export function nextGoal(s: BotopiaSave): string {
   const total = totalStars(s);
   const arena = ARENAS.find((a) => arenaOpen(s, a.id) && !s.arena?.[a.id]?.done);
   if (arena) return `Next: win the Arena "${arena.name}" on ${ISLANDS[arena.id - 1].name}`;
-  if (ALL_LEVELS.length < 40) return "More islands are on the way!";
   const missing = ISLANDS.find((i) => islandStars(s, i.id) < 15);
   if (missing) return `Next: earn all 15 stars on ${missing.name} (${islandStars(s, missing.id)}/15)`;
-  const lost = ALL_LEVELS.filter((l) => s.levels[l.n]?.lostGear).length;
-  if (lost < ALL_LEVELS.length) return `Next: find the hidden Lost Gears (${lost}/${ALL_LEVELS.length})`;
+  const lost = LOST_LEVELS.filter((l) => s.levels[l.n]?.lostGear).length;
+  if (lost < LOST_LEVELS.length) return `Next: find the hidden Lost Gears (${lost}/${LOST_LEVELS.length})`;
   if (!s.skyGear) return "Next: climb the Sky Run";
   return `You are a Botopia Master! ${total}/${MAX_STARS} stars. Try to beat your Sky Run time!`;
 }

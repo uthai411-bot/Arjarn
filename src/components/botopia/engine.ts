@@ -782,11 +782,17 @@ export class BotopiaEngine {
           this.vox.set(x, 0, z, d < 3 ? "gold" : Math.floor(d / 3) % 2 ? "tile2" : "tile");
         } else this.vox.set(x, -1, z, "sand");
       }
-    const names = ["Sprout Isle", "Loop Mines", "Sensor Forest", "Data Farm", "Nano's Training Hall", "Reward Maze", "Chatty Harbor", "Smart City"];
-    const colors = ["#43e97b", "#9aa7b6", "#2f9e4a", "#f5c02a", "#3fd3e6", "#ff8a1f", "#4fc3f7", "#b36bff"];
-    for (let i = 0; i < 8; i++) {
-      const x = 3 + i * 4,
-        z = 5 + Math.round(((i - 3.5) / 3.5) ** 2 * 5);
+    const names = ["Sprout Isle", "Loop Mines", "Sensor Forest", "Data Farm", "Nano's Training Hall", "Reward Maze", "Chatty Harbor", "Smart City", "Variable Valley", "Logic Lighthouse", "List Canyon", "Neural Peak"];
+    const colors = ["#43e97b", "#9aa7b6", "#2f9e4a", "#f5c02a", "#3fd3e6", "#ff8a1f", "#4fc3f7", "#b36bff", "#12a689", "#3d5afe", "#c5662b", "#c13fe0"];
+    const w2 = makeLabel("World 2 · Python", "#1d3557");
+    w2.scale.set(4.4, 1.1, 1);
+    w2.position.set(17, 8.2, 13.5);
+    this.dyn.add(w2);
+    for (let i = 0; i < names.length; i++) {
+      // World 1 portals curve along the top; World 2 portals stand in an inner row, two on each side of the statue
+      const top = i < 8;
+      const x = top ? 3 + i * 4 : [6, 10, 24, 28][i - 8],
+        z = top ? 5 + Math.round(((i - 3.5) / 3.5) ** 2 * 5) : 13;
       const open = i < openIslands;
       const mat: BT = open ? "metal" : "stone";
       for (let y = 1; y <= 3; y++) {
@@ -853,7 +859,7 @@ export class BotopiaEngine {
     // trees and flowers around the edge
     for (const [x, z] of [[3, 18], [30, 9], [9, 30], [14, 31], [10, 19], [26, 20]]) this.tree(x, 1, z);
     let seed = 1;
-    for (const [x, z] of [[6, 17], [27, 13], [10, 25], [21, 21], [14, 27], [19, 28], [8, 11]]) this.flowers(x, 1, z, seed++);
+    for (const [x, z] of [[6, 17], [21, 21], [10, 25], [14, 27], [19, 28]]) this.flowers(x, 1, z, seed++);
     // Sky Run: start pad + 10 rising platforms in a ring
     const pads: Array<{ x: number; z: number; top: number }> = [];
     const pad = { x0: 23, z0: 25 };
@@ -979,6 +985,32 @@ export class BotopiaEngine {
     for (const t of lv.trees) this.tree(t.x, lv.h[t.z][t.x], t.z);
     for (const w of lv.walls) this.wallStack(theme, w.x, w.z).forEach((b, i) => this.vox.set(w.x, lv.h[w.z][w.x] + i, w.z, b));
     for (const r of lv.rocks) this.vox.set(r.x, lv.h[r.z][r.x], r.z, "rock");
+    // World 2: number tiles and turn signs float a label over the tile; crystals spin on it
+    for (const c of lv.nums) {
+      const l = makeLabel(String(c.v), "#1d3557");
+      l.scale.set(3.2, 0.8, 1);
+      l.position.set(c.x + 0.5, lv.h[c.z][c.x] + 1.35, c.z + 0.5);
+      this.dyn.add(l);
+      this.vox.set(c.x, lv.h[c.z][c.x] - 1, c.z, "gold");
+    }
+    for (const c of lv.signs) {
+      const l = makeLabel(c.v === "left" ? "◀ left" : "right ▶", "#e8590c");
+      l.scale.set(3.4, 0.85, 1);
+      l.position.set(c.x + 0.5, lv.h[c.z][c.x] + 1.3, c.z + 0.5);
+      this.dyn.add(l);
+      this.vox.set(c.x, lv.h[c.z][c.x] - 1, c.z, "plank");
+    }
+    for (const c of lv.crystals) {
+      const m = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.22),
+        new THREE.MeshLambertMaterial({ color: "#7ff0ff", emissive: "#1cb5d6", emissiveIntensity: 0.6, transparent: true, opacity: 0.9 }),
+      );
+      const g = new THREE.Group();
+      g.add(m);
+      g.position.set(c.x + 0.5, lv.h[c.z][c.x] + 0.55, c.z + 0.5);
+      this.dyn.add(g);
+      this.spin.push(g);
+    }
     lv.flowers.forEach((f, i) => this.flowers(f.x, lv.h[f.z][f.x], f.z, i));
     for (const c of lv.crops) this.crop(c.x, lv.h[c.z][c.x], c.z);
     for (const c of lv.coins) {
@@ -1185,8 +1217,19 @@ export class BotopiaEngine {
           }
         }
         if (st.event === "win") this.celebrate(to);
+        if (main && st.event === "print" && st.text !== undefined) this.speak(to, st.text);
       }
     }
+  }
+
+  /** World 2: what Nano printed pops up over its head for a moment */
+  private speak(at: THREE.Vector3, text: string) {
+    const t = text.length > 22 ? text.slice(0, 21) + "…" : text || " ";
+    const l = makeLabel(t, "#ffffff", "#1d2a36");
+    l.scale.set(4, 1, 1);
+    l.position.set(at.x, at.y + 2.1, at.z);
+    this.dyn.add(l);
+    window.setTimeout(() => this.dyn.remove(l), 1600);
   }
 
   celebrate(at?: THREE.Vector3) {

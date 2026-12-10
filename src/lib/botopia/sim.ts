@@ -12,7 +12,7 @@ export interface BotState {
   gears: number; // bitmask of collected gears
 }
 
-export type StepEvent = "move" | "drop" | "jump" | "turn" | "gear" | "bump" | "fall" | "dig" | "win";
+export type StepEvent = "move" | "drop" | "jump" | "turn" | "gear" | "bump" | "fall" | "dig" | "win" | "print";
 
 export interface SimStep {
   /** block path that produced this step (see program.ts) */
@@ -22,9 +22,11 @@ export interface SimStep {
   gear?: number;
   /** cell key of a rock Nano just dug away */
   rock?: string;
+  /** World 2: the line Nano printed */
+  text?: string;
 }
 
-export type FailReason = "fall" | "tree" | "wall" | "rock" | "high" | "dark" | "noflag" | "gears" | "empty" | "loop";
+export type FailReason = "fall" | "tree" | "wall" | "rock" | "high" | "dark" | "noflag" | "gears" | "empty" | "loop" | "output" | "error";
 
 export interface SimResult {
   win: boolean;
@@ -32,6 +34,8 @@ export interface SimResult {
   failPath?: string;
   steps: SimStep[];
   message: string;
+  /** World 2: every line the program printed */
+  output?: string[];
 }
 
 export interface WorldChanges {
@@ -76,13 +80,15 @@ const MESSAGES: Record<FailReason, string> = {
   gears: "Nano reached the flag, but it still needs every gear. Collect them first!",
   empty: "The program is empty. Add some blocks first!",
   loop: "Nano's loop never ended! Something inside the loop has to change so it can stop.",
+  output: "Nano finished on the flag, but printed the wrong answer.",
+  error: "Python stopped with an error.",
 };
 
 export function failMessage(r: FailReason): string {
   return MESSAGES[r];
 }
 
-class Halt {
+export class Halt {
   win: boolean;
   reason?: FailReason;
   path?: string;
@@ -94,7 +100,7 @@ class Halt {
 }
 
 /** The world one robot sees while it runs. */
-class Run {
+export class Run {
   s: BotState;
   dug = new Set<string>();
   steps: SimStep[] = [];
@@ -103,11 +109,38 @@ class Run {
   reachedFlagWithoutGears = false;
   lv: ParsedLevel;
   ch: WorldChanges;
-  constructor(lv: ParsedLevel, ch: WorldChanges) {
+  /** World 1 stops the moment Nano reaches the flag; World 2 programs run to the end. */
+  haltOnFlag: boolean;
+  maxSteps: number;
+  maxTicks: number;
+  constructor(lv: ParsedLevel, ch: WorldChanges, opts: { haltOnFlag?: boolean; maxSteps?: number; maxTicks?: number } = {}) {
     this.lv = lv;
     this.ch = ch;
     this.s = startState(lv);
     this.need = allGears(lv);
+    this.haltOnFlag = opts.haltOnFlag ?? true;
+    this.maxSteps = opts.maxSteps ?? 400;
+    this.maxTicks = opts.maxTicks ?? 3000;
+  }
+
+  atFlag() {
+    return this.s.x === this.lv.flag.x && this.s.z === this.lv.flag.z;
+  }
+  /** "left" / "right" on a sign tile, "" elsewhere */
+  signHere(): string {
+    return this.lv.signs.find((c) => c.x === this.s.x && c.z === this.s.z)?.v ?? "";
+  }
+  /** the number on a number tile, 0 elsewhere */
+  numberHere(): number {
+    return this.lv.nums.find((c) => c.x === this.s.x && c.z === this.s.z)?.v ?? 0;
+  }
+  onCrystal(): boolean {
+    return has(this.lv.crystals, this.s.x, this.s.z);
+  }
+  say(text: string, path: string) {
+    this.tick(path);
+    if (this.steps.length >= this.maxSteps) throw new Halt(false, "loop", path);
+    this.steps.push({ path, event: "print", state: this.s, text });
   }
 
   private cell(dir: Dir) {
@@ -145,12 +178,12 @@ class Run {
   }
 
   tick(path: string) {
-    if (++this.ticks > 3000) throw new Halt(false, "loop", path);
+    if (++this.ticks > this.maxTicks) throw new Halt(false, "loop", path);
   }
 
   act(c: Cmd, path: string) {
     this.tick(path);
-    if (this.steps.length >= 400) throw new Halt(false, "loop", path);
+    if (this.steps.length >= this.maxSteps) throw new Halt(false, "loop", path);
     const s = this.s;
     const lv = this.lv;
     const push = (event: StepEvent, state: BotState, extra: Partial<SimStep> = {}) =>
@@ -206,7 +239,7 @@ class Run {
     }
     this.s = next;
     push(event, next, gear !== undefined ? { gear } : {});
-    if (nx === lv.flag.x && nz === lv.flag.z) {
+    if (this.haltOnFlag && nx === lv.flag.x && nz === lv.flag.z) {
       if (next.gears === this.need) {
         push("win", next);
         throw new Halt(true);

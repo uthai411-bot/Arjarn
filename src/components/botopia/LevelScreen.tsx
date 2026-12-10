@@ -6,10 +6,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { BotopiaEngine } from "./engine";
 import CodePanel from "./CodePanel";
 import PyPanel from "./PyPanel";
+import Py2Panel from "./Py2Panel";
 import { ChatLab, RewardLab, SortLab, TrainLab } from "./Labs";
 import { Hud, Modal, Recap, RewardToasts, StarRow, StopHere, TouchControls, nextClass, playedEnough, useBotopiaSave, usePlayClock } from "./ui";
 import { type BotLevel, type CodeLevel, type Dir, type ParsedLevel, parseLevel } from "@/lib/botopia/levels";
 import { type Program, countBlocks } from "@/lib/botopia/program";
+import { type Py2Program, py2Maps, runPy2All } from "@/lib/botopia/py2";
 import { type SimStep, levelMaps, runAll } from "@/lib/botopia/sim";
 import { type Reward, collectLostGear, completeLevel, islandsCleared, levelOpen } from "@/lib/botopia/save";
 import { LEVEL_COUNT, getLevel, islandOf } from "@/lib/botopia/world";
@@ -27,7 +29,7 @@ interface Won {
 function bonusGoal(level: BotLevel): string {
   switch (level.kind) {
     case "code":
-      return `Use ${level.par} blocks or fewer`;
+      return level.py2 ? `Use ${level.par} lines of code or fewer` : `Use ${level.par} blocks or fewer`;
     case "sort":
       return `Use ${level.maxRules} rule${level.maxRules > 1 ? "s" : ""} or fewer`;
     case "train":
@@ -91,6 +93,9 @@ export default function LevelScreen({ n }: { n: number }) {
   const [toast, setToast] = useState("");
   const [fast, setFast] = useState(false);
   const [recap, setRecap] = useState(false);
+  const [output, setOutput] = useState<string[][] | null>(null);
+  const py2 = !!code?.py2;
+  const specs = useMemo(() => (code?.py2 ? py2Maps(code) : []), [code]);
   const inv = mined.length - placed.length;
   const isBuild = parsed.build.length > 0;
   const swarm = !!code?.swarm;
@@ -181,6 +186,7 @@ export default function LevelScreen({ n }: { n: number }) {
 
   const onEdit = () => {
     setFail(null);
+    setOutput(null);
     if (running) return;
     setTestState(maps.map(() => "wait"));
     if (shown.current !== 0) showMap(0);
@@ -255,6 +261,47 @@ export default function LevelScreen({ n }: { n: number }) {
       const blocks = countBlocks(prog);
       winLevel(blocks <= code.par, blocks);
     }
+  };
+
+  /** World 2: run typed Python on every map, one after another, then show what it printed. */
+  const runPy2 = async (prog: Py2Program) => {
+    const e = engRef.current;
+    if (!e || running || !code) return;
+    setFail(null);
+    const results = runPy2All(code, prog);
+    if (results[0].reason === "empty") return setFail({ msg: results[0].message, path: null });
+    const ms = fast ? 240 : 480;
+    setRunning(true);
+    setOutput(null);
+    const states = maps.map(() => "wait" as "wait" | "run" | "ok" | "bad");
+    const printed: string[][] = [];
+    let ok = true;
+    for (let i = 0; i < results.length; i++) {
+      if (i !== shown.current) showMap(i);
+      else e.resetNano();
+      states[i] = "run";
+      setTestState([...states]);
+      const r = results[i];
+      const finished = await e.play([r.reason === "loop" ? r.steps.slice(0, 60) : r.steps], ms, setActive);
+      setActive(null);
+      if (!finished) {
+        setRunning(false);
+        setTestState(maps.map(() => "wait"));
+        return;
+      }
+      printed.push(r.output);
+      setOutput([...printed]);
+      states[i] = r.win ? "ok" : "bad";
+      setTestState([...states]);
+      if (!r.win) {
+        ok = false;
+        setFail({ msg: multi ? `Map ${i + 1}: ${r.message}` : r.message, path: r.failPath ?? null });
+        break;
+      }
+      if (i < results.length - 1) await new Promise((res) => window.setTimeout(res, 700));
+    }
+    setRunning(false);
+    if (ok) winLevel(prog.lines <= code.par, prog.lines);
   };
 
   const stop = () => {
@@ -380,7 +427,8 @@ export default function LevelScreen({ n }: { n: number }) {
         }`}
       >
         {code && !code.python && <CodePanel key={n} level={code} {...panelProps} />}
-        {code?.python && <PyPanel key={n} level={code} {...panelProps} />}
+        {code?.python && !py2 && <PyPanel key={n} level={code} {...panelProps} />}
+        {code && py2 && <Py2Panel key={n} level={code} maps={specs} output={output} {...panelProps} onRun={runPy2} />}
         {level.kind === "sort" && <SortLab key={n} level={level} onWin={winLevel} say={say} />}
         {level.kind === "train" && <TrainLab key={n} level={level} onWin={winLevel} say={say} />}
         {level.kind === "reward" && <RewardLab key={n} level={level} onWin={winLevel} say={say} playPath={playMaze} />}
@@ -389,7 +437,7 @@ export default function LevelScreen({ n }: { n: number }) {
         {fail && (
           <div className="rounded-2xl border-2 border-[#e5383b] bg-[#fff0f0] p-3 text-sm font-bold text-[#8c1d1f]" role="status">
             {fail.msg}
-            {fail.path && <span className="block text-xs text-[#b04345]">The red block is where Nano stopped.</span>}
+            {fail.path && <span className="block text-xs text-[#b04345]">{py2 ? "The red line number is where it went wrong." : "The red block is where Nano stopped."}</span>}
           </div>
         )}
 
@@ -413,7 +461,7 @@ export default function LevelScreen({ n }: { n: number }) {
           </button>
           {rec?.done && rec.bestBlocks !== null && (
             <p className="text-xs font-bold text-[#6b7a88]">
-              Your best: <StarRow n={rec.stars} size={14} /> · {code ? `${rec.bestBlocks} blocks` : `${rec.bestBlocks}%`}
+              Your best: <StarRow n={rec.stars} size={14} /> · {code ? `${rec.bestBlocks} ${py2 ? "lines" : "blocks"}` : `${rec.bestBlocks}%`}
             </p>
           )}
         </div>

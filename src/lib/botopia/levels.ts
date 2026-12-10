@@ -12,6 +12,9 @@
 //             'l' path tile: on levels with lineOnly, Nano may only walk on these
 //             'C' crops (decoration)  'f' flowers (decoration)  '.' nothing
 //             'X' lava tile, 'c' coin (only used to show the Reward Maze lab in 3D)
+//             World 2 (typed Python with variables):
+//             '1'..'9' number tile (number() reads it)   '<' '>' turn sign (sign() is "left" / "right")
+//             'k' crystal Nano can stand on (on_crystal() is True there)
 
 /** Actions: move forward, turn left, turn right, jump forward (up one block), mine the rock ahead. */
 export type Cmd = "F" | "L" | "R" | "J" | "M";
@@ -19,6 +22,8 @@ export type Cmd = "F" | "L" | "R" | "J" | "M";
 export type Cond = "pathAhead" | "pathLeft" | "pathRight" | "rockAhead" | "atFlag";
 /** What a code level lets the child use. */
 export type Pal = Cmd | "rep" | "until" | "while" | "if" | "ifelse" | "fn";
+/** World 2 Python ideas a level uses (snippet buttons and the Skill Map). */
+export type Py2Tag = "var" | "print" | "list" | "logic" | "param";
 /** 0 = north (-z), 1 = east (+x), 2 = south (+z), 3 = west (-x) */
 export type Dir = 0 | 1 | 2 | 3;
 export type Theme = "meadow" | "mine" | "forest" | "farm" | "hall" | "maze" | "harbor" | "city";
@@ -39,6 +44,10 @@ export interface AiCard {
 export interface MapSpec {
   heights: string[];
   objects: string[];
+  /** World 2: the lines the program must print on this map (checked when the program ends). */
+  out?: string[];
+  /** World 2: data this map gives the program, ready-made variables (e.g. route = ["left", "right"]) */
+  vars?: Record<string, number[] | string[] | number>;
 }
 
 interface LevelBase extends MapSpec {
@@ -74,6 +83,13 @@ export interface CodeLevelDef extends LevelBase {
   lineOnly?: boolean;
   /** Typed Python instead of blocks. */
   python?: boolean;
+  /** World 2: full typed Python (variables, print, lists, and / or / elif, parameters). The program
+   *  runs to the end and must FINISH on the flag; par counts lines of code instead of blocks. */
+  py2?: boolean;
+  /** World 2: the new Python ideas this level practises */
+  py2Tags?: Py2Tag[];
+  /** World 2: simpler programs that must NOT win (the verifier checks the lesson is really needed) */
+  mustFail?: string[];
 }
 
 // ---------------------------------------------------------------- labs
@@ -173,7 +189,7 @@ export interface ChatLevelDef extends LevelBase {
 
 export type LevelDef = CodeLevelDef | SortLevelDef | TrainLevelDef | RewardLevelDef | ChatLevelDef;
 type Placed = { n: number; island: number; idx: number };
-/** A level placed in the world: n is the global level number (1..40), idx is 1..5 on its island. */
+/** A level placed in the world: n is the global level number (1..60), idx is 1..5 on its island. */
 export type BotLevel = LevelDef & Placed;
 export type CodeLevel = CodeLevelDef & Placed;
 
@@ -219,6 +235,9 @@ export interface ParsedLevel {
   flowers: Cell[];
   lava: Cell[];
   coins: Cell[];
+  signs: Array<Cell & { v: "left" | "right" }>;
+  nums: Array<Cell & { v: number }>;
+  crystals: Cell[];
   buildHeight: number;
   lineOnly: boolean;
 }
@@ -248,6 +267,9 @@ export function parseLevel(level: MapSpec & { buildHeight?: number; lineOnly?: b
     flowers: [],
     lava: [],
     coins: [],
+    signs: [],
+    nums: [],
+    crystals: [],
     buildHeight: level.buildHeight ?? 1,
     lineOnly: !!level.lineOnly,
   };
@@ -268,6 +290,9 @@ export function parseLevel(level: MapSpec & { buildHeight?: number; lineOnly?: b
       else if (c === "f") out.flowers.push({ x, z });
       else if (c === "X") out.lava.push({ x, z });
       else if (c === "c") out.coins.push({ x, z });
+      else if (c === "<" || c === ">") out.signs.push({ x, z, v: c === "<" ? "left" : "right" });
+      else if (c >= "1" && c <= "9") out.nums.push({ x, z, v: Number(c) });
+      else if (c === "k") out.crystals.push({ x, z });
     }),
   );
   // On a path level, Nano's start, the flag and the gears always count as path.

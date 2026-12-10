@@ -18,6 +18,9 @@ const SKILL_TH: Record<SkillId, string> = {
   debugging: "หาและแก้บั๊ก",
   efficiency: "เขียนโค้ดให้สั้น",
   ai: "สอน AI ด้วยข้อมูล",
+  variables: "ตัวแปรและลิสต์ (Python)",
+  logic: "ตรรกะ and / or / elif",
+  ml: "การเรียนรู้ของเครื่อง (Machine learning)",
 };
 
 function starters(s: BotopiaSave, th: boolean): string[] {

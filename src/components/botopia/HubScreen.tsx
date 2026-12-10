@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { BotopiaEngine } from "./engine";
 import { BreakReminder, Hud, Modal, RewardToasts, StarRow, TouchControls, useBotopiaSave, usePlayClock } from "./ui";
-import { ALL_LEVELS, ISLANDS } from "@/lib/botopia/world";
+import { ISLANDS, LOST_LEVELS } from "@/lib/botopia/world";
 import { ARENAS, rivalEnergy } from "@/lib/botopia/arena";
 import { CHIPS, type Chip } from "@/lib/botopia/chips";
 import { ChipCard } from "./Chips";
@@ -250,7 +250,7 @@ export default function HubScreen() {
                           <span className="flex flex-wrap items-center gap-2 text-xs font-bold text-[#6b7a88]">
                             <StarRow n={rec?.stars ?? 0} size={16} />
                             {rec?.lostGear && <span className="text-[#d4a017]">⚙ Lost Gear</span>}
-                            {rec?.bestBlocks != null && (l.kind === "code" ? <span>Best {rec.bestBlocks} blocks · par {l.par}</span> : <span>Best {rec.bestBlocks}%</span>)}
+                            {rec?.bestBlocks != null && (l.kind === "code" ? <span>Best {rec.bestBlocks} {l.py2 ? "lines" : "blocks"} · par {l.par}</span> : <span>Best {rec.bestBlocks}%</span>)}
                           </span>
                         </span>
                       </button>
@@ -293,7 +293,10 @@ export default function HubScreen() {
                   );
                 })()}
                 <p className="mt-4 text-sm font-bold text-[#6b7a88]">
-                  Stars: finish the level · reach the bonus goal · answer Nano&apos;s AI card. Beat the boss to give Nano a new part: {isl.part}, open the Arena and unlock new Power Chips!
+                  Stars: finish the level · reach the bonus goal · answer Nano&apos;s AI card.{" "}
+                  {isl.world === 1
+                    ? `Beat the boss to give Nano a new part: ${isl.part}, open the Arena and unlock new Power Chips!`
+                    : `World 2: you type real Python with variables, lists and logic. Beat the boss to earn the ${isl.badge.name} badge${isl.id < ISLANDS.length ? " and open the next island" : ""}!`}
                 </p>
               </Modal>
             );
@@ -357,6 +360,7 @@ export default function HubScreen() {
                 <li>Look around: drag the screen. Zoom: mouse wheel</li>
                 <li>Use things: walk up to them and press E or tap the orange button</li>
                 <li>In a level: build Nano&apos;s program with blocks (or Python on Smart City), then press Run</li>
+                <li>World 2 (the portals at the bottom of the plaza): after Smart City, type real Python with variables, lists, logic and even a learning neuron</li>
                 <li>AI labs: teach Nano with data, examples, rewards or keywords, then test it</li>
                 <li>Tap glowing ore to mine it, and tap glowing spots to build</li>
                 <li>Arenas: beat an island boss to open its Arena. Equip Power Chips (ready-made command blocks) and beat the rival robot</li>
@@ -471,7 +475,7 @@ function Workshop({
 
 function Trophies({ save }: { save: NonNullable<ReturnType<typeof useBotopiaSave>["save"]> }) {
   const r = rankOf(save.xp);
-  const lost = ALL_LEVELS.filter((l) => save.levels[l.n]?.lostGear).length;
+  const lost = LOST_LEVELS.filter((l) => save.levels[l.n]?.lostGear).length;
   return (
     <>
       <h2 className="text-2xl font-extrabold text-[#1d2a36]">Trophies</h2>
@@ -487,7 +491,7 @@ function Trophies({ save }: { save: NonNullable<ReturnType<typeof useBotopiaSave
         {[
           ["Stars", `${totalStars(save)}/${MAX_STARS}`],
           ["Arena stars", `${arenaStars(save)}/${ARENA_MAX_STARS}`],
-          ["Lost Gears", `${lost + (save.skyGear ? 1 : 0)}/${ALL_LEVELS.length + 1}`],
+          ["Lost Gears", `${lost + (save.skyGear ? 1 : 0)}/${LOST_LEVELS.length + 1}`],
           ["Sky Run best", save.skyBest !== null ? `${save.skyBest} s` : "—"],
         ].map(([k, v]) => (
           <div key={k} className="rounded-2xl bg-[#eef2f6] p-3">

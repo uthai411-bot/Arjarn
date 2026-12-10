@@ -7,7 +7,7 @@
 import type { BotLevel } from "./levels.ts";
 import { ALL_LEVELS } from "./world.ts";
 
-export type SkillId = "sequence" | "loops" | "conditions" | "functions" | "debugging" | "efficiency" | "ai";
+export type SkillId = "sequence" | "loops" | "conditions" | "functions" | "debugging" | "efficiency" | "ai" | "variables" | "logic" | "ml";
 
 export interface SkillDef {
   id: SkillId;
@@ -18,26 +18,41 @@ export interface SkillDef {
   what: string;
   /** levels that train this skill */
   levels: BotLevel[];
+  world: 1 | 2;
 }
 
 const has = (l: BotLevel, ...p: string[]) => l.kind === "code" && l.palette.some((x) => p.includes(x));
+const tagged = (l: BotLevel, ...t: string[]) => l.kind === "code" && (l.py2Tags ?? []).some((x) => t.includes(x));
 
-export const SKILLS: SkillDef[] = [
+// The first seven skills only count World 1 (islands 1-8), so a skill a child has already mastered
+// (and the Workshop gear it unlocked) never drops when new islands are added. World 2 has its own.
+const W1 = ALL_LEVELS.filter((l) => l.island <= 8);
+const W2 = ALL_LEVELS.filter((l) => l.island > 8);
+
+const WORLD1: Array<Omit<SkillDef, "world">> = [
   {
     id: "sequence",
     name: "Step by step",
     icon: "👣",
     color: "#3d6fe0",
     what: "Putting commands in the right order",
-    levels: ALL_LEVELS.filter((l) => l.kind === "code" && !has(l, "rep", "until", "while", "if", "ifelse", "fn")),
+    levels: W1.filter((l) => l.kind === "code" && !has(l, "rep", "until", "while", "if", "ifelse", "fn")),
   },
-  { id: "loops", name: "Loops", icon: "🔁", color: "#f0a020", what: "Repeating commands instead of writing them again", levels: ALL_LEVELS.filter((l) => has(l, "rep", "until", "while")) },
-  { id: "conditions", name: "If / else", icon: "🔀", color: "#16a2b8", what: "Letting sensors decide what Nano does", levels: ALL_LEVELS.filter((l) => has(l, "if", "ifelse", "while")) },
-  { id: "functions", name: "Functions", icon: "🧩", color: "#d6457a", what: "Naming a group of commands and reusing it", levels: ALL_LEVELS.filter((l) => has(l, "fn")) },
-  { id: "debugging", name: "Debugging", icon: "🐞", color: "#e5383b", what: "Finding and fixing mistakes", levels: ALL_LEVELS.filter((l) => l.tag === "Debug") },
-  { id: "efficiency", name: "Short code", icon: "✂️", color: "#d4a017", what: "Solving with as few blocks as possible", levels: ALL_LEVELS.filter((l) => l.kind === "code") },
-  { id: "ai", name: "AI training", icon: "🧠", color: "#7c4dff", what: "Teaching Nano with data, examples and rewards", levels: ALL_LEVELS.filter((l) => l.kind !== "code") },
+  { id: "loops", name: "Loops", icon: "🔁", color: "#f0a020", what: "Repeating commands instead of writing them again", levels: W1.filter((l) => has(l, "rep", "until", "while")) },
+  { id: "conditions", name: "If / else", icon: "🔀", color: "#16a2b8", what: "Letting sensors decide what Nano does", levels: W1.filter((l) => has(l, "if", "ifelse", "while")) },
+  { id: "functions", name: "Functions", icon: "🧩", color: "#d6457a", what: "Naming a group of commands and reusing it", levels: W1.filter((l) => has(l, "fn")) },
+  { id: "debugging", name: "Debugging", icon: "🐞", color: "#e5383b", what: "Finding and fixing mistakes", levels: W1.filter((l) => l.tag === "Debug") },
+  { id: "efficiency", name: "Short code", icon: "✂️", color: "#d4a017", what: "Solving with as few blocks as possible", levels: W1.filter((l) => l.kind === "code") },
+  { id: "ai", name: "AI training", icon: "🧠", color: "#7c4dff", what: "Teaching Nano with data, examples and rewards", levels: W1.filter((l) => l.kind !== "code") },
 ];
+
+const WORLD2: Array<Omit<SkillDef, "world">> = [
+  { id: "variables", name: "Variables & lists", icon: "📦", color: "#12a689", what: "Storing values and lists, and printing answers", levels: W2.filter((l) => tagged(l, "var", "list", "print", "param")) },
+  { id: "logic", name: "Logic", icon: "⚖️", color: "#3d5afe", what: "Using elif, and, or and == to make smart choices", levels: W2.filter((l) => tagged(l, "logic")) },
+  { id: "ml", name: "Machine learning", icon: "🤖", color: "#c13fe0", what: "Building neurons and letting Nano learn from data", levels: W2.filter((l) => l.island === 12) },
+];
+
+export const SKILLS: SkillDef[] = [...WORLD1.map((k) => ({ ...k, world: 1 as const })), ...WORLD2.map((k) => ({ ...k, world: 2 as const }))];
 
 export type LevelRecs = Record<number, { done?: boolean; parStar?: boolean; bestBlocks?: number | null; first?: number | null } | undefined>;
 

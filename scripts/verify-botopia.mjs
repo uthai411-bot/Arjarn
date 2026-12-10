@@ -12,6 +12,12 @@
 //   - levels with extra test maps: the maps really differ, and the solution's path is not the same
 //     flat program on all of them (sensors are needed)
 //   - Debug levels: the starter program fails; Boss levels with build spots need the bridge
+// World 2 levels (typed Python with variables, islands 9+)
+//   - the solution wins on every map (finishing ON the flag and printing exactly the expected lines),
+//     its line count equals par, and an empty program does not win
+//   - maps with expected output print different answers (a typed-in answer can't pass), maps with
+//     data variables give different data, and a program that only prints map 1's answer fails
+//   - Debug starters fail; every "mustFail" program (the simpler idea the level teaches past) fails
 // Lab levels
 //   - the reference solution reaches the target (and the bonus-star limit); the starter does not
 // Power Chips
@@ -24,6 +30,7 @@
 import { ISLANDS, ALL_LEVELS } from "../src/lib/botopia/world.ts";
 import { parseLevel } from "../src/lib/botopia/levels.ts";
 import { parsePython, countBlocks } from "../src/lib/botopia/program.ts";
+import { parsePy2, runPy2All } from "../src/lib/botopia/py2.ts";
 import { heightAt, runAll, runProgram, shortestFlat, noChanges } from "../src/lib/botopia/sim.ts";
 import { ARENAS, arenaLevel, rivalEnergy, mysteryMap } from "../src/lib/botopia/arena.ts";
 import { CHIPS, chipById, energyOf, parseWithChips, rawEnergy } from "../src/lib/botopia/chips.ts";
@@ -105,7 +112,50 @@ function needs(prog) {
   return { pal, conds };
 }
 
+function checkPy2(lv) {
+  const maps = [lv, ...(lv.tests ?? [])].map((m, i) => checkMap(lv, m, i ? `test ${i}` : "map", true));
+  if (!lv.python) fail(lv, "World 2 levels must be typed Python (python: true)");
+  const parse = (src, what) => {
+    try {
+      return parsePy2(src);
+    } catch (e) {
+      fail(lv, `${what} does not parse: ${e.message}`);
+      return null;
+    }
+  };
+  const prog = parse(lv.solution, "solution");
+  if (!prog) return;
+  if (prog.lines !== lv.par) fail(lv, `par is ${lv.par} but the solution has ${prog.lines} lines`);
+  runPy2All(lv, prog).forEach((r, i) => !r.win && fail(lv, `solution fails on ${i ? `test ${i}` : "the main map"}: ${r.message} (${r.failPath})`));
+  if (runPy2All(lv, parsePy2("")).some((r) => r.win)) fail(lv, "empty program wins");
+  const specs = [lv, ...(lv.tests ?? [])];
+  const outs = specs.map((m) => (m.out ?? []).join("\n"));
+  if (outs.some((o) => o) && new Set(outs).size !== outs.length) fail(lv, "two maps expect the same printed answer, so a typed-in answer could pass");
+  if (outs[0]) {
+    const cheat = parse(`while not at_flag():\n    forward()\nprint(${JSON.stringify(outs[0])})`, "cheat");
+    if (cheat && runPy2All(lv, cheat).every((r) => r.win)) fail(lv, "printing map 1's answer wins everywhere");
+  }
+  const vars = specs.map((m) => JSON.stringify(m.vars ?? {}));
+  if (vars.some((v) => v !== "{}") && new Set(vars).size !== vars.length) fail(lv, "two maps give the same data variables");
+  if (lv.tests?.length) {
+    const sigs = new Set(specs.map((m) => m.heights.join("|") + m.objects.join("|")));
+    if (sigs.size !== specs.length) fail(lv, "two test maps are identical");
+  }
+  if (lv.tag === "Debug" || lv.starter) {
+    if (lv.tag === "Debug" && !lv.starter) fail(lv, "debug level without a starter program");
+    const st = lv.starter ? parse(lv.starter, "starter") : null;
+    if (st && runPy2All(lv, st).every((r) => r.win)) fail(lv, "starter program already wins");
+  }
+  for (const [i, src] of (lv.mustFail ?? []).entries()) {
+    const p = parse(src, `mustFail ${i + 1}`);
+    if (p && runPy2All(lv, p).every((r) => r.win)) fail(lv, `mustFail program ${i + 1} wins, so the lesson isn't needed`);
+  }
+  void maps;
+  return `par ${lv.par} lines${lv.tests ? `, ${lv.tests.length + 1} maps` : ""}${outs[0] ? ", checks output" : ""}`;
+}
+
 function checkCode(lv) {
+  if (lv.py2) return checkPy2(lv);
   const maps = [lv, ...(lv.tests ?? [])].map((m, i) => checkMap(lv, m, i ? `test ${i}` : "map", true));
   lostReachable(lv, maps[0]);
   let prog;

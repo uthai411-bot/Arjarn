@@ -137,6 +137,8 @@ export const BITS_FIXTURES: BitsLevelDef[] = [
       { mode: "parity", task: "fix", bits: ["1010", "0100", "1100", "0000"], solution: ["1010", "0110", "1100", "0000"] },
       { mode: "letters", task: "decode", codeTable: "ascii", word: "CAT", codes: [67, 65, 84], starter: ["C", "O", "T"] },
       { mode: "rgb", step: 51, target: [0, 153, 255], starter: [0, 102, 255], showNumbers: true },
+      // "bit order reversed": a back-to-front lamp row is the one allowed many-lamp Debug starter
+      { mode: "lamps", task: "encode", cards: 8, target: 12, starter: "00110000", solution: "00001100", say: "This price tag was written back to front. Make it say 12." },
     ],
   },
   {

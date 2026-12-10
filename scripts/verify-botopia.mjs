@@ -27,7 +27,7 @@
 //   - every round is recomputed from its data (lamps add up to the target, runs expand to the picture
 //     and are fully squeezed, letter codes match the table, parity is even and finds exactly one
 //     flipped bit, colours are reachable bytes); the start never wins; Debug starters have exactly
-//     one wrong item; par fits the fewest taps; Little Bots limits. Sample levels in
+//     one wrong item (or a lamp row back to front); par fits the fewest taps; Little Bots limits. Sample levels in
 //     scripts/fixtures/bits-levels.ts, plus broken copies that must be caught.
 // My Blocks (the child's own functions, with up to 2 number inputs)
 //   - Python with inputs round-trips; every World 1 solution prints back to the same program
@@ -806,13 +806,16 @@ if (!only) {
     ["target that the lamps don't make", () => { const l = byTitle("Light It Up"); l.rounds[0].target = 6; return l; }, "target is 6 but the solution lamps 101 make 5"],
     ["start that already wins", () => { const l = byTitle("Light It Up"); l.rounds[1].starter = "011"; return l; }, "the start already wins"],
     ["Little Bots with 4 lamps", () => { const l = byTitle("Light It Up"); Object.assign(l.rounds[2], { cards: 4, solution: "0110" }); return l; }, "at most 3 lamps"],
-    ["Debug starter with 3 wrong lamps", () => { const l = byTitle("Wonky Lamps"); l.rounds[0].starter = "001"; return l; }, "exactly one wrong item, this one has 3"],
+    ["Debug starter with 3 wrong lamps", () => { const l = byTitle("Wonky Lamps"); l.rounds[0].starter = "001"; return l; }, "this one has 3"],
     ["Debug round without a starter", () => { const l = byTitle("Smudged Codes"); delete l.rounds[1].starter; return l; }, "Debug rounds need a starter"],
     ["runs that don't make the picture", () => { const l = byTitle("Paint by Code"); l.rounds[2].runs[1] = [[1, 3]]; return l; }, 'makes "111" but the picture row is "1111"'],
     ["runs not fully squeezed", () => { const l = byTitle("Paint by Code"); l.rounds[2].runs[1] = [[1, 2], [1, 2]]; return l; }, "side by side"],
     ["colour not in the palette", () => { const l = byTitle("Paint by Code"); l.rounds[1].picture[0] = "030"; return l; }, "may only use digits 0-2"],
     ["letter code off by one", () => { const l = byTitle("Bazaar Bytes"); l.rounds[1].codes[1] = 66; return l; }, 'codes[1] is 66 but "A" is 65'],
     ["colour step that skips 255", () => { const l = byTitle("Bazaar Bytes"); l.rounds[2].step = 50; return l; }, "must divide 255"],
+    ["colour step too small to tap", () => { const l = byTitle("Bazaar Bytes"); l.rounds[2].step = 3; return l; }, "at least 15"],
+    ["Debug lamps neither one-off nor reversed", () => { const l = byTitle("Mixed-Up Messages"); l.rounds[4].starter = "00110001"; return l; }, "exactly one wrong item"],
+    ["rle starter with a colour below 0", () => { const l = byTitle("Smudged Codes"); l.rounds[0].starter[0][0] = [-1, 1]; return l; }, "encode starter needs"],
     ["two flipped parity bits", () => { const l = byTitle("Mixed-Up Messages"); l.rounds[1].bits[3] = "0001"; return l; }, "exactly one bit"],
     ["parity solution with an odd row", () => { const l = byTitle("Checksum Creek"); l.rounds[0].solution = ["11010000"]; return l; }, "odd number of ones"],
     ["par below the fewest taps", () => { const l = byTitle("Palace Numbers"); l.par = 20; return l; }, "the fewest taps are 32"],

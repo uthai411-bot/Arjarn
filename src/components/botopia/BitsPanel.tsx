@@ -28,6 +28,7 @@ import {
   expandRow,
   feedback,
   initialAnswer,
+  isEmpty,
   isParityCell,
   isSolved,
   letterChoices,
@@ -93,12 +94,12 @@ export default function BitsPanel({ level, onWin }: LabProps<BitsLevelDef>) {
   const check = () => {
     if (solved) return;
     // nothing answered yet: explain, but it is not a slip
-    if (a === "") return setMsg(feedback(r, a));
+    if (isEmpty(a)) return setMsg(feedback(r, a, dots));
     if (!isSolved(r, a)) {
       sfx("oops");
       setMisses((m) => m + 1);
       setSlips((s) => s + 1);
-      setMsg(feedback(r, a));
+      setMsg(feedback(r, a, dots));
       return;
     }
     sfx("correct");
@@ -116,7 +117,7 @@ export default function BitsPanel({ level, onWin }: LabProps<BitsLevelDef>) {
 
   const view = { a, set, glow, dots };
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex touch-manipulation flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-extrabold text-[#1d2a36]">{TITLE[r.mode]}</h2>
         <span className="rounded-xl bg-white px-2.5 py-1 text-xs font-extrabold text-[#1d2a36]">
@@ -323,7 +324,7 @@ function LampsMake({ r, a, set, glow, dots }: ViewProps<LampsEncode>) {
   );
 }
 
-function LampsRead({ r, a, set, dots }: ViewProps<LampsDecode>) {
+function LampsRead({ r, a, set, glow, dots }: ViewProps<LampsDecode>) {
   const typed = a as string;
   const max = 2 ** r.cards - 1;
   return (
@@ -331,14 +332,15 @@ function LampsRead({ r, a, set, dots }: ViewProps<LampsDecode>) {
       <p className="text-center text-base font-extrabold text-[#1d2a36]">Which number do these lamps make?</p>
       <LampRow cards={r.cards}>
         {cardValues(r.cards).map((v, i) => (
-          <Lamp key={i} value={v} dots={dots} on={r.lit[i] === "1"} />
+          <Lamp key={i} value={v} dots={dots} on={r.lit[i] === "1"} glow={glow.has("answer") && r.lit[i] === "1"} />
         ))}
       </LampRow>
       {max <= 15 ? (
         <div className="flex flex-wrap justify-center gap-2" role="group" aria-label="Your answer">
           {Array.from({ length: max + 1 }, (_, n) => (
-            <button key={n} type="button" onClick={() => set(String(n))} aria-pressed={typed === String(n)} className={`${btn} w-12 text-lg ${typed === String(n) ? "bg-[#1d2a36] text-white" : "bg-white text-[#1d2a36]"}`}>
+            <button key={n} type="button" onClick={() => set(String(n))} aria-pressed={typed === String(n)} className={`${btn} flex flex-col items-center justify-center gap-1 py-1 text-lg ${dots ? "w-16 px-1" : "w-12"} ${typed === String(n) ? "bg-[#1d2a36] text-white" : "bg-white text-[#1d2a36]"}`}>
               {n}
+              {dots && n > 0 && <Dots n={n} color="#e0a800" />}
             </button>
           ))}
         </div>
@@ -400,7 +402,7 @@ function Pixels({ r, a, set, glow, dots }: ViewProps<PixelsRound>) {
                 key={x}
                 type="button"
                 onClick={() => tap(x, y)}
-                className={`flex h-11 w-9 items-center justify-center rounded-lg bg-white text-lg font-extrabold text-[#1d2a36] shadow ${glow.has(`${x},${y}`) ? glowRing : ""}`}
+                className={`flex h-11 w-11 items-center justify-center rounded-lg bg-white text-lg font-extrabold text-[#1d2a36] shadow ${glow.has(`${x},${y}`) ? glowRing : ""}`}
                 aria-label={`Code row ${y + 1}, place ${x + 1}: ${c}`}
               >
                 <Sym c={Number(c)} palette={r.palette} dots={dots} />
@@ -495,14 +497,14 @@ function RunLength({ r, a, set, glow, dots }: ViewProps<RleRound>) {
                     >
                       <span className="h-7 w-7 rounded-full border-2 border-[#1d2a36]" style={{ background: COLOURS[r.palette[c]] }} />
                     </button>
-                    <button type="button" disabled={n <= 1} onClick={() => edit(y, (rr) => ((rr[i][1] = n - 1), rr))} className="h-11 w-9 rounded-lg bg-white font-extrabold disabled:opacity-40" aria-label="One fewer">
+                    <button type="button" disabled={n <= 1} onClick={() => edit(y, (rr) => ((rr[i][1] = n - 1), rr))} className="h-11 w-11 rounded-lg bg-white font-extrabold disabled:opacity-40" aria-label="One fewer">
                       −
                     </button>
                     <span className="min-w-7 text-center text-lg font-extrabold tabular-nums">{dots ? <Dots n={n} /> : n}</span>
-                    <button type="button" disabled={n >= w} onClick={() => edit(y, (rr) => ((rr[i][1] = n + 1), rr))} className="h-11 w-9 rounded-lg bg-white font-extrabold disabled:opacity-40" aria-label="One more">
+                    <button type="button" disabled={n >= w} onClick={() => edit(y, (rr) => ((rr[i][1] = n + 1), rr))} className="h-11 w-11 rounded-lg bg-white font-extrabold disabled:opacity-40" aria-label="One more">
                       +
                     </button>
-                    <button type="button" onClick={() => edit(y, (rr) => rr.filter((_, j) => j !== i))} className="h-11 w-8 rounded-lg font-extrabold text-[#6b7a88]" aria-label="Remove this run">
+                    <button type="button" onClick={() => edit(y, (rr) => rr.filter((_, j) => j !== i))} className="h-11 w-11 rounded-lg font-extrabold text-[#6b7a88]" aria-label="Remove this run">
                       ×
                     </button>
                   </span>
@@ -547,7 +549,8 @@ function CodeTable({ table }: { table: "A1" | "ascii" }) {
 }
 
 function Letters({ r, a, set, glow }: ViewProps<LettersRound>) {
-  const [sel, setSel] = useState(0);
+  // decode: start on the first empty slot, so a letter that is already given is not overwritten
+  const [sel, setSel] = useState(() => (r.task === "decode" ? Math.max(0, (a as string[]).indexOf("")) : 0));
   const [lo, hi] = TABLE_RANGE[r.codeTable];
   if (r.task === "encode") {
     const codes = a as number[];
@@ -582,8 +585,9 @@ function Letters({ r, a, set, glow }: ViewProps<LettersRound>) {
   const letters = a as string[];
   const pick = (ch: string) => {
     set(letters.map((c, j) => (j === sel ? ch : c)));
-    const next = letters.findIndex((c, j) => j > sel && !c);
-    if (next >= 0) setSel(next);
+    const empty = letters.map((c, j) => (!c && j !== sel ? j : -1)).filter((j) => j >= 0);
+    const next = empty.find((j) => j > sel) ?? empty[0];
+    if (next !== undefined) setSel(next);
   };
   return (
     <>

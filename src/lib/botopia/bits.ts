@@ -96,7 +96,7 @@ export interface ParityRound extends RoundBase {
 }
 export interface RgbRound extends RoundBase {
   mode: "rgb";
-  /** each tap changes a byte by this much; must divide 255 (e.g. 51 gives 0, 51, ... 255) */
+  /** each tap changes a byte by this much; must divide 255 and be at least 15 (e.g. 51 gives 0, 51, ... 255) */
   step: number;
   target: Rgb;
   starter?: Rgb;
@@ -305,8 +305,9 @@ export function readout(r: BitsRound, a: BitsAnswer): string {
   }
 }
 
-/** After a wrong check: say what the answer makes, and how to get closer. Never just "wrong". */
-export function feedback(r: BitsRound, a: BitsAnswer): string {
+/** After a wrong check: say what the answer makes, and how to get closer. Never just "wrong".
+ *  `dots`: the level shows codes as colour dots, so name colours instead of digits. */
+export function feedback(r: BitsRound, a: BitsAnswer, dots = false): string {
   switch (r.mode) {
     case "lamps": {
       if (r.task === "encode") {
@@ -332,14 +333,15 @@ export function feedback(r: BitsRound, a: BitsAnswer): string {
       }
       const rows = a as string[];
       const y = r.picture.findIndex((row, i) => rows[i] !== row);
-      const yours = r.mode === "rle" ? runsText(r.palette, compressRow(rows[y])) : r.task === "decode" && r.palette.length === 2 ? rows[y] : listColours(r.palette, rows[y]);
-      const want = r.mode === "rle" ? runsText(r.palette, r.runs[y]) : r.task === "decode" && r.palette.length === 2 ? r.picture[y] : listColours(r.palette, r.picture[y]);
+      const yours = r.mode === "rle" ? runsText(r.palette, compressRow(rows[y])) : r.task === "decode" && r.palette.length === 2 && !dots ? rows[y] : listColours(r.palette, rows[y]);
+      const want = r.mode === "rle" ? runsText(r.palette, r.runs[y]) : r.task === "decode" && r.palette.length === 2 && !dots ? r.picture[y] : listColours(r.palette, r.picture[y]);
       return r.task === "decode"
         ? `Your row ${y + 1} is ${yours}, but the code says ${want}.`
         : `Your code row ${y + 1} draws ${listColours(r.palette, rows[y])}. The picture has ${listColours(r.palette, r.picture[y])}.`;
     }
     case "letters": {
       if (r.task === "encode") return `Your codes spell "${(a as number[]).map((n) => codeLetter(n, r.codeTable)).join("")}". The word is "${r.word}".`;
+      if (isEmpty(a)) return "Tap a code, find it in the code table, then pick its letter.";
       const got = (a as string[]).map((c) => (c ? letterCode(c, r.codeTable) : "_"));
       return `Your letters have the codes ${got.join(", ")}. The message is ${r.codes.join(", ")}.`;
     }
@@ -357,6 +359,8 @@ export function feedback(r: BitsRound, a: BitsAnswer): string {
   }
 }
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+/** Nothing answered yet (no number typed, no letter picked): Check explains instead of counting a slip. */
+export const isEmpty = (a: BitsAnswer) => a === "" || (Array.isArray(a) && a.length > 0 && a.every((v) => v === ""));
 
 // ---------------------------------------------------------------- verifier
 
@@ -385,7 +389,9 @@ export function checkBitsLevel(lv: BitsLevelDef): string[] {
       if (!hasStart) bad(`${R}: Debug rounds need a starter with exactly one wrong item${r.mode === "parity" ? ' (use task "fix")' : ""}`);
       else {
         const d = itemDiff(r, initialAnswer(r), solutionOf(r));
-        if (d !== 1) bad(`${R}: a Debug starter must have exactly one wrong item, this one has ${d ?? "a different shape"}`);
+        // a lamp row written back to front also counts as one mistake ("bit order reversed")
+        const reversed = r.mode === "lamps" && r.task === "encode" && r.starter === [...r.solution].reverse().join("");
+        if (d !== 1 && !reversed) bad(`${R}: a Debug starter must have exactly one wrong item (or, for lamps, the solution back to front), this one has ${d ?? "a different shape"}`);
       }
     }
     if (r.say && lv.little && r.say.split(/\s+/).length > 15) bad(`${R}: Little Bots round text should be 15 words or fewer`);
@@ -408,7 +414,7 @@ function checkPalette(palette: ColourName[]): string[] {
   return out;
 }
 
-/** Rows of single characters from `chars`, all the same width, at most 12 x 12. */
+/** Rows of digits 0 to digits-1, all the same width, at most 12 x 12. */
 function checkGrid(rows: unknown, what: string, digits: number, size?: { w: number; h: number }): string[] {
   if (!Array.isArray(rows) || !rows.length) return [`${what} needs at least one row`];
   const w = String(rows[0]).length;
@@ -464,7 +470,8 @@ function checkRound(r: BitsRound, lv: BitsLevelDef): string[] {
       if (r.starter && r.task === "decode") out.push(...checkGrid(r.starter, "starter", r.palette.length, size));
       if (r.starter && r.task === "encode") {
         const st = r.starter as Run[][];
-        if (!Array.isArray(st) || st.length !== size.h || st.some((row) => !Array.isArray(row) || row.some((run) => !Array.isArray(run) || run.length !== 2 || run[1] < 1 || run[0] >= r.palette.length)))
+        const okRun = (run: unknown) => Array.isArray(run) && run.length === 2 && Number.isInteger(run[0]) && run[0] >= 0 && run[0] < r.palette.length && Number.isInteger(run[1]) && run[1] >= 1;
+        if (!Array.isArray(st) || st.length !== size.h || st.some((row) => !Array.isArray(row) || !row.every(okRun)))
           bad("encode starter needs one row of [colour, count] runs per picture row");
       }
       return out;
@@ -513,7 +520,8 @@ function checkRound(r: BitsRound, lv: BitsLevelDef): string[] {
     case "rgb": {
       if (lv.labels === "dots") bad("rgb needs number labels");
       if (lv.little) bad("rgb is not a Little Bots mode");
-      if (!Number.isInteger(r.step) || r.step < 1 || 255 % r.step) return [...out, `step ${r.step} must divide 255 (1, 3, 5, 15, 17, 51, 85 or 255)`];
+      // big steps only: a channel takes at most 17 taps from 0 to 255
+      if (!Number.isInteger(r.step) || r.step < 15 || 255 % r.step) return [...out, `step ${r.step} must divide 255 and be at least 15 (15, 17, 51, 85 or 255)`];
       for (const [what, c] of [["target", r.target], ["starter", r.starter]] as const) {
         if (c === undefined) continue;
         if (!Array.isArray(c) || c.length !== 3 || c.some((v) => !Number.isInteger(v) || v < 0 || v > 255)) bad(`${what} needs three bytes 0-255`);

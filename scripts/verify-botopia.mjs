@@ -42,7 +42,7 @@ import { starterGrid, gridToSpec, specToGrid, checkGrid, parseCustom, knownPalet
 import { parseTeam, runTeam, teamBlocks, teamShortest, soloReach, flatten } from "../src/lib/botopia/team.ts";
 import { TEAM_LEVELS } from "../src/lib/botopia/team-levels.ts";
 import { sortScore, knnScore, parseMaze, freshQ, trainQ, testQ, chatScore, wordCount } from "../src/lib/botopia/labs.ts";
-import { TOPICS, TIERS, practiceLevel, checkPractice } from "../src/lib/botopia/practice.ts";
+import { TOPICS, TIERS, EXPERT, practiceLevel, checkPractice, adaptTier, blankPractice } from "../src/lib/botopia/practice.ts";
 
 const only = Number(process.argv[2]) || 0;
 let problems = 0;
@@ -518,6 +518,25 @@ if (!only) {
       }
     });
     if (problems === before) console.log(`  ✓ ${t.icon} ${t.name}: ${TIERS.length * SEEDS} puzzles, ${seen.size} different (${Date.now() - t0} ms)`);
+  }
+  // adaptive tiers: 3 clean wins go up, 2 struggles go down, never past Easy or Expert
+  const rec = blankPractice();
+  const moves = [];
+  for (const o of ["clean", "clean", "ok", "clean", "struggle", "struggle", "struggle", "struggle"]) moves.push(adaptTier(rec, o));
+  if (moves.join() !== "0,0,0,1,0,-1,0,0" || rec.tier !== 0) {
+    problems++;
+    console.log(`  ✗ adaptive tiers moved ${moves.join()} (tier ${rec.tier})`);
+  }
+  rec.tier = rec.top = EXPERT;
+  for (let i = 0; i < 6; i++) adaptTier(rec, "clean");
+  if (rec.tier !== EXPERT) {
+    problems++;
+    console.log("  ✗ adaptive tiers went past Expert");
+  }
+  // every topic opens after an island that exists
+  for (const t of TOPICS) if (!ISLANDS[t.island - 1] || ISLANDS[t.island - 1].world !== t.world) {
+    problems++;
+    console.log(`  ✗ ${t.id}: island ${t.island} is not in World ${t.world}`);
   }
 }
 

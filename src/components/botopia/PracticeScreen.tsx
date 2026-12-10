@@ -97,7 +97,8 @@ function Arcade({ topic, save, update }: { topic: Topic; save: BotopiaSave; upda
     let moved = 0;
     const rec = update((s) => {
       if (o.struggled) moved = practiceSkipped(s, topic.id);
-      if (o.harder) practiceSetTier(s, topic.id, practiceRec(s, topic.id).tier + 1);
+      // one above the puzzle just played (a level-up after the win may already have moved there)
+      if (o.harder) practiceSetTier(s, topic.id, level.practice.tier + 1);
       practiceNext(s, topic.id, level.practice.seed);
       return practiceRec(s, topic.id);
     });
@@ -126,6 +127,8 @@ function Puzzle({ level, topic, save, update, notice, onNext }: { level: Practic
   const engRef = useRef<BotopiaEngine | null>(null);
   const shown = useRef(0);
   const lookRef = useRef(save.look);
+  /** set the moment the puzzle is won, so a second tap on Run before the win card can't pay twice */
+  const solved = useRef(false);
   const multi = maps.length > 1 && !p.predict;
   const unit = py2 ? "lines" : "blocks";
 
@@ -198,6 +201,8 @@ function Puzzle({ level, topic, save, update, notice, onNext }: { level: Practic
   };
 
   const win = (moves?: number) => {
+    if (solved.current) return;
+    solved.current = true;
     sfx("win");
     const perfect = p.kind === "speed" && moves === p.bestMoves;
     const r = update((s) => completePractice(s, topic, outcomeOf(fails, hints), perfect));
@@ -231,7 +236,7 @@ function Puzzle({ level, topic, save, update, notice, onNext }: { level: Practic
   };
 
   const runCode = async (prog: Program) => {
-    if (!engRef.current || running || won) return;
+    if (!engRef.current || running || solved.current) return;
     setFail(null);
     setNote("");
     const results = runAll(level, prog);
@@ -243,7 +248,7 @@ function Puzzle({ level, topic, save, update, notice, onNext }: { level: Practic
   };
 
   const runPy = async (prog: Py2Program) => {
-    if (!engRef.current || running || won) return;
+    if (!engRef.current || running || solved.current) return;
     setFail(null);
     setNote("");
     const results = runPy2All(level, prog);
@@ -257,7 +262,7 @@ function Puzzle({ level, topic, save, update, notice, onNext }: { level: Practic
   /** Predict: pick an answer, then watch what really happens on the main map. */
   const predict = async (i: number) => {
     const q = p.predict!;
-    if (running || won || picked.includes(q.answer)) return;
+    if (running || solved.current || picked.includes(q.answer)) return;
     setPicked((x) => [...x, i]);
     const right = i === q.answer;
     sfx(right ? "correct" : "wrong");

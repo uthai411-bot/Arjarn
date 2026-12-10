@@ -9,5 +9,5 @@ export default async function BotopiaPracticeTopicPage({ params }: { params: Pro
   const { topic } = await params;
   const t = topicById(topic);
   if (!t) notFound();
-  return <PracticeScreen topicId={t.id} />;
+  return <PracticeScreen key={t.id} topicId={t.id} />;
 }

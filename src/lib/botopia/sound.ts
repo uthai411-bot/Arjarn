@@ -17,12 +17,16 @@ import type { Theme } from "./levels";
 
 // ------------------------------------------------------------ settings
 
+/** How Nano talks at big moments: cute robot chirps (default), spoken words, or quiet. */
+export type TalkMode = "chirps" | "words" | "off";
+
 export interface SoundPrefs {
   sfx: boolean;
   music: boolean;
+  talk: TalkMode;
 }
 const PREF_KEY = "ajarn.botopia.sound";
-let prefs: SoundPrefs = { sfx: true, music: true };
+let prefs: SoundPrefs = { sfx: true, music: true, talk: "chirps" };
 let prefsLoaded = false;
 const prefListeners = new Set<() => void>();
 
@@ -31,7 +35,7 @@ function loadPrefs() {
   prefsLoaded = true;
   try {
     const p = JSON.parse(window.localStorage.getItem(PREF_KEY) ?? "null") as Partial<SoundPrefs> | null;
-    if (p) prefs = { sfx: p.sfx !== false, music: p.music !== false };
+    if (p) prefs = { sfx: p.sfx !== false, music: p.music !== false, talk: p.talk === "words" || p.talk === "off" ? p.talk : "chirps" };
   } catch {
     // keep the defaults
   }
@@ -893,6 +897,35 @@ export function nanoSay(text: string): void {
     t += d + 0.025 + r() * 0.035;
   }
   babbleUntil = t;
+}
+
+/**
+ * Nano's feelings, without words: a short, soft little melody (like a cartoon robot), so the
+ * meaning comes from the tune, and children who can't read yet still feel it. Quiet and short on
+ * purpose: under a second, softer than the win jingle, never harsh.
+ */
+export type Mood = "hello" | "happy" | "cheer" | "proud" | "comfort";
+
+const MOODS: Record<Mood, Array<[number, number]>> = {
+  // [semitones above the key note, length in seconds]
+  hello: [[7, 0.1], [12, 0.16]],
+  happy: [[4, 0.08], [7, 0.08], [12, 0.16]],
+  cheer: [[0, 0.07], [4, 0.07], [7, 0.07], [12, 0.07], [16, 0.22]],
+  proud: [[7, 0.1], [12, 0.1], [16, 0.1], [19, 0.28]],
+  comfort: [[12, 0.14], [9, 0.14], [7, 0.24]],
+};
+
+export function nanoMood(mood: Mood): void {
+  if (!live() || !prefs.sfx) return;
+  let t = now() + 0.02;
+  const base = 72;
+  for (const [n, d] of MOODS[mood]) {
+    const f = mtof(base + n);
+    // a rounded "boop": triangle + sine with a tiny upward slide, like a friendly robot voice
+    tone("triangle", f * 0.97, t, 0.01, d, 0.05, sfxBus, { to: f, slide: d * 0.4 });
+    tone("sine", f * 2, t, 0.01, d * 0.7, 0.015, sfxBus);
+    t += d + 0.02;
+  }
 }
 
 // ------------------------------------------------------------ effects

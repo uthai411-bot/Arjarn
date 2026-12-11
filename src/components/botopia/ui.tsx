@@ -18,12 +18,14 @@ import {
 } from "@/lib/botopia/save";
 import { getLevel } from "@/lib/botopia/world";
 import { avatarPowers } from "@/lib/botopia/powers";
-import { coach } from "@/lib/botopia/voice";
+import { COACH_EVENT, type CoachLine, coach } from "@/lib/botopia/voice";
+import { CAM_MODES, getCamMode, nextCamMode, onCamMode } from "@/lib/botopia/camera";
 import { getArena } from "@/lib/botopia/arena";
 import type { Theme } from "@/lib/botopia/levels";
 import {
   type MusicId,
   type SfxName,
+  type TalkMode,
   getSoundPrefs,
   installAudioUnlock,
   onSoundPrefs,
@@ -55,14 +57,58 @@ export function useSoundScene(music: MusicId | null, theme: Theme | "hub", night
 }
 
 const prefsSnapshot = () => getSoundPrefs();
-const serverPrefs = { sfx: true, music: true };
+const serverPrefs = { sfx: true, music: true, talk: "chirps" as TalkMode };
+const TALK: Record<TalkMode, { icon: string; name: string; next: TalkMode }> = {
+  chirps: { icon: "🤖", name: "Nano chirps", next: "words" },
+  words: { icon: "🗣️", name: "Nano talks", next: "off" },
+  off: { icon: "🤐", name: "Nano is quiet", next: "chirps" },
+};
+const camSnapshot = () => getCamMode();
 
-/** Two switches in the top bar: sound effects and music. */
+/** Switches in the top bar: sound effects, music, how Nano talks, and the camera view. */
 export function SoundToggles() {
   const p = useSyncExternalStore(onSoundPrefs, prefsSnapshot, () => serverPrefs);
+  const cam = useSyncExternalStore(onCamMode, camSnapshot, () => "follow" as const);
+  const [tip, setTip] = useState<{ text: string; n: number } | null>(null);
+  useEffect(() => {
+    if (!tip) return;
+    const id = window.setTimeout(() => setTip(null), 1800);
+    return () => window.clearTimeout(id);
+  }, [tip]);
   const btn = "flex h-11 w-11 items-center justify-center rounded-2xl bg-white/92 text-xl shadow-lg";
+  const camInfo = CAM_MODES.find((m) => m.id === cam) ?? CAM_MODES[0];
+  const talk = TALK[p.talk];
   return (
-    <div className="flex gap-1.5">
+    <div className="relative flex gap-1.5">
+      {tip && (
+        <div key={tip.n} role="status" className="absolute right-0 top-13 z-40 whitespace-nowrap rounded-xl bg-[#1d2a36] px-3 py-2 text-sm font-extrabold text-white shadow-xl">
+          {tip.text}
+        </div>
+      )}
+      <button
+        type="button"
+        aria-label={`Camera: ${camInfo.name} view (tap for the next view, or press V)`}
+        onClick={() => {
+          const next = nextCamMode();
+          const m = CAM_MODES.find((c) => c.id === next) ?? CAM_MODES[0];
+          setTip({ text: `${m.icon} ${m.name} view · ${m.hint}`, n: Date.now() });
+        }}
+        className={btn}
+      >
+        <span aria-hidden>{camInfo.icon}</span>
+      </button>
+      <button
+        type="button"
+        aria-label={`${talk.name} (tap to change)`}
+        onClick={() => {
+          setSoundPrefs({ talk: talk.next });
+          const n = TALK[talk.next];
+          setTip({ text: `${n.icon} ${n.name}`, n: Date.now() });
+        }}
+        className={btn}
+      >
+        <span aria-hidden>{talk.icon}</span>
+      </button>
       <button
         type="button"
         data-nosound
@@ -152,10 +198,37 @@ export function Hud({ save, children }: { save: BotopiaSave; children?: ReactNod
         </div>
       </div>
       {children}
-      <div className="pointer-events-auto flex items-center gap-2">
+      <CoachBubble />
+      <div className="pointer-events-auto flex flex-wrap items-center justify-end gap-2">
         <SoundToggles />
         <Stat color="#ffb020" label="Stars" value={`${totalStars(save)}/${MAX_STARS}`} icon="★" />
         <Stat color="#2ec4a0" label="Bits" value={save.bits.toLocaleString("en-US")} icon="◆" />
+      </div>
+    </div>
+  );
+}
+
+/** Nano's little speech bubble at big moments (voice.ts decides when; it fades by itself). */
+export function CoachBubble() {
+  const [line, setLine] = useState<(CoachLine & { n: number }) | null>(null);
+  useEffect(() => {
+    const f = (e: Event) => setLine({ ...(e as CustomEvent<CoachLine>).detail, n: Date.now() });
+    window.addEventListener(COACH_EVENT, f);
+    return () => window.removeEventListener(COACH_EVENT, f);
+  }, []);
+  useEffect(() => {
+    if (!line) return;
+    const id = window.setTimeout(() => setLine(null), 3200);
+    return () => window.clearTimeout(id);
+  }, [line]);
+  if (!line) return null;
+  return (
+    <div key={line.n} role="status" className="pointer-events-none absolute inset-x-0 top-24 z-40 flex justify-center px-3 sm:top-20">
+      <div className="botopia-pop flex items-center gap-2 rounded-3xl border-4 border-white bg-[#fff8e1] px-4 py-2 shadow-xl">
+        <span className="text-3xl" aria-hidden>
+          🤖
+        </span>
+        <span className="text-lg font-extrabold text-[#1d2a36]">{line.text}</span>
       </div>
     </div>
   );

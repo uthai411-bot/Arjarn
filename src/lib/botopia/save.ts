@@ -13,6 +13,7 @@ import { ARENAS } from "./arena";
 import { CHIPS, type Chip } from "./chips";
 import { SKILLS, skillPct } from "./skills";
 import { powerStates } from "./powers";
+import { type ParkId, isParkId } from "./parks";
 import { MAX_GAMES, MAX_MADE, type GamePlay, type MadeGame, type MadeLevel, advanceGame, checkGame, cleanGames, cleanMade, gamesWithout } from "./custom";
 import { BLOCK_COLORS, MAX_MY_BLOCKS, type MyBlock, blockLabel, checkBlockName, renameInCode } from "./myblocks";
 import { EXPERT, type PracticeOutcome, type PracticeRecord, type Topic, type TopicId, adaptTier, blankPractice } from "./practice";
@@ -98,6 +99,8 @@ export interface BotopiaSave {
   practice?: { topics: Partial<Record<TopicId, PracticeRecord>>; today: { date: string; rewarded: number } };
   /** curriculum grade the child starts at (older saves get one on load: G4 if they already played) */
   startGrade?: string;
+  /** the park the child picked for the Plaza (parks.ts; missing = the meadow) */
+  park?: ParkId;
   /** parent's grade limit: no new island opens beyond this grade (missing = no limit) */
   maxGrade?: string;
 }
@@ -171,6 +174,7 @@ function parseSave(raw: string | null, profileId: string): BotopiaSave {
   // the start grade is chosen once (and kept): a child who already played starts at G4, else by age
   if (!isGradeId(s.startGrade)) s.startGrade = defaultStartGrade(ALL_LEVELS.some((l) => s.levels[l.n]?.done), profileAge(profileId));
   if (s.maxGrade !== undefined && !isGradeId(s.maxGrade)) delete s.maxGrade;
+  if (s.park !== undefined && !isParkId(s.park)) delete s.park;
   // skill gear already earned stays owned for good, even when new levels lower a skill's percentage
   keepSkillGear(s);
   if (s.myBlocks !== undefined)

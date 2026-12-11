@@ -15,6 +15,8 @@ import { FamilyIsland, SkillMap } from "./FamilyPanels";
 import AvatarStudio from "./AvatarStudio";
 import { MyBlocksPanel } from "./MyBlocks";
 import { PowersPanel } from "./PowersPanel";
+import { ParksPanel } from "./ParksPanel";
+import { parkOf } from "@/lib/botopia/parks";
 import { coach } from "@/lib/botopia/voice";
 import { ChatBox, InviteBanner, TeamPanel } from "./TogetherPanels";
 import { onChat, onSay, resumeRoom, sendLevel, sendLook, sendPose, useTogether } from "@/lib/together/client";
@@ -53,7 +55,7 @@ const STATION_TEXT: Record<string, string> = {
 /** the coach greets once per visit, not every time the Plaza opens */
 let greeted = false;
 
-type Panel = null | "workshop" | "trophies" | "daily" | "help" | "family" | "skills" | "blocks" | "powers" | "team" | { island: number } | { locked: number };
+type Panel = null | "workshop" | "trophies" | "daily" | "help" | "family" | "skills" | "blocks" | "powers" | "team" | "parks" | { island: number } | { locked: number };
 
 const WORLD_TEXT: Record<number, string> = {
   2: "Grades 7-8: you type real Python with variables, lists and logic.",
@@ -203,6 +205,7 @@ export default function HubScreen() {
           })),
         ],
         islandsCleared(save),
+        parkOf(save.park).id,
       );
     engRef.current = e;
     if (process.env.NODE_ENV !== "production") (window as unknown as { __botopia?: BotopiaEngine }).__botopia = e;
@@ -213,6 +216,12 @@ export default function HubScreen() {
     // the engine is created once the save has loaded; later look changes only recolour (below)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded]);
+
+  // a new park is built behind the Plaza as soon as the child picks it
+  const park = parkOf(save?.park).id;
+  useEffect(() => {
+    engRef.current?.setPark(park);
+  }, [park]);
 
   const look = save?.look;
   const lookKey = JSON.stringify(look);
@@ -313,6 +322,9 @@ export default function HubScreen() {
             </button>
             <button type="button" onClick={() => setPanel("powers")} className="rounded-2xl bg-gradient-to-r from-[#d6457a] to-[#ffb020] flex min-h-11 items-center px-4 text-sm font-extrabold text-white shadow-lg">
               ⚡ Powers
+            </button>
+            <button type="button" onClick={() => setPanel("parks")} className="rounded-2xl bg-gradient-to-r from-[#00a6d6] to-[#43c463] flex min-h-11 items-center px-4 text-sm font-extrabold text-white shadow-lg">
+              🎡 Parks
             </button>
             <button type="button" onClick={() => setPanel("skills")} className="rounded-2xl bg-white/92 flex min-h-11 items-center px-4 text-sm font-extrabold text-[#1d2a36] shadow-lg">
               📈 Skills
@@ -552,6 +564,21 @@ export default function HubScreen() {
                 ))}
               </div>
               {panel === "skills" ? <SkillMap save={save} /> : panel === "powers" ? <PowersPanel save={save} /> : <MyBlocksPanel save={save} update={update} />}
+            </Modal>
+          )}
+
+          {panel === "parks" && (
+            <Modal label="Parks" onClose={() => setPanel(null)} wide>
+              <ParksPanel
+                save={save}
+                onPick={(id) => {
+                  sfx("portal");
+                  update((s) => {
+                    s.park = id;
+                  });
+                  setPanel(null);
+                }}
+              />
             </Modal>
           )}
 

@@ -11,6 +11,8 @@ import { type Surface, footstep, nanoSay, sfx } from "@/lib/botopia/sound";
 import { type AvatarPowers, BASE_POWERS, avatarPowers } from "@/lib/botopia/powers";
 import { loadSave } from "@/lib/botopia/save";
 import { Blocky, NanoBot, box, lamb } from "./avatar";
+import { type CamMode, getCamMode, nextCamMode, onCamMode } from "@/lib/botopia/camera";
+import { type ParkId, type ParkKit, buildPark, parkLandmark, PARK_SKY } from "./parks3d";
 
 type BT =
   | "grass" | "dirt" | "stone" | "sand" | "log" | "leaves" | "ore" | "plank"
@@ -405,6 +407,17 @@ export class BotopiaEngine {
   private yaw = 0;
   private spawn = new THREE.Vector3();
   private cam = { yaw: 0.7, pitch: 0.42, dist: 7.5 };
+  /** camera views (camera.ts): the loader's own framing, and where the chosen view is easing to */
+  private camMode: CamMode = "follow";
+  private camBase = { pitch: 0.42, dist: 7.5 };
+  private camGoal: { pitch: number; dist: number } | null = null;
+  private offCam: (() => void) | null = null;
+  /** themed parks (parks3d.ts): moving rides, trampolines, and where a splash in the park lands you */
+  private anims: Array<(t: number, dt: number) => void> = [];
+  private bouncers = new Set<string>();
+  private parkArea: { x0: number; x1: number; z0: number; z1: number; spawn: THREE.Vector3 } | null = null;
+  private hubArgs: { look: Look; portals: HubPortal[]; parts: number } | null = null;
+  private park: ParkId = "meadow";
   private drag: { id: number; x: number; y: number; moved: number } | null = null;
   private stations: Array<{ id: string; p: THREE.Vector3; r: number }> = [];
   private near: string | null = null;
@@ -461,6 +474,16 @@ export class BotopiaEngine {
     this.perf.stage = lowPower ? 1 : 0;
     this.refreshPowers();
     window.addEventListener("botopia-powers", this.onPowers);
+    this.camMode = getCamMode();
+    try {
+      this.park = loadSave().park ?? "meadow";
+    } catch {
+      // keep the meadow
+    }
+    this.offCam = onCamMode(() => {
+      this.camMode = getCamMode();
+      this.applyCamMode(false);
+    });
 
     this.vox = new Voxels(blockMaterials(), !lowPower);
     const s = this.scene;
@@ -553,6 +576,7 @@ export class BotopiaEngine {
 
   dispose() {
     window.removeEventListener("botopia-powers", this.onPowers);
+    this.offCam?.();
     cancelAnimationFrame(this.raf);
     this.ro.disconnect();
     window.removeEventListener("keydown", this.kDown);
@@ -579,6 +603,7 @@ export class BotopiaEngine {
     const t = e.target as HTMLElement | null;
     if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
     const k = e.key.toLowerCase();
+    if (k === "v" && !e.repeat) nextCamMode();
     if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", " ", "shift"].includes(k)) {
       this.keys.add(k);
       if (k === " " || k.startsWith("arrow")) e.preventDefault();
@@ -600,7 +625,8 @@ export class BotopiaEngine {
     d.x = e.clientX;
     d.y = e.clientY;
     this.cam.yaw -= dx * 0.009;
-    this.cam.pitch = Math.min(1.25, Math.max(0.12, this.cam.pitch + dy * 0.005));
+    this.cam.pitch = Math.min(this.camMode === "top" ? 1.48 : 1.25, Math.max(0.12, this.cam.pitch + dy * 0.005));
+    this.camGoal = null;
   };
   private pUp = (e: PointerEvent) => {
     const d = this.drag;
@@ -610,7 +636,8 @@ export class BotopiaEngine {
   };
   private wheel = (e: WheelEvent) => {
     e.preventDefault();
-    this.cam.dist = Math.min(16, Math.max(3.5, this.cam.dist + e.deltaY * 0.01));
+    this.cam.dist = Math.min(26, Math.max(3, this.cam.dist + e.deltaY * 0.01));
+    this.camGoal = null;
   };
 
   private pick(cx: number, cy: number) {
@@ -642,6 +669,9 @@ export class BotopiaEngine {
     this.vox.map.clear();
     for (const c of [...this.dyn.children]) this.dyn.remove(c);
     this.spin = [];
+    this.anims = [];
+    this.bouncers.clear();
+    this.parkArea = null;
     this.stations = [];
     this.ghosts.clear();
     this.gearMeshes = [];
@@ -710,10 +740,69 @@ export class BotopiaEngine {
     this.avatar.root.traverse((o) => (o.castShadow = true));
   }
 
+  /** Frame the camera for the chosen view (camera.ts), from the loader's own framing. */
+  private applyCamMode(instant: boolean) {
+    const b = this.camBase;
+    const goal =
+      this.camMode === "close"
+        ? { pitch: Math.max(0.2, b.pitch * 0.6), dist: Math.max(3.4, b.dist * 0.55) }
+        : this.camMode === "far"
+          ? { pitch: Math.min(1, b.pitch + 0.25), dist: Math.min(24, b.dist * 1.75) }
+          : this.camMode === "top"
+            ? { pitch: 1.42, dist: Math.min(26, b.dist * 1.4 + 3) }
+            : { ...b };
+    if (instant) {
+      Object.assign(this.cam, goal);
+      this.camGoal = null;
+    } else this.camGoal = goal;
+  }
+
+  /** Change the Plaza's park (the land north of the Plaza) without leaving the Plaza. */
+  setPark(park: ParkId) {
+    if (park === this.park || !this.hubArgs) return;
+    const keep = { pos: this.pos.clone(), yaw: this.yaw, cam: { ...this.cam } };
+    const a = this.hubArgs;
+    this.loadHub(a.look, a.portals, a.parts, park);
+    // stay where you were, unless you stood in the park itself (it was just rebuilt)
+    if (keep.pos.z > -1) {
+      this.pos.copy(keep.pos);
+      this.yaw = keep.yaw;
+      Object.assign(this.cam, keep.cam);
+      this.camT.set(keep.pos.x, keep.pos.y + 1.3, keep.pos.z);
+    } else if (this.parkArea) {
+      this.pos.copy(this.parkArea.spawn);
+    }
+  }
+
+  /** What parks3d.ts builds with. */
+  private kit(): ParkKit {
+    return {
+      set: (x, y, z, t) => this.vox.set(x, y, z, t as BT),
+      del: (x, y, z) => this.vox.del(x, y, z),
+      add: (...os) => {
+        for (const o of os) {
+          o.traverse((c) => (c.castShadow = true));
+          this.dyn.add(o);
+        }
+      },
+      anim: (f) => this.anims.push(f),
+      bounce: (x, z) => this.bouncers.add(`${x},${z}`),
+      label: (text, bg) => makeLabel(text, bg),
+      tree: (x, h, z) => this.tree(x, h, z),
+      flowers: (x, h, z, seed) => this.flowers(x, h, z, seed),
+    };
+  }
+
   /** Hub plaza: island portals and Grade Gates, workshop, trophies, daily-quest Nano, Sky Run. */
-  loadHub(look: Look, portals: HubPortal[], parts = 0) {
+  loadHub(look: Look, portals: HubPortal[], parts = 0, park: ParkId = this.park) {
     this.resetScene();
     this.applyTheme("meadow", false);
+    this.hubArgs = { look, portals, parts };
+    this.park = park;
+    const sky = PARK_SKY[park];
+    this.scene.background = new THREE.Color(sky.sky);
+    this.scene.fog = new THREE.Fog(sky.fog, 45, 120);
+    this.waterMat.color.set(sky.water);
     this.setParts(parts);
     this.setLook(look);
     const C = 17,
@@ -867,11 +956,19 @@ export class BotopiaEngine {
     sl.position.set(24, 3.6, 26);
     this.dyn.add(sl);
     this.sky = { pads, pad, state: "idle", t0: 0, check: false, gear: sg };
+    // the park north of the Plaza (a path joins it at x 15-19)
+    for (let x = 15; x <= 19; x++)
+      for (let z = -3; z <= 0; z++) {
+        this.vox.set(x, -1, z, "stone");
+        this.vox.set(x, 0, z, "plank");
+      }
+    buildPark(this.kit(), park, { x0: -8, x1: 42, z0: -26, z1: -4 });
+    this.parkArea = { x0: -8, x1: 43, z0: -26, z1: -1, spawn: new THREE.Vector3(17.5, 1, -5) };
     this.vox.rebuild();
     this.nano.root.visible = false;
     this.placeAvatar(17.5, 1, 26.5, Math.PI);
-    this.cam.pitch = 0.38;
-    this.cam.dist = 8;
+    this.camBase = { pitch: 0.38, dist: 8 };
+    this.applyCamMode(true);
     // the shadow box covers both wings (only this Plaza is that wide)
     const sc = this.sun.shadow.camera;
     sc.left = sc.bottom = -37;
@@ -1074,11 +1171,14 @@ export class BotopiaEngine {
       const p = avatarStart(lv);
       this.placeAvatar(p.x + 0.5, lv.h[p.z][p.x], p.z + 0.5, Math.PI);
       this.cam.yaw = 0.35;
-      this.cam.pitch = 0.62;
-      this.cam.dist = Math.max(10, Math.min(15, Math.max(lv.w, lv.d) * 0.85));
+      this.camBase = { pitch: 0.62, dist: Math.max(10, Math.min(15, Math.max(lv.w, lv.d) * 0.85)) };
+      this.applyCamMode(true);
     }
     const cx = lv.w / 2,
       cz = lv.d / 2;
+    // the child's park landmark (a Ferris wheel, a lighthouse, a rocket...) far away behind the island
+    const far = Math.max(lv.w, lv.d) + 18;
+    parkLandmark(this.kit(), this.park, cx - Math.sin(0.35) * far, cz - Math.cos(0.35) * far);
     this.sun.position.set(cx + 14, 30, cz + 10);
     this.sun.target.position.set(cx, 0, cz);
   }
@@ -1496,6 +1596,14 @@ export class BotopiaEngine {
       }
     }
     const moving = Math.hypot(mx, mz) > 0.1;
+    // park trampolines: landing on one throws you high
+    if (this.onGround && this.bouncers.size && this.bouncers.has(`${Math.floor(this.pos.x)},${Math.floor(this.pos.z)}`)) {
+      this.vel.y = 15;
+      this.onGround = false;
+      this.lastGround = -1;
+      sfx("nanoJump");
+      this.burst(this.pos.clone(), ["#ffd23f", "#ff5c8a", "#ffffff"], 8, 2.5);
+    }
     if (!wasGround && this.onGround && fallSpeed > 9) sfx("land");
     if (moving && this.onGround) {
       this.stepAcc += speed * dt;
@@ -1514,7 +1622,7 @@ export class BotopiaEngine {
       this.yaw += d * Math.min(1, dt * 16);
       // the camera swings round behind the avatar while it runs (not when walking back towards it),
       // so holding the stick sideways turns the avatar, like in Roblox
-      if (!this.drag && this.follow === "avatar" && iy > -0.35) {
+      if (!this.drag && this.follow === "avatar" && iy > -0.35 && this.camMode !== "top" && this.camMode !== "free") {
         let c = this.yaw + Math.PI - this.cam.yaw;
         while (c > Math.PI) c -= Math.PI * 2;
         while (c < -Math.PI) c += Math.PI * 2;
@@ -1541,7 +1649,10 @@ export class BotopiaEngine {
         this.pos.set(c.x, c.top, c.z);
       } else {
         if (this.sky?.state === "running") this.skyFail();
-        this.pos.copy(this.spawn);
+        const pa = this.parkArea;
+        // a splash in the park (the pool, the harbour) lands you back at the park gate, not the Plaza
+        if (pa && this.pos.x >= pa.x0 && this.pos.x <= pa.x1 && this.pos.z >= pa.z0 && this.pos.z <= pa.z1) this.pos.copy(pa.spawn);
+        else this.pos.copy(this.spawn);
       }
       this.vel.set(0, 0, 0);
     }
@@ -1770,6 +1881,14 @@ export class BotopiaEngine {
         (p.m.material as THREE.Material).dispose();
         this.parts.splice(i, 1);
       }
+    }
+    for (const a of this.anims) a(t, dt);
+    if (this.camGoal) {
+      const g = this.camGoal,
+        k = Math.min(1, dt * 4);
+      this.cam.pitch += (g.pitch - this.cam.pitch) * k;
+      this.cam.dist += (g.dist - this.cam.dist) * k;
+      if (Math.abs(g.pitch - this.cam.pitch) < 0.005 && Math.abs(g.dist - this.cam.dist) < 0.02) this.camGoal = null;
     }
     // camera
     const both = this.follow === "team" && this.extra[0] ? this.nano.root.position.clone().lerp(this.extra[0].root.position, 0.5) : null;

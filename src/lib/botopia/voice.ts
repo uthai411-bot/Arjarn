@@ -2,6 +2,8 @@
 // and AI cards to children who can't read much yet. iPad Safari only speaks after a tap, so text
 // that arrives earlier waits for the first tap. Parents can switch it off (saved on this device).
 
+import { type Mood, getSoundPrefs, nanoMood } from "./sound";
+
 const KEY = "ajarn.botopia.voice";
 let on: boolean | null = null;
 
@@ -99,40 +101,104 @@ export function stopVoice(): void {
 if (supported()) window.speechSynthesis.addEventListener?.("voiceschanged", () => (chosen = null));
 
 // ------------------------------------------------------------ the voice coach
-// A cheerful voice for big moments, for every grade (read-aloud above is for Little Bots). Short,
-// kind and never pushy: no "hurry", no "don't stop now", no streak pressure. The same parent switch
-// turns it off.
+// Nano cheers at big moments. What we learnt from the children: a grown-up voice talking at every
+// win gets annoying fast. So, like the characters in many children's games, Nano "talks" in a short
+// cute tune by default (its mood is in the melody) and a little speech bubble shows the words. A
+// child (or parent) can switch to spoken words or to quiet with the 🗣️ button in the top bar.
+// Rules that keep it from nagging:
+//  - hello once a day, not every visit
+//  - an ordinary win speaks at most once a minute; perfect code, a power, a rank or a badge always do
+//  - mistakes never get a voice: after a few misses in a row, only a kind bubble and a soft tune
+//  - never the same line twice in a row, never "hurry", never streak pressure
+//  - the parent's read-aloud switch still turns every spoken word off
+
 
 export type CoachMoment = "hello" | "start" | "win" | "perfect" | "fail" | "power" | "rank" | "badge";
 
 const LINES: Record<CoachMoment, string[]> = {
-  hello: ["Welcome back, builder!", "Hi! Ready to code something cool?", "Hey coder! Nano missed you!"],
-  start: ["You've got this!", "Let's build it!", "Think it through, then press Run!"],
-  win: ["Yes! You did it!", "Awesome coding!", "Great job! Nano made it!", "Woo hoo! That worked!", "Brilliant! Your program works!"],
-  perfect: ["Perfect code! Short and smart!", "Wow, super efficient! Two stars!", "Amazing! That's how a real programmer does it!"],
-  fail: ["So close! Let's fix it together.", "Oops! Every bug teaches us something. Try again!", "Almost! Watch where Nano goes, then change one block.", "Not yet! Real coders test and fix too."],
-  power: ["Power up! Your code made you stronger!"],
-  rank: ["Rank up! You're a"],
-  badge: ["New badge! Nice work!"],
+  hello: ["Hi! Nano missed you!", "Welcome back, builder!", "Hello! Let's make something."],
+  start: ["You've got this!"],
+  win: ["Yay! It works!", "Nice coding!", "You did it!", "Great thinking!", "Ta-da!"],
+  perfect: ["Perfect code! Short and smart.", "Wow, two stars!", "Just like a real programmer!"],
+  fail: ["Let's look at it together.", "Bugs help us learn.", "Try changing one block.", "Almost there!"],
+  power: ["Power up!"],
+  rank: ["Rank up!"],
+  badge: ["New badge!"],
 };
 
-let lastCoach = 0;
+const MOOD: Record<CoachMoment, Mood> = {
+  hello: "hello",
+  start: "happy",
+  win: "happy",
+  perfect: "cheer",
+  fail: "comfort",
+  power: "proud",
+  rank: "proud",
+  badge: "cheer",
+};
 
-/** Say an encouraging line for this moment (extra: what was won, like a power or rank name). */
+export interface CoachLine {
+  text: string;
+  moment: CoachMoment;
+}
+
+/** The speech bubble listens here (ui.tsx). */
+export const COACH_EVENT = "botopia-coach";
+
+let lastLine = "";
+let lastWin = 0;
+let misses = 0;
+const HELLO_KEY = "ajarn.botopia.hello";
+
+function dayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+}
+
+function pick(pool: string[]) {
+  const choices = pool.length > 1 ? pool.filter((l) => l !== lastLine) : pool;
+  const l = choices[Math.floor(Math.random() * choices.length)];
+  lastLine = l;
+  return l;
+}
+
+/** Nano reacts to a moment (extra: what was won, like a power or a rank name). */
 export function coach(moment: CoachMoment, extra = ""): void {
-  if (typeof window === "undefined" || !supported() || !voiceOn() || childBusy()) return;
-  const now = Date.now();
-  // big moments always speak; small ones never talk over each other
-  if (!["power", "rank", "win", "perfect"].includes(moment) && now - lastCoach < 4000) return;
-  lastCoach = now;
-  const pool = LINES[moment];
-  let line = pool[Math.floor(Math.random() * pool.length)];
+  if (typeof window === "undefined") return;
+  const talk = getSoundPrefs().talk;
+  if (talk === "off") return;
+  const nowMs = Date.now();
+  if (moment === "fail") {
+    // the first misses are part of coding: no comment at all
+    if (++misses < 3) return;
+    misses = 0;
+  } else if (moment !== "start") misses = 0;
+  if (moment === "start") return;
+  if (moment === "hello") {
+    try {
+      if (window.localStorage.getItem(HELLO_KEY) === dayKey()) return;
+      window.localStorage.setItem(HELLO_KEY, dayKey());
+    } catch {
+      // private mode: say hello anyway
+    }
+  }
+  if (moment === "win") {
+    if (nowMs - lastWin < 60_000) return;
+    lastWin = nowMs;
+  }
+  let text = pick(LINES[moment]);
   const what = forEars(extra);
-  if (moment === "power" && what) line = `Power up! ${what}! Your code made you stronger!`;
-  else if (moment === "rank" && what) line = `Rank up! You're now ${what}!`;
-  else if (moment === "badge" && what) line = `New badge: ${what}!`;
-  const t = forEars(line);
-  if (tapped) return speakNow(t, 1, 1.25);
-  if (!waiting) UNLOCK.forEach((ev) => window.addEventListener(ev, onFirstTap, true));
-  waiting = t;
+  if (moment === "power" && what) text = `Power up! ${what}!`;
+  else if (moment === "rank" && what) text = `Rank up! You're ${what}!`;
+  else if (moment === "badge" && what) text = `New badge: ${what}!`;
+  window.dispatchEvent(new CustomEvent<CoachLine>(COACH_EVENT, { detail: { text, moment } }));
+  // spoken words: a calm, natural voice (not squeaky), and only if the parent allows read-aloud
+  if (talk === "words" && supported() && voiceOn() && !childBusy()) {
+    const t = forEars(text);
+    if (tapped) speakNow(t, 0.95, 1.05);
+    else {
+      if (!waiting) UNLOCK.forEach((ev) => window.addEventListener(ev, onFirstTap, true));
+      waiting = t;
+    }
+  } else nanoMood(MOOD[moment]);
 }

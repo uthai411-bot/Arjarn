@@ -1,6 +1,17 @@
 # AJARN on Cloudflare
 
-The site runs on Cloudflare Workers through the OpenNext adapter (`@opennextjs/cloudflare`).
+The site is a static Next.js export: every page is a ready-made file in `out/`, which Cloudflare
+serves without running any code. That keeps it inside the free Workers plan, whose 10 ms CPU limit
+per request a server-rendered Next.js page can't meet (Error 1102). `worker.ts` runs only for the
+paths in `wrangler.jsonc` `run_worker_first`: `/api/*` (rooms, tutor, quiz) and the family-game
+pages `/botopia/play/*` and `/botopia/game/*`, which all share one ready-made page that reads the
+owner and id from the address (`src/components/botopia/UrlRoutes.tsx`).
+
+Rules for pages that come from this: a dynamic route needs `generateStaticParams` (it is built for
+every value ahead of time), and pages read `?query` values in the browser (`useSearchParams` inside
+`<Suspense>`), never from server `searchParams`. Route handlers (`route.ts`) are left out of the
+static build; add any new API to `worker.ts` too, with its logic in `src/lib/api/`.
+
 Play-together rooms live in one Durable Object (`RoomsHub`, `src/lib/together/hub-do.ts`) that
 runs the same room code as the home computer (`src/lib/together/rooms.ts`).
 
@@ -8,8 +19,8 @@ runs the same room code as the home computer (`src/lib/together/rooms.ts`).
 
 | Command | What it does |
 |---|---|
-| `npm run cf:build` | Builds the site for Cloudflare and strips server secrets from the bundle (`scripts/cf-strip-env.mjs`). |
-| `npm run cf:preview` | Builds, then runs it locally with Wrangler. |
+| `npm run cf:build` | Static export into `out/` (`scripts/cf-build.mjs`): fixes Next's prefetch file names for a plain file host, adds `out/_headers`, refuses to finish if an Anthropic key is in any file or the site is over Cloudflare's file limits. |
+| `npx wrangler dev` | Runs the built site locally (http://localhost:8787) with the worker and rooms. |
 | `npm run cf:deploy` | Builds, then publishes to Cloudflare. |
 
 ## First deploy

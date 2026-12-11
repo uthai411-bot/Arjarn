@@ -1,11 +1,19 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  // AJARN on Cloudflare Workers (built with `npm run cf:build`, see docs/cloudflare.md)
+  // AJARN on Cloudflare Workers (built with `npm run cf:build`, see docs/cloudflare.md).
+  // Pages are ready-made files in out/, served without running the worker (free, no CPU limit).
   "name": "ajarn",
   "main": "worker.ts",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
-  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "assets": {
+    "directory": "out",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    // only these paths run worker.ts; everything else is a plain file
+    "run_worker_first": ["/api/*", "/botopia/play/*", "/botopia/game/*"]
+  },
   // Play together: every room lives in one Durable Object
   "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "RoomsHub" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RoomsHub"] }],

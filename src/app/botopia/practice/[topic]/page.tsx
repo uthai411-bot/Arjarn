@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import PracticeScreen from "@/components/botopia/PracticeScreen";
-import { topicById } from "@/lib/botopia/practice";
+import { TOPICS, topicById } from "@/lib/botopia/practice";
+
+export const dynamicParams = false;
+export function generateStaticParams() {
+  return TOPICS.map((t) => ({ topic: t.id }));
+}
 
 export const metadata: Metadata = { title: "Botopia Practice — AJARN" };
 

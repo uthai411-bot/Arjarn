@@ -7,7 +7,7 @@ const STATIC = process.env.AJARN_STATIC === "1";
 
 const nextConfig: NextConfig = {
   // let a tablet on the home Wi-Fi open the dev server (dev only); set in .env.local, e.g.
-  // AJARN_DEV_ORIGINS=192.168.0.107
+  // AJARN_DEV_ORIGINS=192.168.x.y (this computer's Wi-Fi address)
   allowedDevOrigins: (process.env.AJARN_DEV_ORIGINS ?? "").split(",").filter(Boolean),
   ...(STATIC
     ? { output: "export" as const, pageExtensions: ["tsx"], images: { unoptimized: true } }

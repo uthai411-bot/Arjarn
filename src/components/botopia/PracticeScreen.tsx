@@ -4,6 +4,7 @@
 // pieces (3D engine, block / Python panels, map-by-map playback); only the win flow is its own:
 // small capped rewards, adaptive tiers, and "Next puzzle" / "Harder" / "Back".
 
+import { coach } from "@/lib/botopia/voice";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BotopiaEngine } from "./engine";
@@ -205,6 +206,7 @@ function Puzzle({ level, topic, save, update, notice, onNext }: { level: Practic
     if (solved.current) return;
     solved.current = true;
     sfx("win");
+    window.setTimeout(() => coach("win"), 500);
     const perfect = p.kind === "speed" && moves === p.bestMoves;
     const r = update((s) => completePractice(s, topic, outcomeOf(fails, hints), perfect));
     if (!r) return;
@@ -334,6 +336,9 @@ function Puzzle({ level, topic, save, update, notice, onNext }: { level: Practic
           }}
           onJump={(d) => {
             if (engRef.current) engRef.current.input.jump = d;
+          }}
+          onDash={(d) => {
+            if (engRef.current) engRef.current.input.dash = d;
           }}
         />
         <RewardToasts rewards={rewards} />

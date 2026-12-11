@@ -5,6 +5,7 @@
 // run starts on every tablet when both drivers press Ready.
 //   ★ both robots reach their flags (with every gear)   ★ both programs together use par blocks or fewer
 
+import { coach } from "@/lib/botopia/voice";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -269,6 +270,7 @@ export default function TeamScreen({ id }: { id: number }) {
       });
     }
     sfx("win");
+    window.setTimeout(() => coach("win"), 500);
     const blocks = teamBlocks(p);
     const out = rewarded
       ? (update((s) => completeTeamLevel(s, id, blocks, def.par, TEAM_COUNT)) ??
@@ -451,6 +453,9 @@ export default function TeamScreen({ id }: { id: number }) {
           }}
           onJump={(d) => {
             if (engRef.current) engRef.current.input.jump = d;
+          }}
+          onDash={(d) => {
+            if (engRef.current) engRef.current.input.dash = d;
           }}
         />
         <RewardToasts rewards={rewards} />

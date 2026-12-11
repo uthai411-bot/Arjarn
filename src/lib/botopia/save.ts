@@ -12,6 +12,7 @@ import { type Path, computePath, defaultStartGrade, gradeIdx, isGradeId, levelOp
 import { ARENAS } from "./arena";
 import { CHIPS, type Chip } from "./chips";
 import { SKILLS, skillPct } from "./skills";
+import { powerStates } from "./powers";
 import { MAX_GAMES, MAX_MADE, type GamePlay, type MadeGame, type MadeLevel, advanceGame, checkGame, cleanGames, cleanMade, gamesWithout } from "./custom";
 import { BLOCK_COLORS, MAX_MY_BLOCKS, type MyBlock, blockLabel, checkBlockName, renameInCode } from "./myblocks";
 import { EXPERT, type PracticeOutcome, type PracticeRecord, type Topic, type TopicId, adaptTier, blankPractice } from "./practice";
@@ -482,7 +483,7 @@ export function wearOutfit(s: BotopiaSave, slot: number, team = 0) {
 // ---------- rewards
 
 export interface Reward {
-  kind: "xp" | "bits" | "badge" | "rank" | "quest" | "star";
+  kind: "xp" | "bits" | "badge" | "rank" | "quest" | "star" | "power";
   text: string;
   amount?: number;
 }
@@ -643,6 +644,7 @@ const LEVEL_BADGE: Record<number, string> = {
 export function completeLevel(s: BotopiaSave, n: number, bonus: boolean, quizRight: boolean, score: number): Reward[] {
   const out: Reward[] = [];
   const lv = ALL_LEVELS.find((l) => l.n === n);
+  const powersBefore = powerStates(s.levels);
   const rec = { ...blankRecord(), ...s.levels[n] };
   const firstClear = !rec.done;
   const newStars = (!rec.flag ? 1 : 0) + (bonus && !rec.parStar ? 1 : 0) + (quizRight && !rec.quizStar ? 1 : 0);
@@ -677,6 +679,11 @@ export function completeLevel(s: BotopiaSave, n: number, bonus: boolean, quizRig
   if (bonus) questEvent(s, "par", out);
   if (quizRight) questEvent(s, "aiRight", out);
   progressChecks(s, out);
+  // Code Powers: the code in this level charged the avatar (powers.ts)
+  powerStates(s.levels).forEach((p, k) => {
+    if (p.level > powersBefore[k].level)
+      out.push({ kind: "power", text: `${p.def.icon} ${p.def.name}${p.level > 1 ? ` level ${p.level}` : ""}`, amount: p.level });
+  });
   return out;
 }
 

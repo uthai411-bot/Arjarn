@@ -17,6 +17,8 @@ import {
   writeSave,
 } from "@/lib/botopia/save";
 import { getLevel } from "@/lib/botopia/world";
+import { avatarPowers } from "@/lib/botopia/powers";
+import { coach } from "@/lib/botopia/voice";
 import { getArena } from "@/lib/botopia/arena";
 import type { Theme } from "@/lib/botopia/levels";
 import {
@@ -88,7 +90,7 @@ export function SoundToggles() {
   );
 }
 
-const REWARD_SFX: Record<Reward["kind"], SfxName> = { xp: "xp", bits: "bits", badge: "badge", rank: "rank", quest: "quest", star: "star" };
+const REWARD_SFX: Record<Reward["kind"], SfxName> = { xp: "xp", bits: "bits", badge: "badge", rank: "rank", quest: "quest", star: "star", power: "rank" };
 
 /** Loads the save after mount; `update` mutates a copy, persists it and returns its result. */
 export function useBotopiaSave() {
@@ -177,6 +179,7 @@ const TOAST_COLOR: Record<Reward["kind"], string> = {
   rank: "#e5383b",
   quest: "#43a047",
   star: "#ffb020",
+  power: "#d6457a",
 };
 const TOAST_TAG: Record<Reward["kind"], string> = {
   xp: "XP",
@@ -185,6 +188,7 @@ const TOAST_TAG: Record<Reward["kind"], string> = {
   rank: "Rank up!",
   quest: "Quest",
   star: "Nice!",
+  power: "Power up!",
 };
 
 /** Rewards slide in one after another on the right. Rank-ups get a big banner. */
@@ -199,16 +203,23 @@ export function RewardToasts({ rewards }: { rewards: Reward[] }) {
       window.setTimeout(() => {
         sfx(REWARD_SFX[r.kind]);
         setShown((s) => [...s, { ...r, id }]);
+        if (r.kind === "power") {
+          // the 3D avatar picks up its new power straight away
+          window.dispatchEvent(new Event("botopia-powers"));
+          coach("power", r.text);
+        } else if (r.kind === "rank") coach("rank", r.text);
+        else if (r.kind === "badge") coach("badge", r.text);
       }, i * 350);
       window.setTimeout(() => setShown((s) => s.filter((x) => x.id !== id)), i * 350 + 3200);
     });
   }, [rewards]);
   const rank = shown.find((r) => r.kind === "rank");
+  const power = shown.find((r) => r.kind === "power");
   return (
     <>
       <div className="pointer-events-none absolute right-2 top-20 z-[60] flex w-64 flex-col items-end gap-2 sm:right-3" aria-live="polite">
         {shown
-          .filter((r) => r.kind !== "rank")
+          .filter((r) => r.kind !== "rank" && r.kind !== "power")
           .map((r) => (
             <div key={r.id} className="botopia-toast flex items-center gap-2 rounded-2xl bg-white px-3 py-2 shadow-xl">
               <span className="rounded-lg px-2 py-0.5 text-xs font-extrabold text-white" style={{ background: TOAST_COLOR[r.kind] }}>
@@ -218,6 +229,14 @@ export function RewardToasts({ rewards }: { rewards: Reward[] }) {
             </div>
           ))}
       </div>
+      {power && !rank && (
+        <div className="pointer-events-none absolute inset-x-0 top-[12%] z-[60] flex justify-center" aria-live="assertive">
+          <div className="botopia-pop rounded-3xl bg-gradient-to-r from-[#d6457a] to-[#ffb020] px-8 py-5 text-center text-white shadow-2xl">
+            <div className="text-sm font-extrabold uppercase">Power up! Your code made you stronger</div>
+            <div className="text-3xl font-extrabold">{power.text}</div>
+          </div>
+        </div>
+      )}
       {rank && (
         <div className="pointer-events-none absolute inset-x-0 top-[12%] z-[60] flex justify-center" aria-live="assertive">
           <div className="botopia-pop rounded-3xl bg-gradient-to-r from-[#7c4dff] to-[#ff5ca8] px-8 py-5 text-center text-white shadow-2xl">
@@ -231,8 +250,26 @@ export function RewardToasts({ rewards }: { rewards: Reward[] }) {
 }
 
 /** On-screen joystick and jump button for tablets and phones. */
-export function TouchControls({ onMove, onJump, jumpRight = 16 }: { onMove: (x: number, y: number) => void; onJump: (down: boolean) => void; jumpRight?: number }) {
+export function TouchControls({
+  onMove,
+  onJump,
+  onDash,
+  jumpRight = 16,
+}: {
+  onMove: (x: number, y: number) => void;
+  onJump: (down: boolean) => void;
+  /** shown once the child has the Dash power (powers.ts) */
+  onDash?: (down: boolean) => void;
+  jumpRight?: number;
+}) {
   const [coarse, setCoarse] = useState(false);
+  const [canDash] = useState(() => {
+    try {
+      return avatarPowers(loadSave().levels).dash > 0;
+    } catch {
+      return false;
+    }
+  });
   const [knob, setKnob] = useState({ x: 0, y: 0 });
   const id = useRef<number | null>(null);
   const origin = useRef({ x: 0, y: 0 });
@@ -245,7 +282,7 @@ export function TouchControls({ onMove, onJump, jumpRight = 16 }: { onMove: (x: 
     return () => mq.removeEventListener("change", f);
   }, []);
   if (!coarse) return null;
-  const R = 46;
+  const R = 56;
   const move = (cx: number, cy: number) => {
     let dx = cx - origin.current.x,
       dy = cy - origin.current.y;
@@ -255,7 +292,10 @@ export function TouchControls({ onMove, onJump, jumpRight = 16 }: { onMove: (x: 
       dy = (dy / l) * R;
     }
     setKnob({ x: dx, y: dy });
-    onMove(dx / R, -dy / R);
+    // small dead zone, then full speed quickly: a child's thumb doesn't need to reach the rim
+    const m = Math.min(1, Math.max(0, (Math.min(l, R) / R - 0.12) / 0.6));
+    const a = Math.atan2(dy, dx);
+    onMove(l > 1 ? Math.cos(a) * m : 0, l > 1 ? -Math.sin(a) * m : 0);
   };
   const end = () => {
     id.current = null;
@@ -265,7 +305,7 @@ export function TouchControls({ onMove, onJump, jumpRight = 16 }: { onMove: (x: 
   return (
     <>
       <div
-        className="absolute bottom-6 left-6 z-30 h-32 w-32 touch-none rounded-full border-4 border-white/70 bg-black/20"
+        className="absolute bottom-6 left-6 z-30 h-40 w-40 touch-none rounded-full border-4 border-white/70 bg-black/20"
         aria-label="Move"
         onPointerDown={(e) => {
           id.current = e.pointerId;
@@ -279,7 +319,7 @@ export function TouchControls({ onMove, onJump, jumpRight = 16 }: { onMove: (x: 
         onPointerCancel={end}
       >
         <div
-          className="absolute left-1/2 top-1/2 h-14 w-14 rounded-full bg-white/90 shadow-lg"
+          className="absolute left-1/2 top-1/2 h-16 w-16 rounded-full bg-white/90 shadow-lg"
           style={{ transform: `translate(calc(-50% + ${knob.x}px), calc(-50% + ${knob.y}px))` }}
         />
       </div>
@@ -295,6 +335,20 @@ export function TouchControls({ onMove, onJump, jumpRight = 16 }: { onMove: (x: 
       >
         Jump
       </button>
+      {onDash && canDash && (
+        <button
+          type="button"
+          aria-label="Dash"
+          className="absolute bottom-32 z-30 h-16 w-16 touch-none rounded-full border-4 border-white/80 bg-[#d6457a]/90 text-sm font-extrabold text-white shadow-xl active:scale-95"
+          style={{ right: jumpRight + 8 }}
+          onPointerDown={() => onDash(true)}
+          onPointerUp={() => onDash(false)}
+          onPointerCancel={() => onDash(false)}
+          onPointerLeave={() => onDash(false)}
+        >
+          ⚡ Dash
+        </button>
+      )}
     </>
   );
 }

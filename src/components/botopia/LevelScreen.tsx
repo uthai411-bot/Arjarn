@@ -26,7 +26,7 @@ import { blockFeatures, extraRules, levelPy2, py2Features } from "@/lib/botopia/
 import { predictMaps } from "@/lib/botopia/predict";
 import { type Reward, collectLostGear, completeLevel, islandsCleared, levelOpen, nextAfterLevel } from "@/lib/botopia/save";
 import { getLevel, islandOf } from "@/lib/botopia/world";
-import { sayAloud } from "@/lib/botopia/voice";
+import { coach, sayAloud } from "@/lib/botopia/voice";
 
 type Flow = null | "card" | "quiz" | "stars";
 interface Won {
@@ -149,6 +149,9 @@ export default function LevelScreen({ n }: { n: number }) {
   }, [running]);
   useEffect(() => {
     if (fail) sfx("oops");
+    // Little Bots hear their picture-hint read aloud instead
+    if (fail && !little) coach("fail");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fail]);
   useEffect(() => () => duck(false), []);
 
@@ -254,6 +257,7 @@ export default function LevelScreen({ n }: { n: number }) {
   const winLevel = (bonus: boolean, score: number) => {
     setPick(null);
     sfx("win");
+    window.setTimeout(() => coach(bonus ? "perfect" : "win"), 500);
     if (little) window.setTimeout(() => engRef.current?.celebrate(), 450);
     setWon({ bonus, bonusText: bonusGoal(level), score, right: false, rewards: [] });
     window.setTimeout(() => setFlow("card"), 900);
@@ -503,6 +507,9 @@ export default function LevelScreen({ n }: { n: number }) {
                 }}
                 onJump={(d) => {
                   if (engRef.current) engRef.current.input.jump = d;
+                }}
+                onDash={(d) => {
+                  if (engRef.current) engRef.current.input.dash = d;
                 }}
               />
             )}

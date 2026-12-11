@@ -8,6 +8,8 @@ import type { Look } from "@/lib/botopia/save";
 import { type Cell, type ParsedLevel, type Theme, avatarStart } from "@/lib/botopia/levels";
 import type { SimStep } from "@/lib/botopia/sim";
 import { type Surface, footstep, nanoSay, sfx } from "@/lib/botopia/sound";
+import { type AvatarPowers, BASE_POWERS, avatarPowers } from "@/lib/botopia/powers";
+import { loadSave } from "@/lib/botopia/save";
 import { Blocky, NanoBot, box, lamb } from "./avatar";
 
 type BT =
@@ -422,7 +424,19 @@ export class BotopiaEngine {
   private ready = false;
   private follow: "avatar" | "nano" | "team" = "avatar";
   private camT = new THREE.Vector3();
-  input = { x: 0, y: 0, jump: false };
+  input = { x: 0, y: 0, jump: false, dash: false };
+  /** Code Powers (powers.ts): what the child's code has taught the avatar to do */
+  private powers: AvatarPowers = BASE_POWERS;
+  private jumpHeld = false;
+  private jumpBuf = 0;
+  private lastGround = -1;
+  private airJumps = 0;
+  private dashHeld = false;
+  private dashT = 0;
+  private dashCd = 0;
+  private trailAcc = 0;
+  /** frame-time samples, to lower the graphics on a slow tablet (see tuneQuality) */
+  private perf = { frames: 0, sum: 0, stage: 0 };
   paused = false;
   /** a full-screen panel covers the world: skip moving and drawing it (saves an iPad's battery) */
   frozen = false;
@@ -444,6 +458,9 @@ export class BotopiaEngine {
     host.appendChild(this.renderer.domElement);
     this.renderer.domElement.style.touchAction = "none";
     this.renderer.domElement.style.display = "block";
+    this.perf.stage = lowPower ? 1 : 0;
+    this.refreshPowers();
+    window.addEventListener("botopia-powers", this.onPowers);
 
     this.vox = new Voxels(blockMaterials(), !lowPower);
     const s = this.scene;
@@ -492,7 +509,50 @@ export class BotopiaEngine {
   }
   private sun: THREE.DirectionalLight;
 
+  /** Read the child's Code Powers from the save again (after a level is won). */
+  refreshPowers() {
+    try {
+      this.powers = avatarPowers(loadSave().levels);
+    } catch {
+      this.powers = BASE_POWERS;
+    }
+  }
+
+  /** Slow tablet? Lower the graphics step by step until it runs smoothly (about 40+ frames a second). */
+  private tuneQuality(frameMs: number) {
+    const p = this.perf;
+    if (p.stage >= 2) return;
+    p.frames++;
+    if (p.frames < 30) return; // let the scene settle first
+    p.sum += Math.min(frameMs, 200);
+    if (p.frames < 150) return;
+    const avg = p.sum / (p.frames - 29);
+    p.frames = 0;
+    p.sum = 0;
+    if (avg < 25) {
+      p.stage = 2; // fast enough: stop measuring
+      return;
+    }
+    p.stage++;
+    if (p.stage === 1) {
+      // no shadows, normal resolution
+      this.renderer.shadowMap.enabled = false;
+      this.sun.castShadow = false;
+      this.renderer.setPixelRatio(1);
+      this.scene.traverse((o) => {
+        const m = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
+        for (const x of Array.isArray(m) ? m : m ? [m] : []) x.needsUpdate = true;
+      });
+    } else {
+      this.renderer.setPixelRatio(0.75);
+    }
+    this.resize();
+  }
+
+  private onPowers = () => this.refreshPowers();
+
   dispose() {
+    window.removeEventListener("botopia-powers", this.onPowers);
     cancelAnimationFrame(this.raf);
     this.ro.disconnect();
     window.removeEventListener("keydown", this.kDown);
@@ -519,7 +579,7 @@ export class BotopiaEngine {
     const t = e.target as HTMLElement | null;
     if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
     const k = e.key.toLowerCase();
-    if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(k)) {
+    if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", " ", "shift"].includes(k)) {
       this.keys.add(k);
       if (k === " " || k.startsWith("arrow")) e.preventDefault();
     }
@@ -539,7 +599,7 @@ export class BotopiaEngine {
     d.moved += Math.abs(dx) + Math.abs(dy);
     d.x = e.clientX;
     d.y = e.clientY;
-    this.cam.yaw -= dx * 0.0075;
+    this.cam.yaw -= dx * 0.009;
     this.cam.pitch = Math.min(1.25, Math.max(0.12, this.cam.pitch + dy * 0.005));
   };
   private pUp = (e: PointerEvent) => {
@@ -1342,6 +1402,14 @@ export class BotopiaEngine {
     return false;
   }
 
+  /** Walking into a one-block step hops up onto it by itself (no Jump needed), like in block games. */
+  private stepUp(nx: number, nz: number) {
+    if (!this.onGround || this.paused) return;
+    if (this.collides(nx, this.pos.y + 1.05, nz) || this.collides(this.pos.x, this.pos.y + 1.05, this.pos.z)) return;
+    this.vel.y = Math.max(this.vel.y, 7.6);
+    this.onGround = false;
+  }
+
   private physics(dt: number) {
     let ix = this.input.x,
       iy = this.input.y;
@@ -1358,24 +1426,63 @@ export class BotopiaEngine {
     const cy = this.cam.yaw;
     const mx = -Math.sin(cy) * iy + Math.cos(cy) * ix;
     const mz = -Math.cos(cy) * iy - Math.sin(cy) * ix;
-    const speed = 4.4;
+    const pw = this.powers;
+    const speed = 4.4 * pw.speed;
     this.vel.x = mx * speed;
     this.vel.z = mz * speed;
-    if ((this.keys.has(" ") || this.input.jump) && this.onGround && !this.paused) {
-      this.vel.y = 8.7;
+    // Dash power: a short burst forward
+    const dashNow = (this.keys.has("shift") || this.input.dash) && !this.paused;
+    this.dashCd = Math.max(0, this.dashCd - dt);
+    if (dashNow && !this.dashHeld && pw.dash > 0 && this.dashCd <= 0) {
+      this.dashT = 0.22;
+      this.dashCd = 0.9;
+      sfx("nanoJump");
+      this.burst(this.pos.clone().add(new THREE.Vector3(0, 0.6, 0)), [pw.glow ?? "#ffd23f", "#ffffff"], 10, 3);
+    }
+    this.dashHeld = dashNow;
+    if (this.dashT > 0) {
+      this.dashT -= dt;
+      this.vel.x = Math.sin(this.yaw) * pw.dash;
+      this.vel.z = Math.cos(this.yaw) * pw.dash;
+    }
+    // Jumping: a press is remembered for a moment (so an early tap still jumps on landing), and a
+    // jump still works just after walking off an edge. Double Jump power: once more in the air.
+    const jumpNow = (this.keys.has(" ") || this.input.jump) && !this.paused;
+    const pressed = jumpNow && !this.jumpHeld;
+    this.jumpHeld = jumpNow;
+    if (this.onGround) {
+      this.lastGround = this.elapsed;
+      this.airJumps = 0;
+    }
+    this.jumpBuf = pressed ? 0.15 : Math.max(0, this.jumpBuf - dt);
+    const grounded = this.lastGround >= 0 && this.elapsed - this.lastGround < 0.12 && this.vel.y <= 0.01;
+    if (this.jumpBuf > 0 && grounded) {
+      this.vel.y = pw.jump;
       this.onGround = false;
+      this.lastGround = -1;
+      this.jumpBuf = 0;
       sfx("jump");
+    } else if (pressed && !grounded && pw.doubleJump && this.airJumps < 1) {
+      this.airJumps++;
+      this.vel.y = pw.jump * 0.92;
+      this.jumpBuf = 0;
+      sfx("jump");
+      this.burst(this.pos.clone(), [pw.glow ?? "#bfe9ff", "#ffffff"], 10, 2.5);
     }
     const wasGround = this.onGround;
     const fallSpeed = -this.vel.y;
     this.vel.y = Math.max(-30, this.vel.y - 25 * dt);
+    // Glider power: hold Jump while falling to float down
+    if (pw.glide && jumpNow && !this.onGround && this.vel.y < -2.4) this.vel.y = -2.4;
     const steps = Math.max(1, Math.ceil((Math.max(Math.abs(this.vel.x), Math.abs(this.vel.y), Math.abs(this.vel.z)) * dt) / 0.3));
     const h = dt / steps;
     for (let i = 0; i < steps; i++) {
       const nx = this.pos.x + this.vel.x * h;
       if (!this.collides(nx, this.pos.y, this.pos.z)) this.pos.x = nx;
+      else this.stepUp(nx, this.pos.z);
       const nz = this.pos.z + this.vel.z * h;
       if (!this.collides(this.pos.x, this.pos.y, nz)) this.pos.z = nz;
+      else this.stepUp(this.pos.x, nz);
       const ny = this.pos.y + this.vel.y * h;
       if (this.collides(this.pos.x, ny, this.pos.z)) {
         if (this.vel.y < 0) {
@@ -1404,7 +1511,23 @@ export class BotopiaEngine {
       let d = target - this.yaw;
       while (d > Math.PI) d -= Math.PI * 2;
       while (d < -Math.PI) d += Math.PI * 2;
-      this.yaw += d * Math.min(1, dt * 12);
+      this.yaw += d * Math.min(1, dt * 16);
+      // the camera swings round behind the avatar while it runs (not when walking back towards it),
+      // so holding the stick sideways turns the avatar, like in Roblox
+      if (!this.drag && this.follow === "avatar" && iy > -0.35) {
+        let c = this.yaw + Math.PI - this.cam.yaw;
+        while (c > Math.PI) c -= Math.PI * 2;
+        while (c < -Math.PI) c += Math.PI * 2;
+        this.cam.yaw += c * Math.min(1, dt * (0.6 + 2.4 * Math.abs(ix)));
+      }
+      // Code Aura power: a glowing trail
+      if (this.powers.glow && this.onGround) {
+        this.trailAcc += dt;
+        if (this.trailAcc > 0.09) {
+          this.trailAcc = 0;
+          this.burst(this.pos.clone().add(new THREE.Vector3(0, 0.15, 0)), [this.powers.glow], 1, 0.6);
+        }
+      }
     }
     this.avatar.animate(dt, moving ? speed : 0, !this.onGround);
     this.avatar.root.position.copy(this.pos);
@@ -1586,6 +1709,7 @@ export class BotopiaEngine {
     this.raf = requestAnimationFrame(this.loop);
     const now = performance.now();
     const dt = this.last ? Math.min((now - this.last) / 1000, 0.05) : 0.016;
+    if (this.last && !this.frozen && !document.hidden) this.tuneQuality(now - this.last);
     this.last = now;
     if (this.frozen) return;
     this.elapsed += dt;

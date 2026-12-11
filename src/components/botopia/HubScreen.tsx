@@ -14,6 +14,8 @@ import { ChipCard } from "./Chips";
 import { FamilyIsland, SkillMap } from "./FamilyPanels";
 import AvatarStudio from "./AvatarStudio";
 import { MyBlocksPanel } from "./MyBlocks";
+import { PowersPanel } from "./PowersPanel";
+import { coach } from "@/lib/botopia/voice";
 import { ChatBox, InviteBanner, TeamPanel } from "./TogetherPanels";
 import { onChat, onSay, resumeRoom, sendLevel, sendLook, sendPose, useTogether } from "@/lib/together/client";
 import { cleanLook } from "@/lib/botopia/looks";
@@ -48,7 +50,10 @@ const STATION_TEXT: Record<string, string> = {
   daily: "Daily quest",
 };
 
-type Panel = null | "workshop" | "trophies" | "daily" | "help" | "family" | "skills" | "blocks" | "team" | { island: number } | { locked: number };
+/** the coach greets once per visit, not every time the Plaza opens */
+let greeted = false;
+
+type Panel = null | "workshop" | "trophies" | "daily" | "help" | "family" | "skills" | "blocks" | "powers" | "team" | { island: number } | { locked: number };
 
 const WORLD_TEXT: Record<number, string> = {
   2: "Grades 7-8: you type real Python with variables, lists and logic.",
@@ -85,6 +90,12 @@ export default function HubScreen() {
   const [sky, setSky] = useState<{ msg: string; t: number | null }>({ msg: "", t: null });
   const loaded = save !== null;
   const firstVisit = loaded && save.xp === 0 && Object.keys(save.levels).length === 0;
+  // the voice coach says hello once per visit (it waits for the first tap on a tablet)
+  useEffect(() => {
+    if (!loaded || greeted) return;
+    greeted = true;
+    coach("hello");
+  }, [loaded]);
 
   // links back from Family Island levels and Creator Mode land on /botopia#family, Team Island on #team
   useEffect(() => {
@@ -300,6 +311,9 @@ export default function HubScreen() {
             <button type="button" onClick={() => setPanel("family")} className="rounded-2xl bg-[#00a6a6] flex min-h-11 items-center px-4 text-sm font-extrabold text-white shadow-lg">
               🏝️ Family
             </button>
+            <button type="button" onClick={() => setPanel("powers")} className="rounded-2xl bg-gradient-to-r from-[#d6457a] to-[#ffb020] flex min-h-11 items-center px-4 text-sm font-extrabold text-white shadow-lg">
+              ⚡ Powers
+            </button>
             <button type="button" onClick={() => setPanel("skills")} className="rounded-2xl bg-white/92 flex min-h-11 items-center px-4 text-sm font-extrabold text-[#1d2a36] shadow-lg">
               📈 Skills
             </button>
@@ -338,6 +352,9 @@ export default function HubScreen() {
             }}
             onJump={(d) => {
               if (engRef.current) engRef.current.input.jump = d;
+            }}
+            onDash={(d) => {
+              if (engRef.current) engRef.current.input.dash = d;
             }}
           />
           <RewardToasts rewards={rewards} />
@@ -512,11 +529,12 @@ export default function HubScreen() {
             </Modal>
           )}
 
-          {(panel === "skills" || panel === "blocks") && (
-            <Modal label={panel === "skills" ? "My skills" : "My Blocks"} onClose={() => setPanel(null)} wide>
+          {(panel === "skills" || panel === "blocks" || panel === "powers") && (
+            <Modal label={panel === "skills" ? "My skills" : panel === "powers" ? "Code Powers" : "My Blocks"} onClose={() => setPanel(null)} wide>
               <div className="mb-3 flex gap-2 pr-12" role="tablist">
                 {(
                   [
+                    ["powers", "⚡ Powers"],
                     ["skills", "📈 Skills"],
                     ["blocks", `🧰 My Blocks (${save.myBlocks?.length ?? 0})`],
                   ] as const
@@ -533,7 +551,7 @@ export default function HubScreen() {
                   </button>
                 ))}
               </div>
-              {panel === "skills" ? <SkillMap save={save} /> : <MyBlocksPanel save={save} update={update} />}
+              {panel === "skills" ? <SkillMap save={save} /> : panel === "powers" ? <PowersPanel save={save} /> : <MyBlocksPanel save={save} update={update} />}
             </Modal>
           )}
 

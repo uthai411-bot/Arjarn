@@ -321,6 +321,9 @@ export default function CreatorScreen() {
               onJump={(d) => {
                 if (engRef.current) engRef.current.input.jump = d;
               }}
+              onDash={(d) => {
+                if (engRef.current) engRef.current.input.dash = d;
+              }}
             />
             <RewardToasts rewards={rewards} />
           </>

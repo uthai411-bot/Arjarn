@@ -68,7 +68,10 @@ export type Kind = "off" | "play" | "learn" | "bonus" | "done" | "bedtime" | "ma
 
 export interface Stop {
   kind: BlockKind | "bed";
+  /** English label ("15 min", "2 levels", "20:30"); the UI words it from n/unit in the child's language. */
   label: string;
+  n?: number;
+  unit?: "min" | "level";
   state: "done" | "now" | "next";
 }
 
@@ -361,6 +364,8 @@ export function status(rules: ScheduleRules | null, control: ScheduleControl | n
   const train: Stop[] = plan.blocks.map((b, i) => ({
     kind: b.kind,
     label: b.kind === "play" ? `${b.n} min` : b.by === "minutes" ? `${b.n} min` : `${b.n} level${b.n > 1 ? "s" : ""}`,
+    n: b.n,
+    unit: b.kind === "play" || b.by === "minutes" ? "min" : "level",
     state: fin[i] ? "done" : i === current && !dayOver ? "now" : "next",
   }));
   train.push({ kind: "bed", label: plan.bedtime || "", state: current < 0 || dayOver ? "now" : "next" });

@@ -13,12 +13,14 @@ import { signOut } from "@/lib/account/session";
 import { subscribeSync, syncVersion } from "@/lib/account/sync";
 import MySettings from "@/components/account/MySettings";
 import { tx } from "@/components/account/ui";
+import { useDocTitle } from "@/hooks/useDocTitle";
 
 export default function ChildHome() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [me, setMe] = useState<Me | null>(null);
   const [settings, setSettings] = useState(false);
   const [askOut, setAskOut] = useState(false);
+  useDocTitle(profile ? tx(profile.language, "Botopia — เรียนรู้สู่ฝัน", "Botopia — learn toward your dream") : null);
 
   useEffect(() => {
     if (getMode() === "demo") {

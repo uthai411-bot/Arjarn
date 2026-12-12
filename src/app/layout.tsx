@@ -20,7 +20,8 @@ const DESCRIPTION = "Botopia — build robots, code your way across the islands,
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://botopia.samud.ai"),
-  title: "Botopia — เรียนรู้สู่ฝัน",
+  // Static default; pages whose title depends on the language set it at runtime (useDocTitle).
+  title: "Botopia",
   description: DESCRIPTION,
   applicationName: "Botopia",
   manifest: "/manifest.json",

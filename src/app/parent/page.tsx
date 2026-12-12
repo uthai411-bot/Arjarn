@@ -20,8 +20,13 @@ import { type ChatLogEntry, clearChatLog, readChatLog, setTogetherAllowed, toget
 import { setVoiceOn, voiceOn } from "@/lib/botopia/voice";
 import { liveVoiceAllowed, setLiveVoiceAllowed } from "@/lib/together/voice";
 import ParentArea from "@/components/account/ParentArea";
+import { useLang } from "@/components/account/ui";
 
-/** Real mode: the cloud-account parent area. Demo mode: the local page below, behind the PIN. */
+/**
+ * Real mode: the cloud-account parent area. Demo mode: the local page below, behind the PIN.
+ * Language: both follow the parent's own TH/EN choice (useLang, "ajarn.account.lang", this browser),
+ * never a child's profile language, so every tab and card in the parent area is in one language.
+ */
 export default function ParentPage() {
   const [realMode, setRealMode] = useState<boolean | null>(null);
   useEffect(() => {
@@ -34,7 +39,7 @@ export default function ParentPage() {
 
 function DemoParentPage() {
   const [unlocked, setUnlocked] = useState(false);
-  const [language, setLanguage] = useState<Language>("th");
+  const [language, setLanguage] = useLang();
   const [mode, setModeState] = useState<AppMode>("real");
   const [together, setTogether] = useState(true);
   const [readAloud, setReadAloud] = useState(true);
@@ -95,7 +100,7 @@ function DemoParentPage() {
       <div className="mx-auto flex max-w-3xl flex-col gap-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Link href="/" className="flex h-10 w-10 items-center justify-center rounded-full bg-soft text-xl">
+            <Link href="/" className="flex h-10 w-10 items-center justify-center rounded-full bg-soft text-xl" aria-label={language === "th" ? "กลับ" : "Back"}>
               ←
             </Link>
             <h1 className="text-xl font-extrabold text-navy sm:text-2xl">
@@ -104,10 +109,11 @@ function DemoParentPage() {
           </div>
           <button
             type="button"
-            onClick={() => setLanguage((l) => (l === "th" ? "en" : "th"))}
+            onClick={() => setLanguage(language === "th" ? "en" : "th")}
             className="rounded-full bg-soft px-3 py-2 text-sm font-bold text-navy"
+            aria-label={language === "th" ? "Switch to English" : "เปลี่ยนเป็นภาษาไทย"}
           >
-            {language === "th" ? "TH" : "EN"}
+            {language === "th" ? "EN" : "ไทย"}
           </button>
         </div>
 
@@ -125,6 +131,7 @@ function DemoParentPage() {
               type="button"
               role="switch"
               aria-checked={mode === "demo"}
+              aria-label={t("demoMode", language)}
               onClick={() => handleToggleDemo(mode !== "demo")}
               className={`relative h-8 w-14 shrink-0 rounded-full transition ${
                 mode === "demo" ? "bg-purple" : "bg-white"

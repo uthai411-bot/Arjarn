@@ -119,6 +119,8 @@ export interface Warn {
 export interface Snap {
   childId: string | null;
   name: string;
+  /** The child's language: the schedule pill and cards follow it. */
+  lang: "th" | "en";
   age: number;
   rules: ScheduleRules | null;
   st: Status;
@@ -126,7 +128,7 @@ export interface Snap {
   path: string;
 }
 
-const EMPTY: Snap = { childId: null, name: "", age: 10, rules: null, st: OFF, warn: null, path: "/" };
+const EMPTY: Snap = { childId: null, name: "", lang: "th", age: 10, rules: null, st: OFF, warn: null, path: "/" };
 let snap: Snap = EMPTY;
 const listeners = new Set<() => void>();
 export const subscribe = (l: () => void) => {
@@ -265,7 +267,7 @@ function warnings(st: Status, t: number) {
 }
 
 function publish() {
-  const next: Snap = { childId, name: profile?.name ?? "", age: profile?.age ?? 10, rules, st: eff, warn, path };
+  const next: Snap = { childId, name: profile?.name ?? "", lang: profile?.language === "en" ? "en" : "th", age: profile?.age ?? 10, rules, st: eff, warn, path };
   if (JSON.stringify(next) === JSON.stringify(snap)) return;
   snap = next;
   listeners.forEach((l) => l());

@@ -5,6 +5,7 @@ import { type Answer, answerText, isCorrect } from "@/lib/school/content";
 import type { Question } from "@/lib/school/types";
 import { Rich } from "./shared";
 
+// Chrome strings, in the child's language (`ui`); question text keeps the course's `lang`.
 const L = {
   en: { check: "Check", next: "Next", hint: "Hint", tryAgain: "Not quite. Read the hint and try once more.", right: "Correct! 🎉", answerWas: "The answer is", how: "How to solve it", type: "Type your answer", showSolution: "Show me how" },
   th: { check: "ตรวจคำตอบ", next: "ข้อต่อไป", hint: "คำใบ้", tryAgain: "ยังไม่ใช่ อ่านคำใบ้แล้วลองอีกครั้งนะ", right: "ถูกต้อง! 🎉", answerWas: "คำตอบคือ", how: "วิธีคิด", type: "พิมพ์คำตอบ", showSolution: "ดูวิธีทำ" },
@@ -49,12 +50,13 @@ export function QuestionBody({ q, lang }: { q: Question; lang: "en" | "th" }) {
 }
 
 /** Answer input: option buttons, or a text box for number / word questions. */
-export function AnswerInput({ q, value, onChange, locked, lang, onEnter }: {
+export function AnswerInput({ q, value, onChange, locked, lang, ui = lang, onEnter }: {
   q: Question;
   value: Answer;
   onChange: (a: Answer) => void;
   locked: boolean;
   lang: "en" | "th";
+  ui?: "en" | "th";
   onEnter?: () => void;
 }) {
   if (q.kind === "choice")
@@ -91,8 +93,8 @@ export function AnswerInput({ q, value, onChange, locked, lang, onEnter }: {
         onKeyDown={(e) => e.key === "Enter" && onEnter?.()}
         inputMode={q.kind === "number" ? "decimal" : "text"}
         autoComplete="off"
-        placeholder={L[lang].type}
-        aria-label={L[lang].type}
+        placeholder={L[ui].type}
+        aria-label={L[ui].type}
         className="min-h-14 w-full max-w-xs rounded-2xl border-2 border-[#e2e5ee] bg-white px-4 text-lg font-bold text-navy outline-none focus:border-purple"
       />
       {q.kind === "number" && q.unit && <span className="font-bold text-muted">{q.unit}</span>}
@@ -100,15 +102,15 @@ export function AnswerInput({ q, value, onChange, locked, lang, onEnter }: {
   );
 }
 
-export function Solution({ q, lang, showAnswer = true }: { q: Question; lang: "en" | "th"; showAnswer?: boolean }) {
+export function Solution({ q, lang, ui = lang, showAnswer = true }: { q: Question; lang: "en" | "th"; ui?: "en" | "th"; showAnswer?: boolean }) {
   return (
     <div className="mt-4 rounded-2xl bg-[#f4f6fb] p-4">
       {showAnswer && (
         <p className="font-extrabold text-navy">
-          {L[lang].answerWas}: <Rich text={answerText(q)} lang={lang} />
+          {L[ui].answerWas}: <Rich text={answerText(q)} lang={lang} />
         </p>
       )}
-      <p className="mt-2 text-sm font-extrabold text-muted">{L[lang].how}</p>
+      <p className="mt-2 text-sm font-extrabold text-muted">{L[ui].how}</p>
       <ol className="mt-1 list-decimal space-y-1 pl-5 text-[15px] text-navy">
         {q.solution.map((s, i) => (
           <li key={i}>
@@ -124,14 +126,15 @@ export function Solution({ q, lang, showAnswer = true }: { q: Question; lang: "e
  * One practice question with feedback: a wrong first answer shows the hint and allows one more try,
  * then the worked solution. Reports whether the FIRST try was right.
  */
-export function PracticeQuestion({ q, lang, onDone, onStuck }: {
+export function PracticeQuestion({ q, lang, ui = lang, onDone, onStuck }: {
   q: Question;
   lang: "en" | "th";
+  ui?: "en" | "th";
   onDone: (firstTryRight: boolean) => void;
   /** Called when the child gets it wrong, so the page can offer the teacher. */
   onStuck?: () => void;
 }) {
-  const t = L[lang];
+  const t = L[ui];
   const [value, setValue] = useState<Answer>(null);
   const [tries, setTries] = useState(0);
   const [state, setState] = useState<"answering" | "retry" | "right" | "shown">("answering");
@@ -154,7 +157,7 @@ export function PracticeQuestion({ q, lang, onDone, onStuck }: {
   return (
     <div>
       <QuestionBody q={q} lang={lang} />
-      <AnswerInput q={q} value={value} onChange={setValue} locked={finished} lang={lang} onEnter={submit} />
+      <AnswerInput q={q} value={value} onChange={setValue} locked={finished} lang={lang} ui={ui} onEnter={submit} />
       {state === "retry" && (
         <div className="mt-4 rounded-2xl bg-[#fff6dd] p-4 text-[15px] text-[#6b4f00]">
           <p className="font-extrabold">{t.tryAgain}</p>
@@ -165,8 +168,8 @@ export function PracticeQuestion({ q, lang, onDone, onStuck }: {
         </div>
       )}
       {state === "right" && <p className="mt-4 rounded-2xl bg-[#e6f7ec] p-4 text-lg font-extrabold text-[#1f7a43]">{t.right}</p>}
-      {state === "right" && tries > 1 && <Solution q={q} lang={lang} showAnswer={false} />}
-      {state === "shown" && <Solution q={q} lang={lang} />}
+      {state === "right" && tries > 1 && <Solution q={q} lang={lang} ui={ui} showAnswer={false} />}
+      {state === "shown" && <Solution q={q} lang={lang} ui={ui} />}
       <div className="mt-5 flex gap-2">
         {!finished ? (
           <button type="button" onClick={submit} disabled={value === null || value === ""} className="min-h-14 rounded-2xl bg-purple px-7 text-lg font-extrabold text-white disabled:opacity-40">

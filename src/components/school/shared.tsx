@@ -3,13 +3,19 @@
 import { speak, stopSpeaking } from "@/lib/school/voice";
 import Link from "next/link";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import type { Profile } from "@/types";
+import type { Language, Profile } from "@/types";
+import { tx } from "@/lib/i18n";
 import { getActiveProfile } from "@/lib/storage";
 import { type SchoolRecord, loadSchool } from "@/lib/school/progress";
 import { RichText as PrepRichText, PrepLangContext } from "@/components/prep/RichText";
 import type { LessonBlock, RichText as RT } from "@/lib/school/types";
 
-/** The active child profile and their School record, loaded after mount (localStorage). */
+/**
+ * The active child profile and their School record, loaded after mount (localStorage).
+ * `lang` is the child's language: School chrome (buttons, headings, menus, results) follows it.
+ * Lesson content keeps the course's own language (course.lang / content.lang): English for the
+ * EP-style courses, Thai for the Thai subject and the Thai-system track.
+ */
 export function useSchool() {
   const [state, setState] = useState<{ profile: Profile | null; rec: SchoolRecord; ready: boolean }>({
     profile: null,
@@ -24,7 +30,8 @@ export function useSchool() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     reload();
   }, [reload]);
-  return { ...state, reload };
+  const lang: Language = state.profile?.language === "en" ? "en" : "th";
+  return { ...state, lang, reload };
 }
 
 export function Page({ back, backLabel, kicker, title, children, color = "#5B4FCF" }: {
@@ -55,13 +62,14 @@ export function Page({ back, backLabel, kicker, title, children, color = "#5B4FC
   );
 }
 
+/** No child picked yet, so no language either: both, Thai first (the app's default). */
 export function NoProfile() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-4 p-6 text-center">
       <p className="text-5xl">🏫</p>
-      <p className="text-lg font-bold text-navy">Pick who is learning first.</p>
+      <p className="text-lg font-bold text-navy">เลือกก่อนว่าใครจะเรียน · Pick who is learning first.</p>
       <Link href="/" className="min-h-12 rounded-2xl bg-purple px-6 py-3 font-extrabold text-white">
-        Choose a profile
+        เลือกโปรไฟล์ · Choose a profile
       </Link>
     </div>
   );
@@ -107,7 +115,8 @@ export function lessonText(blocks: LessonBlock[]): string {
 }
 
 /** Read text aloud with the browser's speech voice (no network). */
-export function ReadAloud({ text, lang }: { text: string; lang: "en" | "th" }) {
+/** `lang` is the language of the text (for the voice); `ui` the child's, for the button. */
+export function ReadAloud({ text, lang, ui = lang }: { text: string; lang: "en" | "th"; ui?: Language }) {
   const [on, setOn] = useState(false);
   useEffect(() => () => stopSpeaking(), []);
   if (typeof window !== "undefined" && !("speechSynthesis" in window)) return null;
@@ -126,7 +135,7 @@ export function ReadAloud({ text, lang }: { text: string; lang: "en" | "th" }) {
       className="flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-sm font-bold text-navy shadow-sm"
     >
       <span aria-hidden>{on ? "⏹" : "🔊"}</span>
-      {on ? (lang === "th" ? "หยุดอ่าน" : "Stop") : lang === "th" ? "อ่านให้ฟัง" : "Read to me"}
+      {on ? tx(ui, "หยุดอ่าน", "Stop") : tx(ui, "อ่านให้ฟัง", "Read to me")}
     </button>
   );
 }

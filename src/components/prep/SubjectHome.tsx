@@ -14,13 +14,13 @@ import {
   setId,
 } from "@/lib/prep/subjects";
 import { type Attempt, bestScore, loadAttempts, topicTotals } from "@/lib/prep/progress";
-import { prepText } from "@/lib/prep/ui";
+import { usePrepText } from "./usePrepText";
 
 type Tab = "sets" | "lessons";
 
 export default function SubjectHome({ subject }: { subject: Subject }) {
   const info = findSubject(subject)!;
-  const t = prepText(info.lang);
+  const t = usePrepText(info);
   const [tab, setTab] = useState<Tab>("sets");
   const [index, setIndex] = useState<PrepIndex | null>(null);
   const [topics, setTopics] = useState<PrepTopic[] | null>(null);

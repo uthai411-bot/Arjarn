@@ -45,6 +45,21 @@ drafted — params/searchParams in page.tsx are async (must be awaited).
 
 LANGUAGES: UI strings in a simple i18n dictionary (th/en), Thai default.
 Tutor replies in the language the child writes.
+Rule: when English is chosen, every heading, title, toast, empty state,
+error, confirm and aria-label is English (and the same for Thai).
+Which language drives what:
+- Parent area (demo /parent and the cloud parent area, plus the sign-in
+  pages and the cloud-sync toast on a parent's device): the parent's
+  choice, ajarn.account.lang, via useLang() in components/account/ui.tsx.
+- Child-facing pages (home, journey, trophies, School chrome, prep,
+  schedule pill/cards): the child's profile.language.
+- English by design: Botopia game text; the EP-style School subjects;
+  proper names (Botopia, AJARN, nicknames). Thai by design: lesson content
+  of the Thai subject and the Thai-programme prep papers. The chrome around
+  them follows the language above.
+Pair strings with tx(lang, th, en) or {th, en}; `npm run verify:i18n`
+(scripts/check-i18n.mjs) fails on unpaired Thai text. Exceptions go in
+scripts/i18n-allowlist.json, each with a reason.
 
 CHILD SAFETY (hard rules, enforced in the tutor system prompt and UI):
 - Topic fence: schoolwork, the journey careers, safe general curiosity only.

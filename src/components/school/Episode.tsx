@@ -25,6 +25,7 @@ export default function Episode({
   courseId,
   cast,
   lang,
+  ui = lang,
   onDone,
   autoStart = false,
   doneLabel,
@@ -33,7 +34,10 @@ export default function Episode({
   lines: StoryLine[];
   courseId: string;
   cast: CastMember[];
+  /** Language of the lines (and the voice). */
   lang: "en" | "th";
+  /** The child's language, for the buttons. */
+  ui?: "en" | "th";
   onDone?: () => void;
   /** Skip the "New episode!" card and start playing at once (used for the ending). */
   autoStart?: boolean;
@@ -41,7 +45,7 @@ export default function Episode({
   title?: string;
 }) {
   const t = TEACHERS[findCourse(courseId)!.family];
-  const th = lang === "th";
+  const th = ui === "th";
   const canSpeak = typeof window !== "undefined" && "speechSynthesis" in window;
   const [started, setStarted] = useState(autoStart);
   const [speed, setSpd] = useState(() =>
@@ -186,7 +190,7 @@ export default function Episode({
               <button
                 type="button"
                 onClick={() => changeSpeed(-1)}
-                aria-label="Slower"
+                aria-label={th ? "ช้าลง" : "Slower"}
                 className="min-h-10 px-2.5"
               >
                 🐢
@@ -197,7 +201,7 @@ export default function Episode({
               <button
                 type="button"
                 onClick={() => changeSpeed(1)}
-                aria-label="Faster"
+                aria-label={th ? "เร็วขึ้น" : "Faster"}
                 className="min-h-10 px-2.5"
               >
                 🐇
@@ -209,7 +213,7 @@ export default function Episode({
               type="button"
               onClick={toggleVoice}
               aria-pressed={voice}
-              aria-label={voice ? "Sound off" : "Sound on"}
+              aria-label={voice ? (th ? "ปิดเสียง" : "Sound off") : th ? "เปิดเสียง" : "Sound on"}
               className="min-h-10 rounded-full bg-[#eef0f6] px-3 text-sm font-bold text-navy"
             >
               {voice ? "🔊" : "🔇"}
@@ -248,7 +252,7 @@ export default function Episode({
                 pause();
                 setCur(cur - 1);
               }}
-              aria-label="Previous line"
+              aria-label={th ? "บรรทัดก่อนหน้า" : "Previous line"}
               className="min-h-12 rounded-2xl bg-[#eef0f6] px-4 font-extrabold text-navy disabled:opacity-40"
             >
               ◀

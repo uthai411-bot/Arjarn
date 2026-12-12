@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Profile } from "@/types";
-import { TEACHERS, findCourse } from "@/lib/school/catalog";
+import { TEACHERS, findCourse, teacherName } from "@/lib/school/catalog";
 import type { Band } from "@/lib/school/game";
 import type { SchoolTutorContext } from "@/lib/school/tutor-prompt";
 import type { Beat, CastMember, RichText, StoryLine } from "@/lib/school/types";
@@ -59,7 +59,9 @@ export default function Classroom({
 }) {
   const course = findCourse(courseId)!;
   const t = TEACHERS[course.family];
-  const th = lang === "th";
+  // buttons and the child's own questions follow the child; the lesson lines keep `lang`
+  const th = profile.language !== "en";
+  const tn = teacherName(t, th ? "th" : "en");
   const canSpeak = typeof window !== "undefined" && "speechSynthesis" in window;
 
   // The stage shows lines only; page titles become the header.
@@ -260,7 +262,7 @@ export default function Classroom({
       put(
         reply ||
           (th
-            ? `${t.name}ยังตอบไม่ได้ตอนนี้ ลองใหม่อีกครั้งนะ`
+            ? `${tn} ยังตอบไม่ได้ตอนนี้ ลองใหม่อีกครั้งนะ`
             : `${t.name} can't answer right now. Try again in a moment.`),
       );
     } finally {
@@ -340,7 +342,7 @@ export default function Classroom({
               <button
                 type="button"
                 onClick={() => changeSpeed(-1)}
-                aria-label="Slower"
+                aria-label={th ? "ช้าลง" : "Slower"}
                 className="min-h-10 px-2.5"
               >
                 🐢
@@ -351,7 +353,7 @@ export default function Classroom({
               <button
                 type="button"
                 onClick={() => changeSpeed(1)}
-                aria-label="Faster"
+                aria-label={th ? "เร็วขึ้น" : "Faster"}
                 className="min-h-10 px-2.5"
               >
                 🐇
@@ -363,7 +365,7 @@ export default function Classroom({
               type="button"
               onClick={toggleVoice}
               aria-pressed={voice}
-              aria-label={voice ? "Sound off" : "Sound on"}
+              aria-label={voice ? (th ? "ปิดเสียง" : "Sound off") : th ? "เปิดเสียง" : "Sound on"}
               className="min-h-10 rounded-full bg-[#eef0f6] px-3 text-sm font-bold text-navy"
             >
               {voice ? "🔊" : "🔇"}
@@ -478,7 +480,7 @@ export default function Classroom({
             maxLength={300}
             placeholder={
               th
-                ? `พิมพ์คำถามถึง${t.name}...`
+                ? `พิมพ์คำถามถึง ${tn}...`
                 : `Type your question for ${t.name}...`
             }
             className="min-h-12 min-w-0 flex-1 rounded-xl bg-soft px-3 text-[16px] text-navy outline-none"
@@ -562,7 +564,7 @@ export default function Classroom({
           aria-expanded={asking}
           className="ml-auto min-h-12 rounded-2xl bg-white px-4 text-[15px] font-extrabold text-navy shadow-sm ring-2 ring-[#e2e5ee]"
         >
-          ✋ {th ? `ถาม${t.name}` : `Ask ${t.name}`}
+          ✋ {th ? `ถาม ${tn}` : `Ask ${tn}`}
         </button>
       </div>
     </section>

@@ -3,16 +3,24 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
-  FAMILY_NAME,
   GRADES,
   TEACHERS,
   TRACKS,
   type Course,
   courseHref,
+  courseLabel,
+  courseTitle,
   coursesOf,
+  familyName,
+  teacherName,
+  thaiGrade,
+  trackDetail,
   tracksAt,
   ukYear,
 } from "@/lib/school/catalog";
+import type { Language } from "@/types";
+import { tx } from "@/lib/i18n";
+import { useDocTitle } from "@/hooks/useDocTitle";
 import { type SchoolIndex, loadIndex } from "@/lib/school/content";
 import { isOpen, startGrade, topicsDone, updateSchool } from "@/lib/school/progress";
 import type { Track } from "@/lib/school/types";
@@ -21,7 +29,8 @@ import ThemePicker from "./ThemePicker";
 
 /** /school: pick a grade (and, from Grade 10, a system), then a subject. */
 export default function SchoolHome() {
-  const { profile, rec, ready, reload } = useSchool();
+  const { profile, rec, ready, reload, lang } = useSchool();
+  useDocTitle(ready && profile ? tx(lang, "โรงเรียน Botopia", "Botopia School") : null);
   const [index, setIndex] = useState<SchoolIndex | null>(null);
   useEffect(() => {
     loadIndex().then(setIndex);
@@ -44,7 +53,12 @@ export default function SchoolHome() {
   };
 
   return (
-    <Page back="/journey" backLabel="Back to my journey" kicker={`${profile.avatarEmoji} ${profile.name} · Botopia School`} title="My School">
+    <Page
+      back="/journey"
+      backLabel={tx(lang, "กลับไปที่เส้นทาง", "Back to my journey")}
+      kicker={`${profile.avatarEmoji} ${profile.name} · ${tx(lang, "โรงเรียน Botopia", "Botopia School")}`}
+      title={tx(lang, "โรงเรียนของฉัน", "My School")}
+    >
       <Link
         href="/botopia"
         className="mb-4 flex min-h-12 w-full items-center gap-3 rounded-2xl bg-gradient-to-r from-[#2e86de] to-[#43c463] px-4 py-2.5 font-extrabold text-white shadow-sm transition active:scale-[0.99]"
@@ -52,13 +66,17 @@ export default function SchoolHome() {
         <span className="text-2xl" aria-hidden>
           🤖
         </span>
-        <span className="flex-1">Back to Botopia</span>
+        <span className="flex-1">{tx(lang, "กลับไป Botopia", "Back to Botopia")}</span>
         <span aria-hidden>▶</span>
       </Link>
       <section className="rounded-3xl bg-white p-4 shadow-sm sm:p-5">
-        <p className="font-extrabold text-navy">Choose a grade</p>
+        <p className="font-extrabold text-navy">{tx(lang, "เลือกชั้นเรียน", "Choose a grade")}</p>
         <p className="mt-0.5 text-sm text-muted">
-          You start in G.{start}. Earlier grades are open for review. Pass a subject&apos;s grade check to open the next grade in that subject.
+          {tx(
+            lang,
+            `เธอเริ่มที่ชั้น ${thaiGrade(start)} ชั้นก่อนหน้าเปิดให้ทบทวนได้ ผ่านแบบทดสอบประจำชั้นของวิชาไหน ก็จะเปิดชั้นถัดไปของวิชานั้น`,
+            `You start in G.${start}. Earlier grades are open for review. Pass a subject's grade check to open the next grade in that subject.`,
+          )}
         </p>
         <div className="mt-3 grid grid-cols-6 gap-2 sm:grid-cols-12">
           {GRADES.map((g) => {
@@ -70,30 +88,30 @@ export default function SchoolHome() {
                 type="button"
                 onClick={() => open && pick(g)}
                 aria-pressed={sel}
-                aria-label={`Grade ${g}${open ? "" : ", locked"}`}
+                aria-label={tx(lang, `ชั้น ${thaiGrade(g)}${open ? "" : " ล็อกอยู่"}`, `Grade ${g}${open ? "" : ", locked"}`)}
                 className={`flex min-h-14 flex-col items-center justify-center rounded-2xl text-sm font-extrabold transition active:scale-95 ${
                   sel ? "bg-purple text-white shadow-md" : open ? "bg-[#eef0fb] text-navy" : "bg-[#f3f4f7] text-[#a9b0bd]"
                 }`}
               >
-                <span className="text-lg leading-none">{open ? `G.${g}` : "🔒"}</span>
-                {!open && <span className="mt-0.5 text-[10px] font-bold opacity-80">G.{g}</span>}
+                <span className="text-lg leading-none">{open ? (lang === "th" ? thaiGrade(g) : `G.${g}`) : "🔒"}</span>
+                {!open && <span className="mt-0.5 text-[10px] font-bold opacity-80">{lang === "th" ? thaiGrade(g) : `G.${g}`}</span>}
               </button>
             );
           })}
         </div>
       </section>
 
-      <ThemePicker initial={rec.themes ?? []} onChange={reload} />
+      <ThemePicker initial={rec.themes ?? []} onChange={reload} lang={lang} />
 
       <div className="mt-5 flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-xl font-extrabold text-navy">
-          G.{grade} <span className="text-base font-bold text-muted">· UK Year {ukYear(grade)}</span>
+          {lang === "th" ? `ชั้น ${thaiGrade(grade)}` : `G.${grade}`} <span className="text-base font-bold text-muted">· UK Year {ukYear(grade)}</span>
         </h2>
       </div>
 
       {track && (
         <div className="mt-3 rounded-3xl bg-white p-3 shadow-sm">
-          <p className="px-1 text-sm font-bold text-navy">Which system do you follow?</p>
+          <p className="px-1 text-sm font-bold text-navy">{tx(lang, "เธอเรียนหลักสูตรไหน?", "Which system do you follow?")}</p>
           <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
             {tracks.map((k) => (
               <button
@@ -108,8 +126,8 @@ export default function SchoolHome() {
                 }}
                 className={`min-h-14 rounded-2xl px-3 text-left text-sm font-extrabold ${k === track ? "bg-navy text-white" : "bg-[#eef0fb] text-navy"}`}
               >
-                <span aria-hidden>{TRACKS[k].emoji}</span> {TRACKS[k].name}
-                <span className="block text-xs font-bold opacity-75">{TRACKS[k].detail}</span>
+                <span aria-hidden>{TRACKS[k].emoji}</span> {k === "th" ? tx(lang, "ไทย", "Thai") : TRACKS[k].name}
+                <span className="block text-xs font-bold opacity-75">{trackDetail(k, lang)}</span>
               </button>
             ))}
           </div>
@@ -118,14 +136,15 @@ export default function SchoolHome() {
 
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         {courses.map((c) => (
-          <CourseCard key={c.id} course={c} open={isOpen(rec, profile.age, c.grade, c.family)} ready={index?.courses[c.id]} done={topicsDone(rec, c.id)} passed={!!rec.checks[c.id]?.passed} />
+          <CourseCard key={c.id} lang={lang} course={c} open={isOpen(rec, profile.age, c.grade, c.family)} ready={index?.courses[c.id]} done={topicsDone(rec, c.id)} passed={!!rec.checks[c.id]?.passed} />
         ))}
       </div>
     </Page>
   );
 }
 
-function CourseCard({ course, open, ready, done, passed }: {
+function CourseCard({ lang, course, open, ready, done, passed }: {
+  lang: Language;
   course: Course;
   open: boolean;
   ready?: { topics: number };
@@ -140,22 +159,28 @@ function CourseCard({ course, open, ready, done, passed }: {
       </span>
       <div className="min-w-0 flex-1">
         <p className="text-xs font-bold" style={{ color: t.color }}>
-          {course.family === "thai" ? FAMILY_NAME.thai : FAMILY_NAME[course.family]} · {t.name}
+          {familyName(course.family, lang)} · {teacherName(t, lang)}
         </p>
-        <p className="font-extrabold leading-snug text-navy">{course.title}</p>
-        {course.label && <p className="text-xs text-muted">{course.label}</p>}
+        <p className="font-extrabold leading-snug text-navy">{courseTitle(course, lang)}</p>
+        {course.label && <p className="text-xs text-muted">{courseLabel(course, lang)}</p>}
         <div className="mt-2">
           {!open ? (
-            <p className="text-xs font-bold text-muted">Pass the Grade {course.grade - 1} {FAMILY_NAME[course.family]} check to open</p>
+            <p className="text-xs font-bold text-muted">
+              {tx(
+                lang,
+                `ผ่านแบบทดสอบวิชา${familyName(course.family, "th")} ชั้น ${thaiGrade(course.grade - 1)} เพื่อเปิด`,
+                `Pass the Grade ${course.grade - 1} ${familyName(course.family, "en")} check to open`,
+              )}
+            </p>
           ) : !ready ? (
-            <p className="text-xs font-bold text-[#b7791f]">Lessons are being written</p>
+            <p className="text-xs font-bold text-[#b7791f]">{tx(lang, "คุณครูกำลังเขียนบทเรียนอยู่", "Lessons are being written")}</p>
           ) : (
             <>
               <div className="mb-1 flex justify-between text-xs font-bold text-muted">
                 <span>
-                  {done}/{ready.topics} topics
+                  {done}/{ready.topics} {tx(lang, "บท", "topics")}
                 </span>
-                {passed && <span className="text-[#2f9e5b]">✓ Grade check passed</span>}
+                {passed && <span className="text-[#2f9e5b]">{tx(lang, "✓ ผ่านแบบทดสอบประจำชั้นแล้ว", "✓ Grade check passed")}</span>}
               </div>
               <Bar value={done / ready.topics} color={t.color} />
             </>

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { Profile } from "@/types";
 import { storageKey } from "@/lib/mode";
-import { TEACHERS, findCourse } from "@/lib/school/catalog";
+import { TEACHERS, findCourse, teacherName } from "@/lib/school/catalog";
 import { type Band, playful, themeById } from "@/lib/school/game";
 import type { CastMember, StoryLine } from "@/lib/school/types";
 import { appendTranscriptMessage, createTranscriptSession } from "@/lib/transcripts";
@@ -130,7 +130,7 @@ export function RetellButtons({ profile, themes, courseId, topicId, topicTitle, 
   const [text, setText] = useState<{ theme: string; body: string } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState(false);
-  const th = lang === "th";
+  const th = profile.language !== "en"; // the buttons follow the child; the story keeps `lang`
   const picks = themes.map(themeById).filter(Boolean).slice(0, 3) as NonNullable<ReturnType<typeof themeById>>[];
   if (!picks.length) return null;
   const course = findCourse(courseId)!;
@@ -170,7 +170,7 @@ export function RetellButtons({ profile, themes, courseId, topicId, topicTitle, 
 
   return (
     <div className="mt-3">
-      <p className="text-sm font-bold text-muted">{th ? `ให้${t.name}เล่าใหม่ในธีมที่ชอบ:` : `Ask ${t.name} to tell it with your favourite things:`}</p>
+      <p className="text-sm font-bold text-muted">{th ? `ให้ ${teacherName(t, "th")} เล่าใหม่ในธีมที่ชอบ:` : `Ask ${teacherName(t, "en")} to tell it with your favourite things:`}</p>
       <div className="mt-2 flex flex-wrap gap-2">
         {picks.map((p) => (
           <button
@@ -185,7 +185,7 @@ export function RetellButtons({ profile, themes, courseId, topicId, topicTitle, 
           </button>
         ))}
       </div>
-      {error && <p className="mt-2 text-sm font-bold text-[#b42318]">{th ? "ตอนนี้เล่าไม่ได้ ลองใหม่อีกครั้งนะ" : `${t.name} can't tell it right now. Try again in a moment.`}</p>}
+      {error && <p className="mt-2 text-sm font-bold text-[#b42318]">{th ? "ตอนนี้เล่าไม่ได้ ลองใหม่อีกครั้งนะ" : `${teacherName(t, "en")} can't tell it right now. Try again in a moment.`}</p>}
       {text && (
         <div className="school-anim mt-3 rounded-3xl bg-[#fff6dd] p-4 text-[16px] leading-relaxed text-[#4a3700]" style={{ animation: "story-in 0.4s ease-out both" }}>
           <p className="mb-1 text-xs font-extrabold uppercase">

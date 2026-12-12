@@ -183,3 +183,6 @@ export type DictKey = keyof typeof dict;
 export function t(key: DictKey, lang: Language): string {
   return dict[key][lang];
 }
+
+/** One-off pair, for strings that are not in the dictionary: tx(lang, "ไทย", "English"). */
+export const tx = (lang: Language, th: string, en: string) => (lang === "th" ? th : en);

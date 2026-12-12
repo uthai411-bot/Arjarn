@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { verifyPin } from "@/lib/pin";
-import { t } from "@/lib/i18n";
+import { t, tx } from "@/lib/i18n";
 import { Language } from "@/types";
 
 interface PinGateProps {
@@ -80,7 +80,7 @@ export default function PinGate({ language, onUnlocked }: PinGateProps) {
         ))}
       </div>
 
-      <p className="text-xs text-muted">Default PIN: 0000</p>
+      <p className="text-xs text-muted">{tx(language, "รหัสเริ่มต้น: 0000", "Default PIN: 0000")}</p>
     </div>
   );
 }

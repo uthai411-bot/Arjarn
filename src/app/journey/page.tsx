@@ -99,7 +99,7 @@ export default function JourneyPage() {
               🏫
             </span>
             <span className="flex-1">
-              <span className="block font-extrabold">Botopia School · Grade 1–12</span>
+              <span className="block font-extrabold">{lang === "th" ? "โรงเรียน Botopia · ป.1–ม.6" : "Botopia School · Grade 1–12"}</span>
               <span className="block text-sm text-white/90">
                 {lang === "th" ? "เรียนครบ 6 วิชาตามชั้น · มีครู AI ประจำแต่ละวิชา" : "Six subjects for every grade, each with its own AI teacher"}
               </span>
@@ -145,7 +145,7 @@ export default function JourneyPage() {
               🤖
             </span>
             <span className="flex-1">
-              <span className="block font-extrabold">Botopia · Robot Builders (EP)</span>
+              <span className="block font-extrabold">{lang === "th" ? "Botopia · นักสร้างหุ่นยนต์ (EP)" : "Botopia · Robot Builders (EP)"}</span>
               <span className="block text-sm text-white/90">
                 {lang === "th" ? "เกม 3D เขียนโปรแกรมสั่งหุ่นยนต์ · เรียนรู้ AI ระหว่างเล่น" : "3D game: code robots, learn about AI as you play"}
               </span>

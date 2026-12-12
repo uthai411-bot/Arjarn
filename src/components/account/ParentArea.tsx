@@ -20,6 +20,7 @@ import ChildDashboardCard from "@/components/parent/ChildDashboardCard";
 import ScreenTimeSettingsCard from "@/components/parent/ScreenTimeSettingsCard";
 import PrepResultsCard from "@/components/parent/PrepResultsCard";
 import BotopiaParentCard from "@/components/parent/BotopiaParentCard";
+import JobsParentCard from "@/components/parent/JobsParentCard";
 import SchoolParentCard from "@/components/parent/SchoolParentCard";
 import { Big, Check, ErrorNote, Field, LangSwitch, Modal, PasswordField, passwordProblem, Small, tx, useLang } from "./ui";
 import { useRecheck } from "./Recheck";
@@ -256,6 +257,7 @@ function Family({ lang, setLang, me, setMe }: { lang: Language; setLang: (l: Lan
                       <SchoolParentCard profileId={p.id} name={p.name} age={p.age} language={lang} />
                       <PrepResultsCard profileId={p.id} name={p.name} language={lang} />
                       <BotopiaParentCard profileId={p.id} name={p.name} language={lang} />
+                      <JobsParentCard profileId={p.id} language={lang} />
                       <ScreenTimeSettingsCard profile={p} language={lang} onChange={() => reload()} />
                       <Backups lang={lang} child={c} onRestored={() => void syncNow().then(reload)} />
                     </>

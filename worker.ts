@@ -3,7 +3,6 @@
 // paths listed in wrangler.jsonc "run_worker_first": the API and the family-game pages.
 // Every /api path except /api/account/* needs a signed-in family member (src/lib/account/gate.ts).
 
-import { movedTo } from "./redirect-worker";
 import { handleQuiz } from "./src/lib/api/quiz";
 import { handleTutor } from "./src/lib/api/tutor";
 import { needFor } from "./src/lib/account/gate";
@@ -67,9 +66,6 @@ interface Ctx {
   waitUntil(p: Promise<unknown>): void;
 }
 
-// The old address. Normally the separate redirect worker (redirect-worker.ts) answers it; this is a
-// fallback in case it ever reaches this worker (only on the worker-first paths above).
-const OLD_HOST = /^ajarn\.[\w-]+\.workers\.dev$/;
 
 // Family levels and games live on each tablet: one ready-made page serves them all (UrlRoutes.tsx).
 const FAMILY = /^\/botopia\/(play|game)\/[\w-]{1,40}\/[\w-]{1,40}\/?$/;
@@ -78,7 +74,6 @@ const worker = {
   async fetch(req: Request, env: Env, ctx: Ctx): Promise<Response> {
     const url = new URL(req.url);
     const path = url.pathname;
-    if (OLD_HOST.test(url.hostname)) return Response.redirect(movedTo(req.url), 301);
 
     if (path.startsWith("/api/account/")) {
       // accounts, sign-in and cloud saves: the Accounts Durable Object (src/lib/account/service.ts).

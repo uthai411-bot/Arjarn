@@ -1,8 +1,8 @@
 # Botopia on Cloudflare
 
-Address: **https://botopia.samud.ai** (worker `botopia`, custom domain in `wrangler.jsonc`; the zone
-samud.ai is in the same Cloudflare account). `botopia.<account>.workers.dev` stays on as well. The
-old address `ajarn.<account>.workers.dev` only redirects here (see "Moving to botopia.samud.ai").
+Address: **https://botopia.samud.ai** (the worker keeps its old name `ajarn`; custom domain in
+`wrangler.jsonc`; the zone samud.ai is in the same Cloudflare account). The old address
+`ajarn.<account>.workers.dev` still serves the same site (see "Moving to botopia.samud.ai").
 
 The site is a static Next.js export: every page is a ready-made file in `out/`, which Cloudflare
 serves without running any code. That keeps it inside the free Workers plan, whose 10 ms CPU limit
@@ -30,7 +30,6 @@ needs a signed-in family member.
 | `npm run cf:build` | Static export into `out/` (`scripts/cf-build.mjs`): fixes Next's prefetch file names for a plain file host, adds `out/_headers`, refuses to finish if an Anthropic key is in any file or the site is over Cloudflare's file limits. |
 | `npx wrangler dev` | Runs the built site locally (http://localhost:8787) with the worker and rooms. |
 | `npm run cf:deploy` | Builds, then publishes the site (worker `botopia`, `wrangler.jsonc`). |
-| `npm run cf:deploy:redirect` | Publishes the old-address redirect (worker `ajarn`, `wrangler.redirect.jsonc`). |
 | `npm run gen:icons` | Redraws the app icons (`scripts/gen-icons.mjs`: SVG, PWA PNGs, Apple touch icon, favicon). |
 
 ## First deploy
@@ -40,58 +39,35 @@ needs a signed-in family member.
    This needs the worker to exist; if Wrangler says so, deploy first and run it again.
 3. Optional but recommended: `npx wrangler secret put ADMIN_RESET_TOKEN` (a long random value) for the
    owner admin reset in [accounts.md](accounts.md).
-4. `npm run cf:deploy`. The site is at https://botopia.samud.ai (and `https://botopia.<account>.workers.dev`).
-5. Optional (sign-in already protects the AI teacher and rooms): lock it to the family: Cloudflare dashboard → Workers & Pages → botopia → Settings → Domains &
+4. `npm run cf:deploy`. The site is at https://botopia.samud.ai (and the old `https://ajarn.<account>.workers.dev`).
+5. Optional (sign-in already protects the AI teacher and rooms): lock it to the family: Cloudflare dashboard → Workers & Pages → ajarn → Settings → Domains &
    Routes → `workers.dev` → **Enable Cloudflare Access**, then add the family's email addresses to
    the Access policy (Zero Trust → Access → Applications). Do the same for Preview URLs, and add an Access application for `botopia.samud.ai`
    (Zero Trust → Access → Applications → Self-hosted).
 
 ## Moving to botopia.samud.ai
 
-No saves move: saves live in each browser and are tied to the address, so everyone starts from zero
-on the new address (cloud accounts are coming separately). The old rooms and the AI budget counter
-also start from zero, because the new worker has its own Durable Objects.
+The owner chose to move the existing worker rather than create a new one: the worker `ajarn` simply
+gained the custom domain botopia.samud.ai. Same secrets (ANTHROPIC_API_KEY stays), same Durable
+Objects (the AI budget counter carries on); migration v3 only adds the Accounts object.
 
-### Why a separate redirect worker
+No saves move: old saves lived in each browser, and everyone starts from zero with cloud accounts.
 
-Static files are served without running `worker.ts` (only the `run_worker_first` paths run it).
-The worker can't see the host before that choice, so redirecting the old host from `worker.ts`
-would need `run_worker_first: true` for every path, and then **every** request on the new domain
-(each page plus ~20 JS/CSS chunks, Pyodide files, sounds) would count against the free plan's
-100,000 worker requests a day, while static file requests are free and unlimited. A Cloudflare
-Redirect Rule can't do it either: Rules work only on your own zones, and `*.workers.dev` is not one.
+The old address `ajarn.<account>.workers.dev` keeps working and shows the same site, but a browser
+treats the two addresses as different sites, so sign-in and the offline copy are separate per
+address. Use botopia.samud.ai everywhere. To close the old address later, set `"workers_dev": false`
+in wrangler.jsonc and deploy (no redirect: redirecting it would need the worker to run on every
+request, which uses the free plan's daily worker requests).
 
-So the old worker name `ajarn` (which owns `ajarn.<account>.workers.dev`) becomes a tiny worker
-(`redirect-worker.ts`) that answers every request with a **301** to the same path and query on
-https://botopia.samud.ai, and the site itself is the worker `botopia`. New-domain traffic stays
-free static files; only visits to the old address run code. `worker.ts` also redirects the old
-host on its own worker-first paths, as a fallback.
+### Steps (once)
 
-### Steps for the owner (once, in this order)
-
-1. `npx wrangler login`.
-2. `npm run cf:deploy`. This creates the worker `botopia` and attaches the custom domain
-   botopia.samud.ai (Cloudflare adds the DNS record and certificate; give it a few minutes). If
-   Wrangler says the hostname already has a DNS record, delete that record for `botopia` in the
-   samud.ai zone (DNS → Records) and deploy again.
-3. `npx wrangler secret put ANTHROPIC_API_KEY` (asks for the key; secrets belong to a worker, so the
-   new worker needs it again). Without it the AI teacher answers "napping".
-4. Lock the new site to the family **before** sharing the link: Zero Trust → Access → Applications
-   → Add → Self-hosted, domain `botopia.samud.ai` (and a second one for
-   `botopia.<account>.workers.dev`, or turn that one off), with the same family-email policy as the
-   old app. Also Workers & Pages → botopia → Settings → Domains & Routes → `workers.dev` and
-   Preview URLs → **Enable Cloudflare Access**.
-5. Open https://botopia.samud.ai and check: the hub loads, the AI teacher answers, Team rooms work.
-6. `npm run cf:deploy:redirect`. This replaces the old `ajarn` worker with the redirect. Wrangler
-   applies migration v3, which **deletes the old worker's rooms and AI-budget Durable Objects and
-   their data** (it can't be undone; nothing in them needs keeping). The old Access application on
-   `ajarn.<account>.workers.dev` can stay: family members sign in there once and are then sent on.
-7. Check: `curl -sI https://ajarn.<account>.workers.dev/botopia?x=1` shows `301` and
-   `location: https://botopia.samud.ai/botopia?x=1`. (While Access still guards the old address,
-   curl sees Access's sign-in redirect instead; check in a signed-in browser, or remove that Access
-   application, since nothing is left behind it.)
-
-Nothing else is needed in the dashboard: no Redirect Rule, no Page Rule, no extra route.
+1. `npm run cf:deploy`. Cloudflare adds the DNS record and certificate for botopia.samud.ai (give it
+   a few minutes). If Wrangler says the hostname already has a DNS record, delete that record for
+   `botopia` in the samud.ai zone (DNS → Records) and deploy again.
+2. Optional: `npx wrangler secret put ADMIN_RESET_TOKEN` (see accounts.md).
+3. Optional: Cloudflare Access for botopia.samud.ai (Zero Trust → Access → Applications →
+   Self-hosted). Sign-in already protects the AI teacher, rooms and saves.
+4. Open https://botopia.samud.ai: sign-up, a child's sign-in, the hub, the AI teacher, Team rooms.
 
 ## Saves
 

@@ -72,9 +72,9 @@ export function updateSchool(f: (r: SchoolRecord) => void, profileId = activePro
   return rec;
 }
 
-/** Family Schedule: a finished level (at least half right) counts in a learn block. */
+/** Family Schedule: a finished level (at least 70% right, the owner's choice) counts in a learn block. */
 function reportLevel(course: string, id: string, correct: number, total: number) {
-  if (total > 0 && correct / total >= 0.5) reportDone({ kind: "school", id: `school:${course}/${id}`, family: findCourse(course)?.family });
+  if (total > 0 && correct / total >= 0.7) reportDone({ kind: "school", id: `school:${course}/${id}`, family: findCourse(course)?.family });
 }
 
 export function saveTopic(course: string, topic: string, correct: number, total: number, missed: string[]) {

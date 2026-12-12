@@ -1,5 +1,5 @@
 // Family Schedule: which School level the "Brain break!" button opens. A weak spot first (a level
-// tried in the last two weeks with under 60% right, the same list the AI teacher is told to revisit),
+// tried in the last two weeks with under 70% right (below the 70% a learn block needs), the same list the AI teacher is told to revisit),
 // else the next unfinished level in the child's grade, in the subjects the parent picked.
 import { FAMILY_ORDER, coursesOf, courseHref, findCourse, topicHref, SCHOOL_HREF } from "@/lib/school/catalog";
 import { allTopics, loadCourse, loadIndex } from "@/lib/school/content";
@@ -22,7 +22,7 @@ export async function suggestLevel(profileId: string, age: number, subjects: str
   const since = new Date(Date.now() - 14 * 86_400_000).toISOString();
   const weak = Object.entries(rec.topics)
     .flatMap(([course, topics]) => Object.entries(topics).map(([topic, r]) => ({ course, topic, r })))
-    .filter(({ course, r }) => r.at >= since && r.best[0] / r.best[1] < 0.6 && allowed(findCourse(course)?.family ?? ""))
+    .filter(({ course, r }) => r.at >= since && r.best[0] / r.best[1] < 0.7 && allowed(findCourse(course)?.family ?? ""))
     .sort((a, b) => (a.r.at < b.r.at ? 1 : -1))[0];
   if (weak) {
     const c = await loadCourse(weak.course);

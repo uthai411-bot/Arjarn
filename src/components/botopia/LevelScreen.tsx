@@ -7,6 +7,7 @@ import { BotopiaEngine } from "./engine";
 import CodePanel from "./CodePanel";
 import PyPanel from "./PyPanel";
 import Py2Panel from "./Py2Panel";
+import ProjectPanel from "./ProjectPanel";
 import PredictPanel from "./PredictPanel";
 import { ChatLab, RewardLab, SortLab, TrainLab } from "./Labs";
 import BitsPanel from "./BitsPanel";
@@ -20,7 +21,8 @@ import { Hud, Modal, Recap, RewardToasts, StarRow, StopHere, TouchControls, next
 import { duck, nanoSay, sfx } from "@/lib/botopia/sound";
 import { type BotLevel, type CodeLevel, type Dir, type ParsedLevel, parseLevel } from "@/lib/botopia/levels";
 import { type Program, countBlocks } from "@/lib/botopia/program";
-import { type Py2Program, py2Maps } from "@/lib/botopia/py2";
+import { type Py2Program, type Py2Result, py2Maps } from "@/lib/botopia/py2";
+import type { ProjectReport } from "@/lib/botopia/project";
 import { type SimResult, type SimStep, levelMaps, runAll } from "@/lib/botopia/sim";
 import { blockFeatures, extraRules, levelPy2, py2Features } from "@/lib/botopia/rules";
 import { predictMaps } from "@/lib/botopia/predict";
@@ -362,11 +364,34 @@ export default function LevelScreen({ n }: { n: number }) {
 
   /** World 2: run typed Python on every map, one after another, then show what it printed. */
   const runPy2 = async (prog: Py2Program) => {
-    const e = engRef.current;
-    if (!e || running || !code) return;
+    if (!engRef.current || running || !code) return;
     setFail(null);
     const results = levelPy2(code, prog);
     if (results[0].reason === "empty") return setFail({ msg: results[0].message, path: null });
+    await playPy2(results, () => extraRules(code, prog.lines, py2Features(prog)), prog.lines);
+  };
+
+  /** Project levels: the tests must all be green first, then the entry file drives Nano on every map. */
+  const runProject = async (rep: ProjectReport) => {
+    if (!engRef.current || running || !code) return;
+    setFail(null);
+    if (rep.error) return setFail({ msg: rep.error.message, path: null });
+    if (!rep.maps) {
+      const red = rep.tests.filter((t) => !t.pass).length;
+      const msg = rep.missing.length
+        ? `Some tests were deleted (${rep.missing.join(", ")}). Put them back: the tests are the team's safety net.`
+        : red
+          ? `${red} test${red > 1 ? "s are" : " is"} red. Make every test green, then Nano runs the maps.`
+          : (rep.ownProblem ?? "There are no tests to run yet.");
+      return setFail({ msg, path: null });
+    }
+    await playPy2(rep.maps, () => rep.why, rep.lines);
+  };
+
+  /** Play World 2+ results map by map; `why` is the extra rule checked after every map passed. */
+  const playPy2 = async (results: Py2Result[], why0: () => string | null, size: number) => {
+    const e = engRef.current;
+    if (!e || !code) return;
     const ms = fast ? 240 : 480;
     setRunning(true);
     setOutput(null);
@@ -385,9 +410,9 @@ export default function LevelScreen({ n }: { n: number }) {
       const r = results[bad];
       setFail({ msg: multi ? `Map ${bad + 1}: ${r.message}` : r.message, path: r.failPath ?? null });
     } else {
-      const why = extraRules(code, prog.lines, py2Features(prog));
+      const why = why0();
       if (why) setFail({ msg: why, path: null });
-      else winLevel(prog.lines <= code.par, prog.lines);
+      else winLevel(size <= code.par, size);
     }
   };
 
@@ -521,13 +546,14 @@ export default function LevelScreen({ n }: { n: number }) {
       <section
         aria-label={level.kind === "bits" ? "Bits lab" : level.kind === "testlab" ? "Test Lab" : lab ? "AI lab" : "Nano's program"}
         className={`flex w-full shrink-0 flex-col gap-3 overflow-y-auto border-t-4 border-[#1d2a36] bg-[#f4f7fb] p-3 lg:h-full lg:border-l-4 lg:border-t-0 lg:p-4 ${
-          lab ? "h-[66%] lg:w-[460px]" : "h-[48%] lg:w-[400px]"
+          lab ? "h-[66%] lg:w-[460px]" : code?.project ? "h-[56%] lg:w-[520px]" : "h-[48%] lg:w-[400px]"
         }`}
       >
         {code && !code.python && !little && <CodePanel key={n} level={code} {...panelProps} onStep={swarm ? undefined : stepCode} />}
         {code && little && <LittlePanel key={n} level={code} {...panelProps} failed={!!fail} onStep={swarm ? undefined : stepCode} />}
         {code?.python && !py2 && <PyPanel key={n} level={code} {...panelProps} />}
-        {code && py2 && <Py2Panel key={n} level={code} maps={specs} output={output} {...panelProps} onRun={runPy2} />}
+        {code && py2 && !code.project && <Py2Panel key={n} level={code} maps={specs} output={output} {...panelProps} onRun={runPy2} />}
+        {code?.project && <ProjectPanel key={n} level={code} maps={specs} output={output} {...panelProps} onRun={runProject} />}
         {level.kind === "sort" && !little && <SortLab key={n} level={level} onWin={winLevel} say={say} />}
         {level.kind === "train" && !little && <TrainLab key={n} level={level} onWin={winLevel} say={say} />}
         {level.kind === "sort" && little && <LittleSortLab key={n} level={level} onWin={winLevel} say={say} />}

@@ -25,15 +25,27 @@ async function aiAllowed(req: Request, env: Env): Promise<Response | null> {
   }
   const ip = req.headers.get("cf-connecting-ip") ?? "unknown";
   const stub = env.QUOTA.get(env.QUOTA.idFromName("ai"));
-  const r = (await (await stub.fetch(new Request(`https://quota/?ip=${encodeURIComponent(ip)}`))).json()) as { ok: boolean };
-  return r.ok ? null : Response.json({ error: "daily_limit" }, { status: 429 });
+  const r = (await (await stub.fetch(new Request(`https://quota/check?ip=${encodeURIComponent(ip)}`))).json()) as { ok: boolean; why?: string };
+  return r.ok ? null : Response.json({ error: r.why ?? "limit" }, { status: 429 });
+}
+
+/** Adds a finished call's estimated cost to this month's total. */
+function spend(env: Env, ctx: Ctx) {
+  return (usd: number) => {
+    const stub = env.QUOTA.get(env.QUOTA.idFromName("ai"));
+    ctx.waitUntil(stub.fetch(new Request(`https://quota/spend?usd=${usd.toFixed(6)}`)).catch(() => undefined));
+  };
+}
+
+interface Ctx {
+  waitUntil(p: Promise<unknown>): void;
 }
 
 // Family levels and games live on each tablet: one ready-made page serves them all (UrlRoutes.tsx).
 const FAMILY = /^\/botopia\/(play|game)\/[\w-]{1,40}\/[\w-]{1,40}\/?$/;
 
 const worker = {
-  async fetch(req: Request, env: Env): Promise<Response> {
+  async fetch(req: Request, env: Env, ctx: Ctx): Promise<Response> {
     const url = new URL(req.url);
     const path = url.pathname;
 
@@ -46,7 +58,12 @@ const worker = {
     if ((path === "/api/tutor" || path === "/api/quiz") && req.method === "POST") {
       const blocked = await aiAllowed(req, env);
       if (blocked) return blocked;
-      return path === "/api/tutor" ? handleTutor(req, env.ANTHROPIC_API_KEY) : handleQuiz(req, env.ANTHROPIC_API_KEY);
+      const onUsage = spend(env, ctx);
+      return path === "/api/tutor" ? handleTutor(req, env.ANTHROPIC_API_KEY, onUsage) : handleQuiz(req, env.ANTHROPIC_API_KEY, onUsage);
+    }
+    if (path === "/api/ai-usage" && req.method === "GET") {
+      // Estimated AI spend this month (numbers only), for the parent to check.
+      return env.QUOTA.get(env.QUOTA.idFromName("ai")).fetch(new Request("https://quota/status"));
     }
     if (path.startsWith("/api/")) return new Response("Not found", { status: 404 });
 

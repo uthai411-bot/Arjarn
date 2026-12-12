@@ -1,13 +1,18 @@
-// Daily cap on AI teacher calls, so an open link can't run up the Anthropic bill. One Durable
-// Object keeps today's counts (whole site and per network address); counts reset each UTC day.
+// Spending guard for the AI teachers, so the family's Anthropic budget is never overrun.
+// One Durable Object keeps: calls today (whole site and per network address, reset each UTC day)
+// and estimated dollars spent this month (from real token counts, reset each UTC month).
 
 export const DAILY_TOTAL = 500;
 export const DAILY_PER_IP = 200;
+/** Monthly budget is $100; stop at $90 so estimate error and the last calls in flight stay inside it. */
+export const MONTHLY_USD = 90;
 
-interface Day {
+interface State {
   day: string;
   total: number;
   ips: Record<string, number>;
+  month: string;
+  usd: number;
 }
 
 interface DOState {
@@ -18,18 +23,35 @@ interface DOState {
 export class AiQuota {
   constructor(private state: DOState) {}
 
+  private async load(): Promise<State> {
+    const now = new Date().toISOString();
+    const day = now.slice(0, 10);
+    const month = now.slice(0, 7);
+    const s = (await this.state.storage.get<State>("s")) ?? { day, total: 0, ips: {}, month, usd: 0 };
+    if (s.day !== day) Object.assign(s, { day, total: 0, ips: {} });
+    if (s.month !== month) Object.assign(s, { month, usd: 0 });
+    return s;
+  }
+
   async fetch(req: Request): Promise<Response> {
-    const ip = new URL(req.url).searchParams.get("ip")?.slice(0, 64) || "unknown";
-    const today = new Date().toISOString().slice(0, 10);
+    const url = new URL(req.url);
     return this.state.blockConcurrencyWhile(async () => {
-      let d = (await this.state.storage.get<Day>("d")) ?? { day: today, total: 0, ips: {} };
-      if (d.day !== today) d = { day: today, total: 0, ips: {} };
-      const mine = d.ips[ip] ?? 0;
-      if (d.total >= DAILY_TOTAL || mine >= DAILY_PER_IP) return Response.json({ ok: false });
-      d.total += 1;
-      d.ips[ip] = mine + 1;
-      await this.state.storage.put("d", d);
-      return Response.json({ ok: true, left: DAILY_TOTAL - d.total });
+      const s = await this.load();
+      if (url.pathname === "/spend") {
+        const usd = Number(url.searchParams.get("usd"));
+        if (Number.isFinite(usd) && usd > 0 && usd < 5) s.usd += usd;
+        await this.state.storage.put("s", s);
+        return Response.json({ ok: true });
+      }
+      if (url.pathname === "/status") return Response.json({ month: s.month, usd: Math.round(s.usd * 100) / 100, budget: MONTHLY_USD, today: s.total });
+      const ip = url.searchParams.get("ip")?.slice(0, 64) || "unknown";
+      const mine = s.ips[ip] ?? 0;
+      if (s.usd >= MONTHLY_USD) return Response.json({ ok: false, why: "monthly_budget" });
+      if (s.total >= DAILY_TOTAL || mine >= DAILY_PER_IP) return Response.json({ ok: false, why: "daily_limit" });
+      s.total += 1;
+      s.ips[ip] = mine + 1;
+      await this.state.storage.put("s", s);
+      return Response.json({ ok: true });
     });
   }
 }

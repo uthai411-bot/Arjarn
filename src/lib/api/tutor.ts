@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { getCareer } from "@/lib/careers";
 import { buildTutorSystemPrompt, TutorContext, TutorProfileInfo } from "@/lib/tutor-prompt";
 import { CareerId } from "@/types";
+import { type OnUsage, costUsd } from "./usage";
 import { buildRetellPrompt, buildSchoolPrompt, cleanContext } from "@/lib/school/tutor-prompt";
 
 interface TutorRequestBody {
@@ -13,7 +14,7 @@ interface TutorRequestBody {
 }
 
 /** POST /api/tutor. Used by the Next.js route (home computer) and by worker.ts (Cloudflare). */
-export async function handleTutor(req: Request, apiKey: string | undefined): Promise<Response> {
+export async function handleTutor(req: Request, apiKey: string | undefined, onUsage?: OnUsage): Promise<Response> {
   if (!apiKey) {
     return Response.json(
       { error: "missing_api_key" },
@@ -63,13 +64,15 @@ export async function handleTutor(req: Request, apiKey: string | undefined): Pro
         const anthropicStream = client.messages.stream({
           model: "claude-sonnet-4-6",
           max_tokens: maxTokens,
-          system: systemPrompt,
+          // Cached: the same lesson prompt is resent with every chat message, so later turns cost ~1/10 for it.
+          system: [{ type: "text", text: systemPrompt, cache_control: { type: "ephemeral" } }],
           messages: turns,
         });
         anthropicStream.on("text", (text) => {
           controller.enqueue(encoder.encode(text));
         });
-        await anthropicStream.finalMessage();
+        const final = await anthropicStream.finalMessage();
+        onUsage?.(costUsd(final.usage));
         controller.close();
       } catch (err) {
         console.error("tutor stream error", err);

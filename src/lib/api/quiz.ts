@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { type OnUsage, costUsd } from "./usage";
 
 interface QuizGenerationRequest {
   careerName_th: string;
@@ -72,12 +73,14 @@ RULES (strict):
 }
 
 /** POST /api/quiz. Used by the Next.js route (home computer) and by worker.ts (Cloudflare). */
-export async function handleQuiz(req: Request, apiKey: string | undefined): Promise<Response> {
+export async function handleQuiz(req: Request, apiKey: string | undefined, onUsage?: OnUsage): Promise<Response> {
   if (!apiKey) {
     return Response.json({ error: "missing_api_key" }, { status: 500 });
   }
 
   const body = (await req.json()) as QuizGenerationRequest;
+  // A page can't ask for a huge quiz.
+  body.count = Math.min(Math.max(Math.round(Number(body.count) || 5), 1), 10);
   const client = new Anthropic({ apiKey });
 
   try {
@@ -96,6 +99,7 @@ export async function handleQuiz(req: Request, apiKey: string | undefined): Prom
       },
     });
 
+    onUsage?.(costUsd(response.usage));
     const textBlock = response.content.find((block) => block.type === "text");
     if (!textBlock || textBlock.type !== "text") {
       throw new Error("no_text_block");

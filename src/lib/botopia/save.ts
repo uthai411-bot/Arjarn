@@ -19,7 +19,7 @@ import { BLOCK_COLORS, MAX_MY_BLOCKS, type MyBlock, blockLabel, checkBlockName, 
 import { EXPERT, type PracticeOutcome, type PracticeRecord, type Topic, type TopicId, adaptTier, blankPractice } from "./practice";
 import { getMode, storageKey } from "@/lib/mode";
 import { getActiveProfileId, loadProfiles } from "@/lib/storage";
-import { DEFAULT_LOOK, SHOP, SKIN_TONES, cleanLook, itemFor, type Look, type ShopItem, type ShopKind } from "./looks";
+import { DEFAULT_LOOK, RENAMED_ITEMS, SHOP, SKIN_TONES, cleanLook, itemFor, type Look, type ShopItem, type ShopKind } from "./looks";
 
 export { DEFAULT_LOOK, SHOP, SKIN_TONES, type Look, type ShopItem, type ShopKind };
 
@@ -99,6 +99,8 @@ export interface BotopiaSave {
   practice?: { topics: Partial<Record<TopicId, PracticeRecord>>; today: { date: string; rewarded: number } };
   /** curriculum grade the child starts at (older saves get one on load: G4 if they already played) */
   startGrade?: string;
+  /** Fashion Shows this child already got a prize for ("room:showStart"), and how many paid Bits today */
+  shows?: { seen: string[]; today: { date: string; paid: number } };
   /** the park the child picked for the Plaza (parks.ts; missing = the meadow) */
   park?: ParkId;
   /** parent's grade limit: no new island opens beyond this grade (missing = no limit) */
@@ -192,6 +194,9 @@ function parseSave(raw: string | null, profileId: string): BotopiaSave {
   if (s.minutesToday.date !== today()) s.minutesToday = { date: today(), ms: 0 };
   // older saves have no style fields yet: fill in defaults (and drop anything unknown)
   s.look = cleanLook(s.look);
+  // things bought before the Style Studio split faces into eyes, glasses and stickers keep their new names
+  if (Array.isArray(s.owned)) s.owned = [...new Set(s.owned.map((id) => RENAMED_ITEMS[id] ?? id))];
+  else s.owned = fresh().owned;
   if (s.outfits) {
     const o: unknown[] = Array.isArray(s.outfits) ? s.outfits : [];
     s.outfits = Array.from({ length: OUTFIT_SLOTS }, (_, i) => (o[i] && typeof o[i] === "object" ? cleanLook(o[i]) : null));
@@ -385,7 +390,9 @@ export const BADGES: Array<{ id: string; name: string; how: string; color: strin
   ...GRADE_BADGES.map((b) => ({ id: b.id, name: b.name, how: `Clear every island of ${b.what}${gradesReady(b.grades) ? "" : " (coming soon)"}`, color: b.color })),
   { id: "sky-runner", name: "Sky Runner", how: "Finish the Sky Run", color: "#7c4dff" },
   { id: "speedster", name: "Speedster", how: "Finish the Sky Run in under 40 seconds", color: "#ff5ca8" },
-  { id: "stylish", name: "Stylish", how: "Buy something in the Avatar Studio", color: "#ff8a1f" },
+  { id: "stylish", name: "Stylish", how: "Buy something in the Style Studio", color: "#ff8a1f" },
+  { id: "catwalk", name: "Catwalk", how: "Walk in a Fashion Show with your family", color: "#ff5ca8" },
+  { id: "runway-star", name: "Runway Star", how: "Win a Fashion Show (get the most stars)", color: "#c13fe0" },
   { id: "daily-doer", name: "Daily Doer", how: "Complete a daily quest", color: "#43a047" },
   { id: "level-maker", name: "Level Maker", how: "Build your own level in Creator Mode", color: "#ff7a45" },
   { id: "family-player", name: "Family Player", how: "Finish a level made by someone in your family", color: "#00a6a6" },
@@ -456,13 +463,22 @@ export function canWear(s: BotopiaSave, kind: ShopKind | "skin", value: string, 
   return !!item && isOwned(s, item, team);
 }
 
-/** The Avatar Studio's "Surprise me": a random mix of things the child already owns (skin stays). */
+/** Parts that are often left off in a random look (so it isn't too busy). */
+const OFTEN_NONE: ReadonlySet<ShopKind> = new Set<ShopKind>(["clip", "band", "glasses", "sticker", "ears", "neck", "wrist", "back", "held", "pet", "hat", "hairFx"]);
+
+/** The Style Studio's "Random look": a random mix of things the child already owns (skin and Nano stay). */
 export function surpriseLook(s: BotopiaSave, team = 0): Look {
   const look: Look = { ...s.look };
-  const kinds: ShopKind[] = ["hairStyle", "face", "top", "bottom", "shoes", "back", "held", "hat", "hair", "shirt", "pants"];
+  const kinds: ShopKind[] = [
+    "hairStyle", "hair", "hairFx", "hair2", "clip", "band", "hat", "eyeStyle", "iris", "face", "sticker", "glasses",
+    "ears", "neck", "wrist", "top", "fabric", "shirt", "bottom", "pants", "shoeStyle", "shoes", "back", "held", "pet", "acc",
+  ];
+  const none = (k: ShopKind) => (k === "fabric" ? "plain" : "none");
   for (const k of kinds) {
     const mine = SHOP.filter((i) => i.kind === k && isOwned(s, i, team));
-    if (mine.length) look[k] = mine[Math.floor(Math.random() * mine.length)].value;
+    if (!mine.length) continue;
+    const off = OFTEN_NONE.has(k) && mine.some((i) => i.value === none(k)) && Math.random() < 0.55;
+    look[k] = off ? none(k) : mine[Math.floor(Math.random() * mine.length)].value;
   }
   return look;
 }
@@ -736,6 +752,32 @@ export function buyItem(s: BotopiaSave, item: ShopItem): Reward[] | null {
   s.owned.push(item.id);
   const out: Reward[] = [];
   giveBadge(s, "stylish", out);
+  return out;
+}
+
+// ---------------------------------------------------------------- Fashion Show prizes
+
+/** Fashion Shows that pay Bits per day (more shows are still fun, just without Bits). */
+export const SHOW_PAID_PER_DAY = 3;
+export const SHOW_BITS = 15;
+
+/**
+ * A Fashion Show this child walked in has ended: a small Bits prize for joining (a few times a day),
+ * the Catwalk badge, and the Runway Star badge for a winner. Each show pays once (`key`).
+ */
+export function showPrize(s: BotopiaSave, key: string, won: boolean): Reward[] {
+  const sh = s.shows ?? { seen: [], today: { date: today(), paid: 0 } };
+  if (sh.today.date !== today()) sh.today = { date: today(), paid: 0 };
+  if (sh.seen.includes(key)) return [];
+  sh.seen = [...sh.seen, key].slice(-30);
+  const out: Reward[] = [];
+  if (sh.today.paid < SHOW_PAID_PER_DAY) {
+    sh.today.paid++;
+    addBits(s, SHOW_BITS, out);
+  }
+  giveBadge(s, "catwalk", out);
+  if (won) giveBadge(s, "runway-star", out);
+  s.shows = sh;
   return out;
 }
 

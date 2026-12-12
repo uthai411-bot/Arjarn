@@ -54,6 +54,11 @@
 //   - the 3D avatar draws every style differently (no silent fallback) and rebuilding a look doesn't
 //     pile up meshes; old saves get the new style fields; the play-together server keeps every
 //     shop look and turns junk into the default
+//   - the Style Studio catalogue is big (120+ styles) with a generous free starter set in every part,
+//     every style id has a 3D renderer, renamed items still exist, every colour shows on the avatar,
+//     looks stay small (whatever is sent), old faces become the new parts, poses and backdrops are unique
+//   - the Fashion Show: no voting for yourself, 1-3 stars only, walkers in turn, the show ends when
+//     everyone voted, stars stay secret until the end, leaving players don't block it
 import { ISLANDS, ALL_LEVELS, READY_COUNT, PLAY_ORDER } from "../src/lib/botopia/world.ts";
 import { GRADES, ISLAND_META } from "../src/lib/botopia/curriculum.ts";
 import { computePath, defaultStartGrade, levelOpenIn, nextAfter } from "../src/lib/botopia/progress.ts";
@@ -105,9 +110,11 @@ import { sortScore, knnScore, parseMaze, freshQ, trainQ, testQ, chatScore, wordC
 import { readFileSync } from "node:fs";
 import { checkBitsLevel, initialAnswer, solutionOf, isSolved, wrongItems, feedback, readout, minMoves } from "../src/lib/botopia/bits.ts";
 import { BITS_FIXTURES } from "./fixtures/bits-levels.ts";
-import { SHOP, DEFAULT_LOOK, STYLE_LISTS, SKIN_TONES, cleanLook } from "../src/lib/botopia/looks.ts";
+import { SHOP, DEFAULT_LOOK, STYLE_LISTS, SKIN_TONES, COLOURS, SHOWS_COLOUR, RENAMED_ITEMS, POSES, BACKDROPS, cleanLook } from "../src/lib/botopia/looks.ts";
 import { cleanPlayer, roomLooks, isCode, normCode, cleanSignal, CODE_CHARS, MAX_SDP } from "../src/lib/together/protocol.ts";
+import { showAct, showLeave, showView, SHOW_THEMES } from "../src/lib/together/show.ts";
 import { Blocky } from "../src/components/botopia/avatar.ts";
+import { RENDERERS } from "../src/components/botopia/wear.ts";
 import { TOPICS, TIERS, EXPERT, practiceLevel, checkPractice, adaptTier, blankPractice } from "../src/lib/botopia/practice.ts";
 import { checkPredict, describeTruth, predictTruth, predictRight } from "../src/lib/botopia/predict.ts";
 import { PREDICT_SAMPLES } from "./fixtures/predict-levels.ts";
@@ -872,7 +879,7 @@ if (!only) {
     console.log(`  ✗ Wardrobe ${tag}: ${msg}`);
   };
   const HEX = /^#[0-9a-f]{6}$/i;
-  const COLOUR_KINDS = ["shirt", "pants", "hair", "shoes", "nano", "eyes"];
+  const COLOUR_KINDS = COLOURS.filter((k) => k !== "skin");
   const saveSrc = readFileSync(new URL("../src/lib/botopia/save.ts", import.meta.url), "utf8");
   const ids = new Set();
   const pairs = new Set();
@@ -893,8 +900,30 @@ if (!only) {
     if (i.badge && !saveSrc.includes(`id: "${i.badge}"`)) failW(i.id, `badge "${i.badge}" does not exist`);
     if (/[^ -~]/.test(i.name)) failW(i.id, "EP mode: item names English only");
   }
-  for (const [kind, list] of Object.entries(STYLE_LISTS))
+  for (const [kind, list] of Object.entries(STYLE_LISTS)) {
     for (const v of list) if (!SHOP.some((i) => i.kind === kind && i.value === v)) failW(kind, `"${v}" has no shop item`);
+    // every style id has its own 3D renderer (no silent fallback to the default)
+    if (!RENDERERS[kind]) failW(kind, "no 3D renderer table");
+    else for (const v of list) if (!RENDERERS[kind].includes(v)) failW(kind, `"${v}" has no 3D renderer`);
+    // a free starter set: every part has at least 2 free choices (so every child looks unique on day one)
+    const free = SHOP.filter((i) => i.kind === kind && i.price === 0 && !i.skill && !i.team && !i.badge);
+    if (free.length < 2) failW(kind, `only ${free.length} free item(s): the starter set needs at least 2`);
+  }
+  for (const kind of COLOUR_KINDS) if (SHOP.filter((i) => i.kind === kind && i.price === 0 && !i.skill && !i.team && !i.badge).length < 1) failW(kind, "no free colour");
+  const styleItems = SHOP.filter((i) => STYLE_LISTS[i.kind]);
+  if (styleItems.length < 120) failW("catalogue", `only ${styleItems.length} style items (want 120+)`);
+  const freeStyles = styleItems.filter((i) => i.price === 0 && !i.skill && !i.team && !i.badge && !["none", "plain"].includes(i.value));
+  if (freeStyles.length < 50) failW("catalogue", `only ${freeStyles.length} free style items in the starter set (want 50+)`);
+  const hairStyles = SHOP.filter((i) => i.kind === "hairStyle");
+  if (hairStyles.length < 25) failW("hair", `only ${hairStyles.length} hair styles (hair is the biggest wardrobe)`);
+  // things bought before the face split still exist under their new names
+  for (const [from, to] of Object.entries(RENAMED_ITEMS)) {
+    if (SHOP.some((i) => i.id === from)) failW(from, "renamed item still in the shop under its old id");
+    if (!SHOP.some((i) => i.id === to)) failW(from, `renamed to "${to}", which is not in the shop`);
+  }
+  // every item says how to get it: a price, a skill, team stars or a badge
+  for (const i of SHOP) if (typeof i.price !== "number" || !Number.isInteger(i.price)) failW(i.id, "price must be a whole number of Bits");
+  for (const list of [POSES, BACKDROPS]) if (new Set(list.map((x) => x.id)).size !== list.length) failW("photos", "pose or backdrop ids must be unique");
   // defaults: valid, and free for everyone
   if (JSON.stringify(cleanLook(DEFAULT_LOOK)) !== JSON.stringify(DEFAULT_LOOK)) failW("defaults", "DEFAULT_LOOK does not survive cleanLook");
   if (!SKIN_TONES.includes(DEFAULT_LOOK.skin) || SKIN_TONES.some((c) => !HEX.test(c))) failW("defaults", "skin tones must be colours and include the default");
@@ -919,9 +948,22 @@ if (!only) {
   const baseSig = sig(bot);
   const baseParts = bot.partCount();
   for (const i of SHOP) {
-    if (i.kind === "nano" || i.kind === "eyes" || base[i.kind] === i.value) continue;
-    bot.setLook({ ...base, [i.kind]: i.value });
-    if (sig(bot) === baseSig) failW(i.id, "the 3D avatar draws it the same as the default (not rendered?)");
+    if (i.kind === "nano" || i.kind === "eyes") continue;
+    // some colours only show with a certain style (tips colour needs tips): compare on that style
+    const b = { ...base, ...(SHOWS_COLOUR[i.kind] ?? {}) };
+    if (b[i.kind] === i.value) continue;
+    bot.setLook(b);
+    const bSig = sig(bot);
+    bot.setLook({ ...b, [i.kind]: i.value });
+    if (sig(bot) === bSig) failW(i.id, "the 3D avatar draws it the same as the default (not rendered?)");
+  }
+  // every style also draws under a covering hat and with the biggest hair (no crash, no leftovers)
+  for (const i of styleItems) {
+    try {
+      bot.setLook({ ...base, hat: "wizard", hairStyle: "afro", [i.kind]: i.value });
+    } catch (e) {
+      failW(i.id, `drawing it crashed: ${e.message}`);
+    }
   }
   bot.setLook(base);
   if (bot.partCount() !== baseParts || sig(bot) !== baseSig) failW("avatar", "changing looks leaves extra meshes behind");
@@ -931,10 +973,33 @@ if (!only) {
     const p = player({ ...DEFAULT_LOOK, [i.kind]: i.value });
     if (p?.look[i.kind] !== i.value) failW(i.id, "cleanPlayer drops it");
   }
-  const junk = player({ hairStyle: "<b>", face: 42, top: "constructor", hat: "toString", shirt: "red", shoes: "#12345", back: null, held: "rocket", extra: "x" });
+  const junk = player({
+    hairStyle: "<b>", face: 42, top: "constructor", hat: "toString", shirt: "red", shoes: "#12345", back: null, held: "rocket", extra: "x",
+    eyeStyle: "__proto__", glasses: ["round"], pet: { kind: "cat" }, clip: "stars ", band: "TIARA", acc: "#ff5ca8ff", iris: "blue", hair2: "", fabric: "plain;", pet2: "dog",
+  });
   if (JSON.stringify(junk?.look) !== JSON.stringify(DEFAULT_LOOK)) failW("cleanPlayer", `junk must become the default look, got ${JSON.stringify(junk?.look)}`);
   if (JSON.stringify(player("not a look")?.look) !== JSON.stringify(DEFAULT_LOOK)) failW("cleanPlayer", "a missing look must become the default");
   if (player(old)?.look.skin !== old.skin) failW("cleanPlayer", "a look from an older tablet loses its colours");
+  // a look stays small whatever is sent (ids and colours only, never shapes)
+  {
+    const huge = Object.fromEntries(Array.from({ length: 2000 }, (_, i) => [`k${i}`, "x".repeat(50)]));
+    const big = cleanLook({ ...huge, hairStyle: "y".repeat(100000), top: "dress" });
+    if (Object.keys(big).length !== Object.keys(DEFAULT_LOOK).length || big.top !== "dress" || big.hairStyle !== DEFAULT_LOOK.hairStyle) failW("cleanLook", "unknown fields must be dropped and long junk ignored");
+    let longest = DEFAULT_LOOK;
+    for (const [k, list] of Object.entries(STYLE_LISTS)) longest = { ...longest, [k]: [...list].sort((a, b) => b.length - a.length)[0] };
+    const bytes = JSON.stringify(cleanLook(longest)).length;
+    if (bytes > 1000) failW("cleanLook", `a full look is ${bytes} bytes (keep it under 1000)`);
+    // the server accepts a look using every catalogue item at once (one per part)
+    const full = cleanLook(Object.fromEntries(Object.keys(STYLE_LISTS).map((k) => [k, SHOP.filter((i) => i.kind === k).at(-1).value])));
+    for (const k of Object.keys(STYLE_LISTS)) if (full[k] !== SHOP.filter((i) => i.kind === k).at(-1).value) failW("cleanLook", `drops ${k} in a full look`);
+  }
+  // old faces become the new parts (an old save or an older tablet still shows what the child picked)
+  for (const [face, want] of [["glasses", { glasses: "round", face: "smile" }], ["shades", { glasses: "shades" }], ["freckles", { sticker: "freckles" }], ["stars", { eyeStyle: "stars" }], ["sleepy", { eyeStyle: "sleepy", face: "sleepy" }]]) {
+    const up = cleanLook({ ...old, face });
+    for (const [k, v] of Object.entries(want)) if (up[k] !== v) failW("old face", `"${face}" should give ${k} = ${v}, got ${up[k]}`);
+    if (JSON.stringify(cleanLook(up)) !== JSON.stringify(up)) failW("old face", `"${face}" does not stay the same when cleaned again`);
+  }
+  if (cleanLook({ ...DEFAULT_LOOK, face: "glasses", eyeStyle: "round" }).glasses !== "none") failW("old face", "a new look (with eyeStyle) must not be treated as old");
   // a room never shows twins: own looks are kept, default looks get different colours
   {
     const mk = (id, look) => ({ id, name: id, emoji: "🙂", look });
@@ -957,7 +1022,54 @@ if (!only) {
     const ice = cleanSignal({ kind: "ice", candidate: "candidate:1", sdpMid: "0", sdpMLineIndex: 99, extra: "x" });
     if (JSON.stringify(ice) !== JSON.stringify({ kind: "ice", candidate: "candidate:1", sdpMid: "0", sdpMLineIndex: null })) failW("cleanSignal", `ICE not cleaned: ${JSON.stringify(ice)}`);
   }
-  if (problems === before) console.log(`  ✓ ${SHOP.length} Avatar Studio items: known ids, drawn in 3D, fair prices, safe for play together`);
+  // the Fashion Show rules
+  {
+    const failS = (msg) => failW("Fashion Show", msg);
+    const ids = ["aaaa1111", "bbbb2222", "cccc3333"];
+    const host = ids[0];
+    let st = null;
+    const go = (by, op) => {
+      const r = showAct(st, ids, host, by, op, 1000);
+      if (r.ok) st = r.show;
+      return r;
+    };
+    if (showAct(null, [host], host, host, { act: "start" }).ok) failS("a show needs at least 2 players");
+    if (!go(host, { act: "start", theme: 99 }).ok || st.theme !== 0 || st.phase !== "walk") failS("start should work (a bad theme becomes 0)");
+    if (go(host, { act: "start", theme: 1 }).ok) failS("only one show at a time");
+    if (go(ids[2], { act: "next" }).ok) failS("only the walker (or the room owner) moves the show on");
+    if (go(ids[0], { act: "vote", target: ids[1], stars: 3 }).ok) failS("no stars while walking");
+    go(ids[0], { act: "next" });
+    go(ids[1], { act: "next" });
+    if (st.phase !== "walk" || st.turn !== 2) failS("walkers go in turn");
+    go(ids[2], { act: "next" });
+    if (st.phase !== "vote") failS("after the last walker it's time for stars");
+    if (go(ids[0], { act: "vote", target: ids[0], stars: 3 }).ok) failS("you can't give yourself stars");
+    for (const bad of [0, 4, 2.5, "3", null]) if (go(ids[0], { act: "vote", target: ids[1], stars: bad }).ok) failS(`${bad} stars must be refused`);
+    if (go(ids[0], { act: "vote", target: "zzzz9999", stars: 2 }).ok) failS("stars only for players in the show");
+    go(ids[0], { act: "vote", target: ids[1], stars: 3 });
+    go(ids[0], { act: "vote", target: ids[2], stars: 1 });
+    const mid = showView(st);
+    if (Object.keys(mid.stars).length || mid.winners.length || "votes" in mid) failS("stars must stay secret until the end");
+    if (mid.voted.join() !== ids[0]) failS(`voted should list who finished, got ${mid.voted}`);
+    go(ids[1], { act: "vote", target: ids[0], stars: 2 });
+    go(ids[1], { act: "vote", target: ids[2], stars: 2 });
+    go(ids[2], { act: "vote", target: ids[0], stars: 1 });
+    if (st.phase !== "vote") failS("the show must wait for everyone");
+    go(ids[2], { act: "vote", target: ids[1], stars: 3 });
+    if (st.phase !== "done") failS("the show ends when everyone has voted");
+    if (st.stars[ids[1]] !== 6 || st.winners.join() !== ids[1]) failS(`winner should be ${ids[1]} with 6 stars, got ${JSON.stringify(st.stars)} ${st.winners}`);
+    if (!go(ids[2], { act: "close" }).ok || st !== null) failS("anyone can close a finished show");
+    // someone leaves mid-show: it goes on without them
+    st = null;
+    go(host, { act: "start", theme: 2 });
+    let left = showLeave(st, ids[0], ids.slice(1));
+    if (!left || left.order.includes(ids[0]) || left.order[left.turn] !== ids[1]) failS("a walker who leaves is skipped");
+    left = showLeave(left, ids[1], [ids[2]]);
+    if (!left || left.phase === "walk" && left.order[left.turn] !== ids[2]) failS("the show goes on with who is left");
+    if (showLeave(left, ids[2], []) !== null) failS("an empty show closes");
+    if (SHOW_THEMES.length < 6 || SHOW_THEMES.some((t) => /[^ -~]/.test(t.name))) failS("theme cards: 6+, English names");
+  }
+  if (problems === before) console.log(`  ✓ ${SHOP.length} Style Studio items (${styleItems.length} styles, ${freeStyles.length} free to start): known ids, drawn in 3D, fair prices, safe for play together; Fashion Show rules`);
 }
 
 // ---------------------------------------------------------------- Practice Arcade (generated)

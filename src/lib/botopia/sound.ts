@@ -940,7 +940,8 @@ export type SfxName =
   | "star" | "xp" | "bits" | "badge" | "rank" | "quest"
   | "jump" | "land" | "splash" | "mine" | "build" | "lostGear"
   | "near" | "portal" | "checkpoint" | "skyStart" | "skyFinish" | "skyFail"
-  | "gateOpen" | "gateClose" | "friendJoin" | "friendLeave" | "sticker" | "ready";
+  | "gateOpen" | "gateClose" | "friendJoin" | "friendLeave" | "sticker" | "ready"
+  | "sparkle" | "shutter" | "runway";
 
 const lastPlayed = new Map<string, number>();
 const MIN_GAP: Partial<Record<SfxName | "step", number>> = { tap: 0.05, nanoStep: 0.04, step: 0.12, xp: 0.08, near: 0.4, toast: 0.15 };
@@ -1159,6 +1160,19 @@ export function sfx(name: SfxName): void {
       break;
     case "ready":
       [0, 7].forEach((n, i) => chip(t + i * 0.07, K + 12 + n, 0.08, 0.6, o));
+      break;
+    case "sparkle":
+      // a rising twinkle: something new is on
+      [12, 16, 19, 24, 28].forEach((n, i) => glass(t + i * 0.045, K + 12 + n, 0.12, 0.28, o));
+      break;
+    case "shutter":
+      noise(t, 0.05, 0.12, o, "highpass", 3000);
+      noise(t + 0.07, 0.04, 0.08, o, "highpass", 2400);
+      glass(t + 0.1, K + 31, 0.2, 0.3, o);
+      break;
+    case "runway":
+      MOTIF.forEach((n, i) => chip(t + i * 0.1, K + 12 + n, 0.12, 0.6, o));
+      glass(t + 0.45, K + 36, 0.3, 0.3, o);
       break;
     case "checkpoint":
       [12, 19, 24].forEach((n, i) => kalimba(t + i * 0.07, K + n, 0.2, 0.6, o));

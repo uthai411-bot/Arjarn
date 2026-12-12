@@ -113,7 +113,7 @@ export default function Scene({
         )}
 
         <div
-          className={`absolute bottom-1 left-3 flex h-[58%] flex-col items-center transition-all duration-300 ${leftTalks || narr ? "" : "scale-95 opacity-80"}`}
+          className={`absolute bottom-1 left-3 flex h-[64%] flex-col items-center transition-all duration-300 ${leftTalks || narr ? "" : "scale-95 opacity-80"}`}
         >
           <Avatar
             look={teacherLook}
@@ -130,7 +130,7 @@ export default function Scene({
         </div>
         <div
           key={right}
-          className={`school-anim absolute bottom-1 right-3 flex h-[58%] flex-col items-center transition-all duration-300 ${rightTalks || narr ? "" : "scale-95 opacity-80"}`}
+          className={`school-anim absolute bottom-1 right-3 flex h-[64%] flex-col items-center transition-all duration-300 ${rightTalks || narr ? "" : "scale-95 opacity-80"}`}
           style={{ animation: "story-in 0.35s ease-out both" }}
         >
           <Avatar

@@ -17,9 +17,15 @@ export default function ReadyCover() {
     () => false,
   );
   if (ready) return null;
+  return <LoadingCover cover />;
+}
+
+/** "Getting Botopia ready…" with a spinner: over the page (cover) while it starts, or on the sky
+ *  while a screen's code is still loading. */
+export function LoadingCover({ cover = false }: { cover?: boolean }) {
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#8fd3ff]/55 backdrop-blur-[2px]"
+      className={`fixed inset-0 z-[100] flex items-center justify-center ${cover ? "bg-[#8fd3ff]/55 backdrop-blur-[2px]" : "bg-[#8fd3ff]"}`}
       role="status"
       aria-live="polite"
       data-ready-cover

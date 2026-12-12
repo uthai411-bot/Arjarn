@@ -5,7 +5,8 @@
 import type { CodeLevelDef, Pal, TestLabLevelDef } from "../src/lib/botopia/levels.ts";
 import { countBlocks, parsePython, type Program } from "../src/lib/botopia/program.ts";
 import { PY2_NAMES, parsePy2 } from "../src/lib/botopia/py2.ts";
-import { BLOCK_FEATURES, PY2_FEATURES, blockFeatures, blocksWin, extraRules, levelPy2, py2Features } from "../src/lib/botopia/rules.ts";
+import { BLOCK_FEATURES, PY2_FEATURES, blockFeatures, blocksWin, extraRules, py2Features } from "../src/lib/botopia/rules.ts";
+import { levelPy2 } from "../src/lib/botopia/rules-py2.ts";
 import { noChanges, runAll } from "../src/lib/botopia/sim.ts";
 import { breaksClaim, callFn, domainSample, gives, litRepr, parseLit, parseSignature, readCase, runLab, sameOutcome, type Lit, type Outcome } from "../src/lib/botopia/testlab.ts";
 

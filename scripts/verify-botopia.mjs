@@ -115,7 +115,8 @@ import { TOPICS, TIERS, EXPERT, practiceLevel, checkPractice, adaptTier, blankPr
 import { checkPredict, describeTruth, predictTruth, predictRight } from "../src/lib/botopia/predict.ts";
 import { PREDICT_SAMPLES } from "./fixtures/predict-levels.ts";
 // Engine extras (counter, parRequired, mustFail on blocks, oracle, open checker) and the Test Lab kind
-import { blockFeatures, extraRules, levelPy2, py2Features, py2Wins } from "../src/lib/botopia/rules.ts";
+import { blockFeatures, extraRules, py2Features } from "../src/lib/botopia/rules.ts";
+import { levelPy2, py2Wins } from "../src/lib/botopia/rules-py2.ts";
 import { checkCodeExtras, checkTestLab } from "./botopia-extras-checks.ts";
 import { gives, litRepr, missingPartition, parseLit, runLab } from "../src/lib/botopia/testlab.ts";
 import { EXTRA_FIXTURES } from "./fixtures/extras-levels.ts";

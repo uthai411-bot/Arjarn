@@ -12,7 +12,8 @@
 
 import type { CodeLevelDef, ProjectFile, ProjectSpec } from "./levels.ts";
 import { parsePy2, py2Options, runPy2, type Py2Program, type Py2Result } from "./py2.ts";
-import { extraRules, levelPy2, py2Features } from "./rules.ts";
+import { extraRules, py2Features } from "./rules.ts";
+import { levelPy2 } from "./rules-py2.ts";
 import { oracleExtras } from "./oracle.ts";
 
 export type ProjectLevel = CodeLevelDef & { project: ProjectSpec };

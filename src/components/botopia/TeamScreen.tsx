@@ -11,7 +11,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BotopiaEngine } from "./engine";
 import CodePanel from "./CodePanel";
-import { ChatBox } from "./TogetherPanels";
+import { ChatBox, Spinner } from "./TogetherPanels";
 import LiveTalk from "./LiveTalk";
 import {
   Hud,
@@ -54,6 +54,7 @@ import {
   teamOpen,
 } from "@/lib/botopia/save";
 import {
+  clearError,
   onRun,
   resumeRoom,
   sendLevel,
@@ -371,8 +372,16 @@ export default function TeamScreen({ id }: { id: number }) {
     }
   };
 
+  // the seat being asked for right now: the button shows a spinner until the server answers
+  const [seatBusy, setSeatBusy] = useState<0 | 1 | null>(null);
   const takeSeat = async (i: 0 | 1, take: boolean) => {
-    await sendSeat(i, take);
+    if (seatBusy !== null) return;
+    setSeatBusy(i);
+    try {
+      await sendSeat(i, take);
+    } finally {
+      setSeatBusy(null);
+    }
     if (take) sendProg(i, toPython(progsRef.current[i]));
     if (take) setTab(i);
   };
@@ -462,12 +471,15 @@ export default function TeamScreen({ id }: { id: number }) {
       <button
         key={i}
         type="button"
-        disabled={running || (!!holder && !isMe)}
+        disabled={running || (!!holder && !isMe) || seatBusy !== null}
+        aria-busy={seatBusy === i}
         onClick={() => void takeSeat(i, !isMe)}
         className="min-h-11 flex-1 rounded-xl px-3 py-2 text-sm font-extrabold text-white shadow disabled:opacity-60"
         style={{ background: BOT_COLORS[i] }}
       >
-        {isMe
+        {seatBusy === i ? (
+          <Spinner label={isMe ? "Leaving…" : "Taking seat…"} />
+        ) : isMe
           ? `You drive ${BOT_NAMES[i]} ✓`
           : holder
             ? `${p?.emoji ?? ""} ${p?.name ?? "Someone"} drives ${BOT_NAMES[i]}`
@@ -532,6 +544,15 @@ export default function TeamScreen({ id }: { id: number }) {
               <div className="flex gap-2">
                 {([0, 1] as const).map(seatButton)}
               </div>
+            )}
+            {live.error && (
+              <p
+                className="mt-1 rounded-xl bg-[#fff0f0] px-2 py-1.5 text-sm font-bold text-[#8c1d1f]"
+                role="status"
+                onClick={clearError}
+              >
+                {live.error}
+              </p>
             )}
             {otherLevel && (
               <div className="mt-1 rounded-xl bg-white p-2" role="status">

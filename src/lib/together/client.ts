@@ -192,9 +192,17 @@ export function mePlayer(id: string): Player {
 
 async function post(op: ClientOp): Promise<{ ok: boolean; error?: string; room?: RoomView }> {
   try {
-    const r = await fetch("/api/together", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(op) });
+    // never wait for ever: a stuck request on weak Wi-Fi used to leave the button doing nothing
+    const r = await fetch("/api/together", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(op),
+      signal: AbortSignal.timeout(10_000),
+    });
     return await r.json();
-  } catch {
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "TimeoutError")
+      return { ok: false, error: "The game server is slow to answer. Press again in a moment." };
     return { ok: false, error: "Can't reach the game server. Check the Wi-Fi or internet (at home, the computer must be on)." };
   }
 }

@@ -16,6 +16,7 @@ export function TeamPanel({ save, onPlay }: { save: BotopiaSave; onPlay: (id: nu
   const [code, setCode] = useState("");
   const [joining, setJoining] = useState(false);
   const allowed = togetherAllowed();
+  const entering = live.status === "joining" && !room;
   const done = Object.values(save.team ?? {}).filter((r) => r.done).length;
 
   return (
@@ -86,8 +87,8 @@ export function TeamPanel({ save, onPlay }: { save: BotopiaSave; onPlay: (id: nu
                   placeholder={"·".repeat(CODE_LEN)}
                   className="min-h-14 min-w-0 flex-1 rounded-xl border-2 border-[#c7d6f5] bg-white px-3 text-center font-mono text-3xl font-extrabold tracking-[0.3em] text-[#1d2a36] uppercase outline-none focus:border-[#2f6fe0]"
                 />
-                <button type="submit" disabled={code.length !== CODE_LEN} className="min-h-14 rounded-xl bg-[#43c463] px-5 text-lg font-extrabold text-white shadow disabled:opacity-40">
-                  Join
+                <button type="submit" disabled={code.length !== CODE_LEN || entering} aria-busy={entering} className="min-h-14 rounded-xl bg-[#43c463] px-5 text-lg font-extrabold text-white shadow disabled:opacity-40">
+                  {entering ? <Spinner label="Joining…" /> : "Join"}
                 </button>
               </div>
             </form>
@@ -97,8 +98,8 @@ export function TeamPanel({ save, onPlay }: { save: BotopiaSave; onPlay: (id: nu
             </div>
           ) : (
             <div className="grid gap-2 sm:grid-cols-2">
-              <button type="button" onClick={() => void createRoom()} className="min-h-12 rounded-xl bg-[#2f6fe0] px-4 font-extrabold text-white shadow-[0_3px_0_#1d4fb0]">
-                🏠 Start a room
+              <button type="button" disabled={entering} aria-busy={entering} onClick={() => void createRoom()} className="min-h-12 rounded-xl bg-[#2f6fe0] px-4 font-extrabold text-white shadow-[0_3px_0_#1d4fb0] disabled:opacity-70">
+                {entering ? <Spinner label="Starting…" /> : "🏠 Start a room"}
               </button>
               <button type="button" onClick={() => setJoining(true)} className="min-h-12 rounded-xl bg-white px-4 font-extrabold text-[#2f6fe0] shadow">
                 🔢 Join with a code
@@ -281,5 +282,15 @@ export function InviteBanner({ onJoin }: { onJoin: (id: number) => void }) {
         Join
       </button>
     </div>
+  );
+}
+
+/** Shown inside a button while its request is on the way, so a press never looks dead. */
+export function Spinner({ label }: { label: string }) {
+  return (
+    <span className="inline-flex items-center gap-2" role="status">
+      <span aria-hidden className="inline-block size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+      {label}
+    </span>
   );
 }

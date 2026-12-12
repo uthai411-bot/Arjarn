@@ -7,7 +7,7 @@ import type { Band } from "@/lib/school/game";
 import type { SchoolTutorContext } from "@/lib/school/tutor-prompt";
 import type { Beat, CastMember, RichText } from "@/lib/school/types";
 import { getSessionMinutesElapsed } from "@/lib/storage";
-import { type VoiceStyle, getVoiceStyle, setVoiceStyle, speak as say, stopSpeaking } from "@/lib/school/voice";
+import { type VoiceStyle, getVoiceStyle, setVoiceStyle, speak as say, speakLines, stopSpeaking } from "@/lib/school/voice";
 import { appendTranscriptMessage, createTranscriptSession } from "@/lib/transcripts";
 import { Rich } from "./shared";
 import Visual from "./Visual";
@@ -42,7 +42,15 @@ export default function Classroom({ beats, courseId, cast, lang, profile, contex
   const course = findCourse(courseId)!;
   const t = TEACHERS[course.family];
   const th = lang === "th";
-  const [shown, setShown] = useState(1);
+  /** Beats on screen after revealing from k: up to and including the next question, or to the end of the part. */
+  const upTo = (k: number) => {
+    for (let j = k; j < beats.length; j++) {
+      if (j > k && "part" in beats[j]) return j;
+      if ("ask" in beats[j]) return j + 1;
+    }
+    return beats.length;
+  };
+  const [shown, setShown] = useState(() => upTo(0));
   const [picked, setPicked] = useState<Record<number, number[]>>({});
   const [extras, setExtras] = useState<Extra[]>([]);
   const [chat, setChat] = useState<Msg[]>([]);
@@ -71,20 +79,32 @@ export default function Classroom({ beats, courseId, cast, lang, profile, contex
   useEffect(() => {
     end.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [shown, extras.length, picked, asking]);
+  const spoken = useRef(0);
   useEffect(() => {
-    if (!voice) return;
-    const b = beats[shown - 1];
-    if ("part" in b) return;
-    speak("ask" in b ? b.ask : b.text);
+    if (!voice) {
+      spoken.current = shown;
+      return;
+    }
+    const fresh = beats.slice(Math.min(spoken.current, shown - 1), shown).filter((b): b is Line | Ask => !("part" in b));
+    spoken.current = shown;
+    speakLines(
+      fresh.map((b) => ("ask" in b ? { text: b.ask, who: b.who, mood: b.mood ?? "curious" } : { text: b.text, who: b.who, mood: b.mood })),
+      lang,
+      undefined,
+      style,
+    );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shown, voice]);
 
-  const next = () => setShown((n) => Math.min(n + 1, beats.length));
+  const next = () => setShown((n) => upTo(n));
 
   const choose = (i: number, opt: number) => {
     const b = beats[i] as Ask;
     setPicked((p) => ({ ...p, [i]: [...(p[i] ?? []), opt] }));
-    if (voice) speak(opt === b.answer ? b.yes : b.no);
+    const right = opt === b.answer;
+    if (voice) say(right ? b.yes : b.no, lang, undefined, style);
+    // Right answer: carry on with the page (unless the part ends here).
+    if (right && i === shown - 1 && i + 1 < beats.length && !("part" in beats[i + 1])) setTimeout(() => setShown(upTo(i + 1)), 700);
   };
 
   /** Sends a message to the AI teacher; the reply streams in as a new bubble after the current beat. */
@@ -207,8 +227,8 @@ export default function Classroom({ beats, courseId, cast, lang, profile, contex
     <section className="rounded-3xl bg-white p-4 shadow-sm sm:p-5">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs font-extrabold uppercase tracking-wide" style={{ color: t.color }}>
-          🏫 {th ? "ห้องเรียน" : "Class time"}
-          {parts > 0 && ` · ${th ? "ตอน" : "Part"} ${Math.max(partNo, 1)}/${parts}`}
+          ⚡ {th ? "เก็บพลังความรู้" : "Level up"}
+          {parts > 0 && ` · ${Math.max(partNo, 1)}/${parts}`}
         </p>
         {typeof window !== "undefined" && "speechSynthesis" in window && (
           <div className="flex gap-1.5">
@@ -331,7 +351,7 @@ export default function Classroom({ beats, courseId, cast, lang, profile, contex
                 className="min-h-14 rounded-2xl px-6 text-lg font-extrabold text-white shadow-md active:scale-[0.98]"
                 style={{ background: t.color }}
               >
-                {finished ? (th ? "เข้าใจแล้ว! ไปฝึกกัน →" : "Got it! Let's practise →") : th ? "เข้าใจแล้ว ✓" : "Got it ✓"}
+                {finished ? (th ? "เข้าใจแล้ว! ไปทำควิซกัน →" : "Got it! Quiz time →") : th ? "เข้าใจแล้ว หน้าต่อไป ▶" : "Got it! Next page ▶"}
               </button>
               <button type="button" disabled={busy} onClick={() => explainAgain(partStartOf(last))} className="min-h-12 rounded-2xl bg-white px-4 text-[15px] font-extrabold text-navy shadow-sm ring-2 ring-[#e2e5ee]">
                 {th ? "🤔 อธิบายอีกแบบ" : "🤔 Explain another way"}
@@ -339,7 +359,7 @@ export default function Classroom({ beats, courseId, cast, lang, profile, contex
             </>
           ) : finished ? (
             <button type="button" onClick={onDone} className="min-h-14 rounded-2xl px-6 text-lg font-extrabold text-white shadow-md" style={{ background: t.color }}>
-              {th ? "ไปฝึกกัน →" : "Let's practise →"}
+              {th ? "ไปทำควิซกัน →" : "Quiz time →"}
             </button>
           ) : (
             <button

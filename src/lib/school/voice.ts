@@ -1,8 +1,11 @@
 // Read-aloud for AJARN School, using the browser's own voices (free, works offline).
-// "streamer" is upbeat like a friendly gaming YouTuber: a natural voice at a relaxed pace, with a small
-// lift on "!" and "?". "calm" is slower and even, for bedtime-style reading.
+// "streamer" reads like a friendly gaming YouTuber: the energy goes up and down line by line (hype on
+// short shouts, suspense on "...", curious on questions, calmer narration). "calm" keeps it gentle.
+
+import type { Mood } from "./types";
 
 export type VoiceStyle = "streamer" | "calm";
+type Tone = Mood | "normal" | "story";
 
 const STYLE_KEY = "ajarn.school.voice";
 const ok = () => typeof window !== "undefined" && "speechSynthesis" in window;
@@ -25,21 +28,19 @@ export function setVoiceStyle(s: VoiceStyle) {
 
 const cache: Record<string, SpeechSynthesisVoice | null> = {};
 
-/** Most lively voice on this device: natural/neural voices first (Edge "Online (Natural)", Google). */
+/** Most human-sounding voice on this device: natural/neural voices first (Edge "Online (Natural)", Google). */
 function pick(lang: "en" | "th"): SpeechSynthesisVoice | null {
   if (lang in cache) return cache[lang];
   const all = window.speechSynthesis.getVoices();
   if (!all.length) return null;
   const want = lang === "th" ? ["th"] : ["en-US", "en-GB", "en"];
   const score = (v: SpeechSynthesisVoice) => {
-    let s = 0;
     const i = want.findIndex((w) => v.lang.toLowerCase().startsWith(w.toLowerCase()));
     if (i < 0) return -1;
-    s += (want.length - i) * 10;
+    let s = (want.length - i) * 10;
     if (/natural|neural|online/i.test(v.name)) s += 100;
     if (/google/i.test(v.name)) s += 60;
-    // Younger, brighter voices suit the streamer feel.
-    if (/ana|jenny|aria|emma|guy|premwadee|niwat|kanya/i.test(v.name)) s += 15;
+    if (/ana|jenny|aria|emma|guy|premwadee|niwat/i.test(v.name)) s += 15;
     return s;
   };
   const best = all.map((v) => [score(v), v] as const).filter(([s]) => s >= 0).sort((a, b) => b[0] - a[0])[0]?.[1] ?? null;
@@ -47,10 +48,11 @@ function pick(lang: "en" | "th"): SpeechSynthesisVoice | null {
   return best;
 }
 
-if (ok()) window.speechSynthesis.addEventListener?.("voiceschanged", () => {
-  delete cache.en;
-  delete cache.th;
-});
+if (ok())
+  window.speechSynthesis.addEventListener?.("voiceschanged", () => {
+    delete cache.en;
+    delete cache.th;
+  });
 
 /** Plain words for speaking: fractions as "3 over 4", no markdown, emoji dropped. */
 export function speakable(s: string): string {
@@ -62,32 +64,80 @@ export function speakable(s: string): string {
     .trim();
 }
 
-/** Speaks text; calls onEnd when finished or stopped. Stops anything already speaking. */
-export function speak(text: string, lang: "en" | "th", onEnd?: () => void, style: VoiceStyle = getVoiceStyle()) {
-  if (!ok()) return;
-  const s = window.speechSynthesis;
-  s.cancel();
-  const clean = speakable(text);
-  if (!clean) return onEnd?.();
-  const hype = style === "streamer";
-  // Thai has no full stops; split on spaces after ! ? or on line breaks / runs of spaces.
-  const parts = clean.match(/[^.!?]+[.!?]*|[.!?]+/g)?.map((p) => p.trim()).filter(Boolean) ?? [clean];
+// [rate, pitch, volume] per tone. Small pitch moves keep it human; rate and volume carry the energy.
+const TONES: Record<Tone, [number, number, number]> = {
+  hype: [1.1, 1.16, 1],
+  excited: [1.03, 1.1, 1],
+  curious: [0.95, 1.08, 0.95],
+  suspense: [0.82, 0.93, 0.8],
+  calm: [0.9, 1, 0.9],
+  sad: [0.86, 0.92, 0.85],
+  story: [0.93, 0.99, 0.95],
+  normal: [0.98, 1.03, 1],
+};
+
+/** Tone of one sentence when the writer didn't set one. */
+function guess(p: string, narrator: boolean): Tone {
+  const words = p.split(/\s+/).length;
+  if (/\.\.\.|…/.test(p)) return "suspense";
+  if (p.endsWith("!")) return words <= 5 || /[A-Z]{3,}/.test(p) ? "hype" : "excited";
+  if (p.endsWith("?")) return "curious";
+  return narrator ? "story" : "normal";
+}
+
+export interface SpeakLine {
+  text: string;
+  who?: string;
+  mood?: Mood;
+}
+
+function utterances(line: SpeakLine, lang: "en" | "th", style: VoiceStyle): SpeechSynthesisUtterance[] {
+  const clean = speakable(line.text);
+  if (!clean) return [];
   const voice = pick(lang);
-  parts.forEach((p, i) => {
+  const parts = clean.match(/[^.!?…]+[.!?…]*|[.!?…]+/g)?.map((p) => p.trim()).filter(Boolean) ?? [clean];
+  return parts.map((p) => {
+    const tone: Tone = line.mood ?? guess(p, line.who === "narrator");
+    let [rate, pitch, volume] = TONES[tone];
+    if (style === "calm") {
+      // Same shape, a quarter of the swing, and slower.
+      rate = 0.86 + (rate - 0.98) * 0.25;
+      pitch = 1 + (pitch - 1) * 0.25;
+      volume = 0.9 + (volume - 1) * 0.25;
+    }
+    if (lang === "th") rate *= 0.97;
     const u = new SpeechSynthesisUtterance(p);
     u.lang = voice?.lang ?? (lang === "th" ? "th-TH" : "en-US");
     if (voice) u.voice = voice;
-    // Small changes only: a big pitch shift is what makes speech sound robotic or chipmunk-like.
-    const lift = p.endsWith("!") ? 0.06 : p.endsWith("?") ? 0.04 : 0;
-    u.pitch = hype ? 1.04 + lift : 1;
-    u.rate = hype ? (lang === "th" ? 0.95 : 0.98) : 0.85;
-    u.volume = 1;
-    if (i === parts.length - 1) {
-      u.onend = () => onEnd?.();
-      u.onerror = () => onEnd?.();
-    }
-    s.speak(u);
+    u.rate = rate;
+    u.pitch = pitch;
+    u.volume = volume;
+    return u;
   });
+}
+
+/** Speaks several lines in a row (each with its own tone); onEnd runs once when all are done or stopped. */
+export function speakLines(lines: SpeakLine[], lang: "en" | "th", onEnd?: () => void, style: VoiceStyle = getVoiceStyle()) {
+  if (!ok()) return onEnd?.();
+  const s = window.speechSynthesis;
+  s.cancel();
+  const all = lines.flatMap((l) => utterances(l, lang, style));
+  if (!all.length) return onEnd?.();
+  let done = false;
+  const finish = () => {
+    if (!done) {
+      done = true;
+      onEnd?.();
+    }
+  };
+  all[all.length - 1].onend = finish;
+  for (const u of all) u.onerror = finish;
+  for (const u of all) s.speak(u);
+}
+
+/** Speaks one piece of text (tone worked out per sentence). */
+export function speak(text: string, lang: "en" | "th", onEnd?: () => void, style: VoiceStyle = getVoiceStyle()) {
+  speakLines([{ text }], lang, onEnd, style);
 }
 
 export function stopSpeaking() {

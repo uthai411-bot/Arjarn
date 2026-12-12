@@ -33,6 +33,8 @@ import type {
 } from "@/lib/school/types";
 import { PracticeQuestion } from "./QuestionCard";
 import Classroom from "./Classroom";
+import Episode from "./Episode";
+import { speakLines, stopSpeaking } from "@/lib/school/voice";
 import { RetellButtons, StoryPanel } from "./Story";
 import TeacherChat from "./TeacherChat";
 import {
@@ -124,6 +126,7 @@ export default function TopicView({ courseId }: { courseId: string }) {
 }
 
 type Step =
+  | { kind: "episode" }
   | { kind: "story" }
   | { kind: "class" }
   | {
@@ -136,7 +139,22 @@ type Step =
   | { kind: "practice" }
   | { kind: "end" };
 
+/** The 5-question quiz for episode levels: spread across the practice set, easiest first. */
+function quizOf(topic: Topic) {
+  const p = topic.practice;
+  if (!topic.episode?.length || p.length <= 5) return p;
+  return [0, 1, 2, 3, 4].map((k) => p[Math.round((k * (p.length - 1)) / 4)]);
+}
+
 function buildSteps(topic: Topic, b: Band): Step[] {
+  // Episode levels: story episode → level-up pages → 5-question quiz → ending.
+  if (topic.episode?.length && topic.teach?.length)
+    return [
+      { kind: "episode" },
+      { kind: "class" },
+      { kind: "practice" },
+      { kind: "end" },
+    ];
   const story: Step[] = topic.story ? [{ kind: "story" }] : [];
   // With a cartoon class, the written lesson becomes one page of notes after it.
   if (topic.teach?.length)
@@ -200,6 +218,7 @@ function Level({
   const lang = content.lang;
   const { topic, unit, next, index, count } = findTopic(content, topicId)!;
   const steps = useMemo(() => buildSteps(topic, band), [topic, band]);
+  const quiz = useMemo(() => quizOf(topic), [topic]);
   const [si, setSi] = useState(0);
   const [qi, setQi] = useState(0);
   const [right, setRight] = useState(0);
@@ -228,6 +247,23 @@ function Level({
     question: step.kind === "practice" ? stuckOn : undefined,
   };
 
+  // Episode levels: read the story ending aloud too (unless the child turned the sound off).
+  useEffect(() => {
+    if (step.kind !== "end" || !topic.episode || !topic.story || earned === 0)
+      return;
+    if (window.localStorage.getItem("ajarn.school.episodeVoice") === "off")
+      return;
+    speakLines(
+      topic.story.ending.map((l) => ({
+        text: l.text,
+        who: l.who,
+        mood: l.mood,
+      })),
+      lang,
+    );
+    return () => stopSpeaking();
+  }, [step.kind, topic, earned, lang]);
+
   const go = (n: number) => {
     setSi(n);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -242,7 +278,7 @@ function Level({
     go(steps.findIndex((s) => s.kind === "practice"));
   };
 
-  const q = topic.practice[qi];
+  const q = quiz[qi];
   const finishQuestion = (ok: boolean) => {
     const r = right + (ok ? 1 : 0);
     const m = ok ? missed : [...missed, q.id];
@@ -251,14 +287,12 @@ function Level({
     setStreak(ok ? streak + 1 : 0);
     setXp(xp + (ok ? 10 : 4));
     setStuckOn(undefined);
-    if (qi + 1 < topic.practice.length) {
+    if (qi + 1 < quiz.length) {
       setQi(qi + 1);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
-      saveTopic(courseId, topic.id, r, topic.practice.length, m);
-      setEarned(
-        stars({ best: [r, topic.practice.length], at: "", missed: [] }),
-      );
+      saveTopic(courseId, topic.id, r, quiz.length, m);
+      setEarned(stars({ best: [r, quiz.length], at: "", missed: [] }));
       onSaved();
       go(steps.length - 1);
     }
@@ -305,6 +339,16 @@ function Level({
           />
         ))}
       </div>
+
+      {step.kind === "episode" && topic.episode && (
+        <Episode
+          lines={topic.episode}
+          courseId={courseId}
+          cast={cast}
+          lang={lang}
+          onDone={() => go(si + 1)}
+        />
+      )}
 
       {step.kind === "story" && topic.story && (
         <>
@@ -470,7 +514,7 @@ function Level({
         <section className="rounded-3xl bg-white p-5 shadow-sm">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-sm font-bold text-muted">
             <span>
-              {th ? "ข้อ" : "Challenge"} {qi + 1}/{topic.practice.length}
+              {th ? "ข้อ" : "Challenge"} {qi + 1}/{quiz.length}
             </span>
             {fun && (
               <span className="flex gap-2">
@@ -486,7 +530,13 @@ function Level({
             )}
             <button
               type="button"
-              onClick={() => go(steps.findIndex((s) => s.kind === "learn"))}
+              onClick={() =>
+                go(
+                  steps.findIndex(
+                    (s) => s.kind === "learn" || s.kind === "class",
+                  ),
+                )
+              }
               className="min-h-11 rounded-full bg-soft px-4 text-navy"
             >
               📖 {th ? "กลับไปอ่าน" : "Back to the lesson"}
@@ -524,12 +574,9 @@ function Level({
               ))}
             </div>
             <p className="mt-3 text-2xl font-extrabold text-navy">
-              {right}/{topic.practice.length}{" "}
-              {th ? "ถูกตั้งแต่ครั้งแรก" : "right first time"}
+              {right}/{quiz.length} {th ? "ถูกตั้งแต่ครั้งแรก" : "right first time"}
             </p>
-            <p className="mt-1 text-muted">
-              {praise(right / topic.practice.length, th)}
-            </p>
+            <p className="mt-1 text-muted">{praise(right / quiz.length, th)}</p>
           </section>
           {topic.story && earned > 0 && (
             <div className="mt-4">
@@ -592,7 +639,13 @@ function Level({
             ) : (
               <button
                 type="button"
-                onClick={() => go(steps.findIndex((s) => s.kind === "learn"))}
+                onClick={() =>
+                  go(
+                    steps.findIndex(
+                      (s) => s.kind === "learn" || s.kind === "class",
+                    ),
+                  )
+                }
                 className="min-h-14 rounded-2xl px-6 font-extrabold text-white"
                 style={{ background: t.color }}
               >

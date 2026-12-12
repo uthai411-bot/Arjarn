@@ -95,6 +95,8 @@ export interface Topic {
   story?: { hook: StoryLine[]; ending: StoryLine[] };
   /** 1–2 surprising true facts ("Did you know?"). */
   facts?: RichText[];
+  /** The story episode (2–3 minutes, game-world adventure) that opens the level; replaces story.hook. */
+  episode?: StoryLine[];
   /** The cartoon class: the teacher and cast teach the topic as a conversation, with check-in questions. */
   teach?: Beat[];
 }
@@ -114,14 +116,19 @@ export type Beat =
   /** Starts a new part of the class, e.g. "Part 1: What is a hundred?". */
   | { part: RichText }
   /** Someone speaks ("teacher", "narrator" or a cast name), optionally with a picture. */
-  | { who: string; text: RichText; show?: Visual }
+  | { who: string; text: RichText; show?: Visual; mood?: Mood }
   /** Someone asks the child a quick question; `yes` / `no` is the teacher's reply. Never graded. */
-  | { who: string; ask: RichText; options: RichText[]; answer: number; yes: RichText; no: RichText; show?: Visual };
+  | { who: string; ask: RichText; options: RichText[]; answer: number; yes: RichText; no: RichText; show?: Visual; mood?: Mood };
+
+/** How a line should sound when read aloud (otherwise worked out from the punctuation). */
+export type Mood = "hype" | "excited" | "curious" | "suspense" | "calm" | "sad";
 
 /** One line of a story: who speaks ("teacher", "narrator" or a cast name) and what they say. */
 export interface StoryLine {
   who: string;
   text: RichText;
+  mood?: Mood;
+  show?: Visual;
 }
 
 /** A recurring story character for a course. */

@@ -79,7 +79,7 @@ export default function ProfileEditModal({
         <label className="mb-1 block text-sm font-semibold text-muted">
           {t("career", lang)}
         </label>
-        <div className="mb-4 grid grid-cols-2 gap-2">
+        <div className="mb-1 grid grid-cols-2 gap-2">
           {listCareers().map((career) => (
             <button
               key={career.id}
@@ -95,6 +95,7 @@ export default function ProfileEditModal({
             </button>
           ))}
         </div>
+        <p className="mb-4 text-xs text-muted">{t("careerHint", lang)}</p>
 
         <label className="mb-1 block text-sm font-semibold text-muted">
           {t("language", lang)}

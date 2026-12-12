@@ -12,8 +12,12 @@ every value ahead of time), and pages read `?query` values in the browser (`useS
 `<Suspense>`), never from server `searchParams`. Route handlers (`route.ts`) are left out of the
 static build; add any new API to `worker.ts` too, with its logic in `src/lib/api/`.
 
-Play-together rooms live in one Durable Object (`RoomsHub`, `src/lib/together/hub-do.ts`) that
-runs the same room code as the home computer (`src/lib/together/rooms.ts`).
+Play-together rooms live in a Durable Object (`RoomsHub`, `src/lib/together/hub-do.ts`), one per
+family, that runs the same room code as the home computer (`src/lib/together/rooms.ts`).
+
+Cloud accounts (families, sign-in, cloud saves) live in the `Accounts` Durable Object with SQLite
+storage (migration `v3`); see [accounts.md](accounts.md). Every `/api/*` path except `/api/account/*`
+needs a signed-in family member.
 
 ## Commands
 
@@ -28,13 +32,15 @@ runs the same room code as the home computer (`src/lib/together/rooms.ts`).
 1. `npx wrangler login` (opens the browser; sign in to Cloudflare).
 2. `npx wrangler secret put ANTHROPIC_API_KEY` (paste the key when asked; it is never in the code).
    This needs the worker to exist; if Wrangler says so, deploy first and run it again.
-3. `npm run cf:deploy`. Wrangler prints the address, like `https://ajarn.<account>.workers.dev`.
-4. Lock it to the family: Cloudflare dashboard → Workers & Pages → ajarn → Settings → Domains &
+3. Optional but recommended: `npx wrangler secret put ADMIN_RESET_TOKEN` (a long random value) for the
+   owner admin reset in [accounts.md](accounts.md).
+4. `npm run cf:deploy`. Wrangler prints the address, like `https://ajarn.<account>.workers.dev`.
+5. Optional: lock it to the family: Cloudflare dashboard → Workers & Pages → ajarn → Settings → Domains &
    Routes → `workers.dev` → **Enable Cloudflare Access**, then add the family's email addresses to
    the Access policy (Zero Trust → Access → Applications). Do the same for Preview URLs.
 
-## Moving saves
+## Saves
 
-Saves live in each browser and are tied to the address. On the old address: parent page → export.
-On the new address: parent page → import. The export carries profiles, transcripts, Botopia saves,
-game progress, settings and the chat log; set a new parent PIN on the new address.
+Saves now live in the cloud, per child (see [accounts.md](accounts.md)); each browser keeps an offline
+copy. Saves from before cloud accounts are not moved over. The export/import buttons remain only on
+the demo-mode parent page.

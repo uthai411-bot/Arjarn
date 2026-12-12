@@ -74,12 +74,14 @@ export const isClientKey = (k: unknown): k is string => typeof k === "string" &&
 /**
  * Which synced values may belong to a child: plain app keys that carry the child's id (Botopia save,
  * drafts, screen-time logs...), the child's part of a shared store ("@store:ajarn.school.v1"), or one
- * profile field ("@profile.progress"). Device and family keys (mode, PIN, sound, chat log) never sync.
+ * profile field ("@profile.progress"), or the play-together chat log of the child's device ("@chatlog",
+ * so a parent can read it on their own phone). Device and family keys (mode, PIN, sound, chat log) never sync.
  */
 export function isItemKey(k: unknown, childId: string): k is string {
   if (typeof k !== "string" || k.length > 160) return false;
   if (/^@store:ajarn\.[a-z0-9.]{1,60}$/i.test(k)) return true;
   if (/^@profile\.[a-zA-Z]{1,30}$/.test(k)) return true;
+  if (k === "@chatlog") return true;
   if (!/^ajarn\.[\w.\-]{1,150}$/.test(k) || k.startsWith("ajarn.account")) return false;
   return k.split(".").includes(childId) || k.includes(`.${childId}.`) || k.endsWith(`.${childId}`);
 }

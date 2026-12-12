@@ -7,6 +7,8 @@ import { loadProfiles, saveProfiles, setActiveProfileId } from "@/lib/storage";
 import { t } from "@/lib/i18n";
 import ProfileCard from "@/components/ProfileCard";
 import ProfileEditModal from "@/components/ProfileEditModal";
+import AccountEntry from "@/components/account/AccountEntry";
+import { getMode, setMode, type AppMode } from "@/lib/mode";
 
 const MAX_PROFILES = 6;
 
@@ -29,11 +31,15 @@ export default function Home() {
   const [editMode, setEditMode] = useState(false);
   const [editingProfile, setEditingProfile] = useState<Profile | null>(null);
   const [isNewProfile, setIsNewProfile] = useState(false);
+  // real mode: cloud accounts (sign in / create a family); demo mode: the local sample profiles below
+  const [mode, setModeState] = useState<AppMode | null>(null);
 
   useEffect(() => {
     // localStorage isn't available during SSR, so profiles must load post-mount.
+    const m = getMode();
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setProfiles(loadProfiles());
+    setModeState(m);
+    if (m === "demo") setProfiles(loadProfiles());
   }, []);
 
   const uiLang = "th";
@@ -69,6 +75,9 @@ export default function Home() {
     saveProfiles(next);
     setEditingProfile(null);
   };
+
+  if (mode === null) return <div className="min-h-screen bg-background" />;
+  if (mode === "real") return <AccountEntry />;
 
   return (
     <div className="flex min-h-screen flex-col items-center bg-background px-4 py-10 sm:py-16">
@@ -121,6 +130,16 @@ export default function Home() {
               {t("editProfiles", uiLang)}
             </button>
             <p className="text-xs text-muted">{t("longPressHint", uiLang)}</p>
+            <button
+              type="button"
+              onClick={() => {
+                setMode("real");
+                window.location.replace("/");
+              }}
+              className="mt-4 rounded-full px-4 py-2 text-sm font-bold text-purple underline"
+            >
+              {uiLang === "th" ? "ออกจากโหมดสาธิต (เข้าสู่ระบบ)" : "Leave demo mode (sign in)"}
+            </button>
           </>
         )}
       </div>

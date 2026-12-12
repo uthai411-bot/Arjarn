@@ -1,0 +1,113 @@
+"use client";
+
+// Mounted once in the root layout. Real mode only (demo mode is untouched):
+// - nobody signed in on this device: every page except the sign-in page and /parent goes to "/";
+// - signed in: refreshes the account, keeps the cloud save in sync (sync.ts) and shows a small
+//   "Saved ☁️ / Offline, will save later" note.
+
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
+import { getMode } from "@/lib/mode";
+import { api, applyMe, clearLocalAccount, localAccount, type Me } from "@/lib/account/client";
+import { flush, subscribeSync, syncNow, syncStatus, watchStorage, whenSignedOut, type SyncStatus } from "@/lib/account/sync";
+
+const OPEN = (p: string) => p === "/" || p === "/parent" || p.startsWith("/parent/");
+
+export default function AccountSync() {
+  const path = usePathname() ?? "/";
+  const [on, setOn] = useState(false);
+  const [lang, setLang] = useState<"th" | "en">("th");
+  const status = useSyncExternalStore(subscribeSync, syncStatus, () => "off" as SyncStatus);
+
+  // route guard
+  useEffect(() => {
+    if (getMode() === "demo") return;
+    if (!localAccount() && !OPEN(path)) window.location.replace("/");
+  }, [path]);
+
+  useEffect(() => {
+    if (getMode() === "demo") return;
+    watchStorage();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setOn(true);
+    whenSignedOut(() => {
+      if (!OPEN(window.location.pathname)) window.location.replace("/");
+    });
+    let last = 0;
+    const run = async (first: boolean) => {
+      if (!localAccount()) return;
+      last = Date.now();
+      if (first) {
+        const r = await api<Me>("GET", "me");
+        if (r.ok) {
+          const { ok: _ok, ...me } = r;
+          void _ok;
+          applyMe(me as Me);
+          setLang(me.role === "child" ? readLang(me.user.id) : "th");
+        } else if (r.status === 401) {
+          // the session ended (signed out elsewhere, expired, password reset): back to the sign-in page
+          clearLocalAccount();
+          if (!OPEN(window.location.pathname)) window.location.replace("/");
+          return;
+        }
+      }
+      const changed = await syncNow({ siblings: first });
+      // another device saved newer progress: reload so this page shows it (and never writes old data back)
+      if (changed && !OPEN(window.location.pathname)) {
+        const k = "ajarn.account.reloadedAt";
+        const prev = Number(window.sessionStorage.getItem(k) ?? 0);
+        if (Date.now() - prev > 15_000) {
+          window.sessionStorage.setItem(k, String(Date.now()));
+          window.location.reload();
+        }
+      }
+    };
+    void run(true);
+    const onVis = () => {
+      if (document.visibilityState === "hidden") void flush(true);
+      else if (Date.now() - last > 30_000) void run(false);
+    };
+    const onHide = () => void flush(true);
+    const tick = window.setInterval(() => {
+      if (document.visibilityState === "visible") void run(false);
+    }, 60_000);
+    document.addEventListener("visibilitychange", onVis);
+    window.addEventListener("pagehide", onHide);
+    return () => {
+      document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("pagehide", onHide);
+      window.clearInterval(tick);
+    };
+  }, []);
+
+  if (!on || status === "off" || path === "/") return null;
+  const th = lang === "th";
+  const text: Record<Exclude<SyncStatus, "off">, string> = {
+    saved: th ? "บันทึกแล้ว ☁️" : "Saved ☁️",
+    saving: th ? "กำลังบันทึก… ☁️" : "Saving… ☁️",
+    offline: th ? "ออฟไลน์ จะบันทึกทีหลัง" : "Offline, will save later",
+    error: th ? "ยังบันทึกไม่ได้ จะลองใหม่" : "Not saved yet, will retry",
+  };
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      data-testid="sync-status"
+      className={`pointer-events-none fixed bottom-2 left-1/2 z-[60] -translate-x-1/2 rounded-full px-3 py-1 text-xs font-bold shadow-sm print:hidden ${
+        status === "offline" || status === "error" ? "bg-[#FFF4D6] text-[#8A5A00]" : "bg-white/85 text-navy"
+      }`}
+    >
+      {status === "offline" ? "📴 " : ""}
+      {text[status]}
+    </div>
+  );
+}
+
+function readLang(id: string): "th" | "en" {
+  try {
+    const p = (JSON.parse(window.localStorage.getItem("ajarn.profiles") ?? "[]") as { id: string; language?: string }[]).find((x) => x.id === id);
+    return p?.language === "en" ? "en" : "th";
+  } catch {
+    return "th";
+  }
+}

@@ -51,3 +51,14 @@ export function devAccounts(): AccountService {
 export function devIp(req: Request): string {
   return req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
 }
+
+/**
+ * On the home computer the AI teacher and rooms stay open by default (as before, and so demo-mode
+ * browser tests work without an account). Set AJARN_DEV_AUTH=1 in .env.local to require a signed-in
+ * family member like on Cloudflare.
+ */
+export async function devGate(req: Request): Promise<Response | null> {
+  if (process.env.AJARN_DEV_AUTH !== "1") return null;
+  const s = await devAccounts().session(req.headers.get("cookie"));
+  return s ? null : Response.json({ error: "signed_out" }, { status: 401 });
+}

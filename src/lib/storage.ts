@@ -1,5 +1,5 @@
 import { CareerId, Profile } from "@/types";
-import { storageKey } from "@/lib/mode";
+import { getMode, storageKey } from "@/lib/mode";
 
 const PROFILES_KEY = "ajarn.profiles";
 const ACTIVE_KEY = "ajarn.activeProfileId";
@@ -28,6 +28,16 @@ export function seedProfiles(): Profile[] {
 export function loadProfiles(): Profile[] {
   if (typeof window === "undefined") return [];
   const raw = window.localStorage.getItem(storageKey(PROFILES_KEY));
+  // real mode: the profiles are the signed-in family's children (src/lib/account/client.ts applyMe);
+  // only demo mode makes up sample children
+  if (getMode() === "real") {
+    try {
+      const list = raw ? JSON.parse(raw) : [];
+      return Array.isArray(list) ? (list as Profile[]) : [];
+    } catch {
+      return [];
+    }
+  }
   if (!raw) {
     const seeded = seedProfiles();
     saveProfiles(seeded);

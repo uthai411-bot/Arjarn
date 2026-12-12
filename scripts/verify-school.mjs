@@ -54,7 +54,15 @@ function numbersIn(text) {
 }
 
 const close = (a, b) => Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(a), Math.abs(b));
-const words = (s) => String(s).replace(/\[\[[^\]]*\]\]/g, "x").split(/\s+/).filter(Boolean).length;
+const thaiSeg = new Intl.Segmenter("th", { granularity: "word" });
+// Thai has few spaces, so count dictionary words with Intl.Segmenter.
+const words = (s) => {
+  const t = String(s).replace(/\[\[[^\]]*\]\]/g, "x");
+  if (!/[\u0E00-\u0E7F]/.test(t)) return t.split(/\s+/).filter(Boolean).length;
+  let n = 0;
+  for (const seg of thaiSeg.segment(t)) if (seg.isWordLike) n++;
+  return n;
+};
 
 function checkRich(text, where, errs) {
   if (typeof text !== "string" || !text.trim()) return errs.push(`${where}: empty text`);

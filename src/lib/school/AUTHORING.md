@@ -85,3 +85,7 @@ headings or lists (use separate blocks or `\n`).
 - **No calculator** below Grade 7 (numbers that work by hand); state π's value whenever it is needed.
 - SVG figures: plain shapes and text only, `viewBox` set, no scripts, links, images or external fonts,
   under 4 KB, readable on white.
+
+## Code in lessons
+- Lesson text collapses leading spaces, so indent Python/pseudocode lines with non-breaking spaces (U+00A0), 4 per level, as g5-computing does.
+- Scratch-style blocks: one block per line, blocks inside a loop/if start with `| `, close with `end` (explain once that real Scratch has no end block).

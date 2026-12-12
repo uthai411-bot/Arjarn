@@ -9,7 +9,9 @@
 import { useEffect, useState } from "react";
 import { type BotopiaSave, arenaStars, dayKey, gradeProgress, peekSave, planOf, setGradePlan, totalStars } from "@/lib/botopia/save";
 import { type SkillId, growth, skillScores } from "@/lib/botopia/skills";
-import { ALL_LEVELS, getLevel, gradeName } from "@/lib/botopia/world";
+import { ALL_LEVELS, gradeName } from "@/lib/botopia/world";
+import type { BotLevel } from "@/lib/botopia/levels";
+import { useFullLevels } from "@/components/botopia/useFullLevels";
 import { GRADES, type GradeId } from "@/lib/botopia/curriculum";
 import { gradeIdx } from "@/lib/botopia/progress";
 
@@ -56,13 +58,17 @@ const gradeTh = (g: string) => {
   return n <= 6 ? `ป.${n}` : `ม.${n - 6}`;
 };
 
-function starters(s: BotopiaSave, th: boolean): string[] {
-  const out: string[] = [];
+/** The level the child played last (its number), for the "latest level taught" starter. */
+function lastPlayed(s: BotopiaSave): number | null {
   const recentDay = Object.keys(s.log ?? {})
     .sort()
     .reverse()
     .find((d) => s.log[d].levels.length);
-  const lastLevel = recentDay ? getLevel(s.log[recentDay].levels[s.log[recentDay].levels.length - 1]) : null;
+  return recentDay ? s.log[recentDay].levels[s.log[recentDay].levels.length - 1] : null;
+}
+
+function starters(s: BotopiaSave, th: boolean, lastLevel: BotLevel | null): string[] {
+  const out: string[] = [];
   if (lastLevel)
     out.push(
       th
@@ -114,6 +120,8 @@ export default function BotopiaParentCard({ profileId, name, language }: { profi
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSave(peekSave(profileId));
   }, [profileId]);
+  const lastN = save ? lastPlayed(save) : null;
+  const lastLevel = useFullLevels(lastN ? [lastN] : [])[0] ?? null;
   if (!save) return null;
   const th = language === "th";
 
@@ -259,7 +267,7 @@ export default function BotopiaParentCard({ profileId, name, language }: { profi
 
       <p className="mt-4 text-sm font-bold text-navy">{th ? "ชวนลูกคุย" : "Things to talk about"}</p>
       <ul className="mt-1 space-y-1.5">
-        {starters(save, th).map((t) => (
+        {starters(save, th, lastLevel).map((t) => (
           <li key={t} className="rounded-2xl bg-soft p-2.5 text-sm text-navy">
             💬 {t}
           </li>

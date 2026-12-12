@@ -7,7 +7,7 @@
 // Efficiency counts code levels solved within par. A skill with no ready levels is "Coming soon".
 // Adding levels can lower a percentage, so gear a skill unlocks is kept for good in the save (save.ts).
 
-import type { BotLevel } from "./levels.ts";
+import type { LevelInfo } from "./levels.ts";
 import type { GradeId, Strand } from "./curriculum.ts";
 import { gradeIdx } from "./progress.ts";
 import { ALL_LEVELS, ISLANDS, type Island } from "./world.ts";
@@ -58,7 +58,7 @@ export interface SkillDef {
   /** grades whose islands train it (inclusive) */
   grades: [GradeId, GradeId];
   /** levels that train this skill (only from ready islands) */
-  levels: BotLevel[];
+  levels: LevelInfo[];
   /** no ready level trains it yet */
   soon: boolean;
 }
@@ -68,14 +68,14 @@ interface Rule {
   /** the island must list one of these strands (any strand when missing) */
   strands?: Strand[];
   /** and the level must use the idea */
-  only?: (l: BotLevel, isl: Island) => boolean;
+  only?: (l: LevelInfo, isl: Island) => boolean;
 }
 
-const has = (l: BotLevel, ...p: string[]) => l.kind === "code" && l.palette.some((x) => p.includes(x));
-const tagged = (l: BotLevel, ...t: string[]) => l.kind === "code" && (l.py2Tags ?? []).some((x) => t.includes(x));
+const has = (l: LevelInfo, ...p: string[]) => l.kind === "code" && (l.palette ?? []).some((x) => p.includes(x));
+const tagged = (l: LevelInfo, ...t: string[]) => l.kind === "code" && (l.py2Tags ?? []).some((x) => t.includes(x));
 const LABS = ["sort", "train", "reward", "chat"];
-const lab = (l: BotLevel) => LABS.includes(l.kind);
-const topic = (re: RegExp) => (_: BotLevel, isl: Island) => re.test(isl.cs);
+const lab = (l: LevelInfo) => LABS.includes(l.kind);
+const topic = (re: RegExp) => (_: LevelInfo, isl: Island) => re.test(isl.cs);
 const GRAPH = /graph|path|route|flow|spanning|dijkstra/i;
 const TREES = /stack|queue|tree|heap|hash|linked|union-find|structure/i;
 
@@ -173,7 +173,7 @@ export function skillPct(levels: LevelRecs, id: SkillId): number {
 }
 
 /** Code levels where the child now uses fewer blocks than on their first clear. */
-export function growth(levels: LevelRecs): Array<{ level: BotLevel; first: number; now: number }> {
+export function growth(levels: LevelRecs): Array<{ level: LevelInfo; first: number; now: number }> {
   return ALL_LEVELS.flatMap((level) => {
     const r = levels[level.n];
     if (level.kind !== "code" || r?.first == null || r.bestBlocks == null || r.bestBlocks >= r.first) return [];

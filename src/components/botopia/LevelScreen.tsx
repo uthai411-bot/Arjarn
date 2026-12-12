@@ -27,7 +27,7 @@ import { type SimResult, type SimStep, levelMaps, runAll } from "@/lib/botopia/s
 import { blockFeatures, extraRules, levelPy2, py2Features } from "@/lib/botopia/rules";
 import { predictMaps } from "@/lib/botopia/predict";
 import { type Reward, collectLostGear, completeLevel, islandsCleared, levelOpen, nextAfterLevel } from "@/lib/botopia/save";
-import { getLevel, islandOf } from "@/lib/botopia/world";
+import { islandOf } from "@/lib/botopia/world";
 import { coach, sayAloud } from "@/lib/botopia/voice";
 
 type Flow = null | "card" | "quiz" | "stars";
@@ -84,9 +84,10 @@ function mazeSteps(path: Array<[number, number]>, end: string, start: Dir): SimS
   return steps;
 }
 
-export default function LevelScreen({ n }: { n: number }) {
+/** One level. Its full data comes with the page (read on the server), so no island data is in the
+ *  game's shared code: every Botopia page would otherwise carry all ~900 levels. */
+export default function LevelScreen({ n, level }: { n: number; level: BotLevel }) {
   const router = useRouter();
-  const level = getLevel(n)!;
   const island = islandOf(n);
   const code = level.kind === "code" ? (level as CodeLevel) : null;
   const maps = useMemo<ParsedLevel[]>(() => (code ? levelMaps(code) : level.kind === "predict" ? predictMaps(level) : [parseLevel(level)]), [code, level]);

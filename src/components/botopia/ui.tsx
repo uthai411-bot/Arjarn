@@ -16,7 +16,7 @@ import {
   saveKey,
   writeSave,
 } from "@/lib/botopia/save";
-import { getLevel } from "@/lib/botopia/world";
+import { useFullLevels } from "./useFullLevels";
 import { avatarPowers } from "@/lib/botopia/powers";
 import { COACH_EVENT, type CoachLine, coach } from "@/lib/botopia/voice";
 import { CAM_MODES, getCamMode, nextCamMode, onCamMode } from "@/lib/botopia/camera";
@@ -590,7 +590,7 @@ export function BreakReminder({ save }: { save: BotopiaSave }) {
 export function Recap({ save, onClose }: { save: BotopiaSave; onClose?: () => void }) {
   const day = save.log?.[todayKey()] ?? { ms: 0, levels: [], arenas: [], stars: 0, made: 0 };
   const mins = Math.max(1, Math.round(save.minutesToday.ms / 60000));
-  const levels = day.levels.map((n) => getLevel(n)).filter((l) => l !== null);
+  const levels = useFullLevels(day.levels);
   const learned = [...new Set(levels.map((l) => l.learn))].slice(-4);
   const arenas = day.arenas.map((id) => getArena(id)).filter((a) => a !== null);
   return (

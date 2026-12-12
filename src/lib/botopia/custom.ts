@@ -80,7 +80,7 @@ const ORDER: Pal[] = ["F", "L", "R", "J", "M", "rep", "until", "while", "if", "i
 /** The blocks a child already knows: every action, plus what the code levels they finished taught. */
 export function knownPalette(levels: Record<number, { done?: boolean } | undefined>): Pal[] {
   const known = new Set<Pal>(BASIC);
-  for (const l of ALL_LEVELS) if (l.kind === "code" && levels[l.n]?.done) l.palette.forEach((p) => known.add(p));
+  for (const l of ALL_LEVELS) if (l.kind === "code" && levels[l.n]?.done) (l.palette ?? []).forEach((p) => known.add(p));
   return ORDER.filter((p) => known.has(p));
 }
 

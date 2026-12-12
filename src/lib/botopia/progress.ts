@@ -12,7 +12,7 @@
 // A parent's grade limit stops NEW islands opening beyond that grade (started ones stay open).
 // Level j of an island is open when the island is open and level j-1 is done.
 
-import type { BotLevel } from "./levels.ts";
+import type { LevelInfo } from "./levels.ts";
 import { GRADES, ISLAND_META, type GradeId } from "./curriculum.ts";
 import { ISLANDS, PLAY_ORDER, islandReady, playPos } from "./world.ts";
 
@@ -44,7 +44,7 @@ export interface Path {
   /** the island the child is on now ("You are here"), null when everything open is finished */
   current: number | null;
   /** the level the Continue button plays */
-  next: BotLevel | null;
+  next: LevelInfo | null;
 }
 
 export const GRADE_IDS: GradeId[] = GRADES.map((g) => g.id);
@@ -94,7 +94,7 @@ export function computePath(levels: DoneRecs, plan: Plan, ready: (id: number) =>
 }
 
 /** Level n is open when its island is open and the level before it is done. */
-export function levelOpenIn(path: Path, levels: DoneRecs, lv: BotLevel, demo = false): boolean {
+export function levelOpenIn(path: Path, levels: DoneRecs, lv: LevelInfo, demo = false): boolean {
   if (!path.islands[lv.island]?.open) return false;
   return lv.idx === 1 || demo || !!levels[lv.n - 1]?.done;
 }
@@ -103,7 +103,7 @@ export function levelOpenIn(path: Path, levels: DoneRecs, lv: BotLevel, demo = f
  * Where the Next button goes after level `lv`: the next level on the same island, or after the boss the
  * first unfinished level of the next open island in play order ("Coming soon" islands are skipped).
  */
-export function nextAfter(path: Path, levels: DoneRecs, lv: BotLevel): { level: BotLevel; newIsland: boolean } | null {
+export function nextAfter(path: Path, levels: DoneRecs, lv: LevelInfo): { level: LevelInfo; newIsland: boolean } | null {
   if (lv.idx < 5) {
     const l = ISLANDS[lv.island - 1].levels[lv.idx];
     if (l) return { level: l, newIsland: false };

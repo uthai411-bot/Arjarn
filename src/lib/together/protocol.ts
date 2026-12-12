@@ -171,6 +171,10 @@ const RUDE_TH = ["เหี้ย", "เชี่ย", "สัส", "ไอ้�
 const RUDE = new RegExp(`\\b(?:${RUDE_EN.map((w) => w.replace(/ /g, "\\s+")).join("|")})\\b|${RUDE_TH.join("|")}`, "gi");
 const LINK = /(https?:\/\/|www\.|\b[\w-]+\.(com|net|org|th|co|io|me|ly|gg|app|xyz)\b|[\w.-]+@[\w-]+|\bline\s*id\b|ไลน์|ไอดีไลน์|instagram|\big\s*:|facebook|\bfb\b|tiktok|discord|youtube\.)/i;
 const PHONE = /[0-9๐-๙](?:[\s\-.()]*[0-9๐-๙]){5,}/;
+// voice typing writes numbers and emails as words: "zero eight one ...", "ศูนย์แปดหนึ่ง...", "gmail dot com"
+const DIGIT_WORD = "(?:[0-9๐-๙]|\\b(?:zero|oh|one|two|three|four|five|six|seven|eight|nine)\\b|ศูนย์|หนึ่ง|สอง|สาม|สี่|ห้า|หก|เจ็ด|แปด|เก้า)";
+const PHONE_WORDS = new RegExp(`${DIGIT_WORD}(?:[\\s\\-.,()]*${DIGIT_WORD}){5,}`, "i");
+const SPOKEN_LINK = /(\bdot\s+(com|net|org|co|th|io|me)\b|ดอท\s*(คอม|เน็ต|โค)|\bat\s+(gmail|hotmail|yahoo|outlook)\b|gmail|hotmail|จีเมล|ฮอตเมล|\be-?mail\b|อีเมล)/i;
 const PRIVATE = /(my address|home address|i live (at|on|in)|\bpassword\b|\bpasscode\b|\bpin code\b|บ้านเลขที่|ที่อยู่|ซอย|หมู่บ้าน|ตำบล|อำเภอ|รหัสไปรษณีย์|รหัสผ่าน|เบอร์โทร|เบอร์มือถือ|เบอร์ฉัน|เบอร์เรา)/i;
 
 export type ChatCheck = { ok: true; text: string } | { ok: false; error: string };
@@ -181,7 +185,8 @@ export function checkChat(raw: unknown): ChatCheck {
   const text = [...raw.replace(/[\u0000-\u001f\u007f<>]/g, " ").replace(/\s+/g, " ").trim()].slice(0, MAX_CHAT).join("");
   if (!text) return { ok: false, error: "Type a message first." };
   if (LINK.test(text)) return { ok: false, error: "Links, emails and app names like LINE or Facebook can't be sent here." };
-  if (PHONE.test(text)) return { ok: false, error: "Long numbers like phone numbers stay private. 🙂" };
+  if (SPOKEN_LINK.test(text)) return { ok: false, error: "Links, emails and app names like LINE or Facebook can't be sent here." };
+  if (PHONE.test(text) || PHONE_WORDS.test(text)) return { ok: false, error: "Long numbers like phone numbers stay private. 🙂" };
   if (PRIVATE.test(text)) return { ok: false, error: "Home addresses, phone numbers and passwords stay private. 🙂" };
   return { ok: true, text: text.replace(RUDE, "★★★") };
 }

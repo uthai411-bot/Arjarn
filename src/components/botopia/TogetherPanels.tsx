@@ -8,6 +8,7 @@ import { TEAM_LEVELS } from "@/lib/botopia/team-levels";
 import { type BotopiaSave, teamOpen } from "@/lib/botopia/save";
 import { MAX_CHAT, MAX_PLAYERS, PHRASES, STICKERS } from "@/lib/together/protocol";
 import { clearError, createRoom, joinRoom, leaveRoom, sendChat, sendSay, togetherAllowed, useTogether } from "@/lib/together/client";
+import { VoiceTyping } from "./VoiceTyping";
 
 export function TeamPanel({ save, onPlay }: { save: BotopiaSave; onPlay: (id: number) => void }) {
   const live = useTogether();
@@ -155,10 +156,11 @@ export function ChatBox({ up = true }: { up?: boolean }) {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
   }, [open, last]);
 
-  const send = async () => {
-    if (sending || !text.trim()) return;
+  // typed and spoken messages go the same way: sendChat checks them and the parent log keeps them
+  const send = async (msg: string = text) => {
+    if (sending || !msg.trim()) return;
     setSending(true);
-    const e = await sendChat(text);
+    const e = await sendChat(msg);
     setSending(false);
     setErr(e);
     if (!e) setText("");
@@ -209,6 +211,15 @@ export function ChatBox({ up = true }: { up?: boolean }) {
           Send
         </button>
       </form>
+      <VoiceTyping
+        disabled={sending}
+        onText={(t, final) => {
+          setText([...t].slice(0, MAX_CHAT).join(""));
+          setErr(null);
+          if (final) void send(t);
+        }}
+        onError={setErr}
+      />
       {err && (
         <p className="rounded-xl bg-[#fff6e5] px-2.5 py-1.5 text-sm font-bold text-[#8a5300]" role="status">
           {err}

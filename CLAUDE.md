@@ -6,7 +6,7 @@ coding game, Botopia School (Grade 1–12) and the career journey below.
 The AI tutor character keeps the name AJARN; internal localStorage keys stay
 "ajarn.*".
 The career journey: a demo learning path for the same 4 children.
-Each child picks a dream career (Doctor or IT Engineer) and follows an
+Each child picks a dream career (Doctor, IT Engineer or Scientist) and follows an
 illustrated journey of missions (mini-lesson + activity + quiz) with an
 AI tutor called AJARN. Parent area behind the parent's sign-in (PIN only in demo mode).
 
@@ -47,7 +47,7 @@ LANGUAGES: UI strings in a simple i18n dictionary (th/en), Thai default.
 Tutor replies in the language the child writes.
 
 CHILD SAFETY (hard rules, enforced in the tutor system prompt and UI):
-- Topic fence: schoolwork, the two careers, safe general curiosity only.
+- Topic fence: schoolwork, the journey careers, safe general curiosity only.
 - Never ask for or store personal info in chat; never suggest keeping
   secrets from parents; first-aid content always says "get an adult" first.
 - Tutor GUIDES, never answer-dumps: explain one step, ask the child to try.

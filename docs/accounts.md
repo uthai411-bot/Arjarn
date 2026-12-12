@@ -166,6 +166,13 @@ a guardian and turns it into a normal family without losing progress (the teen s
 the parent switches that off). They can print a recovery sheet, sign out all devices and delete their
 account.
 
+## Membership (prepared, switched OFF)
+
+Plans, a free tier, per-family entitlements, a provider-agnostic billing interface (with a fake provider
+for development) and the parent's membership card are built and tested (`npm run verify:membership`) but
+**off**: with `MEMBERSHIP_ENABLED` unset every family has everything and nothing is shown. How it works,
+how to switch it on, the free-vs-member table and the legal checklist: `docs/membership.md`.
+
 ## Demo mode and development
 
 - **Demo mode** (`ajarn.mode = "demo"`, every key suffixed `.demo`) needs no account and never syncs.
@@ -191,4 +198,6 @@ account.
 | `src/components/account/*` | sign-in, parent area, child forms, recovery sheet, sync note |
 | `src/app/home/page.tsx` | a signed-in child's home |
 | `scripts/admin-reset-parent.mjs` | owner admin reset |
+| `src/lib/account/plans.ts`, `membership.ts`, `billing/*`, `access.ts` | membership (off), see `docs/membership.md` |
+| `scripts/admin-grant-plan.mjs`, `scripts/verify-membership.mjs` | owner manual plan grant; membership checks |
 | `scripts/verify-accounts.mjs` | checks |

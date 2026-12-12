@@ -9,6 +9,9 @@ import { useEffect, useMemo, useState } from "react";
 import { BreakReminder, Hud, RewardToasts, useBotopiaSave, usePlayClock, useSoundScene } from "../ui";
 import type { Reward } from "@/lib/botopia/save";
 import { BLUEPRINTS, blueprintOf, type Blueprint, type BlueprintId, type TestKind } from "@/lib/botopia/build/blueprints";
+import { useAccess } from "@/lib/account/access";
+import { can } from "@/lib/account/membership";
+import MembersLock from "@/components/account/MembersLock";
 import { ITEMS, ZONE_TEXT, whereFound } from "@/lib/botopia/build/items";
 import { minutesToNextWave } from "@/lib/botopia/build/crates";
 import { bagTotal, cleanBuild, filled, giveStarter, recOf } from "@/lib/botopia/build/state";
@@ -33,6 +36,7 @@ const READY_TESTS: TestKind[] = ["race", "storm", "flight", "launch"];
 
 export default function BuildLabScreen() {
   const { save, update } = useBotopiaSave();
+  const access = useAccess();
   useSoundScene("hub", "hub", false, save);
   usePlayClock(update);
   const [view, setView] = useState<View>({ v: "home" });
@@ -61,7 +65,10 @@ export default function BuildLabScreen() {
     else if (v.v === "home") history.replaceState(null, "", "/botopia/build");
   };
 
-  if (view.v === "test") {
+  // membership on and this blueprint isn't in the family's plan: the gentle members card (off: no change)
+  const locked = (bp: BlueprintId) => !can(access, { kind: "build", blueprint: bp });
+
+  if (view.v === "test" && !locked(view.bp)) {
     const bp = blueprintOf(view.bp) as Blueprint;
     const rec = st.builds[bp.id] ?? recOf(cleanBuild(undefined), bp);
     const done = (o: Parameters<typeof finishBuildTest>[2]) => {
@@ -134,7 +141,7 @@ export default function BuildLabScreen() {
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-2xl font-extrabold text-[#1d2a36]">{rec?.name || bp.name}</span>
-                      <span className="block text-sm font-bold text-[#6b7a88]">{ready ? bp.pitch : "Coming soon"}</span>
+                      <span className="block text-sm font-bold text-[#6b7a88]">{ready ? bp.pitch : "Coming soon"}{ready && locked(bp.id) ? " · ⭐ Members" : ""}</span>
                       {ready && (
                         <span className="mt-1 flex items-center gap-2 text-sm font-extrabold text-[#1d2a36]">
                           🔩 {filled(bp, rec)}/{bp.slots.length} parts
@@ -172,7 +179,13 @@ export default function BuildLabScreen() {
           />
         )}
 
-        {view.v === "garage" && (
+        {(view.v === "garage" || view.v === "test") && locked(view.bp) && (
+          <div className="py-4">
+            <MembersLock what={blueprintOf(view.bp)?.name ?? view.bp} onBack={() => open({ v: "home" })} backLabel="← Build Lab" />
+          </div>
+        )}
+
+        {view.v === "garage" && !locked(view.bp) && (
           <Garage
             key={view.bp}
             bp={blueprintOf(view.bp) as Blueprint}

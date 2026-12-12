@@ -6,6 +6,9 @@ import { mkdirSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { AccountService, type Sql, type SqlVal } from "./service.ts";
 import { flagOn, minAge } from "./accounts-do.ts";
+import { fakeProvider } from "./billing/fake.ts";
+import { randomToken } from "./crypto.ts";
+import { can } from "./membership.ts";
 
 export function nodeSql(db: DatabaseSync): Sql {
   let depth = 0;
@@ -42,6 +45,9 @@ export function devAccounts(): AccountService {
       adminToken: process.env.ADMIN_RESET_TOKEN,
       allowIndependent: flagOn(process.env.ALLOW_INDEPENDENT_ACCOUNTS),
       independentMinAge: minAge(process.env.INDEPENDENT_MIN_AGE),
+      membershipEnabled: flagOn(process.env.MEMBERSHIP_ENABLED),
+      // the fake payment provider (no money moves), only on the home computer and only when asked for
+      billing: process.env.BILLING_PROVIDER === "fake" ? fakeProvider({ secret: randomToken(32), now: () => Date.now() }) : undefined,
     });
   }
   return g.__accounts;
@@ -61,4 +67,20 @@ export async function devGate(req: Request): Promise<Response | null> {
   if (process.env.AJARN_DEV_AUTH !== "1") return null;
   const s = await devAccounts().session(req.headers.get("cookie"));
   return s ? null : Response.json({ error: "signed_out" }, { status: 401 });
+}
+
+/**
+ * Membership on the home computer, like worker.ts: when MEMBERSHIP_ENABLED is set and someone is
+ * signed in, play-together rooms need a plan that has them and the AI tutor counts against the plan's
+ * daily quota. Off (the default) or nobody signed in (demo mode): nothing changes.
+ */
+export async function devMembership(req: Request, what: "rooms" | "tutor"): Promise<Response | null> {
+  if (!flagOn(process.env.MEMBERSHIP_ENABLED)) return null;
+  const svc = devAccounts();
+  const cookie = req.headers.get("cookie");
+  const { access } = await svc.sessionAccess(cookie);
+  if (!access) return null;
+  if (what === "rooms") return can(access, { kind: "live_rooms" }) ? null : Response.json({ error: "members_only" }, { status: 403 });
+  const t = await svc.aiTurn(cookie);
+  return t.ok ? null : Response.json({ error: t.why ?? "plan_daily_limit" }, { status: 429 });
 }

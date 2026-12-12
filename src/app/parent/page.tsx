@@ -19,8 +19,20 @@ import SchoolParentCard from "@/components/parent/SchoolParentCard";
 import { type ChatLogEntry, clearChatLog, readChatLog, setTogetherAllowed, togetherAllowed } from "@/lib/together/client";
 import { setVoiceOn, voiceOn } from "@/lib/botopia/voice";
 import { liveVoiceAllowed, setLiveVoiceAllowed } from "@/lib/together/voice";
+import ParentArea from "@/components/account/ParentArea";
 
+/** Real mode: the cloud-account parent area. Demo mode: the local page below, behind the PIN. */
 export default function ParentPage() {
+  const [realMode, setRealMode] = useState<boolean | null>(null);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setRealMode(getMode() === "real");
+  }, []);
+  if (realMode === null) return <div className="min-h-screen bg-background" />;
+  return realMode ? <ParentArea /> : <DemoParentPage />;
+}
+
+function DemoParentPage() {
   const [unlocked, setUnlocked] = useState(false);
   const [language, setLanguage] = useState<Language>("th");
   const [mode, setModeState] = useState<AppMode>("real");

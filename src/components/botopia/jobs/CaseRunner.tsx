@@ -3,7 +3,7 @@
 // One case: it arrives (a short story), the child plays the case's mini-game engine, then a funny
 // happy result with a one-line "why", stars and a "Try what-if" button. Unlimited retries, no penalty.
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Celebration from "@/components/mission/Celebration";
 import { StarRow } from "../ui";
 import { txt, type Job, type JobCase, type Tier } from "@/lib/botopia/jobs/types";
@@ -52,6 +52,11 @@ export default function CaseRunner({ job, c, tier, onTier, onFinish, onBack, nex
   const [stars, setStars] = useState(0);
   const [round, setRound] = useState(0);
   const T = (t: Parameters<typeof txt>[0]) => txt(t, tier);
+  // a new phase starts at the top (on a phone the result would otherwise open half-way down)
+  const top = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    top.current?.scrollIntoView({ block: "start" });
+  }, [phase]);
   useReadAloud(phase === "intro" ? `${c.title}. ${T(c.story)}` : phase === "win" ? `${T(c.win)} ${T(c.why)}` : "", tier);
 
   const win = (r: { mistakes: number; hinted: boolean }) => {
@@ -78,7 +83,7 @@ export default function CaseRunner({ job, c, tier, onTier, onFinish, onBack, nex
   };
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div ref={top} className="mx-auto max-w-3xl scroll-mt-24">
       <div className="mb-3 flex items-center gap-3 rounded-3xl p-3 shadow" style={{ background: job.bg }}>
         <Critter look={c.who.look} mood={phase === "win" ? "happy" : c.id.startsWith("doc") ? "sick" : "ok"} size={phase === "play" || phase === "whatif" ? 64 : 96} bounce={phase === "win"} />
         <div className="min-w-0 flex-1">

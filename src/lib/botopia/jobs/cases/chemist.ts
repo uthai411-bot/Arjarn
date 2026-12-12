@@ -65,12 +65,12 @@ export const CHEMIST_CASES: JobCase[] = [
     story: ["Snowball wants an ice potion!", "Snowball the yeti has orders: ice, water and steam potions!", "Snowball needs icy-cold water that is still runny. Use heat and ice to get it just right."],
     puzzle: {
       engine: "slider",
-      ask: ["Move the dial. Make ice!", "Move the heat dial. Make steam!", "Use the heat dial and ice cubes to hit the temperature."],
+      ask: ["Move the slider. Make ice!", "Move the slider. Make steam!", "Use the setting and ice cubes (each one cools it by 5 °C) to hit the temperature."],
       sliders: [
-        { id: "heat", icon: "🔥", name: ["Hot or cold", "Heat dial", "Heat dial"], min: -40, max: 80, step: 10, start: 0, unit: "°C", marks: { "-40": "freezer", "-20": "very cold", "0": "room", "40": "warm", "80": "very hot" } },
+        { id: "heat", icon: "🔥", name: ["Cold or hot", "Freezer or stove", "Freezer or stove setting"], min: -20, max: 120, step: 10, start: 20, unit: "°C", marks: { "-20": "freezer", "0": "very cold", "20": "room", "60": "hot stove", "100": "boiling", "120": "very hot" } },
         { id: "ice", icon: "🧊", name: "Ice cubes", min: 0, max: 6, step: 1, start: 0, t: 2 },
       ],
-      model: { base: 20, terms: [{ slider: "heat", k: 1 }, { slider: "ice", k: -5 }], lo: -40, hi: 120 },
+      model: { base: 0, terms: [{ slider: "heat", k: 1 }, { slider: "ice", k: -5 }], lo: -50, hi: 120 },
       show: {
         kind: "meter",
         unit: "°C",

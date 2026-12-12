@@ -82,7 +82,7 @@ export default function JobsScreen() {
     }
     return (
       <Frame save={save} rewards={rewards} bg={job.bg} back={{ label: `← ${job.district}`, go: () => go(job.id) }} title={`${job.icon} ${job.district}`}>
-        <CaseRunner key={`${kase.id}`} job={job} c={kase} tier={tier} onTier={(t) => setTier(t)} onFinish={done} onBack={() => go(fromFair ? "fair" : job.id)} next={next} />
+        <CaseRunner key={`${kase.id}`} job={job} c={kase} tier={tier} onTier={(t) => setTier(t === auto ? null : t)} onFinish={done} onBack={() => go(fromFair ? "fair" : job.id)} next={next} />
       </Frame>
     );
   }
@@ -283,10 +283,10 @@ function Banner({ icon, text, action, onClick }: { icon: string; text: string; a
       <span className="text-4xl" aria-hidden>
         {icon}
       </span>
-      <p className="flex min-w-0 flex-1 items-center gap-2 font-extrabold text-[#1d2a36]">
+      <p className="flex min-w-[60%] flex-1 items-center gap-2 font-extrabold text-[#1d2a36]">
         <Say text={text} /> {text}
       </p>
-      <button type="button" onClick={onClick} className="min-h-12 rounded-2xl bg-[#7c4dff] px-4 font-extrabold text-white shadow-[0_3px_0_#5a32c8]">
+      <button type="button" onClick={onClick} className="min-h-12 w-full rounded-2xl bg-[#7c4dff] px-4 font-extrabold text-white shadow-[0_3px_0_#5a32c8] sm:w-auto">
         {action} →
       </button>
     </div>

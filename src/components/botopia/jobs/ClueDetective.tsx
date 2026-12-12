@@ -52,7 +52,7 @@ export default function ClueDetective({ p, tier, explore, onWin }: EngineProps<C
     setMistakes((m) => m + 1);
     if (out) {
       const tool = tools.find((t) => t.id === out)!;
-      setNote({ text: `Not ${T(cause.name).toLowerCase()}: the clue "${T(tool.clue)}" doesn't fit it.`, tone: "oops" });
+      setNote({ text: `${cause.icon} ${T(cause.name)}? Not this time: the clue "${T(tool.clue)}" doesn't fit.`, tone: "oops" });
     } else setNote({ text: `Hmm, maybe... use a tool to check first!`, tone: "oops" });
   };
 

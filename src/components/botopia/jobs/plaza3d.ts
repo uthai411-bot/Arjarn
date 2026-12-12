@@ -9,8 +9,8 @@ export const JOBS_STATION = "jobscity";
 /** Builds the gate: two tower pillars, an arch, a glowing doorway, a sign and little job icons. */
 export function addJobsGate(engine: BotopiaEngine) {
   const kit = engine.addonKit();
-  const X = 7,
-    Z = 28;
+  const X = 6,
+    Z = 27;
   for (let y = 1; y <= 4; y++) {
     kit.block(X - 2, y, Z, y === 4 ? "gold" : "glass");
     kit.block(X + 2, y, Z, y === 4 ? "gold" : "glass");

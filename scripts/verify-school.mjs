@@ -1,0 +1,238 @@
+// Checks AJARN School course files in public/school/ against src/lib/school/AUTHORING.md, then writes
+// public/school/index.json (which courses have content). Usage:
+//   npm run verify:school               every course file
+//   npm run verify:school -- g3-math    one or more courses (index.json is still rebuilt from all files)
+// Any error exits non-zero.
+import { readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { loadPyodide } from "pyodide";
+import { COURSES } from "../src/lib/school/catalog.ts";
+
+const ROOT = new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+const DIR = join(ROOT, "public", "school");
+const byId = new Map(COURSES.map((c) => [c.id, c]));
+
+let py = null;
+async function python() {
+  if (!py) {
+    py = await loadPyodide();
+    py.runPython("from fractions import Fraction\nimport math");
+  }
+  return py;
+}
+
+function parseNumber(raw) {
+  const s = String(raw).trim().replace(/,/g, "").replace(/−/g, "-");
+  const mixed = s.match(/^(-?\d+)\s+(\d+)\/(\d+)$/);
+  if (mixed) {
+    const w = Number(mixed[1]);
+    const f = Number(mixed[2]) / Number(mixed[3]);
+    return w < 0 ? w - f : w + f;
+  }
+  const frac = s.match(/^(-?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);
+  if (frac) return Number(frac[1]) / Number(frac[2]);
+  if (!s) return null;
+  const n = Number(s);
+  return Number.isFinite(n) ? n : null;
+}
+
+/** Numbers in a rich-text string ([[a/b]], [[w a/b]], 1,200, 2.5, -3, a/b). */
+function numbersIn(text) {
+  const out = [];
+  const s = String(text)
+    .replace(/\[\[(-?\d+) (\d+)\/(\d+)\]\]/g, (_, w, a, b) => ` ${Number(w) + Number(a) / Number(b)} `)
+    .replace(/\[\[(-?[\d.]+)\/([\d.]+)\]\]/g, (_, a, b) => ` ${Number(a) / Number(b)} `)
+    .replace(/−/g, "-");
+  for (const m of s.matchAll(/-?\d{1,3}(?:,\d{3})+(?:\.\d+)?|-?\d+(?:\.\d+)?(?:\/\d+(?:\.\d+)?)?/g)) {
+    const raw = m[0].replace(/,/g, "");
+    if (raw.includes("/")) {
+      const [a, b] = raw.split("/").map(Number);
+      if (b) out.push(a / b);
+    } else out.push(Number(raw));
+  }
+  return out;
+}
+
+const close = (a, b) => Math.abs(a - b) < 1e-6 * Math.max(1, Math.abs(a), Math.abs(b));
+const words = (s) => String(s).replace(/\[\[[^\]]*\]\]/g, "x").split(/\s+/).filter(Boolean).length;
+
+function checkRich(text, where, errs) {
+  if (typeof text !== "string" || !text.trim()) return errs.push(`${where}: empty text`);
+  if ((text.match(/\*\*/g) ?? []).length % 2) errs.push(`${where}: unbalanced **`);
+  if (/\[\[(?!-?\d+ \d+\/\d+\]\]|-?[\w.]+\/[\w.]+\]\])/.test(text)) errs.push(`${where}: bad [[fraction]]`);
+  if (/<\/?[a-z][^>]*>|\$\$|\\frac|\\\(|^#{1,6} /im.test(text)) errs.push(`${where}: HTML, LaTeX or Markdown heading`);
+}
+
+function checkSvg(svg, where, errs) {
+  if (typeof svg !== "string" || !/^\s*<svg[\s>]/.test(svg)) errs.push(`${where}: figure must start with <svg`);
+  else {
+    if (!/viewBox=/.test(svg)) errs.push(`${where}: figure needs a viewBox`);
+    if (/<script|<image|<foreignObject|on\w+\s*=|javascript:|href\s*=|@import|url\(/i.test(svg)) errs.push(`${where}: figure has scripts, links or images`);
+    if (svg.length > 6000) errs.push(`${where}: figure over 6 KB`);
+  }
+}
+
+const LETTER = /\b(?:answer|option|choice)\s*(?:is\s*)?\(?[A-D]\)?(?![a-z])|ข้อ\s*[กขคง](?![ก-๙])|ตอบ\s*[กขคง](?![ก-๙])/i;
+
+async function checkQuestion(q, where, course, errs) {
+  if (!q || typeof q !== "object") return errs.push(`${where}: not an object`);
+  checkRich(q.stem, `${where}/stem`, errs);
+  checkRich(q.hint, `${where}/hint`, errs);
+  if (!Array.isArray(q.solution) || q.solution.length < 1 || q.solution.length > 7) errs.push(`${where}: solution needs 1–7 steps`);
+  else q.solution.forEach((s, i) => checkRich(s, `${where}/solution${i + 1}`, errs));
+  for (const t of [q.hint, ...(q.solution ?? [])]) if (typeof t === "string" && LETTER.test(t)) errs.push(`${where}: names an option letter`);
+  if (q.figure) checkSvg(q.figure, `${where}/figure`, errs);
+  if (q.table) {
+    q.table.header?.forEach((h, i) => checkRich(h, `${where}/table h${i}`, errs));
+    q.table.rows?.forEach((r, i) => r.forEach((c, j) => checkRich(String(c), `${where}/table ${i},${j}`, errs)));
+  }
+  if (q.kind === "choice") {
+    if (!Array.isArray(q.options) || q.options.length < 3 || q.options.length > 4) return errs.push(`${where}: choice needs 3–4 options`);
+    q.options.forEach((o, i) => checkRich(o, `${where}/option${i + 1}`, errs));
+    const seen = new Set(q.options.map((o) => String(o).trim().toLowerCase()));
+    if (seen.size !== q.options.length) errs.push(`${where}: duplicate options`);
+    if (!Number.isInteger(q.answer) || q.answer < 0 || q.answer >= q.options.length) errs.push(`${where}: answer index out of range`);
+    if (q.options.some((o) => /all of the above|none of the above|ถูกทุกข้อ|ผิดทุกข้อ/i.test(o))) errs.push(`${where}: no all/none of the above`);
+  } else if (q.kind === "number") {
+    if (typeof q.answer !== "string" || parseNumber(q.answer) === null) errs.push(`${where}: number answer "${q.answer}" doesn't parse`);
+    if (course.family === "math" && !q.check) errs.push(`${where}: maths number questions need a Python check`);
+  } else if (q.kind === "word") {
+    if (!Array.isArray(q.answers) || !q.answers.length || q.answers.some((a) => typeof a !== "string" || !a.trim())) errs.push(`${where}: word needs answers`);
+  } else errs.push(`${where}: unknown kind ${q.kind}`);
+
+  if (q.check !== undefined || q.value !== undefined) {
+    if (typeof q.check !== "string" || typeof q.value !== "string") return errs.push(`${where}: check and value must both be strings`);
+    let got;
+    try {
+      got = Number((await python()).runPython(`float(${q.check})`));
+    } catch (err) {
+      return errs.push(`${where}: check failed to run: ${String(err.message ?? err).split("\n").slice(-2).join(" ")}`);
+    }
+    const want = parseNumber(q.value);
+    if (want === null) return errs.push(`${where}: value "${q.value}" isn't a number`);
+    if (!close(got, want)) errs.push(`${where}: check gives ${got}, value says ${q.value}`);
+    if (q.kind === "number") {
+      const a = parseNumber(q.answer);
+      if (a !== null && !close(a, want)) errs.push(`${where}: answer ${q.answer} ≠ value ${q.value}`);
+    } else if (q.kind === "choice") {
+      const has = (o) => numbersIn(o).some((n) => close(n, want));
+      if (!has(q.options[q.answer] ?? "")) errs.push(`${where}: value ${q.value} not in the correct option`);
+      const others = q.options.filter((o, i) => i !== q.answer && has(o));
+      if (others.length) errs.push(`${where}: value ${q.value} also appears in a wrong option`);
+    }
+  }
+}
+
+async function verifyCourse(id) {
+  const errs = [];
+  const warns = [];
+  const course = byId.get(id);
+  if (!course) return { errs: [`${id}: not in the catalog`], warns, topics: 0 };
+  const data = JSON.parse(readFileSync(join(DIR, `${id}.json`), "utf8"));
+  if (data.id !== id) errs.push(`${id}: id field is "${data.id}"`);
+  if (data.lang !== course.lang) errs.push(`${id}: lang should be ${course.lang}`);
+  checkRich(data.intro, `${id}/intro`, errs);
+  const units = Array.isArray(data.units) ? data.units : [];
+  if (units.length < 3 || units.length > 6) errs.push(`${id}: needs 3–6 units (has ${units.length})`);
+  const topics = units.flatMap((u) => u.topics ?? []);
+  const [lo, hi] = course.grade >= 10 ? [10, 16] : [8, 14];
+  if (topics.length < lo || topics.length > hi) errs.push(`${id}: needs ${lo}–${hi} topics (has ${topics.length})`);
+  units.forEach((u, i) => {
+    if (u.id !== `u${i + 1}`) errs.push(`${id}: unit ${i + 1} id should be u${i + 1}`);
+    checkRich(u.title, `${id}/${u.id}/title`, errs);
+    if (!u.topics?.length) errs.push(`${id}/${u.id}: no topics`);
+  });
+  const qids = new Set();
+  const stems = new Map();
+  const minWords = course.grade <= 2 ? 80 : course.grade <= 5 ? 180 : course.grade <= 9 ? 300 : 450;
+  for (const [i, t] of topics.entries()) {
+    const w = `${id}/${t.id}`;
+    const want = `t${String(i + 1).padStart(2, "0")}`;
+    if (t.id !== want) errs.push(`${w}: topic id should be ${want}`);
+    checkRich(t.title, `${w}/title`, errs);
+    if (!Array.isArray(t.goals) || t.goals.length < 2 || t.goals.length > 4) errs.push(`${w}: needs 2–4 goals`);
+    else t.goals.forEach((g, j) => checkRich(g, `${w}/goal${j + 1}`, errs));
+    if (typeof t.standard !== "string" || t.standard.length < 8) errs.push(`${w}: needs a standard`);
+    const blocks = Array.isArray(t.lesson) ? t.lesson : [];
+    if (blocks.length < 3 || blocks.length > 12) errs.push(`${w}: lesson needs 3–12 blocks`);
+    if (!blocks.some((b) => b.type === "text")) errs.push(`${w}: lesson needs a text block`);
+    if (!blocks.some((b) => b.type === "example")) errs.push(`${w}: lesson needs a worked example`);
+    let n = 0;
+    for (const [j, b] of blocks.entries()) {
+      const bw = `${w}/lesson${j + 1}`;
+      if (b.type === "text" || b.type === "tip" || b.type === "think") {
+        checkRich(b.text, bw, errs);
+        n += words(b.text ?? "");
+      } else if (b.type === "example") {
+        checkRich(b.title, `${bw}/title`, errs);
+        if (!b.steps?.length) errs.push(`${bw}: example needs steps`);
+        else b.steps.forEach((s, k) => (checkRich(s, `${bw}/step${k + 1}`, errs), (n += words(s))));
+      } else if (b.type === "terms") {
+        if (!b.terms?.length) errs.push(`${bw}: terms empty`);
+        else b.terms.forEach((x, k) => (checkRich(x.term, `${bw}/term${k + 1}`, errs), checkRich(x.meaning, `${bw}/meaning${k + 1}`, errs), (n += words(x.meaning ?? ""))));
+      } else if (b.type === "table") {
+        if (!b.table?.header?.length || !b.table?.rows?.length) errs.push(`${bw}: table needs header and rows`);
+        else b.table.rows.forEach((r) => r.forEach((c) => (n += words(String(c)))));
+      } else if (b.type === "figure") {
+        checkSvg(b.svg, bw, errs);
+        if (typeof b.alt !== "string" || b.alt.length < 5) errs.push(`${bw}: figure needs alt text`);
+      } else errs.push(`${bw}: unknown block type ${b.type}`);
+    }
+    if (n < minWords) warns.push(`${w}: lesson is short (${n} words, aim ≥ ${minWords})`);
+    const practice = Array.isArray(t.practice) ? t.practice : [];
+    const check = Array.isArray(t.check) ? t.check : [];
+    if (practice.length < 5 || practice.length > 8) errs.push(`${w}: needs 5–8 practice questions`);
+    if (check.length !== 2) errs.push(`${w}: needs exactly 2 check questions`);
+    for (const [k, q] of practice.entries()) {
+      if (q.id !== `${t.id}-p${k + 1}`) errs.push(`${w}: practice ${k + 1} id should be ${t.id}-p${k + 1}`);
+      await checkQuestion(q, `${w}/${q.id}`, course, errs);
+    }
+    for (const [k, q] of check.entries()) {
+      if (q.id !== `${t.id}-c${k + 1}`) errs.push(`${w}: check ${k + 1} id should be ${t.id}-c${k + 1}`);
+      await checkQuestion(q, `${w}/${q.id}`, course, errs);
+    }
+    for (const q of [...practice, ...check]) {
+      if (qids.has(q.id)) errs.push(`${w}: duplicate question id ${q.id}`);
+      qids.add(q.id);
+      const key = String(q.stem).trim().toLowerCase();
+      if (stems.has(key)) errs.push(`${w}/${q.id}: same stem as ${stems.get(key)}`);
+      else stems.set(key, q.id);
+    }
+    const kinds = new Set(practice.map((q) => q.kind));
+    if (practice.length >= 5 && kinds.size === 1 && course.family !== "english" && course.family !== "thai" && course.family !== "social") warns.push(`${w}: practice is all ${[...kinds][0]}`);
+    const pos = practice.filter((q) => q.kind === "choice").map((q) => q.answer);
+    if (pos.length >= 4 && new Set(pos).size === 1) warns.push(`${w}: every choice answer is option ${pos[0] + 1}`);
+  }
+  return { errs, warns, topics: topics.length, units: units.length };
+}
+
+const files = existsSync(DIR) ? readdirSync(DIR).filter((f) => f.endsWith(".json") && f !== "index.json") : [];
+const want = process.argv.slice(2);
+const ids = want.length ? want : files.map((f) => f.replace(/\.json$/, ""));
+let bad = 0;
+const index = { courses: {} };
+const done = new Map();
+for (const id of ids) {
+  if (!files.includes(`${id}.json`)) {
+    console.log(`✗ ${id}: no file`);
+    bad++;
+    continue;
+  }
+  const r = await verifyCourse(id);
+  done.set(id, r);
+  if (r.errs.length) {
+    bad++;
+    console.log(`✗ ${id}: ${r.errs.length} errors`);
+    for (const e of r.errs.slice(0, 60)) console.log(`   ${e}`);
+  } else console.log(`✓ ${id}: ${r.topics} topics`);
+  for (const w of r.warns.slice(0, 20)) console.log(`   ⚠ ${w}`);
+}
+// The index lists every file that passes, so a broken course never shows up in the app.
+for (const f of files) {
+  const id = f.replace(/\.json$/, "");
+  const r = done.get(id) ?? (await verifyCourse(id));
+  if (!r.errs.length) index.courses[id] = { topics: r.topics, units: r.units };
+}
+if (existsSync(DIR)) writeFileSync(join(DIR, "index.json"), JSON.stringify(index) + "\n");
+console.log(`${Object.keys(index.courses).length} courses ready of ${COURSES.length} in the catalog.`);
+process.exit(bad ? 1 : 0);

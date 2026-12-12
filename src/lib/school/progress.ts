@@ -1,0 +1,114 @@
+// AJARN School progress, kept in this browser per child profile (localStorage, suffixed in demo mode
+// like the rest of the app).
+import { storageKey } from "@/lib/mode";
+import { COURSES, PASS, ageGrade, findCourse } from "./catalog";
+import type { Family, Track } from "./types";
+
+const KEY = "ajarn.school.v1";
+
+export interface TopicResult {
+  /** Best practice score as [correct, total]. */
+  best: [number, number];
+  at: string;
+  /** Question ids missed on the latest try — shared with the teacher as things to revisit. */
+  missed: string[];
+}
+
+export interface CheckResult {
+  best: [number, number];
+  passed: boolean;
+  at: string;
+}
+
+export interface SchoolRecord {
+  topics: Record<string, Record<string, TopicResult>>;
+  checks: Record<string, CheckResult>;
+  /** Grade 10–12 system the child follows. */
+  track?: Exclude<Track, "core">;
+  /** Starting grade set by a parent; defaults to the age grade. */
+  grade?: number;
+  /** Last grade the child looked at, so /school reopens there. */
+  viewing?: number;
+}
+
+type Store = Record<string, SchoolRecord>;
+
+const empty = (): SchoolRecord => ({ topics: {}, checks: {} });
+
+export function activeProfileId(): string {
+  try {
+    return window.localStorage.getItem(storageKey("ajarn.activeProfileId")) ?? "guest";
+  } catch {
+    return "guest";
+  }
+}
+
+function readStore(): Store {
+  try {
+    const raw = window.localStorage.getItem(storageKey(KEY));
+    return raw ? (JSON.parse(raw) as Store) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function loadSchool(profileId = activeProfileId()): SchoolRecord {
+  return { ...empty(), ...readStore()[profileId] };
+}
+
+export function updateSchool(f: (r: SchoolRecord) => void, profileId = activeProfileId()): SchoolRecord {
+  const store = readStore();
+  const rec = { ...empty(), ...store[profileId] };
+  f(rec);
+  store[profileId] = rec;
+  try {
+    window.localStorage.setItem(storageKey(KEY), JSON.stringify(store));
+  } catch {
+    /* storage full or blocked: progress just isn't kept */
+  }
+  return rec;
+}
+
+export function saveTopic(course: string, topic: string, correct: number, total: number, missed: string[]) {
+  return updateSchool((r) => {
+    const byCourse = (r.topics[course] ??= {});
+    const prev = byCourse[topic];
+    const better = !prev || correct / total >= prev.best[0] / prev.best[1];
+    byCourse[topic] = { best: better ? [correct, total] : prev.best, at: new Date().toISOString(), missed };
+  });
+}
+
+export function saveCheck(course: string, correct: number, total: number) {
+  return updateSchool((r) => {
+    const prev = r.checks[course];
+    const passed = correct / total >= PASS || !!prev?.passed;
+    const better = !prev || correct / total >= prev.best[0] / prev.best[1];
+    r.checks[course] = { best: better ? [correct, total] : prev.best, passed, at: new Date().toISOString() };
+  });
+}
+
+/** Grade the child starts at: the parent's choice, else the age grade. */
+export const startGrade = (rec: SchoolRecord, age: number) => rec.grade ?? ageGrade(age);
+
+/** Has the child passed a check test in this family at this grade (any system)? */
+export function passedFamily(rec: SchoolRecord, family: Family, grade: number): boolean {
+  return COURSES.some((c) => c.grade === grade && c.family === family && rec.checks[c.id]?.passed);
+}
+
+/**
+ * Grade access: the start grade and every grade below it are open. A higher grade in a subject
+ * opens once the child passes that subject's check test in the grade just below.
+ */
+export function isOpen(rec: SchoolRecord, age: number, grade: number, family: Family): boolean {
+  return grade <= startGrade(rec, age) || passedFamily(rec, family, grade - 1);
+}
+
+export function courseOpen(rec: SchoolRecord, age: number, courseId: string): boolean {
+  const c = findCourse(courseId);
+  return !!c && isOpen(rec, age, c.grade, c.family);
+}
+
+/** Topics done (practice tried with at least 60% right) in a course. */
+export function topicsDone(rec: SchoolRecord, course: string): number {
+  return Object.values(rec.topics[course] ?? {}).filter((t) => t.best[0] / t.best[1] >= 0.6).length;
+}

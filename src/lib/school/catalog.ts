@@ -1,0 +1,181 @@
+// AJARN School catalog: every course from Grade 1 to Grade 12, the subject teachers, and the
+// grade-access rule. Small enough to ship in the bundle; course content loads from public/school/.
+import type { Family, Track } from "./types";
+
+export interface Teacher {
+  family: Family;
+  name: string;
+  emoji: string;
+  /** One line on the teacher's style, also given to the AI. */
+  style: string;
+  color: string;
+}
+
+export const TEACHERS: Record<Family, Teacher> = {
+  math: { family: "math", name: "Teacher Pip", emoji: "🦊", color: "#f2994a", style: "a cheerful fox who loves patterns and asks 'how do you know?'" },
+  english: { family: "english", name: "Teacher Wren", emoji: "🐦", color: "#4f8ef7", style: "a warm songbird who loves stories, words and clear writing" },
+  science: { family: "science", name: "Teacher Nova", emoji: "🐙", color: "#27ae60", style: "a curious octopus who turns every idea into a small experiment" },
+  computing: { family: "computing", name: "Teacher Byte", emoji: "🤖", color: "#7c4dff", style: "a calm robot who breaks problems into small steps and tests them" },
+  thai: { family: "thai", name: "ครูมะลิ", emoji: "🐘", color: "#e0598b", style: "a gentle elephant who teaches Thai language and literature with rhymes and stories" },
+  social: { family: "social", name: "Teacher Atlas", emoji: "🐢", color: "#16a3a3", style: "a wise turtle who has travelled through history and around the world" },
+};
+
+export const FAMILY_ORDER: Family[] = ["math", "english", "science", "computing", "thai", "social"];
+
+export const FAMILY_NAME: Record<Family, string> = {
+  math: "Mathematics",
+  english: "English",
+  science: "Science",
+  computing: "Computing",
+  thai: "ภาษาไทย",
+  social: "Social Studies",
+};
+
+export const TRACKS: Record<Exclude<Track, "core">, { name: string; detail: string; emoji: string }> = {
+  uk: { name: "UK", detail: "IGCSE → A-Level", emoji: "🇬🇧" },
+  ib: { name: "IB", detail: "IB Diploma", emoji: "🌐" },
+  us: { name: "US", detail: "High school + AP", emoji: "🇺🇸" },
+  th: { name: "Thai", detail: "สายวิทย์–คณิต", emoji: "🇹🇭" },
+};
+
+export interface Course {
+  /** "g3-math", "g11-uk-physics" */
+  id: string;
+  grade: number;
+  family: Family;
+  track: Track;
+  title: string;
+  /** Exam / standard label, e.g. "IGCSE 0580" or "AP Calculus AB". */
+  label?: string;
+  lang: "en" | "th";
+}
+
+/** Thai grade name: 1–6 ป.1–ป.6, 7–12 ม.1–ม.6. */
+export const thaiGrade = (g: number) => (g <= 6 ? `ป.${g}` : `ม.${g - 6}`);
+/** UK year group for a grade (ป.1 = Year 2). */
+export const ukYear = (g: number) => g + 1;
+
+function core(grade: number): Course[] {
+  const label = grade <= 8 ? `UK Year ${ukYear(grade)}` : "IGCSE year 1";
+  return FAMILY_ORDER.map((family) => ({
+    id: `g${grade}-${family}`,
+    grade,
+    family,
+    track: "core" as Track,
+    title: family === "thai" ? `ภาษาไทย ${thaiGrade(grade)}` : `${FAMILY_NAME[family]} · Grade ${grade}`,
+    label: family === "thai" || family === "social" ? `หลักสูตรแกนกลางฯ ${thaiGrade(grade)}` : label,
+    lang: family === "thai" ? "th" : "en",
+  }));
+}
+
+function c(grade: number, track: Track, slug: string, family: Family, title: string, label?: string, lang: "en" | "th" = "en"): Course {
+  return { id: `g${grade}-${track}-${slug}`, grade, family, track, title, label, lang };
+}
+
+/** Thai language and Social Studies stay shared at grades 10–12, whatever system a child follows. */
+function sharedUpper(grade: number): Course[] {
+  return [
+    { id: `g${grade}-thai`, grade, family: "thai", track: "core", title: `ภาษาไทย ${thaiGrade(grade)}`, label: "หลักสูตรแกนกลางฯ", lang: "th" },
+    { id: `g${grade}-social`, grade, family: "social", track: "core", title: `Social Studies · Grade ${grade}`, label: `Thai core curriculum ${thaiGrade(grade)}`, lang: "en" },
+  ];
+}
+
+const UPPER: Course[] = [
+  // Grade 10 (ม.4, UK Year 11): IGCSE exam year / US Grade 10 / Thai ม.4. IB starts in Grade 11.
+  c(10, "uk", "math", "math", "IGCSE Mathematics (Extended)", "IGCSE 0580"),
+  c(10, "uk", "addmath", "math", "IGCSE Additional Mathematics", "IGCSE 0606"),
+  c(10, "uk", "english", "english", "IGCSE First Language English", "IGCSE 0500"),
+  c(10, "uk", "literature", "english", "IGCSE Literature in English", "IGCSE 0475"),
+  c(10, "uk", "biology", "science", "IGCSE Biology", "IGCSE 0610"),
+  c(10, "uk", "chemistry", "science", "IGCSE Chemistry", "IGCSE 0620"),
+  c(10, "uk", "physics", "science", "IGCSE Physics", "IGCSE 0625"),
+  c(10, "uk", "cs", "computing", "IGCSE Computer Science", "IGCSE 0478"),
+  c(10, "us", "algebra2", "math", "Algebra II", "US Grade 10"),
+  c(10, "us", "english", "english", "English 10", "US Grade 10"),
+  c(10, "us", "chemistry", "science", "Chemistry", "US Grade 10"),
+  c(10, "us", "csp", "computing", "AP Computer Science Principles", "AP CSP"),
+  c(10, "us", "world", "social", "AP World History: Modern", "AP World"),
+  c(10, "th", "math", "math", "คณิตศาสตร์เพิ่มเติม ม.4", "สสวท. ม.4", "th"),
+  c(10, "th", "physics", "science", "ฟิสิกส์ ม.4", "สสวท. ม.4", "th"),
+  c(10, "th", "chemistry", "science", "เคมี ม.4", "สสวท. ม.4", "th"),
+  c(10, "th", "biology", "science", "ชีววิทยา ม.4", "สสวท. ม.4", "th"),
+  ...sharedUpper(10),
+  // Grade 11 (ม.5, UK Year 12): AS level / IB DP year 1 / AP / Thai ม.5
+  c(11, "uk", "math", "math", "A-Level Mathematics (AS)", "A-Level"),
+  c(11, "uk", "furthermath", "math", "A-Level Further Mathematics (AS)", "A-Level"),
+  c(11, "uk", "physics", "science", "A-Level Physics (AS)", "A-Level"),
+  c(11, "uk", "chemistry", "science", "A-Level Chemistry (AS)", "A-Level"),
+  c(11, "uk", "biology", "science", "A-Level Biology (AS)", "A-Level"),
+  c(11, "uk", "cs", "computing", "A-Level Computer Science (AS)", "A-Level"),
+  c(11, "uk", "economics", "social", "A-Level Economics (AS)", "A-Level"),
+  c(11, "uk", "literature", "english", "A-Level English Literature (AS)", "A-Level"),
+  c(11, "ib", "math", "math", "Mathematics: Analysis & Approaches HL · DP1", "IB DP"),
+  c(11, "ib", "physics", "science", "Physics HL · DP1", "IB DP"),
+  c(11, "ib", "chemistry", "science", "Chemistry HL · DP1", "IB DP"),
+  c(11, "ib", "biology", "science", "Biology HL · DP1", "IB DP"),
+  c(11, "ib", "cs", "computing", "Computer Science · DP1", "IB DP"),
+  c(11, "ib", "economics", "social", "Economics · DP1", "IB DP"),
+  c(11, "ib", "english", "english", "English A: Language & Literature · DP1", "IB DP"),
+  c(11, "ib", "tok", "social", "Theory of Knowledge · DP1", "IB DP core"),
+  c(11, "us", "calcab", "math", "AP Calculus AB", "AP"),
+  c(11, "us", "physics1", "science", "AP Physics 1", "AP"),
+  c(11, "us", "chemistry", "science", "AP Chemistry", "AP"),
+  c(11, "us", "englang", "english", "AP English Language & Composition", "AP"),
+  c(11, "us", "csa", "computing", "AP Computer Science A", "AP"),
+  c(11, "us", "ushistory", "social", "AP US History", "AP"),
+  c(11, "th", "math", "math", "คณิตศาสตร์เพิ่มเติม ม.5", "สสวท. ม.5", "th"),
+  c(11, "th", "physics", "science", "ฟิสิกส์ ม.5", "สสวท. ม.5", "th"),
+  c(11, "th", "chemistry", "science", "เคมี ม.5", "สสวท. ม.5", "th"),
+  c(11, "th", "biology", "science", "ชีววิทยา ม.5", "สสวท. ม.5", "th"),
+  ...sharedUpper(11),
+  // Grade 12 (ม.6, UK Year 13): A2 / IB DP year 2 / AP / Thai ม.6
+  c(12, "uk", "math", "math", "A-Level Mathematics (A2)", "A-Level"),
+  c(12, "uk", "furthermath", "math", "A-Level Further Mathematics (A2)", "A-Level"),
+  c(12, "uk", "physics", "science", "A-Level Physics (A2)", "A-Level"),
+  c(12, "uk", "chemistry", "science", "A-Level Chemistry (A2)", "A-Level"),
+  c(12, "uk", "biology", "science", "A-Level Biology (A2)", "A-Level"),
+  c(12, "uk", "cs", "computing", "A-Level Computer Science (A2)", "A-Level"),
+  c(12, "uk", "economics", "social", "A-Level Economics (A2)", "A-Level"),
+  c(12, "uk", "literature", "english", "A-Level English Literature (A2)", "A-Level"),
+  c(12, "ib", "math", "math", "Mathematics: Analysis & Approaches HL · DP2", "IB DP"),
+  c(12, "ib", "physics", "science", "Physics HL · DP2", "IB DP"),
+  c(12, "ib", "chemistry", "science", "Chemistry HL · DP2", "IB DP"),
+  c(12, "ib", "biology", "science", "Biology HL · DP2", "IB DP"),
+  c(12, "ib", "cs", "computing", "Computer Science · DP2", "IB DP"),
+  c(12, "ib", "economics", "social", "Economics · DP2", "IB DP"),
+  c(12, "ib", "english", "english", "English A: Language & Literature · DP2", "IB DP"),
+  c(12, "ib", "tok", "social", "Theory of Knowledge · DP2 + Extended Essay", "IB DP core"),
+  c(12, "us", "calcbc", "math", "AP Calculus BC", "AP"),
+  c(12, "us", "stats", "math", "AP Statistics", "AP"),
+  c(12, "us", "physicsc", "science", "AP Physics C: Mechanics", "AP"),
+  c(12, "us", "biology", "science", "AP Biology", "AP"),
+  c(12, "us", "englit", "english", "AP English Literature & Composition", "AP"),
+  c(12, "us", "macro", "social", "AP Macroeconomics", "AP"),
+  c(12, "th", "math", "math", "คณิตศาสตร์เพิ่มเติม ม.6", "สสวท. ม.6", "th"),
+  c(12, "th", "physics", "science", "ฟิสิกส์ ม.6", "สสวท. ม.6", "th"),
+  c(12, "th", "chemistry", "science", "เคมี ม.6", "สสวท. ม.6", "th"),
+  c(12, "th", "biology", "science", "ชีววิทยา ม.6", "สสวท. ม.6", "th"),
+  ...sharedUpper(12),
+];
+
+export const COURSES: Course[] = [...Array.from({ length: 9 }, (_, i) => core(i + 1)).flat(), ...UPPER];
+
+export const findCourse = (id: string) => COURSES.find((c) => c.id === id) ?? null;
+export const coursesOf = (grade: number, track?: Track) =>
+  COURSES.filter((c) => c.grade === grade && (grade < 10 || !track || c.track === track || c.track === "core"));
+export const tracksAt = (grade: number): Exclude<Track, "core">[] =>
+  grade < 10 ? [] : grade === 10 ? ["uk", "us", "th"] : ["uk", "ib", "us", "th"];
+
+export const GRADES = Array.from({ length: 12 }, (_, i) => i + 1);
+
+/** The grade a child of this age is in (ป.1 at 6). Under-6s start at Grade 1. */
+export const ageGrade = (age: number) => Math.min(12, Math.max(1, age - 5));
+
+export const SCHOOL_HREF = "/school";
+export const courseHref = (id: string) => `/school/${id}`;
+export const topicHref = (course: string, topic: string) => `/school/${course}/${topic}`;
+export const checkHref = (course: string) => `/school/${course}/check`;
+export const courseFile = (id: string) => `/school/${id}.json`;
+
+/** Check-test pass mark. */
+export const PASS = 0.8;

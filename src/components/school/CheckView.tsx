@@ -1,0 +1,153 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { FAMILY_NAME, PASS, SCHOOL_HREF, TEACHERS, courseHref, findCourse } from "@/lib/school/catalog";
+import { type Answer, allTopics, isCorrect, loadCourse } from "@/lib/school/content";
+import { courseOpen, saveCheck } from "@/lib/school/progress";
+import type { CourseContent } from "@/lib/school/types";
+import { AnswerInput, QuestionBody, Solution } from "./QuestionCard";
+import { NoProfile, Page, useSchool } from "./shared";
+
+/** /school/<course>/check: the grade check (2 questions per topic, no feedback until the end). */
+export default function CheckView({ courseId }: { courseId: string }) {
+  const course = findCourse(courseId)!;
+  const t = TEACHERS[course.family];
+  const th = course.lang === "th";
+  const { profile, rec, ready, reload } = useSchool();
+  const [content, setContent] = useState<CourseContent | null | undefined>(undefined);
+  const [answers, setAnswers] = useState<Answer[]>([]);
+  const [i, setI] = useState(0);
+  const [submitted, setSubmitted] = useState(false);
+
+  useEffect(() => {
+    loadCourse(courseId).then(setContent);
+  }, [courseId]);
+  const qs = useMemo(() => (content ? allTopics(content).flatMap((x) => x.check) : []), [content]);
+
+  if (!ready) return null;
+  if (!profile) return <NoProfile />;
+  const back = courseHref(courseId);
+  if (!courseOpen(rec, profile.age, courseId) || content === null)
+    return (
+      <Page back={back} backLabel="Back to the course" title={course.title}>
+        <p className="rounded-3xl bg-white p-6 text-center font-bold text-navy shadow-sm">This check isn&apos;t open yet.</p>
+      </Page>
+    );
+  if (!content) return null;
+  const lang = content.lang;
+  const q = qs[i];
+  const score = qs.filter((x, k) => isCorrect(x, answers[k] ?? null)).length;
+  const passed = score / qs.length >= PASS;
+  const answered = answers.filter((a) => a !== null && a !== undefined && a !== "").length;
+
+  const submit = () => {
+    saveCheck(courseId, score, qs.length);
+    reload();
+    setSubmitted(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  return (
+    <Page back={back} backLabel="Back to the course" color={t.color} kicker={course.title} title={`🏁 ${th ? "แบบทดสอบประจำชั้น" : "Grade check"}`}>
+      {!submitted ? (
+        <section className="rounded-3xl bg-white p-5 shadow-sm">
+          <div className="mb-3 flex flex-wrap gap-1.5" aria-label="Questions">
+            {qs.map((_, k) => {
+              const a = answers[k];
+              const done = a !== null && a !== undefined && a !== "";
+              return (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => setI(k)}
+                  aria-label={`Question ${k + 1}${done ? ", answered" : ""}`}
+                  className={`h-9 w-9 rounded-full text-xs font-extrabold ${k === i ? "ring-2 ring-navy" : ""} ${done ? "text-white" : "bg-[#eef0f6] text-muted"}`}
+                  style={done ? { background: t.color } : undefined}
+                >
+                  {k + 1}
+                </button>
+              );
+            })}
+          </div>
+          {q && (
+            <>
+              <QuestionBody q={q} lang={lang} />
+              <AnswerInput
+                q={q}
+                value={answers[i] ?? null}
+                onChange={(a) => setAnswers((prev) => Object.assign([...prev], { [i]: a }))}
+                locked={false}
+                lang={lang}
+                onEnter={() => i + 1 < qs.length && setI(i + 1)}
+              />
+            </>
+          )}
+          <div className="mt-5 flex flex-wrap gap-2">
+            {i > 0 && (
+              <button type="button" onClick={() => setI(i - 1)} className="min-h-14 rounded-2xl bg-white px-5 font-bold text-navy ring-2 ring-[#e2e5ee]">
+                ← {th ? "ก่อนหน้า" : "Back"}
+              </button>
+            )}
+            {i + 1 < qs.length ? (
+              <button type="button" onClick={() => setI(i + 1)} className="min-h-14 rounded-2xl bg-navy px-6 font-extrabold text-white">
+                {th ? "ข้อต่อไป" : "Next"} →
+              </button>
+            ) : (
+              <button type="button" onClick={submit} className="min-h-14 rounded-2xl px-6 font-extrabold text-white" style={{ background: t.color }}>
+                {th ? `ส่งคำตอบ (${answered}/${qs.length})` : `Finish (${answered}/${qs.length} answered)`}
+              </button>
+            )}
+          </div>
+        </section>
+      ) : (
+        <>
+          <section className="rounded-3xl bg-white p-6 text-center shadow-sm">
+            <p className="text-5xl">{passed ? "🏆" : "💪"}</p>
+            <p className="mt-2 text-3xl font-extrabold text-navy">
+              {score}/{qs.length}
+            </p>
+            <p className="mt-1 font-bold text-muted">
+              {passed
+                ? course.grade < 12
+                  ? th
+                    ? `ผ่านแล้ว! เปิด${FAMILY_NAME[course.family]} ชั้นถัดไปให้แล้ว`
+                    : `You passed! Grade ${course.grade + 1} ${FAMILY_NAME[course.family]} is now open.`
+                  : th
+                    ? "ผ่านแล้ว! เก่งมาก"
+                    : "You passed! Wonderful work."
+                : th
+                  ? `ต้องได้ ${Math.ceil(PASS * qs.length)} ข้อขึ้นไป ทบทวนข้อที่ผิดด้านล่าง แล้วลองใหม่ได้เสมอ`
+                  : `You need ${Math.ceil(PASS * qs.length)} to pass. Look at the ones you missed below, review those topics, and try again whenever you like.`}
+            </p>
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              <Link href={back} className="flex min-h-14 items-center rounded-2xl bg-white px-6 font-extrabold text-navy ring-2 ring-[#e2e5ee]">
+                {th ? "กลับหน้าวิชา" : "Back to the course"}
+              </Link>
+              {passed && (
+                <Link href={SCHOOL_HREF} className="flex min-h-14 items-center rounded-2xl px-6 font-extrabold text-white" style={{ background: t.color }}>
+                  {th ? "ไปหน้าโรงเรียน" : "My School"}
+                </Link>
+              )}
+            </div>
+          </section>
+          <h2 className="mt-6 px-1 text-lg font-extrabold text-navy">{th ? "ข้อที่ผิด" : "Questions to review"}</h2>
+          <div className="mt-2 space-y-3">
+            {qs.map((x, k) =>
+              isCorrect(x, answers[k] ?? null) ? null : (
+                <section key={x.id} className="rounded-3xl bg-white p-5 shadow-sm">
+                  <p className="mb-2 text-sm font-bold text-muted">
+                    {th ? "ข้อ" : "Question"} {k + 1}
+                  </p>
+                  <QuestionBody q={x} lang={lang} />
+                  <Solution q={x} lang={lang} />
+                </section>
+              ),
+            )}
+            {score === qs.length && <p className="rounded-3xl bg-white p-5 text-center font-bold text-navy">{th ? "ถูกทุกข้อ! 🌟" : "Every answer right! 🌟"}</p>}
+          </div>
+        </>
+      )}
+    </Page>
+  );
+}

@@ -1,0 +1,106 @@
+// AJARN School: the Grade 1–12 curriculum. Content types.
+// Course content lives in public/school/<courseId>.json so each course loads on its own.
+// scripts/verify-school.mjs checks every file against these rules; AUTHORING.md says how to write one.
+
+/** The six subject families. Every course belongs to one; a grade's check test in a family opens the next grade. */
+export type Family = "math" | "english" | "science" | "computing" | "thai" | "social";
+
+/** Grades 10–12 follow one of four systems; grades 1–9 (and Thai + Social at 10–12) are shared. */
+export type Track = "core" | "uk" | "ib" | "us" | "th";
+
+/**
+ * Inline text format (same as the exam-prep pages):
+ * - `[[3/4]]` stacked fraction, `[[2 3/4]]` mixed number
+ * - `**bold**`, `__underlined__`, `___` (3+ underscores) an answer blank
+ * - a newline starts a new line
+ */
+export type RichText = string;
+
+export interface Table {
+  header: RichText[];
+  rows: RichText[][];
+  caption?: RichText;
+}
+
+export type LessonBlock =
+  /** A paragraph of explanation. */
+  | { type: "text"; text: RichText }
+  /** A worked example, one step per entry. */
+  | { type: "example"; title: RichText; steps: RichText[] }
+  /** Words to know. */
+  | { type: "terms"; terms: { term: RichText; meaning: RichText }[] }
+  /** A short highlighted tip or common mistake. */
+  | { type: "tip"; text: RichText }
+  | { type: "table"; table: Table }
+  /** A simple SVG drawing, shown as an image (never run as code). */
+  | { type: "figure"; svg: string; alt: string }
+  /** A "think about it" question the child can talk through with the subject teacher. */
+  | { type: "think"; text: RichText };
+
+interface QuestionBase {
+  /** Unique within the course, e.g. "g3-math-t04-q2". */
+  id: string;
+  stem: RichText;
+  table?: Table;
+  figure?: string;
+  figureAlt?: string;
+  /** A gentle first hint, shown before the solution. */
+  hint: RichText;
+  /** Worked solution, one step per entry, ending with the answer. */
+  solution: RichText[];
+  /** Math/physics: a Python expression whose value must equal `value` (checked by the verifier). */
+  check?: string;
+  value?: string;
+}
+
+export interface ChoiceQuestion extends QuestionBase {
+  kind: "choice";
+  /** 3 or 4 options. */
+  options: RichText[];
+  /** Index of the correct option. */
+  answer: number;
+}
+
+/** Type a number; equivalent forms ("0.5", "1/2") are accepted. */
+export interface NumberQuestion extends QuestionBase {
+  kind: "number";
+  answer: string;
+  unit?: string;
+}
+
+/** Type a short word or phrase; any of `answers` is accepted (case and extra spaces ignored). */
+export interface WordQuestion extends QuestionBase {
+  kind: "word";
+  answers: string[];
+}
+
+export type Question = ChoiceQuestion | NumberQuestion | WordQuestion;
+
+export interface Topic {
+  /** "t01", "t02", ... unique within the course. */
+  id: string;
+  title: RichText;
+  /** What the child will be able to do, 2–4 short lines. */
+  goals: RichText[];
+  /** The curriculum statement this topic covers, e.g. "NC Y4: recall multiplication facts up to 12 × 12". */
+  standard: string;
+  lesson: LessonBlock[];
+  /** 5–8 practice questions, easiest first. */
+  practice: Question[];
+  /** 2 different questions for the course check test. */
+  check: Question[];
+}
+
+export interface Unit {
+  id: string;
+  title: RichText;
+  topics: Topic[];
+}
+
+export interface CourseContent {
+  id: string;
+  /** "en", or "th" for Thai-language courses. */
+  lang: "en" | "th";
+  intro: RichText;
+  units: Unit[];
+}

@@ -95,6 +95,27 @@ export default function JourneyPage() {
           </p>
         </div>
 
+        {/* AJARN School: the full Grade 1–12 curriculum, six subjects with an AI teacher each. */}
+        {profile.age >= 5 && (
+          <Link
+            href="/school"
+            className="mb-4 flex w-full items-center gap-4 rounded-3xl bg-gradient-to-r from-[#5B4FCF] to-[#8f6bff] p-4 text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+          >
+            <span className="text-4xl" aria-hidden>
+              🏫
+            </span>
+            <span className="flex-1">
+              <span className="block font-extrabold">My School · Grade 1–12</span>
+              <span className="block text-sm text-white/90">
+                {lang === "th" ? "เรียนครบ 6 วิชาตามชั้น · มีครู AI ประจำแต่ละวิชา" : "Six subjects for every grade, each with its own AI teacher"}
+              </span>
+            </span>
+            <span className="text-xl" aria-hidden>
+              ▶
+            </span>
+          </Link>
+        )}
+
         {/* Satit M.1 entrance practice: for children in Grade 4–6 (about age 9–12). */}
         {profile.age >= 9 && profile.age <= 12 && (
           <Link

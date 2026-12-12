@@ -209,11 +209,19 @@ export default function TeamScreen({ id }: { id: number }) {
   useEffect(() => {
     void resumeRoom();
   }, []);
-  // a room playing another level (or none) that nobody is driving yet: this level becomes the room's
+  // a room with no level yet plays this one. Never take over a room that already plays another
+  // level: two children on different team levels used to switch the room back and forth many times
+  // a second (wiping seats and rebuilding the 3D scene on every tablet), so nothing could be pressed.
+  // Switching levels is a button press now (the banner below).
+  const roomLevel = room?.team.level ?? null;
+  const claimed = useRef<string | null>(null);
   useEffect(() => {
-    if (room && room.team.level !== id && !room.team.seats.some(Boolean))
-      sendLevel(id);
-  }, [room, id]);
+    if (!room || roomLevel !== null || claimed.current === `${room.code}:${id}`) return;
+    claimed.current = `${room.code}:${id}`;
+    sendLevel(id);
+  }, [room, roomLevel, id]);
+  const otherLevel = room && roomLevel !== null && roomLevel !== id ? teamLevel(roomLevel) : null;
+  const roomBusy = !!room && room.team.seats.some(Boolean);
 
   // every child as their own avatar; in a room each robot wears its driver's robot colours
   const looks = useMemo(() => roomLooks(room?.players ?? []), [room]);
@@ -523,6 +531,31 @@ export default function TeamScreen({ id }: { id: number }) {
             {inRoom && (
               <div className="flex gap-2">
                 {([0, 1] as const).map(seatButton)}
+              </div>
+            )}
+            {otherLevel && (
+              <div className="mt-1 rounded-xl bg-white p-2" role="status">
+                <p className="text-sm font-extrabold text-[#1d2a36]">
+                  Your room is playing Team {otherLevel.id}: {otherLevel.name}.
+                </p>
+                <div className="mt-1.5 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => router.push(`/botopia/team/${otherLevel.id}`)}
+                    className="min-h-11 flex-1 rounded-xl bg-[#2f6fe0] px-3 text-sm font-extrabold text-white shadow"
+                  >
+                    Go to Team {otherLevel.id}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={roomBusy}
+                    onClick={() => sendLevel(id)}
+                    className="min-h-11 flex-1 rounded-xl bg-white px-3 text-sm font-extrabold text-[#2f6fe0] shadow ring-2 ring-[#2f6fe0] disabled:opacity-50"
+                  >
+                    Play Team {id} instead
+                  </button>
+                </div>
+                {roomBusy && <p className="mt-1 text-xs font-bold text-[#6b7a88]">Someone is driving there. Switch when they are done, or join them.</p>}
               </div>
             )}
             <div className="mt-2 flex flex-wrap items-start justify-center gap-2">

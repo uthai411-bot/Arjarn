@@ -22,6 +22,7 @@ import { blockFeatures, extraRules, py2Features } from "@/lib/botopia/rules";
 import { type Reward, collectLostGear, completeLevel, islandsCleared, levelOpen, nextAfterLevel } from "@/lib/botopia/save";
 import { islandOf } from "@/lib/botopia/world";
 import { coach, sayAloud } from "@/lib/botopia/voice";
+import { reportCoding } from "@/lib/schedule/events";
 
 type Flow = null | "card" | "quiz" | "stars";
 interface Won {
@@ -472,6 +473,7 @@ export default function LevelScreen({
   const finish = () => {
     if (!won) return;
     const r = update((s) => completeLevel(s, n, won.bonus, won.right, won.score)) ?? [];
+    reportCoding(`level:${n}`);
     setWon({ ...won, rewards: r });
     setRewards((x) => [...x, ...r]);
     setFlow("stars");

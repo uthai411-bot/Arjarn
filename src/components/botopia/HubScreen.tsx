@@ -52,6 +52,7 @@ import {
   todaysQuest,
   totalStars,
 } from "@/lib/botopia/save";
+import { reportPlay } from "@/lib/schedule/events";
 
 const STATION_TEXT: Record<string, string> = {
   workshop: "Open the Avatar Studio",
@@ -199,6 +200,7 @@ export default function HubScreen() {
       else if (ev === "finish" && sec !== undefined) {
         setSky({ msg: `Finished in ${sec.toFixed(1)} s!`, t: null });
         const r = update((s) => finishSkyRun(s, sec));
+        reportPlay(`skyrun:${Date.now()}`);
         if (r) setRewards((x) => [...x, ...r]);
       }
     };

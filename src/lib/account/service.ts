@@ -16,6 +16,7 @@ import {
   checkAvatar,
   checkName,
   checkUsername,
+  childMayWrite,
   isChildId,
   isClientKey,
   isItemKey,
@@ -210,7 +211,7 @@ export class AccountService {
     if (parts[0] === "save" && isChildId(parts[1]) && parts.length === 2) {
       this.mayUseSave(s, parts[1]);
       if (m === "GET") return Response.json(this.pull(parts[1], Number(url.searchParams.get("since") ?? 0)));
-      if (m === "PUT") return Response.json(this.push(parts[1], await this.body(req, MAX_SAVE_BODY)));
+      if (m === "PUT") return Response.json(this.push(parts[1], await this.body(req, MAX_SAVE_BODY), s));
     }
     if (path === "family/botopia" && m === "GET") return Response.json(this.familyBotopia(s));
     if (path === "password" && m === "POST") return this.changeOwnPassword(s, await this.body(req));
@@ -911,7 +912,7 @@ export class AccountService {
    * since, it is written. If another device did (two tablets, same child), the newer change wins
    * (last write wins, by when it was made) and the other copy is kept in save_backups.
    */
-  private push(childId: string, b: Record<string, unknown>) {
+  private push(childId: string, b: Record<string, unknown>, s?: SessionInfo) {
     const list = Array.isArray(b.items) ? b.items : fail(400, "bad_items");
     if ((list as unknown[]).length > 200) fail(413, "too_many_items");
     const now = this.now();
@@ -928,6 +929,11 @@ export class AccountService {
       let ver = (this.user(childId) as UserRow).save_ver;
       for (const it of clean) {
         const cur = this.sql.all<{ v: string | null; ver: number; at: number }>(`SELECT v, ver, at FROM save_items WHERE child_id = ? AND k = ?`, childId, it.k)[0];
+        if (s && s.kind === "child" && !childMayWrite(it.k, s.selfManaged)) {
+          // Family Schedule rules come from the parent area: a child's device gets the cloud copy back
+          results.push({ k: it.k, ver: cur?.ver ?? 0, result: "kept", v: cur?.v ?? null });
+          continue;
+        }
         let result: "ok" | "replaced" | "kept" = "ok";
         if (cur && cur.ver !== it.base) {
           if (cur.v === it.v) {

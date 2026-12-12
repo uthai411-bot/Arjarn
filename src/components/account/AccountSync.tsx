@@ -9,7 +9,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { getMode } from "@/lib/mode";
 import { api, applyMe, clearLocalAccount, localAccount, type Me } from "@/lib/account/client";
-import { flush, subscribeSync, syncNow, syncStatus, watchStorage, whenSignedOut, type SyncStatus } from "@/lib/account/sync";
+import { flush, isQuietKey, lastChangedKeys, subscribeSync, syncNow, syncStatus, watchStorage, whenSignedOut, type SyncStatus } from "@/lib/account/sync";
 
 const OPEN = (p: string) => p === "/" || p === "/parent" || p.startsWith("/parent/");
 
@@ -52,8 +52,10 @@ export default function AccountSync() {
         }
       }
       const changed = await syncNow({ siblings: first });
-      // another device saved newer progress: reload so this page shows it (and never writes old data back)
-      if (changed && !OPEN(window.location.pathname)) {
+      // another device saved newer progress: reload so this page shows it (and never writes old data back).
+      // Family Schedule values alone (today's minutes, the parent's +15 / pause) never reload the page:
+      // the schedule engine reads them by itself, so a level in progress is not interrupted.
+      if (changed && !lastChangedKeys().every(isQuietKey) && !OPEN(window.location.pathname)) {
         const k = "ajarn.account.reloadedAt";
         const prev = Number(window.sessionStorage.getItem(k) ?? 0);
         if (Date.now() - prev > 15_000) {

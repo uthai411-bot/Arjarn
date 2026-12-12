@@ -18,6 +18,7 @@ import RoadMap, { JobCard } from "./RoadMap";
 import DiscoveryBook from "./DiscoveryBook";
 import { Say } from "./bits";
 import { StarRow } from "../ui";
+import { reportPlay } from "@/lib/schedule/events";
 
 const subscribe = (f: () => void) => {
   window.addEventListener("hashchange", f);
@@ -67,6 +68,7 @@ export default function JobsScreen() {
   if (job && kase) {
     const done = (stars: number) => {
       const r = update((s) => finishCase(s, kase.id, stars, tier));
+      reportPlay(`case:${kase.id}`);
       if (r?.length) setRewards((x) => [...x, ...r]);
     };
     // what comes next: the next taster (Career Fair) or the next case of this job

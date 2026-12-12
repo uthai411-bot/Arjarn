@@ -21,6 +21,7 @@ import StormTest from "./StormTest";
 import FlightTest from "./FlightTest";
 import LaunchTest from "./LaunchTest";
 import { BigButton, ItemChip, Say } from "./parts";
+import { reportPlay } from "@/lib/schedule/events";
 
 type Update = <T>(fn: (s: BotopiaSave) => T) => T | undefined;
 
@@ -186,6 +187,7 @@ export default function TogetherBuild({ save, update, onRewards }: { save: Botop
         onDone={(o) => {
           void act("race-done", { time: o.score });
           const r = update((s) => finishBuildTest(s, "car", o));
+          reportPlay(`race:${Date.now()}`);
           if (r?.length) onRewards(r);
         }}
         onBack={() => setPlaying(null)}

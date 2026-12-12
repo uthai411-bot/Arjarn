@@ -3,6 +3,7 @@
 import { storageKey } from "@/lib/mode";
 import { COURSES, PASS, ageGrade, findCourse } from "./catalog";
 import type { Family, Track } from "./types";
+import { reportDone } from "@/lib/schedule/events";
 
 const KEY = "ajarn.school.v1";
 
@@ -71,7 +72,13 @@ export function updateSchool(f: (r: SchoolRecord) => void, profileId = activePro
   return rec;
 }
 
+/** Family Schedule: a finished level (at least half right) counts in a learn block. */
+function reportLevel(course: string, id: string, correct: number, total: number) {
+  if (total > 0 && correct / total >= 0.5) reportDone({ kind: "school", id: `school:${course}/${id}`, family: findCourse(course)?.family });
+}
+
 export function saveTopic(course: string, topic: string, correct: number, total: number, missed: string[]) {
+  reportLevel(course, topic, correct, total);
   return updateSchool((r) => {
     const byCourse = (r.topics[course] ??= {});
     const prev = byCourse[topic];
@@ -81,6 +88,7 @@ export function saveTopic(course: string, topic: string, correct: number, total:
 }
 
 export function saveCheck(course: string, correct: number, total: number) {
+  reportLevel(course, "check", correct, total);
   return updateSchool((r) => {
     const prev = r.checks[course];
     const passed = correct / total >= PASS || !!prev?.passed;

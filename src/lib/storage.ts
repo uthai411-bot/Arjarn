@@ -1,5 +1,6 @@
 import { CareerId, Profile } from "@/types";
 import { getMode, storageKey } from "@/lib/mode";
+import { scheduleOn } from "@/lib/schedule/events";
 
 const PROFILES_KEY = "ajarn.profiles";
 const ACTIVE_KEY = "ajarn.activeProfileId";
@@ -86,9 +87,12 @@ export function getActiveProfile(): Profile | null {
   return loadProfiles().find((p) => p.id === id) ?? null;
 }
 
-/** Minutes since this profile's play session started (set when the profile was picked). */
+/**
+ * Minutes since this profile's play session started (set when the profile was picked), for the gentle
+ * ~20-minute "good stopping point". 0 while a Family Schedule is on: the schedule is the one timer then.
+ */
 export function getSessionMinutesElapsed(profileId: string): number {
-  if (typeof window === "undefined") return 0;
+  if (typeof window === "undefined" || scheduleOn()) return 0;
   const raw = window.localStorage.getItem(storageKey(SESSION_START_PREFIX + profileId));
   if (!raw) return 0;
   return (Date.now() - Number(raw)) / 60000;

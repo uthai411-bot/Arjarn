@@ -86,4 +86,14 @@ export function isItemKey(k: unknown, childId: string): k is string {
   return k.split(".").includes(childId) || k.includes(`.${childId}.`) || k.endsWith(`.${childId}`);
 }
 
+/**
+ * Family Schedule values a child's own device may not change: the rules (unless the parent made the
+ * child self-managed) and the parent's extras (+15 min, homework done, pause), which only parents set.
+ */
+export function childMayWrite(k: string, selfManaged: boolean): boolean {
+  if (k === "@profile.scheduleControl") return false;
+  if (k === "@profile.schedule") return selfManaged;
+  return true;
+}
+
 export const isChildId = (id: unknown): id is string => typeof id === "string" && /^c[a-z0-9]{12}$/.test(id);

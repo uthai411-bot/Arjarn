@@ -9,7 +9,8 @@ import type { Language, Profile } from "@/types";
 import { api, errorText, makeKey, usernameProblem, wipeChildren, clearLocalAccount, type Me } from "@/lib/account/client";
 import { checkName, checkUsername, MIN_CHILD_PASSWORD, MIN_PARENT_PASSWORD } from "@/lib/account/rules";
 import { refreshMe } from "@/lib/account/session";
-import ScreenTimeSettingsCard from "@/components/parent/ScreenTimeSettingsCard";
+import ScheduleCard from "@/components/parent/ScheduleCard";
+import { refresh as refreshSchedule } from "@/lib/schedule/engine";
 import { AvatarPicker, Big, ErrorNote, Field, PasswordField, passwordProblem, Small, tx } from "./ui";
 import { useRecheck } from "./Recheck";
 import RecoveryCodeCard from "./RecoveryCodeCard";
@@ -50,7 +51,15 @@ export default function MySettings({ me, profile, lang, onChanged }: { me: Me; p
 
       <ChangePassword me={me} lang={lang} min={minPw} />
 
-      <ScreenTimeSettingsCard profile={profile} language={lang} onChange={onChanged} />
+      <ScheduleCard
+        profile={profile}
+        language={lang}
+        self
+        onChange={(p) => {
+          onChanged(p);
+          refreshSchedule();
+        }}
+      />
 
       {me.independent && <LinkParent me={me} lang={lang} />}
 

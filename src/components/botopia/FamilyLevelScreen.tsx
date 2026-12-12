@@ -19,6 +19,7 @@ import { GOALS, PAL_NAME, checkBackpack, checkRules, customCodeLevel, knownPalet
 import { madeStillWins, relaxMade, runCustomPy } from "@/lib/botopia/custom-py";
 import { type Member, family } from "@/lib/botopia/family";
 import { type BotopiaSave, type CustomLevel, type MadeGame, type Reward, completeFamilyLevel, completeGameLevel, islandsCleared } from "@/lib/botopia/save";
+import { reportCoding } from "@/lib/schedule/events";
 
 export interface FoundLevel {
   member: Member;
@@ -174,6 +175,7 @@ export function FamilyPlay({
     if (!found) return;
     const out =
       update((s) => [...completeFamilyLevel(s, owner, id, blocks, found.stale ? blocks : found.lv.par), ...(game ? completeGameLevel(s, owner, game.game, id) : [])]) ?? [];
+    reportCoding(`family:${owner}:${id}`);
     setRewards((x) => [...x, ...out]);
     window.setTimeout(() => setWon({ blocks, rewards: out }), 600);
   };

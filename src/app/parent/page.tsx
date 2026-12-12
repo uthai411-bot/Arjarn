@@ -11,7 +11,7 @@ import { setPin, verifyPin } from "@/lib/pin";
 import { t } from "@/lib/i18n";
 import PinGate from "@/components/parent/PinGate";
 import ChildDashboardCard from "@/components/parent/ChildDashboardCard";
-import ScreenTimeSettingsCard from "@/components/parent/ScreenTimeSettingsCard";
+import ScheduleCard from "@/components/parent/ScheduleCard";
 import PrepResultsCard from "@/components/parent/PrepResultsCard";
 import BotopiaParentCard from "@/components/parent/BotopiaParentCard";
 import JobsParentCard from "@/components/parent/JobsParentCard";
@@ -312,7 +312,7 @@ function DemoParentPage() {
             >
               {tab === "overview"
                 ? language === "th" ? "📊 ภาพรวม" : "📊 Overview"
-                : language === "th" ? "⏰ ควบคุมเวลา" : "⏰ Screen Time"}
+                : language === "th" ? "🎮📚 ตารางเล่น-เรียน" : "🎮📚 Family Schedule"}
             </button>
           ))}
         </div>
@@ -341,10 +341,10 @@ function DemoParentPage() {
         {activeTab === "screentime" && (
           <section className="flex flex-col gap-4">
             <h2 className="text-sm font-bold uppercase tracking-wide text-muted">
-              {language === "th" ? "ตั้งค่าเวลาอิสระแต่ละคน" : "Screen time per child"}
+              {language === "th" ? "ตารางเล่น-เรียนของแต่ละคน" : "Family Schedule per child"}
             </h2>
             {profiles.map((profile) => (
-              <ScreenTimeSettingsCard
+              <ScheduleCard
                 key={profile.id}
                 profile={profile}
                 language={language}

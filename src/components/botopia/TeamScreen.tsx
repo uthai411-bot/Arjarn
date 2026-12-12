@@ -64,6 +64,7 @@ import {
   useTogether,
 } from "@/lib/together/client";
 import { roomLooks } from "@/lib/together/protocol";
+import { reportCoding } from "@/lib/schedule/events";
 
 const boltLook = (l: Look): Look => ({
   ...l,
@@ -325,6 +326,7 @@ export default function TeamScreen({ id }: { id: number }) {
     }
     sfx("win");
     window.setTimeout(() => coach("win"), 500);
+    reportCoding(`team:${id}`);
     const blocks = teamBlocks(p);
     const out = rewarded
       ? (update((s) => completeTeamLevel(s, id, blocks, def.par, TEAM_COUNT)) ??

@@ -158,6 +158,36 @@ export interface CodeLevelDef extends LevelBase {
   check?: OpenCheck;
   /** Creator Mode "reach the flag" levels: gears are a bonus, Nano may reach the flag without them. */
   gearsOptional?: boolean;
+  /** Project levels (py2 only, see project.ts): a codebase of several files instead of one program. */
+  project?: ProjectSpec;
+}
+
+/** One file of a project level. */
+export interface ProjectFile {
+  /** e.g. "stall.py"; a name starting with "test" makes it a test file (its def test_...() are the tests) */
+  name: string;
+  /** the file's code (for an editable file: what the child starts with) */
+  code: string;
+  /** the child may change it (otherwise it is shown locked) */
+  editable?: boolean;
+}
+
+/**
+ * A multi-file "project" level (a living codebase like Nano's Town). Every test_ function in the test
+ * files must pass (each runs on its own, with every module loaded), then the entry file runs on every
+ * map like a py2 program (it must finish on the flag and print the map's `out`). The level's
+ * `solution` and `mustFail` hold the editable files joined with joinFiles() (project.ts); files left
+ * out keep their starting code. `par` counts the lines of the editable non-test files.
+ */
+export interface ProjectSpec {
+  /** in load order (as if each later file did `from earlier import *`) */
+  files: ProjectFile[];
+  /** the read-only file that drives Nano on the maps; it runs after the modules and is never loaded by tests */
+  entry: string;
+  /** tests the child writes: at least `min` new test_ functions in the editable test file `file`. With
+   *  `catch` (file name -> buggy code), at least one new test must fail when those files are swapped in,
+   *  so the test really catches the reported bug (a regression test). */
+  own?: { file: string; min: number; catch?: Record<string, string> };
 }
 
 /** Safety limits for one World 2+ Python run. */

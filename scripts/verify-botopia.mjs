@@ -116,6 +116,8 @@ import { blockFeatures, extraRules, levelPy2, py2Features, py2Wins } from "../sr
 import { checkCodeExtras, checkTestLab } from "./botopia-extras-checks.ts";
 import { gives, litRepr, missingPartition, parseLit, runLab } from "../src/lib/botopia/testlab.ts";
 import { EXTRA_FIXTURES } from "./fixtures/extras-levels.ts";
+import { checkProject, isTestFile, joinFiles, projectFiles, splitFiles, starterText, testNames } from "../src/lib/botopia/project.ts";
+import { PROJECT_SAMPLES } from "./fixtures/project-levels.ts";
 
 const only = Number(process.argv[2]) || 0;
 let problems = 0;
@@ -192,7 +194,69 @@ function needs(prog) {
   return { pal, conds };
 }
 
+/** Project levels (several files, tests, an entry that drives Nano): see src/lib/botopia/project.ts. */
+function checkProjectLevel(lv) {
+  const spec = lv.project;
+  [lv, ...(lv.tests ?? [])].forEach((m, i) => checkMap(lv, m, i ? `test ${i}` : "map", true));
+  if (!lv.python) fail(lv, "project levels must be typed Python (python: true)");
+  if (lv.starter !== undefined) fail(lv, "project levels start from their files' code: remove starter");
+  const names = spec.files.map((f) => f.name);
+  if (new Set(names).size !== names.length) fail(lv, "two project files have the same name");
+  for (const n of names) if (!/^[a-z_][a-z0-9_]*\.py$/.test(n)) fail(lv, `file name "${n}" must look like name.py`);
+  const entry = spec.files.find((f) => f.name === spec.entry);
+  if (!entry) fail(lv, `entry file ${spec.entry} is not in files`);
+  else if (entry.editable || isTestFile(entry.name)) fail(lv, "the entry file must be read-only and not a test file");
+  const editable = spec.files.filter((f) => f.editable);
+  if (!editable.length) fail(lv, "a project needs at least one editable file");
+  const sol = splitFiles(lv.solution);
+  for (const f of editable) if (sol[f.name] === undefined) fail(lv, `solution has no ${f.name} (join the editable files with joinFiles)`);
+  for (const n of Object.keys(sol)) if (!editable.some((f) => f.name === n)) fail(lv, `solution has ${n}, which is not an editable file`);
+  const report = (text) => checkProject(lv, text);
+  const r = report(lv.solution);
+  const say = (x) =>
+    x.error
+      ? x.error.message
+      : x.missing.length
+        ? `missing tests ${x.missing.join(", ")}`
+        : x.tests.find((t) => !t.pass)
+          ? `test ${x.tests.find((t) => !t.pass).name} fails: ${x.tests.find((t) => !t.pass).message}`
+          : x.ownProblem ?? (x.maps ? (x.maps.find((m) => !m.win)?.message ?? x.why ?? "wins") : "no tests");
+  if (!r.win) fail(lv, `solution does not win: ${say(r)}`);
+  if (!r.tests.length) fail(lv, "a project needs at least one test_ function");
+  if (r.lines !== lv.par) fail(lv, `par is ${lv.par} but the solution's editable files have ${r.lines} lines`);
+  if (spec.own) {
+    const f = spec.files.find((x) => x.name === spec.own.file);
+    if (!f || !f.editable || !isTestFile(f.name)) fail(lv, "own.file must be an editable test file");
+    if (!(spec.own.min >= 1)) fail(lv, "own.min must be 1 or more");
+    for (const n of Object.keys(spec.own.catch ?? {})) if (!names.includes(n)) fail(lv, `own.catch names ${n}, which is not a file`);
+  }
+  // the lesson is needed: the start, an empty module and every mustFail program lose
+  if (report(null).win) fail(lv, "the starting files already win");
+  const empty = joinFiles(Object.fromEntries(editable.filter((f) => !isTestFile(f.name)).map((f) => [f.name, "pass"])));
+  if (report(empty).win) fail(lv, "empty modules win");
+  if (lv.tag === "Debug" && starterText(spec) === lv.solution) fail(lv, "debug level starts with the solution");
+  if (lv.island > 12 && !(lv.mustFail ?? []).length) fail(lv, "World 3 and later levels need a mustFail program (the simpler idea that must lose)");
+  for (const [i, src] of (lv.mustFail ?? []).entries()) {
+    for (const n of Object.keys(splitFiles(src))) if (!editable.some((f) => f.name === n)) fail(lv, `mustFail ${i + 1} has ${n}, which is not an editable file`);
+    if (!Object.keys(splitFiles(src)).length) fail(lv, `mustFail ${i + 1} has no file marks (use joinFiles)`);
+    if (report(src).win) fail(lv, `mustFail program ${i + 1} wins, so the lesson isn't needed`);
+  }
+  // deleting a read-only test file's test is impossible (locked); deleting a starting test in an editable file is caught
+  for (const f of editable.filter((x) => isTestFile(x.name) && testNames(x.code).length)) {
+    const cut = joinFiles({ ...sol, [f.name]: "pass" });
+    if (report(cut).win) fail(lv, `deleting the starting tests in ${f.name} still wins`);
+  }
+  const specs = [lv, ...(lv.tests ?? [])];
+  const outs = specs.map((m) => (m.out ?? []).join("\n"));
+  if (outs.some((o) => o) && new Set(outs).size !== outs.length) fail(lv, "two maps expect the same printed answer, so a typed-in answer could pass");
+  const vars = specs.map((m) => JSON.stringify(m.vars ?? {}));
+  if (vars.some((v) => v !== "{}") && new Set(vars).size !== vars.length) fail(lv, "two maps give the same data variables");
+  void projectFiles;
+  return `project: ${spec.files.length} files (${editable.length} editable), ${r.tests.length} tests${spec.own ? ` (${r.tests.filter((t) => t.own).length} own)` : ""}, par ${lv.par} lines, ${specs.length} map${specs.length > 1 ? "s" : ""}`;
+}
+
 function checkPy2(lv) {
+  if (lv.project) return checkProjectLevel(lv);
   const maps = [lv, ...(lv.tests ?? [])].map((m, i) => checkMap(lv, m, i ? `test ${i}` : "map", true));
   if (!lv.python) fail(lv, "World 2 levels must be typed Python (python: true)");
   const parse = (src, what) => {
@@ -1388,6 +1452,65 @@ if (!only) {
   broken("an unknown open-check feature", code(fx("Showcase Sample"), (l) => l.check.uses.push("yield")), /unknown feature "yield"/);
   broken("an open check the solution fails", code(fx("Showcase Sample"), (l) => l.check.uses.push("while")), /doesn't pass the open check/);
   if (problems === atRules) console.log("  ✓ the rules judge the samples as the lessons need, and every broken copy is caught");
+}
+
+// ---------------------------------------------------------------- project levels (sample)
+// A multi-file codebase: tests go green or red one by one, lines are named by file, the child's own
+// regression test must catch the bug, and broken copies are caught.
+if (!only) {
+  console.log("\nProject levels (sample)");
+  const atP = problems;
+  const pfail = (label, ok) => {
+    if (ok) return;
+    problems++;
+    console.log(`  ✗ ${label}`);
+  };
+  let info = "";
+  for (const lv of PROJECT_SAMPLES) info = checkCode(lv);
+  const lv = structuredClone(PROJECT_SAMPLES[0]);
+  const start = checkProject(lv, null);
+  pfail("project: the start shows red tests and no map run", !start.win && start.maps === null && start.tests.some((t) => t.name === "test_one_stall" && !t.pass));
+  pfail("project: the start's empty test passes (green and red are per test)", start.tests.find((t) => t.name === "test_empty")?.pass === true);
+  const typo = checkProject(lv, joinFiles({ "stall.py": "def total(orders, stall)\n    return 0" }));
+  pfail("project: a typo names its file and line", typo.error?.file === "stall.py" && typo.error.line === 1 && /^stall\.py line 1:/.test(typo.error.message));
+  const crash = checkProject(lv, joinFiles({ "stall.py": "def total(orders, stall):\n    return orders[0][1]", "test_mine.py": "" }));
+  pfail("project: a crash inside a module names the module's line", /stall\.py line 2/.test(crash.tests.find((t) => t.name === "test_empty")?.message ?? ""));
+  const sol = splitFiles(lv.solution);
+  const weak = checkProject(lv, joinFiles({ ...sol, "test_mine.py": "def test_x():\n    assert total([], \"a\") == 0" }));
+  pfail("project: an own test that passes on the buggy code is not enough", !weak.win && /buggy version/.test(weak.ownProblem ?? ""));
+  pfail("project: no own test asks for one", /Write 1 more test/.test(checkProject(lv, joinFiles({ "stall.py": sol["stall.py"] })).ownProblem ?? ""));
+  const lost = checkProject(lv, joinFiles({ ...sol, "stall.py": sol["stall.py"] + "\nforward()" }));
+  pfail("project: a module that walks Nano fails the tests", lost.tests.some((t) => !t.pass && /must not move Nano|went past|flag/.test(t.message)) || !lost.win);
+  const off = checkProject(lv, lv.solution);
+  pfail("project: the solution wins every map and the maps run the entry", off.win && off.maps.length === 2 && off.maps[1].output.join() === "pie 9,tea 4");
+  pfail("project: joinFiles / splitFiles round-trip", JSON.stringify(splitFiles(joinFiles(sol))) === JSON.stringify(sol));
+  // broken copies
+  const brokenP = (label, edit, re) => {
+    const l = structuredClone(PROJECT_SAMPLES[0]);
+    edit(l);
+    const before = problems;
+    const lines = [];
+    const orig = console.log;
+    console.log = (m) => lines.push(String(m));
+    try {
+      checkCode(l);
+    } finally {
+      console.log = orig;
+    }
+    const caught = problems > before && lines.some((m) => re.test(m));
+    problems = before;
+    pfail(`project: broken copy "${label}" is caught`, caught);
+  };
+  brokenP("wrong par", (l) => (l.par = 9), /par is 9/);
+  brokenP("an editable entry", (l) => (l.project.files[3].editable = true), /entry file must be read-only/);
+  brokenP("a solution missing a file", (l) => (l.solution = joinFiles({ "stall.py": STALL_OF(l) })), /solution has no test_mine\.py/);
+  brokenP("a mustFail that wins", (l) => l.mustFail.push(l.solution), /mustFail program 2 wins/);
+  brokenP("a starter that already wins", (l) => (l.project.files[0].code = splitFiles(l.solution)["stall.py"], l.project.own = undefined), /starting files already win/);
+  brokenP("a starter field", (l) => (l.starter = "x = 1"), /remove starter/);
+  if (problems === atP) console.log(`  ✓ ${PROJECT_SAMPLES[0].title} — ${info}; red/green tests, file lines, own regression tests and 6 broken copies checked`);
+}
+function STALL_OF(l) {
+  return splitFiles(l.solution)["stall.py"];
 }
 
 console.log(

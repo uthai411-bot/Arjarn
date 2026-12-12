@@ -7,10 +7,10 @@
 //   4. Debug (NEW_KIND:project, fix-bug): A teammate renamed a function your module calls; resolve the 'conflict' shown as two versions so all tests pass.
 //   5. Boss (NEW_KIND:project, mini-project): Finish an adventure that the read-only grader plays with 3 scripted command lists; reaching the treasure room makes Nano walk to the isle's flag.
 // Adaptations (the engine is the judge):
-// - There is no multi-file "project" kind, so levels 2-5 are py2 levels whose program is split into
-//   clearly marked parts: "engine / grader (read-only)" and "your module". The read-only parts are
-//   ordinary code the child is asked not to change; the verifier still checks the whole program.
-// - Each map is one test: its vars hold the scripted commands (there is no input()), its out holds
+// - Levels 2-5 are project levels (src/lib/botopia/project.ts): locked engine / grader / main files,
+//   the child's editable module(s), a locked tests.py whose tests must all be green, and on the
+//   Practice a test file of the child's own that must catch a reported bug.
+// - Each map is also a test: its vars hold the scripted commands (there is no input()), its out holds
 //   every reply, and its road is as long as the number of commands that really work, because the
 //   engine's step() walks Nano one street per success. A program that lets a wrong command "work"
 //   walks Nano off the end of the road; one that refuses a good command stops short of the flag.
@@ -18,7 +18,8 @@
 //   real code, with the <<<<<<< ======= >>>>>>> conflict markers written as comments.
 // - Boss: "the treasure room" is the vault. The grader plays each script and, once you are in the
 //   vault, walks Nano along the road to the flag.
-import type { LevelDef, PyData } from "../levels.ts";
+import type { LevelDef, ProjectFile, PyData } from "../levels.ts";
+import { joinFiles } from "../project.ts";
 import { trail, trails } from "./trail.ts";
 
 const py = (...lines: string[]) => lines.join("\n");
@@ -37,8 +38,8 @@ const STEP = py(
   "        forward()",
 );
 
-const ENGINE_HEAD = "# ---- engine.py (read-only): Nano walks one street each time a command works ----";
-const MINE = "# ---- your module ----";
+const ENGINE = py("# Nano walks one street each time a command works.", STEP);
+const file = (name: string, code: string, editable = false): ProjectFile => ({ name, code, ...(editable ? { editable: true } : {}) });
 
 type Exits = Record<string, Record<string, string>>;
 
@@ -127,25 +128,82 @@ const TOURS: Tour[] = [
   },
 ];
 
-const ROOMS_LOOP = (opts: { stepAlways?: boolean; noGuard?: boolean; fromStart?: boolean } = {}) => {
-  const at = opts.fromStart ? "start" : "room";
-  if (opts.noGuard)
-    return py("room = start", "print(room)", "for command in commands:", "    direction = command.split()[1]", "    room = exits[room][direction]", "    print(room)", "    step()");
-  return py(
-    "room = start",
-    "print(room)",
-    "for command in commands:",
-    "    direction = command.split()[1]",
-    `    if direction in exits[${at}]:`,
-    `        room = exits[${at}][direction]`,
-    "        print(room)",
-    ...(opts.stepAlways ? [] : ["        step()"]),
-    "    else:",
-    '        print("You can\'t go " + direction + ".")',
-    ...(opts.stepAlways ? ["    step()"] : []),
+const ROOMS = (o: { noGuard?: boolean; word?: number; fromStart?: boolean } = {}) =>
+  py(
+    "def direction_of(command):",
+    `    return command.split()[${o.word ?? 1}]`,
+    "",
+    "def move(exits, room, command):",
+    "    direction = direction_of(command)",
+    ...(o.noGuard ? ["    return exits[room][direction]"] : ["    if direction in exits[room]:", "        return exits[room][direction]", "    return room"]),
+    "",
+    "def path(exits, start, commands):",
+    "    rooms = [start]",
+    "    for command in commands:",
+    `        rooms.append(move(exits, ${o.fromStart ? "start" : "rooms[-1]"}, command))`,
+    "    return rooms",
   );
-};
-const PRACTICE = (body: string) => `${ENGINE_HEAD}\n${STEP}\n\n# ---- rooms.py (yours) ----\n${body}`;
+const PRACTICE_MAIN = py(
+  "# The game: Nano walks one street for every command that works.",
+  "room = start",
+  "print(room)",
+  "for command in commands:",
+  "    nxt = move(exits, room, command)",
+  "    if nxt != room:",
+  "        room = nxt",
+  "        print(room)",
+  "        step()",
+  "    else:",
+  '        print("You can\'t go " + direction_of(command) + ".")',
+);
+const PRACTICE_TESTS = py(
+  "# A tiny town just for testing: hall -> attic -> tower",
+  'TINY = {"hall": {"north": "attic"}, "attic": {"south": "hall", "east": "tower"}, "tower": {"west": "attic"}}',
+  "",
+  "def test_direction_of():",
+  '    assert direction_of("go north") == "north"',
+  "",
+  "def test_move_through_an_exit():",
+  '    assert move(TINY, "hall", "go north") == "attic"',
+  "",
+  "def test_no_exit_means_no_move():",
+  '    assert move(TINY, "hall", "go east") == "hall"',
+  "",
+  "def test_path_starts_at_start():",
+  '    assert path(TINY, "hall", []) == ["hall"]',
+);
+const OWN_TEST = py("def test_path_follows_the_rooms():", '    assert path(TINY, "hall", ["go north", "go east"]) == ["hall", "attic", "tower"]');
+const PRACTICE_FILES = [
+  file("engine.py", ENGINE),
+  file(
+    "rooms.py",
+    py(
+      "def direction_of(command):",
+      '    # "go north" -> "north"',
+      '    return ""',
+      "",
+      "def move(exits, room, command):",
+      "    # the room you reach, or the same room if there is no such exit",
+      "    return room",
+      "",
+      "def path(exits, start, commands):",
+      "    # every room you are in, starting with start",
+      "    return [start]",
+    ),
+    true,
+  ),
+  file("tests.py", PRACTICE_TESTS),
+  file(
+    "test_mine.py",
+    py(
+      "# Bug report: \"path() always moves from the start room, not from the room you are in.\"",
+      "# Write a test here that FAILS on that buggy path() and passes on yours.",
+      "# TINY from tests.py is ready to use.",
+    ),
+    true,
+  ),
+  file("main.py", PRACTICE_MAIN),
+];
 
 // ---------------------------------------------------------------- 3. Twist: items and inventory
 
@@ -164,7 +222,7 @@ const PLAY = py(
   "    else:",
   '        print("You can\'t " + verb + " the " + item + ".")',
 );
-const RUN = "# ---- engine.py (read-only): play the script ----\nfor command in commands:\n    play(command)";
+const RUN = py("# Play the script, one command at a time.", "for command in commands:", "    play(command)");
 
 interface Shelf {
   room: string;
@@ -217,7 +275,50 @@ const TAKE = (check = "items.get(item) == room") => py("def take(item):", `    i
 const DROP = (check = 'items.get(item) == "bag"') => py("def drop(item):", `    if ${check}:`, "        items[item] = room", "        return True", "    return False");
 const USE = (check = 'items.get(item) == "bag" and item in usable', gone = true) =>
   py("def use(item):", `    if ${check}:`, ...(gone ? ["        del items[item]"] : []), "        return True", "    return False");
-const TWIST = (take: string, drop: string, use: string) => `${ENGINE_HEAD}\n${STEP}\n\n${PLAY}\n\n${MINE}\n${take}\n\n${drop}\n\n${use}\n\n${RUN}`;
+const TWIST = (take: string, drop: string, use: string) => joinFiles({ "items.py": `${take}\n\n${drop}\n\n${use}` });
+const TWIST_TESTS = py(
+  "def setup(here, things, can_use):",
+  "    global room, items, usable",
+  "    room = here",
+  "    items = things",
+  "    usable = can_use",
+  "",
+  "def test_take_only_from_this_room():",
+  '    setup("hall", {"lamp": "hall", "coin": "attic"}, [])',
+  '    assert take("lamp") == True',
+  '    assert items["lamp"] == "bag"',
+  '    assert take("coin") == False',
+  "",
+  "def test_drop_only_what_you_carry():",
+  '    setup("hall", {"key": "bag", "book": "hall"}, [])',
+  '    assert drop("book") == False',
+  '    assert drop("key") == True',
+  '    assert items["key"] == "hall"',
+  "",
+  "def test_use_needs_the_bag_and_a_usable_item():",
+  '    setup("hall", {"ticket": "hall", "map": "bag", "coin": "bag"}, ["ticket", "coin"])',
+  '    assert use("ticket") == False',
+  '    assert use("map") == False',
+  '    assert use("coin") == True',
+  "",
+  "def test_a_used_item_is_gone():",
+  '    setup("hall", {"coin": "bag"}, ["coin"])',
+  '    use("coin")',
+  '    assert "coin" not in items',
+  '    assert use("coin") == False',
+  "",
+  "def test_unknown_items_do_not_crash():",
+  '    setup("hall", {"kite": "hall"}, [])',
+  '    assert take("dragon") == False',
+  '    assert drop("dragon") == False',
+  '    assert use("dragon") == False',
+  "",
+  "def test_round_trip():",
+  '    setup("hall", {"key": "bag"}, ["key"])',
+  '    assert drop("key") == True',
+  '    assert take("key") == True',
+  '    assert use("key") == True',
+);
 
 // ---------------------------------------------------------------- 4. Debug: the merge conflict
 
@@ -237,29 +338,46 @@ const CONFLICT = py(
   NEW_PARSE,
   "# >>>>>>> teammate (renamed read_command to parse, and taught it capitals and look)",
 );
-const DEBUG_ROOMS = (moveCall: string, loopCall: string) =>
-  py(
-    "# ---- rooms.py (yours) ----",
-    "def is_move(text):",
-    `    verb, where = ${moveCall}(text)`,
-    '    return verb == "go"',
-    "",
-    "room = start",
-    "print(room)",
-    "for text in commands:",
-    "    if is_move(text):",
-    `        verb, where = ${loopCall}(text)`,
-    "        if where in exits[room]:",
-    "            room = exits[room][where]",
-    "            print(room)",
-    "            step()",
-    "        else:",
-    '            print("You can\'t go " + where + ".")',
-    "    else:",
-    '        print("You are in the " + room + ".")',
-  );
-const DEBUG = (parser: string, moveCall: string, loopCall: string) => `${ENGINE_HEAD}\n${STEP}\n\n${parser}\n\n${DEBUG_ROOMS(moveCall, loopCall)}`;
-const MERGED = py("# ---- parser.py (merged) ----", NEW_PARSE);
+const DEBUG_ROOMS = (moveCall: string, whereCall: string) =>
+  py("def is_move(text):", `    verb, where = ${moveCall}(text)`, '    return verb == "go"', "", "def where_to(text):", `    verb, where = ${whereCall}(text)`, "    return where");
+const DEBUG = (parser: string, moveCall: string, whereCall: string) => joinFiles({ "parser.py": parser, "rooms.py": DEBUG_ROOMS(moveCall, whereCall) });
+const MERGED = NEW_PARSE;
+const DEBUG_MAIN = py(
+  "room = start",
+  "print(room)",
+  "for text in commands:",
+  "    if is_move(text):",
+  "        where = where_to(text)",
+  "        if where in exits[room]:",
+  "            room = exits[room][where]",
+  "            print(room)",
+  "            step()",
+  "        else:",
+  '            print("You can\'t go " + where + ".")',
+  "    else:",
+  '        print("You are in the " + room + ".")',
+);
+const DEBUG_TESTS = py(
+  "def test_parse_ignores_capitals():",
+  '    assert parse("Go East") == ("go", "east")',
+  "",
+  "def test_parse_look_alone():",
+  '    assert parse("look") == ("look", "")',
+  "",
+  "def test_is_move():",
+  '    assert is_move("GO SOUTH")',
+  '    assert not is_move("look")',
+  "",
+  "def test_where_to():",
+  '    assert where_to("Go West") == "west"',
+  "",
+  "def test_old_name_is_gone():",
+  "    try:",
+  '        read_command("go north")',
+  "    except NameError:",
+  "        return",
+  '    assert False, "read_command is still in parser.py: finish resolving the conflict"',
+);
 
 const DEBUG_TOURS: Tour[] = [
   { exits: TOWN_A, start: "plaza", commands: ["go north", "look", "Go East", "go up", "GO SOUTH", "look"], moves: "N1 E2" },
@@ -354,9 +472,8 @@ const WALK = py(
   "        else:",
   "            right()",
 );
-const GRADER_HEAD = "# ---- grader.py (read-only): once you are in the vault, Nano walks to the flag ----";
 const GRADE = py(
-  "# ---- grader.py (read-only): play the script ----",
+  "# Play the script. Once you are in the vault, Nano walks to the flag.",
   "for line in script:",
   "    print(handle(line))",
   '    if room == "vault":',
@@ -398,7 +515,30 @@ const HANDLE = (o: { lower?: boolean; lock?: boolean; takeCheck?: boolean; dropC
     '    return "Dropped: " + thing + "."',
   );
 };
-const BOSS = (handle: string) => `${GRADER_HEAD}\n${WALK}\n\n${MINE}\n${handle}\n\n${GRADE}`;
+const BOSS = (handle: string) => joinFiles({ "adventure.py": handle });
+const BOSS_TESTS = py(
+  "def at(place, things):",
+  "    global room, items",
+  "    room = place",
+  "    items = things",
+  "",
+  "def test_look_says_where_you_are():",
+  '    at("gate", {})',
+  '    assert handle("look") == "You are in the gate."',
+  "",
+  "def test_capitals_and_spaces_do_not_matter():",
+  '    at("gate", {})',
+  '    assert handle("  GO   North ") == "You are in the square."',
+  "",
+  "def test_unknown_verb_and_missing_object():",
+  '    at("gate", {})',
+  '    assert handle("dance") == "I don\'t know how to dance."',
+  '    assert handle("take") == "What do you want to take?"',
+  "",
+  "def test_the_vault_needs_the_key():",
+  '    at("square", {"key": "tent"})',
+  '    assert handle("go north") == "The door is locked."',
+);
 
 
 export const ISLAND_137: LevelDef[] = [
@@ -486,29 +626,24 @@ export const ISLAND_137: LevelDef[] = [
     py2Mode: "uni",
     py2Tags: ["dict", "string", "logic"],
     mission:
-      'Write rooms.py. The town is a dictionary of exits: exits["plaza"]["north"] is the room north of the plaza. There is no input(): the player\'s commands arrive in the list commands, like "go north". Start in the room start and print it. For each command, if the room has that exit, move there, print the new room and call step(). If not, print "You can\'t go north." (with the right direction).',
+      'Your first module in a real codebase! The town is a dictionary of exits: exits["plaza"]["north"] is the room north of the plaza. main.py (locked) plays the game and calls your functions in rooms.py: direction_of(command) gives "north" from "go north"; move(exits, room, command) gives the room you reach, or the same room when there is no such exit; path(exits, start, commands) gives every room you are in, starting with start. Make every test in tests.py green, then add one test of your own in test_mine.py for the bug report written there.',
     learn:
       "A game world is a state machine: the current room is the state, and each command is a transition looked up in a table. A missing exit means the state does not change.",
     ...trails(tourMap(TOURS[0], "practice map 1"), tourMap(TOURS[1], "practice map 2"), tourMap(TOURS[2], "practice map 3")),
     palette: ["F", "L", "R"],
-    par: 19,
-    starter: PRACTICE(
-      py(
-        "room = start",
-        "print(room)",
-        "for command in commands:",
-        '    # 1. get the direction out of the command ("north" from "go north")',
-        "    # 2. if exits[room] has it: change room, print it and step()",
-        "    # 3. otherwise print the You can't go message",
-        "    pass",
-      ),
-    ),
-    solution: PRACTICE(ROOMS_LOOP()),
-    mustFail: [PRACTICE(ROOMS_LOOP({ stepAlways: true })), PRACTICE(ROOMS_LOOP({ noGuard: true })), PRACTICE(ROOMS_LOOP({ fromStart: true }))],
+    par: 12,
+    project: { entry: "main.py", files: PRACTICE_FILES, own: { file: "test_mine.py", min: 1, catch: { "rooms.py": ROOMS({ fromStart: true }) } } },
+    solution: joinFiles({ "rooms.py": ROOMS(), "test_mine.py": OWN_TEST }),
+    mustFail: [
+      joinFiles({ "rooms.py": ROOMS({ noGuard: true }), "test_mine.py": OWN_TEST }),
+      joinFiles({ "rooms.py": ROOMS({ word: 0 }), "test_mine.py": OWN_TEST }),
+      joinFiles({ "rooms.py": ROOMS({ fromStart: true }), "test_mine.py": OWN_TEST }),
+      joinFiles({ "rooms.py": ROOMS(), "test_mine.py": py("def test_path_of_nothing():", '    assert path(TINY, "attic", []) == ["attic"]') }),
+    ],
     hints: [
-      'command.split() turns "go north" into ["go", "north"]. The direction is the second word.',
-      "Check  if direction in exits[room]:  before you move. Then  room = exits[room][direction]  is the transition: the state changes.",
-      'Inside the loop: direction = command.split()[1]; if direction in exits[room]: room = exits[room][direction], print(room), step(); else: print("You can\'t go " + direction + ".")',
+      'Read tests.py first: each test is a small promise. command.split() turns "go north" into ["go", "north"], and the direction is the second word.',
+      "move: check  if direction in exits[room]:  before you look it up, and return room when there is no exit. path: start a list with start, and move from the LAST room in the list each time.",
+      'Your own test needs a walk where the start room matters for the second step: from "hall", "go north" then "go east" should give ["hall", "attic", "tower"]. The buggy path would try "east" from the hall again.',
     ],
     ai: {
       title: "Colours for everyone",
@@ -532,7 +667,7 @@ export const ISLAND_137: LevelDef[] = [
     py2Mode: "uni",
     py2Tags: ["dict", "param", "module"],
     mission:
-      'Now the game has items. items is a dictionary from an item to where it is: a room name, or "bag" when the player carries it. The read-only engine calls your take(item), drop(item) and use(item); each returns True if it worked. Take only what is in this room; drop only what is in the bag; use only an item in the bag that is in the list usable, and a used item is gone for good. 6 tests must pass, and an unknown item must not crash the game.',
+      'Now the game has items. items is a dictionary from an item to where it is: a room name, or "bag" when the player carries it. The locked engine.py calls your take(item), drop(item) and use(item) in items.py; each returns True if it worked. Take only what is in this room; drop only what is in the bag; use only an item in the bag that is in the list usable, and a used item is gone for good. All 6 tests in tests.py must be green, and an unknown item must not crash the game.',
     learn:
       "A module's interface is a promise: the engine only knows the names take, drop and use, what they receive and that they return True or False. Keep that promise and the inside can be anything.",
     ...trails(
@@ -544,12 +679,32 @@ export const ISLAND_137: LevelDef[] = [
       shelfMap(SHELVES[5], "twist test 6"),
     ),
     palette: ["F", "L", "R"],
-    par: 39,
-    starter: TWIST(
-      py("def take(item):", "    # is the item in this room? then it goes in the bag", "    return False"),
-      py("def drop(item):", "    # is the item in the bag? then it goes into this room", "    return False"),
-      py("def use(item):", "    # in the bag AND usable? then it is used up (gone from items)", "    return False"),
-    ),
+    par: 15,
+    project: {
+      entry: "main.py",
+      files: [
+        file("engine.py", py(ENGINE, "", PLAY)),
+        file(
+          "items.py",
+          py(
+            "def take(item):",
+            "    # is the item in this room? then it goes in the bag",
+            "    return False",
+            "",
+            "def drop(item):",
+            "    # is the item in the bag? then it goes into this room",
+            "    return False",
+            "",
+            "def use(item):",
+            "    # in the bag AND usable? then it is used up (gone from items)",
+            "    return False",
+          ),
+          true,
+        ),
+        file("tests.py", TWIST_TESTS),
+        file("main.py", RUN),
+      ],
+    },
     solution: TWIST(TAKE(), DROP(), USE()),
     mustFail: [
       TWIST(TAKE("item in items"), DROP(), USE()),
@@ -591,19 +746,22 @@ export const ISLAND_137: LevelDef[] = [
     py2Mode: "uni",
     py2Tags: ["module", "tuple", "error"],
     mission:
-      "Your teammate renamed read_command to parse and made it handle capitals and look. You both changed parser.py, so git shows a merge conflict: both versions are still in the file between the <<<<<<< and >>>>>>> markers. Your rooms.py still calls the old name, so the game crashes on look and gets lost on Go East. Resolve the conflict so every test passes.",
+      "Your teammate renamed read_command to parse and made it handle capitals and look. You both changed parser.py, so git shows a merge conflict: both versions are still in the file between the <<<<<<< and >>>>>>> markers. Your rooms.py still calls the old name, so the game crashes on look and gets lost on Go East. Resolve the conflict so every test in tests.py is green.",
     learn:
       "To resolve a merge conflict, keep one correct version, delete the other along with the markers, and then update EVERY place that calls the renamed function. Searching for the old name finds them all.",
     ...trails(tourMap(DEBUG_TOURS[0], "debug map 1"), tourMap(DEBUG_TOURS[1], "debug map 2"), tourMap(DEBUG_TOURS[2], "debug map 3")),
     palette: ["F", "L", "R"],
-    par: 30,
-    starter: DEBUG(CONFLICT, "read_command", "read_command"),
+    par: 11,
+    project: {
+      entry: "main.py",
+      files: [file("engine.py", ENGINE), file("parser.py", CONFLICT, true), file("rooms.py", DEBUG_ROOMS("read_command", "read_command"), true), file("tests.py", DEBUG_TESTS), file("main.py", DEBUG_MAIN)],
+    },
     solution: DEBUG(MERGED, "parse", "parse"),
-    mustFail: [DEBUG(CONFLICT, "read_command", "parse"), DEBUG(CONFLICT, "parse", "read_command"), DEBUG(py("# ---- parser.py (merged) ----", OLD_READ), "read_command", "read_command")],
+    mustFail: [DEBUG(CONFLICT, "parse", "parse"), DEBUG(MERGED, "read_command", "parse"), DEBUG(MERGED, "parse", "read_command"), DEBUG(OLD_READ, "read_command", "read_command")],
     hints: [
       'Run it and read the error: which line crashes on "look"? Which function does that line call?',
       "The old read_command splits without lower() and always reads words[1]. The teammate's parse fixes both. Keep parse and delete read_command and the marker lines.",
-      "rooms.py calls the old name in TWO places: inside is_move and inside the loop. Change both to parse(text). Changing only one leaves half the game on the old code.",
+      "rooms.py calls the old name in TWO places: inside is_move and inside where_to. Change both to parse(text). Changing only one leaves half the game on the old code, and test_old_name_is_gone stays red until read_command is deleted.",
     ],
     ai: {
       title: "Words that everyone can read",
@@ -627,24 +785,33 @@ export const ISLAND_137: LevelDef[] = [
     py2Mode: "uni",
     py2Tags: ["dict", "string", "module", "param"],
     mission:
-      'Boss! Finish the adventure module: handle(line) gets one line the player typed and returns the reply. Keep the current room in the global room. The read-only grader plays 3 scripts and stops when you reach the vault. Ignore capitals and extra spaces. Replies: "" gives Say something.; look gives You are in the gate.; an unknown verb gives I don\'t know how to dance.; a missing object gives Where do you want to go? or What do you want to take?; go gives You are in the square., You can\'t go up. or The door is locked. (the vault needs the key in the bag); take gives Taken: key. or There is no map here.; drop gives Dropped: key. or You don\'t have the coin.',
+      'Boss! Finish the adventure module: handle(line) gets one line the player typed and returns the reply. Keep the current room in the global room. Make tests.py green; then the locked grader.py plays 3 scripts and stops when you reach the vault. Ignore capitals and extra spaces. Replies: "" gives Say something.; look gives You are in the gate.; an unknown verb gives I don\'t know how to dance.; a missing object gives Where do you want to go? or What do you want to take?; go gives You are in the square., You can\'t go up. or The door is locked. (the vault needs the key in the bag); take gives Taken: key. or There is no map here.; drop gives Dropped: key. or You don\'t have the coin.',
     learn:
       "A small project joins its modules through clear interfaces: a parser that cleans the input, a state machine for rooms, a dictionary for items and one function the grader calls. Each piece can be tested on its own, and then the whole game is tested together.",
     ...trails(scriptMap(SCRIPTS[0]), scriptMap(SCRIPTS[1]), scriptMap(SCRIPTS[2])),
     palette: ["F", "L", "R"],
-    par: 46,
-    starter: BOSS(
-      py(
-        "room = start",
-        "",
-        "def handle(line):",
-        "    global room",
-        "    # 1. parse: lower case, split into words, handle empty / unknown verb / missing object",
-        "    # 2. go: look up exits[room]; the vault needs the key in the bag",
-        "    # 3. take and drop: use the items dictionary, like in Pockets and Packs",
-        '    return "Say something."',
-      ),
-    ),
+    par: 33,
+    project: {
+      entry: "grader.py",
+      files: [
+        file(
+          "adventure.py",
+          py(
+            "room = start",
+            "",
+            "def handle(line):",
+            "    global room",
+            "    # 1. parse: lower case, split into words, handle empty / unknown verb / missing object",
+            "    # 2. go: look up exits[room]; the vault needs the key in the bag",
+            "    # 3. take and drop: use the items dictionary, like in Pockets and Packs",
+            '    return "Say something."',
+          ),
+          true,
+        ),
+        file("tests.py", BOSS_TESTS),
+        file("grader.py", py(WALK, "", GRADE)),
+      ],
+    },
     solution: BOSS(HANDLE()),
     mustFail: [BOSS(HANDLE({ lower: false })), BOSS(HANDLE({ lock: false })), BOSS(HANDLE({ takeCheck: false })), BOSS(HANDLE({ dropCheck: false })), BOSS(HANDLE({ empty: false }))],
     hints: [

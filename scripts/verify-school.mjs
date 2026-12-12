@@ -210,6 +210,30 @@ async function verifyCourse(id) {
       if (!Array.isArray(t.facts) || t.facts.length < 1 || t.facts.length > 2) errs.push(`${w}: needs 1–2 facts`);
       else t.facts.forEach((f, k) => checkRich(f, `${w}/fact${k + 1}`, errs));
     }
+    if (t.teach === undefined) warns.push(`${w}: no class yet`);
+    else if (!Array.isArray(t.teach) || t.teach.length < 15 || t.teach.length > 45) errs.push(`${w}: class needs 15–45 beats`);
+    else {
+      const VIS = new Set(["big", "blocks", "line", "table", "emoji"]);
+      let asks = 0;
+      if (!("part" in (t.teach[0] ?? {}))) errs.push(`${w}/class: should start with a part`);
+      t.teach.forEach((b, k) => {
+        const at = `${w}/class${k + 1}`;
+        if (b && "part" in b) return checkRich(b.part, at, errs);
+        if (!speakers.has(b?.who)) errs.push(`${at}: unknown speaker "${b?.who}"`);
+        if ("ask" in (b ?? {})) {
+          asks++;
+          checkRich(b.ask, at, errs);
+          if (!Array.isArray(b.options) || b.options.length < 2 || b.options.length > 4) errs.push(`${at}: ask needs 2–4 options`);
+          else b.options.forEach((o) => checkRich(o, at, errs));
+          if (!Number.isInteger(b.answer) || b.answer < 0 || b.answer >= (b.options?.length ?? 0)) errs.push(`${at}: bad answer index`);
+          if (!b.yes || !b.no) errs.push(`${at}: ask needs yes and no replies`);
+        } else checkRich(b?.text, at, errs);
+        if (b?.show && !VIS.has(b.show.type)) errs.push(`${at}: unknown picture type "${b.show.type}"`);
+        if (b?.show?.type === "blocks" && ![b.show.h, b.show.t, b.show.o].every((x) => Number.isInteger(x) && x >= 0 && x <= 20)) errs.push(`${at}: blocks need whole numbers 0–20`);
+        if (b?.show?.type === "line" && !(b.show.to > b.show.from && b.show.step > 0 && (b.show.to - b.show.from) / b.show.step <= 60)) errs.push(`${at}: bad number line`);
+      });
+      if (asks < 3) errs.push(`${w}: class needs at least 3 check-in questions`);
+    }
     const practice = Array.isArray(t.practice) ? t.practice : [];
     const check = Array.isArray(t.check) ? t.check : [];
     if (practice.length < 5 || practice.length > 8) errs.push(`${w}: needs 5–8 practice questions`);

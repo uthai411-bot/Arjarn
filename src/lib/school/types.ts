@@ -95,7 +95,28 @@ export interface Topic {
   story?: { hook: StoryLine[]; ending: StoryLine[] };
   /** 1–2 surprising true facts ("Did you know?"). */
   facts?: RichText[];
+  /** The cartoon class: the teacher and cast teach the topic as a conversation, with check-in questions. */
+  teach?: Beat[];
 }
+
+/** A picture shown inside a class line. */
+export type Visual =
+  | { type: "big"; text: RichText }
+  /** Place-value blocks: hundreds squares, tens sticks, ones cubes. */
+  | { type: "blocks"; h: number; t: number; o: number; label?: RichText }
+  /** A number line from..to with a mark every `step`; `hops` draws jumps between the listed numbers. */
+  | { type: "line"; from: number; to: number; step: number; hops?: number[]; label?: RichText }
+  | { type: "table"; table: Table }
+  | { type: "emoji"; text: string; label?: RichText };
+
+/** One beat of the cartoon class. */
+export type Beat =
+  /** Starts a new part of the class, e.g. "Part 1: What is a hundred?". */
+  | { part: RichText }
+  /** Someone speaks ("teacher", "narrator" or a cast name), optionally with a picture. */
+  | { who: string; text: RichText; show?: Visual }
+  /** Someone asks the child a quick question; `yes` / `no` is the teacher's reply. Never graded. */
+  | { who: string; ask: RichText; options: RichText[]; answer: number; yes: RichText; no: RichText; show?: Visual };
 
 /** One line of a story: who speaks ("teacher", "narrator" or a cast name) and what they say. */
 export interface StoryLine {

@@ -3,21 +3,53 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { Profile } from "@/types";
-import { FAMILY_NAME, TEACHERS, checkHref, courseHref, findCourse } from "@/lib/school/catalog";
+import {
+  FAMILY_NAME,
+  TEACHERS,
+  checkHref,
+  courseHref,
+  findCourse,
+} from "@/lib/school/catalog";
 import { allTopics, findTopic, loadCourse } from "@/lib/school/content";
-import { type Band, band as bandOf, chunkSize, levelOpen, playful, praise, stars } from "@/lib/school/game";
-import { type SchoolRecord, courseOpen, saveTopic } from "@/lib/school/progress";
-import type { CourseContent, LessonBlock, RichText, Topic } from "@/lib/school/types";
+import {
+  type Band,
+  band as bandOf,
+  chunkSize,
+  levelOpen,
+  playful,
+  praise,
+  stars,
+} from "@/lib/school/game";
+import {
+  type SchoolRecord,
+  courseOpen,
+  saveTopic,
+} from "@/lib/school/progress";
+import type {
+  CourseContent,
+  LessonBlock,
+  RichText,
+  Topic,
+} from "@/lib/school/types";
 import { PracticeQuestion } from "./QuestionCard";
+import Classroom from "./Classroom";
 import { RetellButtons, StoryPanel } from "./Story";
 import TeacherChat from "./TeacherChat";
-import { NoProfile, Page, ReadAloud, Rich, lessonText, useSchool } from "./shared";
+import {
+  NoProfile,
+  Page,
+  ReadAloud,
+  Rich,
+  lessonText,
+  useSchool,
+} from "./shared";
 
 /** The level id from the URL hash (#t03). */
 function useHashTopic(): string | null {
   const [id, setId] = useState<string | null>(null);
   useEffect(() => {
-    const read = () => setId(/^#(t\d{2})$/.exec(window.location.hash)?.[1] ?? "");
+    const read = () =>
+      setId(/^#(t\d{2})$/.exec(window.location.hash)?.[1] ?? "");
     read();
     window.addEventListener("hashchange", read);
     return () => window.removeEventListener("hashchange", read);
@@ -29,7 +61,9 @@ function useHashTopic(): string | null {
 export default function TopicView({ courseId }: { courseId: string }) {
   const course = findCourse(courseId)!;
   const { profile, rec, ready, reload } = useSchool();
-  const [content, setContent] = useState<CourseContent | null | undefined>(undefined);
+  const [content, setContent] = useState<CourseContent | null | undefined>(
+    undefined,
+  );
   const hashId = useHashTopic();
   useEffect(() => {
     loadCourse(courseId).then(setContent);
@@ -39,7 +73,9 @@ export default function TopicView({ courseId }: { courseId: string }) {
   useEffect(() => {
     if (hashId === "" && content) {
       const results = rec.topics[courseId] ?? {};
-      const first = allTopics(content).find((x) => stars(results[x.id]) === 0) ?? allTopics(content)[0];
+      const first =
+        allTopics(content).find((x) => stars(results[x.id]) === 0) ??
+        allTopics(content)[0];
       if (first) window.location.replace(`#${first.id}`);
     }
   }, [hashId, content, rec, courseId]);
@@ -53,7 +89,12 @@ export default function TopicView({ courseId }: { courseId: string }) {
   const b = bandOf(course.grade);
   const locked = !!found && !levelOpen(b, ids, found.index, results);
 
-  if (!courseOpen(rec, profile.age, courseId) || content === null || (content && hashId && !found) || locked)
+  if (
+    !courseOpen(rec, profile.age, courseId) ||
+    content === null ||
+    (content && hashId && !found) ||
+    locked
+  )
     return (
       <Page back={back} backLabel="Back to the map" title={course.title}>
         <p className="rounded-3xl bg-white p-6 text-center font-bold text-navy shadow-sm">
@@ -68,24 +109,83 @@ export default function TopicView({ courseId }: { courseId: string }) {
       </Page>
     );
   if (!content || !found) return null;
-  return <Level key={found.topic.id} courseId={courseId} content={content} topicId={found.topic.id} profile={profile} rec={rec} band={b} onSaved={reload} />;
+  return (
+    <Level
+      key={found.topic.id}
+      courseId={courseId}
+      content={content}
+      topicId={found.topic.id}
+      profile={profile}
+      rec={rec}
+      band={b}
+      onSaved={reload}
+    />
+  );
 }
 
-type Step = { kind: "story" } | { kind: "learn"; blocks: LessonBlock[]; first: boolean; fact?: RichText } | { kind: "practice" } | { kind: "end" };
+type Step =
+  | { kind: "story" }
+  | { kind: "class" }
+  | {
+      kind: "learn";
+      blocks: LessonBlock[];
+      first: boolean;
+      fact?: RichText;
+      notes?: boolean;
+    }
+  | { kind: "practice" }
+  | { kind: "end" };
 
 function buildSteps(topic: Topic, b: Band): Step[] {
+  const story: Step[] = topic.story ? [{ kind: "story" }] : [];
+  // With a cartoon class, the written lesson becomes one page of notes after it.
+  if (topic.teach?.length)
+    return [
+      ...story,
+      { kind: "class" },
+      {
+        kind: "learn",
+        blocks: topic.lesson,
+        first: false,
+        fact: topic.facts?.[0],
+        notes: true,
+      },
+      { kind: "practice" },
+      { kind: "end" },
+    ];
   const size = chunkSize(b);
   const chunks: LessonBlock[][] = [];
-  for (let i = 0; i < topic.lesson.length; i += size) chunks.push(topic.lesson.slice(i, i + size));
+  for (let i = 0; i < topic.lesson.length; i += size)
+    chunks.push(topic.lesson.slice(i, i + size));
   const facts = topic.facts ?? [];
   // "Did you know?" cards sit between lesson steps (curiosity breaks); any left over go on the last step.
-  const learn: Step[] = chunks.map((blocks, i) => ({ kind: "learn", blocks, first: i === 0, fact: i < chunks.length - 1 ? facts[i] : undefined }));
+  const learn: Step[] = chunks.map((blocks, i) => ({
+    kind: "learn",
+    blocks,
+    first: i === 0,
+    fact: i < chunks.length - 1 ? facts[i] : undefined,
+  }));
   const used = Math.max(0, chunks.length - 1);
-  if (facts.length > used && learn.length) (learn[learn.length - 1] as Extract<Step, { kind: "learn" }>).fact = facts[used];
-  return [...(topic.story ? [{ kind: "story" } as Step] : []), ...learn, { kind: "practice" }, { kind: "end" }];
+  if (facts.length > used && learn.length)
+    (learn[learn.length - 1] as Extract<Step, { kind: "learn" }>).fact =
+      facts[used];
+  return [
+    ...(topic.story ? [{ kind: "story" } as Step] : []),
+    ...learn,
+    { kind: "practice" },
+    { kind: "end" },
+  ];
 }
 
-function Level({ courseId, content, topicId, profile, rec, band, onSaved }: {
+function Level({
+  courseId,
+  content,
+  topicId,
+  profile,
+  rec,
+  band,
+  onSaved,
+}: {
   courseId: string;
   content: CourseContent;
   topicId: string;
@@ -113,6 +213,20 @@ function Level({ courseId, content, topicId, profile, rec, band, onSaved }: {
   const step = steps[si];
   const cast = content.cast ?? [];
   const fun = playful(band);
+
+  const chatContext = {
+    courseId,
+    unit: unit.title,
+    topic: topic.title,
+    goals: topic.goals,
+    standard: topic.standard,
+    lesson: lessonText(topic.lesson),
+    done: topics.filter((x) => stars(results[x.id]) > 0).map((x) => x.title),
+    hard: topics
+      .filter((x) => results[x.id] && stars(results[x.id]) === 0)
+      .map((x) => x.title),
+    question: step.kind === "practice" ? stuckOn : undefined,
+  };
 
   const go = (n: number) => {
     setSi(n);
@@ -142,14 +256,21 @@ function Level({ courseId, content, topicId, profile, rec, band, onSaved }: {
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
       saveTopic(courseId, topic.id, r, topic.practice.length, m);
-      setEarned(stars({ best: [r, topic.practice.length], at: "", missed: [] }));
+      setEarned(
+        stars({ best: [r, topic.practice.length], at: "", missed: [] }),
+      );
       onSaved();
       go(steps.length - 1);
     }
   };
 
   const nextBtn = (label: string) => (
-    <button type="button" onClick={() => go(si + 1)} className="min-h-14 rounded-2xl px-7 text-lg font-extrabold text-white shadow-md active:scale-[0.98]" style={{ background: t.color }}>
+    <button
+      type="button"
+      onClick={() => go(si + 1)}
+      className="min-h-14 rounded-2xl px-7 text-lg font-extrabold text-white shadow-md active:scale-[0.98]"
+      style={{ background: t.color }}
+    >
       {label}
     </button>
   );
@@ -160,33 +281,118 @@ function Level({ courseId, content, topicId, profile, rec, band, onSaved }: {
       backLabel="Back to the map"
       color={t.color}
       kicker={`${fun ? (th ? "ด่าน" : "Level") : th ? "บท" : "Topic"} ${index + 1}/${count} · ${course.title}`}
-      title={topic.quest && fun ? topic.quest : <Rich text={topic.title} lang={lang} />}
+      title={
+        topic.quest && fun ? (
+          topic.quest
+        ) : (
+          <Rich text={topic.title} lang={lang} />
+        )
+      }
     >
       {/* step progress */}
-      <div className="mb-4 flex gap-1.5" aria-label={`Step ${si + 1} of ${steps.length}`}>
+      <div
+        className="mb-4 flex gap-1.5"
+        aria-label={`Step ${si + 1} of ${steps.length}`}
+      >
         {steps.map((s, i) => (
-          <span key={i} className="h-2.5 flex-1 rounded-full transition-colors" style={{ background: i < si ? t.color : i === si ? `${t.color}99` : "#e3e6ee" }} />
+          <span
+            key={i}
+            className="h-2.5 flex-1 rounded-full transition-colors"
+            style={{
+              background:
+                i < si ? t.color : i === si ? `${t.color}99` : "#e3e6ee",
+            }}
+          />
         ))}
       </div>
 
       {step.kind === "story" && topic.story && (
         <>
-          <StoryPanel lines={topic.story.hook} courseId={courseId} cast={cast} lang={lang} band={band} title={fun ? (th ? "📖 เรื่องเล่า" : "📖 Story time") : th ? "สถานการณ์" : "The problem"} />
+          <StoryPanel
+            lines={topic.story.hook}
+            courseId={courseId}
+            cast={cast}
+            lang={lang}
+            band={band}
+            title={
+              fun
+                ? th
+                  ? "📖 เรื่องเล่า"
+                  : "📖 Story time"
+                : th
+                  ? "สถานการณ์"
+                  : "The problem"
+            }
+          />
           {fun && (
-            <RetellButtons profile={profile} themes={rec.themes ?? []} courseId={courseId} topicId={topic.id} topicTitle={topic.title} hook={topic.story.hook} lang={lang} />
+            <RetellButtons
+              profile={profile}
+              themes={rec.themes ?? []}
+              courseId={courseId}
+              topicId={topic.id}
+              topicTitle={topic.title}
+              hook={topic.story.hook}
+              lang={lang}
+            />
           )}
-          <div className="mt-5">{nextBtn(fun ? (th ? "ไปหาคำตอบกัน! →" : "Let's find out! →") : th ? "เริ่มเรียน →" : "Start →")}</div>
+          <div className="mt-5">
+            {nextBtn(
+              fun
+                ? th
+                  ? "ไปหาคำตอบกัน! →"
+                  : "Let's find out! →"
+                : th
+                  ? "เริ่มเรียน →"
+                  : "Start →",
+            )}
+          </div>
+        </>
+      )}
+
+      {step.kind === "class" && topic.teach && (
+        <>
+          <section className="mb-4 rounded-3xl bg-white p-5 shadow-sm">
+            <p className="font-extrabold text-navy">
+              {th ? "วันนี้เราจะเรียน:" : "Today you will learn to:"}
+            </p>
+            <ul className="mt-1 space-y-1">
+              {topic.goals.map((g, i) => (
+                <li key={i} className="flex gap-2 text-[15px] text-navy">
+                  <span style={{ color: t.color }}>✓</span>
+                  <Rich text={g} lang={lang} />
+                </li>
+              ))}
+            </ul>
+          </section>
+          <Classroom
+            beats={topic.teach}
+            courseId={courseId}
+            cast={cast}
+            lang={lang}
+            band={band}
+            profile={profile}
+            context={chatContext}
+            onDone={() => go(si + 1)}
+          />
         </>
       )}
 
       {step.kind === "learn" && (
         <>
+          {step.notes && (
+            <h2 className="mb-3 text-lg font-extrabold text-navy">
+              📒 {th ? "สรุปบทเรียน" : "Class notes"}
+            </h2>
+          )}
           {step.first && (
             <section className="mb-4 rounded-3xl bg-white p-5 shadow-sm">
               <p className="text-xs font-bold uppercase tracking-wide text-muted">
-                <Rich text={unit.title} lang={lang} /> · <Rich text={topic.title} lang={lang} />
+                <Rich text={unit.title} lang={lang} /> ·{" "}
+                <Rich text={topic.title} lang={lang} />
               </p>
-              <p className="mt-2 font-extrabold text-navy">{th ? "เป้าหมายของด่านนี้" : "In this level you will:"}</p>
+              <p className="mt-2 font-extrabold text-navy">
+                {th ? "เป้าหมายของด่านนี้" : "In this level you will:"}
+              </p>
               <ul className="mt-1 space-y-1">
                 {topic.goals.map((g, i) => (
                   <li key={i} className="flex gap-2 text-[15px] text-navy">
@@ -202,11 +408,24 @@ function Level({ courseId, content, topicId, profile, rec, band, onSaved }: {
           </div>
           <div className="space-y-4">
             {step.blocks.map((blk, i) => (
-              <Block key={i} b={blk} lang={lang} color={t.color} teacher={`${t.emoji} ${t.name}`} />
+              <Block
+                key={i}
+                b={blk}
+                lang={lang}
+                color={t.color}
+                teacher={`${t.emoji} ${t.name}`}
+              />
             ))}
           </div>
           {step.fact && (
-            <div className="school-anim mt-4 rounded-3xl border-2 border-dashed p-5" style={{ borderColor: `${t.color}66`, background: `${t.color}0d`, animation: "story-in 0.5s ease-out 0.2s both" }}>
+            <div
+              className="school-anim mt-4 rounded-3xl border-2 border-dashed p-5"
+              style={{
+                borderColor: `${t.color}66`,
+                background: `${t.color}0d`,
+                animation: "story-in 0.5s ease-out 0.2s both",
+              }}
+            >
               <p className="font-extrabold" style={{ color: t.color }}>
                 💡 {th ? "รู้หรือไม่?" : "Did you know?"}
               </p>
@@ -217,13 +436,28 @@ function Level({ courseId, content, topicId, profile, rec, band, onSaved }: {
           )}
           <div className="mt-6 flex flex-wrap items-center gap-3">
             {si > 0 && (
-              <button type="button" onClick={() => go(si - 1)} className="min-h-14 rounded-2xl bg-white px-5 font-extrabold text-navy shadow-sm">
+              <button
+                type="button"
+                onClick={() => go(si - 1)}
+                className="min-h-14 rounded-2xl bg-white px-5 font-extrabold text-navy shadow-sm"
+              >
                 ←
               </button>
             )}
             {steps[si + 1]?.kind === "practice" ? (
-              <button type="button" onClick={startPractice} className="min-h-14 rounded-2xl px-7 text-lg font-extrabold text-white shadow-md" style={{ background: t.color }}>
-                {fun ? (th ? "รับภารกิจ! ✏️" : "Take the challenge! ✏️") : th ? "ฝึกทำโจทย์ ✏️" : "Practise ✏️"}
+              <button
+                type="button"
+                onClick={startPractice}
+                className="min-h-14 rounded-2xl px-7 text-lg font-extrabold text-white shadow-md"
+                style={{ background: t.color }}
+              >
+                {fun
+                  ? th
+                    ? "รับภารกิจ! ✏️"
+                    : "Take the challenge! ✏️"
+                  : th
+                    ? "ฝึกทำโจทย์ ✏️"
+                    : "Practise ✏️"}
               </button>
             ) : (
               nextBtn(th ? "ต่อไป →" : "Next →")
@@ -240,90 +474,183 @@ function Level({ courseId, content, topicId, profile, rec, band, onSaved }: {
             </span>
             {fun && (
               <span className="flex gap-2">
-                {streak >= 2 && <span className="rounded-full bg-[#fff1d6] px-3 py-1 text-[#8a5200]">🔥 {streak} {th ? "ข้อติด" : "in a row"}</span>}
-                <span className="rounded-full bg-[#eaf7ef] px-3 py-1 text-[#1c7a43]">⭐ {xp} XP</span>
+                {streak >= 2 && (
+                  <span className="rounded-full bg-[#fff1d6] px-3 py-1 text-[#8a5200]">
+                    🔥 {streak} {th ? "ข้อติด" : "in a row"}
+                  </span>
+                )}
+                <span className="rounded-full bg-[#eaf7ef] px-3 py-1 text-[#1c7a43]">
+                  ⭐ {xp} XP
+                </span>
               </span>
             )}
-            <button type="button" onClick={() => go(steps.findIndex((s) => s.kind === "learn"))} className="min-h-11 rounded-full bg-soft px-4 text-navy">
+            <button
+              type="button"
+              onClick={() => go(steps.findIndex((s) => s.kind === "learn"))}
+              className="min-h-11 rounded-full bg-soft px-4 text-navy"
+            >
               📖 {th ? "กลับไปอ่าน" : "Back to the lesson"}
             </button>
           </div>
-          <PracticeQuestion key={q.id} q={q} lang={lang} onDone={finishQuestion} onStuck={() => setStuckOn(q.stem)} />
+          <PracticeQuestion
+            key={q.id}
+            q={q}
+            lang={lang}
+            onDone={finishQuestion}
+            onStuck={() => setStuckOn(q.stem)}
+          />
         </section>
       )}
 
       {step.kind === "end" && (
         <>
           <section className="rounded-3xl bg-white p-6 text-center shadow-sm">
-            <div className="flex justify-center gap-2 text-5xl" aria-label={`${earned} of 3 stars`}>
+            <div
+              className="flex justify-center gap-2 text-5xl"
+              aria-label={`${earned} of 3 stars`}
+            >
               {[0, 1, 2].map((i) => (
-                <span key={i} className="school-anim" style={{ animation: `star-pop 0.5s ease-out ${0.2 + i * 0.35}s both`, filter: i < earned ? undefined : "grayscale(1) opacity(0.3)" }}>
+                <span
+                  key={i}
+                  className="school-anim"
+                  style={{
+                    animation: `star-pop 0.5s ease-out ${0.2 + i * 0.35}s both`,
+                    filter:
+                      i < earned ? undefined : "grayscale(1) opacity(0.3)",
+                  }}
+                >
                   ⭐
                 </span>
               ))}
             </div>
             <p className="mt-3 text-2xl font-extrabold text-navy">
-              {right}/{topic.practice.length} {th ? "ถูกตั้งแต่ครั้งแรก" : "right first time"}
+              {right}/{topic.practice.length}{" "}
+              {th ? "ถูกตั้งแต่ครั้งแรก" : "right first time"}
             </p>
-            <p className="mt-1 text-muted">{praise(right / topic.practice.length, th)}</p>
+            <p className="mt-1 text-muted">
+              {praise(right / topic.practice.length, th)}
+            </p>
           </section>
           {topic.story && earned > 0 && (
             <div className="mt-4">
-              <StoryPanel lines={topic.story.ending} courseId={courseId} cast={cast} lang={lang} band={band} title={fun ? (th ? "🎉 ตอนจบ" : "🎉 How it ends") : th ? "คำตอบของสถานการณ์" : "Solving the problem"} />
+              <StoryPanel
+                lines={topic.story.ending}
+                courseId={courseId}
+                cast={cast}
+                lang={lang}
+                band={band}
+                title={
+                  fun
+                    ? th
+                      ? "🎉 ตอนจบ"
+                      : "🎉 How it ends"
+                    : th
+                      ? "คำตอบของสถานการณ์"
+                      : "Solving the problem"
+                }
+              />
             </div>
           )}
           <div className="mt-5 flex flex-wrap justify-center gap-2">
-            <button type="button" onClick={startPractice} className="min-h-14 rounded-2xl bg-white px-6 font-extrabold text-navy shadow-sm ring-2 ring-[#e2e5ee]">
+            <button
+              type="button"
+              onClick={startPractice}
+              className="min-h-14 rounded-2xl bg-white px-6 font-extrabold text-navy shadow-sm ring-2 ring-[#e2e5ee]"
+            >
               {th ? "เล่นอีกครั้ง" : "Play again"}
             </button>
             {next && (earned > 0 || !fun) ? (
-              <a href={`#${next.id}`} className="flex min-h-14 items-center rounded-2xl px-6 font-extrabold text-white" style={{ background: t.color }}>
-                {fun ? (th ? "ด่านต่อไป" : "Next level") : th ? "บทต่อไป" : "Next topic"} →
+              <a
+                href={`#${next.id}`}
+                className="flex min-h-14 items-center rounded-2xl px-6 font-extrabold text-white"
+                style={{ background: t.color }}
+              >
+                {fun
+                  ? th
+                    ? "ด่านต่อไป"
+                    : "Next level"
+                  : th
+                    ? "บทต่อไป"
+                    : "Next topic"}{" "}
+                →
               </a>
             ) : !next ? (
-              <Link href={checkHref(courseId)} className="flex min-h-14 items-center rounded-2xl px-6 font-extrabold text-white" style={{ background: t.color }}>
-                {fun ? (th ? "👾 สู้บอส!" : "👾 Face the boss!") : th ? "แบบทดสอบประจำชั้น" : "Grade check"} →
+              <Link
+                href={checkHref(courseId)}
+                className="flex min-h-14 items-center rounded-2xl px-6 font-extrabold text-white"
+                style={{ background: t.color }}
+              >
+                {fun
+                  ? th
+                    ? "👾 สู้บอส!"
+                    : "👾 Face the boss!"
+                  : th
+                    ? "แบบทดสอบประจำชั้น"
+                    : "Grade check"}{" "}
+                →
               </Link>
             ) : (
-              <button type="button" onClick={() => go(steps.findIndex((s) => s.kind === "learn"))} className="min-h-14 rounded-2xl px-6 font-extrabold text-white" style={{ background: t.color }}>
+              <button
+                type="button"
+                onClick={() => go(steps.findIndex((s) => s.kind === "learn"))}
+                className="min-h-14 rounded-2xl px-6 font-extrabold text-white"
+                style={{ background: t.color }}
+              >
                 📖 {th ? "อ่านอีกรอบ" : "Read the lesson again"}
               </button>
             )}
-            <Link href={courseHref(courseId)} className="flex min-h-14 items-center rounded-2xl bg-white px-6 font-extrabold text-navy shadow-sm">
+            <Link
+              href={courseHref(courseId)}
+              className="flex min-h-14 items-center rounded-2xl bg-white px-6 font-extrabold text-navy shadow-sm"
+            >
               🗺️ {th ? "แผนที่" : "Map"}
             </Link>
           </div>
         </>
       )}
 
-      <TeacherChat
-        profile={profile}
-        context={{
-          courseId,
-          unit: unit.title,
-          topic: topic.title,
-          goals: topic.goals,
-          standard: topic.standard,
-          lesson: lessonText(topic.lesson),
-          done: topics.filter((x) => stars(results[x.id]) > 0).map((x) => x.title),
-          hard: topics.filter((x) => results[x.id] && stars(results[x.id]) === 0).map((x) => x.title),
-          question: step.kind === "practice" ? stuckOn : undefined,
-        }}
-        starters={
-          step.kind === "practice" && stuckOn
-            ? th
-              ? ["ข้อนี้ติดค่ะ/ครับ ช่วยใบ้หน่อย", "ช่วยอธิบายบทนี้อีกแบบ"]
-              : ["I'm stuck on this question. Can you give me a hint?", "Can you explain this topic another way?"]
-            : th
-              ? ["ช่วยอธิบายบทนี้ง่าย ๆ หน่อย", "ขอตัวอย่างเพิ่มอีกข้อ", "เรื่องนี้ใช้ในชีวิตจริงยังไง"]
-              : ["Explain this topic in a simpler way", "Can I have another example?", "Where is this used in real life?"]
-        }
-      />
+      {/* The class has its own "Ask" button, so the floating chat waits until class is over. */}
+      {step.kind !== "class" && (
+        <TeacherChat
+          profile={profile}
+          context={chatContext}
+          starters={
+            step.kind === "practice" && stuckOn
+              ? th
+                ? ["ข้อนี้ติดค่ะ/ครับ ช่วยใบ้หน่อย", "ช่วยอธิบายบทนี้อีกแบบ"]
+                : [
+                    "I'm stuck on this question. Can you give me a hint?",
+                    "Can you explain this topic another way?",
+                  ]
+              : th
+                ? [
+                    "ช่วยอธิบายบทนี้ง่าย ๆ หน่อย",
+                    "ขอตัวอย่างเพิ่มอีกข้อ",
+                    "เรื่องนี้ใช้ในชีวิตจริงยังไง",
+                  ]
+                : [
+                    "Explain this topic in a simpler way",
+                    "Can I have another example?",
+                    "Where is this used in real life?",
+                  ]
+          }
+        />
+      )}
     </Page>
   );
 }
 
-function Block({ b, lang, color, teacher }: { b: LessonBlock; lang: "en" | "th"; color: string; teacher: string }) {
+function Block({
+  b,
+  lang,
+  color,
+  teacher,
+}: {
+  b: LessonBlock;
+  lang: "en" | "th";
+  color: string;
+  teacher: string;
+}) {
   switch (b.type) {
     case "text":
       return (
@@ -333,9 +660,13 @@ function Block({ b, lang, color, teacher }: { b: LessonBlock; lang: "en" | "th";
       );
     case "example":
       return (
-        <div className="rounded-3xl border-2 bg-white p-5 shadow-sm" style={{ borderColor: `${color}55` }}>
+        <div
+          className="rounded-3xl border-2 bg-white p-5 shadow-sm"
+          style={{ borderColor: `${color}55` }}
+        >
           <p className="font-extrabold" style={{ color }}>
-            {lang === "th" ? "ตัวอย่าง" : "Example"}: <Rich text={b.title} lang={lang} />
+            {lang === "th" ? "ตัวอย่าง" : "Example"}:{" "}
+            <Rich text={b.title} lang={lang} />
           </p>
           <ol className="mt-2 list-decimal space-y-1 pl-5 text-[15px] text-navy">
             {b.steps.map((s, i) => (
@@ -349,7 +680,9 @@ function Block({ b, lang, color, teacher }: { b: LessonBlock; lang: "en" | "th";
     case "terms":
       return (
         <div className="rounded-3xl bg-white p-5 shadow-sm">
-          <p className="font-extrabold text-navy">{lang === "th" ? "คำสำคัญ" : "Words to know"}</p>
+          <p className="font-extrabold text-navy">
+            {lang === "th" ? "คำสำคัญ" : "Words to know"}
+          </p>
           <dl className="mt-2 space-y-2">
             {b.terms.map((x, i) => (
               <div key={i} className="text-[15px]">
@@ -374,12 +707,19 @@ function Block({ b, lang, color, teacher }: { b: LessonBlock; lang: "en" | "th";
       );
     case "think":
       return (
-        <div className="rounded-3xl p-5 text-[15px] text-navy" style={{ background: `${color}14` }}>
+        <div
+          className="rounded-3xl p-5 text-[15px] text-navy"
+          style={{ background: `${color}14` }}
+        >
           <p className="font-extrabold" style={{ color }}>
             🤔 {lang === "th" ? "ลองคิดดู" : "Think about it"}
           </p>
           <Rich text={b.text} lang={lang} />
-          <p className="mt-1 text-xs font-bold text-muted">{lang === "th" ? `คุยกับ ${teacher} ได้นะ` : `Talk it through with ${teacher}.`}</p>
+          <p className="mt-1 text-xs font-bold text-muted">
+            {lang === "th"
+              ? `คุยกับ ${teacher} ได้นะ`
+              : `Talk it through with ${teacher}.`}
+          </p>
         </div>
       );
     case "table":
@@ -389,7 +729,10 @@ function Block({ b, lang, color, teacher }: { b: LessonBlock; lang: "en" | "th";
             <thead>
               <tr>
                 {b.table.header.map((h, i) => (
-                  <th key={i} className="border border-[#d9dde7] bg-[#f3f5fa] px-3 py-2 text-left text-navy">
+                  <th
+                    key={i}
+                    className="border border-[#d9dde7] bg-[#f3f5fa] px-3 py-2 text-left text-navy"
+                  >
                     <Rich text={h} lang={lang} />
                   </th>
                 ))}
@@ -399,7 +742,10 @@ function Block({ b, lang, color, teacher }: { b: LessonBlock; lang: "en" | "th";
               {b.table.rows.map((r, i) => (
                 <tr key={i}>
                   {r.map((c, j) => (
-                    <td key={j} className="border border-[#d9dde7] px-3 py-2 text-navy">
+                    <td
+                      key={j}
+                      className="border border-[#d9dde7] px-3 py-2 text-navy"
+                    >
                       <Rich text={c} lang={lang} />
                     </td>
                   ))}
@@ -418,7 +764,11 @@ function Block({ b, lang, color, teacher }: { b: LessonBlock; lang: "en" | "th";
       return (
         <figure className="rounded-3xl bg-white p-4 shadow-sm">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`data:image/svg+xml;utf8,${encodeURIComponent(b.svg)}`} alt={b.alt} className="mx-auto max-h-72" />
+          <img
+            src={`data:image/svg+xml;utf8,${encodeURIComponent(b.svg)}`}
+            alt={b.alt}
+            className="mx-auto max-h-72"
+          />
         </figure>
       );
   }

@@ -8,6 +8,9 @@ import { CRATES_PER_WAVE, cratesOf, rollItem, seeded } from "../src/lib/botopia/
 import { addItems, canMake, cleanBuild, fitPart, freshBuild, giveStarter, isComplete, recordTest, takeCrate, type Bag } from "../src/lib/botopia/build/state.ts";
 import { TRACKS, autoLap, raceStars } from "../src/lib/botopia/build/race.ts";
 import { stormResult, windAt, STORM_SECONDS, type HouseStats } from "../src/lib/botopia/build/storm.ts";
+import { COURSES, autoFlight, flightStars, ringsPassed } from "../src/lib/botopia/build/flight.ts";
+import { autoMission } from "../src/lib/botopia/build/launch.ts";
+import { MISSIONS, cleanScout, countScout, kindsOf, parseScout, runScout, walk } from "../src/lib/botopia/build/scout.ts";
 
 const SHAPES = ["box", "cyl", "cone", "ball"];
 const SIZES: Record<string, number> = { box: 3, cyl: 2, cone: 2, ball: 1 };
@@ -207,6 +210,49 @@ export function checkBuildLab(): { problems: string[]; info: string } {
     if (stormResult(statsOf(house, cheapestPicks(house)) as unknown as HouseStats).stars === 3) out.push("storm: the simplest house already gets 3 stars");
     if (windAt(STORM_SECONDS * 0.6) < 8) out.push("storm: the wind never gets strong");
     notes.push(`storm ${w.stars}-${s.stars}★`);
+    const plane = BLUEPRINTS.find((b) => b.id === "plane")!;
+    for (const c of COURSES) {
+      const pw = autoFlight(c, weakestStats(plane) as never);
+      const ps = autoFlight(c, strongestStats(plane) as never);
+      if (!pw.done) out.push(`flight ${c.id}: the weakest plane doesn't reach the end`);
+      if (ringsPassed(pw) < Math.ceil(c.rings.length / 2)) out.push(`flight ${c.id}: the weakest plane with the helper gets only ${ringsPassed(pw)} rings`);
+      if (flightStars(c, ps) !== 3) out.push(`flight ${c.id}: the strongest plane can't get 3 stars`);
+      if (flightStars(c, pw) === 3) out.push(`flight ${c.id}: the weakest plane already gets 3 stars (stats must matter)`);
+      notes.push(`flight ${ringsPassed(pw)}-${ringsPassed(ps)}/${c.rings.length} rings`);
+    }
+    const ship = BLUEPRINTS.find((b) => b.id === "spaceship")!;
+    const mw = autoMission(weakestStats(ship) as never);
+    const ms = autoMission(strongestStats(ship) as never);
+    if (!mw.orbit) out.push("launch: the weakest spaceship doesn't reach orbit at full thrust");
+    if (!mw.land.landed || mw.stars < 1) out.push("launch: the weakest spaceship doesn't land with the helper");
+    if (ms.stars !== 3) out.push("launch: the strongest spaceship can't get 3 stars");
+    if (mw.stars === 3) out.push("launch: the weakest spaceship already gets 3 stars (stats must matter)");
+    notes.push(`moon ${mw.stars}-${ms.stars}★`);
+  }
+
+  // Scout Bot missions: the solution wins within par using only the palette, every crate can be
+  // reached, the rewards are known items, and the simpler programs the mission teaches past fail.
+  {
+    const ids = new Set<string>();
+    for (const m of MISSIONS) {
+      const tag = `scout ${m.id}`;
+      if (ids.has(m.id)) out.push(`${tag}: duplicate id`);
+      ids.add(m.id);
+      const wd = parseScout(m.map);
+      if (!wd.crates.length) out.push(`${tag}: no crates`);
+      for (const c of wd.crates) if (!walk(wd, wd.home, c)) out.push(`${tag}: crate at ${c} can't be reached`);
+      if (m.listOrder && [...m.listOrder].sort((a, b) => a - b).join() !== wd.crates.map((_, i) => i).join()) out.push(`${tag}: listOrder must list every crate once`);
+      for (const k of kindsOf(m.solution)) if (!m.palette.includes(k)) out.push(`${tag}: the solution uses "${k}", which isn't in the palette`);
+      const r = runScout(m, m.solution);
+      if (!r.win) out.push(`${tag}: the solution doesn't win (${r.reason})`);
+      if (countScout(m.solution) > m.par) out.push(`${tag}: the solution uses ${countScout(m.solution)} blocks, par is ${m.par}`);
+      if (JSON.stringify(cleanScout(m.solution)) !== JSON.stringify(m.solution)) out.push(`${tag}: cleanScout changes the solution`);
+      for (const p of m.mustFail) if (runScout(m, p).win) out.push(`${tag}: a program that should fail wins: ${JSON.stringify(p)}`);
+      for (const id of Object.keys(m.reward)) if (!ITEMS.some((i) => i.id === id)) out.push(`${tag}: unknown reward item "${id}"`);
+    }
+    const loop = runScout(MISSIONS[0], [{ k: "while", body: [{ k: "act", a: "nearest" }] }]);
+    if (loop.win || !loop.reason) out.push("scout: a loop that never ends must be stopped");
+    notes.push(`${MISSIONS.length} scout missions`);
   }
 
   return { problems: out, info: `${ITEMS.length} items, ${BLUEPRINTS.length} blueprints (waves for simplest/all parts: ${notes.slice(0, BLUEPRINTS.length).join(" ")}), ${notes.slice(BLUEPRINTS.length).join(", ")}, 6 broken copies caught` };

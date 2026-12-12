@@ -5,7 +5,9 @@
 import { type BotopiaSave, type Reward, addBits, addXp, giveBadge } from "../save";
 import { blueprintOf, type BlueprintId } from "./blueprints.ts";
 import { STAR_BADGE } from "./badges.ts";
-import { builtCount, cleanBuild, recordTest, type BuildState, type TestOutcome } from "./state.ts";
+import { MISSIONS, type ScoutMission } from "./scout.ts";
+import { itemDef } from "./items.ts";
+import { addItems, builtCount, cleanBuild, recordTest, type BuildState, type TestOutcome } from "./state.ts";
 
 export const FIRST_FINISH = { xp: 40, bits: 30 };
 export const STAR_BITS = 10;
@@ -53,5 +55,34 @@ export function finishBuildTest(s: BotopiaSave, id: BlueprintId, o: TestOutcome)
   }
   if ((st.builds[id]?.stars ?? 0) >= 3 && STAR_BADGE[id]) giveBadge(s, STAR_BADGE[id], out);
   buildChecks(s, out);
+  return out;
+}
+
+export const SCOUT_FIRST = { xp: 20, bits: 15 };
+
+/** A Scout Bot mission won: first win pays XP and Bits, the crates' items come home once a day,
+ *  fewer blocks than before pays a little, and finishing every mission gives the Scout Coder badge. */
+export function finishScout(s: BotopiaSave, m: ScoutMission, blocks: number, day: string): Reward[] {
+  const out: Reward[] = [];
+  const st = buildOf(s);
+  const rec = st.scout[m.id] ?? { done: false, best: null };
+  if (!rec.done) {
+    out.push({ kind: "star", text: `Mission "${m.title}" done!` });
+    addXp(s, SCOUT_FIRST.xp, out);
+    addBits(s, SCOUT_FIRST.bits, out);
+  } else if (rec.best != null && blocks < rec.best) {
+    out.push({ kind: "star", text: "Fewer blocks than before!" });
+    addBits(s, BEST_BITS, out);
+  }
+  if (rec.day !== day) {
+    const n = addItems(st, m.reward);
+    const names = Object.keys(m.reward).map((id) => itemDef(id)?.icon ?? "").join(" ");
+    if (n) out.push({ kind: "star", text: `The Scout Bot brought home ${n} items ${names}` });
+    rec.day = day;
+  }
+  rec.done = true;
+  rec.best = rec.best == null ? blocks : Math.min(rec.best, blocks);
+  st.scout[m.id] = rec;
+  if (MISSIONS.every((x) => st.scout[x.id]?.done)) giveBadge(s, "scout-coder", out);
   return out;
 }

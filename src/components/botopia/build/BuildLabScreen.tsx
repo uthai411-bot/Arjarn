@@ -12,17 +12,22 @@ import { BLUEPRINTS, blueprintOf, type Blueprint, type BlueprintId, type TestKin
 import { ITEMS, ZONE_TEXT, whereFound } from "@/lib/botopia/build/items";
 import { minutesToNextWave } from "@/lib/botopia/build/crates";
 import { bagTotal, cleanBuild, filled, giveStarter, recOf } from "@/lib/botopia/build/state";
-import { buildOf, finishBuildTest } from "@/lib/botopia/build/rewards";
+import { buildOf, finishBuildTest, finishScout } from "@/lib/botopia/build/rewards";
 import { sfx } from "@/lib/botopia/sound";
 import Garage from "./Garage";
 import RaceTest from "./RaceTest";
 import StormTest from "./StormTest";
+import FlightTest from "./FlightTest";
+import LaunchTest from "./LaunchTest";
+import ScoutBot, { ScoutList } from "./ScoutBot";
+import { missionOf } from "@/lib/botopia/build/scout";
+import { todayKey } from "@/lib/botopia/save";
 import { ItemChip, Say } from "./parts";
 
-type View = { v: "home" } | { v: "bag" } | { v: "garage"; bp: BlueprintId } | { v: "test"; bp: BlueprintId };
+type View = { v: "home" } | { v: "bag" } | { v: "scout"; m?: string } | { v: "garage"; bp: BlueprintId } | { v: "test"; bp: BlueprintId };
 
 /** Tests that exist so far (a blueprint whose test is missing shows "coming soon"). */
-const READY_TESTS: TestKind[] = ["race", "storm"];
+const READY_TESTS: TestKind[] = ["race", "storm", "flight", "launch"];
 
 export default function BuildLabScreen() {
   const { save, update } = useBotopiaSave();
@@ -66,6 +71,8 @@ export default function BuildLabScreen() {
       <>
         {bp.test === "race" && <RaceTest bp={bp} rec={rec} onDone={done} onBack={back} />}
         {bp.test === "storm" && <StormTest bp={bp} rec={rec} onDone={done} onBack={back} />}
+        {bp.test === "flight" && <FlightTest bp={bp} rec={rec} onDone={done} onBack={back} />}
+        {bp.test === "launch" && <LaunchTest bp={bp} rec={rec} onDone={done} onBack={back} />}
         <div className="pointer-events-none fixed inset-x-0 top-16 z-50">
           <RewardToasts rewards={rewards} />
         </div>
@@ -90,6 +97,9 @@ export default function BuildLabScreen() {
           <h1 className="text-3xl font-extrabold text-[#1d2a36]">🔧 Build Lab</h1>
           <button type="button" onClick={() => open({ v: "bag" })} className="ml-auto min-h-11 rounded-2xl bg-[#ff8a1f] px-4 text-sm font-extrabold text-white shadow-[0_3px_0_#c96a10]">
             🎒 My bag · {bagTotal(st.bag)}
+          </button>
+          <button type="button" onClick={() => open({ v: "scout" })} className="min-h-11 rounded-2xl bg-[#12a689] px-4 text-sm font-extrabold text-white shadow-[0_3px_0_#0b7a64]">
+            🤖 Scout Bot
           </button>
         </div>
 
@@ -138,6 +148,21 @@ export default function BuildLabScreen() {
         )}
 
         {view.v === "bag" && <BagView st={st} />}
+
+        {view.v === "scout" && !view.m && <ScoutList st={st} onPick={(m) => open({ v: "scout", m: m.id })} />}
+        {view.v === "scout" && view.m && missionOf(view.m) && (
+          <ScoutBot
+            key={view.m}
+            m={missionOf(view.m)!}
+            st={st}
+            onBack={() => open({ v: "scout" })}
+            onWin={(blocks) => {
+              const m = missionOf(view.m!)!;
+              const r = update((s) => finishScout(s, m, blocks, todayKey()));
+              if (r?.length) setRewards((x) => [...x, ...r]);
+            }}
+          />
+        )}
 
         {view.v === "garage" && (
           <Garage

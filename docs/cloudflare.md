@@ -2,7 +2,7 @@
 
 Address: **https://botopia.samud.ai** (the worker keeps its old name `ajarn`; custom domain in
 `wrangler.jsonc`; the zone samud.ai is in the same Cloudflare account). The old address
-`ajarn.<account>.workers.dev` still serves the same site (see "Moving to botopia.samud.ai").
+`ajarn.<account>.workers.dev` is switched off (`"workers_dev": false`).
 
 The site is a static Next.js export: every page is a ready-made file in `out/`, which Cloudflare
 serves without running any code. That keeps it inside the free Workers plan, whose 10 ms CPU limit
@@ -39,7 +39,7 @@ needs a signed-in family member.
    This needs the worker to exist; if Wrangler says so, deploy first and run it again.
 3. Optional but recommended: `npx wrangler secret put ADMIN_RESET_TOKEN` (a long random value) for the
    owner admin reset in [accounts.md](accounts.md).
-4. `npm run cf:deploy`. The site is at https://botopia.samud.ai (and the old `https://ajarn.<account>.workers.dev`).
+4. `npm run cf:deploy`. The site is at https://botopia.samud.ai .
 5. Optional (sign-in already protects the AI teacher and rooms): lock it to the family: Cloudflare dashboard → Workers & Pages → ajarn → Settings → Domains &
    Routes → `workers.dev` → **Enable Cloudflare Access**, then add the family's email addresses to
    the Access policy (Zero Trust → Access → Applications). Do the same for Preview URLs, and add an Access application for `botopia.samud.ai`
@@ -53,11 +53,9 @@ Objects (the AI budget counter carries on); migration v3 only adds the Accounts 
 
 No saves move: old saves lived in each browser, and everyone starts from zero with cloud accounts.
 
-The old address `ajarn.<account>.workers.dev` keeps working and shows the same site, but a browser
-treats the two addresses as different sites, so sign-in and the offline copy are separate per
-address. Use botopia.samud.ai everywhere. To close the old address later, set `"workers_dev": false`
-in wrangler.jsonc and deploy (no redirect: redirecting it would need the worker to run on every
-request, which uses the free plan's daily worker requests).
+The old address `ajarn.<account>.workers.dev` was switched off on the owner's request
+(`"workers_dev": false` in wrangler.jsonc); it no longer serves anything. No redirect: that would
+need the worker to run on every request, which uses the free plan's daily worker requests.
 
 ### Steps (once)
 

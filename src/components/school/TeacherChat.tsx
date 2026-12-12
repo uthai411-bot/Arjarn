@@ -43,7 +43,7 @@ export default function TeacherChat({
         <span className="text-2xl" aria-hidden>
           {t.emoji}
         </span>
-        {label ?? (profile.language !== "en" ? `ถาม${teacherName(t, "th")}` : `Ask ${teacherName(t, "en")}`)}
+        {label ?? (profile.language !== "en" ? `ถาม ${teacherName(t, "th")}` : `Ask ${teacherName(t, "en")}`)}
       </button>
       {open && <Sheet profile={profile} context={context} starters={starters} onClose={() => setOpen(false)} />}
     </>
@@ -120,7 +120,7 @@ function Sheet({
       if (sid && reply) appendTranscriptMessage(profile.id, sid, { role: "assistant", content: reply, timestamp: new Date().toISOString() });
     } catch {
       const msg = th
-        ? `${tn}ยังตอบไม่ได้ตอนนี้ ลองใหม่อีกครั้งนะ หรือถามคุณพ่อคุณแม่ก่อนก็ได้`
+        ? `${tn} ยังตอบไม่ได้ตอนนี้ ลองใหม่อีกครั้งนะ หรือถามคุณพ่อคุณแม่ก่อนก็ได้`
         : `${tn} can't answer right now. Try again in a moment, or ask a grown-up.`;
       setMessages((m) => [...m.slice(0, -1), { role: "assistant", content: reply || msg }]);
     } finally {
@@ -154,7 +154,7 @@ function Sheet({
         <div ref={scroll} className="flex-1 space-y-3 overflow-y-auto px-5 py-4">
           <Bubble role="assistant" color={t.color}>
             {th
-              ? `สวัสดีจ้ะ ${tn}เอง ${t.emoji} ติดตรงไหน ถามได้เลยนะ ครูจะช่วยคิดไปทีละขั้น`
+              ? `สวัสดีจ้ะ ${tn} เอง ${t.emoji} ติดตรงไหน ถามได้เลยนะ ครูจะช่วยคิดไปทีละขั้น`
               : `Hi! I'm ${tn} ${t.emoji}. Ask me anything about ${context.topic || "this course"}. I'll help you think it through, one step at a time.`}
           </Bubble>
           {messages.map((m, i) => (

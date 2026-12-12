@@ -41,7 +41,7 @@ export default function CourseView({ courseId }: { courseId: string }) {
       back={SCHOOL_HREF}
       backLabel={tx(ui, "กลับไปโรงเรียนของฉัน", "Back to My School")}
       color={t.color}
-      kicker={th ? `${t.emoji} ${teacherName(t, ui)} · ชั้น ${thaiGrade(course.grade)}` : `${t.emoji} ${t.name} · Grade ${course.grade} · ${thaiGrade(course.grade)}`}
+      kicker={th ? `${t.emoji} ${teacherName(t, ui)} · ชั้น ${thaiGrade(course.grade)}` : `${t.emoji} ${teacherName(t, ui)} · Grade ${course.grade}`}
       title={courseTitle(course, ui)}
     >
       {!courseOpen(rec, profile.age, courseId) ? (

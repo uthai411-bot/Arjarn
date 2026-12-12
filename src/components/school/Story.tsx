@@ -170,7 +170,7 @@ export function RetellButtons({ profile, themes, courseId, topicId, topicTitle, 
 
   return (
     <div className="mt-3">
-      <p className="text-sm font-bold text-muted">{th ? `ให้${teacherName(t, "th")}เล่าใหม่ในธีมที่ชอบ:` : `Ask ${teacherName(t, "en")} to tell it with your favourite things:`}</p>
+      <p className="text-sm font-bold text-muted">{th ? `ให้ ${teacherName(t, "th")} เล่าใหม่ในธีมที่ชอบ:` : `Ask ${teacherName(t, "en")} to tell it with your favourite things:`}</p>
       <div className="mt-2 flex flex-wrap gap-2">
         {picks.map((p) => (
           <button

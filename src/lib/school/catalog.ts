@@ -94,7 +94,7 @@ function core(grade: number): Course[] {
     title: family === "thai" ? thaiTitle(grade) : `${FAMILY_NAME[family]} · Grade ${grade}`,
     titleEn: family === "thai" ? `Thai Language · Grade ${grade}` : undefined,
     label: family === "thai" || family === "social" ? coreLabelTh(grade) : label,
-    labelEn: family === "thai" || family === "social" ? `Thai core curriculum ${thaiGrade(grade)}` : undefined,
+    labelEn: family === "thai" || family === "social" ? `Thai core curriculum · Grade ${grade}` : undefined,
     lang: family === "thai" ? "th" : "en",
   }));
 }
@@ -113,7 +113,7 @@ function courseTh(grade: number, slug: string, family: Family, titleTh: string, 
 function sharedUpper(grade: number): Course[] {
   return [
     { id: `g${grade}-thai`, grade, family: "thai", track: "core", title: thaiTitle(grade), titleEn: `Thai Language · Grade ${grade}`, label: "หลักสูตรแกนกลางฯ", labelEn: "Thai core curriculum", lang: "th" },
-    { id: `g${grade}-social`, grade, family: "social", track: "core", title: `Social Studies · Grade ${grade}`, label: `Thai core curriculum ${thaiGrade(grade)}`, lang: "en" },
+    { id: `g${grade}-social`, grade, family: "social", track: "core", title: `Social Studies · Grade ${grade}`, label: `Thai core curriculum · Grade ${grade}`, lang: "en" },
   ];
 }
 

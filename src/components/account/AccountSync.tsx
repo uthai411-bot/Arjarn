@@ -8,6 +8,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { getMode } from "@/lib/mode";
+import { useLang } from "./ui";
 import { api, applyMe, clearLocalAccount, localAccount, type Me } from "@/lib/account/client";
 import { flush, isQuietKey, lastChangedKeys, subscribeSync, syncNow, syncStatus, watchStorage, whenSignedOut, type SyncStatus } from "@/lib/account/sync";
 
@@ -16,7 +17,9 @@ const OPEN = (p: string) => p === "/" || p === "/parent" || p.startsWith("/paren
 export default function AccountSync() {
   const path = usePathname() ?? "/";
   const [on, setOn] = useState(false);
-  const [lang, setLang] = useState<"th" | "en">("th");
+  // a child's device follows the child's profile language; a parent's follows the parent's choice
+  const [childLang, setLang] = useState<"th" | "en" | null>(null);
+  const [parentLang] = useLang();
   const status = useSyncExternalStore(subscribeSync, syncStatus, () => "off" as SyncStatus);
 
   // route guard
@@ -43,7 +46,7 @@ export default function AccountSync() {
           const { ok: _ok, ...me } = r;
           void _ok;
           applyMe(me as Me);
-          setLang(me.role === "child" ? readLang(me.user.id) : "th");
+          setLang(me.role === "child" ? readLang(me.user.id) : null);
         } else if (r.status === 401) {
           // the session ended (signed out elsewhere, expired, password reset): back to the sign-in page
           clearLocalAccount();
@@ -83,7 +86,7 @@ export default function AccountSync() {
   }, []);
 
   if (!on || status === "off" || path === "/") return null;
-  const th = lang === "th";
+  const th = (childLang ?? parentLang) === "th";
   const text: Record<Exclude<SyncStatus, "off">, string> = {
     saved: th ? "บันทึกแล้ว ☁️" : "Saved ☁️",
     saving: th ? "กำลังบันทึก… ☁️" : "Saving… ☁️",

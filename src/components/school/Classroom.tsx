@@ -262,7 +262,7 @@ export default function Classroom({
       put(
         reply ||
           (th
-            ? `${tn}ยังตอบไม่ได้ตอนนี้ ลองใหม่อีกครั้งนะ`
+            ? `${tn} ยังตอบไม่ได้ตอนนี้ ลองใหม่อีกครั้งนะ`
             : `${t.name} can't answer right now. Try again in a moment.`),
       );
     } finally {
@@ -480,7 +480,7 @@ export default function Classroom({
             maxLength={300}
             placeholder={
               th
-                ? `พิมพ์คำถามถึง${tn}...`
+                ? `พิมพ์คำถามถึง ${tn}...`
                 : `Type your question for ${t.name}...`
             }
             className="min-h-12 min-w-0 flex-1 rounded-xl bg-soft px-3 text-[16px] text-navy outline-none"
@@ -564,7 +564,7 @@ export default function Classroom({
           aria-expanded={asking}
           className="ml-auto min-h-12 rounded-2xl bg-white px-4 text-[15px] font-extrabold text-navy shadow-sm ring-2 ring-[#e2e5ee]"
         >
-          ✋ {th ? `ถาม${tn}` : `Ask ${tn}`}
+          ✋ {th ? `ถาม ${tn}` : `Ask ${tn}`}
         </button>
       </div>
     </section>

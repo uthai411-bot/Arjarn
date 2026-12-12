@@ -8,19 +8,23 @@ import type { Language } from "@/types";
 import { tx } from "@/lib/i18n";
 
 export const LANG_KEY = "ajarn.account.lang";
+const LANG_EVENT = "ajarn:account-lang";
 
 export function useLang(): [Language, (l: Language) => void] {
   const [lang, setLang] = useState<Language>("th");
   useEffect(() => {
-    // the choice lives in this browser only
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (window.localStorage.getItem(LANG_KEY) === "en") setLang("en");
+    // the choice lives in this browser only; every useLang on the page follows a switch
+    const read = () => setLang(window.localStorage.getItem(LANG_KEY) === "en" ? "en" : "th");
+    read();
+    window.addEventListener(LANG_EVENT, read);
+    return () => window.removeEventListener(LANG_EVENT, read);
   }, []);
   return [
     lang,
     (l: Language) => {
       window.localStorage.setItem(LANG_KEY, l);
       setLang(l);
+      window.dispatchEvent(new Event(LANG_EVENT));
     },
   ];
 }

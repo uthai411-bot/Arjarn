@@ -131,6 +131,7 @@ function DemoParentPage() {
               type="button"
               role="switch"
               aria-checked={mode === "demo"}
+              aria-label={t("demoMode", language)}
               onClick={() => handleToggleDemo(mode !== "demo")}
               className={`relative h-8 w-14 shrink-0 rounded-full transition ${
                 mode === "demo" ? "bg-purple" : "bg-white"

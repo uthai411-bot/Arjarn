@@ -13,10 +13,11 @@
 //     bigger order than 10 can catch.
 //   - Debug: the commit history (v1, v2, v3) and v2's version of price() are shown as comments at the
 //     top of the starter, like a git log, so the child can compare and revert one line.
-//   - Boss: a larger py2 level whose program is laid out as four files, marked with "# ===== name.py"
-//     banners: orders.py (read-only, given), stall.py (the child's part), tests.py (8 tests that print
-//     how many pass) and main.py (the day's report). The printed report must show 8 of 8 tests.
+//   - Boss: a project level (src/lib/botopia/project.ts) with four files: orders.py (locked, given),
+//     stall.py (the child's part), tests.py (8 locked test functions, green or red one by one) and
+//     main.py (locked: the day's report, then Nano delivers the prize).
 import type { LevelDef } from "../levels.ts";
+import { joinFiles } from "../project.ts";
 import { trails } from "./trail.ts";
 
 // ---------------------------------------------------------------- shared rules, in TypeScript, to work out the printed answers
@@ -88,10 +89,10 @@ function market(moves: string, lane: string[], prices: Record<string, number>, o
   let top = lane[0];
   for (const s of lane) if (coins[s] > coins[top]) top = s;
   if (moves !== `${moves[0]}${lane.indexOf(top) + 1}`) throw new Error(`market map: the top stall ${top} needs moves ${moves[0]}${lane.indexOf(top) + 1}`);
-  return { moves, vars: { lane, prices, orders }, out: ["tests passed: 8 of 8", ...lane.map((s) => `${s} ${coins[s]}`), `rejected: ${rejected}`, `prize: ${top}`] };
+  return { moves, vars: { lane, prices, orders }, out: [...lane.map((s) => `${s} ${coins[s]}`), `rejected: ${rejected}`, `prize: ${top}`] };
 }
 
-const ORDERS_PY = `# ===== orders.py  (read-only: the order desk team owns this file) =====
+const ORDERS_PY = `# The order desk team owns this file.
 def read_order(text):
     parts = text.split()
     if len(parts) != 3 or parts[1] not in prices:
@@ -104,8 +105,7 @@ def read_order(text):
         return None
     return parts[0], parts[1], n
 `;
-const STALL_PY = (sell: string, top: string) => `# ===== stall.py  (YOURS: the market team's file) =====
-class Stall:
+const STALL_PY = (sell: string, top: string) => `class Stall:
     def __init__(self, name):
         self.name = name
         self.coins = 0
@@ -118,22 +118,40 @@ ${top}
 `;
 const SELL = "        cost = prices[item] * n\n        if n >= 10:\n            cost = cost * 9 // 10\n        self.coins += cost\n        return cost";
 const TOP = "    best = stalls[0]\n    for s in stalls:\n        if s.coins > best.coins:\n            best = s\n    return best";
-const TESTS_PY = `# ===== tests.py  (8 tests: all must pass before market day) =====
-a = Stall("Test")
-b = Stall("Other")
-tests = [
-    a.coins == 0,                    # 1 a new stall has 0 coins
-    a.sell("eggs", 1) == 4,          # 2 normal: 1 egg is 4 coins
-    a.sell("eggs", 9) == 36,         # 3 boundary: 9 eggs, no discount
-    a.sell("eggs", 10) == 36,        # 4 boundary: 10 eggs, 10% off
-    a.coins == 76,                   # 5 sales add up in coins
-    b.sell("milk", 20) == 108,       # 6 a big order of milk
-    top_stall([a, b]) is b,          # 7 the stall with more coins wins
-    read_order("Test eggs 0") is None,  # 8 zero eggs is not an order
-]
-print("tests passed:", tests.count(True), "of", len(tests))
+const TESTS_PY = `# 8 tests: all must be green before market day.
+def test_new_stall_has_no_coins():
+    assert Stall("Test").coins == 0
+
+def test_one_egg():
+    assert Stall("Test").sell("eggs", 1) == 4
+
+def test_nine_eggs_no_discount():
+    assert Stall("Test").sell("eggs", 9) == 36
+
+def test_ten_eggs_ten_percent_off():
+    assert Stall("Test").sell("eggs", 10) == 36
+
+def test_sales_add_up_in_coins():
+    a = Stall("Test")
+    a.sell("eggs", 1)
+    a.sell("eggs", 9)
+    a.sell("eggs", 10)
+    assert a.coins == 76
+
+def test_a_big_order_of_milk():
+    assert Stall("Other").sell("milk", 20) == 108
+
+def test_the_stall_with_more_coins_wins():
+    a = Stall("Test")
+    b = Stall("Other")
+    a.sell("eggs", 1)
+    b.sell("milk", 20)
+    assert top_stall([a, b]) is b
+
+def test_zero_eggs_is_not_an_order():
+    assert read_order("Test eggs 0") is None
 `;
-const MAIN_PY = `# ===== main.py  (the day's report) =====
+const MAIN_PY = `# The day's report, then Nano delivers the prize.
 stalls = [Stall(name) for name in lane]
 by_name = {s.name: s for s in stalls}
 rejected = 0
@@ -150,7 +168,7 @@ winner = top_stall(stalls)
 print("prize:", winner.name)
 for i in range(lane.index(winner.name) + 1):
     forward()`;
-const PROJECT = (sell: string, top: string) => `${ORDERS_PY}\n${STALL_PY(sell, top)}\n${TESTS_PY}\n${MAIN_PY}`;
+const PROJECT = (sell: string, top: string) => joinFiles({ "stall.py": STALL_PY(sell, top) });
 
 export const ISLAND_104: LevelDef[] = [
   {
@@ -364,7 +382,7 @@ export const ISLAND_104: LevelDef[] = [
     py2: true,
     py2Tags: ["class", "module", "dict"],
     mission:
-      "Nano's Town opens its first market, and this code base will keep growing on later islands! orders.py is read-only (another team owns it), tests.py holds 8 tests, and main.py prints the day's report. Build stall.py: sell(item, n) adds the price (10% off for 10 or more) to the stall's coins, and top_stall( ) finds the richest stall. All 8 tests must pass; then Nano delivers the prize.",
+      "Nano's Town opens its first market, and this code base will keep growing on later islands! orders.py is locked (another team owns it), tests.py holds 8 tests, and main.py prints the day's report. Build stall.py: sell(item, n) adds the price (10% off for 10 or more) to the stall's coins, and top_stall( ) finds the richest stall. Press Run tests until all 8 are green; then Run, and Nano delivers the prize.",
     learn: "Real projects are split into files with owners. You change only your module, the tests tell you when it fits the rest, and main.py puts every part together.",
     ...trails(
       market("E2", ["Hilltop", "Riverside", "Sunny"], { eggs: 4, milk: 6, jam: 9 }, [
@@ -398,11 +416,23 @@ export const ISLAND_104: LevelDef[] = [
       ]),
     ),
     palette: ["F", "rep", "if", "ifelse", "fn"],
-    par: 56,
-    starter: PROJECT(
-      "        # the price of n items: prices[item] each, and 10% off (* 9 // 10) for 10 or more\n        # add it to this stall's coins, then return it\n        return 0",
-      "    # return the stall with the most coins (the first one wins a tie)\n    return stalls[0]",
-    ),
+    par: 16,
+    project: {
+      entry: "main.py",
+      files: [
+        { name: "orders.py", code: ORDERS_PY },
+        {
+          name: "stall.py",
+          editable: true,
+          code: STALL_PY(
+            "        # the price of n items: prices[item] each, and 10% off (* 9 // 10) for 10 or more\n        # add it to this stall's coins, then return it\n        return 0",
+            "    # return the stall with the most coins (the first one wins a tie)\n    return stalls[0]",
+          ),
+        },
+        { name: "tests.py", code: TESTS_PY },
+        { name: "main.py", code: MAIN_PY },
+      ],
+    },
     solution: PROJECT(SELL, TOP),
     mustFail: [
       // the boundary bug from the Debug level: 10 eggs get no discount
@@ -413,7 +443,7 @@ export const ISLAND_104: LevelDef[] = [
       PROJECT("        cost = prices[item] * n\n        self.coins += cost\n        return cost", TOP),
     ],
     hints: [
-      "Run it first: the tests line shows how many of the 8 pass. Read the comment on each failing test to see what it wants.",
+      "Press Run tests first and read the name of each red test: it says what it wants. Open tests.py to see the exact check.",
       "sell works out the cost like price( ) in the Debug level, but each item costs prices[item]. Do not forget to add it to self.coins. top_stall: start with the first stall and keep any stall that has more coins.",
       "sell needs  self.coins += cost  before  return cost.  top_stall loops  for s in stalls: if s.coins > best.coins: best = s  and returns best.",
     ],

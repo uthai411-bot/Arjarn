@@ -326,3 +326,29 @@ All in D:/AI/Code/ajarn-wt/extras:
 - src/components/botopia/LevelScreen.tsx
 - scripts/botopia-extras-checks.ts
 - scripts/verify-botopia.mjs
+
+## Project levels (a py2 code level with `project`)
+
+A small codebase instead of one program (src/lib/botopia/project.ts, ProjectSpec in levels.ts). Use it for
+Nano's Town and other "work inside code written by others" levels (G10 and up).
+
+- `project.files`: in load order, each `{ name: "stall.py", code, editable? }`. Later files see every name of
+  earlier files (as if they did `from earlier import *`). Locked files are shown with a lock and can't be
+  changed. A file whose name starts with `test` is a test file: each top-level `def test_name():` is one test.
+- `project.entry`: the locked file that drives Nano. It runs after the modules on every map and must finish
+  on the flag and print the map's `out`, exactly like a py2 program. Tests and modules must not move Nano.
+- Each test runs on its own with every module and test file loaded (not the entry), on the main map, so the
+  map's `vars` are there. It is green when it finishes without an error. Tests may set globals (a `setup()`
+  helper with `global`) and may check that an old name is gone with `try / except NameError`.
+- The maps only run when every test is green. Messages name the file and line ("stall.py line 3: ...").
+- `project.own = { file, min, catch? }`: the child writes at least `min` new tests in the editable test file;
+  with `catch` (file name -> buggy code), at least one new test must fail on that buggy code (a regression
+  test for a bug report; write the report in the test file's starting comment).
+- `solution` and every `mustFail` hold the editable files joined with `joinFiles({ "stall.py": ..., })`; a
+  file left out keeps its starting code. No `starter` (the files' code is the start). `par` = lines of the
+  editable non-test files.
+- The verifier checks: the solution wins, the starting files, empty modules and every mustFail lose,
+  deleting the starting tests of an editable test file loses, par, file names, the entry is locked, and
+  the usual map checks. Examples: island 104 and 114 bosses, island 137 levels 2-5,
+  scripts/fixtures/project-levels.ts.
+- Editable files autosave on the device as a draft (`ajarn.botopia.draft.<profile>.L<n>`, demo-suffixed).

@@ -2,7 +2,7 @@
 // Pure code (no browser APIs), so scripts/verify-botopia.mjs can import it with Node; imports use ".ts".
 //
 // How a project runs (see ProjectSpec in levels.ts):
-//   1. every file must read as Python on its own (errors name the file and its line);
+//   1. the files must read as Python (errors name the file and its line);
 //   2. every def test_...() in the test files runs on its own, with all modules and test files loaded
 //      (the entry file is not loaded), on the main map: it passes when it finishes without an error;
 //   3. the child's own tests (spec.own) must exist, and with `catch` one must fail on the buggy code;
@@ -177,17 +177,26 @@ export function checkProject(lv: ProjectLevel, text: string | null, opts: { maps
   const spec = lv.project;
   const files = projectFiles(spec, text);
   const base: ProjectReport = { tests: [], missing: [], ownProblem: null, maps: null, run: null, prog: null, lines: 0, why: null, win: false };
-  // 1. every file reads as Python on its own
-  let lines = 0;
-  for (const f of files) {
-    try {
-      const p = parsePy2(f.code, py2Options(lv));
-      if (f.editable && !isTestFile(f.name)) lines += p.lines;
-    } catch (e) {
-      const m = /^Line (\d+): ([\s\S]*)$/.exec((e as Error).message);
-      return { ...base, error: { file: f.name, line: m ? Number(m[1]) : 1, message: `${f.name} line ${m ? m[1] : "?"}: ${m ? m[2] : (e as Error).message}` } };
-    }
+  // 1. the files read as Python (all together, so a test may use a teammate's class); errors name the file
+  const all = bundle(files);
+  try {
+    parsePy2(all.src, py2Options(lv));
+  } catch (e) {
+    const m = /^Line (\d+): ([\s\S]*)$/.exec((e as Error).message);
+    const w = m ? whereIs(all.parts, Number(m[1])) : null;
+    const file = w?.file ?? files[0].name;
+    const line = w?.line ?? 1;
+    return { ...base, error: { file, line, message: `${file} line ${line}: ${m ? m[2] : (e as Error).message}` } };
   }
+  // the par measure: lines of code in the editable modules (counted the same way as py2 levels)
+  let lines = 0;
+  for (const f of files)
+    if (f.editable && !isTestFile(f.name))
+      try {
+        lines += parsePy2(f.code, { uni: true }).lines;
+      } catch {
+        lines += f.code.split("\n").filter((l) => l.trim() && !l.trim().startsWith("#")).length;
+      }
   base.lines = lines;
   // 2. the tests
   const modules = files.filter((f) => f.name !== spec.entry && !isTestFile(f.name));

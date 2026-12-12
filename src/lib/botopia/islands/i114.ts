@@ -16,11 +16,12 @@
 //   - Debug: a predict level (py2 view, tap_lines). Teammate v1 is shown as comments at the top of the
 //     program, v2 is the code that runs; v2 also changes two harmless things (a new variable and a new
 //     function), so the child must judge which changed lines are the real bugs.
-//   - Boss: a larger py2 level laid out as five files with "# ===== name.py" banners, like Harvest
-//     Hackathon's market (island 104): orders.py and stall.py (read-only, the G10 market code, now with
-//     a sales list), dashboard.py (the child's part), tests.py (12 tests: 4 from the market, 8 new) and
-//     main.py (the dashboard). It uses the same three market days as island 104.
+//   - Boss: a project level (src/lib/botopia/project.ts) like Harvest Hackathon's market (island 104):
+//     orders.py and stall.py (locked, the G10 market code, now with a sales list), dashboard.py (the
+//     child's part), two locked test files (test_market.py: 4 tests from G10; test_dashboard.py: 8 new)
+//     and main.py (locked: the dashboard). It uses the same three market days as island 104.
 import type { LevelDef } from "../levels.ts";
+import { joinFiles } from "../project.ts";
 import { trails } from "./trail.ts";
 
 // ---------------------------------------------------------------- shared helpers (TypeScript mirrors that work out the printed answers)
@@ -205,7 +206,6 @@ function dashboard(dir: string, lane: string[], prices: Record<string, number>, 
     moves: `${dir}${lane.indexOf(best) + 1}`,
     vars: { lane, prices, orders },
     out: [
-      "tests passed: 12 of 12",
       "stall sales total mean median chart",
       ...lane.map((s) => {
         const [n, t, mean, med] = stat(sales[s]);
@@ -216,7 +216,7 @@ function dashboard(dir: string, lane: string[], prices: Record<string, number>, 
   };
 }
 
-const ORDERS_PY = `# ===== orders.py  (read-only: the order desk team owns this file) =====
+const ORDERS_PY = `# The order desk team owns this file.
 def read_order(text):
     parts = text.split()
     if len(parts) != 3 or parts[1] not in prices:
@@ -229,7 +229,7 @@ def read_order(text):
         return None
     return parts[0], parts[1], n
 `;
-const STALL_PY = `# ===== stall.py  (read-only: the market team added a list of every sale) =====
+const STALL_PY = `# The market team owns this file. New this year: a list of every sale.
 class Stall:
     def __init__(self, name):
         self.name = name
@@ -244,32 +244,54 @@ class Stall:
         self.sales.append(cost)
         return cost
 `;
-const DASH_PY = (stats: string, bar: string) => `# ===== dashboard.py  (YOURS: the fair's data team) =====
-def stats(sales):
+const DASH_PY = (stats: string, bar: string) => `def stats(sales):
 ${stats}
 
 def bar(value, step):
 ${bar}
 `;
-const TESTS_PY = `# ===== tests.py  (12 tests: the suite grows with the town) =====
-a = Stall("Test")
-tests = [
-    a.sell("eggs", 9) == 36,                       # 1 market: 9 eggs, no discount
-    a.sell("eggs", 10) == 36,                      # 2 market: 10 eggs, 10% off
-    read_order("Test eggs 0") is None,             # 3 market: zero eggs is not an order
-    a.sales == [36, 36],                           # 4 market: the stall keeps every sale
-    stats([]) == (0, 0, 0, 0),                     # 5 a stall that sold nothing
-    stats([7]) == (1, 7, 7, 7),                    # 6 one sale
-    stats([30, 10, 20]) == (3, 60, 20, 20),        # 7 odd count: the middle one after sorting
-    stats([40, 10, 30, 20]) == (4, 100, 25, 25),   # 8 even count: halfway between the middle two
-    stats([1, 2, 2, 100]) == (4, 105, 26, 2),      # 9 one huge sale pulls the mean, not the median
-    bar(45, 10) == "####",                         # 10 one # for every 10 coins, rounded down
-    bar(9, 10) == "",                              # 11 less than one step: no # at all
-    bar(120, 20) == "######",                      # 12 a different step
-]
-print("tests passed:", tests.count(True), "of", len(tests))
+const MARKET_TESTS = `# From Harvest Hackathon: the market must keep working.
+def test_nine_eggs_no_discount():
+    assert Stall("Test").sell("eggs", 9) == 36
+
+def test_ten_eggs_ten_percent_off():
+    assert Stall("Test").sell("eggs", 10) == 36
+
+def test_zero_eggs_is_not_an_order():
+    assert read_order("Test eggs 0") is None
+
+def test_the_stall_keeps_every_sale():
+    a = Stall("Test")
+    a.sell("eggs", 9)
+    a.sell("eggs", 10)
+    assert a.sales == [36, 36]
 `;
-const MAIN_PY = `# ===== main.py  (the fair dashboard) =====
+const DASH_TESTS = `# New for the fair dashboard.
+def test_stats_no_sales():
+    assert stats([]) == (0, 0, 0, 0)
+
+def test_stats_one_sale():
+    assert stats([7]) == (1, 7, 7, 7)
+
+def test_median_odd_count_is_the_middle_after_sorting():
+    assert stats([30, 10, 20]) == (3, 60, 20, 20)
+
+def test_median_even_count_is_halfway_between_the_middle_two():
+    assert stats([40, 10, 30, 20]) == (4, 100, 25, 25)
+
+def test_a_huge_sale_pulls_the_mean_not_the_median():
+    assert stats([1, 2, 2, 100]) == (4, 105, 26, 2)
+
+def test_bar_one_hash_per_step_rounded_down():
+    assert bar(45, 10) == "####"
+
+def test_bar_less_than_one_step():
+    assert bar(9, 10) == ""
+
+def test_bar_another_step():
+    assert bar(120, 20) == "######"
+`;
+const MAIN_PY = `# The fair dashboard, then Nano walks to the stall with the biggest typical sale.
 stalls = [Stall(name) for name in lane]
 by_name = {s.name: s for s in stalls}
 for text in orders:
@@ -286,7 +308,7 @@ for s in stalls:
 print("biggest typical sale:", best.name)
 for i in range(lane.index(best.name) + 1):
     forward()`;
-const PROJECT = (stats: string, bar: string) => `${ORDERS_PY}\n${STALL_PY}\n${DASH_PY(stats, bar)}\n${TESTS_PY}\n${MAIN_PY}`;
+const PROJECT = (stats: string, bar: string) => joinFiles({ "dashboard.py": DASH_PY(stats, bar) });
 const STATS_OK = (guard = true, sort = true, even = true) =>
   (guard ? "    if len(sales) == 0:\n        return 0, 0, 0, 0\n" : "") +
   `    s = ${sort ? "sorted(sales)" : "sales"}\n    m = len(s) // 2\n    middle = s[m]\n` +
@@ -484,7 +506,7 @@ export const ISLAND_114: LevelDef[] = [
     py2: true,
     py2Tags: ["class", "module", "tuple"],
     mission:
-      "Nano's Town is back, and the Harvest Hackathon market data is waiting! orders.py and stall.py are read-only. Build dashboard.py: stats(sales) returns (count, total, mean, median) of a stall's sales, or (0, 0, 0, 0) for no sales, and bar(value, step) returns one # for every step. All 12 tests must pass; then main.py prints the dashboard and Nano walks to the stall with the biggest typical sale.",
+      "Nano's Town is back, and the Harvest Hackathon market data is waiting! orders.py and stall.py are locked. Build dashboard.py: stats(sales) returns (count, total, mean, median) of a stall's sales, or (0, 0, 0, 0) for no sales, and bar(value, step) returns one # for every step. All 12 tests (4 old market tests and 8 new ones) must be green; then main.py prints the dashboard and Nano walks to the stall with the biggest typical sale.",
     learn: "A project grows in sprints: clean, analyse, chart, conclude. Your module plugs into code other teams own, and the growing test suite proves the old parts still work while the new part is right.",
     ...trails(
       // the market days from Harvest Hackathon, with the fair weekend's extra orders
@@ -537,11 +559,22 @@ export const ISLAND_114: LevelDef[] = [
       ]),
     ),
     palette: ["F", "rep", "if", "ifelse", "fn"],
-    par: 66,
-    starter: PROJECT(
-      "    # (count, total, mean, median) of the sales; (0, 0, 0, 0) when there are none\n    return 0, 0, 0, 0",
-      "    # one # for every step in value, rounded down\n    return \"\"",
-    ),
+    par: 11,
+    project: {
+      entry: "main.py",
+      files: [
+        { name: "orders.py", code: ORDERS_PY },
+        { name: "stall.py", code: STALL_PY },
+        {
+          name: "dashboard.py",
+          editable: true,
+          code: DASH_PY("    # (count, total, mean, median) of the sales; (0, 0, 0, 0) when there are none\n    return 0, 0, 0, 0", "    # one # for every step in value, rounded down\n    return \"\""),
+        },
+        { name: "test_market.py", code: MARKET_TESTS },
+        { name: "test_dashboard.py", code: DASH_TESTS },
+        { name: "main.py", code: MAIN_PY },
+      ],
+    },
     solution: PROJECT(STATS_OK(), BAR_OK),
     mustFail: [
       // no guard: a stall with no sales crashes (there is no s[0] in an empty list)
@@ -552,7 +585,7 @@ export const ISLAND_114: LevelDef[] = [
       PROJECT(STATS_OK(true, true, false), BAR_OK),
     ],
     hints: [
-      "Run it first: the tests line shows how many of the 12 pass. Read the comment on each failing test to see what it wants.",
+      "Press Run tests first: the 4 old market tests are already green. Read the name of each red test in test_dashboard.py: it says what it wants.",
       "stats: return 0, 0, 0, 0 when sales is empty. Otherwise sort, take the middle at len(s) // 2 (halfway between the two middles for an even count) and return len(s), sum(s), sum(s) // len(s), middle. bar: text times a number.",
       "s = sorted(sales); m = len(s) // 2; middle = s[m]; if len(s) % 2 == 0: middle = (s[m - 1] + s[m]) // 2.   bar returns \"#\" * (value // step).",
     ],

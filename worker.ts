@@ -33,7 +33,9 @@ async function aiAllowed(req: Request, env: Env): Promise<Response | null> {
 function spend(env: Env, ctx: Ctx) {
   return (usd: number) => {
     const stub = env.QUOTA.get(env.QUOTA.idFromName("ai"));
-    ctx.waitUntil(stub.fetch(new Request(`https://quota/spend?usd=${usd.toFixed(6)}`)).catch(() => undefined));
+    const p = stub.fetch(new Request(`https://quota/spend?usd=${usd.toFixed(6)}`));
+    ctx.waitUntil(p.catch(() => undefined));
+    return p;
   };
 }
 

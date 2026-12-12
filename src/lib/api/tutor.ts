@@ -72,7 +72,11 @@ export async function handleTutor(req: Request, apiKey: string | undefined, onUs
           controller.enqueue(encoder.encode(text));
         });
         const final = await anthropicStream.finalMessage();
-        onUsage?.(costUsd(final.usage));
+        try {
+          await onUsage?.(costUsd(final.usage));
+        } catch (e) {
+          console.error("usage record failed", e);
+        }
         controller.close();
       } catch (err) {
         console.error("tutor stream error", err);

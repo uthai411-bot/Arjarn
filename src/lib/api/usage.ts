@@ -8,7 +8,7 @@ export interface ApiUsage {
   cache_read_input_tokens?: number | null;
 }
 
-export type OnUsage = (usd: number) => void;
+export type OnUsage = (usd: number) => Promise<unknown> | void;
 
 export function costUsd(u: ApiUsage): number {
   const n = (x?: number | null) => x ?? 0;

@@ -99,7 +99,7 @@ export async function handleQuiz(req: Request, apiKey: string | undefined, onUsa
       },
     });
 
-    onUsage?.(costUsd(response.usage));
+    await Promise.resolve(onUsage?.(costUsd(response.usage))).catch((e) => console.error("usage record failed", e));
     const textBlock = response.content.find((block) => block.type === "text");
     if (!textBlock || textBlock.type !== "text") {
       throw new Error("no_text_block");

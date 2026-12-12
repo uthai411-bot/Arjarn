@@ -11,7 +11,7 @@ import { afterSignIn, signIn } from "@/lib/account/session";
 import { setMode } from "@/lib/mode";
 import { ensureDemoDataSeeded } from "@/lib/demoData";
 import type { Language } from "@/types";
-import { AgePicker, AvatarPicker, Big, Check, ErrorNote, Field, LangSwitch, PasswordField, passwordProblem, tx, useLang } from "./ui";
+import { AgePicker, AvatarPicker, Big, Check, ErrorNote, Field, LangSwitch, PasswordField, passwordProblem, tx, useLang, AccountRules } from "./ui";
 import RecoveryCodeCard from "./RecoveryCodeCard";
 
 type View = "child" | "parent" | "signup" | "recover" | "independent" | { code: string; next: "parent" | "home" };
@@ -227,7 +227,13 @@ function ParentSignIn({ lang, onForgot }: { lang: Language; onForgot: () => void
         {tx(lang, "อยู่ในระบบต่อ (เฉพาะโทรศัพท์ของคุณเอง ไม่ใช่เครื่องที่เด็กใช้)", "Stay signed in (only on your own phone, not a shared tablet)")}
       </Check>
       <ErrorNote text={err} />
+      {err && (
+        <p className="-mt-2 text-base text-muted">
+          {tx(lang, "ยังไม่มีบัญชี? กด \"สร้างบัญชีครอบครัว\" ด้านล่างก่อน แล้วค่อยเข้าสู่ระบบ", "No account yet? Tap \"Create a family account\" below first.")}
+        </p>
+      )}
       <Big busy={busy}>{tx(lang, "เข้าสู่ระบบ", "Sign in")}</Big>
+      <AccountRules lang={lang} who="parent" />
       <button type="button" onClick={onForgot} className="min-h-11 text-base font-bold text-purple">
         {tx(lang, "ลืมรหัสผ่าน? ใช้รหัสกู้คืน", "Forgot your password? Use your recovery code")}
       </button>
@@ -268,6 +274,7 @@ function SignUp({ lang, onDone }: { lang: Language; onDone: (code: string) => vo
       <p className="text-base text-muted">
         {tx(lang, "บัญชีนี้เป็นของผู้ปกครอง หลังจากนี้คุณเพิ่มโปรไฟล์ลูกๆ ได้ ไม่ต้องใช้อีเมล", "This is the parent's account. After this you add your children. No email needed.")}
       </p>
+      <AccountRules lang={lang} who="parent" open />
       <Field
         label={tx(lang, "ชื่อผู้ใช้ของคุณ", "Your username")}
         value={username}

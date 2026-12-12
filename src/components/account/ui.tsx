@@ -239,3 +239,31 @@ export function passwordProblem(pw: string, again: string, min: number, lang: La
   if (again !== pw) return tx(lang, "รหัสผ่านสองช่องไม่ตรงกัน", "The two passwords don't match.");
   return null;
 }
+
+/** "How to choose a username and password": the rules the server checks, in plain words. */
+export function AccountRules({ lang, who, open = false }: { lang: Language; who: "parent" | "child"; open?: boolean }) {
+  const minPw = who === "parent" ? 8 : 4;
+  const items: [string, string][] = [
+    ["ชื่อผู้ใช้ยาว 3–20 ตัว ใช้ได้เฉพาะ a-z, 0-9 และ . _ - (ไม่มีช่องว่าง ไม่มีภาษาไทย)", "Username: 3–20 characters, only a-z, 0-9 and . _ - (no spaces)"],
+    ["ตัวพิมพ์เล็กหรือใหญ่ถือเป็นชื่อเดียวกัน เช่น Dad.Home = dad.home", "Upper and lower case are the same: Dad.Home = dad.home"],
+    ["ห้ามมีตัวเลขติดกัน 5 ตัวขึ้นไป (กันเบอร์โทรหรือปีเกิด)", "No 5 or more digits in a row (keeps phone numbers and birth years private)"],
+    [
+      who === "child" ? "ใช้ชื่อเล่น ไม่ใช่ชื่อจริง เช่น beam.robot" : "ไม่ต้องใช้อีเมล ตัวอย่าง: dad.home หรือ papa_bear",
+      who === "child" ? "Use a nickname, not a real name, e.g. beam.robot" : "No email needed. Examples: dad.home, papa_bear",
+    ],
+    [`รหัสผ่านอย่างน้อย ${minPw} ตัว ใช้ตัวอักษร ตัวเลข หรือสัญลักษณ์อะไรก็ได้`, `Password: at least ${minPw} characters, any letters, numbers or symbols`],
+    ["รหัสผ่านต้องพิมพ์ตรงทุกตัว (ตัวพิมพ์เล็ก/ใหญ่ต่างกัน) กด 👁️ เพื่อดูที่พิมพ์", "Passwords must match exactly (case matters). Tap 👁️ to see what you typed"],
+  ];
+  return (
+    <details open={open} className="rounded-2xl bg-sky-50 px-4 py-3 text-base text-navy">
+      <summary className="min-h-11 cursor-pointer select-none py-2 font-bold">
+        {tx(lang, "📝 วิธีตั้งชื่อผู้ใช้และรหัสผ่าน", "📝 How to choose a username and password")}
+      </summary>
+      <ul className="mt-1 flex list-disc flex-col gap-1 pl-5 leading-snug">
+        {items.map(([th, en]) => (
+          <li key={en}>{tx(lang, th, en)}</li>
+        ))}
+      </ul>
+    </details>
+  );
+}

@@ -9,7 +9,7 @@ import { checkName, checkUsername, MIN_CHILD_PASSWORD } from "@/lib/account/rule
 import { refreshMe } from "@/lib/account/session";
 import { loadProfiles, saveProfile } from "@/lib/storage";
 import { listCareers } from "@/lib/careers";
-import { AgePicker, AvatarPicker, Big, Check, ErrorNote, Field, Modal, PasswordField, tx } from "./ui";
+import { AgePicker, AvatarPicker, Big, Check, ErrorNote, Field, Modal, PasswordField, tx, AccountRules } from "./ui";
 
 /** Career and language live in the child's cloud save (the child can change them in the app too). */
 function setLocalFields(id: string, career: string, language: Language) {
@@ -76,6 +76,7 @@ export function ChildForm({ lang, child, profile, onClose }: { lang: Language; c
               placeholder="beam.robot"
               hint={tx(lang, "3-20 ตัว a-z 0-9 . _ -  ใช้ชื่อเล่นหรือชื่อสนุกๆ ไม่ใช่ชื่อจริง ไม่ใส่ปีเกิด", "3-20 characters a-z 0-9 . _ -  A nickname or fun name, not the real name, no birth year.")}
             />
+            <AccountRules lang={lang} who="child" />
             <PasswordField
               label={tx(lang, `รหัสผ่าน (อย่างน้อย ${MIN_CHILD_PASSWORD} ตัว)`, `Password (at least ${MIN_CHILD_PASSWORD} characters)`)}
               value={password}

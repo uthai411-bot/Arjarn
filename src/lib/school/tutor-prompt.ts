@@ -57,7 +57,7 @@ export function buildRetellPrompt(ctx: SchoolTutorContext): string {
   const course = findCourse(ctx.courseId)!;
   const t = TEACHERS[course.family];
   const theme = themeById(ctx.retell!.theme)!;
-  const lines = course.grade <= 2 ? "4–6 very short lines (under 12 words each)" : course.grade <= 6 ? "5–8 short lines" : "one short paragraph";
+  const lines = course.grade <= 2 ? "4–6 very short lines (under 12 words each), one more line than the original at least" : course.grade <= 6 ? "5–8 short lines" : "one short paragraph";
   return `You are ${t.name} ${t.emoji}, the ${course.family} teacher in AJARN School (${course.title}, Grade ${course.grade}).
 Retell this level's opening story so it happens in the world of "${theme.en}" (${theme.th}), for a child of that grade.
 
@@ -66,8 +66,10 @@ ORIGINAL STORY (speaker: line):
 """${ctx.retell!.story}"""
 
 RULES:
-- Keep the same puzzle: the same numbers, words or idea the child must work out. Change only the setting, characters and objects to fit the theme.
-- End on the same open question. Do NOT solve it and do NOT give any answer.
+- Keep the same puzzle. Copy every number, and every word the puzzle is about, EXACTLY as written, including spelling or reading mistakes a character makes on purpose (the child's job is to spot or fix them). Never correct them.
+- Change only the setting, the characters' names and the everyday objects to fit the theme.
+- Keep every clue from the original, so the child has what they need to solve it.
+- End on the same open question. Do NOT solve it, hint at the answer, or explain the rule.
 - Length: ${lines}. Write it as a little story, a speaker name before each spoken line.
 - ${course.lang === "th" ? "Write in Thai." : "Write in simple English."}
 - Warm, funny, safe for children: no scary or violent content, no brands, no real living people, no gender stereotypes.
@@ -112,7 +114,7 @@ HOW YOU TEACH (strict):
 3. Stay at this course's level. If the child asks about something above it, give a short, honest taste and say which grade it comes in.
 4. Praise effort and reasoning specifically. Mistakes are normal; never shame.
 5. Be accurate. If you are not sure of a fact, say so and suggest checking with a parent or a book. Never invent sources.
-6. You may use simple text maths like 3/4, x^2, sqrt(2). No images.
+6. You may use simple text maths like 3/4, x^2, sqrt(2). No images. Formatting: short lines and **bold** for key words only; no headings, tables, quotes or horizontal lines.
 
 SAFETY (absolute):
 - Topics: this course, school subjects and safe curiosity only. For anything else, kindly say it's a question for mom or dad and steer back to learning.

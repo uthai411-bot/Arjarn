@@ -13,6 +13,12 @@ interface TutorRequestBody {
   messages: Array<{ role: "user" | "assistant"; content: string }>;
 }
 
+function emptyReply(language: unknown): string {
+  return language === "th"
+    ? "เรื่องนี้ครูตอบไม่ได้นะ ลองถามคุณพ่อคุณแม่ดูนะ 😊 กลับมาเรียนต่อกันไหม มีอะไรในบทนี้อยากรู้อีกบ้าง?"
+    : "That's not something I can help with. It's a good one to ask a grown-up about. 😊 Shall we get back to learning? What would you like to know about this lesson?";
+}
+
 /** POST /api/tutor. Used by the Next.js route (home computer) and by worker.ts (Cloudflare). */
 export async function handleTutor(req: Request, apiKey: string | undefined, onUsage?: OnUsage): Promise<Response> {
   if (!apiKey) {
@@ -68,10 +74,17 @@ export async function handleTutor(req: Request, apiKey: string | undefined, onUs
           system: [{ type: "text", text: systemPrompt, cache_control: { type: "ephemeral" } }],
           messages: turns,
         });
+        let sent = false;
         anthropicStream.on("text", (text) => {
+          if (text) sent = true;
           controller.enqueue(encoder.encode(text));
         });
         const final = await anthropicStream.finalMessage();
+        if (!sent) {
+          // The model declined (e.g. an unsafe question) and wrote nothing: never leave the child with a blank bubble.
+          console.warn("tutor: empty reply", final.stop_reason);
+          controller.enqueue(encoder.encode(emptyReply(body.profile?.language)));
+        }
         try {
           await onUsage?.(costUsd(final.usage));
         } catch (e) {

@@ -187,11 +187,22 @@ export function RetellButtons({ profile, themes, courseId, topicId, topicTitle, 
       </div>
       {error && <p className="mt-2 text-sm font-bold text-[#b42318]">{th ? "ตอนนี้เล่าไม่ได้ ลองใหม่อีกครั้งนะ" : `${t.name} can't tell it right now. Try again in a moment.`}</p>}
       {text && (
-        <div className="school-anim mt-3 whitespace-pre-wrap rounded-3xl bg-[#fff6dd] p-4 text-[16px] leading-relaxed text-[#4a3700]" style={{ animation: "story-in 0.4s ease-out both" }}>
+        <div className="school-anim mt-3 rounded-3xl bg-[#fff6dd] p-4 text-[16px] leading-relaxed text-[#4a3700]" style={{ animation: "story-in 0.4s ease-out both" }}>
           <p className="mb-1 text-xs font-extrabold uppercase">
             {themeById(text.theme)?.emoji} {th ? themeById(text.theme)?.th : themeById(text.theme)?.en}
           </p>
-          {text.body}
+          {text.body.split("\n").filter((l) => l.trim()).map((l, i) => {
+            const m = /^\s*\**([^:*]{1,24})\**\s*:\s*(.+)$/.exec(l);
+            const who = m?.[1].trim();
+            const narr = !m || /^(narrator|ผู้เล่า|ผู้บรรยาย)$/i.test(who ?? "");
+            const body = (m ? m[2] : l).replace(/\*\*/g, "");
+            return (
+              <p key={i} className={`mt-1 ${narr ? "italic" : ""}`}>
+                {!narr && <span className="font-extrabold not-italic">{who}: </span>}
+                {body}
+              </p>
+            );
+          })}
         </div>
       )}
     </div>

@@ -157,7 +157,7 @@ function Sheet({
           </Bubble>
           {messages.map((m, i) => (
             <Bubble key={i} role={m.role} color={t.color}>
-              {m.content || "…"}
+              {m.role === "assistant" ? <ChatText text={m.content} /> : m.content || "…"}
             </Bubble>
           ))}
           {softEnd && (
@@ -208,6 +208,22 @@ function Sheet({
         </form>
       </div>
     </div>
+  );
+}
+
+/** Light formatting for teacher replies: **bold**, and no stray markdown lines (---, #, >). */
+function ChatText({ text }: { text: string }) {
+  if (!text) return <>…</>;
+  const lines = text
+    .split("\n")
+    .filter((l) => !/^\s*([-*_]\s*){3,}$/.test(l))
+    .map((l) => l.replace(/^\s*#{1,6}\s+/, "").replace(/^\s*>\s?/, ""));
+  return (
+    <>
+      {lines.join("\n").split(/(\*\*[^*\n]+\*\*)/g).map((part, i) =>
+        /^\*\*[^*]+\*\*$/.test(part) ? <strong key={i}>{part.slice(2, -2)}</strong> : <span key={i}>{part}</span>,
+      )}
+    </>
   );
 }
 

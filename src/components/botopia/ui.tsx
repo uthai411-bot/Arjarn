@@ -2,7 +2,7 @@
 
 // Shared Botopia UI: save hook, HUD, reward toasts, touch controls, break reminder, modal.
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import {
   type BotopiaSave,
   type Reward,
@@ -374,7 +374,50 @@ export function RewardToasts({ rewards }: { rewards: Reward[] }) {
   );
 }
 
-/** On-screen joystick and jump button for tablets and phones. */
+/** A button held down by one or more fingers: on while any finger is on it, off when the last lets go.
+ *  Each finger is tracked by its own pointer id and captured, so sliding off the button or pressing
+ *  another control with a second finger never leaves it stuck on (or lets it go too early). */
+function HoldButton({ onChange, className, style, label, children }: { onChange: (down: boolean) => void; className: string; style?: CSSProperties; label: string; children: ReactNode }) {
+  const fingers = useRef(new Set<number>());
+  const cb = useRef(onChange);
+  useEffect(() => {
+    cb.current = onChange;
+  });
+  useEffect(
+    () => () => {
+      if (fingers.current.size) cb.current(false);
+      fingers.current.clear();
+    },
+    [],
+  );
+  const up = (e: ReactPointerEvent) => {
+    if (!fingers.current.delete(e.pointerId)) return;
+    if (!fingers.current.size) onChange(false);
+  };
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      className={`${className} touch-none select-none`}
+      style={{ ...style, WebkitTouchCallout: "none", WebkitUserSelect: "none" }}
+      onPointerDown={(e) => {
+        e.preventDefault();
+        e.currentTarget.setPointerCapture(e.pointerId);
+        fingers.current.add(e.pointerId);
+        if (fingers.current.size === 1) onChange(true);
+      }}
+      onPointerUp={up}
+      onPointerCancel={up}
+      onLostPointerCapture={up}
+      onContextMenu={(e) => e.preventDefault()}
+    >
+      {children}
+    </button>
+  );
+}
+
+/** On-screen joystick and jump button for tablets and phones. Every control owns its own finger, so
+ *  two fingers work: move with one thumb while the other jumps or turns the camera. */
 export function TouchControls({
   onMove,
   onJump,
@@ -398,15 +441,38 @@ export function TouchControls({
     }
   });
   const [knob, setKnob] = useState({ x: 0, y: 0 });
+  /** the one finger that owns the joystick (other fingers on it are ignored) */
   const id = useRef<number | null>(null);
   const origin = useRef({ x: 0, y: 0 });
+  const moveCb = useRef(onMove);
   useEffect(() => {
-    const mq = window.matchMedia("(pointer: coarse)");
+    moveCb.current = onMove;
+  });
+  useEffect(() => {
+    // any touch screen, also a laptop with one (its main pointer is the mouse)
+    const mq = window.matchMedia("(any-pointer: coarse)");
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setCoarse(mq.matches);
     const f = () => setCoarse(mq.matches);
     mq.addEventListener("change", f);
     return () => mq.removeEventListener("change", f);
+  }, []);
+  // leaving the page (or the app) while a thumb is on the stick: stop, don't keep running
+  useEffect(() => {
+    const stop = () => {
+      if (id.current === null) return;
+      id.current = null;
+      setKnob({ x: 0, y: 0 });
+      moveCb.current(0, 0);
+    };
+    const vis = () => document.hidden && stop();
+    window.addEventListener("blur", stop);
+    document.addEventListener("visibilitychange", vis);
+    return () => {
+      window.removeEventListener("blur", stop);
+      document.removeEventListener("visibilitychange", vis);
+      if (id.current !== null) moveCb.current(0, 0);
+    };
   }, []);
   if (!coarse) return null;
   const R = small ? 44 : 56;
@@ -419,12 +485,14 @@ export function TouchControls({
       dy = (dy / l) * R;
     }
     setKnob({ x: dx, y: dy });
-    // small dead zone, then full speed quickly: a child's thumb doesn't need to reach the rim
-    const m = Math.min(1, Math.max(0, (Math.min(l, R) / R - 0.12) / 0.6));
-    const a = Math.atan2(dy, dx);
-    onMove(l > 1 ? Math.cos(a) * m : 0, l > 1 ? -Math.sin(a) * m : 0);
+    // dead zone (so a resting thumb's jitter doesn't move or turn the avatar), then full speed quickly:
+    // a child's thumb doesn't need to reach the rim. The direction is exactly where the knob points.
+    const m = Math.min(1, Math.max(0, (Math.min(l, R) / R - 0.15) / 0.5));
+    if (m === 0) return onMove(0, 0);
+    onMove((dx / Math.min(l, R)) * m, (-dy / Math.min(l, R)) * m);
   };
-  const end = () => {
+  const end = (e: ReactPointerEvent) => {
+    if (e.pointerId !== id.current) return;
     id.current = null;
     setKnob({ x: 0, y: 0 });
     onMove(0, 0);
@@ -432,9 +500,13 @@ export function TouchControls({
   return (
     <>
       <div
-        className={`absolute z-30 touch-none rounded-full border-4 border-white/70 ${small ? "bottom-3 left-3 h-32 w-32 bg-black/10" : "bottom-6 left-6 h-40 w-40 bg-black/20"}`}
+        className={`absolute z-30 touch-none select-none rounded-full border-4 border-white/70 ${small ? "bottom-3 left-3 h-32 w-32 bg-black/10" : "bottom-6 left-6 h-40 w-40 bg-black/20"}`}
+        style={{ WebkitTouchCallout: "none", WebkitUserSelect: "none" }}
         aria-label="Move"
         onPointerDown={(e) => {
+          e.preventDefault();
+          // a second finger landing on the stick must not take it over
+          if (id.current !== null) return;
           id.current = e.pointerId;
           const r = e.currentTarget.getBoundingClientRect();
           origin.current = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
@@ -444,37 +516,31 @@ export function TouchControls({
         onPointerMove={(e) => e.pointerId === id.current && move(e.clientX, e.clientY)}
         onPointerUp={end}
         onPointerCancel={end}
+        onLostPointerCapture={end}
+        onContextMenu={(e) => e.preventDefault()}
       >
         <div
-          className={`absolute left-1/2 top-1/2 rounded-full bg-white/90 shadow-lg ${small ? "h-12 w-12" : "h-16 w-16"}`}
+          className={`pointer-events-none absolute left-1/2 top-1/2 rounded-full bg-white/90 shadow-lg ${small ? "h-12 w-12" : "h-16 w-16"}`}
           style={{ transform: `translate(calc(-50% + ${knob.x}px), calc(-50% + ${knob.y}px))` }}
         />
       </div>
-      <button
-        type="button"
-        aria-label="Jump"
-        className={`absolute z-30 touch-none rounded-full border-4 border-white/80 bg-[#ff8a1f]/85 font-extrabold text-white shadow-xl active:scale-95 ${small ? "bottom-4 h-16 w-16 text-base" : "bottom-8 h-20 w-20 text-lg"}`}
+      <HoldButton
+        label="Jump"
+        onChange={onJump}
+        className={`absolute z-30 rounded-full border-4 border-white/80 bg-[#ff8a1f]/85 font-extrabold text-white shadow-xl active:scale-95 ${small ? "bottom-4 h-16 w-16 text-base" : "bottom-8 h-20 w-20 text-lg"}`}
         style={{ right: jumpRight }}
-        onPointerDown={() => onJump(true)}
-        onPointerUp={() => onJump(false)}
-        onPointerCancel={() => onJump(false)}
-        onPointerLeave={() => onJump(false)}
       >
         Jump
-      </button>
+      </HoldButton>
       {onDash && canDash && (
-        <button
-          type="button"
-          aria-label="Dash"
-          className={`absolute z-30 touch-none rounded-full border-4 border-white/80 bg-[#d6457a]/90 font-extrabold text-white shadow-xl active:scale-95 ${small ? "bottom-24 h-14 w-14 text-xs" : "bottom-32 h-16 w-16 text-sm"}`}
+        <HoldButton
+          label="Dash"
+          onChange={onDash}
+          className={`absolute z-30 rounded-full border-4 border-white/80 bg-[#d6457a]/90 font-extrabold text-white shadow-xl active:scale-95 ${small ? "bottom-24 h-14 w-14 text-xs" : "bottom-32 h-16 w-16 text-sm"}`}
           style={{ right: jumpRight + 8 }}
-          onPointerDown={() => onDash(true)}
-          onPointerUp={() => onDash(false)}
-          onPointerCancel={() => onDash(false)}
-          onPointerLeave={() => onDash(false)}
         >
           ⚡ Dash
-        </button>
+        </HoldButton>
       )}
     </>
   );

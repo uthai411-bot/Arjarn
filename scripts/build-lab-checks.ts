@@ -10,6 +10,7 @@ import { TRACKS, autoLap, raceStars } from "../src/lib/botopia/build/race.ts";
 import { stormResult, windAt, STORM_SECONDS, type HouseStats } from "../src/lib/botopia/build/storm.ts";
 import { COURSES, autoFlight, flightStars, ringsPassed } from "../src/lib/botopia/build/flight.ts";
 import { autoMission } from "../src/lib/botopia/build/launch.ts";
+import { RACE_MIN_S, buildLeft, buildOp, newBuildRoom } from "../src/lib/together/build-room.ts";
 import { MISSIONS, cleanScout, countScout, kindsOf, parseScout, runScout, walk } from "../src/lib/botopia/build/scout.ts";
 
 const SHAPES = ["box", "cyl", "cone", "ball"];
@@ -196,6 +197,7 @@ export function checkBuildLab(): { problems: string[]; info: string } {
       const weak = autoLap(t, weakestStats(car) as never);
       const simple = autoLap(t, statsOf(car, cheapestPicks(car)) as never);
       const strong = autoLap(t, strongestStats(car) as never);
+      if (strong.time < RACE_MIN_S + 4) out.push(`race ${t.id}: the best car is too close to the room race minimum lap (${RACE_MIN_S} s)`);
       if (!weak.done || weak.time > t.limit) out.push(`race ${t.id}: the weakest car doesn't finish (${weak.time} s)`);
       if (!(strong.time < weak.time - 4)) out.push(`race ${t.id}: the strongest car (${strong.time} s) is not clearly faster than the weakest (${weak.time} s)`);
       if (raceStars(t, strong.time) !== 3) out.push(`race ${t.id}: the strongest car can't get 3 stars (${strong.time} s)`);
@@ -253,6 +255,71 @@ export function checkBuildLab(): { problems: string[]; info: string } {
     const loop = runScout(MISSIONS[0], [{ k: "while", body: [{ k: "act", a: "nearest" }] }]);
     if (loop.win || !loop.reason) out.push("scout: a loop that never ends must be stopped");
     notes.push(`${MISSIONS.length} scout missions`);
+  }
+
+  // Play together (build-room.ts): the server refuses what it must and keeps every list small.
+  {
+    const b = newBuildRoom();
+    const A = "aaaaaaaa1",
+      B = "bbbbbbbb2",
+      C = "cccccccc3";
+    let now = 1_000_000;
+    const ctx = (id: string) => ({ id, name: id.slice(0, 1).toUpperCase(), host: A, members: [A, B, C], now });
+    const ok = (id: string, o: Record<string, unknown>, what: string) => {
+      const r = buildOp(b, ctx(id), o);
+      if (!r.ok) out.push(`together: ${what} was refused (${r.error})`);
+      return r;
+    };
+    const no = (id: string, o: Record<string, unknown>, what: string) => {
+      if (buildOp(b, ctx(id), o).ok) out.push(`together: ${what} must be refused`);
+    };
+    ok(A, { a: "team", bp: "car" }, "picking the car");
+    ok(A, { a: "claim", slot: "wheels", take: true }, "claiming a part");
+    no(B, { a: "claim", slot: "wheels", take: true }, "claiming a part someone has");
+    no(B, { a: "make", slot: "wheels", variant: "small" }, "making a part someone else claimed");
+    no(B, { a: "give", items: { metal: 11 } }, "giving more than 10 at once");
+    no(B, { a: "give", items: { gold: 1 } }, "giving an unknown item");
+    const car = BLUEPRINTS.find((x) => x.id === "car")!;
+    const v0 = car.slots[0].variants.find((v) => Object.keys(v.recipe).length)!;
+    no(B, { a: "make", slot: car.slots[0].id, variant: v0.id }, "making a part with an empty team bag");
+    for (const [id, n] of Object.entries(v0.recipe)) ok(B, { a: "give", items: { [id]: n } }, "giving items");
+    ok(B, { a: "make", slot: car.slots[0].id, variant: v0.id }, "making a part from the team bag");
+    if (b.team.by[car.slots[0].id] !== B || Object.values(b.team.bag).some((n) => n !== 0)) out.push("together: making a part must use the team bag and remember who did it");
+    no(C, { a: "name", name: "call 0812345678" }, "a phone number as a build name");
+    no(C, { a: "name", name: "stupid car" }, "a rude build name");
+    no(C, { a: "paint", main: "red", accent: "#000000" }, "a colour that isn't #rrggbb");
+    no(B, { a: "team", bp: "house" }, "a non-owner throwing away the team build");
+    for (let i = 0; i < 20; i++) buildOp(b, ctx(C), { a: "give", items: { wood: 1 } });
+    if (b.team.log.length > 12) out.push("together: the team log must stay short");
+    // race
+    no(B, { a: "race-open" }, "a non-owner opening a race");
+    ok(A, { a: "race-open" }, "opening a race");
+    const look = { bp: "car", picks: Object.fromEntries(car.slots.map((s) => [s.id, s.variants[0].id])), main: "#ff0000", accent: "#00ff00", name: "Zoom" };
+    no(B, { a: "race-join", car: { ...look, picks: {} } }, "joining with an unfinished car");
+    ok(B, { a: "race-join", car: look }, "joining a race");
+    ok(A, { a: "race-go" }, "starting a race");
+    now += 2400 + 13_000;
+    no(B, { a: "race-done", time: 6 }, "a lap faster than any car can drive");
+    no(B, { a: "race-done", time: 20 }, "a lap longer than the time since go");
+    ok(B, { a: "race-done", time: 12.5 }, "finishing a race");
+    if (b.race.phase !== "done") out.push("together: the race must end when every racer finished");
+    // Show & Vote
+    ok(A, { a: "show-open" }, "opening Show & Vote");
+    ok(A, { a: "show-enter", entry: look }, "entering a build");
+    no(A, { a: "show-start" }, "starting Show & Vote with one build");
+    ok(B, { a: "show-enter", entry: { ...look, bp: "car" } }, "entering a second build");
+    no(C, { a: "show-enter", entry: { ...look, name: "my number is 0812345678" } }, "a build name with a phone number");
+    ok(A, { a: "show-start" }, "starting Show & Vote");
+    no(A, { a: "vote", stars: 5 }, "voting for your own build");
+    no(B, { a: "vote", stars: 6 }, "6 stars");
+    ok(B, { a: "vote", stars: 4 }, "voting");
+    ok(C, { a: "vote", stars: 5 }, "voting");
+    ok(A, { a: "show-next" }, "the next build");
+    ok(A, { a: "vote", stars: 3 }, "voting");
+    ok(A, { a: "show-next" }, "the results");
+    if (b.show.phase !== "done" || b.show.winners.join() !== A) out.push(`together: Show & Vote must pick the highest average (got ${b.show.winners.join()})`);
+    buildLeft(b, B);
+    if (Object.values(b.team.claims).includes(B)) out.push("together: a child who left must free their parts");
   }
 
   return { problems: out, info: `${ITEMS.length} items, ${BLUEPRINTS.length} blueprints (waves for simplest/all parts: ${notes.slice(0, BLUEPRINTS.length).join(" ")}), ${notes.slice(BLUEPRINTS.length).join(", ")}, 6 broken copies caught` };

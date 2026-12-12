@@ -22,6 +22,7 @@ import {
   type ServerEvent,
   type TeamView,
 } from "./protocol";
+import { buildLeft, buildOp, buildView, newBuildRoom, type BuildRoom } from "./build-room";
 
 type Send = (e: ServerEvent) => void;
 
@@ -53,6 +54,8 @@ interface Room {
   talking: Map<string, number>;
   muted: Set<string>;
   banned: Set<string>;
+  /** the Build Lab part (made when first used) */
+  build?: BuildRoom;
 }
 
 const GRACE_MS = 20_000; // time to move between pages without losing your place
@@ -96,6 +99,10 @@ function removeMember(r: Room, id: string) {
   r.voice.delete(id);
   r.talking.delete(id);
   r.muted.delete(id);
+  if (r.build) {
+    buildLeft(r.build, id);
+    broadcast(r, { type: "build", build: buildView(r.build) });
+  }
   for (const i of [0, 1] as const) if (r.team.seats[i] === id) freeSeat(r, i);
   if (!r.members.size) {
     store.rooms.delete(r.code);
@@ -339,6 +346,12 @@ export function handle(raw: unknown): OpResult {
       return { ok: true };
     }
   }
+  if (o.op === "b") {
+    const res = buildOp((r.build ??= newBuildRoom()), { id: o.id, name: m.player.name, host: r.host, members: [...r.members.keys()], now: Date.now() }, o);
+    if (!res.ok) return res;
+    for (const e of res.events) broadcast(r, e);
+    return { ok: true };
+  }
   return { ok: false, error: "Unknown request." };
 }
 
@@ -354,6 +367,7 @@ export function attach(code: string, id: string, send: Send): (() => void) | nul
   for (const [pid, x] of r.members) if (x.pose) poses[pid] = x.pose;
   send({ type: "poses", poses });
   if (r.chat.length) send({ type: "chatlog", msgs: r.chat });
+  if (r.build) send({ type: "build", build: buildView(r.build) });
   return () => {
     m.streams.delete(send);
     if (!m.streams.size) m.goneAt = Date.now();

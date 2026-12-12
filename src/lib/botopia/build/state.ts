@@ -46,13 +46,15 @@ export interface BuildState {
   found: number;
   builds: Partial<Record<BlueprintId, BuildRec>>;
   scout: Record<string, ScoutRec>;
+  /** room prizes already given ("ROOMCODE:show:3"), so a reload never pays twice */
+  prized: string[];
 }
 
 export const MAX_NAME = 24;
 export const GHOST_STEP = 0.25;
 export const MAX_GHOST = 2400;
 
-export const freshBuild = (): BuildState => ({ bag: {}, starter: false, wave: "", taken: [], found: 0, builds: {}, scout: {} });
+export const freshBuild = (): BuildState => ({ bag: {}, starter: false, wave: "", taken: [], found: 0, builds: {}, scout: {}, prized: [] });
 
 const num = (v: unknown, lo: number, hi: number, d: number) => (typeof v === "number" && Number.isFinite(v) ? Math.max(lo, Math.min(hi, Math.round(v * 100) / 100)) : d);
 const isHex = (c: unknown): c is string => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c);
@@ -100,6 +102,7 @@ export function cleanBuild(raw: unknown): BuildState {
     const x = v as Record<string, unknown>;
     s.scout[id] = { done: x.done === true, best: x.best == null ? null : num(x.best, 0, 999, 0), ...(typeof x.day === "string" ? { day: x.day.slice(0, 10) } : {}) };
   }
+  s.prized = Array.isArray(r.prized) ? r.prized.filter((x): x is string => typeof x === "string" && x.length <= 40).slice(-30) : [];
   return s;
 }
 

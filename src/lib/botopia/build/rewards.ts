@@ -86,3 +86,40 @@ export function finishScout(s: BotopiaSave, m: ScoutMission, blocks: number, day
   if (MISSIONS.every((x) => st.scout[x.id]?.done)) giveBadge(s, "scout-coder", out);
   return out;
 }
+
+export const TEAM_BITS = 20;
+export const SHOW_BITS = 15;
+export const WIN_BITS = 25;
+
+/** A room prize, given once per key (a reload or a second event never pays twice). */
+function once(s: BotopiaSave, key: string): boolean {
+  const st = buildOf(s);
+  if (st.prized.includes(key)) return false;
+  st.prized = [...st.prized, key].slice(-30);
+  return true;
+}
+
+/** The room's team build is finished and this child helped (gave items or put on a part). */
+export function finishTeamBuild(s: BotopiaSave, key: string): Reward[] {
+  const out: Reward[] = [];
+  if (!once(s, key)) return out;
+  out.push({ kind: "star", text: "Your team finished the build together!" });
+  addBits(s, TEAM_BITS, out);
+  giveBadge(s, "team-build", out);
+  return out;
+}
+
+/** Show & Vote ended: everyone who entered gets a prize, the winners (ties too) a winner badge. */
+export function finishShow(s: BotopiaSave, key: string, entered: boolean, won: boolean): Reward[] {
+  const out: Reward[] = [];
+  if (!entered || !once(s, key)) return out;
+  out.push({ kind: "star", text: "Thanks for showing your build!" });
+  addBits(s, SHOW_BITS, out);
+  giveBadge(s, "show-star", out);
+  if (won) {
+    out.push({ kind: "star", text: "Your build won Show & Vote!" });
+    addBits(s, WIN_BITS, out);
+    giveBadge(s, "show-winner", out);
+  }
+  return out;
+}

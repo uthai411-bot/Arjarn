@@ -8,6 +8,8 @@
 
 // the look's style ids live in one place, shared with the game (relative: wrangler and Node load this)
 import { cleanLook, DEFAULT_LOOK, type Look } from "../botopia/looks.ts";
+// the Build Lab part of a room (team build, live race, Show & Vote) lives in build-room.ts
+import type { BuildEvent, BuildOp } from "./build-room.ts";
 
 export const PHRASES = [
   "Hi!",
@@ -103,7 +105,8 @@ export type ServerEvent =
   | { type: "chatlog"; msgs: ChatMsg[] }
   | { type: "run"; runId: number; level: number; progs: [string, string] }
   | { type: "signal"; from: string; data: Signal }
-  | { type: "closed"; reason: string; kicked?: boolean };
+  | { type: "closed"; reason: string; kicked?: boolean }
+  | BuildEvent;
 
 export type ClientOp =
   | { op: "create"; player: Player }
@@ -121,7 +124,8 @@ export type ClientOp =
   | { op: "talk"; code: string; id: string; on: boolean }
   | { op: "signal"; code: string; id: string; to: string; data: Signal }
   | { op: "mute"; code: string; id: string; target: string; muted: boolean }
-  | { op: "kick"; code: string; id: string; target: string };
+  | { op: "kick"; code: string; id: string; target: string }
+  | BuildOp;
 
 // ---------------------------------------------------------------- checks (server side)
 

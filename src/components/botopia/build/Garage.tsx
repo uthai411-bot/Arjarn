@@ -126,7 +126,7 @@ export default function Garage({
         <div className="relative h-64 overflow-hidden rounded-3xl bg-gradient-to-b from-[#cfeaff] to-[#f4f9ff] shadow-inner sm:h-80">
           <div ref={hostRef} className="absolute inset-0" />
           <div className="pointer-events-none absolute left-3 top-3 rounded-xl bg-white/90 px-2.5 py-1 text-sm font-extrabold text-[#1d2a36]">
-            {bp.icon} {rec.name || `My ${bp.name.toLowerCase()}`} · {filled(bp, rec)}/{bp.slots.length} parts
+            {bp.icon} {rec.name || `${shared ? "Team" : "My"} ${bp.name.toLowerCase()}`} · {filled(bp, rec)}/{bp.slots.length} parts
           </div>
           {trialV && <div className="pointer-events-none absolute right-3 top-3 rounded-xl bg-[#ffd23f] px-2.5 py-1 text-sm font-extrabold text-[#1d2a36]">Trying: {trialV.name}</div>}
           <div className="pointer-events-none absolute bottom-2 right-3 text-xs font-bold text-[#6b7a88]">Drag to turn</div>

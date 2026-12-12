@@ -165,6 +165,25 @@ export function onRun(fn: (e: Extract<ServerEvent, { type: "run" }>) => void) {
   return () => void runListeners.delete(fn);
 }
 
+// ---- other parts of the game listen to room events and send their own ops (the Build Lab)
+const roomEventListeners = new Set<(e: ServerEvent) => void>();
+export function onRoomEvent(fn: (e: ServerEvent) => void) {
+  roomEventListeners.add(fn);
+  return () => void roomEventListeners.delete(fn);
+}
+/** A Build Lab op ("b"); the room code and player id are filled in. Returns an error text or null. */
+export async function sendBuildOp(a: string, data: Record<string, unknown> = {}): Promise<string | null> {
+  const c = ctx();
+  if (!c) return "Join a room first.";
+  const r = await post({ ...data, op: "b", a, code: c.code, id: c.id });
+  return r.ok ? null : (r.error ?? "Try again.");
+}
+/** A line for the parent page's chat log (contest results and build names shown in a room). */
+export function logRoomNote(text: string) {
+  const c = ctx();
+  if (c) logChat([{ room: c.code, mid: null, name: "Build Lab", emoji: "🔧", text: text.slice(0, 200), at: Date.now() }]);
+}
+
 function myId(): string {
   const saved = readSession();
   if (saved) return saved.id;
@@ -221,6 +240,7 @@ function listen(code: string, id: string) {
     } catch {
       return;
     }
+    roomEventListeners.forEach((f) => f(e));
     if (e.type === "room") {
       logTalk(code, state.room, e.room);
       set({ room: e.room });

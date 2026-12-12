@@ -20,11 +20,12 @@ import StormTest from "./StormTest";
 import FlightTest from "./FlightTest";
 import LaunchTest from "./LaunchTest";
 import ScoutBot, { ScoutList } from "./ScoutBot";
+import TogetherBuild from "./TogetherBuild";
 import { missionOf } from "@/lib/botopia/build/scout";
 import { todayKey } from "@/lib/botopia/save";
 import { ItemChip, Say } from "./parts";
 
-type View = { v: "home" } | { v: "bag" } | { v: "scout"; m?: string } | { v: "garage"; bp: BlueprintId } | { v: "test"; bp: BlueprintId };
+type View = { v: "home" } | { v: "bag" } | { v: "scout"; m?: string } | { v: "room" } | { v: "garage"; bp: BlueprintId } | { v: "test"; bp: BlueprintId };
 
 /** Tests that exist so far (a blueprint whose test is missing shows "coming soon"). */
 const READY_TESTS: TestKind[] = ["race", "storm", "flight", "launch"];
@@ -101,6 +102,9 @@ export default function BuildLabScreen() {
           <button type="button" onClick={() => open({ v: "scout" })} className="min-h-11 rounded-2xl bg-[#12a689] px-4 text-sm font-extrabold text-white shadow-[0_3px_0_#0b7a64]">
             🤖 Scout Bot
           </button>
+          <button type="button" onClick={() => open({ v: "room" })} className="min-h-11 rounded-2xl bg-[#7c4dff] px-4 text-sm font-extrabold text-white shadow-[0_3px_0_#5a32c8]">
+            🤝 Together
+          </button>
         </div>
 
         {view.v === "home" && (
@@ -148,6 +152,8 @@ export default function BuildLabScreen() {
         )}
 
         {view.v === "bag" && <BagView st={st} />}
+
+        {view.v === "room" && <TogetherBuild save={save} update={update} onRewards={(r) => setRewards((x) => [...x, ...r])} />}
 
         {view.v === "scout" && !view.m && <ScoutList st={st} onPick={(m) => open({ v: "scout", m: m.id })} />}
         {view.v === "scout" && view.m && missionOf(view.m) && (

@@ -143,6 +143,14 @@ async function verifyCourse(id) {
   const units = Array.isArray(data.units) ? data.units : [];
   if (units.length < 3 || units.length > 6) errs.push(`${id}: needs 3–6 units (has ${units.length})`);
   const topics = units.flatMap((u) => u.topics ?? []);
+  const cast = Array.isArray(data.cast) ? data.cast : [];
+  const speakers = new Set(["teacher", "narrator", ...cast.map((c) => c?.name)]);
+  if (data.cast !== undefined) {
+    if (cast.length < 2 || cast.length > 3) errs.push(`${id}: cast needs 2–3 characters`);
+    cast.forEach((c, k) => {
+      if (!c?.name || !c?.emoji || !c?.role) errs.push(`${id}/cast${k + 1}: needs name, emoji and role`);
+    });
+  }
   const [lo, hi] = course.grade >= 10 ? [10, 16] : [8, 14];
   if (topics.length < lo || topics.length > hi) errs.push(`${id}: needs ${lo}–${hi} topics (has ${topics.length})`);
   units.forEach((u, i) => {
@@ -187,6 +195,21 @@ async function verifyCourse(id) {
       } else errs.push(`${bw}: unknown block type ${b.type}`);
     }
     if (n < minWords) warns.push(`${w}: lesson is short (${n} words, aim ≥ ${minWords})`);
+    if (t.story === undefined) warns.push(`${w}: no story yet`);
+    else {
+      if (!t.quest || typeof t.quest !== "string" || t.quest.length > 40) errs.push(`${w}: needs a quest name (≤ 40 chars)`);
+      for (const part of ["hook", "ending"]) {
+        const lines = t.story?.[part];
+        if (!Array.isArray(lines) || lines.length < 1 || lines.length > 6) errs.push(`${w}: story ${part} needs 1–6 lines`);
+        else
+          lines.forEach((l, k) => {
+            if (!speakers.has(l?.who)) errs.push(`${w}/story/${part}${k + 1}: unknown speaker "${l?.who}"`);
+            checkRich(l?.text, `${w}/story/${part}${k + 1}`, errs);
+          });
+      }
+      if (!Array.isArray(t.facts) || t.facts.length < 1 || t.facts.length > 2) errs.push(`${w}: needs 1–2 facts`);
+      else t.facts.forEach((f, k) => checkRich(f, `${w}/fact${k + 1}`, errs));
+    }
     const practice = Array.isArray(t.practice) ? t.practice : [];
     const check = Array.isArray(t.check) ? t.check : [];
     if (practice.length < 5 || practice.length > 8) errs.push(`${w}: needs 5–8 practice questions`);

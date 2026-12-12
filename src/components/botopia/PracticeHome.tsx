@@ -6,7 +6,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSoundScene, useBotopiaSave } from "./ui";
-import { EXPERT, TIERS, TOPICS } from "@/lib/botopia/practice";
+import { EXPERT, TIERS, TOPICS } from "@/lib/botopia/practice-topics";
 import { PRACTICE_BITS_PER_DAY, practiceOpen, practicePaidToday, practiceRec, practiceSetTier } from "@/lib/botopia/save";
 import { ISLANDS } from "@/lib/botopia/world";
 

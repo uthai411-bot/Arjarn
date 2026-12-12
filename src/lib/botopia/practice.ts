@@ -15,10 +15,17 @@ import { type Block, type Program, countBlocks, parsePython, pathLines, toPython
 import { Halt, Run, type SimResult, levelMaps, noChanges, runAll, shortestFlat, startState } from "./sim.ts";
 import { parsePy2, py2Maps, runPy2, runPy2All } from "./py2.ts";
 import { type TrailSpec, grid, trail } from "./islands/trail.ts";
+import { littleProblems } from "./little.ts";
+
+/** A valid stand-in card for the Little Bots checks (practice puzzles show the topic tip instead). */
+const LITTLE_CARD: AiCard = { title: "Practice", body: "Practice makes it easy.", question: "Ready?", options: ["👍 Yes", "🙂 Ready"], answer: 0, why: "Practice helps." };
 
 // ---------------------------------------------------------------- topics
 
 export type TopicId =
+  | "tinysteps"
+  | "tinyloops"
+  | "tinybugs"
   | "seq"
   | "loops"
   | "until"
@@ -55,12 +62,17 @@ export interface Topic {
   tip: string;
   /** challenge types, taken in turn as the seeds go up */
   kinds: Challenge[];
+  /** Little Bots topic (Grades 1-3, ages 6-8): picture blocks, short read-aloud text, tiny maps */
+  little?: boolean;
 }
 
 const BLOCK_KINDS: Challenge[] = ["classic", "fewest", "predict", "classic", "bug"];
 const PY2_KINDS: Challenge[] = ["classic", "predict", "classic", "bug", "fewest"];
 
 export const TOPICS: Topic[] = [
+  { id: "tinysteps", name: "Little Steps", icon: "🐾", world: 1, island: 22, little: true, what: "Go, turn and jump to the flag", tip: "Be Nano! Point your finger and walk the path, one block at a time.", kinds: ["classic", "classic", "speed", "classic", "bug"] },
+  { id: "tinyloops", name: "Little Loops", icon: "🔁", world: 1, island: 29, little: true, what: "Repeat blocks for long roads and patterns", tip: "Find the part that happens again and again. Put it in Repeat!", kinds: ["classic", "fewest", "classic", "bug"] },
+  { id: "tinybugs", name: "Little Bug Hunt", icon: "🐞", world: 1, island: 26, little: true, what: "One block is wrong: find it and fix it", tip: "Watch Nano go. Where does it first go wrong? Fix just that block.", kinds: ["bug"] },
   { id: "seq", name: "Step by Step", icon: "👣", world: 1, island: 1, what: "Put moves in the right order", tip: "Every turn and every step is one instruction. Programs run in order, top to bottom.", kinds: ["classic", "speed", "predict", "classic", "speed", "bug"] },
   { id: "loops", name: "Loops", icon: "🔁", world: 1, island: 2, what: "Repeat steps instead of writing them again", tip: "Spot the pattern first. The part that repeats goes inside the loop.", kinds: BLOCK_KINDS },
   { id: "until", name: "Repeat Until", icon: "⏩", world: 1, island: 3, what: "Loops that stop when a sensor says so", tip: "A sensor loop works on roads of ANY length. That's why one program fits every map.", kinds: BLOCK_KINDS },
@@ -362,6 +374,8 @@ interface Draft {
   py2?: { tags: Py2Tag[]; mustFail?: string[]; ban?: string[]; starter?: string; bugs: Bug[] };
   /** the par must need a loop or function: no flat program may fit in par */
   needLoop?: boolean;
+  /** Little Bots puzzle (picture blocks) */
+  little?: boolean;
 }
 
 type Gen = (r: Rng, tier: number, o: { py: boolean; speed: boolean }) => Draft;
@@ -1364,7 +1378,99 @@ const knn: Gen = (r, tier) => {
   };
 };
 
-const GENS: Record<TopicId, Gen> = { seq, loops, until, sensors, functions, debug, python, vars, lists, strings, params, search, recursion, dicts, bfs, knn };
+// ---------------- Little Bots (Grades 1-3): tiny maps, picture blocks, short words
+
+const LITTLE_ROAD = ["Flower Path", "Puddle Walk", "Bunny Trail", "Sunny Lane", "Picnic Path", "Leafy Way"];
+
+/** Little Steps: a short road (or a tiny garden for Speed runs). Easy is Go only; Hard and Expert need Jump. */
+const tinySteps: Gen = (r, tier, { speed }) => {
+  const acts: Cmd[] = tier === 0 && !speed ? ["F"] : tier >= 2 ? ["F", "L", "R", "J"] : ["F", "L", "R"];
+  let spec: MapSpec;
+  if (speed) spec = fieldMap(r, tier >= 2 ? 2 : Math.min(tier, 1));
+  else if (tier === 0) spec = road({ moves: `${r.pick(DIRS)}${r.int(2, 5)}` });
+  else if (tier === 1) spec = roadTry(r, () => ({ moves: winding(r, 2, 1, 3, "any") }));
+  else {
+    const legs = tier === 2 ? 2 : 3;
+    const moves = winding(r, legs, 1, 2, "any");
+    const n = cellsOf(moves).length;
+    const up = r.int(Math.min(2, n - 1), n - 1);
+    spec = roadTry(r, () => ({ moves }), (i) => (i >= up ? 2 : 1));
+  }
+  const route = bestRoute(spec, acts, 12);
+  if (!route || route.length < 2) throw new Error("no little route");
+  if (tier >= 2 && !route.includes("J")) throw new Error("no jump needed");
+  return {
+    title: r.pick(LITTLE_ROAD),
+    mission: speed ? "Find the shortest way to the flag!" : tier >= 2 ? "Walk the path, turn, and jump up the step to the flag!" : tier === 1 ? "Walk the path and turn at the corner!" : "Help Nano walk to the flag!",
+    learn: "Blocks run one by one, in order.",
+    hints: ["Point at Nano. Which way is Nano looking?", tier >= 2 ? "A higher block needs Jump." : "Count the squares to the corner.", `It takes ${route.length} blocks.`],
+    maps: [spec],
+    palette: acts,
+    solution: route.map((c) => `${ACT_PY[c]}()`).join("\n"),
+    little: true,
+  };
+};
+
+/** Little Loops: long roads, two straights, zigzag patterns and staircases, each with Repeat. */
+const tinyLoops: Gen = (r, tier) => {
+  const d = r.pick(DIRS);
+  const base = { learn: "Repeat does the same blocks again and again.", little: true, needLoop: true } as const;
+  if (tier === 0) {
+    const n = r.int(5, 9);
+    return {
+      ...base,
+      title: r.pick(["Long Bridge", "Big Road", "Straight Run"]),
+      mission: "A long road! Use Repeat so Nano walks all the way.",
+      hints: ["Count the squares to the flag.", "Put ONE Go block inside Repeat.", `Repeat ${n} times: Go.`],
+      maps: [road({ moves: `${d}${n}` })],
+      palette: ["F", "L", "R", "rep"],
+      solution: `for i in range(${n}):\n    forward()`,
+    };
+  }
+  if (tier === 1) {
+    const [a, b] = [r.int(4, 8), r.int(4, 8)];
+    const t = r.pick(["L", "R"]);
+    return {
+      ...base,
+      title: r.pick(["Corner Road", "Turn and Run", "Long Bend"]),
+      mission: "Two long roads and one turn. Use two Repeats!",
+      hints: ["Count the squares before the corner.", "Repeat, then turn, then Repeat again.", `Repeat ${a}: Go. Turn. Repeat ${b}: Go.`],
+      maps: [road({ moves: legMoves(d, [a, b], t) })],
+      palette: ["F", "L", "R", "rep"],
+      solution: `for i in range(${a}):\n    forward()\n${turnPy(t)}\nfor i in range(${b}):\n    forward()`,
+    };
+  }
+  if (tier === 2) {
+    const k = r.int(3, 5);
+    const t = r.pick(["L", "R"]);
+    const back = t === "L" ? "R" : "L";
+    const moves = legMoves(d, Array<number>(2 * k).fill(1), Array.from({ length: 2 * k - 1 }, (_, i) => (i % 2 ? back : t)).join(""));
+    return {
+      ...base,
+      title: r.pick(["Zigzag Path", "Wiggle Walk", "Snake Steps"]),
+      mission: "A zigzag path! Find the pattern and put it in one Repeat.",
+      hints: ["Look at one zig and one zag. Which blocks?", "Go, turn, Go, turn back. Then again!", `Repeat ${k}: Go, ${t === "L" ? "Left" : "Right"}, Go, ${back === "L" ? "Left" : "Right"}.`],
+      maps: [road({ moves })],
+      palette: ["F", "L", "R", "rep"],
+      solution: `for i in range(${k}):\n    forward()\n    ${turnPy(t)}\n    forward()\n    ${turnPy(back)}`,
+    };
+  }
+  const k = r.int(3, 5);
+  return {
+    ...base,
+    title: r.pick(["Giant Stairs", "Sky Steps", "Up and Up"]),
+    mission: "Big stairs! Each step is Jump, then Go. Repeat it!",
+    hints: ["Look at one step. Which two blocks climb it?", "Jump, then Go. Put both in Repeat.", `Repeat ${k}: Jump, Go.`],
+    maps: [road({ moves: `${d}${2 * k}` }, (i) => 1 + Math.ceil(i / 2))],
+    palette: ["F", "J", "rep"],
+    solution: `for i in range(${k}):\n    jump()\n    forward()`,
+  };
+};
+
+/** Little Bug Hunt: a Little Steps puzzle with one wrong block. */
+const tinyBugs: Gen = (r, tier) => tinySteps(r, [1, 2, 2, 3][tier], { py: false, speed: false });
+
+const GENS: Record<TopicId, Gen> = { tinysteps: tinySteps, tinyloops: tinyLoops, tinybugs: tinyBugs, seq, loops, until, sensors, functions, debug, python, vars, lists, strings, params, search, recursion, dicts, bfs, knn };
 
 // ---------------------------------------------------------------- challenges
 
@@ -1463,6 +1569,7 @@ function build(topic: Topic, tier: number, seed: number, kind: Challenge, r: Rng
     py2Tags: d.py2?.tags,
     mustFail: d.py2?.mustFail,
     py2Ban: d.py2?.ban,
+    little: d.little || undefined,
     n: PRACTICE_N + idx * 4 + tier,
     island: topic.island,
     idx: 0,
@@ -1489,7 +1596,7 @@ function build(topic: Topic, tier: number, seed: number, kind: Challenge, r: Rng
         }
       }
     if (lv.starter === undefined || lv.starter === d.py2?.starter) return null;
-    lv.mission = `Bug hunt! ${d.mission} Someone wrote this program, but it has ONE bug. Find it and fix it.`;
+    lv.mission = d.little ? "Bug hunt! ONE block is wrong. Find it and fix it!" : `Bug hunt! ${d.mission} Someone wrote this program, but it has ONE bug. Find it and fix it.`;
   }
   if (kind === "predict") {
     if (py2) {
@@ -1520,8 +1627,10 @@ function build(topic: Topic, tier: number, seed: number, kind: Challenge, r: Rng
     const best = bestRoute(main, d.palette.filter((p): p is Cmd => "FLRJM".includes(p)));
     if (!best) return null;
     lv.practice.bestMoves = best.length;
-    lv.hints = ["There is more than one way to the flag. Which one is shortest?", "Every turn counts as a move too. Fewer turns, fewer moves!", `The best route takes ${best.length} moves.`];
-    lv.mission = "Speed run! Get Nano to the flag in as few moves as you can. There's no clock: think first, then run.";
+    lv.hints = d.little
+      ? ["Look for the way with the fewest turns.", "Every turn is a move too!", `The best way takes ${best.length} moves.`]
+      : ["There is more than one way to the flag. Which one is shortest?", "Every turn counts as a move too. Fewer turns, fewer moves!", `The best route takes ${best.length} moves.`];
+    lv.mission = d.little ? "Speed run! Reach the flag in as few moves as you can." : "Speed run! Get Nano to the flag in as few moves as you can. There's no clock: think first, then run.";
   }
   return lv;
 }
@@ -1588,6 +1697,11 @@ export function checkPractice(lv: PracticeLevel): string[] {
   }
   if (p.predict && (new Set(p.predict.options).size !== p.predict.options.length || p.predict.options.length < 3 || !(p.predict.answer >= 0))) bad.push("Predict needs 3+ different options");
   if (p.kind === "bug" && !lv.starter) bad.push("bug hunt without a buggy program");
+  // Little Bots puzzles follow the island rules for ages 6-8 (the AI card is not shown in practice)
+  if (lv.little) {
+    if (p.predict) bad.push("Little Bots practice has no Predict (it needs reading)");
+    bad.push(...littleProblems({ ...lv, ai: LITTLE_CARD }));
+  }
   return bad;
 }
 

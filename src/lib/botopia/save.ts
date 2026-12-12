@@ -395,6 +395,7 @@ export const BADGES: Array<{ id: string; name: string; how: string; color: strin
   { id: "dream-team", name: "Dream Team", how: "Finish all 8 Team Island levels", color: "#e5383b" },
   { id: "family-challenger", name: "Family Challenger", how: "Beat a family member's energy in an Arena", color: "#c2185b" },
   { id: "block-maker", name: "Block Maker", how: "Save your own block to My Blocks", color: "#d6457a" },
+  { id: "practice-pro-little", name: "Practice Pro: Little Bots", how: "Reach Expert in a Little Bots Practice Arcade topic", color: "#e0457b" },
   ...([1, 2, 3, 4] as const).map((w) => ({ id: `practice-pro-${w}`, name: `Practice Pro: ${PRACTICE_GROUP[w - 1]}`, how: `Reach Expert in a ${PRACTICE_GROUP[w - 1]} Practice Arcade topic`, color: ["#ff8a1f", "#12a689", "#e0662b", "#d6336c"][w - 1] })),
 ];
 
@@ -1047,7 +1048,7 @@ export function completePractice(s: BotopiaSave, t: Topic, o: PracticeOutcome, p
     addBits(s, PRACTICE_BITS, out);
   }
   const moved = adaptTier(rec, o);
-  if (rec.tier === EXPERT) giveBadge(s, `practice-pro-${t.world}`, out);
+  if (rec.tier === EXPERT) giveBadge(s, t.little ? "practice-pro-little" : `practice-pro-${t.world}`, out);
   p.topics[t.id] = rec;
   return { rewards: out, moved };
 }

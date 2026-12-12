@@ -11,6 +11,7 @@ import { PRACTICE_BITS_PER_DAY, practiceOpen, practicePaidToday, practiceRec, pr
 import { ISLANDS } from "@/lib/botopia/world";
 
 const WORLDS = [
+  { n: 0, name: "Grades 1-3: Little Bots", color: "#e0457b" },
   { n: 1, name: "Grades 4-6: Blocks & first Python", color: "#ff8a1f" },
   { n: 2, name: "Grades 7-8: Real Python", color: "#12a689" },
   { n: 3, name: "Grades 9-10: Algorithms", color: "#e0662b" },
@@ -44,7 +45,7 @@ export default function PracticeHome() {
               {w.name}
             </h2>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {TOPICS.filter((t) => t.world === w.n).map((t) => {
+              {TOPICS.filter((t) => (w.n === 0 ? !!t.little : !t.little && t.world === w.n)).map((t) => {
                 const open = practiceOpen(save, t);
                 const rec = practiceRec(save, t.id);
                 return (

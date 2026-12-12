@@ -11,6 +11,7 @@ import { BotopiaEngine } from "./engine";
 import CodePanel from "./CodePanel";
 import PyPanel from "./PyPanel";
 import Py2Panel, { showVar } from "./Py2Panel";
+import LittlePanel from "./LittlePanel";
 import { type TestState, playMaps } from "./playback";
 import { Hud, Modal, Recap, RewardToasts, StopHere, TouchControls, nextClass, playedEnough, useBotopiaSave, usePlayClock, useSoundScene } from "./ui";
 import { nanoSay, sfx } from "@/lib/botopia/sound";
@@ -352,6 +353,8 @@ function Puzzle({ level, topic, save, update, notice, onNext }: { level: Practic
           <PredictPanel level={level} picked={picked} running={running} output={output} onPick={predict} />
         ) : py2 ? (
           <Py2Panel level={level} maps={specs} output={output} {...panelProps} onRun={runPy} />
+        ) : level.little ? (
+          <LittlePanel level={level} {...panelProps} failed={!!fail} />
         ) : level.python ? (
           <PyPanel level={level} {...panelProps} />
         ) : (

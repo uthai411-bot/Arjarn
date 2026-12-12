@@ -42,7 +42,20 @@ const flatten = (dir) => {
 flatten("out");
 
 // headers for files (Cloudflare reads out/_headers)
-writeFileSync("out/_headers", "/sw.js\n  Cache-Control: no-cache\n  Content-Type: application/javascript\n");
+// /_next/static/* names carry a content hash, so a phone may keep them for a year without asking
+// again. Cloudflare's default (max-age=0, must-revalidate) made every page load re-check each of
+// the ~20 chunks: about 6 s of dead buttons per Botopia page on Fast 3G even with everything cached.
+writeFileSync(
+  "out/_headers",
+  [
+    "/sw.js",
+    "  Cache-Control: no-cache",
+    "  Content-Type: application/javascript",
+    "/_next/static/*",
+    "  Cache-Control: public, max-age=31536000, immutable",
+    "",
+  ].join("\n"),
+);
 
 let files = 0;
 let bytes = 0;

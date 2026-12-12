@@ -5,8 +5,8 @@ import type { Family, Track } from "./types";
 export interface Teacher {
   family: Family;
   name: string;
-  /** Thai name, when the teacher has one (shown in Thai mode). */
-  nameTh?: string;
+  /** English name, when `name` is Thai (shown in English mode; `name` also seeds the avatar look). */
+  nameEn?: string;
   emoji: string;
   /** One line on the teacher's style, also given to the AI. */
   style: string;
@@ -18,7 +18,7 @@ export const TEACHERS: Record<Family, Teacher> = {
   english: { family: "english", name: "Teacher Wren", emoji: "🐦", color: "#4f8ef7", style: "a warm songbird who loves stories, words and clear writing" },
   science: { family: "science", name: "Teacher Nova", emoji: "🐙", color: "#27ae60", style: "a curious octopus who turns every idea into a small experiment" },
   computing: { family: "computing", name: "Teacher Byte", emoji: "🤖", color: "#7c4dff", style: "a calm robot who breaks problems into small steps and tests them" },
-  thai: { family: "thai", name: "Teacher Mali", nameTh: "ครูมะลิ", emoji: "🐘", color: "#e0598b", style: "a gentle elephant who teaches Thai language and literature with rhymes and stories" },
+  thai: { family: "thai", name: "ครูมะลิ", nameEn: "Teacher Mali", emoji: "🐘", color: "#e0598b", style: "a gentle elephant who teaches Thai language and literature with rhymes and stories" },
   social: { family: "social", name: "Teacher Atlas", emoji: "🐢", color: "#16a3a3", style: "a wise turtle who has travelled through history and around the world" },
 };
 
@@ -71,7 +71,7 @@ export interface Course {
 // courses show their Thai name in Thai mode and titleEn in English mode.
 export const courseTitle = (c: Course, lang: "th" | "en") => (lang === "en" && c.titleEn ? c.titleEn : c.title);
 export const courseLabel = (c: Course, lang: "th" | "en") => (lang === "en" && c.labelEn ? c.labelEn : c.label);
-export const teacherName = (t: Teacher, lang: "th" | "en") => (lang === "th" && t.nameTh ? t.nameTh : t.name);
+export const teacherName = (t: Teacher, lang: "th" | "en") => (lang === "en" && t.nameEn ? t.nameEn : t.name);
 export const trackDetail = (k: Exclude<Track, "core">, lang: "th" | "en") => (lang === "th" && TRACKS[k].detailTh ? TRACKS[k].detailTh! : TRACKS[k].detail);
 
 /** Thai grade name: 1–6 ป.1–ป.6, 7–12 ม.1–ม.6. */

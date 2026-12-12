@@ -4,12 +4,16 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { Profile } from "@/types";
 import {
-  FAMILY_NAME,
   TEACHERS,
   checkHref,
   courseHref,
+  courseTitle,
+  familyName,
   findCourse,
+  teacherName,
+  thaiGrade,
 } from "@/lib/school/catalog";
+import { tx } from "@/lib/i18n";
 import { allTopics, findTopic, loadCourse } from "@/lib/school/content";
 import {
   type Band,
@@ -64,7 +68,7 @@ function useHashTopic(): string | null {
 /** /school/<course>/play#tNN — one level: story, short lesson steps, practice, then the story's ending. */
 export default function TopicView({ courseId }: { courseId: string }) {
   const course = findCourse(courseId)!;
-  const { profile, rec, ready, reload } = useSchool();
+  const { profile, rec, ready, reload, lang: ui } = useSchool();
   const [content, setContent] = useState<CourseContent | null | undefined>(
     undefined,
   );
@@ -101,15 +105,17 @@ export default function TopicView({ courseId }: { courseId: string }) {
     locked
   )
     return (
-      <Page back={back} backLabel="Back to the map" title={course.title}>
+      <Page back={back} backLabel={tx(ui, "กลับไปที่แผนที่", "Back to the map")} title={courseTitle(course, ui)}>
         <p className="rounded-3xl bg-white p-6 text-center font-bold text-navy shadow-sm">
           {!courseOpen(rec, profile.age, courseId)
-            ? `Pass the Grade ${course.grade - 1} ${FAMILY_NAME[course.family]} check to open this course.`
+            ? tx(
+                ui,
+                `ผ่านแบบทดสอบวิชา${familyName(course.family, "th")} ชั้น ${thaiGrade(course.grade - 1)} เพื่อเปิดวิชานี้`,
+                `Pass the Grade ${course.grade - 1} ${familyName(course.family, "en")} check to open this course.`,
+              )
             : locked
-              ? course.lang === "th"
-                ? "🔒 เก็บดาวในด่านก่อนหน้าก่อนนะ แล้วด่านนี้จะเปิด"
-                : "🔒 Earn a star on the level before to open this one."
-              : "This level isn't ready yet."}
+              ? tx(ui, "🔒 เก็บดาวในด่านก่อนหน้าก่อนนะ แล้วด่านนี้จะเปิด", "🔒 Earn a star on the level before to open this one.")
+              : tx(ui, "ด่านนี้ยังไม่พร้อมนะ", "This level isn't ready yet.")}
         </p>
       </Page>
     );
@@ -117,8 +123,8 @@ export default function TopicView({ courseId }: { courseId: string }) {
   // membership on and this level isn't in the family's plan: the gentle members card (off: no change)
   if (!can(access, { kind: "school", course: courseId, level: found.index }))
     return (
-      <Page back={back} backLabel="Back to the map" title={course.title}>
-        <MembersLock what={course.lang === "th" ? "ด่านนี้" : "This level"} lang={course.lang} />
+      <Page back={back} backLabel={tx(ui, "กลับไปที่แผนที่", "Back to the map")} title={courseTitle(course, ui)}>
+        <MembersLock what={tx(ui, "ด่านนี้", "This level")} lang={ui} />
       </Page>
     );
   return (
@@ -224,7 +230,9 @@ function Level({
 }) {
   const course = findCourse(courseId)!;
   const t = TEACHERS[course.family];
-  const th = course.lang === "th";
+  // chrome follows the child (ui/th); lesson text, stories and questions keep the course language
+  const ui = profile.language === "en" ? "en" : "th";
+  const th = ui === "th";
   const lang = content.lang;
   const { topic, unit, next, index, count } = findTopic(content, topicId)!;
   const steps = useMemo(() => buildSteps(topic, band), [topic, band]);
@@ -305,9 +313,9 @@ function Level({
   return (
     <Page
       back={courseHref(courseId)}
-      backLabel="Back to the map"
+      backLabel={tx(ui, "กลับไปที่แผนที่", "Back to the map")}
       color={t.color}
-      kicker={`${fun ? (th ? "ด่าน" : "Level") : th ? "บท" : "Topic"} ${index + 1}/${count} · ${course.title}`}
+      kicker={`${fun ? (th ? "ด่าน" : "Level") : th ? "บท" : "Topic"} ${index + 1}/${count} · ${courseTitle(course, ui)}`}
       title={
         topic.quest && fun ? (
           topic.quest
@@ -319,7 +327,7 @@ function Level({
       {/* step progress */}
       <div
         className="mb-4 flex gap-1.5"
-        aria-label={`Step ${si + 1} of ${steps.length}`}
+        aria-label={tx(ui, `ขั้นที่ ${si + 1} จาก ${steps.length}`, `Step ${si + 1} of ${steps.length}`)}
       >
         {steps.map((s, i) => (
           <span
@@ -339,6 +347,7 @@ function Level({
           courseId={courseId}
           cast={cast}
           lang={lang}
+          ui={ui}
           onDone={() => go(si + 1)}
         />
       )}
@@ -441,7 +450,7 @@ function Level({
             </section>
           )}
           <div className="mb-3">
-            <ReadAloud text={lessonText(step.blocks)} lang={lang} />
+            <ReadAloud text={lessonText(step.blocks)} lang={lang} ui={ui} />
           </div>
           <div className="space-y-4">
             {step.blocks.map((blk, i) => (
@@ -449,8 +458,9 @@ function Level({
                 key={i}
                 b={blk}
                 lang={lang}
+                ui={ui}
                 color={t.color}
-                teacher={`${t.emoji} ${t.name}`}
+                teacher={`${t.emoji} ${teacherName(t, ui)}`}
               />
             ))}
           </div>
@@ -539,6 +549,7 @@ function Level({
             key={q.id}
             q={q}
             lang={lang}
+            ui={ui}
             onDone={finishQuestion}
             onStuck={() => setStuckOn(q.stem)}
           />
@@ -550,7 +561,7 @@ function Level({
           <section className="rounded-3xl bg-white p-6 text-center shadow-sm">
             <div
               className="flex justify-center gap-2 text-5xl"
-              aria-label={`${earned} of 3 stars`}
+              aria-label={tx(ui, `${earned} จาก 3 ดาว`, `${earned} of 3 stars`)}
             >
               {[0, 1, 2].map((i) => (
                 <span
@@ -578,6 +589,7 @@ function Level({
                 courseId={courseId}
                 cast={cast}
                 lang={lang}
+                ui={ui}
                 autoStart
                 title={th ? "🎉 ตอนจบ" : "🎉 How it ends"}
               />
@@ -698,14 +710,17 @@ function Level({
   );
 }
 
+/** A lesson block: text in the course language (`lang`), labels in the child's (`ui`). */
 function Block({
   b,
   lang,
+  ui,
   color,
   teacher,
 }: {
   b: LessonBlock;
   lang: "en" | "th";
+  ui: "en" | "th";
   color: string;
   teacher: string;
 }) {
@@ -723,7 +738,7 @@ function Block({
           style={{ borderColor: `${color}55` }}
         >
           <p className="font-extrabold" style={{ color }}>
-            {lang === "th" ? "ตัวอย่าง" : "Example"}:{" "}
+            {ui === "th" ? "ตัวอย่าง" : "Example"}:{" "}
             <Rich text={b.title} lang={lang} />
           </p>
           <ol className="mt-2 list-decimal space-y-1 pl-5 text-[15px] text-navy">
@@ -739,7 +754,7 @@ function Block({
       return (
         <div className="rounded-3xl bg-white p-5 shadow-sm">
           <p className="font-extrabold text-navy">
-            {lang === "th" ? "คำสำคัญ" : "Words to know"}
+            {ui === "th" ? "คำสำคัญ" : "Words to know"}
           </p>
           <dl className="mt-2 space-y-2">
             {b.terms.map((x, i) => (
@@ -770,11 +785,11 @@ function Block({
           style={{ background: `${color}14` }}
         >
           <p className="font-extrabold" style={{ color }}>
-            🤔 {lang === "th" ? "ลองคิดดู" : "Think about it"}
+            🤔 {ui === "th" ? "ลองคิดดู" : "Think about it"}
           </p>
           <Rich text={b.text} lang={lang} />
           <p className="mt-1 text-xs font-bold text-muted">
-            {lang === "th"
+            {ui === "th"
               ? `คุยกับ ${teacher} ได้นะ`
               : `Talk it through with ${teacher}.`}
           </p>

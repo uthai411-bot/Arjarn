@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { FAMILY_NAME, PASS, SCHOOL_HREF, TEACHERS, courseHref, findCourse } from "@/lib/school/catalog";
+import { PASS, SCHOOL_HREF, TEACHERS, courseHref, courseTitle, familyName, findCourse, thaiGrade } from "@/lib/school/catalog";
+import { tx } from "@/lib/i18n";
 import { type Answer, allTopics, isCorrect, loadCourse } from "@/lib/school/content";
 import { courseOpen, saveCheck } from "@/lib/school/progress";
 import type { CourseContent } from "@/lib/school/types";
@@ -13,8 +14,8 @@ import { NoProfile, Page, useSchool } from "./shared";
 export default function CheckView({ courseId }: { courseId: string }) {
   const course = findCourse(courseId)!;
   const t = TEACHERS[course.family];
-  const th = course.lang === "th";
-  const { profile, rec, ready, reload } = useSchool();
+  const { profile, rec, ready, reload, lang: ui } = useSchool();
+  const th = ui === "th"; // chrome follows the child; questions keep the course language
   const [content, setContent] = useState<CourseContent | null | undefined>(undefined);
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [i, setI] = useState(0);
@@ -30,8 +31,8 @@ export default function CheckView({ courseId }: { courseId: string }) {
   const back = courseHref(courseId);
   if (!courseOpen(rec, profile.age, courseId) || content === null)
     return (
-      <Page back={back} backLabel="Back to the course" title={course.title}>
-        <p className="rounded-3xl bg-white p-6 text-center font-bold text-navy shadow-sm">This check isn&apos;t open yet.</p>
+      <Page back={back} backLabel={tx(ui, "กลับหน้าวิชา", "Back to the course")} title={courseTitle(course, ui)}>
+        <p className="rounded-3xl bg-white p-6 text-center font-bold text-navy shadow-sm">{tx(ui, "แบบทดสอบนี้ยังไม่เปิดนะ", "This check isn't open yet.")}</p>
       </Page>
     );
   if (!content) return null;
@@ -49,10 +50,10 @@ export default function CheckView({ courseId }: { courseId: string }) {
   };
 
   return (
-    <Page back={back} backLabel="Back to the course" color={t.color} kicker={course.title} title={`🏁 ${th ? "แบบทดสอบประจำชั้น" : "Grade check"}`}>
+    <Page back={back} backLabel={tx(ui, "กลับหน้าวิชา", "Back to the course")} color={t.color} kicker={courseTitle(course, ui)} title={`🏁 ${th ? "แบบทดสอบประจำชั้น" : "Grade check"}`}>
       {!submitted ? (
         <section className="rounded-3xl bg-white p-5 shadow-sm">
-          <div className="mb-3 flex flex-wrap gap-1.5" aria-label="Questions">
+          <div className="mb-3 flex flex-wrap gap-1.5" aria-label={tx(ui, "ข้อสอบ", "Questions")}>
             {qs.map((_, k) => {
               const a = answers[k];
               const done = a !== null && a !== undefined && a !== "";
@@ -61,7 +62,7 @@ export default function CheckView({ courseId }: { courseId: string }) {
                   key={k}
                   type="button"
                   onClick={() => setI(k)}
-                  aria-label={`Question ${k + 1}${done ? ", answered" : ""}`}
+                  aria-label={tx(ui, `ข้อ ${k + 1}${done ? " ตอบแล้ว" : ""}`, `Question ${k + 1}${done ? ", answered" : ""}`)}
                   className={`h-9 w-9 rounded-full text-xs font-extrabold ${k === i ? "ring-2 ring-navy" : ""} ${done ? "text-white" : "bg-[#eef0f6] text-muted"}`}
                   style={done ? { background: t.color } : undefined}
                 >
@@ -79,6 +80,7 @@ export default function CheckView({ courseId }: { courseId: string }) {
                 onChange={(a) => setAnswers((prev) => Object.assign([...prev], { [i]: a }))}
                 locked={false}
                 lang={lang}
+                ui={ui}
                 onEnter={() => i + 1 < qs.length && setI(i + 1)}
               />
             </>
@@ -111,8 +113,8 @@ export default function CheckView({ courseId }: { courseId: string }) {
               {passed
                 ? course.grade < 12
                   ? th
-                    ? `ผ่านแล้ว! เปิด${FAMILY_NAME[course.family]} ชั้นถัดไปให้แล้ว`
-                    : `You passed! Grade ${course.grade + 1} ${FAMILY_NAME[course.family]} is now open.`
+                    ? `ผ่านแล้ว! เปิดวิชา${familyName(course.family, "th")} ชั้น ${thaiGrade(course.grade + 1)} ให้แล้ว`
+                    : `You passed! Grade ${course.grade + 1} ${familyName(course.family, "en")} is now open.`
                   : th
                     ? "ผ่านแล้ว! เก่งมาก"
                     : "You passed! Wonderful work."
@@ -140,7 +142,7 @@ export default function CheckView({ courseId }: { courseId: string }) {
                     {th ? "ข้อ" : "Question"} {k + 1}
                   </p>
                   <QuestionBody q={x} lang={lang} />
-                  <Solution q={x} lang={lang} />
+                  <Solution q={x} lang={lang} ui={ui} />
                 </section>
               ),
             )}

@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { FAMILY_NAME, PASS, SCHOOL_HREF, TEACHERS, checkHref, findCourse, thaiGrade } from "@/lib/school/catalog";
+import { PASS, SCHOOL_HREF, TEACHERS, checkHref, courseLabel, courseTitle, familyName, findCourse, teacherName, thaiGrade } from "@/lib/school/catalog";
+import { tx } from "@/lib/i18n";
+import { useDocTitle } from "@/hooks/useDocTitle";
 import { allTopics, loadCourse } from "@/lib/school/content";
 import { band as bandOf, playful, stars } from "@/lib/school/game";
 import { courseOpen } from "@/lib/school/progress";
@@ -15,8 +17,9 @@ import { Bar, NoProfile, Page, Rich, useSchool } from "./shared";
 export default function CourseView({ courseId }: { courseId: string }) {
   const course = findCourse(courseId)!;
   const t = TEACHERS[course.family];
-  const th = course.lang === "th";
-  const { profile, rec, ready } = useSchool();
+  const { profile, rec, ready, lang: ui } = useSchool();
+  const th = ui === "th"; // chrome follows the child; lessons keep the course language
+  useDocTitle(ready && profile ? `${courseTitle(course, ui)} — Botopia` : null);
   const [content, setContent] = useState<CourseContent | null | undefined>(undefined);
   useEffect(() => {
     loadCourse(courseId).then(setContent);
@@ -36,24 +39,28 @@ export default function CourseView({ courseId }: { courseId: string }) {
   return (
     <Page
       back={SCHOOL_HREF}
-      backLabel="Back to My School"
+      backLabel={tx(ui, "กลับไปโรงเรียนของฉัน", "Back to My School")}
       color={t.color}
-      kicker={`${t.emoji} ${t.name} · Grade ${course.grade} · ${thaiGrade(course.grade)}`}
-      title={course.title}
+      kicker={th ? `${t.emoji} ${teacherName(t, ui)} · ชั้น ${thaiGrade(course.grade)}` : `${t.emoji} ${t.name} · Grade ${course.grade} · ${thaiGrade(course.grade)}`}
+      title={courseTitle(course, ui)}
     >
       {!courseOpen(rec, profile.age, courseId) ? (
         <div className="rounded-3xl bg-white p-5 text-center shadow-sm">
           <p className="text-4xl">🔒</p>
           <p className="mt-2 font-bold text-navy">
-            Pass the Grade {course.grade - 1} {FAMILY_NAME[course.family]} check to open this course.
+            {tx(
+              ui,
+              `ผ่านแบบทดสอบวิชา${familyName(course.family, "th")} ชั้น ${thaiGrade(course.grade - 1)} เพื่อเปิดวิชานี้`,
+              `Pass the Grade ${course.grade - 1} ${familyName(course.family, "en")} check to open this course.`,
+            )}
           </p>
         </div>
       ) : content === undefined ? (
-        <p className="p-6 text-center text-muted">Loading…</p>
+        <p className="p-6 text-center text-muted">{tx(ui, "กำลังโหลด…", "Loading…")}</p>
       ) : content === null ? (
         <div className="rounded-3xl bg-white p-5 text-center shadow-sm">
           <p className="text-4xl">✏️</p>
-          <p className="mt-2 font-bold text-navy">{t.name} is still writing the lessons for this course.</p>
+          <p className="mt-2 font-bold text-navy">{tx(ui, `${teacherName(t, ui)} กำลังเขียนบทเรียนของวิชานี้อยู่`, `${t.name} is still writing the lessons for this course.`)}</p>
         </div>
       ) : (
         <>
@@ -63,14 +70,14 @@ export default function CourseView({ courseId }: { courseId: string }) {
               <span>
                 {fun ? `⭐ ${starCount}/${topics.length * 3}` : `${th ? "เรียนแล้ว" : "Topics done"} ${done.length}/${topics.length}`}
               </span>
-              {course.label && <span>{course.label}</span>}
+              {course.label && <span>{courseLabel(course, ui)}</span>}
             </div>
             <div className="mt-1">
               <Bar value={done.length / Math.max(1, topics.length)} color={t.color} />
             </div>
           </section>
 
-          <LevelMap courseId={courseId} content={content} results={results} band={b} color={t.color} />
+          <LevelMap uiLang={ui} courseId={courseId} content={content} results={results} band={b} color={t.color} />
 
           <section className="mt-6 rounded-3xl p-5 text-white shadow-md" style={{ background: t.color }}>
             <p className="text-lg font-extrabold">{fun ? (th ? "👾 ด่านบอส · แบบทดสอบประจำชั้น" : "👾 Boss level · Grade check") : th ? "🏁 แบบทดสอบประจำชั้น" : "🏁 Grade check"}</p>

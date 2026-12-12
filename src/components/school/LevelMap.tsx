@@ -7,14 +7,16 @@ import { type Band, levelOpen, playful, stars } from "@/lib/school/game";
 import type { TopicResult } from "@/lib/school/progress";
 import type { CourseContent } from "@/lib/school/types";
 import { Rich } from "./shared";
+import { tx } from "@/lib/i18n";
+import type { Language } from "@/types";
 
 // Zig-zag offsets (px from centre) for the winding path of levels.
 const OFFSET = [0, 70, 100, 70, 0, -70, -100, -70];
 const ROW = 134;
 
-function Stars({ n, size = "text-sm" }: { n: number; size?: string }) {
+function Stars({ n, size = "text-sm", lang }: { n: number; size?: string; lang: Language }) {
   return (
-    <span className={`${size} leading-none tracking-tight`} aria-label={`${n} of 3 stars`}>
+    <span className={`${size} leading-none tracking-tight`} aria-label={tx(lang, `${n} จาก 3 ดาว`, `${n} of 3 stars`)}>
       {[0, 1, 2].map((i) => (
         <span key={i} style={i < n ? undefined : { filter: "grayscale(1) opacity(0.3)" }}>
           ⭐
@@ -25,7 +27,9 @@ function Stars({ n, size = "text-sm" }: { n: number; size?: string }) {
 }
 
 /** Course map: a winding path of levels per unit (younger bands) or a clean topic list (older bands). */
-export default function LevelMap({ courseId, content, results, band, color }: {
+/** `uiLang` (the child's language) drives the chrome; unit and topic titles keep content.lang. */
+export default function LevelMap({ uiLang, courseId, content, results, band, color }: {
+  uiLang: Language;
   courseId: string;
   content: CourseContent;
   results: Record<string, TopicResult>;
@@ -33,7 +37,7 @@ export default function LevelMap({ courseId, content, results, band, color }: {
   color: string;
 }) {
   const [hint, setHint] = useState<string | null>(null);
-  const th = content.lang === "th";
+  const th = uiLang === "th";
   const all = content.units.flatMap((u) => u.topics);
   const ids = all.map((x) => x.id);
   const current = all.findIndex((x, i) => levelOpen(band, ids, i, results) && stars(results[x.id]) === 0);
@@ -62,7 +66,7 @@ export default function LevelMap({ courseId, content, results, band, color }: {
                         </span>
                         {x.quest && <span className="block truncate text-xs font-bold text-muted">{x.quest}</span>}
                       </span>
-                      {results[x.id] && <Stars n={n} size="text-xs" />}
+                      {results[x.id] && <Stars n={n} size="text-xs" lang={uiLang} />}
                     </Link>
                   </li>
                 );
@@ -109,18 +113,18 @@ export default function LevelMap({ courseId, content, results, band, color }: {
                 } as const;
                 const label = (
                   <span className="absolute left-1/2 top-full mt-1 w-40 -translate-x-1/2 text-center">
-                    {results[x.id] && <Stars n={n} />}
+                    {results[x.id] && <Stars n={n} lang={uiLang} />}
                     <span className="block truncate text-xs font-extrabold text-navy">{x.quest ?? ""}</span>
                   </span>
                 );
                 return open ? (
-                  <Link key={x.id} href={topicHref(courseId, x.id)} aria-label={`Level ${g + 1}${x.quest ? `: ${x.quest}` : ""}`} className="school-anim absolute flex items-center justify-center rounded-full text-2xl font-extrabold shadow-md ring-4 ring-white active:scale-95" style={style}>
+                  <Link key={x.id} href={topicHref(courseId, x.id)} aria-label={`${tx(uiLang, "ด่าน", "Level")} ${g + 1}${x.quest ? `: ${x.quest}` : ""}`} className="school-anim absolute flex items-center justify-center rounded-full text-2xl font-extrabold shadow-md ring-4 ring-white active:scale-95" style={style}>
                     {face}
                     {now && <span className="absolute -top-7 rounded-full bg-[#ffcc3a] px-2 py-0.5 text-xs text-[#5c4300]">{th ? "เล่นเลย!" : "Play!"}</span>}
                     {label}
                   </Link>
                 ) : (
-                  <button key={x.id} type="button" onClick={() => setHint(x.id)} aria-label={`Level ${g + 1} locked`} className="absolute flex items-center justify-center rounded-full text-xl shadow-sm ring-4 ring-white" style={style}>
+                  <button key={x.id} type="button" onClick={() => setHint(x.id)} aria-label={tx(uiLang, `ด่าน ${g + 1} ล็อกอยู่`, `Level ${g + 1} locked`)} className="absolute flex items-center justify-center rounded-full text-xl shadow-sm ring-4 ring-white" style={style}>
                     {face}
                     {label}
                   </button>

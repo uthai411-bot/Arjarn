@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Profile } from "@/types";
-import { TEACHERS, findCourse } from "@/lib/school/catalog";
+import { TEACHERS, courseTitle, findCourse, teacherName } from "@/lib/school/catalog";
 import type { SchoolTutorContext } from "@/lib/school/tutor-prompt";
 import { getSessionMinutesElapsed } from "@/lib/storage";
 import { appendTranscriptMessage, createTranscriptSession } from "@/lib/transcripts";
@@ -43,7 +43,7 @@ export default function TeacherChat({
         <span className="text-2xl" aria-hidden>
           {t.emoji}
         </span>
-        {label ?? (course.lang === "th" ? `ถาม${t.name}` : `Ask ${t.name}`)}
+        {label ?? (profile.language !== "en" ? `ถาม${teacherName(t, "th")}` : `Ask ${teacherName(t, "en")}`)}
       </button>
       {open && <Sheet profile={profile} context={context} starters={starters} onClose={() => setOpen(false)} />}
     </>
@@ -63,7 +63,9 @@ function Sheet({
 }) {
   const course = findCourse(context.courseId)!;
   const t = TEACHERS[course.family];
-  const th = course.lang === "th";
+  // the sheet's chrome follows the child; the teacher replies in whatever language the child writes
+  const th = profile.language !== "en";
+  const tn = teacherName(t, th ? "th" : "en");
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -118,8 +120,8 @@ function Sheet({
       if (sid && reply) appendTranscriptMessage(profile.id, sid, { role: "assistant", content: reply, timestamp: new Date().toISOString() });
     } catch {
       const msg = th
-        ? `${t.name}ยังตอบไม่ได้ตอนนี้ ลองใหม่อีกครั้งนะ หรือถามคุณพ่อคุณแม่ก่อนก็ได้`
-        : `${t.name} can't answer right now. Try again in a moment, or ask a grown-up.`;
+        ? `${tn}ยังตอบไม่ได้ตอนนี้ ลองใหม่อีกครั้งนะ หรือถามคุณพ่อคุณแม่ก่อนก็ได้`
+        : `${tn} can't answer right now. Try again in a moment, or ask a grown-up.`;
       setMessages((m) => [...m.slice(0, -1), { role: "assistant", content: reply || msg }]);
     } finally {
       setBusy(false);
@@ -130,7 +132,7 @@ function Sheet({
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-navy/40 sm:items-center" onClick={onClose}>
       <div
         role="dialog"
-        aria-label={t.name}
+        aria-label={tn}
         onClick={(e) => e.stopPropagation()}
         className="flex h-[88vh] w-full max-w-lg flex-col rounded-t-3xl bg-white shadow-2xl sm:h-[78vh] sm:rounded-3xl"
       >
@@ -140,11 +142,11 @@ function Sheet({
               {t.emoji}
             </span>
             <div>
-              <p className="font-extrabold text-navy">{t.name}</p>
-              <p className="text-xs text-muted">{context.topic || course.title}</p>
+              <p className="font-extrabold text-navy">{tn}</p>
+              <p className="text-xs text-muted">{context.topic || courseTitle(course, th ? "th" : "en")}</p>
             </div>
           </div>
-          <button type="button" onClick={onClose} aria-label="Close" className="flex h-11 w-11 items-center justify-center rounded-full bg-soft text-navy">
+          <button type="button" onClick={onClose} aria-label={th ? "ปิด" : "Close"} className="flex h-11 w-11 items-center justify-center rounded-full bg-soft text-navy">
             ✕
           </button>
         </header>
@@ -152,8 +154,8 @@ function Sheet({
         <div ref={scroll} className="flex-1 space-y-3 overflow-y-auto px-5 py-4">
           <Bubble role="assistant" color={t.color}>
             {th
-              ? `สวัสดีจ้ะ ${t.name}เอง ${t.emoji} ติดตรงไหน ถามได้เลยนะ ครูจะช่วยคิดไปทีละขั้น`
-              : `Hi! I'm ${t.name} ${t.emoji}. Ask me anything about ${context.topic || "this course"}. I'll help you think it through, one step at a time.`}
+              ? `สวัสดีจ้ะ ${tn}เอง ${t.emoji} ติดตรงไหน ถามได้เลยนะ ครูจะช่วยคิดไปทีละขั้น`
+              : `Hi! I'm ${tn} ${t.emoji}. Ask me anything about ${context.topic || "this course"}. I'll help you think it through, one step at a time.`}
           </Bubble>
           {messages.map((m, i) => (
             <Bubble key={i} role={m.role} color={t.color}>

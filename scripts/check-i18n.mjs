@@ -127,6 +127,7 @@ function isPaired(node, sf, names) {
         q.parent.properties.some((s) => s.name && s.name.getText(sf) === "en")) return true;
   // 1) a property named th / name_th / titleTh
   let a = cur;
+  let direct = true;
   let seenProp = false; // only the nearest property name counts ({ th: { detail: "…" } } is not a pair)
   for (let depth = 0; a && depth < 40; depth++) {
     const p = a.parent;
@@ -139,7 +140,7 @@ function isPaired(node, sf, names) {
       if (nm && p.parent.properties.some((s) => s.name && [`${nm}En`, `${nm}_en`].includes(s.name.getText(sf)))) return true;
     }
     // 2) call: the Thai argument is followed by another argument — tx(lang, th, en), say(th, en)
-    if (ts.isCallExpression(p) && (depth === 0 || ts.isConditionalExpression(a))) {
+    if (ts.isCallExpression(p) && direct) {
       const i = p.arguments.indexOf(a);
       if (i >= 0 && i + 1 < p.arguments.length && !THAI.test(textOf(p.arguments[i + 1], sf))) return true;
     }
@@ -152,6 +153,8 @@ function isPaired(node, sf, names) {
     }
     // 4) a TH table with an EN twin: const TH: PrepText = { … }; const EN: PrepText = { … }
     if (ts.isVariableDeclaration(p) && ts.isIdentifier(p.name) && enTwin(p.name.text, names)) return true;
+    // still a direct argument while passing through ternaries, template literals and parens
+    if (!(ts.isConditionalExpression(p) || ts.isTemplateSpan(p) || ts.isTemplateExpression(p) || ts.isParenthesizedExpression(p))) direct = false;
     // stop at statement / function boundaries: pairing must be local
     if (ts.isSourceFile(p) || ts.isBlock(p)) break;
     a = p;

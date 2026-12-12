@@ -1,6 +1,7 @@
-// UI chrome strings for the prep pages. Regular-track subjects use Thai ("th"); English
-// Program subjects use English ("en"). Pick the table with prepText(info.lang) instead of
-// writing language ternaries in components. Content text (stems, solutions, lessons) comes
+// UI chrome strings for the prep pages. Chrome follows the child's language (usePrepText), except
+// English Program subjects, which are English throughout by design. A regular-track (Thai) paper
+// keeps its Thai questions in English mode, with English chrome around it (EN_REGULAR). Pick the
+// table with prepText()/usePrepText() instead of writing language ternaries in components. Content text (stems, solutions, lessons) comes
 // from the JSON and is never translated here.
 import type { SubjectInfo } from "./subjects";
 
@@ -328,6 +329,16 @@ const EN: PrepText = {
   figureAlt: "Figure",
 };
 
-export function prepText(lang: PrepLang): PrepText {
-  return lang === "en" ? EN : TH;
+/** English chrome around a regular-track (Thai) paper, for a child who uses Botopia in English. */
+const EN_REGULAR: PrepText = {
+  ...EN,
+  levelName: (level) => ({ 1: "Warm-up", 2: "Satit standard", 3: "Challenge" })[level],
+  homeKicker: () => "Satit M.1 Entrance Prep · Thai programme (papers in Thai)",
+};
+
+/** Chrome strings in this language. EP subjects are English throughout; a regular-track subject in
+ *  English keeps its Thai papers but gets English chrome. */
+export function prepText(lang: PrepLang, track: "regular" | "ep" = lang === "en" ? "ep" : "regular"): PrepText {
+  if (lang === "th") return TH;
+  return track === "ep" ? EN : EN_REGULAR;
 }

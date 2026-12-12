@@ -16,7 +16,8 @@ import {
   subjectHref,
 } from "@/lib/prep/subjects";
 import { type Attempt, type Draft, clearDraft, loadDraft, saveAttempt, saveDraft } from "@/lib/prep/progress";
-import { type PrepText, prepText } from "@/lib/prep/ui";
+import type { PrepText } from "@/lib/prep/ui";
+import { usePrepText } from "./usePrepText";
 import { PrepFigure, PrepLangContext, PrepTableView, RichText } from "./RichText";
 
 type Phase = "loading" | "missing" | "intro" | "exam" | "result";
@@ -25,7 +26,7 @@ const fmtTime = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(
 
 export default function ExamPlayer({ subject, number }: { subject: Subject; number: number }) {
   const info = findSubject(subject)!;
-  const t = prepText(info.lang);
+  const t = usePrepText(info);
   const id = makeSetId(subject, number);
   const [phase, setPhase] = useState<Phase>("loading");
   const [set, setSet] = useState<PrepSet | null>(null);
@@ -405,7 +406,7 @@ export default function ExamPlayer({ subject, number }: { subject: Subject; numb
 }
 
 function Shell({ info, subject, title, children }: { info: NonNullable<ReturnType<typeof findSubject>>; subject: Subject; title: string; children: React.ReactNode }) {
-  const t = prepText(info.lang);
+  const t = usePrepText(info);
   return (
     <PrepLangContext value={info.lang}>
       <div lang={info.lang} className="min-h-screen pb-12" style={{ background: `linear-gradient(to bottom, ${info.tint}, #FFF7E6)` }}>

@@ -5,6 +5,7 @@
 
 import { useEffect, useId, useState, type ReactNode } from "react";
 import type { Language } from "@/types";
+import { tx } from "@/lib/i18n";
 
 export const LANG_KEY = "ajarn.account.lang";
 
@@ -24,7 +25,7 @@ export function useLang(): [Language, (l: Language) => void] {
   ];
 }
 
-export const tx = (lang: Language, th: string, en: string) => (lang === "th" ? th : en);
+export { tx };
 
 export function LangSwitch({ lang, setLang }: { lang: Language; setLang: (l: Language) => void }) {
   return (

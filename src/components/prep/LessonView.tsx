@@ -4,12 +4,12 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { PrepTopic, Subject } from "@/lib/prep/types";
 import { findSubject, lessonHref, loadTopics, subjectHref } from "@/lib/prep/subjects";
-import { prepText } from "@/lib/prep/ui";
+import { usePrepText } from "./usePrepText";
 import { PrepLangContext, RichText } from "./RichText";
 
 export default function LessonView({ subject, topicId }: { subject: Subject; topicId: string }) {
   const info = findSubject(subject)!;
-  const t = prepText(info.lang);
+  const t = usePrepText(info);
   const [topics, setTopics] = useState<PrepTopic[] | null>(null);
   const [shown, setShown] = useState<Record<number, boolean>>({});
 

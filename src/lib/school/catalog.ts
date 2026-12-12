@@ -5,6 +5,8 @@ import type { Family, Track } from "./types";
 export interface Teacher {
   family: Family;
   name: string;
+  /** Thai name, when the teacher has one (shown in Thai mode). */
+  nameTh?: string;
   emoji: string;
   /** One line on the teacher's style, also given to the AI. */
   style: string;
@@ -16,7 +18,7 @@ export const TEACHERS: Record<Family, Teacher> = {
   english: { family: "english", name: "Teacher Wren", emoji: "🐦", color: "#4f8ef7", style: "a warm songbird who loves stories, words and clear writing" },
   science: { family: "science", name: "Teacher Nova", emoji: "🐙", color: "#27ae60", style: "a curious octopus who turns every idea into a small experiment" },
   computing: { family: "computing", name: "Teacher Byte", emoji: "🤖", color: "#7c4dff", style: "a calm robot who breaks problems into small steps and tests them" },
-  thai: { family: "thai", name: "ครูมะลิ", emoji: "🐘", color: "#e0598b", style: "a gentle elephant who teaches Thai language and literature with rhymes and stories" },
+  thai: { family: "thai", name: "Teacher Mali", nameTh: "ครูมะลิ", emoji: "🐘", color: "#e0598b", style: "a gentle elephant who teaches Thai language and literature with rhymes and stories" },
   social: { family: "social", name: "Teacher Atlas", emoji: "🐢", color: "#16a3a3", style: "a wise turtle who has travelled through history and around the world" },
 };
 
@@ -27,15 +29,26 @@ export const FAMILY_NAME: Record<Family, string> = {
   english: "English",
   science: "Science",
   computing: "Computing",
-  thai: "ภาษาไทย",
+  thai: "Thai",
   social: "Social Studies",
 };
 
-export const TRACKS: Record<Exclude<Track, "core">, { name: string; detail: string; emoji: string }> = {
+/** Subject names in Thai, for Thai-mode chrome (FAMILY_NAME is the English twin). */
+export const FAMILY_NAME_TH: Record<Family, string> = {
+  math: "คณิตศาสตร์",
+  english: "ภาษาอังกฤษ",
+  science: "วิทยาศาสตร์",
+  computing: "วิทยาการคำนวณ",
+  thai: "ภาษาไทย",
+  social: "สังคมศึกษา",
+};
+export const familyName = (f: Family, lang: "th" | "en") => (lang === "th" ? FAMILY_NAME_TH[f] : FAMILY_NAME[f]);
+
+export const TRACKS: Record<Exclude<Track, "core">, { name: string; detail: string; detailTh?: string; emoji: string }> = {
   uk: { name: "UK", detail: "IGCSE → A-Level", emoji: "🇬🇧" },
   ib: { name: "IB", detail: "IB Diploma", emoji: "🌐" },
   us: { name: "US", detail: "High school + AP", emoji: "🇺🇸" },
-  th: { name: "Thai", detail: "สายวิทย์–คณิต", emoji: "🇹🇭" },
+  th: { name: "Thai", detail: "Science–Math programme", detailTh: "สายวิทย์–คณิต", emoji: "🇹🇭" },
 };
 
 export interface Course {
@@ -45,15 +58,31 @@ export interface Course {
   family: Family;
   track: Track;
   title: string;
+  /** English title of a Thai-language course (the Thai subject, the Thai-system science track). */
+  titleEn?: string;
   /** Exam / standard label, e.g. "IGCSE 0580" or "AP Calculus AB". */
   label?: string;
+  /** English label, when label is Thai. */
+  labelEn?: string;
   lang: "en" | "th";
 }
 
+// Course titles: English courses keep their English (EP-style) name in both languages; Thai-language
+// courses show their Thai name in Thai mode and titleEn in English mode.
+export const courseTitle = (c: Course, lang: "th" | "en") => (lang === "en" && c.titleEn ? c.titleEn : c.title);
+export const courseLabel = (c: Course, lang: "th" | "en") => (lang === "en" && c.labelEn ? c.labelEn : c.label);
+export const teacherName = (t: Teacher, lang: "th" | "en") => (lang === "th" && t.nameTh ? t.nameTh : t.name);
+export const trackDetail = (k: Exclude<Track, "core">, lang: "th" | "en") => (lang === "th" && TRACKS[k].detailTh ? TRACKS[k].detailTh! : TRACKS[k].detail);
+
 /** Thai grade name: 1–6 ป.1–ป.6, 7–12 ม.1–ม.6. */
 export const thaiGrade = (g: number) => (g <= 6 ? `ป.${g}` : `ม.${g - 6}`);
+/** The grade in the reader's language: "ป.3" in Thai, "Grade 3" in English. */
+export const gradeLabel = (g: number, lang: "th" | "en") => (lang === "th" ? thaiGrade(g) : `Grade ${g}`);
 /** UK year group for a grade (ป.1 = Year 2). */
 export const ukYear = (g: number) => g + 1;
+
+const thaiTitle = (grade: number) => `ภาษาไทย ${thaiGrade(grade)}`;
+const coreLabelTh = (grade: number) => `หลักสูตรแกนกลางฯ ${thaiGrade(grade)}`;
 
 function core(grade: number): Course[] {
   const label = grade <= 8 ? `UK Year ${ukYear(grade)}` : "IGCSE year 1";
@@ -62,20 +91,28 @@ function core(grade: number): Course[] {
     grade,
     family,
     track: "core" as Track,
-    title: family === "thai" ? `ภาษาไทย ${thaiGrade(grade)}` : `${FAMILY_NAME[family]} · Grade ${grade}`,
-    label: family === "thai" || family === "social" ? `หลักสูตรแกนกลางฯ ${thaiGrade(grade)}` : label,
+    title: family === "thai" ? thaiTitle(grade) : `${FAMILY_NAME[family]} · Grade ${grade}`,
+    titleEn: family === "thai" ? `Thai Language · Grade ${grade}` : undefined,
+    label: family === "thai" || family === "social" ? coreLabelTh(grade) : label,
+    labelEn: family === "thai" || family === "social" ? `Thai core curriculum ${thaiGrade(grade)}` : undefined,
     lang: family === "thai" ? "th" : "en",
   }));
 }
 
-function c(grade: number, track: Track, slug: string, family: Family, title: string, label?: string, lang: "en" | "th" = "en"): Course {
-  return { id: `g${grade}-${track}-${slug}`, grade, family, track, title, label, lang };
+function c(grade: number, track: Track, slug: string, family: Family, title: string, label?: string): Course {
+  return { id: `g${grade}-${track}-${slug}`, grade, family, track, title, label, lang: "en" };
+}
+
+/** A Thai-system (สสวท.) course: taught in Thai, with an English title for English mode. */
+function courseTh(grade: number, slug: string, family: Family, titleTh: string, titleEn: string): Course {
+  const m = `ม.${grade - 6}`;
+  return { id: `g${grade}-th-${slug}`, grade, family, track: "th", title: `${titleTh} ${m}`, titleEn: `${titleEn} (Thai ${m.replace("ม.", "M.")})`, label: `สสวท. ${m}`, labelEn: `IPST ${m.replace("ม.", "M.")}`, lang: "th" };
 }
 
 /** Thai language and Social Studies stay shared at grades 10–12, whatever system a child follows. */
 function sharedUpper(grade: number): Course[] {
   return [
-    { id: `g${grade}-thai`, grade, family: "thai", track: "core", title: `ภาษาไทย ${thaiGrade(grade)}`, label: "หลักสูตรแกนกลางฯ", lang: "th" },
+    { id: `g${grade}-thai`, grade, family: "thai", track: "core", title: thaiTitle(grade), titleEn: `Thai Language · Grade ${grade}`, label: "หลักสูตรแกนกลางฯ", labelEn: "Thai core curriculum", lang: "th" },
     { id: `g${grade}-social`, grade, family: "social", track: "core", title: `Social Studies · Grade ${grade}`, label: `Thai core curriculum ${thaiGrade(grade)}`, lang: "en" },
   ];
 }
@@ -95,10 +132,10 @@ const UPPER: Course[] = [
   c(10, "us", "chemistry", "science", "Chemistry", "US Grade 10"),
   c(10, "us", "csp", "computing", "AP Computer Science Principles", "AP CSP"),
   c(10, "us", "world", "social", "AP World History: Modern", "AP World"),
-  c(10, "th", "math", "math", "คณิตศาสตร์เพิ่มเติม ม.4", "สสวท. ม.4", "th"),
-  c(10, "th", "physics", "science", "ฟิสิกส์ ม.4", "สสวท. ม.4", "th"),
-  c(10, "th", "chemistry", "science", "เคมี ม.4", "สสวท. ม.4", "th"),
-  c(10, "th", "biology", "science", "ชีววิทยา ม.4", "สสวท. ม.4", "th"),
+  courseTh(10, "math", "math", "คณิตศาสตร์เพิ่มเติม", "Additional Mathematics"),
+  courseTh(10, "physics", "science", "ฟิสิกส์", "Physics"),
+  courseTh(10, "chemistry", "science", "เคมี", "Chemistry"),
+  courseTh(10, "biology", "science", "ชีววิทยา", "Biology"),
   ...sharedUpper(10),
   // Grade 11 (ม.5, UK Year 12): AS level / IB DP year 1 / AP / Thai ม.5
   c(11, "uk", "math", "math", "A-Level Mathematics (AS)", "A-Level"),
@@ -123,10 +160,10 @@ const UPPER: Course[] = [
   c(11, "us", "englang", "english", "AP English Language & Composition", "AP"),
   c(11, "us", "csa", "computing", "AP Computer Science A", "AP"),
   c(11, "us", "ushistory", "social", "AP US History", "AP"),
-  c(11, "th", "math", "math", "คณิตศาสตร์เพิ่มเติม ม.5", "สสวท. ม.5", "th"),
-  c(11, "th", "physics", "science", "ฟิสิกส์ ม.5", "สสวท. ม.5", "th"),
-  c(11, "th", "chemistry", "science", "เคมี ม.5", "สสวท. ม.5", "th"),
-  c(11, "th", "biology", "science", "ชีววิทยา ม.5", "สสวท. ม.5", "th"),
+  courseTh(11, "math", "math", "คณิตศาสตร์เพิ่มเติม", "Additional Mathematics"),
+  courseTh(11, "physics", "science", "ฟิสิกส์", "Physics"),
+  courseTh(11, "chemistry", "science", "เคมี", "Chemistry"),
+  courseTh(11, "biology", "science", "ชีววิทยา", "Biology"),
   ...sharedUpper(11),
   // Grade 12 (ม.6, UK Year 13): A2 / IB DP year 2 / AP / Thai ม.6
   c(12, "uk", "math", "math", "A-Level Mathematics (A2)", "A-Level"),
@@ -151,10 +188,10 @@ const UPPER: Course[] = [
   c(12, "us", "biology", "science", "AP Biology", "AP"),
   c(12, "us", "englit", "english", "AP English Literature & Composition", "AP"),
   c(12, "us", "macro", "social", "AP Macroeconomics", "AP"),
-  c(12, "th", "math", "math", "คณิตศาสตร์เพิ่มเติม ม.6", "สสวท. ม.6", "th"),
-  c(12, "th", "physics", "science", "ฟิสิกส์ ม.6", "สสวท. ม.6", "th"),
-  c(12, "th", "chemistry", "science", "เคมี ม.6", "สสวท. ม.6", "th"),
-  c(12, "th", "biology", "science", "ชีววิทยา ม.6", "สสวท. ม.6", "th"),
+  courseTh(12, "math", "math", "คณิตศาสตร์เพิ่มเติม", "Additional Mathematics"),
+  courseTh(12, "physics", "science", "ฟิสิกส์", "Physics"),
+  courseTh(12, "chemistry", "science", "เคมี", "Chemistry"),
+  courseTh(12, "biology", "science", "ชีววิทยา", "Biology"),
   ...sharedUpper(12),
 ];
 

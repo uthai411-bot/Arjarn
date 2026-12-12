@@ -10,7 +10,6 @@ import {
   type Course,
   courseHref,
   coursesOf,
-  thaiGrade,
   tracksAt,
   ukYear,
 } from "@/lib/school/catalog";
@@ -49,7 +48,7 @@ export default function SchoolHome() {
       <section className="rounded-3xl bg-white p-4 shadow-sm sm:p-5">
         <p className="font-extrabold text-navy">Choose a grade</p>
         <p className="mt-0.5 text-sm text-muted">
-          You start in Grade {start} ({thaiGrade(start)}). Earlier grades are open for review. Pass a subject&apos;s grade check to open the next grade in that subject.
+          You start in G.{start}. Earlier grades are open for review. Pass a subject&apos;s grade check to open the next grade in that subject.
         </p>
         <div className="mt-3 grid grid-cols-6 gap-2 sm:grid-cols-12">
           {GRADES.map((g) => {
@@ -66,8 +65,8 @@ export default function SchoolHome() {
                   sel ? "bg-purple text-white shadow-md" : open ? "bg-[#eef0fb] text-navy" : "bg-[#f3f4f7] text-[#a9b0bd]"
                 }`}
               >
-                <span className="text-lg leading-none">{open ? g : "🔒"}</span>
-                <span className="mt-0.5 text-[10px] font-bold opacity-80">{thaiGrade(g)}</span>
+                <span className="text-lg leading-none">{open ? `G.${g}` : "🔒"}</span>
+                {!open && <span className="mt-0.5 text-[10px] font-bold opacity-80">G.{g}</span>}
               </button>
             );
           })}
@@ -78,7 +77,7 @@ export default function SchoolHome() {
 
       <div className="mt-5 flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-xl font-extrabold text-navy">
-          Grade {grade} · {thaiGrade(grade)} <span className="text-base font-bold text-muted">· UK Year {ukYear(grade)}</span>
+          G.{grade} <span className="text-base font-bold text-muted">· UK Year {ukYear(grade)}</span>
         </h2>
       </div>
 

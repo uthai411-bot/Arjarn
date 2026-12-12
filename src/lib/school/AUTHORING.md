@@ -89,3 +89,28 @@ headings or lists (use separate blocks or `\n`).
 ## Code in lessons
 - Lesson text collapses leading spaces, so indent Python/pseudocode lines with non-breaking spaces (U+00A0), 4 per level, as g5-computing does.
 - Scratch-style blocks: one block per line, blocks inside a loop/if start with `| `, close with `end` (explain once that real Scratch has no end block).
+
+## Stories, quests and facts (every topic)
+Each level opens with a short story that poses a puzzle the lesson lets the child solve, and closes with the
+ending where the child's new skill solves it (curiosity gap, then pay-off). Fields (see `types.ts`):
+- course `cast`: 2–3 recurring characters besides the subject teacher, `{name, emoji, role}`. Mix girls and boys
+  (and animals/robots); give girls and boys equally active roles in science, maths and computing. Thai names are
+  welcome (e.g. Mali, Ton, Fah, Krit). Same cast all year so children get attached.
+- topic `quest`: mission name ≤ 40 characters ("Catch the Moon Train").
+- topic `story.hook`: 1–6 lines `{who, text}`; `who` is "teacher", "narrator" or a cast name. Ends on a question
+  or problem the child can't yet answer.
+- topic `story.ending`: 1–6 lines that solve the hook using the topic's skill, and praise effort/strategy
+  ("You checked both hands — smart thinking!"), never "you're so clever".
+- topic `facts`: 1–2 true, surprising, checkable "Did you know?" facts tied to the topic. Accuracy first.
+- The story never contains the practice/check answers and never needs reading to answer a question.
+
+Voice by grade band (research: Self-Determination Theory, curiosity gap, age-appropriate narrative):
+| Grades | Hook length | Style |
+|---|---|---|
+| 1–2 | 2–4 lines, ≤ 12 words each | picture-book adventure with the teacher mascot and cast; sounds, silliness, warmth |
+| 3–4 | 3–5 lines | ongoing quest across the course (a map, a mystery to collect clues for); light humour |
+| 5–6 | 3–6 lines | detective cases, lab mishaps, real-world missions; a choice or dilemma; witty |
+| 7–9 | 2–5 lines, can be a short paragraph per line | real problems, real scientists/inventors, case files; respectful, not babyish |
+| 10–12 | 1–3 lines | a real-world scenario, career or research context; no cartoon tone |
+Thai-language courses write the cast lines in Thai. Avoid gender stereotypes, scary content, brands, and real
+living people as characters (historical figures may appear in facts).

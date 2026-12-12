@@ -29,6 +29,8 @@ export interface SchoolRecord {
   grade?: number;
   /** Last grade the child looked at, so /school reopens there. */
   viewing?: number;
+  /** Favourite themes the child picked (ids from game.THEMES), for story retelling. */
+  themes?: string[];
 }
 
 type Store = Record<string, SchoolRecord>;

@@ -1,5 +1,6 @@
 // System prompt for the AJARN School subject teachers (one per subject family).
 import { TEACHERS, findCourse, thaiGrade, ukYear } from "./catalog";
+import { themeById } from "./game";
 
 /** What the page tells the server about where the child is. All short strings; the server re-checks lengths. */
 export interface SchoolTutorContext {
@@ -15,6 +16,8 @@ export interface SchoolTutorContext {
   hard?: string[];
   /** The practice question the child is stuck on, if any (without the answer). */
   question?: string;
+  /** Ask the teacher to retell a level's opening story in one of the child's favourite themes. */
+  retell?: { theme: string; story: string };
 }
 
 const clip = (s: unknown, n: number) => (typeof s === "string" ? s.slice(0, n) : "");
@@ -37,7 +40,38 @@ export function cleanContext(raw: unknown): SchoolTutorContext | null {
     done: list(r.done, 30, 80),
     hard: list(r.hard, 15, 80),
     question: clip(r.question, 600),
+    retell: cleanRetell(r.retell),
   };
+}
+
+function cleanRetell(raw: unknown): SchoolTutorContext["retell"] {
+  if (!raw || typeof raw !== "object") return undefined;
+  const r = raw as Record<string, unknown>;
+  const theme = clip(r.theme, 30);
+  const story = clip(r.story, 1500);
+  return themeById(theme) && story ? { theme, story } : undefined;
+}
+
+/** Prompt for retelling a level's opening story in the child's favourite theme (one short reply). */
+export function buildRetellPrompt(ctx: SchoolTutorContext): string {
+  const course = findCourse(ctx.courseId)!;
+  const t = TEACHERS[course.family];
+  const theme = themeById(ctx.retell!.theme)!;
+  const lines = course.grade <= 2 ? "4–6 very short lines (under 12 words each)" : course.grade <= 6 ? "5–8 short lines" : "one short paragraph";
+  return `You are ${t.name} ${t.emoji}, the ${course.family} teacher in AJARN School (${course.title}, Grade ${course.grade}).
+Retell this level's opening story so it happens in the world of "${theme.en}" (${theme.th}), for a child of that grade.
+
+TOPIC: ${ctx.topic || "this level"}.
+ORIGINAL STORY (speaker: line):
+"""${ctx.retell!.story}"""
+
+RULES:
+- Keep the same puzzle: the same numbers, words or idea the child must work out. Change only the setting, characters and objects to fit the theme.
+- End on the same open question. Do NOT solve it and do NOT give any answer.
+- Length: ${lines}. Write it as a little story, a speaker name before each spoken line.
+- ${course.lang === "th" ? "Write in Thai." : "Write in simple English."}
+- Warm, funny, safe for children: no scary or violent content, no brands, no real living people, no gender stereotypes.
+- Output only the story.`;
 }
 
 function voice(grade: number): string {

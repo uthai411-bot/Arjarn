@@ -2,7 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { getCareer } from "@/lib/careers";
 import { buildTutorSystemPrompt, TutorContext, TutorProfileInfo } from "@/lib/tutor-prompt";
 import { CareerId } from "@/types";
-import { buildSchoolPrompt, cleanContext } from "@/lib/school/tutor-prompt";
+import { buildRetellPrompt, buildSchoolPrompt, cleanContext } from "@/lib/school/tutor-prompt";
 
 interface TutorRequestBody {
   /** AJARN School subject teacher instead of the career tutor. */
@@ -33,11 +33,19 @@ export async function handleTutor(req: Request, apiKey: string | undefined): Pro
 
   let systemPrompt: string;
   let maxTokens = 500;
+  let turns = messages;
   if (body.school !== undefined) {
     const ctx = cleanContext(body.school);
     if (!ctx) return Response.json({ error: "unknown_course" }, { status: 400 });
-    systemPrompt = buildSchoolPrompt(ctx);
-    maxTokens = 900;
+    if (ctx.retell) {
+      // One short creative reply; no chat history needed.
+      systemPrompt = buildRetellPrompt(ctx);
+      maxTokens = 450;
+      turns = [{ role: "user", content: "Tell the story now." }];
+    } else {
+      systemPrompt = buildSchoolPrompt(ctx);
+      maxTokens = 900;
+    }
   } else {
     const career = getCareer(body.profile?.career);
     if (!career) {
@@ -56,7 +64,7 @@ export async function handleTutor(req: Request, apiKey: string | undefined): Pro
           model: "claude-sonnet-4-6",
           max_tokens: maxTokens,
           system: systemPrompt,
-          messages,
+          messages: turns,
         });
         anthropicStream.on("text", (text) => {
           controller.enqueue(encoder.encode(text));

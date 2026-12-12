@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { FAMILY_NAME, PASS, SCHOOL_HREF, TEACHERS, checkHref, findCourse, thaiGrade, topicHref } from "@/lib/school/catalog";
+import { FAMILY_NAME, PASS, SCHOOL_HREF, TEACHERS, checkHref, findCourse, thaiGrade } from "@/lib/school/catalog";
 import { allTopics, loadCourse } from "@/lib/school/content";
+import { band as bandOf, playful, stars } from "@/lib/school/game";
 import { courseOpen } from "@/lib/school/progress";
+import LevelMap from "./LevelMap";
 import type { CourseContent } from "@/lib/school/types";
 import TeacherChat from "./TeacherChat";
 import { Bar, NoProfile, Page, Rich, useSchool } from "./shared";
@@ -25,8 +27,11 @@ export default function CourseView({ courseId }: { courseId: string }) {
   const results = rec.topics[courseId] ?? {};
   const check = rec.checks[courseId];
   const topics = content ? allTopics(content) : [];
-  const done = topics.filter((x) => results[x.id] && results[x.id].best[0] / results[x.id].best[1] >= 0.6);
-  const hard = topics.filter((x) => results[x.id] && results[x.id].best[0] / results[x.id].best[1] < 0.6);
+  const done = topics.filter((x) => stars(results[x.id]) > 0);
+  const hard = topics.filter((x) => results[x.id] && stars(results[x.id]) === 0);
+  const b = bandOf(course.grade);
+  const fun = playful(b);
+  const starCount = topics.reduce((n, x) => n + stars(results[x.id]), 0);
 
   return (
     <Page
@@ -56,7 +61,7 @@ export default function CourseView({ courseId }: { courseId: string }) {
             <Rich text={content.intro} lang={content.lang} className="text-[15px] leading-relaxed text-navy" />
             <div className="mt-4 flex justify-between text-sm font-bold text-muted">
               <span>
-                {th ? "เรียนแล้ว" : "Topics done"} {done.length}/{topics.length}
+                {fun ? `⭐ ${starCount}/${topics.length * 3}` : `${th ? "เรียนแล้ว" : "Topics done"} ${done.length}/${topics.length}`}
               </span>
               {course.label && <span>{course.label}</span>}
             </div>
@@ -65,44 +70,10 @@ export default function CourseView({ courseId }: { courseId: string }) {
             </div>
           </section>
 
-          {content.units.map((u, ui) => (
-            <section key={u.id} className="mt-5">
-              <h2 className="px-1 text-lg font-extrabold text-navy">
-                <span className="text-muted">{th ? "หน่วยที่" : "Unit"} {ui + 1} · </span>
-                <Rich text={u.title} lang={content.lang} />
-              </h2>
-              <ol className="mt-2 space-y-2">
-                {u.topics.map((x) => {
-                  const r = results[x.id];
-                  const pct = r ? r.best[0] / r.best[1] : null;
-                  return (
-                    <li key={x.id}>
-                      <Link href={topicHref(courseId, x.id)} className="flex min-h-16 items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-sm active:scale-[0.99]">
-                        <span
-                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-extrabold"
-                          style={pct !== null && pct >= 0.6 ? { background: t.color, color: "white" } : { background: `${t.color}1f`, color: t.color }}
-                          aria-hidden
-                        >
-                          {pct !== null && pct >= 0.6 ? "✓" : allTopics(content).indexOf(x) + 1}
-                        </span>
-                        <span className="min-w-0 flex-1 font-bold text-navy">
-                          <Rich text={x.title} lang={content.lang} />
-                        </span>
-                        {r && (
-                          <span className="shrink-0 text-xs font-bold text-muted">
-                            {r.best[0]}/{r.best[1]}
-                          </span>
-                        )}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ol>
-            </section>
-          ))}
+          <LevelMap courseId={courseId} content={content} results={results} band={b} color={t.color} />
 
           <section className="mt-6 rounded-3xl p-5 text-white shadow-md" style={{ background: t.color }}>
-            <p className="text-lg font-extrabold">🏁 {th ? "แบบทดสอบประจำชั้น" : "Grade check"}</p>
+            <p className="text-lg font-extrabold">{fun ? (th ? "👾 ด่านบอส · แบบทดสอบประจำชั้น" : "👾 Boss level · Grade check") : th ? "🏁 แบบทดสอบประจำชั้น" : "🏁 Grade check"}</p>
             <p className="mt-1 text-sm font-bold opacity-90">
               {th
                 ? `ทำได้ ${Math.round(PASS * 100)}% ขึ้นไปเพื่อเปิดชั้นถัดไปของวิชานี้ ลองได้ทุกเมื่อ แม้ยังเรียนไม่ครบ`

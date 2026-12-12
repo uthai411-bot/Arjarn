@@ -89,6 +89,27 @@ export interface Topic {
   practice: Question[];
   /** 2 different questions for the course check test. */
   check: Question[];
+  /** Short mission name shown on the level, e.g. "Catch the Moon Train". */
+  quest?: string;
+  /** Story that opens the level with a puzzle (hook) and solves it at the end (ending). */
+  story?: { hook: StoryLine[]; ending: StoryLine[] };
+  /** 1–2 surprising true facts ("Did you know?"). */
+  facts?: RichText[];
+}
+
+/** One line of a story: who speaks ("teacher", "narrator" or a cast name) and what they say. */
+export interface StoryLine {
+  who: string;
+  text: RichText;
+}
+
+/** A recurring story character for a course. */
+export interface CastMember {
+  name: string;
+  /** One emoji used as the character's face. */
+  emoji: string;
+  /** Few words, e.g. "curious inventor, age 7". */
+  role: string;
 }
 
 export interface Unit {
@@ -102,5 +123,7 @@ export interface CourseContent {
   /** "en", or "th" for Thai-language courses. */
   lang: "en" | "th";
   intro: RichText;
+  /** 2–3 recurring characters (with the subject teacher) used in the stories. */
+  cast?: CastMember[];
   units: Unit[];
 }

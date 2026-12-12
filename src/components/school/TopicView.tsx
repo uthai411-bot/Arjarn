@@ -1,169 +1,299 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { FAMILY_NAME, TEACHERS, courseHref, findCourse, topicHref } from "@/lib/school/catalog";
+import { useEffect, useMemo, useState } from "react";
+import type { Profile } from "@/types";
+import { FAMILY_NAME, TEACHERS, checkHref, courseHref, findCourse } from "@/lib/school/catalog";
 import { allTopics, findTopic, loadCourse } from "@/lib/school/content";
-import { courseOpen, saveTopic } from "@/lib/school/progress";
-import type { CourseContent, LessonBlock } from "@/lib/school/types";
+import { type Band, band as bandOf, chunkSize, levelOpen, playful, praise, stars } from "@/lib/school/game";
+import { type SchoolRecord, courseOpen, saveTopic } from "@/lib/school/progress";
+import type { CourseContent, LessonBlock, RichText, Topic } from "@/lib/school/types";
 import { PracticeQuestion } from "./QuestionCard";
+import { RetellButtons, StoryPanel } from "./Story";
 import TeacherChat from "./TeacherChat";
 import { NoProfile, Page, ReadAloud, Rich, lessonText, useSchool } from "./shared";
 
-/** /school/<course>/<topic>: the lesson, then practice questions with hints and worked solutions. */
-export default function TopicView({ courseId, topicId }: { courseId: string; topicId: string }) {
+/** The level id from the URL hash (#t03). */
+function useHashTopic(): string | null {
+  const [id, setId] = useState<string | null>(null);
+  useEffect(() => {
+    const read = () => setId(/^#(t\d{2})$/.exec(window.location.hash)?.[1] ?? "");
+    read();
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, []);
+  return id;
+}
+
+/** /school/<course>/play#tNN — one level: story, short lesson steps, practice, then the story's ending. */
+export default function TopicView({ courseId }: { courseId: string }) {
   const course = findCourse(courseId)!;
-  const t = TEACHERS[course.family];
-  const th = course.lang === "th";
   const { profile, rec, ready, reload } = useSchool();
   const [content, setContent] = useState<CourseContent | null | undefined>(undefined);
-  const [mode, setMode] = useState<"lesson" | "practice" | "done">("lesson");
-  const [qi, setQi] = useState(0);
-  const [right, setRight] = useState(0);
-  const [missed, setMissed] = useState<string[]>([]);
-  const [stuckOn, setStuckOn] = useState<string | undefined>(undefined);
-
+  const hashId = useHashTopic();
   useEffect(() => {
     loadCourse(courseId).then(setContent);
   }, [courseId]);
 
-  if (!ready) return null;
-  if (!profile) return <NoProfile />;
-  const found = content ? findTopic(content, topicId) : null;
-  const back = courseHref(courseId);
+  // No level in the URL: go to the first level without a star.
+  useEffect(() => {
+    if (hashId === "" && content) {
+      const results = rec.topics[courseId] ?? {};
+      const first = allTopics(content).find((x) => stars(results[x.id]) === 0) ?? allTopics(content)[0];
+      if (first) window.location.replace(`#${first.id}`);
+    }
+  }, [hashId, content, rec, courseId]);
 
-  if (!courseOpen(rec, profile.age, courseId) || content === null || (content && !found))
+  if (!ready || hashId === null) return null;
+  if (!profile) return <NoProfile />;
+  const back = courseHref(courseId);
+  const found = content && hashId ? findTopic(content, hashId) : null;
+  const ids = content ? allTopics(content).map((x) => x.id) : [];
+  const results = rec.topics[courseId] ?? {};
+  const b = bandOf(course.grade);
+  const locked = !!found && !levelOpen(b, ids, found.index, results);
+
+  if (!courseOpen(rec, profile.age, courseId) || content === null || (content && hashId && !found) || locked)
     return (
-      <Page back={back} backLabel="Back to the course" title={course.title}>
+      <Page back={back} backLabel="Back to the map" title={course.title}>
         <p className="rounded-3xl bg-white p-6 text-center font-bold text-navy shadow-sm">
-          {!courseOpen(rec, profile.age, courseId) ? `Pass the Grade ${course.grade - 1} ${FAMILY_NAME[course.family]} check to open this course.` : "This topic isn't ready yet."}
+          {!courseOpen(rec, profile.age, courseId)
+            ? `Pass the Grade ${course.grade - 1} ${FAMILY_NAME[course.family]} check to open this course.`
+            : locked
+              ? course.lang === "th"
+                ? "🔒 เก็บดาวในด่านก่อนหน้าก่อนนะ แล้วด่านนี้จะเปิด"
+                : "🔒 Earn a star on the level before to open this one."
+              : "This level isn't ready yet."}
         </p>
       </Page>
     );
   if (!content || !found) return null;
+  return <Level key={found.topic.id} courseId={courseId} content={content} topicId={found.topic.id} profile={profile} rec={rec} band={b} onSaved={reload} />;
+}
 
-  const { topic, unit, next, index, count } = found;
+type Step = { kind: "story" } | { kind: "learn"; blocks: LessonBlock[]; first: boolean; fact?: RichText } | { kind: "practice" } | { kind: "end" };
+
+function buildSteps(topic: Topic, b: Band): Step[] {
+  const size = chunkSize(b);
+  const chunks: LessonBlock[][] = [];
+  for (let i = 0; i < topic.lesson.length; i += size) chunks.push(topic.lesson.slice(i, i + size));
+  const facts = topic.facts ?? [];
+  // "Did you know?" cards sit between lesson steps (curiosity breaks); any left over go on the last step.
+  const learn: Step[] = chunks.map((blocks, i) => ({ kind: "learn", blocks, first: i === 0, fact: i < chunks.length - 1 ? facts[i] : undefined }));
+  const used = Math.max(0, chunks.length - 1);
+  if (facts.length > used && learn.length) (learn[learn.length - 1] as Extract<Step, { kind: "learn" }>).fact = facts[used];
+  return [...(topic.story ? [{ kind: "story" } as Step] : []), ...learn, { kind: "practice" }, { kind: "end" }];
+}
+
+function Level({ courseId, content, topicId, profile, rec, band, onSaved }: {
+  courseId: string;
+  content: CourseContent;
+  topicId: string;
+  profile: Profile;
+  rec: SchoolRecord;
+  band: Band;
+  onSaved: () => void;
+}) {
+  const course = findCourse(courseId)!;
+  const t = TEACHERS[course.family];
+  const th = course.lang === "th";
   const lang = content.lang;
+  const { topic, unit, next, index, count } = findTopic(content, topicId)!;
+  const steps = useMemo(() => buildSteps(topic, band), [topic, band]);
+  const [si, setSi] = useState(0);
+  const [qi, setQi] = useState(0);
+  const [right, setRight] = useState(0);
+  const [missed, setMissed] = useState<string[]>([]);
+  const [streak, setStreak] = useState(0);
+  const [xp, setXp] = useState(0);
+  const [stuckOn, setStuckOn] = useState<string | undefined>(undefined);
+  const [earned, setEarned] = useState(0);
   const results = rec.topics[courseId] ?? {};
   const topics = allTopics(content);
-  const q = topic.practice[qi];
+  const step = steps[si];
+  const cast = content.cast ?? [];
+  const fun = playful(band);
 
-  const finishQuestion = (ok: boolean) => {
-    const r = right + (ok ? 1 : 0);
-    const m = ok ? missed : [...missed, q.id];
-    setStuckOn(undefined);
-    if (qi + 1 < topic.practice.length) {
-      setRight(r);
-      setMissed(m);
-      setQi(qi + 1);
-    } else {
-      setRight(r);
-      setMissed(m);
-      saveTopic(courseId, topic.id, r, topic.practice.length, m);
-      reload();
-      setMode("done");
-    }
+  const go = (n: number) => {
+    setSi(n);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const restart = () => {
+  const startPractice = () => {
     setQi(0);
     setRight(0);
     setMissed([]);
-    setMode("practice");
+    setStreak(0);
+    setXp(0);
+    go(steps.findIndex((s) => s.kind === "practice"));
   };
+
+  const q = topic.practice[qi];
+  const finishQuestion = (ok: boolean) => {
+    const r = right + (ok ? 1 : 0);
+    const m = ok ? missed : [...missed, q.id];
+    setRight(r);
+    setMissed(m);
+    setStreak(ok ? streak + 1 : 0);
+    setXp(xp + (ok ? 10 : 4));
+    setStuckOn(undefined);
+    if (qi + 1 < topic.practice.length) {
+      setQi(qi + 1);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      saveTopic(courseId, topic.id, r, topic.practice.length, m);
+      setEarned(stars({ best: [r, topic.practice.length], at: "", missed: [] }));
+      onSaved();
+      go(steps.length - 1);
+    }
+  };
+
+  const nextBtn = (label: string) => (
+    <button type="button" onClick={() => go(si + 1)} className="min-h-14 rounded-2xl px-7 text-lg font-extrabold text-white shadow-md active:scale-[0.98]" style={{ background: t.color }}>
+      {label}
+    </button>
+  );
 
   return (
     <Page
-      back={back}
-      backLabel="Back to the course"
+      back={courseHref(courseId)}
+      backLabel="Back to the map"
       color={t.color}
-      kicker={`${course.title} · ${th ? "หัวข้อ" : "Topic"} ${index + 1}/${count}`}
-      title={<Rich text={topic.title} lang={lang} />}
+      kicker={`${fun ? (th ? "ด่าน" : "Level") : th ? "บท" : "Topic"} ${index + 1}/${count} · ${course.title}`}
+      title={topic.quest && fun ? topic.quest : <Rich text={topic.title} lang={lang} />}
     >
-      {mode === "lesson" && (
-        <>
-          <section className="rounded-3xl bg-white p-5 shadow-sm">
-            <p className="text-xs font-bold uppercase tracking-wide text-muted">
-              <Rich text={unit.title} lang={lang} />
-            </p>
-            <p className="mt-2 font-extrabold text-navy">{th ? "เป้าหมายของบทนี้" : "By the end you can:"}</p>
-            <ul className="mt-1 space-y-1">
-              {topic.goals.map((g, i) => (
-                <li key={i} className="flex gap-2 text-[15px] text-navy">
-                  <span style={{ color: t.color }}>✓</span>
-                  <Rich text={g} lang={lang} />
-                </li>
-              ))}
-            </ul>
-            <div className="mt-3">
-              <ReadAloud text={lessonText(topic.lesson)} lang={lang} />
-            </div>
-          </section>
+      {/* step progress */}
+      <div className="mb-4 flex gap-1.5" aria-label={`Step ${si + 1} of ${steps.length}`}>
+        {steps.map((s, i) => (
+          <span key={i} className="h-2.5 flex-1 rounded-full transition-colors" style={{ background: i < si ? t.color : i === si ? `${t.color}99` : "#e3e6ee" }} />
+        ))}
+      </div>
 
-          <div className="mt-4 space-y-4">
-            {topic.lesson.map((b, i) => (
-              <Block key={i} b={b} lang={lang} color={t.color} teacher={`${t.emoji} ${t.name}`} />
+      {step.kind === "story" && topic.story && (
+        <>
+          <StoryPanel lines={topic.story.hook} courseId={courseId} cast={cast} lang={lang} band={band} title={fun ? (th ? "📖 เรื่องเล่า" : "📖 Story time") : th ? "สถานการณ์" : "The problem"} />
+          {fun && (
+            <RetellButtons profile={profile} themes={rec.themes ?? []} courseId={courseId} topicId={topic.id} topicTitle={topic.title} hook={topic.story.hook} lang={lang} />
+          )}
+          <div className="mt-5">{nextBtn(fun ? (th ? "ไปหาคำตอบกัน! →" : "Let's find out! →") : th ? "เริ่มเรียน →" : "Start →")}</div>
+        </>
+      )}
+
+      {step.kind === "learn" && (
+        <>
+          {step.first && (
+            <section className="mb-4 rounded-3xl bg-white p-5 shadow-sm">
+              <p className="text-xs font-bold uppercase tracking-wide text-muted">
+                <Rich text={unit.title} lang={lang} /> · <Rich text={topic.title} lang={lang} />
+              </p>
+              <p className="mt-2 font-extrabold text-navy">{th ? "เป้าหมายของด่านนี้" : "In this level you will:"}</p>
+              <ul className="mt-1 space-y-1">
+                {topic.goals.map((g, i) => (
+                  <li key={i} className="flex gap-2 text-[15px] text-navy">
+                    <span style={{ color: t.color }}>✓</span>
+                    <Rich text={g} lang={lang} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          <div className="mb-3">
+            <ReadAloud text={lessonText(step.blocks)} lang={lang} />
+          </div>
+          <div className="space-y-4">
+            {step.blocks.map((blk, i) => (
+              <Block key={i} b={blk} lang={lang} color={t.color} teacher={`${t.emoji} ${t.name}`} />
             ))}
           </div>
-
-          <div className="mt-6 flex flex-wrap gap-2">
-            <button type="button" onClick={restart} className="min-h-14 rounded-2xl px-7 text-lg font-extrabold text-white shadow-md" style={{ background: t.color }}>
-              {th ? "ไปฝึกทำโจทย์" : "Practice now"} ✏️
-            </button>
-            {results[topic.id] && (
-              <span className="self-center text-sm font-bold text-muted">
-                {th ? "คะแนนดีที่สุด" : "Best"} {results[topic.id].best[0]}/{results[topic.id].best[1]}
-              </span>
+          {step.fact && (
+            <div className="school-anim mt-4 rounded-3xl border-2 border-dashed p-5" style={{ borderColor: `${t.color}66`, background: `${t.color}0d`, animation: "story-in 0.5s ease-out 0.2s both" }}>
+              <p className="font-extrabold" style={{ color: t.color }}>
+                💡 {th ? "รู้หรือไม่?" : "Did you know?"}
+              </p>
+              <p className="mt-1 text-[16px] leading-relaxed text-navy">
+                <Rich text={step.fact} lang={lang} />
+              </p>
+            </div>
+          )}
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            {si > 0 && (
+              <button type="button" onClick={() => go(si - 1)} className="min-h-14 rounded-2xl bg-white px-5 font-extrabold text-navy shadow-sm">
+                ←
+              </button>
+            )}
+            {steps[si + 1]?.kind === "practice" ? (
+              <button type="button" onClick={startPractice} className="min-h-14 rounded-2xl px-7 text-lg font-extrabold text-white shadow-md" style={{ background: t.color }}>
+                {fun ? (th ? "รับภารกิจ! ✏️" : "Take the challenge! ✏️") : th ? "ฝึกทำโจทย์ ✏️" : "Practise ✏️"}
+              </button>
+            ) : (
+              nextBtn(th ? "ต่อไป →" : "Next →")
             )}
           </div>
         </>
       )}
 
-      {mode === "practice" && q && (
+      {step.kind === "practice" && q && (
         <section className="rounded-3xl bg-white p-5 shadow-sm">
-          <div className="mb-4 flex items-center justify-between text-sm font-bold text-muted">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-sm font-bold text-muted">
             <span>
-              {th ? "ข้อ" : "Question"} {qi + 1}/{topic.practice.length}
+              {th ? "ข้อ" : "Challenge"} {qi + 1}/{topic.practice.length}
             </span>
-            <button type="button" onClick={() => setMode("lesson")} className="min-h-11 rounded-full bg-soft px-4 text-navy">
-              📖 {th ? "กลับไปอ่านบทเรียน" : "Back to the lesson"}
+            {fun && (
+              <span className="flex gap-2">
+                {streak >= 2 && <span className="rounded-full bg-[#fff1d6] px-3 py-1 text-[#8a5200]">🔥 {streak} {th ? "ข้อติด" : "in a row"}</span>}
+                <span className="rounded-full bg-[#eaf7ef] px-3 py-1 text-[#1c7a43]">⭐ {xp} XP</span>
+              </span>
+            )}
+            <button type="button" onClick={() => go(steps.findIndex((s) => s.kind === "learn"))} className="min-h-11 rounded-full bg-soft px-4 text-navy">
+              📖 {th ? "กลับไปอ่าน" : "Back to the lesson"}
             </button>
           </div>
           <PracticeQuestion key={q.id} q={q} lang={lang} onDone={finishQuestion} onStuck={() => setStuckOn(q.stem)} />
         </section>
       )}
 
-      {mode === "done" && (
-        <section className="rounded-3xl bg-white p-6 text-center shadow-sm">
-          <p className="text-5xl">{right / topic.practice.length >= 0.8 ? "🌟" : right / topic.practice.length >= 0.6 ? "🎉" : "💪"}</p>
-          <p className="mt-2 text-2xl font-extrabold text-navy">
-            {right}/{topic.practice.length} {th ? "ถูกตั้งแต่ครั้งแรก" : "right first time"}
-          </p>
-          <p className="mt-1 text-muted">
-            {right / topic.practice.length >= 0.6
-              ? th
-                ? "เยี่ยมมาก! บทนี้ผ่านแล้ว"
-                : "Great work! This topic is done."
-              : th
-                ? `ลองอ่านบทเรียนอีกรอบ หรือถาม${t.name}แล้วฝึกอีกครั้งนะ`
-                : `Read the lesson again or ask ${t.name}, then practise once more. Every try makes your brain stronger.`}
-          </p>
+      {step.kind === "end" && (
+        <>
+          <section className="rounded-3xl bg-white p-6 text-center shadow-sm">
+            <div className="flex justify-center gap-2 text-5xl" aria-label={`${earned} of 3 stars`}>
+              {[0, 1, 2].map((i) => (
+                <span key={i} className="school-anim" style={{ animation: `star-pop 0.5s ease-out ${0.2 + i * 0.35}s both`, filter: i < earned ? undefined : "grayscale(1) opacity(0.3)" }}>
+                  ⭐
+                </span>
+              ))}
+            </div>
+            <p className="mt-3 text-2xl font-extrabold text-navy">
+              {right}/{topic.practice.length} {th ? "ถูกตั้งแต่ครั้งแรก" : "right first time"}
+            </p>
+            <p className="mt-1 text-muted">{praise(right / topic.practice.length, th)}</p>
+          </section>
+          {topic.story && earned > 0 && (
+            <div className="mt-4">
+              <StoryPanel lines={topic.story.ending} courseId={courseId} cast={cast} lang={lang} band={band} title={fun ? (th ? "🎉 ตอนจบ" : "🎉 How it ends") : th ? "คำตอบของสถานการณ์" : "Solving the problem"} />
+            </div>
+          )}
           <div className="mt-5 flex flex-wrap justify-center gap-2">
-            <button type="button" onClick={restart} className="min-h-14 rounded-2xl bg-white px-6 font-extrabold text-navy shadow-sm ring-2 ring-[#e2e5ee]">
-              {th ? "ฝึกอีกครั้ง" : "Practise again"}
+            <button type="button" onClick={startPractice} className="min-h-14 rounded-2xl bg-white px-6 font-extrabold text-navy shadow-sm ring-2 ring-[#e2e5ee]">
+              {th ? "เล่นอีกครั้ง" : "Play again"}
             </button>
-            {next ? (
-              <Link href={topicHref(courseId, next.id)} className="flex min-h-14 items-center rounded-2xl px-6 font-extrabold text-white" style={{ background: t.color }}>
-                {th ? "บทต่อไป" : "Next topic"} →
+            {next && (earned > 0 || !fun) ? (
+              <a href={`#${next.id}`} className="flex min-h-14 items-center rounded-2xl px-6 font-extrabold text-white" style={{ background: t.color }}>
+                {fun ? (th ? "ด่านต่อไป" : "Next level") : th ? "บทต่อไป" : "Next topic"} →
+              </a>
+            ) : !next ? (
+              <Link href={checkHref(courseId)} className="flex min-h-14 items-center rounded-2xl px-6 font-extrabold text-white" style={{ background: t.color }}>
+                {fun ? (th ? "👾 สู้บอส!" : "👾 Face the boss!") : th ? "แบบทดสอบประจำชั้น" : "Grade check"} →
               </Link>
             ) : (
-              <Link href={back} className="flex min-h-14 items-center rounded-2xl px-6 font-extrabold text-white" style={{ background: t.color }}>
-                {th ? "กลับหน้าวิชา" : "Back to the course"}
-              </Link>
+              <button type="button" onClick={() => go(steps.findIndex((s) => s.kind === "learn"))} className="min-h-14 rounded-2xl px-6 font-extrabold text-white" style={{ background: t.color }}>
+                📖 {th ? "อ่านอีกรอบ" : "Read the lesson again"}
+              </button>
             )}
+            <Link href={courseHref(courseId)} className="flex min-h-14 items-center rounded-2xl bg-white px-6 font-extrabold text-navy shadow-sm">
+              🗺️ {th ? "แผนที่" : "Map"}
+            </Link>
           </div>
-        </section>
+        </>
       )}
 
       <TeacherChat
@@ -175,12 +305,12 @@ export default function TopicView({ courseId, topicId }: { courseId: string; top
           goals: topic.goals,
           standard: topic.standard,
           lesson: lessonText(topic.lesson),
-          done: topics.filter((x) => results[x.id] && results[x.id].best[0] / results[x.id].best[1] >= 0.6).map((x) => x.title),
-          hard: topics.filter((x) => results[x.id] && results[x.id].best[0] / results[x.id].best[1] < 0.6).map((x) => x.title),
-          question: mode === "practice" ? stuckOn : undefined,
+          done: topics.filter((x) => stars(results[x.id]) > 0).map((x) => x.title),
+          hard: topics.filter((x) => results[x.id] && stars(results[x.id]) === 0).map((x) => x.title),
+          question: step.kind === "practice" ? stuckOn : undefined,
         }}
         starters={
-          mode === "practice" && stuckOn
+          step.kind === "practice" && stuckOn
             ? th
               ? ["ข้อนี้ติดค่ะ/ครับ ช่วยใบ้หน่อย", "ช่วยอธิบายบทนี้อีกแบบ"]
               : ["I'm stuck on this question. Can you give me a hint?", "Can you explain this topic another way?"]

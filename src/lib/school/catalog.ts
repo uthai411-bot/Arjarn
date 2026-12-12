@@ -173,7 +173,9 @@ export const ageGrade = (age: number) => Math.min(12, Math.max(1, age - 5));
 
 export const SCHOOL_HREF = "/school";
 export const courseHref = (id: string) => `/school/${id}`;
-export const topicHref = (course: string, topic: string) => `/school/${course}/${topic}`;
+// All levels of a course share one page (keeps the static site well under the hosting file limit).
+export const playHref = (course: string) => `/school/${course}/play`;
+export const topicHref = (course: string, topic: string) => `${playHref(course)}#${topic}`;
 export const checkHref = (course: string) => `/school/${course}/check`;
 export const courseFile = (id: string) => `/school/${id}.json`;
 

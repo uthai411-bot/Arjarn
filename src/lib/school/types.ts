@@ -138,6 +138,8 @@ export interface CastMember {
   emoji: string;
   /** Few words, e.g. "curious inventor, age 7". */
   role: string;
+  /** Drawing hint for the cartoon avatar when the emoji does not say (e.g. 🔍). */
+  look?: "girl" | "boy";
 }
 
 export interface Unit {

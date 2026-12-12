@@ -8,6 +8,8 @@ import type { Mood } from "@/lib/school/types";
 export type Face = Mood | "happy";
 
 type Extra =
+  | "mouse"
+  | "cat"
   | "fox"
   | "crest"
   | "tentacles"
@@ -59,6 +61,9 @@ const hash = (s: string) =>
 
 const EXTRA: Record<string, [Extra, string]> = {
   "🦊": ["fox", "#f08a2c"],
+  "🐭": ["mouse", "#b8b8c8"],
+  "🐈": ["cat", "#f4a742"],
+  "🐱": ["cat", "#f4a742"],
   "🐦": ["crest", "#3b82f6"],
   "🦜": ["crest", "#22c55e"],
   "🐙": ["tentacles", "#a855f7"],
@@ -73,11 +78,11 @@ const EXTRA: Record<string, [Extra, string]> = {
 export function lookFor(
   name: string,
   emoji: string,
-  opts: { teacher?: boolean; color?: string } = {},
+  opts: { teacher?: boolean; color?: string; girl?: boolean } = {},
 ): Look {
   const h = hash(name);
   const [extra, extraColor] = EXTRA[emoji] ?? ["none", "#000"];
-  const girl = emoji === "👧" || emoji === "👩";
+  const girl = opts.girl ?? (emoji === "👧" || emoji === "👩");
   const robot = extra === "robot";
   // Animal friends are kids in an animal hoodie; teachers keep their hair and wear animal ears.
   const hoodie = extra !== "none" && !opts.teacher && !robot;
@@ -438,6 +443,24 @@ function ExtraTop({ look }: { look: Look }) {
           <path d="M78 26 L74 2 L58 18 Z" fill={c} />
           <path d="M26 20 L28 9 L36 17 Z" fill="#fff1e2" />
           <path d="M74 20 L72 9 L64 17 Z" fill="#fff1e2" />
+        </g>
+      );
+    case "mouse":
+      return (
+        <g>
+          <circle cx={22} cy={18} r={12} fill={c} />
+          <circle cx={78} cy={18} r={12} fill={c} />
+          <circle cx={22} cy={18} r={7} fill="#f9c5d1" />
+          <circle cx={78} cy={18} r={7} fill="#f9c5d1" />
+        </g>
+      );
+    case "cat":
+      return (
+        <g>
+          <path d="M20 28 L22 4 L40 18 Z" fill={c} />
+          <path d="M80 28 L78 4 L60 18 Z" fill={c} />
+          <path d="M25 21 L26 11 L34 18 Z" fill="#f9c5d1" />
+          <path d="M75 21 L74 11 L66 18 Z" fill="#f9c5d1" />
         </g>
       );
     case "crest":

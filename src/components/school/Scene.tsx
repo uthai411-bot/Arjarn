@@ -49,7 +49,7 @@ export default function Scene({
     teacher: true,
     color: t.color,
   });
-  const studentLook = lookFor(rc?.name ?? "Kid", rc?.emoji ?? "🙂");
+  const studentLook = lookFor(rc?.name ?? "Kid", rc?.emoji ?? "🙂", { girl: rc?.look ? rc.look === "girl" : undefined });
   const who = line.who;
   const leftTalks = who === "teacher";
   const rightTalks = who === right && who !== "teacher" && who !== "narrator";

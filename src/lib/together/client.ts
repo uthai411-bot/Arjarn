@@ -8,6 +8,7 @@ import { getActiveProfileId, loadProfiles } from "@/lib/storage";
 import { loadSave } from "@/lib/botopia/save";
 import { storageKey } from "@/lib/mode";
 import { checkChat, normCode, type ChatMsg, type ClientOp, type Player, type Pose, type RoomView, type ServerEvent, type Signal } from "./protocol";
+import { SHOW_THEMES } from "./show";
 
 const SESSION_KEY = "botopia.together.v1";
 /** Parent switch on /parent. Playing together is on unless a parent turned it off. */
@@ -106,6 +107,22 @@ function logTalk(code: string, before: RoomView | null, after: RoomView) {
       out.push({ room: code, mid: null, name: who(id)?.name ?? "Player", emoji: who(id)?.emoji ?? "🙂", text: `🎙️ stopped talking · ${sec} s`, at: Date.now(), voice: true });
     }
   if (out.length) logChat(out);
+}
+
+/** The Fashion Show for the parent log: when one starts and who got how many stars (by name). */
+function logShow(code: string, before: RoomView | null, after: RoomView) {
+  const was = before?.code === code ? before.show : null;
+  const now = after.show;
+  if (!now || (was?.at === now.at && was.phase === now.phase)) return;
+  const name = (id: string) => after.players.find((p) => p.id === id)?.name ?? before?.players.find((p) => p.id === id)?.name ?? "Player";
+  const out: ChatLogEntry[] = [];
+  if (was?.at !== now.at) out.push({ room: code, mid: null, name: "Fashion Show", emoji: "👗", text: `started: ${SHOW_THEMES[now.theme]?.name ?? "Anything goes"} (${now.order.map(name).join(", ")})`, at: now.at });
+  if (now.phase === "done") {
+    const stars = now.order.map((id) => `${name(id)} ★${now.stars[id] ?? 0}`).join(", ");
+    const won = now.winners.length ? `${now.winners.map(name).join(" and ")} won` : "no stars given";
+    out.push({ room: code, mid: null, name: "Fashion Show", emoji: "👗", text: `${won}. Stars: ${stars}`, at: Date.now() });
+  }
+  logChat(out);
 }
 
 // ---- rooms this device was removed from (the server refuses them too)
@@ -223,6 +240,7 @@ function listen(code: string, id: string) {
     }
     if (e.type === "room") {
       logTalk(code, state.room, e.room);
+      logShow(code, state.room, e.room);
       set({ room: e.room });
     } else if (e.type === "signal") signalListeners.forEach((f) => f(e.from, e.data));
     else if (e.type === "poses") set({ poses: e.poses });
@@ -371,6 +389,18 @@ export async function sendKick(target: string) {
   if (!c) return;
   const r = await post({ op: "kick", ...c, target });
   if (!r.ok) set({ error: r.error ?? null });
+}
+/** Fashion Show: start one, walk on, give stars, end it or close it. Resolves to an error to show, or null. */
+export async function sendShow(act: "start" | "next" | "vote" | "end" | "close", extra: { theme?: number; target?: string; stars?: number } = {}): Promise<string | null> {
+  const c = ctx();
+  if (!c) return "You are not in a room.";
+  const r = await post({ op: "show", ...c, act, ...extra });
+  if (r.ok && act === "vote" && extra.target) {
+    const me = state.room?.players.find((p) => p.id === c.id);
+    const to = state.room?.players.find((p) => p.id === extra.target);
+    logChat([{ room: c.code, mid: null, name: me?.name ?? "Player", emoji: "👗", text: `gave ${to?.name ?? "a player"} ★${extra.stars ?? 0} in the Fashion Show`, at: Date.now() }]);
+  }
+  return r.ok ? null : (r.error ?? "Try again.");
 }
 /** A page closing: tell the room right away that this child stopped talking and left live talk. */
 export function beaconVoiceOff() {

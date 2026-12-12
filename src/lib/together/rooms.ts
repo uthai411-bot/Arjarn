@@ -22,6 +22,7 @@ import {
   type ServerEvent,
   type TeamView,
 } from "./protocol";
+import { showAct, showLeave, showView, type ShowState } from "./show";
 
 type Send = (e: ServerEvent) => void;
 
@@ -53,6 +54,8 @@ interface Room {
   talking: Map<string, number>;
   muted: Set<string>;
   banned: Set<string>;
+  /** the Fashion Show (rooms made before it existed may lack it) */
+  show?: ShowState | null;
 }
 
 const GRACE_MS = 20_000; // time to move between pages without losing your place
@@ -80,6 +83,7 @@ function view(r: Room): RoomView {
     voice: [...r.voice],
     talking: Object.fromEntries(r.talking),
     muted: [...r.muted],
+    show: showView(r.show),
   };
 }
 
@@ -96,6 +100,7 @@ function removeMember(r: Room, id: string) {
   r.voice.delete(id);
   r.talking.delete(id);
   r.muted.delete(id);
+  r.show = showLeave(r.show, id, [...r.members.keys()]);
   for (const i of [0, 1] as const) if (r.team.seats[i] === id) freeSeat(r, i);
   if (!r.members.size) {
     store.rooms.delete(r.code);
@@ -298,6 +303,13 @@ export function handle(raw: unknown): OpResult {
       r.banned.add(o.target);
       for (const send of target.streams) send({ type: "closed", reason: "The room owner removed you from this room.", kicked: true });
       removeMember(r, o.target);
+      return { ok: true };
+    }
+    case "show": {
+      const res = showAct(r.show, [...r.members.keys()], r.host, o.id, o);
+      if (!res.ok) return res;
+      r.show = res.show;
+      if (res.changed) roomChanged(r);
       return { ok: true };
     }
     case "level": {

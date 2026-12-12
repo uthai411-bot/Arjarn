@@ -13,6 +13,7 @@ import { CHIPS, type Chip } from "@/lib/botopia/chips";
 import { ChipCard } from "./Chips";
 import { FamilyIsland, SkillMap } from "./FamilyPanels";
 import AvatarStudio from "./AvatarStudio";
+import FashionShow, { useShowPrize } from "./FashionShow";
 import { MyBlocksPanel } from "./MyBlocks";
 import { PowersPanel } from "./PowersPanel";
 import { ParksPanel } from "./ParksPanel";
@@ -57,7 +58,7 @@ const STATION_TEXT: Record<string, string> = {
 /** the coach greets once per visit, not every time the Plaza opens */
 let greeted = false;
 
-type Panel = null | "workshop" | "trophies" | "daily" | "help" | "family" | "skills" | "blocks" | "powers" | "team" | "parks" | "menu" | { island: number } | { locked: number };
+type Panel = null | "workshop" | "trophies" | "daily" | "help" | "family" | "skills" | "blocks" | "powers" | "team" | "parks" | "menu" | "show" | { island: number } | { locked: number };
 
 const WORLD_TEXT: Record<number, string> = {
   2: "Grades 7-8: you type real Python with variables, lists and logic.",
@@ -91,6 +92,8 @@ export default function HubScreen() {
   }, [near]);
   const [panel, setPanel] = useState<Panel>(null);
   const [rewards, setRewards] = useState<Reward[]>([]);
+  // Fashion Show prizes arrive even when the show panel is closed
+  useShowPrize(save, update, (r) => setRewards((x) => [...x, ...r]));
   const [sky, setSky] = useState<{ msg: string; t: number | null }>({ msg: "", t: null });
   const loaded = save !== null;
   const compact = useCompact();
@@ -250,7 +253,7 @@ export default function HubScreen() {
     if (!engRef.current) return;
     engRef.current.paused = panel !== null;
     // the Avatar Studio has its own 3D preview: the Plaza stops drawing behind it
-    engRef.current.frozen = panel === "workshop";
+    engRef.current.frozen = panel === "workshop" || panel === "show";
   }, [panel]);
 
   useEffect(() => {
@@ -423,6 +426,13 @@ export default function HubScreen() {
               <div className="pointer-events-none absolute inset-x-0 bottom-3 z-40 flex flex-col items-center gap-1 px-28">
                 <LiveTalk />
                 <ChatBox />
+                <button
+                  type="button"
+                  onClick={() => setPanel("show")}
+                  className={`pointer-events-auto flex min-h-11 items-center rounded-2xl px-4 text-sm font-extrabold text-white shadow-lg ${room.show ? "animate-pulse bg-[#c13fe0]" : "bg-[#ff5ca8]"}`}
+                >
+                  👗 {room.show ? "Fashion Show is on!" : "Fashion Show"}
+                </button>
                 <span className="rounded-xl bg-[#1d2a36]/75 px-2.5 py-0.5 text-xs font-extrabold text-white">
                   🤝 Room {room.code} · {room.players.length} here{live.status === "reconnecting" ? " · reconnecting…" : ""}
                 </span>
@@ -572,6 +582,7 @@ export default function HubScreen() {
             );
           })()}
 
+          {panel === "show" && <FashionShow onClose={() => setPanel(null)} onStudio={() => setPanel("workshop")} />}
           {panel === "workshop" && <AvatarStudio save={save} update={update} onReward={(r) => setRewards((x) => [...x, ...r])} onClose={() => setPanel(null)} />}
 
           {panel === "trophies" && (

@@ -8,6 +8,7 @@
 
 // the look's style ids live in one place, shared with the game (relative: wrangler and Node load this)
 import { cleanLook, DEFAULT_LOOK, type Look } from "../botopia/looks.ts";
+import type { ShowView } from "./show.ts";
 
 export const PHRASES = [
   "Hi!",
@@ -88,6 +89,8 @@ export interface RoomView {
   voice: string[];
   talking: Record<string, number>;
   muted: string[];
+  /** the Fashion Show, when one is on (see show.ts; missing from older servers) */
+  show?: ShowView | null;
 }
 
 /** WebRTC signalling relayed between two players in live talk (audio only, peer to peer). */
@@ -121,7 +124,8 @@ export type ClientOp =
   | { op: "talk"; code: string; id: string; on: boolean }
   | { op: "signal"; code: string; id: string; to: string; data: Signal }
   | { op: "mute"; code: string; id: string; target: string; muted: boolean }
-  | { op: "kick"; code: string; id: string; target: string };
+  | { op: "kick"; code: string; id: string; target: string }
+  | { op: "show"; code: string; id: string; act: "start" | "next" | "vote" | "end" | "close"; theme?: number; target?: string; stars?: number };
 
 // ---------------------------------------------------------------- checks (server side)
 

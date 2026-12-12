@@ -1,0 +1,48 @@
+// Family Schedule: which School level the "Brain break!" button opens. A weak spot first (a level
+// tried in the last two weeks with under 60% right, the same list the AI teacher is told to revisit),
+// else the next unfinished level in the child's grade, in the subjects the parent picked.
+import { FAMILY_ORDER, coursesOf, courseHref, findCourse, topicHref, SCHOOL_HREF } from "@/lib/school/catalog";
+import { allTopics, loadCourse, loadIndex } from "@/lib/school/content";
+import { loadSchool, startGrade } from "@/lib/school/progress";
+import { stars } from "@/lib/school/game";
+
+export interface Suggestion {
+  href: string;
+  /** "Mathematics: Adding to 20" */
+  title: string;
+  weak: boolean;
+}
+
+export async function suggestLevel(profileId: string, age: number, subjects: string[]): Promise<Suggestion> {
+  const rec = loadSchool(profileId);
+  const allowed = (family: string) => !subjects.length || subjects.includes(family);
+  const index = await loadIndex();
+
+  // weak spots: recent levels with a low best score
+  const since = new Date(Date.now() - 14 * 86_400_000).toISOString();
+  const weak = Object.entries(rec.topics)
+    .flatMap(([course, topics]) => Object.entries(topics).map(([topic, r]) => ({ course, topic, r })))
+    .filter(({ course, r }) => r.at >= since && r.best[0] / r.best[1] < 0.6 && allowed(findCourse(course)?.family ?? ""))
+    .sort((a, b) => (a.r.at < b.r.at ? 1 : -1))[0];
+  if (weak) {
+    const c = await loadCourse(weak.course);
+    const t = c ? allTopics(c).find((x) => x.id === weak.topic) : undefined;
+    if (t) return { href: topicHref(weak.course, weak.topic), title: `${findCourse(weak.course)?.title ?? ""}: ${t.title}`, weak: true };
+  }
+
+  // the next unfinished level: the subject with the fewest levels done goes first
+  const grade = startGrade(rec, age);
+  const courses = coursesOf(grade, rec.track)
+    .filter((c) => allowed(c.family) && index.courses[c.id])
+    .sort((a, b) => done(a.id) - done(b.id) || FAMILY_ORDER.indexOf(a.family) - FAMILY_ORDER.indexOf(b.family));
+  function done(id: string) {
+    return Object.values(rec.topics[id] ?? {}).filter((r) => stars(r) > 0).length;
+  }
+  for (const course of courses) {
+    const c = await loadCourse(course.id);
+    if (!c) continue;
+    const t = allTopics(c).find((x) => stars(rec.topics[course.id]?.[x.id]) === 0);
+    if (t) return { href: topicHref(course.id, t.id), title: `${course.title}: ${t.title}`, weak: false };
+  }
+  return courses[0] ? { href: courseHref(courses[0].id), title: courses[0].title, weak: false } : { href: SCHOOL_HREF, title: "Botopia School", weak: false };
+}

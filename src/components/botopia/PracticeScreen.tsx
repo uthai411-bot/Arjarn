@@ -32,6 +32,7 @@ import {
   practiceNext,
 } from "@/lib/botopia/save";
 import { ISLANDS } from "@/lib/botopia/world";
+import { reportCoding } from "@/lib/schedule/events";
 
 type Update = ReturnType<typeof useBotopiaSave>["update"];
 
@@ -210,6 +211,7 @@ function Puzzle({ level, topic, save, update, notice, onNext }: { level: Practic
     window.setTimeout(() => coach("win"), 500);
     const perfect = p.kind === "speed" && moves === p.bestMoves;
     const r = update((s) => completePractice(s, topic, outcomeOf(fails, hints), perfect));
+    reportCoding(`practice:${topic}:${Date.now()}`);
     if (!r) return;
     setRewards((x) => [...x, ...r.rewards]);
     window.setTimeout(() => setWon({ rewards: r.rewards, moved: r.moved, moves }), 700);

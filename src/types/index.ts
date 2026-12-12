@@ -265,5 +265,10 @@ export interface Profile {
   language: Language;
   progress: Progress;
   createdAt: string;
+  /** Old screen-time rules: read once to start a Family Schedule (src/lib/schedule/core.ts fromScreenTime). */
   screenTime?: ScreenTimeSettings;
+  /** Family Schedule rules (play ⇄ learn blocks), set in the parent area. */
+  schedule?: import("@/lib/schedule/core").ScheduleRules;
+  /** Family Schedule extras set by a parent: +15 min, homework done, pause. */
+  scheduleControl?: import("@/lib/schedule/core").ScheduleControl;
 }

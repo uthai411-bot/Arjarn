@@ -1,5 +1,5 @@
 import { CareerId, Mission, MissionProgress, Profile, Stage } from "@/types";
-import { syncAjarnMissionPrerequisites } from "@/lib/screentime";
+import { reportDone } from "@/lib/schedule/events";
 
 export type StageStatus = "locked" | "available" | "completed";
 
@@ -93,7 +93,8 @@ export function saveMissionResult(
   stageProgress[mission.id] = { completed: true, stars: bestStars, completedAt: todayISODate() };
   careerProgress[stageId] = stageProgress;
   const updated = { ...profile, progress: { ...profile.progress, [careerId]: careerProgress } };
-  syncAjarnMissionPrerequisites(updated);
+  // Family Schedule: a finished career mission counts as learning when every subject counts
+  reportDone({ kind: "school", id: `mission:${careerId}/${mission.id}` });
   return updated;
 }
 

@@ -24,6 +24,7 @@ import TogetherBuild from "./TogetherBuild";
 import { missionOf } from "@/lib/botopia/build/scout";
 import { todayKey } from "@/lib/botopia/save";
 import { ItemChip, Say } from "./parts";
+import { reportPlay } from "@/lib/schedule/events";
 
 type View = { v: "home" } | { v: "bag" } | { v: "scout"; m?: string } | { v: "room" } | { v: "garage"; bp: BlueprintId } | { v: "test"; bp: BlueprintId };
 
@@ -65,6 +66,7 @@ export default function BuildLabScreen() {
     const rec = st.builds[bp.id] ?? recOf(cleanBuild(undefined), bp);
     const done = (o: Parameters<typeof finishBuildTest>[2]) => {
       const r = update((s) => finishBuildTest(s, bp.id, o));
+      reportPlay(`build:${bp.id}:${Date.now()}`);
       if (r?.length) setRewards((x) => [...x, ...r]);
     };
     const back = () => open({ v: "garage", bp: bp.id });

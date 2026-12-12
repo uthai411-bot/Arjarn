@@ -16,6 +16,7 @@ import { ARENAS, arenaLevel, getArena, mysteryMap, rivalEnergy } from "@/lib/bot
 import { type Reward, arenaIslandsCleared, arenaOpen, beatFamily, completeArena, islandsCleared } from "@/lib/botopia/save";
 import { arenaChallengers, family } from "@/lib/botopia/family";
 import { ISLANDS } from "@/lib/botopia/world";
+import { reportCoding } from "@/lib/schedule/events";
 
 type RoundState = "wait" | "run" | "ok" | "bad";
 interface Target {
@@ -196,6 +197,7 @@ export default function ArenaScreen({ id }: { id: number }) {
     const beatRival = energy < rival;
     const r =
       update((s) => [...completeArena(s, id, energy, beatRival, m.win, toPython(raw)), ...(target && energy < target.best ? beatFamily(s) : [])]) ?? [];
+    reportCoding(`arena:${id}`);
     setRewards((x) => [...x, ...r]);
     window.setTimeout(() => setResult({ energy, target, beatRival, mystery: m.win, rewards: r }), 700);
   };

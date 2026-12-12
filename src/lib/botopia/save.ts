@@ -403,6 +403,7 @@ export const BADGES: Array<{ id: string; name: string; how: string; color: strin
   { id: "catwalk", name: "Catwalk", how: "Walk in a Fashion Show with your family", color: "#ff5ca8" },
   { id: "runway-star", name: "Runway Star", how: "Win a Fashion Show (get the most stars)", color: "#c13fe0" },
   { id: "daily-doer", name: "Daily Doer", how: "Complete a daily quest", color: "#43a047" },
+  { id: "smart-streak", name: "Smart Streak", how: "Finish a Family Schedule learning block 3 days in a row", color: "#7c4dff" },
   { id: "level-maker", name: "Level Maker", how: "Build your own level in Creator Mode", color: "#ff7a45" },
   { id: "family-player", name: "Family Player", how: "Finish a level made by someone in your family", color: "#00a6a6" },
   { id: "game-maker", name: "Game Maker", how: "Make your own game from your levels", color: "#ff5d8f" },

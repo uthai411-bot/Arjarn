@@ -306,8 +306,20 @@ console.log("self-managed children");
   check((await kid.call("POST", "password", { key: await key("beam", "new lion"), newKey: await key("beam", "own choice") })).status === 200, "self-managed child changes their own password");
   check((await kid.call("GET", "me")).json.selfManaged === true, "me shows self-managed");
   check((await p.call("GET", `save/${childId}`)).status === 200, "parent still sees a self-managed child's saves and activity");
+  // Family Schedule: the rules and today's extras come from the parent area
+  const ctl = JSON.stringify({ date: "2026-12-12", extra: 15, homework: 0, paused: false, at: clock });
+  const pr = await p.call("PUT", `save/${childId}`, { items: [{ k: "@profile.schedule", v: '{"v":1,"enabled":true}', base: 0, at: clock }, { k: "@profile.scheduleControl", v: ctl, base: 0, at: clock }] });
+  check(pr.json.results.every((x) => x.result === "ok"), "parent saves a child's schedule and today's extras");
+  const sv = Object.fromEntries(pr.json.results.map((x) => [x.k, x.ver]));
+  const kc = await kid.call("PUT", `save/${childId}`, { items: [{ k: "@profile.scheduleControl", v: ctl.replace('"extra":15', '"extra":600'), base: sv["@profile.scheduleControl"], at: clock + 1 }] });
+  check(kc.json.results[0].result === "kept" && kc.json.results[0].v === ctl, "a child's device can't give itself extra time (it gets the parent's copy back)");
+  const ks = await kid.call("PUT", `save/${childId}`, { items: [{ k: "@profile.schedule", v: '{"v":1,"enabled":false}', base: sv["@profile.schedule"], at: clock + 1 }] });
+  check(ks.json.results[0].result === "ok", "a self-managed child edits their own schedule");
+  sv["@profile.schedule"] = ks.json.results[0].ver;
   check((await p.call("PATCH", `children/${childId}`, { selfManaged: false })).json.child.selfManaged === false, "parent switches it back");
   check((await kid.call("POST", "password", { key: await key("beam", "own choice"), newKey: await key("beam", "x") })).status === 403, "back to parent-managed");
+  const ks2 = await kid.call("PUT", `save/${childId}`, { items: [{ k: "@profile.schedule", v: '{"v":1,"enabled":false,"x":1}', base: sv["@profile.schedule"], at: clock + 2 }] });
+  check(ks2.json.results[0].result === "kept" && ks2.json.results[0].v === '{"v":1,"enabled":false}', "a parent-managed child's device can't change the schedule");
   // devices
   const list = await p.call("GET", "sessions");
   check(list.json.sessions.length >= 3 && list.json.sessions.some((s) => s.label === "iPad · Safari") && list.json.sessions.some((s) => s.current), "parent sees the family's devices");

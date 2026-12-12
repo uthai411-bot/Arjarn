@@ -19,9 +19,11 @@ import type { Profile } from "@/types";
 export type SyncStatus = "off" | "saving" | "saved" | "offline" | "error";
 
 const SHARED_STORES = ["ajarn.transcripts", "ajarn.school.v1", "ajarn.prep.v1"];
-const PROFILE_FIELDS = ["progress", "screenTime", "language", "career"] as const;
-const NEVER = [/^ajarn\.botopia\.album\./, /^ajarn\.account/, /^ajarn\.sessionStart\./];
-const SCREEN_LOG = /^ajarn\.screentime\.[a-z0-9]+\.(\d{4}-\d{2}-\d{2})$/;
+// "schedule" (Family Schedule rules) and "scheduleControl" (+15 min, homework, pause) are set by a parent
+const PROFILE_FIELDS = ["progress", "screenTime", "language", "career", "schedule", "scheduleControl"] as const;
+const NEVER = [/^ajarn\.botopia\.album\./, /^ajarn\.account/, /^ajarn\.sessionStart\./, /^ajarn\.schedule\.local\./];
+// daily records (old screen-time logs, Family Schedule days): the last 14 days sync
+const SCREEN_LOG = /^ajarn\.(?:screentime|schedule)\.[a-z0-9]+\.(\d{4}-\d{2}-\d{2})$/;
 const BATCH_BYTES = 900_000;
 /** On a parent's device: each child's room chat log (see "@chatlog"). */
 export const CHATLOG_PREFIX = "ajarn.account.chatlog.";
@@ -42,6 +44,12 @@ export const subscribeSync = (l: () => void) => {
 };
 export const syncStatus = () => status;
 export const syncVersion = () => version;
+
+/** Values another device changed in the last sync run (so a page can tell a schedule tick from new progress). */
+let changedKeys: string[] = [];
+export const lastChangedKeys = () => changedKeys;
+/** Family Schedule values: they change every minute or so and never need the page to reload. */
+export const isQuietKey = (k: string) => k === "@profile.schedule" || k === "@profile.scheduleControl" || /^ajarn\.schedule\./.test(k);
 
 const real = (k: string) => k.startsWith("ajarn.") && !k.endsWith(".demo");
 
@@ -86,6 +94,7 @@ let applying = false;
 /** Writes one cloud value into this device's storage (null = remove it). */
 export function applyItem(childId: string, k: string, v: string | null) {
   if (!isItemKey(k, childId)) return;
+  changedKeys.push(k);
   const ls = window.localStorage;
   applying = true;
   try {
@@ -228,6 +237,7 @@ export function syncNow(opts: { siblings?: boolean; keepalive?: boolean } = {}):
   }
   running = (async () => {
     let changed = false;
+    changedKeys = [];
     const ids = targets();
     if (!ids.length) {
       setStatus("off");

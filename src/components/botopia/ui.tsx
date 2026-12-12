@@ -17,6 +17,7 @@ import {
   writeSave,
 } from "@/lib/botopia/save";
 import { useFullLevels } from "./useFullLevels";
+import { scheduleOn } from "@/lib/schedule/events";
 import { avatarPowers } from "@/lib/botopia/powers";
 import { COACH_EVENT, type CoachLine, coach } from "@/lib/botopia/voice";
 import { CAM_MODES, getCamMode, nextCamMode, onCamMode } from "@/lib/botopia/camera";
@@ -554,7 +555,8 @@ export function TouchControls({
   );
 }
 
-export const playedEnough = (save: BotopiaSave) => save.minutesToday.ms >= SESSION_BREAK_MS;
+/** The gentle 20-minute stopping point. Quiet while a Family Schedule is on: then the schedule is the one timer. */
+export const playedEnough = (save: BotopiaSave) => !scheduleOn() && save.minutesToday.ms >= SESSION_BREAK_MS;
 
 /** In the plaza only (never in the middle of a level): after 20 minutes, a friendly break suggestion. */
 export function BreakReminder({ save }: { save: BotopiaSave }) {
@@ -562,7 +564,7 @@ export function BreakReminder({ save }: { save: BotopiaSave }) {
   const [recap, setRecap] = useState(false);
   const ms = save.minutesToday.ms;
   if (recap) return <Recap save={save} onClose={() => setRecap(false)} />;
-  if (ms < SESSION_BREAK_MS || ms - dismissedAt < SESSION_BREAK_MS / 2) return null;
+  if (scheduleOn() || ms < SESSION_BREAK_MS || ms - dismissedAt < SESSION_BREAK_MS / 2) return null;
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-28 z-40 flex justify-center px-3">
       <div className="pointer-events-auto flex max-w-md flex-col gap-2 rounded-2xl bg-white px-4 py-3 shadow-2xl sm:flex-row sm:items-center sm:gap-3">

@@ -836,6 +836,13 @@ function applyScene() {
   else stopAmbience();
 }
 
+/** Family Schedule: the game is put away for a break (music and ambience stop; the next screen sets its own scene). */
+export function hush(): void {
+  scene = { music: null, theme: "hub", night: false };
+  stopMusic();
+  stopAmbience();
+}
+
 /** After the 20-minute mark the music fades out so the game feels like a good stopping point. */
 export function setTired(t: boolean): void {
   if (t === tired) return;

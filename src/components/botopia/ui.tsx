@@ -56,6 +56,18 @@ export function useSoundScene(music: MusicId | null, theme: Theme | "hub", night
   }, []);
 }
 
+// Phones (small screens, portrait or landscape) get a compact layout: fewer buttons on top of the world.
+const COMPACT_MQ = "(max-width: 639px), (max-height: 499px)";
+function onCompact(f: () => void) {
+  const mq = window.matchMedia(COMPACT_MQ);
+  mq.addEventListener("change", f);
+  return () => mq.removeEventListener("change", f);
+}
+/** True on a phone-sized screen (see COMPACT_MQ). */
+export function useCompact(): boolean {
+  return useSyncExternalStore(onCompact, () => window.matchMedia(COMPACT_MQ).matches, () => false);
+}
+
 const prefsSnapshot = () => getSoundPrefs();
 const serverPrefs = { sfx: true, music: true, talk: "chirps" as TalkMode };
 const TALK: Record<TalkMode, { icon: string; name: string; next: TalkMode }> = {
@@ -66,8 +78,9 @@ const TALK: Record<TalkMode, { icon: string; name: string; next: TalkMode }> = {
 const camSnapshot = () => getCamMode();
 
 /** Switches in the top bar: sound effects, music, how Nano talks, and the camera view. */
-export function SoundToggles() {
+export function SoundToggles({ compact = false }: { compact?: boolean }) {
   const p = useSyncExternalStore(onSoundPrefs, prefsSnapshot, () => serverPrefs);
+  const [gear, setGear] = useState(false);
   const cam = useSyncExternalStore(onCamMode, camSnapshot, () => "follow" as const);
   const [tip, setTip] = useState<{ text: string; n: number } | null>(null);
   useEffect(() => {
@@ -97,6 +110,13 @@ export function SoundToggles() {
       >
         <span aria-hidden>{camInfo.icon}</span>
       </button>
+      {compact && (
+        <button type="button" aria-label="Sound settings" aria-expanded={gear} onClick={() => setGear((g) => !g)} className={btn}>
+          <span aria-hidden>⚙️</span>
+        </button>
+      )}
+      {(!compact || gear) && (
+        <div className={compact ? "absolute right-0 top-13 z-40 flex gap-1.5 rounded-2xl bg-[#1d2a36]/85 p-1.5 shadow-xl" : "contents"}>
       <button
         type="button"
         aria-label={`${talk.name} (tap to change)`}
@@ -132,6 +152,8 @@ export function SoundToggles() {
         </span>
         {!p.music && <span aria-hidden className="absolute h-0.5 w-7 rotate-45 rounded bg-[#e5383b]" />}
       </button>
+        </div>
+      )}
     </div>
   );
 }
@@ -181,6 +203,36 @@ export function usePlayClock(update: ReturnType<typeof useBotopiaSave>["update"]
 
 export function Hud({ save, children }: { save: BotopiaSave; children?: ReactNode }) {
   const r = rankOf(save.xp);
+  const compact = useCompact();
+  if (compact)
+    return (
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap items-start justify-between gap-1.5 p-2">
+        <div className="pointer-events-auto flex items-center gap-1.5">
+          <div
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-[3px] border-white bg-[#7c4dff] text-lg font-extrabold text-white shadow-lg"
+            aria-label={`${r.title}, ${save.xp} XP`}
+            title={r.title}
+          >
+            {r.level}
+          </div>
+          <div className="flex h-11 items-center gap-2 rounded-2xl bg-white/92 px-3 text-base font-extrabold tabular-nums text-[#1d2a36] shadow-lg" aria-label={`Stars ${totalStars(save)}, Bits ${save.bits}`}>
+            <span>
+              <span className="text-[#ffb020]">★</span>
+              {totalStars(save)}
+            </span>
+            <span>
+              <span className="text-[#2ec4a0]">◆</span>
+              {save.bits.toLocaleString("en-US")}
+            </span>
+          </div>
+        </div>
+        <div className="pointer-events-auto">
+          <SoundToggles compact />
+        </div>
+        {children}
+        <CoachBubble />
+      </div>
+    );
   return (
     <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap items-start justify-between gap-2 p-2 sm:p-3">
       <div className="pointer-events-auto flex items-center gap-2 rounded-2xl bg-white/92 px-3 py-2 shadow-lg">
@@ -336,6 +388,8 @@ export function TouchControls({
   jumpRight?: number;
 }) {
   const [coarse, setCoarse] = useState(false);
+  // phones: smaller, see-through controls so they cover less of the world
+  const small = useCompact();
   const [canDash] = useState(() => {
     try {
       return avatarPowers(loadSave().levels).dash > 0;
@@ -355,7 +409,7 @@ export function TouchControls({
     return () => mq.removeEventListener("change", f);
   }, []);
   if (!coarse) return null;
-  const R = 56;
+  const R = small ? 44 : 56;
   const move = (cx: number, cy: number) => {
     let dx = cx - origin.current.x,
       dy = cy - origin.current.y;
@@ -378,7 +432,7 @@ export function TouchControls({
   return (
     <>
       <div
-        className="absolute bottom-6 left-6 z-30 h-40 w-40 touch-none rounded-full border-4 border-white/70 bg-black/20"
+        className={`absolute z-30 touch-none rounded-full border-4 border-white/70 ${small ? "bottom-3 left-3 h-32 w-32 bg-black/10" : "bottom-6 left-6 h-40 w-40 bg-black/20"}`}
         aria-label="Move"
         onPointerDown={(e) => {
           id.current = e.pointerId;
@@ -392,14 +446,14 @@ export function TouchControls({
         onPointerCancel={end}
       >
         <div
-          className="absolute left-1/2 top-1/2 h-16 w-16 rounded-full bg-white/90 shadow-lg"
+          className={`absolute left-1/2 top-1/2 rounded-full bg-white/90 shadow-lg ${small ? "h-12 w-12" : "h-16 w-16"}`}
           style={{ transform: `translate(calc(-50% + ${knob.x}px), calc(-50% + ${knob.y}px))` }}
         />
       </div>
       <button
         type="button"
         aria-label="Jump"
-        className="absolute bottom-8 z-30 h-20 w-20 touch-none rounded-full border-4 border-white/80 bg-[#ff8a1f]/90 text-lg font-extrabold text-white shadow-xl active:scale-95"
+        className={`absolute z-30 touch-none rounded-full border-4 border-white/80 bg-[#ff8a1f]/85 font-extrabold text-white shadow-xl active:scale-95 ${small ? "bottom-4 h-16 w-16 text-base" : "bottom-8 h-20 w-20 text-lg"}`}
         style={{ right: jumpRight }}
         onPointerDown={() => onJump(true)}
         onPointerUp={() => onJump(false)}
@@ -412,7 +466,7 @@ export function TouchControls({
         <button
           type="button"
           aria-label="Dash"
-          className="absolute bottom-32 z-30 h-16 w-16 touch-none rounded-full border-4 border-white/80 bg-[#d6457a]/90 text-sm font-extrabold text-white shadow-xl active:scale-95"
+          className={`absolute z-30 touch-none rounded-full border-4 border-white/80 bg-[#d6457a]/90 font-extrabold text-white shadow-xl active:scale-95 ${small ? "bottom-24 h-14 w-14 text-xs" : "bottom-32 h-16 w-16 text-sm"}`}
           style={{ right: jumpRight + 8 }}
           onPointerDown={() => onDash(true)}
           onPointerUp={() => onDash(false)}

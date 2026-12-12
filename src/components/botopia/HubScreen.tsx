@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { BotopiaEngine } from "./engine";
-import { BreakReminder, Hud, Modal, RewardToasts, StarRow, TouchControls, useBotopiaSave, usePlayClock, useSoundScene } from "./ui";
+import { BreakReminder, Hud, Modal, RewardToasts, StarRow, TouchControls, useBotopiaSave, useCompact, usePlayClock, useSoundScene } from "./ui";
 import { sfx } from "@/lib/botopia/sound";
 import { ISLANDS, LOST_LEVELS, gradeName, islandReady } from "@/lib/botopia/world";
 import { BANDS, GRADES } from "@/lib/botopia/curriculum";
@@ -55,7 +55,7 @@ const STATION_TEXT: Record<string, string> = {
 /** the coach greets once per visit, not every time the Plaza opens */
 let greeted = false;
 
-type Panel = null | "workshop" | "trophies" | "daily" | "help" | "family" | "skills" | "blocks" | "powers" | "team" | "parks" | { island: number } | { locked: number };
+type Panel = null | "workshop" | "trophies" | "daily" | "help" | "family" | "skills" | "blocks" | "powers" | "team" | "parks" | "menu" | { island: number } | { locked: number };
 
 const WORLD_TEXT: Record<number, string> = {
   2: "Grades 7-8: you type real Python with variables, lists and logic.",
@@ -91,6 +91,7 @@ export default function HubScreen() {
   const [rewards, setRewards] = useState<Reward[]>([]);
   const [sky, setSky] = useState<{ msg: string; t: number | null }>({ msg: "", t: null });
   const loaded = save !== null;
+  const compact = useCompact();
   const firstVisit = loaded && save.xp === 0 && Object.keys(save.levels).length === 0;
   // the voice coach says hello once per visit (it waits for the first tap on a tablet)
   useEffect(() => {
@@ -278,6 +279,7 @@ export default function HubScreen() {
       {save && (
         <>
           <Hud save={save}>
+            {!compact && (
             <div className="pointer-events-auto order-last flex w-full flex-wrap items-center justify-center gap-2 sm:order-none sm:w-auto">
               {(() => {
                 const next = continueLevel(save);
@@ -298,8 +300,42 @@ export default function HubScreen() {
               })()}
               <div className="rounded-2xl bg-[#1d2a36]/80 px-4 py-2 text-sm font-extrabold text-white shadow-lg">{nextGoal(save)}</div>
             </div>
+            )}
           </Hud>
-          <div className="absolute bottom-3 left-3 z-20 flex gap-2 pointer-coarse:bottom-44 pointer-coarse:flex-col pointer-coarse:items-start">
+          {compact && (
+            <>
+              <button
+                type="button"
+                aria-label="Menu"
+                onClick={() => setPanel("menu")}
+                className="absolute left-2 top-16 z-20 flex h-12 w-12 items-center justify-center rounded-full border-[3px] border-white bg-[#1d2a36]/90 text-2xl text-white shadow-lg active:scale-95"
+              >
+                ☰
+              </button>
+              {(() => {
+                const next = continueLevel(save);
+                return (
+                  next &&
+                  !near &&
+                  panel === null && (
+                    <div className="absolute inset-x-0 bottom-36 z-20 flex justify-center [@media(max-height:499px)]:bottom-4">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          sfx("portal");
+                          router.push(`/botopia/level/${next.n}`);
+                        }}
+                        className="min-h-12 rounded-2xl bg-[#43c463] px-5 text-lg font-extrabold text-white shadow-[0_4px_0_#2c8c45] active:translate-y-0.5"
+                      >
+                        ▶ Continue
+                      </button>
+                    </div>
+                  )
+                );
+              })()}
+            </>
+          )}
+          <div className="absolute bottom-3 left-3 z-20 flex gap-2 pointer-coarse:bottom-44 pointer-coarse:flex-col pointer-coarse:items-start data-[compact=true]:hidden" data-compact={compact}>
             <Link href="/journey" className="rounded-2xl bg-white/92 px-4 py-3 text-sm font-extrabold text-[#1d2a36] shadow-lg">
               ← AJARN
             </Link>
@@ -307,7 +343,7 @@ export default function HubScreen() {
               How to play
             </button>
           </div>
-          <div className="absolute right-3 top-64 z-20 flex flex-col sm:top-[42%] sm:-translate-y-1/2 items-end gap-1.5">
+          <div data-compact={compact} className="absolute right-3 top-64 z-20 flex flex-col data-[compact=true]:hidden sm:top-[42%] sm:-translate-y-1/2 items-end gap-1.5">
             <Link href="/botopia/create" className="rounded-2xl bg-[#ff7a45] flex min-h-11 items-center px-4 text-sm font-extrabold text-white shadow-lg">
               🛠 Build
             </Link>
@@ -391,7 +427,7 @@ export default function HubScreen() {
           )}
 
           {firstVisit && panel === null && !near && !room && (
-            <div className="absolute inset-x-0 bottom-20 z-20 flex justify-center px-3 pointer-coarse:bottom-auto pointer-coarse:top-40">
+            <div className="absolute inset-x-0 bottom-20 z-20 flex justify-center px-3 pointer-coarse:bottom-auto pointer-coarse:top-40 [@media(max-height:499px)]:bottom-auto [@media(max-height:499px)]:top-16">
               <div className="max-w-xs rounded-2xl bg-white/95 px-3 py-2 text-center text-sm font-bold text-[#1d2a36] shadow-xl">
                 Welcome to Botopia! Tap <span className="text-[#2cc767]">▶ Continue</span> to start your first mission, or walk to a glowing portal.
                 <div className="mt-1 text-xs text-[#6b7a88]">Move: WASD / arrows or the joystick · Jump: Space · Look around: drag</div>
@@ -565,6 +601,51 @@ export default function HubScreen() {
               </div>
               {panel === "skills" ? <SkillMap save={save} /> : panel === "powers" ? <PowersPanel save={save} /> : <MyBlocksPanel save={save} update={update} />}
             </Modal>
+          )}
+
+          {panel === "menu" && (
+            <div className="absolute inset-0 z-40 flex items-end bg-black/35" onClick={() => setPanel(null)}>
+              <div
+                role="dialog"
+                aria-label="Menu"
+                onClick={(e) => e.stopPropagation()}
+                className="botopia-pop max-h-[85%] w-full overflow-y-auto rounded-t-3xl bg-white p-3 pb-5 shadow-2xl"
+              >
+                <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-[#d0d7de]" aria-hidden />
+                <div className="grid grid-cols-3 gap-2 landscape:grid-cols-5">
+                  {(
+                    [
+                      ["🛠", "Build", "#ffe7dc", () => router.push("/botopia/create")],
+                      ["🎯", "Practice", "#ece6ff", () => router.push("/botopia/practice")],
+                      ["🤝", room ? `Team · ${room.players.length}` : "Team", "#e3eeff", () => setPanel("team")],
+                      ["🏝️", "Family", "#dcf5f3", () => setPanel("family")],
+                      ["⚡", "Powers", "#ffe3ee", () => setPanel("powers")],
+                      ["🎡", "Parks", "#dcf5ec", () => setPanel("parks")],
+                      ["📈", "Skills", "#eef2f6", () => setPanel("skills")],
+                      ["🗺️", "Grade Map", "#eef2f6", () => router.push("/botopia/map")],
+                      ["❓", "How to play", "#eef2f6", () => setPanel("help")],
+                    ] as const
+                  ).map(([icon, text, bg, go]) => (
+                    <button
+                      key={text}
+                      type="button"
+                      onClick={go}
+                      style={{ background: bg }}
+                      className="flex min-h-20 flex-col items-center justify-center gap-1 rounded-2xl text-sm font-extrabold text-[#1d2a36] active:scale-95"
+                    >
+                      <span className="text-3xl" aria-hidden>
+                        {icon}
+                      </span>
+                      {text}
+                    </button>
+                  ))}
+                </div>
+                <div className="mt-3 rounded-2xl bg-[#1d2a36] px-4 py-2.5 text-center text-sm font-extrabold text-white">{nextGoal(save)}</div>
+                <Link href="/journey" className="mt-2 flex min-h-11 items-center justify-center rounded-2xl bg-[#eef2f6] text-sm font-extrabold text-[#1d2a36]">
+                  ← Back to AJARN
+                </Link>
+              </div>
+            </div>
           )}
 
           {panel === "parks" && (

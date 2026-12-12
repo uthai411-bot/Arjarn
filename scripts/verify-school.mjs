@@ -1,4 +1,4 @@
-// Checks AJARN School course files in public/school/ against src/lib/school/AUTHORING.md, then writes
+// Checks Botopia School course files in public/school/ against src/lib/school/AUTHORING.md, then writes
 // public/school/index.json (which courses have content). Usage:
 //   npm run verify:school               every course file
 //   npm run verify:school -- g3-math    one or more courses (index.json is still rebuilt from all files)

@@ -8,7 +8,7 @@ export function generateStaticParams() {
   return TOPICS.map((t) => ({ topic: t.id }));
 }
 
-export const metadata: Metadata = { title: "Botopia Practice — AJARN" };
+export const metadata: Metadata = { title: "Botopia Practice" };
 
 export default async function BotopiaPracticeTopicPage({ params }: { params: Promise<{ topic: string }> }) {
   const { topic } = await params;

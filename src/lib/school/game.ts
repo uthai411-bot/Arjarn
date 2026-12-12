@@ -1,4 +1,4 @@
-// Game layer for AJARN School: age bands, stars, level unlocking and favourite themes.
+// Game layer for Botopia School: age bands, stars, level unlocking and favourite themes.
 // Design notes (see AUTHORING.md "Stories"): progress feedback, not rewards to chase — no lives, no timers,
 // no streak loss. Stars show how well a level went; the next level opens after one star.
 import type { TopicResult } from "./progress";

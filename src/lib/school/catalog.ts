@@ -1,4 +1,4 @@
-// AJARN School catalog: every course from Grade 1 to Grade 12, the subject teachers, and the
+// Botopia School catalog: every course from Grade 1 to Grade 12, the subject teachers, and the
 // grade-access rule. Small enough to ship in the bundle; course content loads from public/school/.
 import type { Family, Track } from "./types";
 

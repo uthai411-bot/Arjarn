@@ -1,6 +1,6 @@
 "use client";
 
-// AJARN School for parents: the child's starting grade (default from age) and progress per course.
+// Botopia School for parents: the child's starting grade (default from age) and progress per course.
 import { useEffect, useState } from "react";
 import { COURSES, GRADES, TEACHERS, ageGrade, thaiGrade } from "@/lib/school/catalog";
 import { type SchoolRecord, loadSchool, startGrade, topicsDone, updateSchool } from "@/lib/school/progress";
@@ -19,7 +19,7 @@ export default function SchoolParentCard({ profileId, name, age, language }: { p
 
   return (
     <div className="rounded-3xl bg-white p-4 shadow-sm">
-      <p className="font-extrabold text-navy">🏫 {th ? `My School · ${name}` : `My School · ${name}`}</p>
+      <p className="font-extrabold text-navy">🏫 {th ? `Botopia School · ${name}` : `Botopia School · ${name}`}</p>
       <label className="mt-2 flex flex-wrap items-center gap-2 text-sm text-navy">
         <span className="font-bold">{th ? "ชั้นเริ่มต้น" : "Starting grade"}</span>
         <select

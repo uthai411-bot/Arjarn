@@ -95,7 +95,7 @@ export default function JourneyPage() {
           </p>
         </div>
 
-        {/* AJARN School: the full Grade 1–12 curriculum, six subjects with an AI teacher each. */}
+        {/* Botopia School: the full Grade 1–12 curriculum, six subjects with an AI teacher each. */}
         {profile.age >= 5 && (
           <Link
             href="/school"
@@ -105,7 +105,7 @@ export default function JourneyPage() {
               🏫
             </span>
             <span className="flex-1">
-              <span className="block font-extrabold">My School · Grade 1–12</span>
+              <span className="block font-extrabold">Botopia School · Grade 1–12</span>
               <span className="block text-sm text-white/90">
                 {lang === "th" ? "เรียนครบ 6 วิชาตามชั้น · มีครู AI ประจำแต่ละวิชา" : "Six subjects for every grade, each with its own AI teacher"}
               </span>

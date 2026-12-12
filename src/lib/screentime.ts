@@ -21,7 +21,7 @@ export function defaultScreenTimeSettings(): ScreenTimeSettings {
       {
         id: "ajarn-default",
         type: "ajarn_mission",
-        label: "ทำภารกิจ AJARN 1 อัน",
+        label: "ทำภารกิจ Botopia 1 อัน",
         emoji: "🎓",
         requiredCount: 1,
       },
@@ -79,7 +79,7 @@ export function allPrerequisitesDone(
   return prerequisites.every((p) => done.includes(p.id));
 }
 
-/** Count AJARN missions completed today from the profile's progress */
+/** Count Botopia missions completed today from the profile's progress */
 export function countAjarnMissionsToday(profile: Profile): number {
   const today = todayKey();
   let count = 0;

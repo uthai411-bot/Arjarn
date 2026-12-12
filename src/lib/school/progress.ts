@@ -1,4 +1,4 @@
-// AJARN School progress, kept in this browser per child profile (localStorage, suffixed in demo mode
+// Botopia School progress, kept in this browser per child profile (localStorage, suffixed in demo mode
 // like the rest of the app).
 import { storageKey } from "@/lib/mode";
 import { COURSES, PASS, ageGrade, findCourse } from "./catalog";

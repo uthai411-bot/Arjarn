@@ -107,7 +107,7 @@ export default function ScreenTimeSettingsCard({ profile, language, onChange }: 
                     <p className="text-sm font-semibold text-navy">{p.label}</p>
                     <p className="text-xs text-muted">
                       {p.type === "ajarn_mission"
-                        ? `${p.requiredCount ?? 1} ${language === "th" ? "ภารกิจ AJARN" : "AJARN mission(s)"}`
+                        ? `${p.requiredCount ?? 1} ${language === "th" ? "ภารกิจ Botopia" : "Botopia mission(s)"}`
                         : `${p.durationMinutes ?? 10} ${t("minutesShort", language)}${p.appName ? ` · ${p.appName}` : ""}`}
                     </p>
                   </div>

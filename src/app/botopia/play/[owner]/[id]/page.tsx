@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { FamilyLevelRoute } from "@/components/botopia/UrlRoutes";
 
-export const metadata: Metadata = { title: "Botopia Family Island — AJARN" };
+export const metadata: Metadata = { title: "Botopia Family Island" };
 
 const SAFE = /^[\w-]{1,40}$/;
 

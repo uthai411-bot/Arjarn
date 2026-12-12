@@ -8,7 +8,7 @@ export function generateStaticParams() {
   return Array.from({ length: ARENA_COUNT }, (_, i) => ({ id: String(i + 1) }));
 }
 
-export const metadata: Metadata = { title: "Botopia Arena — AJARN" };
+export const metadata: Metadata = { title: "Botopia Arena" };
 
 export default async function BotopiaArenaPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

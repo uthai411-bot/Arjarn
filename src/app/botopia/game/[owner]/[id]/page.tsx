@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { GameRoute } from "@/components/botopia/UrlRoutes";
 
-export const metadata: Metadata = { title: "Botopia Family Game — AJARN" };
+export const metadata: Metadata = { title: "Botopia Family Game" };
 
 const SAFE = /^[\w-]{1,40}$/;
 

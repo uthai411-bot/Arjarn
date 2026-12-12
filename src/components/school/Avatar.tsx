@@ -2,7 +2,7 @@
 
 import type { Mood } from "@/lib/school/types";
 
-// Original chibi cartoon avatars for AJARN School (our own drawings in the popular big-eyes chibi style).
+// Original chibi cartoon avatars for Botopia School (our own drawings in the popular big-eyes chibi style).
 // Each character's look comes from its emoji and name, so every course's cast gets one with no art files.
 
 export type Face = Mood | "happy";

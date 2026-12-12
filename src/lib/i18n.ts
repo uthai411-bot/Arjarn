@@ -1,7 +1,7 @@
 import { Language } from "@/types";
 
 const dict = {
-  appName: { th: "AJARN", en: "AJARN" },
+  appName: { th: "Botopia", en: "Botopia" },
   whoIsLearning: { th: "ใครกำลังจะเรียนวันนี้?", en: "Who's learning today?" },
   addProfile: { th: "เพิ่มโปรไฟล์", en: "Add profile" },
   editProfiles: { th: "แก้ไขโปรไฟล์", en: "Edit profiles" },
@@ -119,7 +119,7 @@ const dict = {
   activityLabel: { th: "ชื่อกิจกรรม", en: "Activity name" },
   activityEmoji: { th: "ไอคอน", en: "Icon" },
   activityType: { th: "ประเภท", en: "Type" },
-  ajarnMission: { th: "ภารกิจ AJARN", en: "AJARN mission" },
+  ajarnMission: { th: "ภารกิจ Botopia", en: "Botopia mission" },
   timedActivity: { th: "กิจกรรมจับเวลา", en: "Timed activity" },
   requiredCount: { th: "จำนวนภารกิจที่ต้องทำ", en: "Missions required" },
   durationMinutes: { th: "เวลาที่ต้องทำ (นาที)", en: "Duration (minutes)" },
@@ -147,8 +147,8 @@ const dict = {
   minutesShort: { th: "นาที", en: "min" },
   goToApp: { th: "เปิดแอป", en: "Open app" },
   missionRequirement: {
-    th: "ทำ {count} ภารกิจใน AJARN วันนี้",
-    en: "Complete {count} AJARN mission(s) today",
+    th: "ทำ {count} ภารกิจใน Botopia วันนี้",
+    en: "Complete {count} Botopia mission(s) today",
   },
   missionsCompletedToday: {
     th: "ทำแล้ว {done}/{total} ภารกิจวันนี้",

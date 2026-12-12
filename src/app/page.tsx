@@ -72,7 +72,7 @@ export default function Home() {
 
   return (
     <div className="flex min-h-screen flex-col items-center bg-background px-4 py-10 sm:py-16">
-      <h1 className="mb-1 text-3xl font-extrabold text-navy sm:text-4xl">AJARN</h1>
+      <h1 className="mb-1 text-3xl font-extrabold text-navy sm:text-4xl">Botopia</h1>
       <p className="mb-8 text-lg font-semibold text-muted sm:text-xl">
         {t("whoIsLearning", uiLang)}
       </p>

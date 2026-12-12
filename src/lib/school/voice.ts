@@ -1,4 +1,4 @@
-// Read-aloud for AJARN School, using the browser's own voices (free, works offline).
+// Read-aloud for Botopia School, using the browser's own voices (free, works offline).
 // "streamer" reads like a friendly gaming YouTuber: the energy goes up and down line by line (hype on
 // short shouts, suspense on "...", curious on questions, calmer narration). "calm" keeps it gentle.
 

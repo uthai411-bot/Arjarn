@@ -356,8 +356,8 @@ export default function HubScreen() {
             </>
           )}
           <div className="absolute bottom-3 left-3 z-20 flex gap-2 pointer-coarse:bottom-44 pointer-coarse:flex-col pointer-coarse:items-start data-[compact=true]:hidden" data-compact={compact}>
-            <Link href="/journey" className="rounded-2xl bg-white/92 px-4 py-3 text-sm font-extrabold text-[#1d2a36] shadow-lg">
-              ← AJARN
+            <Link href="/school" className="rounded-2xl bg-white/92 px-4 py-3 text-sm font-extrabold text-[#1d2a36] shadow-lg">
+              🏫 School
             </Link>
             <button type="button" onClick={() => setPanel("help")} className="rounded-2xl bg-white/92 px-4 py-3 text-sm font-extrabold text-[#1d2a36] shadow-lg">
               How to play
@@ -656,6 +656,7 @@ export default function HubScreen() {
                       ["⚡", "Powers", "#ffe3ee", () => setPanel("powers")],
                       ["🎡", "Parks", "#dcf5ec", () => setPanel("parks")],
                       ["📈", "Skills", "#eef2f6", () => setPanel("skills")],
+                      ["🏫", "School", "#e8e6ff", () => router.push("/school")],
                       ["🗺️", "Grade Map", "#eef2f6", () => router.push("/botopia/map")],
                       ["❓", "How to play", "#eef2f6", () => setPanel("help")],
                     ] as const
@@ -676,7 +677,7 @@ export default function HubScreen() {
                 </div>
                 <div className="mt-3 rounded-2xl bg-[#1d2a36] px-4 py-2.5 text-center text-sm font-extrabold text-white">{nextGoal(save)}</div>
                 <Link href="/journey" className="mt-2 flex min-h-11 items-center justify-center rounded-2xl bg-[#eef2f6] text-sm font-extrabold text-[#1d2a36]">
-                  ← Back to AJARN
+                  ← My journey
                 </Link>
               </div>
             </div>

@@ -1,6 +1,11 @@
-# AJARN Demo — project context
+# Botopia — project context
 
-WHAT THIS IS: A demo learning web app for 4 children (ages 5, 7, 10, 12).
+WHAT THIS IS: Botopia (formerly "AJARN"; address https://botopia.samud.ai) —
+a learning web app for 4 children (ages 5, 7, 10, 12): the Botopia robot-
+coding game, Botopia School (Grade 1–12) and the career journey below.
+The AI tutor character keeps the name AJARN; internal localStorage keys stay
+"ajarn.*".
+The career journey: a demo learning path for the same 4 children.
 Each child picks a dream career (Doctor or IT Engineer) and follows an
 illustrated journey of missions (mini-lesson + activity + quiz) with an
 AI tutor called AJARN. Parent dashboard behind a PIN.

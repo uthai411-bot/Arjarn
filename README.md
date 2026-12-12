@@ -1,3 +1,13 @@
+# Botopia
+
+Botopia is a learning web app for children: a 3D robot-coding game (islands, levels, Build Lab,
+play together), **Botopia School** (six subjects, Grade 1–12, each with an AI teacher) and a career
+journey with the AI tutor AJARN. Address: https://botopia.samud.ai (formerly
+`ajarn.<account>.workers.dev`, which now redirects there). Deploying: [docs/cloudflare.md](docs/cloudflare.md).
+Project rules for contributors and agents: [CLAUDE.md](CLAUDE.md).
+
+## Development
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started

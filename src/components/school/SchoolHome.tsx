@@ -44,7 +44,17 @@ export default function SchoolHome() {
   };
 
   return (
-    <Page back="/journey" backLabel="Back to my journey" kicker={`${profile.avatarEmoji} ${profile.name} · AJARN School`} title="My School">
+    <Page back="/journey" backLabel="Back to my journey" kicker={`${profile.avatarEmoji} ${profile.name} · Botopia School`} title="My School">
+      <Link
+        href="/botopia"
+        className="mb-4 flex min-h-12 w-full items-center gap-3 rounded-2xl bg-gradient-to-r from-[#2e86de] to-[#43c463] px-4 py-2.5 font-extrabold text-white shadow-sm transition active:scale-[0.99]"
+      >
+        <span className="text-2xl" aria-hidden>
+          🤖
+        </span>
+        <span className="flex-1">Back to Botopia</span>
+        <span aria-hidden>▶</span>
+      </Link>
       <section className="rounded-3xl bg-white p-4 shadow-sm sm:p-5">
         <p className="font-extrabold text-navy">Choose a grade</p>
         <p className="mt-0.5 text-sm text-muted">

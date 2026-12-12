@@ -1,4 +1,4 @@
-# AJARN School — course authoring guide
+# Botopia School — course authoring guide
 
 One JSON file per course: `public/school/<courseId>.json` (type `CourseContent` in `src/lib/school/types.ts`).
 Course ids, grades, titles and languages come from `src/lib/school/catalog.ts`. The source syllabus is the

@@ -6,7 +6,7 @@ import { type OnUsage, costUsd } from "./usage";
 import { buildRetellPrompt, buildSchoolPrompt, cleanContext } from "@/lib/school/tutor-prompt";
 
 interface TutorRequestBody {
-  /** AJARN School subject teacher instead of the career tutor. */
+  /** Botopia School subject teacher instead of the career tutor. */
   school?: unknown;
   profile: TutorProfileInfo & { career: CareerId };
   context: TutorContext;

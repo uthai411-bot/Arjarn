@@ -14,15 +14,28 @@ const notoThai = Noto_Sans_Thai({
   weight: ["400", "500", "600", "700", "800"],
 });
 
+const DESCRIPTION = "Botopia — build robots, code your way across the islands, and learn every subject at Botopia School.";
+
 export const metadata: Metadata = {
-  title: "AJARN — เรียนรู้สู่ฝัน",
-  description: "AJARN — a learning journey for young dreamers",
+  metadataBase: new URL("https://botopia.samud.ai"),
+  title: "Botopia — เรียนรู้สู่ฝัน",
+  description: DESCRIPTION,
+  applicationName: "Botopia",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "AJARN",
+    title: "Botopia",
   },
+  openGraph: {
+    type: "website",
+    siteName: "Botopia",
+    title: "Botopia",
+    description: DESCRIPTION,
+    url: "/",
+    images: [{ url: "/icon-512.png", width: 512, height: 512, alt: "Botopia robot on its island" }],
+  },
+  twitter: { card: "summary", title: "Botopia", description: DESCRIPTION, images: ["/icon-512.png"] },
 };
 
 export default function RootLayout({
@@ -36,7 +49,7 @@ export default function RootLayout({
       className={`${baloo.variable} ${notoThai.variable} h-full antialiased`}
     >
       <head>
-        <meta name="theme-color" content="#5B4FCF" />
+        <meta name="theme-color" content="#2E86DE" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <script

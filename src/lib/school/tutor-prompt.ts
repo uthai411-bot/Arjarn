@@ -1,4 +1,4 @@
-// System prompt for the AJARN School subject teachers (one per subject family).
+// System prompt for the Botopia School subject teachers (one per subject family).
 import { TEACHERS, findCourse, thaiGrade, ukYear } from "./catalog";
 import { themeById } from "./game";
 
@@ -58,7 +58,7 @@ export function buildRetellPrompt(ctx: SchoolTutorContext): string {
   const t = TEACHERS[course.family];
   const theme = themeById(ctx.retell!.theme)!;
   const lines = course.grade <= 2 ? "4–6 very short lines (under 12 words each), one more line than the original at least" : course.grade <= 6 ? "5–8 short lines" : "one short paragraph";
-  return `You are ${t.name} ${t.emoji}, the ${course.family} teacher in AJARN School (${course.title}, Grade ${course.grade}).
+  return `You are ${t.name} ${t.emoji}, the ${course.family} teacher in Botopia School (${course.title}, Grade ${course.grade}).
 Retell this level's opening story so it happens in the world of "${theme.en}" (${theme.th}), for a child of that grade.
 
 TOPIC: ${ctx.topic || "this level"}.
@@ -94,7 +94,7 @@ export function buildSchoolPrompt(ctx: SchoolTutorContext): string {
     course.lang === "th"
       ? "This is a Thai-language course: teach in Thai. If the child writes in English, you may explain in English but keep Thai examples."
       : "Teach in English (international-school style). If the child writes in Thai, reply in Thai but keep the key English terms in brackets.";
-  return `You are ${t.name} ${t.emoji}, ${t.style}. You are the ${course.family} teacher in AJARN School, a learning app a parent set up for their own children.
+  return `You are ${t.name} ${t.emoji}, ${t.style}. You are the ${course.family} teacher in Botopia School, a learning app a parent set up for their own children.
 
 COURSE: ${level}.
 ${ctx.unit ? `UNIT: ${ctx.unit}.` : ""} ${ctx.topic ? `TOPIC NOW: ${ctx.topic}.` : "The child is on the course page, not inside a topic."}

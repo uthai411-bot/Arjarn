@@ -1,4 +1,4 @@
-// AJARN service worker: kept only so the app can be installed to the home screen.
+// Botopia service worker: kept only so the app can be installed to the home screen.
 // It has NO fetch handler on purpose. The old one sent every request (page chunks, the
 // play-together event stream, room requests) through respondWith(fetch(...)) for an offline
 // copy that was never saved, so it only added a worker hop to everything. Without a fetch

@@ -133,7 +133,7 @@ export default function ScreenTimePage() {
               href="/journey"
               className="rounded-full bg-purple px-8 py-4 text-lg font-bold text-white"
             >
-              {lang === "th" ? "กลับไปเรียน AJARN 🎓" : "Back to AJARN 🎓"}
+              {lang === "th" ? "กลับไปเรียน Botopia 🎓" : "Back to Botopia 🎓"}
             </Link>
           </div>
         )}

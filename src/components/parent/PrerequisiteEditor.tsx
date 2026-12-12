@@ -61,8 +61,8 @@ export default function PrerequisiteEditor({ language, onAdd, onCancel }: Props)
           >
             {opt === "ajarn_mission"
               ? language === "th"
-                ? "🎓 ภารกิจ AJARN"
-                : "🎓 AJARN Mission"
+                ? "🎓 ภารกิจ Botopia"
+                : "🎓 Botopia Mission"
               : language === "th"
               ? "⏱ กิจกรรมจับเวลา"
               : "⏱ Timed Activity"}

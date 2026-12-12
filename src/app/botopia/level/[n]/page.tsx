@@ -11,7 +11,7 @@ export function generateStaticParams() {
   return ALL_LEVELS.map((l) => ({ n: String(l.n) }));
 }
 
-export const metadata: Metadata = { title: "Botopia — AJARN" };
+export const metadata: Metadata = { title: "Botopia" };
 
 export default async function BotopiaLevelPage({ params }: { params: Promise<{ n: string }> }) {
   const { n } = await params;

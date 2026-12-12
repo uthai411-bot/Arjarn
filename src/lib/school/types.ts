@@ -1,4 +1,4 @@
-// AJARN School: the Grade 1–12 curriculum. Content types.
+// Botopia School: the Grade 1–12 curriculum. Content types.
 // Course content lives in public/school/<courseId>.json so each course loads on its own.
 // scripts/verify-school.mjs checks every file against these rules; AUTHORING.md says how to write one.
 

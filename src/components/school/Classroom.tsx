@@ -1,22 +1,31 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Profile } from "@/types";
 import { TEACHERS, findCourse } from "@/lib/school/catalog";
 import type { Band } from "@/lib/school/game";
 import type { SchoolTutorContext } from "@/lib/school/tutor-prompt";
-import type { Beat, CastMember, RichText } from "@/lib/school/types";
+import type { Beat, CastMember, RichText, StoryLine } from "@/lib/school/types";
 import { getSessionMinutesElapsed } from "@/lib/storage";
-import { type VoiceStyle, getVoiceStyle, setVoiceStyle, speak as say, speakLines, stopSpeaking } from "@/lib/school/voice";
-import { appendTranscriptMessage, createTranscriptSession } from "@/lib/transcripts";
+import {
+  SPEEDS,
+  getSpeed,
+  setSpeed,
+  speak as say,
+  speakLines,
+  speakable,
+  stopSpeaking,
+} from "@/lib/school/voice";
+import {
+  appendTranscriptMessage,
+  createTranscriptSession,
+} from "@/lib/transcripts";
 import { Rich } from "./shared";
-import Visual from "./Visual";
+import Scene from "./Scene";
+import { VOICE_KEY } from "./Episode";
 
 type Ask = Extract<Beat, { ask: RichText }>;
-type Line = Extract<Beat, { text: RichText }>;
 type Msg = { role: "user" | "assistant"; content: string };
-/** Extra lines the child added by talking to the teacher, shown after beat `after`. */
-type Extra = Msg & { after: number };
 
 function beatText(b: Beat): string {
   if ("part" in b) return `— ${b.part} —`;
@@ -25,11 +34,20 @@ function beatText(b: Beat): string {
 }
 
 /**
- * The cartoon class. The teacher and the cast teach the topic as a conversation the child steps through
- * one line at a time. Quick check-in questions are never graded. After each part the child can ask for it
- * another way, and "Ask the teacher" is always there (answers come from the AI teacher, logged for parents).
+ * The cartoon class ("Level up" pages). The teacher (left) and a student (right) talk on a stage, one line
+ * at a time, playing by itself like the story. It stops at quick check-in questions (never graded) and at
+ * the end of each page, where the child taps to go on or asks for it another way. "Ask the teacher" is
+ * always there (answers come from the AI teacher and are logged for parents).
  */
-export default function Classroom({ beats, courseId, cast, lang, profile, context, onDone }: {
+export default function Classroom({
+  beats,
+  courseId,
+  cast,
+  lang,
+  profile,
+  context,
+  onDone,
+}: {
   beats: Beat[];
   courseId: string;
   cast: CastMember[];
@@ -42,93 +60,185 @@ export default function Classroom({ beats, courseId, cast, lang, profile, contex
   const course = findCourse(courseId)!;
   const t = TEACHERS[course.family];
   const th = lang === "th";
-  /** Beats on screen after revealing from k: up to and including the next question, or to the end of the part. */
-  const upTo = (k: number) => {
-    for (let j = k; j < beats.length; j++) {
-      if (j > k && "part" in beats[j]) return j;
-      if ("ask" in beats[j]) return j + 1;
-    }
-    return beats.length;
-  };
-  const [shown, setShown] = useState(() => upTo(0));
+  const canSpeak = typeof window !== "undefined" && "speechSynthesis" in window;
+
+  // The stage shows lines only; page titles become the header.
+  const lines: StoryLine[] = useMemo(
+    () =>
+      beats.map((b) =>
+        "part" in b
+          ? { who: "narrator", text: b.part }
+          : "ask" in b
+            ? {
+                who: b.who,
+                text: b.ask,
+                mood: b.mood ?? "curious",
+                show: b.show,
+              }
+            : { who: b.who, text: b.text, mood: b.mood, show: b.show },
+      ),
+    [beats],
+  );
+  const first = beats.findIndex((b) => !("part" in b));
+  const [cur, setCur] = useState(Math.max(0, first));
+  const [playing, setPlaying] = useState(true);
   const [picked, setPicked] = useState<Record<number, number[]>>({});
-  const [extras, setExtras] = useState<Extra[]>([]);
+  const [feedback, setFeedback] = useState<{
+    at: number;
+    text: string;
+    ok: boolean;
+  } | null>(null);
+  const [voice, setVoice] = useState(
+    () => canSpeak && window.localStorage.getItem(VOICE_KEY) !== "off",
+  );
+  const [speed, setSpd] = useState(() =>
+    typeof window === "undefined" ? 1 : getSpeed(),
+  );
   const [chat, setChat] = useState<Msg[]>([]);
+  const [talkView, setTalkView] = useState<{
+    at: number;
+    q: string;
+    a: string;
+  } | null>(null);
   const [asking, setAsking] = useState(false);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
-  const [voice, setVoice] = useState(false);
-  const [okParts, setOkParts] = useState<Record<number, boolean>>({});
   const session = useRef<string | null>(null);
-  const end = useRef<HTMLDivElement>(null);
+  const token = useRef(0);
 
-  const last = shown - 1;
-  const cur = beats[last];
+  const beat = beats[cur];
   const isAsk = (b: Beat): b is Ask => "ask" in b;
-  const solved = (i: number) => isAsk(beats[i]) && (picked[i] ?? []).includes((beats[i] as Ask).answer);
-  const waitingAnswer = isAsk(cur) && !solved(last);
-  // End of a part: the next beat starts a new part, or the class is over.
-  const partEnd = !waitingAnswer && (shown === beats.length || "part" in beats[shown]);
-  const finished = shown === beats.length;
-
-  // Only rendered in the browser (the level page waits for the profile), so localStorage is safe here.
-  const [style, setStyle] = useState<VoiceStyle>(() => (typeof window === "undefined" ? "streamer" : getVoiceStyle()));
-  const speak = (text: string) => say(text, lang, undefined, style);
-
-  useEffect(() => () => stopSpeaking(), []);
-  useEffect(() => {
-    end.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [shown, extras.length, picked, asking]);
-  const spoken = useRef(0);
-  useEffect(() => {
-    if (!voice) {
-      spoken.current = shown;
-      return;
+  const solved = isAsk(beat) && (picked[cur] ?? []).includes(beat.answer);
+  const waiting = isAsk(beat) && !solved;
+  const nextIsPart = cur + 1 >= beats.length || "part" in beats[cur + 1];
+  const atPageEnd = nextIsPart && !waiting;
+  const finished = cur + 1 >= beats.length && !waiting;
+  let partStart = -1;
+  for (let k = cur; k >= 0; k--)
+    if ("part" in beats[k]) {
+      partStart = k;
+      break;
     }
-    const fresh = beats.slice(Math.min(spoken.current, shown - 1), shown).filter((b): b is Line | Ask => !("part" in b));
-    spoken.current = shown;
-    speakLines(
-      fresh.map((b) => ("ask" in b ? { text: b.ask, who: b.who, mood: b.mood ?? "curious" } : { text: b.text, who: b.who, mood: b.mood })),
-      lang,
-      undefined,
-      style,
-    );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shown, voice]);
+  const parts = beats.filter((b) => "part" in b).length;
+  const partNo = beats.slice(0, cur + 1).filter((b) => "part" in b).length;
+  const partTitle =
+    partStart >= 0 ? (beats[partStart] as { part: string }).part : "";
 
-  const next = () => setShown((n) => upTo(n));
-
-  const choose = (i: number, opt: number) => {
-    const b = beats[i] as Ask;
-    setPicked((p) => ({ ...p, [i]: [...(p[i] ?? []), opt] }));
-    const right = opt === b.answer;
-    if (voice) say(right ? b.yes : b.no, lang, undefined, style);
-    // Right answer: carry on with the page (unless the part ends here).
-    if (right && i === shown - 1 && i + 1 < beats.length && !("part" in beats[i + 1])) setTimeout(() => setShown(upTo(i + 1)), 700);
+  /** Move to the next line; jump over a page title straight to its first line. */
+  const forward = () => {
+    token.current++;
+    stopSpeaking();
+    setFeedback(null);
+    setTalkView(null);
+    setCur((n) => {
+      let k = n + 1;
+      while (k < beats.length && "part" in beats[k]) k++;
+      return Math.min(k, beats.length - 1);
+    });
   };
 
-  /** Sends a message to the AI teacher; the reply streams in as a new bubble after the current beat. */
+  // Auto-play: speak (or wait a reading time), then go on until a question or the end of the page.
+  useEffect(() => {
+    if (!playing) return;
+    const my = ++token.current;
+    const line = lines[cur];
+    let moved = false;
+    const after = () => {
+      if (moved || token.current !== my) return;
+      moved = true;
+      if ("ask" in beats[cur]) {
+        setPlaying(false); // wait for an answer (a right answer moves on by itself)
+        return;
+      }
+      if (cur + 1 >= beats.length || "part" in beats[cur + 1]) {
+        setPlaying(false); // end of the page
+        return;
+      }
+      forward();
+    };
+    const ms =
+      Math.min(6500, Math.max(1800, speakable(line.text).length * 60)) / speed;
+    if (voice) {
+      speakLines(
+        [{ text: line.text, who: line.who, mood: line.mood }],
+        lang,
+        () => setTimeout(after, 350),
+      );
+      const safety = setTimeout(after, ms * 2.5 + 2000);
+      return () => clearTimeout(safety);
+    }
+    const id = setTimeout(after, ms);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [playing, cur, voice, speed]);
+
+  useEffect(() => () => stopSpeaking(), []);
+
+  const choose = (opt: number) => {
+    const b = beat as Ask;
+    const at = cur;
+    setPicked((p) => ({ ...p, [at]: [...(p[at] ?? []), opt] }));
+    const right = opt === b.answer;
+    setFeedback({ at, text: right ? `✅ ${b.yes}` : `💭 ${b.no}`, ok: right });
+    token.current++;
+    stopSpeaking();
+    if (!right) {
+      if (voice) say(b.no, lang);
+      return;
+    }
+    const my = token.current;
+    const goOn = () => {
+      if (token.current !== my) return;
+      if (at + 1 >= beats.length || "part" in beats[at + 1]) setPlaying(false);
+      else {
+        forward();
+        setPlaying(true);
+      }
+    };
+    setPlaying(false);
+    if (voice) {
+      say(b.yes, lang, () => setTimeout(goOn, 500));
+      setTimeout(goOn, 9000);
+    } else setTimeout(goOn, Math.max(1800, b.yes.length * 55) / speed);
+  };
+
+  /** Sends a message to the AI teacher; the reply streams into a card under the stage. */
   const talk = async (content: string, shownText?: string) => {
-    const after = last;
+    token.current++;
+    stopSpeaking();
+    setPlaying(false);
+    const at = cur;
+    const q = shownText ?? content;
     const nextChat: Msg[] = [...chat, { role: "user", content }];
     setChat(nextChat);
-    setExtras((e) => [...e, { after, role: "user", content: shownText ?? content }, { after, role: "assistant", content: "" }]);
+    setTalkView({ at, q, a: "" });
     setBusy(true);
-    if (!session.current) session.current = createTranscriptSession(profile.id, `School class · ${course.title} · ${context.topic}`).id;
-    appendTranscriptMessage(profile.id, session.current, { role: "user", content, timestamp: new Date().toISOString() });
+    if (!session.current)
+      session.current = createTranscriptSession(
+        profile.id,
+        `School class · ${course.title} · ${context.topic}`,
+      ).id;
+    appendTranscriptMessage(profile.id, session.current, {
+      role: "user",
+      content,
+      timestamp: new Date().toISOString(),
+    });
     let reply = "";
-    const put = (text: string) =>
-      setExtras((e) => {
-        const copy = e.slice();
-        copy[copy.length - 1] = { after, role: "assistant", content: text };
-        return copy;
-      });
+    const put = (a: string) => setTalkView({ at, q, a });
     try {
-      const lesson = beats.slice(0, shown).map(beatText).join("\n");
+      const lesson = beats
+        .slice(0, cur + 1)
+        .map(beatText)
+        .join("\n");
       const res = await fetch("/api/tutor", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ school: { ...context, lesson }, profile: { age: profile.age, language: profile.language }, context: {}, messages: nextChat }),
+        body: JSON.stringify({
+          school: { ...context, lesson },
+          profile: { age: profile.age, language: profile.language },
+          context: {},
+          messages: nextChat,
+        }),
       });
       if (!res.ok || !res.body) throw new Error("tutor failed");
       const reader = res.body.getReader();
@@ -140,249 +250,321 @@ export default function Classroom({ beats, courseId, cast, lang, profile, contex
         put(reply);
       }
       setChat((c) => [...c, { role: "assistant", content: reply }]);
-      appendTranscriptMessage(profile.id, session.current, { role: "assistant", content: reply, timestamp: new Date().toISOString() });
-      if (voice) speak(reply);
+      appendTranscriptMessage(profile.id, session.current, {
+        role: "assistant",
+        content: reply,
+        timestamp: new Date().toISOString(),
+      });
+      if (voice) say(reply.replace(/\*\*/g, ""), lang);
     } catch {
-      put(reply || (th ? `${t.name}ยังตอบไม่ได้ตอนนี้ ลองใหม่อีกครั้งนะ` : `${t.name} can't answer right now. Try again in a moment.`));
+      put(
+        reply ||
+          (th
+            ? `${t.name}ยังตอบไม่ได้ตอนนี้ ลองใหม่อีกครั้งนะ`
+            : `${t.name} can't answer right now. Try again in a moment.`),
+      );
     } finally {
       setBusy(false);
     }
   };
 
-  const explainAgain = (partStart: number) => {
-    const partTitle = "part" in beats[partStart] ? (beats[partStart] as { part: string }).part : context.topic ?? "";
+  const explainAgain = () =>
     talk(
       th
         ? `ยังงงอยู่ ช่วยอธิบายเรื่อง "${partTitle}" อีกแบบหนึ่ง ง่าย ๆ ด้วยตัวอย่างใหม่ แล้วถามให้หนูลองตอบ 1 ข้อ`
         : `I'm still a bit stuck. Please explain "${partTitle}" another way, simply, with a new example, then ask me one question to try.`,
       th ? "🤔 อธิบายอีกแบบได้ไหม?" : "🤔 Can you explain it another way?",
     );
+
+  const nextPage = () => {
+    if (finished) {
+      stopSpeaking();
+      onDone();
+      return;
+    }
+    forward();
+    setPlaying(true);
   };
 
-  const partStartOf = (i: number) => {
-    for (let k = i; k >= 0; k--) if ("part" in beats[k]) return k;
-    return 0;
+  const changeSpeed = (d: number) => {
+    const i = SPEEDS.indexOf(speed);
+    const v =
+      SPEEDS[Math.min(SPEEDS.length - 1, Math.max(0, (i < 0 ? 3 : i) + d))];
+    setSpd(v);
+    setSpeed(v);
+  };
+  const toggleVoice = () => {
+    const v = !voice;
+    setVoice(v);
+    window.localStorage.setItem(VOICE_KEY, v ? "on" : "off");
+    if (!v) stopSpeaking();
   };
 
-  const face = (who: string) => {
-    if (who === "teacher") return { e: t.emoji, n: t.name, me: true };
-    if (who === "narrator") return { e: "📖", n: "", me: false };
-    const c = cast.find((x) => x.name === who);
-    return { e: c?.emoji ?? "🙂", n: who, me: false };
-  };
-
-  const bubble = (who: string, text: string, i: number, show?: Line["show"]) => {
-    const f = face(who);
-    if (who === "narrator")
-      return (
-        <div key={i} className="school-anim mx-auto max-w-[90%] rounded-2xl bg-[#fff6dd] px-4 py-2.5 text-center text-[16px] italic text-[#5c4300]" style={{ animation: "story-in 0.35s ease-out both" }}>
-          <Rich text={text} lang={lang} />
-          {show && <Visual v={show} lang={lang} color={t.color} />}
-        </div>
-      );
-    return (
-      <div key={i} className="school-anim flex items-start gap-2.5" style={{ animation: "story-in 0.35s ease-out both" }}>
-        <span className="mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-2xl" style={{ background: f.me ? `${t.color}22` : "#f1f3f9" }} aria-hidden>
-          {f.e}
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="inline-block max-w-full rounded-3xl rounded-tl-md px-4 py-2.5 text-[17px] leading-snug text-navy" style={{ background: f.me ? `${t.color}14` : "#f4f5fa" }}>
-            <p className="text-xs font-extrabold" style={{ color: f.me ? t.color : "#6b7280" }}>
-              {f.n}
-            </p>
-            <Rich text={text} lang={lang} />
-          </div>
-          {show && <Visual v={show} lang={lang} color={t.color} />}
-        </div>
-      </div>
-    );
-  };
-
-  const childBubble = (text: string, key: string) => (
-    <div key={key} className="flex justify-end">
-      <div className="max-w-[80%] rounded-3xl rounded-tr-md px-4 py-2.5 text-[16px] font-bold text-white" style={{ background: t.color }}>
-        {text}
-      </div>
-    </div>
-  );
-
-  const teacherReply = (text: string, key: string) => (
-    <div key={key} className="flex items-start gap-2.5">
-      <span className="mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-2xl" style={{ background: `${t.color}22` }} aria-hidden>
-        {t.emoji}
-      </span>
-      <div className="max-w-[85%] whitespace-pre-wrap rounded-3xl rounded-tl-md px-4 py-2.5 text-[16px] leading-snug text-navy" style={{ background: `${t.color}14` }}>
-        <p className="text-xs font-extrabold" style={{ color: t.color }}>
-          {t.name}
-        </p>
-        {text.replace(/\*\*/g, "").replace(/^\s*([-*_]\s*){3,}$/gm, "") || "…"}
-      </div>
-    </div>
-  );
-
-  const parts = beats.filter((b) => "part" in b).length;
-  const partNo = beats.slice(0, shown).filter((b) => "part" in b).length;
+  // What the stage shows: the current line, or the teacher's reply to the child's answer.
+  const stageLines: StoryLine[] =
+    feedback && feedback.at === cur
+      ? lines.map((l, i) =>
+          i === cur
+            ? {
+                who: "teacher",
+                text: feedback.text,
+                mood: feedback.ok ? "excited" : "calm",
+                show: l.show,
+              }
+            : l,
+        )
+      : lines;
+  const tries = picked[cur] ?? [];
+  const ring = (c: string) => ({ ["--tw-ring-color" as string]: c });
 
   return (
-    <section className="rounded-3xl bg-white p-4 shadow-sm sm:p-5">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs font-extrabold uppercase tracking-wide" style={{ color: t.color }}>
-          ⚡ {th ? "เก็บพลังความรู้" : "Level up"}
-          {parts > 0 && ` · ${Math.max(partNo, 1)}/${parts}`}
-        </p>
-        {typeof window !== "undefined" && "speechSynthesis" in window && (
-          <div className="flex gap-1.5">
-            <button
-              type="button"
-              onClick={() => {
-                if (voice) stopSpeaking();
-                setVoice(!voice);
-              }}
-              aria-pressed={voice}
-              className="min-h-10 rounded-full px-4 text-sm font-bold"
-              style={voice ? { background: t.color, color: "white" } : { background: "#eef0f6", color: "#1f2a44" }}
-            >
-              🔊 {voice ? (th ? "อ่านให้ฟังอยู่" : "Reading aloud") : th ? "อ่านให้ฟัง" : "Read to me"}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                const n: VoiceStyle = style === "streamer" ? "calm" : "streamer";
-                setStyle(n);
-                setVoiceStyle(n);
-                say(n === "streamer" ? (th ? "เย้! มาเรียนกันแบบมันส์ ๆ เลย!" : "Yo! Let's goooo! Learning time!") : th ? "อ่านแบบสบาย ๆ นะ" : "Okay, nice and calm.", lang, undefined, n);
-              }}
-              aria-label={style === "streamer" ? "Voice: streamer. Tap for calm" : "Voice: calm. Tap for streamer"}
-              className="min-h-10 rounded-full bg-[#eef0f6] px-3 text-sm font-bold text-navy"
-            >
-              {style === "streamer" ? "🎮" : "😌"}
-            </button>
-          </div>
-        )}
-      </div>
-
-      <div className="space-y-3">
-        {beats.slice(0, shown).map((b, i) => {
-          const out = [];
-          if ("part" in b)
-            out.push(
-              <p key={i} className="school-anim pt-2 text-center text-sm font-extrabold uppercase tracking-wide" style={{ color: t.color, animation: "story-in 0.35s ease-out both" }}>
-                <Rich text={b.part} lang={lang} />
-              </p>,
-            );
-          else if ("ask" in b) {
-            const tries = picked[i] ?? [];
-            const ok = tries.includes(b.answer);
-            out.push(bubble(b.who, b.ask, i, b.show));
-            out.push(
-              <div key={`${i}o`} className="flex flex-wrap justify-end gap-2 pl-12">
-                {b.options.map((o, k) => {
-                  const tried = tries.includes(k);
-                  const right = k === b.answer;
-                  return (
-                    <button
-                      key={k}
-                      type="button"
-                      disabled={ok || tried}
-                      onClick={() => choose(i, k)}
-                      className="min-h-12 rounded-2xl px-5 text-[17px] font-extrabold shadow-sm ring-2 transition active:scale-95"
-                      style={
-                        tried && right
-                          ? { background: "#1c9a55", color: "white", ["--tw-ring-color" as string]: "#1c9a55" }
-                          : tried
-                            ? { background: "#f3f4f7", color: "#a3a9b6", ["--tw-ring-color" as string]: "#e5e7eb", textDecoration: "line-through" }
-                            : { background: "white", color: "#1f2a44", ["--tw-ring-color" as string]: `${t.color}55`, opacity: ok ? 0.5 : 1 }
-                      }
-                    >
-                      <Rich text={o} lang={lang} />
-                    </button>
-                  );
-                })}
-              </div>,
-            );
-            for (const k of tries) out.push(teacherReply(k === b.answer ? `✅ ${b.yes}` : `💭 ${b.no}`, `${i}r${k}`));
-          } else out.push(bubble(b.who, b.text, i, b.show));
-          for (const [k, x] of extras.entries()) if (x.after === i) out.push(x.role === "user" ? childBubble(x.content, `x${k}`) : teacherReply(x.content, `x${k}`));
-          return out;
-        })}
-      </div>
-
-      {/* controls */}
-      <div className="mt-4 space-y-2">
-        {asking && (
-          <form
-            className="flex gap-2 rounded-2xl bg-white p-2 shadow-lg ring-2"
-            style={{ ["--tw-ring-color" as string]: `${t.color}44` }}
-            onSubmit={(e) => {
-              e.preventDefault();
-              const q = input.trim();
-              if (!q || busy) return;
-              if (getSessionMinutesElapsed(profile.id) >= 20) {
-                setExtras((x) => [...x, { after: last, role: "assistant", content: th ? "เรียนมานานแล้ว พักสักหน่อยนะ ดื่มน้ำ ยืดเส้นยืดสาย แล้วค่อยกลับมาเรียนต่อ 😊" : "You've been learning for a while. This is a good stopping point! Have a stretch and some water, then come back. 😊" }]);
-              }
-              setInput("");
-              talk(q);
-            }}
+    <section className="rounded-3xl bg-white p-3 shadow-sm sm:p-4">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <div className="min-w-0">
+          <p
+            className="text-xs font-extrabold uppercase tracking-wide"
+            style={{ color: t.color }}
           >
-            <input
-              autoFocus
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              maxLength={300}
-              placeholder={th ? `พิมพ์คำถามถึง${t.name}...` : `Type your question for ${t.name}...`}
-              className="min-h-12 min-w-0 flex-1 rounded-xl bg-soft px-3 text-[16px] text-navy outline-none"
-            />
-            <button type="submit" disabled={busy || !input.trim()} className="min-h-12 rounded-xl px-4 font-extrabold text-white disabled:opacity-50" style={{ background: t.color }}>
-              {busy ? "…" : th ? "ถาม" : "Ask"}
-            </button>
-          </form>
-        )}
-        <div className="flex flex-wrap items-center gap-2">
-          {partEnd && !okParts[partStartOf(last)] ? (
-            <>
+            ⚡ {th ? "เก็บพลังความรู้" : "Level up"}
+            {parts > 0 && ` · ${Math.max(partNo, 1)}/${parts}`}
+          </p>
+          {partTitle && (
+            <p className="text-sm font-extrabold text-navy">
+              <Rich text={partTitle} lang={lang} />
+            </p>
+          )}
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {canSpeak && voice && (
+            <span className="flex items-center rounded-full bg-[#eef0f6] text-sm font-bold text-navy">
               <button
                 type="button"
-                disabled={busy}
-                onClick={() => {
-                  setOkParts((p) => ({ ...p, [partStartOf(last)]: true }));
-                  if (finished) onDone();
-                  else next();
-                }}
-                className="min-h-14 rounded-2xl px-6 text-lg font-extrabold text-white shadow-md active:scale-[0.98]"
-                style={{ background: t.color }}
+                onClick={() => changeSpeed(-1)}
+                aria-label="Slower"
+                className="min-h-10 px-2.5"
               >
-                {finished ? (th ? "เข้าใจแล้ว! ไปทำควิซกัน →" : "Got it! Quiz time →") : th ? "เข้าใจแล้ว หน้าต่อไป ▶" : "Got it! Next page ▶"}
+                🐢
               </button>
-              <button type="button" disabled={busy} onClick={() => explainAgain(partStartOf(last))} className="min-h-12 rounded-2xl bg-white px-4 text-[15px] font-extrabold text-navy shadow-sm ring-2 ring-[#e2e5ee]">
-                {th ? "🤔 อธิบายอีกแบบ" : "🤔 Explain another way"}
+              <span className="min-w-9 text-center text-xs">
+                {speed.toFixed(1)}x
+              </span>
+              <button
+                type="button"
+                onClick={() => changeSpeed(1)}
+                aria-label="Faster"
+                className="min-h-10 px-2.5"
+              >
+                🐇
               </button>
-            </>
-          ) : finished ? (
-            <button type="button" onClick={onDone} className="min-h-14 rounded-2xl px-6 text-lg font-extrabold text-white shadow-md" style={{ background: t.color }}>
-              {th ? "ไปทำควิซกัน →" : "Quiz time →"}
-            </button>
-          ) : (
+            </span>
+          )}
+          {canSpeak && (
             <button
               type="button"
-              disabled={waitingAnswer || busy}
-              onClick={next}
-              className="min-h-14 min-w-32 rounded-2xl px-7 text-lg font-extrabold text-white shadow-md transition active:scale-[0.98] disabled:opacity-40"
-              style={{ background: t.color }}
+              onClick={toggleVoice}
+              aria-pressed={voice}
+              aria-label={voice ? "Sound off" : "Sound on"}
+              className="min-h-10 rounded-full bg-[#eef0f6] px-3 text-sm font-bold text-navy"
             >
-              {waitingAnswer ? (th ? "เลือกคำตอบก่อน ☝️" : "Pick an answer ☝️") : th ? "ต่อ ▶" : "Next ▶"}
+              {voice ? "🔊" : "🔇"}
             </button>
           )}
-          <button
-            type="button"
-            onClick={() => setAsking(!asking)}
-            aria-expanded={asking}
-            className="min-h-12 rounded-2xl bg-white px-4 text-[15px] font-extrabold text-navy shadow-sm ring-2 ring-[#e2e5ee]"
-          >
-            ✋ {th ? `ถาม${t.name}` : `Ask ${t.name}`}
-          </button>
         </div>
       </div>
-      <div ref={end} />
+
+      <Scene
+        lines={stageLines}
+        cur={cur}
+        talking={playing}
+        courseId={courseId}
+        cast={cast}
+        lang={lang}
+      />
+
+      {/* Check-in question: answer buttons under the stage */}
+      {isAsk(beat) && (
+        <div className="mt-3 flex flex-wrap justify-center gap-2">
+          {beat.options.map((o, k) => {
+            const tried = tries.includes(k);
+            const right = k === beat.answer;
+            return (
+              <button
+                key={k}
+                type="button"
+                data-option
+                disabled={solved || tried}
+                onClick={() => choose(k)}
+                className="min-h-14 min-w-20 rounded-2xl px-5 text-lg font-extrabold shadow-sm ring-2 transition active:scale-95"
+                style={
+                  tried && right
+                    ? {
+                        background: "#1c9a55",
+                        color: "white",
+                        ...ring("#1c9a55"),
+                      }
+                    : tried
+                      ? {
+                          background: "#f3f4f7",
+                          color: "#a3a9b6",
+                          textDecoration: "line-through",
+                          ...ring("#e5e7eb"),
+                        }
+                      : {
+                          background: "white",
+                          color: "#1f2a44",
+                          opacity: solved ? 0.5 : 1,
+                          ...ring(`${t.color}55`),
+                        }
+                }
+              >
+                <Rich text={o} lang={lang} />
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* The child's own question and the AI teacher's answer */}
+      {talkView && talkView.at === cur && (
+        <div className="mt-3 space-y-2">
+          <div className="flex justify-end">
+            <div
+              className="max-w-[85%] rounded-3xl rounded-tr-md px-4 py-2.5 text-[16px] font-bold text-white"
+              style={{ background: t.color }}
+            >
+              {talkView.q}
+            </div>
+          </div>
+          <div
+            className="whitespace-pre-wrap rounded-3xl rounded-tl-md px-4 py-3 text-[16px] leading-snug text-navy"
+            style={{ background: `${t.color}14` }}
+          >
+            <p className="text-xs font-extrabold" style={{ color: t.color }}>
+              {t.name}
+            </p>
+            {talkView.a
+              .replace(/\*\*/g, "")
+              .replace(/^\s*([-*_]\s*){3,}$/gm, "") || "…"}
+          </div>
+        </div>
+      )}
+
+      {asking && (
+        <form
+          className="mt-3 flex gap-2 rounded-2xl bg-white p-2 shadow-lg ring-2"
+          style={ring(`${t.color}44`)}
+          onSubmit={(e) => {
+            e.preventDefault();
+            const q = input.trim();
+            if (!q || busy) return;
+            setInput("");
+            if (getSessionMinutesElapsed(profile.id) >= 20) {
+              setTalkView({
+                at: cur,
+                q,
+                a: th
+                  ? "เรียนมานานแล้ว พักสักหน่อยนะ ดื่มน้ำ ยืดเส้นยืดสาย แล้วค่อยกลับมาเรียนต่อ 😊"
+                  : "You've been learning for a while. This is a good stopping point! Have a stretch and some water, then come back. 😊",
+              });
+              return;
+            }
+            talk(q);
+          }}
+        >
+          <input
+            autoFocus
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            maxLength={300}
+            placeholder={
+              th
+                ? `พิมพ์คำถามถึง${t.name}...`
+                : `Type your question for ${t.name}...`
+            }
+            className="min-h-12 min-w-0 flex-1 rounded-xl bg-soft px-3 text-[16px] text-navy outline-none"
+          />
+          <button
+            type="submit"
+            disabled={busy || !input.trim()}
+            className="min-h-12 rounded-xl px-4 font-extrabold text-white disabled:opacity-50"
+            style={{ background: t.color }}
+          >
+            {busy ? "…" : th ? "ถาม" : "Ask"}
+          </button>
+        </form>
+      )}
+
+      {/* controls */}
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        {atPageEnd && !playing ? (
+          <>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={nextPage}
+              className="school-anim min-h-14 rounded-2xl px-6 text-lg font-extrabold text-white shadow-md active:scale-[0.98]"
+              style={{
+                background: t.color,
+                animation: "story-in 0.35s ease-out both",
+              }}
+            >
+              {finished
+                ? th
+                  ? "เข้าใจแล้ว! ไปทำควิซกัน →"
+                  : "Got it! Quiz time →"
+                : th
+                  ? "เข้าใจแล้ว หน้าต่อไป ▶"
+                  : "Got it! Next page ▶"}
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={explainAgain}
+              className="min-h-12 rounded-2xl bg-white px-4 text-[15px] font-extrabold text-navy shadow-sm ring-2 ring-[#e2e5ee]"
+            >
+              {th ? "🤔 อธิบายอีกแบบ" : "🤔 Explain another way"}
+            </button>
+          </>
+        ) : waiting ? (
+          <p className="px-1 text-[15px] font-extrabold text-navy">
+            {th ? "เลือกคำตอบก่อนนะ ☝️" : "Pick an answer ☝️"}
+          </p>
+        ) : (
+          <>
+            <button
+              type="button"
+              onClick={() => {
+                if (playing) {
+                  token.current++;
+                  stopSpeaking();
+                  setPlaying(false);
+                } else setPlaying(true);
+              }}
+              className="min-h-12 rounded-2xl px-5 font-extrabold text-white"
+              style={{ background: t.color }}
+            >
+              {playing ? (th ? "⏸ พัก" : "⏸ Pause") : th ? "▶ เล่นต่อ" : "▶ Play"}
+            </button>
+            {!playing && !atPageEnd && (
+              <button
+                type="button"
+                onClick={forward}
+                className="min-h-12 rounded-2xl bg-[#eef0f6] px-4 font-extrabold text-navy"
+              >
+                {th ? "ถัดไป ▶" : "Next ▶"}
+              </button>
+            )}
+          </>
+        )}
+        <button
+          type="button"
+          onClick={() => setAsking(!asking)}
+          aria-expanded={asking}
+          className="ml-auto min-h-12 rounded-2xl bg-white px-4 text-[15px] font-extrabold text-navy shadow-sm ring-2 ring-[#e2e5ee]"
+        >
+          ✋ {th ? `ถาม${t.name}` : `Ask ${t.name}`}
+        </button>
+      </div>
     </section>
   );
 }

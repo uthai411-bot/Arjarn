@@ -34,7 +34,6 @@ import type {
 import { PracticeQuestion } from "./QuestionCard";
 import Classroom from "./Classroom";
 import Episode from "./Episode";
-import { speakLines, stopSpeaking } from "@/lib/school/voice";
 import { RetellButtons, StoryPanel } from "./Story";
 import TeacherChat from "./TeacherChat";
 import {
@@ -246,23 +245,6 @@ function Level({
       .map((x) => x.title),
     question: step.kind === "practice" ? stuckOn : undefined,
   };
-
-  // Episode levels: read the story ending aloud too (unless the child turned the sound off).
-  useEffect(() => {
-    if (step.kind !== "end" || !topic.episode || !topic.story || earned === 0)
-      return;
-    if (window.localStorage.getItem("ajarn.school.episodeVoice") === "off")
-      return;
-    speakLines(
-      topic.story.ending.map((l) => ({
-        text: l.text,
-        who: l.who,
-        mood: l.mood,
-      })),
-      lang,
-    );
-    return () => stopSpeaking();
-  }, [step.kind, topic, earned, lang]);
 
   const go = (n: number) => {
     setSi(n);
@@ -578,7 +560,19 @@ function Level({
             </p>
             <p className="mt-1 text-muted">{praise(right / quiz.length, th)}</p>
           </section>
-          {topic.story && earned > 0 && (
+          {topic.story && earned > 0 && topic.episode && (
+            <div className="mt-4">
+              <Episode
+                lines={topic.story.ending}
+                courseId={courseId}
+                cast={cast}
+                lang={lang}
+                autoStart
+                title={th ? "🎉 ตอนจบ" : "🎉 How it ends"}
+              />
+            </div>
+          )}
+          {topic.story && earned > 0 && !topic.episode && (
             <div className="mt-4">
               <StoryPanel
                 lines={topic.story.ending}

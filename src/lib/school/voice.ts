@@ -26,6 +26,29 @@ export function setVoiceStyle(s: VoiceStyle) {
   }
 }
 
+const SPEED_KEY = "ajarn.school.voiceSpeed";
+/** Phones (Android Chrome, iPhone Safari) speak noticeably faster than laptops at the same rate. */
+const mobile = () => typeof navigator !== "undefined" && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+export const SPEEDS = [0.7, 0.8, 0.9, 1, 1.1, 1.2];
+
+/** The child's speed setting (1 = normal for this device). */
+export function getSpeed(): number {
+  try {
+    const v = Number(window.localStorage.getItem(SPEED_KEY));
+    return SPEEDS.includes(v) ? v : 1;
+  } catch {
+    return 1;
+  }
+}
+
+export function setSpeed(v: number) {
+  try {
+    window.localStorage.setItem(SPEED_KEY, String(v));
+  } catch {
+    /* not saved */
+  }
+}
+
 const cache: Record<string, SpeechSynthesisVoice | null> = {};
 
 /** Most human-sounding voice on this device: natural/neural voices first (Edge "Online (Natural)", Google). */
@@ -106,6 +129,12 @@ function utterances(line: SpeakLine, lang: "en" | "th", style: VoiceStyle): Spee
       volume = 0.9 + (volume - 1) * 0.25;
     }
     if (lang === "th") rate *= 0.97;
+    if (mobile()) {
+      // Match the laptop: slower base rate, and phone voices react more to pitch, so halve the swing.
+      rate *= 0.82;
+      pitch = 1 + (pitch - 1) * 0.5;
+    }
+    rate *= getSpeed();
     const u = new SpeechSynthesisUtterance(p);
     u.lang = voice?.lang ?? (lang === "th" ? "th-TH" : "en-US");
     if (voice) u.voice = voice;

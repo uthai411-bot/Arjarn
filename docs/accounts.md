@@ -17,7 +17,7 @@ and a parent can follow along from their own phone. Code: `src/lib/account/` (se
 - **Parents** sign in on the "Parents" tab. Without "Stay signed in" a parent session ends after 12 hours;
   with it, 90 days (tick it only on your own phone).
 - **Parent area** (`/parent`): children (add, edit, reset password, "Hand device to …", remove),
-  each child's progress, School, practice, Botopia and screen-time rules, cloud backups, family switches
+  each child's progress, School, practice, Botopia and Family Schedule (play/learn blocks, +15 min, pause), cloud backups, family switches
   (play together, live talk, read-aloud: they now apply to every family device), the play-together chat
   log from the children's devices, guardians, recovery sheet, signed-in devices, change password, demo
   mode, and "Delete my family's data".
@@ -28,7 +28,7 @@ and a parent can follow along from their own phone. Code: `src/lib/account/` (se
   for the parent's password again, so a parent session left open on a tablet can't be misused. The PIN
   still exists in demo mode.
 - **Self-managed children** (parent switch, off by default): the child changes their own nickname,
-  picture, password and screen-time rules from "My settings" on their home page. The parent still sees
+  picture, password and Family Schedule rules from "My settings" on their home page. The parent still sees
   all activity and can switch it back.
 
 ## Saving and syncing
@@ -41,7 +41,7 @@ pulls what other devices saved. A small note at the bottom shows "Saved ☁️" 
 Each value is versioned. If two devices change the same value, the newer change wins (last write wins)
 and the other copy is kept as a **cloud backup** (the newest 20 per child), which a parent can restore
 from the child's progress panel. Values are separate (Botopia save, School progress, tutor chats, screen
-time, journey progress...), so a parent changing screen-time rules and a child playing never collide.
+time, journey progress...), so a parent changing schedule rules and a child playing never collide.
 
 ## What is stored, and why
 
@@ -52,7 +52,7 @@ time, journey progress...), so a parent changing screen-time rules and a child p
 | Password: never stored or sent. The browser stretches it (PBKDF2-SHA256, 300,000 rounds, salted with the username) and sends only the result, which the server hashes again (PBKDF2-SHA256, 10,000 rounds, random 16-byte salt per user) | checking sign-ins |
 | Recovery code: only its SHA-256 hash | resetting a forgotten parent password |
 | Sessions: SHA-256 of the cookie token, coarse device label ("iPad · Safari"), times | staying signed in, the device list |
-| Each child's app data: Botopia save (looks, wardrobe, Build Lab, levels, made games), drafts, School progress, practice results, tutor transcripts, journey progress, screen-time rules and the last 14 days of screen-time logs, activity minutes, the play-together chat log of their device | cloud save, parent dashboard |
+| Each child's app data: Botopia save (looks, wardrobe, Build Lab, levels, made games), drafts, School progress, practice results, tutor transcripts, journey progress, Family Schedule rules and the last 14 days of schedule records (minutes per block, levels counted), activity minutes, the play-together chat log of their device | cloud save, parent dashboard |
 | Family switches (play together, live talk, read-aloud) | parental controls on every device |
 | Failed sign-in counters per username and per network address | lockouts |
 
@@ -84,6 +84,31 @@ as the album has always promised), sound/voice/camera preferences, demo-mode dat
   per-address cap now counts per family), play-together rooms, and the AI spend (parents only). Each
   family's rooms live in their own Durable Object, so only brothers and sisters can join.
   On the home computer (`next dev`) these stay open unless `AJARN_DEV_AUTH=1` is set.
+
+## Family Schedule (play ⇄ learn loop)
+
+Design: `docs/botopia-platform-plan.md` section 2. Code: `src/lib/schedule/` (`core.ts` pure rules,
+`engine.ts` the Session Engine, `events.ts` completion hooks, `suggest.ts` the School level to open),
+`src/components/schedule/ScheduleGate.tsx` (what the child sees, mounted around every page in the root
+layout) and `src/components/parent/ScheduleCard.tsx` (the parent's settings). Checks: `npm run verify:schedule`.
+
+- **Rules** live in the child's profile (`@profile.schedule`): blocks for weekdays and weekends (play N
+  minutes, learn N School levels or N minutes), daily maximum, bedtime (good night until 6:00), which
+  subjects count, and whether Botopia coding levels count as learning. Presets: Little (5–6), Middle
+  (7–9), Big (10–12). The old screen-time rules (learn first, then free minutes) are read as a schedule
+  until a parent saves a new one.
+- **Today** is one value per child per day (`ajarn.schedule.<child>.<day>`): seconds per block, levels
+  counted per learn block, total seconds, bonus seconds, rewards given. Two devices merge it by taking the
+  larger number per block (never adding), so nothing is counted twice. Time counts only while the page is
+  visible and the child touched it in the last 3 minutes.
+- **Parent's extras** (`@profile.scheduleControl`): +15 min, "real homework done" (counts as the next
+  learn block) and pause/resume. The parent's device sends them at once; a child's device picks them up
+  at its next pull (every minute while visible, and when the tab comes back), so they take effect within
+  about a minute. Schedule values never reload the child's page. The server refuses these values from a
+  child's device (it gets the parent's copy back), and refuses rule changes unless the child is
+  self-managed.
+- While a schedule is on, the old 20-minute "good stopping point" nudges stay quiet (one timer only);
+  without a schedule they work as before.
 
 ## Recovery options
 

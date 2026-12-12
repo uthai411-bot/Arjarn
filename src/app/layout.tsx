@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Baloo_2, Noto_Sans_Thai } from "next/font/google";
 import "./globals.css";
 import AccountSync from "@/components/account/AccountSync";
+import ScheduleGate from "@/components/schedule/ScheduleGate";
 
 const baloo = Baloo_2({
   variable: "--font-baloo",
@@ -60,7 +61,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col bg-background text-foreground">
-        {children}
+        <ScheduleGate>{children}</ScheduleGate>
         <AccountSync />
       </body>
     </html>

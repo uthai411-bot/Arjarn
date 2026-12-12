@@ -17,7 +17,7 @@ import { setMode } from "@/lib/mode";
 import { ensureDemoDataSeeded } from "@/lib/demoData";
 import type { ChatLogEntry } from "@/lib/together/client";
 import ChildDashboardCard from "@/components/parent/ChildDashboardCard";
-import ScreenTimeSettingsCard from "@/components/parent/ScreenTimeSettingsCard";
+import ScheduleCard from "@/components/parent/ScheduleCard";
 import PrepResultsCard from "@/components/parent/PrepResultsCard";
 import BotopiaParentCard from "@/components/parent/BotopiaParentCard";
 import JobsParentCard from "@/components/parent/JobsParentCard";
@@ -258,7 +258,7 @@ function Family({ lang, setLang, me, setMe }: { lang: Language; setLang: (l: Lan
                       <PrepResultsCard profileId={p.id} name={p.name} language={lang} />
                       <BotopiaParentCard profileId={p.id} name={p.name} language={lang} />
                       <JobsParentCard profileId={p.id} language={lang} />
-                      <ScreenTimeSettingsCard profile={p} language={lang} onChange={() => reload()} />
+                      <ScheduleCard profile={p} language={lang} onChange={() => reload()} />
                       <Backups lang={lang} child={c} onRestored={() => void syncNow().then(reload)} />
                     </>
                   )}

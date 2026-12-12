@@ -356,13 +356,14 @@ export function status(rules: ScheduleRules | null, control: ScheduleControl | n
   const bed = bedtimeInfo(plan.bedtime, now);
   const maxLeft = plan.max > 0 ? plan.max * 60 - day.total : Infinity;
   const extraLeft = Math.max(0, (c?.extra ?? 0) * 60 - day.extra);
+  const dayOver = bed.locked || maxLeft <= 0;
 
   const train: Stop[] = plan.blocks.map((b, i) => ({
     kind: b.kind,
     label: b.kind === "play" ? `${b.n} min` : b.by === "minutes" ? `${b.n} min` : `${b.n} level${b.n > 1 ? "s" : ""}`,
-    state: fin[i] ? "done" : i === current ? "now" : "next",
+    state: fin[i] ? "done" : i === current && !dayOver ? "now" : "next",
   }));
-  train.push({ kind: "bed", label: plan.bedtime || "", state: current < 0 ? "now" : "next" });
+  train.push({ kind: "bed", label: plan.bedtime || "", state: current < 0 || dayOver ? "now" : "next" });
   const unclaimed = plan.blocks.map((b, i) => (b.kind === "learn" && fin[i] && !day.claimed.includes(i) ? i : -1)).filter((i) => i >= 0);
 
   const base: Kind = control?.paused ? "paused" : bed.locked ? "bedtime" : maxLeft <= 0 ? "max" : current < 0 ? "done" : plan.blocks[current].kind;

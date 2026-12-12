@@ -144,6 +144,7 @@ console.log("bedtime and daily maximum");
   let st = status(rules, null, emptyDay(DATE), FRI(19, 59));
   check(st.kind === "play" && st.left === 60 && st.next === "bedtime", `one minute before bedtime: next is good night (${st.left}, ${st.next})`);
   check(status(rules, null, emptyDay(DATE), FRI(20, 0)).kind === "bedtime", "20:00: good night");
+  check(status(rules, null, emptyDay(DATE), FRI(20, 0)).train.at(-1).state === "now" && status(rules, null, emptyDay(DATE), FRI(20, 0)).train[0].state === "next", "the train shows 🌙 as now at bedtime");
   check(status(rules, null, emptyDay(DATE), FRI(23, 30)).kind === "bedtime" && status(rules, null, emptyDay(DATE), FRI(5, 59)).kind === "bedtime", "still good night late at night and before 6:00");
   check(status(rules, null, emptyDay(DATE), FRI(6, 0)).kind === "play", "6:00: a new day");
   st = status(rules, null, { ...emptyDay(DATE), total: 3000 }, FRI(10));

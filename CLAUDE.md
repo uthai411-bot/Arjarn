@@ -8,7 +8,7 @@ The AI tutor character keeps the name AJARN; internal localStorage keys stay
 The career journey: a demo learning path for the same 4 children.
 Each child picks a dream career (Doctor or IT Engineer) and follows an
 illustrated journey of missions (mini-lesson + activity + quiz) with an
-AI tutor called AJARN. Parent dashboard behind a PIN.
+AI tutor called AJARN. Parent area behind the parent's sign-in (PIN only in demo mode).
 
 PRODUCT VISION — a real curriculum, not a taste of one: the roadmap is
 designed so that a child who plays through every stage from their
@@ -33,8 +33,13 @@ the last playable tier, university-level subject-stages per career).
 
 STACK: Next.js 16 (App Router) + TypeScript + Tailwind CSS v4. Claude API
 called ONLY from a server route (src/app/api/tutor/route.ts) using
-ANTHROPIC_API_KEY from env. Model: claude-sonnet-4-6. All user data in
-localStorage under key "ajarn.profiles" (no backend, no accounts).
+ANTHROPIC_API_KEY from env. Model: claude-sonnet-4-6. Cloud accounts
+(docs/accounts.md): one parent account per family + child profiles, each
+with username + password; data lives in the Accounts Durable Object
+(per-child cloud save) and localStorage is the offline cache. Demo mode
+(ajarn.mode="demo", ".demo" keys) needs no account and never syncs.
+Hosted at https://botopia.samud.ai (Cloudflare Worker "ajarn", static
+export; see docs/cloudflare.md).
 Note: this project was scaffolded on Next.js 16, not 14 as originally
 drafted — params/searchParams in page.tsx are async (must be awaited).
 

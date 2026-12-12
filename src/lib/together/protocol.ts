@@ -7,7 +7,7 @@
 // child's AJARN profile, and everything is cut to size and checked on the server.
 
 // the look's style ids live in one place, shared with the game (relative: wrangler and Node load this)
-import { cleanLook, type Look } from "../botopia/looks.ts";
+import { cleanLook, DEFAULT_LOOK, type Look } from "../botopia/looks.ts";
 
 export const PHRASES = [
   "Hi!",
@@ -115,6 +115,38 @@ export function cleanPlayer(p: unknown): Player | null {
   // colours must be #rrggbb and styles known ids; anything else becomes the default look's
   const look: Look = cleanLook(o.look);
   return { id, name, emoji, look };
+}
+
+/** Colour sets for children who never changed their look, so a room never shows twins. */
+export const ROOM_COLOURS: ReadonlyArray<Pick<Look, "shirt" | "pants" | "nano">> = [
+  { shirt: "#2ecc71", pants: "#1b5e3a", nano: "#b8f5c8" },
+  { shirt: "#a259ff", pants: "#3d2a7a", nano: "#e3d2ff" },
+  { shirt: "#ff4f8b", pants: "#5a2340", nano: "#ffd0e0" },
+  { shirt: "#ffd23f", pants: "#6b4e00", nano: "#fff1b8" },
+];
+
+/**
+ * How each player looks in a room (by id). A player's own Avatar Studio look is kept; players still in
+ * the default look are told apart: the first keeps it, the next ones get ROOM_COLOURS (skipping a
+ * shirt colour someone already wears). Pure and the same on every tablet, since players keep join order.
+ */
+export function roomLooks(players: Player[]): Record<string, Look> {
+  const def = JSON.stringify(DEFAULT_LOOK);
+  const looks = players.map((p) => cleanLook(p.look));
+  const isDefault = looks.map((l) => JSON.stringify(l) === def);
+  const taken = new Set(looks.filter((_, i) => !isDefault[i]).map((l) => l.shirt.toLowerCase()));
+  const free = ROOM_COLOURS.filter((c) => !taken.has(c.shirt.toLowerCase()));
+  const out: Record<string, Look> = {};
+  let k = 0;
+  players.forEach((p, i) => {
+    if (!isDefault[i]) out[p.id] = looks[i];
+    else {
+      const c = k === 0 ? null : (free[(k - 1) % Math.max(free.length, 1)] ?? ROOM_COLOURS[(k - 1) % ROOM_COLOURS.length]);
+      out[p.id] = c ? { ...looks[i], ...c } : looks[i];
+      k++;
+    }
+  });
+  return out;
 }
 
 export function cleanPose(p: unknown): Pose | null {

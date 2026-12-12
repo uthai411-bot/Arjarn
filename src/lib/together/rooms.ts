@@ -178,6 +178,7 @@ export function handle(raw: unknown): OpResult {
       // new clothes from the Avatar Studio: cleaned like a joining player's look
       const p = cleanPlayer({ ...m.player, look: o.look });
       if (!p) return { ok: false, error: "Bad look." };
+      if (JSON.stringify(p.look) === JSON.stringify(m.player.look)) return { ok: true }; // nothing new
       m.player = p;
       roomChanged(r);
       return { ok: true };

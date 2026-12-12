@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { BotopiaEngine } from "./engine";
 import { BreakReminder, Hud, Modal, RewardToasts, StarRow, TouchControls, useBotopiaSave, useCompact, usePlayClock, useSoundScene } from "./ui";
 import { sfx } from "@/lib/botopia/sound";
@@ -21,6 +21,7 @@ import { coach } from "@/lib/botopia/voice";
 import { ChatBox, InviteBanner, TeamPanel } from "./TogetherPanels";
 import { onChat, onSay, resumeRoom, sendLevel, sendLook, sendPose, useTogether } from "@/lib/together/client";
 import { cleanLook } from "@/lib/botopia/looks";
+import { roomLooks } from "@/lib/together/protocol";
 import { sayText } from "@/lib/together/protocol";
 import {
   BADGES,
@@ -115,12 +116,14 @@ export default function HubScreen() {
   useEffect(() => {
     void resumeRoom();
   }, []);
+  // each child shows their own Avatar Studio look; children still in the default look get different colours
+  const looks = useMemo(() => roomLooks(room?.players ?? []), [room]);
   useEffect(() => {
     const e = engRef.current;
     if (!e) return;
     const others = (room?.players ?? []).filter((p) => p.id !== live.me && live.poses[p.id]);
-    e.setPeers(others.map((p) => ({ id: p.id, name: `${p.emoji} ${p.name}`, look: p.look, ...live.poses[p.id] })));
-  }, [room, live.poses, live.me, loaded]);
+    e.setPeers(others.map((p) => ({ id: p.id, name: `${p.emoji} ${p.name}`, look: looks[p.id] ?? p.look, ...live.poses[p.id] })));
+  }, [room, looks, live.poses, live.me, loaded]);
   // a little tune when someone arrives or leaves
   const ids = (room?.players ?? []).map((p) => p.id).join(",");
   const prevIds = useRef(ids);
@@ -226,10 +229,13 @@ export default function HubScreen() {
 
   const look = save?.look;
   const lookKey = JSON.stringify(look);
+  // in a room, the child sees themself as the others see them (a default look may get room colours)
+  const shownLook = (live.me && looks[live.me]) || look;
+  const shownKey = JSON.stringify(shownLook);
   useEffect(() => {
-    if (look) engRef.current?.setLook(look);
+    if (shownLook) engRef.current?.setLook(shownLook);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lookKey]);
+  }, [shownKey]);
 
   // play together: once the Avatar Studio closes, the room gets the new clothes (not every try-on)
   const roomLook = JSON.stringify(room?.players.find((p) => p.id === live.me)?.look ?? null);

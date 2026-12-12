@@ -1046,7 +1046,7 @@ export class BotopiaEngine {
       noFlag?: boolean;
       keepAvatar?: boolean;
       /** Team Island: buttons and gates, a look for the second robot, and name tags */
-      team?: { buttons: Cell[]; gates: Cell[]; botLook: Look; names: [string, string] };
+      team?: { buttons: Cell[]; gates: Cell[]; botLook: Look; names: [string, string]; nanoLook?: Look };
     },
   ) {
     const keep = opts.keepAvatar && this.ready ? { pos: this.pos.clone(), yaw: this.yaw, cam: { ...this.cam } } : null;
@@ -1151,6 +1151,8 @@ export class BotopiaEngine {
     this.nano.root.visible = true;
     this.setLook(look);
     if (opts.team) for (const b of this.extra) b.setLook(opts.team.botLook);
+    // Team Island in a room: Nano wears its driver's robot colours, the avatar keeps the player's look
+    if (opts.team?.nanoLook) this.nano.setLook(opts.team.nanoLook);
     this.resetNano();
     // keep the player where they stand when the next test map has land there; otherwise back to its pad
     const kx = keep ? Math.floor(keep.pos.x) : -1,

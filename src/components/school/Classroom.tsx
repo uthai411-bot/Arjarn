@@ -7,6 +7,7 @@ import type { Band } from "@/lib/school/game";
 import type { SchoolTutorContext } from "@/lib/school/tutor-prompt";
 import type { Beat, CastMember, RichText } from "@/lib/school/types";
 import { getSessionMinutesElapsed } from "@/lib/storage";
+import { type VoiceStyle, getVoiceStyle, setVoiceStyle, speak as say, stopSpeaking } from "@/lib/school/voice";
 import { appendTranscriptMessage, createTranscriptSession } from "@/lib/transcripts";
 import { Rich } from "./shared";
 import Visual from "./Visual";
@@ -16,8 +17,6 @@ type Line = Extract<Beat, { text: RichText }>;
 type Msg = { role: "user" | "assistant"; content: string };
 /** Extra lines the child added by talking to the teacher, shown after beat `after`. */
 type Extra = Msg & { after: number };
-
-const plain = (s: string) => s.replace(/\[\[(-?\d+ )?([\w.-]+)\/([\w.]+)\]\]/g, (_, w, n, d) => `${w ?? ""}${n} over ${d}`).replace(/\*\*|__/g, "");
 
 function beatText(b: Beat): string {
   if ("part" in b) return `— ${b.part} —`;
@@ -64,17 +63,11 @@ export default function Classroom({ beats, courseId, cast, lang, profile, contex
   const partEnd = !waitingAnswer && (shown === beats.length || "part" in beats[shown]);
   const finished = shown === beats.length;
 
-  const speak = (text: string) => {
-    const s = typeof window !== "undefined" ? window.speechSynthesis : undefined;
-    if (!s) return;
-    s.cancel();
-    const u = new SpeechSynthesisUtterance(plain(text));
-    u.lang = th ? "th-TH" : "en-GB";
-    u.rate = 0.92;
-    s.speak(u);
-  };
+  // Only rendered in the browser (the level page waits for the profile), so localStorage is safe here.
+  const [style, setStyle] = useState<VoiceStyle>(() => (typeof window === "undefined" ? "streamer" : getVoiceStyle()));
+  const speak = (text: string) => say(text, lang, undefined, style);
 
-  useEffect(() => () => window.speechSynthesis?.cancel(), []);
+  useEffect(() => () => stopSpeaking(), []);
   useEffect(() => {
     end.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [shown, extras.length, picked, asking]);
@@ -218,18 +211,33 @@ export default function Classroom({ beats, courseId, cast, lang, profile, contex
           {parts > 0 && ` · ${th ? "ตอน" : "Part"} ${Math.max(partNo, 1)}/${parts}`}
         </p>
         {typeof window !== "undefined" && "speechSynthesis" in window && (
-          <button
-            type="button"
-            onClick={() => {
-              if (voice) window.speechSynthesis.cancel();
-              setVoice(!voice);
-            }}
-            aria-pressed={voice}
-            className="min-h-10 rounded-full px-4 text-sm font-bold"
-            style={voice ? { background: t.color, color: "white" } : { background: "#eef0f6", color: "#1f2a44" }}
-          >
-            🔊 {voice ? (th ? "อ่านให้ฟังอยู่" : "Reading aloud") : th ? "อ่านให้ฟัง" : "Read to me"}
-          </button>
+          <div className="flex gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                if (voice) stopSpeaking();
+                setVoice(!voice);
+              }}
+              aria-pressed={voice}
+              className="min-h-10 rounded-full px-4 text-sm font-bold"
+              style={voice ? { background: t.color, color: "white" } : { background: "#eef0f6", color: "#1f2a44" }}
+            >
+              🔊 {voice ? (th ? "อ่านให้ฟังอยู่" : "Reading aloud") : th ? "อ่านให้ฟัง" : "Read to me"}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const n: VoiceStyle = style === "streamer" ? "calm" : "streamer";
+                setStyle(n);
+                setVoiceStyle(n);
+                say(n === "streamer" ? (th ? "เย้! มาเรียนกันแบบมันส์ ๆ เลย!" : "Yo! Let's goooo! Learning time!") : th ? "อ่านแบบสบาย ๆ นะ" : "Okay, nice and calm.", lang, undefined, n);
+              }}
+              aria-label={style === "streamer" ? "Voice: streamer. Tap for calm" : "Voice: calm. Tap for streamer"}
+              className="min-h-10 rounded-full bg-[#eef0f6] px-3 text-sm font-bold text-navy"
+            >
+              {style === "streamer" ? "🎮" : "😌"}
+            </button>
+          </div>
         )}
       </div>
 

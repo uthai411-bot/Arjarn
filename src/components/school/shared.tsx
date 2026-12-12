@@ -1,5 +1,6 @@
 "use client";
 
+import { speak, stopSpeaking } from "@/lib/school/voice";
 import Link from "next/link";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import type { Profile } from "@/types";
@@ -108,25 +109,18 @@ export function lessonText(blocks: LessonBlock[]): string {
 /** Read text aloud with the browser's speech voice (no network). */
 export function ReadAloud({ text, lang }: { text: string; lang: "en" | "th" }) {
   const [on, setOn] = useState(false);
-  useEffect(() => () => window.speechSynthesis?.cancel(), []);
+  useEffect(() => () => stopSpeaking(), []);
   if (typeof window !== "undefined" && !("speechSynthesis" in window)) return null;
   return (
     <button
       type="button"
       onClick={() => {
-        const s = window.speechSynthesis;
         if (on) {
-          s.cancel();
+          stopSpeaking();
           setOn(false);
           return;
         }
-        s.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = lang === "th" ? "th-TH" : "en-GB";
-        u.rate = 0.92;
-        u.onend = () => setOn(false);
-        u.onerror = () => setOn(false);
-        s.speak(u);
+        speak(text, lang, () => setOn(false));
         setOn(true);
       }}
       className="flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-sm font-bold text-navy shadow-sm"

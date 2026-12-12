@@ -199,7 +199,8 @@ export default function ProjectPanel({ level, maps, running, active, failPath, o
             spellCheck={false}
             autoCapitalize="off"
             autoCorrect="off"
-            className="min-h-40 flex-1 resize-none bg-transparent py-3 pr-3 font-mono text-sm leading-6 text-[#d7ecff] outline-none"
+            wrap="off"
+            className="min-h-40 flex-1 resize-none overflow-x-auto whitespace-pre bg-transparent py-3 pr-3 font-mono text-sm leading-6 text-[#d7ecff] outline-none"
             aria-label={`${file.name} (your code)`}
           />
         ) : (

@@ -97,12 +97,15 @@ export function passedFamily(rec: SchoolRecord, family: Family, grade: number): 
   return COURSES.some((c) => c.grade === grade && c.family === family && rec.checks[c.id]?.passed);
 }
 
+/** How many grades above the start grade a child may choose freely (a 6-year-old in G1 can open up to G4). */
+export const STRETCH = 3;
+
 /**
- * Grade access: the start grade and every grade below it are open. A higher grade in a subject
- * opens once the child passes that subject's check test in the grade just below.
+ * Grade access: every grade up to STRETCH grades above the start grade is open. Beyond that, a grade in
+ * a subject opens once the child passes that subject's check one grade below (any system).
  */
 export function isOpen(rec: SchoolRecord, age: number, grade: number, family: Family): boolean {
-  return grade <= startGrade(rec, age) || passedFamily(rec, family, grade - 1);
+  return grade <= startGrade(rec, age) + STRETCH || passedFamily(rec, family, grade - 1);
 }
 
 export function courseOpen(rec: SchoolRecord, age: number, courseId: string): boolean {

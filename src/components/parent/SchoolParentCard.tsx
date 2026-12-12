@@ -44,8 +44,8 @@ export default function SchoolParentCard({ profileId, name, age, language }: { p
       </label>
       <p className="mt-1 text-xs text-muted">
         {th
-          ? "ชั้นนี้และชั้นที่ต่ำกว่าเปิดให้เรียนได้ ชั้นที่สูงกว่าเปิดเมื่อลูกสอบผ่านแบบทดสอบประจำชั้นของวิชานั้น"
-          : "This grade and all earlier grades are open. A higher grade opens in a subject when the child passes that subject's grade check."}
+          ? "ลูกเลือกเรียนได้ทุกชั้นจนถึง 3 ชั้นเหนือชั้นเริ่มต้น ชั้นที่สูงกว่านั้นเปิดเมื่อสอบผ่านแบบทดสอบประจำชั้นของวิชานั้น"
+          : "Every grade up to 3 above the start grade is open. Higher grades open in a subject when the child passes that subject's grade check."}
       </p>
       {active.length === 0 ? (
         <p className="mt-3 text-sm text-muted">{th ? "ยังไม่ได้เริ่มเรียน" : "Not started yet."}</p>

@@ -714,7 +714,11 @@ export class AvatarStage {
     this.drag = { id: e.pointerId, x: e.clientX };
     this.spin = 0;
     this.touched = true;
-    this.renderer.domElement.setPointerCapture(e.pointerId);
+    try {
+      this.renderer.domElement.setPointerCapture(e.pointerId);
+    } catch {
+      // capture can be refused (e.g. the finger already lifted): the control still works without it
+    }
     this.renderer.domElement.style.cursor = "grabbing";
   };
   private pMove = (e: PointerEvent) => {

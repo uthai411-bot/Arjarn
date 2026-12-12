@@ -83,7 +83,11 @@ export default function LiveTalk({ up = true }: { up?: boolean }) {
             disabled={mutedByHost}
             onPointerDown={(e) => {
               e.preventDefault();
-              e.currentTarget.setPointerCapture(e.pointerId);
+              try {
+                e.currentTarget.setPointerCapture(e.pointerId);
+              } catch {
+                // capture can be refused (e.g. the finger already lifted): the control still works without it
+              }
               void startTalk();
             }}
             onPointerUp={() => stopTalk()}

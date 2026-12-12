@@ -616,7 +616,11 @@ export class BotopiaEngine {
   private pDown = (e: PointerEvent) => {
     if (this.drag) return;
     this.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: 0 };
-    this.renderer.domElement.setPointerCapture(e.pointerId);
+    try {
+      this.renderer.domElement.setPointerCapture(e.pointerId);
+    } catch {
+      // capture can be refused (e.g. the finger already lifted): the control still works without it
+    }
   };
   private pMove = (e: PointerEvent) => {
     const d = this.drag;

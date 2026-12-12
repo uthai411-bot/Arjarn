@@ -402,7 +402,11 @@ function HoldButton({ onChange, className, style, label, children }: { onChange:
       style={{ ...style, WebkitTouchCallout: "none", WebkitUserSelect: "none" }}
       onPointerDown={(e) => {
         e.preventDefault();
-        e.currentTarget.setPointerCapture(e.pointerId);
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {
+          // capture can be refused (e.g. the finger already lifted): the control still works without it
+        }
         fingers.current.add(e.pointerId);
         if (fingers.current.size === 1) onChange(true);
       }}
@@ -510,7 +514,11 @@ export function TouchControls({
           id.current = e.pointerId;
           const r = e.currentTarget.getBoundingClientRect();
           origin.current = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-          e.currentTarget.setPointerCapture(e.pointerId);
+          try {
+            e.currentTarget.setPointerCapture(e.pointerId);
+          } catch {
+            // capture can be refused (e.g. the finger already lifted): the control still works without it
+          }
           move(e.clientX, e.clientY);
         }}
         onPointerMove={(e) => e.pointerId === id.current && move(e.clientX, e.clientY)}

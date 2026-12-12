@@ -523,7 +523,9 @@ export class BotopiaEngine {
     el.addEventListener("pointerdown", this.pDown);
     el.addEventListener("pointermove", this.pMove);
     el.addEventListener("pointerup", this.pUp);
-    el.addEventListener("pointercancel", this.pUp);
+    // a cancelled touch (the browser took it) or a lost capture only ends the drag: no tap
+    el.addEventListener("pointercancel", this.pEnd);
+    el.addEventListener("lostpointercapture", this.pEnd);
     el.addEventListener("wheel", this.wheel, { passive: false });
     window.addEventListener("keydown", this.kDown);
     window.addEventListener("keyup", this.kUp);
@@ -633,6 +635,9 @@ export class BotopiaEngine {
     if (!d || d.id !== e.pointerId) return;
     this.drag = null;
     if (d.moved < 8) this.pick(e.clientX, e.clientY);
+  };
+  private pEnd = (e: PointerEvent) => {
+    if (this.drag?.id === e.pointerId) this.drag = null;
   };
   private wheel = (e: WheelEvent) => {
     e.preventDefault();
@@ -1046,7 +1051,7 @@ export class BotopiaEngine {
       noFlag?: boolean;
       keepAvatar?: boolean;
       /** Team Island: buttons and gates, a look for the second robot, and name tags */
-      team?: { buttons: Cell[]; gates: Cell[]; botLook: Look; names: [string, string] };
+      team?: { buttons: Cell[]; gates: Cell[]; botLook: Look; names: [string, string]; nanoLook?: Look };
     },
   ) {
     const keep = opts.keepAvatar && this.ready ? { pos: this.pos.clone(), yaw: this.yaw, cam: { ...this.cam } } : null;
@@ -1151,6 +1156,8 @@ export class BotopiaEngine {
     this.nano.root.visible = true;
     this.setLook(look);
     if (opts.team) for (const b of this.extra) b.setLook(opts.team.botLook);
+    // Team Island in a room: Nano wears its driver's robot colours, the avatar keeps the player's look
+    if (opts.team?.nanoLook) this.nano.setLook(opts.team.nanoLook);
     this.resetNano();
     // keep the player where they stand when the next test map has land there; otherwise back to its pad
     const kx = keep ? Math.floor(keep.pos.x) : -1,
@@ -1620,13 +1627,14 @@ export class BotopiaEngine {
       while (d > Math.PI) d -= Math.PI * 2;
       while (d < -Math.PI) d += Math.PI * 2;
       this.yaw += d * Math.min(1, dt * 16);
-      // the camera swings round behind the avatar while it runs (not when walking back towards it),
-      // so holding the stick sideways turns the avatar, like in Roblox
-      if (!this.drag && this.follow === "avatar" && iy > -0.35 && this.camMode !== "top" && this.camMode !== "free") {
+      // the camera eases round behind the avatar only while it runs (mostly) forward. It used to swing
+      // on sideways input too, so holding the stick (or a key) to the right made the avatar run in a
+      // circle instead of to the right: now the avatar always goes where the finger points on screen.
+      if (!this.drag && this.follow === "avatar" && iy > 0.3 && Math.abs(ix) < 0.45 && this.camMode !== "top" && this.camMode !== "free") {
         let c = this.yaw + Math.PI - this.cam.yaw;
         while (c > Math.PI) c -= Math.PI * 2;
         while (c < -Math.PI) c += Math.PI * 2;
-        this.cam.yaw += c * Math.min(1, dt * (0.6 + 2.4 * Math.abs(ix)));
+        this.cam.yaw += c * Math.min(1, dt * 1.2);
       }
       // Code Aura power: a glowing trail
       if (this.powers.glow && this.onGround) {

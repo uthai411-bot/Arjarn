@@ -12,6 +12,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { BotopiaEngine } from "./engine";
 import CodePanel from "./CodePanel";
 import { ChatBox } from "./TogetherPanels";
+import LiveTalk from "./LiveTalk";
 import {
   Hud,
   Modal,
@@ -26,7 +27,7 @@ import {
   useSoundScene,
 } from "./ui";
 import { sfx } from "@/lib/botopia/sound";
-import type { CodeLevel } from "@/lib/botopia/levels";
+import { type CodeLevel, type Cell, type ParsedLevel, avatarStart } from "@/lib/botopia/levels";
 import { CMD_LABEL } from "@/lib/botopia/levels";
 import {
   type Block,
@@ -61,12 +62,26 @@ import {
   sendSeat,
   useTogether,
 } from "@/lib/together/client";
+import { roomLooks } from "@/lib/together/protocol";
 
 const boltLook = (l: Look): Look => ({
   ...l,
   nano: "#5a9bff",
   eyes: "#ffd23f",
 });
+
+/** Free land next to the player's start, nearest first: where teammates' avatars stand on Team Island. */
+function besideSpots(bots: [ParsedLevel, ParsedLevel], n: number): Cell[] {
+  const lv = bots[0];
+  const me = avatarStart(lv);
+  const blocked = [...lv.trees, ...lv.walls, ...lv.rocks, ...lv.ore, ...lv.build, me, lv.flag, ...bots.flatMap((b) => [b.nano, b.flag])];
+  const spots: Array<Cell & { d: number }> = [];
+  for (let z = 0; z < lv.d; z++)
+    for (let x = 0; x < lv.w; x++)
+      if ((lv.h[z]?.[x] ?? 0) > 0 && !blocked.some((c) => c.x === x && c.z === z))
+        spots.push({ x, z, d: Math.abs(x - me.x) + Math.abs(z - me.z) });
+  return spots.sort((a, b) => a.d - b.d).slice(0, n);
+}
 
 function parseOr(text: string): Program {
   try {
@@ -200,6 +215,14 @@ export default function TeamScreen({ id }: { id: number }) {
       sendLevel(id);
   }, [room, id]);
 
+  // every child as their own avatar; in a room each robot wears its driver's robot colours
+  const looks = useMemo(() => roomLooks(room?.players ?? []), [room]);
+  const myLook = (inRoom && me && looks[me]) || save?.look;
+  const nanoLook = (inRoom && seats[0] && looks[seats[0]]) || myLook;
+  const boltDriver = inRoom && seats[1] ? looks[seats[1]] : undefined;
+  const botLook = myLook && (boltDriver && boltDriver.nano !== nanoLook?.nano ? boltDriver : boltLook(boltDriver ?? myLook));
+  const looksKey = JSON.stringify([myLook, nanoLook, botLook]);
+
   const names: [string, string] = [0, 1].map((i) => {
     const p = inRoom ? nameOf(seats[i]) : null;
     return p ? `${BOT_NAMES[i]} · ${p.name}` : BOT_NAMES[i];
@@ -224,7 +247,8 @@ export default function TeamScreen({ id }: { id: number }) {
     const e = engRef.current;
     if (!e || !save) return;
     e.setParts(islandsCleared(save));
-    e.loadLevel(team.bots[0], save.look, {
+    if (!myLook || !botLook) return;
+    e.loadLevel(team.bots[0], myLook, {
       placed: new Set(),
       mined: new Set(),
       lostTaken: true,
@@ -233,13 +257,34 @@ export default function TeamScreen({ id }: { id: number }) {
       team: {
         buttons: team.buttons,
         gates: team.gates,
-        botLook: boltLook(save.look),
+        botLook,
         names,
+        nanoLook,
       },
     });
-    // rebuilt when the drivers' names change
+    // rebuilt when the drivers' names or looks change
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loaded, team, namesKey]);
+  }, [loaded, team, namesKey, looksKey]);
+
+  // the other children in the room stand next to the player, each in their own look
+  const peersKey = JSON.stringify(
+    inRoom ? room.players.filter((p) => p.id !== me).map((p) => [p.id, p.emoji, p.name, looks[p.id]]) : [],
+  );
+  useEffect(() => {
+    const e = engRef.current;
+    if (!e) return;
+    const others = inRoom ? room.players.filter((p) => p.id !== me) : [];
+    const spots = besideSpots(team.bots, others.length);
+    const lv = team.bots[0];
+    e.setPeers(
+      others.flatMap((p, i) => {
+        const c = spots[i];
+        if (!c) return [];
+        return [{ id: p.id, name: `${p.emoji} ${p.name}`, look: looks[p.id] ?? p.look, x: c.x + 0.5, y: lv.h[c.z][c.x], z: c.z + 0.5, yaw: 0 }];
+      }),
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loaded, team, peersKey]);
 
   useEffect(() => {
     if (engRef.current) engRef.current.paused = intro || won !== null;
@@ -480,7 +525,8 @@ export default function TeamScreen({ id }: { id: number }) {
                 {([0, 1] as const).map(seatButton)}
               </div>
             )}
-            <div className="mt-2 flex justify-center">
+            <div className="mt-2 flex flex-wrap items-start justify-center gap-2">
+              <LiveTalk up={false} />
               <ChatBox up={false} />
             </div>
           </div>

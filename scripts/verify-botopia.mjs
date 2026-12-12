@@ -106,7 +106,7 @@ import { readFileSync } from "node:fs";
 import { checkBitsLevel, initialAnswer, solutionOf, isSolved, wrongItems, feedback, readout, minMoves } from "../src/lib/botopia/bits.ts";
 import { BITS_FIXTURES } from "./fixtures/bits-levels.ts";
 import { SHOP, DEFAULT_LOOK, STYLE_LISTS, SKIN_TONES, cleanLook } from "../src/lib/botopia/looks.ts";
-import { cleanPlayer } from "../src/lib/together/protocol.ts";
+import { cleanPlayer, roomLooks, isCode, normCode, cleanSignal, CODE_CHARS, MAX_SDP } from "../src/lib/together/protocol.ts";
 import { Blocky } from "../src/components/botopia/avatar.ts";
 import { TOPICS, TIERS, EXPERT, practiceLevel, checkPractice, adaptTier, blankPractice } from "../src/lib/botopia/practice.ts";
 import { checkPredict, describeTruth, predictTruth, predictRight } from "../src/lib/botopia/predict.ts";
@@ -935,6 +935,28 @@ if (!only) {
   if (JSON.stringify(junk?.look) !== JSON.stringify(DEFAULT_LOOK)) failW("cleanPlayer", `junk must become the default look, got ${JSON.stringify(junk?.look)}`);
   if (JSON.stringify(player("not a look")?.look) !== JSON.stringify(DEFAULT_LOOK)) failW("cleanPlayer", "a missing look must become the default");
   if (player(old)?.look.skin !== old.skin) failW("cleanPlayer", "a look from an older tablet loses its colours");
+  // a room never shows twins: own looks are kept, default looks get different colours
+  {
+    const mk = (id, look) => ({ id, name: id, emoji: "🙂", look });
+    const own = { ...DEFAULT_LOOK, shirt: "#2ecc71" };
+    const four = [mk("aaaaaaaa", DEFAULT_LOOK), mk("bbbbbbbb", own), mk("cccccccc", {}), mk("dddddddd", "junk")];
+    const rl = roomLooks(four);
+    const shirts = four.map((p) => rl[p.id]?.shirt);
+    if (new Set(shirts).size !== 4) failW("roomLooks", `players must look different, got shirts ${shirts.join(" ")}`);
+    if (JSON.stringify(rl.bbbbbbbb) !== JSON.stringify(cleanLook(own))) failW("roomLooks", "a player's own look must be kept");
+    if (JSON.stringify(rl.aaaaaaaa) !== JSON.stringify(DEFAULT_LOOK)) failW("roomLooks", "the first default player keeps the default look");
+    if (JSON.stringify(roomLooks(four)) !== JSON.stringify(rl)) failW("roomLooks", "must be the same on every tablet");
+  }
+  // room codes: 6 characters without look-alikes; live-talk signals are cut to size
+  {
+    if (/[01OIL]/.test(CODE_CHARS)) failW("room codes", "look-alike characters in CODE_CHARS");
+    for (const ok of ["ABC234", "ZZZZZZ", normCode(" abc-234 ")]) if (!isCode(ok)) failW("room codes", `${ok} should be a code`);
+    for (const bad of ["1234", "ABCDE", "ABC2340", "ABCD10", "abc234", "ABCDO2", null]) if (isCode(bad)) failW("room codes", `${bad} must not be a code`);
+    if (!cleanSignal({ kind: "offer", sdp: "v=0" }) || cleanSignal({ kind: "offer", sdp: "x".repeat(MAX_SDP + 1) }) || cleanSignal({ kind: "hack" }))
+      failW("cleanSignal", "offers must be kept and junk or huge ones dropped");
+    const ice = cleanSignal({ kind: "ice", candidate: "candidate:1", sdpMid: "0", sdpMLineIndex: 99, extra: "x" });
+    if (JSON.stringify(ice) !== JSON.stringify({ kind: "ice", candidate: "candidate:1", sdpMid: "0", sdpMLineIndex: null })) failW("cleanSignal", `ICE not cleaned: ${JSON.stringify(ice)}`);
+  }
   if (problems === before) console.log(`  ✓ ${SHOP.length} Avatar Studio items: known ids, drawn in 3D, fair prices, safe for play together`);
 }
 

@@ -7,7 +7,10 @@ import {
   MAX_PROGRAM,
   SAY_COUNT,
   CHAT_KEEP,
+  CODE_CHARS,
+  CODE_LEN,
   checkChat,
+  cleanSignal,
   cleanPlayer,
   cleanPose,
   isCode,
@@ -31,6 +34,9 @@ interface Member {
   goneAt: number | null;
   lastSay: number;
   lastChat: number;
+  /** signalling messages relayed in the current 10-second window */
+  sigCount: number;
+  sigWindow: number;
 }
 
 interface Room {
@@ -42,11 +48,19 @@ interface Room {
   touched: number;
   chat: ChatMsg[];
   mid: number;
+  /** live talk: who joined it, who is talking (id -> since), who the owner muted, who was removed */
+  voice: Set<string>;
+  talking: Map<string, number>;
+  muted: Set<string>;
+  banned: Set<string>;
 }
 
 const GRACE_MS = 20_000; // time to move between pages without losing your place
 const IDLE_MS = 2 * 60 * 60_000;
 const MAX_ROOMS = 20;
+/** a held talk button longer than this is let go (a tablet that crashed while talking) */
+const MAX_TALK_MS = 2 * 60_000;
+const SIG_PER_10S = 120;
 
 interface Store {
   rooms: Map<string, Room>;
@@ -58,7 +72,15 @@ const store: Store = (g.__botopiaRooms ??= { rooms: new Map(), timer: null });
 const blankTeam = (): TeamView => ({ level: null, seats: [null, null], progs: ["", ""], ready: [false, false], runId: 0, by: null });
 
 function view(r: Room): RoomView {
-  return { code: r.code, host: r.host, players: [...r.members.values()].map((m) => m.player), team: r.team };
+  return {
+    code: r.code,
+    host: r.host,
+    players: [...r.members.values()].map((m) => m.player),
+    team: r.team,
+    voice: [...r.voice],
+    talking: Object.fromEntries(r.talking),
+    muted: [...r.muted],
+  };
 }
 
 function broadcast(r: Room, e: ServerEvent) {
@@ -71,6 +93,9 @@ function removeMember(r: Room, id: string) {
   const m = r.members.get(id);
   if (!m) return;
   r.members.delete(id);
+  r.voice.delete(id);
+  r.talking.delete(id);
+  r.muted.delete(id);
   for (const i of [0, 1] as const) if (r.team.seats[i] === id) freeSeat(r, i);
   if (!r.members.size) {
     store.rooms.delete(r.code);
@@ -90,6 +115,14 @@ function sweep() {
   const now = Date.now();
   for (const r of [...store.rooms.values()]) {
     for (const [id, m] of [...r.members]) if (m.goneAt !== null && now - m.goneAt > GRACE_MS) removeMember(r, id);
+    // live talk: a child with no open page, or a button held too long, stops talking
+    let talkChanged = false;
+    for (const [id, since] of [...r.talking])
+      if (now - since > MAX_TALK_MS || r.members.get(id)?.goneAt != null) {
+        r.talking.delete(id);
+        talkChanged = true;
+      }
+    if (talkChanged && store.rooms.has(r.code)) roomChanged(r);
     if (store.rooms.has(r.code) && now - r.touched > IDLE_MS) {
       broadcast(r, { type: "closed", reason: "The room closed after a long break." });
       store.rooms.delete(r.code);
@@ -122,7 +155,7 @@ function ensureTimer() {
 
 function newCode(): string | null {
   for (let i = 0; i < 50; i++) {
-    const c = String(1000 + Math.floor(Math.random() * 9000));
+    const c = Array.from({ length: CODE_LEN }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join("");
     if (!store.rooms.has(c)) return c;
   }
   return null;
@@ -140,16 +173,30 @@ export function handle(raw: unknown): OpResult {
       if (store.rooms.size >= MAX_ROOMS) return { ok: false, error: "Too many rooms are open right now." };
       const code = newCode();
       if (!code) return { ok: false, error: "Try again." };
-      r = { code, host: player.id, members: new Map(), team: blankTeam(), poseDirty: false, touched: Date.now(), chat: [], mid: 0 };
+      r = {
+        code,
+        host: player.id,
+        members: new Map(),
+        team: blankTeam(),
+        poseDirty: false,
+        touched: Date.now(),
+        chat: [],
+        mid: 0,
+        voice: new Set(),
+        talking: new Map(),
+        muted: new Set(),
+        banned: new Set(),
+      };
       store.rooms.set(code, r);
     } else {
-      if (!isCode(o.code)) return { ok: false, error: "A room code has 4 numbers." };
+      if (!isCode(o.code)) return { ok: false, error: "A room code has 6 letters and numbers." };
       r = store.rooms.get(o.code);
-      if (!r) return { ok: false, error: "No room has that code. Check the numbers!" };
+      if (!r) return { ok: false, error: "No room has that code. Check the letters and numbers!" };
+      if (r.banned.has(player.id)) return { ok: false, error: "The room owner removed you from this room." };
       if (!r.members.has(player.id) && r.members.size >= MAX_PLAYERS) return { ok: false, error: `That room is full (${MAX_PLAYERS} players).` };
     }
     const old = r.members.get(player.id);
-    r.members.set(player.id, { player, pose: old?.pose ?? null, streams: old?.streams ?? new Set(), goneAt: old?.goneAt ?? Date.now(), lastSay: 0, lastChat: 0 });
+    r.members.set(player.id, { player, pose: old?.pose ?? null, streams: old?.streams ?? new Set(), goneAt: old?.goneAt ?? Date.now(), lastSay: 0, lastChat: 0, sigCount: 0, sigWindow: 0 });
     r.touched = Date.now();
     ensureTimer();
     roomChanged(r);
@@ -178,6 +225,7 @@ export function handle(raw: unknown): OpResult {
       // new clothes from the Avatar Studio: cleaned like a joining player's look
       const p = cleanPlayer({ ...m.player, look: o.look });
       if (!p) return { ok: false, error: "Bad look." };
+      if (JSON.stringify(p.look) === JSON.stringify(m.player.look)) return { ok: true }; // nothing new
       m.player = p;
       roomChanged(r);
       return { ok: true };
@@ -199,6 +247,57 @@ export function handle(raw: unknown): OpResult {
       const msg: ChatMsg = { mid: ++r.mid, id: o.id, name: m.player.name, emoji: m.player.emoji, text: c.text, at: now };
       r.chat = [...r.chat, msg].slice(-CHAT_KEEP);
       broadcast(r, { type: "chat", msg });
+      return { ok: true };
+    }
+    case "voice": {
+      if (o.on) r.voice.add(o.id);
+      else {
+        r.voice.delete(o.id);
+        r.talking.delete(o.id);
+      }
+      roomChanged(r);
+      return { ok: true };
+    }
+    case "talk": {
+      if (o.on) {
+        if (!r.voice.has(o.id)) return { ok: false, error: "Join live talk first." };
+        if (r.muted.has(o.id)) return { ok: false, error: "The room owner muted you." };
+        if (r.talking.has(o.id)) return { ok: true };
+        r.talking.set(o.id, Date.now());
+      } else if (!r.talking.delete(o.id)) return { ok: true };
+      roomChanged(r);
+      return { ok: true };
+    }
+    case "signal": {
+      const data = cleanSignal(o.data);
+      const to = typeof o.to === "string" ? r.members.get(o.to) : undefined;
+      if (!data || !to || o.to === o.id || !r.voice.has(o.id) || !r.voice.has(o.to)) return { ok: false, error: "Bad signal." };
+      const now = Date.now();
+      if (now - m.sigWindow > 10_000) {
+        m.sigWindow = now;
+        m.sigCount = 0;
+      }
+      if (++m.sigCount > SIG_PER_10S) return { ok: false, error: "Slow down a little! 🙂" };
+      for (const send of to.streams) send({ type: "signal", from: o.id, data });
+      return { ok: true };
+    }
+    case "mute": {
+      if (r.host !== o.id) return { ok: false, error: "Only the room owner can do that." };
+      if (typeof o.target !== "string" || !r.members.has(o.target) || o.target === o.id) return { ok: false, error: "Bad player." };
+      if (o.muted) {
+        r.muted.add(o.target);
+        r.talking.delete(o.target);
+      } else r.muted.delete(o.target);
+      roomChanged(r);
+      return { ok: true };
+    }
+    case "kick": {
+      if (r.host !== o.id) return { ok: false, error: "Only the room owner can do that." };
+      const target = typeof o.target === "string" ? r.members.get(o.target) : undefined;
+      if (!target || o.target === o.id) return { ok: false, error: "Bad player." };
+      r.banned.add(o.target);
+      for (const send of target.streams) send({ type: "closed", reason: "The room owner removed you from this room.", kicked: true });
+      removeMember(r, o.target);
       return { ok: true };
     }
     case "level": {

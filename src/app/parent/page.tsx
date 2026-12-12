@@ -17,6 +17,7 @@ import BotopiaParentCard from "@/components/parent/BotopiaParentCard";
 import SchoolParentCard from "@/components/parent/SchoolParentCard";
 import { type ChatLogEntry, clearChatLog, readChatLog, setTogetherAllowed, togetherAllowed } from "@/lib/together/client";
 import { setVoiceOn, voiceOn } from "@/lib/botopia/voice";
+import { liveVoiceAllowed, setLiveVoiceAllowed } from "@/lib/together/voice";
 
 export default function ParentPage() {
   const [unlocked, setUnlocked] = useState(false);
@@ -24,6 +25,7 @@ export default function ParentPage() {
   const [mode, setModeState] = useState<AppMode>("real");
   const [together, setTogether] = useState(true);
   const [readAloud, setReadAloud] = useState(true);
+  const [liveTalk, setLiveTalk] = useState(false);
   const [chatLog, setChatLog] = useState<ChatLogEntry[]>([]);
   const [chatAll, setChatAll] = useState(false);
   const [profiles, setProfiles] = useState<Profile[]>([]);
@@ -38,6 +40,7 @@ export default function ParentPage() {
     setModeState(getMode());
     setTogether(togetherAllowed());
     setReadAloud(voiceOn());
+    setLiveTalk(liveVoiceAllowed());
     setChatLog(readChatLog());
     setProfiles(loadProfiles());
   }, [unlocked]);
@@ -127,8 +130,8 @@ export default function ParentPage() {
               <p className="font-bold text-navy">{language === "th" ? "🤝 เล่นด้วยกันใน Botopia" : "🤝 Play together in Botopia"}</p>
               <p className="text-xs text-muted">
                 {language === "th"
-                  ? "เด็กๆ ในบ้านเข้าห้องเดียวกันด้วยรหัส 4 หลัก แล้วเล่น Team Island คนละหุ่น ถ้าเล่นผ่านคอมที่บ้าน ต้องต่อ Wi-Fi บ้านและเปิดคอมไว้ ถ้าเล่นผ่านเว็บ Cloudflare เล่นได้ทุกที่ คุยกันได้ทั้งพิมพ์แชต ประโยคสำเร็จรูป และสติกเกอร์ เกมจะไม่ยอมส่งเบอร์โทร ที่อยู่ ลิงก์ และคำหยาบ ผู้ปกครองอ่านแชตย้อนหลังได้ด้านล่าง ตั้งค่านี้ใช้กับเครื่องนี้เท่านั้น"
-                  : "Children at home join one room with a 4-digit code and play Team Island, one robot each. On the home computer this needs the home Wi-Fi with the computer on; on the Cloudflare site it works anywhere. They can type chat messages, phrases and stickers; the game blocks phone numbers, addresses, links and rude words, and you can read the chat log below. This setting is for this device."}
+                  ? "เด็กๆ ในบ้านเข้าห้องเดียวกันด้วยรหัส 6 ตัว (ตัวอักษรและตัวเลข) แล้วเล่น Team Island คนละหุ่น ถ้าเล่นผ่านคอมที่บ้าน ต้องต่อ Wi-Fi บ้านและเปิดคอมไว้ ถ้าเล่นผ่านเว็บ Cloudflare เล่นได้ทุกที่ คุยกันได้ทั้งพิมพ์แชต ประโยคสำเร็จรูป และสติกเกอร์ เกมจะไม่ยอมส่งเบอร์โทร ที่อยู่ ลิงก์ และคำหยาบ ผู้ปกครองอ่านแชตย้อนหลังได้ด้านล่าง ตั้งค่านี้ใช้กับเครื่องนี้เท่านั้น"
+                  : "Children at home join one room with a 6-character code (letters and numbers) and play Team Island, one robot each. On the home computer this needs the home Wi-Fi with the computer on; on the Cloudflare site it works anywhere. They can type chat messages, phrases and stickers; the game blocks phone numbers, addresses, links and rude words, and you can read the chat log below. This setting is for this device."}
               </p>
             </div>
             <button
@@ -143,6 +146,30 @@ export default function ParentPage() {
               className={`relative h-8 w-14 shrink-0 rounded-full transition ${together ? "bg-purple" : "bg-white"}`}
             >
               <span className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow transition ${together ? "left-7 bg-white" : "left-1 bg-navy/30"}`} />
+            </button>
+          </div>
+
+          <div className="mt-3 flex items-center justify-between gap-4 rounded-2xl bg-soft p-4">
+            <div>
+              <p className="font-bold text-navy">{language === "th" ? "🎙️ คุยด้วยเสียงสดในห้องเล่นด้วยกัน" : "🎙️ Live talk in play-together rooms"}</p>
+              <p className="text-xs text-muted">
+                {language === "th"
+                  ? "ปิดไว้เป็นค่าเริ่มต้น ถ้าเปิด เด็กๆ ในห้องเดียวกันคุยกันด้วยเสียงได้ โดยต้องกดปุ่มค้างไว้ตอนพูดเท่านั้น (ไมค์เปิดเฉพาะตอนกดค้าง) ทุกคนในห้องเห็นสัญลักษณ์ 🔴 เมื่อมีคนพูด เจ้าของห้องปิดเสียงหรือเชิญคนออกจากห้องได้ และทุกคนปิดเสียงคนอื่นในเครื่องตัวเองได้ เสียงส่งตรงระหว่างเครื่อง ไม่มีการอัดหรือเก็บเสียงไว้ที่ไหนเลย บันทึกแชตด้านล่างเก็บแค่ว่าใครพูดเมื่อไหร่และนานเท่าไร ขณะปิดอยู่ เกมจะไม่ขอใช้ไมโครโฟนเลย ตั้งค่านี้ใช้กับเครื่องนี้เท่านั้น"
+                  : "Off by default. When on, children in the same room can talk by voice, only while they hold the talk button down (the microphone is open only while it is held). Everyone in the room sees 🔴 while someone talks; the room owner can mute or remove a player, and anyone can mute others on their own device. Audio goes straight between the devices and is NOT recorded anywhere; the chat log below keeps only who talked, when and for how long. While this is off, the game never asks for the microphone. This setting is for this device."}
+              </p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={liveTalk}
+              aria-label={language === "th" ? "คุยด้วยเสียงสด" : "Live talk"}
+              onClick={() => {
+                setLiveVoiceAllowed(!liveTalk);
+                setLiveTalk(!liveTalk);
+              }}
+              className={`relative h-8 w-14 shrink-0 rounded-full transition ${liveTalk ? "bg-purple" : "bg-white"}`}
+            >
+              <span className={`absolute top-1 h-6 w-6 rounded-full bg-white shadow transition ${liveTalk ? "left-7 bg-white" : "left-1 bg-navy/30"}`} />
             </button>
           </div>
 
@@ -189,8 +216,8 @@ export default function ParentPage() {
             </div>
             <p className="text-xs text-muted">
               {language === "th"
-                ? "ทุกข้อความที่เด็กๆ คุยกันในห้องเล่นด้วยกัน ที่มาถึงเครื่องนี้ (เก็บ 30 วัน) รวมข้อความที่เกมไม่ยอมส่ง เช่น เบอร์โทร ที่อยู่ หรือลิงก์"
-                : "Every room message that reached this device (kept 30 days), including messages the game refused to send, such as phone numbers, addresses or links."}
+                ? "ทุกข้อความที่เด็กๆ คุยกันในห้องเล่นด้วยกัน ที่มาถึงเครื่องนี้ (เก็บ 30 วัน) รวมข้อความที่เกมไม่ยอมส่ง เช่น เบอร์โทร ที่อยู่ หรือลิงก์ ส่วนการคุยด้วยเสียงสดจะบันทึกแค่ว่าใครพูดเมื่อไหร่ (🎙️) ไม่ได้อัดเสียงไว้"
+                : "Every room message that reached this device (kept 30 days), including messages the game refused to send, such as phone numbers, addresses or links. Live talk shows who talked and when (🎙️); the audio itself is not recorded."}
             </p>
             {chatLog.length === 0 ? (
               <p className="mt-2 text-sm text-muted">{language === "th" ? "ยังไม่มีข้อความ" : "No messages yet."}</p>
@@ -200,7 +227,7 @@ export default function ParentPage() {
                   .reverse()
                   .slice(0, chatAll ? undefined : 60)
                   .map((e, i) => (
-                    <li key={`${e.room}-${e.mid ?? "x"}-${e.at}-${i}`} className={`rounded-xl px-3 py-1.5 text-sm ${e.blocked ? "bg-[#fff0f0]" : "bg-white"}`}>
+                    <li key={`${e.room}-${e.mid ?? "x"}-${e.at}-${i}`} className={`rounded-xl px-3 py-1.5 text-sm ${e.blocked ? "bg-[#fff0f0]" : e.voice ? "bg-[#f1ecff]" : "bg-white"}`}>
                       <span className="text-xs text-muted">
                         {new Date(e.at).toLocaleString(language === "th" ? "th-TH" : "en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} · {language === "th" ? "ห้อง" : "Room"} {e.room}
                       </span>

@@ -12,7 +12,7 @@ export async function serveOp(req: Request): Promise<Response> {
   let body: unknown;
   try {
     const text = await req.text();
-    if (text.length > 8000) return Response.json({ ok: false, error: "Too big." }, { status: 413 });
+    if (text.length > 16000) return Response.json({ ok: false, error: "Too big." }, { status: 413 });
     body = JSON.parse(text);
   } catch {
     return Response.json({ ok: false, error: "Bad request." }, { status: 400 });

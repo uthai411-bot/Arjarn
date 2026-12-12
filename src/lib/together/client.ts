@@ -7,7 +7,7 @@ import { useSyncExternalStore } from "react";
 import { getActiveProfileId, loadProfiles } from "@/lib/storage";
 import { loadSave } from "@/lib/botopia/save";
 import { storageKey } from "@/lib/mode";
-import { checkChat, type ChatMsg, type ClientOp, type Player, type Pose, type RoomView, type ServerEvent } from "./protocol";
+import { checkChat, normCode, type ChatMsg, type ClientOp, type Player, type Pose, type RoomView, type ServerEvent, type Signal } from "./protocol";
 
 const SESSION_KEY = "botopia.together.v1";
 /** Parent switch on /parent. Playing together is on unless a parent turned it off. */
@@ -62,6 +62,8 @@ export interface ChatLogEntry {
   at: number;
   /** why the game refused to send it (only for this tablet's own attempts) */
   blocked?: string;
+  /** a live-talk entry (who talked and when; the audio itself is never recorded) */
+  voice?: boolean;
 }
 export function readChatLog(): ChatLogEntry[] {
   if (typeof window === "undefined") return [];
@@ -90,6 +92,40 @@ function logChat(entries: ChatLogEntry[]) {
 }
 const asLog = (room: string, m: ChatMsg): ChatLogEntry => ({ room, mid: m.mid, name: m.name, emoji: m.emoji, text: m.text, at: m.at });
 
+/** Live talk for the parent log: who started and stopped talking, and for how long (no audio). */
+function logTalk(code: string, before: RoomView | null, after: RoomView) {
+  const was = before?.code === code ? before.talking : {};
+  const now = after.talking ?? {};
+  const who = (id: string) => after.players.find((p) => p.id === id) ?? before?.players.find((p) => p.id === id);
+  const out: ChatLogEntry[] = [];
+  for (const [id, since] of Object.entries(now))
+    if (!(id in was)) out.push({ room: code, mid: null, name: who(id)?.name ?? "Player", emoji: who(id)?.emoji ?? "🙂", text: "🎙️ started talking (live talk)", at: since, voice: true });
+  for (const [id, since] of Object.entries(was))
+    if (!(id in now)) {
+      const sec = Math.max(1, Math.round((Date.now() - since) / 1000));
+      out.push({ room: code, mid: null, name: who(id)?.name ?? "Player", emoji: who(id)?.emoji ?? "🙂", text: `🎙️ stopped talking · ${sec} s`, at: Date.now(), voice: true });
+    }
+  if (out.length) logChat(out);
+}
+
+// ---- rooms this device was removed from (the server refuses them too)
+const BANNED_KEY = "ajarn.together.banned";
+function bannedCodes(): string[] {
+  try {
+    const v = JSON.parse(window.localStorage.getItem(BANNED_KEY) ?? "[]");
+    return Array.isArray(v) ? v.filter((x) => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
+function banCode(code: string) {
+  try {
+    window.localStorage.setItem(BANNED_KEY, JSON.stringify([...bannedCodes().filter((c) => c !== code), code].slice(-20)));
+  } catch {
+    /* storage full: the server still refuses */
+  }
+}
+
 export function onChat(fn: (m: ChatMsg) => void) {
   chatListeners.add(fn);
   return () => void chatListeners.delete(fn);
@@ -104,6 +140,19 @@ export function useTogether(): State {
     () => state,
     () => SERVER_STATE,
   );
+}
+
+/** For the live-talk module: the current state and every change to it. */
+export const getTogether = (): State => state;
+export function subscribeTogether(fn: () => void) {
+  listeners.add(fn);
+  return () => void listeners.delete(fn);
+}
+
+const signalListeners = new Set<(from: string, data: Signal) => void>();
+export function onSignal(fn: (from: string, data: Signal) => void) {
+  signalListeners.add(fn);
+  return () => void signalListeners.delete(fn);
 }
 
 export function onSay(fn: (id: string, say: number) => void) {
@@ -164,7 +213,10 @@ function listen(code: string, id: string) {
     } catch {
       return;
     }
-    if (e.type === "room") set({ room: e.room });
+    if (e.type === "room") {
+      logTalk(code, state.room, e.room);
+      set({ room: e.room });
+    } else if (e.type === "signal") signalListeners.forEach((f) => f(e.from, e.data));
     else if (e.type === "poses") set({ poses: e.poses });
     else if (e.type === "say") sayListeners.forEach((f) => f(e.id, e.say));
     else if (e.type === "chat") {
@@ -177,6 +229,8 @@ function listen(code: string, id: string) {
     }
     else if (e.type === "run") runListeners.forEach((f) => f(e));
     else if (e.type === "closed") {
+      if (e.kicked) banCode(code);
+      if (state.room) logTalk(code, state.room, { ...state.room, talking: {} });
       drop();
       set({ error: e.reason });
     }
@@ -192,6 +246,10 @@ function drop() {
 
 async function enter(op: "create" | "join", code?: string): Promise<boolean> {
   if (!togetherAllowed()) return false;
+  if (op === "join" && code && bannedCodes().includes(code)) {
+    set({ error: "The room owner removed you from this room." });
+    return false;
+  }
   const id = myId();
   set({ status: "joining", error: null });
   const r = op === "create" ? await post({ op, player: mePlayer(id) }) : await post({ op, code: code ?? "", player: mePlayer(id) });
@@ -206,7 +264,7 @@ async function enter(op: "create" | "join", code?: string): Promise<boolean> {
 }
 
 export const createRoom = () => enter("create");
-export const joinRoom = (code: string) => enter("join", code);
+export const joinRoom = (code: string) => enter("join", normCode(code));
 
 /** After a page change: pick the room back up (the server keeps your place for 20 seconds). */
 export async function resumeRoom(): Promise<void> {
@@ -221,6 +279,7 @@ export async function resumeRoom(): Promise<void> {
 }
 
 export async function leaveRoom() {
+  if (state.room) logTalk(state.room.code, state.room, { ...state.room, talking: {} });
   const s = readSession();
   if (s) await post({ op: "leave", code: s.code, id: s.id });
   drop();
@@ -273,5 +332,42 @@ export function sendProg(seat: 0 | 1, prog: string) {
 export function sendReady(ready: boolean) {
   const c = ctx();
   if (c) void post({ op: "ready", ...c, ready });
+}
+// ---- live talk (see voice.ts)
+export async function sendVoice(on: boolean): Promise<string | null> {
+  const c = ctx();
+  if (!c) return null;
+  const r = await post({ op: "voice", ...c, on });
+  return r.ok ? null : (r.error ?? "Try again.");
+}
+export async function sendTalk(on: boolean): Promise<string | null> {
+  const c = ctx();
+  if (!c) return null;
+  const r = await post({ op: "talk", ...c, on });
+  return r.ok ? null : (r.error ?? "Try again.");
+}
+export function sendSignal(to: string, data: Signal) {
+  const c = ctx();
+  if (c) void post({ op: "signal", ...c, to, data });
+}
+/** Room owner: mute a player for everyone (they can still listen) or let them talk again. */
+export async function sendMute(target: string, muted: boolean) {
+  const c = ctx();
+  if (!c) return;
+  const r = await post({ op: "mute", ...c, target, muted });
+  if (!r.ok) set({ error: r.error ?? null });
+}
+/** Room owner: remove a player; they can't come back into this room. */
+export async function sendKick(target: string) {
+  const c = ctx();
+  if (!c) return;
+  const r = await post({ op: "kick", ...c, target });
+  if (!r.ok) set({ error: r.error ?? null });
+}
+/** A page closing: tell the room right away that this child stopped talking and left live talk. */
+export function beaconVoiceOff() {
+  const c = ctx();
+  if (!c || typeof navigator.sendBeacon !== "function") return;
+  navigator.sendBeacon("/api/together", JSON.stringify({ op: "voice", ...c, on: false } satisfies ClientOp));
 }
 export const clearError = () => set({ error: null });

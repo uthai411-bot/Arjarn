@@ -9,6 +9,7 @@ import { checkName, checkUsername, MIN_CHILD_PASSWORD } from "@/lib/account/rule
 import { refreshMe } from "@/lib/account/session";
 import { loadProfiles, saveProfile } from "@/lib/storage";
 import { listCareers } from "@/lib/careers";
+import { t } from "@/lib/i18n";
 import { AgePicker, AvatarPicker, Big, Check, ErrorNote, Field, Modal, PasswordField, tx, AccountRules } from "./ui";
 
 /** Career and language live in the child's cloud save (the child can change them in the app too). */
@@ -92,12 +93,16 @@ export function ChildForm({ lang, child, profile, onClose }: { lang: Language; c
           <p className="mb-1 text-base font-bold text-navy">{tx(lang, "รูปประจำตัว", "Picture")}</p>
           <AvatarPicker value={avatar} onChange={setAvatar} />
         </div>
-        <div className="grid grid-cols-2 gap-2">
-          {listCareers().map((c) => (
-            <button key={c.id} type="button" onClick={() => setCareer(c.id)} aria-pressed={career === c.id} className={`min-h-12 rounded-xl px-3 text-sm font-bold ${career === c.id ? "bg-purple text-white" : "bg-soft text-navy"}`}>
-              {c.emoji} {lang === "th" ? c.name_th : c.name_en}
-            </button>
-          ))}
+        <div>
+          <p className="mb-1 text-base font-bold text-navy">{t("career", lang)}</p>
+          <div className="grid grid-cols-2 gap-2">
+            {listCareers().map((c) => (
+              <button key={c.id} type="button" onClick={() => setCareer(c.id)} aria-pressed={career === c.id} className={`min-h-12 rounded-xl px-3 text-sm font-bold ${career === c.id ? "bg-purple text-white" : "bg-soft text-navy"}`}>
+                {c.emoji} {lang === "th" ? c.name_th : c.name_en}
+              </button>
+            ))}
+          </div>
+          <p className="mt-1 text-sm text-muted">{t("careerHint", lang)}</p>
         </div>
         <div className="grid grid-cols-2 gap-2">
           {(["th", "en"] as Language[]).map((l) => (

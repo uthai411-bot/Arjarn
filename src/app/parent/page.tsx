@@ -332,7 +332,7 @@ function DemoParentPage() {
                 <SchoolParentCard profileId={profile.id} name={profile.name} age={profile.age} language={language} />
                 <PrepResultsCard profileId={profile.id} name={profile.name} language={language} />
                 <BotopiaParentCard profileId={profile.id} name={profile.name} language={language} />
-                <JobsParentCard profileId={profile.id} language={language} />
+                <JobsParentCard profileId={profile.id} language={language} name={profile.name} career={profile.career} onCareerSet={() => setProfiles(loadProfiles())} />
               </div>
             ))}
           </section>

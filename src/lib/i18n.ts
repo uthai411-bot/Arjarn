@@ -19,6 +19,10 @@ const dict = {
   name: { th: "ชื่อ", en: "Name" },
   age: { th: "อายุ", en: "Age" },
   career: { th: "อาชีพในฝัน", en: "Dream career" },
+  careerHint: {
+    th: "เปลี่ยนได้ภายหลัง ใช้กับเส้นทางอาชีพเท่านั้น ส่วนโรงเรียนและ Botopia ใช้ตามอายุ",
+    en: "You can change this later. It only shapes the Career Journey — School and Botopia follow your child's age.",
+  },
   avatar: { th: "อวตาร", en: "Avatar" },
   language: { th: "ภาษา", en: "Language" },
   removeProfile: { th: "ลบโปรไฟล์", en: "Remove profile" },

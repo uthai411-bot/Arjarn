@@ -266,7 +266,7 @@ function Family({ lang, setLang, me, setMe }: { lang: Language; setLang: (l: Lan
                       <SchoolParentCard profileId={p.id} name={p.name} age={p.age} language={lang} />
                       <PrepResultsCard profileId={p.id} name={p.name} language={lang} />
                       <BotopiaParentCard profileId={p.id} name={p.name} language={lang} />
-                      <JobsParentCard profileId={p.id} language={lang} />
+                      <JobsParentCard profileId={p.id} language={lang} name={p.name} career={p.career} onCareerSet={() => reload()} />
                       <ScheduleCard profile={p} language={lang} onChange={() => reload()} />
                       <Backups lang={lang} child={c} onRestored={() => void syncNow().then(reload)} />
                     </>

@@ -264,6 +264,10 @@ export function clearLocalAccount() {
 
 // ------------------------------------------------------------------ friendly messages
 
+/**
+ * The words for a server error code, in the reader's language (both languages for every code; a code
+ * not listed here, such as a malformed request, gets the bilingual "Something went wrong").
+ */
 export function errorText(r: { error: string; wait?: number; problem?: string }, lang: Language): string {
   const th = lang === "th";
   const mins = r.wait ? Math.max(1, Math.ceil(r.wait / 60)) : 0;
@@ -314,6 +318,49 @@ export function errorText(r: { error: string; wait?: number; problem?: string },
       return th ? "สมาชิกนี้ซื้อผ่าน App Store / Google Play ยกเลิกได้ในการตั้งค่าการสมัครสมาชิกของอุปกรณ์" : "This membership was bought in the App Store or Google Play. Cancel it in your device's subscription settings.";
     case "provider_error":
       return th ? "ระบบชำระเงินไม่ตอบ ลองใหม่อีกครั้งนะ" : "The payment service didn't answer. Please try again.";
+    case "already_paying":
+      return th ? "ครอบครัวนี้มีสมาชิกแบบชำระเงินอยู่แล้ว" : "This family already has a paid membership.";
+    case "no_checkout":
+      return th ? "ไม่พบรายการชำระเงินนี้ ลองเริ่มใหม่อีกครั้งนะ" : "We couldn't find that checkout. Please start again.";
+    case "plan_daily_limit":
+      return th ? "วันนี้ใช้ครบตามแผนแล้ว พรุ่งนี้ใช้ได้อีกนะ" : "Today's limit for your plan is used up. It resets tomorrow.";
+    case "members_only":
+      return th ? "ส่วนนี้สำหรับสมาชิก" : "This part is for members.";
+    // passwords and confirmations
+    case "bad_password":
+    case "password_needed":
+      return th ? "กรุณาพิมพ์รหัสผ่านอีกครั้ง" : "Please type the password again.";
+    case "confirm_needed":
+      return th ? "พิมพ์ DELETE เพื่อยืนยันก่อนนะ" : "Type DELETE to confirm first.";
+    // who and what
+    case "parent_only":
+    case "forbidden":
+    case "not_yours":
+      return th ? "ส่วนนี้สำหรับผู้ปกครองของครอบครัวนี้เท่านั้น" : "Only this family's grown-ups can do that.";
+    case "not_independent":
+      return th ? "ใช้ได้เฉพาะบัญชีส่วนตัวเท่านั้น" : "This only works for a personal account.";
+    case "no_child":
+      return th ? "ไม่พบโปรไฟล์เด็กคนนี้ในครอบครัว" : "That child isn't in this family.";
+    case "no_guardian":
+      return th ? "ไม่พบผู้ปกครองคนนี้ในครอบครัว" : "That guardian isn't in this family.";
+    case "no_such_parent":
+      return th ? "ไม่พบบัญชีผู้ปกครองชื่อนี้" : "There's no parent account with that username.";
+    case "no_session":
+      return th ? "ไม่พบเครื่องนี้แล้ว อาจออกจากระบบไปแล้ว" : "That device isn't signed in any more.";
+    case "no_backup":
+      return th ? "ไม่พบข้อมูลสำรองนี้" : "That backup wasn't found.";
+    case "not_found":
+      return th ? "ไม่พบข้อมูลนี้" : "That wasn't found.";
+    case "bad_avatar":
+      return th ? "เลือกอวตารจากรายการนะ" : "Please pick an avatar from the list.";
+    case "save_too_big":
+    case "too_big":
+    case "item_too_big":
+    case "too_many_items":
+      return th ? "ข้อมูลใหญ่เกินไป บันทึกไม่ได้" : "That's too much to save at once.";
+    case "server":
+    case "timeout":
+      return th ? "เซิร์ฟเวอร์ยังไม่ตอบ ลองใหม่อีกครั้งนะ" : "The server didn't answer. Please try again.";
     default:
       return th ? "มีบางอย่างผิดพลาด ลองใหม่อีกครั้งนะ" : "Something went wrong. Please try again.";
   }

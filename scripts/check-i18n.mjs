@@ -189,8 +189,14 @@ function isPairedEn(node, sf) {
 }
 function englishCandidate(n) {
   if (ts.isJsxText(n)) return n.text;
-  if (!(ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n))) return null;
+  const lit = ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n);
+  if (!lit && !ts.isTemplateExpression(n)) return null;
+  const text = lit ? n.text : n.head.text + n.templateSpans.map((s) => " … " + s.literal.text).join("");
   const p = n.parent;
+  // {"text"} / {`text ${x}`} as a JSX child, or a branch of a ternary that is one
+  if (ts.isJsxExpression(p) && !ts.isJsxAttribute(p.parent)) return text;
+  if (ts.isConditionalExpression(p) && p.condition !== n && ts.isJsxExpression(p.parent) && !ts.isJsxAttribute(p.parent.parent)) return text;
+  if (!lit) return null;
   if (ts.isJsxAttribute(p) && EN_ATTR.test(p.name.getText())) return n.text;
   if (ts.isJsxExpression(p) && ts.isJsxAttribute(p.parent) && EN_ATTR.test(p.parent.name.getText())) return n.text;
   if (ts.isCallExpression(p) && EN_CALLS.has(p.expression.getText().replace(/^window\./, ""))) return n.text;

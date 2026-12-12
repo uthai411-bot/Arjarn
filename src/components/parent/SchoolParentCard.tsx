@@ -2,7 +2,7 @@
 
 // Botopia School for parents: the child's starting grade (default from age) and progress per course.
 import { useEffect, useState } from "react";
-import { COURSES, GRADES, TEACHERS, ageGrade, thaiGrade } from "@/lib/school/catalog";
+import { COURSES, GRADES, TEACHERS, ageGrade, courseTitle, thaiGrade } from "@/lib/school/catalog";
 import { type SchoolRecord, loadSchool, startGrade, topicsDone, updateSchool } from "@/lib/school/progress";
 
 export default function SchoolParentCard({ profileId, name, age, language }: { profileId: string; name: string; age: number; language: "th" | "en" }) {
@@ -37,7 +37,8 @@ export default function SchoolParentCard({ profileId, name, age, language }: { p
         >
           {GRADES.map((g) => (
             <option key={g} value={g}>
-              Grade {g} ({thaiGrade(g)}){g === ageGrade(age) ? (th ? " · ตามอายุ" : " · by age") : ""}
+              {th ? `${thaiGrade(g)} (Grade ${g})` : `Grade ${g}`}
+              {g === ageGrade(age) ? (th ? " · ตามอายุ" : " · by age") : ""}
             </option>
           ))}
         </select>
@@ -57,7 +58,7 @@ export default function SchoolParentCard({ profileId, name, age, language }: { p
             return (
               <li key={c.id} className="flex flex-wrap items-center gap-x-2 text-sm text-navy">
                 <span aria-hidden>{TEACHERS[c.family].emoji}</span>
-                <span className="font-bold">{c.title}</span>
+                <span className="font-bold">{courseTitle(c, language)}</span>
                 <span className="text-muted">
                   · {th ? "เรียนแล้ว" : "done"} {topicsDone(rec, c.id)} {th ? "บท" : "topics"}
                   {hard ? ` · ${th ? "ยังต้องฝึก" : "needs practice"} ${hard}` : ""}

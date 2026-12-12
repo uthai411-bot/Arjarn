@@ -1,6 +1,6 @@
 // Read-aloud for AJARN School, using the browser's own voices (free, works offline).
-// "streamer" sounds like an upbeat gaming YouTuber: quicker, higher, and each sentence gets its own
-// lift (more on "!" and "?"). "calm" is slower and even, for bedtime-style reading.
+// "streamer" is upbeat like a friendly gaming YouTuber: a natural voice at a relaxed pace, with a small
+// lift on "!" and "?". "calm" is slower and even, for bedtime-style reading.
 
 export type VoiceStyle = "streamer" | "calm";
 
@@ -77,9 +77,10 @@ export function speak(text: string, lang: "en" | "th", onEnd?: () => void, style
     const u = new SpeechSynthesisUtterance(p);
     u.lang = voice?.lang ?? (lang === "th" ? "th-TH" : "en-US");
     if (voice) u.voice = voice;
-    const lift = p.endsWith("!") ? 0.15 : p.endsWith("?") ? 0.1 : 0;
-    u.pitch = hype ? Math.min(2, 1.2 + lift + (i === 0 ? 0.05 : 0)) : 1;
-    u.rate = hype ? (lang === "th" ? 1.08 : 1.12) + (p.endsWith("!") ? 0.05 : 0) : 0.9;
+    // Small changes only: a big pitch shift is what makes speech sound robotic or chipmunk-like.
+    const lift = p.endsWith("!") ? 0.06 : p.endsWith("?") ? 0.04 : 0;
+    u.pitch = hype ? 1.04 + lift : 1;
+    u.rate = hype ? (lang === "th" ? 0.95 : 0.98) : 0.85;
     u.volume = 1;
     if (i === parts.length - 1) {
       u.onend = () => onEnd?.();

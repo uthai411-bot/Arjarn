@@ -1,33 +1,26 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BotopiaEngine } from "./engine";
 import CodePanel from "./CodePanel";
 import PyPanel from "./PyPanel";
-import Py2Panel from "./Py2Panel";
-import ProjectPanel from "./ProjectPanel";
-import PredictPanel from "./PredictPanel";
-import { ChatLab, RewardLab, SortLab, TrainLab } from "./Labs";
-import BitsPanel from "./BitsPanel";
 import LittlePanel from "./LittlePanel";
-import { LittleSortLab, LittleTrainLab } from "./LittleLabs";
 import { Confetti, HearButton, LittleAiFlow, LittleFail, useLittleVoice } from "./Little";
-import TestLabPanel from "./TestLabPanel";
 import { SaveBlocksRow } from "./MyBlocks";
 import { type TestState, playMaps } from "./playback";
 import { Hud, Modal, Recap, RewardToasts, StarRow, StopHere, TouchControls, nextClass, playedEnough, useBotopiaSave, usePlayClock, useSoundScene } from "./ui";
 import { duck, nanoSay, sfx } from "@/lib/botopia/sound";
-import { type BotLevel, type CodeLevel, type Dir, type ParsedLevel, parseLevel } from "@/lib/botopia/levels";
+import { type BotLevel, type CodeLevel, type Dir, type MapSpec, type ParsedLevel, parseLevel } from "@/lib/botopia/levels";
 import { type Program, countBlocks } from "@/lib/botopia/program";
-import { type Py2Program, type Py2Result, py2Maps } from "@/lib/botopia/py2";
+import type { Py2Program, Py2Result } from "@/lib/botopia/py2";
 import type { ProjectReport } from "@/lib/botopia/project";
 import { type SimResult, type SimStep, levelMaps, runAll } from "@/lib/botopia/sim";
-import { blockFeatures, extraRules, levelPy2, py2Features } from "@/lib/botopia/rules";
-import { predictMaps } from "@/lib/botopia/predict";
+import { blockFeatures, extraRules, py2Features } from "@/lib/botopia/rules";
 import { type Reward, collectLostGear, completeLevel, islandsCleared, levelOpen, nextAfterLevel } from "@/lib/botopia/save";
-import { getLevel, islandOf } from "@/lib/botopia/world";
+import { islandOf } from "@/lib/botopia/world";
 import { coach, sayAloud } from "@/lib/botopia/voice";
 
 type Flow = null | "card" | "quiz" | "stars";
@@ -84,12 +77,42 @@ function mazeSteps(path: Array<[number, number]>, end: string, start: Dir): SimS
   return steps;
 }
 
-export default function LevelScreen({ n }: { n: number }) {
+// Panels only some levels use load with the level that needs them (a prebuilt level page includes
+// just its own panel). The Python ones bring the Python interpreter, so block levels never load it.
+const Py2Panel = dynamic(() => import("./Py2Panel"));
+const ProjectPanel = dynamic(() => import("./ProjectPanel"));
+const PredictPanel = dynamic(() => import("./PredictPanel"));
+const BitsPanel = dynamic(() => import("./BitsPanel"));
+const TestLabPanel = dynamic(() => import("./TestLabPanel"));
+const SortLab = dynamic(() => import("./Labs").then((m) => m.SortLab));
+const TrainLab = dynamic(() => import("./Labs").then((m) => m.TrainLab));
+const RewardLab = dynamic(() => import("./Labs").then((m) => m.RewardLab));
+const ChatLab = dynamic(() => import("./Labs").then((m) => m.ChatLab));
+const LittleSortLab = dynamic(() => import("./LittleLabs").then((m) => m.LittleSortLab));
+const LittleTrainLab = dynamic(() => import("./LittleLabs").then((m) => m.LittleTrainLab));
+const NO_SPECS: MapSpec[] = [];
+
+/** One level. Its full data comes with the page (read on the server), so no island data is in the
+ *  game's shared code: every Botopia page would otherwise carry all ~900 levels. The server also
+ *  works out the maps that need the Python or Predict code (py2Specs, predictMaps), so this screen
+ *  doesn't load that code for them. */
+export default function LevelScreen({
+  n,
+  level,
+  py2Specs = NO_SPECS,
+  predictMaps,
+}: {
+  n: number;
+  level: BotLevel;
+  /** World 2+ Python levels: the main map and its test maps (py2Maps in py2.ts) */
+  py2Specs?: MapSpec[];
+  /** Predict levels: their maps (predictMaps in predict.ts) */
+  predictMaps?: ParsedLevel[];
+}) {
   const router = useRouter();
-  const level = getLevel(n)!;
   const island = islandOf(n);
   const code = level.kind === "code" ? (level as CodeLevel) : null;
-  const maps = useMemo<ParsedLevel[]>(() => (code ? levelMaps(code) : level.kind === "predict" ? predictMaps(level) : [parseLevel(level)]), [code, level]);
+  const maps = useMemo<ParsedLevel[]>(() => (code ? levelMaps(code) : (predictMaps ?? [parseLevel(level)])), [code, level, predictMaps]);
   const parsed = maps[0];
   const { save, update } = useBotopiaSave();
   usePlayClock(update);
@@ -120,7 +143,7 @@ export default function LevelScreen({ n }: { n: number }) {
   /** the World 1 program that won, so its blocks can be saved to My Blocks */
   const [wonProg, setWonProg] = useState<Program | null>(null);
   const py2 = !!code?.py2;
-  const specs = useMemo(() => (code?.py2 ? py2Maps(code) : []), [code]);
+  const specs = py2Specs;
   const inv = mined.length - placed.length;
   const isBuild = parsed.build.length > 0;
   const swarm = !!code?.swarm;
@@ -366,6 +389,7 @@ export default function LevelScreen({ n }: { n: number }) {
   const runPy2 = async (prog: Py2Program) => {
     if (!engRef.current || running || !code) return;
     setFail(null);
+    const { levelPy2 } = await import("@/lib/botopia/rules-py2");
     const results = levelPy2(code, prog);
     if (results[0].reason === "empty") return setFail({ msg: results[0].message, path: null });
     await playPy2(results, () => extraRules(code, prog.lines, py2Features(prog)), prog.lines);

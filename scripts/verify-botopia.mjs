@@ -59,7 +59,10 @@
 //     looks stay small (whatever is sent), old faces become the new parts, poses and backdrops are unique
 //   - the Fashion Show: no voting for yourself, 1-3 stars only, walkers in turn, the show ends when
 //     everyone voted, stars stay secret until the end, leaving players don't block it
-import { ISLANDS, ALL_LEVELS, READY_COUNT, PLAY_ORDER } from "../src/lib/botopia/world.ts";
+// the FULL levels (pages ship only the light index in world.ts; it is checked against these below)
+import { ISLANDS, ALL_LEVELS, READY_COUNT, PLAY_ORDER } from "../src/lib/botopia/world-full.ts";
+import { ISLANDS as INDEX_ISLANDS, ALL_LEVELS as INDEX_LEVELS, LOST_LEVELS, loadLevel } from "../src/lib/botopia/world.ts";
+import { stale as staleLevelIndex, infoOf } from "./gen-level-index.mjs";
 import { GRADES, ISLAND_META } from "../src/lib/botopia/curriculum.ts";
 import { computePath, defaultStartGrade, levelOpenIn, nextAfter } from "../src/lib/botopia/progress.ts";
 import { render as renderCurriculum } from "./gen-curriculum.mjs";
@@ -119,7 +122,8 @@ import { TOPICS, TIERS, EXPERT, practiceLevel, checkPractice, adaptTier, blankPr
 import { checkPredict, describeTruth, predictTruth, predictRight } from "../src/lib/botopia/predict.ts";
 import { PREDICT_SAMPLES } from "./fixtures/predict-levels.ts";
 // Engine extras (counter, parRequired, mustFail on blocks, oracle, open checker) and the Test Lab kind
-import { blockFeatures, extraRules, levelPy2, py2Features, py2Wins } from "../src/lib/botopia/rules.ts";
+import { blockFeatures, extraRules, py2Features } from "../src/lib/botopia/rules.ts";
+import { levelPy2, py2Wins } from "../src/lib/botopia/rules-py2.ts";
 import { checkCodeExtras, checkTestLab } from "./botopia-extras-checks.ts";
 import { gives, litRepr, missingPartition, parseLit, runLab } from "../src/lib/botopia/testlab.ts";
 import { EXTRA_FIXTURES } from "./fixtures/extras-levels.ts";
@@ -571,7 +575,7 @@ if (!only) {
   const before = problems;
   for (const k of SKILLS) if (k.soon !== !k.levels.length) fail(tag, `skill ${k.id}: "coming soon" must mean it has no levels`);
   if (new Set(SKILLS.map((k) => k.id)).size !== SKILLS.length) fail(tag, "two skills share an id");
-  for (const l of ALL_LEVELS) if (!SKILLS.some((k) => k.id !== "efficiency" && k.levels.includes(l))) fail(tag, `level ${l.n} trains no skill (a Grade 7-12 code level needs py2Tags such as "var", "logic" or "algo"; any other level needs an island strand some skill in skills.ts counts)`);
+  for (const l of ALL_LEVELS) if (!SKILLS.some((k) => k.id !== "efficiency" && k.levels.some((x) => x.n === l.n))) fail(tag, `level ${l.n} trains no skill (a Grade 7-12 code level needs py2Tags such as "var", "logic" or "algo"; any other level needs an island strand some skill in skills.ts counts)`);
   const all = Object.fromEntries(ALL_LEVELS.map((l) => [l.n, { done: true, parStar: true, first: 9, bestBlocks: 5 }]));
   if (skillScores(all).some((x) => !x.skill.soon && x.pct !== 100)) fail(tag, "finishing every level should master every skill");
   if (skillScores({}).some((x) => x.pct !== 0)) fail(tag, "a new save should have 0% in every skill");
@@ -1142,6 +1146,27 @@ if (!only) {
       /* missing: reported below */
     }
     if (disk.replace(/\r\n/g, "\n") !== text) bad(`${path} is out of date: run npm run gen:curriculum`);
+  }
+  // the light level index pages use must match the full levels (run npm run gen:levels after changing levels)
+  for (const path of staleLevelIndex()) bad(`${path} is out of date: run npm run gen:levels`);
+  if (INDEX_LEVELS.length !== ALL_LEVELS.length) bad(`level index has ${INDEX_LEVELS.length} levels, the islands ${ALL_LEVELS.length}`);
+  for (const [k, isl] of ISLANDS.entries()) {
+    const idx = INDEX_ISLANDS[k];
+    if (idx.levels.length !== isl.levels.length || idx.name !== isl.name) bad(`island ${k + 1}: index and full data differ`);
+    isl.levels.forEach((l, j) => {
+      const i = idx.levels[j];
+      const { n, island, idx: at, ...entry } = i ?? {};
+      const want = { ...infoOf(l), n: l.n, island: l.island, idx: l.idx };
+      const sorted = (o) => JSON.stringify(Object.fromEntries(Object.entries(o).sort()));
+      if (!i || sorted({ ...entry, n, island, idx: at }) !== sorted(want)) bad(`level ${l.n}: index entry does not match the level`);
+    });
+  }
+  if (LOST_LEVELS.length !== ALL_LEVELS.filter((l) => l.objects.some((r) => r.includes("L"))).length) bad("Lost Gear levels in the index do not match the levels");
+  // per-island loading gives the same level as the full data
+  for (const n of [1, 101, ALL_LEVELS[ALL_LEVELS.length - 1].n]) {
+    const got = await loadLevel(n);
+    const want = ALL_LEVELS.find((l) => l.n === n);
+    if (JSON.stringify(got) !== JSON.stringify(want)) bad(`loadLevel(${n}) does not give the full level`);
   }
   const ids = GRADES.flatMap((g) => g.islands);
   for (const id of ids) if (!ISLANDS[id - 1] || ISLANDS[id - 1].gradeId !== GRADES.find((g) => g.islands.includes(id)).id) bad(`grade island ${id} does not exist or has the wrong grade`);

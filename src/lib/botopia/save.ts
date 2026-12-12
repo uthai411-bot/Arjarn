@@ -16,7 +16,7 @@ import { powerStates } from "./powers";
 import { type ParkId, isParkId } from "./parks";
 import { MAX_GAMES, MAX_MADE, type GamePlay, type MadeGame, type MadeLevel, advanceGame, checkGame, cleanGames, cleanMade, gamesWithout } from "./custom";
 import { BLOCK_COLORS, MAX_MY_BLOCKS, type MyBlock, blockLabel, checkBlockName, renameInCode } from "./myblocks";
-import { EXPERT, type PracticeOutcome, type PracticeRecord, type Topic, type TopicId, adaptTier, blankPractice } from "./practice";
+import { EXPERT, type PracticeOutcome, type PracticeRecord, type Topic, type TopicId, adaptTier, blankPractice } from "./practice-topics";
 import { getMode, storageKey } from "@/lib/mode";
 import { getActiveProfileId, loadProfiles } from "@/lib/storage";
 import { DEFAULT_LOOK, RENAMED_ITEMS, SHOP, SKIN_TONES, cleanLook, itemFor, type Look, type ShopItem, type ShopKind } from "./looks";

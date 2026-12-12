@@ -3,12 +3,16 @@
 // Pages that read their address in the browser, so the Cloudflare site can serve one ready-made
 // file for them (it cannot build a page for every family game or every ?grade= link ahead of time).
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useSyncExternalStore } from "react";
-import FamilyLevelScreen from "./FamilyLevelScreen";
-import GameScreen from "./GameScreen";
 import GradeMap from "./GradeMap";
+import { LoadingCover } from "./ReadyCover";
+
+// the 3D screens load only on their own routes, so the Grade Map (also here) stays light
+const FamilyLevelScreen = dynamic(() => import("./FamilyLevelScreen"), { ssr: false, loading: () => <LoadingCover /> });
+const GameScreen = dynamic(() => import("./GameScreen"), { ssr: false, loading: () => <LoadingCover /> });
 
 const noSubscribe = () => () => {};
 /** The page's path in the browser; null while the page is built ahead of time. */

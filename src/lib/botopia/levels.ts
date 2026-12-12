@@ -408,6 +408,25 @@ type Placed = { n: number; island: number; idx: number };
 /** A level placed in the world: n is the global level number (1..60), idx is 1..5 on its island. */
 export type BotLevel = LevelDef & Placed;
 export type CodeLevel = CodeLevelDef & Placed;
+/** The few fields of a level that pages use without playing it (islands/summary.ts, generated). The full
+ *  level (BotLevel) loads per island: loadLevel / loadIsland in world.ts. */
+export interface LevelInfoDef {
+  kind: LevelDef["kind"];
+  title: string;
+  tag: Tag;
+  theme?: Theme;
+  /** code levels: the blocks it offers */
+  palette?: Pal[];
+  par?: number;
+  python?: boolean;
+  py2?: boolean;
+  py2Tags?: Py2Tag[];
+  /** test lab levels: par number of test cases */
+  parCases?: number;
+  /** hides a golden Lost Gear */
+  lost?: boolean;
+}
+export type LevelInfo = LevelInfoDef & Placed;
 
 export const CMD_LABEL: Record<Cmd, string> = {
   F: "Move forward",

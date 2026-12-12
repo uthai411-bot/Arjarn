@@ -3,10 +3,12 @@
 //   parRequired  the par is a rule, not only a star: "Nano's backpack holds N blocks"
 //   check        open checker for showcase / free-build levels: reach the flag and use the listed
 //                features; printed lines are not compared
+// Rules that run the Python interpreter (levelPy2, py2Wins) are in rules-py2.ts, so block levels can
+// check their rules without loading it.
 
 import type { CodeLevelDef } from "./levels.ts";
 import { countBlocks, type Block, type Program } from "./program.ts";
-import { runPy2All, type Py2Program, type Py2Result } from "./py2.ts";
+import type { Py2Program } from "./py2.ts";
 import { runAll, type WorldChanges } from "./sim.ts";
 
 /** Feature names an open checker may ask for, with how the child reads them. A feature only counts
@@ -211,26 +213,7 @@ export function extraRules(lv: CodeLevelDef, size: number, used: Set<string>): s
   return null;
 }
 
-/**
- * World 2+ results for a level. With an open checker, finishing on the flag is enough (printing is
- * free). With an oracle, running out of ticks is explained as running out of time.
- */
-export function levelPy2(lv: CodeLevelDef, prog: Py2Program): Py2Result[] {
-  const o = lv.oracle;
-  return runPy2All(lv, prog).map((r) => {
-    if (lv.check && r.reason === "output") return { ...r, win: true, reason: undefined, message: "You did it! Nano finished on the flag!" };
-    if (o && r.reason === "loop")
-      return { ...r, message: `Nano ran out of time! Each ${o.name}( ) costs ${o.cost} steps of time, so a slow search (or a loop that never ends) can't finish. Can you ask fewer times?` };
-    return r;
-  });
-}
-
 /** Does a block program win the whole level (every map plus the extra rules)? */
 export function blocksWin(lv: CodeLevelDef, prog: Program, ch?: WorldChanges): boolean {
   return runAll(lv, prog, ch).every((r) => r.win) && extraRules(lv, countBlocks(prog), blockFeatures(prog)) === null;
-}
-
-/** Does a World 2+ program win the whole level? */
-export function py2Wins(lv: CodeLevelDef, prog: Py2Program): boolean {
-  return levelPy2(lv, prog).every((r) => r.win) && extraRules(lv, prog.lines, py2Features(prog)) === null;
 }

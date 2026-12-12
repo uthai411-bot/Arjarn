@@ -6,6 +6,9 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
+// the light level index and per-island loaders must match the island files (see gen-level-index.mjs)
+const g = spawnSync("npm run -s gen:levels", { stdio: "inherit", shell: true });
+if (g.status !== 0) process.exit(g.status ?? 1);
 const r = spawnSync("npx next build", { stdio: "inherit", shell: true, env: { ...process.env, AJARN_STATIC: "1" } });
 if (r.status !== 0) process.exit(r.status ?? 1);
 if (!existsSync("out/index.html")) {

@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState } from "react";
 import { TEAM_LEVELS } from "@/lib/botopia/team-levels";
 import { type BotopiaSave, teamOpen } from "@/lib/botopia/save";
-import { MAX_CHAT, MAX_PLAYERS, PHRASES, STICKERS } from "@/lib/together/protocol";
+import { CODE_LEN, MAX_CHAT, MAX_PLAYERS, PHRASES, STICKERS, normCode } from "@/lib/together/protocol";
 import { clearError, createRoom, joinRoom, leaveRoom, sendChat, sendSay, togetherAllowed, useTogether } from "@/lib/together/client";
 import { VoiceTyping } from "./VoiceTyping";
 
@@ -35,7 +35,7 @@ export function TeamPanel({ save, onPlay }: { save: BotopiaSave; onPlay: (id: nu
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <div className="text-xs font-extrabold uppercase text-[#1d3f8a]">Your room code</div>
-                  <div className="text-4xl font-extrabold tracking-[0.3em] text-[#1d2a36] tabular-nums">{room.code}</div>
+                  <div className="font-mono text-4xl font-extrabold tracking-[0.25em] text-[#1d2a36]">{room.code}</div>
                 </div>
                 <button type="button" onClick={() => void leaveRoom()} className="min-h-11 rounded-xl bg-white px-4 text-sm font-extrabold text-[#e5383b] shadow">
                   Leave room
@@ -56,33 +56,41 @@ export function TeamPanel({ save, onPlay }: { save: BotopiaSave; onPlay: (id: nu
             </div>
           ) : joining ? (
             <div>
-              <div className="text-sm font-extrabold text-[#1d3f8a]">Type the 4-number room code</div>
-              <div className="mt-1 text-center text-4xl font-extrabold tracking-[0.3em] text-[#1d2a36] tabular-nums" aria-live="polite">
-                {code.padEnd(4, "·")}
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                clearError();
+                if (code.length === CODE_LEN && (await joinRoom(code))) {
+                  setJoining(false);
+                  setCode("");
+                }
+              }}
+            >
+              <label htmlFor="room-code" className="text-sm font-extrabold text-[#1d3f8a]">
+                Type the room code ({CODE_LEN} letters and numbers)
+              </label>
+              <div className="mt-1 flex gap-2">
+                <input
+                  id="room-code"
+                  value={code}
+                  onChange={(e) => {
+                    clearError();
+                    setCode(normCode(e.target.value));
+                  }}
+                  autoFocus
+                  autoComplete="off"
+                  autoCapitalize="characters"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  enterKeyHint="go"
+                  placeholder={"·".repeat(CODE_LEN)}
+                  className="min-h-14 min-w-0 flex-1 rounded-xl border-2 border-[#c7d6f5] bg-white px-3 text-center font-mono text-3xl font-extrabold tracking-[0.3em] text-[#1d2a36] uppercase outline-none focus:border-[#2f6fe0]"
+                />
+                <button type="submit" disabled={code.length !== CODE_LEN} className="min-h-14 rounded-xl bg-[#43c463] px-5 text-lg font-extrabold text-white shadow disabled:opacity-40">
+                  Join
+                </button>
               </div>
-              <div className="mx-auto mt-2 grid max-w-64 grid-cols-3 gap-2">
-                {["1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "✓"].map((k) => (
-                  <button
-                    key={k}
-                    type="button"
-                    disabled={k === "✓" && code.length !== 4}
-                    onClick={async () => {
-                      clearError();
-                      if (k === "⌫") setCode((c) => c.slice(0, -1));
-                      else if (k === "✓") {
-                        if (await joinRoom(code)) {
-                          setJoining(false);
-                          setCode("");
-                        }
-                      } else setCode((c) => (c.length < 4 ? c + k : c));
-                    }}
-                    className={`min-h-12 rounded-xl text-xl font-extrabold shadow disabled:opacity-40 ${k === "✓" ? "bg-[#43c463] text-white" : "bg-white text-[#1d2a36]"}`}
-                    aria-label={k === "⌫" ? "Delete" : k === "✓" ? "Join" : k}
-                  >
-                    {k}
-                  </button>
-                ))}
-              </div>
+            </form>
               <button type="button" onClick={() => setJoining(false)} className="mt-2 w-full text-sm font-extrabold text-[#6b7a88]">
                 Cancel
               </button>

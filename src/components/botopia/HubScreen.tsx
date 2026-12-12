@@ -19,6 +19,7 @@ import { ParksPanel } from "./ParksPanel";
 import { parkOf } from "@/lib/botopia/parks";
 import { coach } from "@/lib/botopia/voice";
 import { ChatBox, InviteBanner, TeamPanel } from "./TogetherPanels";
+import LiveTalk from "./LiveTalk";
 import { onChat, onSay, resumeRoom, sendLevel, sendLook, sendPose, useTogether } from "@/lib/together/client";
 import { cleanLook } from "@/lib/botopia/looks";
 import { roomLooks } from "@/lib/together/protocol";
@@ -413,18 +414,20 @@ export default function HubScreen() {
           />
           <RewardToasts rewards={rewards} />
           <BreakReminder save={save} />
-          {room && panel === null && (
-            <>
+          {/* kept mounted (hidden) while a panel is open, so live talk keeps going */}
+          {room && (
+            <div className={panel === null ? "contents" : "hidden"}>
               <div className="pointer-events-none absolute inset-x-0 top-28 z-30 flex justify-center px-3 sm:top-24">
                 <InviteBanner onJoin={(id) => router.push(`/botopia/team/${id}`)} />
               </div>
               <div className="pointer-events-none absolute inset-x-0 bottom-3 z-40 flex flex-col items-center gap-1 px-28">
+                <LiveTalk />
                 <ChatBox />
                 <span className="rounded-xl bg-[#1d2a36]/75 px-2.5 py-0.5 text-xs font-extrabold text-white">
                   🤝 Room {room.code} · {room.players.length} here{live.status === "reconnecting" ? " · reconnecting…" : ""}
                 </span>
               </div>
-            </>
+            </div>
           )}
           {panel === "team" && (
             <Modal label="Team Island" onClose={() => setPanel(null)} wide>

@@ -12,6 +12,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { BotopiaEngine } from "./engine";
 import CodePanel from "./CodePanel";
 import { ChatBox } from "./TogetherPanels";
+import LiveTalk from "./LiveTalk";
 import {
   Hud,
   Modal,
@@ -524,7 +525,8 @@ export default function TeamScreen({ id }: { id: number }) {
                 {([0, 1] as const).map(seatButton)}
               </div>
             )}
-            <div className="mt-2 flex justify-center">
+            <div className="mt-2 flex flex-wrap items-start justify-center gap-2">
+              <LiveTalk up={false} />
               <ChatBox up={false} />
             </div>
           </div>

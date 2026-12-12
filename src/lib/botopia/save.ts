@@ -22,6 +22,8 @@ import { getActiveProfileId, loadProfiles } from "@/lib/storage";
 import { DEFAULT_LOOK, RENAMED_ITEMS, SHOP, SKIN_TONES, cleanLook, itemFor, type Look, type ShopItem, type ShopKind } from "./looks";
 import { BUILD_BADGES } from "./build/badges";
 import type { BuildState } from "./build/state";
+import { JOB_BADGES } from "./jobs/badges";
+import { cleanJobs, type JobsState } from "./jobs/state";
 
 export { DEFAULT_LOOK, SHOP, SKIN_TONES, type Look, type ShopItem, type ShopKind };
 
@@ -109,6 +111,8 @@ export interface BotopiaSave {
   maxGrade?: string;
   /** Build Lab: item bag, parts, builds and results (build/state.ts; missing in older saves) */
   build?: BuildState;
+  /** Dream Jobs City: cases solved, stars and the difficulty choice (jobs/state.ts; missing in older saves) */
+  jobs?: JobsState;
 }
 
 function today(): string {
@@ -166,7 +170,7 @@ const key = () => keyFor(getActiveProfileId() ?? "guest");
 export const activeProfile = () => getActiveProfileId() ?? "guest";
 
 /** The child's age from their AJARN profile, if known (a guest has none: don't make loadProfiles seed demo profiles). */
-function profileAge(profileId: string): number | null {
+export function profileAge(profileId: string): number | null {
   if (profileId === "guest") return null;
   try {
     return loadProfiles().find((p) => p.id === profileId)?.age ?? null;
@@ -181,6 +185,7 @@ function parseSave(raw: string | null, profileId: string): BotopiaSave {
   if (!isGradeId(s.startGrade)) s.startGrade = defaultStartGrade(ALL_LEVELS.some((l) => s.levels[l.n]?.done), profileAge(profileId));
   if (s.maxGrade !== undefined && !isGradeId(s.maxGrade)) delete s.maxGrade;
   if (s.park !== undefined && !isParkId(s.park)) delete s.park;
+  if (s.jobs !== undefined) s.jobs = cleanJobs(s.jobs);
   // skill gear already earned stays owned for good, even when new levels lower a skill's percentage
   keepSkillGear(s);
   if (s.myBlocks !== undefined)
@@ -409,6 +414,7 @@ export const BADGES: Array<{ id: string; name: string; how: string; color: strin
   { id: "practice-pro-little", name: "Practice Pro: Little Bots", how: "Reach Expert in a Little Bots Practice Arcade topic", color: "#e0457b" },
   ...([1, 2, 3, 4] as const).map((w) => ({ id: `practice-pro-${w}`, name: `Practice Pro: ${PRACTICE_GROUP[w - 1]}`, how: `Reach Expert in a ${PRACTICE_GROUP[w - 1]} Practice Arcade topic`, color: ["#ff8a1f", "#12a689", "#e0662b", "#d6336c"][w - 1] })),
   ...BUILD_BADGES,
+  ...JOB_BADGES,
 ];
 
 // ---------- daily quests (one per day, bonus only)

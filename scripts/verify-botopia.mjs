@@ -52,6 +52,10 @@
 //   - item and blueprint data (known items, 2-4 variants per slot, stats that matter, valid shapes),
 //     every recipe item in a crate, the starter box builds a car, every blueprint finishable from
 //     crates, the weakest build finishes every course; broken copies of the data are caught
+// Dream Jobs City (jobs-checks.ts)
+//   - every case has a known engine and valid data and can be solved at every tier (with the same
+//     rule functions the game uses); first-aid cases start with "Tell an adult"; a deny-list of real
+//     drug names, doses and dangerous chemicals; 10 cases and 10 constellation stars per job
 // Avatar Studio (wardrobe)
 //   - every shop item has a known style id or a #rrggbb colour, every style id is in the shop, the
 //     default look is valid and free, earned gear can't be bought, prices stay on the fair curve
@@ -134,6 +138,8 @@ import { EXTRA_FIXTURES } from "./fixtures/extras-levels.ts";
 import { checkProject, isTestFile, joinFiles, projectFiles, splitFiles, starterText, testNames } from "../src/lib/botopia/project.ts";
 import { PROJECT_SAMPLES } from "./fixtures/project-levels.ts";
 import { checkBuildLab } from "./build-lab-checks.ts";
+import { JOB_BADGES } from "../src/lib/botopia/jobs/badges.ts";
+import { checkJobs } from "./jobs-checks.ts";
 
 const only = Number(process.argv[2]) || 0;
 let problems = 0;
@@ -906,7 +912,7 @@ if (!only) {
     if (locks > 1) failW(i.id, "earned in more than one way");
     if (locks && i.price !== 0) failW(i.id, "earned gear must not have a Bits price");
     if (i.price < 0 || i.price > 400) failW(i.id, `price ${i.price} is off the fair curve (0-400)`);
-    if (i.badge && !saveSrc.includes(`id: "${i.badge}"`)) failW(i.id, `badge "${i.badge}" does not exist`);
+    if (i.badge && !saveSrc.includes(`id: "${i.badge}"`) && !JOB_BADGES.some((b) => b.id === i.badge)) failW(i.id, `badge "${i.badge}" does not exist`);
     if (/[^ -~]/.test(i.name)) failW(i.id, "EP mode: item names English only");
   }
   for (const [kind, list] of Object.entries(STYLE_LISTS)) {
@@ -1683,6 +1689,17 @@ function STALL_OF(l) {
   const r = checkBuildLab();
   for (const m of r.problems) {
     console.log(`  ✗ Build Lab: ${m}`);
+    problems++;
+  }
+  if (!r.problems.length) console.log(`  ✓ ${r.info}`);
+}
+
+// Dream Jobs City (cases, engines, safety; see jobs-checks.ts)
+{
+  console.log("\nDream Jobs City");
+  const r = checkJobs();
+  for (const m of r.problems) {
+    console.log(`  ✗ Dream Jobs: ${m}`);
     problems++;
   }
   if (!r.problems.length) console.log(`  ✓ ${r.info}`);

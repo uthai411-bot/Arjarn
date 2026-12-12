@@ -23,6 +23,8 @@ import { ChatBox, InviteBanner, TeamPanel } from "./TogetherPanels";
 import LiveTalk from "./LiveTalk";
 import { BUILD_STATION } from "./build/plaza3d";
 import { useBuildLabPlaza } from "./build/useBuildLabPlaza";
+import { JOBS_STATION } from "./jobs/plaza3d";
+import { useJobsPlaza } from "./jobs/useJobsPlaza";
 import { onChat, onSay, resumeRoom, sendLevel, sendLook, sendPose, useTogether } from "@/lib/together/client";
 import { cleanLook } from "@/lib/botopia/looks";
 import { roomLooks } from "@/lib/together/protocol";
@@ -56,6 +58,7 @@ const STATION_TEXT: Record<string, string> = {
   trophies: "View trophies",
   daily: "Daily quest",
   [BUILD_STATION]: "🔧 Open the Build Lab",
+  [JOBS_STATION]: "🏙️ Enter Dream Jobs City",
 };
 
 /** the coach greets once per visit, not every time the Plaza opens */
@@ -179,6 +182,8 @@ export default function HubScreen() {
 
   // Build Lab: the booth and item crates in the Plaza
   const attachBuildLab = useBuildLabPlaza(save, update, (r) => setRewards((x) => [...x, ...r]));
+  // Dream Jobs City: the city gate in the Plaza
+  const attachJobs = useJobsPlaza();
 
   const skyRef = useRef<(ev: string, sec?: number) => void>(() => {});
   useEffect(() => {
@@ -204,6 +209,7 @@ export default function HubScreen() {
     const low = (navigator.hardwareConcurrency ?? 8) <= 4;
     const e = new BotopiaEngine(hostRef.current, { onNear: setNear, onSky: (ev, sec) => skyRef.current(ev, sec) }, low);
     attachBuildLab(e);
+    attachJobs(e);
     if (save)
       e.loadHub(
         save.look,
@@ -277,6 +283,9 @@ export default function HubScreen() {
     } else if (id === BUILD_STATION) {
       sfx("portal");
       router.push("/botopia/build");
+    } else if (id === JOBS_STATION) {
+      sfx("portal");
+      router.push("/botopia/jobs");
     } else if (id.startsWith("grade-")) {
       sfx("portal");
       router.push(`/botopia/map?grade=${id.slice(6)}`);
@@ -369,6 +378,9 @@ export default function HubScreen() {
             </Link>
             <Link href="/botopia/build" className="rounded-2xl bg-gradient-to-r from-[#ff8a1f] to-[#e5383b] flex min-h-11 items-center px-4 text-sm font-extrabold text-white shadow-lg">
               🔧 Build Lab
+            </Link>
+            <Link href="/botopia/jobs" className="rounded-2xl bg-gradient-to-r from-[#2f6fe0] to-[#7c4dff] flex min-h-11 items-center px-4 text-sm font-extrabold text-white shadow-lg">
+              🏙️ Dream Jobs
             </Link>
             <Link href="/botopia/practice" className="rounded-2xl bg-[#7c4dff] flex min-h-11 items-center px-4 text-sm font-extrabold text-white shadow-lg">
               🎯 Practice
@@ -650,6 +662,7 @@ export default function HubScreen() {
                     [
                       ["🛠", "Build", "#ffe7dc", () => router.push("/botopia/create")],
                       ["🔧", "Build Lab", "#ffe3d0", () => router.push("/botopia/build")],
+                      ["🏙️", "Dream Jobs", "#e3eaff", () => router.push("/botopia/jobs")],
                       ["🎯", "Practice", "#ece6ff", () => router.push("/botopia/practice")],
                       ["🤝", room ? `Team · ${room.players.length}` : "Team", "#e3eeff", () => setPanel("team")],
                       ["🏝️", "Family", "#dcf5f3", () => setPanel("family")],
@@ -727,6 +740,7 @@ export default function HubScreen() {
                 <li>AI labs: teach Nano with data, examples, rewards or keywords, then test it</li>
                 <li>Tap glowing ore to mine it, and tap glowing spots to build</li>
                 <li>Arenas: beat an island boss to open its Arena. Equip Power Chips (ready-made command blocks) and beat the rival robot</li>
+                <li>🏙️ Dream Jobs City: walk through the blue city gate. Be a doctor in the Creature Clinic or a chemist in the Potion Lab, and light up your career stars</li>
                 <li>🔧 Build Lab: find 📦 crates around the Plaza and the park, build a car, a house, a plane or a spaceship, then test it</li>
                 <li>🛠 Build: make your own level and set its rules. Test it with a program, then your family can play it on 🏝️ Family Island</li>
                 <li>🎮 Games: put 2 to 5 of your levels together with a story. Your family plays them in order to win your trophy</li>

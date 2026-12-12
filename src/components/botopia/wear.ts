@@ -305,6 +305,19 @@ const TOPS: Record<Top, (k: Kit) => void> = {
     part(k.body, 0.12, 0.1, 0.02, paint("#dfe5ec"), 0.17, 1.1, FRONT);
     part(k.body, 0.03, 0.1, 0.02, paint("#3d6fe0"), 0.2, 1.16, FRONT + 0.015);
   },
+  // Dream Jobs City: a long white doctor's coat with a stethoscope round the neck
+  doctorcoat: (k) => {
+    const coat = paint("#fbfcfd");
+    torso(k, coat);
+    sleeves(k, coat, true);
+    part(k.body, 0.16, 0.42, 0.02, k.shirt, 0, 1.12, FRONT);
+    part(k.body, 0.62, 0.34, 0.34, coat, 0, 0.56, 0);
+    const tube = paint("#3a3f4a");
+    for (const s of [-1, 1]) part(k.body, 0.03, 0.3, 0.02, tube, s * 0.1, 1.17, FRONT + 0.012);
+    part(k.body, 0.09, 0.09, 0.03, paint("#c9d2dc"), 0.1, 1.0, FRONT + 0.02);
+    part(k.body, 0.12, 0.1, 0.02, paint("#e3e9ef"), -0.17, 1.1, FRONT);
+    part(k.body, 0.06, 0.06, 0.02, paint("#e5383b"), -0.17, 1.12, FRONT + 0.012);
+  },
   armor: (k) => {
     const metal = paint(C.metal);
     const steel = paint(C.steel);
@@ -515,7 +528,7 @@ const TOPS: Record<Top, (k: Kit) => void> = {
 };
 
 /** Tops drawn in their own fixed colours: the cloth pattern would hide what they are. */
-const NO_FABRIC: ReadonlySet<string> = new Set<Top>(["labcoat", "armor", "spacesuit", "gi", "school", "cardigan", "pinafore"]);
+const NO_FABRIC: ReadonlySet<string> = new Set<Top>(["labcoat", "doctorcoat", "armor", "spacesuit", "gi", "school", "cardigan", "pinafore"]);
 
 /** The cloth of the top: pattern, shine or a colour fade, on the front and back of the body. */
 const FABRIC: Record<Fabric, (k: Kit) => void> = {
@@ -1573,6 +1586,14 @@ const GLASSES: Record<Glasses, (k: Kit) => void> = {
     part(k.head, 0.13, 0.07, 0.02, paint("#e5383b", undefined, 0.85), -0.1, 0.26, GZ + 0.005);
     part(k.head, 0.13, 0.07, 0.02, paint("#29c5e8", undefined, 0.85), 0.1, 0.26, GZ + 0.005);
     temples(k, paint(C.white));
+  },
+  // Dream Jobs City: clear lab safety goggles with a purple strap
+  safety: (k) => {
+    const rim = paint("#7c4dff");
+    part(k.head, 0.46, 0.15, 0.03, rim, 0, 0.27, GZ + 0.01);
+    part(k.head, 0.4, 0.1, 0.02, paint("#e6f6ff", "#9fdcff", 0.6), 0, 0.27, GZ + 0.03);
+    for (const s of [-1, 1]) part(k.head, 0.02, 0.06, 0.48, rim, s * 0.245, 0.3, 0);
+    part(k.head, 0.48, 0.06, 0.02, rim, 0, 0.3, -0.235);
   },
   goggles: (k) => {
     const o = paint("#ff8a1f");

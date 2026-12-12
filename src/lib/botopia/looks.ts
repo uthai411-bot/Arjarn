@@ -31,7 +31,7 @@ export const BANDS = ["none", "band", "bowband", "flowercrown", "tiara", "catear
 /** Mouths and expressions (the eyes are eyeStyle). Old saves may still say freckles/glasses/stars/shades: see cleanLook. */
 export const FACES = ["smile", "grin", "open", "tongue", "cat", "laugh", "smirk", "calm", "sleepy", "toothy"] as const;
 export const EYE_STYLES = ["dots", "round", "sparkle", "lashes", "happy", "sleepy", "wink", "stars", "hearts", "anime", "robot"] as const;
-export const GLASSES = ["none", "round", "shades", "square", "pointy", "starshades", "heartshades", "goggles", "sporty", "threed"] as const;
+export const GLASSES = ["none", "round", "shades", "square", "pointy", "starshades", "heartshades", "goggles", "sporty", "threed", "safety"] as const;
 export const STICKERS = ["none", "freckles", "blush", "glitter", "stars", "hearts", "flower", "rainbow", "bolt", "whiskers", "tiger", "butterfly", "moon", "plaster"] as const;
 export const EARS = ["none", "studs", "hoops", "stars", "hearts", "cherries", "moons", "pearls", "flowers", "bolts"] as const;
 export const NECKS = ["none", "beads", "heart", "star", "pearls", "bowtie", "tie", "medal", "garland", "shells", "bandana", "whistle", "bell", "sash"] as const;
@@ -42,6 +42,7 @@ export const TOPS = [
   "polo", "sweater", "cardigan", "puffer", "raincoat", "vest", "gi", "apron", "scrubs",
   "dress", "partydress", "tutu", "gown", "pinafore",
   "suit", "school", "spacesuit", "hero", "thai",
+  "doctorcoat",
 ] as const;
 /** The cloth of the top: patterns, shine and a two-colour fade. */
 export const FABRICS = ["plain", "stripes", "dots", "stars", "hearts", "checks", "shiny", "glitter", "ombre"] as const;
@@ -458,6 +459,8 @@ export const SHOP: ShopItem[] = [
     ["sporty", "Sport shades", 80, "🏅"],
     ["threed", "3D glasses", 50, "🎬"],
     ["goggles", "Explorer goggles", 0, "🥽", "explorer"],
+    // Dream Jobs City (jobs/badges.ts)
+    ["safety", "Chemist safety goggles", 0, "🥽", "job-chemist-pro"],
   ]),
 
   // ---- jewellery
@@ -538,6 +541,8 @@ export const SHOP: ShopItem[] = [
     ["hero", "Hero suit", 160, "🦸"],
     ["spacesuit", "Space suit", 200, "👩‍🚀"],
     ["labcoat", "Lab coat", 0, "🥼", "botopia-legend"],
+    // Dream Jobs City (jobs/badges.ts)
+    ["doctorcoat", "Doctor coat", 0, "🩺", "job-doctor-pro"],
     ["armor", "Robot armor", 0, "🤖", "arena-champ"],
   ]),
   ...styles("fabric", "fabric", [

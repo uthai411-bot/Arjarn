@@ -14,6 +14,7 @@ import ChildDashboardCard from "@/components/parent/ChildDashboardCard";
 import ScreenTimeSettingsCard from "@/components/parent/ScreenTimeSettingsCard";
 import PrepResultsCard from "@/components/parent/PrepResultsCard";
 import BotopiaParentCard from "@/components/parent/BotopiaParentCard";
+import JobsParentCard from "@/components/parent/JobsParentCard";
 import SchoolParentCard from "@/components/parent/SchoolParentCard";
 import { type ChatLogEntry, clearChatLog, readChatLog, setTogetherAllowed, togetherAllowed } from "@/lib/together/client";
 import { setVoiceOn, voiceOn } from "@/lib/botopia/voice";
@@ -319,6 +320,7 @@ export default function ParentPage() {
                 <SchoolParentCard profileId={profile.id} name={profile.name} age={profile.age} language={language} />
                 <PrepResultsCard profileId={profile.id} name={profile.name} language={language} />
                 <BotopiaParentCard profileId={profile.id} name={profile.name} language={language} />
+                <JobsParentCard profileId={profile.id} language={language} />
               </div>
             ))}
           </section>

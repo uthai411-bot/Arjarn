@@ -20,6 +20,8 @@ import { parkOf } from "@/lib/botopia/parks";
 import { coach } from "@/lib/botopia/voice";
 import { ChatBox, InviteBanner, TeamPanel } from "./TogetherPanels";
 import LiveTalk from "./LiveTalk";
+import { BUILD_STATION } from "./build/plaza3d";
+import { useBuildLabPlaza } from "./build/useBuildLabPlaza";
 import { onChat, onSay, resumeRoom, sendLevel, sendLook, sendPose, useTogether } from "@/lib/together/client";
 import { cleanLook } from "@/lib/botopia/looks";
 import { roomLooks } from "@/lib/together/protocol";
@@ -52,6 +54,7 @@ const STATION_TEXT: Record<string, string> = {
   workshop: "Open the Avatar Studio",
   trophies: "View trophies",
   daily: "Daily quest",
+  [BUILD_STATION]: "🔧 Open the Build Lab",
 };
 
 /** the coach greets once per visit, not every time the Plaza opens */
@@ -171,6 +174,9 @@ export default function HubScreen() {
     router.push(`/botopia/team/${id}`);
   };
 
+  // Build Lab: the booth and item crates in the Plaza
+  const attachBuildLab = useBuildLabPlaza(save, update, (r) => setRewards((x) => [...x, ...r]));
+
   const skyRef = useRef<(ev: string, sec?: number) => void>(() => {});
   useEffect(() => {
     skyRef.current = (ev, sec) => {
@@ -194,6 +200,7 @@ export default function HubScreen() {
     if (!loaded || !hostRef.current) return;
     const low = (navigator.hardwareConcurrency ?? 8) <= 4;
     const e = new BotopiaEngine(hostRef.current, { onNear: setNear, onSky: (ev, sec) => skyRef.current(ev, sec) }, low);
+    attachBuildLab(e);
     if (save)
       e.loadHub(
         save.look,
@@ -264,6 +271,9 @@ export default function HubScreen() {
     if (id.startsWith("portal-")) {
       const i = Number(id.slice(7));
       setPanel(save && islandOpen(save, i) ? { island: i } : { locked: i });
+    } else if (id === BUILD_STATION) {
+      sfx("portal");
+      router.push("/botopia/build");
     } else if (id.startsWith("grade-")) {
       sfx("portal");
       router.push(`/botopia/map?grade=${id.slice(6)}`);
@@ -353,6 +363,9 @@ export default function HubScreen() {
           <div data-compact={compact} className="absolute right-3 top-64 z-20 flex flex-col data-[compact=true]:hidden sm:top-[42%] sm:-translate-y-1/2 items-end gap-1.5">
             <Link href="/botopia/create" className="rounded-2xl bg-[#ff7a45] flex min-h-11 items-center px-4 text-sm font-extrabold text-white shadow-lg">
               🛠 Build
+            </Link>
+            <Link href="/botopia/build" className="rounded-2xl bg-gradient-to-r from-[#ff8a1f] to-[#e5383b] flex min-h-11 items-center px-4 text-sm font-extrabold text-white shadow-lg">
+              🔧 Build Lab
             </Link>
             <Link href="/botopia/practice" className="rounded-2xl bg-[#7c4dff] flex min-h-11 items-center px-4 text-sm font-extrabold text-white shadow-lg">
               🎯 Practice
@@ -625,6 +638,7 @@ export default function HubScreen() {
                   {(
                     [
                       ["🛠", "Build", "#ffe7dc", () => router.push("/botopia/create")],
+                      ["🔧", "Build Lab", "#ffe3d0", () => router.push("/botopia/build")],
                       ["🎯", "Practice", "#ece6ff", () => router.push("/botopia/practice")],
                       ["🤝", room ? `Team · ${room.players.length}` : "Team", "#e3eeff", () => setPanel("team")],
                       ["🏝️", "Family", "#dcf5f3", () => setPanel("family")],
@@ -701,6 +715,7 @@ export default function HubScreen() {
                 <li>AI labs: teach Nano with data, examples, rewards or keywords, then test it</li>
                 <li>Tap glowing ore to mine it, and tap glowing spots to build</li>
                 <li>Arenas: beat an island boss to open its Arena. Equip Power Chips (ready-made command blocks) and beat the rival robot</li>
+                <li>🔧 Build Lab: find 📦 crates around the Plaza and the park, build a car, a house, a plane or a spaceship, then test it</li>
                 <li>🛠 Build: make your own level and set its rules. Test it with a program, then your family can play it on 🏝️ Family Island</li>
                 <li>🎮 Games: put 2 to 5 of your levels together with a story. Your family plays them in order to win your trophy</li>
                 <li>📈 Skills: see what you are getting good at, and earn special gear by skill</li>

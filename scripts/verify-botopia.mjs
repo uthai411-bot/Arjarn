@@ -48,6 +48,10 @@
 //   - maps are valid; the solution only uses the chips / blocks / sensors on offer, fits the battery,
 //     wins every round AND the Mystery Round, and uses less energy than the rival
 //   - the rival's program wins every round; rounds really differ
+// Build Lab (build-lab-checks.ts)
+//   - item and blueprint data (known items, 2-4 variants per slot, stats that matter, valid shapes),
+//     every recipe item in a crate, the starter box builds a car, every blueprint finishable from
+//     crates, the weakest build finishes every course; broken copies of the data are caught
 // Avatar Studio (wardrobe)
 //   - every shop item has a known style id or a #rrggbb colour, every style id is in the shop, the
 //     default look is valid and free, earned gear can't be bought, prices stay on the fair curve
@@ -118,6 +122,7 @@ import { gives, litRepr, missingPartition, parseLit, runLab } from "../src/lib/b
 import { EXTRA_FIXTURES } from "./fixtures/extras-levels.ts";
 import { checkProject, isTestFile, joinFiles, projectFiles, splitFiles, starterText, testNames } from "../src/lib/botopia/project.ts";
 import { PROJECT_SAMPLES } from "./fixtures/project-levels.ts";
+import { checkBuildLab } from "./build-lab-checks.ts";
 
 const only = Number(process.argv[2]) || 0;
 let problems = 0;
@@ -1533,6 +1538,17 @@ if (!only) {
 }
 function STALL_OF(l) {
   return splitFiles(l.solution)["stall.py"];
+}
+
+// Build Lab (blueprints, items, crates, courses; see build-lab-checks.ts)
+{
+  console.log("\nBuild Lab");
+  const r = checkBuildLab();
+  for (const m of r.problems) {
+    console.log(`  ✗ Build Lab: ${m}`);
+    problems++;
+  }
+  if (!r.problems.length) console.log(`  ✓ ${r.info}`);
 }
 
 console.log(

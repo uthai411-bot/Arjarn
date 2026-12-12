@@ -20,6 +20,8 @@ import { EXPERT, type PracticeOutcome, type PracticeRecord, type Topic, type Top
 import { getMode, storageKey } from "@/lib/mode";
 import { getActiveProfileId, loadProfiles } from "@/lib/storage";
 import { DEFAULT_LOOK, SHOP, SKIN_TONES, cleanLook, itemFor, type Look, type ShopItem, type ShopKind } from "./looks";
+import { BUILD_BADGES } from "./build/badges";
+import type { BuildState } from "./build/state";
 
 export { DEFAULT_LOOK, SHOP, SKIN_TONES, type Look, type ShopItem, type ShopKind };
 
@@ -103,6 +105,8 @@ export interface BotopiaSave {
   park?: ParkId;
   /** parent's grade limit: no new island opens beyond this grade (missing = no limit) */
   maxGrade?: string;
+  /** Build Lab: item bag, parts, builds and results (build/state.ts; missing in older saves) */
+  build?: BuildState;
 }
 
 function today(): string {
@@ -397,6 +401,7 @@ export const BADGES: Array<{ id: string; name: string; how: string; color: strin
   { id: "block-maker", name: "Block Maker", how: "Save your own block to My Blocks", color: "#d6457a" },
   { id: "practice-pro-little", name: "Practice Pro: Little Bots", how: "Reach Expert in a Little Bots Practice Arcade topic", color: "#e0457b" },
   ...([1, 2, 3, 4] as const).map((w) => ({ id: `practice-pro-${w}`, name: `Practice Pro: ${PRACTICE_GROUP[w - 1]}`, how: `Reach Expert in a ${PRACTICE_GROUP[w - 1]} Practice Arcade topic`, color: ["#ff8a1f", "#12a689", "#e0662b", "#d6336c"][w - 1] })),
+  ...BUILD_BADGES,
 ];
 
 // ---------- daily quests (one per day, bonus only)
@@ -493,14 +498,14 @@ export interface Reward {
   amount?: number;
 }
 
-function giveBadge(s: BotopiaSave, id: string, out: Reward[]) {
+export function giveBadge(s: BotopiaSave, id: string, out: Reward[]) {
   if (s.badges.includes(id)) return;
   s.badges.push(id);
   const b = BADGES.find((x) => x.id === id);
   if (b) out.push({ kind: "badge", text: b.name });
 }
 
-function addXp(s: BotopiaSave, xp: number, out: Reward[]) {
+export function addXp(s: BotopiaSave, xp: number, out: Reward[]) {
   if (xp <= 0) return;
   const before = rankOf(s.xp).level;
   s.xp += xp;
@@ -509,7 +514,7 @@ function addXp(s: BotopiaSave, xp: number, out: Reward[]) {
   if (after.level > before) out.push({ kind: "rank", text: after.title });
 }
 
-function addBits(s: BotopiaSave, bits: number, out: Reward[]) {
+export function addBits(s: BotopiaSave, bits: number, out: Reward[]) {
   if (bits <= 0) return;
   s.bits += bits;
   out.push({ kind: "bits", text: `+${bits} Bits`, amount: bits });

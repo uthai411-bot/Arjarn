@@ -985,6 +985,7 @@ export class BotopiaEngine {
     sc.updateProjectionMatrix();
     this.sun.position.set(20 + 14, 30, 19 + 10);
     this.sun.target.position.set(20, 0, 19);
+    this.onHubBuilt?.();
   }
 
   /** A level island. `taken` = lost gear already collected. */
@@ -1753,6 +1754,27 @@ export class BotopiaEngine {
     this.camera.aspect = w / h;
     this.camera.fov = w < h ? 72 : 60;
     this.camera.updateProjectionMatrix();
+  }
+
+  // ------------------------------------------------------------ add-ons (Build Lab booth and crates)
+
+  /** Runs at the end of every loadHub (a park change rebuilds the Plaza too): add-ons put their things back. */
+  onHubBuilt: (() => void) | null = null;
+
+  /** A small toolkit for Plaza features built outside the engine (see build/plaza3d.ts). */
+  addonKit() {
+    return {
+      add: (o: THREE.Object3D) => this.dyn.add(o),
+      remove: (o: THREE.Object3D) => this.dyn.remove(o),
+      block: (x: number, y: number, z: number, t: string) => this.vox.set(x, y, z, t as BT),
+      blockAt: (x: number, y: number, z: number): string | undefined => this.vox.get(x, y, z),
+      rebuild: () => this.vox.rebuild(),
+      station: (id: string, x: number, y: number, z: number, r: number) => this.stations.push({ id, p: new THREE.Vector3(x, y, z), r }),
+      label: (text: string, bg: string) => makeLabel(text, bg),
+      anim: (f: (t: number, dt: number) => void) => this.anims.push(f),
+      player: (): THREE.Vector3 => this.pos,
+      burst: (p: THREE.Vector3, cols: string[]) => this.burst(p, cols, 24, 4),
+    };
   }
 
   // ------------------------------------------------------------ play together (Plaza)

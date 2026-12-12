@@ -27,6 +27,7 @@ import { useRecheck } from "./Recheck";
 import { ChildForm, ResetChildPassword } from "./ChildForm";
 import RecoveryCodeCard from "./RecoveryCodeCard";
 import RecoverySheet from "./RecoverySheet";
+import MembershipCard, { dateText } from "./MembershipCard";
 
 export default function ParentArea() {
   const [lang, setLang] = useLang();
@@ -119,7 +120,10 @@ function Toggle({ on, label, desc, onChange }: { on: boolean; label: string; des
 function Family({ lang, setLang, me, setMe }: { lang: Language; setLang: (l: Language) => void; me: Me; setMe: (m: Me) => void }) {
   const recheck = useRecheck(me.user.username, lang);
   const [profiles, setProfiles] = useState<Profile[]>([]);
-  const [tab, setTab] = useState<"children" | "family" | "account">("children");
+  // back from a checkout page (membership on): open the Account tab where the membership card is
+  const [tab, setTab] = useState<"children" | "family" | "account">(() =>
+    me.membership?.enabled && typeof window !== "undefined" && new URLSearchParams(window.location.search).has("fake_checkout") ? "account" : "children",
+  );
   const [edit, setEdit] = useState<MeChild | "new" | null>(null);
   const [reset, setReset] = useState<MeChild | null>(null);
   const [open, setOpen] = useState<string | null>(null);
@@ -209,6 +213,11 @@ function Family({ lang, setLang, me, setMe }: { lang: Language; setLang: (l: Lan
           ))}
         </div>
         <ErrorNote text={err} />
+        {me.membership?.enabled && me.membership.trialEndsSoon && tab !== "account" && (
+          <p className="rounded-2xl bg-[#fff8e1] px-4 py-3 text-sm text-[#5c4300]">
+            {tx(lang, `ช่วงทดลองใช้ฟรีจะจบวันที่ ${dateText(me.membership.trialEnd, lang)} ดูหรือยกเลิกได้ที่แท็บบัญชี`, `Your free trial ends on ${dateText(me.membership.trialEnd, lang)}. You can look at it or cancel in the Account tab.`)}
+          </p>
+        )}
 
         {tab === "children" && (
           <>
@@ -265,7 +274,7 @@ function Family({ lang, setLang, me, setMe }: { lang: Language; setLang: (l: Lan
                 </div>
               );
             })}
-            {me.children.length < 8 && (
+            {me.children.length < Math.min(8, me.membership?.enabled && me.membership.maxChildren ? me.membership.maxChildren : 8) && (
               <Big type="button" onClick={() => setEdit("new")}>
                 ➕ {tx(lang, "เพิ่มโปรไฟล์ลูก", "Add a child")}
               </Big>
@@ -308,6 +317,11 @@ function Family({ lang, setLang, me, setMe }: { lang: Language; setLang: (l: Lan
 
         {tab === "account" && (
           <>
+            {me.membership?.enabled && (
+              <Section title={tx(lang, "⭐ สมาชิก", "⭐ Membership")}>
+                <MembershipCard lang={lang} askKey={recheck.ask} onChanged={reload} />
+              </Section>
+            )}
             <Section title={tx(lang, "กู้คืนบัญชี", "Account recovery")}>
               <p className="mb-3 text-sm text-muted">
                 {tx(

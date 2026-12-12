@@ -14,6 +14,9 @@ import { BANDS, GRADES } from "@/lib/botopia/curriculum";
 import { ISLANDS, gradeName, islandReady } from "@/lib/botopia/world";
 import type { IslandStateKind } from "@/lib/botopia/progress";
 import { type BotopiaSave, continueLevel, islandStars, levelOpen, lockedHint, pathOf, planOf } from "@/lib/botopia/save";
+import { useAccess } from "@/lib/account/access";
+import { can } from "@/lib/account/membership";
+import MembersLock from "@/components/account/MembersLock";
 
 const STATE_TEXT: Record<IslandStateKind, string> = {
   done: "Done ✓",
@@ -26,6 +29,7 @@ const STATE_TEXT: Record<IslandStateKind, string> = {
 export default function GradeMap({ grade, island }: { grade?: string; island?: number }) {
   const router = useRouter();
   const { save } = useBotopiaSave();
+  const access = useAccess();
   useSoundScene("hub", "hub", false, save);
   const [sheet, setSheet] = useState<number | null>(island && ISLANDS[island - 1] ? island : null);
   const loaded = save !== null;
@@ -106,7 +110,7 @@ export default function GradeMap({ grade, island }: { grade?: string; island?: n
                     <ol className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                       {g.islands.map((id, k) => (
                         <li key={id}>
-                          <IslandCard save={save} id={id} step={k + 1} kind={path.islands[id].kind} here={path.current === id} onOpen={() => setSheet(id)} />
+                          <IslandCard save={save} id={id} step={k + 1} kind={path.islands[id].kind} here={path.current === id} members={!can(access, { kind: "island", id })} onOpen={() => setSheet(id)} />
                         </li>
                       ))}
                     </ol>
@@ -117,12 +121,12 @@ export default function GradeMap({ grade, island }: { grade?: string; island?: n
           ))}
         </div>
       </main>
-      {sheet !== null && <IslandSheet save={save} id={sheet} onClose={() => setSheet(null)} />}
+      {sheet !== null && <IslandSheet save={save} id={sheet} members={!can(access, { kind: "island", id: sheet })} onClose={() => setSheet(null)} />}
     </div>
   );
 }
 
-function IslandCard({ save, id, step, kind, here, onOpen }: { save: BotopiaSave; id: number; step: number; kind: IslandStateKind; here: boolean; onOpen: () => void }) {
+function IslandCard({ save, id, step, kind, here, members, onOpen }: { save: BotopiaSave; id: number; step: number; kind: IslandStateKind; here: boolean; members: boolean; onOpen: () => void }) {
   const isl = ISLANDS[id - 1];
   const playable = kind === "open" || kind === "side" || kind === "done";
   return (
@@ -149,6 +153,7 @@ function IslandCard({ save, id, step, kind, here, onOpen }: { save: BotopiaSave;
           <span className={`rounded-md px-1.5 py-0.5 ${kind === "side" ? "bg-[#fff1c9] text-[#8a6100]" : kind === "done" ? "bg-[#e7f7ea] text-[#2c8c45]" : kind === "open" ? "bg-[#e6f0ff] text-[#2f6fe0]" : "bg-[#eef2f6] text-[#6b7a88]"}`}>
             {STATE_TEXT[kind]}
           </span>
+          {members && kind !== "soon" && <span className="rounded-md bg-[#fff6d6] px-1.5 py-0.5 text-[#8a6100]">⭐ Members</span>}
         </span>
       </span>
       {here && (
@@ -161,7 +166,7 @@ function IslandCard({ save, id, step, kind, here, onOpen }: { save: BotopiaSave;
 }
 
 /** One island's 5 levels with Play buttons (or why it is not open yet). */
-function IslandSheet({ save, id, onClose }: { save: BotopiaSave; id: number; onClose: () => void }) {
+function IslandSheet({ save, id, members, onClose }: { save: BotopiaSave; id: number; members: boolean; onClose: () => void }) {
   const router = useRouter();
   const isl = ISLANDS[id - 1];
   const st = pathOf(save).islands[id];
@@ -183,7 +188,11 @@ function IslandSheet({ save, id, onClose }: { save: BotopiaSave; id: number; onC
         {isl.cs} · AI idea: {isl.ai}
       </p>
       {st.side && <p className="mt-2 rounded-2xl bg-[#fff8e1] p-2 text-sm font-bold text-[#8a6100]">This is a Side trail: an optional island for review. Play it if you like, or keep going on your main path.</p>}
-      {st.open ? (
+      {members && st.ready ? (
+        <div className="mt-4">
+          <MembersLock what={isl.name} compact />
+        </div>
+      ) : st.open ? (
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           {isl.levels.map((l) => {
             const rec = save.levels[l.n];

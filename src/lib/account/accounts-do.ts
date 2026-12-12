@@ -17,6 +17,8 @@ export interface AccountsEnv {
   ADMIN_RESET_TOKEN?: string;
   ALLOW_INDEPENDENT_ACCOUNTS?: string;
   INDEPENDENT_MIN_AGE?: string;
+  /** membership, plans and gating (docs/membership.md); unset = off, every family has everything */
+  MEMBERSHIP_ENABLED?: string;
 }
 
 export const flagOn = (v: string | undefined): boolean => /^(1|true|yes|on)$/i.test(v ?? "");
@@ -40,6 +42,10 @@ export class Accounts {
       adminToken: env.ADMIN_RESET_TOKEN,
       allowIndependent: flagOn(env.ALLOW_INDEPENDENT_ACCOUNTS),
       independentMinAge: minAge(env.INDEPENDENT_MIN_AGE),
+      membershipEnabled: flagOn(env.MEMBERSHIP_ENABLED),
+      // billing: no payment provider is connected yet. The fake provider is for `next dev` and the checks
+      // only and is never created here. A real adapter (docs/membership.md) is added here with its secrets.
+      billing: undefined,
     });
   }
 
@@ -47,7 +53,11 @@ export class Accounts {
     const url = new URL(req.url);
     // worker-only: who is signed in (worker.ts builds this request itself; it is not reachable from outside)
     if (url.hostname === "accounts.internal" && url.pathname === "/session") {
-      return Response.json({ session: await this.service.session(req.headers.get("cookie")) });
+      return Response.json(await this.service.sessionAccess(req.headers.get("cookie")));
+    }
+    // worker-only: count one AI tutor message against the plan's daily quota (always ok while membership is off)
+    if (url.hostname === "accounts.internal" && url.pathname === "/ai-turn") {
+      return Response.json(await this.service.aiTurn(req.headers.get("cookie")));
     }
     return this.service.handle(req, req.headers.get("x-client-ip") ?? "unknown");
   }

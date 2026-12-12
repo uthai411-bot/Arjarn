@@ -5,6 +5,8 @@
 import type { Language, Profile } from "@/types";
 import { clientKey } from "./crypto";
 import type { FamilySettings } from "./service";
+import type { Source, Status } from "./membership";
+import type { PlanId } from "./plans";
 
 export interface MeChild {
   id: string;
@@ -23,12 +25,30 @@ export interface Me {
   children: MeChild[];
   guardians: { id: string; username: string; name: string; me: boolean }[];
   settings: FamilySettings;
-  features: { independent: boolean; minAge: number };
+  features: { independent: boolean; minAge: number; membership?: boolean };
+  /** membership (docs/membership.md); missing (older cache) or enabled:false = everything allowed */
+  membership?: MeMembership;
+}
+
+/** Children get only { enabled, plan }; guardians also get the status and dates. Never prices. */
+export interface MeMembership {
+  enabled: boolean;
+  plan: PlanId;
+  status?: Status;
+  subscribedPlan?: PlanId;
+  periodEnd?: number | null;
+  trialEnd?: number | null;
+  cancelAtEnd?: boolean;
+  source?: Source | null;
+  maxChildren?: number | null;
+  trialEndsSoon?: boolean;
 }
 
 export type ApiResult<T> = ({ ok: true } & T) | { ok: false; status: number; error: string; wait?: number; problem?: string; offline?: boolean };
 
 const ACCOUNT_KEY = "ajarn.account";
+/** fired on this tab when the signed-in account (and so its membership) was refreshed */
+export const ACCOUNT_EVENT = "ajarn:account";
 const RECENT_KEY = "ajarn.account.recent";
 export const SYNC_PREFIX = "ajarn.account.sync.";
 
@@ -182,6 +202,7 @@ export function applyMe(me: Me) {
     if (gone.length) wipeChildren(gone);
   }
   ls.setItem(ACCOUNT_KEY, JSON.stringify(me));
+  window.dispatchEvent(new Event(ACCOUNT_EVENT));
 
   let old: Profile[] = [];
   try {
@@ -280,6 +301,19 @@ export function errorText(r: { error: string; wait?: number; problem?: string },
       return th ? "ต่ออินเทอร์เน็ตไม่ได้ ลองใหม่อีกครั้งนะ" : "Can't reach the internet. Try again.";
     case "ask_parent":
       return th ? "ขอให้ผู้ปกครองเปลี่ยนให้นะ" : "Ask a parent to change it for you.";
+    // membership (only ever seen when it is switched on)
+    case "plan_children_limit":
+      return th ? "แผนปัจจุบันเพิ่มโปรไฟล์เด็กได้เท่านี้ (เด็กที่มีอยู่แล้วยังอยู่ครบ)" : "Your current plan can't have more children (the children you have are kept).";
+    case "billing_unavailable":
+      return th ? "ยังสมัครสมาชิกออนไลน์ไม่ได้ในตอนนี้" : "Membership can't be bought online yet.";
+    case "already_on_plan":
+      return th ? "คุณใช้แผนนี้อยู่แล้ว" : "You're already on this plan.";
+    case "nothing_to_cancel":
+      return th ? "ไม่มีสมาชิกที่ต้องยกเลิก" : "There's no membership to cancel.";
+    case "cancel_in_store":
+      return th ? "สมาชิกนี้ซื้อผ่าน App Store / Google Play ยกเลิกได้ในการตั้งค่าการสมัครสมาชิกของอุปกรณ์" : "This membership was bought in the App Store or Google Play. Cancel it in your device's subscription settings.";
+    case "provider_error":
+      return th ? "ระบบชำระเงินไม่ตอบ ลองใหม่อีกครั้งนะ" : "The payment service didn't answer. Please try again.";
     default:
       return th ? "มีบางอย่างผิดพลาด ลองใหม่อีกครั้งนะ" : "Something went wrong. Please try again.";
   }

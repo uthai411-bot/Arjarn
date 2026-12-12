@@ -9,6 +9,9 @@ import { type BotopiaSave, teamOpen } from "@/lib/botopia/save";
 import { CODE_LEN, MAX_CHAT, MAX_PLAYERS, PHRASES, STICKERS, normCode } from "@/lib/together/protocol";
 import { clearError, createRoom, joinRoom, leaveRoom, sendChat, sendSay, togetherAllowed, useTogether } from "@/lib/together/client";
 import { VoiceTyping } from "./VoiceTyping";
+import { useAccess } from "@/lib/account/access";
+import { can } from "@/lib/account/membership";
+import MembersLock from "@/components/account/MembersLock";
 
 export function TeamPanel({ save, onPlay }: { save: BotopiaSave; onPlay: (id: number) => void }) {
   const live = useTogether();
@@ -16,6 +19,8 @@ export function TeamPanel({ save, onPlay }: { save: BotopiaSave; onPlay: (id: nu
   const [code, setCode] = useState("");
   const [joining, setJoining] = useState(false);
   const allowed = togetherAllowed();
+  // membership on and the plan has no play-together rooms: a gentle card instead (off: no change)
+  const rooms = can(useAccess(), { kind: "live_rooms" });
   const entering = live.status === "joining" && !room;
   const done = Object.values(save.team ?? {}).filter((r) => r.done).length;
 
@@ -29,7 +34,12 @@ export function TeamPanel({ save, onPlay }: { save: BotopiaSave; onPlay: (id: nu
       </div>
       <p className="text-sm font-bold text-[#6b7a88]">Two robots, two programs, one goal. Build both programs yourself, or play together with someone at home: one robot each!</p>
 
-      {allowed && (
+      {allowed && !rooms && (
+        <div className="mt-3">
+          <MembersLock what="Playing together in a room" compact />
+        </div>
+      )}
+      {allowed && rooms && (
         <div className="mt-3 rounded-2xl bg-[#e8f0ff] p-3">
           {room ? (
             <div>

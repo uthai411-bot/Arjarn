@@ -14,6 +14,9 @@ import { finishCase, jobsOf } from "@/lib/botopia/jobs/rewards";
 import type { Job, JobCase, Tier } from "@/lib/botopia/jobs/types";
 import { sfx } from "@/lib/botopia/sound";
 import CaseRunner from "./CaseRunner";
+import { useAccess } from "@/lib/account/access";
+import { can } from "@/lib/account/membership";
+import MembersLock from "@/components/account/MembersLock";
 import RoadMap, { JobCard } from "./RoadMap";
 import DiscoveryBook from "./DiscoveryBook";
 import { Say } from "./bits";
@@ -40,6 +43,7 @@ export default function JobsScreen() {
   useSoundScene("hub", "hub", false, save);
   usePlayClock(update);
   const hash = useHash();
+  const access = useAccess();
   const [rewards, setRewards] = useState<Reward[]>([]);
   const [fromFair, setFromFair] = useState(false);
   const st = useMemo(() => cleanJobs(save?.jobs), [save?.jobs]);
@@ -84,7 +88,13 @@ export default function JobsScreen() {
     }
     return (
       <Frame save={save} rewards={rewards} bg={job.bg} back={{ label: `← ${job.district}`, go: () => go(job.id) }} title={`${job.icon} ${job.district}`}>
+        {!can(access, { kind: "job_case", id: kase.id }) ? (
+          <div className="py-6">
+            <MembersLock what={kase.title} onBack={() => go(fromFair ? "fair" : job.id)} />
+          </div>
+        ) : (
         <CaseRunner key={`${kase.id}`} job={job} c={kase} tier={tier} onTier={(t) => setTier(t === auto ? null : t)} onFinish={done} onBack={() => go(fromFair ? "fair" : job.id)} next={next} />
+        )}
       </Frame>
     );
   }

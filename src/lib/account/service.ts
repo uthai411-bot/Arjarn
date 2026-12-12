@@ -28,6 +28,23 @@ import {
   MAX_ITEMS,
   MAX_SAVE_BODY,
 } from "./rules.ts";
+import { PLANS, isPlanId, type PlanId } from "./plans.ts";
+import {
+  NO_ENTITLEMENT,
+  aiDailyQuota,
+  applyEvent,
+  effectivePlan,
+  maxChildrenFor,
+  tick,
+  trialEndsSoon,
+  type Access,
+  type BillingEvent,
+  type Entitlement,
+  type Source,
+  type Status,
+} from "./membership.ts";
+import { createCheckout, handleWebhook, type BillingProvider } from "./billing/index.ts";
+import { FAKE_ACTIONS, type FakeAction, type FakeProvider } from "./billing/fake.ts";
 
 export type SqlVal = string | number | null;
 export type Row = Record<string, SqlVal>;
@@ -45,6 +62,10 @@ export interface Config {
   allowIndependent: boolean;
   /** INDEPENDENT_MIN_AGE: self-declared minimum age for an independent account (default 13) */
   independentMinAge: number;
+  /** MEMBERSHIP_ENABLED: plans, gating and billing (off = every family has everything, nothing is shown) */
+  membershipEnabled?: boolean;
+  /** the payment provider adapter; none = checkout says "not available yet" (manual grants still work) */
+  billing?: BillingProvider;
   serverIterations?: number;
   now?: () => number;
 }
@@ -111,7 +132,31 @@ const SCHEMA = [
      saved INTEGER NOT NULL, why TEXT NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS save_backups_child ON save_backups(child_id, id)`,
   `CREATE TABLE IF NOT EXISTS limits (key TEXT PRIMARY KEY, count INTEGER NOT NULL, window_start INTEGER NOT NULL, lock_until INTEGER NOT NULL)`,
+  // membership (docs/membership.md): one entitlement per family, its history, provider events seen once,
+  // open checkouts, and AI tutor messages per person per day
+  `CREATE TABLE IF NOT EXISTS entitlements (family_id TEXT PRIMARY KEY, plan TEXT NOT NULL, status TEXT NOT NULL, period_end INTEGER, trial_end INTEGER,
+     cancel_at_end INTEGER NOT NULL DEFAULT 0, source TEXT, customer_id TEXT, subscription_id TEXT, updated INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS entitlement_history (id INTEGER PRIMARY KEY AUTOINCREMENT, family_id TEXT NOT NULL, at INTEGER NOT NULL, plan TEXT NOT NULL,
+     status TEXT NOT NULL, source TEXT, why TEXT NOT NULL, ref TEXT)`,
+  `CREATE INDEX IF NOT EXISTS entitlement_history_family ON entitlement_history(family_id, id)`,
+  `CREATE TABLE IF NOT EXISTS billing_events (id TEXT PRIMARY KEY, at INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS checkouts (id TEXT PRIMARY KEY, family_id TEXT NOT NULL, plan TEXT NOT NULL, created INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS ai_turns (user_id TEXT NOT NULL, day TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (user_id, day))`,
 ];
+
+interface EntRow {
+  family_id: string;
+  plan: string;
+  status: string;
+  period_end: number | null;
+  trial_end: number | null;
+  cancel_at_end: number;
+  source: string | null;
+  customer_id: string | null;
+  subscription_id: string | null;
+  updated: number;
+}
+const HISTORY_KEPT = 100;
 
 /** Rate limits: [window, max, lock] in ms. Username lockouts grow: 30 s, 1, 2, 4 ... up to 60 min. */
 const LIMITS = {
@@ -192,9 +237,13 @@ export class AccountService {
     const parts = path.split("/");
     const m = req.method;
 
-    if (m !== "GET" && m !== "HEAD" && path !== "admin/reset-parent") this.sameOrigin(req);
+    // the admin scripts and payment-provider webhooks come from outside our pages (each checks its own token/signature)
+    const outside = path === "admin/reset-parent" || path === "admin/grant-plan" || (parts[0] === "billing" && parts[1] === "webhook");
+    if (m !== "GET" && m !== "HEAD" && !outside) this.sameOrigin(req);
 
     if (path === "features" && m === "GET") return Response.json(this.features());
+    if (path === "admin/grant-plan" && m === "POST") return this.adminGrant(req, ip);
+    if (parts[0] === "billing" && parts[1] === "webhook" && parts.length === 3 && m === "POST") return this.billingWebhook(parts[2], req);
     if (path === "signup" && m === "POST") return this.signup(await this.body(req), ip, req, cookies);
     if (path === "signup-independent" && m === "POST") return this.signupIndependent(await this.body(req), ip, req, cookies);
     if (path === "login" && m === "POST") return this.login(await this.body(req), ip, req, cookies);
@@ -242,11 +291,20 @@ export class AccountService {
       if (parts.length === 2 && m === "GET") return Response.json(this.listBackups(parts[1]));
       if (parts[2] === "restore" && m === "POST") return Response.json(this.restoreBackup(parts[1], await this.body(req)));
     }
+    // ---- membership and billing: guardians only (children never see prices), and only when switched on
+    if (parts[0] === "billing") {
+      if (!this.cfg.membershipEnabled) return fail(404, "not_found");
+      if (path === "billing" && m === "GET") return Response.json(this.billingSummary(s));
+      if (path === "billing/checkout" && m === "POST") return this.billingCheckout(s, await this.body(req), req);
+      if (path === "billing/cancel" && m === "POST") return this.billingCancel(s, await this.body(req));
+      if (path === "billing/portal" && m === "GET") return this.billingPortal(s);
+      if (parts[1] === "fake" && parts.length === 3 && m === "POST") return this.billingFake(s, parts[2], await this.body(req), req);
+    }
     return fail(404, "not_found");
   }
 
   private features() {
-    return { independent: this.cfg.allowIndependent, minAge: this.cfg.independentMinAge };
+    return { independent: this.cfg.allowIndependent, minAge: this.cfg.independentMinAge, membership: !!this.cfg.membershipEnabled };
   }
 
   /** State-changing requests must come from our own pages (with SameSite=Lax cookies, this stops CSRF). */
@@ -477,6 +535,7 @@ export class AccountService {
       guardians: isParent ? all.filter((u) => u.kind === "parent").map((g) => ({ id: g.id, username: g.username, name: g.name, me: g.id === me.id })) : [],
       settings: this.settings(s.familyId),
       features: this.features(),
+      membership: this.membershipFor(s),
     };
   }
 
@@ -609,7 +668,8 @@ export class AccountService {
   }
 
   /** Owner only (scripts/admin-reset-parent.mjs): a new recovery code for a parent (or an independent account). */
-  private async adminReset(req: Request, ip: string) {
+  /** The owner's ADMIN_RESET_TOKEN (Bearer), with the admin lockout. Unset token = the admin endpoints don't exist. */
+  private async adminAuth(req: Request, ip: string) {
     const token = this.cfg.adminToken;
     if (!token || token.length < 16) return fail(404, "not_found");
     this.checkLocks(`admin:${ip}`);
@@ -618,6 +678,10 @@ export class AccountService {
       this.hit(`admin:${ip}`, "admin");
       return fail(403, "forbidden");
     }
+  }
+
+  private async adminReset(req: Request, ip: string) {
+    await this.adminAuth(req, ip);
     const b = await this.body(req);
     const u = checkUsername(b.username);
     if (!u.ok) return fail(400, "bad_username");
@@ -653,6 +717,8 @@ export class AccountService {
   private async addChild(s: SessionInfo, b: Record<string, unknown>) {
     const count = this.sql.all<{ n: number }>(`SELECT COUNT(*) AS n FROM users WHERE family_id = ? AND kind = 'child'`, s.familyId)[0].n;
     if (count >= MAX_CHILDREN) fail(400, "too_many_children");
+    const planMax = maxChildrenFor(this.access(s.familyId));
+    if (planMax !== null && count >= planMax) fail(400, "plan_children_limit", { max: planMax });
     const username = this.freeUsername(b.username);
     if (!isClientKey(b.key)) fail(400, "bad_password");
     const name = checkName(b.name);
@@ -743,6 +809,7 @@ export class AccountService {
     this.sql.run(`DELETE FROM save_backups WHERE child_id = ?`, id);
     this.sql.run(`DELETE FROM sessions WHERE user_id = ?`, id);
     this.sql.run(`DELETE FROM limits WHERE key = ?`, `u:${id}`);
+    this.sql.run(`DELETE FROM ai_turns WHERE user_id = ?`, id);
     this.sql.run(`DELETE FROM users WHERE id = ?`, id);
   }
 
@@ -882,10 +949,18 @@ export class AccountService {
     if (s.kind !== "parent" && !s.independent) fail(403, "parent_only");
     if (b.confirm !== "DELETE") fail(400, "confirm_needed");
     await this.recheck(s, b.key);
+    // stop a paid web subscription first, so a deleted family is never charged again (receipts stay with the provider)
+    const ent = this.entitlement(s.familyId);
+    if (this.cfg.billing && ent.subscriptionId && ent.source === this.cfg.billing.source && ["trialing", "active", "past_due", "grace"].includes(ent.status)) {
+      await this.cfg.billing.cancel(s.familyId, ent).catch(() => undefined);
+    }
     const ids = this.sql.all<{ id: string }>(`SELECT id FROM users WHERE family_id = ?`, s.familyId).map((r) => r.id);
     this.sql.tx(() => {
       for (const id of ids) this.deleteUser(id);
       this.sql.run(`DELETE FROM sessions WHERE family_id = ?`, s.familyId);
+      this.sql.run(`DELETE FROM entitlements WHERE family_id = ?`, s.familyId);
+      this.sql.run(`DELETE FROM entitlement_history WHERE family_id = ?`, s.familyId);
+      this.sql.run(`DELETE FROM checkouts WHERE family_id = ?`, s.familyId);
       this.sql.run(`DELETE FROM families WHERE id = ?`, s.familyId);
     });
     cookies.push(this.clearCookie(req));
@@ -1006,5 +1081,261 @@ export class AccountService {
         return { childId: id, k, v: r?.v ?? null, ver: r?.ver ?? 0 };
       }),
     };
+  }
+
+  // ------------------------------------------------------------------ membership (docs/membership.md)
+
+  /** The family's entitlement after time has done its work (trial over, grace over...), saved if it changed. */
+  private entitlement(familyId: string): Entitlement {
+    const r = this.sql.all<EntRow>(`SELECT * FROM entitlements WHERE family_id = ?`, familyId)[0];
+    if (!r) return { ...NO_ENTITLEMENT };
+    const e: Entitlement = {
+      plan: isPlanId(r.plan) ? r.plan : "free",
+      status: r.status as Status,
+      periodEnd: r.period_end,
+      trialEnd: r.trial_end,
+      cancelAtEnd: r.cancel_at_end === 1,
+      source: (r.source as Source | null) ?? null,
+      customerId: r.customer_id,
+      subscriptionId: r.subscription_id,
+      updated: r.updated,
+    };
+    const t = tick(e, this.now());
+    if (t.status !== e.status) this.putEntitlement(familyId, t, "time");
+    return t;
+  }
+
+  private putEntitlement(familyId: string, e: Entitlement, why: string, ref: string | null = null) {
+    this.sql.tx(() => {
+      this.sql.run(
+        `INSERT INTO entitlements (family_id, plan, status, period_end, trial_end, cancel_at_end, source, customer_id, subscription_id, updated)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(family_id) DO UPDATE SET plan = excluded.plan, status = excluded.status, period_end = excluded.period_end, trial_end = excluded.trial_end,
+           cancel_at_end = excluded.cancel_at_end, source = excluded.source, customer_id = excluded.customer_id, subscription_id = excluded.subscription_id,
+           updated = excluded.updated`,
+        familyId,
+        e.plan,
+        e.status,
+        e.periodEnd,
+        e.trialEnd,
+        e.cancelAtEnd ? 1 : 0,
+        e.source,
+        e.customerId,
+        e.subscriptionId,
+        this.now(),
+      );
+      this.sql.run(`INSERT INTO entitlement_history (family_id, at, plan, status, source, why, ref) VALUES (?, ?, ?, ?, ?, ?, ?)`, familyId, this.now(), e.plan, e.status, e.source, why, ref);
+      this.sql.run(
+        `DELETE FROM entitlement_history WHERE family_id = ? AND id NOT IN (SELECT id FROM entitlement_history WHERE family_id = ? ORDER BY id DESC LIMIT ?)`,
+        familyId,
+        familyId,
+        HISTORY_KEPT,
+      );
+    });
+  }
+
+  /** What the app needs for can(): is membership on, and which plan's content the family has now. */
+  access(familyId: string): Access {
+    if (!this.cfg.membershipEnabled) return { enabled: false, plan: "free" };
+    return { enabled: true, plan: effectivePlan(this.entitlement(familyId)) };
+  }
+
+  /** /me: children get only what can() needs (never prices); guardians also get the status and dates. */
+  private membershipFor(s: SessionInfo) {
+    const a = this.access(s.familyId);
+    if (!a.enabled || (s.kind !== "parent" && !s.independent)) return a;
+    const e = this.entitlement(s.familyId);
+    return {
+      ...a,
+      status: e.status,
+      subscribedPlan: e.plan,
+      periodEnd: e.periodEnd,
+      trialEnd: e.trialEnd,
+      cancelAtEnd: e.cancelAtEnd,
+      source: e.source,
+      maxChildren: maxChildrenFor(a),
+      trialEndsSoon: trialEndsSoon(e, this.now()),
+    };
+  }
+
+  /** Worker-only (with session()): who is signed in, and the family's access. */
+  async sessionAccess(cookieHeader: string | null): Promise<{ session: SessionInfo | null; access: Access | null }> {
+    const session = await this.session(cookieHeader);
+    return { session, access: session ? this.access(session.familyId) : null };
+  }
+
+  /**
+   * Worker-only: count one AI tutor message for the signed-in person against their plan's daily quota.
+   * Membership off: always allowed and nothing is counted (today's family cap in ai-quota-do.ts applies).
+   */
+  async aiTurn(cookieHeader: string | null): Promise<{ ok: boolean; limit: number | null; left?: number; why?: string }> {
+    const s = await this.session(cookieHeader);
+    if (!s) return { ok: false, limit: null, why: "signed_out" };
+    const limit = aiDailyQuota(this.access(s.familyId));
+    if (limit === null) return { ok: true, limit: null };
+    // the family's day: Thailand time (UTC+7)
+    const day = new Date(this.now() + 7 * 3_600_000).toISOString().slice(0, 10);
+    const used = this.sql.all<{ n: number }>(`SELECT n FROM ai_turns WHERE user_id = ? AND day = ?`, s.userId, day)[0]?.n ?? 0;
+    if (used >= limit) return { ok: false, limit, left: 0, why: "plan_daily_limit" };
+    this.sql.run(`INSERT INTO ai_turns (user_id, day, n) VALUES (?, ?, 1) ON CONFLICT(user_id, day) DO UPDATE SET n = n + 1`, s.userId, day);
+    this.sql.run(`DELETE FROM ai_turns WHERE day < ?`, new Date(this.now() - 3 * DAY).toISOString().slice(0, 10));
+    return { ok: true, limit, left: limit - used - 1 };
+  }
+
+  private billingSummary(s: SessionInfo) {
+    const e = this.entitlement(s.familyId);
+    const p = this.cfg.billing;
+    const history = this.sql.all<{ at: number; plan: string; status: string; source: string | null; why: string }>(
+      `SELECT at, plan, status, source, why FROM entitlement_history WHERE family_id = ? ORDER BY id DESC LIMIT 20`,
+      s.familyId,
+    );
+    return {
+      enabled: true,
+      provider: p ? p.id : null,
+      testProvider: !!p?.testOnly,
+      plans: Object.values(PLANS)
+        .filter((x) => x.forSale)
+        .map((x) => ({ id: x.id, name: x.name, priceTHB: x.priceTHB, pricePlaceholder: x.pricePlaceholder, interval: x.interval, maxChildren: x.maxChildren, aiTutorDailyPerChild: x.aiTutorDailyPerChild, trialDays: x.trialDays })),
+      free: { maxChildren: PLANS.free.maxChildren, aiTutorDailyPerChild: PLANS.free.aiTutorDailyPerChild },
+      current: { ...this.membershipFor(s), subscribedPlan: e.plan },
+      trialAvailable: !this.hadTrial(s.familyId),
+      history,
+      // receipts come from the payment provider once one is connected (its portal, or its receipt e-mails)
+      receipts: [] as unknown[],
+    };
+  }
+
+  private hadTrial(familyId: string): boolean {
+    return this.sql.all(`SELECT 1 FROM entitlement_history WHERE family_id = ? AND status = 'trialing' LIMIT 1`, familyId).length > 0;
+  }
+
+  /** A signed-in guardian (after the password re-check) starts a checkout on the provider's page. */
+  private async billingCheckout(s: SessionInfo, b: Record<string, unknown>, req: Request) {
+    if (s.kind !== "parent") fail(403, "parent_only");
+    await this.recheck(s, b.key);
+    if (!isPlanId(b.plan) || !PLANS[b.plan].forSale) return fail(400, "bad_plan");
+    const p = this.cfg.billing;
+    if (!p) return fail(503, "billing_unavailable");
+    const plan = PLANS[b.plan as PlanId];
+    const e = this.entitlement(s.familyId);
+    const paying = ["trialing", "active", "past_due", "grace"].includes(e.status) && e.source !== "manual";
+    if (paying && e.plan === plan.id) return fail(409, "already_on_plan");
+    const checkoutId = randomToken(12);
+    this.sql.run(`DELETE FROM checkouts WHERE created < ?`, this.now() - DAY);
+    this.sql.run(`INSERT INTO checkouts (id, family_id, plan, created) VALUES (?, ?, ?, ?)`, checkoutId, s.familyId, plan.id, this.now());
+    const out = await createCheckout(p, s.familyId, plan, {
+      checkoutId,
+      trialDays: paying || this.hadTrial(s.familyId) ? 0 : plan.trialDays,
+      customerId: e.customerId,
+      returnUrl: new URL("/parent/", req.url).toString(),
+      current: paying ? e : undefined,
+    });
+    return Response.json({ ok: true, url: out.url, checkoutId });
+  }
+
+  /** Cancel = one clear button: no renewal, the family keeps everything until the paid period ends. */
+  private async billingCancel(s: SessionInfo, b: Record<string, unknown>) {
+    if (s.kind !== "parent") fail(403, "parent_only");
+    await this.recheck(s, b.key);
+    const e = this.entitlement(s.familyId);
+    if (!["trialing", "active", "past_due", "grace"].includes(e.status)) return fail(409, "nothing_to_cancel");
+    if (e.source === "apple" || e.source === "google") return fail(409, "cancel_in_store", { source: e.source });
+    if (e.source === "manual") {
+      this.putEntitlement(s.familyId, applyEvent(e, { eventId: "", familyId: s.familyId, type: "manual_revoke" }, this.now()), "parent_cancel");
+      return Response.json({ ok: true, membership: this.membershipFor(s) });
+    }
+    const p = this.cfg.billing;
+    if (!p) return fail(503, "billing_unavailable");
+    const r = await p.cancel(s.familyId, e);
+    if (!r.ok) return fail(502, "provider_error");
+    this.applyEvents(r.events ?? [], "parent_cancel");
+    if (!r.events?.length) this.putEntitlement(s.familyId, applyEvent(e, { eventId: "", familyId: s.familyId, type: "cancel_requested" }, this.now()), "parent_cancel");
+    return Response.json({ ok: true, membership: this.membershipFor(s) });
+  }
+
+  private async billingPortal(s: SessionInfo) {
+    const p = this.cfg.billing;
+    const e = this.entitlement(s.familyId);
+    return Response.json({ ok: true, url: p && e.source === p.source ? await p.portalUrl(s.familyId, e) : null });
+  }
+
+  /** Applies provider events once each (replays are ignored); events for unknown families are dropped. */
+  private applyEvents(events: BillingEvent[], why: string): number {
+    let applied = 0;
+    for (const ev of events) {
+      if (ev.eventId && this.sql.all(`SELECT 1 FROM billing_events WHERE id = ?`, ev.eventId).length) continue;
+      if (!this.sql.all(`SELECT 1 FROM families WHERE id = ?`, ev.familyId).length) continue;
+      if (ev.type === "manual_grant" || ev.type === "manual_revoke") continue; // only the admin endpoint grants
+      const before = this.entitlement(ev.familyId);
+      const after = applyEvent(before, ev, this.now());
+      if (ev.eventId) this.sql.run(`INSERT INTO billing_events (id, at) VALUES (?, ?)`, ev.eventId, this.now());
+      if (after !== before) {
+        this.putEntitlement(ev.familyId, after, `${why}:${ev.type}`, ev.eventId || null);
+        applied++;
+      }
+    }
+    return applied;
+  }
+
+  /** POST /api/account/billing/webhook/<provider>: verified first, then applied. Works whatever the flag says. */
+  private async billingWebhook(id: string, req: Request) {
+    const p = this.cfg.billing;
+    if (!p || p.id !== id) return fail(404, "not_found");
+    const events = await handleWebhook(p, req);
+    if (events === null) return fail(401, "bad_signature");
+    return Response.json({ ok: true, applied: this.applyEvents(events, "webhook") });
+  }
+
+  /** Dev only (the fake provider): "pay" on the fake checkout page, or make time-based events happen. */
+  private async billingFake(s: SessionInfo, action: string, b: Record<string, unknown>, req: Request) {
+    const p = this.cfg.billing as FakeProvider | undefined;
+    if (!p || !p.testOnly || p.id !== "fake") return fail(404, "not_found");
+    if (s.kind !== "parent") fail(403, "parent_only");
+    const origin = new URL(req.url).origin;
+    let hook: Request;
+    if (action === "complete") {
+      const c = this.sql.all<{ id: string; family_id: string; plan: string }>(`SELECT * FROM checkouts WHERE id = ? AND family_id = ?`, String(b.checkout ?? ""), s.familyId)[0];
+      if (!c || !isPlanId(c.plan)) return fail(404, "no_checkout");
+      this.sql.run(`DELETE FROM checkouts WHERE id = ?`, c.id);
+      const e = this.entitlement(s.familyId);
+      const paying = ["trialing", "active", "past_due", "grace"].includes(e.status) && e.source === "web";
+      hook = await p.completeCheckout(
+        { checkoutId: c.id, familyId: s.familyId, plan: PLANS[c.plan], trialDays: paying || this.hadTrial(s.familyId) ? 0 : PLANS[c.plan].trialDays, customerId: e.customerId, returnUrl: "/parent/", current: paying ? e : undefined },
+        origin,
+      );
+    } else if ((FAKE_ACTIONS as string[]).includes(action)) {
+      const e = this.entitlement(s.familyId);
+      hook = await p.simulate(s.familyId, e, action as FakeAction, origin, PLANS[e.plan].interval);
+    } else return fail(404, "not_found");
+    const r = await this.billingWebhook("fake", hook);
+    if (!r.ok) return r;
+    return Response.json({ ok: true, membership: this.membershipFor(s) });
+  }
+
+  /** Owner only (scripts/admin-grant-plan.mjs): give a family a plan by hand (friends, testers), or take it back. */
+  private async adminGrant(req: Request, ip: string) {
+    await this.adminAuth(req, ip);
+    const b = await this.body(req);
+    const u = checkUsername(b.username);
+    if (!u.ok) return fail(400, "bad_username");
+    const user = this.sql.all<UserRow & { independent: number }>(
+      `SELECT u.*, f.independent FROM users u JOIN families f ON f.id = u.family_id WHERE u.username = ?`,
+      u.username,
+    )[0];
+    if (!user || (user.kind !== "parent" && !user.independent)) return fail(404, "no_such_parent");
+    const e = this.entitlement(user.family_id);
+    if (b.revoke === true) {
+      if (e.source !== "manual") return fail(409, "not_manual");
+      this.putEntitlement(user.family_id, applyEvent(e, { eventId: "", familyId: user.family_id, type: "manual_revoke" }, this.now()), "admin_revoke");
+    } else {
+      if (!isPlanId(b.plan) || b.plan === "free") return fail(400, "bad_plan");
+      const days = b.days === undefined || b.days === null ? null : Number(b.days);
+      if (days !== null && !(Number.isInteger(days) && days >= 1 && days <= 3660)) return fail(400, "bad_days");
+      if (e.source && e.source !== "manual" && ["trialing", "active", "past_due", "grace", "canceled"].includes(e.status)) return fail(409, "already_paying");
+      const ev: BillingEvent = { eventId: "", familyId: user.family_id, type: "manual_grant", plan: b.plan as PlanId, periodEnd: days === null ? null : this.now() + days * DAY };
+      this.putEntitlement(user.family_id, applyEvent(e, ev, this.now()), "admin_grant");
+    }
+    const now = this.entitlement(user.family_id);
+    return Response.json({ ok: true, username: user.username, plan: now.plan, status: now.status, periodEnd: now.periodEnd, membershipEnabled: !!this.cfg.membershipEnabled });
   }
 }

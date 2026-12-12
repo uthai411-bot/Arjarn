@@ -22,6 +22,9 @@ import FlightTest from "./FlightTest";
 import LaunchTest from "./LaunchTest";
 import { BigButton, ItemChip, Say } from "./parts";
 import { reportPlay } from "@/lib/schedule/events";
+import { useAccess } from "@/lib/account/access";
+import { can } from "@/lib/account/membership";
+import MembersLock from "@/components/account/MembersLock";
 
 type Update = <T>(fn: (s: BotopiaSave) => T) => T | undefined;
 
@@ -82,6 +85,7 @@ export default function TogetherBuild({ save, update, onRewards }: { save: Botop
   const me = tg.me;
   const host = !!room && room.host === me;
   const allowed = typeof window !== "undefined" && togetherAllowed();
+  const rooms = can(useAccess(), { kind: "live_rooms" });
 
   useEffect(() => {
     void resumeRoom();
@@ -155,6 +159,8 @@ export default function TogetherBuild({ save, update, onRewards }: { save: Botop
   }, [racing, raceN]);
 
   if (!allowed) return <Notice text="Play together is switched off. Ask a parent to switch it on in the parent page." />;
+  // membership on and the plan has no play-together rooms: a gentle card instead (off: no change)
+  if (!rooms) return <MembersLock what="Building together in a room" compact />;
   if (!room || !me) return <Notice text="Build together in a room! Go to the Plaza, tap 🤝 Team, and start or join a room. Then come back here." />;
 
   // ---- full-screen tests

@@ -9,6 +9,7 @@ import { loadSave } from "@/lib/botopia/save";
 import { storageKey } from "@/lib/mode";
 import { checkChat, normCode, type ChatMsg, type ClientOp, type Player, type Pose, type RoomView, type ServerEvent, type Signal } from "./protocol";
 import { SHOW_THEMES } from "./show";
+import { canUse } from "@/lib/account/access";
 
 const SESSION_KEY = "botopia.together.v1";
 /** Parent switch on /parent. Playing together is on unless a parent turned it off. */
@@ -292,6 +293,8 @@ function drop() {
 
 async function enter(op: "create" | "join", code?: string): Promise<boolean> {
   if (!togetherAllowed()) return false;
+  // membership on and the plan has no rooms (the server says the same); off: always true
+  if (!canUse({ kind: "live_rooms" })) return false;
   if (op === "join" && code && bannedCodes().includes(code)) {
     set({ error: "The room owner removed you from this room." });
     return false;

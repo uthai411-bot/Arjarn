@@ -36,6 +36,9 @@ import Classroom from "./Classroom";
 import Episode from "./Episode";
 import { RetellButtons, StoryPanel } from "./Story";
 import TeacherChat from "./TeacherChat";
+import { useAccess } from "@/lib/account/access";
+import { can } from "@/lib/account/membership";
+import MembersLock from "@/components/account/MembersLock";
 import {
   NoProfile,
   Page,
@@ -66,6 +69,7 @@ export default function TopicView({ courseId }: { courseId: string }) {
     undefined,
   );
   const hashId = useHashTopic();
+  const access = useAccess();
   useEffect(() => {
     loadCourse(courseId).then(setContent);
   }, [courseId]);
@@ -110,6 +114,13 @@ export default function TopicView({ courseId }: { courseId: string }) {
       </Page>
     );
   if (!content || !found) return null;
+  // membership on and this level isn't in the family's plan: the gentle members card (off: no change)
+  if (!can(access, { kind: "school", course: courseId, level: found.index }))
+    return (
+      <Page back={back} backLabel="Back to the map" title={course.title}>
+        <MembersLock what={course.lang === "th" ? "ด่านนี้" : "This level"} lang={course.lang} />
+      </Page>
+    );
   return (
     <Level
       key={found.topic.id}

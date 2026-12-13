@@ -1,8 +1,10 @@
-// Read-aloud for Botopia School, using the browser's own voices (free, works offline).
+// Read-aloud for Botopia School. Thai: the neural voice th-TH-NiwatNeural from /api/tts (server-voice.ts),
+// falling back to the browser's own voices; English: the browser's own voices (free, works offline).
 // "streamer" reads like a friendly gaming YouTuber: the energy goes up and down line by line (hype on
 // short shouts, suspense on "...", curious on questions, calmer narration). "calm" keeps it gentle.
 
 import type { Mood } from "./types";
+import { pieces, playClips, serverVoiceUsable, stopServerVoice, type Clip } from "./server-voice";
 
 export type VoiceStyle = "streamer" | "calm";
 type Tone = Mood | "normal" | "story";
@@ -151,12 +153,57 @@ function utterances(line: SpeakLine, lang: "en" | "th", style: VoiceStyle): Spee
 
 let gen = 0;
 
+/** Thai lines as server clips (Niwat voice): the same tones as the device voice, as prosody. */
+function clipsOf(lines: SpeakLine[], style: VoiceStyle): { clips: Clip[]; from: SpeakLine[] } {
+  const clips: Clip[] = [];
+  const from: SpeakLine[] = [];
+  for (const line of lines) {
+    const clean = speakable(line.text);
+    if (!clean) continue;
+    const parts = clean.match(/[^.!?…]+[.!?…]*|[.!?…]+/g)?.map((p) => p.trim()).filter(Boolean) ?? [clean];
+    for (const part of parts) {
+      const tone: Tone = line.mood ?? guess(part, line.who === "narrator");
+      let [rate, pitch] = TONES[tone];
+      if (style === "calm") {
+        rate = 0.9 + (rate - 0.98) * 0.25;
+        pitch = 1 + (pitch - 1) * 0.25;
+      }
+      rate *= getSpeed();
+      const pct = Math.max(-50, Math.min(60, Math.round((rate - 1) * 100)));
+      const hz = Math.max(-12, Math.min(12, Math.round((pitch - 1) * 50)));
+      for (const text of pieces(part)) {
+        clips.push({ text, rate: `${pct < 0 ? "-" : "+"}${Math.abs(pct)}%`, pitch: `${hz < 0 ? "-" : "+"}${Math.abs(hz)}Hz` });
+        from.push({ text, who: line.who, mood: tone === "normal" || tone === "story" ? line.mood : tone });
+      }
+    }
+  }
+  return { clips, from };
+}
+
 /**
+ * Speaks several lines in a row (each with its own tone); onEnd runs once when all are done or stopped.
+ * Thai uses the server's neural voice when it can (server-voice.ts) and the device voice otherwise.
+ */
+export function speakLines(lines: SpeakLine[], lang: "en" | "th", onEnd?: () => void, style: VoiceStyle = getVoiceStyle()) {
+  stopServerVoice();
+  if (lang !== "th" || !serverVoiceUsable()) return speakLinesDevice(lines, lang, onEnd, style);
+  if (ok()) window.speechSynthesis.cancel();
+  const my = ++gen;
+  const { clips, from } = clipsOf(lines, style);
+  if (!clips.length) return onEnd?.();
+  void playClips(clips).then((r) => {
+    if (r === "done" || r === "stopped" || my !== gen) return onEnd?.();
+    speakLinesDevice(from.slice(r.failedAt), lang, onEnd, style);
+  });
+}
+
+/**
+ * The device's own voice (speechSynthesis).
  * Speaks several lines in a row (each with its own tone); onEnd runs once when all are done or stopped.
  * Utterances go to the engine one at a time (Android Chrome drops or errors on a long queue), and after a
  * cancel the first one waits a moment (Android Chrome swallows a speak() right after cancel()).
  */
-export function speakLines(lines: SpeakLine[], lang: "en" | "th", onEnd?: () => void, style: VoiceStyle = getVoiceStyle()) {
+function speakLinesDevice(lines: SpeakLine[], lang: "en" | "th", onEnd: (() => void) | undefined, style: VoiceStyle) {
   if (!ok()) return onEnd?.();
   const s = window.speechSynthesis;
   const busy = s.speaking || s.pending;
@@ -185,6 +232,9 @@ export function speakLines(lines: SpeakLine[], lang: "en" | "th", onEnd?: () => 
   else next();
 }
 
+/** Thai can be read on any device with sound (server voice); English needs the browser's speech engine. */
+export const canSpeakLang = (lang: "en" | "th") => ok() || (lang === "th" && serverVoiceUsable());
+
 /** Speaks one piece of text (tone worked out per sentence). */
 export function speak(text: string, lang: "en" | "th", onEnd?: () => void, style: VoiceStyle = getVoiceStyle()) {
   speakLines([{ text }], lang, onEnd, style);
@@ -192,6 +242,7 @@ export function speak(text: string, lang: "en" | "th", onEnd?: () => void, style
 
 export function stopSpeaking() {
   gen++;
+  stopServerVoice();
   if (ok()) window.speechSynthesis.cancel();
 }
 

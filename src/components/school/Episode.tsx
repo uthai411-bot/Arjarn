@@ -8,6 +8,7 @@ import {
   getSpeed,
   setSpeed,
   speakLines,
+  canSpeakLang,
   speakable,
   stopSpeaking,
   PAUSE_NARRATION,
@@ -47,7 +48,7 @@ export default function Episode({
 }) {
   const t = TEACHERS[findCourse(courseId)!.family];
   const th = ui === "th";
-  const canSpeak = typeof window !== "undefined" && "speechSynthesis" in window;
+  const canSpeak = typeof window !== "undefined" && canSpeakLang(lang);
   const [started, setStarted] = useState(autoStart);
   const [speed, setSpd] = useState(() =>
     typeof window === "undefined" ? 1 : getSpeed(),

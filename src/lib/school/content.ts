@@ -49,6 +49,9 @@ export function parseNumber(raw: string): number | null {
     const f = Number(mixed[2]) / Number(mixed[3]);
     return w < 0 ? w - f : w + f;
   }
+  // standard form, as written in IGCSE answers: "3 × 10^8", "3x10^8", "2.5*10^-3" ("3e8" works below)
+  const sci = s.match(/^(-?\d+(?:\.\d+)?)\s*[x×*]\s*10\s*\^\s*(-?\d+)$/i);
+  if (sci) return Number(`${sci[1]}e${sci[2]}`);
   const frac = s.match(/^(-?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);
   if (frac) return Number(frac[1]) / Number(frac[2]);
   const n = Number(s);

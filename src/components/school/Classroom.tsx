@@ -13,6 +13,7 @@ import {
   setSpeed,
   speak as say,
   speakLines,
+  canSpeakLang,
   speakable,
   stopSpeaking,
   PAUSE_NARRATION,
@@ -63,7 +64,7 @@ export default function Classroom({
   // buttons and the child's own questions follow the child; the lesson lines keep `lang`
   const th = profile.language !== "en";
   const tn = teacherName(t, th ? "th" : "en");
-  const canSpeak = typeof window !== "undefined" && "speechSynthesis" in window;
+  const canSpeak = typeof window !== "undefined" && canSpeakLang(lang);
 
   // The stage shows lines only; page titles become the header.
   const lines: StoryLine[] = useMemo(

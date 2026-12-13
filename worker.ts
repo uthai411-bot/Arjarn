@@ -9,6 +9,7 @@ import type { ImageGate } from "./src/lib/api/board-check";
 import { needFor } from "./src/lib/account/gate";
 import type { SessionInfo } from "./src/lib/account/service";
 import { can, type Access } from "./src/lib/account/membership";
+import { handleTts } from "./src/lib/api/tts";
 
 export { RoomsHub } from "./src/lib/together/hub-do";
 export { AiQuota } from "./src/lib/api/ai-quota-do";
@@ -137,6 +138,10 @@ const worker = {
       if (blocked) return blocked;
       const onUsage = spend(env, ctx);
       return path === "/api/tutor" ? handleTutor(req, env.ANTHROPIC_API_KEY, onUsage, { imageGate: imageGate(env, who.userId) }) : handleQuiz(req, env.ANTHROPIC_API_KEY, onUsage);
+    }
+    if (who && path === "/api/tts" && req.method === "POST") {
+      // Thai read-aloud (Niwat voice), cached per text; only our own pages may ask
+      return handleTts(req, ctx);
     }
     if (path === "/api/ai-usage" && req.method === "GET") {
       // Estimated AI spend this month (numbers only), for the parent to check.

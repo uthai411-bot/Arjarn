@@ -1,6 +1,6 @@
 "use client";
 
-import { PAUSE_NARRATION, speak, stopSpeaking } from "@/lib/school/voice";
+import { PAUSE_NARRATION, canSpeakLang, speak, stopSpeaking } from "@/lib/school/voice";
 import Link from "next/link";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import type { Language, Profile } from "@/types";
@@ -117,7 +117,7 @@ export function lessonText(blocks: LessonBlock[]): string {
     .join("\n\n");
 }
 
-/** Read text aloud with the browser's speech voice (no network). */
+/** Read text aloud (Thai: the server's neural voice when it can; otherwise the browser's own voice). */
 /** `lang` is the language of the text (for the voice); `ui` the child's, for the button. */
 export function ReadAloud({ text, lang, ui = lang }: { text: string; lang: "en" | "th"; ui?: Language }) {
   const [on, setOn] = useState(false);
@@ -127,7 +127,7 @@ export function ReadAloud({ text, lang, ui = lang }: { text: string; lang: "en" 
     window.addEventListener(PAUSE_NARRATION, stop);
     return () => window.removeEventListener(PAUSE_NARRATION, stop);
   }, []);
-  if (typeof window !== "undefined" && !("speechSynthesis" in window)) return null;
+  if (typeof window !== "undefined" && !canSpeakLang(lang)) return null;
   return (
     <button
       type="button"

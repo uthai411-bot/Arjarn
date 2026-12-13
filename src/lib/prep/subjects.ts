@@ -129,7 +129,32 @@ async function getJson<T>(url: string): Promise<T | null> {
 
 export const loadIndex = (s: Subject) => getJson<PrepIndex>(`/prep/${s}/index.json`);
 export const loadTopics = (s: Subject) => getJson<PrepTopic[]>(`/prep/${s}/topics.json`);
-export const loadSet = (s: Subject, n: number) => getJson<PrepSet>(setFile(s, n));
+// The Cloudflare build (scripts/cf-build.mjs) merges each subject's set-NNN.json files into a few
+// bundles of `size` sets (sets-01.json holds sets 1..size, and so on; each bundle stays under ~300 KB)
+// and tells the pages here. Unset (next dev): one file per set, as authored in public/prep.
+const BUNDLE_SIZE: Record<string, number> = (() => {
+  try {
+    return JSON.parse(process.env.NEXT_PUBLIC_PREP_BUNDLES || "{}") as Record<string, number>;
+  } catch {
+    return {};
+  }
+})();
+const bundles = new Map<string, Promise<Record<string, PrepSet> | null>>();
+
+export async function loadSet(s: Subject, n: number): Promise<PrepSet | null> {
+  const size = BUNDLE_SIZE[s];
+  if (!size || size < 2) return getJson<PrepSet>(setFile(s, n));
+  const url = `/prep/${s}/sets-${String(Math.floor((n - 1) / size) + 1).padStart(2, "0")}.json`;
+  let p = bundles.get(url);
+  if (!p) {
+    p = getJson<Record<string, PrepSet>>(url).then((b) => {
+      if (!b) bundles.delete(url); // offline: try again next time
+      return b;
+    });
+    bundles.set(url, p);
+  }
+  return (await p)?.[String(n)] ?? null;
+}
 
 /** Level names and colours. Pages show the name via prepText(lang).levelName (EP names differ). */
 export const LEVEL_LABEL: Record<1 | 2 | 3, { th: string; en: string; color: string }> = {

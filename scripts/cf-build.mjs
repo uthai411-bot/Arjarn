@@ -9,7 +9,40 @@ import { join } from "node:path";
 // the light level index and per-island loaders must match the island files (see gen-level-index.mjs)
 const g = spawnSync("npm run -s gen:levels", { stdio: "inherit", shell: true });
 if (g.status !== 0) process.exit(g.status ?? 1);
-const r = spawnSync("npx next build", { stdio: "inherit", shell: true, env: { ...process.env, AJARN_STATIC: "1" } });
+
+// Prep exam sets: each subject's set-NNN.json files are merged into bundles of `size` sets
+// (out/prep/<subject>/sets-01.json = sets 1..size, ...), so the site has ~6x fewer data files. `size` is
+// the largest count (up to 10) that keeps every bundle under BUNDLE_MAX, so one fetch stays small;
+// the pages learn it from NEXT_PUBLIC_PREP_BUNDLES (loadSet in src/lib/prep/subjects.ts).
+const BUNDLE_MAX = 300 * 1024;
+const setsOf = (dir) =>
+  readdirSync(dir)
+    .map((f) => /^set-(\d+)\.json$/.exec(f))
+    .filter(Boolean)
+    .map((m) => ({ n: Number(m[1]), file: m[0], bytes: statSync(join(dir, m[0])).size }))
+    .sort((a, b) => a.n - b.n);
+const bundleSize = {};
+for (const subject of existsSync("public/prep") ? readdirSync("public/prep") : []) {
+  const dir = join("public/prep", subject);
+  if (!statSync(dir).isDirectory()) continue;
+  const sets = setsOf(dir);
+  let best = 1;
+  for (let size = 2; size <= 10; size++) {
+    const groups = new Map();
+    for (const s of sets) {
+      const g = Math.floor((s.n - 1) / size);
+      groups.set(g, (groups.get(g) ?? 0) + s.bytes + 8);
+    }
+    if ([...groups.values()].every((b) => b <= BUNDLE_MAX)) best = size;
+  }
+  if (best > 1) bundleSize[subject] = best;
+}
+
+const r = spawnSync("npx next build", {
+  stdio: "inherit",
+  shell: true,
+  env: { ...process.env, AJARN_STATIC: "1", NEXT_PUBLIC_PREP_BUNDLES: JSON.stringify(bundleSize) },
+});
 if (r.status !== 0) process.exit(r.status ?? 1);
 if (!existsSync("out/index.html")) {
   console.error("out/index.html missing: the static export did not run.");
@@ -43,6 +76,21 @@ const flatten = (dir) => {
   }
 };
 flatten("out");
+
+// merge the prep sets into their bundles (see bundleSize above) and drop the single files
+let bundled = 0;
+for (const [subject, size] of Object.entries(bundleSize)) {
+  const dir = join("out/prep", subject);
+  const groups = new Map();
+  for (const s of setsOf(dir)) {
+    const g = Math.floor((s.n - 1) / size) + 1;
+    if (!groups.has(g)) groups.set(g, {});
+    groups.get(g)[s.n] = JSON.parse(readFileSync(join(dir, s.file), "utf8"));
+    rmSync(join(dir, s.file));
+    bundled++;
+  }
+  for (const [g, sets] of groups) writeFileSync(join(dir, `sets-${String(g).padStart(2, "0")}.json`), JSON.stringify(sets));
+}
 
 // Pages built once as a shell ("_") and served for every id, without running the worker: Cloudflare
 // reads out/_redirects (status 200 = serve that file at the same address; not counted as a file).
@@ -105,5 +153,5 @@ if (files > 20000 || biggest > 25 * 1024 * 1024) {
   console.error(`Too big for Cloudflare: ${files} files, biggest ${(biggest / 1048576).toFixed(1)} MiB.`);
   process.exit(1);
 }
-console.log(`Flattened ${flattened} prefetch files.`);
+console.log(`Flattened ${flattened} prefetch files. Prep sets: ${bundled} files merged into bundles ${JSON.stringify(bundleSize)}.`);
 console.log(`Static site ready in out/: ${files} files, ${(bytes / 1048576).toFixed(0)} MiB, no keys. Deploy with: npx wrangler deploy`);

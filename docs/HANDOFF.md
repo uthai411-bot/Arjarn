@@ -8,7 +8,6 @@ version 3c7d26e8 (commit f3427e7). Working tree clean, everything pushed.
   vectors, uk-english 16, uk-literature 15, uk-biology 16, uk-chemistry 16, uk-physics 16, uk-cs 16 topics), all with map
   overlays. Maths/science/English 12 practice per level, CS/Thai/Social 8. Brief: `content-review/school/G10-BRIEF.md`.
   **Remember:** commit `public/school/index.json` after adding courses (agents restore it; the build does not regenerate it).
-  Still to write at Grade 10: US track (algebra2, english, chemistry, csp, world) and Thai track (math, physics, chemistry, biology).
 - **Thai read-aloud in the Niwat voice** (parent's choice, edge-tts route, unofficial): `/api/tts` (signed-in members only,
   cached 30 days) → `src/lib/tts/` (Sec-MS-GEC port of edge-tts drm.py v2 + websocket protocol), client
   `src/lib/school/server-voice.ts`; falls back to the device voice on any failure. Demo mode = device voice (no session).

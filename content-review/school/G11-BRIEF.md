@@ -26,3 +26,7 @@ Use `COURSE-BRIEF.md` with `G10-BRIEF.md`, with these changes. Where they differ
 - Videos only, no photos. Send no personal details in requests; User-Agent "BotopiaMediaBot/1.0".
 - `node scripts/verify-media.mjs` must pass; then `git checkout -- public/school/media/index.json` and commit
   your three files (course, map, media).
+
+## Choice options
+The correct option must not stand out by length or detail: keep options similar in length, and make the correct one
+the longest in no more than about a third of a topic's choice questions.

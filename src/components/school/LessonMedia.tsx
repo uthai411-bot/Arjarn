@@ -158,7 +158,7 @@ export default function LessonMedia({
                     width={p.width}
                     height={p.height}
                     loading="lazy"
-                    className="aspect-[4/3] h-auto w-full object-cover"
+                    className="aspect-[4/3] h-auto w-full bg-white object-contain"
                   />
                 </button>
                 <figcaption className="mt-1.5 text-[15px] font-bold text-navy">

@@ -4,13 +4,20 @@
 import { useEffect, useState } from "react";
 import { COURSES, GRADES, TEACHERS, ageGrade, courseTitle, thaiGrade } from "@/lib/school/catalog";
 import { type SchoolRecord, loadSchool, startGrade, topicsDone, updateSchool } from "@/lib/school/progress";
+import { setVideosAllowed, videosAllowed } from "@/lib/school/media";
+import { loadProfiles } from "@/lib/storage";
+import { Modal } from "@/components/account/ui";
+import VideoReviewList from "./VideoReviewList";
 
 export default function SchoolParentCard({ profileId, name, age, language }: { profileId: string; name: string; age: number; language: "th" | "en" }) {
   const th = language === "th";
   const [rec, setRec] = useState<SchoolRecord | null>(null);
+  const [videos, setVideos] = useState(true);
+  const [review, setReview] = useState(false);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setRec(loadSchool(profileId));
+    setVideos(videosAllowed(loadProfiles().find((p) => p.id === profileId)));
   }, [profileId]);
   if (!rec) return null;
 
@@ -69,7 +76,44 @@ export default function SchoolParentCard({ profileId, name, age, language }: { p
           })}
         </ul>
       )}
+      <div className="mt-3 flex items-center justify-between gap-4 rounded-2xl bg-soft p-3">
+        <div>
+          <p className="text-sm font-bold text-navy">🎬 {th ? "วิดีโอในบทเรียน" : "Videos in lessons"}</p>
+          <p className="text-xs text-muted">
+            {th
+              ? `คลิปสั้นจากช่องที่เชื่อถือได้ (เช่น NASA, SciShow Kids, Crash Course Kids) เล่นในแอป ${name} เปลี่ยนเองไม่ได้ รูปภาพยังแสดงตามปกติ`
+              : `Short clips from trusted channels (e.g. NASA, SciShow Kids, Crash Course Kids), played inside the app. ${name} can't change this. Photos always show.`}
+          </p>
+          <button type="button" onClick={() => setReview(true)} className="mt-1 text-xs font-bold text-purple underline">
+            {th ? "ดูรายการวิดีโอทั้งหมด" : "Review the video list"}
+          </button>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={videos}
+          aria-label={th ? `วิดีโอในบทเรียนของ ${name}` : `Videos in lessons for ${name}`}
+          onClick={() => {
+            setVideosAllowed(profileId, !videos);
+            setVideos(!videos);
+          }}
+          className={`relative h-8 w-14 shrink-0 rounded-full transition ${videos ? "bg-purple" : "bg-white"}`}
+        >
+          <span className={`absolute top-1 h-6 w-6 rounded-full shadow transition ${videos ? "left-7 bg-white" : "left-1 bg-navy/30"}`} />
+        </button>
+      </div>
       <p className="mt-2 text-xs text-muted">{th ? "บทสนทนากับครู AI ทุกวิชาดูได้ในประวัติแชท" : "Every chat with the AI teachers appears in the chat history."}</p>
+      {review && (
+        <Modal wide onClose={() => setReview(false)}>
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <p className="text-lg font-extrabold text-navy">🎬 {th ? "วิดีโอในบทเรียน Botopia School" : "Botopia School lesson videos"}</p>
+            <button type="button" onClick={() => setReview(false)} className="min-h-11 rounded-full bg-soft px-4 font-bold text-navy">
+              ✕
+            </button>
+          </div>
+          <VideoReviewList language={language} />
+        </Modal>
+      )}
     </div>
   );
 }

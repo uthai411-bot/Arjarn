@@ -56,6 +56,9 @@ writeFileSync(
     "  Content-Type: application/javascript",
     "/_next/static/*",
     "  Cache-Control: public, max-age=31536000, immutable",
+    // School lesson photos: names stay the same when a picture changes, so a week, not a year
+    "/school/media/img/*",
+    "  Cache-Control: public, max-age=604800",
     "",
   ].join("\n"),
 );

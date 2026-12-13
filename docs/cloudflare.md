@@ -72,3 +72,28 @@ need the worker to run on every request, which uses the free plan's daily worker
 Saves now live in the cloud, per child (see [accounts.md](accounts.md)); each browser keeps an offline
 copy. Saves from before cloud accounts are not moved over. The export/import buttons remain only on
 the demo-mode parent page.
+
+## School photos and videos
+
+Lesson photos (Wikimedia Commons, free licences, credited on /school/credits) are stored with the site
+under `public/school/media/img/` and listed in `public/school/media/<courseId>.json`; videos are
+YouTube ids played through `youtube-nocookie.com`. `npm run verify:media` checks both. There is no
+Content-Security-Policy today; if one is ever added, it needs `frame-src https://www.youtube-nocookie.com`
+(and the media host below in `img-src`, if the photos move).
+
+### Moving the photos to R2 later (config only)
+
+Every photo URL goes through `mediaUrl()` in `src/lib/school/media.ts`, which puts one base in front
+of the relative paths stored in the overlays (default `/school/media/img/`). To serve the photos from
+a Cloudflare R2 bucket instead:
+
+1. Create an R2 bucket (e.g. `botopia-media`) and connect a custom domain such as
+   `media.botopia.samud.ai` (R2 → bucket → Settings → Custom Domains).
+2. Upload the folder, keeping the paths: `public/school/media/img/*` → bucket root
+   (e.g. `npx wrangler r2 object put botopia-media/g2-science/t08-ammonite.webp --file ...` per
+   file, or rclone / the dashboard for the whole folder). Add a Cache-Control rule if wanted.
+3. Build with `NEXT_PUBLIC_MEDIA_BASE=https://media.botopia.samud.ai/` (e.g. in `.env.production`
+   or the build command) and deploy. The overlays need no change.
+4. If a CSP exists by then, allow that host in `img-src`. Once the live site shows the photos from
+   R2, the folder can leave `public/` (keep `verify:media` pointed at a local copy, or relax its
+   file-exists check).

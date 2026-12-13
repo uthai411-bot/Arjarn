@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Baloo_2, Noto_Sans_Thai } from "next/font/google";
 import "./globals.css";
+import NoVoiceNotice from "@/components/common/NoVoiceNotice";
 import AccountSync from "@/components/account/AccountSync";
 import ScheduleGate from "@/components/schedule/ScheduleGate";
 
@@ -64,6 +65,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <ScheduleGate>{children}</ScheduleGate>
         <AccountSync />
+        <NoVoiceNotice />
       </body>
     </html>
   );

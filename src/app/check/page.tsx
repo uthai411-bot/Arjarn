@@ -45,13 +45,13 @@ export default function CheckPage() {
       } catch (e) {
         push({ label: tx(L, "เซิร์ฟเวอร์", "Server"), value: String(e), ok: false });
       }
-      if (!window.crypto?.subtle) push({ label: "WebCrypto", value: "MISSING", ok: false });
-      else {
+      push({ label: "WebCrypto", value: window.crypto?.subtle ? "on" : tx(L, "ไม่มี (ใช้ตัวสำรอง ช้ากว่า)", "missing (using the slower backup)"), ok: window.crypto?.subtle ? true : null });
+      {
         try {
           const t = performance.now();
-          await Promise.race([clientKey("check.test", "abcd"), new Promise((_, no) => setTimeout(() => no(new Error("timeout 30 s")), 30000))]);
+          await Promise.race([clientKey("check.test", "abcd"), new Promise((_, no) => setTimeout(() => no(new Error("timeout 60 s")), 60000))]);
           const ms = Math.round(performance.now() - t);
-          push({ label: tx(L, "เข้ารหัสรหัสผ่าน", "Password key"), value: `${ms} ms`, ok: ms < 8000 });
+          push({ label: tx(L, "เข้ารหัสรหัสผ่าน", "Password key"), value: `${ms} ms`, ok: ms < 20000 });
         } catch (e) {
           push({ label: tx(L, "เข้ารหัสรหัสผ่าน", "Password key"), value: String(e), ok: false });
         }

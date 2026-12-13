@@ -250,7 +250,9 @@ async function verifyCourse(id) {
     }
     const practice = Array.isArray(t.practice) ? t.practice : [];
     const check = Array.isArray(t.check) ? t.check : [];
-    if (practice.length < 5 || practice.length > 15) errs.push(`${w}: needs 5–15 practice questions`);
+    // From Grade 3 up a practice set may hold up to 15 questions (the parent's 10–15 per level).
+    const maxPractice = course.grade >= 3 ? 15 : 8;
+    if (practice.length < 5 || practice.length > maxPractice) errs.push(`${w}: needs 5–${maxPractice} practice questions`);
     if (check.length !== 2) errs.push(`${w}: needs exactly 2 check questions`);
     for (const [k, q] of practice.entries()) {
       if (q.id !== `${t.id}-p${k + 1}`) errs.push(`${w}: practice ${k + 1} id should be ${t.id}-p${k + 1}`);

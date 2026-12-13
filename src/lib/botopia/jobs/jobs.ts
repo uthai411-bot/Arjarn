@@ -4,6 +4,9 @@
 import type { FutureDistrict, Job, JobCase } from "./types.ts";
 import { DOCTOR_CASES } from "./cases/doctor.ts";
 import { CHEMIST_CASES } from "./cases/chemist.ts";
+import { PHYSICIST_CASES } from "./cases/physicist.ts";
+import { SCIENTIST_CASES } from "./cases/scientist.ts";
+import { PROGRAMMER_CASES } from "./cases/programmer.ts";
 
 export const JOBS: Job[] = [
   {
@@ -26,6 +29,7 @@ export const JOBS: Job[] = [
       th: "การเป็นแพทย์จริงต้องเรียนแพทยศาสตร์ สอบใบประกอบวิชาชีพ และฝึกในโรงพยาบาลหลายปี เกมนี้เป็นการเล่นสมมติ ทดแทนสิ่งเหล่านี้ไม่ได้",
     },
     love: "You seem to love helping patients! Try more Creature Clinic cases.",
+    safety: "This is a make-believe clinic. If you feel poorly or get hurt in real life, tell an adult.",
   },
   {
     id: "chemist",
@@ -47,14 +51,82 @@ export const JOBS: Job[] = [
       th: "นักเคมีจริงเรียนเคมีในมหาวิทยาลัยและทำงานในห้องแล็บที่ปลอดภัยหลังผ่านการฝึก การทดลองเคมีในครัวที่บ้านควรทำกับผู้ใหญ่เสมอ",
     },
     love: "You seem to love potions! Try more Potion Lab cases.",
+    mixStart: "🧪 Start brewing",
+  },
+  {
+    id: "physicist",
+    name: "Physicist",
+    district: "Gadget Park",
+    icon: "⚡",
+    color: "#f08c00",
+    bg: "#fff1d6",
+    pitch: "Build gadgets and stunts that run on real physics.",
+    hello: "Welcome to Gadget Park, Physicist! The rides are waiting for your ideas.",
+    cases: PHYSICIST_CASES,
+    // a lightning bolt, zig-zagging down
+    stars: [
+      [62, 10], [48, 24], [36, 38], [52, 40], [66, 42],
+      [54, 56], [42, 68], [56, 70], [44, 82], [32, 92],
+    ],
+    realPath: {
+      en: "Real physicists study physics and maths at university, often up to a PhD, and test ideas with careful experiments. Here the gadgets are make-believe; real experiments at home only with an adult.",
+      th: "นักฟิสิกส์จริงเรียนฟิสิกส์และคณิตศาสตร์ในมหาวิทยาลัย หลายคนเรียนถึงปริญญาเอก และทดสอบแนวคิดด้วยการทดลองอย่างรอบคอบ อุปกรณ์ในเกมเป็นของสมมติ การทดลองจริงที่บ้านควรทำกับผู้ใหญ่เสมอ",
+    },
+    love: "You seem to love gadgets! Try more Gadget Park cases.",
+    safety: "Gadget Park is make-believe. Use toy batteries only, never the plugs in the wall.",
+    mixStart: "⚙️ Start",
+  },
+  {
+    id: "scientist",
+    name: "Scientist",
+    district: "Wild Lab",
+    icon: "🔬",
+    color: "#2e9e4f",
+    bg: "#e2f6e5",
+    pitch: "Watch and study strange creatures and plants in the wild.",
+    hello: "Welcome to the Wild Lab, Scientist! Grab your magnifier and tread softly.",
+    cases: SCIENTIST_CASES,
+    // a leaf: the stem at the bottom, the edges round to the tip
+    stars: [
+      [50, 92], [50, 76], [34, 66], [24, 50], [30, 32],
+      [50, 12], [70, 32], [76, 50], [66, 66], [50, 50],
+    ],
+    realPath: {
+      en: "Real scientists who study living things (biologists, ecologists) learn at university and do fieldwork with care for animals and nature. Here the creatures are make-believe; explore outdoors with an adult.",
+      th: "นักวิทยาศาสตร์ที่ศึกษาสิ่งมีชีวิตจริง (นักชีววิทยา นักนิเวศวิทยา) เรียนในมหาวิทยาลัยและออกภาคสนามโดยดูแลสัตว์และธรรมชาติอย่างระมัดระวัง สัตว์ในเกมเป็นของสมมติ การสำรวจนอกบ้านควรไปกับผู้ใหญ่",
+    },
+    love: "You seem to love wild creatures! Try more Wild Lab cases.",
+    safety: "Wild Lab rule: watch animals gently, never hurt them, and put them back where you found them.",
+    mixStart: "🔬 Start",
+  },
+  {
+    id: "programmer",
+    name: "Programmer",
+    district: "Bot Agency",
+    icon: "💻",
+    color: "#3a86ff",
+    bg: "#e3eeff",
+    pitch: "Code and debug robots that help the whole city.",
+    hello: "Welcome to the Bot Agency, Programmer! The city's robots need your code.",
+    cases: PROGRAMMER_CASES,
+    // a laptop: the screen on top, the keyboard below
+    stars: [
+      [22, 18], [50, 14], [78, 18], [80, 46], [64, 52],
+      [36, 52], [20, 46], [12, 72], [50, 80], [88, 72],
+    ],
+    realPath: {
+      en: "Programmers learn by building things: many study computer science at university, and many teach themselves. The coding levels in Botopia are real practice; these cases are make-believe agency work.",
+      th: "โปรแกรมเมอร์เรียนรู้จากการลงมือสร้าง หลายคนเรียนวิทยาการคอมพิวเตอร์ในมหาวิทยาลัย และหลายคนเรียนด้วยตัวเอง ด่านเขียนโค้ดใน Botopia เป็นการฝึกจริง ส่วนเคสเหล่านี้เป็นงานสมมติของเอเจนซี",
+    },
+    love: "You seem to love coding! Try more Bot Agency cases.",
+    mixStart: "💻 Start",
   },
 ];
 
 /** Districts shown as "coming soon" on the city hub. */
 export const FUTURE: FutureDistrict[] = [
-  { icon: "⚡", name: "Gadget Park", job: "Physicist", pitch: "Build gadgets and stunts" },
-  { icon: "🔬", name: "Wild Lab", job: "Scientist", pitch: "Study strange creatures and plants" },
-  { icon: "💻", name: "Bot Agency", job: "Programmer", pitch: "Code robots that help the whole city" },
+  { icon: "🚀", name: "Star Port", job: "Astronaut", pitch: "Fly rockets and explore space" },
+  { icon: "🐾", name: "Pet Hospital", job: "Vet", pitch: "Care for animals big and small" },
 ];
 
 /** Game titles (not real ranks): reached by finishing cases, Legend by collecting stars. */

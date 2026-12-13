@@ -12,7 +12,7 @@ export type Txt = string | readonly [string, string, string];
 export const txt = (t: Txt, tier: Tier): string => (typeof t === "string" ? t : t[tier]);
 
 /** Real subjects a case touches (shown to parents only). */
-export type SubjectId = "biology" | "chemistry" | "firstaid" | "measurement" | "reasoning" | "health";
+export type SubjectId = "biology" | "chemistry" | "firstaid" | "measurement" | "reasoning" | "health" | "physics" | "ecology" | "coding";
 
 /** A part of a puzzle that only shows from tier `t` up (and, with `upTo`, only up to that tier). */
 interface Tiered {
@@ -168,7 +168,7 @@ export const ENGINE_NAME: Record<EngineId, string> = { clue: "Clue Detective", m
 
 /** A simple original critter drawn in SVG (Critter.tsx). */
 export interface CritterLook {
-  body: "blob" | "bot" | "fluff" | "kid" | "dragon" | "potion";
+  body: "blob" | "bot" | "fluff" | "kid" | "dragon" | "potion" | "bug" | "sprout";
   color: string;
   accent: string;
   eyes?: 1 | 2 | 3;
@@ -196,7 +196,8 @@ export interface JobCase {
   subjects: SubjectId[];
   /** first aid: step 1 must be "Tell an adult" (checked by verify) */
   firstAid?: boolean;
-  /** could be tried at home: shows "Do real experiments only with an adult" */
+  /** could be tried at home: shows "Do real experiments only with an adult" (checked by verify for
+   *  kitchen and at-home words in every job but the clinic) */
   adult?: boolean;
   boss?: boolean;
   /** the short taster case for the Career Fair */
@@ -221,6 +222,10 @@ export interface Job {
   realPath: { en: string; th: string };
   /** what the Career Fair says when this job seems to be the favourite */
   love: string;
+  /** a make-believe reminder shown on every case of this job (e.g. "tell an adult", "watch animals gently") */
+  safety?: string;
+  /** the Start button of a Mix & Measure case (default "🧩 Start") */
+  mixStart?: string;
 }
 
 /** A district of the city that is not built yet (shown as "coming soon"). */

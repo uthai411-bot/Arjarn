@@ -32,19 +32,23 @@ export interface CaseRunnerProps {
 }
 
 export function SafetyNote({ c, job }: { c: JobCase; job: Job }) {
-  if (c.adult)
-    return (
-      <p className="mt-3 flex items-center gap-2 rounded-2xl bg-[#fff4e0] p-3 text-sm font-extrabold text-[#8a4b00]">
-        <Say text="Do real experiments only with an adult." /> 🧑‍🔬 Do real experiments only with an adult.
-      </p>
-    );
-  if (job.id === "doctor")
-    return (
-      <p className="mt-3 flex items-center gap-2 rounded-2xl bg-[#eef4ff] p-3 text-sm font-extrabold text-[#1d3d7a]">
-        <Say text="This is a make-believe clinic. If you feel poorly or get hurt in real life, tell an adult." /> 🙋 Make-believe clinic. If you feel poorly or get hurt in real life, tell an adult.
-      </p>
-    );
-  return null;
+  // the job's own make-believe line (clinic: tell an adult; Wild Lab: watch gently, put back) and,
+  // for anything a child could try at home, the "with an adult" line
+  if (!c.adult && !job.safety) return null;
+  return (
+    <>
+      {job.safety && (
+        <p className="mt-3 flex items-center gap-2 rounded-2xl bg-[#eef4ff] p-3 text-sm font-extrabold text-[#1d3d7a]">
+          <Say text={job.safety} /> 🙋 {job.safety}
+        </p>
+      )}
+      {c.adult && (
+        <p className="mt-3 flex items-center gap-2 rounded-2xl bg-[#fff4e0] p-3 text-sm font-extrabold text-[#8a4b00]">
+          <Say text="Do real experiments only with an adult." /> 🧑‍🔬 Do real experiments only with an adult.
+        </p>
+      )}
+    </>
+  );
 }
 
 export default function CaseRunner({ job, c, tier, onTier, onFinish, onBack, next }: CaseRunnerProps) {
@@ -85,7 +89,7 @@ export default function CaseRunner({ job, c, tier, onTier, onFinish, onBack, nex
   return (
     <div ref={top} className="mx-auto max-w-3xl scroll-mt-24">
       <div className="mb-3 flex items-center gap-3 rounded-3xl p-3 shadow" style={{ background: job.bg }}>
-        <Critter look={c.who.look} mood={phase === "win" ? "happy" : c.id.startsWith("doc") ? "sick" : "ok"} size={phase === "play" || phase === "whatif" ? 64 : 96} bounce={phase === "win"} />
+        <Critter look={c.who.look} mood={phase === "win" ? "happy" : job.id === "doctor" ? "sick" : "ok"} size={phase === "play" || phase === "whatif" ? 64 : 96} bounce={phase === "win"} />
         <div className="min-w-0 flex-1">
           <div className="text-xs font-extrabold uppercase" style={{ color: job.color }}>
             {job.icon} {job.district} · Case {c.n}
@@ -121,7 +125,7 @@ export default function CaseRunner({ job, c, tier, onTier, onFinish, onBack, nex
           <SafetyNote c={c} job={job} />
           <div className="mt-4 flex flex-wrap gap-2">
             <GoButton onClick={() => (sfx("levelStart"), setPhase("play"))} color={job.color} shadow="#00000055">
-              {c.puzzle.engine === "clue" ? "🔍 Start the case" : c.puzzle.engine === "mix" ? "🧪 Start brewing" : c.puzzle.engine === "step" ? "🧩 Start" : "🎚️ Start"}
+              {c.puzzle.engine === "clue" ? "🔍 Start the case" : c.puzzle.engine === "mix" ? (job.mixStart ?? "🧩 Start") : c.puzzle.engine === "step" ? "🧩 Start" : "🎚️ Start"}
             </GoButton>
             <button type="button" onClick={onBack} className="min-h-14 rounded-2xl bg-white px-5 text-lg font-extrabold text-[#1d2a36] shadow ring-2 ring-[#e3e9ef]">
               ← Back

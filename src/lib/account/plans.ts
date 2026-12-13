@@ -112,7 +112,7 @@ export const FREE_TIER = {
   /** School courses that are completely free (course ids from src/lib/school/catalog.ts) */
   schoolCoursesFree: [] as string[],
   /** Dream Jobs City: free cases (case ids; the Career Fair taster of each job) */
-  jobCases: ["doc-ouch", "chem-colours"] as string[],
+  jobCases: ["doc-ouch", "chem-colours", "phys-ramp", "sci-chain", "bot-deliver"] as string[],
   /** Build Lab blueprints anyone can build */
   build: ["car"] as string[],
   /** play-together rooms (Team Island, Plaza rooms, Build Lab together, live talk) */

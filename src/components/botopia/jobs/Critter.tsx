@@ -97,6 +97,31 @@ export default function Critter({ look, mood = "ok", size = 120, bounce = false 
           <Face eyes={eyes} mood={mood} y={64} />
         </>
       )}
+      {body === "bug" && (
+        <>
+          <path d="M46 30 q-8 -16 -18 -18 M74 30 q8 -16 18 -18" stroke="#3b2a1e" strokeWidth="3.5" fill="none" strokeLinecap="round" />
+          <circle cx="28" cy="12" r="5" fill={accent} />
+          <circle cx="92" cy="12" r="5" fill={accent} />
+          <path d="M26 92 l-12 8 M94 92 l12 8 M24 76 l-14 0 M96 76 l14 0" stroke="#3b2a1e" strokeWidth="4" strokeLinecap="round" />
+          <ellipse cx="60" cy="74" rx="38" ry="32" fill={color} />
+          <path d="M60 44 v62" stroke="#00000022" strokeWidth="3" />
+          <circle cx="40" cy="86" r="6" fill={accent} opacity=".8" />
+          <circle cx="80" cy="86" r="6" fill={accent} opacity=".8" />
+          <circle cx="60" cy="54" r="26" fill={color} />
+          <Face eyes={eyes} mood={mood} y={54} />
+        </>
+      )}
+      {body === "sprout" && (
+        <>
+          <path d="M60 30 C40 8 18 16 22 30 C34 34 48 34 60 30 Z" fill={color} />
+          <path d="M60 30 C80 8 102 16 98 30 C86 34 72 34 60 30 Z" fill={color} />
+          <path d="M60 30 v16" stroke={color} strokeWidth="6" strokeLinecap="round" />
+          <circle cx="60" cy="62" r="28" fill={color} />
+          <path d="M30 84 h60 l-8 24 h-44 z" fill={accent} />
+          <rect x="26" y="78" width="68" height="10" rx="4" fill={accent} />
+          <Face eyes={eyes} mood={mood} y={60} />
+        </>
+      )}
     </svg>
   );
 }

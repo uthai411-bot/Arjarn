@@ -1,7 +1,9 @@
 // Dream Jobs City checks for scripts/verify-botopia.mjs: every case has a known engine and valid data
 // and can be solved at every tier (using the same rule functions as the game), first-aid cases start
-// with "Tell an adult", nothing names a real drug, a dose or a dangerous chemical, and each job has
-// 10 cases with matching constellation stars. Broken copies of the data must be caught.
+// with "Tell an adult", nothing names a real drug, a dose or a dangerous chemical, anything that could
+// be tried at home says "with an adult", Gadget Park stays on toy batteries (no plugs, sockets or
+// lasers), the Wild Lab never harms, traps or takes an animal home, and each job has 10 cases with
+// matching constellation stars. Broken copies of the data must be caught.
 
 import { JOBS, ALL_CASES, TITLES } from "../src/lib/botopia/jobs/jobs.ts";
 import { JOB_BADGES } from "../src/lib/botopia/jobs/badges.ts";
@@ -33,8 +35,8 @@ import { autoTier, caseOpen, cleanJobs, favourite, fairDone, freshJobs, recordCa
 
 export const CASES_PER_JOB = 10;
 const MAX_TEXT = 200;
-const SUBJECTS = ["biology", "chemistry", "firstaid", "measurement", "reasoning", "health"];
-const BODIES = ["blob", "bot", "fluff", "kid", "dragon", "potion"];
+const SUBJECTS = ["biology", "chemistry", "firstaid", "measurement", "reasoning", "health", "physics", "ecology", "coding"];
+const BODIES = ["blob", "bot", "fluff", "kid", "dragon", "potion", "bug", "sprout"];
 
 /** Real medicines and dosing words: Doctor medicines are pretend ("Bubble Syrup", "Star Spray"). */
 export const DRUG_DENY = [
@@ -55,6 +57,19 @@ export const CHEM_DENY = [
 export const GORE_DENY = ["blood everywhere", "bleeding", "gore", "guts", "wound gush", "gash", "dead", "die", "dying", "kill", "surgery", "scalpel", "needle"];
 /** Words that mean a case could be tried in a kitchen: such Potion Lab cases must say "with an adult". */
 const KITCHEN_RE = /vinegar|baking soda|salt|sugar|cabbage|soap|oil|honey|syrup|boil|steam|heat|warm|freezer/i;
+/** Things a child could try at home or outdoors, per job: such cases must say "with an adult" too.
+ *  (The clinic has its own "tell an adult" note; the Potion Lab uses KITCHEN_RE above.) */
+const HOME_RE: Record<string, RegExp> = {
+  physicist: /vinegar|salt|sugar|soap|magnet|batter(y|ies)|bulb|torch|mirror|rubber band|ramp|catapult|parachute|seesaw|domino/i,
+  scientist: /snail|woodlice|woodlouse|hedgehog|pond|frogspawn|bird bath|flower|garden|footprint|outdoors/i,
+  programmer: /jam|bread|knife|cook|oven|kettle/i,
+};
+/** Gadget Park is toy batteries only: no mains electricity, no lasers (eyes), nothing hot or sharp. */
+export const PHYS_DENY = ["plug socket", "wall socket", "power socket", "mains", "high voltage", "laser", "lightning rod", "fire", "flame", "matches"];
+/** Wild Lab: watch gently and put back. Nothing is hurt, trapped or taken home. */
+export const WILD_DENY = ["squash", "squish", "stomp", "trap", "pinned", "take it home", "take them home", "keep it forever", "in a jar", "catch and keep", "pull off", "pick up by the"];
+/** Jobs whose cases must carry a safety line (data, shown on every case) and what it must say. */
+const SAFETY_MUST: Record<string, RegExp> = { doctor: /tell an adult/i, physicist: /toy batter/i, scientist: /gently.*put them back/i };
 
 function texts(t: Txt): string[] {
   return typeof t === "string" ? [t] : [...t];
@@ -204,8 +219,13 @@ export function checkCase(c: JobCase, jobId: string): string[] {
     if (/[฀-๿]/.test(t)) out.push(`${c.id}: game text is English only`);
     if (DOSE_RE.test(t)) out.push(`${c.id}: looks like a dose: "${t}"`);
     for (const w of [...DRUG_DENY, ...CHEM_DENY, ...GORE_DENY]) if (word(w).test(t)) out.push(`${c.id}: "${w}" is not allowed: "${t}"`);
+    if (jobId === "physicist") for (const w of PHYS_DENY) if (word(w).test(t)) out.push(`${c.id}: "${w}" is not allowed in Gadget Park (toy batteries only): "${t}"`);
+    if (jobId === "scientist") for (const w of WILD_DENY) if (word(w).test(t)) out.push(`${c.id}: "${w}" is not allowed in the Wild Lab (watch gently, put back): "${t}"`);
   }
   if (jobId === "chemist" && all.some((t) => KITCHEN_RE.test(t)) && !c.adult) out.push(`${c.id}: could be tried in a kitchen, so it must say "Do real experiments only with an adult" (adult: true)`);
+  const home = HOME_RE[jobId];
+  if (home && all.some((t) => home.test(t)) && !c.adult)
+    out.push(`${c.id}: could be tried at home or outdoors, so it must say "Do real experiments only with an adult" (adult: true)`);
   return out;
 }
 
@@ -223,6 +243,9 @@ export function checkJob(j: Job): string[] {
   if (boss.length !== 1 || boss[0] !== j.cases[j.cases.length - 1]) out.push(`${j.id}: the last case (and only that one) is the boss`);
   if (!/^#[0-9a-f]{6}$/i.test(j.color) || !/^#[0-9a-f]{6}$/i.test(j.bg)) out.push(`${j.id}: colours must be #rrggbb`);
   if (!j.realPath.en || !j.realPath.th) out.push(`${j.id}: needs a real-path note for parents (en and th)`);
+  const must = SAFETY_MUST[j.id];
+  if (must && !must.test(j.safety ?? "")) out.push(`${j.id}: needs a safety line on every case matching ${must}`);
+  if (j.safety && j.safety.length > MAX_TEXT) out.push(`${j.id}: the safety line is too long to read aloud`);
   for (const c of j.cases) out.push(...checkCase(c, j.id));
   return out;
 }
@@ -300,6 +323,18 @@ function checkBroken(): string[] {
   const chem = copy(ALL_CASES.find((c) => c.id.startsWith("chem"))!);
   chem.why = "Mix bleach and ammonia";
   if (!checkCase(chem, "chemist").some((m) => m.includes("bleach"))) out.push("a dangerous chemical was not caught");
+  const phys = copy(ALL_CASES.find((c) => c.id.startsWith("phys"))!);
+  phys.why = "Plug the lamp into the wall socket";
+  if (!checkCase(phys, "physicist").some((m) => m.includes("wall socket"))) out.push("a wall socket in Gadget Park was not caught");
+  const wild = copy(ALL_CASES.find((c) => c.id.startsWith("sci"))!);
+  wild.win = "Put the snail in a jar and take it home";
+  if (checkCase(wild, "scientist").filter((m) => m.includes("Wild Lab")).length < 2) out.push("taking a Wild Lab animal home in a jar was not caught");
+  const home = copy(ALL_CASES.find((c) => c.id === "phys-magnet")!);
+  home.adult = undefined;
+  if (!checkCase(home, "physicist").some((m) => m.includes("with an adult"))) out.push("an at-home magnet case without 'with an adult' was not caught");
+  const noSafety = copy(JOBS.find((j) => j.id === "scientist")!);
+  noSafety.safety = undefined;
+  if (!checkJob(noSafety).some((m) => m.includes("safety line"))) out.push("a Wild Lab without its 'put them back' line was not caught");
   const job = copy(JOBS[0]);
   job.stars = job.stars.slice(1);
   job.cases = job.cases.slice(1);
@@ -319,5 +354,6 @@ export function checkJobs(): { problems: string[]; info: string } {
     for (const x of parts) if (!TIERS.some((t) => shows(x, t))) problems.push(`${c.id}: ${(x as { id: string }).id} never shows at any tier`);
   }
   const engines = ENGINES.map((e) => `${ALL_CASES.filter((c) => c.puzzle.engine === e).length} ${e}`).join(", ");
-  return { problems, info: `${JOBS.length} jobs, ${ALL_CASES.length} cases (${engines}) solvable at all 3 tiers; first aid, deny-list and constellation checks pass` };
+  const perJob = JOBS.map((j) => `${j.id} ${j.cases.length}`).join(", ");
+  return { problems, info: `${JOBS.length} jobs (${perJob}), ${ALL_CASES.length} cases (${engines}) solvable at all 3 tiers; first aid, deny-list and constellation checks pass` };
 }

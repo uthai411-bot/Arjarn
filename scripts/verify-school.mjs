@@ -170,7 +170,7 @@ async function verifyCourse(id) {
     else t.goals.forEach((g, j) => checkRich(g, `${w}/goal${j + 1}`, errs));
     if (typeof t.standard !== "string" || t.standard.length < 8) errs.push(`${w}: needs a standard`);
     const blocks = Array.isArray(t.lesson) ? t.lesson : [];
-    if (blocks.length < 3 || blocks.length > 12) errs.push(`${w}: lesson needs 3–12 blocks`);
+    if (blocks.length < 3 || blocks.length > 14) errs.push(`${w}: lesson needs 3–14 blocks`);
     if (!blocks.some((b) => b.type === "text")) errs.push(`${w}: lesson needs a text block`);
     if (!blocks.some((b) => b.type === "example")) errs.push(`${w}: lesson needs a worked example`);
     let n = 0;
@@ -249,7 +249,7 @@ async function verifyCourse(id) {
     }
     const practice = Array.isArray(t.practice) ? t.practice : [];
     const check = Array.isArray(t.check) ? t.check : [];
-    if (practice.length < 5 || practice.length > 8) errs.push(`${w}: needs 5–8 practice questions`);
+    if (practice.length < 5 || practice.length > 15) errs.push(`${w}: needs 5–15 practice questions`);
     if (check.length !== 2) errs.push(`${w}: needs exactly 2 check questions`);
     for (const [k, q] of practice.entries()) {
       if (q.id !== `${t.id}-p${k + 1}`) errs.push(`${w}: practice ${k + 1} id should be ${t.id}-p${k + 1}`);

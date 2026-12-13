@@ -36,13 +36,14 @@ pass the check questions. Grades follow the Thai school year: Grade 1 = ป.1 = 
     `"NC Y3 Maths: add and subtract numbers with up to three digits"`, `"IGCSE 0625 1.2 Motion"`,
     `"AP Calculus AB 2.1"`, `"หลักสูตรแกนกลางฯ ท 4.1 ป.2"`. Never invent a code you are unsure of; use a
     plain description after the source name instead.
-  - `lesson` — 4–9 blocks. At least one `text`, at least one `example` (worked, step by step), and one
+  - `lesson` — 4–9 blocks (up to 14 when extra worked examples are added; Grade 3+ maths/science/English aim for ≥ 3 worked examples). At least one `text`, at least one `example` (worked, step by step), and one
     `terms` block when the topic introduces vocabulary. Use `tip` for a common mistake and end with a
     `think` question that invites discussion with the teacher. `table` and simple `figure` SVGs are welcome
     where they genuinely help (number lines, shapes, circuits).
     Length guide (all blocks together): G1–2 ≈ 120–250 words, G3–5 ≈ 250–450, G6–9 ≈ 400–700,
     G10–12 ≈ 600–1100.
-  - `practice` — 5–8 questions, easiest first, covering every goal. Mix kinds.
+  - `practice` — 5–8 questions, easiest first, covering every goal. Mix kinds. Grade 3+ maths, science and
+    English: 10–15 (aim 12), so every goal/sub-skill has at least 2 questions (max 15).
   - `check` — exactly 2 **new** questions (not copies of practice) at the level of the goals. The course's
     grade check is all check questions together; 80% passes and opens the next grade.
 

@@ -54,16 +54,16 @@ export default function WatchTalk({
   videos: boolean;
   onDone: () => void;
 }) {
-  const [video, setVideo] = useState<MediaVideo | null>(null);
-  const [playing, setPlaying] = useState(false);
-  const [watched, setWatched] = useState(false);
+  const [videos, setVideos] = useState<MediaVideo[]>([]);
+  const [playing, setPlaying] = useState<MediaVideo | null>(null);
+  const [seen, setSeen] = useState<string[]>([]);
   /** -1 = the mission page; then one page per question; then the move break. */
   const [at, setAt] = useState(-1);
   const [picked, setPicked] = useState<number | null>(null);
 
   useEffect(() => {
     let live = true;
-    if (videosOn && navigator.onLine) loadMedia(courseId).then((m) => live && setVideo(m[topicId]?.videos?.[0] ?? null));
+    if (videosOn && navigator.onLine) loadMedia(courseId).then((m) => live && setVideos(m[topicId]?.videos ?? []));
     return () => {
       live = false;
     };
@@ -91,14 +91,18 @@ export default function WatchTalk({
             <Rich text={watch.mission} lang={lang} />
           </div>
           <ReadAloud text={String(watch.mission)} lang={lang} ui={ui} />
-          {video && (
-            <button type="button" className={`${big} text-white`} style={{ background: color }} onClick={() => setPlaying(true)}>
-              ▶ {watched ? tx(ui, "ดูอีกครั้ง", "Watch again") : tx(ui, "ดูวิดีโอ", "Watch the video")}
-              <span className="block text-xs font-bold opacity-90">{video.title.split(" | ")[0]}</span>
+          {videos.map((v, i) => (
+            <button key={v.id} type="button" className={`${big} py-2 text-white`} style={{ background: color }} onClick={() => setPlaying(v)}>
+              {seen.includes(v.id) ? "✓" : "▶"} {tx(ui, "ดูวิดีโอ", "Watch video")}
+              {videos.length > 1 ? ` ${i + 1}` : ""}
+              <span className="block text-xs font-bold opacity-90">
+                {v.title.split(" | ")[0]}
+                {v.minutes ? ` · ${Math.max(1, Math.round(v.minutes))} ${tx(ui, "นาที", "min")}` : ""}
+              </span>
             </button>
-          )}
+          ))}
           <button type="button" className={`${big} bg-soft text-navy`} onClick={next}>
-            {watched ? tx(ui, "ดูแล้ว! มาคุยกัน →", "I watched! Let's talk →") : video ? tx(ui, "ข้ามวิดีโอ →", "Skip the video →") : tx(ui, "พร้อมแล้ว →", "Ready →")}
+            {seen.length ? tx(ui, "ดูแล้ว! มาคุยกัน →", "I watched! Let's talk →") : videos.length ? tx(ui, "ข้ามวิดีโอ →", "Skip the video →") : tx(ui, "พร้อมแล้ว →", "Ready →")}
           </button>
         </div>
       )}
@@ -156,13 +160,13 @@ export default function WatchTalk({
         </div>
       )}
 
-      {playing && video && (
+      {playing && (
         <VideoModal
-          v={video}
+          v={playing}
           ui={ui}
           onClose={() => {
-            setPlaying(false);
-            setWatched(true);
+            setSeen((x) => [...x, playing.id]);
+            setPlaying(null);
           }}
         />
       )}

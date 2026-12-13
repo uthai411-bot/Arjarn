@@ -47,6 +47,7 @@ export const TRUSTED_CHANNELS = [
   "Free School",
   "Nessy",
   "Code.org",
+  "CodeAI", // Code.org's own channel (youtube.com/@codeorg), under the name it reports today
   "SciShow Kids",
   "SciShow",
   "Crash Course Kids",

@@ -96,7 +96,7 @@ export default function WatchTalk({
               {seen.includes(v.id) ? "✓" : "▶"} {tx(ui, "ดูวิดีโอ", "Watch video")}
               {videos.length > 1 ? ` ${i + 1}` : ""}
               <span className="block text-xs font-bold opacity-90">
-                {v.title.split(" | ")[0]}
+                {v.title.split(" | ")[0]} · {v.channel}
                 {v.minutes ? ` · ${Math.max(1, Math.round(v.minutes))} ${tx(ui, "นาที", "min")}` : ""}
               </span>
             </button>

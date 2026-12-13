@@ -44,6 +44,24 @@ const flatten = (dir) => {
 };
 flatten("out");
 
+// Pages built once as a shell ("_") and served for every id, without running the worker: Cloudflare
+// reads out/_redirects (status 200 = serve that file at the same address; not counted as a file).
+// Each shell has its page (_.html), its data for in-app navigation (_.txt) and prefetch files (_/...).
+// The ".txt" rule must come before the page rule (a placeholder matches "5.txt" too); "/5/" goes to "/5"
+// as before instead of to the shell's own address.
+const shells = ["/botopia/level", "/prep/:subject/set", "/prep/:subject/lesson"];
+writeFileSync(
+  "out/_redirects",
+  shells
+    .flatMap((base) => [
+      `${base}/:id.txt ${base}/_.txt 200`,
+      `${base}/:id/ ${base}/:id 308`,
+      `${base}/:id/* ${base}/_/:splat 200`,
+      `${base}/:id ${base}/_ 200`,
+    ])
+    .join("\n") + "\n",
+);
+
 // headers for files (Cloudflare reads out/_headers)
 // /_next/static/* names carry a content hash, so a phone may keep them for a year without asking
 // again. Cloudflare's default (max-age=0, must-revalidate) made every page load re-check each of

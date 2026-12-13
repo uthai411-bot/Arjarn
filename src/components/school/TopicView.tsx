@@ -42,6 +42,8 @@ import Classroom from "./Classroom";
 import Episode from "./Episode";
 import { RetellButtons, StoryPanel } from "./Story";
 import TeacherChat from "./TeacherChat";
+import LessonMedia from "./LessonMedia";
+import { videosAllowed } from "@/lib/school/media";
 import { useAccess } from "@/lib/account/access";
 import { can } from "@/lib/account/membership";
 import MembersLock from "@/components/account/MembersLock";
@@ -430,6 +432,7 @@ function Level({
               ))}
             </ul>
           </section>
+          <LessonMedia courseId={courseId} topicId={topic.id} ui={ui} color={t.color} videos={videosAllowed(profile)} />
           <Classroom
             beats={topic.teach}
             courseId={courseId}
@@ -469,6 +472,7 @@ function Level({
               </ul>
             </section>
           )}
+          {step.first && <LessonMedia courseId={courseId} topicId={topic.id} ui={ui} color={t.color} videos={videosAllowed(profile)} />}
           <div className="mb-3">
             <ReadAloud text={lessonText(step.blocks)} lang={lang} ui={ui} />
           </div>

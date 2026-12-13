@@ -271,4 +271,6 @@ export interface Profile {
   schedule?: import("@/lib/schedule/core").ScheduleRules;
   /** Family Schedule extras set by a parent: +15 min, homework done, pause. */
   scheduleControl?: import("@/lib/schedule/core").ScheduleControl;
+  /** "Videos in lessons" (Botopia School): false when a parent switched it off; missing = on. Parent-only. */
+  lessonVideos?: boolean;
 }

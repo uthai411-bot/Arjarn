@@ -320,6 +320,11 @@ console.log("self-managed children");
   check((await kid.call("POST", "password", { key: await key("beam", "own choice"), newKey: await key("beam", "x") })).status === 403, "back to parent-managed");
   const ks2 = await kid.call("PUT", `save/${childId}`, { items: [{ k: "@profile.schedule", v: '{"v":1,"enabled":false,"x":1}', base: sv["@profile.schedule"], at: clock + 2 }] });
   check(ks2.json.results[0].result === "kept" && ks2.json.results[0].v === '{"v":1,"enabled":false}', "a parent-managed child's device can't change the schedule");
+  // Botopia School "Videos in lessons": a parent-only switch
+  const pv = await p.call("PUT", `save/${childId}`, { items: [{ k: "@profile.lessonVideos", v: "false", base: 0, at: clock + 3 }] });
+  check(pv.json.results[0].result === "ok", "parent switches lesson videos off");
+  const kv = await kid.call("PUT", `save/${childId}`, { items: [{ k: "@profile.lessonVideos", v: null, base: pv.json.results[0].ver, at: clock + 4 }] });
+  check(kv.json.results[0].result === "kept" && kv.json.results[0].v === "false", "a child's device can't switch lesson videos back on");
   // devices
   const list = await p.call("GET", "sessions");
   check(list.json.sessions.length >= 3 && list.json.sessions.some((s) => s.label === "iPad · Safari") && list.json.sessions.some((s) => s.current), "parent sees the family's devices");

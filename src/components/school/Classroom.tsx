@@ -15,6 +15,7 @@ import {
   speakLines,
   speakable,
   stopSpeaking,
+  PAUSE_NARRATION,
 } from "@/lib/school/voice";
 import {
   appendTranscriptMessage,
@@ -84,6 +85,14 @@ export default function Classroom({
   const first = beats.findIndex((b) => !("part" in b));
   const [cur, setCur] = useState(Math.max(0, first));
   const [playing, setPlaying] = useState(true);
+  useEffect(() => {
+    const stop = () => {
+      token.current++;
+      setPlaying(false);
+    };
+    window.addEventListener(PAUSE_NARRATION, stop);
+    return () => window.removeEventListener(PAUSE_NARRATION, stop);
+  }, []);
   const [picked, setPicked] = useState<Record<number, number[]>>({});
   const [feedback, setFeedback] = useState<{
     at: number;
@@ -429,7 +438,10 @@ export default function Classroom({
       {/* The child's own question and the AI teacher's answer */}
       {talkView && talkView.at === cur && (
         <div className="mt-3 space-y-2">
-          <div className="flex justify-end">
+          <div className="flex flex-col items-end">
+            <p className="mb-1 mr-2 text-sm font-extrabold text-navy sm:text-base">
+              🙋 {th ? `${profile.name} ถาม` : `${profile.name} asks`}
+            </p>
             <div
               className="max-w-[85%] rounded-3xl rounded-tr-md px-4 py-2.5 text-[16px] font-bold text-white"
               style={{ background: t.color }}
@@ -441,8 +453,8 @@ export default function Classroom({
             className="whitespace-pre-wrap rounded-3xl rounded-tl-md px-4 py-3 text-[16px] leading-snug text-navy"
             style={{ background: `${t.color}14` }}
           >
-            <p className="text-xs font-extrabold" style={{ color: t.color }}>
-              {t.name}
+            <p className="text-sm font-extrabold sm:text-base" style={{ color: t.color }}>
+              {tn}
             </p>
             {talkView.a
               .replace(/\*\*/g, "")

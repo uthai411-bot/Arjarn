@@ -10,6 +10,7 @@ import {
   speakLines,
   speakable,
   stopSpeaking,
+  PAUSE_NARRATION,
 } from "@/lib/school/voice";
 import Scene from "./Scene";
 
@@ -62,6 +63,15 @@ export default function Episode({
         window.localStorage.getItem(VOICE_KEY) !== "off"),
   );
   const token = useRef(0);
+  // a video opened: stop talking and wait for ▶
+  useEffect(() => {
+    const stop = () => {
+      token.current++;
+      setPlaying(false);
+    };
+    window.addEventListener(PAUSE_NARRATION, stop);
+    return () => window.removeEventListener(PAUSE_NARRATION, stop);
+  }, []);
   const end = useRef<HTMLDivElement>(null);
   const done = finished;
   const playing = playingRaw && !done;

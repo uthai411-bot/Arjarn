@@ -42,7 +42,7 @@ import Classroom from "./Classroom";
 import Episode from "./Episode";
 import { RetellButtons, StoryPanel } from "./Story";
 import TeacherChat from "./TeacherChat";
-import LessonMedia from "./LessonMedia";
+import LessonMedia, { MediaButton } from "./LessonMedia";
 import { videosAllowed } from "@/lib/school/media";
 import { useAccess } from "@/lib/account/access";
 import { can } from "@/lib/account/membership";
@@ -338,6 +338,7 @@ function Level({
       backLabel={tx(ui, "กลับไปที่แผนที่", "Back to the map")}
       color={t.color}
       kicker={`${fun ? (th ? "ด่าน" : "Level") : th ? "บท" : "Topic"} ${index + 1}/${count} · ${courseTitle(course, ui)}`}
+      action={<MediaButton courseId={courseId} topicId={topic.id} ui={ui} color={t.color} videos={videosAllowed(profile)} />}
       title={
         topic.quest && fun ? (
           topic.quest

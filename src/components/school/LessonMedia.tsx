@@ -4,6 +4,7 @@
 // Photos are stored with the site; videos play inside the app (youtube-nocookie.com) in a modal.
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { pauseNarration } from "@/lib/school/voice";
 import { tx } from "@/lib/i18n";
 import { embedUrl, licenceUrl, loadMedia, mediaUrl, type MediaPhoto, type MediaVideo, type TopicMedia } from "@/lib/school/media";
 
@@ -71,6 +72,8 @@ function Lightbox({ p, ui, onClose }: { p: MediaPhoto; ui: "th" | "en"; onClose:
 
 /** The in-app video player. Only youtube-nocookie.com, never a link out to YouTube. */
 export function VideoModal({ v, ui, onClose }: { v: MediaVideo; ui: "th" | "en"; onClose: () => void }) {
+  // the story voice must not talk over the video; the child presses ▶ to go on afterwards
+  useEffect(() => pauseNarration(), []);
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", k);
@@ -199,5 +202,70 @@ export default function LessonMedia({
       {big && <Lightbox p={big} ui={ui} onClose={() => setBig(null)} />}
       {playing && <VideoModal v={playing} ui={ui} onClose={() => setPlaying(null)} />}
     </section>
+  );
+}
+
+/** Header button for a level: "📷 Photos · ▶️ Videos", visible from the first screen; opens the same panel. */
+export function MediaButton({
+  courseId,
+  topicId,
+  ui,
+  color,
+  videos: videosOn,
+}: {
+  courseId: string;
+  topicId: string;
+  ui: "th" | "en";
+  color: string;
+  videos: boolean;
+}) {
+  const [media, setMedia] = useState<TopicMedia | null>(null);
+  const [open, setOpen] = useState(false);
+  const online = useOnline();
+  useEffect(() => {
+    let live = true;
+    loadMedia(courseId).then((m) => live && setMedia(m[topicId] ?? null));
+    return () => {
+      live = false;
+    };
+  }, [courseId, topicId]);
+  const nPhotos = media?.photos?.length ?? 0;
+  const nVideos = videosOn && online ? (media?.videos?.length ?? 0) : 0;
+  if (!nPhotos && !nVideos) return null;
+  const parts = [nPhotos ? `📷 ${tx(ui, "รูป", "Photos")}` : "", nVideos ? `▶️ ${tx(ui, "วิดีโอ", "Videos")}` : ""].filter(Boolean);
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="min-h-12 rounded-full bg-white px-4 text-sm font-extrabold shadow-sm ring-2 active:scale-95 sm:text-base"
+        style={{ color, ["--tw-ring-color" as string]: `${color}55` }}
+      >
+        {parts.join(" · ")}
+      </button>
+      {open && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-3 sm:items-center"
+          role="dialog"
+          aria-modal="true"
+          aria-label={tx(ui, "ดูภาพและวิดีโอ", "Look and watch")}
+          onClick={() => setOpen(false)}
+        >
+          <div className="max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-[#f6f7fb] p-3" onClick={(e) => e.stopPropagation()}>
+            <div className="mb-2 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="min-h-11 min-w-11 rounded-full bg-white px-4 font-extrabold text-navy shadow-sm"
+                aria-label={tx(ui, "ปิด", "Close")}
+              >
+                ✕
+              </button>
+            </div>
+            <LessonMedia courseId={courseId} topicId={topicId} ui={ui} color={color} videos={videosOn} />
+          </div>
+        </div>
+      )}
+    </>
   );
 }

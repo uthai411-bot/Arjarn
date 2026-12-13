@@ -172,3 +172,10 @@ export function speak(text: string, lang: "en" | "th", onEnd?: () => void, style
 export function stopSpeaking() {
   if (ok()) window.speechSynthesis.cancel();
 }
+
+/** Fired when a video opens: every narrator (story, classroom, read-aloud) stops and waits for ▶. */
+export const PAUSE_NARRATION = "school:pause-narration";
+export function pauseNarration() {
+  stopSpeaking();
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(PAUSE_NARRATION));
+}

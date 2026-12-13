@@ -152,13 +152,13 @@ function Sheet({
         </header>
 
         <div ref={scroll} className="flex-1 space-y-3 overflow-y-auto px-5 py-4">
-          <Bubble role="assistant" color={t.color}>
+          <Bubble role="assistant" color={t.color} name={tn}>
             {th
               ? `สวัสดีจ้ะ ${tn} เอง ${t.emoji} ติดตรงไหน ถามได้เลยนะ ครูจะช่วยคิดไปทีละขั้น`
               : `Hi! I'm ${tn} ${t.emoji}. Ask me anything about ${context.topic || "this course"}. I'll help you think it through, one step at a time.`}
           </Bubble>
           {messages.map((m, i) => (
-            <Bubble key={i} role={m.role} color={t.color}>
+            <Bubble key={i} role={m.role} color={t.color} name={m.role === "user" ? `🙋 ${profile.name}` : tn}>
               {m.role === "assistant" ? <ChatText text={m.content} /> : m.content || "…"}
             </Bubble>
           ))}
@@ -229,10 +229,15 @@ function ChatText({ text }: { text: string }) {
   );
 }
 
-function Bubble({ role, color, children }: { role: "user" | "assistant"; color: string; children: React.ReactNode }) {
+function Bubble({ role, color, name, children }: { role: "user" | "assistant"; color: string; name?: string; children: React.ReactNode }) {
   const mine = role === "user";
   return (
-    <div className={`flex ${mine ? "justify-end" : "justify-start"}`}>
+    <div className={`flex flex-col ${mine ? "items-end" : "items-start"}`}>
+      {name && (
+        <p className="mb-1 px-2 text-sm font-extrabold sm:text-base" style={{ color: mine ? "#1f2a44" : color }}>
+          {name}
+        </p>
+      )}
       <div
         className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-[15px] leading-relaxed ${mine ? "text-white" : "bg-soft text-navy"}`}
         style={mine ? { background: color } : undefined}

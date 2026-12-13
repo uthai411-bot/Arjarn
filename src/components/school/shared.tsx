@@ -1,6 +1,6 @@
 "use client";
 
-import { speak, stopSpeaking } from "@/lib/school/voice";
+import { PAUSE_NARRATION, speak, stopSpeaking } from "@/lib/school/voice";
 import Link from "next/link";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import type { Language, Profile } from "@/types";
@@ -34,8 +34,10 @@ export function useSchool() {
   return { ...state, lang, reload };
 }
 
-export function Page({ back, backLabel, kicker, title, children, color = "#5B4FCF" }: {
+export function Page({ back, backLabel, kicker, title, children, color = "#5B4FCF", action }: {
   back: string;
+  /** optional button at the right of the header (e.g. a level's photos and videos) */
+  action?: ReactNode;
   backLabel: string;
   kicker?: ReactNode;
   title: ReactNode;
@@ -56,6 +58,7 @@ export function Page({ back, backLabel, kicker, title, children, color = "#5B4FC
           )}
           <h1 className="text-2xl font-extrabold leading-tight text-navy">{title}</h1>
         </div>
+        {action && <div className="ml-auto shrink-0">{action}</div>}
       </header>
       <main className="mx-auto max-w-4xl px-4 sm:px-6">{children}</main>
     </div>
@@ -119,6 +122,11 @@ export function lessonText(blocks: LessonBlock[]): string {
 export function ReadAloud({ text, lang, ui = lang }: { text: string; lang: "en" | "th"; ui?: Language }) {
   const [on, setOn] = useState(false);
   useEffect(() => () => stopSpeaking(), []);
+  useEffect(() => {
+    const stop = () => setOn(false);
+    window.addEventListener(PAUSE_NARRATION, stop);
+    return () => window.removeEventListener(PAUSE_NARRATION, stop);
+  }, []);
   if (typeof window !== "undefined" && !("speechSynthesis" in window)) return null;
   return (
     <button

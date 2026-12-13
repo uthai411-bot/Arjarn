@@ -95,8 +95,8 @@ export default function Scene({
             }}
           >
             <p
-              className="text-xs font-extrabold uppercase tracking-wide"
-              style={{ color: leftTalks ? t.color : "#6b7280" }}
+              className="text-sm font-extrabold uppercase tracking-wide sm:text-base"
+              style={{ color: leftTalks ? t.color : "#4b5563" }}
             >
               {name}
             </p>
@@ -119,10 +119,10 @@ export default function Scene({
             look={teacherLook}
             face={leftTalks ? face : "happy"}
             talking={leftTalks && talking}
-            className="h-[calc(100%-16px)] w-auto"
+            className="h-[calc(100%-28px)] w-auto"
           />
           <p
-            className="text-center text-xs font-extrabold leading-4"
+            className="rounded-full bg-white/85 px-2.5 text-center text-sm font-extrabold leading-6 shadow-sm sm:text-base"
             style={{ color: t.color }}
           >
             {t.name}
@@ -138,9 +138,9 @@ export default function Scene({
             face={rightTalks ? face : leftTalks ? "curious" : "happy"}
             talking={rightTalks && talking}
             flip
-            className="h-[calc(100%-16px)] w-auto"
+            className="h-[calc(100%-28px)] w-auto"
           />
-          <p className="text-center text-xs font-extrabold leading-4 text-navy">
+          <p className="rounded-full bg-white/85 px-2.5 text-center text-sm font-extrabold leading-6 text-navy shadow-sm sm:text-base">
             {right}
           </p>
         </div>

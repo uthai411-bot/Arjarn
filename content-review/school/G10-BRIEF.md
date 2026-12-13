@@ -42,5 +42,17 @@ emoji `icon`, a short `label` (≤ the length the verifier allows) and real `nee
 - Then restore the generated index (`git checkout -- public/school/index.json`), and commit only your two files:
   `git add public/school/<id>.json public/school/map/<id>.json` and
   `git commit -m "School G10: <course title> (<n> topics)"` with the line
-  `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` at the end of the message. No push, no other git commands
+  `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>` at the end of the message. No push, no other git commands
   that change history.
+
+## US track (g10-us-*) and Thai IPST track (g10-th-*)
+- There is no Grade 9 course in the same track: use `g9-<family>` as the model and prior knowledge
+  (`g9-math`, `g9-english`, `g9-science`, `g9-computing`, `g9-social`). Cover the whole named course.
+- Practice per topic: **12** for Algebra II, English 10, US Chemistry, Thai maths, physics, chemistry and biology;
+  **8** for AP CSP and AP World History. Maths, science and English lessons: ≥ 3 worked examples.
+- US `standard`: "US Algebra II: …", "US English 10: …", "US Chemistry: …", "AP CSP: …", "AP World History: …"
+  (plain statement; no invented standard codes). US units may use lb/ft where natural, otherwise SI.
+- Thai IPST track: **everything a child reads is in Thai** (lesson, episode, practice, answers shown), with the
+  English term in brackets for key vocabulary. Follow หลักสูตร สสวท. / หลักสูตรแกนกลางฯ 2551 (ฉบับปรับปรุง 2560),
+  ม.4 รายวิชาเพิ่มเติม. `standard`: "สสวท. <วิชา> ม.4: …". Do not invent ผลการเรียนรู้ numbers.
+  Model an existing Thai-language course for how Thai text answers are checked (`g9-thai`).

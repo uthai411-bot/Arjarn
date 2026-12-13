@@ -21,6 +21,14 @@ export default function AccountSync() {
   const [childLang, setLang] = useState<"th" | "en" | null>(null);
   const [parentLang] = useLang();
   const status = useSyncExternalStore(subscribeSync, syncStatus, () => "off" as SyncStatus);
+  // "Saved" shows for a moment and then gets out of the way (it sat over buttons at the bottom);
+  // offline / not-saved notes stay until they clear.
+  const [savedHidden, setSavedHidden] = useState(false);
+  useEffect(() => {
+    // callbacks only (no setState in the effect body): hide "Saved" after a moment, re-arm otherwise
+    const id = window.setTimeout(() => setSavedHidden(status === "saved"), status === "saved" ? 2500 : 0);
+    return () => window.clearTimeout(id);
+  }, [status]);
 
   // route guard
   useEffect(() => {
@@ -86,6 +94,7 @@ export default function AccountSync() {
   }, []);
 
   if (!on || status === "off" || path === "/") return null;
+  if (status === "saved" && savedHidden) return null;
   const th = (childLang ?? parentLang) === "th";
   const text: Record<Exclude<SyncStatus, "off">, string> = {
     saved: th ? "บันทึกแล้ว ☁️" : "Saved ☁️",
@@ -98,7 +107,7 @@ export default function AccountSync() {
       role="status"
       aria-live="polite"
       data-testid="sync-status"
-      className={`pointer-events-none fixed bottom-2 left-1/2 z-[60] -translate-x-1/2 rounded-full px-3 py-1 text-xs font-bold shadow-sm print:hidden ${
+      className={`pointer-events-none fixed bottom-[max(0.5rem,env(safe-area-inset-bottom))] left-3 z-[60] rounded-full px-3 py-1 text-xs font-bold shadow-sm print:hidden ${
         status === "offline" || status === "error" ? "bg-[#FFF4D6] text-[#8A5A00]" : "bg-white/85 text-navy"
       }`}
     >

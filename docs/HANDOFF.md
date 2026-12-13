@@ -15,7 +15,7 @@ version 3c7d26e8 (commit f3427e7). Working tree clean, everything pushed.
   If Microsoft changes the token/version, update `CHROMIUM_FULL` / the port and run `npm run verify:tts -- --live`.
 - Teacher-check lists for the G10 courses were reported to the parent in chat (literature quotes from memory, Thai ม.4
   วรรณคดีวิจักษ์ list incl. มัทนะพาธา, 0500/0475 exam details, social dates/figures, etc.).
-- Photos/videos (Look!/Watch) still only G1–G6 maths/science/social (171 photos, 53 videos).
+- Photos/videos (Look!/Watch) cover G1–G10 maths/science/social (376 photos, 233 videos). Not done: addmath, CS, Thai, English, literature. Videos were picked by title, not watched: a parent/teacher should preview them.
 
 ## What is live now
 - **School G1–G9 complete**: 54 courses (6 subjects × 9 grades), all with map overlays

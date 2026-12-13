@@ -1,6 +1,6 @@
 // Game layer for Botopia School: age bands, stars, level unlocking and favourite themes.
 // Design notes (see AUTHORING.md "Stories"): progress feedback, not rewards to chase — no lives, no timers,
-// no streak loss. Stars show how well a level went; the next level opens after one star.
+// no streak loss. Stars show how well a level went; levels are open unless they truly build on another.
 import type { TopicResult } from "./progress";
 
 /** How playful the screens are, by the course's grade (content level). */
@@ -14,7 +14,7 @@ export function band(grade: number): Band {
   return "senior";
 }
 
-/** Bands that get the cartoon path map, comic stories and locked levels. */
+/** Bands that get the picture maps, comic stories and prerequisite locks. */
 export const playful = (b: Band) => b === "little" || b === "explorer" || b === "agent";
 
 /** Lesson blocks per step inside a level (younger children get shorter steps). */
@@ -27,10 +27,20 @@ export function stars(r: TopicResult | undefined): number {
   return p >= 0.9 ? 3 : p >= 0.75 ? 2 : p >= 0.6 ? 1 : 0;
 }
 
-/** Level i is open if it is the first, already played, or the level before has a star. Older bands: all open. */
-export function levelOpen(b: Band, ids: string[], i: number, results: Record<string, TopicResult>): boolean {
-  if (!playful(b) || i === 0 || results[ids[i]]) return true;
-  return stars(results[ids[i - 1]]) > 0;
+/**
+ * Is a level open? Levels are open by default so a child can start with whatever they're curious about.
+ * In the playful bands a level with real prerequisites (`needs`, from the course map overlay, see map.ts)
+ * opens once each of them has a star. A level already played always stays open. Older bands: all open.
+ * Membership (account/membership.ts `can`) is checked on top of this, never instead of it.
+ */
+export function levelOpen(b: Band, id: string, results: Record<string, TopicResult>, needs: string[] = []): boolean {
+  if (!playful(b) || results[id] || !needs.length) return true;
+  return needs.every((n) => stars(results[n]) > 0);
+}
+
+/** The prerequisites still missing a star (empty when the level is open). */
+export function missingNeeds(b: Band, id: string, results: Record<string, TopicResult>, needs: string[] = []): string[] {
+  return levelOpen(b, id, results, needs) ? [] : needs.filter((n) => stars(results[n]) === 0);
 }
 
 /** Things a child can pick as favourites; the AI teacher retells a level's story in one of them. */

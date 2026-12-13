@@ -303,4 +303,95 @@ for (const f of files) {
 }
 if (existsSync(DIR)) writeFileSync(join(DIR, "index.json"), JSON.stringify(index) + "\n");
 console.log(`${Object.keys(index.courses).length} courses ready of ${COURSES.length} in the catalog.`);
+bad += verifyMaps(Object.keys(index.courses));
 process.exit(bad ? 1 : 0);
+
+// Course map overlays (public/school/map/<course>.json, see src/lib/school/map.ts): a picture, a short
+// label and real prerequisites per topic. Errors for broken overlays; a ready course without one is a
+// warning (the map falls back to the subject's picture, the topic title and all open).
+function verifyMaps(ready) {
+  const MAP = join(DIR, "map");
+  const LANDS = new Set(["meadow", "forest", "jungle", "sea", "beach", "river", "island", "mountain", "desert", "snow", "volcano", "space", "sky", "city", "castle", "cave", "farm", "garden", "lab", "temple"]);
+  const graphemes = new Intl.Segmenter("und", { granularity: "grapheme" });
+  const len = (t) => [...graphemes.segment(String(t))].length;
+  const mapFiles = existsSync(MAP) ? readdirSync(MAP).filter((f) => f.endsWith(".json")) : [];
+  let failed = 0;
+  let locked = 0;
+  let open = 0;
+  for (const f of mapFiles) {
+    const id = f.replace(/\.json$/, "");
+    const errs = [];
+    const warns = [];
+    let m;
+    try {
+      m = JSON.parse(readFileSync(join(MAP, f), "utf8"));
+    } catch (err) {
+      errs.push(`not valid JSON: ${err.message}`);
+    }
+    const coursePath = join(DIR, `${id}.json`);
+    if (m && !existsSync(coursePath)) errs.push(`no course file public/school/${id}.json`);
+    if (m && existsSync(coursePath)) {
+      if (m.course !== id) errs.push(`course field is "${m.course}"`);
+      const c = JSON.parse(readFileSync(coursePath, "utf8"));
+      const units = Array.isArray(c.units) ? c.units : [];
+      const order = units.flatMap((u) => (u.topics ?? []).map((t) => t.id));
+      const at = new Map(order.map((t, i) => [t, i]));
+      for (const [uid, u] of Object.entries(m.units ?? {})) {
+        if (!units.some((x) => x.id === uid)) errs.push(`units.${uid}: no such unit`);
+        if (u?.land !== undefined && !LANDS.has(u.land)) errs.push(`units.${uid}: unknown land "${u.land}"`);
+        if (u?.icon !== undefined && (typeof u.icon !== "string" || !u.icon.trim() || len(u.icon) > 2)) errs.push(`units.${uid}: icon should be one emoji`);
+      }
+      const topics = m.topics && typeof m.topics === "object" ? m.topics : {};
+      if (!m.topics) errs.push("no topics");
+      for (const [tid, t] of Object.entries(topics)) {
+        const w = `topics.${tid}`;
+        if (!at.has(tid)) {
+          errs.push(`${w}: no such topic in the course`);
+          continue;
+        }
+        if (t.icon !== undefined && (typeof t.icon !== "string" || !t.icon.trim() || len(t.icon) > 2)) errs.push(`${w}: icon should be one emoji`);
+        if (t.img !== undefined && (typeof t.img !== "string" || !/^\/school\/map\/art\/[\w./-]+\.(png|webp|svg|jpg)$/.test(t.img) || !existsSync(join(ROOT, "public", t.img)))) errs.push(`${w}: img must be an existing file under /school/map/art/`);
+        for (const k of ["label", "labelTh"]) {
+          if (t[k] === undefined) continue;
+          if (typeof t[k] !== "string" || !t[k].trim()) errs.push(`${w}: empty ${k}`);
+          else if (len(t[k]) > 22) errs.push(`${w}: ${k} "${t[k]}" is over 22 characters`);
+        }
+        if (t.labelTh !== undefined && !/[\u0E00-\u0E7F]/.test(t.labelTh)) errs.push(`${w}: labelTh has no Thai`);
+        if (t.needs !== undefined) {
+          if (!Array.isArray(t.needs)) errs.push(`${w}: needs must be a list`);
+          else
+            for (const n of t.needs) {
+              if (!at.has(n)) errs.push(`${w}: needs ${n}, which isn't in the course`);
+              else if (at.get(n) >= at.get(tid)) errs.push(`${w}: needs ${n}, which isn't an earlier topic`);
+            }
+          if (new Set(t.needs).size !== t.needs.length) errs.push(`${w}: needs lists a topic twice`);
+        }
+      }
+      // cycles (impossible while needs only point backwards, but checked on their own)
+      const state = new Map();
+      const visit = (tid, path) => {
+        if (state.get(tid) === 1) return errs.push(`needs cycle: ${[...path, tid].join(" → ")}`);
+        if (state.get(tid) === 2) return;
+        state.set(tid, 1);
+        for (const n of topics[tid]?.needs ?? []) if (at.has(n)) visit(n, [...path, tid]);
+        state.set(tid, 2);
+      };
+      for (const tid of Object.keys(topics)) visit(tid, []);
+      const missing = order.filter((t) => !topics[t]);
+      if (missing.length) warns.push(`no picture/label for ${missing.join(", ")} (falls back to the subject picture)`);
+      const nLocked = order.filter((t) => topics[t]?.needs?.length).length;
+      locked += nLocked;
+      open += order.length - nLocked;
+    }
+    if (errs.length) {
+      failed++;
+      console.log(`✗ map/${id}: ${errs.length} errors`);
+      for (const e of errs.slice(0, 40)) console.log(`   ${e}`);
+    }
+    for (const w of warns) console.log(`   ⚠ map/${id}: ${w}`);
+  }
+  const without = ready.filter((id) => !mapFiles.includes(`${id}.json`));
+  for (const id of without) console.log(`   ⚠ map/${id}: ready course has no map overlay (subject picture, all open)`);
+  console.log(`Course maps: ${mapFiles.length - failed}/${mapFiles.length} overlays OK; ${locked} topics with prerequisites, ${open} open from the start; ${without.length} ready course(s) without an overlay.`);
+  return failed;
+}

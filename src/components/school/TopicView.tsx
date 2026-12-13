@@ -12,6 +12,7 @@ import {
   findCourse,
   teacherName,
   thaiGrade,
+  topicHref,
 } from "@/lib/school/catalog";
 import { tx } from "@/lib/i18n";
 import { allTopics, findTopic, loadCourse } from "@/lib/school/content";
@@ -19,7 +20,7 @@ import {
   type Band,
   band as bandOf,
   chunkSize,
-  levelOpen,
+  missingNeeds,
   playful,
   praise,
   stars,
@@ -35,6 +36,7 @@ import type {
   RichText,
   Topic,
 } from "@/lib/school/types";
+import { type CourseMap, loadMap, needsOf } from "@/lib/school/map";
 import { PracticeQuestion } from "./QuestionCard";
 import Classroom from "./Classroom";
 import Episode from "./Episode";
@@ -74,29 +76,34 @@ export default function TopicView({ courseId }: { courseId: string }) {
   );
   const hashId = useHashTopic();
   const access = useAccess();
+  // the map overlay (pictures + real prerequisites); null = none, all open
+  const [map, setMap] = useState<CourseMap | null | undefined>(undefined);
   useEffect(() => {
     loadCourse(courseId).then(setContent);
+    loadMap(courseId).then(setMap);
   }, [courseId]);
 
-  // No level in the URL: go to the first level without a star.
+  // No level in the URL: go to the first open level without a star.
   useEffect(() => {
-    if (hashId === "" && content) {
+    if (hashId === "" && content && map !== undefined) {
       const results = rec.topics[courseId] ?? {};
+      const b = bandOf(course.grade);
       const first =
-        allTopics(content).find((x) => stars(results[x.id]) === 0) ??
+        allTopics(content).find((x) => stars(results[x.id]) === 0 && !missingNeeds(b, x.id, results, needsOf(map, content, x.id)).length) ??
         allTopics(content)[0];
       if (first) window.location.replace(`#${first.id}`);
     }
-  }, [hashId, content, rec, courseId]);
+  }, [hashId, content, map, rec, courseId, course.grade]);
 
-  if (!ready || hashId === null) return null;
+  if (!ready || hashId === null || map === undefined) return null;
   if (!profile) return <NoProfile />;
   const back = courseHref(courseId);
   const found = content && hashId ? findTopic(content, hashId) : null;
-  const ids = content ? allTopics(content).map((x) => x.id) : [];
   const results = rec.topics[courseId] ?? {};
   const b = bandOf(course.grade);
-  const locked = !!found && !levelOpen(b, ids, found.index, results);
+  // a level that truly builds on another: "Try ➕ Addition first" with a way there
+  const missing = found && content ? missingNeeds(b, found.topic.id, results, needsOf(map, content, found.topic.id)) : [];
+  const locked = missing.length > 0;
 
   if (
     !courseOpen(rec, profile.age, courseId) ||
@@ -114,8 +121,21 @@ export default function TopicView({ courseId }: { courseId: string }) {
                 `Pass the Grade ${course.grade - 1} ${familyName(course.family, "en")} check to open this course.`,
               )
             : locked
-              ? tx(ui, "🔒 เก็บดาวในด่านก่อนหน้าก่อนนะ แล้วด่านนี้จะเปิด", "🔒 Earn a star on the level before to open this one.")
+              ? tx(ui, "ด่านนี้ต่อยอดจากด่านอื่น ลองด่านนี้ก่อนนะ", "This level builds on another one. Try this first:")
               : tx(ui, "ด่านนี้ยังไม่พร้อมนะ", "This level isn't ready yet.")}
+          {locked && content && (
+            <span className="mt-4 flex flex-wrap justify-center gap-2">
+              {missing.map((n) => {
+                const need = findTopic(content, n);
+                return (
+                  <Link key={n} href={topicHref(courseId, n)} className="inline-flex min-h-12 items-center gap-2 rounded-2xl px-5 font-extrabold text-white shadow-sm" style={{ background: TEACHERS[course.family].color }}>
+                    <span aria-hidden>{map?.topics[n]?.icon ?? "⭐"}</span>
+                    {map?.topics[n]?.label ?? need?.topic.title ?? n}
+                  </Link>
+                );
+              })}
+            </span>
+          )}
         </p>
       </Page>
     );

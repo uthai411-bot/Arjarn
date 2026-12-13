@@ -5,7 +5,7 @@
 
 import { useEffect, useState } from "react";
 import type { Profile } from "@/types";
-import { boardOpenSaved, setBoardOpen } from "@/lib/board/store";
+import { boardOpenSaved, hasWork, loadBoard, setBoardOpen } from "@/lib/board/store";
 import WorkingBoard from "./WorkingBoard";
 import BoardCheck, { type CheckPersona, type CheckTarget } from "./BoardCheck";
 
@@ -20,6 +20,7 @@ export default function BoardPanel({
   typedBox,
   title,
   check,
+  opens = "remember",
 }: {
   boardKey: string;
   ui: "en" | "th";
@@ -33,15 +34,17 @@ export default function BoardPanel({
     target: CheckTarget;
     topicLabel: string;
   };
+  /** "remember": open if the child left the board open; "work": open only if this board has working on it (review lists). */
+  opens?: "remember" | "work";
 }) {
   const t = L[ui];
   const [open, setOpen] = useState(false);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- sessionStorage is only readable after mount
-    if (boardOpenSaved()) setOpen(true);
-  }, []);
+    if (opens === "work" ? hasWork(loadBoard(boardKey)) : boardOpenSaved()) setOpen(true);
+  }, [opens, boardKey]);
   const toggle = () => {
-    setBoardOpen(!open);
+    if (opens === "remember") setBoardOpen(!open);
     setOpen(!open);
   };
   return (
@@ -55,7 +58,7 @@ export default function BoardPanel({
         {open ? t.close : t.open}
       </button>
       {open && (
-        <div className="mt-2 rounded-3xl bg-[#f6f7fb] p-3">
+        <div className="mt-2 rounded-3xl bg-[#f6f7fb] p-2 sm:p-3">
           <p className="text-sm font-bold text-muted">{t.hint}</p>
           <WorkingBoard key={boardKey} boardKey={boardKey} ui={ui} typedBox={typedBox} title={title} />
           {check && <BoardCheck key={`c-${boardKey}`} boardKey={boardKey} ui={ui} {...check} />}

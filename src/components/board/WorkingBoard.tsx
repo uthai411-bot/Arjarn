@@ -93,9 +93,12 @@ export default function WorkingBoard({
   const cur = useRef<Stroke | null>(null);
   const pointer = useRef<number | null>(null);
   const penAt = useRef(0);
+  // the newest board, for changes that arrive before React re-renders (two quick strokes)
+  const latest = useRef(board);
 
   const update = useCallback(
     (next: BoardState) => {
+      latest.current = next;
       setBoard(next);
       saveBoard(boardKey, next);
       onChange?.(next);
@@ -179,7 +182,11 @@ export default function WorkingBoard({
     if (pointer.current !== null || e.button > 0) return;
     e.preventDefault();
     pointer.current = e.pointerId;
-    e.currentTarget.setPointerCapture?.(e.pointerId);
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      /* not an active pointer (synthetic events): drawing still works without capture */
+    }
     cur.current = { c: tool === "erase" ? "erase" : color, p: point(e) };
     setConfirmClear(false);
     const ctx = context();
@@ -209,7 +216,8 @@ export default function WorkingBoard({
     const s = cur.current;
     cur.current = null;
     if (!s || s.p.length > 60_000) return;
-    update({ ...board, strokes: [...board.strokes, s], redo: [] });
+    const b = latest.current;
+    update({ ...b, strokes: [...b.strokes, s], redo: [] });
   };
 
   const undo = () => {

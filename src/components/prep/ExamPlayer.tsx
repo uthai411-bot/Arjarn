@@ -686,6 +686,7 @@ function ReviewCard({
       <BoardPanel
         boardKey={`prep:${set.id}:${q.id}`}
         ui={ui}
+        opens="work"
         typedBox
         title={<RichText text={q.stem} />}
         check={{

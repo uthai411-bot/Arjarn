@@ -589,7 +589,7 @@ function Level({
                   profile,
                   persona: { school: { ...chatContext, question: undefined } },
                   teacher: { name: teacherName(t, ui), emoji: t.emoji, color: t.color },
-                  target: { qid: q.id, question: questionText(q), answer, expected: expectedOf(q), solution: q.solution },
+                  target: { qid: `${courseId}:${q.id}`, question: questionText(q), answer, expected: expectedOf(q), solution: q.solution },
                   topicLabel: `${course.title} · ${topic.title}`,
                 }}
               />

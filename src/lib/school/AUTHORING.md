@@ -42,7 +42,7 @@ pass the check questions. Grades follow the Thai school year: Grade 1 = ป.1 = 
     where they genuinely help (number lines, shapes, circuits).
     Length guide (all blocks together): G1–2 ≈ 120–250 words, G3–5 ≈ 250–450, G6–9 ≈ 400–700,
     G10–12 ≈ 600–1100.
-  - `practice` — 5–8 questions, easiest first, covering every goal. Mix kinds.
+  - `practice` — 5–8 questions (Grade 3+ maths, science and English: 10–15), easiest first, covering every goal. Mix kinds.
   - `check` — exactly 2 **new** questions (not copies of practice) at the level of the goals. The course's
     grade check is all check questions together; 80% passes and opens the next grade.
 

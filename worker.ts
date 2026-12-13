@@ -5,6 +5,7 @@
 
 import { handleQuiz } from "./src/lib/api/quiz";
 import { handleTutor } from "./src/lib/api/tutor";
+import type { ImageGate } from "./src/lib/api/board-check";
 import { needFor } from "./src/lib/account/gate";
 import type { SessionInfo } from "./src/lib/account/service";
 import { can, type Access } from "./src/lib/account/membership";
@@ -76,6 +77,18 @@ function spend(env: Env, ctx: Ctx) {
   };
 }
 
+/** Working-board picture checks: per child per day and per question (AiQuota object, board-check.ts). */
+function imageGate(env: Env, userId: string): ImageGate {
+  return async (qid) => {
+    const stub = env.QUOTA.get(env.QUOTA.idFromName("ai"));
+    const r = (await (await stub.fetch(new Request(`https://quota/image?who=${encodeURIComponent(`child:${userId}`)}&q=${encodeURIComponent(qid)}`))).json()) as {
+      ok: boolean;
+      why?: "question_checks_used" | "daily_checks_used";
+    };
+    return r.ok ? { ok: true } : { ok: false, why: r.why ?? "daily_checks_used" };
+  };
+}
+
 interface Ctx {
   waitUntil(p: Promise<unknown>): void;
 }
@@ -123,7 +136,7 @@ const worker = {
       const blocked = await aiAllowed(req, env, who.familyId);
       if (blocked) return blocked;
       const onUsage = spend(env, ctx);
-      return path === "/api/tutor" ? handleTutor(req, env.ANTHROPIC_API_KEY, onUsage) : handleQuiz(req, env.ANTHROPIC_API_KEY, onUsage);
+      return path === "/api/tutor" ? handleTutor(req, env.ANTHROPIC_API_KEY, onUsage, { imageGate: imageGate(env, who.userId) }) : handleQuiz(req, env.ANTHROPIC_API_KEY, onUsage);
     }
     if (path === "/api/ai-usage" && req.method === "GET") {
       // Estimated AI spend this month (numbers only), for the parent to check.

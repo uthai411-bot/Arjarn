@@ -9,7 +9,40 @@ import { join } from "node:path";
 // the light level index and per-island loaders must match the island files (see gen-level-index.mjs)
 const g = spawnSync("npm run -s gen:levels", { stdio: "inherit", shell: true });
 if (g.status !== 0) process.exit(g.status ?? 1);
-const r = spawnSync("npx next build", { stdio: "inherit", shell: true, env: { ...process.env, AJARN_STATIC: "1" } });
+
+// Prep exam sets: each subject's set-NNN.json files are merged into bundles of `size` sets
+// (out/prep/<subject>/sets-01.json = sets 1..size, ...), so the site has ~6x fewer data files. `size` is
+// the largest count (up to 10) that keeps every bundle under BUNDLE_MAX, so one fetch stays small;
+// the pages learn it from NEXT_PUBLIC_PREP_BUNDLES (loadSet in src/lib/prep/subjects.ts).
+const BUNDLE_MAX = 300 * 1024;
+const setsOf = (dir) =>
+  readdirSync(dir)
+    .map((f) => /^set-(\d+)\.json$/.exec(f))
+    .filter(Boolean)
+    .map((m) => ({ n: Number(m[1]), file: m[0], bytes: statSync(join(dir, m[0])).size }))
+    .sort((a, b) => a.n - b.n);
+const bundleSize = {};
+for (const subject of existsSync("public/prep") ? readdirSync("public/prep") : []) {
+  const dir = join("public/prep", subject);
+  if (!statSync(dir).isDirectory()) continue;
+  const sets = setsOf(dir);
+  let best = 1;
+  for (let size = 2; size <= 10; size++) {
+    const groups = new Map();
+    for (const s of sets) {
+      const g = Math.floor((s.n - 1) / size);
+      groups.set(g, (groups.get(g) ?? 0) + s.bytes + 8);
+    }
+    if ([...groups.values()].every((b) => b <= BUNDLE_MAX)) best = size;
+  }
+  if (best > 1) bundleSize[subject] = best;
+}
+
+const r = spawnSync("npx next build", {
+  stdio: "inherit",
+  shell: true,
+  env: { ...process.env, AJARN_STATIC: "1", NEXT_PUBLIC_PREP_BUNDLES: JSON.stringify(bundleSize) },
+});
 if (r.status !== 0) process.exit(r.status ?? 1);
 if (!existsSync("out/index.html")) {
   console.error("out/index.html missing: the static export did not run.");
@@ -44,6 +77,39 @@ const flatten = (dir) => {
 };
 flatten("out");
 
+// merge the prep sets into their bundles (see bundleSize above) and drop the single files
+let bundled = 0;
+for (const [subject, size] of Object.entries(bundleSize)) {
+  const dir = join("out/prep", subject);
+  const groups = new Map();
+  for (const s of setsOf(dir)) {
+    const g = Math.floor((s.n - 1) / size) + 1;
+    if (!groups.has(g)) groups.set(g, {});
+    groups.get(g)[s.n] = JSON.parse(readFileSync(join(dir, s.file), "utf8"));
+    rmSync(join(dir, s.file));
+    bundled++;
+  }
+  for (const [g, sets] of groups) writeFileSync(join(dir, `sets-${String(g).padStart(2, "0")}.json`), JSON.stringify(sets));
+}
+
+// Pages built once as a shell ("_") and served for every id, without running the worker: Cloudflare
+// reads out/_redirects (status 200 = serve that file at the same address; not counted as a file).
+// Each shell has its page (_.html), its data for in-app navigation (_.txt) and prefetch files (_/...).
+// The ".txt" rule must come before the page rule (a placeholder matches "5.txt" too); "/5/" goes to "/5"
+// as before instead of to the shell's own address.
+const shells = ["/botopia/level", "/prep/:subject/set", "/prep/:subject/lesson"];
+writeFileSync(
+  "out/_redirects",
+  shells
+    .flatMap((base) => [
+      `${base}/:id.txt ${base}/_.txt 200`,
+      `${base}/:id/ ${base}/:id 308`,
+      `${base}/:id/* ${base}/_/:splat 200`,
+      `${base}/:id ${base}/_ 200`,
+    ])
+    .join("\n") + "\n",
+);
+
 // headers for files (Cloudflare reads out/_headers)
 // /_next/static/* names carry a content hash, so a phone may keep them for a year without asking
 // again. Cloudflare's default (max-age=0, must-revalidate) made every page load re-check each of
@@ -62,6 +128,7 @@ writeFileSync(
 
 let files = 0;
 let bytes = 0;
+const byFolder = new Map();
 let biggest = 0;
 const leaks = [];
 const walk = (dir) => {
@@ -70,7 +137,11 @@ const walk = (dir) => {
     const st = statSync(p);
     if (st.isDirectory()) walk(p);
     else {
+      if (dir === "out" && (name === "_headers" || name === "_redirects")) continue; // read by Cloudflare, not served
       files++;
+      const folders = p.split(/[\\/]/).slice(1, -1);
+      const top = folders.length ? folders.slice(0, 2).join("/") : "(top level)";
+      byFolder.set(top, (byFolder.get(top) ?? 0) + 1);
       bytes += st.size;
       biggest = Math.max(biggest, st.size);
       if (/\.(html|js|txt|json|rsc)$/.test(name) && st.size < 30e6 && readFileSync(p, "utf8").includes("sk-ant-")) leaks.push(p);
@@ -82,10 +153,22 @@ if (leaks.length) {
   console.error("An Anthropic key was found in:", leaks.join(", "));
   process.exit(1);
 }
-// Cloudflare static assets: at most 20,000 files and 25 MiB per file (free plan)
-if (files > 20000 || biggest > 25 * 1024 * 1024) {
-  console.error(`Too big for Cloudflare: ${files} files, biggest ${(biggest / 1048576).toFixed(1)} MiB.`);
+// Cloudflare static assets on the Workers Free plan: at most 20,000 files per Worker version and
+// 25 MiB per file (https://developers.cloudflare.com/workers/platform/limits/#static-assets).
+// Our own budget stays below that so there is always room to deploy: warn early, stop at FILE_FAIL.
+const FILE_LIMIT = 20000;
+const FILE_WARN = 14000;
+const FILE_FAIL = 18000;
+const counted = [...byFolder].sort((a, b) => b[1] - a[1]);
+console.log("Files by folder (top 15):");
+for (const [dir, n] of counted.slice(0, 15)) console.log(`  ${String(n).padStart(6)}  ${dir}`);
+console.log(`Files: ${files} of Cloudflare's ${FILE_LIMIT} (budget: warn ${FILE_WARN}, stop ${FILE_FAIL}).`);
+if (files > FILE_FAIL || biggest > 25 * 1024 * 1024) {
+  console.error(
+    `Too big for Cloudflare: ${files} files (budget ${FILE_FAIL}), biggest ${(biggest / 1048576).toFixed(1)} MiB (limit 25). See docs/cloudflare.md "File budget".`,
+  );
   process.exit(1);
 }
-console.log(`Flattened ${flattened} prefetch files.`);
+if (files > FILE_WARN) console.warn(`Warning: ${files} files is above ${FILE_WARN}. Plan the next cut now (docs/cloudflare.md "File budget").`);
+console.log(`Flattened ${flattened} prefetch files. Prep sets: ${bundled} files merged into bundles ${JSON.stringify(bundleSize)}.`);
 console.log(`Static site ready in out/: ${files} files, ${(bytes / 1048576).toFixed(0)} MiB, no keys. Deploy with: npx wrangler deploy`);

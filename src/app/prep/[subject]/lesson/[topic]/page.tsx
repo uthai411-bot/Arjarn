@@ -1,25 +1,17 @@
 import { notFound } from "next/navigation";
-import LessonView from "@/components/prep/LessonView";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { PrepLessonRoute } from "@/components/prep/PrepRoutes";
 import { SUBJECTS, findSubject } from "@/lib/prep/subjects";
 
-// One page per lesson, built ahead of time from public/prep/<subject>/topics.json.
-export const dynamicParams = false;
+// One prebuilt page per subject ("_") for all its lessons (public/prep/<subject>/topics.json):
+// out/_redirects serves it for every /prep/<subject>/lesson/<topic>, and PrepLessonRoute reads the
+// lesson id from the address (docs/cloudflare.md).
 export function generateStaticParams() {
-  return SUBJECTS.flatMap((s) => {
-    try {
-      const topics = JSON.parse(readFileSync(join(process.cwd(), "public", "prep", s.id, "topics.json"), "utf8")) as { id: string }[];
-      return topics.map((t) => ({ subject: s.id, topic: t.id }));
-    } catch {
-      return [];
-    }
-  });
+  return SUBJECTS.map((s) => ({ subject: s.id, topic: "_" }));
 }
 
-export default async function PrepLessonPage({ params }: { params: Promise<{ subject: string; topic: string }> }) {
-  const { subject, topic } = await params;
+export default async function PrepLessonPage({ params }: { params: Promise<{ subject: string }> }) {
+  const { subject } = await params;
   const info = findSubject(subject);
-  if (!info || !/^[a-z0-9-]+$/.test(topic)) notFound();
-  return <LessonView key={topic} subject={info.id} topicId={topic} />;
+  if (!info) notFound();
+  return <PrepLessonRoute subject={info.id} />;
 }

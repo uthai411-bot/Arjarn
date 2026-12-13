@@ -1,5 +1,5 @@
-// Every island with its FULL levels, loaded all at once. For server pages and scripts only
-// (verify:botopia, static page building): importing this in a client component would put ~4 MB
+// Every island with its FULL levels, loaded all at once. For scripts and server code only
+// (verify:botopia): importing this in a client component would put ~4 MB
 // of level data back into every Botopia page. Pages use world.ts (the light index + loadLevel).
 
 import type { BotLevel } from "./levels.ts";

@@ -77,7 +77,7 @@ export default function CourseView({ courseId }: { courseId: string }) {
             </div>
           </section>
 
-          <LevelMap uiLang={ui} courseId={courseId} content={content} results={results} band={b} color={t.color} />
+          <LevelMap uiLang={ui} course={course} content={content} results={results} band={b} />
 
           <section className="mt-6 rounded-3xl p-5 text-white shadow-md" style={{ background: t.color }}>
             <p className="text-lg font-extrabold">{fun ? (th ? "👾 ด่านบอส · แบบทดสอบประจำชั้น" : "👾 Boss level · Grade check") : th ? "🏁 แบบทดสอบประจำชั้น" : "🏁 Grade check"}</p>

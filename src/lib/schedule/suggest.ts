@@ -1,10 +1,13 @@
 // Family Schedule: which School level the "Brain break!" button opens. A weak spot first (a level
 // tried in the last two weeks with under 70% right (below the 70% a learn block needs), the same list the AI teacher is told to revisit),
-// else the next unfinished level in the child's grade, in the subjects the parent picked.
+// else the next unfinished level in the child's grade, in the subjects the parent picked: one that is open
+// (its real prerequisites have a star, see game.levelOpen) and, with membership on, in the family's plan.
 import { FAMILY_ORDER, coursesOf, courseHref, findCourse, topicHref, SCHOOL_HREF } from "@/lib/school/catalog";
 import { allTopics, loadCourse, loadIndex } from "@/lib/school/content";
 import { loadSchool, startGrade } from "@/lib/school/progress";
-import { stars } from "@/lib/school/game";
+import { band, missingNeeds, stars } from "@/lib/school/game";
+import { loadMap, needsOf } from "@/lib/school/map";
+import { type Access, can } from "@/lib/account/membership";
 
 export interface Suggestion {
   href: string;
@@ -13,7 +16,7 @@ export interface Suggestion {
   weak: boolean;
 }
 
-export async function suggestLevel(profileId: string, age: number, subjects: string[]): Promise<Suggestion> {
+export async function suggestLevel(profileId: string, age: number, subjects: string[], access?: Access | null): Promise<Suggestion> {
   const rec = loadSchool(profileId);
   const allowed = (family: string) => !subjects.length || subjects.includes(family);
   const index = await loadIndex();
@@ -39,9 +42,16 @@ export async function suggestLevel(profileId: string, age: number, subjects: str
     return Object.values(rec.topics[id] ?? {}).filter((r) => stars(r) > 0).length;
   }
   for (const course of courses) {
-    const c = await loadCourse(course.id);
+    const [c, map] = await Promise.all([loadCourse(course.id), loadMap(course.id)]);
     if (!c) continue;
-    const t = allTopics(c).find((x) => stars(rec.topics[course.id]?.[x.id]) === 0);
+    const results = rec.topics[course.id] ?? {};
+    const b = band(course.grade);
+    const t = allTopics(c).find(
+      (x, i) =>
+        stars(results[x.id]) === 0 &&
+        !missingNeeds(b, x.id, results, needsOf(map, c, x.id)).length &&
+        can(access, { kind: "school", course: course.id, level: i }),
+    );
     if (t) return { href: topicHref(course.id, t.id), title: `${course.title}: ${t.title}`, weak: false };
   }
   return courses[0] ? { href: courseHref(courses[0].id), title: courses[0].title, weak: false } : { href: SCHOOL_HREF, title: "Botopia School", weak: false };

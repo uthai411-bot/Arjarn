@@ -17,6 +17,7 @@ import { usePathname } from "next/navigation";
 import { areaOf, clock, keepsOut, type Kind, type Status, type Stop } from "@/lib/schedule/core";
 import { claimRewards, getSnap, serverSnap, setPath, start, subscribe, type Claimed, type Snap } from "@/lib/schedule/engine";
 import { suggestLevel, type Suggestion } from "@/lib/schedule/suggest";
+import { useAccess } from "@/lib/account/access";
 import type { Language } from "@/types";
 import { tx } from "@/lib/i18n";
 
@@ -273,14 +274,15 @@ function LearnCard({ snap }: { snap: Snap }) {
   const lang = snap.lang;
   const [sug, setSug] = useState<Suggestion | null>(null);
   const subjects = snap.rules?.subjects.join(",") ?? "";
+  const access = useAccess(); // membership still applies on top of open levels
   useEffect(() => {
     if (!snap.childId) return;
     let live = true;
-    void suggestLevel(snap.childId, snap.age, subjects ? subjects.split(",") : []).then((s) => live && setSug(s));
+    void suggestLevel(snap.childId, snap.age, subjects ? subjects.split(",") : [], access).then((s) => live && setSug(s));
     return () => {
       live = false;
     };
-  }, [snap.childId, snap.age, subjects]);
+  }, [snap.childId, snap.age, subjects, access]);
   const need = st.learn?.need ?? 0;
   const got = st.learn?.got ?? 0;
   const byMin = st.learn?.by === "minutes";

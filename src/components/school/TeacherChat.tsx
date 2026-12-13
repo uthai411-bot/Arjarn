@@ -32,18 +32,23 @@ export default function TeacherChat({
   const course = findCourse(context.courseId);
   if (!course) return null;
   const t = TEACHERS[course.family];
+  const name = label ?? (profile.language !== "en" ? `ถาม ${teacherName(t, "th")}` : `Ask ${teacherName(t, "en")}`);
   return (
     <>
+      {/* a round button, not a wide pill: it sits in the corner without covering the lesson or the mission cards
+          (on a tablet in landscape it fits in the margin beside the page) */}
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed bottom-4 right-4 z-40 flex min-h-14 items-center gap-2 rounded-full px-5 text-base font-extrabold text-white shadow-xl active:scale-95"
+        aria-label={name}
+        title={name}
+        className="fixed bottom-4 right-4 z-40 flex h-16 w-16 items-center justify-center rounded-full border-[3px] border-white text-3xl shadow-xl active:scale-95"
         style={{ background: t.color }}
       >
-        <span className="text-2xl" aria-hidden>
-          {t.emoji}
+        <span aria-hidden>{t.emoji}</span>
+        <span aria-hidden className="absolute -right-1 -top-1 flex h-7 w-7 items-center justify-center rounded-full bg-white text-sm shadow">
+          💬
         </span>
-        {label ?? (profile.language !== "en" ? `ถาม ${teacherName(t, "th")}` : `Ask ${teacherName(t, "en")}`)}
       </button>
       {open && <Sheet profile={profile} context={context} starters={starters} onClose={() => setOpen(false)} />}
     </>

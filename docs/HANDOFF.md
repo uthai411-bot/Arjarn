@@ -1,0 +1,64 @@
+# Botopia — handoff (2026-12-13)
+
+Live: https://botopia.samud.ai (Cloudflare Worker "ajarn"), branch `feature/botopia`, last deployed
+version 3c7d26e8 (commit f3427e7). Working tree clean, everything pushed.
+
+## What is live now
+- **School G1–G9 complete**: 54 courses (6 subjects × 9 grades), all with map overlays
+  (`public/school/map/*.json`, 54/54 OK). G10–G12 (75 courses in the catalog) not written yet.
+- **Deeper practice**: maths, science and English G3–G9 have 12 practice questions per level
+  (some 13–15). Levels with ≥10 questions play the whole set and show the written lesson as
+  "📒 Class notes" (worked examples) after the cartoon class — `quizOf`/`buildSteps` in
+  `src/components/school/TopicView.tsx`. verify-school allows 5–15 practice (G1–2: 5–8), 8–18 topics.
+- **G6 maths unit 6 "Thai-programme practice"** (t15–t18): complex fractions, missing numbers/x with
+  fractions, working backwards with squares/rectangles, tiles & cost. Built from the parent's I-STEP
+  worksheets (skills only; questions original).
+- **Working board + "teacher checks my working"** (`docs/working-board.md`): board on School practice and
+  prep; AI check (one image) on School practice and prep review only; 3 checks/question, 15/child/day
+  (AiQuota DO); parent transcript shows a thumbnail. `npm run verify:board` (52 checks).
+- **Huawei Browser support**: it hides WebCrypto and has no speechSynthesis.
+  - `src/lib/account/pbkdf2-js.ts`: plain-JS PBKDF2/SHA-256 fallback (verified byte-identical) so sign-in
+    and demo PIN work there (slower, ~5–15 s).
+  - `src/components/common/NoVoiceNotice.tsx`: notice on child pages when the browser can't read aloud.
+  - `/check`: device check page (cookies, server, key speed, voices, Thai/English sound test).
+  - Sign-in never hangs: `afterSignIn` opens the page after 8 s even if the first sync is slow.
+- Earlier this period: prep set pages no longer prefetch 100 sets (taps were jammed on phones);
+  "Saved ☁️" toast shows 2.5 s at bottom-left.
+
+## Waiting on the parent
+- Huawei phone: try signing in again (fallback is live). Huawei tablet: install Google Chrome +
+  "Speech Services by Google", then test sound at /check in Chrome. If still silent, the option is
+  server-side TTS (Google Cloud / Azure Thai voices) — needs the parent's own account + cost estimate.
+- Teacher review lists (flagged by the writers): G7–G9 Thai placement/literature details, Social dates and
+  current figures, English quotations from memory, rounded/illustrative science data, a few questions
+  slightly above level (see the agents' notes summarised in chat; e.g. g6-math t10-p12 rounds up to whole
+  tins, t08-p11 expands −2(3a − 4); g9-math t07-p11 x ≥ 5; g9-math t14-p12 conditional probability).
+- Owner to-dos from before: create the family account on the site; optionally set ADMIN_RESET_TOKEN;
+  teacher review of Scientist career content; spot-check the lesson video list; membership business setup
+  before turning `MEMBERSHIP_ENABLED` on.
+
+## Not started / next ideas
+- School G10–G12 (75 courses): start with g10-thai, g10-social, then UK IGCSE year 2 (math, addmath,
+  english, literature, biology, chemistry, physics, cs), then US / Thai tracks. Brief:
+  `content-review/school/COURSE-BRIEF.md` (extend for 10–16 topics and exam-board depth). Practice 12/level
+  for maths/science/English from the start.
+- G1–G2 still 5–8 questions per level (by the parent's request: G3+ only).
+- Optional: Thai-programme practice units for other grades (like g6-math u6) if the parent sends more
+  worksheets.
+- iPad/Android app: deferred until content is complete. R2 for media only when near the file limit
+  (currently 3,073 files / 20,000; the parent creates the bucket).
+
+## How to work (rules that keep applying)
+- Report to the parent in Thai. Read CLAUDE.md (child safety, i18n rules).
+- Browser tests: demo mode only (`ajarn.mode="demo"`) on your own dev server port (not 3000, never real
+  saves); clean storage from `/manifest.json`; stop only processes you started. A child's real save
+  exists on this machine.
+- Checks before deploy: `npx tsc --noEmit` (ignore `.next/dev/types`), `npx eslint src scripts worker.ts
+  --quiet`, `node scripts/verify-school.mjs`, `npm run -s verify:botopia|accounts|schedule|membership|
+  i18n|media|careers|board`.
+- Deploy (the parent authorised deploying finished work): `npm run -s cf:build` then `npx wrangler deploy`.
+  After builds restore generated files: `git checkout -- src/lib/botopia/islands/ public/school/index.json
+  public/school/media/index.json`.
+- Never handle secret values (the parent sets them with `npx wrangler secret put`). No new npm packages
+  without asking. Never commit .env*. Commits end with the Co-Authored-By line.
+- Leftover agent worktrees under `.claude/worktrees/` (all merged) can be cleaned up.

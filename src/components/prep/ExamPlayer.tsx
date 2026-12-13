@@ -17,7 +17,12 @@ import {
 } from "@/lib/prep/subjects";
 import { type Attempt, type Draft, clearDraft, loadDraft, saveAttempt, saveDraft } from "@/lib/prep/progress";
 import type { PrepText } from "@/lib/prep/ui";
-import { usePrepText } from "./usePrepText";
+import { useChildLang, usePrepText } from "./usePrepText";
+import BoardPanel from "@/components/board/BoardPanel";
+import { questionText } from "@/lib/board/question";
+import { TEACHERS, teacherName } from "@/lib/school/catalog";
+import { getActiveProfile } from "@/lib/storage";
+import type { Profile } from "@/types";
 import { PrepFigure, PrepLangContext, PrepTableView, RichText } from "./RichText";
 
 type Phase = "loading" | "missing" | "intro" | "exam" | "result";
@@ -27,6 +32,9 @@ const fmtTime = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(
 export default function ExamPlayer({ subject, number }: { subject: Subject; number: number }) {
   const info = findSubject(subject)!;
   const t = usePrepText(info);
+  // the board's own buttons follow the child (EP pages are English throughout)
+  const child = useChildLang();
+  const ui = info.lang === "en" ? "en" : child;
   const id = makeSetId(subject, number);
   const [phase, setPhase] = useState<Phase>("loading");
   const [set, setSet] = useState<PrepSet | null>(null);
@@ -207,7 +215,7 @@ export default function ExamPlayer({ subject, number }: { subject: Subject; numb
   if (phase === "result" && result) {
     return (
       <Shell info={info} subject={subject} title={t.resultTitle(number)}>
-        <ResultView t={t} info={info} set={set} attempt={result} topics={topics} timeUp={timeUp} onRetry={() => setPhase("intro")} />
+        <ResultView t={t} ui={ui} info={info} set={set} attempt={result} topics={topics} timeUp={timeUp} onRetry={() => setPhase("intro")} />
       </Shell>
     );
   }
@@ -331,6 +339,8 @@ export default function ExamPlayer({ subject, number }: { subject: Subject; numb
                   {q.unit && <span className="text-navy">{q.unit}</span>}
                 </label>
               )}
+              {/* scratch paper during the exam; the teacher check only opens in the review after submitting */}
+              <BoardPanel boardKey={`prep:${set.id}:${q.id}`} ui={ui} typedBox title={<RichText text={q.stem} />} />
             </section>
           </div>
         </main>
@@ -431,6 +441,7 @@ type Info = NonNullable<ReturnType<typeof findSubject>>;
 
 function ResultView({
   t,
+  ui,
   info,
   set,
   attempt,
@@ -439,6 +450,7 @@ function ResultView({
   onRetry,
 }: {
   t: PrepText;
+  ui: "en" | "th";
   info: Info;
   set: PrepSet;
   attempt: Attempt;
@@ -449,6 +461,11 @@ function ResultView({
   const pct = Math.round((attempt.score / attempt.total) * 100);
   const [filter, setFilter] = useState<"wrong" | "all">("wrong");
   const [open, setOpen] = useState<Record<number, boolean>>({});
+  const [profile, setProfile] = useState<Profile | null>(null);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the profile lives in localStorage
+    setProfile(getActiveProfile());
+  }, []);
 
   const topicRows = useMemo(
     () =>
@@ -533,6 +550,8 @@ function ResultView({
             <ReviewCard
               key={q.id}
               t={t}
+              ui={ui}
+              profile={profile}
               info={info}
               q={q}
               index={i}
@@ -551,6 +570,8 @@ function ResultView({
 
 function ReviewCard({
   t,
+  ui,
+  profile,
   info,
   q,
   index,
@@ -561,6 +582,8 @@ function ReviewCard({
   onToggle,
 }: {
   t: PrepText;
+  ui: "en" | "th";
+  profile: Profile | null;
   info: Info;
   q: PrepQuestion;
   index: number;
@@ -579,6 +602,7 @@ function ReviewCard({
         ? `${info.labels[response as number]}`
         : String(response);
   const correct = q.kind === "choice" ? `${info.labels[q.answer]}` : q.answer + (q.unit ? ` ${q.unit}` : "");
+  const teacher = TEACHERS[info.id.replace(/^ep-/, "") as "math" | "science" | "english"];
 
   return (
     <li className="rounded-3xl bg-white p-5 shadow-sm">
@@ -658,6 +682,26 @@ function ReviewCard({
           )}
         </div>
       )}
+      {/* after submitting: the board from the exam, and the teacher can check the working */}
+      <BoardPanel
+        boardKey={`prep:${set.id}:${q.id}`}
+        ui={ui}
+        typedBox
+        title={<RichText text={q.stem} />}
+        check={{
+          profile,
+          persona: { prep: { subject: info.id, lang: info.lang } },
+          teacher: { name: teacherName(teacher, ui), emoji: teacher.emoji, color: teacher.color },
+          target: {
+            qid: `${set.id}:${q.id}`,
+            question: questionText(q, info.labels, passage?.text),
+            answer: response === null || response === "" ? "" : q.kind === "choice" ? `${yours}. ${q.options[response as number] ?? ""}` : yours,
+            expected: q.kind === "choice" ? `${correct}. ${q.options[q.answer]}` : correct,
+            solution: q.solution,
+          },
+          topicLabel: `${t.subjectTitle(info)} · ${set.id}`,
+        }}
+      />
     </li>
   );
 }

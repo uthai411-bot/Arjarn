@@ -214,7 +214,7 @@ function Sheet({
 }
 
 /** Light formatting for teacher replies: **bold**, and no stray markdown lines (---, #, >). */
-function ChatText({ text }: { text: string }) {
+export function ChatText({ text }: { text: string }) {
   if (!text) return <>…</>;
   const lines = text
     .split("\n")

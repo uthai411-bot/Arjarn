@@ -99,6 +99,17 @@ export interface Topic {
   episode?: StoryLine[];
   /** The cartoon class: the teacher and cast teach the topic as a conversation, with check-in questions. */
   teach?: Beat[];
+  /** "Watch and talk": a mission to look for, the level's video, quick questions, then a move break. */
+  watch?: Watch;
+}
+
+export interface Watch {
+  /** What to look for while watching, said by a big brother / sister figure. */
+  mission: RichText;
+  /** 2–4 quick questions after the video. Never graded; answerable from the idea itself, not from one video's details. */
+  questions: { ask: RichText; options: RichText[]; answer: number; yes: RichText; no: RichText }[];
+  /** A 20-second movement game that uses the idea. */
+  move: RichText;
 }
 
 /** A picture shown inside a class line. */

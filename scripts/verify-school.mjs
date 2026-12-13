@@ -223,6 +223,16 @@ async function verifyCourse(id) {
         });
       if (!t.teach) errs.push(`${w}: an episode needs a class (teach) after it`);
     }
+    if (t.watch !== undefined) {
+      const wt = t.watch;
+      if (!wt.mission || !wt.move) errs.push(`${w}: watch needs a mission and a move break`);
+      if (!Array.isArray(wt.questions) || wt.questions.length < 2 || wt.questions.length > 4) errs.push(`${w}: watch needs 2–4 questions`);
+      else
+        wt.questions.forEach((x, k) => {
+          if (!x.ask || !x.yes || !x.no || !Array.isArray(x.options) || x.options.length < 2 || !(x.answer >= 0 && x.answer < x.options.length))
+            errs.push(`${w}/watch${k + 1}: needs ask, 2+ options, a valid answer, yes and no`);
+        });
+    }
     if (t.teach === undefined) warns.push(`${w}: no class yet`);
     else if (!Array.isArray(t.teach) || t.teach.length < 15 || t.teach.length > 45) errs.push(`${w}: class needs 15–45 beats`);
     else {

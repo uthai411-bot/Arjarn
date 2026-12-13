@@ -44,6 +44,7 @@ import Classroom from "./Classroom";
 import Episode from "./Episode";
 import { RetellButtons, StoryPanel } from "./Story";
 import TeacherChat from "./TeacherChat";
+import WatchTalk from "./WatchTalk";
 import LessonMedia, { MediaButton } from "./LessonMedia";
 import { videosAllowed } from "@/lib/school/media";
 import { useAccess } from "@/lib/account/access";
@@ -168,6 +169,7 @@ export default function TopicView({ courseId }: { courseId: string }) {
 type Step =
   | { kind: "episode" }
   | { kind: "story" }
+  | { kind: "watch" }
   | { kind: "class" }
   | {
       kind: "learn";
@@ -194,6 +196,7 @@ function buildSteps(topic: Topic, b: Band): Step[] {
   if (topic.episode?.length && topic.teach?.length)
     return [
       { kind: "episode" },
+      ...(topic.watch ? [{ kind: "watch" as const }] : []),
       { kind: "class" },
       // deepened levels: the worked examples live in the written lesson, so show it as notes
       ...(deep(topic) ? [{ kind: "learn" as const, blocks: topic.lesson, first: false, fact: topic.facts?.[0], notes: true }] : []),
@@ -425,6 +428,19 @@ function Level({
         </>
       )}
 
+      {step.kind === "watch" && topic.watch && (
+        <WatchTalk
+          watch={topic.watch}
+          courseId={courseId}
+          topicId={topic.id}
+          lang={lang}
+          ui={ui}
+          color={t.color}
+          videos={videosAllowed(profile)}
+          onDone={() => go(si + 1)}
+        />
+      )}
+
       {step.kind === "class" && topic.teach && (
         <>
           <section className="mb-4 rounded-3xl bg-white p-5 shadow-sm">
@@ -440,7 +456,7 @@ function Level({
               ))}
             </ul>
           </section>
-          <LessonMedia courseId={courseId} topicId={topic.id} ui={ui} color={t.color} videos={videosAllowed(profile)} />
+          <LessonMedia courseId={courseId} topicId={topic.id} ui={ui} color={t.color} videos={!topic.watch && videosAllowed(profile)} />
           <Classroom
             beats={topic.teach}
             courseId={courseId}

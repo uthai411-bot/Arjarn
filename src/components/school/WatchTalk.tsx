@@ -1,0 +1,146 @@
+"use client";
+
+// "Watch and talk": the video is the centre of the level. The child gets something to look for,
+// watches, answers 2–4 quick questions (never graded), then gets up and moves for a moment.
+// With videos switched off, offline, or with no video for the level, the mission and questions still play.
+
+import { useEffect, useState } from "react";
+import type { Watch } from "@/lib/school/types";
+import { loadMedia, type MediaVideo } from "@/lib/school/media";
+import { tx } from "@/lib/i18n";
+import { VideoModal } from "./LessonMedia";
+import { ReadAloud, Rich } from "./shared";
+
+export default function WatchTalk({
+  watch,
+  courseId,
+  topicId,
+  lang,
+  ui,
+  color,
+  videos: videosOn,
+  onDone,
+}: {
+  watch: Watch;
+  courseId: string;
+  topicId: string;
+  lang: "th" | "en";
+  ui: "th" | "en";
+  color: string;
+  videos: boolean;
+  onDone: () => void;
+}) {
+  const [video, setVideo] = useState<MediaVideo | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const [watched, setWatched] = useState(false);
+  /** -1 = the mission page; then one page per question; then the move break. */
+  const [at, setAt] = useState(-1);
+  const [picked, setPicked] = useState<number | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    if (videosOn && navigator.onLine) loadMedia(courseId).then((m) => live && setVideo(m[topicId]?.videos?.[0] ?? null));
+    return () => {
+      live = false;
+    };
+  }, [courseId, topicId, videosOn]);
+
+  const next = () => {
+    setPicked(null);
+    setAt((n) => n + 1);
+  };
+  const big = "min-h-14 w-full rounded-2xl px-5 text-lg font-extrabold shadow-md active:scale-[0.98]";
+  const q = at >= 0 ? watch.questions[at] : undefined;
+
+  return (
+    <section className="rounded-3xl bg-white p-5 shadow-sm">
+      {at === -1 && (
+        <div className="space-y-4 text-center">
+          <p className="text-5xl" aria-hidden>
+            🔎
+          </p>
+          <p className="font-extrabold" style={{ color }}>
+            {tx(ui, "ภารกิจนักสืบ", "Detective mission")}
+          </p>
+          <div className="text-lg font-bold text-navy">
+            <Rich text={watch.mission} lang={lang} />
+          </div>
+          <ReadAloud text={String(watch.mission)} lang={lang} ui={ui} />
+          {video && (
+            <button type="button" className={`${big} text-white`} style={{ background: color }} onClick={() => setPlaying(true)}>
+              ▶ {watched ? tx(ui, "ดูอีกครั้ง", "Watch again") : tx(ui, "ดูวิดีโอ", "Watch the video")}
+              <span className="block text-xs font-bold opacity-90">{video.title.split(" | ")[0]}</span>
+            </button>
+          )}
+          <button type="button" className={`${big} bg-soft text-navy`} onClick={next}>
+            {watched ? tx(ui, "ดูแล้ว! มาคุยกัน →", "I watched! Let's talk →") : video ? tx(ui, "ข้ามวิดีโอ →", "Skip the video →") : tx(ui, "พร้อมแล้ว →", "Ready →")}
+          </button>
+        </div>
+      )}
+
+      {q && (
+        <div className="space-y-3">
+          <p className="text-sm font-extrabold" style={{ color }}>
+            💬 {at + 1}/{watch.questions.length}
+          </p>
+          <div className="text-xl font-extrabold text-navy">
+            <Rich text={q.ask} lang={lang} />
+          </div>
+          <ReadAloud text={String(q.ask)} lang={lang} ui={ui} />
+          {q.options.map((o, i) => (
+            <button
+              key={i}
+              type="button"
+              disabled={picked === q.answer}
+              onClick={() => setPicked(i)}
+              className={`${big} border-2 text-left text-navy ${
+                picked === i ? (i === q.answer ? "border-[#2cc767] bg-[#e6f9ed]" : "border-[#f2a23a] bg-[#fff3e0]") : "border-transparent bg-soft"
+              }`}
+            >
+              <Rich text={o} lang={lang} />
+            </button>
+          ))}
+          {picked !== null && (
+            <div role="status" className="rounded-2xl bg-[#fff8e1] px-4 py-3 text-base font-bold text-navy">
+              <Rich text={picked === q.answer ? q.yes : q.no} lang={lang} />
+            </div>
+          )}
+          {picked === q.answer && (
+            <button type="button" className={`${big} text-white`} style={{ background: color }} onClick={next}>
+              {tx(ui, "ต่อไป →", "Next →")}
+            </button>
+          )}
+        </div>
+      )}
+
+      {at === watch.questions.length && (
+        <div className="space-y-4 text-center">
+          <p className="animate-bounce text-5xl" aria-hidden>
+            🤸
+          </p>
+          <p className="font-extrabold" style={{ color }}>
+            {tx(ui, "ลุกขึ้นขยับตัวกัน!", "Get up and move!")}
+          </p>
+          <div className="text-lg font-bold text-navy">
+            <Rich text={watch.move} lang={lang} />
+          </div>
+          <ReadAloud text={String(watch.move)} lang={lang} ui={ui} />
+          <button type="button" className={`${big} text-white`} style={{ background: color }} onClick={onDone}>
+            {tx(ui, "เสร็จแล้ว ไปต่อ! →", "Done, let's go! →")}
+          </button>
+        </div>
+      )}
+
+      {playing && video && (
+        <VideoModal
+          v={video}
+          ui={ui}
+          onClose={() => {
+            setPlaying(false);
+            setWatched(true);
+          }}
+        />
+      )}
+    </section>
+  );
+}

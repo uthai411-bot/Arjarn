@@ -38,7 +38,7 @@ export default function LittleMap({ model, course, content, lang, onLocked }: {
             {tx(lang, `${teacherName(t, lang)}: แตะรูปไหนก็ได้ที่อยากรู้เลย!`, `${teacherName(t, lang)}: Tap any picture you're curious about!`)}
           </p>
           {sug && (
-            <Link href={sug.href} className="mt-1 inline-flex min-h-10 items-center gap-2 font-bold" style={{ color: t.color }}>
+            <Link href={sug.href} className="mt-1 block py-1 font-bold leading-snug" style={{ color: t.color }}>
               {tx(lang, "หรือลองอันนี้ไหม", "Or how about")} <TopicPicture spot={sug} className="text-xl" /> {sug.label}?
             </Link>
           )}
@@ -46,8 +46,8 @@ export default function LittleMap({ model, course, content, lang, onLocked }: {
       </div>
 
       {model.units.map((u, ui) => {
-        const height = u.spots.length * ROW + 30;
-        const pts = u.spots.map((s, k) => ({ x: XS[(s.index + ui) % XS.length], y: 88 + k * ROW }));
+        const height = u.spots.length * ROW + 50;
+        const pts = u.spots.map((s, k) => ({ x: XS[(s.index + ui) % XS.length], y: 108 + k * ROW }));
         const path = pts.map((p, k) => (k ? `S ${(pts[k - 1].x + p.x) / 2} ${p.y - ROW / 2} ${p.x} ${p.y}` : `M ${p.x} ${p.y}`)).join(" ");
         return (
           <section key={u.id} className="relative mt-6 overflow-hidden rounded-[2.5rem] shadow-sm" style={{ background: "linear-gradient(#bfe7ff 0%, #e4f6ff 30%, #d9f5c9 70%, #bde9a4 100%)" }}>

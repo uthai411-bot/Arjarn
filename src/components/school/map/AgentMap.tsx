@@ -49,7 +49,7 @@ export default function AgentMap({ model, course, content, lang, onLocked }: {
                 {u.icon}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-white/60">
+                <span className={`block text-[11px] font-bold uppercase text-white/60 ${lang === "en" ? "font-mono tracking-[0.2em]" : ""}`}>
                   {tx(lang, `เขต ${ui + 1}`, `Sector ${ui + 1}`)}
                 </span>
                 <span className="block font-extrabold leading-tight">

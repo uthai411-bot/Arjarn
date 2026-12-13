@@ -3,6 +3,20 @@
 Live: https://botopia.samud.ai (Cloudflare Worker "ajarn"), branch `feature/botopia`, last deployed
 version 3c7d26e8 (commit f3427e7). Working tree clean, everything pushed.
 
+## Update 2026-12-13 (later the same day)
+- **Grade 10 written and live (64 courses)**: g10-thai, g10-social and UK IGCSE year 2 (uk-math 16, uk-addmath 17 incl.
+  vectors, uk-english 16, uk-literature 15, uk-biology 16, uk-chemistry 16, uk-physics 16, uk-cs 16 topics), all with map
+  overlays. Maths/science/English 12 practice per level, CS/Thai/Social 8. Brief: `content-review/school/G10-BRIEF.md`.
+  **Remember:** commit `public/school/index.json` after adding courses (agents restore it; the build does not regenerate it).
+  Still to write at Grade 10: US track (algebra2, english, chemistry, csp, world) and Thai track (math, physics, chemistry, biology).
+- **Thai read-aloud in the Niwat voice** (parent's choice, edge-tts route, unofficial): `/api/tts` (signed-in members only,
+  cached 30 days) → `src/lib/tts/` (Sec-MS-GEC port of edge-tts drm.py v2 + websocket protocol), client
+  `src/lib/school/server-voice.ts`; falls back to the device voice on any failure. Demo mode = device voice (no session).
+  If Microsoft changes the token/version, update `CHROMIUM_FULL` / the port and run `npm run verify:tts -- --live`.
+- Teacher-check lists for the G10 courses were reported to the parent in chat (literature quotes from memory, Thai ม.4
+  วรรณคดีวิจักษ์ list incl. มัทนะพาธา, 0500/0475 exam details, social dates/figures, etc.).
+- Photos/videos (Look!/Watch) still only G1–G6 maths/science/social (171 photos, 53 videos).
+
 ## What is live now
 - **School G1–G9 complete**: 54 courses (6 subjects × 9 grades), all with map overlays
   (`public/school/map/*.json`, 54/54 OK). G10–G12 (75 courses in the catalog) not written yet.

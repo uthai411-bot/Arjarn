@@ -12,7 +12,7 @@ import { useLang } from "./ui";
 import { api, applyMe, clearLocalAccount, localAccount, type Me } from "@/lib/account/client";
 import { flush, isQuietKey, lastChangedKeys, subscribeSync, syncNow, syncStatus, watchStorage, whenSignedOut, type SyncStatus } from "@/lib/account/sync";
 
-const OPEN = (p: string) => p === "/" || p === "/parent" || p.startsWith("/parent/");
+const OPEN = (p: string) => p === "/" || p === "/check" || p === "/parent" || p.startsWith("/parent/");
 
 export default function AccountSync() {
   const path = usePathname() ?? "/";

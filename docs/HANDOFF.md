@@ -80,3 +80,4 @@ version 3c7d26e8 (commit f3427e7). Working tree clean, everything pushed.
 ## 2026-12-13 — G11 and the Grade 1–3 redesign
 - G11 live: UK, IB, Thai and social courses. Not yet written: g11-us-{calcab,physics1,chemistry,englang,csa,ushistory}, g11-th-{math,physics,chemistry,biology} (parked by the parent's newer request).
 - Parent's priority: Grade 1–3 EP maths, science, English, computing (NOT social) rewritten as video-centred, big-sibling levels. Design: docs/pedagogy-g1-g3.md; agent brief: content-review/school/WATCH-BRIEF.md; new `watch` topic field (WatchTalk.tsx). Pilot (t01 of maths/science/English) is live.
+- 2026-12-14: all 163 Grade 1–3 EP maths/science/English/computing levels have `watch` (live). 43 have no video yet (mostly computing and g1-english/science; the session's web-search quota ran out). Open parent decision: add "BBC Bitesize for Teachers" to TRUSTED_CHANNELS. Waiting for the parent's review before other subjects/grades.

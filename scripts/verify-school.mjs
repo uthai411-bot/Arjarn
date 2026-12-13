@@ -151,7 +151,8 @@ async function verifyCourse(id) {
       if (!c?.name || !c?.emoji || !c?.role) errs.push(`${id}/cast${k + 1}: needs name, emoji and role`);
     });
   }
-  const [lo, hi] = course.grade >= 10 ? [10, 16] : [8, 14];
+  // +4 over the authoring guide for an extra worksheet-practice unit (e.g. g6-math u6).
+  const [lo, hi] = course.grade >= 10 ? [10, 20] : [8, 18];
   if (topics.length < lo || topics.length > hi) errs.push(`${id}: needs ${lo}–${hi} topics (has ${topics.length})`);
   units.forEach((u, i) => {
     if (u.id !== `u${i + 1}`) errs.push(`${id}: unit ${i + 1} id should be u${i + 1}`);
@@ -249,7 +250,7 @@ async function verifyCourse(id) {
     }
     const practice = Array.isArray(t.practice) ? t.practice : [];
     const check = Array.isArray(t.check) ? t.check : [];
-    if (practice.length < 5 || practice.length > 8) errs.push(`${w}: needs 5–8 practice questions`);
+    if (practice.length < 5 || practice.length > 15) errs.push(`${w}: needs 5–15 practice questions`);
     if (check.length !== 2) errs.push(`${w}: needs exactly 2 check questions`);
     for (const [k, q] of practice.entries()) {
       if (q.id !== `${t.id}-p${k + 1}`) errs.push(`${w}: practice ${k + 1} id should be ${t.id}-p${k + 1}`);

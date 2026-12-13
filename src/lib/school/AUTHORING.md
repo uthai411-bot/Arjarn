@@ -26,7 +26,7 @@ pass the check questions. Grades follow the Thai school year: Grade 1 = ป.1 = 
 
 ## Shape
 
-- 3–6 **units**, 8–14 **topics** in all (G10–12: 10–16). Topic ids `t01`, `t02`, … in order across units;
+- 3–6 **units**, 8–14 **topics** in all (G10–12: 10–16); a course may add one extra worksheet-practice unit of up to 4 more topics (the checker allows 18, G10–12: 20). Topic ids `t01`, `t02`, … in order across units;
   unit ids `u1`, `u2`, ….
 - `intro`: 2–3 sentences on what the course covers, written to the child.
 - Each topic:
@@ -42,7 +42,7 @@ pass the check questions. Grades follow the Thai school year: Grade 1 = ป.1 = 
     where they genuinely help (number lines, shapes, circuits).
     Length guide (all blocks together): G1–2 ≈ 120–250 words, G3–5 ≈ 250–450, G6–9 ≈ 400–700,
     G10–12 ≈ 600–1100.
-  - `practice` — 5–8 questions, easiest first, covering every goal. Mix kinds.
+  - `practice` — 5–8 questions, easiest first, covering every goal. Mix kinds. Extra-practice topics may have up to 15 (the episode quiz picks 5 spread from easy to hard).
   - `check` — exactly 2 **new** questions (not copies of practice) at the level of the goals. The course's
     grade check is all check questions together; 80% passes and opens the next grade.
 

@@ -85,7 +85,7 @@ export interface Topic {
   /** The curriculum statement this topic covers, e.g. "NC Y4: recall multiplication facts up to 12 × 12". */
   standard: string;
   lesson: LessonBlock[];
-  /** 5–8 practice questions, easiest first. */
+  /** 5–8 practice questions (up to 15 in extra-practice topics), easiest first. */
   practice: Question[];
   /** 2 different questions for the course check test. */
   check: Question[];

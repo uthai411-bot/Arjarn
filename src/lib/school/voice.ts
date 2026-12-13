@@ -28,6 +28,7 @@ export function setVoiceStyle(s: VoiceStyle) {
 
 const SPEED_KEY = "ajarn.school.voiceSpeed";
 /** Phones (Android Chrome, iPhone Safari) speak noticeably faster than laptops at the same rate. */
+const android = () => typeof navigator !== "undefined" && /Android/i.test(navigator.userAgent);
 const mobile = () => typeof navigator !== "undefined" && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 export const SPEEDS = [0.7, 0.8, 0.9, 1, 1.1, 1.2];
 
@@ -58,7 +59,8 @@ function pick(lang: "en" | "th"): SpeechSynthesisVoice | null {
   if (!all.length) return null;
   const want = lang === "th" ? ["th"] : ["en-US", "en-GB", "en"];
   const score = (v: SpeechSynthesisVoice) => {
-    const i = want.findIndex((w) => v.lang.toLowerCase().startsWith(w.toLowerCase()));
+    // Android lists voices as "en_US"; normalise before matching
+    const i = want.findIndex((w) => v.lang.replace("_", "-").toLowerCase().startsWith(w.toLowerCase()));
     if (i < 0) return -1;
     let s = (want.length - i) * 10;
     if (/natural|neural|online/i.test(v.name)) s += 100;
@@ -136,8 +138,10 @@ function utterances(line: SpeakLine, lang: "en" | "th", style: VoiceStyle): Spee
     }
     rate *= getSpeed();
     const u = new SpeechSynthesisUtterance(p);
-    u.lang = voice?.lang ?? (lang === "th" ? "th-TH" : "en-US");
-    if (voice) u.voice = voice;
+    u.lang = voice?.lang.replace("_", "-") ?? (lang === "th" ? "th-TH" : "en-US");
+    // On Android, forcing a voice object often gives silence (network voices, missing data): let the
+    // phone's speech engine pick its own voice for the language there.
+    if (voice && !android()) u.voice = voice;
     u.rate = rate;
     u.pitch = pitch;
     u.volume = volume;
@@ -145,11 +149,19 @@ function utterances(line: SpeakLine, lang: "en" | "th", style: VoiceStyle): Spee
   });
 }
 
-/** Speaks several lines in a row (each with its own tone); onEnd runs once when all are done or stopped. */
+let gen = 0;
+
+/**
+ * Speaks several lines in a row (each with its own tone); onEnd runs once when all are done or stopped.
+ * Utterances go to the engine one at a time (Android Chrome drops or errors on a long queue), and after a
+ * cancel the first one waits a moment (Android Chrome swallows a speak() right after cancel()).
+ */
 export function speakLines(lines: SpeakLine[], lang: "en" | "th", onEnd?: () => void, style: VoiceStyle = getVoiceStyle()) {
   if (!ok()) return onEnd?.();
   const s = window.speechSynthesis;
+  const busy = s.speaking || s.pending;
   s.cancel();
+  const my = ++gen;
   const all = lines.flatMap((l) => utterances(l, lang, style));
   if (!all.length) return onEnd?.();
   let done = false;
@@ -159,9 +171,18 @@ export function speakLines(lines: SpeakLine[], lang: "en" | "th", onEnd?: () => 
       onEnd?.();
     }
   };
-  all[all.length - 1].onend = finish;
-  for (const u of all) u.onerror = finish;
-  for (const u of all) s.speak(u);
+  let k = 0;
+  const next = () => {
+    if (my !== gen) return finish(); // stopped or replaced
+    if (k >= all.length) return finish();
+    const u = all[k++];
+    u.onend = next;
+    u.onerror = (e) => (e.error === "interrupted" || e.error === "canceled" ? finish() : next());
+    s.speak(u);
+    if (s.paused) s.resume(); // some Android builds start paused
+  };
+  if (busy || android()) setTimeout(next, 120);
+  else next();
 }
 
 /** Speaks one piece of text (tone worked out per sentence). */
@@ -170,6 +191,7 @@ export function speak(text: string, lang: "en" | "th", onEnd?: () => void, style
 }
 
 export function stopSpeaking() {
+  gen++;
   if (ok()) window.speechSynthesis.cancel();
 }
 

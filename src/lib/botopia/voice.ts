@@ -60,16 +60,28 @@ const forEars = (t: string) =>
     .replace(/\s+/g, " ")
     .trim();
 
+const android = () => /Android/i.test(navigator.userAgent);
+let speakTimer: ReturnType<typeof setTimeout> | undefined;
+
 function speakNow(text: string, rate = 0.86, pitch = 1.1) {
   const s = window.speechSynthesis;
+  const busy = s.speaking || s.pending;
   s.cancel();
+  clearTimeout(speakTimer);
   const u = new SpeechSynthesisUtterance(text);
   const v = pickVoice();
-  if (v) u.voice = v;
-  u.lang = v?.lang ?? "en-US";
+  // Android: forcing a voice object often gives silence; let the phone's engine pick its English voice
+  if (v && !android()) u.voice = v;
+  u.lang = v?.lang.replace("_", "-") ?? "en-US";
   u.rate = rate;
   u.pitch = pitch;
-  s.speak(u);
+  const go = () => {
+    s.speak(u);
+    if (s.paused) s.resume();
+  };
+  // Android Chrome swallows a speak() that comes right after cancel()
+  if (busy || android()) speakTimer = setTimeout(go, 120);
+  else go();
 }
 
 let tapped = false;
@@ -95,6 +107,7 @@ export function sayAloud(text: string): void {
 
 export function stopVoice(): void {
   waiting = "";
+  clearTimeout(speakTimer);
   if (supported()) window.speechSynthesis.cancel();
 }
 

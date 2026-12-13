@@ -14,8 +14,8 @@ version 3c7d26e8 (commit f3427e7). Working tree clean, everything pushed.
   If Microsoft changes the token/version, update `CHROMIUM_FULL` / the port and run `npm run verify:tts -- --live`.
 - Teacher-check lists for the G10 courses were reported to the parent in chat (literature quotes from memory, Thai ม.4
   วรรณคดีวิจักษ์ list incl. มัทนะพาธา, 0500/0475 exam details, social dates/figures, etc.).
-- Photos/videos (Look!/Watch) cover G1–G10 maths/science/social (377 photos, 233 videos). Not done: addmath, CS, Thai, English, literature. Videos were picked by title, not watched: a parent/teacher should preview them.
-- Grade 10 is complete: all UK, US and Thai IPST (ม.4) courses plus shared Thai and Social (73 courses ready). US and Thai-track courses have no photos/videos yet and await teacher review.
+- Photos/videos (Look!/Watch) cover G1–G10 maths/science/social in all tracks (469 photos, 341 videos). Not done: addmath, CS, AP CSP, Thai, English, literature. Videos were picked by title, not watched: a parent/teacher should preview them.
+- Grade 10 is complete: all UK, US and Thai IPST (ม.4) courses plus shared Thai and Social (73 courses ready). G10 courses await teacher review.
 
 ## What is live now
 - **School G1–G9 complete**: 54 courses (6 subjects × 9 grades), all with map overlays

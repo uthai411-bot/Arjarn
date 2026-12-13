@@ -1505,6 +1505,19 @@ export class BotopiaEngine {
     }
   }
 
+  /** How far the camera can sit along `dir` from `from` (up to `dist`) before a block gets in the way. */
+  private camReach(from: THREE.Vector3, dir: THREE.Vector3, dist: number) {
+    const step = 0.2,
+      pad = 0.35;
+    for (let s = 0.6; s <= dist + pad; s += step) {
+      const x = from.x + dir.x * s,
+        y = from.y + dir.y * s,
+        z = from.z + dir.z * s;
+      if (this.vox.solid(Math.floor(x), Math.floor(y), Math.floor(z))) return Math.max(0.6, s - pad);
+    }
+    return dist;
+  }
+
   // ------------------------------------------------------------ physics
 
   private collides(px: number, py: number, pz: number) {
@@ -1931,10 +1944,11 @@ export class BotopiaEngine {
     this.peerTick(dt);
     const { yaw, pitch, dist } = this.cam;
     this.camT.lerp(target, Math.min(1, dt * 7));
-    const want = this.camT
-      .clone()
-      .add(new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch) * dist, Math.sin(pitch) * dist, Math.cos(yaw) * Math.cos(pitch) * dist));
-    this.camera.position.lerp(want, Math.min(1, dt * 10));
+    const arm = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
+    // keep the camera out of walls: pull it in front of the first block between the player and the camera
+    const reach = this.camReach(this.camT, arm, dist);
+    const want = this.camT.clone().addScaledVector(arm, reach);
+    this.camera.position.lerp(want, Math.min(1, reach < dist - 0.01 ? 1 : dt * 10));
     this.camera.lookAt(this.camT);
     this.renderer.render(this.scene, this.camera);
   };

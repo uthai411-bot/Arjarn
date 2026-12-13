@@ -76,3 +76,7 @@ version 3c7d26e8 (commit f3427e7). Working tree clean, everything pushed.
 - Never handle secret values (the parent sets them with `npx wrangler secret put`). No new npm packages
   without asking. Never commit .env*. Commits end with the Co-Authored-By line.
 - Leftover agent worktrees under `.claude/worktrees/` (all merged) can be cleaned up.
+
+## 2026-12-13 — G11 and the Grade 1–3 redesign
+- G11 live: UK, IB, Thai and social courses. Not yet written: g11-us-{calcab,physics1,chemistry,englang,csa,ushistory}, g11-th-{math,physics,chemistry,biology} (parked by the parent's newer request).
+- Parent's priority: Grade 1–3 EP maths, science, English, computing (NOT social) rewritten as video-centred, big-sibling levels. Design: docs/pedagogy-g1-g3.md; agent brief: content-review/school/WATCH-BRIEF.md; new `watch` topic field (WatchTalk.tsx). Pilot (t01 of maths/science/English) is live.

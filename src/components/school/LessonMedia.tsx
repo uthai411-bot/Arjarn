@@ -181,7 +181,7 @@ export default function LessonMedia({
               <span className="min-w-0">
                 {tx(ui, "ดูวิดีโอ", "Watch")}
                 <span className="block truncate text-xs font-bold opacity-90">
-                  {v.title}
+                  {v.title.split(" | ")[0]}
                   {v.minutes ? ` · ${v.minutes} ${tx(ui, "นาที", "min")}` : ""}
                 </span>
               </span>

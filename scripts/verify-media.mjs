@@ -47,7 +47,7 @@ export const TRUSTED_CHANNELS = [
   "Smithsonian's National Museum of Natural History",
   "Natural History Museum",
 ];
-const LICENCE = /^(Public domain|CC0( 1\.0)?|CC BY(-SA)? [1-4]\.0)$/;
+const LICENCE = /^(Public domain|CC0( 1\.0)?|CC BY(-SA)? (1\.0|2\.0|2\.5|3\.0|4\.0))$/;
 const MAX_IMG = 250 * 1024;
 
 const errors = [];
@@ -100,7 +100,7 @@ for (const f of files.sort((a, b) => a.localeCompare(b, "en", { numeric: true })
         used.add(p.src);
       }
       for (const k of ["alt_en", "caption_en", "author", "licence", "sourceUrl"]) if (!text(p[k])) err(`${pa}: missing ${k}`);
-      if (text(p.licence) && !LICENCE.test(p.licence)) err(`${pa}: licence "${p.licence}" is not in the allowed set (Public domain, CC0, CC BY x.0, CC BY-SA x.0)`);
+      if (text(p.licence) && !LICENCE.test(p.licence)) err(`${pa}: licence "${p.licence}" is not in the allowed set (Public domain, CC0, CC BY or CC BY-SA 1.0-4.0)`);
       if (text(p.sourceUrl) && !/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/.test(p.sourceUrl)) err(`${pa}: sourceUrl must be the Wikimedia Commons file page`);
     }
     for (const [i, v] of (m.videos ?? []).entries()) {

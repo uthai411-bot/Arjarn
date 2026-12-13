@@ -117,6 +117,7 @@ export default function SubjectHome({ subject }: { subject: Subject }) {
                         <li key={s.number}>
                           <Link
                             href={setHref(subject, s.number)}
+                            prefetch={false}
                             className="flex aspect-square flex-col items-center justify-center rounded-2xl bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
                             aria-label={t.setTileAria(s.number, s.questions, s.timeMinutes, pct)}
                           >
@@ -158,6 +159,7 @@ export default function SubjectHome({ subject }: { subject: Subject }) {
                         <li key={tp.id}>
                           <Link
                             href={lessonHref(subject, tp.id)}
+                            prefetch={false}
                             className="flex min-h-16 items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3 shadow-sm transition hover:shadow-md"
                           >
                             <span>

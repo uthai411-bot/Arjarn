@@ -11,6 +11,17 @@ import { tx } from "@/lib/i18n";
 import { VideoModal } from "./LessonMedia";
 import { ReadAloud, Rich } from "./shared";
 
+// The mission is framed differently from level to level, so it never feels like the same screen twice in a row.
+const MISSIONS = [
+  { icon: "🔎", th: "ภารกิจนักสืบ", en: "Detective mission" },
+  { icon: "🚀", th: "ภารกิจนักบินอวกาศ", en: "Astronaut mission" },
+  { icon: "🗺️", th: "ภารกิจล่าสมบัติ", en: "Treasure mission" },
+  { icon: "🤖", th: "ช่วยหุ่นยนต์หน่อย", en: "Help the robot" },
+  { icon: "👀", th: "ภารกิจตาเหยี่ยว", en: "Eagle-eye mission" },
+  { icon: "🎤", th: "คุณคือนักข่าว", en: "You are the reporter" },
+  { icon: "🧪", th: "ภารกิจนักทดลอง", en: "Scientist mission" },
+];
+
 export default function WatchTalk({
   watch,
   courseId,
@@ -51,16 +62,17 @@ export default function WatchTalk({
   };
   const big = "min-h-14 w-full rounded-2xl px-5 text-lg font-extrabold shadow-md active:scale-[0.98]";
   const q = at >= 0 ? watch.questions[at] : undefined;
+  const frame = MISSIONS[(Number(topicId.replace(/\D/g, "")) || 0) % MISSIONS.length];
 
   return (
     <section className="rounded-3xl bg-white p-5 shadow-sm">
       {at === -1 && (
         <div className="space-y-4 text-center">
           <p className="text-5xl" aria-hidden>
-            🔎
+            {frame.icon}
           </p>
           <p className="font-extrabold" style={{ color }}>
-            {tx(ui, "ภารกิจนักสืบ", "Detective mission")}
+            {tx(ui, frame.th, frame.en)}
           </p>
           <div className="text-lg font-bold text-navy">
             <Rich text={watch.mission} lang={lang} />

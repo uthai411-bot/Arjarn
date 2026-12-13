@@ -105,6 +105,13 @@ export default function HubScreen() {
   const loaded = save !== null;
   const compact = useCompact();
   const firstVisit = loaded && save.xp === 0 && Object.keys(save.levels).length === 0;
+  // the first-visit tip: small, closable, and gone by itself after 15 seconds so it never blocks the view
+  const [hintClosed, setHintClosed] = useState(false);
+  useEffect(() => {
+    if (!firstVisit || hintClosed) return;
+    const t = window.setTimeout(() => setHintClosed(true), 15000);
+    return () => window.clearTimeout(t);
+  }, [firstVisit, hintClosed]);
   // the voice coach says hello once per visit (it waits for the first tap on a tablet)
   useEffect(() => {
     if (!loaded || greeted) return;
@@ -472,11 +479,20 @@ export default function HubScreen() {
             </Modal>
           )}
 
-          {firstVisit && panel === null && !near && !room && (
-            <div className="absolute inset-x-0 bottom-20 z-20 flex justify-center px-3 pointer-coarse:bottom-auto pointer-coarse:top-40 [@media(max-height:499px)]:bottom-auto [@media(max-height:499px)]:top-16">
-              <div className="max-w-xs rounded-2xl bg-white/95 px-3 py-2 text-center text-sm font-bold text-[#1d2a36] shadow-xl">
-                Welcome to Botopia! Tap <span className="text-[#2cc767]">▶ Continue</span> to start your first mission, or walk to a glowing portal.
-                <div className="mt-1 text-xs text-[#6b7a88]">Move: WASD / arrows or the joystick · Jump: Space · Look around: drag</div>
+          {firstVisit && !hintClosed && panel === null && !near && !room && (
+            <div className="pointer-events-none absolute inset-x-0 bottom-20 z-20 flex justify-center px-3 pointer-coarse:bottom-52 [@media(max-height:499px)]:bottom-auto [@media(max-height:499px)]:top-16">
+              <div className="pointer-events-auto relative max-w-xs rounded-2xl bg-white/90 py-1.5 pl-3 pr-9 text-center text-xs font-bold text-[#1d2a36] shadow-lg sm:text-sm">
+                Tap <span className="text-[#2cc767]">▶ Continue</span> for your first mission, or walk to a glowing portal.
+                <div className="mt-0.5 text-[11px] text-[#6b7a88] pointer-coarse:hidden">Move: WASD / arrows · Jump: Space · Look around: drag</div>
+                <div className="mt-0.5 hidden text-[11px] text-[#6b7a88] pointer-coarse:block">Move: joystick · Look around: drag</div>
+                <button
+                  type="button"
+                  aria-label="Close the tip"
+                  onClick={() => setHintClosed(true)}
+                  className="absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-base text-[#6b7a88] active:bg-black/10"
+                >
+                  ✕
+                </button>
               </div>
             </div>
           )}

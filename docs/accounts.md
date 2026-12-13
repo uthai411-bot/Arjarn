@@ -52,7 +52,7 @@ time, journey progress...), so a parent changing schedule rules and a child play
 | Password: never stored or sent. The browser stretches it (PBKDF2-SHA256, 300,000 rounds, salted with the username) and sends only the result, which the server hashes again (PBKDF2-SHA256, 10,000 rounds, random 16-byte salt per user) | checking sign-ins |
 | Recovery code: only its SHA-256 hash | resetting a forgotten parent password |
 | Sessions: SHA-256 of the cookie token, coarse device label ("iPad · Safari"), times | staying signed in, the device list |
-| Each child's app data: Botopia save (looks, wardrobe, Build Lab, levels, made games), drafts, School progress, practice results, tutor transcripts, journey progress, Family Schedule rules and the last 14 days of schedule records (minutes per block, levels counted), activity minutes, the play-together chat log of their device | cloud save, parent dashboard |
+| Each child's app data: Botopia save (looks, wardrobe, Build Lab, levels, made games), drafts, School progress, practice results, tutor transcripts (with small thumbnails of working boards sent to the teacher, see docs/working-board.md), journey progress, Family Schedule rules and the last 14 days of schedule records (minutes per block, levels counted), activity minutes, the play-together chat log of their device | cloud save, parent dashboard |
 | Family switches (play together, live talk, read-aloud) | parental controls on every device |
 | Failed sign-in counters per username and per network address | lockouts |
 

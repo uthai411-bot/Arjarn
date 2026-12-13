@@ -8,7 +8,8 @@ import { stageStatus, totalMissionsCompleted, totalStars } from "@/lib/progress"
 import { currentStreak } from "@/lib/streaks";
 import { getMinutesThisWeek } from "@/lib/activity";
 import { getProfileSessions } from "@/lib/transcripts";
-import { t } from "@/lib/i18n";
+import { t, tx } from "@/lib/i18n";
+import { getThumb } from "@/lib/board/thumbs";
 
 interface ChildDashboardCardProps {
   profile: Profile;
@@ -88,15 +89,17 @@ export default function ChildDashboardCard({
                 {expandedSessionId === session.id && (
                   <div className="flex flex-col gap-2 border-t border-white px-3 py-2">
                     {session.messages.map((message, i) => (
-                      <p
-                        key={i}
-                        className={`text-xs ${
-                          message.role === "user" ? "font-semibold text-navy" : "text-muted"
-                        }`}
-                      >
-                        {message.role === "user" ? "🧒 " : "🦉 "}
-                        {message.content}
-                      </p>
+                      <div key={i}>
+                        {message.board && <BoardThumb childId={profile.id} id={message.board} language={language} />}
+                        <p
+                          className={`whitespace-pre-wrap text-xs ${
+                            message.role === "user" ? "font-semibold text-navy" : "text-muted"
+                          }`}
+                        >
+                          {message.role === "user" ? "🧒 " : "🦉 "}
+                          {message.content}
+                        </p>
+                      </div>
                     ))}
                   </div>
                 )}
@@ -150,5 +153,15 @@ function Stat({ label, value }: { label: string; value: string }) {
       <p className="text-lg font-extrabold text-navy">{value}</p>
       <p className="text-[10px] font-semibold text-muted">{label}</p>
     </div>
+  );
+}
+
+/** The working-board picture a child sent with a teacher check (older pictures are removed to save space). */
+function BoardThumb({ childId, id, language }: { childId: string; id: string; language: Language }) {
+  const src = getThumb(childId, id);
+  if (!src) return <p className="text-[11px] italic text-muted">{tx(language, "(รูปกระดานถูกลบแล้วเพื่อประหยัดพื้นที่)", "(board picture removed to save space)")}</p>;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={src} alt={tx(language, "กระดานทดเลขที่ลูกส่งให้ครูตรวจ", "Working board sent to the teacher")} className="mb-1 max-h-48 rounded-lg border border-white bg-white" />
   );
 }

@@ -8,7 +8,8 @@ import { type Answer, allTopics, isCorrect, loadCourse } from "@/lib/school/cont
 import { courseOpen, saveCheck } from "@/lib/school/progress";
 import type { CourseContent } from "@/lib/school/types";
 import { AnswerInput, QuestionBody, Solution } from "./QuestionCard";
-import { NoProfile, Page, useSchool } from "./shared";
+import { NoProfile, Page, Rich, useSchool } from "./shared";
+import BoardPanel from "@/components/board/BoardPanel";
 
 /** /school/<course>/check: the grade check (2 questions per topic, no feedback until the end). */
 export default function CheckView({ courseId }: { courseId: string }) {
@@ -83,6 +84,8 @@ export default function CheckView({ courseId }: { courseId: string }) {
                 ui={ui}
                 onEnter={() => i + 1 < qs.length && setI(i + 1)}
               />
+              {/* scratch paper only: this is a test, so no teacher check here */}
+              <BoardPanel boardKey={`check:${courseId}:${q.id}`} ui={ui} typedBox={course.grade >= 5} title={<Rich text={q.stem} lang={lang} />} />
             </>
           )}
           <div className="mt-5 flex flex-wrap gap-2">

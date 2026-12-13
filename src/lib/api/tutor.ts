@@ -4,10 +4,19 @@ import { buildTutorSystemPrompt, TutorContext, TutorProfileInfo } from "@/lib/tu
 import { CareerId } from "@/types";
 import { type OnUsage, costUsd } from "./usage";
 import { buildRetellPrompt, buildSchoolPrompt, cleanContext } from "@/lib/school/tutor-prompt";
+import { findCourse } from "@/lib/school/catalog";
+import { type ImageGate, MAX_TUTOR_BODY, buildCheckRules, buildPrepPersona, checkUserText, cleanPrep, prepareCheck } from "./board-check";
+
+type Block = { type: "text"; text: string } | { type: "image"; source: { type: "base64"; media_type: "image/jpeg" | "image/png" | "image/webp"; data: string } };
+type Turn = { role: "user" | "assistant"; content: string | Block[] };
 
 interface TutorRequestBody {
   /** Botopia School subject teacher instead of the career tutor. */
   school?: unknown;
+  /** Working-board check (board-check.ts): the question, the child's answer and ONE picture of the board. */
+  check?: unknown;
+  /** A prep (M.1 entrance) paper's teacher instead of a School course: { subject, lang }. */
+  prep?: unknown;
   profile: TutorProfileInfo & { career: CareerId };
   context: TutorContext;
   messages: Array<{ role: "user" | "assistant"; content: string }>;
@@ -20,7 +29,12 @@ function emptyReply(language: unknown): string {
 }
 
 /** POST /api/tutor. Used by the Next.js route (home computer) and by worker.ts (Cloudflare). */
-export async function handleTutor(req: Request, apiKey: string | undefined, onUsage?: OnUsage): Promise<Response> {
+export async function handleTutor(
+  req: Request,
+  apiKey: string | undefined,
+  onUsage?: OnUsage,
+  opts: { imageGate?: ImageGate } = {},
+): Promise<Response> {
   if (!apiKey) {
     return Response.json(
       { error: "missing_api_key" },
@@ -28,7 +42,20 @@ export async function handleTutor(req: Request, apiKey: string | undefined, onUs
     );
   }
 
-  const body = (await req.json()) as TutorRequestBody;
+  // Read with a cap: a working-board picture makes these bodies bigger than chat, but never huge.
+  const declared = Number(req.headers.get("content-length") ?? 0);
+  if (declared > MAX_TUTOR_BODY) return Response.json({ error: "too_big" }, { status: 413 });
+  const text = await req.text();
+  if (text.length > MAX_TUTOR_BODY) return Response.json({ error: "too_big" }, { status: 413 });
+  let body: TutorRequestBody;
+  try {
+    body = JSON.parse(text) as TutorRequestBody;
+  } catch {
+    return Response.json({ error: "bad_json" }, { status: 400 });
+  }
+  if (!body || typeof body !== "object") return Response.json({ error: "bad_json" }, { status: 400 });
+
+  if (body.check !== undefined) return handleCheck(body, apiKey, onUsage, opts.imageGate);
   // Only user/assistant turns with text, newest 30, each capped, so a page can't send a huge history.
   const messages = (Array.isArray(body.messages) ? body.messages : [])
     .filter((m) => (m?.role === "user" || m?.role === "assistant") && typeof m.content === "string" && m.content)
@@ -61,6 +88,36 @@ export async function handleTutor(req: Request, apiKey: string | undefined, onUs
     systemPrompt = buildTutorSystemPrompt(body.profile, career, body.context);
   }
 
+  return streamReply(apiKey, systemPrompt, maxTokens, turns, body.profile?.language, onUsage);
+}
+
+/** "Ask the teacher to check my working": the subject teacher's prompt plus the checking rules, one picture. */
+async function handleCheck(body: TutorRequestBody, apiKey: string, onUsage: OnUsage | undefined, gate: ImageGate | undefined): Promise<Response> {
+  const lang = body.profile?.language === "en" ? "en" : "th";
+  let persona: string;
+  let grade: number;
+  if (body.prep !== undefined) {
+    const p = cleanPrep(body.prep);
+    if (!p) return Response.json({ error: "unknown_subject" }, { status: 400 });
+    persona = buildPrepPersona(p);
+    grade = 6;
+  } else {
+    const ctx = cleanContext(body.school);
+    if (!ctx) return Response.json({ error: "unknown_course" }, { status: 400 });
+    persona = buildSchoolPrompt({ ...ctx, question: undefined, retell: undefined });
+    grade = findCourse(ctx.courseId)!.grade;
+  }
+  const prep = await prepareCheck(body as unknown as Record<string, unknown>, gate);
+  if (!prep.ok) return prep.res;
+  const { check, history } = prep;
+  const last: Block[] = [];
+  if (check.image) last.push({ type: "image", source: { type: "base64", media_type: check.image.media_type, data: check.image.data } });
+  last.push({ type: "text", text: checkUserText(check) });
+  const turns: Turn[] = [...history, { role: "user", content: last }];
+  return streamReply(apiKey, persona + buildCheckRules(check, grade, lang), 700, turns, lang, onUsage);
+}
+
+function streamReply(apiKey: string, systemPrompt: string, maxTokens: number, turns: Turn[], language: unknown, onUsage?: OnUsage): Response {
   const client = new Anthropic({ apiKey });
 
   const encoder = new TextEncoder();
@@ -83,7 +140,7 @@ export async function handleTutor(req: Request, apiKey: string | undefined, onUs
         if (!sent) {
           // The model declined (e.g. an unsafe question) and wrote nothing: never leave the child with a blank bubble.
           console.warn("tutor: empty reply", final.stop_reason);
-          controller.enqueue(encoder.encode(emptyReply(body.profile?.language)));
+          controller.enqueue(encoder.encode(emptyReply(language)));
         }
         try {
           await onUsage?.(costUsd(final.usage));

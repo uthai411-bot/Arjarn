@@ -4,6 +4,8 @@ export interface TranscriptMessage {
   role: "user" | "assistant";
   content: string;
   timestamp: string;
+  /** Working-board check: id of the board thumbnail sent with this message (src/lib/board/thumbs.ts). */
+  board?: string;
 }
 
 export interface TranscriptSession {

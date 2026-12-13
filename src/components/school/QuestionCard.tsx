@@ -126,13 +126,15 @@ export function Solution({ q, lang, ui = lang, showAnswer = true }: { q: Questio
  * One practice question with feedback: a wrong first answer shows the hint and allows one more try,
  * then the worked solution. Reports whether the FIRST try was right.
  */
-export function PracticeQuestion({ q, lang, ui = lang, onDone, onStuck }: {
+export function PracticeQuestion({ q, lang, ui = lang, onDone, onStuck, board }: {
   q: Question;
   lang: "en" | "th";
   ui?: "en" | "th";
   onDone: (firstTryRight: boolean) => void;
   /** Called when the child gets it wrong, so the page can offer the teacher. */
   onStuck?: () => void;
+  /** The working board under the question, given the child's current answer as text. */
+  board?: (answer: string) => React.ReactNode;
 }) {
   const t = L[ui];
   const [value, setValue] = useState<Answer>(null);
@@ -186,6 +188,19 @@ export function PracticeQuestion({ q, lang, ui = lang, onDone, onStuck }: {
           </button>
         )}
       </div>
+      {board?.(answerOf(q, value))}
     </div>
   );
+}
+
+/** The child's answer as text, for the teacher check ("" when none yet). */
+export function answerOf(q: Question, value: Answer): string {
+  if (value === null || value === "") return "";
+  if (q.kind === "choice" && typeof value === "number") return `${String.fromCharCode(65 + value)}. ${q.options[value] ?? ""}`;
+  return String(value);
+}
+
+/** The expected answer as text, for the teacher's system prompt only. */
+export function expectedOf(q: Question): string {
+  return q.kind === "choice" ? `${String.fromCharCode(65 + q.answer)}. ${answerText(q)}` : answerText(q);
 }

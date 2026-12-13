@@ -37,7 +37,9 @@ import type {
   Topic,
 } from "@/lib/school/types";
 import { type CourseMap, loadMap, needsOf } from "@/lib/school/map";
-import { PracticeQuestion } from "./QuestionCard";
+import { PracticeQuestion, expectedOf } from "./QuestionCard";
+import BoardPanel from "@/components/board/BoardPanel";
+import { questionText } from "@/lib/board/question";
 import Classroom from "./Classroom";
 import Episode from "./Episode";
 import { RetellButtons, StoryPanel } from "./Story";
@@ -577,6 +579,21 @@ function Level({
             ui={ui}
             onDone={finishQuestion}
             onStuck={() => setStuckOn(q.stem)}
+            board={(answer) => (
+              <BoardPanel
+                boardKey={`school:${courseId}:${q.id}`}
+                ui={ui}
+                typedBox={course.grade >= 5}
+                title={<Rich text={q.stem} lang={lang} />}
+                check={{
+                  profile,
+                  persona: { school: { ...chatContext, question: undefined } },
+                  teacher: { name: teacherName(t, ui), emoji: t.emoji, color: t.color },
+                  target: { qid: `${courseId}:${q.id}`, question: questionText(q), answer, expected: expectedOf(q), solution: q.solution },
+                  topicLabel: `${course.title} · ${topic.title}`,
+                }}
+              />
+            )}
           />
         </section>
       )}

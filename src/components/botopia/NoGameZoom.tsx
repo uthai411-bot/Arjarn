@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { hush } from "@/lib/botopia/sound";
 
 const GAME_VIEWPORT = "width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover";
 
@@ -15,6 +16,8 @@ const GAME_VIEWPORT = "width=device-width, initial-scale=1, maximum-scale=1, vie
  * - Whenever the zoom drifts above 100% anyway (rotation, returning to the tab),
  *   the viewport tag is written again, which snaps it back.
  * Leaving the game puts the original tag back, so School and the parent pages can zoom.
+ * Leaving the game also stops the game music and ambience: School lessons are read aloud
+ * and must be heard on their own, without music underneath.
  */
 export default function NoGameZoom() {
   useEffect(() => {
@@ -61,6 +64,7 @@ export default function NoGameZoom() {
       window.removeEventListener("orientationchange", onViewport);
       document.removeEventListener("visibilitychange", onVisible);
       root.style.touchAction = beforeTouch;
+      hush();
       if (added) tag.remove();
       else tag.setAttribute("content", original);
     };

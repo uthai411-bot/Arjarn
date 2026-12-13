@@ -12,8 +12,8 @@ pages `/botopia/play/*` and `/botopia/game/*`, which all share one ready-made pa
 owner and id from the address (`src/components/botopia/UrlRoutes.tsx`).
 
 Rules for pages that come from this: a dynamic route needs `generateStaticParams` (it is built for
-every value ahead of time), and pages read `?query` values in the browser (`useSearchParams` inside
-`<Suspense>`), never from server `searchParams`. Route handlers (`route.ts`) are left out of the
+every value ahead of time, or once as a shell, below), and pages read `?query` values in the browser
+(`useSearchParams` inside `<Suspense>`), never from server `searchParams`. Route handlers (`route.ts`) are left out of the
 static build; add any new API to `worker.ts` too, with its logic in `src/lib/api/`.
 
 Play-together rooms live in a Durable Object (`RoomsHub`, `src/lib/together/hub-do.ts`), one per
@@ -23,11 +23,52 @@ Cloud accounts (families, sign-in, cloud saves) live in the `Accounts` Durable O
 storage (migration `v3`); see [accounts.md](accounts.md). Every `/api/*` path except `/api/account/*`
 needs a signed-in family member.
 
+## File budget
+
+Cloudflare's Workers Free plan allows **20,000 static files per Worker version** (25 MiB each;
+Paid: 100,000) — [Workers limits, Static Assets](https://developers.cloudflare.com/workers/platform/limits/#static-assets).
+`npm run cf:build` prints the file count by folder and keeps our own budget below the limit so a
+deploy never fails at the last step: **warning above 14,000 files, stop above 18,000**
+(`FILE_WARN` / `FILE_FAIL` in `scripts/cf-build.mjs`). `out/_headers` and `out/_redirects` are read
+by Cloudflare and don't count.
+
+Every prebuilt page costs about 4 files (`x.html`, `x.txt` and two prefetch files in `x/`), so
+routes with hundreds of values are built **once, as a shell**, instead of once per value:
+
+| Address | Shell (built once) | Reads the id with |
+|---|---|---|
+| `/botopia/level/<n>` (~900 levels) | `/botopia/level/_` | `src/components/botopia/LevelRoute.tsx` |
+| `/prep/<subject>/set/<n>` | `/prep/<subject>/set/_` (one per subject) | `PrepSetRoute` in `src/components/prep/PrepRoutes.tsx` |
+| `/prep/<subject>/lesson/<topic>` | `/prep/<subject>/lesson/_` | `PrepLessonRoute` (same file) |
+
+`cf-build` writes `out/_redirects` with status-200 rules (Cloudflare serves the shell's file at the
+asked address, without running the worker, so it costs no worker requests): the page, its `.txt`
+(in-app navigation) and its prefetch files `…/_/*`. A trailing slash (`/botopia/level/5/`) goes to
+`/botopia/level/5` as before. The shell reads the id with `usePathMatch` (`src/hooks/usePathMatch.ts`);
+an unknown id shows the normal "not found" page (the address answers 200, as a shell must). Level data
+comes from each island's own small file (`loadLevel`), the same one the Grade Map loads.
+The family pages `/botopia/play/*` and `/botopia/game/*` work the same way but go through the
+worker (`run_worker_first`), which costs a worker request each; new shells should use `_redirects`
+(at most 100 rules with placeholders — [Redirects](https://developers.cloudflare.com/workers/static-assets/redirects/)).
+
+Data files: the prep exam papers (`public/prep/<subject>/set-NNN.json`, as authored) are merged by
+`cf-build` into `out/prep/<subject>/sets-01.json`, `sets-02.json`… of up to 10 sets each, as many as
+keep every bundle under 300 KB (science papers are bigger, so its bundles hold fewer). The build
+passes the bundle size to the pages (`NEXT_PUBLIC_PREP_BUNDLES`, read by `loadSet` in
+`src/lib/prep/subjects.ts`); `next dev` keeps reading the single files. JSON keeps Cloudflare's
+default caching (always re-checked, so a deploy shows at once); only `/_next/static/*` (hashed names)
+is cached for a year.
+
+When the count grows: add a shell for any new route with hundreds of values, bundle small data
+files, and keep large media (pictures, sound, video) out of `out/` — every file there counts. The plan is to
+serve them from an R2 bucket through the `mediaUrl()` helper (its R2 note describes the setup), so a
+new picture or recording never costs a static file.
+
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `npm run cf:build` | Static export into `out/` (`scripts/cf-build.mjs`): fixes Next's prefetch file names for a plain file host, adds `out/_headers`, refuses to finish if an Anthropic key is in any file or the site is over Cloudflare's file limits. |
+| `npm run cf:build` | Static export into `out/` (`scripts/cf-build.mjs`): fixes Next's prefetch file names for a plain file host, adds `out/_headers`, writes `out/_redirects` (shells) and the prep bundles, prints the file count by folder, and refuses to finish if an Anthropic key is in any file or the site is over the file budget (above). |
 | `npx wrangler dev` | Runs the built site locally (http://localhost:8787) with the worker and rooms. |
 | `npm run cf:deploy` | Builds, then publishes the site (worker `botopia`, `wrangler.jsonc`). |
 | `npm run gen:icons` | Redraws the app icons (`scripts/gen-icons.mjs`: SVG, PWA PNGs, Apple touch icon, favicon). |

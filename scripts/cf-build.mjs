@@ -128,6 +128,7 @@ writeFileSync(
 
 let files = 0;
 let bytes = 0;
+const byFolder = new Map();
 let biggest = 0;
 const leaks = [];
 const walk = (dir) => {
@@ -136,7 +137,11 @@ const walk = (dir) => {
     const st = statSync(p);
     if (st.isDirectory()) walk(p);
     else {
+      if (dir === "out" && (name === "_headers" || name === "_redirects")) continue; // read by Cloudflare, not served
       files++;
+      const folders = p.split(/[\\/]/).slice(1, -1);
+      const top = folders.length ? folders.slice(0, 2).join("/") : "(top level)";
+      byFolder.set(top, (byFolder.get(top) ?? 0) + 1);
       bytes += st.size;
       biggest = Math.max(biggest, st.size);
       if (/\.(html|js|txt|json|rsc)$/.test(name) && st.size < 30e6 && readFileSync(p, "utf8").includes("sk-ant-")) leaks.push(p);
@@ -148,10 +153,22 @@ if (leaks.length) {
   console.error("An Anthropic key was found in:", leaks.join(", "));
   process.exit(1);
 }
-// Cloudflare static assets: at most 20,000 files and 25 MiB per file (free plan)
-if (files > 20000 || biggest > 25 * 1024 * 1024) {
-  console.error(`Too big for Cloudflare: ${files} files, biggest ${(biggest / 1048576).toFixed(1)} MiB.`);
+// Cloudflare static assets on the Workers Free plan: at most 20,000 files per Worker version and
+// 25 MiB per file (https://developers.cloudflare.com/workers/platform/limits/#static-assets).
+// Our own budget stays below that so there is always room to deploy: warn early, stop at FILE_FAIL.
+const FILE_LIMIT = 20000;
+const FILE_WARN = 14000;
+const FILE_FAIL = 18000;
+const counted = [...byFolder].sort((a, b) => b[1] - a[1]);
+console.log("Files by folder (top 15):");
+for (const [dir, n] of counted.slice(0, 15)) console.log(`  ${String(n).padStart(6)}  ${dir}`);
+console.log(`Files: ${files} of Cloudflare's ${FILE_LIMIT} (budget: warn ${FILE_WARN}, stop ${FILE_FAIL}).`);
+if (files > FILE_FAIL || biggest > 25 * 1024 * 1024) {
+  console.error(
+    `Too big for Cloudflare: ${files} files (budget ${FILE_FAIL}), biggest ${(biggest / 1048576).toFixed(1)} MiB (limit 25). See docs/cloudflare.md "File budget".`,
+  );
   process.exit(1);
 }
+if (files > FILE_WARN) console.warn(`Warning: ${files} files is above ${FILE_WARN}. Plan the next cut now (docs/cloudflare.md "File budget").`);
 console.log(`Flattened ${flattened} prefetch files. Prep sets: ${bundled} files merged into bundles ${JSON.stringify(bundleSize)}.`);
 console.log(`Static site ready in out/: ${files} files, ${(bytes / 1048576).toFixed(0)} MiB, no keys. Deploy with: npx wrangler deploy`);

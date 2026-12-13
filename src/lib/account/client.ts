@@ -273,6 +273,10 @@ export function errorText(r: { error: string; wait?: number; problem?: string },
   const mins = r.wait ? Math.max(1, Math.ceil(r.wait / 60)) : 0;
   const wait = r.wait ? (r.wait < 60 ? (th ? `${r.wait} วินาที` : `${r.wait} seconds`) : th ? `${mins} นาที` : `${mins} minute${mins > 1 ? "s" : ""}`) : "";
   switch (r.error) {
+    case "browser":
+      return th ? "เบราว์เซอร์นี้เก่าเกินไป ลองเปิดด้วย Chrome หรืออัปเดตเบราว์เซอร์นะ" : "This browser is too old. Try Chrome, or update the browser.";
+    case "cookies":
+      return th ? "เข้าสู่ระบบแล้ว แต่เบราว์เซอร์ไม่เก็บการเข้าสู่ระบบไว้ ลองปิดโหมดส่วนตัว (ไม่ระบุตัวตน) หรือเปิดด้วย Chrome นะ" : "Signed in, but this browser didn't keep it. Turn off private (incognito) mode, or try Chrome.";
     case "wrong":
       return wait
         ? th ? `ลองหลายครั้งแล้ว พักสักครู่นะ ลองใหม่ได้ใน ${wait}` : `Lots of tries! Take a little break and try again in ${wait}.`

@@ -36,7 +36,7 @@ pass the check questions. Grades follow the Thai school year: Grade 1 = ป.1 = 
     `"NC Y3 Maths: add and subtract numbers with up to three digits"`, `"IGCSE 0625 1.2 Motion"`,
     `"AP Calculus AB 2.1"`, `"หลักสูตรแกนกลางฯ ท 4.1 ป.2"`. Never invent a code you are unsure of; use a
     plain description after the source name instead.
-  - `lesson` — 4–9 blocks. At least one `text`, at least one `example` (worked, step by step), and one
+  - `lesson` — 4–9 blocks (up to 14 when extra worked examples are added; Grade 3+ maths/science/English aim for ≥ 3 worked examples). At least one `text`, at least one `example` (worked, step by step), and one
     `terms` block when the topic introduces vocabulary. Use `tip` for a common mistake and end with a
     `think` question that invites discussion with the teacher. `table` and simple `figure` SVGs are welcome
     where they genuinely help (number lines, shapes, circuits).

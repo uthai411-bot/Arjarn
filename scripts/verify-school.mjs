@@ -171,7 +171,7 @@ async function verifyCourse(id) {
     else t.goals.forEach((g, j) => checkRich(g, `${w}/goal${j + 1}`, errs));
     if (typeof t.standard !== "string" || t.standard.length < 8) errs.push(`${w}: needs a standard`);
     const blocks = Array.isArray(t.lesson) ? t.lesson : [];
-    if (blocks.length < 3 || blocks.length > 12) errs.push(`${w}: lesson needs 3–12 blocks`);
+    if (blocks.length < 3 || blocks.length > 14) errs.push(`${w}: lesson needs 3–14 blocks`);
     if (!blocks.some((b) => b.type === "text")) errs.push(`${w}: lesson needs a text block`);
     if (!blocks.some((b) => b.type === "example")) errs.push(`${w}: lesson needs a worked example`);
     let n = 0;

@@ -11,6 +11,19 @@ import { tx } from "@/lib/i18n";
 import { VideoModal } from "./LessonMedia";
 import { ReadAloud, Rich } from "./shared";
 
+/** A fixed shuffle per question, so the right answer is not always in the same place. */
+function order(seed: string, n: number): number[] {
+  let h = 0;
+  for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const out = Array.from({ length: n }, (_, i) => i);
+  for (let i = n - 1; i > 0; i--) {
+    h = (h * 1103515245 + 12345) >>> 0;
+    const j = (h >>> 16) % (i + 1);
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
 // The mission is framed differently from level to level, so it never feels like the same screen twice in a row.
 const MISSIONS = [
   { icon: "🔎", th: "ภารกิจนักสืบ", en: "Detective mission" },
@@ -99,7 +112,7 @@ export default function WatchTalk({
             <Rich text={q.ask} lang={lang} />
           </div>
           <ReadAloud text={String(q.ask)} lang={lang} ui={ui} />
-          {q.options.map((o, i) => (
+          {order(`${courseId}${topicId}${q.ask}`, q.options.length).map((i) => (
             <button
               key={i}
               type="button"
@@ -109,7 +122,7 @@ export default function WatchTalk({
                 picked === i ? (i === q.answer ? "border-[#2cc767] bg-[#e6f9ed]" : "border-[#f2a23a] bg-[#fff3e0]") : "border-transparent bg-soft"
               }`}
             >
-              <Rich text={o} lang={lang} />
+              <Rich text={q.options[i]} lang={lang} />
             </button>
           ))}
           {picked !== null && (

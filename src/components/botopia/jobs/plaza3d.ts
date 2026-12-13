@@ -3,6 +3,7 @@
 
 import * as THREE from "three";
 import type { BotopiaEngine } from "../engine";
+import { JOBS } from "@/lib/botopia/jobs/jobs";
 
 export const JOBS_STATION = "jobscity";
 
@@ -31,10 +32,11 @@ export function addJobsGate(engine: BotopiaEngine) {
   sign.position.set(X + 0.5, 6.7, Z + 0.5);
   kit.add(sign);
   // the open jobs float over the gate
-  const icons = ["🩺", "🧪"].map((ic, i) => {
-    const s = kit.label(ic, "rgba(255,255,255,0.9)");
-    s.scale.set(1, 0.5, 1);
-    s.position.set(X - 0.5 + i * 2, 5.9, Z + 0.7);
+  const gap = 4 / Math.max(1, JOBS.length - 1);
+  const icons = JOBS.map((j, i) => {
+    const s = kit.label(j.icon, "rgba(255,255,255,0.9)");
+    s.scale.set(0.8, 0.4, 1);
+    s.position.set(X - 1.5 + i * gap, 5.9, Z + 0.7);
     kit.add(s);
     return s;
   });

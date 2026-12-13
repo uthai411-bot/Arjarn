@@ -27,6 +27,8 @@ import {
   daysBefore,
 } from "../src/lib/schedule/core.ts";
 import { childMayWrite } from "../src/lib/account/rules.ts";
+import { ALL_CASES, JOBS } from "../src/lib/botopia/jobs/jobs.ts";
+import { readFileSync } from "node:fs";
 
 let failures = 0;
 let passes = 0;
@@ -90,6 +92,14 @@ console.log("blocks: play → learn → play → learn → done");
   const bot = rulesWith({ blocks: [L(1), P(10)], max: 0, bedtime: "" }, { botopia: true });
   check(countDone(bot, emptyDay(DATE), status(bot, null, emptyDay(DATE), FRI(10)), { kind: "botopia", id: "botopia:level:3", coding: true }) !== null, "with the switch on, a Botopia coding level counts as learning");
   check(countDone(bot, emptyDay(DATE), status(bot, null, emptyDay(DATE), FRI(10)), { kind: "botopia", id: "botopia:case:1", coding: false }) === null, "cases and races never count as learning");
+  // Dream Jobs City: every job's cases (the Bot Agency's coding cases too) are play, never learning,
+  // and the city reports them with reportPlay (coding: false), never reportCoding
+  for (const c of ALL_CASES) {
+    if (countDone(bot, emptyDay(DATE), status(bot, null, emptyDay(DATE), FRI(10)), { kind: "botopia", id: `botopia:case:${c.id}`, coding: false }) !== null) check(false, `Dream Jobs case ${c.id} must not count as learning`);
+  }
+  const jobsSrc = readFileSync(new URL("../src/components/botopia/jobs/JobsScreen.tsx", import.meta.url), "utf8");
+  check(/reportPlay\(`case:/.test(jobsSrc) && !/reportCoding/.test(jobsSrc), "Dream Jobs cases are reported as play (reportPlay), never as coding levels");
+  check(JOBS.some((j) => j.id === "programmer"), "the Bot Agency job exists (its cases are covered by the play-only rule)");
 
   const mins = rulesWith({ blocks: [L(15, "minutes"), P(10)], max: 0, bedtime: "" });
   let d = emptyDay(DATE);

@@ -98,6 +98,16 @@ Specialisations once the basics are done: Germ Hunter, Animal Doctor, Bone Exper
 
 ---
 
+### Built: Gadget Park, Wild Lab, Bot Agency (10 cases each, 3 tiers, same 4 engines)
+
+| Job | Cases (engine) | Safety line on every case |
+|---|---|---|
+| ⚡ Physicist, Gadget Park | Ramp Racer (friction, slider, taster) · Over the Wall (throwing) · Magnet Mystery (clue) · Light Up the City (circuit, step) · Light Bounce (reflection) · Seesaw Balance (levers, mix) · Egg Drop Rescue (air resistance) · Twang Guitar (pitch, mix) · Chain Reaction (energy, step) · Boss: Moon Mystery (gravity, clue with 1-2 tests) | Toy batteries only, never the plugs in the wall |
+| 🔬 Scientist, Wild Lab | Who Eats What? (food chain, step, taster) · Shelly's Home (habitat, clue) · Bird Bath (measuring, mix) · Mystery Tracks (evidence, clue) · Bee Garden (pollination, slider) · Damp or Dry? (fair test, step) · Tadpole Time (life cycle, step) · Hide and Seek (camouflage, slider) · New Creature! (classifying, clue) · Boss: Wobble Wood (ecosystem, slider) | Watch animals gently, never hurt them, put them back |
+| 💻 Programmer, Bot Agency | Delivery Bot (sequence, step, taster) · Bug Hunt (debugging, clue) · Lost Gear Hunt (binary search, clue) · Charge Up! (loops, mix) · Weather Rules (IF rules, clue) · Lamp Code (binary, slider) · Sandwich Bot (exact instructions, step) · Crossing Bot (events, step) · Secret Code (cipher, slider) · Boss: City Glitch (clue with 2 tests) | none (pretend code); Nano visits the clinic, Gadget Park and the Wild Lab |
+
+Verify (scripts/jobs-checks.ts) proves every case solvable at every tier, requires "with an adult" for anything a child could try at home or outdoors, denies plugs, sockets and lasers in Gadget Park and harming, trapping or taking animals home in the Wild Lab. All Dream Jobs cases, the Bot Agency's too, are play in the Family Schedule, never learning time (scripts/verify-schedule.mjs). Job and place names stay English in both languages, also on the Thai parent card.
+
 ## 7. Career road map shown as a skill map
 
 - Each job is shown as a constellation, with cases as stars connected in a line. When the child finishes a case, its star lights up.
@@ -130,6 +140,6 @@ The parent page shows which real subjects each case taught: biology, chemistry, 
 ## 11. Suggested build order
 
 1. **MVP:** Dream Jobs City + **Doctor** (10 cases) + **Potion Lab** (10 cases) + the 4 core engines (Clue, Mix, Step, Slider) + the skill map + the career fair.
-2. **Gadget Park** + **Wild Lab** + Bot Agency crossover.
+2. **Gadget Park** + **Wild Lab** + **Bot Agency** (built, see section 6).
 3. Team cases, Hall of Fame, lab decoration, job uniforms (linked to the wardrobe).
 4. New jobs as data: Astronaut, Vet, Architect, Kitchen Scientist, Detective.

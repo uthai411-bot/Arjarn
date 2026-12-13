@@ -742,7 +742,7 @@ export default function HubScreen() {
                 <li>AI labs: teach Nano with data, examples, rewards or keywords, then test it</li>
                 <li>Tap glowing ore to mine it, and tap glowing spots to build</li>
                 <li>Arenas: beat an island boss to open its Arena. Equip Power Chips (ready-made command blocks) and beat the rival robot</li>
-                <li>🏙️ Dream Jobs City: walk through the blue city gate. Be a doctor in the Creature Clinic or a chemist in the Potion Lab, and light up your career stars</li>
+                <li>🏙️ Dream Jobs City: walk through the blue city gate. Be a doctor in the Creature Clinic, a chemist in the Potion Lab, a physicist in Gadget Park, a scientist in the Wild Lab or a programmer in the Bot Agency, and light up your career stars</li>
                 <li>🔧 Build Lab: find 📦 crates around the Plaza and the park, build a car, a house, a plane or a spaceship, then test it</li>
                 <li>🛠 Build: make your own level and set its rules. Test it with a program, then your family can play it on 🏝️ Family Island</li>
                 <li>🎮 Games: put 2 to 5 of your levels together with a story. Your family plays them in order to win your trophy</li>

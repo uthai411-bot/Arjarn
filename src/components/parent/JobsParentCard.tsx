@@ -1,7 +1,9 @@
 "use client";
 
 // Dream Jobs City for parents (read-only): which real subjects each finished case touched (biology,
-// chemistry, first aid, measurement...), and each job's real-world path. The Doctor card says plainly
+// chemistry, physics, coding...), and each job's real-world path. Job, place and case names stay in
+// English in both languages (the owner's choice: names are part of the game); the sentences around
+// them follow the parent's language. The Doctor card says plainly
 // that becoming a real doctor needs medical school and a licence, which the game can't replace.
 // Self-contained (props: profile id and language), so it can sit in any parent page.
 // With `career` given it also shows the Career Fair favourite and, when that job points to a different
@@ -23,6 +25,9 @@ const SUBJECT: Record<SubjectId, { en: string; th: string; icon: string }> = {
   measurement: { en: "Measurement", th: "การวัด", icon: "📏" },
   reasoning: { en: "Reasoning", th: "การใช้เหตุผล", icon: "🧠" },
   health: { en: "Health", th: "สุขภาพ", icon: "💚" },
+  physics: { en: "Physics", th: "ฟิสิกส์", icon: "⚡" },
+  ecology: { en: "Ecology", th: "นิเวศวิทยา", icon: "🌳" },
+  coding: { en: "Coding", th: "การเขียนโปรแกรม", icon: "💻" },
 };
 
 export default function JobsParentCard({
@@ -64,8 +69,8 @@ export default function JobsParentCard({
       <p className="font-extrabold text-navy">🏙️ {th ? "เมืองอาชีพในฝัน (Dream Jobs City)" : "Dream Jobs City"}</p>
       <p className="mt-1 text-xs text-muted">
         {th
-          ? "เกมสมมติเป็นหมอและนักเคมี ความรู้จริงซ่อนอยู่ในเกม ด้านล่างคือวิชาที่แต่ละเคสได้แตะ (ดูอย่างเดียว)"
-          : "Make-believe doctor and chemist play with real ideas hidden inside. Below: the real subjects each finished case touched (read-only)."}
+          ? `เกมสมมติเล่นเป็นอาชีพต่าง ๆ (${JOBS.map((j) => j.name).join(", ")}) ความรู้จริงซ่อนอยู่ในเกม เคสในเมืองนี้ไม่นับเป็นเวลาเรียนในตารางครอบครัว ด้านล่างคือวิชาที่แต่ละเคสได้แตะ (ดูอย่างเดียว)`
+          : `Make-believe job play (${JOBS.map((j) => j.name).join(", ")}) with real ideas hidden inside. Cases here never count as learning time in the Family Schedule. Below: the real subjects each finished case touched (read-only).`}
         {st.tier !== null && (th ? ` · ระดับที่เลือก: ${TIER_NAME[st.tier].name}` : ` · Level chosen: ${TIER_NAME[st.tier].name}`)}
       </p>
       {fav && (

@@ -89,3 +89,8 @@ version 3c7d26e8 (commit f3427e7). Working tree clean, everything pushed.
   the parent's yes (made for older pupils).
 - verify-school does not yet check every picture shape; it now checks tables.
 - Do not fetch YouTube captions: YouTube answered with a bot check.
+
+## 2026-12-14: planet-and-space science units and game links
+- G2–G9 science have a last unit "Our planet and space" (4 topics each, 32 in all); brief: content-review/school/EARTH-SPACE-BRIEF.md.
+- Computing G3–G11 end screens link into the Botopia game: src/lib/school/game-links.ts + components/school/GameBreak.tsx.
+- Nobody has watched the videos of these units.

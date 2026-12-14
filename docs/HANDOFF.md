@@ -82,3 +82,10 @@ version 3c7d26e8 (commit f3427e7). Working tree clean, everything pushed.
 - Parent's priority: Grade 1–3 EP maths, science, English, computing (NOT social) rewritten as video-centred, big-sibling levels. Design: docs/pedagogy-g1-g3.md; agent brief: content-review/school/WATCH-BRIEF.md; new `watch` topic field (WatchTalk.tsx). Pilot (t01 of maths/science/English) is live.
 - 2026-12-14: all 163 Grade 1–3 EP maths/science/English/computing levels have `watch` (live). 43 have no video yet (mostly computing and g1-english/science; the session's web-search quota ran out). Open parent decision: add "BBC Bitesize for Teachers" to TRUSTED_CHANNELS. Waiting for the parent's review before other subjects/grades.
 - 2026-12-14: videos filled: 162/163 Grade 1–3 levels have one (118 have 2–3); only g1-computing t10 has none. Trusted list grew at the parent's request (BBC Bitesize for Teachers + large children's channels, CodeAI = Code.org). Search helper: scripts/yt-search.mjs. No video has been watched by a person.
+
+## 2026-12-14: Grades 4–6 video-centred levels (math, science, english, computing)
+- Live. Brief: content-review/school/WATCH-BRIEF-G4-6.md. Each grade was reviewed by a second agent. No clip was watched.
+- Some topics still have no video (mostly G5 science/computing; G5 Python). Khan Academy Python clips for G5 wait for
+  the parent's yes (made for older pupils).
+- verify-school does not yet check every picture shape; it now checks tables.
+- Do not fetch YouTube captions: YouTube answered with a bot check.

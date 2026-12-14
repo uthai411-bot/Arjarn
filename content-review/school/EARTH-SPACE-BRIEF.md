@@ -41,3 +41,18 @@ Run node scripts/verify-school.mjs g<N>-science and node scripts/verify-media.mj
 git checkout -- public/school/index.json public/school/media/index.json, commit only your course, map and media files
 (message ends "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"). No push, deploy or servers.
 Report briefly: branch, commit, topics without video, doubts.
+
+## Grade 7–9 (ม.1–ม.3), parent's request 2026-12-14
+
+Same rules as above (one new last unit u6, new topics t15–t18, never touch existing ids). These are lower-secondary
+levels: write English at the level of your grade's existing topics, teach the mechanism (why it happens), not only
+what. Check your grade's existing topics and G2–G6 "Our planet and space" units and go further instead of repeating.
+Pictures, numbers and formulae must be correct.
+
+| Grade | t15 | t16 | t17 | t18 |
+|---|---|---|---|---|
+| 7 | Inside the Earth and plate boundaries | Rocks and the rock cycle | Weather: air pressure, wind, clouds and rain | The Moon, gravity and tides |
+| 8 | Earthquakes and seismic waves | Volcanoes and tsunamis: the science and the warnings | Storms: monsoons, tropical cyclones, tornadoes and lightning | Exploring space: rockets, probes and telescopes |
+| 9 | Gravity, orbits and satellites | The Sun and the life cycle of stars | Galaxies, the Big Bang and red-shift | How we know: evidence for plate tectonics and the Earth's interior |
+
+Videos: under 12 minutes preferred for Grade 7–9, never over 15.

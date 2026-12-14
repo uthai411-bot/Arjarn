@@ -1,4 +1,4 @@
-// Computing lessons (Grade 3–6) that have a matching Botopia game island: after the level, the child can
+// Computing lessons (Grade 3–11) that have a matching Botopia game island: after the level, the child can
 // take a break by using the same commands in the game. Only islands of the course grade or below.
 
 import type { TopicId } from "@/lib/botopia/practice-topics";
@@ -41,5 +41,59 @@ export const GAME_LINKS: Record<string, Record<string, GameLink>> = {
     t05: { island: 64, practice: "python", th: "พิมพ์คำสั่งลูปเป็นโค้ดจริง", en: "Type loops as real code." },
     t07: { island: 65, practice: "debug", th: "อ่านข้อความ error แล้วแก้โค้ด", en: "Read error messages and fix the code." },
     t09: { island: 62, th: "เล่นกับบิตและไบต์", en: "Play with bits and bytes." },
+  },
+  "g7-computing": {
+    t01: { island: 9, practice: "vars", th: "เก็บและเปลี่ยนค่าในตัวแปรด้วย Python", en: "Store and change values in Python variables." },
+    t02: { island: 9, th: "เก็บและเปลี่ยนค่าในตัวแปรด้วย Python", en: "Store and change values in Python variables." },
+    t06: { island: 72, th: "ใช้ while แล้วทดสอบด้วยข้อมูลหลายแบบ", en: "Use while loops and test with different kinds of data." },
+    t07: { island: 53, th: "ค้นหาทีละช่อง แล้วนับจำนวนก้าว", en: "Search one spot at a time and count the steps." },
+    t13: { island: 57, th: "ดูข้อความเดินทางเป็นแพ็กเก็ต", en: "See messages travel as packets." },
+  },
+  "g8-computing": {
+    t02: { island: 10, th: "เลือกทางด้วย if / elif / else ใน Python", en: "Choose with if / elif / else in Python." },
+    t05: { island: 11, practice: "lists", th: "เก็บค่าในลิสต์ แล้ววนลูปอ่าน", en: "Keep values in a list and loop over them." },
+    t07: { island: 73, th: "แปลงเลขฐานสองและฐานสิบหกด้วยโค้ด", en: "Turn numbers into binary and hex with code." },
+    t08: { island: 70, th: "ใช้ AND, OR, NOT และ XOR", en: "Use AND, OR, NOT and XOR." },
+    t09: { island: 70, th: "ใช้ AND, OR, NOT และ XOR", en: "Use AND, OR, NOT and XOR." },
+  },
+  "g9-computing": {
+    t01: { island: 73, th: "แปลงเลขฐานสองและฐานสิบหกด้วยโค้ด", en: "Turn numbers into binary and hex with code." },
+    t04: { island: 80, th: "เสียงและภาพเป็นข้อมูล และการบีบอัด", en: "Sound and pictures as data, and compression." },
+    t05: { island: 82, th: "แยก เรียง และประกอบแพ็กเก็ตใหม่", en: "Split, reorder and rebuild packets." },
+    t09: { island: 91, th: "ป้องกันโปรแกรมจากข้อมูลที่ไม่ปลอดภัย", en: "Protect a program from unsafe input." },
+    t11: { island: 72, th: "ใช้ while แล้วทดสอบด้วยข้อมูลหลายแบบ", en: "Use while loops and test with different kinds of data." },
+    t12: { island: 86, th: "ใช้ลิสต์สองมิติกับลูปซ้อน", en: "Use 2D lists with nested loops." },
+  },
+  "g10-uk-cs": {
+    t01: { island: 93, th: "สร้าง CPU จำลอง: ดึง ถอดรหัส ทำงาน", en: "Build a toy CPU: fetch, decode, execute." },
+    t09: { island: 104, th: "วางแผนโครงงาน ทดสอบ แล้วสร้างจริง", en: "Plan a project, test it and build it." },
+    t10: { island: 15, practice: "search", th: "เขียนการเรียงลำดับแล้วนับขั้นตอน", en: "Code sorting and count its steps." },
+    t11: { island: 11, practice: "lists", th: "เก็บค่าในลิสต์ แล้ววนลูปอ่าน", en: "Keep values in a list and loop over them." },
+    t13: { island: 86, th: "ใช้ลิสต์สองมิติกับลูปซ้อน", en: "Use 2D lists with nested loops." },
+    t15: { island: 101, th: "ต่อวงจรตรรกะจนเป็นวงจรบวก", en: "Build logic circuits up to an adder." },
+    t16: { island: 101, th: "ต่อวงจรตรรกะจนเป็นวงจรบวก", en: "Build logic circuits up to an adder." },
+  },
+  "g10-us-csp": {
+    t03: { island: 73, th: "แปลงเลขฐานสองและฐานสิบหกด้วยโค้ด", en: "Turn numbers into binary and hex with code." },
+    t04: { island: 98, th: "ทำให้ข้อมูลเล็กลงด้วยการบีบอัด", en: "Make data smaller with compression." },
+    t07: { island: 70, th: "ใช้ AND, OR, NOT และ XOR", en: "Use AND, OR, NOT and XOR." },
+    t08: { island: 10, th: "เลือกทางด้วย if / elif / else ใน Python", en: "Choose with if / elif / else in Python." },
+    t09: { island: 11, practice: "lists", th: "เก็บค่าในลิสต์ แล้ววนลูปอ่าน", en: "Keep values in a list and loop over them." },
+    t11: { island: 14, practice: "search", th: "เขียนการค้นหาแบบเส้นตรงและแบบแบ่งครึ่ง", en: "Code linear search and binary search." },
+    t15: { island: 16, practice: "strings", th: "เข้ารหัสและถอดรหัสข้อความ", en: "Encode and decode secret messages." },
+  },
+  "g11-uk-cs": {
+    t07: { island: 112, th: "เขียนภาษาแอสเซมบลีที่มีการกระโดด", en: "Write assembly with branches." },
+    t11: { island: 113, th: "เชื่อมตารางและสรุปข้อมูล", en: "Join tables and summarise data." },
+    t12: { island: 105, th: "นับขั้นตอนว่าโปรแกรมช้าลงอย่างไร", en: "Count steps to see how programs grow." },
+    t14: { island: 106, th: "ใช้สแตกและคิว", en: "Use stacks and queues." },
+  },
+  "g11-ib-cs": {
+    t01: { island: 93, th: "สร้าง CPU จำลอง: ดึง ถอดรหัส ทำงาน", en: "Build a toy CPU: fetch, decode, execute." },
+    t04: { island: 73, th: "แปลงเลขฐานสองและฐานสิบหกด้วยโค้ด", en: "Turn numbers into binary and hex with code." },
+    t05: { island: 101, th: "ต่อวงจรตรรกะจนเป็นวงจรบวก", en: "Build logic circuits up to an adder." },
+    t13: { island: 77, th: "แบ่งงานเป็นฟังก์ชันช่วย", en: "Split a task into helper functions." },
+    t14: { island: 106, th: "ใช้สแตกและคิว", en: "Use stacks and queues." },
+    t15: { island: 97, th: "เรียงแบบ merge sort", en: "Sort with merge sort." },
   },
 };

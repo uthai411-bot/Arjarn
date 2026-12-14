@@ -253,6 +253,7 @@ async function verifyCourse(id) {
         } else checkRich(b?.text, at, errs);
         if (b?.mood !== undefined && !MOODS.has(b.mood)) errs.push(`${at}: unknown mood "${b.mood}"`);
         if (b?.show && !VIS.has(b.show.type)) errs.push(`${at}: unknown picture type "${b.show.type}"`);
+        if (b?.show?.type === "table" && !(b.show.table?.header?.length && b.show.table?.rows?.length)) errs.push(`${at}: table picture needs table.header and table.rows`);
         if (b?.show?.type === "blocks" && ![b.show.h, b.show.t, b.show.o].every((x) => Number.isInteger(x) && x >= 0 && x <= 20)) errs.push(`${at}: blocks need whole numbers 0–20`);
         if (b?.show?.type === "line" && !(b.show.to > b.show.from && b.show.step > 0 && (b.show.to - b.show.from) / b.show.step <= 60)) errs.push(`${at}: bad number line`);
       });

@@ -95,8 +95,9 @@ export default function Visual({ v, lang, color }: { v: V; lang: "en" | "th"; co
   const ring = { ["--tw-ring-color" as string]: `${color}33` };
   switch (v.type) {
     case "big":
+      // Indented lines are program code: keep them left-aligned in a fixed-width font so the indent shows.
       return (
-        <div className={`${box} text-center text-2xl font-extrabold tracking-wide text-navy sm:text-3xl`} style={ring}>
+        <div className={`${box} font-extrabold text-navy ${/\n[ \u00a0]{2}/.test(v.text) ? "overflow-x-auto whitespace-pre-wrap text-left font-mono text-xl" : "text-center text-2xl tracking-wide sm:text-3xl"}`} style={ring}>
           <Rich text={v.text} lang={lang} />
         </div>
       );

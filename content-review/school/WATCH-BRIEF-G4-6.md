@@ -40,3 +40,9 @@ Work in small batches and save as you go; use your own uniquely named scratch fi
 `git checkout -- public/school/index.json public/school/media/index.json`, and commit only your course and media
 files (message ends "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"). No push, deploy or servers.
 Report briefly: branch, commit, topics done, topics without video, doubts.
+
+## Notes from Grade 4
+- A topic with no video: its mission says think or say aloud, never "watch" or "listen".
+- Math Antics is trusted; oEmbed names it `mathantics`, which is already on the list.
+- YouTube search has been refusing requests at times. Reuse good clips already in other public/school/media files where
+  they fit the goal; search gently (one query at a time) and stop at the first refusal.

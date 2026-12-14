@@ -39,6 +39,7 @@ export const TRUSTED_CHANNELS = [
   "Numberock",
   "Jack Hartmann Kids Music Channel",
   "Math Antics",
+  "mathantics", // the same channel as oEmbed now spells it (youtube.com/@mathantics)
   "Scratch Garden",
   "Smile and Learn - English",
   "Periwinkle",

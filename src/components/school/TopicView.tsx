@@ -15,6 +15,7 @@ import {
   topicHref,
 } from "@/lib/school/catalog";
 import { tx } from "@/lib/i18n";
+import GameBreak from "./GameBreak";
 import { allTopics, findTopic, loadCourse } from "@/lib/school/content";
 import {
   type Band,
@@ -678,6 +679,7 @@ function Level({
               />
             </div>
           )}
+          {earned > 0 && <GameBreak courseId={courseId} topicId={topic.id} ui={ui} />}
           <div className="mt-5 flex flex-wrap justify-center gap-2">
             <button
               type="button"

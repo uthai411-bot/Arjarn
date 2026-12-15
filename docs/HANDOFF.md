@@ -94,3 +94,9 @@ version 3c7d26e8 (commit f3427e7). Working tree clean, everything pushed.
 - G2–G9 science have a last unit "Our planet and space" (4 topics each, 32 in all); brief: content-review/school/EARTH-SPACE-BRIEF.md.
 - Computing G3–G11 end screens link into the Botopia game: src/lib/school/game-links.ts + components/school/GameBreak.tsx.
 - Nobody has watched the videos of these units.
+
+## 2026-12-15: caption scan, replaced clips, all 129 courses written
+- Caption scan of all site videos: results in content-review/school/video-profanity-scan.tsv (later rows for an id win). 5 clips replaced or removed. Still open: 3 clips with "crap" (Yocja_N5s1I g7-social, sohXPx_XZ6Y g8-social, Q-mkVSasZIM g10-social); the 558 clips of the first pass were not searched for "crap"; 9 clips with no transcript (G1–G3 mostly, NEsGX1ck2F4 g6-english) need a person.
+- New rule for new clips: read the English transcript in full via the watch page's transcript panel (add ?hl=en&gl=US&persist_hl=0&persist_gl=0).
+- All 129 School courses now exist (G11 US/Thai and all G12 written this session, no videos yet, no teacher review, never opened in the app). 492 → about 380 levels still without video: Thai-language subjects (no Thai channel on the trusted list; candidates ThaiPBS Kids, OBEC Channel, ครูตู้ DLTV, ECT MEDIA await the parent's yes), Thai-specific social topics, some computing/English levels.
+- Business study for selling packages and language learning: docs/business-study-th.md. Package names and a self-signup flow for teens 13+ are proposed, not built.

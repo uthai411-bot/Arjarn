@@ -63,6 +63,11 @@ export const TRUSTED_CHANNELS = [
   "Smithsonian Channel",
   "Smithsonian's National Museum of Natural History",
   "Natural History Museum",
+  // Thai-language channels, added at the parent's request (2026-12-15): public or institutional publishers.
+  "ThaiPBS Kids",
+  "OBEC Channel",
+  "ครูตู้ DLTV",
+  "ECT MEDIA",
 ];
 const LICENCE = /^(Public domain|CC0( 1\.0)?|CC BY(-SA)? (1\.0|2\.0|2\.5|3\.0|4\.0))$/;
 const MAX_IMG = 250 * 1024;

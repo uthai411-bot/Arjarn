@@ -446,6 +446,9 @@ export function TouchControls({
     }
   });
   const [knob, setKnob] = useState({ x: 0, y: 0 });
+  /** the stick's base follows the thumb when it drifts past the rim, so a child never runs out of stick */
+  const [baseOff, setBaseOff] = useState({ x: 0, y: 0 });
+  const home = useRef({ x: 0, y: 0 });
   /** the one finger that owns the joystick (other fingers on it are ignored) */
   const id = useRef<number | null>(null);
   const origin = useRef({ x: 0, y: 0 });
@@ -468,6 +471,7 @@ export function TouchControls({
       if (id.current === null) return;
       id.current = null;
       setKnob({ x: 0, y: 0 });
+      setBaseOff({ x: 0, y: 0 });
       moveCb.current(0, 0);
     };
     const vis = () => document.hidden && stop();
@@ -480,11 +484,24 @@ export function TouchControls({
     };
   }, []);
   if (!coarse) return null;
-  const R = small ? 44 : 56;
+  // big, thumb-sized controls, like a console pad
+  const BASE = small ? 132 : 184;
+  const JUMP = small ? 84 : 116;
+  const DASH = small ? 62 : 84;
+  const R = Math.round(BASE * 0.34);
   const move = (cx: number, cy: number) => {
     let dx = cx - origin.current.x,
       dy = cy - origin.current.y;
-    const l = Math.hypot(dx, dy);
+    let l = Math.hypot(dx, dy);
+    if (l > R * 1.1) {
+      // drag the base along with the thumb
+      const pull = l - R * 1.1;
+      origin.current = { x: origin.current.x + (dx / l) * pull, y: origin.current.y + (dy / l) * pull };
+      setBaseOff({ x: origin.current.x - home.current.x, y: origin.current.y - home.current.y });
+      dx = cx - origin.current.x;
+      dy = cy - origin.current.y;
+      l = Math.hypot(dx, dy);
+    }
     if (l > R) {
       dx = (dx / l) * R;
       dy = (dy / l) * R;
@@ -500,13 +517,14 @@ export function TouchControls({
     if (e.pointerId !== id.current) return;
     id.current = null;
     setKnob({ x: 0, y: 0 });
+    setBaseOff({ x: 0, y: 0 });
     onMove(0, 0);
   };
   return (
     <>
       <div
-        className={`absolute z-30 touch-none select-none rounded-full border-4 border-white/70 ${small ? "bottom-3 left-3 h-32 w-32 bg-black/10" : "bottom-6 left-6 h-40 w-40 bg-black/20"}`}
-        style={{ WebkitTouchCallout: "none", WebkitUserSelect: "none" }}
+        className="absolute z-30 touch-none select-none rounded-full border-[3px] border-white/60 bg-black/30 shadow-lg"
+        style={{ WebkitTouchCallout: "none", WebkitUserSelect: "none", width: BASE, height: BASE, left: small ? 16 : 28, bottom: small ? 16 : 72, transform: `translate(${baseOff.x}px, ${baseOff.y}px)` }}
         aria-label="Move"
         onPointerDown={(e) => {
           e.preventDefault();
@@ -515,6 +533,7 @@ export function TouchControls({
           id.current = e.pointerId;
           const r = e.currentTarget.getBoundingClientRect();
           origin.current = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+          home.current = { x: origin.current.x - baseOff.x, y: origin.current.y - baseOff.y };
           try {
             e.currentTarget.setPointerCapture(e.pointerId);
           } catch {
@@ -529,15 +548,15 @@ export function TouchControls({
         onContextMenu={(e) => e.preventDefault()}
       >
         <div
-          className={`pointer-events-none absolute left-1/2 top-1/2 rounded-full bg-white/90 shadow-lg ${small ? "h-12 w-12" : "h-16 w-16"}`}
-          style={{ transform: `translate(calc(-50% + ${knob.x}px), calc(-50% + ${knob.y}px))` }}
+          className="pointer-events-none absolute left-1/2 top-1/2 rounded-full border-2 border-white bg-white/80 shadow-lg"
+          style={{ width: BASE * 0.42, height: BASE * 0.42, transform: `translate(calc(-50% + ${knob.x}px), calc(-50% + ${knob.y}px))` }}
         />
       </div>
       <HoldButton
         label="Jump"
         onChange={onJump}
-        className={`absolute z-30 rounded-full border-4 border-white/80 bg-[#ff8a1f]/85 font-extrabold text-white shadow-xl active:scale-95 ${small ? "bottom-4 h-16 w-16 text-base" : "bottom-8 h-20 w-20 text-lg"}`}
-        style={{ right: jumpRight }}
+        className="absolute z-30 rounded-full border-[3px] border-white/70 bg-black/35 font-extrabold uppercase tracking-wide text-white shadow-xl active:scale-95 active:bg-[#ff8a1f]/90"
+        style={{ right: jumpRight + (small ? 4 : 16), bottom: small ? 20 : 36, width: JUMP, height: JUMP, fontSize: small ? 15 : 20 }}
       >
         Jump
       </HoldButton>
@@ -545,8 +564,8 @@ export function TouchControls({
         <HoldButton
           label="Dash"
           onChange={onDash}
-          className={`absolute z-30 rounded-full border-4 border-white/80 bg-[#d6457a]/90 font-extrabold text-white shadow-xl active:scale-95 ${small ? "bottom-24 h-14 w-14 text-xs" : "bottom-32 h-16 w-16 text-sm"}`}
-          style={{ right: jumpRight + 8 }}
+          className="absolute z-30 rounded-full border-[3px] border-white/70 bg-black/35 font-extrabold uppercase text-white shadow-xl active:scale-95 active:bg-[#d6457a]/90"
+          style={{ right: jumpRight + (small ? 4 : 16) + JUMP + 10, bottom: small ? 30 : 56, width: DASH, height: DASH, fontSize: small ? 11 : 14 }}
         >
           ⚡ Dash
         </HoldButton>

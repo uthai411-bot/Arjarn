@@ -4,7 +4,7 @@
 // `node scripts/verify-tts.mjs --live` also asks the real service once (needs internet).
 
 import { secMsGec } from "../src/lib/tts/edge-token.ts";
-import { audioOf, isTurnEnd, requestMessages, stamp, connectUrl, connectHeaders, PITCH_RE, RATE_RE } from "../src/lib/tts/edge-tts.ts";
+import { audioOf, isTurnEnd, isVoice, requestMessages, stamp, connectUrl, connectHeaders, PITCH_RE, RATE_RE } from "../src/lib/tts/edge-tts.ts";
 import { needFor } from "../src/lib/account/gate.ts";
 import { pieces } from "../src/lib/school/server-voice.ts";
 
@@ -34,6 +34,9 @@ ok(config.includes("Path:speech.config\r\n\r\n") && config.endsWith("\r\n") && c
 ok(ssml.includes("X-Timestamp:Sun Dec 13 2026 04:05:06 GMT+0000 (Coordinated Universal Time)Z\r\n") && ssml.includes("Path:ssml\r\n\r\n<speak "), "ssml headers");
 ok(ssml.includes("<voice name='th-TH-NiwatNeural'>") && ssml.includes("rate='+5%'") && ssml.includes("pitch='-2Hz'"), "ssml voice and prosody");
 ok(ssml.includes("ครู &lt;ดี&gt; &amp; เก่ง"), "text is escaped");
+ok(requestMessages("Hi", { rate: "+0%", pitch: "+0Hz", voice: "en-US-AnaNeural" }, now)[1].includes("<voice name='en-US-AnaNeural'>"), "ssml takes a chosen voice");
+ok(isVoice("th-TH-NiwatNeural") && isVoice("en-US-EmmaMultilingualNeural") && isVoice("en-US-AvaMultilingualNeural") && isVoice("en-US-AndrewNeural") && isVoice("en-US-AnaNeural"), "known voices accepted");
+ok(!isVoice("en-US-GuyNeural") && !isVoice("x'/><voice name='y") && !isVoice(5), "other voices refused");
 ok(/Sec-MS-GEC=[0-9A-F]{16}-[0-9A-F]{64}&Sec-MS-GEC-Version=2-/.test(connectUrl(1765584000)), "connect url");
 ok(connectHeaders().Origin === "chrome-extension://jdiccldimpdaibmpdkjnbmckianbfold" && /^muid=[0-9A-F]{32};$/.test(connectHeaders().Cookie), "connect headers");
 

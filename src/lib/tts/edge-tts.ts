@@ -7,6 +7,9 @@ import { secMsGec, TRUSTED_CLIENT_TOKEN } from "./edge-token.ts";
 
 export const TTS_VOICE = "th-TH-NiwatNeural";
 export const TTS_MAX_CHARS = 600;
+/** English voices for the early-grade science lessons (voice.ts picks one per speaker). Anything else is refused. */
+export const EN_VOICES = ["en-US-EmmaMultilingualNeural", "en-US-AvaMultilingualNeural", "en-US-AndrewNeural", "en-US-AnaNeural"] as const;
+export const isVoice = (v: unknown): v is string => v === TTS_VOICE || (EN_VOICES as readonly string[]).includes(v as string);
 const CHROMIUM_FULL = "143.0.3650.75";
 const CHROMIUM_MAJOR = "143";
 const HOST = "speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1";
@@ -16,6 +19,8 @@ export interface Prosody {
   rate: string;
   /** "-8Hz" … "+8Hz" */
   pitch: string;
+  /** Defaults to the Thai voice. */
+  voice?: string;
 }
 
 const hexId = () => crypto.randomUUID().replaceAll("-", "");
@@ -47,7 +52,7 @@ export function requestMessages(text: string, p: Prosody, now = new Date()): [st
     `X-Timestamp:${stamp(now)}\r\nContent-Type:application/json; charset=utf-8\r\nPath:speech.config\r\n\r\n` +
     `{"context":{"synthesis":{"audio":{"metadataoptions":{"sentenceBoundaryEnabled":"false","wordBoundaryEnabled":"false"},"outputFormat":"audio-24khz-48kbitrate-mono-mp3"}}}}\r\n`;
   const ssml =
-    `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-US'><voice name='${TTS_VOICE}'>` +
+    `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-US'><voice name='${p.voice ?? TTS_VOICE}'>` +
     `<prosody pitch='${p.pitch}' rate='${p.rate}' volume='+0%'>${escapeXml(text)}</prosody></voice></speak>`;
   const body = `X-RequestId:${hexId()}\r\nContent-Type:application/ssml+xml\r\nX-Timestamp:${stamp(now)}Z\r\nPath:ssml\r\n\r\n${ssml}`;
   return [config, body];

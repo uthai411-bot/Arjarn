@@ -118,6 +118,67 @@ export interface SpeakLine {
   mood?: Mood;
 }
 
+// Grade 1–2 science is read in English by server voices, one per speaker (parent's choice, 2026-12-17):
+// the teacher and narrator are a young woman, a girl and a boy in the cast get their own voices, other
+// cast members (the snail) a small one. TopicView turns this on per course with setVoiceCast().
+const KIDS_VOICE_COURSES = ["g1-science", "g2-science"];
+type Voice = [name: string, rate: number, pitch: number];
+const V_TEACHER: Voice = ["en-US-EmmaMultilingualNeural", 0, 5];
+const V_NARRATOR: Voice = ["en-US-EmmaMultilingualNeural", -6, -2];
+const V_GIRL: Voice = ["en-US-AvaMultilingualNeural", 2, 14];
+const V_BOY: Voice = ["en-US-AndrewNeural", 2, 12];
+const V_SMALL: Voice = ["en-US-AnaNeural", -6, -2];
+let castVoices: Map<string, Voice> | null = null;
+
+/** Picks the cast voices for a course (null = none: the device voice reads English). */
+export function setVoiceCast(courseId: string | null, cast: { name: string; emoji: string }[] = []) {
+  if (!courseId || !KIDS_VOICE_COURSES.includes(courseId)) {
+    castVoices = null;
+    return;
+  }
+  castVoices = new Map(cast.map((c) => [c.name, /[👧👩]/u.test(c.emoji) ? V_GIRL : /[👦👨]/u.test(c.emoji) ? V_BOY : V_SMALL]));
+}
+
+// [rate %, pitch Hz] added to the speaker's own values: the story rises and falls with the mood.
+const EN_MOOD: Record<Tone, [number, number]> = {
+  hype: [8, 6],
+  excited: [4, 4],
+  curious: [-2, 3],
+  suspense: [-14, -5],
+  calm: [-5, -2],
+  sad: [-8, -4],
+  story: [-3, 0],
+  normal: [0, 0],
+};
+
+/** Speech only (the words on screen stay): very short openers join the next sentence so it flows like talk. */
+const flow = (t: string) => t.replace(/^(Yes|Hmm|Ooh|Whoa|Wait)[.!] /, "$1, ");
+
+const sign = (n: number, unit: string) => `${n < 0 ? "-" : "+"}${Math.abs(n)}${unit}`;
+
+function clipsOfEn(lines: SpeakLine[], style: VoiceStyle): { clips: Clip[]; from: SpeakLine[] } {
+  const clips: Clip[] = [];
+  const from: SpeakLine[] = [];
+  for (const line of lines) {
+    const clean = flow(speakable(line.text));
+    if (!clean) continue;
+    const [voice, br, bp] = line.who === "narrator" ? V_NARRATOR : (line.who && castVoices?.get(line.who)) || V_TEACHER;
+    const tone: Tone = line.mood ?? guess(clean, line.who === "narrator");
+    let [r, h] = EN_MOOD[tone];
+    if (style === "calm") {
+      r = r * 0.4 - 4;
+      h *= 0.4;
+    }
+    const rate = Math.max(-50, Math.min(60, Math.round(((1 + (br + r) / 100) * getSpeed() - 1) * 100)));
+    const pitch = Math.max(-40, Math.min(40, Math.round(bp + h)));
+    for (const text of pieces(clean)) {
+      clips.push({ text, voice, rate: sign(rate, "%"), pitch: sign(pitch, "Hz") });
+      from.push({ text, who: line.who, mood: tone === "normal" || tone === "story" ? line.mood : tone });
+    }
+  }
+  return { clips, from };
+}
+
 function utterances(line: SpeakLine, lang: "en" | "th", style: VoiceStyle): SpeechSynthesisUtterance[] {
   const clean = speakable(line.text);
   if (!clean) return [];
@@ -186,10 +247,10 @@ function clipsOf(lines: SpeakLine[], style: VoiceStyle): { clips: Clip[]; from: 
  */
 export function speakLines(lines: SpeakLine[], lang: "en" | "th", onEnd?: () => void, style: VoiceStyle = getVoiceStyle()) {
   stopServerVoice();
-  if (lang !== "th" || !serverVoiceUsable()) return speakLinesDevice(lines, lang, onEnd, style);
+  if ((lang !== "th" && !castVoices) || !serverVoiceUsable()) return speakLinesDevice(lines, lang, onEnd, style);
   if (ok()) window.speechSynthesis.cancel();
   const my = ++gen;
-  const { clips, from } = clipsOf(lines, style);
+  const { clips, from } = lang === "th" ? clipsOf(lines, style) : clipsOfEn(lines, style);
   if (!clips.length) return onEnd?.();
   void playClips(clips).then((r) => {
     if (r === "done" || r === "stopped" || my !== gen) return onEnd?.();
@@ -233,7 +294,7 @@ function speakLinesDevice(lines: SpeakLine[], lang: "en" | "th", onEnd: (() => v
 }
 
 /** Thai can be read on any device with sound (server voice); English needs the browser's speech engine. */
-export const canSpeakLang = (lang: "en" | "th") => ok() || (lang === "th" && serverVoiceUsable());
+export const canSpeakLang = (lang: "en" | "th") => ok() || ((lang === "th" || !!castVoices) && serverVoiceUsable());
 
 /** Speaks one piece of text (tone worked out per sentence). */
 export function speak(text: string, lang: "en" | "th", onEnd?: () => void, style: VoiceStyle = getVoiceStyle()) {

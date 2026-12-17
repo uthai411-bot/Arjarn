@@ -43,6 +43,7 @@ import BoardPanel from "@/components/board/BoardPanel";
 import { questionText } from "@/lib/board/question";
 import Classroom from "./Classroom";
 import Episode from "./Episode";
+import { setVoiceCast } from "@/lib/school/voice";
 import { RetellButtons, StoryPanel } from "./Story";
 import TeacherChat from "./TeacherChat";
 import WatchTalk from "./WatchTalk";
@@ -82,6 +83,9 @@ export default function TopicView({ courseId }: { courseId: string }) {
   );
   const hashId = useHashTopic();
   const access = useAccess();
+  // Grade 1–2 science: English read-aloud in the cast voices (set while rendering so the children see it)
+  setVoiceCast(courseId, content?.cast);
+  useEffect(() => () => setVoiceCast(null), []);
   // the map overlay (pictures + real prerequisites); null = none, all open
   const [map, setMap] = useState<CourseMap | null | undefined>(undefined);
   useEffect(() => {

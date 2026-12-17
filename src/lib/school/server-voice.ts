@@ -9,6 +9,8 @@ export interface Clip {
   rate: string;
   /** "+3Hz" */
   pitch: string;
+  /** Server voice name; left out for the Thai voice. */
+  voice?: string;
 }
 
 const MAX = 500;
@@ -33,7 +35,7 @@ export function pieces(text: string): string[] {
 }
 
 function fetchClip(c: Clip): Promise<string> {
-  const key = `${c.rate}|${c.pitch}|${c.text}`;
+  const key = `${c.voice ?? ""}|${c.rate}|${c.pitch}|${c.text}`;
   const had = urls.get(key);
   if (had) return had;
   const p = fetch("/api/tts", {

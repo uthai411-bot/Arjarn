@@ -7,8 +7,11 @@
 // remembered per child. Browsers without speech recognition get a short note instead of the button.
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { tx, useGameLang } from "@/lib/botopia/lang";
 import { storageKey } from "@/lib/mode";
 import { getActiveProfileId } from "@/lib/storage";
+
+const failMsg = { th: "การพิมพ์ด้วยเสียงไม่สำเร็จ ลองอีกครั้งหรือพิมพ์แทนนะ", en: "Voice typing didn't work. Try again or type instead." };
 
 export type MicLang = "th-TH" | "en-US";
 
@@ -49,12 +52,13 @@ function readLang(): MicLang {
   }
 }
 
-const ERRORS: Record<string, string> = {
-  "not-allowed": "The microphone is blocked. Ask a grown-up to allow it. 🎤",
-  "service-not-allowed": "The microphone is blocked. Ask a grown-up to allow it. 🎤",
-  "no-speech": "I didn't hear anything. Tap 🎤 and try again!",
-  "audio-capture": "No microphone found on this device.",
-  network: "Voice typing needs the internet. Try typing instead.",
+const blocked = { th: "ไมโครโฟนถูกปิดอยู่ ให้ผู้ใหญ่ช่วยเปิดให้นะ 🎤", en: "The microphone is blocked. Ask a grown-up to allow it. 🎤" };
+const ERRORS: Record<string, { th: string; en: string }> = {
+  "not-allowed": blocked,
+  "service-not-allowed": blocked,
+  "no-speech": { th: "ไม่ได้ยินเสียงเลย แตะ 🎤 แล้วลองใหม่นะ", en: "I didn't hear anything. Tap 🎤 and try again!" },
+  "audio-capture": { th: "ไม่เจอไมโครโฟนในเครื่องนี้", en: "No microphone found on this device." },
+  network: { th: "การพิมพ์ด้วยเสียงต้องใช้อินเทอร์เน็ต ลองพิมพ์แทนนะ", en: "Voice typing needs the internet. Try typing instead." },
 };
 
 /**
@@ -63,6 +67,7 @@ const ERRORS: Record<string, string> = {
  */
 export function VoiceTyping({ onText, onError, disabled }: { onText: (text: string, final: boolean) => void; onError: (msg: string) => void; disabled?: boolean }) {
   const supported = useVoiceTypingSupported();
+  const ui = useGameLang();
   const [lang, setLang] = useState<MicLang>("th-TH");
   const [listening, setListening] = useState(false);
   const recRef = useRef<Rec | null>(null);
@@ -81,7 +86,7 @@ export function VoiceTyping({ onText, onError, disabled }: { onText: (text: stri
 
   if (supported === null) return null;
   if (!supported)
-    return <p className="text-center text-[11px] font-bold text-[#8a97a4]">🎤 Voice typing isn&apos;t supported on this browser. Try Chrome or Edge.</p>;
+    return <p className="text-center text-[11px] font-bold text-[#8a97a4]">{tx(ui, "🎤 เบราว์เซอร์นี้พิมพ์ด้วยเสียงไม่ได้ ลองใช้ Chrome หรือ Edge นะ", "🎤 Voice typing isn't supported on this browser. Try Chrome or Edge.")}</p>;
 
   const pickLang = (l: MicLang) => {
     setLang(l);
@@ -115,7 +120,7 @@ export function VoiceTyping({ onText, onError, disabled }: { onText: (text: stri
       cb.current.onText((finalText + interim).trim(), false);
     };
     rec.onerror = (e) => {
-      if (e.error !== "aborted") cb.current.onError(ERRORS[e.error] ?? "Voice typing didn't work. Try again or type instead.");
+      if (e.error !== "aborted") cb.current.onError(tx(ui, (ERRORS[e.error] ?? failMsg).th, (ERRORS[e.error] ?? failMsg).en));
     };
     rec.onend = () => {
       setListening(false);
@@ -128,7 +133,7 @@ export function VoiceTyping({ onText, onError, disabled }: { onText: (text: stri
       setListening(true);
     } catch {
       recRef.current = null;
-      cb.current.onError("Voice typing didn't work. Try again or type instead.");
+      cb.current.onError(tx(ui, failMsg.th, failMsg.en));
     }
   };
 
@@ -139,12 +144,12 @@ export function VoiceTyping({ onText, onError, disabled }: { onText: (text: stri
         onClick={toggle}
         disabled={disabled && !listening}
         aria-pressed={listening}
-        aria-label={listening ? "Listening. Tap to stop" : `Talk to type (${lang === "th-TH" ? "Thai" : "English"})`}
+        aria-label={listening ? tx(ui, "กำลังฟังอยู่ แตะเพื่อหยุด", "Listening. Tap to stop") : tx(ui, `พูดเพื่อพิมพ์ (${lang === "th-TH" ? "ไทย" : "อังกฤษ"})`, `Talk to type (${lang === "th-TH" ? "Thai" : "English"})`)}
         className={`flex min-h-14 min-w-14 items-center justify-center rounded-2xl text-3xl shadow disabled:opacity-40 ${listening ? "animate-pulse bg-[#e5383b] text-white" : "bg-[#ffe1e1]"}`}
       >
         🎤
       </button>
-      <div className="flex flex-col gap-1" role="group" aria-label="Voice typing language">
+      <div className="flex flex-col gap-1" role="group" aria-label={tx(ui, "ภาษาที่พิมพ์ด้วยเสียง", "Voice typing language")}>
         {(["th-TH", "en-US"] as const).map((l) => (
           <button
             key={l}
@@ -158,7 +163,7 @@ export function VoiceTyping({ onText, onError, disabled }: { onText: (text: stri
           </button>
         ))}
       </div>
-      {listening && <span className="text-xs font-extrabold text-[#e5383b]">Listening… talk now, tap 🎤 to stop</span>}
+      {listening && <span className="text-xs font-extrabold text-[#e5383b]">{tx(ui, "กำลังฟัง… พูดได้เลย แตะ 🎤 เพื่อหยุด", "Listening… talk now, tap 🎤 to stop")}</span>}
     </div>
   );
 }

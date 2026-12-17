@@ -11,12 +11,13 @@ import { Hud, Modal, Recap, RewardToasts, StopHere, TouchControls, nextClass, pl
 import { type ParsedLevel } from "@/lib/botopia/levels";
 import { type Program, getBlock, toPython } from "@/lib/botopia/program";
 import { type SimResult, levelMaps, runAll, runProgram } from "@/lib/botopia/sim";
-import { CHIPS, chipById, energyOf, parseWithChips, withChips } from "@/lib/botopia/chips";
-import { ARENAS, arenaLevel, getArena, mysteryMap, rivalEnergy } from "@/lib/botopia/arena";
+import { CHIPS, CHIP_TH, chipById, energyOf, parseWithChips, withChips } from "@/lib/botopia/chips";
+import { ARENAS, ARENA_TH, arenaLevel, getArena, mysteryMap, rivalEnergy } from "@/lib/botopia/arena";
 import { type Reward, arenaIslandsCleared, arenaOpen, beatFamily, completeArena, islandsCleared } from "@/lib/botopia/save";
 import { arenaChallengers, family } from "@/lib/botopia/family";
 import { ISLANDS } from "@/lib/botopia/world";
 import { reportCoding } from "@/lib/schedule/events";
+import { tx, useGameLang } from "@/lib/botopia/lang";
 
 type RoundState = "wait" | "run" | "ok" | "bad";
 interface Target {
@@ -35,7 +36,9 @@ interface Result {
 }
 
 export default function ArenaScreen({ id }: { id: number }) {
+  const lang = useGameLang();
   const arena = getArena(id)!;
+  const at = ARENA_TH[id];
   const level = useMemo(() => arenaLevel(arena), [arena]);
   const rival = useMemo(() => rivalEnergy(arena), [arena]);
   const chips = useMemo(() => arena.chips.map((c) => chipById(c)!).filter(Boolean), [arena]);
@@ -96,9 +99,9 @@ export default function ArenaScreen({ id }: { id: number }) {
   useEffect(() => {
     evRef.current = {
       pick: (kind) => {
-        if (kind === "nano" && !running) say(`Nano: "${arena.learn}"`);
+        if (kind === "nano" && !running) say(tx(lang, `นาโน: "${at.learnTh}"`, `Nano: "${arena.learn}"`));
       },
-      splash: () => say("Splash! Back to the start."),
+      splash: () => say(tx(lang, "ตูม! กลับไปที่จุดเริ่มต้น", "Splash! Back to the start.")),
     };
   });
 
@@ -142,7 +145,8 @@ export default function ArenaScreen({ id }: { id: number }) {
   const failText = (r: SimResult, prog: Program, prefix: string) => {
     const b = r.failPath ? getBlock(prog, r.failPath) : null;
     const chip = b?.k === "call" ? chipById(b.f) : undefined;
-    return `${prefix}${r.message}${chip ? ` ${chip.icon} ${chip.name}'s weak spot: ${chip.weak}` : ""}`;
+    const cth = chip ? CHIP_TH[chip.id] : undefined;
+    return `${prefix}${r.message}${chip ? tx(lang, ` ${chip.icon} จุดอ่อนของ${cth?.name ?? chip.name}: ${cth?.weak ?? chip.weak}`, ` ${chip.icon} ${chip.name}'s weak spot: ${chip.weak}`) : ""}`;
   };
 
   const runCode = async (raw: Program) => {
@@ -173,13 +177,13 @@ export default function ArenaScreen({ id }: { id: number }) {
       setStates([...st]);
       if (!r.win) {
         setRunning(false);
-        setFail({ msg: failText(r, raw, `Round ${i + 1}: `), path: r.failPath ?? null });
+        setFail({ msg: failText(r, raw, `${tx(lang, "รอบ", "Round")} ${i + 1}: `), path: r.failPath ?? null });
         return;
       }
       await wait(600);
     }
     // every round won: now the secret Mystery Round
-    say("Mystery Round! A map nobody has seen...");
+    say(tx(lang, "รอบปริศนา! แผนที่ที่ไม่มีใครเคยเห็น...", "Mystery Round! A map nobody has seen..."));
     await wait(900);
     const m = runProgram(maps[rounds], prog);
     showMap(rounds);
@@ -210,12 +214,12 @@ export default function ArenaScreen({ id }: { id: number }) {
 
   if (save && !arenaOpen(save, id))
     return (
-      <div className="fixed inset-0 flex items-center justify-center bg-[#8fd3ff] p-4" lang="en">
+      <div className="fixed inset-0 flex items-center justify-center bg-[#8fd3ff] p-4" lang={lang}>
         <div className="max-w-sm rounded-3xl bg-white p-6 text-center shadow-xl">
-          <h1 className="text-2xl font-extrabold text-[#1d2a36]">Arena locked</h1>
-          <p className="mt-2 font-bold text-[#6b7a88]">Beat the boss of {island.name} to open this Arena.</p>
+          <h1 className="text-2xl font-extrabold text-[#1d2a36]">{tx(lang, "สนามประลองยังล็อกอยู่", "Arena locked")}</h1>
+          <p className="mt-2 font-bold text-[#6b7a88]">{tx(lang, `ชนะบอสของ ${island.name} เพื่อเปิดสนามประลองนี้`, `Beat the boss of ${island.name} to open this Arena.`)}</p>
           <Link href="/botopia" className="mt-4 inline-block rounded-2xl bg-[#ff8a1f] px-5 py-3 font-extrabold text-white">
-            Back to the plaza
+            {tx(lang, "กลับไปลานกลาง", "Back to the plaza")}
           </Link>
         </div>
       </div>
@@ -226,7 +230,7 @@ export default function ArenaScreen({ id }: { id: number }) {
   const next = ARENAS.find((a) => a.id === id + 1);
 
   return (
-    <div className="fixed inset-0 flex flex-col overflow-hidden bg-[#8fd3ff] select-none lg:flex-row" lang="en">
+    <div className="fixed inset-0 flex flex-col overflow-hidden bg-[#8fd3ff] select-none lg:flex-row" lang={lang}>
       <div className="relative min-h-0 flex-1">
         <div ref={hostRef} className="absolute inset-0" />
         {save && (
@@ -234,10 +238,10 @@ export default function ArenaScreen({ id }: { id: number }) {
             <Hud save={save}>
               <div className="pointer-events-auto order-last flex w-full justify-center gap-2 sm:order-none sm:w-auto">
                 <Link href="/botopia" className="rounded-2xl bg-white/92 px-4 py-2 text-sm font-extrabold text-[#1d2a36] shadow-lg">
-                  ← Plaza
+                  {tx(lang, "← ลานกลาง", "← Plaza")}
                 </Link>
                 <button type="button" onClick={() => setIntro(true)} className="rounded-2xl bg-[#e5383b]/90 px-4 py-2 text-sm font-extrabold text-white shadow-lg">
-                  ⚔ Arena {id}. {arena.name}
+                  {tx(lang, `⚔ สนามประลอง ${id}. ${at.nameTh}`, `⚔ Arena ${id}. ${arena.name}`)}
                 </button>
               </div>
             </Hud>
@@ -254,10 +258,10 @@ export default function ArenaScreen({ id }: { id: number }) {
                     onClick={() => showMap(i)}
                     className="rounded-xl px-2 py-0.5 text-xs font-extrabold"
                     style={{ background: mystery && s === "wait" ? "#1d2a36" : bg, color: s === "wait" && !mystery ? "#1d2a36" : "white" }}
-                    aria-label={mystery ? "Mystery Round (secret)" : `Round ${i + 1}`}
+                    aria-label={mystery ? tx(lang, "รอบปริศนา (ความลับ)", "Mystery Round (secret)") : `${tx(lang, "รอบ", "Round")} ${i + 1}`}
                   >
-                    {mystery ? "❓" : <span className="sm:hidden">R{i + 1}</span>}
-                    <span className="hidden sm:inline">{mystery ? " Mystery" : `Round ${i + 1}`}</span> {s === "ok" ? "✓" : s === "bad" ? "✗" : ""}
+                    {mystery ? "❓" : <span className="sm:hidden">{tx(lang, "ร", "R")}{i + 1}</span>}
+                    <span className="hidden sm:inline">{mystery ? tx(lang, " ปริศนา", " Mystery") : `${tx(lang, "รอบ", "Round")} ${i + 1}`}</span> {s === "ok" ? "✓" : s === "bad" ? "✗" : ""}
                   </button>
                 );
               })}
@@ -284,7 +288,7 @@ export default function ArenaScreen({ id }: { id: number }) {
       </div>
 
       <section
-        aria-label="Nano's loadout"
+        aria-label={tx(lang, "ชุดอุปกรณ์ของนาโน", "Nano's loadout")}
         className="flex h-[52%] w-full shrink-0 flex-col gap-3 overflow-y-auto border-t-4 border-[#1d2a36] bg-[#f4f7fb] p-3 lg:h-full lg:w-[420px] lg:border-l-4 lg:border-t-0 lg:p-4"
       >
         <CodePanel
@@ -303,19 +307,19 @@ export default function ArenaScreen({ id }: { id: number }) {
         {fail && (
           <div className="rounded-2xl border-2 border-[#e5383b] bg-[#fff0f0] p-3 text-sm font-bold text-[#8c1d1f]" role="status">
             {fail.msg}
-            {fail.path && <span className="block text-xs text-[#b04345]">The red block is where Nano stopped. Check that chip&apos;s weakness!</span>}
+            {fail.path && <span className="block text-xs text-[#b04345]">{tx(lang, "บล็อกสีแดงคือจุดที่นาโนหยุด ลองเช็กจุดอ่อนของชิปนั้นดู!", "The red block is where Nano stopped. Check that chip's weakness!")}</span>}
           </div>
         )}
         {target && (
           <p className="rounded-2xl bg-[#fde7f0] p-2 text-sm font-extrabold text-[#9c1458]">
-            🎯 Family challenge: use less than {target.emoji} {target.name}&apos;s ⚡{target.best}
+            {tx(lang, `🎯 ภารกิจครอบครัว: ใช้พลังงานน้อยกว่า ⚡${target.best} ของ ${target.emoji} ${target.name}`, `🎯 Family challenge: use less than ${target.emoji} ${target.name}'s ⚡${target.best}`)}
           </p>
         )}
         {hints > 0 && (
           <ol className="space-y-1 rounded-2xl bg-[#eef9ff] p-3 text-sm font-bold text-[#0b5f86]">
             {arena.hints.slice(0, hints).map((h, i) => (
               <li key={i}>
-                Hint {i + 1}: {h}
+                {tx(lang, "คำใบ้", "Hint")} {i + 1}: {tx(lang, at.hintsTh[i], h)}
               </li>
             ))}
           </ol>
@@ -327,11 +331,11 @@ export default function ArenaScreen({ id }: { id: number }) {
             onClick={() => setHints((h) => h + 1)}
             className="min-h-11 rounded-2xl bg-white px-3 text-sm font-extrabold text-[#0b5f86] shadow disabled:opacity-40"
           >
-            💡 Hint {hints}/3
+            💡 {tx(lang, "คำใบ้", "Hint")} {hints}/3
           </button>
           {rec?.done && (
             <p className="text-xs font-bold text-[#6b7a88]">
-              Your best: {"★".repeat(rec.stars)}
+              {tx(lang, "ดีที่สุดของเธอ:", "Your best:")} {"★".repeat(rec.stars)}
               {"☆".repeat(3 - rec.stars)} · ⚡{rec.best}
             </p>
           )}
@@ -339,18 +343,18 @@ export default function ArenaScreen({ id }: { id: number }) {
       </section>
 
       {save && intro && (
-        <Modal label="Arena" onClose={() => setIntro(false)}>
+        <Modal label={tx(lang, "สนามประลอง", "Arena")} onClose={() => setIntro(false)}>
           <span className="inline-block rounded-lg bg-[#e5383b] px-2 py-0.5 text-xs font-extrabold uppercase text-white">
-            {island.name} · Arena {id}
+            {island.name} · {tx(lang, "สนามประลอง", "Arena")} {id}
           </span>
-          <h1 className="mt-2 text-3xl font-extrabold text-[#1d2a36]">{arena.name}</h1>
+          <h1 className="mt-2 text-3xl font-extrabold text-[#1d2a36]">{tx(lang, at.nameTh, arena.name)}</h1>
           <div className="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-2xl bg-gradient-to-r from-[#e8fbff] via-white to-[#fff0f0] p-3 text-center">
             <div>
               <div className="text-4xl" aria-hidden>
                 🤖
               </div>
-              <div className="font-extrabold text-[#1d2a36]">Nano</div>
-              <div className="text-xs font-bold text-[#6b7a88]">Battery ⚡{arena.battery}</div>
+              <div className="font-extrabold text-[#1d2a36]">{tx(lang, "นาโน", "Nano")}</div>
+              <div className="text-xs font-bold text-[#6b7a88]">{tx(lang, "แบตเตอรี่", "Battery")} ⚡{arena.battery}</div>
             </div>
             <div className="text-2xl font-extrabold text-[#e5383b]">VS</div>
             <div>
@@ -358,32 +362,32 @@ export default function ArenaScreen({ id }: { id: number }) {
                 {arena.rival.icon}
               </div>
               <div className="font-extrabold text-[#1d2a36]">{arena.rival.name}</div>
-              <div className="text-xs font-bold text-[#6b7a88]">Used ⚡{rival}</div>
+              <div className="text-xs font-bold text-[#6b7a88]">{tx(lang, "ใช้ไป", "Used")} ⚡{rival}</div>
             </div>
           </div>
           <p className="mt-2 text-sm font-bold italic text-[#6b7a88]">
-            {arena.rival.name}: &quot;{arena.rival.line}&quot;
+            {arena.rival.name}: &quot;{tx(lang, at.rivalLineTh, arena.rival.line)}&quot;
           </p>
-          <p className="mt-2 text-lg font-bold text-[#1d2a36]">{arena.mission}</p>
+          <p className="mt-2 text-lg font-bold text-[#1d2a36]">{tx(lang, at.missionTh, arena.mission)}</p>
           <p className="mt-2 text-sm font-bold text-[#9a6b00]">
-            Your ONE program must win all {rounds} rounds. Pick Power Chips like gear: every chip has a strength and a weakness.
+            {tx(lang, `โปรแกรมเดียวของเธอต้องชนะทั้ง ${rounds} รอบ เลือกชิปพลังเหมือนเลือกอุปกรณ์ ชิปทุกอันมีจุดแข็งและจุดอ่อน`, `Your ONE program must win all ${rounds} rounds. Pick Power Chips like gear: every chip has a strength and a weakness.`)}
           </p>
-          {arena.night && <p className="mt-2 text-sm font-bold text-[#5530c4]">It&apos;s night! Nano can only walk on the glowing path.</p>}
+          {arena.night && <p className="mt-2 text-sm font-bold text-[#5530c4]">{tx(lang, "ตอนนี้กลางคืน! นาโนเดินได้เฉพาะบนทางเรืองแสง", "It's night! Nano can only walk on the glowing path.")}</p>}
           <ul className="mt-2 space-y-0.5 text-sm font-bold text-[#1d2a36]">
-            <li>★ Win every round</li>
-            <li>★ Use less energy than {arena.rival.name} (less than ⚡{rival})</li>
-            <li>★ Win the secret Mystery Round too</li>
+            <li>{tx(lang, "★ ชนะทุกรอบ", "★ Win every round")}</li>
+            <li>{tx(lang, `★ ใช้พลังงานน้อยกว่า ${arena.rival.name} (น้อยกว่า ⚡${rival})`, `★ Use less energy than ${arena.rival.name} (less than ⚡${rival})`)}</li>
+            <li>{tx(lang, "★ ชนะรอบปริศนาลับด้วย", "★ Win the secret Mystery Round too")}</li>
           </ul>
           {challengers.length > 0 && (
             <div className="mt-3 rounded-2xl bg-[#fde7f0] p-3">
-              <div className="text-sm font-extrabold text-[#9c1458]">🎯 Family challenge (only if you want!)</div>
+              <div className="text-sm font-extrabold text-[#9c1458]">{tx(lang, "🎯 ภารกิจครอบครัว (เล่นถ้าอยากเล่นเท่านั้น!)", "🎯 Family challenge (only if you want!)")}</div>
               <div className="mt-1 space-y-1">
                 {challengers.map((c) => {
                   const on = target?.name === c.name;
                   return (
                     <div key={c.name} className="flex items-center justify-between gap-2 text-sm font-bold text-[#1d2a36]">
                       <span>
-                        {c.emoji} {c.name} won with ⚡{c.best}
+                        {c.emoji} {c.name} {tx(lang, "ชนะด้วย", "won with")} ⚡{c.best}
                       </span>
                       <button
                         type="button"
@@ -391,7 +395,7 @@ export default function ArenaScreen({ id }: { id: number }) {
                         aria-pressed={on}
                         className={`min-h-10 rounded-xl px-3 text-sm font-extrabold ${on ? "bg-[#c2185b] text-white" : "bg-white text-[#c2185b] shadow"}`}
                       >
-                        {on ? "Challenging ✓" : "Challenge"}
+                        {on ? tx(lang, "กำลังท้าทาย ✓", "Challenging ✓") : tx(lang, "ท้าทาย", "Challenge")}
                       </button>
                     </div>
                   );
@@ -399,18 +403,18 @@ export default function ArenaScreen({ id }: { id: number }) {
               </div>
             </div>
           )}
-          {lockedChips > 0 && <p className="mt-2 text-xs font-bold text-[#6b7a88]">Beat more island bosses to unlock {lockedChips} more chips for your collection.</p>}
+          {lockedChips > 0 && <p className="mt-2 text-xs font-bold text-[#6b7a88]">{tx(lang, `ชนะบอสเกาะเพิ่มเพื่อปลดล็อกชิปอีก ${lockedChips} อันสำหรับคอลเลกชันของเธอ`, `Beat more island bosses to unlock ${lockedChips} more chips for your collection.`)}</p>}
           <button type="button" onClick={() => setIntro(false)} className="mt-4 w-full rounded-2xl bg-[#e5383b] py-3 text-xl font-extrabold text-white shadow-[0_4px_0_#a52628]">
-            Equip Nano!
+            {tx(lang, "ติดอุปกรณ์ให้นาโน!", "Equip Nano!")}
           </button>
         </Modal>
       )}
 
       {result && save && (
-        <Modal label="Arena result">
+        <Modal label={tx(lang, "ผลสนามประลอง", "Arena result")}>
           <div className="text-center">
-            <div className="text-sm font-extrabold uppercase text-[#43c463]">Arena won!</div>
-            <h2 className="text-3xl font-extrabold text-[#1d2a36]">{result.beatRival ? `You beat ${arena.rival.name}!` : "Nano made it!"}</h2>
+            <div className="text-sm font-extrabold uppercase text-[#43c463]">{tx(lang, "ชนะสนามประลองแล้ว!", "Arena won!")}</div>
+            <h2 className="text-3xl font-extrabold text-[#1d2a36]">{result.beatRival ? tx(lang, `เธอชนะ ${arena.rival.name}!`, `You beat ${arena.rival.name}!`) : tx(lang, "นาโนทำได้แล้ว!", "Nano made it!")}</h2>
             <div className="mt-2 flex justify-center gap-2 text-6xl">
               {[true, result.beatRival, result.mystery].map((ok, i) => (
                 <span key={i} className="botopia-star" style={{ color: ok ? "#ffb020" : "#d5dde5", animationDelay: `${i * 0.25}s` }} aria-hidden>
@@ -420,25 +424,25 @@ export default function ArenaScreen({ id }: { id: number }) {
             </div>
           </div>
           <ul className="mt-3 space-y-1 font-bold text-[#1d2a36]">
-            <li>✓ Won all {rounds} rounds</li>
+            <li>{tx(lang, `✓ ชนะครบทั้ง ${rounds} รอบ`, `✓ Won all ${rounds} rounds`)}</li>
             <li className={result.beatRival ? "" : "text-[#8a97a4]"}>
-              {result.beatRival ? "✓" : "○"} Energy ⚡{result.energy} vs {arena.rival.name} ⚡{rival}
+              {result.beatRival ? "✓" : "○"} {tx(lang, "พลังงาน", "Energy")} ⚡{result.energy} {tx(lang, "เทียบกับ", "vs")} {arena.rival.name} ⚡{rival}
             </li>
             <li className={result.mystery ? "" : "text-[#8a97a4]"}>
-              {result.mystery ? "✓ Survived the Mystery Round!" : "○ The Mystery Round beat Nano. Smarter chips handle surprises!"}
+              {result.mystery ? tx(lang, "✓ ผ่านรอบปริศนาแล้ว!", "✓ Survived the Mystery Round!") : tx(lang, "○ รอบปริศนาชนะนาโน ชิปที่ฉลาดกว่าจะรับมือเรื่องเซอร์ไพรส์ได้!", "○ The Mystery Round beat Nano. Smarter chips handle surprises!")}
             </li>
           </ul>
           {result.target && (
             <p className={`mt-3 rounded-2xl p-3 text-sm font-extrabold ${result.energy < result.target.best ? "bg-[#fde7f0] text-[#9c1458]" : "bg-[#f4f6f8] text-[#6b7a88]"}`}>
               {result.energy < result.target.best
-                ? `🎯 You beat ${result.target.emoji} ${result.target.name}'s ⚡${result.target.best}! Show them your loadout.`
-                : `🎯 ${result.target.name}'s ⚡${result.target.best} still stands. Can you find a cheaper loadout?`}
+                ? tx(lang, `🎯 เธอชนะ ⚡${result.target.best} ของ ${result.target.emoji} ${result.target.name}! เอาชุดอุปกรณ์ไปให้เขาดูเลย`, `🎯 You beat ${result.target.emoji} ${result.target.name}'s ⚡${result.target.best}! Show them your loadout.`)
+                : tx(lang, `🎯 ⚡${result.target.best} ของ ${result.target.name} ยังไม่มีใครชนะ หาชุดอุปกรณ์ที่ประหยัดกว่านี้ได้ไหม?`, `🎯 ${result.target.name}'s ⚡${result.target.best} still stands. Can you find a cheaper loadout?`)}
             </p>
           )}
           {challengers.some((c) => c.py) && (
             <>
               <button type="button" onClick={() => setShowFam(!showFam)} className="mt-3 w-full rounded-2xl bg-[#fde7f0] p-2 text-sm font-extrabold text-[#9c1458]">
-                {showFam ? "Hide your family's programs" : "Compare with your family's programs"}
+                {showFam ? tx(lang, "ซ่อนโปรแกรมของครอบครัว", "Hide your family's programs") : tx(lang, "เทียบกับโปรแกรมของครอบครัว", "Compare with your family's programs")}
               </button>
               {showFam &&
                 challengers
@@ -456,7 +460,7 @@ export default function ArenaScreen({ id }: { id: number }) {
             </>
           )}
           <button type="button" onClick={() => setShowRival(!showRival)} className="mt-3 w-full rounded-2xl bg-[#f4f7fb] p-2 text-sm font-extrabold text-[#1d2a36]">
-            {showRival ? "Hide" : "See"} {arena.rival.name}&apos;s program (⚡{rival})
+            {tx(lang, `${showRival ? "ซ่อน" : "ดู"}โปรแกรมของ ${arena.rival.name} (⚡${rival})`, `${showRival ? "Hide" : "See"} ${arena.rival.name}'s program (⚡${rival})`)}
           </button>
           {showRival && (
             <pre className="mt-2 max-h-48 overflow-auto rounded-2xl bg-[#1d2a36] p-3 text-xs font-bold leading-relaxed text-[#bde8ff]">
@@ -467,17 +471,17 @@ export default function ArenaScreen({ id }: { id: number }) {
             <div className="mt-3 flex flex-wrap gap-2">
               {result.rewards.map((r, i) => (
                 <span key={i} className="rounded-xl bg-[#f0ebff] px-3 py-1 text-sm font-extrabold text-[#5530c4]">
-                  {r.kind === "badge" ? `Badge: ${r.text}` : r.kind === "rank" ? `New rank: ${r.text}` : r.text}
+                  {r.kind === "badge" ? `${tx(lang, "เหรียญตรา", "Badge")}: ${r.text}` : r.kind === "rank" ? `${tx(lang, "ระดับใหม่", "New rank")}: ${r.text}` : r.text}
                 </span>
               ))}
             </div>
           ) : (
-            <p className="mt-3 text-sm font-bold text-[#6b7a88]">No new stars this time. Try a cheaper or smarter loadout!</p>
+            <p className="mt-3 text-sm font-bold text-[#6b7a88]">{tx(lang, "ครั้งนี้ยังไม่ได้ดาวใหม่ ลองชุดอุปกรณ์ที่ประหยัดกว่าหรือฉลาดกว่านะ!", "No new stars this time. Try a cheaper or smarter loadout!")}</p>
           )}
           <StopHere save={save} onStop={() => setRecap(true)} />
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
             <Link href="/botopia" className={nextClass(playedEnough(save))}>
-              {next ? "Back to the plaza" : "Back to the plaza 🏆"}
+              {next ? tx(lang, "กลับไปลานกลาง", "Back to the plaza") : tx(lang, "กลับไปลานกลาง 🏆", "Back to the plaza 🏆")}
             </Link>
             <button
               type="button"
@@ -490,7 +494,7 @@ export default function ArenaScreen({ id }: { id: number }) {
               }}
               className="rounded-2xl bg-white py-3 text-lg font-extrabold text-[#1d2a36] shadow ring-2 ring-[#e3e9ef]"
             >
-              Improve my loadout
+              {tx(lang, "ปรับชุดอุปกรณ์ของฉัน", "Improve my loadout")}
             </button>
           </div>
         </Modal>

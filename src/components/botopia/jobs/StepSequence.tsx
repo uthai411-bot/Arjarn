@@ -7,9 +7,11 @@ import { useMemo, useState } from "react";
 import { txt, type Step, type StepPuzzle } from "@/lib/botopia/jobs/types";
 import { shuffled, stepExtras, stepIsNext, stepList } from "@/lib/botopia/jobs/engines";
 import { sfx } from "@/lib/botopia/sound";
+import { tx, useGameLang } from "@/lib/botopia/lang";
 import { HintButton, NoteBubble, Prompt, Say, type EngineProps, type Note } from "./bits";
 
 export default function StepSequence({ p, tier, seed, explore, onWin }: EngineProps<StepPuzzle>) {
+  const lang = useGameLang();
   const steps = stepList(p, tier);
   const deck = useMemo(() => shuffled([...stepList(p, tier), ...stepExtras(p, tier)], seed), [p, tier, seed]);
   const [placed, setPlaced] = useState<Step[]>([]);
@@ -24,7 +26,7 @@ export default function StepSequence({ p, tier, seed, explore, onWin }: EnginePr
   if (explore)
     return (
       <div>
-        <Prompt text="Here is the right order. Tap a card to hear why it matters." tier={tier} />
+        <Prompt text={tx(lang, "นี่คือลำดับที่ถูกต้อง แตะการ์ดเพื่อฟังว่าทำไมถึงสำคัญ", "Here is the right order. Tap a card to hear why it matters.")} tier={tier} />
         <ol className="space-y-2">
           {steps.map((s, i) => (
             <li key={s.id}>
@@ -44,7 +46,7 @@ export default function StepSequence({ p, tier, seed, explore, onWin }: EnginePr
                 <span className="text-3xl" aria-hidden>
                   {s.icon}
                 </span>
-                <span className="font-extrabold text-[#8a4b00]">{T(s.text)} (not a step)</span>
+                <span className="font-extrabold text-[#8a4b00]">{T(s.text)} {tx(lang, "(ไม่ใช่ขั้นตอน)", "(not a step)")}</span>
               </button>
             </li>
           ))}
@@ -69,14 +71,14 @@ export default function StepSequence({ p, tier, seed, explore, onWin }: EnginePr
     setShake(s.id);
     window.setTimeout(() => setShake(null), 400);
     const extra = !steps.some((x) => x.id === s.id);
-    setNote({ text: extra ? `${s.icon} ${T(s.why)}` : placed.length === 0 ? "Not first! What do you do first?" : "Not yet! What comes before that?", tone: "oops" });
+    setNote({ text: extra ? `${s.icon} ${T(s.why)}` : placed.length === 0 ? tx(lang, "ไม่ใช่อันดับแรก! อะไรต้องทำก่อน?", "Not first! What do you do first?") : tx(lang, "ยังไม่ใช่! อะไรมาก่อนอันนั้น?", "Not yet! What comes before that?"), tone: "oops" });
   };
   const hint = () => {
     setHinted(true);
     const next = steps[placed.length];
     if (!next) return;
     setGlow(next.id);
-    setNote({ text: placed.length === 0 ? "This one comes first!" : "This one comes next!", tone: "info" });
+    setNote({ text: placed.length === 0 ? tx(lang, "อันนี้มาก่อน!", "This one comes first!") : tx(lang, "อันนี้มาต่อไป!", "This one comes next!"), tone: "info" });
   };
 
   return (
@@ -84,7 +86,7 @@ export default function StepSequence({ p, tier, seed, explore, onWin }: EnginePr
       <Prompt text={T(p.ask)} tier={tier}>
         <HintButton onClick={hint} />
       </Prompt>
-      <ol className={`mb-3 ${path ? "flex flex-col items-stretch" : "space-y-2"}`} aria-label="Your order">
+      <ol className={`mb-3 ${path ? "flex flex-col items-stretch" : "space-y-2"}`} aria-label={tx(lang, "ลำดับของเธอ", "Your order")}>
         {steps.map((_, i) => {
           const s = placed[i];
           return (
@@ -100,7 +102,7 @@ export default function StepSequence({ p, tier, seed, explore, onWin }: EnginePr
                     <span className="font-extrabold text-[#1d2a36]">{T(s.text)}</span>
                   </>
                 ) : (
-                  <span className="font-bold text-[#8a99a8]">{i === placed.length ? "Tap the next card…" : ""}</span>
+                  <span className="font-bold text-[#8a99a8]">{i === placed.length ? tx(lang, "แตะการ์ดใบต่อไป…", "Tap the next card…") : ""}</span>
                 )}
               </div>
             </li>

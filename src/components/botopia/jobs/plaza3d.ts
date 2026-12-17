@@ -2,6 +2,8 @@
 // city). Added through the engine's add-on kit, like the Build Lab booth, so engine.ts is unchanged.
 
 import * as THREE from "three";
+import { tx } from "@/lib/botopia/lang";
+import { levelLang } from "@/lib/botopia/world";
 import type { BotopiaEngine } from "../engine";
 import { JOBS } from "@/lib/botopia/jobs/jobs";
 
@@ -27,7 +29,7 @@ export function addJobsGate(engine: BotopiaEngine) {
   kit.anim((t) => {
     (door.material as THREE.MeshBasicMaterial).opacity = 0.55 + Math.sin(t * 2) * 0.15;
   });
-  const sign = kit.label("🏙️ Dream Jobs City", "#2f6fe0");
+  const sign = kit.label(tx(levelLang(), "🏙️ เมืองอาชีพในฝัน", "🏙️ Dream Jobs City"), "#2f6fe0");
   sign.scale.set(4.2, 1.05, 1);
   sign.position.set(X + 0.5, 6.7, Z + 0.5);
   kit.add(sign);

@@ -12,6 +12,7 @@ import { type Block, type Program, countBlocks, emptyProgram, getBlock, getList,
 import { type Bug, oneBlockBug } from "@/lib/botopia/little";
 import { MY_MOVE } from "@/lib/botopia/myblocks";
 import { sayAloud } from "@/lib/botopia/voice";
+import { tx, useGameLang } from "@/lib/botopia/lang";
 import { Dots, HearButton } from "./Little";
 
 interface Props {
@@ -31,20 +32,24 @@ interface Props {
 type PalBlock = Exclude<Pal, "while" | "ifelse" | "Z" | "count">;
 
 /** Picture, colour, a short word, and what the voice says when the block is tapped. */
-const LOOK: Record<PalBlock, { bg: string; word: string; say: string }> = {
-  F: { bg: "#3d6fe0", word: "Go", say: "Move forward" },
-  L: { bg: "#8e44ec", word: "Left", say: "Turn left" },
-  R: { bg: "#10a37f", word: "Right", say: "Turn right" },
-  J: { bg: "#ef7d14", word: "Jump", say: "Jump" },
-  M: { bg: "#8d6e63", word: "Mine", say: "Mine" },
-  rep: { bg: "#f0a020", word: "Repeat", say: "Repeat" },
-  until: { bg: "#e08a00", word: "Till 🚩", say: "Repeat until the flag" },
-  if: { bg: "#16a2b8", word: "If", say: "If" },
-  fn: { bg: "#d6457a", word: "My Move", say: "My Move" },
+type Pair = { th: string; en: string };
+const LOOK: Record<PalBlock, { bg: string; word: Pair; say: Pair }> = {
+  F: { bg: "#3d6fe0", word: { th: "เดินหน้า", en: "Go" }, say: { th: "เดินหน้า", en: "Move forward" } },
+  L: { bg: "#8e44ec", word: { th: "เลี้ยวซ้าย", en: "Left" }, say: { th: "เลี้ยวซ้าย", en: "Turn left" } },
+  R: { bg: "#10a37f", word: { th: "เลี้ยวขวา", en: "Right" }, say: { th: "เลี้ยวขวา", en: "Turn right" } },
+  J: { bg: "#ef7d14", word: { th: "กระโดด", en: "Jump" }, say: { th: "กระโดด", en: "Jump" } },
+  M: { bg: "#8d6e63", word: { th: "ขุด", en: "Mine" }, say: { th: "ขุด", en: "Mine" } },
+  rep: { bg: "#f0a020", word: { th: "ทำซ้ำ", en: "Repeat" }, say: { th: "ทำซ้ำ", en: "Repeat" } },
+  until: { bg: "#e08a00", word: { th: "ถึงธง 🚩", en: "Till 🚩" }, say: { th: "ทำซ้ำจนถึงธง", en: "Repeat until the flag" } },
+  if: { bg: "#16a2b8", word: { th: "ถ้า", en: "If" }, say: { th: "ถ้า", en: "If" } },
+  fn: { bg: "#d6457a", word: { th: "ท่าของฉัน", en: "My Move" }, say: { th: "ท่าของฉัน", en: "My Move" } },
 };
 
 const COND_PIC: Record<string, string> = { rockAhead: "🪨", atFlag: "🚩" };
-const COND_SAY: Record<string, string> = { rockAhead: "If there is a rock", atFlag: "If Nano is at the flag" };
+const COND_SAY: Record<string, Pair> = {
+  rockAhead: { th: "ถ้ามีหิน", en: "If there is a rock" },
+  atFlag: { th: "ถ้านาโนอยู่ที่ธง", en: "If Nano is at the flag" },
+};
 
 /** White line icons for the moves (arrows read better than letters for non-readers). */
 function Icon({ p, size = 30 }: { p: PalBlock; size?: number }) {
@@ -96,6 +101,8 @@ type Spot = { list: string; i: number };
 type DragSrc = { pal: PalBlock } | { path: string };
 
 export default function LittlePanel({ level, running, active, failPath, failed, onRun, onStep, onStop, onEdit }: Props) {
+  const lang = useGameLang();
+  const say = (p: PalBlock) => tx(lang, LOOK[p].say.th, LOOK[p].say.en);
   const [prog, setProg] = useState<Program>(() => starterProgram(level));
   const [cursor, setCursor] = useState<Spot>(() => ({ list: "m", i: starterProgram(level).main.length }));
   const [sel, setSel] = useState<string | null>(null);
@@ -142,7 +149,7 @@ export default function LittlePanel({ level, running, active, failPath, failed, 
 
   const addAt = (p: PalBlock, at: Spot) => {
     if (running) return;
-    sayAloud(LOOK[p].say);
+    sayAloud(say(p));
     const base = withFn(prog, at.list, p === "fn");
     const spot = getList(base, at.list) ? at : { list: "m", i: base.main.length };
     const b = make(p);
@@ -231,7 +238,7 @@ export default function LittlePanel({ level, running, active, failPath, failed, 
   const tile = (p: PalBlock, extra: ReactNode = null, small = false) => (
     <span className={`flex flex-col items-center justify-center gap-0.5 ${small ? "min-w-14" : "min-w-16"}`}>
       <Icon p={p} size={small ? 26 : 30} />
-      {extra ?? <span className="text-[11px] font-extrabold leading-none text-white">{LOOK[p].word}</span>}
+      {extra ?? <span className="text-[11px] font-extrabold leading-none text-white">{tx(lang, LOOK[p].word.th, LOOK[p].word.en)}</span>}
     </span>
   );
 
@@ -251,7 +258,7 @@ export default function LittlePanel({ level, running, active, failPath, failed, 
         data-drop={`${list}|${i}`}
         className={`flex shrink-0 items-center justify-center self-stretch rounded-lg transition-all ${drag ? "min-h-14 w-10 border-2 border-dashed border-[#ff8a1f] bg-[#fff3e6]" : missing ? "w-12 animate-pulse border-4 border-dashed border-[#ffb020] bg-[#fff3c4]" : "w-2"}`}
         aria-hidden={!missing}
-        aria-label={missing ? "A block is missing here" : undefined}
+        aria-label={missing ? tx(lang, "ตรงนี้ขาดบล็อกอยู่", "A block is missing here") : undefined}
       >
         {missing && <span className="text-xl font-extrabold text-[#c07a00]">?</span>}
         {here && !drag && !missing && <span className="h-12 w-1.5 rounded-full bg-[#ff8a1f] shadow-[0_0_8px_#ff8a1f]" />}
@@ -314,11 +321,11 @@ export default function LittlePanel({ level, running, active, failPath, failed, 
           if (!tapped()) return;
           setSel(sel === path ? null : path);
           setCursor({ list: listId, i: i + 1 });
-          sayAloud(b.k === "if" ? COND_SAY[b.cond] : LOOK[p].say);
+          sayAloud(b.k === "if" ? tx(lang, COND_SAY[b.cond].th, COND_SAY[b.cond].en) : say(p));
         }}
         className={`flex min-h-14 touch-none items-center justify-center rounded-xl px-1.5 shadow-[0_3px_0_rgba(0,0,0,.25)] transition-transform ${ring}`}
         style={{ background: LOOK[p].bg }}
-        aria-label={`${LOOK[p].say} block${bug?.path === path ? " (this one looks wrong!)" : ""}`}
+        aria-label={tx(lang, `บล็อก${say(p)}${bug?.path === path ? " (อันนี้ดูไม่ถูกนะ!)" : ""}`, `${say(p)} block${bug?.path === path ? " (this one looks wrong!)" : ""}`)}
         aria-pressed={sel === path}
       >
         {face}
@@ -329,7 +336,7 @@ export default function LittlePanel({ level, running, active, failPath, failed, 
     return (
       <div className="flex flex-1 flex-col gap-1 rounded-2xl p-1.5" style={{ background: `${LOOK[p].bg}26`, border: `3px solid ${LOOK[p].bg}` }}>
         <div className="flex">{head}</div>
-        <div className="pl-3">{list(inner, `${path}/${b.k === "if" ? "t" : "b"}`, "Put blocks inside")}</div>
+        <div className="pl-3">{list(inner, `${path}/${b.k === "if" ? "t" : "b"}`, tx(lang, "ใส่บล็อกข้างใน", "Put blocks inside"))}</div>
       </div>
     );
   };
@@ -340,8 +347,8 @@ export default function LittlePanel({ level, running, active, failPath, failed, 
   return (
     <div className="flex flex-1 shrink-0 flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
-        <HearButton text={level.mission} label="Mission" />
-        <span className={`flex items-center gap-2 rounded-xl px-2.5 py-1.5 ${blocks > 0 && blocks <= level.par ? "bg-[#fff1c7]" : "bg-white"}`} aria-label={`${blocks} blocks, star with ${level.par} or fewer`}>
+        <HearButton text={level.mission} label={tx(lang, "ภารกิจ", "Mission")} />
+        <span className={`flex items-center gap-2 rounded-xl px-2.5 py-1.5 ${blocks > 0 && blocks <= level.par ? "bg-[#fff1c7]" : "bg-white"}`} aria-label={tx(lang, `${blocks} บล็อก ได้ดาวถ้าใช้ ${level.par} บล็อกหรือน้อยกว่า`, `${blocks} blocks, star with ${level.par} or fewer`)}>
           <span className="text-lg" aria-hidden>
             🧩
           </span>
@@ -350,7 +357,7 @@ export default function LittlePanel({ level, running, active, failPath, failed, 
         </span>
       </div>
 
-      <div className="flex flex-wrap gap-2" aria-label="Blocks">
+      <div className="flex flex-wrap gap-2" aria-label={tx(lang, "บล็อก", "Blocks")}>
         {pal.map((p) => (
           <button
             key={p}
@@ -360,12 +367,12 @@ export default function LittlePanel({ level, running, active, failPath, failed, 
             onClick={() => tapped() && addAt(p, cursor)}
             className="flex h-16 min-w-16 touch-none items-center justify-center rounded-2xl px-1 shadow-[0_4px_0_rgba(0,0,0,.25)] active:translate-y-0.5 disabled:opacity-50"
             style={{ background: LOOK[p].bg }}
-            aria-label={LOOK[p].say}
+            aria-label={say(p)}
           >
             {p === "if" ? (
               <span className="flex flex-col items-center gap-0.5">
                 {condFace(conds[0] ?? "rockAhead")}
-                <span className="text-[11px] font-extrabold leading-none text-white">If</span>
+                <span className="text-[11px] font-extrabold leading-none text-white">{tx(lang, "ถ้า", "If")}</span>
               </span>
             ) : (
               tile(p)
@@ -374,32 +381,32 @@ export default function LittlePanel({ level, running, active, failPath, failed, 
         ))}
       </div>
 
-      <div className="min-h-28 flex-1 overflow-y-auto rounded-2xl bg-white p-2 shadow-inner" aria-label="Nano's program">
+      <div className="min-h-28 flex-1 overflow-y-auto rounded-2xl bg-white p-2 shadow-inner" aria-label={tx(lang, "โปรแกรมของนาโน", "Nano's program")}>
         {hasFn && (
           <div className="mb-2 rounded-2xl p-1.5" style={{ background: "#d6457a1f", border: "3px dashed #d6457a" }}>
             <div className="mb-1 flex items-center gap-1 text-sm font-extrabold text-[#a3285a]">
-              <span aria-hidden>⭐</span> My Move =
+              <span aria-hidden>⭐</span> {tx(lang, "ท่าของฉัน", "My Move")} =
             </div>
-            {list(prog.fns[MY_MOVE] ?? [], `f:${MY_MOVE}`, "Put blocks in My Move")}
+            {list(prog.fns[MY_MOVE] ?? [], `f:${MY_MOVE}`, tx(lang, "ใส่บล็อกในท่าของฉัน", "Put blocks in My Move"))}
           </div>
         )}
-        {list(prog.main, "m", "Add blocks here")}
-        {prog.main.length === 0 && <p className="mt-1 text-center text-sm font-bold text-[#8a97a4]">👆 Tap a block or drag it here</p>}
+        {list(prog.main, "m", tx(lang, "เพิ่มบล็อกตรงนี้", "Add blocks here"))}
+        {prog.main.length === 0 && <p className="mt-1 text-center text-sm font-bold text-[#8a97a4]">👆 {tx(lang, "แตะบล็อก หรือลากมาวางตรงนี้", "Tap a block or drag it here")}</p>}
       </div>
 
       {drag && (
         <div
           data-drop="bin"
           className={`flex min-h-14 items-center justify-center gap-2 rounded-2xl border-4 border-dashed text-2xl ${"path" in drag.src ? "border-[#e5383b] bg-[#fff0f0]" : "hidden"}`}
-          aria-label="Drop here to remove"
+          aria-label={tx(lang, "วางตรงนี้เพื่อลบ", "Drop here to remove")}
         >
           🗑️
         </div>
       )}
 
       {selBlock && sel && !drag && (
-        <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-[#eef2f6] p-2" aria-label="Change this block">
-          <button type="button" disabled={running || indexOf(sel) === 0} onClick={() => moveTo(sel, { list: listOf(sel), i: indexOf(sel) - 1 })} className={tool} aria-label="Move it earlier">
+        <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-[#eef2f6] p-2" aria-label={tx(lang, "เปลี่ยนบล็อกนี้", "Change this block")}>
+          <button type="button" disabled={running || indexOf(sel) === 0} onClick={() => moveTo(sel, { list: listOf(sel), i: indexOf(sel) - 1 })} className={tool} aria-label={tx(lang, "ย้ายไปก่อนหน้า", "Move it earlier")}>
             ◀
           </button>
           <button
@@ -407,17 +414,17 @@ export default function LittlePanel({ level, running, active, failPath, failed, 
             disabled={running || indexOf(sel) >= (getList(prog, listOf(sel))?.length ?? 0) - 1}
             onClick={() => moveTo(sel, { list: listOf(sel), i: indexOf(sel) + 2 })}
             className={tool}
-            aria-label="Move it later"
+            aria-label={tx(lang, "ย้ายไปหลังจากนี้", "Move it later")}
           >
             ▶
           </button>
           {selBlock.k === "rep" && typeof selBlock.n === "number" && (
             <span className="flex items-center gap-1.5 rounded-2xl bg-[#f0a020] px-1.5 py-1">
-              <button type="button" disabled={running || selBlock.n <= 2} onClick={() => change(sel, (x) => x.k === "rep" && typeof x.n === "number" && (x.n -= 1))} className={tool} aria-label="One dot less">
+              <button type="button" disabled={running || selBlock.n <= 2} onClick={() => change(sel, (x) => x.k === "rep" && typeof x.n === "number" && (x.n -= 1))} className={tool} aria-label={tx(lang, "ลดหนึ่งจุด", "One dot less")}>
                 −
               </button>
               <Dots n={selBlock.n} max={10} size={10} />
-              <button type="button" disabled={running || selBlock.n >= 10} onClick={() => change(sel, (x) => x.k === "rep" && typeof x.n === "number" && (x.n += 1))} className={tool} aria-label="One dot more">
+              <button type="button" disabled={running || selBlock.n >= 10} onClick={() => change(sel, (x) => x.k === "rep" && typeof x.n === "number" && (x.n += 1))} className={tool} aria-label={tx(lang, "เพิ่มหนึ่งจุด", "One dot more")}>
                 +
               </button>
             </span>
@@ -428,12 +435,12 @@ export default function LittlePanel({ level, running, active, failPath, failed, 
               disabled={running}
               onClick={() => change(sel, (x) => x.k === "if" && (x.cond = conds[(conds.indexOf(x.cond) + 1) % conds.length]))}
               className={tool}
-              aria-label="Check something else"
+              aria-label={tx(lang, "ตรวจอย่างอื่น", "Check something else")}
             >
               🔄 {COND_PIC[selBlock.cond]}
             </button>
           )}
-          <button type="button" disabled={running} onClick={() => remove(sel)} className={`${tool} ml-auto text-[#8c1d1f]`} aria-label="Remove this block">
+          <button type="button" disabled={running} onClick={() => remove(sel)} className={`${tool} ml-auto text-[#8c1d1f]`} aria-label={tx(lang, "ลบบล็อกนี้", "Remove this block")}>
             🗑️
           </button>
         </div>
@@ -442,21 +449,21 @@ export default function LittlePanel({ level, running, active, failPath, failed, 
       <div className="flex gap-2">
         {running ? (
           <button type="button" onClick={onStop} className="min-h-14 flex-1 rounded-2xl bg-[#e5383b] px-4 text-xl font-extrabold text-white shadow-[0_4px_0_#a52628]">
-            ■ Stop
+            ■ {tx(lang, "หยุด", "Stop")}
           </button>
         ) : (
           <>
             <button type="button" onClick={() => onRun(prog)} className="min-h-14 flex-1 rounded-2xl bg-[#43c463] px-4 text-xl font-extrabold text-white shadow-[0_4px_0_#2c8c45] active:translate-y-0.5">
-              ▶ Go
+              ▶ {tx(lang, "เริ่ม", "Go")}
             </button>
             {onStep && (
-              <button type="button" onClick={() => onStep(prog)} className="min-h-14 rounded-2xl bg-[#2f6fe0] px-4 text-xl font-extrabold text-white shadow-[0_4px_0_#1d4fb0] active:translate-y-0.5" aria-label="Step: one block at a time">
-              👣 Step
+              <button type="button" onClick={() => onStep(prog)} className="min-h-14 rounded-2xl bg-[#2f6fe0] px-4 text-xl font-extrabold text-white shadow-[0_4px_0_#1d4fb0] active:translate-y-0.5" aria-label={tx(lang, "ทีละก้าว: ทีละบล็อก", "Step: one block at a time")}>
+              👣 {tx(lang, "ทีละก้าว", "Step")}
               </button>
             )}
           </>
         )}
-        <button type="button" disabled={running} onClick={reset} className="min-h-14 min-w-14 rounded-2xl bg-white px-3 text-2xl font-extrabold text-[#6b7a88] shadow disabled:opacity-40" aria-label={level.starter ? "Start again" : "Clear"}>
+        <button type="button" disabled={running} onClick={reset} className="min-h-14 min-w-14 rounded-2xl bg-white px-3 text-2xl font-extrabold text-[#6b7a88] shadow disabled:opacity-40" aria-label={level.starter ? tx(lang, "เริ่มใหม่", "Start again") : tx(lang, "ล้างทั้งหมด", "Clear")}>
           ↺
         </button>
       </div>

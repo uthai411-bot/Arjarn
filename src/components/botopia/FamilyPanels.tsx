@@ -9,17 +9,19 @@ import { family, familyGames, familyLevels, memberStars, playersOf, teamStars, w
 import { GAME_MIN, MAX_GAMES, MAX_MADE, gamesLostWith, nextGameLevel, rulesOf, type MadeLevel } from "@/lib/botopia/custom";
 import { growth, skillScores } from "@/lib/botopia/skills";
 import { islandOf } from "@/lib/botopia/world";
+import { tx, useGameLang } from "@/lib/botopia/lang";
 import type { useBotopiaSave } from "./ui";
 
 const MEMBER_COLORS = ["#ff8a1f", "#7c4dff", "#00a6a6", "#e5383b", "#3d6fe0", "#d4a017"];
 
 /** Small tags for a level's rules: Python, backpack, night. */
 function RuleTags({ lv }: { lv: MadeLevel }) {
+  const lang = useGameLang();
   const r = rulesOf(lv);
   const tags = [
     r.python && "🐍 Python",
     r.backpack !== null && `🎒 ${r.backpack}`,
-    r.goal === "gears" && lv.objects.join("").includes("G") && "⚙️ gears",
+    r.goal === "gears" && lv.objects.join("").includes("G") && tx(lang, "⚙️ เฟือง", "⚙️ gears"),
     r.night && "🌙",
   ].filter(Boolean);
   if (!tags.length) return null;
@@ -27,6 +29,7 @@ function RuleTags({ lv }: { lv: MadeLevel }) {
 }
 
 export function FamilyIsland({ save, update }: { save: BotopiaSave; update: ReturnType<typeof useBotopiaSave>["update"] }) {
+  const lang = useGameLang();
   const members = useMemo(() => family(save), [save]);
   const team = teamStars(members);
   const goals = SHOP.filter((i) => i.team).sort((a, b) => a.team! - b.team!);
@@ -42,12 +45,12 @@ export function FamilyIsland({ save, update }: { save: BotopiaSave; update: Retu
 
   return (
     <>
-      <h2 className="pr-12 text-2xl font-extrabold text-[#1d2a36]">🏝️ Family Island</h2>
-      <p className="text-sm font-bold text-[#6b7a88]">Play levels your family built, and earn stars together as one team.</p>
+      <h2 className="pr-12 text-2xl font-extrabold text-[#1d2a36]">{tx(lang, "🏝️ เกาะครอบครัว", "🏝️ Family Island")}</h2>
+      <p className="text-sm font-bold text-[#6b7a88]">{tx(lang, "เล่นด่านที่ครอบครัวสร้าง แล้วสะสมดาวด้วยกันเป็นทีมเดียว", "Play levels your family built, and earn stars together as one team.")}</p>
 
       <div className="mt-3 rounded-2xl bg-[#e6fafa] p-3">
         <div className="flex items-baseline justify-between">
-          <span className="font-extrabold text-[#007a7a]">Team stars</span>
+          <span className="font-extrabold text-[#007a7a]">{tx(lang, "ดาวของทีม", "Team stars")}</span>
           <span className="text-2xl font-extrabold text-[#1d2a36]">★ {team}</span>
         </div>
         <div className="relative mt-2 flex h-5 overflow-hidden rounded-full bg-white" aria-hidden>
@@ -62,12 +65,12 @@ export function FamilyIsland({ save, update }: { save: BotopiaSave; update: Retu
           {members.map((m, i) => (
             <span key={m.profile.id} className="flex items-center gap-1">
               <span className="inline-block h-3 w-3 rounded-full" style={{ background: MEMBER_COLORS[i % MEMBER_COLORS.length] }} />
-              {m.profile.avatarEmoji} {m.me ? "You" : m.profile.name} +{memberStars(m.save)}
+              {m.profile.avatarEmoji} {m.me ? tx(lang, "เธอ", "You") : m.profile.name} +{memberStars(m.save)}
             </span>
           ))}
         </div>
         <p className="mt-2 text-sm font-bold text-[#007a7a]">
-          {next ? `${next.team! - team} more team stars unlock the ${next.name} for everyone!` : "Your team unlocked every team reward!"}
+          {next ? tx(lang, `อีก ${next.team! - team} ดาวของทีมจะปลดล็อก ${next.name} ให้ทุกคน!`, `${next.team! - team} more team stars unlock the ${next.name} for everyone!`) : tx(lang, "ทีมของเธอปลดล็อกรางวัลทีมครบทุกอย่างแล้ว!", "Your team unlocked every team reward!")}
         </p>
         <div className="mt-2 flex flex-wrap gap-1.5">
           {goals.map((g) => {
@@ -83,13 +86,13 @@ export function FamilyIsland({ save, update }: { save: BotopiaSave; update: Retu
       </div>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-extrabold text-[#1d2a36]">Levels by your family</h3>
+        <h3 className="font-extrabold text-[#1d2a36]">{tx(lang, "ด่านโดยครอบครัวของเธอ", "Levels by your family")}</h3>
         <Link href="/botopia/create" className="flex min-h-11 items-center rounded-2xl bg-[#ff7a45] px-4 font-extrabold text-white shadow-[0_3px_0_#c0501f]">
-          🛠 Build a level
+          {tx(lang, "🛠 สร้างด่าน", "🛠 Build a level")}
         </Link>
       </div>
       {others.length === 0 ? (
-        <p className="mt-2 rounded-2xl bg-[#f4f6f8] p-3 text-sm font-bold text-[#6b7a88]">No family levels yet. Build one and ask someone at home to try it!</p>
+        <p className="mt-2 rounded-2xl bg-[#f4f6f8] p-3 text-sm font-bold text-[#6b7a88]">{tx(lang, "ยังไม่มีด่านของครอบครัว สร้างสักด่านแล้วชวนคนที่บ้านมาลองเล่นสิ!", "No family levels yet. Build one and ask someone at home to try it!")}</p>
       ) : (
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
           {others.map(({ owner, level }) => {
@@ -102,11 +105,11 @@ export function FamilyIsland({ save, update }: { save: BotopiaSave; update: Retu
               >
                 <span className="block font-extrabold text-[#1d2a36]">{level.name}</span>
                 <span className="block text-xs font-bold text-[#6b7a88]">
-                  by {owner.profile.avatarEmoji} {owner.profile.name} · beat {level.par} {rulesOf(level).python ? "lines" : "blocks"}
+                  {tx(lang, "โดย", "by")} {owner.profile.avatarEmoji} {owner.profile.name} · {tx(lang, `ทำให้ได้ ${level.par} ${rulesOf(level).python ? "บรรทัด" : "บล็อก"} หรือน้อยกว่า`, `beat ${level.par} ${rulesOf(level).python ? "lines" : "blocks"}`)}
                 </span>
                 <RuleTags lv={level} />
                 <span className="mt-1 block text-sm font-extrabold text-[#ffb020]">
-                  {r?.done ? `${"★".repeat(r.stars)}${"☆".repeat(2 - r.stars)} · your best ${r.best}` : <span className="text-[#00a6a6]">New! Play ▶</span>}
+                  {r?.done ? `${"★".repeat(r.stars)}${"☆".repeat(2 - r.stars)} · ${tx(lang, "ดีที่สุดของเธอ", "your best")} ${r.best}` : <span className="text-[#00a6a6]">{tx(lang, "ใหม่! เล่นเลย ▶", "New! Play ▶")}</span>}
                 </span>
               </Link>
             );
@@ -115,10 +118,10 @@ export function FamilyIsland({ save, update }: { save: BotopiaSave; update: Retu
       )}
 
       <h3 className="mt-4 font-extrabold text-[#1d2a36]">
-        Your levels {mine.length}/{MAX_MADE}
+        {tx(lang, "ด่านของเธอ", "Your levels")} {mine.length}/{MAX_MADE}
       </h3>
       {mine.length === 0 ? (
-        <p className="mt-2 text-sm font-bold text-[#6b7a88]">You haven&apos;t built a level yet.</p>
+        <p className="mt-2 text-sm font-bold text-[#6b7a88]">{tx(lang, "เธอยังไม่ได้สร้างด่านเลย", "You haven't built a level yet.")}</p>
       ) : (
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
           {mine.map(({ level }) => {
@@ -129,25 +132,25 @@ export function FamilyIsland({ save, update }: { save: BotopiaSave; update: Retu
               <div key={level.id} className="rounded-2xl bg-white p-3 shadow">
                 <span className="block font-extrabold text-[#1d2a36]">{level.name}</span>
                 <span className="block text-xs font-bold text-[#6b7a88]">
-                  Your score: {level.par} {rulesOf(level).python ? "lines" : "blocks"}
+                  {tx(lang, `คะแนนของเธอ: ${level.par} ${rulesOf(level).python ? "บรรทัด" : "บล็อก"}`, `Your score: ${level.par} ${rulesOf(level).python ? "lines" : "blocks"}`)}
                 </span>
                 <RuleTags lv={level} />
                 <span className="mt-1 block text-xs font-bold text-[#00a6a6]">
                   {players.length
-                    ? `Finished by ${players.map((p) => `${p.member.profile.avatarEmoji} ${p.member.profile.name} (${p.best})`).join(", ")}`
-                    : "Nobody has finished it yet"}
+                    ? tx(lang, "ผ่านแล้วโดย ", "Finished by ") + players.map((p) => `${p.member.profile.avatarEmoji} ${p.member.profile.name} (${p.best})`).join(", ")
+                    : tx(lang, "ยังไม่มีใครผ่านเลย", "Nobody has finished it yet")}
                 </span>
                 <div className="mt-2 flex flex-wrap gap-2">
                   <Link href={`/botopia/play/${mine[0].owner.profile.id}/${level.id}`} className="flex min-h-10 items-center rounded-xl bg-[#eef2f6] px-3 text-sm font-extrabold text-[#1d2a36]">
-                    Play
+                    {tx(lang, "เล่น", "Play")}
                   </Link>
                   {confirm === level.id ? (
                     <>
                       {inGames.length > 0 && (
                         <span className="w-full text-xs font-bold text-[#b04345]">
                           {lost.length
-                            ? `${lost.map((g) => g.name).join(", ")} will be removed too: a game needs ${GAME_MIN} levels.`
-                            : `It also leaves ${inGames.map((g) => g.game.name).join(", ")}.`}
+                            ? tx(lang, `${lost.map((g) => g.name).join(", ")} จะถูกลบไปด้วย: เกมต้องมี ${GAME_MIN} ด่าน`, `${lost.map((g) => g.name).join(", ")} will be removed too: a game needs ${GAME_MIN} levels.`)
+                            : tx(lang, `ด่านนี้จะออกจาก ${inGames.map((g) => g.game.name).join(", ")} ด้วย`, `It also leaves ${inGames.map((g) => g.game.name).join(", ")}.`)}
                         </span>
                       )}
                       <button
@@ -158,15 +161,15 @@ export function FamilyIsland({ save, update }: { save: BotopiaSave; update: Retu
                         }}
                         className="min-h-10 rounded-xl bg-[#e5383b] px-3 text-sm font-extrabold text-white"
                       >
-                        Yes, delete it
+                        {tx(lang, "ใช่ ลบเลย", "Yes, delete it")}
                       </button>
                       <button type="button" onClick={() => setConfirm(null)} className="min-h-10 rounded-xl px-2 text-sm font-extrabold text-[#6b7a88]">
-                        Keep it
+                        {tx(lang, "เก็บไว้", "Keep it")}
                       </button>
                     </>
                   ) : (
                     <button type="button" onClick={() => setConfirm(level.id)} className="min-h-10 rounded-xl px-3 text-sm font-extrabold text-[#b04345]">
-                      Delete
+                      {tx(lang, "ลบ", "Delete")}
                     </button>
                   )}
                 </div>
@@ -176,14 +179,14 @@ export function FamilyIsland({ save, update }: { save: BotopiaSave; update: Retu
         </div>
       )}
       <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-extrabold text-[#1d2a36]">🎮 Family games</h3>
+        <h3 className="font-extrabold text-[#1d2a36]">{tx(lang, "🎮 เกมของครอบครัว", "🎮 Family games")}</h3>
         <Link href="/botopia/create/game" className="flex min-h-11 items-center rounded-2xl bg-[#ff5d8f] px-4 font-extrabold text-white shadow-[0_3px_0_#c2185b]">
-          🎮 Make a game
+          {tx(lang, "🎮 สร้างเกม", "🎮 Make a game")}
         </Link>
       </div>
       {otherGames.length === 0 ? (
         <p className="mt-2 rounded-2xl bg-[#f4f6f8] p-3 text-sm font-bold text-[#6b7a88]">
-          No family games yet. Build {GAME_MIN} levels, then put them together into a game with its own story!
+          {tx(lang, `ยังไม่มีเกมของครอบครัว สร้าง ${GAME_MIN} ด่าน แล้วรวมเป็นเกมที่มีเรื่องราวของตัวเองสิ!`, `No family games yet. Build ${GAME_MIN} levels, then put them together into a game with its own story!`)}
         </p>
       ) : (
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
@@ -199,16 +202,16 @@ export function FamilyIsland({ save, update }: { save: BotopiaSave; update: Retu
               >
                 <span className="block font-extrabold text-[#1d2a36]">{game.name}</span>
                 <span className="block text-xs font-bold text-[#6b7a88]">
-                  by {owner.profile.avatarEmoji} {owner.profile.name} · {game.levels.length} levels
+                  {tx(lang, "โดย", "by")} {owner.profile.avatarEmoji} {owner.profile.name} · {tx(lang, `${game.levels.length} ด่าน`, `${game.levels.length} levels`)}
                 </span>
                 <span className="mt-1 block text-sm font-extrabold text-[#c2185b]">
                   {p?.done
-                    ? "🏆 You won it!"
+                    ? tx(lang, "🏆 เธอชนะแล้ว!", "🏆 You won it!")
                     : !next
-                      ? "Play once more for the trophy ▶"
+                      ? tx(lang, "เล่นอีกครั้งเพื่อรับถ้วยรางวัล ▶", "Play once more for the trophy ▶")
                       : cleared
-                        ? `Level ${game.levels.indexOf(next) + 1} of ${game.levels.length} next ▶`
-                        : "New! Play ▶"}
+                        ? tx(lang, `ต่อไปด่าน ${game.levels.indexOf(next) + 1} จาก ${game.levels.length} ▶`, `Level ${game.levels.indexOf(next) + 1} of ${game.levels.length} next ▶`)
+                        : tx(lang, "ใหม่! เล่นเลย ▶", "New! Play ▶")}
                 </span>
               </Link>
             );
@@ -218,7 +221,7 @@ export function FamilyIsland({ save, update }: { save: BotopiaSave; update: Retu
       {myGames.length > 0 && (
         <>
           <h3 className="mt-4 font-extrabold text-[#1d2a36]">
-            Your games {myGames.length}/{MAX_GAMES}
+            {tx(lang, "เกมของเธอ", "Your games")} {myGames.length}/{MAX_GAMES}
           </h3>
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
             {myGames.map(({ owner, game }) => {
@@ -227,7 +230,7 @@ export function FamilyIsland({ save, update }: { save: BotopiaSave; update: Retu
                 <Link key={game.id} href={`/botopia/game/${owner.profile.id}/${game.id}`} className="rounded-2xl bg-white p-3 shadow">
                   <span className="block font-extrabold text-[#1d2a36]">{game.name}</span>
                   <span className="mt-1 block text-xs font-bold text-[#c2185b]">
-                    {won.length ? `🏆 Won by ${won.map((m) => `${m.profile.avatarEmoji} ${m.profile.name}`).join(", ")}` : "Nobody has won it yet"}
+                    {won.length ? `🏆 ${tx(lang, "ชนะโดย", "Won by")} ${won.map((m) => `${m.profile.avatarEmoji} ${m.profile.name}`).join(", ")}` : tx(lang, "ยังไม่มีใครชนะเลย", "Nobody has won it yet")}
                   </span>
                 </Link>
               );
@@ -235,20 +238,21 @@ export function FamilyIsland({ save, update }: { save: BotopiaSave; update: Retu
           </div>
         </>
       )}
-      <p className="mt-3 text-xs font-bold text-[#6b7a88]">Family Island only shows levels and games from profiles on this device. Nothing is shared online.</p>
+      <p className="mt-3 text-xs font-bold text-[#6b7a88]">{tx(lang, "เกาะครอบครัวแสดงเฉพาะด่านและเกมจากโปรไฟล์ในเครื่องนี้ ไม่มีอะไรถูกแชร์ออนไลน์", "Family Island only shows levels and games from profiles on this device. Nothing is shared online.")}</p>
     </>
   );
 }
 
 export function SkillMap({ save }: { save: BotopiaSave }) {
+  const lang = useGameLang();
   // skills with no ready levels yet ("Coming soon") go last
   const scores = skillScores(save.levels).sort((a, b) => Number(a.skill.soon) - Number(b.skill.soon));
   const grew = growth(save.levels).slice(-5).reverse();
   const items = SHOP.filter((i) => i.skill);
   return (
     <>
-      <h2 className="pr-12 text-2xl font-extrabold text-[#1d2a36]">📈 My skills</h2>
-      <p className="text-sm font-bold text-[#6b7a88]">Stars show how much you played. Skills show what you got good at.</p>
+      <h2 className="pr-12 text-2xl font-extrabold text-[#1d2a36]">{tx(lang, "📈 ทักษะของฉัน", "📈 My skills")}</h2>
+      <p className="text-sm font-bold text-[#6b7a88]">{tx(lang, "ดาวบอกว่าเธอเล่นไปมากแค่ไหน ส่วนทักษะบอกว่าเธอเก่งเรื่องอะไร", "Stars show how much you played. Skills show what you got good at.")}</p>
       <div className="mt-3 space-y-2">
         {scores.map(({ skill, done, total, pct, tier }) => (
           <div key={skill.id} className="rounded-2xl bg-white p-3 shadow">
@@ -265,15 +269,15 @@ export function SkillMap({ save }: { save: BotopiaSave }) {
             </div>
             <div className="mt-1 flex justify-between text-xs font-bold text-[#6b7a88]">
               <span>{skill.what}</span>
-              <span>{skill.soon ? "coming soon" : `${done}/${total}`}</span>
+              <span>{skill.soon ? tx(lang, "เร็วๆ นี้", "coming soon") : `${done}/${total}`}</span>
             </div>
           </div>
         ))}
       </div>
 
-      <h3 className="mt-4 font-extrabold text-[#1d2a36]">Then vs now</h3>
+      <h3 className="mt-4 font-extrabold text-[#1d2a36]">{tx(lang, "ตอนแรกกับตอนนี้", "Then vs now")}</h3>
       {grew.length === 0 ? (
-        <p className="mt-1 text-sm font-bold text-[#6b7a88]">Replay a level and solve it with fewer blocks than your first try. Your growth shows up here!</p>
+        <p className="mt-1 text-sm font-bold text-[#6b7a88]">{tx(lang, "ลองเล่นด่านเดิมซ้ำ แล้วแก้ด้วยบล็อกให้น้อยกว่าครั้งแรก ความก้าวหน้าของเธอจะโชว์ที่นี่!", "Replay a level and solve it with fewer blocks than your first try. Your growth shows up here!")}</p>
       ) : (
         <ul className="mt-1 space-y-1">
           {grew.map(({ level, first, now }) => (
@@ -282,15 +286,15 @@ export function SkillMap({ save }: { save: BotopiaSave }) {
                 {islandOf(level.n).name} {level.idx}: {level.title}
               </span>
               <span className="font-extrabold text-[#2c8c45]">
-                {first} → {now} blocks
+                {first} → {now} {tx(lang, "บล็อก", "blocks")}
               </span>
             </li>
           ))}
         </ul>
       )}
 
-      <h3 className="mt-4 font-extrabold text-[#1d2a36]">Skill gear</h3>
-      <p className="text-xs font-bold text-[#6b7a88]">Earned by skill only: Bits can&apos;t buy these. Wear them from the Avatar Studio.</p>
+      <h3 className="mt-4 font-extrabold text-[#1d2a36]">{tx(lang, "ของรางวัลจากทักษะ", "Skill gear")}</h3>
+      <p className="text-xs font-bold text-[#6b7a88]">{tx(lang, "ได้มาจากฝีมือเท่านั้น ใช้บิตซื้อไม่ได้ ไปสวมได้ที่สตูดิโออวตาร", "Earned by skill only: Bits can't buy these. Wear them from the Avatar Studio.")}</p>
       <div className="mt-2 flex flex-wrap gap-1.5">
         {items.map((i) => {
           const lock = itemLock(save, i);

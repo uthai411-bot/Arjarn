@@ -10,6 +10,7 @@ import { statsOf } from "@/lib/botopia/build/blueprints";
 import { TRACKS, autoSteer, carParams, raceStars, startState, step, trackPath, type CarState } from "@/lib/botopia/build/race";
 import { GHOST_STEP, type BuildRec, type TestOutcome } from "@/lib/botopia/build/state";
 import { sfx } from "@/lib/botopia/sound";
+import { tx, useGameLang } from "@/lib/botopia/lang";
 import { RaceStage, type CarPose } from "./RaceStage";
 import { BigButton, Say } from "./parts";
 
@@ -37,6 +38,7 @@ export default function RaceTest({
   /** a room race: where my car is (sent a few times a second) */
   onPose?: (p: CarPose & { lap: number; done: boolean; time: number }) => void;
 }) {
+  const lang = useGameLang();
   const track = TRACKS[0];
   const hostRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<RaceStage | null>(null);
@@ -199,15 +201,15 @@ export default function RaceTest({
   };
 
   return (
-    <div className="fixed inset-0 z-40 select-none bg-[#8fd3ff]" lang="en">
+    <div className="fixed inset-0 z-40 select-none bg-[#8fd3ff]" lang={lang}>
       <div ref={hostRef} className="absolute inset-0" />
       <div className="pointer-events-none absolute inset-x-0 top-2 flex justify-center gap-2">
-        <div className="rounded-2xl bg-[#1d2a36]/85 px-4 py-2 text-3xl font-extrabold tabular-nums text-white">⏱ {time.toFixed(1)} s</div>
-        <div className="rounded-2xl bg-white/90 px-3 py-2 text-lg font-extrabold tabular-nums text-[#1d2a36]">💨 {Math.round(speed * 3.6)} km/h</div>
+        <div className="rounded-2xl bg-[#1d2a36]/85 px-4 py-2 text-3xl font-extrabold tabular-nums text-white">⏱ {time.toFixed(1)} {tx(lang, "วิ", "s")}</div>
+        <div className="rounded-2xl bg-white/90 px-3 py-2 text-lg font-extrabold tabular-nums text-[#1d2a36]">💨 {Math.round(speed * 3.6)} {tx(lang, "กม./ชม.", "km/h")}</div>
       </div>
       <div className="absolute left-2 top-2 flex flex-col gap-2">
         <button type="button" onClick={onBack} className="min-h-11 rounded-2xl bg-white/92 px-4 text-sm font-extrabold text-[#1d2a36] shadow">
-          ← Garage
+          ← {tx(lang, "อู่", "Garage")}
         </button>
         <button
           type="button"
@@ -215,34 +217,34 @@ export default function RaceTest({
           aria-pressed={helper}
           className={`min-h-11 rounded-2xl px-3 text-sm font-extrabold shadow ${helper ? "bg-[#43c463] text-white" : "bg-white/92 text-[#1d2a36]"}`}
         >
-          🤖 Helper {helper ? "on" : "off"}
+          🤖 {tx(lang, `ตัวช่วย${helper ? "เปิด" : "ปิด"}`, `Helper ${helper ? "on" : "off"}`)}
         </button>
       </div>
       <div className="absolute right-2 top-2 rounded-2xl bg-white/90 px-3 py-1.5 text-right text-xs font-extrabold text-[#1d2a36]">
         <div>
-          ★★★ under {track.stars3} s · ★★ under {track.stars2} s
+          {tx(lang, `★★★ ต่ำกว่า ${track.stars3} วิ · ★★ ต่ำกว่า ${track.stars2} วิ`, `★★★ under ${track.stars3} s · ★★ under ${track.stars2} s`)}
         </div>
-        {rec.best !== null && <div className="text-[#7c4dff]">Your best: {rec.best} s {rec.ghost ? "(👻 ghost)" : ""}</div>}
+        {rec.best !== null && <div className="text-[#7c4dff]">{tx(lang, `ดีที่สุดของเธอ: ${rec.best} วิ ${rec.ghost ? "(👻 ผี)" : ""}`, `Your best: ${rec.best} s ${rec.ghost ? "(👻 ghost)" : ""}`)}</div>}
       </div>
       {phase === "count" && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           <div key={count} className="botopia-pop text-9xl font-extrabold text-white drop-shadow-[0_6px_0_rgba(0,0,0,0.25)]">
-            {count > 0 ? count : "GO!"}
+            {count > 0 ? count : tx(lang, "ไป!", "GO!")}
           </div>
         </div>
       )}
       {phase !== "done" && (
         <div className="absolute inset-x-0 bottom-4 flex items-end justify-between px-4">
           <div className="flex gap-3">
-            <button type="button" aria-label="Steer left" {...hold("left")} className="h-24 w-24 rounded-full bg-white/85 text-4xl font-extrabold text-[#1d2a36] shadow-xl active:scale-95">
+            <button type="button" aria-label={tx(lang, "เลี้ยวซ้าย", "Steer left")} {...hold("left")} className="h-24 w-24 rounded-full bg-white/85 text-4xl font-extrabold text-[#1d2a36] shadow-xl active:scale-95">
               ◀
             </button>
-            <button type="button" aria-label="Steer right" {...hold("right")} className="h-24 w-24 rounded-full bg-white/85 text-4xl font-extrabold text-[#1d2a36] shadow-xl active:scale-95">
+            <button type="button" aria-label={tx(lang, "เลี้ยวขวา", "Steer right")} {...hold("right")} className="h-24 w-24 rounded-full bg-white/85 text-4xl font-extrabold text-[#1d2a36] shadow-xl active:scale-95">
               ▶
             </button>
           </div>
-          <button type="button" aria-label="Brake" {...hold("brake")} className="h-24 w-24 rounded-full bg-[#e5383b] text-lg font-extrabold text-white shadow-xl active:scale-95">
-            🛑 Brake
+          <button type="button" aria-label={tx(lang, "เบรก", "Brake")} {...hold("brake")} className="h-24 w-24 rounded-full bg-[#e5383b] text-lg font-extrabold text-white shadow-xl active:scale-95">
+            🛑 {tx(lang, "เบรก", "Brake")}
           </button>
         </div>
       )}
@@ -253,23 +255,23 @@ export default function RaceTest({
               🏁
             </div>
             <h2 className="mt-1 flex items-center justify-center gap-2 text-3xl font-extrabold text-[#1d2a36]">
-              Finished! <Say text={`Finished in ${result.time} seconds! ${result.stars} stars.`} />
+              {tx(lang, "เข้าเส้นชัย!", "Finished!")} <Say text={tx(lang, `เข้าเส้นชัยใน ${result.time} วินาที! ได้ ${result.stars} ดาว`, `Finished in ${result.time} seconds! ${result.stars} stars.`)} />
             </h2>
-            <div className="mt-1 text-4xl font-extrabold tabular-nums text-[#7c4dff]">{result.time} s</div>
-            <div className="mt-1 text-4xl text-[#ffb020]" aria-label={`${result.stars} stars`}>
+            <div className="mt-1 text-4xl font-extrabold tabular-nums text-[#7c4dff]">{result.time} {tx(lang, "วิ", "s")}</div>
+            <div className="mt-1 text-4xl text-[#ffb020]" aria-label={tx(lang, `${result.stars} ดาว`, `${result.stars} stars`)}>
               {"★".repeat(result.stars)}
               <span className="text-[#d5dde5]">{"★".repeat(3 - result.stars)}</span>
             </div>
-            {result.best && <p className="mt-1 font-extrabold text-[#2c8c45]">New best lap! Your ghost will race you next time. 👻</p>}
+            {result.best && <p className="mt-1 font-extrabold text-[#2c8c45]">{tx(lang, "รอบที่ดีที่สุดใหม่! ครั้งหน้าผีของเธอจะแข่งกับเธอ 👻", "New best lap! Your ghost will race you next time. 👻")}</p>}
             {result.stars < 3 && (
               <p className="mt-2 rounded-2xl bg-[#eef9ff] p-2 text-sm font-bold text-[#0b5f86]">
-                Tip: more 💨 Speed is faster on the straights. More 🧲 Grip keeps the car on the road in the bends.
+                {tx(lang, "เคล็ดลับ: 💨 ความเร็วมาก วิ่งทางตรงเร็วขึ้น 🧲 การยึดเกาะมาก ช่วยให้รถเกาะถนนในโค้ง", "Tip: more 💨 Speed is faster on the straights. More 🧲 Grip keeps the car on the road in the bends.")}
               </p>
             )}
             <div className="mt-3 grid grid-cols-2 gap-2">
-              <BigButton onClick={again}>🔁 Race again</BigButton>
+              <BigButton onClick={again}>🔁 {tx(lang, "แข่งอีกรอบ", "Race again")}</BigButton>
               <BigButton onClick={onBack} color="#2f6fe0" shadow="#1d4fa8">
-                🔧 Garage
+                🔧 {tx(lang, "อู่", "Garage")}
               </BigButton>
             </div>
           </div>

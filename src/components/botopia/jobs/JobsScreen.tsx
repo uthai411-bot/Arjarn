@@ -13,6 +13,8 @@ import { TASTERS, TIER_NAME, autoTier, cleanJobs, fairDone, favourite, jobStats,
 import { finishCase, jobsOf } from "@/lib/botopia/jobs/rewards";
 import type { Job, JobCase, Tier } from "@/lib/botopia/jobs/types";
 import { sfx } from "@/lib/botopia/sound";
+import { jt } from "@/lib/botopia/jobs/th";
+import { tx, useGameLang } from "@/lib/botopia/lang";
 import CaseRunner from "./CaseRunner";
 import { useAccess } from "@/lib/account/access";
 import { can } from "@/lib/account/membership";
@@ -39,6 +41,7 @@ const useHash = () =>
   );
 
 export default function JobsScreen() {
+  const lang = useGameLang();
   const { save, update } = useBotopiaSave();
   useSoundScene("hub", "hub", false, save);
   usePlayClock(update);
@@ -58,7 +61,7 @@ export default function JobsScreen() {
   };
   const setTier = (t: Tier | null) => update((s) => void (jobsOf(s).tier = t));
 
-  if (!save) return <div className="fixed inset-0 flex items-center justify-center bg-[#e8f0ff] text-2xl font-extrabold text-[#1d2a36]">Loading Dream Jobs City…</div>;
+  if (!save) return <div className="fixed inset-0 flex items-center justify-center bg-[#e8f0ff] text-2xl font-extrabold text-[#1d2a36]">{tx(lang, "กำลังโหลดเมืองอาชีพในฝัน…", "Loading Dream Jobs City…")}</div>;
 
   const [a, b] = hash.split("/");
   const job = jobOf(a);
@@ -71,7 +74,7 @@ export default function JobsScreen() {
   // ---------- a case
   if (job && kase) {
     const done = (stars: number) => {
-      const r = update((s) => finishCase(s, kase.id, stars, tier));
+      const r = update((s) => finishCase(s, kase.id, stars, tier, lang));
       reportPlay(`case:${kase.id}`);
       if (r?.length) setRewards((x) => [...x, ...r]);
     };
@@ -81,13 +84,13 @@ export default function JobsScreen() {
     if (fromFair) {
       const t = TASTERS.find((c) => !recOf(after, c.id).done && c.id !== kase.id);
       const tj = t ? JOBS.find((j) => j.cases.includes(t)) : undefined;
-      next = t && tj ? { label: `Next taster: ${tj.name}`, go: () => play(tj, t, true) } : { label: "🎪 Career Fair results", go: () => go("fair") };
+      next = t && tj ? { label: tx(lang, `ชิมลางต่อไป: ${jt(lang, tj.name)}`, `Next taster: ${tj.name}`), go: () => play(tj, t, true) } : { label: tx(lang, "🎪 ผลงานอาชีพ", "🎪 Career Fair results"), go: () => go("fair") };
     } else {
       const n = nextCase(after, job.id);
-      if (n && n.id !== kase.id) next = { label: `Next case: ${n.title}`, go: () => play(job, n) };
+      if (n && n.id !== kase.id) next = { label: tx(lang, `เคสต่อไป: ${n.title}`, `Next case: ${n.title}`), go: () => play(job, n) };
     }
     return (
-      <Frame save={save} rewards={rewards} bg={job.bg} back={{ label: `← ${job.district}`, go: () => go(job.id) }} title={`${job.icon} ${job.district}`}>
+      <Frame lang={lang} save={save} rewards={rewards} bg={job.bg} back={{ label: `← ${jt(lang, job.district)}`, go: () => go(job.id) }} title={`${job.icon} ${jt(lang, job.district)}`}>
         {!can(access, { kind: "job_case", id: kase.id }) ? (
           <div className="py-6">
             <MembersLock what={kase.title} onBack={() => go(fromFair ? "fair" : job.id)} />
@@ -102,7 +105,7 @@ export default function JobsScreen() {
   // ---------- a job's road map
   if (job)
     return (
-      <Frame save={save} rewards={rewards} bg={job.bg} back={{ label: "← City", go: () => go("") }} title={`${job.icon} ${job.district}`}>
+      <Frame lang={lang} save={save} rewards={rewards} bg={job.bg} back={{ label: tx(lang, "← เมือง", "← City"), go: () => go("") }} title={`${job.icon} ${jt(lang, job.district)}`}>
         <JobCard job={job} st={st} />
         <div className="mt-3">
           <RoadMap job={job} st={st} onPlay={(c) => play(job, c)} />
@@ -113,7 +116,7 @@ export default function JobsScreen() {
   // ---------- Discovery Book
   if (a === "book")
     return (
-      <Frame save={save} rewards={rewards} bg="#fff8e6" back={{ label: "← City", go: () => go("") }} title="📖 Discovery Book">
+      <Frame lang={lang} save={save} rewards={rewards} bg="#fff8e6" back={{ label: tx(lang, "← เมือง", "← City"), go: () => go("") }} title={tx(lang, "📖 สมุดการค้นพบ", "📖 Discovery Book")}>
         <DiscoveryBook st={st} tier={tier} />
       </Frame>
     );
@@ -122,10 +125,10 @@ export default function JobsScreen() {
   if (a === "fair") {
     const fav = favourite(st);
     return (
-      <Frame save={save} rewards={rewards} bg="#fff1e0" back={{ label: "← City", go: () => go("") }} title="🎪 Career Fair">
+      <Frame lang={lang} save={save} rewards={rewards} bg="#fff1e0" back={{ label: tx(lang, "← เมือง", "← City"), go: () => go("") }} title={tx(lang, "🎪 งานอาชีพ", "🎪 Career Fair")}>
         <div className="mb-3 flex items-center gap-2 rounded-2xl bg-white p-3 shadow">
-          <Say text="Welcome to the Career Fair! Try a short taster case from every job, then see which one you love." />
-          <p className="font-extrabold text-[#1d2a36]">Try a short taster case from every job. Then see which one you love!</p>
+          <Say text={tx(lang, "ยินดีต้อนรับสู่งานอาชีพ! ลองเคสชิมลางสั้นๆ จากทุกอาชีพ แล้วดูว่าชอบอันไหนที่สุด", "Welcome to the Career Fair! Try a short taster case from every job, then see which one you love.")} />
+          <p className="font-extrabold text-[#1d2a36]">{tx(lang, "ลองเคสชิมลางสั้นๆ จากทุกอาชีพ แล้วดูว่าเธอชอบอันไหนที่สุด!", "Try a short taster case from every job. Then see which one you love!")}</p>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           {TASTERS.map((c) => {
@@ -138,14 +141,14 @@ export default function JobsScreen() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-xs font-extrabold uppercase" style={{ color: j.color }}>
-                    {j.name} taster
+                    {tx(lang, `ชิมลาง${jt(lang, j.name)}`, `${j.name} taster`)}
                   </span>
                   <span className="block text-xl font-extrabold text-[#1d2a36]">
                     {c.icon} {c.title}
                   </span>
-                  <span className="block text-sm font-bold text-[#6b7a88]">{j.pitch}</span>
+                  <span className="block text-sm font-bold text-[#6b7a88]">{jt(lang, j.pitch)}</span>
                 </span>
-                {r.done ? <StarRow n={r.stars} size={18} /> : <span className="rounded-full bg-white px-3 py-1 text-sm font-extrabold text-[#1d2a36]">Try it!</span>}
+                {r.done ? <StarRow n={r.stars} size={18} /> : <span className="rounded-full bg-white px-3 py-1 text-sm font-extrabold text-[#1d2a36]">{tx(lang, "ลองเลย!", "Try it!")}</span>}
               </button>
             );
           })}
@@ -158,15 +161,15 @@ export default function JobsScreen() {
                   {fav.icon}
                 </div>
                 <p className="mt-1 flex items-center justify-center gap-2 text-xl font-extrabold text-[#1d2a36]">
-                  <Say text={fav.love} /> {fav.love}
+                  <Say text={jt(lang, fav.love)} /> {jt(lang, fav.love)}
                 </p>
                 <button type="button" onClick={() => go(fav.id)} className="mt-3 min-h-14 rounded-2xl px-6 text-lg font-extrabold text-white" style={{ background: fav.color }}>
-                  Go to the {fav.district} →
+                  {tx(lang, `ไปที่${jt(lang, fav.district)}`, `Go to the ${fav.district}`)} →
                 </button>
               </>
             ) : (
               <p className="flex items-center justify-center gap-2 text-xl font-extrabold text-[#1d2a36]">
-                <Say text="You tried every job! You like them all. Pick any district to keep going." /> 🌟 You tried every job! Pick any district to keep going.
+                <Say text={tx(lang, "เธอลองครบทุกอาชีพแล้ว! ชอบไปหมดเลย เลือกย่านไหนก็ได้เพื่อเล่นต่อ", "You tried every job! You like them all. Pick any district to keep going.")} /> 🌟 {tx(lang, "เธอลองครบทุกอาชีพแล้ว! เลือกย่านไหนก็ได้เพื่อเล่นต่อ", "You tried every job! Pick any district to keep going.")}
               </p>
             )}
           </div>
@@ -178,34 +181,34 @@ export default function JobsScreen() {
   // ---------- the city hub
   const fav = favourite(st);
   return (
-    <Frame save={save} rewards={rewards} bg="#e8f0ff" back={{ label: "← Plaza", href: "/botopia" }} title="🏙️ Dream Jobs City">
+    <Frame lang={lang} save={save} rewards={rewards} bg="#e8f0ff" back={{ label: tx(lang, "← ลานกลาง", "← Plaza"), href: "/botopia" }} title={tx(lang, "🏙️ เมืองอาชีพในฝัน", "🏙️ Dream Jobs City")}>
       <div className="mb-3 flex flex-wrap gap-2">
         <button type="button" onClick={() => go("fair")} className="min-h-12 rounded-2xl bg-[#ff8a1f] px-4 font-extrabold text-white shadow-[0_3px_0_#c96a10]">
-          🎪 Career Fair
+          {tx(lang, "🎪 งานอาชีพ", "🎪 Career Fair")}
         </button>
         <button type="button" onClick={() => go("book")} className="min-h-12 rounded-2xl bg-[#12a689] px-4 font-extrabold text-white shadow-[0_3px_0_#0b7a64]">
-          📖 Discovery Book
+          {tx(lang, "📖 สมุดการค้นพบ", "📖 Discovery Book")}
         </button>
-        <div className="ml-auto flex flex-wrap items-center gap-1 rounded-2xl bg-white px-2 py-1 shadow" role="group" aria-label="Level">
-          <span className="px-1 text-xs font-extrabold text-[#6b7a88]">Level</span>
+        <div className="ml-auto flex flex-wrap items-center gap-1 rounded-2xl bg-white px-2 py-1 shadow" role="group" aria-label={tx(lang, "ระดับ", "Level")}>
+          <span className="px-1 text-xs font-extrabold text-[#6b7a88]">{tx(lang, "ระดับ", "Level")}</span>
           {([0, 1, 2] as Tier[]).map((t) => (
             <button
               key={t}
               type="button"
               aria-pressed={t === tier}
-              title={TIER_NAME[t].who}
+              title={jt(lang, TIER_NAME[t].who)}
               onClick={() => setTier(t === auto ? null : t)}
               className={`min-h-10 rounded-xl px-2.5 text-sm font-extrabold ${t === tier ? "bg-[#7c4dff] text-white" : "text-[#1d2a36]"}`}
             >
-              {TIER_NAME[t].icon} {TIER_NAME[t].name}
+              {TIER_NAME[t].icon} {jt(lang, TIER_NAME[t].name)}
             </button>
           ))}
         </div>
       </div>
       {!fairDone(st) ? (
-        <Banner icon="🎪" text="Career Fair! Try a short taster case from every job." action="Try the tasters" onClick={() => go("fair")} />
+        <Banner icon="🎪" text={tx(lang, "งานอาชีพ! ลองเคสชิมลางสั้นๆ จากทุกอาชีพ", "Career Fair! Try a short taster case from every job.")} action={tx(lang, "ลองชิมลาง", "Try the tasters")} onClick={() => go("fair")} />
       ) : fav ? (
-        <Banner icon={fav.icon} text={fav.love} action={`Go to the ${fav.district}`} onClick={() => go(fav.id)} />
+        <Banner icon={fav.icon} text={jt(lang, fav.love)} action={tx(lang, `ไปที่${jt(lang, fav.district)}`, `Go to the ${fav.district}`)} onClick={() => go(fav.id)} />
       ) : null}
       <div className="grid gap-3 sm:grid-cols-2">
         {JOBS.map((j) => {
@@ -217,11 +220,11 @@ export default function JobsScreen() {
                 {j.icon}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-2xl font-extrabold text-[#1d2a36]">{j.district}</span>
-                <span className="block text-sm font-bold text-[#5b6b7a]">{j.pitch}</span>
+                <span className="block text-2xl font-extrabold text-[#1d2a36]">{jt(lang, j.district)}</span>
+                <span className="block text-sm font-bold text-[#5b6b7a]">{jt(lang, j.pitch)}</span>
                 <span className="mt-1 flex flex-wrap items-center gap-2 text-sm font-extrabold text-[#1d2a36]">
                   <span className="rounded-full bg-white px-2 py-0.5">
-                    {t.icon} {j.name} {t.name}
+                    {t.icon} {jt(lang, j.name)} {jt(lang, t.name)}
                   </span>
                   <span>📋 {s.done}/{j.cases.length}</span>
                   <span className="text-[#e09a00]">★ {s.stars}</span>
@@ -235,8 +238,8 @@ export default function JobsScreen() {
             🔧
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-2xl font-extrabold text-[#1d2a36]">Build Lab</span>
-            <span className="block text-sm font-bold text-[#5b6b7a]">Engineer: build cars, houses, planes and spaceships</span>
+            <span className="block text-2xl font-extrabold text-[#1d2a36]">{tx(lang, "ห้องแล็บสร้าง", "Build Lab")}</span>
+            <span className="block text-sm font-bold text-[#5b6b7a]">{tx(lang, "วิศวกร: สร้างรถ บ้าน เครื่องบิน และยานอวกาศ", "Engineer: build cars, houses, planes and spaceships")}</span>
           </span>
         </Link>
         {FUTURE.map((f) => (
@@ -245,25 +248,25 @@ export default function JobsScreen() {
               {f.icon}
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-2xl font-extrabold text-[#5b6b7a]">{f.name}</span>
+              <span className="block text-2xl font-extrabold text-[#5b6b7a]">{jt(lang, f.name)}</span>
               <span className="block text-sm font-bold text-[#8a99a8]">
-                {f.job}: {f.pitch}
+                {jt(lang, f.job)}: {jt(lang, f.pitch)}
               </span>
-              <span className="mt-1 inline-block rounded-full bg-[#3a0ca3]/70 px-2 py-0.5 text-xs font-extrabold text-white">Coming soon</span>
+              <span className="mt-1 inline-block rounded-full bg-[#3a0ca3]/70 px-2 py-0.5 text-xs font-extrabold text-white">{tx(lang, "เร็วๆ นี้", "Coming soon")}</span>
             </span>
           </div>
         ))}
       </div>
       {!st.fairSeen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0d1b2a]/55 p-3" role="dialog" aria-modal="true" aria-label="Career Fair">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0d1b2a]/55 p-3" role="dialog" aria-modal="true" aria-label={tx(lang, "งานอาชีพ", "Career Fair")}>
           <div className="botopia-pop w-full max-w-md rounded-3xl bg-white p-5 text-center shadow-2xl">
             <div className="text-6xl" aria-hidden>
               🎪
             </div>
             <h2 className="mt-1 flex items-center justify-center gap-2 text-2xl font-extrabold text-[#1d2a36]">
-              Welcome to Dream Jobs City! <Say text="Welcome to Dream Jobs City! It's Career Fair day. Try a short taster case from every job." />
+              {tx(lang, "ยินดีต้อนรับสู่เมืองอาชีพในฝัน!", "Welcome to Dream Jobs City!")} <Say text={tx(lang, "ยินดีต้อนรับสู่เมืองอาชีพในฝัน! วันนี้เป็นวันงานอาชีพ ลองเคสชิมลางสั้นๆ จากทุกอาชีพ", "Welcome to Dream Jobs City! It's Career Fair day. Try a short taster case from every job.")} />
             </h2>
-            <p className="mt-1 font-bold text-[#6b7a88]">It&apos;s Career Fair day! Try a short taster case from every job.</p>
+            <p className="mt-1 font-bold text-[#6b7a88]">{tx(lang, "วันนี้เป็นวันงานอาชีพ! ลองเคสชิมลางสั้นๆ จากทุกอาชีพ", "It's Career Fair day! Try a short taster case from every job.")}</p>
             <div className="mt-3 flex justify-center gap-3 text-4xl" aria-hidden>
               {JOBS.map((j) => (
                 <span key={j.id}>{j.icon}</span>
@@ -277,10 +280,10 @@ export default function JobsScreen() {
               }}
               className="mt-4 w-full rounded-2xl bg-[#ff8a1f] py-3 text-lg font-extrabold text-white shadow-[0_4px_0_#c96a10]"
             >
-              🎪 Let&apos;s try them!
+              {tx(lang, "🎪 ไปลองกัน!", "🎪 Let's try them!")}
             </button>
             <button type="button" onClick={() => update((s) => void (jobsOf(s).fairSeen = true))} className="mt-2 w-full rounded-2xl py-2 font-extrabold text-[#6b7a88]">
-              Maybe later
+              {tx(lang, "ไว้ทีหลัง", "Maybe later")}
             </button>
           </div>
         </div>
@@ -306,6 +309,7 @@ function Banner({ icon, text, action, onClick }: { icon: string; text: string; a
 }
 
 function Frame({
+  lang,
   save,
   rewards,
   bg,
@@ -313,6 +317,7 @@ function Frame({
   title,
   children,
 }: {
+  lang: "th" | "en";
   save: NonNullable<ReturnType<typeof useBotopiaSave>["save"]>;
   rewards: Reward[];
   bg: string;
@@ -321,7 +326,7 @@ function Frame({
   children: React.ReactNode;
 }) {
   return (
-    <div className="fixed inset-0 overflow-y-auto" style={{ background: `linear-gradient(${bg}, #ffffff)` }} lang="en">
+    <div className="fixed inset-0 overflow-y-auto" style={{ background: `linear-gradient(${bg}, #ffffff)` }} lang={lang}>
       <Hud save={save} />
       <div className="mx-auto max-w-5xl px-3 pb-10 pt-20 sm:pt-24">
         <div className="mb-3 flex flex-wrap items-center gap-2">

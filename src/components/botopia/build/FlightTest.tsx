@@ -10,6 +10,7 @@ import { COURSES, autoFly, courseEnd, flightScore, flightStars, flyStep, planePa
 import type { BuildRec, TestOutcome } from "@/lib/botopia/build/state";
 import { seeded } from "@/lib/botopia/build/crates";
 import { sfx } from "@/lib/botopia/sound";
+import { tx, useGameLang } from "@/lib/botopia/lang";
 import { buildModel, spin } from "./model3d";
 import { Stage, blockTree } from "./stage3d";
 import { BigButton, Say } from "./parts";
@@ -17,6 +18,7 @@ import { BigButton, Say } from "./parts";
 type Keys = { up: boolean; down: boolean; left: boolean; right: boolean };
 
 export default function FlightTest({ bp, rec, onDone, onBack }: { bp: Blueprint; rec: BuildRec; onDone: (o: TestOutcome) => void; onBack: () => void }) {
+  const lang = useGameLang();
   const course = COURSES[0];
   const hostRef = useRef<HTMLDivElement>(null);
   const keys = useRef<Keys>({ up: false, down: false, left: false, right: false });
@@ -159,42 +161,42 @@ export default function FlightTest({ bp, rec, onDone, onBack }: { bp: Blueprint;
   const pad = "h-20 w-20 rounded-full bg-white/85 text-3xl font-extrabold text-[#1d2a36] shadow-xl active:scale-95";
 
   return (
-    <div className="fixed inset-0 z-40 select-none bg-[#8fd3ff]" lang="en">
+    <div className="fixed inset-0 z-40 select-none bg-[#8fd3ff]" lang={lang}>
       <div ref={hostRef} className="absolute inset-0" />
       <div className="pointer-events-none absolute inset-x-0 top-2 flex justify-center gap-2">
         <div className="rounded-2xl bg-[#1d2a36]/85 px-4 py-2 text-2xl font-extrabold tabular-nums text-white">
           ⭕ {hud.rings}/{course.rings.length}
         </div>
-        <div className="rounded-2xl bg-white/90 px-3 py-2 text-lg font-extrabold tabular-nums text-[#1d2a36]">⏱ {hud.t.toFixed(1)} s</div>
+        <div className="rounded-2xl bg-white/90 px-3 py-2 text-lg font-extrabold tabular-nums text-[#1d2a36]">⏱ {hud.t.toFixed(1)} {tx(lang, "วิ", "s")}</div>
       </div>
       <div className="absolute left-2 top-2 flex flex-col gap-2">
         <button type="button" onClick={onBack} className="min-h-11 rounded-2xl bg-white/92 px-4 text-sm font-extrabold text-[#1d2a36] shadow">
-          ← Garage
+          ← {tx(lang, "อู่", "Garage")}
         </button>
         <button type="button" onClick={() => setHelper((h) => !h)} aria-pressed={helper} className={`min-h-11 rounded-2xl px-3 text-sm font-extrabold shadow ${helper ? "bg-[#43c463] text-white" : "bg-white/92 text-[#1d2a36]"}`}>
-          🤖 Helper {helper ? "on" : "off"}
+          🤖 {tx(lang, `ตัวช่วย${helper ? "เปิด" : "ปิด"}`, `Helper ${helper ? "on" : "off"}`)}
         </button>
       </div>
       <div className="absolute right-2 top-2 rounded-2xl bg-white/90 px-3 py-1.5 text-right text-xs font-extrabold text-[#1d2a36]">
-        ★★★ all rings under {course.par} s
+        {tx(lang, `★★★ ครบทุกห่วงใน ${course.par} วิ`, `★★★ all rings under ${course.par} s`)}
         <br />
-        ★★ {Math.ceil(course.rings.length * 0.6)} rings
+        {tx(lang, `★★ ${Math.ceil(course.rings.length * 0.6)} ห่วง`, `★★ ${Math.ceil(course.rings.length * 0.6)} rings`)}
       </div>
       {!result && (
         <div className="absolute inset-x-0 bottom-3 flex items-end justify-between px-3">
           <div className="flex gap-2">
-            <button type="button" aria-label="Left" {...hold("left")} className={pad}>
+            <button type="button" aria-label={tx(lang, "ซ้าย", "Left")} {...hold("left")} className={pad}>
               ◀
             </button>
-            <button type="button" aria-label="Right" {...hold("right")} className={pad}>
+            <button type="button" aria-label={tx(lang, "ขวา", "Right")} {...hold("right")} className={pad}>
               ▶
             </button>
           </div>
           <div className="flex flex-col gap-2">
-            <button type="button" aria-label="Up" {...hold("up")} className={pad}>
+            <button type="button" aria-label={tx(lang, "ขึ้น", "Up")} {...hold("up")} className={pad}>
               ▲
             </button>
-            <button type="button" aria-label="Down" {...hold("down")} className={pad}>
+            <button type="button" aria-label={tx(lang, "ลง", "Down")} {...hold("down")} className={pad}>
               ▼
             </button>
           </div>
@@ -207,16 +209,16 @@ export default function FlightTest({ bp, rec, onDone, onBack }: { bp: Blueprint;
               ✈️
             </div>
             <h2 className="mt-1 flex items-center justify-center gap-2 text-3xl font-extrabold text-[#1d2a36]">
-              You landed! <Say text={`You flew through ${result.rings} rings! ${result.stars} stars.`} />
+              {tx(lang, "ลงจอดแล้ว!", "You landed!")} <Say text={tx(lang, `เธอบินผ่าน ${result.rings} ห่วง! ได้ ${result.stars} ดาว`, `You flew through ${result.rings} rings! ${result.stars} stars.`)} />
             </h2>
             <div className="mt-1 text-3xl font-extrabold text-[#ff8a1f]">
-              ⭕ {result.rings}/{course.rings.length} rings · {result.t} s
+              ⭕ {result.rings}/{course.rings.length} {tx(lang, "ห่วง", "rings")} · {result.t} {tx(lang, "วิ", "s")}
             </div>
-            <div className="mt-1 text-4xl text-[#ffb020]" aria-label={`${result.stars} stars`}>
+            <div className="mt-1 text-4xl text-[#ffb020]" aria-label={tx(lang, `${result.stars} ดาว`, `${result.stars} stars`)}>
               {"★".repeat(result.stars)}
               <span className="text-[#d5dde5]">{"★".repeat(3 - result.stars)}</span>
             </div>
-            {result.stars < 3 && <p className="mt-2 rounded-2xl bg-[#eef9ff] p-2 text-sm font-bold text-[#0b5f86]">Tip: 🎈 Lift climbs to high rings, ⚖️ Steady stops the wobble, 💨 Thrust beats the clock.</p>}
+            {result.stars < 3 && <p className="mt-2 rounded-2xl bg-[#eef9ff] p-2 text-sm font-bold text-[#0b5f86]">{tx(lang, "เคล็ดลับ: 🎈 แรงยกช่วยไต่ไปห่วงสูงๆ ⚖️ ความนิ่งช่วยลดอาการโคลง 💨 แรงขับช่วยชนะเวลา", "Tip: 🎈 Lift climbs to high rings, ⚖️ Steady stops the wobble, 💨 Thrust beats the clock.")}</p>}
             <div className="mt-3 grid grid-cols-2 gap-2">
               <BigButton
                 onClick={() => {
@@ -224,10 +226,10 @@ export default function FlightTest({ bp, rec, onDone, onBack }: { bp: Blueprint;
                   setRun((x) => x + 1);
                 }}
               >
-                🔁 Fly again
+                🔁 {tx(lang, "บินอีกครั้ง", "Fly again")}
               </BigButton>
               <BigButton onClick={onBack} color="#2f6fe0" shadow="#1d4fa8">
-                🔧 Garage
+                🔧 {tx(lang, "อู่", "Garage")}
               </BigButton>
             </div>
           </div>

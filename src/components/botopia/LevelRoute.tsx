@@ -6,6 +6,7 @@
 
 import { notFound } from "next/navigation";
 import { useEffect, useState } from "react";
+import { tx, useGameLang } from "@/lib/botopia/lang";
 import LevelScreen from "./LevelScreen";
 import { LoadingCover } from "./ReadyCover";
 import MembersGate from "@/components/account/MembersGate";
@@ -37,6 +38,7 @@ async function prepare(n: number): Promise<Ready | null> {
 }
 
 export default function LevelRoute() {
+  const lang = useGameLang();
   const m = usePathMatch(/^\/botopia\/level\/(\d{1,5})\/?$/);
   const n = m ? Number(m[1]) : NaN;
   // only levels of playable islands exist, so "Coming soon" islands are not found too
@@ -62,7 +64,7 @@ export default function LevelRoute() {
   if (failed === n) {
     return (
       <main className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-[#8fd3ff] p-6 text-center">
-        <p className="text-xl font-bold text-[#1d2a36]">This level didn&apos;t load. Check the internet and try again.</p>
+        <p className="text-xl font-bold text-[#1d2a36]">{tx(lang, "ด่านนี้โหลดไม่ขึ้น ลองเช็กอินเทอร์เน็ตแล้วลองอีกครั้งนะ", "This level didn't load. Check the internet and try again.")}</p>
         <button
           type="button"
           onClick={() => {
@@ -71,7 +73,7 @@ export default function LevelRoute() {
           }}
           className="min-h-12 rounded-2xl bg-[#2f6fe0] px-6 font-bold text-white"
         >
-          Try again
+          {tx(lang, "ลองอีกครั้ง", "Try again")}
         </button>
       </main>
     );
@@ -80,7 +82,7 @@ export default function LevelRoute() {
   const island = islandOf(n);
   // membership on and the family's plan doesn't include this island: the gentle members card (off: no change)
   return (
-    <MembersGate feature={{ kind: "island", id: island.id }} what={island.name} backHref={`/botopia/map?grade=${island.gradeId}`} backLabel="← Grade Map">
+    <MembersGate feature={{ kind: "island", id: island.id }} what={island.name} backHref={`/botopia/map?grade=${island.gradeId}`} backLabel={tx(lang, "← แผนที่ชั้น", "← Grade Map")}>
       <LevelScreen key={n} n={n} level={ready.level} py2Specs={ready.py2Specs} predictMaps={ready.predict} />
     </MembersGate>
   );

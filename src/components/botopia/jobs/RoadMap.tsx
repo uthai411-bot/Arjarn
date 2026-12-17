@@ -4,12 +4,15 @@
 // job card shows the title ladder Trainee -> Apprentice -> Pro -> Expert -> Legend.
 
 import { TITLES } from "@/lib/botopia/jobs/jobs";
+import { jt } from "@/lib/botopia/jobs/th";
+import { tx, useGameLang } from "@/lib/botopia/lang";
 import { caseOpen, jobStats, recOf, titleIdx, type JobsState } from "@/lib/botopia/jobs/state";
 import { ENGINE_NAME, type Job, type JobCase } from "@/lib/botopia/jobs/types";
 import { StarRow } from "../ui";
 import { Say } from "./bits";
 
 export function JobCard({ job, st }: { job: Job; st: JobsState }) {
+  const lang = useGameLang();
   const s = jobStats(st, job);
   const ti = titleIdx(st, job);
   return (
@@ -20,24 +23,24 @@ export function JobCard({ job, st }: { job: Job; st: JobsState }) {
         </span>
         <div className="min-w-0 flex-1">
           <div className="text-xs font-extrabold uppercase" style={{ color: job.color }}>
-            {job.district}
+            {jt(lang, job.district)}
           </div>
           <div className="text-2xl font-extrabold text-[#1d2a36]">
-            {job.name} {TITLES[ti].name} {TITLES[ti].icon}
+            {jt(lang, job.name)} {jt(lang, TITLES[ti].name)} {TITLES[ti].icon}
           </div>
           <div className="text-sm font-extrabold text-[#1d2a36]">
-            📋 {s.done}/{job.cases.length} cases · <span className="text-[#e09a00]">★ {s.stars}/{s.max}</span>
+            📋 {s.done}/{job.cases.length} {tx(lang, "เคส", "cases")} · <span className="text-[#e09a00]">★ {s.stars}/{s.max}</span>
           </div>
         </div>
       </div>
-      <ol className="mt-3 flex flex-wrap gap-1" aria-label="Titles">
+      <ol className="mt-3 flex flex-wrap gap-1" aria-label={tx(lang, "ตำแหน่ง", "Titles")}>
         {TITLES.map((t, i) => (
           <li
             key={t.name}
-            title={t.stars ? `${t.stars} stars` : `${t.cases} cases`}
+            title={t.stars ? tx(lang, `${t.stars} ดาว`, `${t.stars} stars`) : tx(lang, `${t.cases} เคส`, `${t.cases} cases`)}
             className={`rounded-full px-2.5 py-1 text-xs font-extrabold ${i <= ti ? "bg-white text-[#1d2a36] shadow" : "bg-white/40 text-[#8a99a8]"}`}
           >
-            {t.icon} {t.name}
+            {t.icon} {jt(lang, t.name)}
           </li>
         ))}
       </ol>
@@ -46,12 +49,14 @@ export function JobCard({ job, st }: { job: Job; st: JobsState }) {
 }
 
 export default function RoadMap({ job, st, onPlay }: { job: Job; st: JobsState; onPlay: (c: JobCase) => void }) {
+  const lang = useGameLang();
+  const hello = `${jt(lang, job.hello)} ${tx(lang, "แตะดาวเพื่อเปิดเคส", "Tap a star to open a case.")}`;
   const pts = job.stars;
   return (
     <div>
       <div className="mb-3 flex items-center gap-2 rounded-2xl bg-white p-3 shadow">
-        <Say text={`${job.hello} Tap a star to open a case.`} />
-        <p className="font-extrabold text-[#1d2a36]">{job.hello} Tap a star to open a case.</p>
+        <Say text={hello} />
+        <p className="font-extrabold text-[#1d2a36]">{hello}</p>
       </div>
       <div className="relative mx-auto aspect-square w-full max-w-md overflow-hidden rounded-3xl bg-gradient-to-b from-[#141b3a] to-[#2b1d5c] shadow-lg">
         {/* twinkly background */}
@@ -75,7 +80,7 @@ export default function RoadMap({ job, st, onPlay }: { job: Job; st: JobsState; 
               type="button"
               disabled={!open}
               onClick={() => onPlay(c)}
-              aria-label={`Case ${c.n}: ${c.title}${r.done ? `, ${r.stars} stars` : open ? ", open" : ", locked"}`}
+              aria-label={tx(lang, `เคส ${c.n}: ${c.title}${r.done ? ` ${r.stars} ดาว` : open ? " เปิดอยู่" : " ล็อกอยู่"}`, `Case ${c.n}: ${c.title}${r.done ? `, ${r.stars} stars` : open ? ", open" : ", locked"}`)}
               className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center"
               style={{ left: `${x}%`, top: `${y}%` }}
             >
@@ -111,9 +116,9 @@ export default function RoadMap({ job, st, onPlay }: { job: Job; st: JobsState; 
                     {c.n}. {c.title}
                   </span>
                   <span className="block text-xs font-bold text-[#6b7a88]">
-                    {ENGINE_NAME[c.puzzle.engine]}
-                    {c.boss ? " · Boss" : ""}
-                    {!open ? " · finish the case before" : ""}
+                    {jt(lang, ENGINE_NAME[c.puzzle.engine])}
+                    {c.boss ? tx(lang, " · บอส", " · Boss") : ""}
+                    {!open ? tx(lang, " · ไขเคสก่อนหน้าให้เสร็จก่อน", " · finish the case before") : ""}
                   </span>
                 </span>
                 {r.done && <StarRow n={r.stars} size={18} />}

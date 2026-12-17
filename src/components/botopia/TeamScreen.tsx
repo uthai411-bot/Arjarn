@@ -45,7 +45,8 @@ import {
   teamBlocks,
   type TeamResult,
 } from "@/lib/botopia/team";
-import { TEAM_COUNT, teamLevel } from "@/lib/botopia/team-levels";
+import { TEAM_COUNT, TEAM_LEVELS_TH, teamLevel } from "@/lib/botopia/team-levels";
+import { type Lang, tx, useGameLang } from "@/lib/botopia/lang";
 import {
   type Look,
   type Reward,
@@ -65,6 +66,8 @@ import {
 } from "@/lib/together/client";
 import { roomLooks } from "@/lib/together/protocol";
 import { reportCoding } from "@/lib/schedule/events";
+
+const BOT_TH = ["นาโน", "โบลต์"] as const;
 
 const boltLook = (l: Look): Look => ({
   ...l,
@@ -93,13 +96,17 @@ function parseOr(text: string): Program {
   }
 }
 
+const CMD_TH: Record<string, string> = { F: "เดินหน้า", L: "เลี้ยวซ้าย", R: "เลี้ยวขวา", J: "กระโดดไปข้างหน้า", M: "ขุด", Z: "รอ" };
+
 /** A teammate's program, read-only (it updates live while they build it). */
 function ProgramView({
   prog,
   active,
+  lang,
 }: {
   prog: Program;
   active: string | null;
+  lang: Lang;
 }) {
   const rows: Array<{ b: Block; path: string; depth: number }> = [];
   const walk = (list: Block[], id: string, depth: number) =>
@@ -112,7 +119,7 @@ function ProgramView({
   if (!rows.length)
     return (
       <p className="p-2 text-center text-sm font-bold text-[#8a97a4]">
-        No blocks yet.
+        {tx(lang, "ยังไม่มีบล็อก", "No blocks yet.")}
       </p>
     );
   return (
@@ -138,10 +145,12 @@ function ProgramView({
           }}
         >
           {b.k === "rep"
-            ? `Repeat ${b.n} times`
+            ? tx(lang, `ทำซ้ำ ${b.n} ครั้ง`, `Repeat ${b.n} times`)
             : b.k === "act"
-              ? CMD_LABEL[b.c]
-              : "Block"}
+              ? lang === "th"
+                ? CMD_TH[b.c]
+                : CMD_LABEL[b.c]
+              : tx(lang, "บล็อก", "Block")}
         </li>
       ))}
     </ol>
@@ -150,7 +159,10 @@ function ProgramView({
 
 export default function TeamScreen({ id }: { id: number }) {
   const router = useRouter();
+  const lang = useGameLang();
   const def = teamLevel(id)!;
+  const dt = TEAM_LEVELS_TH[id];
+  const bn = (i: 0 | 1) => tx(lang, BOT_TH[i], BOT_NAMES[i]);
   const team = useMemo(() => parseTeam(def), [def]);
   const { save, update } = useBotopiaSave();
   useSoundScene(1, def.theme ?? "meadow", false, save);
@@ -304,7 +316,7 @@ export default function TeamScreen({ id }: { id: number }) {
     const e = engRef.current;
     if (!e) return;
     setFail(null);
-    const r: TeamResult = runTeam(team, p);
+    const r: TeamResult = runTeam(team, p, 300, lang);
     if (!r.frames.length)
       return setFail({ msg: r.message, bot: r.bot ?? 0, path: null });
     setRunning(true);
@@ -433,12 +445,12 @@ export default function TeamScreen({ id }: { id: number }) {
     : false;
   const waitingFor = inRoom ? ([0, 1] as const).filter((i) => !seats[i]) : [];
   const runLabel = !inRoom
-    ? "▶ Run both robots"
+    ? tx(lang, "▶ เริ่มทั้งสองตัว", "▶ Run both robots")
     : waitingFor.length
-      ? "Waiting for a driver…"
+      ? tx(lang, "รอคนขับ…", "Waiting for a driver…")
       : ready
-        ? "✓ Ready! (tap to undo)"
-        : "▶ I'm ready";
+        ? tx(lang, "✓ พร้อมแล้ว! (แตะเพื่อยกเลิก)", "✓ Ready! (tap to undo)")
+        : tx(lang, "▶ ฉันพร้อมแล้ว", "▶ I'm ready");
   const locked = save !== null && !teamOpen(save, id) && !inRoom;
 
   if (!save) return <div className="fixed inset-0 bg-[#8fd3ff]" />;
@@ -446,20 +458,20 @@ export default function TeamScreen({ id }: { id: number }) {
     return (
       <div
         className="fixed inset-0 flex items-center justify-center bg-[#8fd3ff] p-4"
-        lang="en"
+        lang={lang}
       >
         <div className="max-w-sm rounded-3xl bg-white p-6 text-center shadow-xl">
-          <h1 className="text-2xl font-extrabold text-[#1d2a36]">Locked</h1>
+          <h1 className="text-2xl font-extrabold text-[#1d2a36]">{tx(lang, "ล็อกอยู่", "Locked")}</h1>
           <p className="mt-2 font-bold text-[#6b7a88]">
             {id === 1
-              ? "Finish Sprout Isle first (levels 1 to 5)."
-              : `Finish Team level ${id - 1} first.`}
+              ? tx(lang, "ผ่านเกาะต้นอ่อนก่อน (ด่าน 1 ถึง 5)", "Finish Sprout Isle first (levels 1 to 5).")
+              : tx(lang, `ผ่านด่านทีม ${id - 1} ก่อน`, `Finish Team level ${id - 1} first.`)}
           </p>
           <Link
             href="/botopia#team"
             className="mt-4 inline-block rounded-2xl bg-[#2f6fe0] px-5 py-3 font-extrabold text-white"
           >
-            Back to the Plaza
+            {tx(lang, "กลับไปลานกลาง", "Back to the Plaza")}
           </Link>
         </div>
       </div>
@@ -480,12 +492,12 @@ export default function TeamScreen({ id }: { id: number }) {
         style={{ background: BOT_COLORS[i] }}
       >
         {seatBusy === i ? (
-          <Spinner label={isMe ? "Leaving…" : "Taking seat…"} />
+          <Spinner label={isMe ? tx(lang, "กำลังออก…", "Leaving…") : tx(lang, "กำลังนั่งที่…", "Taking seat…")} />
         ) : isMe
-          ? `You drive ${BOT_NAMES[i]} ✓`
+          ? tx(lang, `เธอขับ${bn(i)} ✓`, `You drive ${BOT_NAMES[i]} ✓`)
           : holder
-            ? `${p?.emoji ?? ""} ${p?.name ?? "Someone"} drives ${BOT_NAMES[i]}`
-            : `Drive ${BOT_NAMES[i]}`}
+            ? tx(lang, `${p?.emoji ?? ""} ${p?.name ?? tx(lang, "ใครบางคน", "Someone")} ขับ${bn(i)}`, `${p?.emoji ?? ""} ${p?.name ?? "Someone"} drives ${BOT_NAMES[i]}`)
+            : tx(lang, `ขับ${bn(i)}`, `Drive ${BOT_NAMES[i]}`)}
       </button>
     );
   };
@@ -493,7 +505,7 @@ export default function TeamScreen({ id }: { id: number }) {
   return (
     <div
       className="fixed inset-0 flex flex-col overflow-hidden bg-[#8fd3ff] select-none lg:flex-row"
-      lang="en"
+      lang={lang}
     >
       <div className="relative min-h-0 flex-1">
         <div ref={hostRef} className="absolute inset-0" />
@@ -503,14 +515,14 @@ export default function TeamScreen({ id }: { id: number }) {
               href="/botopia#team"
               className="rounded-2xl bg-white/92 px-4 py-2 text-sm font-extrabold text-[#1d2a36] shadow-lg"
             >
-              ← Plaza
+              {tx(lang, "← ลานกลาง", "← Plaza")}
             </Link>
             <button
               type="button"
               onClick={() => setIntro(true)}
               className="rounded-2xl bg-[#2f6fe0]/95 px-4 py-2 text-sm font-extrabold text-white shadow-lg"
             >
-              Team {id}. {def.name}
+              {tx(lang, `ทีม ${id}. ${dt.nameTh}`, `Team ${id}. ${def.name}`)}
             </button>
           </div>
         </Hud>
@@ -529,17 +541,17 @@ export default function TeamScreen({ id }: { id: number }) {
       </div>
 
       <section
-        aria-label="Robot programs"
+        aria-label={tx(lang, "โปรแกรมของหุ่นยนต์", "Robot programs")}
         className="flex h-[52%] w-full shrink-0 flex-col gap-2 overflow-y-auto border-t-4 border-[#1d2a36] bg-[#f4f7fb] p-3 lg:h-full lg:w-[440px] lg:border-l-4 lg:border-t-0 lg:p-4"
       >
         {room && (
           <div className="rounded-2xl bg-[#e8f0ff] p-2 text-sm font-bold text-[#1d2a36]">
             <div className="mb-1 flex items-center justify-between">
-              <span>🤝 Room {room.code}</span>
+              <span>{tx(lang, "🤝 ห้อง", "🤝 Room")} {room.code}</span>
               <span className="text-xs text-[#6b7a88]">
                 {live.status === "reconnecting"
-                  ? "Reconnecting…"
-                  : `${room.players.length} here`}
+                  ? tx(lang, "กำลังเชื่อมต่อใหม่…", "Reconnecting…")
+                  : tx(lang, `อยู่ที่นี่ ${room.players.length} คน`, `${room.players.length} here`)}
               </span>
             </div>
             {inRoom && (
@@ -559,7 +571,7 @@ export default function TeamScreen({ id }: { id: number }) {
             {otherLevel && (
               <div className="mt-1 rounded-xl bg-white p-2" role="status">
                 <p className="text-sm font-extrabold text-[#1d2a36]">
-                  Your room is playing Team {otherLevel.id}: {otherLevel.name}.
+                  {tx(lang, `ห้องของเธอกำลังเล่นทีม ${otherLevel.id}: ${TEAM_LEVELS_TH[otherLevel.id]?.nameTh ?? otherLevel.name}`, `Your room is playing Team ${otherLevel.id}: ${otherLevel.name}.`)}
                 </p>
                 <div className="mt-1.5 flex flex-wrap gap-2">
                   <button
@@ -567,7 +579,7 @@ export default function TeamScreen({ id }: { id: number }) {
                     onClick={() => router.push(`/botopia/team/${otherLevel.id}`)}
                     className="min-h-11 flex-1 rounded-xl bg-[#2f6fe0] px-3 text-sm font-extrabold text-white shadow"
                   >
-                    Go to Team {otherLevel.id}
+                    {tx(lang, `ไปที่ทีม ${otherLevel.id}`, `Go to Team ${otherLevel.id}`)}
                   </button>
                   <button
                     type="button"
@@ -575,10 +587,10 @@ export default function TeamScreen({ id }: { id: number }) {
                     onClick={() => sendLevel(id)}
                     className="min-h-11 flex-1 rounded-xl bg-white px-3 text-sm font-extrabold text-[#2f6fe0] shadow ring-2 ring-[#2f6fe0] disabled:opacity-50"
                   >
-                    Play Team {id} instead
+                    {tx(lang, `เล่นทีม ${id} แทน`, `Play Team ${id} instead`)}
                   </button>
                 </div>
-                {roomBusy && <p className="mt-1 text-xs font-bold text-[#6b7a88]">Someone is driving there. Switch when they are done, or join them.</p>}
+                {roomBusy && <p className="mt-1 text-xs font-bold text-[#6b7a88]">{tx(lang, "มีคนกำลังขับอยู่ที่นั่น สลับได้เมื่อเขาเล่นเสร็จ หรือไปเล่นด้วยกันก็ได้", "Someone is driving there. Switch when they are done, or join them.")}</p>}
               </div>
             )}
             <div className="mt-2 flex flex-wrap items-start justify-center gap-2">
@@ -590,7 +602,7 @@ export default function TeamScreen({ id }: { id: number }) {
         <div
           className="flex gap-2"
           role="tablist"
-          aria-label="Which robot's program"
+          aria-label={tx(lang, "โปรแกรมของหุ่นยนต์ตัวไหน", "Which robot's program")}
         >
           {([0, 1] as const).map((i) => (
             <button
@@ -602,12 +614,12 @@ export default function TeamScreen({ id }: { id: number }) {
               className={`min-h-11 flex-1 rounded-xl px-3 text-base font-extrabold ${tab === i ? "text-white shadow" : "bg-white text-[#1d2a36]"}`}
               style={tab === i ? { background: BOT_COLORS[i] } : undefined}
             >
-              {i === 0 ? "🔴" : "🔵"} {BOT_NAMES[i]} · {countBlocks(shown[i])}
+              {i === 0 ? "🔴" : "🔵"} {bn(i)} · {countBlocks(shown[i])}
             </button>
           ))}
         </div>
         <p className="text-xs font-extrabold text-[#6b7a88]">
-          Both programs: {total} blocks · par {def.par}{" "}
+          {tx(lang, `ทั้งสองโปรแกรม: ${total} บล็อก · ค่ามาตรฐาน ${def.par}`, `Both programs: ${total} blocks · par ${def.par}`)}{" "}
           {total > 0 && total <= def.par && "★"}
         </p>
         {([0, 1] as const).map((i) => (
@@ -638,10 +650,10 @@ export default function TeamScreen({ id }: { id: number }) {
               <div className="rounded-2xl bg-white p-2 shadow-inner">
                 <div className="mb-1 text-xs font-extrabold uppercase text-[#6b7a88]">
                   {seats[i]
-                    ? `${nameOf(seats[i])?.name ?? "Your teammate"} is building ${BOT_NAMES[i]}'s program`
-                    : `Nobody drives ${BOT_NAMES[i]} yet`}
+                    ? tx(lang, `${nameOf(seats[i])?.name ?? tx(lang, "เพื่อนร่วมทีม", "Your teammate")} กำลังสร้างโปรแกรมของ${bn(i)}`, `${nameOf(seats[i])?.name ?? "Your teammate"} is building ${BOT_NAMES[i]}'s program`)
+                    : tx(lang, `ยังไม่มีใครขับ${bn(i)}`, `Nobody drives ${BOT_NAMES[i]} yet`)}
                 </div>
-                <ProgramView prog={shown[i]} active={active[i]} />
+                <ProgramView prog={shown[i]} active={active[i]} lang={lang} />
                 {inRoom && !seats[i] && (
                   <button
                     type="button"
@@ -649,7 +661,7 @@ export default function TeamScreen({ id }: { id: number }) {
                     className="mt-2 w-full rounded-xl py-2 font-extrabold text-white"
                     style={{ background: BOT_COLORS[i] }}
                   >
-                    Drive {BOT_NAMES[i]} too
+                    {tx(lang, `ขับ${bn(i)}ด้วย`, `Drive ${BOT_NAMES[i]} too`)}
                   </button>
                 )}
               </div>
@@ -658,14 +670,14 @@ export default function TeamScreen({ id }: { id: number }) {
         ))}
         {inRoom && mine.length === 0 && (
           <p className="text-sm font-bold text-[#6b7a88]">
-            You are watching. Tap a free robot above to drive it.
+            {tx(lang, "เธอกำลังดูอยู่ แตะหุ่นยนต์ที่ว่างด้านบนเพื่อขับได้เลย", "You are watching. Tap a free robot above to drive it.")}
           </p>
         )}
         {inRoom && mine.length > 0 && mine.length < 2 && !waitingFor.length && (
           <p className="text-sm font-bold text-[#6b7a88]">
             {otherReady
-              ? "Your teammate is ready! Press Ready to run."
-              : "When you are both ready, the robots run on every tablet."}
+              ? tx(lang, "เพื่อนร่วมทีมพร้อมแล้ว! กดพร้อมเพื่อเริ่ม", "Your teammate is ready! Press Ready to run.")
+              : tx(lang, "เมื่อพร้อมกันทั้งคู่ หุ่นยนต์จะวิ่งบนทุกแท็บเล็ต", "When you are both ready, the robots run on every tablet.")}
           </p>
         )}
         {fail && (
@@ -678,35 +690,35 @@ export default function TeamScreen({ id }: { id: number }) {
         )}
         {rec?.done && (
           <p className="text-xs font-bold text-[#6b7a88]">
-            Your best: {"★".repeat(rec.stars)}
-            {"☆".repeat(2 - rec.stars)} · {rec.best} blocks
+            {tx(lang, "ดีที่สุดของเธอ:", "Your best:")} {"★".repeat(rec.stars)}
+            {"☆".repeat(2 - rec.stars)} · {rec.best} {tx(lang, "บล็อก", "blocks")}
           </p>
         )}
       </section>
 
       {intro && (
-        <Modal label="Team level" onClose={() => setIntro(false)}>
+        <Modal label={tx(lang, "ด่านทีม", "Team level")} onClose={() => setIntro(false)}>
           <span className="inline-block rounded-lg bg-[#2f6fe0] px-2 py-0.5 text-xs font-extrabold uppercase text-white">
-            Team Island {id}
+            {tx(lang, `เกาะทีม ${id}`, `Team Island ${id}`)}
           </span>
           <h1 className="mt-2 text-3xl font-extrabold text-[#1d2a36]">
-            {def.name}
+            {tx(lang, dt.nameTh, def.name)}
           </h1>
-          <p className="mt-2 font-bold text-[#1d2a36]">{def.mission}</p>
+          <p className="mt-2 font-bold text-[#1d2a36]">{tx(lang, dt.missionTh, def.mission)}</p>
           <p className="mt-2 rounded-2xl bg-[#e8f0ff] p-3 text-sm font-bold text-[#1d3f8a]">
-            💡 {def.learn}
+            💡 {tx(lang, dt.learnTh, def.learn)}
           </p>
           <ul className="mt-3 space-y-1 text-sm font-bold text-[#1d2a36]">
             <li>
-              🔴 Nano goes to the red flag. 🔵 Bolt goes to the blue flag.
+              {tx(lang, "🔴 นาโนไปที่ธงสีแดง 🔵 โบลต์ไปที่ธงสีน้ำเงิน", "🔴 Nano goes to the red flag. 🔵 Bolt goes to the blue flag.")}
             </li>
             {team.gates.length > 0 && (
-              <li>🟡 A gate is open while a robot stands on a button.</li>
+              <li>{tx(lang, "🟡 ประตูจะเปิดตอนที่มีหุ่นยนต์ยืนบนปุ่ม", "🟡 A gate is open while a robot stands on a button.")}</li>
             )}
-            <li>★ Both robots home · ★ {def.par} blocks or fewer in total</li>
+            <li>{tx(lang, `★ หุ่นยนต์ทั้งสองถึงบ้าน · ★ รวมกัน ${def.par} บล็อกหรือน้อยกว่า`, `★ Both robots home · ★ ${def.par} blocks or fewer in total`)}</li>
           </ul>
           <p className="mt-2 text-sm font-bold text-[#6b7a88]">
-            Tip: {def.tip}
+            {tx(lang, "เคล็ดลับ:", "Tip:")} {tx(lang, dt.tipTh ?? def.tip, def.tip)}
           </p>
           {room && inRoom && (
             <div className="mt-3 flex gap-2">
@@ -718,16 +730,16 @@ export default function TeamScreen({ id }: { id: number }) {
             onClick={() => setIntro(false)}
             className="mt-4 w-full rounded-2xl bg-[#2f6fe0] py-3 text-xl font-extrabold text-white shadow-[0_4px_0_#1d4fb0]"
           >
-            Let&apos;s go!
+            {tx(lang, "ไปกันเลย!", "Let's go!")}
           </button>
         </Modal>
       )}
 
       {won && (
-        <Modal label="Team level finished">
+        <Modal label={tx(lang, "จบด่านทีม", "Team level finished")}>
           <div className="text-center">
             <h2 className="text-3xl font-extrabold text-[#1d2a36]">
-              Teamwork!
+              {tx(lang, "ทำงานเป็นทีมสุดยอด!", "Teamwork!")}
             </h2>
             <div className="mt-2 flex justify-center gap-2 text-6xl">
               {[true, won.blocks <= def.par].map((ok, i) => (
@@ -745,10 +757,10 @@ export default function TeamScreen({ id }: { id: number }) {
               ))}
             </div>
             <p className="mt-2 font-bold text-[#1d2a36]">
-              Both robots made it with {won.blocks} blocks
+              {tx(lang, `หุ่นยนต์ทั้งสองถึงแล้วด้วย ${won.blocks} บล็อก`, `Both robots made it with ${won.blocks} blocks`)}
               {won.blocks <= def.par
                 ? "!"
-                : `. Par is ${def.par}: can you find a shorter way?`}
+                : tx(lang, ` ค่ามาตรฐานคือ ${def.par} ลองหาทางที่สั้นกว่านี้ได้ไหม?`, `. Par is ${def.par}: can you find a shorter way?`)}
             </p>
           </div>
           {won.rewards.length > 0 && (
@@ -758,7 +770,7 @@ export default function TeamScreen({ id }: { id: number }) {
                   key={i}
                   className="rounded-xl bg-[#f0ebff] px-3 py-1 text-sm font-extrabold text-[#5530c4]"
                 >
-                  {r.kind === "badge" ? `Badge: ${r.text}` : r.text}
+                  {r.kind === "badge" ? `${tx(lang, "เหรียญตรา", "Badge")}: ${r.text}` : r.text}
                 </span>
               ))}
             </div>
@@ -774,14 +786,14 @@ export default function TeamScreen({ id }: { id: number }) {
                   router.push(`/botopia/team/${id + 1}`);
                 }}
               >
-                Next team level
+                {tx(lang, "ด่านทีมต่อไป", "Next team level")}
               </button>
             ) : (
               <Link
                 href="/botopia#team"
                 className={nextClass(playedEnough(save))}
               >
-                Back to the Plaza
+                {tx(lang, "กลับไปลานกลาง", "Back to the Plaza")}
               </Link>
             )}
             <button
@@ -792,7 +804,7 @@ export default function TeamScreen({ id }: { id: number }) {
               }}
               className="rounded-2xl bg-white py-3 text-lg font-extrabold text-[#1d2a36] shadow ring-2 ring-[#e3e9ef]"
             >
-              Play again
+              {tx(lang, "เล่นอีกครั้ง", "Play again")}
             </button>
           </div>
         </Modal>

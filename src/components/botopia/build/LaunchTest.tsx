@@ -11,6 +11,7 @@ import { ORBIT, MOON_START, autoBurn, landScore, landStars, landStart, landStep,
 import type { BuildRec, TestOutcome } from "@/lib/botopia/build/state";
 import { seeded } from "@/lib/botopia/build/crates";
 import { sfx } from "@/lib/botopia/sound";
+import { tx, useGameLang } from "@/lib/botopia/lang";
 import { buildModel } from "./model3d";
 import { Stage } from "./stage3d";
 import { BigButton, Say } from "./parts";
@@ -18,6 +19,7 @@ import { BigButton, Say } from "./parts";
 type Phase = "launch" | "space" | "land" | "done";
 
 export default function LaunchTest({ bp, rec, onDone, onBack }: { bp: Blueprint; rec: BuildRec; onDone: (o: TestOutcome) => void; onBack: () => void }) {
+  const lang = useGameLang();
   const hostRef = useRef<HTMLDivElement>(null);
   const hold = useRef(false);
   const [helper, setHelper] = useState(true);
@@ -211,19 +213,19 @@ export default function LaunchTest({ bp, rec, onDone, onBack }: { bp: Blueprint;
   const speed = Math.abs(hud.v);
   const tooFast = phase === "land" && -hud.v > p.safe;
   return (
-    <div className="fixed inset-0 z-40 select-none bg-[#050816]" lang="en">
+    <div className="fixed inset-0 z-40 select-none bg-[#050816]" lang={lang}>
       <div ref={hostRef} className="absolute inset-0" />
       <div className="absolute left-2 top-2 flex flex-col gap-2">
         <button type="button" onClick={onBack} className="min-h-11 rounded-2xl bg-white/92 px-4 text-sm font-extrabold text-[#1d2a36] shadow">
-          ← Garage
+          ← {tx(lang, "อู่", "Garage")}
         </button>
         <button type="button" onClick={() => setHelper((h) => !h)} aria-pressed={helper} className={`min-h-11 rounded-2xl px-3 text-sm font-extrabold shadow ${helper ? "bg-[#43c463] text-white" : "bg-white/92 text-[#1d2a36]"}`}>
-          🤖 Helper {helper ? "on" : "off"}
+          🤖 {tx(lang, `ตัวช่วย${helper ? "เปิด" : "ปิด"}`, `Helper ${helper ? "on" : "off"}`)}
         </button>
       </div>
       {(phase === "launch" || phase === "land") && (
         <div className="absolute right-2 top-2 w-56 space-y-1.5 rounded-2xl bg-[#1d2a36]/80 p-3 text-sm font-extrabold text-white">
-          <div>{phase === "launch" ? "🚀 Fly up to space!" : "🌕 Land softly on the pad!"}</div>
+          <div>{phase === "launch" ? tx(lang, "🚀 บินขึ้นสู่อวกาศ!", "🚀 Fly up to space!") : tx(lang, "🌕 ลงจอดเบาๆ บนแท่น!", "🌕 Land softly on the pad!")}</div>
           <div className="flex items-center gap-2">
             ⛽
             <span className="h-3 flex-1 overflow-hidden rounded-full bg-white/25">
@@ -238,19 +240,19 @@ export default function LaunchTest({ bp, rec, onDone, onBack }: { bp: Blueprint;
           </div>
           {phase === "land" && (
             <div className={tooFast ? "text-[#ff8a8a]" : "text-[#8bf0a0]"}>
-              Speed {speed.toFixed(1)} · safe under {p.safe.toFixed(1)} {tooFast ? "🔥 slow down!" : "👍"}
+              {tx(lang, `ความเร็ว ${speed.toFixed(1)} · ปลอดภัยเมื่อต่ำกว่า ${p.safe.toFixed(1)} ${tooFast ? "🔥 ช้าลงหน่อย!" : "👍"}`, `Speed ${speed.toFixed(1)} · safe under ${p.safe.toFixed(1)} ${tooFast ? "🔥 slow down!" : "👍"}`)}
             </div>
           )}
         </div>
       )}
       {hud.msg && (
         <div className="absolute inset-x-0 top-24 flex justify-center px-3">
-          <div className="rounded-2xl bg-white/95 px-4 py-2 text-center font-extrabold text-[#1d2a36] shadow-lg">{hud.msg}</div>
+          <div className="rounded-2xl bg-white/95 px-4 py-2 text-center font-extrabold text-[#1d2a36] shadow-lg">{tx(lang, "เชื้อเพลิงหมด! นาโนเติมเชื้อเพลิงให้จรวด กดค้างให้นานขึ้นนะ!", hud.msg)}</div>
         </div>
       )}
       {phase === "space" && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <div className="botopia-pop rounded-3xl bg-white/95 px-6 py-4 text-center text-3xl font-extrabold text-[#1d2a36] shadow-2xl">🛰️ You made it to space!<div className="text-lg text-[#6b7a88]">Now land on the moon…</div></div>
+          <div className="botopia-pop rounded-3xl bg-white/95 px-6 py-4 text-center text-3xl font-extrabold text-[#1d2a36] shadow-2xl">🛰️ {tx(lang, "เธอไปถึงอวกาศแล้ว!", "You made it to space!")}<div className="text-lg text-[#6b7a88]">{tx(lang, "ต่อไปลงจอดบนดวงจันทร์…", "Now land on the moon…")}</div></div>
         </div>
       )}
       {(phase === "launch" || phase === "land") && (
@@ -266,7 +268,7 @@ export default function LaunchTest({ bp, rec, onDone, onBack }: { bp: Blueprint;
             onPointerCancel={() => (hold.current = false)}
             className="h-28 w-56 rounded-full bg-[#ff5d3a] text-2xl font-extrabold text-white shadow-[0_6px_0_#c43d1f] active:translate-y-1"
           >
-            🔥 {phase === "launch" ? "Hold to fly!" : "Hold to slow down"}
+            🔥 {phase === "launch" ? tx(lang, "กดค้างเพื่อบิน!", "Hold to fly!") : tx(lang, "กดค้างเพื่อชะลอ", "Hold to slow down")}
           </button>
         </div>
       )}
@@ -277,24 +279,24 @@ export default function LaunchTest({ bp, rec, onDone, onBack }: { bp: Blueprint;
               🌕🚀
             </div>
             <h2 className="mt-1 flex items-center justify-center gap-2 text-2xl font-extrabold text-[#1d2a36]">
-              {result.stars >= 2 ? "A soft landing on the moon!" : "Bump! You landed, and everyone is fine."}
-              <Say text={result.stars >= 2 ? `A soft landing on the moon! ${result.stars} stars.` : "Bump! You landed, and everyone is fine. 1 star."} />
+              {result.stars >= 2 ? tx(lang, "ลงจอดบนดวงจันทร์เบาๆ!", "A soft landing on the moon!") : tx(lang, "กึก! ลงจอดแล้ว ทุกคนปลอดภัยดี", "Bump! You landed, and everyone is fine.")}
+              <Say text={result.stars >= 2 ? tx(lang, `ลงจอดบนดวงจันทร์เบาๆ! ได้ ${result.stars} ดาว`, `A soft landing on the moon! ${result.stars} stars.`) : tx(lang, "กึก! ลงจอดแล้ว ทุกคนปลอดภัยดี ได้ 1 ดาว", "Bump! You landed, and everyone is fine. 1 star.")} />
             </h2>
-            <div className="mt-1 text-4xl text-[#ffb020]" aria-label={`${result.stars} stars`}>
+            <div className="mt-1 text-4xl text-[#ffb020]" aria-label={tx(lang, `${result.stars} ดาว`, `${result.stars} stars`)}>
               {"★".repeat(result.stars)}
               <span className="text-[#d5dde5]">{"★".repeat(3 - result.stars)}</span>
             </div>
             <div className="mt-2 grid grid-cols-2 gap-2">
               <div className="rounded-2xl bg-[#eef9ff] p-2">
                 <div className="text-2xl font-extrabold text-[#0b5f86]">{result.touch.toFixed(1)}</div>
-                <div className="text-xs font-bold text-[#6b7a88]">Touchdown speed (safe under {p.safe.toFixed(1)})</div>
+                <div className="text-xs font-bold text-[#6b7a88]">{tx(lang, `ความเร็วตอนแตะพื้น (ปลอดภัยเมื่อต่ำกว่า ${p.safe.toFixed(1)})`, `Touchdown speed (safe under ${p.safe.toFixed(1)})`)}</div>
               </div>
               <div className="rounded-2xl bg-[#f3fbe0] p-2">
                 <div className="text-2xl font-extrabold text-[#5b7d00]">{result.fuel}%</div>
-                <div className="text-xs font-bold text-[#6b7a88]">⛽ Fuel left</div>
+                <div className="text-xs font-bold text-[#6b7a88]">⛽ {tx(lang, "เชื้อเพลิงที่เหลือ", "Fuel left")}</div>
               </div>
             </div>
-            {result.stars < 3 && <p className="mt-2 rounded-2xl bg-[#fff6e5] p-2 text-sm font-bold text-[#8a4b00]">Tip: ⛽ a bigger tank leaves fuel to spare, 🛡️ Safety makes a faster landing still soft.</p>}
+            {result.stars < 3 && <p className="mt-2 rounded-2xl bg-[#fff6e5] p-2 text-sm font-bold text-[#8a4b00]">{tx(lang, "เคล็ดลับ: ⛽ ถังใหญ่ขึ้นเหลือเชื้อเพลิงเยอะ 🛡️ ความปลอดภัยทำให้ลงเร็วขึ้นก็ยังนุ่มนวล", "Tip: ⛽ a bigger tank leaves fuel to spare, 🛡️ Safety makes a faster landing still soft.")}</p>}
             <div className="mt-3 grid grid-cols-2 gap-2">
               <BigButton
                 onClick={() => {
@@ -303,10 +305,10 @@ export default function LaunchTest({ bp, rec, onDone, onBack }: { bp: Blueprint;
                   setRun((x) => x + 1);
                 }}
               >
-                🔁 Fly again
+                🔁 {tx(lang, "บินอีกครั้ง", "Fly again")}
               </BigButton>
               <BigButton onClick={onBack} color="#2f6fe0" shadow="#1d4fa8">
-                🔧 Garage
+                🔧 {tx(lang, "อู่", "Garage")}
               </BigButton>
             </div>
           </div>

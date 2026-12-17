@@ -9,23 +9,29 @@ import { useState } from "react";
 import { Hud, Modal, RewardToasts, useBotopiaSave, usePlayClock, useSoundScene } from "./ui";
 import {
   GAME_A,
+  GAME_A_TH,
   GAME_B,
+  GAME_B_TH,
   GAME_C,
+  GAME_C_TH,
   GAME_ICON,
   GAME_MAX,
   GAME_MIN,
   GAME_STORIES,
+  GAME_STORIES_TH,
   MAX_GAMES,
   checkGame,
   gameName,
   rulesOf,
 } from "@/lib/botopia/custom";
+import { tx, useGameLang } from "@/lib/botopia/lang";
 import { type Reward, activeProfile, deleteGame, publishGame } from "@/lib/botopia/save";
 
 const pick = (on: boolean) =>
   `min-h-11 rounded-xl px-3 text-sm font-extrabold ${on ? "bg-[#ff5d8f] text-white shadow-[0_3px_0_#c2185b]" : "bg-[#eef2f6] text-[#1d2a36]"}`;
 
 export default function GameMakerScreen() {
+  const lang = useGameLang();
   const { save, update } = useBotopiaSave();
   usePlayClock(update);
   useSoundScene("hub", "meadow", false, save);
@@ -41,8 +47,8 @@ export default function GameMakerScreen() {
 
   const made = save.made ?? [];
   const games = save.games ?? [];
-  const title = gameName(name);
-  const problem = checkGame({ levels, story }, made, games);
+  const title = gameName(name, lang);
+  const problem = checkGame({ levels, story }, made, games, lang);
   const me = activeProfile();
 
   const toggle = (id: string) => setLevels((ls) => (ls.includes(id) ? ls.filter((x) => x !== id) : ls.length >= GAME_MAX ? ls : [...ls, id]));
@@ -67,38 +73,38 @@ export default function GameMakerScreen() {
   };
 
   return (
-    <div className="fixed inset-0 overflow-y-auto bg-gradient-to-b from-[#ffd6e5] to-[#fff4f8] select-none" lang="en">
+    <div className="fixed inset-0 overflow-y-auto bg-gradient-to-b from-[#ffd6e5] to-[#fff4f8] select-none" lang={lang}>
       <Hud save={save}>
         <div className="pointer-events-auto order-last flex w-full justify-center gap-2 sm:order-none sm:w-auto">
           <Link href="/botopia#family" className="rounded-2xl bg-white/92 px-4 py-2 text-sm font-extrabold text-[#1d2a36] shadow-lg">
-            ← Family Island
+            ← {tx(lang, "เกาะครอบครัว", "Family Island")}
           </Link>
           <Link href="/botopia/create" className="rounded-2xl bg-[#ff7a45]/95 px-4 py-2 text-sm font-extrabold text-white shadow-lg">
-            🛠 Build a level
+            🛠 {tx(lang, "สร้างด่าน", "Build a level")}
           </Link>
         </div>
       </Hud>
       <main className="mx-auto max-w-2xl space-y-4 px-4 pt-28 pb-12 sm:pt-24">
         <div className="rounded-3xl bg-white p-5 shadow-xl">
-          <h1 className="text-3xl font-extrabold text-[#1d2a36]">🎮 Game Maker</h1>
+          <h1 className="text-3xl font-extrabold text-[#1d2a36]">🎮 {tx(lang, "สร้างเกม", "Game Maker")}</h1>
           <p className="mt-1 font-bold text-[#6b7a88]">
-            Put {GAME_MIN} to {GAME_MAX} of your levels together into your own game. Your family plays them in your order, with your story!
+            {tx(lang, `เอาด่านของเธอ ${GAME_MIN} ถึง ${GAME_MAX} ด่านมารวมเป็นเกมของเธอเอง ครอบครัวจะเล่นตามลำดับและเรื่องราวที่เธอเลือก!`, `Put ${GAME_MIN} to ${GAME_MAX} of your levels together into your own game. Your family plays them in your order, with your story!`)}
           </p>
           {made.length < GAME_MIN && (
             <p className="mt-3 rounded-2xl bg-[#fff6e5] p-3 font-bold text-[#9a6b00]">
-              You have {made.length} level{made.length === 1 ? "" : "s"}. Build at least {GAME_MIN} levels first, then come back to make a game.
+              {tx(lang, `เธอมี ${made.length} ด่าน สร้างอย่างน้อย ${GAME_MIN} ด่านก่อน แล้วกลับมาสร้างเกมนะ`, `You have ${made.length} level${made.length === 1 ? "" : "s"}. Build at least ${GAME_MIN} levels first, then come back to make a game.`)}
             </p>
           )}
           {games.length >= MAX_GAMES && (
-            <p className="mt-3 rounded-2xl bg-[#fff6e5] p-3 font-bold text-[#9a6b00]">You have {MAX_GAMES} games. Delete one below to make a new one.</p>
+            <p className="mt-3 rounded-2xl bg-[#fff6e5] p-3 font-bold text-[#9a6b00]">{tx(lang, `เธอมีเกมครบ ${MAX_GAMES} เกมแล้ว ลบสักเกมข้างล่างเพื่อสร้างเกมใหม่นะ`, `You have ${MAX_GAMES} games. Delete one below to make a new one.`)}</p>
           )}
         </div>
 
         {made.length >= GAME_MIN && games.length < MAX_GAMES && (
           <>
-            <section className="rounded-3xl bg-white p-5 shadow" aria-label="Pick levels">
-              <h2 className="text-xl font-extrabold text-[#1d2a36]">1. Pick your levels</h2>
-              <p className="text-sm font-bold text-[#6b7a88]">Tap levels in the order you want them played.</p>
+            <section className="rounded-3xl bg-white p-5 shadow" aria-label={tx(lang, "เลือกด่าน", "Pick levels")}>
+              <h2 className="text-xl font-extrabold text-[#1d2a36]">{tx(lang, "1. เลือกด่านของเธอ", "1. Pick your levels")}</h2>
+              <p className="text-sm font-bold text-[#6b7a88]">{tx(lang, "แตะด่านตามลำดับที่อยากให้เล่น", "Tap levels in the order you want them played.")}</p>
               <div className="mt-2 grid gap-2 sm:grid-cols-2">
                 {made.map((l) => {
                   const at = levels.indexOf(l.id);
@@ -122,17 +128,17 @@ export default function GameMakerScreen() {
                 })}
               </div>
               {levels.length > 0 && (
-                <ol className="mt-3 space-y-1.5" aria-label="Play order">
+                <ol className="mt-3 space-y-1.5" aria-label={tx(lang, "ลำดับการเล่น", "Play order")}>
                   {levels.map((id, i) => (
                     <li key={id} className="flex items-center gap-2 rounded-2xl bg-[#f4f7fb] px-3 py-1.5 font-extrabold text-[#1d2a36]">
                       <span className="w-6 text-center">{i + 1}.</span>
                       <span className="flex-1">{made.find((l) => l.id === id)?.name}</span>
-                      <button type="button" aria-label="Play earlier" disabled={i === 0} onClick={() => move(i, -1)} className="h-11 w-11 rounded-xl bg-white text-lg shadow disabled:opacity-30">
+                      <button type="button" aria-label={tx(lang, "เล่นก่อน", "Play earlier")} disabled={i === 0} onClick={() => move(i, -1)} className="h-11 w-11 rounded-xl bg-white text-lg shadow disabled:opacity-30">
                         ↑
                       </button>
                       <button
                         type="button"
-                        aria-label="Play later"
+                        aria-label={tx(lang, "เล่นทีหลัง", "Play later")}
                         disabled={i === levels.length - 1}
                         onClick={() => move(i, 1)}
                         className="h-11 w-11 rounded-xl bg-white text-lg shadow disabled:opacity-30"
@@ -145,31 +151,31 @@ export default function GameMakerScreen() {
               )}
             </section>
 
-            <section className="rounded-3xl bg-white p-5 shadow" aria-label="Name your game">
-              <h2 className="text-xl font-extrabold text-[#1d2a36]">2. Name your game</h2>
+            <section className="rounded-3xl bg-white p-5 shadow" aria-label={tx(lang, "ตั้งชื่อเกม", "Name your game")}>
+              <h2 className="text-xl font-extrabold text-[#1d2a36]">{tx(lang, "2. ตั้งชื่อเกมของเธอ", "2. Name your game")}</h2>
               <div className="mt-2 rounded-2xl bg-[#fff0f5] p-3 text-center text-2xl font-extrabold text-[#1d2a36]">{title}</div>
               {(
                 [
-                  ["icon", GAME_ICON],
-                  ["a", GAME_A],
-                  ["b", GAME_B],
-                  ["c", GAME_C],
+                  ["icon", GAME_ICON, GAME_ICON],
+                  ["a", GAME_A, GAME_A_TH],
+                  ["b", GAME_B, GAME_B_TH],
+                  ["c", GAME_C, GAME_C_TH],
                 ] as const
-              ).map(([k, list]) => (
+              ).map(([k, list, listTh]) => (
                 <div key={k} className="mt-2 flex flex-wrap gap-1.5">
                   {list.map((w, i) => (
                     <button key={w} type="button" aria-pressed={name[k] === i} onClick={() => setName((n) => ({ ...n, [k]: i }))} className={pick(name[k] === i)}>
-                      {w}
+                      {tx(lang, listTh[i], w)}
                     </button>
                   ))}
                 </div>
               ))}
             </section>
 
-            <section className="rounded-3xl bg-white p-5 shadow" aria-label="Pick a story">
-              <h2 className="text-xl font-extrabold text-[#1d2a36]">3. Pick a story</h2>
-              <p className="text-sm font-bold text-[#6b7a88]">Players read it before the first level.</p>
-              <div className="mt-2 grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="Story">
+            <section className="rounded-3xl bg-white p-5 shadow" aria-label={tx(lang, "เลือกเรื่องราว", "Pick a story")}>
+              <h2 className="text-xl font-extrabold text-[#1d2a36]">{tx(lang, "3. เลือกเรื่องราว", "3. Pick a story")}</h2>
+              <p className="text-sm font-bold text-[#6b7a88]">{tx(lang, "ผู้เล่นจะได้อ่านก่อนเริ่มด่านแรก", "Players read it before the first level.")}</p>
+              <div className="mt-2 grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label={tx(lang, "เรื่องราว", "Story")}>
                 {GAME_STORIES.map((st, i) => (
                   <button
                     key={st.title}
@@ -180,9 +186,9 @@ export default function GameMakerScreen() {
                     className={`rounded-2xl border-2 p-3 text-left ${story === i ? "border-[#ff5d8f] bg-[#fff0f5]" : "border-[#e3e9ef] bg-white"}`}
                   >
                     <span className="block font-extrabold text-[#1d2a36]">
-                      <span aria-hidden>{st.icon}</span> {st.title}
+                      <span aria-hidden>{st.icon}</span> {tx(lang, GAME_STORIES_TH[i].title, st.title)}
                     </span>
-                    <span className="mt-1 block text-sm font-bold text-[#6b7a88]">{st.text}</span>
+                    <span className="mt-1 block text-sm font-bold text-[#6b7a88]">{tx(lang, GAME_STORIES_TH[i].text, st.text)}</span>
                   </button>
                 ))}
               </div>
@@ -196,28 +202,28 @@ export default function GameMakerScreen() {
                 onClick={save_}
                 className="w-full rounded-2xl bg-[#43c463] py-3 text-xl font-extrabold text-white shadow-[0_4px_0_#2c8c45] disabled:opacity-40"
               >
-                Save my game 🎮
+                {tx(lang, "บันทึกเกมของฉัน 🎮", "Save my game 🎮")}
               </button>
             </div>
           </>
         )}
 
-        <section className="rounded-3xl bg-white p-5 shadow" aria-label="Your games">
+        <section className="rounded-3xl bg-white p-5 shadow" aria-label={tx(lang, "เกมของเธอ", "Your games")}>
           <h2 className="text-xl font-extrabold text-[#1d2a36]">
-            Your games {games.length}/{MAX_GAMES}
+            {tx(lang, "เกมของเธอ", "Your games")} {games.length}/{MAX_GAMES}
           </h2>
           {games.length === 0 ? (
-            <p className="mt-1 text-sm font-bold text-[#6b7a88]">No games yet. Your first game earns the Game Maker badge!</p>
+            <p className="mt-1 text-sm font-bold text-[#6b7a88]">{tx(lang, "ยังไม่มีเกม เกมแรกของเธอจะได้เหรียญตรา Game Maker!", "No games yet. Your first game earns the Game Maker badge!")}</p>
           ) : (
             <div className="mt-2 grid gap-2">
               {games.map((g) => (
                 <div key={g.id} className="flex flex-wrap items-center gap-2 rounded-2xl bg-[#f4f7fb] p-3">
                   <span className="flex-1 font-extrabold text-[#1d2a36]">
                     {g.name}
-                    <span className="block text-xs text-[#6b7a88]">{g.levels.length} levels</span>
+                    <span className="block text-xs text-[#6b7a88]">{tx(lang, `${g.levels.length} ด่าน`, `${g.levels.length} levels`)}</span>
                   </span>
                   <Link href={`/botopia/game/${me}/${g.id}`} className="flex min-h-11 items-center rounded-xl bg-white px-3 text-sm font-extrabold text-[#1d2a36] shadow">
-                    Play
+                    {tx(lang, "เล่น", "Play")}
                   </Link>
                   {confirm === g.id ? (
                     <>
@@ -229,38 +235,38 @@ export default function GameMakerScreen() {
                         }}
                         className="min-h-11 rounded-xl bg-[#e5383b] px-3 text-sm font-extrabold text-white"
                       >
-                        Yes, delete it
+                        {tx(lang, "ใช่ ลบเลย", "Yes, delete it")}
                       </button>
                       <button type="button" onClick={() => setConfirm(null)} className="min-h-11 rounded-xl px-2 text-sm font-extrabold text-[#6b7a88]">
-                        Keep it
+                        {tx(lang, "เก็บไว้", "Keep it")}
                       </button>
                     </>
                   ) : (
                     <button type="button" onClick={() => setConfirm(g.id)} className="min-h-11 rounded-xl px-3 text-sm font-extrabold text-[#b04345]">
-                      Delete
+                      {tx(lang, "ลบ", "Delete")}
                     </button>
                   )}
                 </div>
               ))}
             </div>
           )}
-          <p className="mt-2 text-xs font-bold text-[#6b7a88]">Deleting a game keeps its levels. Games only show to profiles on this device.</p>
+          <p className="mt-2 text-xs font-bold text-[#6b7a88]">{tx(lang, "ลบเกมแล้วด่านยังอยู่ เกมจะแสดงให้เฉพาะโปรไฟล์บนเครื่องนี้", "Deleting a game keeps its levels. Games only show to profiles on this device.")}</p>
         </section>
       </main>
 
       <RewardToasts rewards={rewards} />
       {saved && (
-        <Modal label="Game saved">
+        <Modal label={tx(lang, "บันทึกเกมแล้ว", "Game saved")}>
           <div className="text-center">
             <div className="text-6xl" aria-hidden>
               🎉
             </div>
             <h2 className="mt-1 text-3xl font-extrabold text-[#1d2a36]">{saved.name}</h2>
-            <p className="mt-1 font-bold text-[#6b7a88]">is ready! Your family can play it from Family Island.</p>
+            <p className="mt-1 font-bold text-[#6b7a88]">{tx(lang, "พร้อมแล้ว! ครอบครัวเล่นได้จากเกาะครอบครัว", "is ready! Your family can play it from Family Island.")}</p>
           </div>
           <div className="mt-4 grid gap-2 sm:grid-cols-2">
             <Link href={`/botopia/game/${me}/${saved.id}`} className="rounded-2xl bg-[#43c463] py-3 text-center text-lg font-extrabold text-white shadow-[0_4px_0_#2c8c45]">
-              Try it ▶
+              {tx(lang, "ลองเล่น ▶", "Try it ▶")}
             </Link>
             <button
               type="button"
@@ -270,7 +276,7 @@ export default function GameMakerScreen() {
               }}
               className="rounded-2xl bg-white py-3 text-lg font-extrabold text-[#1d2a36] shadow ring-2 ring-[#e3e9ef]"
             >
-              Done
+              {tx(lang, "เสร็จแล้ว", "Done")}
             </button>
           </div>
         </Modal>

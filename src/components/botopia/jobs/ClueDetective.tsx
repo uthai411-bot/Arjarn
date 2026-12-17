@@ -7,9 +7,11 @@ import { useState } from "react";
 import { txt, type CluePuzzle } from "@/lib/botopia/jobs/types";
 import { clueCauses, clueHint, clueLimit, clueProved, clueTools, ruledOutBy } from "@/lib/botopia/jobs/engines";
 import { sfx } from "@/lib/botopia/sound";
+import { tx, useGameLang } from "@/lib/botopia/lang";
 import { HintButton, NoteBubble, Prompt, Say, type EngineProps, type Note } from "./bits";
 
 export default function ClueDetective({ p, tier, explore, onWin }: EngineProps<CluePuzzle>) {
+  const lang = useGameLang();
   const [used, setUsed] = useState<string[]>([]);
   const [mistakes, setMistakes] = useState(0);
   const [hinted, setHinted] = useState(false);
@@ -38,7 +40,7 @@ export default function ClueDetective({ p, tier, explore, onWin }: EngineProps<C
       const all = tools.map((t) => t.id);
       const by = ruledOutBy(p, id, all);
       const tool = tools.find((t) => t.id === by);
-      setNote(id === p.answer ? { text: `${cause.icon} ${T(cause.name)} fits every clue. That's the answer!`, tone: "good" } : { text: `${cause.icon} ${T(cause.name)}? No: "${tool ? T(tool.clue) : ""}" doesn't fit.`, tone: "oops" });
+      setNote(id === p.answer ? { text: tx(lang, `${cause.icon} ${T(cause.name)} ตรงกับทุกเบาะแส นั่นคือคำตอบ!`, `${cause.icon} ${T(cause.name)} fits every clue. That's the answer!`), tone: "good" } : { text: tx(lang, `${cause.icon} ${T(cause.name)}? ไม่ใช่: "${tool ? T(tool.clue) : ""}" ไม่ตรง`, `${cause.icon} ${T(cause.name)}? No: "${tool ? T(tool.clue) : ""}" doesn't fit.`), tone: "oops" });
       return;
     }
     if (id === p.answer) {
@@ -52,8 +54,8 @@ export default function ClueDetective({ p, tier, explore, onWin }: EngineProps<C
     setMistakes((m) => m + 1);
     if (out) {
       const tool = tools.find((t) => t.id === out)!;
-      setNote({ text: `${cause.icon} ${T(cause.name)}? Not this time: the clue "${T(tool.clue)}" doesn't fit.`, tone: "oops" });
-    } else setNote({ text: `Hmm, maybe... use a tool to check first!`, tone: "oops" });
+      setNote({ text: tx(lang, `${cause.icon} ${T(cause.name)}? ยังไม่ใช่นะ: เบาะแส "${T(tool.clue)}" ไม่ตรง`, `${cause.icon} ${T(cause.name)}? Not this time: the clue "${T(tool.clue)}" doesn't fit.`), tone: "oops" });
+    } else setNote({ text: tx(lang, "อืม อาจจะ... ใช้เครื่องมือตรวจดูก่อนนะ!", "Hmm, maybe... use a tool to check first!"), tone: "oops" });
   };
 
   const hint = () => {
@@ -62,24 +64,24 @@ export default function ClueDetective({ p, tier, explore, onWin }: EngineProps<C
     if (h && (left === null || left > 0)) {
       setGlow(h);
       const t = tools.find((x) => x.id === h)!;
-      setNote({ text: `Try the ${T(t.name).toLowerCase()}. It can rule something out.`, tone: "info" });
+      setNote({ text: tx(lang, `ลองใช้ ${T(t.name)} ดูสิ มันช่วยตัดตัวเลือกออกได้`, `Try the ${T(t.name).toLowerCase()}. It can rule something out.`), tone: "info" });
     } else {
       const open = causes.filter((c) => !ruledOutBy(p, c.id, used));
       setGlow(p.answer);
-      setNote({ text: open.length === 1 ? "Only one cause fits all the clues. Pick it!" : "Which cause fits every clue you found?", tone: "info" });
+      setNote({ text: open.length === 1 ? tx(lang, "มีสาเหตุเดียวที่ตรงกับทุกเบาะแส เลือกเลย!", "Only one cause fits all the clues. Pick it!") : tx(lang, "สาเหตุไหนตรงกับทุกเบาะแสที่เจอ?", "Which cause fits every clue you found?"), tone: "info" });
     }
   };
 
   return (
     <div>
-      <Prompt text={explore ? "Tap any cause to see which clue rules it out." : T(p.ask)} tier={tier}>
+      <Prompt text={explore ? tx(lang, "แตะสาเหตุไหนก็ได้ เพื่อดูว่าเบาะแสไหนตัดมันออก", "Tap any cause to see which clue rules it out.") : T(p.ask)} tier={tier}>
         {!explore && <HintButton onClick={hint} />}
       </Prompt>
       <div className="mb-1 flex items-center justify-between">
-        <h3 className="text-lg font-extrabold text-[#1d2a36]">🧰 Tools</h3>
+        <h3 className="text-lg font-extrabold text-[#1d2a36]">🧰 {tx(lang, "เครื่องมือ", "Tools")}</h3>
         {left !== null && (
           <span className={`rounded-full px-3 py-1 text-sm font-extrabold ${left > 0 ? "bg-[#e3eeff] text-[#1d3d7a]" : "bg-[#ffe3e3] text-[#a12a2a]"}`}>
-            Tests left: {left}
+            {tx(lang, `ทดสอบได้อีก: ${left}`, `Tests left: ${left}`)}
           </span>
         )}
       </div>
@@ -105,7 +107,7 @@ export default function ClueDetective({ p, tier, explore, onWin }: EngineProps<C
           );
         })}
       </div>
-      <h3 className="mb-1 mt-4 text-lg font-extrabold text-[#1d2a36]">🤔 What is it?</h3>
+      <h3 className="mb-1 mt-4 text-lg font-extrabold text-[#1d2a36]">🤔 {tx(lang, "คืออะไรนะ?", "What is it?")}</h3>
       <div className="grid gap-2 sm:grid-cols-2">
         {causes.map((c) => {
           const out = !explore && ruledOutBy(p, c.id, used) !== null;
@@ -121,7 +123,7 @@ export default function ClueDetective({ p, tier, explore, onWin }: EngineProps<C
               </span>
               <span className={`flex-1 text-lg font-extrabold text-[#1d2a36] ${out ? "line-through" : ""}`}>{T(c.name)}</span>
               {out && (
-                <span className="text-2xl text-[#c92a2a]" aria-label="ruled out">
+                <span className="text-2xl text-[#c92a2a]" aria-label={tx(lang, "ตัดออกแล้ว", "ruled out")}>
                   ✗
                 </span>
               )}

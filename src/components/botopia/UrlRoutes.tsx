@@ -7,6 +7,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useSyncExternalStore } from "react";
+import { tx, useGameLang } from "@/lib/botopia/lang";
 import GradeMap from "./GradeMap";
 import { LoadingCover } from "./ReadyCover";
 
@@ -21,11 +22,12 @@ const usePath = () => useSyncExternalStore(noSubscribe, () => window.location.pa
 const SEG = "([\\w-]{1,40})";
 
 function NotFound() {
+  const lang = useGameLang();
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-4 p-6 text-center">
-      <p className="text-xl font-bold text-navy">We couldn&apos;t find that island.</p>
+      <p className="text-xl font-bold text-navy">{tx(lang, "ไม่เจอเกาะนี้เลย", "We couldn't find that island.")}</p>
       <Link href="/botopia" className="flex min-h-12 items-center rounded-2xl bg-purple px-6 font-bold text-white">
-        Back to Botopia
+        {tx(lang, "กลับไป Botopia", "Back to Botopia")}
       </Link>
     </main>
   );

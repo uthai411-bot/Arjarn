@@ -3,11 +3,16 @@
 // that arrives earlier waits for the first tap. Parents can switch it off (saved on this device).
 
 import { type Mood, getSoundPrefs, nanoMood } from "./sound";
+import { getLang } from "./langstate.ts";
+import { pieces, playClips, serverVoiceUsable, stopServerVoice } from "../school/server-voice.ts";
 
 const KEY = "ajarn.botopia.voice";
 let on: boolean | null = null;
 
-const supported = () => typeof window !== "undefined" && "speechSynthesis" in window;
+const hasDevice = () => typeof window !== "undefined" && "speechSynthesis" in window;
+const thai = () => getLang() === "th";
+/** Thai can also be spoken by the server voice, on devices with no speech engine of their own. */
+const supported = () => hasDevice() || (thai() && serverVoiceUsable());
 
 /** Read-aloud is on unless a parent switched it off. */
 export function voiceOn(): boolean {
@@ -63,16 +68,35 @@ const forEars = (t: string) =>
 const android = () => /Android/i.test(navigator.userAgent);
 let speakTimer: ReturnType<typeof setTimeout> | undefined;
 
+/** Thai: the Niwat neural voice from the server, a little higher and slower so it sounds like a friendly teenager
+ *  (the parent chose this on 2026-12-18); the device's own Thai voice when the server can't answer. */
+function speakThaiServer(text: string, rate: number, pitch: number): void {
+  stopServerVoice();
+  if (hasDevice()) window.speechSynthesis.cancel();
+  const pct = Math.max(-30, Math.min(30, Math.round((rate - 0.9) * 100) - 4));
+  const hz = Math.max(0, Math.min(20, Math.round((pitch - 1) * 60) + 8));
+  const clips = pieces(text).map((t) => ({ text: t, rate: `${pct < 0 ? "-" : "+"}${Math.abs(pct)}%`, pitch: `+${hz}Hz` }));
+  void playClips(clips).then((r) => {
+    if (typeof r === "object" && hasDevice()) speakDevice(text, rate, pitch, "th-TH");
+  });
+}
+
 function speakNow(text: string, rate = 0.86, pitch = 1.1) {
+  if (thai() && serverVoiceUsable()) return speakThaiServer(text, rate, pitch);
+  speakDevice(text, rate, pitch, thai() ? "th-TH" : "en-US");
+}
+
+function speakDevice(text: string, rate: number, pitch: number, lang: string) {
+  if (!hasDevice()) return;
   const s = window.speechSynthesis;
   const busy = s.speaking || s.pending;
   s.cancel();
   clearTimeout(speakTimer);
   const u = new SpeechSynthesisUtterance(text);
-  const v = pickVoice();
-  // Android: forcing a voice object often gives silence; let the phone's engine pick its English voice
+  const v = lang === "th-TH" ? (s.getVoices().find((x) => /^th/i.test(x.lang)) ?? null) : pickVoice();
+  // Android: forcing a voice object often gives silence; let the phone's engine pick its voice for the language
   if (v && !android()) u.voice = v;
-  u.lang = v?.lang.replace("_", "-") ?? "en-US";
+  u.lang = v?.lang.replace("_", "-") ?? lang;
   u.rate = rate;
   u.pitch = pitch;
   const go = () => {
@@ -108,10 +132,11 @@ export function sayAloud(text: string): void {
 export function stopVoice(): void {
   waiting = "";
   clearTimeout(speakTimer);
-  if (supported()) window.speechSynthesis.cancel();
+  stopServerVoice();
+  if (hasDevice()) window.speechSynthesis.cancel();
 }
 
-if (supported()) window.speechSynthesis.addEventListener?.("voiceschanged", () => (chosen = null));
+if (hasDevice()) window.speechSynthesis.addEventListener?.("voiceschanged", () => (chosen = null));
 
 // ------------------------------------------------------------ the voice coach
 // Nano cheers at big moments. What we learnt from the children: a grown-up voice talking at every
@@ -127,6 +152,17 @@ if (supported()) window.speechSynthesis.addEventListener?.("voiceschanged", () =
 
 
 export type CoachMoment = "hello" | "start" | "win" | "perfect" | "fail" | "power" | "rank" | "badge";
+
+const LINES_TH: Record<CoachMoment, string[]> = {
+  hello: ["เฮ้! นาโนคิดถึงนะเนี่ย", "ยินดีต้อนรับกลับมานะ นักสร้าง!", "สวัสดี! มาสร้างอะไรกันดี?"],
+  start: ["เธอทำได้อยู่แล้ว!"],
+  win: ["เย้! ใช้ได้แล้ว!", "โค้ดเจ๋งมาก!", "เธอทำได้แล้ว!", "คิดเก่งจัง!", "ตะ-ดา!"],
+  perfect: ["โค้ดสมบูรณ์แบบ! สั้นและฉลาดมาก", "ว้าว ได้สองดาวเลย!", "เหมือนโปรแกรมเมอร์ตัวจริงเลย!"],
+  fail: ["มาดูด้วยกันนะ", "บั๊กช่วยให้เราเรียนรู้", "ลองเปลี่ยนบล็อกสักอันดูสิ", "ใกล้แล้วล่ะ!"],
+  power: ["พลังอัปเกรด!"],
+  rank: ["เลื่อนระดับ!"],
+  badge: ["ได้เหรียญตรา!"],
+};
 
 const LINES: Record<CoachMoment, string[]> = {
   hello: ["Hi! Nano missed you!", "Welcome back, builder!", "Hello! Let's make something."],
@@ -199,11 +235,12 @@ export function coach(moment: CoachMoment, extra = ""): void {
     if (nowMs - lastWin < 60_000) return;
     lastWin = nowMs;
   }
-  let text = pick(LINES[moment]);
+  const th = thai();
+  let text = pick((th ? LINES_TH : LINES)[moment]);
   const what = forEars(extra);
-  if (moment === "power" && what) text = `Power up! ${what}!`;
-  else if (moment === "rank" && what) text = `Rank up! You're ${what}!`;
-  else if (moment === "badge" && what) text = `New badge: ${what}!`;
+  if (moment === "power" && what) text = th ? `ได้พลังใหม่! ${what}!` : `Power up! ${what}!`;
+  else if (moment === "rank" && what) text = th ? `เลื่อนระดับ! เธอคือ ${what}!` : `Rank up! You're ${what}!`;
+  else if (moment === "badge" && what) text = th ? `ได้เหรียญตรา: ${what}!` : `New badge: ${what}!`;
   window.dispatchEvent(new CustomEvent<CoachLine>(COACH_EVENT, { detail: { text, moment } }));
   // spoken words: a calm, natural voice (not squeaky), and only if the parent allows read-aloud
   if (talk === "words" && supported() && voiceOn() && !childBusy()) {

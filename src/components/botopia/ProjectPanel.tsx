@@ -12,6 +12,7 @@ import { type ProjectReport, type TestResult, checkProject, isTestFile, joinFile
 import { activeProfile } from "@/lib/botopia/save";
 import { storageKey } from "@/lib/mode";
 import { showVar } from "./Py2Panel";
+import { tx, useGameLang } from "@/lib/botopia/lang";
 
 interface Props {
   level: CodeLevel;
@@ -48,6 +49,7 @@ const icon = (f: { name: string; editable?: boolean }, entry: string) => (f.name
 
 export default function ProjectPanel({ level, maps, running, active, failPath, output, onRun, onStop, onEdit, fast, setFast }: Props) {
   const spec = level.project!;
+  const lang = useGameLang();
   const [edits, setEdits] = useState<Record<string, string>>(() => startEdits(spec));
   const [tab, setTab] = useState(() => spec.files.find((f) => f.editable)?.name ?? spec.files[0].name);
   const [report, setReport] = useState<ProjectReport | null>(null);
@@ -97,12 +99,12 @@ export default function ProjectPanel({ level, maps, running, active, failPath, o
   };
 
   const runTests = () => {
-    const r = checkProject(level as Parameters<typeof checkProject>[0], text, { maps: false });
+    const r = checkProject(level as Parameters<typeof checkProject>[0], text, { maps: false, lang });
     setReport(r);
     if (r.error) setTab(r.error.file);
   };
   const run = () => {
-    const r = checkProject(level as Parameters<typeof checkProject>[0], text);
+    const r = checkProject(level as Parameters<typeof checkProject>[0], text, { lang });
     setReport(r);
     if (r.error) setTab(r.error.file);
     else if (r.maps) setTab(spec.entry);
@@ -117,13 +119,13 @@ export default function ProjectPanel({ level, maps, running, active, failPath, o
   return (
     <div className="flex flex-1 shrink-0 flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-lg font-extrabold text-[#1d2a36]">Project 🗂️</h2>
+        <h2 className="text-lg font-extrabold text-[#1d2a36]">{tx(lang, "โปรเจกต์ 🗂️", "Project 🗂️")}</h2>
         <span className={`rounded-xl px-2.5 py-1 text-sm font-extrabold ${report && report.lines > 0 && report.lines <= level.par ? "bg-[#fff1c7] text-[#9a6b00]" : "bg-white text-[#1d2a36]"}`}>
-          your code: {report ? report.lines : "?"} lines · par {level.par}
+          {tx(lang, `โค้ดของเธอ: ${report ? report.lines : "?"} บรรทัด · ค่ามาตรฐาน ${level.par}`, `your code: ${report ? report.lines : "?"} lines · par ${level.par}`)}
         </span>
       </div>
 
-      <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Project files">
+      <div className="flex flex-wrap gap-1.5" role="tablist" aria-label={tx(lang, "ไฟล์ของโปรเจกต์", "Project files")}>
         {files.map((f) => {
           const ts = testsIn(f.name);
           const dot = ts.length ? (ts.every((t) => t.pass) ? "bg-[#43c463]" : "bg-[#e5383b]") : null;
@@ -140,29 +142,29 @@ export default function ProjectPanel({ level, maps, running, active, failPath, o
             >
               <span aria-hidden>{icon(f, spec.entry)}</span>
               {f.name}
-              {dot && <span className={`inline-block h-2.5 w-2.5 rounded-full ${dot}`} aria-label={ts.every((t) => t.pass) ? "tests green" : "tests red"} />}
+              {dot && <span className={`inline-block h-2.5 w-2.5 rounded-full ${dot}`} aria-label={ts.every((t) => t.pass) ? tx(lang, "เทสต์ผ่านหมด", "tests green") : tx(lang, "เทสต์ยังไม่ผ่าน", "tests red")} />}
             </button>
           );
         })}
       </div>
       <p className="-mt-1 text-xs font-bold text-[#6b7a88]">
         {file.name === spec.entry
-          ? "🤖 The entry file drives Nano on the maps. It is locked."
+          ? tx(lang, "🤖 ไฟล์เริ่มต้นควบคุมนาโนบนแผนที่ แก้ไม่ได้", "🤖 The entry file drives Nano on the maps. It is locked.")
           : file.editable
             ? isTestFile(file.name)
-              ? "🧪 Your tests: write def test_something(): with an assert inside."
-              : "✏️ Your module: you can change this file."
+              ? tx(lang, "🧪 เทสต์ของเธอ: เขียน def test_something(): พร้อม assert ข้างใน", "🧪 Your tests: write def test_something(): with an assert inside.")
+              : tx(lang, "✏️ โมดูลของเธอ: แก้ไฟล์นี้ได้เลย", "✏️ Your module: you can change this file.")
             : isTestFile(file.name)
-              ? "🧪 The team's tests (locked). Every one must be green."
-              : "🔒 A teammate's module (locked). Read it, use it, don't change it."}
+              ? tx(lang, "🧪 เทสต์ของทีม (แก้ไม่ได้) ต้องผ่านทุกอัน", "🧪 The team's tests (locked). Every one must be green.")
+              : tx(lang, "🔒 โมดูลของเพื่อนร่วมทีม (แก้ไม่ได้) อ่านและใช้ได้ แต่ห้ามแก้", "🔒 A teammate's module (locked). Read it, use it, don't change it.")}
       </p>
 
       {withVars.length > 0 && (
         <details className="rounded-2xl bg-[#fff8e6] p-2.5 font-mono text-xs font-bold break-all whitespace-pre-wrap text-[#7a5200]">
-          <summary className="cursor-pointer font-sans font-extrabold">Map data (ready-made variables)</summary>
+          <summary className="cursor-pointer font-sans font-extrabold">{tx(lang, "ข้อมูลแผนที่ (ตัวแปรที่เตรียมไว้ให้)", "Map data (ready-made variables)")}</summary>
           {withVars.map(({ i, vars }) => (
             <div key={i} className="mt-1">
-              <span className="font-sans">Map {i + 1}:</span> {vars.map(([k, v]) => showVar(k, v)).join("   ")}
+              <span className="font-sans">{tx(lang, "แผนที่", "Map")} {i + 1}:</span> {vars.map(([k, v]) => showVar(k, v)).join("   ")}
             </div>
           ))}
         </details>
@@ -201,10 +203,10 @@ export default function ProjectPanel({ level, maps, running, active, failPath, o
             autoCorrect="off"
             wrap="off"
             className="min-h-40 flex-1 resize-none overflow-x-auto whitespace-pre bg-transparent py-3 pr-3 font-mono text-sm leading-6 text-[#d7ecff] outline-none"
-            aria-label={`${file.name} (your code)`}
+            aria-label={tx(lang, `${file.name} (โค้ดของเธอ)`, `${file.name} (your code)`)}
           />
         ) : (
-          <pre className="min-h-40 flex-1 overflow-auto py-3 pr-3 font-mono text-sm leading-6 text-[#b9c9da]" aria-label={`${file.name} (locked)`}>
+          <pre className="min-h-40 flex-1 overflow-auto py-3 pr-3 font-mono text-sm leading-6 text-[#b9c9da]" aria-label={tx(lang, `${file.name} (แก้ไม่ได้)`, `${file.name} (locked)`)}>
             {lines.map((l, i) => (
               <div key={i} className={running && act?.file === file.name && act.line === i + 1 ? "rounded bg-[#ffd23f] text-[#1d2a36]" : ""}>
                 {l || " "}
@@ -221,21 +223,21 @@ export default function ProjectPanel({ level, maps, running, active, failPath, o
       )}
 
       {report && !report.error && (
-        <div className="rounded-2xl bg-white p-2.5 text-sm shadow" aria-label="Test results" role="status">
+        <div className="rounded-2xl bg-white p-2.5 text-sm shadow" aria-label={tx(lang, "ผลการทดสอบ", "Test results")} role="status">
           <div className="mb-1 font-extrabold text-[#1d2a36]">
-            {report.tests.length === 0 ? "No tests yet." : red ? `🧪 ${report.tests.length - red} of ${report.tests.length} tests green` : `🧪 All ${report.tests.length} tests green!`}
+            {report.tests.length === 0 ? tx(lang, "ยังไม่มีเทสต์", "No tests yet.") : red ? tx(lang, `🧪 เทสต์ผ่าน ${report.tests.length - red} จาก ${report.tests.length} อัน`, `🧪 ${report.tests.length - red} of ${report.tests.length} tests green`) : tx(lang, `🧪 เทสต์ผ่านครบทั้ง ${report.tests.length} อัน!`, `🧪 All ${report.tests.length} tests green!`)}
           </div>
           <ul className="flex flex-col gap-1">
             {report.tests.map((t) => (
               <li key={t.file + t.name} className={`rounded-lg px-2 py-1 font-mono text-xs font-bold ${t.pass ? "bg-[#e9f9ee] text-[#1f7a3a]" : "bg-[#fff0f0] text-[#8c1d1f]"}`}>
                 {t.pass ? "✓" : "✗"} {t.name}
-                {t.own && <span className="font-sans"> (yours)</span>}
+                {t.own && <span className="font-sans"> {tx(lang, "(ของเธอ)", "(yours)")}</span>}
                 {!t.pass && <span className="block font-sans font-semibold">{t.message}</span>}
               </li>
             ))}
             {report.missing.map((m) => (
               <li key={m} className="rounded-lg bg-[#fff0f0] px-2 py-1 font-mono text-xs font-bold text-[#8c1d1f]">
-                ✗ {m} <span className="font-sans">was deleted: put it back</span>
+                ✗ {m} <span className="font-sans">{tx(lang, "ถูกลบไป: ใส่กลับมานะ", "was deleted: put it back")}</span>
               </li>
             ))}
           </ul>
@@ -244,12 +246,12 @@ export default function ProjectPanel({ level, maps, running, active, failPath, o
       )}
 
       {output?.some((o) => o.length) && (
-        <div className="rounded-2xl bg-[#0f1720] p-2.5 font-mono text-xs text-[#9ff2b0]" aria-label="Program output">
-          <div className="mb-1 font-sans font-extrabold text-[#8fa3b8]">Output</div>
+        <div className="rounded-2xl bg-[#0f1720] p-2.5 font-mono text-xs text-[#9ff2b0]" aria-label={tx(lang, "ผลลัพธ์ของโปรแกรม", "Program output")}>
+          <div className="mb-1 font-sans font-extrabold text-[#8fa3b8]">{tx(lang, "ผลลัพธ์", "Output")}</div>
           {output.map((o, i) => (
             <div key={i}>
-              {maps.length > 1 && <span className="font-sans text-[#8fa3b8]">Map {i + 1}: </span>}
-              {o.length ? o.join(" ⏎ ") : <span className="text-[#6b8aa8]">(nothing printed)</span>}
+              {maps.length > 1 && <span className="font-sans text-[#8fa3b8]">{tx(lang, "แผนที่", "Map")} {i + 1}: </span>}
+              {o.length ? o.join(" ⏎ ") : <span className="text-[#6b8aa8]">{tx(lang, "(ไม่ได้พิมพ์อะไร)", "(nothing printed)")}</span>}
             </div>
           ))}
         </div>
@@ -258,20 +260,20 @@ export default function ProjectPanel({ level, maps, running, active, failPath, o
       <div className="flex flex-wrap gap-2">
         {running ? (
           <button type="button" onClick={onStop} className="min-h-12 flex-1 rounded-2xl bg-[#e5383b] px-4 text-lg font-extrabold text-white shadow-[0_4px_0_#a52628]">
-            ■ Stop
+            {tx(lang, "■ หยุด", "■ Stop")}
           </button>
         ) : (
           <>
             <button type="button" onClick={runTests} className="min-h-12 rounded-2xl bg-[#3776ab] px-4 text-base font-extrabold text-white shadow-[0_4px_0_#22507a]">
-              🧪 Run tests
+              {tx(lang, "🧪 รันเทสต์", "🧪 Run tests")}
             </button>
             <button type="button" onClick={run} className="min-h-12 flex-1 rounded-2xl bg-[#43c463] px-4 text-lg font-extrabold text-white shadow-[0_4px_0_#2c8c45]">
-              ▶ Run
+              {tx(lang, "▶ เริ่ม", "▶ Run")}
             </button>
           </>
         )}
         <button type="button" onClick={() => setFast(!fast)} className="min-h-12 rounded-2xl bg-white px-3 text-sm font-extrabold text-[#1d2a36] shadow">
-          {fast ? "Fast" : "Normal"}
+          {fast ? tx(lang, "เร็ว", "Fast") : tx(lang, "ปกติ", "Normal")}
         </button>
         <button
           type="button"
@@ -279,7 +281,7 @@ export default function ProjectPanel({ level, maps, running, active, failPath, o
           onClick={() => edit(spec.files.find((f) => f.name === file.name)?.code ?? "")}
           className="min-h-12 rounded-2xl bg-white px-3 text-sm font-extrabold text-[#6b7a88] shadow disabled:opacity-40"
         >
-          Reset this file
+          {tx(lang, "รีเซ็ตไฟล์นี้", "Reset this file")}
         </button>
       </div>
     </div>

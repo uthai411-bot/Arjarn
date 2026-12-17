@@ -17,6 +17,8 @@ import { minutesToNextWave } from "@/lib/botopia/build/crates";
 import { bagTotal, cleanBuild, filled, giveStarter, recOf } from "@/lib/botopia/build/state";
 import { buildOf, finishBuildTest, finishScout } from "@/lib/botopia/build/rewards";
 import { sfx } from "@/lib/botopia/sound";
+import { tx, useGameLang, type Lang } from "@/lib/botopia/lang";
+import { bt } from "@/lib/botopia/build/th";
 import Garage from "./Garage";
 import RaceTest from "./RaceTest";
 import StormTest from "./StormTest";
@@ -35,6 +37,7 @@ type View = { v: "home" } | { v: "bag" } | { v: "scout"; m?: string } | { v: "ro
 const READY_TESTS: TestKind[] = ["race", "storm", "flight", "launch"];
 
 export default function BuildLabScreen() {
+  const lang = useGameLang();
   const { save, update } = useBotopiaSave();
   const access = useAccess();
   useSoundScene("hub", "hub", false, save);
@@ -56,7 +59,7 @@ export default function BuildLabScreen() {
     if (blueprintOf(h)) setView({ v: "garage", bp: h as BlueprintId });
   }, [loaded, update]);
 
-  if (!save) return <div className="fixed inset-0 flex items-center justify-center bg-[#ffe7dc] text-2xl font-extrabold text-[#1d2a36]">Loading the Build Lab…</div>;
+  if (!save) return <div className="fixed inset-0 flex items-center justify-center bg-[#ffe7dc] text-2xl font-extrabold text-[#1d2a36]">{tx(lang, "กำลังเปิดห้องแล็บสร้าง…", "Loading the Build Lab…")}</div>;
 
   const open = (v: View) => {
     sfx("open");
@@ -72,7 +75,7 @@ export default function BuildLabScreen() {
     const bp = blueprintOf(view.bp) as Blueprint;
     const rec = st.builds[bp.id] ?? recOf(cleanBuild(undefined), bp);
     const done = (o: Parameters<typeof finishBuildTest>[2]) => {
-      const r = update((s) => finishBuildTest(s, bp.id, o));
+      const r = update((s) => finishBuildTest(s, bp.id, o, lang));
       reportPlay(`build:${bp.id}:${Date.now()}`);
       if (r?.length) setRewards((x) => [...x, ...r]);
     };
@@ -91,37 +94,37 @@ export default function BuildLabScreen() {
   }
 
   return (
-    <div className="fixed inset-0 overflow-y-auto bg-gradient-to-b from-[#ffe7dc] to-[#fff8f2]" lang="en">
+    <div className="fixed inset-0 overflow-y-auto bg-gradient-to-b from-[#ffe7dc] to-[#fff8f2]" lang={lang}>
       <Hud save={save} />
       <div className="mx-auto max-w-5xl px-3 pb-10 pt-20 sm:pt-24">
         <div className="mb-3 flex flex-wrap items-center gap-2">
           {view.v === "home" ? (
             <Link href="/botopia" className="min-h-11 rounded-2xl bg-white px-4 py-2.5 text-sm font-extrabold text-[#1d2a36] shadow">
-              ← Plaza
+              ← {tx(lang, "ลานกลาง", "Plaza")}
             </Link>
           ) : (
             <button type="button" onClick={() => open({ v: "home" })} className="min-h-11 rounded-2xl bg-white px-4 text-sm font-extrabold text-[#1d2a36] shadow">
-              ← Build Lab
+              ← {tx(lang, "ห้องแล็บสร้าง", "Build Lab")}
             </button>
           )}
-          <h1 className="text-3xl font-extrabold text-[#1d2a36]">🔧 Build Lab</h1>
+          <h1 className="text-3xl font-extrabold text-[#1d2a36]">🔧 {tx(lang, "ห้องแล็บสร้าง", "Build Lab")}</h1>
           <button type="button" onClick={() => open({ v: "bag" })} className="ml-auto min-h-11 rounded-2xl bg-[#ff8a1f] px-4 text-sm font-extrabold text-white shadow-[0_3px_0_#c96a10]">
-            🎒 My bag · {bagTotal(st.bag)}
+            🎒 {tx(lang, "กระเป๋าฉัน", "My bag")} · {bagTotal(st.bag)}
           </button>
           <button type="button" onClick={() => open({ v: "scout" })} className="min-h-11 rounded-2xl bg-[#12a689] px-4 text-sm font-extrabold text-white shadow-[0_3px_0_#0b7a64]">
-            🤖 Scout Bot
+            🤖 {tx(lang, "หุ่นสอดแนม", "Scout Bot")}
           </button>
           <button type="button" onClick={() => open({ v: "room" })} className="min-h-11 rounded-2xl bg-[#7c4dff] px-4 text-sm font-extrabold text-white shadow-[0_3px_0_#5a32c8]">
-            🤝 Together
+            🤝 {tx(lang, "เล่นด้วยกัน", "Together")}
           </button>
         </div>
 
         {view.v === "home" && (
           <>
             <div className="mb-3 flex items-center gap-2 rounded-2xl bg-white p-3 shadow">
-              <Say text="Pick something to build. Find items in crates around the Plaza and the park. Then test what you built!" />
+              <Say text={tx(lang, "เลือกอะไรสักอย่างมาสร้าง หาของจากลังรอบลานกลางและสวน แล้วลองทดสอบสิ่งที่สร้างนะ!", "Pick something to build. Find items in crates around the Plaza and the park. Then test what you built!")} />
               <p className="text-sm font-bold text-[#1d2a36]">
-                Pick something to build. Find items in 📦 crates around the Plaza and the park. Then test it!
+                {tx(lang, "เลือกอะไรสักอย่างมาสร้าง หาของจากลัง 📦 รอบลานกลางและสวน แล้วลองทดสอบนะ!", "Pick something to build. Find items in 📦 crates around the Plaza and the park. Then test it!")}
               </p>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -140,16 +143,16 @@ export default function BuildLabScreen() {
                       {bp.icon}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-2xl font-extrabold text-[#1d2a36]">{rec?.name || bp.name}</span>
-                      <span className="block text-sm font-bold text-[#6b7a88]">{ready ? bp.pitch : "Coming soon"}{ready && locked(bp.id) ? " · ⭐ Members" : ""}</span>
+                      <span className="block text-2xl font-extrabold text-[#1d2a36]">{rec?.name || bt(lang, bp.name)}</span>
+                      <span className="block text-sm font-bold text-[#6b7a88]">{ready ? bt(lang, bp.pitch) : tx(lang, "เร็วๆ นี้", "Coming soon")}{ready && locked(bp.id) ? tx(lang, " · ⭐ สมาชิก", " · ⭐ Members") : ""}</span>
                       {ready && (
                         <span className="mt-1 flex items-center gap-2 text-sm font-extrabold text-[#1d2a36]">
-                          🔩 {filled(bp, rec)}/{bp.slots.length} parts
+                          🔩 {filled(bp, rec)}/{bp.slots.length} {tx(lang, "ชิ้น", "parts")}
                           <span className="text-[#ffb020]">
                             {"★".repeat(rec?.stars ?? 0)}
                             <span className="text-[#d5dde5]">{"★".repeat(3 - (rec?.stars ?? 0))}</span>
                           </span>
-                          {rec?.best != null && <span className="text-[#7c4dff]">Best {rec.best}{bp.test === "race" ? " s" : ""}</span>}
+                          {rec?.best != null && <span className="text-[#7c4dff]">{tx(lang, "ดีที่สุด", "Best")} {rec.best}{bp.test === "race" ? tx(lang, " วิ", " s") : ""}</span>}
                         </span>
                       )}
                     </span>
@@ -173,7 +176,7 @@ export default function BuildLabScreen() {
             onBack={() => open({ v: "scout" })}
             onWin={(blocks) => {
               const m = missionOf(view.m!)!;
-              const r = update((s) => finishScout(s, m, blocks, todayKey()));
+              const r = update((s) => finishScout(s, m, blocks, todayKey(), lang));
               if (r?.length) setRewards((x) => [...x, ...r]);
             }}
           />
@@ -181,7 +184,7 @@ export default function BuildLabScreen() {
 
         {(view.v === "garage" || view.v === "test") && locked(view.bp) && (
           <div className="py-4">
-            <MembersLock what={blueprintOf(view.bp)?.name ?? view.bp} onBack={() => open({ v: "home" })} backLabel="← Build Lab" />
+            <MembersLock lang={lang} what={bt(lang, blueprintOf(view.bp)?.name ?? view.bp)} onBack={() => open({ v: "home" })} backLabel={`← ${tx(lang, "ห้องแล็บสร้าง", "Build Lab")}`} />
           </div>
         )}
 
@@ -201,15 +204,15 @@ export default function BuildLabScreen() {
       <RewardToasts rewards={rewards} />
       <BreakReminder save={save} />
       {welcome && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0d1b2a]/55 p-3" role="dialog" aria-modal="true" aria-label="Starter box">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0d1b2a]/55 p-3" role="dialog" aria-modal="true" aria-label={tx(lang, "กล่องของขวัญเริ่มต้น", "Starter box")}>
           <div className="botopia-pop w-full max-w-md rounded-3xl bg-white p-5 text-center shadow-2xl">
             <div className="text-6xl" aria-hidden>
               📦
             </div>
             <h2 className="mt-1 flex items-center justify-center gap-2 text-2xl font-extrabold text-[#1d2a36]">
-              A starter box from Nano! <Say text="A starter box from Nano! It has just enough to build your first car. Find more items in crates around the Plaza." />
+              {tx(lang, "กล่องเริ่มต้นจากนาโน!", "A starter box from Nano!")} <Say text={tx(lang, "กล่องเริ่มต้นจากนาโน! มีของพอสร้างรถคันแรกของเธอ หาของเพิ่มได้จากลังรอบลานกลางนะ", "A starter box from Nano! It has just enough to build your first car. Find more items in crates around the Plaza.")} />
             </h2>
-            <p className="mt-1 font-bold text-[#6b7a88]">Just enough to build your first car. Find more items in crates around the Plaza!</p>
+            <p className="mt-1 font-bold text-[#6b7a88]">{tx(lang, "มีของพอสร้างรถคันแรกของเธอ หาของเพิ่มได้จากลังรอบลานกลางนะ!", "Just enough to build your first car. Find more items in crates around the Plaza!")}</p>
             <div className="mt-3 flex flex-wrap justify-center gap-1.5">
               {ITEMS.filter((i) => (st.bag[i.id] ?? 0) > 0).map((i) => (
                 <ItemChip key={i.id} id={i.id} have={st.bag[i.id] ?? 0} big />
@@ -223,7 +226,7 @@ export default function BuildLabScreen() {
               }}
               className="mt-4 w-full rounded-2xl bg-[#43c463] py-3 text-lg font-extrabold text-white shadow-[0_4px_0_#2c8c45]"
             >
-              🚗 Build my car!
+              🚗 {tx(lang, "สร้างรถของฉัน!", "Build my car!")}
             </button>
           </div>
         </div>
@@ -233,13 +236,14 @@ export default function BuildLabScreen() {
 }
 
 function BagView({ st }: { st: ReturnType<typeof cleanBuild> }) {
+  const lang: Lang = useGameLang();
   const mins = minutesToNextWave();
   return (
     <div>
       <div className="mb-3 flex items-center gap-2 rounded-2xl bg-white p-3 shadow">
-        <Say text={`Here is everything in your bag. New crates come in ${mins} minutes.`} />
+        <Say text={tx(lang, `ของทั้งหมดในกระเป๋าของเธออยู่ตรงนี้ ลังใหม่จะมาในอีก ${mins} นาที`, `Here is everything in your bag. New crates come in ${mins} minutes.`)} />
         <p className="text-sm font-bold text-[#1d2a36]">
-          Walk into a 📦 crate to pick it up. New crates come every 30 minutes (next in {mins} min). You opened {st.taken.length} crates this time.
+          {tx(lang, `เดินชนลัง 📦 เพื่อเก็บของ ลังใหม่มาทุก 30 นาที (ครั้งต่อไปอีก ${mins} นาที) รอบนี้เธอเปิดลังไปแล้ว ${st.taken.length} ลัง`, `Walk into a 📦 crate to pick it up. New crates come every 30 minutes (next in ${mins} min). You opened ${st.taken.length} crates this time.`)}
         </p>
       </div>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
@@ -252,21 +256,21 @@ function BagView({ st }: { st: ReturnType<typeof cleanBuild> }) {
                   {i.icon}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-extrabold text-[#1d2a36]">{i.name}</span>
+                  <span className="block font-extrabold text-[#1d2a36]">{bt(lang, i.name)}</span>
                   <span className="block text-2xl font-extrabold tabular-nums text-[#ff8a1f]">× {n}</span>
                 </span>
               </div>
               <div className="mt-1 text-xs font-bold text-[#6b7a88]">
-                Found at:{" "}
+                {tx(lang, "หาได้ที่:", "Found at:")}{" "}
                 {whereFound(i.id)
-                  .map((z) => `${ZONE_TEXT[z].icon} ${ZONE_TEXT[z].name}`)
+                  .map((z) => `${ZONE_TEXT[z].icon} ${bt(lang, ZONE_TEXT[z].name)}`)
                   .join(", ")}
               </div>
             </div>
           );
         })}
       </div>
-      <p className="mt-3 text-sm font-bold text-[#6b7a88]">Items are free and found by exploring. Nothing here can be bought.</p>
+      <p className="mt-3 text-sm font-bold text-[#6b7a88]">{tx(lang, "ของทั้งหมดฟรีและหาได้จากการสำรวจ ที่นี่ไม่มีอะไรให้ซื้อ", "Items are free and found by exploring. Nothing here can be bought.")}</p>
     </div>
   );
 }

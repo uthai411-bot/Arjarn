@@ -20,6 +20,24 @@ import { madeStillWins, relaxMade, runCustomPy } from "@/lib/botopia/custom-py";
 import { type Member, family } from "@/lib/botopia/family";
 import { type BotopiaSave, type CustomLevel, type MadeGame, type Reward, completeFamilyLevel, completeGameLevel, islandsCleared } from "@/lib/botopia/save";
 import { reportCoding } from "@/lib/schedule/events";
+import { type Lang, tx, useGameLang } from "@/lib/botopia/lang";
+
+const GOAL_TH: Record<string, string> = { flag: "พานาโนไปที่ธง", gears: "เก็บเฟืองให้ครบ แล้วไปที่ธง" };
+const PAL_TH: Record<string, string> = {
+  F: "เดินหน้า",
+  L: "เลี้ยวซ้าย",
+  R: "เลี้ยวขวา",
+  J: "กระโดดไปข้างหน้า",
+  M: "ขุด",
+  Z: "รอ",
+  rep: "ทำซ้ำ",
+  until: "ทำซ้ำจนถึงธง",
+  while: "ทำซ้ำขณะที่",
+  if: "ถ้า",
+  ifelse: "ถ้า / ไม่งั้น",
+  fn: "ท่าของฉันและบล็อกของเธอเอง",
+  count: "ตัวนับ",
+};
 
 export interface FoundLevel {
   member: Member;
@@ -60,36 +78,38 @@ export default function FamilyLevelScreen({ owner, id }: { owner: string; id: st
 }
 
 /** The rules of a made level, as short lines for the player. */
-export function RuleList({ lv, mine, who, stale = false }: { lv: CustomLevel; mine: boolean; who: string; stale?: boolean }) {
+export function RuleList({ lv, mine, who, stale = false, lang: langProp }: { lv: CustomLevel; mine: boolean; who: string; stale?: boolean; lang?: Lang }) {
+  const hookLang = useGameLang();
+  const lang = langProp ?? hookLang;
   const r = rulesOf(lv);
-  const unit = r.python ? "lines" : "blocks";
+  const unit = r.python ? tx(lang, "บรรทัด", "lines") : tx(lang, "บล็อก", "blocks");
   const goal = GOALS.find((g) => g.id === r.goal)!;
   const gears = lv.objects.join("").includes("G");
   return (
     <ul className="mt-3 space-y-1.5 font-bold text-[#1d2a36]">
       <li>
-        ★ {r.goal === "gears" && !gears ? "Get Nano to the flag" : goal.short} <span aria-hidden>{gears || r.goal === "flag" ? goal.icon : "🚩"}</span>
+        ★ {r.goal === "gears" && !gears ? tx(lang, "พานาโนไปที่ธง", "Get Nano to the flag") : tx(lang, GOAL_TH[goal.id], goal.short)} <span aria-hidden>{gears || r.goal === "flag" ? goal.icon : "🚩"}</span>
       </li>
       {!mine && !stale && (
         <li>
-          ★ Use {lv.par} {unit} or fewer ({who}&apos;s score)
+          {tx(lang, `★ ใช้ ${lv.par} ${unit} หรือน้อยกว่า (คะแนนของ ${who})`, `★ Use ${lv.par} ${unit} or fewer (${who}'s score)`)}
         </li>
       )}
       {stale && (
         <li className="rounded-xl bg-[#fff6e5] px-2 py-1 text-sm text-[#9a6b00]">
           {mine
-            ? "Nano's moves changed since you made this level: Jump only climbs or drops a step, and Mine needs a rock. Your old program needs a new plan. Can you find one?"
-            : "Nano's moves changed since this level was made: Jump only climbs or drops a step, and Mine needs a rock. Any win earns both stars!"}
+            ? tx(lang, "ท่าเคลื่อนที่ของนาโนเปลี่ยนไปตั้งแต่เธอสร้างด่านนี้: กระโดดขึ้นหรือลงได้แค่หนึ่งขั้น และขุดต้องมีหิน โปรแกรมเก่าของเธอต้องมีแผนใหม่ หาเจอไหม?", "Nano's moves changed since you made this level: Jump only climbs or drops a step, and Mine needs a rock. Your old program needs a new plan. Can you find one?")
+            : tx(lang, "ท่าเคลื่อนที่ของนาโนเปลี่ยนไปตั้งแต่สร้างด่านนี้: กระโดดขึ้นหรือลงได้แค่หนึ่งขั้น และขุดต้องมีหิน ชนะแบบไหนก็ได้สองดาวเลย!", "Nano's moves changed since this level was made: Jump only climbs or drops a step, and Mine needs a rock. Any win earns both stars!")}
         </li>
       )}
-      {r.goal === "flag" && gears && <li className="text-sm text-[#6b7a88]">Gears are a bonus here: you don&apos;t have to collect them.</li>}
+      {r.goal === "flag" && gears && <li className="text-sm text-[#6b7a88]">{tx(lang, "เฟืองเป็นโบนัสในด่านนี้ ไม่ต้องเก็บก็ได้", "Gears are a bonus here: you don't have to collect them.")}</li>}
       {r.backpack !== null && (
         <li className="rounded-xl bg-[#e6fafa] px-2 py-1 text-[#007a7a]">
-          🎒 Rule: Nano&apos;s backpack holds {r.backpack} {unit}. A longer program can&apos;t win.
+          {tx(lang, `🎒 กติกา: กระเป๋าของนาโนใส่ได้ ${r.backpack} ${unit} โปรแกรมที่ยาวกว่านี้ชนะไม่ได้`, `🎒 Rule: Nano's backpack holds ${r.backpack} ${unit}. A longer program can't win.`)}
         </li>
       )}
-      {r.python && <li className="rounded-xl bg-[#e8f1fb] px-2 py-1 text-[#22507a]">🐍 Rule: write your program in Python.</li>}
-      {!r.python && r.blocks && <li className="text-sm text-[#6b7a88]">Blocks you may use: {r.blocks.map((p) => PAL_NAME[p]).join(", ")}.</li>}
+      {r.python && <li className="rounded-xl bg-[#e8f1fb] px-2 py-1 text-[#22507a]">{tx(lang, "🐍 กติกา: เขียนโปรแกรมด้วยไพทอน", "🐍 Rule: write your program in Python.")}</li>}
+      {!r.python && r.blocks && <li className="text-sm text-[#6b7a88]">{tx(lang, "บล็อกที่ใช้ได้:", "Blocks you may use:")} {r.blocks.map((p) => (lang === "th" ? (PAL_TH[p] ?? PAL_NAME[p]) : PAL_NAME[p])).join(lang === "th" ? ", " : ", ")}.</li>}
     </ul>
   );
 }
@@ -109,6 +129,7 @@ export function FamilyPlay({
   found: FoundLevel | null | undefined;
   game?: GameStep;
 }) {
+  const lang = useGameLang();
   const hostRef = useRef<HTMLDivElement>(null);
   const engRef = useRef<BotopiaEngine | null>(null);
   const loaded = save !== null;
@@ -155,12 +176,12 @@ export function FamilyPlay({
 
   if (found === null)
     return (
-      <div className="fixed inset-0 flex items-center justify-center bg-[#8fd3ff] p-4" lang="en">
+      <div className="fixed inset-0 flex items-center justify-center bg-[#8fd3ff] p-4" lang={lang}>
         <div className="max-w-sm rounded-3xl bg-white p-6 text-center shadow-xl">
-          <h1 className="text-2xl font-extrabold text-[#1d2a36]">Level not found</h1>
-          <p className="mt-2 font-bold text-[#6b7a88]">Its builder may have deleted it.</p>
+          <h1 className="text-2xl font-extrabold text-[#1d2a36]">{tx(lang, "ไม่พบด่านนี้", "Level not found")}</h1>
+          <p className="mt-2 font-bold text-[#6b7a88]">{tx(lang, "คนสร้างอาจลบไปแล้ว", "Its builder may have deleted it.")}</p>
           <Link href="/botopia#family" className="mt-4 inline-block rounded-2xl bg-[#00a6a6] px-5 py-3 font-extrabold text-white">
-            Back to Family Island
+            {tx(lang, "กลับไปเกาะครอบครัว", "Back to Family Island")}
           </Link>
         </div>
       </div>
@@ -168,7 +189,7 @@ export function FamilyPlay({
 
   const who = found?.member.profile;
   const rec = save?.played?.[`${owner}/${id}`];
-  const unit = rules.python ? "lines" : "blocks";
+  const unit = rules.python ? tx(lang, "บรรทัด", "lines") : tx(lang, "บล็อก", "blocks");
 
   /** Record the win (and the game step) in this child's save, then celebrate. */
   const winWith = (blocks: number) => {
@@ -231,7 +252,7 @@ export function FamilyPlay({
   const goal = GOALS.find((g) => g.id === rules.goal)!;
 
   return (
-    <div className="fixed inset-0 flex flex-col overflow-hidden bg-[#8fd3ff] select-none lg:flex-row" lang="en">
+    <div className="fixed inset-0 flex flex-col overflow-hidden bg-[#8fd3ff] select-none lg:flex-row" lang={lang}>
       <div className="relative min-h-0 flex-1">
         <div ref={hostRef} className="absolute inset-0" />
         {save && found && (
@@ -239,7 +260,7 @@ export function FamilyPlay({
             <Hud save={save}>
               <div className="pointer-events-auto order-last flex w-full justify-center gap-2 sm:order-none sm:w-auto">
                 <Link href="/botopia#family" className="rounded-2xl bg-white/92 px-4 py-2 text-sm font-extrabold text-[#1d2a36] shadow-lg">
-                  ← Family Island
+                  {tx(lang, "← เกาะครอบครัว", "← Family Island")}
                 </Link>
                 <button type="button" onClick={() => setIntro(true)} className="rounded-2xl bg-[#00a6a6]/95 px-4 py-2 text-sm font-extrabold text-white shadow-lg">
                   {game ? `${game.index + 1}/${game.count} · ` : ""}
@@ -264,13 +285,13 @@ export function FamilyPlay({
       </div>
 
       <section
-        aria-label="Nano's program"
+        aria-label={tx(lang, "โปรแกรมของนาโน", "Nano's program")}
         className="flex h-[52%] w-full shrink-0 flex-col gap-3 overflow-y-auto border-t-4 border-[#1d2a36] bg-[#f4f7fb] p-3 lg:h-full lg:w-[420px] lg:border-l-4 lg:border-t-0 lg:p-4"
       >
         {found && (
           <p className="rounded-2xl bg-[#e6fafa] px-3 py-2 text-sm font-extrabold text-[#007a7a]">
-            <span aria-hidden>{goal.icon}</span> Goal: {rules.goal === "gears" && !found.lv.objects.join("").includes("G") ? "Get Nano to the flag" : goal.short}
-            {rules.backpack !== null && ` · 🎒 ${rules.backpack} ${unit} max`}
+            <span aria-hidden>{goal.icon}</span> {tx(lang, "เป้าหมาย:", "Goal:")} {rules.goal === "gears" && !found.lv.objects.join("").includes("G") ? tx(lang, "พานาโนไปที่ธง", "Get Nano to the flag") : tx(lang, GOAL_TH[goal.id], goal.short)}
+            {rules.backpack !== null && tx(lang, ` · 🎒 สูงสุด ${rules.backpack} ${unit}`, ` · 🎒 ${rules.backpack} ${unit} max`)}
           </p>
         )}
         {level &&
@@ -313,35 +334,35 @@ export function FamilyPlay({
         )}
         {rec?.done && (
           <p className="text-xs font-bold text-[#6b7a88]">
-            Your best: {"★".repeat(rec.stars)}
+            {tx(lang, "ดีที่สุดของเธอ:", "Your best:")} {"★".repeat(rec.stars)}
             {"☆".repeat(2 - rec.stars)} · {rec.best} {unit}
           </p>
         )}
       </section>
 
       {save && found && intro && (
-        <Modal label="Family level" onClose={() => setIntro(false)}>
+        <Modal label={tx(lang, "ด่านของครอบครัว", "Family level")} onClose={() => setIntro(false)}>
           <span className="inline-block rounded-lg bg-[#00a6a6] px-2 py-0.5 text-xs font-extrabold uppercase text-white">
-            {game ? `${game.game.name} · Level ${game.index + 1} of ${game.count}` : "Family Island"}
+            {game ? tx(lang, `${game.game.name} · ด่าน ${game.index + 1} จาก ${game.count}`, `${game.game.name} · Level ${game.index + 1} of ${game.count}`) : tx(lang, "เกาะครอบครัว", "Family Island")}
           </span>
           <h1 className="mt-2 text-3xl font-extrabold text-[#1d2a36]">{found.lv.name}</h1>
           <p className="mt-1 font-bold text-[#6b7a88]">
-            Built by {who?.avatarEmoji} {mine ? "you" : who?.name}
+            {tx(lang, "สร้างโดย", "Built by")} {who?.avatarEmoji} {mine ? tx(lang, "เธอ", "you") : who?.name}
           </p>
           {mine && (
             <p className="mt-3 rounded-2xl bg-[#fff6e5] p-3 font-bold text-[#9a6b00]">
-              This is your level! Test it as much as you like. Your family plays it from Family Island.
+              {tx(lang, "นี่คือด่านของเธอเอง! ทดสอบกี่รอบก็ได้ ครอบครัวของเธอเล่นได้จากเกาะครอบครัว", "This is your level! Test it as much as you like. Your family plays it from Family Island.")}
             </p>
           )}
-          <RuleList lv={found.lv} mine={mine} who={who?.name ?? ""} stale={found.stale} />
+          <RuleList lv={found.lv} mine={mine} who={who?.name ?? ""} stale={found.stale} lang={lang} />
           <button type="button" onClick={() => setIntro(false)} className="mt-4 w-full rounded-2xl bg-[#00a6a6] py-3 text-xl font-extrabold text-white shadow-[0_4px_0_#007a7a]">
-            Let&apos;s go!
+            {tx(lang, "ไปกันเลย!", "Let's go!")}
           </button>
         </Modal>
       )}
 
       {save && found && won && (
-        <Modal label="Level finished">
+        <Modal label={tx(lang, "จบด่านแล้ว", "Level finished")}>
           <div className="text-center">
             {game && (
               <div className="text-5xl" aria-hidden>
@@ -349,7 +370,7 @@ export function FamilyPlay({
               </div>
             )}
             <h2 className="text-3xl font-extrabold text-[#1d2a36]">
-              {game ? (last ? "Last level done!" : `Level ${game.index + 1} of ${game.count} done!`) : mine ? "Your level works!" : "You did it!"}
+              {game ? (last ? tx(lang, "จบด่านสุดท้ายแล้ว!", "Last level done!") : tx(lang, `ผ่านด่าน ${game.index + 1} จาก ${game.count} แล้ว!`, `Level ${game.index + 1} of ${game.count} done!`)) : mine ? tx(lang, "ด่านของเธอใช้ได้จริง!", "Your level works!") : tx(lang, "เธอทำได้แล้ว!", "You did it!")}
             </h2>
             {!mine && (
               <div className="mt-2 flex justify-center gap-2 text-6xl">
@@ -361,21 +382,21 @@ export function FamilyPlay({
               </div>
             )}
             <p className="mt-2 font-bold text-[#1d2a36]">
-              You used {won.blocks} {unit}.{" "}
+              {tx(lang, `เธอใช้ ${won.blocks} ${unit}`, `You used ${won.blocks} ${unit}.`)}{" "}
               {!mine &&
                 !found.stale &&
                 (won.blocks < found.lv.par
-                  ? `That's fewer than ${who?.name}'s ${found.lv.par}! Tell them!`
+                  ? tx(lang, `น้อยกว่า ${found.lv.par} ของ${who?.name}! ไปบอกเขาเลย!`, `That's fewer than ${who?.name}'s ${found.lv.par}! Tell them!`)
                   : won.blocks === found.lv.par
-                    ? `Same as ${who?.name}!`
-                    : `${who?.name} used ${found.lv.par}. Can you find a shorter way?`)}
+                    ? tx(lang, `เท่ากับ${who?.name}เลย!`, `Same as ${who?.name}!`)
+                    : tx(lang, `${who?.name} ใช้ ${found.lv.par} หาทางที่สั้นกว่านี้ได้ไหม?`, `${who?.name} used ${found.lv.par}. Can you find a shorter way?`))}
             </p>
           </div>
           {won.rewards.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-2">
               {won.rewards.map((r, i) => (
                 <span key={i} className="rounded-xl bg-[#f0ebff] px-3 py-1 text-sm font-extrabold text-[#5530c4]">
-                  {r.kind === "badge" ? `Badge: ${r.text}` : r.text}
+                  {r.kind === "badge" ? `${tx(lang, "เหรียญตรา", "Badge")}: ${r.text}` : r.text}
                 </span>
               ))}
             </div>
@@ -384,11 +405,11 @@ export function FamilyPlay({
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
             {game ? (
               <button type="button" onClick={game.onNext} className={nextClass(playedEnough(save))}>
-                {last ? "Finish the game 🏆" : "Next level ▶"}
+                {last ? tx(lang, "จบเกม 🏆", "Finish the game 🏆") : tx(lang, "ด่านต่อไป ▶", "Next level ▶")}
               </button>
             ) : (
               <Link href="/botopia#family" className={nextClass(playedEnough(save))}>
-                Family Island
+                {tx(lang, "เกาะครอบครัว", "Family Island")}
               </Link>
             )}
             <button
@@ -399,7 +420,7 @@ export function FamilyPlay({
               }}
               className="rounded-2xl bg-white py-3 text-lg font-extrabold text-[#1d2a36] shadow ring-2 ring-[#e3e9ef]"
             >
-              Try fewer {unit}
+              {tx(lang, `ลองใช้ ${unit} ให้น้อยลง`, `Try fewer ${unit}`)}
             </button>
           </div>
         </Modal>

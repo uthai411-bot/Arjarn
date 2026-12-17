@@ -4,7 +4,8 @@
 // phrase-and-sticker bar, and the invite banner when someone in the room picks a team level.
 
 import { useEffect, useRef, useState } from "react";
-import { TEAM_LEVELS } from "@/lib/botopia/team-levels";
+import { TEAM_LEVELS, TEAM_LEVELS_TH } from "@/lib/botopia/team-levels";
+import { tx, useGameLang } from "@/lib/botopia/lang";
 import { type BotopiaSave, teamOpen } from "@/lib/botopia/save";
 import { CODE_LEN, MAX_CHAT, MAX_PLAYERS, PHRASES, STICKERS, normCode } from "@/lib/together/protocol";
 import { clearError, createRoom, joinRoom, leaveRoom, sendChat, sendSay, togetherAllowed, useTogether } from "@/lib/together/client";
@@ -14,6 +15,7 @@ import { can } from "@/lib/account/membership";
 import MembersLock from "@/components/account/MembersLock";
 
 export function TeamPanel({ save, onPlay }: { save: BotopiaSave; onPlay: (id: number) => void }) {
+  const lang = useGameLang();
   const live = useTogether();
   const room = live.room;
   const [code, setCode] = useState("");
@@ -27,16 +29,16 @@ export function TeamPanel({ save, onPlay }: { save: BotopiaSave; onPlay: (id: nu
   return (
     <div>
       <div className="flex flex-wrap items-baseline justify-between gap-2 pr-12">
-        <h2 className="text-2xl font-extrabold text-[#1d2a36]">🤝 Team Island</h2>
+        <h2 className="text-2xl font-extrabold text-[#1d2a36]">{tx(lang, "🤝 เกาะทีม", "🤝 Team Island")}</h2>
         <span className="rounded-xl bg-[#2f6fe0] px-2.5 py-1 text-sm font-extrabold text-white">
-          {done}/{TEAM_LEVELS.length} done
+          {tx(lang, `ผ่านแล้ว ${done}/${TEAM_LEVELS.length}`, `${done}/${TEAM_LEVELS.length} done`)}
         </span>
       </div>
-      <p className="text-sm font-bold text-[#6b7a88]">Two robots, two programs, one goal. Build both programs yourself, or play together with someone at home: one robot each!</p>
+      <p className="text-sm font-bold text-[#6b7a88]">{tx(lang, "หุ่นยนต์สองตัว สองโปรแกรม เป้าหมายเดียว สร้างทั้งสองโปรแกรมเองก็ได้ หรือเล่นด้วยกันกับคนที่บ้าน ตัวละหุ่นยนต์!", "Two robots, two programs, one goal. Build both programs yourself, or play together with someone at home: one robot each!")}</p>
 
       {allowed && !rooms && (
         <div className="mt-3">
-          <MembersLock what="Playing together in a room" compact />
+          <MembersLock what={tx(lang, "การเล่นด้วยกันในห้อง", "Playing together in a room")} compact />
         </div>
       )}
       {allowed && rooms && (
@@ -45,25 +47,25 @@ export function TeamPanel({ save, onPlay }: { save: BotopiaSave; onPlay: (id: nu
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <div className="text-xs font-extrabold uppercase text-[#1d3f8a]">Your room code</div>
+                  <div className="text-xs font-extrabold uppercase text-[#1d3f8a]">{tx(lang, "รหัสห้องของเธอ", "Your room code")}</div>
                   <div className="font-mono text-4xl font-extrabold tracking-[0.25em] text-[#1d2a36]">{room.code}</div>
                 </div>
                 <button type="button" onClick={() => void leaveRoom()} className="min-h-11 rounded-xl bg-white px-4 text-sm font-extrabold text-[#e5383b] shadow">
-                  Leave room
+                  {tx(lang, "ออกจากห้อง", "Leave room")}
                 </button>
               </div>
               <p className="mt-1 text-sm font-bold text-[#1d3f8a]">
-                Others type this code on their tablet. {room.players.length}/{MAX_PLAYERS} here:
+                {tx(lang, `คนอื่นพิมพ์รหัสนี้บนแท็บเล็ตของเขา อยู่ที่นี่ ${room.players.length}/${MAX_PLAYERS} คน:`, `Others type this code on their tablet. ${room.players.length}/${MAX_PLAYERS} here:`)}
               </p>
               <div className="mt-1 flex flex-wrap gap-1.5">
                 {room.players.map((p) => (
                   <span key={p.id} className="rounded-xl bg-white px-2.5 py-1 text-sm font-extrabold text-[#1d2a36]">
                     {p.emoji} {p.name}
-                    {p.id === live.me && " (you)"}
+                    {p.id === live.me && tx(lang, " (เธอ)", " (you)")}
                   </span>
                 ))}
               </div>
-              <p className="mt-2 text-xs font-bold text-[#6b7a88]">Pick a level below and everyone in the room gets an invite.</p>
+              <p className="mt-2 text-xs font-bold text-[#6b7a88]">{tx(lang, "เลือกด่านด้านล่าง แล้วทุกคนในห้องจะได้รับคำเชิญ", "Pick a level below and everyone in the room gets an invite.")}</p>
             </div>
           ) : joining ? (
             <div>
@@ -78,7 +80,7 @@ export function TeamPanel({ save, onPlay }: { save: BotopiaSave; onPlay: (id: nu
               }}
             >
               <label htmlFor="room-code" className="text-sm font-extrabold text-[#1d3f8a]">
-                Type the room code ({CODE_LEN} letters and numbers)
+                {tx(lang, `พิมพ์รหัสห้อง (ตัวอักษรและตัวเลข ${CODE_LEN} ตัว)`, `Type the room code (${CODE_LEN} letters and numbers)`)}
               </label>
               <div className="mt-1 flex gap-2">
                 <input
@@ -98,23 +100,23 @@ export function TeamPanel({ save, onPlay }: { save: BotopiaSave; onPlay: (id: nu
                   className="min-h-14 min-w-0 flex-1 rounded-xl border-2 border-[#c7d6f5] bg-white px-3 text-center font-mono text-3xl font-extrabold tracking-[0.3em] text-[#1d2a36] uppercase outline-none focus:border-[#2f6fe0]"
                 />
                 <button type="submit" disabled={code.length !== CODE_LEN || entering} aria-busy={entering} className="min-h-14 rounded-xl bg-[#43c463] px-5 text-lg font-extrabold text-white shadow disabled:opacity-40">
-                  {entering ? <Spinner label="Joining…" /> : "Join"}
+                  {entering ? <Spinner label={tx(lang, "กำลังเข้าร่วม…", "Joining…")} /> : tx(lang, "เข้าร่วม", "Join")}
                 </button>
               </div>
             </form>
               <button type="button" onClick={() => setJoining(false)} className="mt-2 w-full text-sm font-extrabold text-[#6b7a88]">
-                Cancel
+                {tx(lang, "ยกเลิก", "Cancel")}
               </button>
             </div>
           ) : (
             <div className="grid gap-2 sm:grid-cols-2">
               <button type="button" disabled={entering} aria-busy={entering} onClick={() => void createRoom()} className="min-h-12 rounded-xl bg-[#2f6fe0] px-4 font-extrabold text-white shadow-[0_3px_0_#1d4fb0] disabled:opacity-70">
-                {entering ? <Spinner label="Starting…" /> : "🏠 Start a room"}
+                {entering ? <Spinner label={tx(lang, "กำลังเริ่ม…", "Starting…")} /> : tx(lang, "🏠 เปิดห้อง", "🏠 Start a room")}
               </button>
               <button type="button" onClick={() => setJoining(true)} className="min-h-12 rounded-xl bg-white px-4 font-extrabold text-[#2f6fe0] shadow">
-                🔢 Join with a code
+                {tx(lang, "🔢 เข้าร่วมด้วยรหัส", "🔢 Join with a code")}
               </button>
-              <p className="text-xs font-bold text-[#6b7a88] sm:col-span-2">Play together with your family. Chat with typed messages, phrases and stickers.</p>
+              <p className="text-xs font-bold text-[#6b7a88] sm:col-span-2">{tx(lang, "เล่นด้วยกันกับครอบครัว แชตด้วยข้อความที่พิมพ์ วลีสำเร็จรูป และสติกเกอร์", "Play together with your family. Chat with typed messages, phrases and stickers.")}</p>
             </div>
           )}
           {live.error && (
@@ -139,10 +141,10 @@ export function TeamPanel({ save, onPlay }: { save: BotopiaSave; onPlay: (id: nu
             >
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#2f6fe0] text-lg font-extrabold text-white">{ok ? l.id : "🔒"}</span>
               <span className="min-w-0 flex-1">
-                <span className="block font-extrabold text-[#1d2a36]">{l.name}</span>
-                <span className="block text-xs font-bold text-[#6b7a88]">{l.learn}</span>
+                <span className="block font-extrabold text-[#1d2a36]">{tx(lang, TEAM_LEVELS_TH[l.id].nameTh, l.name)}</span>
+                <span className="block text-xs font-bold text-[#6b7a88]">{tx(lang, TEAM_LEVELS_TH[l.id].learnTh, l.learn)}</span>
               </span>
-              <span className="text-lg text-[#ffb020]" aria-label={`${rec?.stars ?? 0} of 2 stars`}>
+              <span className="text-lg text-[#ffb020]" aria-label={tx(lang, `${rec?.stars ?? 0} จาก 2 ดาว`, `${rec?.stars ?? 0} of 2 stars`)}>
                 {"★".repeat(rec?.stars ?? 0)}
                 <span className="text-[#d5dde5]">{"★".repeat(2 - (rec?.stars ?? 0))}</span>
               </span>
@@ -150,7 +152,7 @@ export function TeamPanel({ save, onPlay }: { save: BotopiaSave; onPlay: (id: nu
           );
         })}
       </div>
-      {!teamOpen(save, 1) && !room && <p className="mt-2 text-sm font-bold text-[#6b7a88]">Team Island opens after Sprout Isle (levels 1 to 5). In a room you can join any team level.</p>}
+      {!teamOpen(save, 1) && !room && <p className="mt-2 text-sm font-bold text-[#6b7a88]">{tx(lang, "เกาะทีมจะเปิดหลังผ่านเกาะต้นอ่อน (ด่าน 1 ถึง 5) ในห้องเล่นด้วยกันเลือกเล่นด่านทีมไหนก็ได้", "Team Island opens after Sprout Isle (levels 1 to 5). In a room you can join any team level.")}</p>}
     </div>
   );
 }
@@ -158,6 +160,7 @@ export function TeamPanel({ save, onPlay }: { save: BotopiaSave; onPlay: (id: nu
 /** Room chat: typed messages (checked for private details and rude words), ready-made phrases and
  *  stickers. Collapsed to a button with an unread count. */
 export function ChatBox({ up = true }: { up?: boolean }) {
+  const lang = useGameLang();
   const { chat, me } = useTogether();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
@@ -186,15 +189,15 @@ export function ChatBox({ up = true }: { up?: boolean }) {
   };
 
   const panel = open && (
-    <div className="botopia-pop flex w-[min(94vw,440px)] flex-col gap-2 rounded-2xl bg-white/97 p-2.5 shadow-xl" role="dialog" aria-label="Room chat">
+    <div className="botopia-pop flex w-[min(94vw,440px)] flex-col gap-2 rounded-2xl bg-white/97 p-2.5 shadow-xl" role="dialog" aria-label={tx(lang, "แชตห้อง", "Room chat")}>
       <div className="flex items-center justify-between">
-        <span className="text-sm font-extrabold text-[#1d2a36]">💬 Room chat</span>
-        <button type="button" onClick={() => setOpen(false)} className="h-9 w-9 rounded-xl bg-[#eef2f6] text-lg font-extrabold text-[#1d2a36]" aria-label="Close chat">
+        <span className="text-sm font-extrabold text-[#1d2a36]">{tx(lang, "💬 แชตห้อง", "💬 Room chat")}</span>
+        <button type="button" onClick={() => setOpen(false)} className="h-9 w-9 rounded-xl bg-[#eef2f6] text-lg font-extrabold text-[#1d2a36]" aria-label={tx(lang, "ปิดแชต", "Close chat")}>
           ×
         </button>
       </div>
       <div ref={listRef} className="flex max-h-[34vh] min-h-16 flex-col gap-1 overflow-y-auto rounded-xl bg-[#f4f7fb] p-2" aria-live="polite">
-        {chat.length === 0 && <p className="m-auto text-center text-xs font-bold text-[#8a97a4]">No messages yet. Say hi! 👋</p>}
+        {chat.length === 0 && <p className="m-auto text-center text-xs font-bold text-[#8a97a4]">{tx(lang, "ยังไม่มีข้อความ ทักทายกันเลย! 👋", "No messages yet. Say hi! 👋")}</p>}
         {chat.map((m) => (
           <div key={m.mid} className={`max-w-[85%] rounded-xl px-2.5 py-1 text-sm ${m.id === me ? "self-end bg-[#2f6fe0] text-white" : "self-start bg-white text-[#1d2a36] shadow-sm"}`}>
             {m.id !== me && (
@@ -220,14 +223,14 @@ export function ChatBox({ up = true }: { up?: boolean }) {
             setErr(null);
           }}
           maxLength={MAX_CHAT}
-          placeholder="Type a message…"
-          aria-label="Chat message"
+          placeholder={tx(lang, "พิมพ์ข้อความ…", "Type a message…")}
+          aria-label={tx(lang, "ข้อความแชต", "Chat message")}
           autoComplete="off"
           enterKeyHint="send"
           className="min-h-11 min-w-0 flex-1 rounded-xl border-2 border-[#d5dde5] bg-white px-3 text-base font-semibold text-[#1d2a36] outline-none focus:border-[#2f6fe0]"
         />
         <button type="submit" disabled={sending || !text.trim()} className="min-h-11 rounded-xl bg-[#2f6fe0] px-4 font-extrabold text-white disabled:opacity-40">
-          Send
+          {tx(lang, "ส่ง", "Send")}
         </button>
       </form>
       <VoiceTyping
@@ -253,12 +256,12 @@ export function ChatBox({ up = true }: { up?: boolean }) {
       </div>
       <div className="flex flex-wrap justify-center gap-1.5">
         {STICKERS.map((s, i) => (
-          <button key={s} type="button" onClick={() => sendSay(PHRASES.length + i)} className="h-10 w-10 rounded-xl bg-[#fff6e5] text-xl" aria-label={`Sticker ${s}`}>
+          <button key={s} type="button" onClick={() => sendSay(PHRASES.length + i)} className="h-10 w-10 rounded-xl bg-[#fff6e5] text-xl" aria-label={tx(lang, `สติกเกอร์ ${s}`, `Sticker ${s}`)}>
             {s}
           </button>
         ))}
       </div>
-      <p className="text-center text-[11px] font-bold text-[#8a97a4]">Be kind! Grown-ups can read the chat. Never share your address or phone number.</p>
+      <p className="text-center text-[11px] font-bold text-[#8a97a4]">{tx(lang, "ใจดีกันนะ! ผู้ใหญ่อ่านแชตได้ อย่าบอกที่อยู่หรือเบอร์โทรศัพท์ของเธอเด็ดขาด", "Be kind! Grown-ups can read the chat. Never share your address or phone number.")}</p>
     </div>
   );
 
@@ -266,9 +269,9 @@ export function ChatBox({ up = true }: { up?: boolean }) {
     <div className={`pointer-events-auto flex flex-col items-center gap-1.5 ${up ? "" : "flex-col-reverse"}`}>
       {panel}
       <button type="button" onClick={() => setOpen(!open)} className="relative min-h-11 rounded-2xl bg-[#2f6fe0] px-4 text-sm font-extrabold text-white shadow-lg" aria-expanded={open}>
-        💬 Chat
+        {tx(lang, "💬 แชต", "💬 Chat")}
         {unread > 0 && (
-          <span className="absolute -right-2 -top-2 flex h-6 min-w-6 items-center justify-center rounded-full bg-[#e5383b] px-1.5 text-xs font-extrabold text-white" aria-label={`${unread} new messages`}>
+          <span className="absolute -right-2 -top-2 flex h-6 min-w-6 items-center justify-center rounded-full bg-[#e5383b] px-1.5 text-xs font-extrabold text-white" aria-label={tx(lang, `ข้อความใหม่ ${unread} ข้อความ`, `${unread} new messages`)}>
             {unread}
           </span>
         )}
@@ -279,6 +282,7 @@ export function ChatBox({ up = true }: { up?: boolean }) {
 
 /** Someone in the room picked a Team Island level. */
 export function InviteBanner({ onJoin }: { onJoin: (id: number) => void }) {
+  const lang = useGameLang();
   const { room, me } = useTogether();
   const lv = room?.team.level ? TEAM_LEVELS.find((l) => l.id === room.team.level) : null;
   if (!room || !lv || room.team.by === me) return null;
@@ -286,10 +290,10 @@ export function InviteBanner({ onJoin }: { onJoin: (id: number) => void }) {
   return (
     <div className="pointer-events-auto botopia-pop flex flex-wrap items-center justify-center gap-2 rounded-2xl bg-white/95 px-4 py-2 shadow-xl ring-4 ring-[#2f6fe0]">
       <span className="font-extrabold text-[#1d2a36]">
-        🤝 {who ? `${who.emoji} ${who.name}` : "Someone"} picked Team {lv.id}: {lv.name}
+        {tx(lang, `🤝 ${who ? `${who.emoji} ${who.name}` : "ใครบางคน"} เลือกทีม ${lv.id}: ${TEAM_LEVELS_TH[lv.id].nameTh}`, `🤝 ${who ? `${who.emoji} ${who.name}` : "Someone"} picked Team ${lv.id}: ${lv.name}`)}
       </span>
       <button type="button" onClick={() => onJoin(lv.id)} className="min-h-10 rounded-xl bg-[#2f6fe0] px-4 font-extrabold text-white">
-        Join
+        {tx(lang, "เข้าร่วม", "Join")}
       </button>
     </div>
   );

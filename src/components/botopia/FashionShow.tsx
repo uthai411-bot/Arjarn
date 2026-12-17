@@ -8,6 +8,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Modal, type useBotopiaSave } from "./ui";
 import { RunwayStage } from "./stylestage";
 import { sfx } from "@/lib/botopia/sound";
+import { tx, useGameLang } from "@/lib/botopia/lang";
 import { SHOW_BITS, showPrize, type BotopiaSave, type Reward } from "@/lib/botopia/save";
 import { sendShow, useTogether } from "@/lib/together/client";
 import { roomLooks } from "@/lib/together/protocol";
@@ -35,6 +36,7 @@ export function useShowPrize(save: BotopiaSave | null, update: Update, onReward:
 }
 
 export default function FashionShow({ onClose, onStudio }: { onClose: () => void; onStudio: () => void }) {
+  const lang = useGameLang();
   const { room, me } = useTogether();
   const show = room?.show ?? null;
   const [theme, setTheme] = useState(0);
@@ -45,7 +47,7 @@ export default function FashionShow({ onClose, onStudio }: { onClose: () => void
   const players = room?.players ?? [];
   const name = (id: string) => {
     const p = players.find((x) => x.id === id);
-    return p ? `${p.emoji} ${p.name}` : "Someone";
+    return p ? `${p.emoji} ${p.name}` : tx(lang, "ใครสักคน", "Someone");
   };
   const isHost = !!me && room?.host === me;
   const walker = show && show.phase === "walk" ? (show.order[show.turn] ?? null) : null;
@@ -95,19 +97,19 @@ export default function FashionShow({ onClose, onStudio }: { onClose: () => void
 
   if (!room || !me) {
     return (
-      <Modal label="Fashion Show" onClose={onClose}>
-        <h2 className="text-2xl font-extrabold text-[#1d2a36]">👗 Fashion Show</h2>
-        <p className="mt-2 font-bold text-[#6b7a88]">Make or join a room with your family first. Then you can have a Fashion Show together!</p>
+      <Modal label={tx(lang, "แฟชั่นโชว์", "Fashion Show")} onClose={onClose}>
+        <h2 className="text-2xl font-extrabold text-[#1d2a36]">👗 {tx(lang, "แฟชั่นโชว์", "Fashion Show")}</h2>
+        <p className="mt-2 font-bold text-[#6b7a88]">{tx(lang, "สร้างหรือเข้าห้องกับครอบครัวก่อนนะ แล้วจะจัดแฟชั่นโชว์ด้วยกันได้!", "Make or join a room with your family first. Then you can have a Fashion Show together!")}</p>
       </Modal>
     );
   }
 
   return (
-    <Modal label="Fashion Show" onClose={onClose} wide>
-      <h2 className="pr-12 text-2xl font-extrabold text-[#1d2a36]">👗 Fashion Show</h2>
+    <Modal label={tx(lang, "แฟชั่นโชว์", "Fashion Show")} onClose={onClose} wide>
+      <h2 className="pr-12 text-2xl font-extrabold text-[#1d2a36]">👗 {tx(lang, "แฟชั่นโชว์", "Fashion Show")}</h2>
       {show && (
         <p className="text-sm font-extrabold text-[#c13fe0]">
-          Theme: {SHOW_THEMES[show.theme]?.icon} {SHOW_THEMES[show.theme]?.name}
+          {tx(lang, "ธีม", "Theme")}: {SHOW_THEMES[show.theme]?.icon} {SHOW_THEMES[show.theme]?.name}
         </p>
       )}
       {err && <p className="mt-2 rounded-xl bg-[#fff0f0] px-3 py-2 text-sm font-extrabold text-[#c0392b]">{err}</p>}
@@ -115,9 +117,9 @@ export default function FashionShow({ onClose, onStudio }: { onClose: () => void
       {!show && (
         <div className="mt-2">
           <p className="font-bold text-[#6b7a88]">
-            Everyone walks the runway in their best look. Then you give the others stars! Everyone who walks gets ◆ {SHOW_BITS} Bits. The most stars wins the Runway Star badge.
+            {tx(lang, `ทุกคนเดินแบบในลุคที่ดีที่สุด แล้วให้ดาวเพื่อนๆ! ใครได้เดินจะได้ ◆ ${SHOW_BITS} บิต คนที่ได้ดาวมากสุดจะได้เหรียญตรา Runway Star`, `Everyone walks the runway in their best look. Then you give the others stars! Everyone who walks gets ◆ ${SHOW_BITS} Bits. The most stars wins the Runway Star badge.`)}
           </p>
-          <h3 className="mt-3 text-sm font-extrabold text-[#6b7a88]">Pick a theme (or anything goes)</h3>
+          <h3 className="mt-3 text-sm font-extrabold text-[#6b7a88]">{tx(lang, "เลือกธีม (หรือแต่งอะไรก็ได้)", "Pick a theme (or anything goes)")}</h3>
           <div className="mt-1 grid grid-cols-2 gap-2 min-[480px]:grid-cols-3 sm:grid-cols-5">
             {SHOW_THEMES.map((t, i) => (
               <button
@@ -136,7 +138,7 @@ export default function FashionShow({ onClose, onStudio }: { onClose: () => void
           </div>
           <div className="mt-3 grid grid-cols-2 gap-2">
             <button type="button" onClick={onStudio} className="min-h-14 rounded-2xl bg-[#eef2f6] font-extrabold text-[#1d2a36] active:scale-95">
-              🪞 Get dressed first
+              🪞 {tx(lang, "ไปแต่งตัวก่อน", "Get dressed first")}
             </button>
             <button
               type="button"
@@ -144,7 +146,7 @@ export default function FashionShow({ onClose, onStudio }: { onClose: () => void
               onClick={() => act("start", { theme })}
               className="min-h-14 rounded-2xl bg-[#ff5ca8] font-extrabold text-white shadow disabled:opacity-50 active:scale-95"
             >
-              {players.length < 2 ? "Needs 2 players" : "✨ Start the show!"}
+              {players.length < 2 ? tx(lang, "ต้องมี 2 คน", "Needs 2 players") : tx(lang, "✨ เริ่มโชว์!", "✨ Start the show!")}
             </button>
           </div>
         </div>
@@ -153,16 +155,16 @@ export default function FashionShow({ onClose, onStudio }: { onClose: () => void
       {show && (
         <>
           <div className="relative mt-2 h-64 overflow-hidden rounded-2xl bg-[#2a1f4a] sm:h-80">
-            <div ref={hostRef} className="absolute inset-0" role="img" aria-label="The Fashion Show runway" />
-            {walker && <span className="pointer-events-none absolute left-2 top-2 rounded-lg bg-white/90 px-3 py-1 text-base font-extrabold text-[#1d2a36]">Now walking: {name(walker)}</span>}
+            <div ref={hostRef} className="absolute inset-0" role="img" aria-label={tx(lang, "รันเวย์แฟชั่นโชว์", "The Fashion Show runway")} />
+            {walker && <span className="pointer-events-none absolute left-2 top-2 rounded-lg bg-white/90 px-3 py-1 text-base font-extrabold text-[#1d2a36]">{tx(lang, "กำลังเดิน", "Now walking")}: {name(walker)}</span>}
           </div>
 
           {show.phase === "walk" && walker && (
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <p className="flex-1 font-extrabold text-[#1d2a36]">{walker === me ? "It's your turn! Strut your stuff! 💃" : `Cheer for ${name(walker)}!`}</p>
+              <p className="flex-1 font-extrabold text-[#1d2a36]">{walker === me ? tx(lang, "ถึงตาเธอแล้ว! เดินให้สุดเลย! 💃", "It's your turn! Strut your stuff! 💃") : tx(lang, `เชียร์ ${name(walker)} กัน!`, `Cheer for ${name(walker)}!`)}</p>
               {(walker === me || isHost) && (
                 <button type="button" onClick={() => act("next")} className="min-h-14 rounded-2xl bg-[#7c4dff] px-5 font-extrabold text-white shadow active:scale-95">
-                  {show.turn + 1 >= show.order.length ? "Time for stars ➜" : "Next walker ➜"}
+                  {show.turn + 1 >= show.order.length ? tx(lang, "ถึงเวลาให้ดาว ➜", "Time for stars ➜") : tx(lang, "คนต่อไป ➜", "Next walker ➜")}
                 </button>
               )}
             </div>
@@ -172,7 +174,7 @@ export default function FashionShow({ onClose, onStudio }: { onClose: () => void
             <div className="mt-3">
               {show.order.includes(me) ? (
                 <>
-                  <p className="font-extrabold text-[#1d2a36]">{"Give stars to the others (you can't vote for yourself):"}</p>
+                  <p className="font-extrabold text-[#1d2a36]">{tx(lang, "ให้ดาวเพื่อนๆ (โหวตให้ตัวเองไม่ได้นะ):", "Give stars to the others (you can't vote for yourself):")}</p>
                   <div className="mt-2 grid gap-2 sm:grid-cols-2">
                     {show.order
                       .filter((id) => id !== me && players.some((p) => p.id === id))
@@ -183,7 +185,7 @@ export default function FashionShow({ onClose, onStudio }: { onClose: () => void
                             <button
                               key={n}
                               type="button"
-                              aria-label={`${n} ${n === 1 ? "star" : "stars"} for ${name(id)}`}
+                              aria-label={tx(lang, `${n} ดาวให้ ${name(id)}`, `${n} ${n === 1 ? "star" : "stars"} for ${name(id)}`)}
                               aria-pressed={given[id] === n}
                               onClick={() => {
                                 setPicked({ at: show.at, stars: { ...given, [id]: n } });
@@ -199,14 +201,14 @@ export default function FashionShow({ onClose, onStudio }: { onClose: () => void
                   </div>
                 </>
               ) : (
-                <p className="font-bold text-[#6b7a88]">The walkers are giving stars…</p>
+                <p className="font-bold text-[#6b7a88]">{tx(lang, "คนที่เดินแบบกำลังให้ดาวอยู่…", "The walkers are giving stars…")}</p>
               )}
               <p className="mt-2 text-sm font-bold text-[#6b7a88]">
-                Still choosing: {show.order.filter((id) => !show.voted.includes(id) && players.some((p) => p.id === id)).map(name).join(", ") || "nobody"}
+                {tx(lang, "ยังเลือกอยู่", "Still choosing")}: {show.order.filter((id) => !show.voted.includes(id) && players.some((p) => p.id === id)).map(name).join(", ") || tx(lang, "ไม่มีใคร", "nobody")}
               </p>
               {isHost && (
                 <button type="button" onClick={() => act("end")} className="mt-2 min-h-12 rounded-2xl bg-[#eef2f6] px-4 font-extrabold text-[#1d2a36] active:scale-95">
-                  End the stars now
+                  {tx(lang, "จบการให้ดาวตอนนี้", "End the stars now")}
                 </button>
               )}
             </div>
@@ -215,7 +217,7 @@ export default function FashionShow({ onClose, onStudio }: { onClose: () => void
           {show.phase === "done" && (
             <div className="mt-3">
               <p className="text-lg font-extrabold text-[#1d2a36]">
-                {show.winners.length ? `👑 ${show.winners.map(name).join(" and ")} ${show.winners.length > 1 ? "win" : "wins"}!` : "What a show!"}
+                {show.winners.length ? tx(lang, `👑 ${show.winners.map(name).join(andTh)} ชนะ!`, `👑 ${show.winners.map(name).join(" and ")} ${show.winners.length > 1 ? "win" : "wins"}!`) : tx(lang, "โชว์สุดยอดเลย!", "What a show!")}
               </p>
               <ul className="mt-2 grid gap-1.5">
                 {[...show.order]
@@ -230,15 +232,15 @@ export default function FashionShow({ onClose, onStudio }: { onClose: () => void
                     </li>
                   ))}
               </ul>
-              {show.order.includes(me) && <p className="mt-2 text-sm font-extrabold text-[#12866c]">Thanks for walking! Your prize is on its way. 🎉</p>}
+              {show.order.includes(me) && <p className="mt-2 text-sm font-extrabold text-[#12866c]">{tx(lang, "ขอบคุณที่เดินแบบนะ! รางวัลกำลังมาแล้ว 🎉", "Thanks for walking! Your prize is on its way. 🎉")}</p>}
               <button type="button" onClick={() => act("close")} className="mt-3 min-h-14 w-full rounded-2xl bg-[#7c4dff] font-extrabold text-white shadow active:scale-95">
-                Finish the show
+                {tx(lang, "จบโชว์", "Finish the show")}
               </button>
             </div>
           )}
           {show.phase !== "done" && isHost && (
             <button type="button" onClick={() => act("close")} className="mt-3 min-h-11 rounded-xl bg-white px-3 text-xs font-extrabold text-[#8a97a4] underline">
-              Stop the show
+              {tx(lang, "หยุดโชว์", "Stop the show")}
             </button>
           )}
         </>
@@ -246,3 +248,5 @@ export default function FashionShow({ onClose, onStudio }: { onClose: () => void
     </Modal>
   );
 }
+
+const andTh = " และ ";

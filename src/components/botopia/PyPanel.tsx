@@ -8,6 +8,7 @@ import { useMemo, useRef, useState } from "react";
 import type { CodeLevel } from "@/lib/botopia/levels";
 import { type Program, PyError, countBlocks, parsePython, pathLines } from "@/lib/botopia/program";
 import { type MyBlock, fitsLevel, loadMyBlock } from "@/lib/botopia/myblocks";
+import { tx, useGameLang } from "@/lib/botopia/lang";
 
 interface Props {
   level: CodeLevel;
@@ -38,6 +39,7 @@ const SNIPPETS: Array<{ need: string; label: string; code: string }> = [
 ];
 
 export default function PyPanel({ level, running, active, failPath, onRun, onStop, onEdit, fast, setFast, myBlocks = [] }: Props) {
+  const lang = useGameLang();
   const [code, setCode] = useState(level.starter ?? "");
   const [err, setErr] = useState<PyError | null>(null);
   const [ran, setRan] = useState<Program | null>(null);
@@ -107,9 +109,9 @@ export default function PyPanel({ level, running, active, failPath, onRun, onSto
   return (
     <div className="flex flex-1 shrink-0 flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-lg font-extrabold text-[#1d2a36]">Python for Nano</h2>
+        <h2 className="text-lg font-extrabold text-[#1d2a36]">{tx(lang, "Python สำหรับนาโน", "Python for Nano")}</h2>
         <span className={`rounded-xl px-2.5 py-1 text-sm font-extrabold ${parOk ? "bg-[#fff1c7] text-[#9a6b00]" : "bg-white text-[#1d2a36]"}`}>
-          {blocks ?? "?"} commands · par {level.par} {parOk && "★"}
+          {blocks ?? "?"} {tx(lang, "คำสั่ง", "commands")} · {tx(lang, "เป้าหมาย", "par")} {level.par} {parOk && "★"}
         </span>
       </div>
 
@@ -133,20 +135,20 @@ export default function PyPanel({ level, running, active, failPath, onRun, onSto
             onClick={() => addSaved(b)}
             className="min-h-11 rounded-xl px-2.5 py-1 font-mono text-sm font-bold text-white shadow-[0_3px_0_rgba(0,0,0,.25)] active:translate-y-0.5 disabled:opacity-50"
             style={{ background: b.color }}
-            aria-label={`Add my block ${b.name} at the top`}
+            aria-label={tx(lang, `เพิ่มบล็อกของฉัน ${b.name} ไว้ด้านบน`, `Add my block ${b.name} at the top`)}
           >
             {b.icon} def {b.name}({b.params.join(", ")})
           </button>
         ))}
         {(level.conds ?? []).length > 0 && (
           <span className="w-full text-xs font-bold text-[#6b7a88]">
-            Sensors: {(level.conds ?? []).map((c) => c.replace(/[A-Z]/g, (m) => "_" + m.toLowerCase()) + "()").join("  ")}
+            {tx(lang, "เซนเซอร์", "Sensors")}: {(level.conds ?? []).map((c) => c.replace(/[A-Z]/g, (m) => "_" + m.toLowerCase()) + "()").join("  ")}
           </span>
         )}
       </div>
 
       {running ? (
-        <pre className="min-h-32 flex-1 overflow-auto rounded-2xl bg-[#1d2a36] p-3 font-mono text-sm leading-relaxed text-[#d7ecff]" aria-label="Running program">
+        <pre className="min-h-32 flex-1 overflow-auto rounded-2xl bg-[#1d2a36] p-3 font-mono text-sm leading-relaxed text-[#d7ecff]" aria-label={tx(lang, "โปรแกรมที่กำลังทำงาน", "Running program")}>
           {codeLines.map((l, i) => (
             <div key={i} className={activeLine === i + 1 ? "rounded bg-[#ffd23f] text-[#1d2a36]" : ""}>
               <span className="mr-3 inline-block w-5 text-right text-[#6b8aa8]">{i + 1}</span>
@@ -181,8 +183,8 @@ export default function PyPanel({ level, running, active, failPath, onRun, onSto
             autoCapitalize="off"
             autoCorrect="off"
             className="min-h-32 flex-1 resize-none bg-transparent py-3 pr-3 font-mono text-sm leading-6 text-[#d7ecff] outline-none"
-            aria-label="Python code"
-            placeholder="# Type Python here, or tap the blue buttons"
+            aria-label={tx(lang, "โค้ด Python", "Python code")}
+            placeholder={tx(lang, "# พิมพ์ Python ตรงนี้ หรือแตะปุ่มสีฟ้า", "# Type Python here, or tap the blue buttons")}
           />
         </div>
       )}
@@ -196,15 +198,15 @@ export default function PyPanel({ level, running, active, failPath, onRun, onSto
       <div className="flex flex-wrap gap-2">
         {running ? (
           <button type="button" onClick={onStop} className="min-h-12 flex-1 rounded-2xl bg-[#e5383b] px-4 text-lg font-extrabold text-white shadow-[0_4px_0_#a52628]">
-            ■ Stop
+            {tx(lang, "■ หยุด", "■ Stop")}
           </button>
         ) : (
           <button type="button" onClick={run} className="min-h-12 flex-1 rounded-2xl bg-[#43c463] px-4 text-lg font-extrabold text-white shadow-[0_4px_0_#2c8c45]">
-            ▶ Run
+            {tx(lang, "▶ เริ่ม", "▶ Run")}
           </button>
         )}
         <button type="button" onClick={() => setFast(!fast)} className="min-h-12 rounded-2xl bg-white px-3 text-sm font-extrabold text-[#1d2a36] shadow">
-          {fast ? "Fast" : "Normal"}
+          {fast ? tx(lang, "เร็ว", "Fast") : tx(lang, "ปกติ", "Normal")}
         </button>
         <button
           type="button"
@@ -216,7 +218,7 @@ export default function PyPanel({ level, running, active, failPath, onRun, onSto
           }}
           className="min-h-12 rounded-2xl bg-white px-3 text-sm font-extrabold text-[#6b7a88] shadow disabled:opacity-40"
         >
-          {level.starter ? "Reset code" : "Clear"}
+          {level.starter ? tx(lang, "รีเซ็ตโค้ด", "Reset code") : tx(lang, "ล้าง", "Clear")}
         </button>
       </div>
     </div>

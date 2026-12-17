@@ -9,6 +9,7 @@ import { useMemo, useRef, useState } from "react";
 import type { CodeLevel, MapSpec } from "@/lib/botopia/levels";
 import { type Py2Program, Py2Error, parsePy2, py2Options } from "@/lib/botopia/py2";
 import { ISLANDS, gradeName } from "@/lib/botopia/world";
+import { tx, useGameLang } from "@/lib/botopia/lang";
 
 interface Props {
   level: CodeLevel;
@@ -125,6 +126,7 @@ export const showVar = (k: string, v: unknown): string =>
     : `${k} = ${showVal(v)}`;
 
 export default function Py2Panel({ level, maps, running, active, failPath, output, onRun, onStop, onEdit, fast, setFast, noPar, backpack = null }: Props) {
+  const lang = useGameLang();
   const [code, setCode] = useState(level.starter ?? "");
   const [err, setErr] = useState<Py2Error | null>(null);
   const ta = useRef<HTMLTextAreaElement>(null);
@@ -185,10 +187,10 @@ export default function Py2Panel({ level, maps, running, active, failPath, outpu
   return (
     <div className="flex flex-1 shrink-0 flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-lg font-extrabold text-[#1d2a36]">Python 🐍 {ISLANDS[level.island - 1] ? gradeName(ISLANDS[level.island - 1].gradeId) : "Practice"}</h2>
+        <h2 className="text-lg font-extrabold text-[#1d2a36]">Python 🐍 {ISLANDS[level.island - 1] ? (lang === "th" ? `ชั้น ${ISLANDS[level.island - 1].gradeId.slice(1)}` : gradeName(ISLANDS[level.island - 1].gradeId)) : tx(lang, "ฝึกซ้อม", "Practice")}</h2>
         <span className="flex flex-wrap justify-end gap-1.5">
           <span className={`rounded-xl px-2.5 py-1 text-sm font-extrabold ${parOk && !noPar ? "bg-[#fff1c7] text-[#9a6b00]" : "bg-white text-[#1d2a36]"}`}>
-            {noPar ? `${lines ?? "?"} lines` : <>{lines ?? "?"} lines · par {level.par} {parOk && "★"}</>}
+            {noPar ? `${lines ?? "?"} ${tx(lang, "บรรทัด", "lines")}` : <>{lines ?? "?"} {tx(lang, "บรรทัด", "lines")} · {tx(lang, "เป้าหมาย", "par")} {level.par} {parOk && "★"}</>}
           </span>
           {backpack !== null && (
             <span className={`rounded-xl px-2.5 py-1 text-sm font-extrabold ${(lines ?? 0) > backpack ? "bg-[#fff0f0] text-[#b04345]" : "bg-[#e6fafa] text-[#007a7a]"}`}>
@@ -210,25 +212,25 @@ export default function Py2Panel({ level, maps, running, active, failPath, outpu
             {s.label}
           </button>
         ))}
-        <span className="w-full text-xs font-bold text-[#6b7a88]">Sensors: {sensors.join("  ")}</span>
+        <span className="w-full text-xs font-bold text-[#6b7a88]">{tx(lang, "เซนเซอร์", "Sensors")}: {sensors.join("  ")}</span>
       </div>
 
       {withVars.length > 0 && (
         <div
           className="max-h-48 overflow-auto rounded-2xl bg-[#fff8e6] p-2.5 font-mono text-xs font-bold break-all whitespace-pre-wrap text-[#7a5200]"
-          aria-label="Data each map gives your program"
+          aria-label={tx(lang, "ข้อมูลที่แต่ละแผนที่ส่งให้โปรแกรมของเธอ", "Data each map gives your program")}
         >
-          <div className="mb-1 font-sans font-extrabold">Map data (ready-made variables):</div>
+          <div className="mb-1 font-sans font-extrabold">{tx(lang, "ข้อมูลแผนที่ (ตัวแปรที่เตรียมไว้ให้):", "Map data (ready-made variables):")}</div>
           {withVars.map(({ i, vars }) => (
             <div key={i} className="mb-1">
-              <span className="font-sans">Map {i + 1}:</span> {vars.map(([k, v]) => showVar(k, v)).join("   ")}
+              <span className="font-sans">{tx(lang, "แผนที่", "Map")} {i + 1}:</span> {vars.map(([k, v]) => showVar(k, v)).join("   ")}
             </div>
           ))}
         </div>
       )}
 
       {running ? (
-        <pre className="min-h-32 flex-1 overflow-auto rounded-2xl bg-[#1d2a36] p-3 font-mono text-sm leading-relaxed text-[#d7ecff]" aria-label="Running program">
+        <pre className="min-h-32 flex-1 overflow-auto rounded-2xl bg-[#1d2a36] p-3 font-mono text-sm leading-relaxed text-[#d7ecff]" aria-label={tx(lang, "โปรแกรมที่กำลังทำงาน", "Running program")}>
           {codeLines.map((l, i) => (
             <div key={i} className={activeLine === i + 1 ? "rounded bg-[#ffd23f] text-[#1d2a36]" : ""}>
               <span className="mr-3 inline-block w-5 text-right text-[#6b8aa8]">{i + 1}</span>
@@ -263,8 +265,8 @@ export default function Py2Panel({ level, maps, running, active, failPath, outpu
             autoCapitalize="off"
             autoCorrect="off"
             className="min-h-32 flex-1 resize-none bg-transparent py-3 pr-3 font-mono text-sm leading-6 text-[#d7ecff] outline-none"
-            aria-label="Python code"
-            placeholder="# Type Python here, or tap the blue buttons"
+            aria-label={tx(lang, "โค้ด Python", "Python code")}
+            placeholder={tx(lang, "# พิมพ์ Python ตรงนี้ หรือแตะปุ่มสีฟ้า", "# Type Python here, or tap the blue buttons")}
           />
         </div>
       )}
@@ -276,13 +278,13 @@ export default function Py2Panel({ level, maps, running, active, failPath, outpu
       )}
 
       {(wantsPrint || output?.some((o) => o.length)) && (
-        <div className="rounded-2xl bg-[#0f1720] p-2.5 font-mono text-xs text-[#9ff2b0]" aria-label="Program output">
-          <div className="mb-1 font-sans font-extrabold text-[#8fa3b8]">Output</div>
-          {!output && <div className="text-[#6b8aa8]">Run your program to see what it prints.</div>}
+        <div className="rounded-2xl bg-[#0f1720] p-2.5 font-mono text-xs text-[#9ff2b0]" aria-label={tx(lang, "ผลลัพธ์ของโปรแกรม", "Program output")}>
+          <div className="mb-1 font-sans font-extrabold text-[#8fa3b8]">{tx(lang, "ผลลัพธ์", "Output")}</div>
+          {!output && <div className="text-[#6b8aa8]">{tx(lang, "กดเริ่มเพื่อดูว่าโปรแกรมพิมพ์อะไร", "Run your program to see what it prints.")}</div>}
           {output?.map((o, i) => (
             <div key={i}>
-              {maps.length > 1 && <span className="font-sans text-[#8fa3b8]">Map {i + 1}: </span>}
-              {o.length ? o.join(" ⏎ ") : <span className="text-[#6b8aa8]">(nothing printed)</span>}
+              {maps.length > 1 && <span className="font-sans text-[#8fa3b8]">{tx(lang, "แผนที่", "Map")} {i + 1}: </span>}
+              {o.length ? o.join(" ⏎ ") : <span className="text-[#6b8aa8]">{tx(lang, "(ยังไม่ได้พิมพ์อะไร)", "(nothing printed)")}</span>}
             </div>
           ))}
         </div>
@@ -291,15 +293,15 @@ export default function Py2Panel({ level, maps, running, active, failPath, outpu
       <div className="flex flex-wrap gap-2">
         {running ? (
           <button type="button" onClick={onStop} className="min-h-12 flex-1 rounded-2xl bg-[#e5383b] px-4 text-lg font-extrabold text-white shadow-[0_4px_0_#a52628]">
-            ■ Stop
+            {tx(lang, "■ หยุด", "■ Stop")}
           </button>
         ) : (
           <button type="button" onClick={run} className="min-h-12 flex-1 rounded-2xl bg-[#43c463] px-4 text-lg font-extrabold text-white shadow-[0_4px_0_#2c8c45]">
-            ▶ Run
+            {tx(lang, "▶ เริ่ม", "▶ Run")}
           </button>
         )}
         <button type="button" onClick={() => setFast(!fast)} className="min-h-12 rounded-2xl bg-white px-3 text-sm font-extrabold text-[#1d2a36] shadow">
-          {fast ? "Fast" : "Normal"}
+          {fast ? tx(lang, "เร็ว", "Fast") : tx(lang, "ปกติ", "Normal")}
         </button>
         <button
           type="button"
@@ -311,7 +313,7 @@ export default function Py2Panel({ level, maps, running, active, failPath, outpu
           }}
           className="min-h-12 rounded-2xl bg-white px-3 text-sm font-extrabold text-[#6b7a88] shadow disabled:opacity-40"
         >
-          {level.starter ? "Reset code" : "Clear"}
+          {level.starter ? tx(lang, "รีเซ็ตโค้ด", "Reset code") : tx(lang, "ล้าง", "Clear")}
         </button>
       </div>
     </div>

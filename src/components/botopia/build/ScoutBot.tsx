@@ -9,19 +9,21 @@ import { MISSIONS, countScout, parseScout, runScout, type ScoutBlock, type Scout
 import type { BuildState } from "@/lib/botopia/build/state";
 import { itemDef } from "@/lib/botopia/build/items";
 import { sfx } from "@/lib/botopia/sound";
+import { tx, useGameLang } from "@/lib/botopia/lang";
+import { bt, scoutMsg } from "@/lib/botopia/build/th";
 import { BigButton, Say } from "./parts";
 
-const LABEL: Record<ScoutKind, { icon: string; text: string; color: string }> = {
-  nearest: { icon: "🔍", text: "Find nearest crate", color: "#2f6fe0" },
-  next: { icon: "📋", text: "Find next on the list", color: "#5b6ee1" },
-  go: { icon: "🚶", text: "Go there", color: "#12a689" },
-  pick: { icon: "✋", text: "Pick up", color: "#e0761f" },
-  home: { icon: "🏠", text: "Go home", color: "#c2410c" },
-  act: { icon: "", text: "", color: "#000" },
-  rep: { icon: "🔁", text: "Repeat", color: "#7c4dff" },
-  while: { icon: "🔁", text: "While crates are left", color: "#7c4dff" },
-  until: { icon: "🎒", text: "Until the bag is full", color: "#a3369a" },
-  if: { icon: "❓", text: "If the bag is full", color: "#d63384" },
+const LABEL: Record<ScoutKind, { icon: string; text: string; th: string; color: string }> = {
+  nearest: { icon: "🔍", text: "Find nearest crate", th: "หาลังที่ใกล้สุด", color: "#2f6fe0" },
+  next: { icon: "📋", text: "Find next on the list", th: "หาลังถัดไปในรายการ", color: "#5b6ee1" },
+  go: { icon: "🚶", text: "Go there", th: "เดินไปที่นั่น", color: "#12a689" },
+  pick: { icon: "✋", text: "Pick up", th: "เก็บขึ้นมา", color: "#e0761f" },
+  home: { icon: "🏠", text: "Go home", th: "กลับบ้าน", color: "#c2410c" },
+  act: { icon: "", text: "", th: "", color: "#000" },
+  rep: { icon: "🔁", text: "Repeat", th: "ทำซ้ำ", color: "#7c4dff" },
+  while: { icon: "🔁", text: "While crates are left", th: "ทำซ้ำขณะที่ยังมีลัง", color: "#7c4dff" },
+  until: { icon: "🎒", text: "Until the bag is full", th: "ทำซ้ำจนกระเป๋าเต็ม", color: "#a3369a" },
+  if: { icon: "❓", text: "If the bag is full", th: "ถ้ากระเป๋าเต็ม", color: "#d63384" },
 };
 
 const kindOf = (b: ScoutBlock): ScoutKind => (b.k === "act" ? b.a : b.k);
@@ -40,11 +42,12 @@ function listAt(prog: ScoutBlock[], path: string): ScoutBlock[] | null {
 }
 
 export function ScoutList({ st, onPick }: { st: BuildState; onPick: (m: ScoutMission) => void }) {
+  const lang = useGameLang();
   return (
     <div>
       <div className="mb-3 flex items-center gap-2 rounded-2xl bg-white p-3 shadow">
-        <Say text="Program the Scout Bot to fetch crates for you. Each mission brings items home once a day." />
-        <p className="text-sm font-bold text-[#1d2a36]">🤖 Program the Scout Bot to fetch crates. Each mission brings items home once a day!</p>
+        <Say text={tx(lang, "เขียนโปรแกรมให้หุ่นสอดแนมไปเอาลังมาให้ ทุกภารกิจจะเอาของกลับบ้านวันละครั้ง", "Program the Scout Bot to fetch crates for you. Each mission brings items home once a day.")} />
+        <p className="text-sm font-bold text-[#1d2a36]">{tx(lang, "🤖 เขียนโปรแกรมให้หุ่นสอดแนมไปเอาลัง ทุกภารกิจจะเอาของกลับบ้านวันละครั้ง!", "🤖 Program the Scout Bot to fetch crates. Each mission brings items home once a day!")}</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         {MISSIONS.map((m, i) => {
@@ -63,16 +66,16 @@ export function ScoutList({ st, onPick }: { st: BuildState; onPick: (m: ScoutMis
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-xl font-extrabold text-[#1d2a36]">
-                  {i + 1}. {m.title}
+                  {i + 1}. {bt(lang, m.title)}
                 </span>
-                <span className="block text-sm font-bold text-[#6b7a88]">{locked ? "Finish the mission before first" : m.idea}</span>
+                <span className="block text-sm font-bold text-[#6b7a88]">{locked ? tx(lang, "ทำภารกิจก่อนหน้าให้จบก่อนนะ", "Finish the mission before first") : bt(lang, m.idea)}</span>
                 <span className="mt-1 flex flex-wrap gap-1 text-sm font-extrabold">
                   {Object.entries(m.reward).map(([id, n]) => (
                     <span key={id} className="rounded-full bg-[#fff3e0] px-2">
                       {itemDef(id)?.icon} {n}
                     </span>
                   ))}
-                  {rec?.best != null && <span className="text-[#7c4dff]">Best {rec.best} blocks</span>}
+                  {rec?.best != null && <span className="text-[#7c4dff]">{tx(lang, `ดีที่สุด ${rec.best} บล็อก`, `Best ${rec.best} blocks`)}</span>}
                 </span>
               </span>
             </button>
@@ -84,6 +87,7 @@ export function ScoutList({ st, onPick }: { st: BuildState; onPick: (m: ScoutMis
 }
 
 export default function ScoutBot({ m, st, onWin, onBack }: { m: ScoutMission; st: BuildState; onWin: (blocks: number) => void; onBack: () => void }) {
+  const lang = useGameLang();
   const [prog, setProg] = useState<ScoutBlock[]>([]);
   const [target, setTarget] = useState("");
   const [res, setRes] = useState<ScoutResult | null>(null);
@@ -133,7 +137,7 @@ export default function ScoutBot({ m, st, onWin, onBack }: { m: ScoutMission; st
     timer.current = setInterval(() => {
       f = Math.min(r.frames.length - 1, f + step);
       setFrame(f);
-      if (r.frames[f].say === "Got it!") sfx("gear");
+      if (r.frames[f].say === "Got it!") sfx("gear"); // compared in English: the sim's own text
       if (f >= r.frames.length - 1) {
         if (timer.current) clearInterval(timer.current);
         timer.current = null;
@@ -166,21 +170,21 @@ export default function ScoutBot({ m, st, onWin, onBack }: { m: ScoutMission; st
               <span className="text-xl" aria-hidden>
                 {L.icon}
               </span>
-              <span className="flex-1 text-sm font-extrabold">{L.text}</span>
+              <span className="flex-1 text-sm font-extrabold">{tx(lang, L.th, L.text)}</span>
               {b.k === "rep" && (
                 <span className="flex items-center gap-1">
-                  <button type="button" aria-label="Fewer times" disabled={!!res} onClick={() => edit((p) => { const x = listAt(p, base)![i]; if (x.k === "rep") x.n = Math.max(1, x.n - 1); })} className="h-8 w-8 rounded-full bg-white/25 font-extrabold">
+                  <button type="button" aria-label={tx(lang, "น้อยลง", "Fewer times")} disabled={!!res} onClick={() => edit((p) => { const x = listAt(p, base)![i]; if (x.k === "rep") x.n = Math.max(1, x.n - 1); })} className="h-8 w-8 rounded-full bg-white/25 font-extrabold">
                     −
                   </button>
                   <span className="w-6 text-center font-extrabold">{b.n}</span>
-                  <button type="button" aria-label="More times" disabled={!!res} onClick={() => edit((p) => { const x = listAt(p, base)![i]; if (x.k === "rep") x.n = Math.min(9, x.n + 1); })} className="h-8 w-8 rounded-full bg-white/25 font-extrabold">
+                  <button type="button" aria-label={tx(lang, "มากขึ้น", "More times")} disabled={!!res} onClick={() => edit((p) => { const x = listAt(p, base)![i]; if (x.k === "rep") x.n = Math.min(9, x.n + 1); })} className="h-8 w-8 rounded-full bg-white/25 font-extrabold">
                     +
                   </button>
-                  <span className="text-xs font-bold">times</span>
+                  <span className="text-xs font-bold">{tx(lang, "ครั้ง", "times")}</span>
                 </span>
               )}
               {!res && (
-                <button type="button" aria-label="Remove block" onClick={() => remove(path)} className="h-8 w-8 rounded-full bg-white/25 font-extrabold">
+                <button type="button" aria-label={tx(lang, "เอาบล็อกออก", "Remove block")} onClick={() => remove(path)} className="h-8 w-8 rounded-full bg-white/25 font-extrabold">
                   ✕
                 </button>
               )}
@@ -190,7 +194,7 @@ export default function ScoutBot({ m, st, onWin, onBack }: { m: ScoutMission; st
                 {renderList(b.body, path)}
                 {!res && (
                   <button type="button" onClick={() => setTarget(path)} className={`mt-1 w-full rounded-xl border-2 border-dashed px-2 py-1.5 text-xs font-extrabold ${target === path ? "border-[#ffb020] bg-[#fff6d6] text-[#8a4b00]" : "border-[#c5d0da] text-[#6b7a88]"}`}>
-                    {target === path ? "👇 New blocks go in here" : "Tap to add blocks in here"}
+                    {target === path ? tx(lang, "👇 บล็อกใหม่จะเข้ามาตรงนี้", "👇 New blocks go in here") : tx(lang, "แตะเพื่อเพิ่มบล็อกตรงนี้", "Tap to add blocks in here")}
                   </button>
                 )}
               </div>
@@ -206,12 +210,12 @@ export default function ScoutBot({ m, st, onWin, onBack }: { m: ScoutMission; st
       <div className="rounded-3xl bg-white p-3 shadow">
         <div className="mb-2 flex items-center gap-2">
           <button type="button" onClick={onBack} className="min-h-11 rounded-2xl bg-[#eef2f6] px-3 text-sm font-extrabold text-[#1d2a36]">
-            ← Missions
+            ← {tx(lang, "ภารกิจ", "Missions")}
           </button>
-          <h2 className="flex-1 text-xl font-extrabold text-[#1d2a36]">{m.title}</h2>
-          <Say text={m.story} />
+          <h2 className="flex-1 text-xl font-extrabold text-[#1d2a36]">{bt(lang, m.title)}</h2>
+          <Say text={bt(lang, m.story)} />
         </div>
-        <p className="mb-2 text-sm font-bold text-[#1d2a36]">{m.story}</p>
+        <p className="mb-2 text-sm font-bold text-[#1d2a36]">{bt(lang, m.story)}</p>
         <div className="grid gap-0.5 rounded-2xl bg-[#c9a66b] p-1" style={{ gridTemplateColumns: `repeat(${wd.w}, minmax(0, 1fr))` }}>
           {m.map.flatMap((row, y) =>
             [...row.padEnd(wd.w, "#")].map((c, x) => {
@@ -227,7 +231,7 @@ export default function ScoutBot({ m, st, onWin, onBack }: { m: ScoutMission; st
                   {c === "#" && <span aria-hidden className="text-base opacity-60">🪨</span>}
                   {crate && !isBot && <span aria-hidden>📦</span>}
                   {isBot && (
-                    <span aria-label="Scout Bot" className="absolute">
+                    <span aria-label={tx(lang, "หุ่นสอดแนม", "Scout Bot")} className="absolute">
                       🤖
                     </span>
                   )}
@@ -247,7 +251,7 @@ export default function ScoutBot({ m, st, onWin, onBack }: { m: ScoutMission; st
             🔋 {fr?.battery ?? m.battery}
           </div>
         </div>
-        {fr?.say && <p className="mt-2 text-center text-sm font-extrabold text-[#12a689]">🤖 {fr.say}</p>}
+        {fr?.say && <p className="mt-2 text-center text-sm font-extrabold text-[#12a689]">🤖 {scoutMsg(lang, fr.say)}</p>}
       </div>
 
       <div className="rounded-3xl bg-white p-3 shadow">
@@ -257,48 +261,48 @@ export default function ScoutBot({ m, st, onWin, onBack }: { m: ScoutMission; st
               <span className="text-lg" aria-hidden>
                 {LABEL[k].icon}
               </span>
-              {LABEL[k].text}
+              {tx(lang, LABEL[k].th, LABEL[k].text)}
             </button>
           ))}
         </div>
         <div className="min-h-40 rounded-2xl bg-[#f4f6f8] p-2">
-          {prog.length ? renderList(prog, "") : <p className="p-4 text-center text-sm font-bold text-[#6b7a88]">Tap the blocks above to build your program.</p>}
+          {prog.length ? renderList(prog, "") : <p className="p-4 text-center text-sm font-bold text-[#6b7a88]">{tx(lang, "แตะบล็อกข้างบนเพื่อต่อโปรแกรมของเธอ", "Tap the blocks above to build your program.")}</p>}
           {!res && target && (
             <button type="button" onClick={() => setTarget("")} className="mt-2 w-full rounded-xl border-2 border-dashed border-[#c5d0da] px-2 py-1.5 text-xs font-extrabold text-[#6b7a88]">
-              Add the next blocks at the bottom (outside)
+              {tx(lang, "เพิ่มบล็อกถัดไปที่ด้านล่าง (ข้างนอก)", "Add the next blocks at the bottom (outside)")}
             </button>
           )}
         </div>
         <div className="mt-2 flex items-center justify-between text-sm font-extrabold text-[#6b7a88]">
           <span>
-            🧱 {countScout(prog)} blocks · goal {m.par} or fewer
+            🧱 {tx(lang, `${countScout(prog)} บล็อก · เป้าหมาย ${m.par} หรือน้อยกว่า`, `${countScout(prog)} blocks · goal ${m.par} or fewer`)}
           </span>
-          {rec?.best != null && <span>Your best: {rec.best}</span>}
+          {rec?.best != null && <span>{tx(lang, `ดีที่สุดของเธอ: ${rec.best}`, `Your best: ${rec.best}`)}</span>}
         </div>
         <div className="mt-2 grid grid-cols-2 gap-2">
           {!res ? (
             <>
               <BigButton onClick={run} disabled={!prog.length}>
-                ▶ Run
+                ▶ {tx(lang, "เริ่ม", "Run")}
               </BigButton>
               <BigButton onClick={() => { setProg([]); setTarget(""); }} color="#9aa7b4" shadow="#6b7a88">
-                🗑️ Clear
+                🗑️ {tx(lang, "ล้าง", "Clear")}
               </BigButton>
             </>
           ) : (
             <BigButton onClick={reset} color="#2f6fe0" shadow="#1d4fa8">
-              ✏️ Change program
+              ✏️ {tx(lang, "แก้โปรแกรม", "Change program")}
             </BigButton>
           )}
         </div>
         {over && res && (
           <div className={`botopia-pop mt-3 rounded-2xl p-3 text-center ${res.win ? "bg-[#e7f8ec]" : "bg-[#fff1e5]"}`}>
             <div className="flex items-center justify-center gap-2 text-xl font-extrabold text-[#1d2a36]">
-              {res.win ? "🎉 Every crate is home!" : `🤔 ${res.reason}`}
-              <Say text={res.win ? "Every crate is home! Great program." : res.reason} />
+              {res.win ? tx(lang, "🎉 ลังกลับบ้านครบแล้ว!", "🎉 Every crate is home!") : `🤔 ${scoutMsg(lang, res.reason ?? "")}`}
+              <Say text={res.win ? tx(lang, "ลังกลับบ้านครบแล้ว! โปรแกรมเยี่ยมมาก", "Every crate is home! Great program.") : scoutMsg(lang, res.reason ?? "")} />
             </div>
-            {res.win && countScout(prog) > m.par && <p className="mt-1 text-sm font-bold text-[#6b7a88]">Can you do it with {m.par} blocks? Try a loop!</p>}
-            {res.win && countScout(prog) <= m.par && <p className="mt-1 text-sm font-bold text-[#2c8c45]">⭐ {m.idea}</p>}
+            {res.win && countScout(prog) > m.par && <p className="mt-1 text-sm font-bold text-[#6b7a88]">{tx(lang, `ทำให้ได้ด้วย ${m.par} บล็อกไหม? ลองใช้ลูปสิ!`, `Can you do it with ${m.par} blocks? Try a loop!`)}</p>}
+            {res.win && countScout(prog) <= m.par && <p className="mt-1 text-sm font-bold text-[#2c8c45]">⭐ {bt(lang, m.idea)}</p>}
           </div>
         )}
       </div>

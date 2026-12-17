@@ -12,7 +12,9 @@ import { showVar } from "./Py2Panel";
 import type { TestState } from "./playback";
 import { getSoundPrefs, sfx } from "@/lib/botopia/sound";
 import { speakEnglish, stopSpeaking } from "@/lib/game/narrate";
-import { CMD_LABEL, COND_LABEL, type PredictLevelDef } from "@/lib/botopia/levels";
+import { sayAloud } from "@/lib/botopia/voice";
+import { type Lang, tx, useGameLang } from "@/lib/botopia/lang";
+import { CMD_LABEL, COND_LABEL, type Cmd, type Cond, type PredictLevelDef } from "@/lib/botopia/levels";
 import { type Block, type Program, parsePython } from "@/lib/botopia/program";
 import { MY_MOVE, lookOf } from "@/lib/botopia/myblocks";
 import { COUNT_MAX, OUTCOMES, type PredictResult, blockLines, fixedProgram, predictMaps, predictRight, predictTruth, runPredict } from "@/lib/botopia/predict";
@@ -39,13 +41,16 @@ type Phase = "ask" | "replay" | "done";
 
 const MARK_COLORS = ["#e5383b", "#2f6fe0", "#2c9c4a", "#e8790c"];
 const LETTERS = ["A", "B", "C", "D"];
-const DIR_NAME: Record<string, string> = { N: "North", E: "East", S: "South", W: "West" };
+const DIR_NAME: Record<string, { th: string; en: string }> = { N: { th: "เหนือ", en: "North" }, E: { th: "ตะวันออก", en: "East" }, S: { th: "ใต้", en: "South" }, W: { th: "ตะวันตก", en: "West" } };
 const DIR_ARROW: Record<string, string> = { N: "⬆", E: "➡", S: "⬇", W: "⬅" };
 /** a long stuck loop only shows its first steps */
 const CAP = 40;
 
 /** Little Bots: words read aloud (the browser's English voice), unless sounds are off */
-const speak = (text: string) => speakEnglish(text, !getSoundPrefs().sfx);
+const speak = (lang: Lang, text: string) => (lang === "th" ? sayAloud(text) : speakEnglish(text, !getSoundPrefs().sfx));
+
+const CMD_TH: Record<Cmd, string> = { F: "เดินหน้า", L: "เลี้ยวซ้าย", R: "เลี้ยวขวา", J: "กระโดด", M: "ขุด", Z: "รอ" };
+const COND_TH: Record<Cond, string> = { pathAhead: "มีทางข้างหน้า", pathLeft: "มีทางทางซ้าย", pathRight: "มีทางทางขวา", rockAhead: "มีหินข้างหน้า", atFlag: "อยู่ที่ธง" };
 
 const shuffled = (n: number) => {
   const a = [...Array(n).keys()];
@@ -56,29 +61,35 @@ const shuffled = (n: number) => {
   return a;
 };
 
-function defaultQuestion(lv: PredictLevelDef, maps: number, bugs: number): string {
+function defaultQuestion(lang: Lang, lv: PredictLevelDef, maps: number, bugs: number): string {
   const blocks = lv.view === "blocks";
   switch (lv.ask) {
     case "end_tile":
-      return "Where will Nano stop? Tap a letter.";
+      return tx(lang, "นาโนจะไปหยุดที่ไหน? แตะตัวอักษร", "Where will Nano stop? Tap a letter.");
     case "facing":
-      return "Which way will Nano face at the end?";
+      return tx(lang, "ตอนจบนาโนจะหันไปทางไหน?", "Which way will Nano face at the end?");
     case "count":
       return lv.metric === "fails"
-        ? `On how many of the ${maps} maps will this program FAIL?`
+        ? tx(lang, `โปรแกรมนี้จะล้มเหลวกี่แผนที่ จากทั้งหมด ${maps} แผนที่?`, `On how many of the ${maps} maps will this program FAIL?`)
         : lv.metric === "gears"
-          ? "How many gears will Nano collect?"
+          ? tx(lang, "นาโนจะเก็บเฟืองได้กี่อัน?", "How many gears will Nano collect?")
           : lv.metric === "blocks"
-            ? "How many action blocks will run? Count each time a loop goes round."
-            : "How many squares will Nano move?";
+            ? tx(lang, "จะมีบล็อกคำสั่งทำงานกี่บล็อก? นับทุกรอบที่ทำซ้ำด้วยนะ", "How many action blocks will run? Count each time a loop goes round.")
+            : tx(lang, "นาโนจะเดินกี่ช่อง?", "How many squares will Nano move?");
     case "output":
-      return "What will this program print? Type one line for each line it prints.";
+      return tx(lang, "โปรแกรมนี้จะพิมพ์อะไร? พิมพ์หนึ่งบรรทัดต่อหนึ่งคำสั่งพิมพ์", "What will this program print? Type one line for each line it prints.");
     case "choose":
-      return lv.view === "blocks" || lv.view === "typed" ? "What will happen when Nano runs this program?" : "What will this program print?";
+      return lv.view === "blocks" || lv.view === "typed"
+        ? tx(lang, "พอนาโนรันโปรแกรมนี้ จะเกิดอะไรขึ้น?", "What will happen when Nano runs this program?")
+        : tx(lang, "โปรแกรมนี้จะพิมพ์อะไร?", "What will this program print?");
     case "table":
-      return "Trace the program: fill in the empty cells of the table.";
+      return tx(lang, "ไล่ดูโปรแกรม: เติมช่องว่างในตาราง", "Trace the program: fill in the empty cells of the table.");
     case "tap_lines":
-      return `${bugs} ${blocks ? (bugs > 1 ? "blocks are" : "block is") : bugs > 1 ? "lines are" : "line is"} wrong. Tap ${bugs > 1 ? "them" : "it"}!`;
+      return tx(
+        lang,
+        `มี${blocks ? "บล็อก" : "บรรทัด"}ที่ผิด ${bugs} ${blocks ? "บล็อก" : "บรรทัด"} แตะเลย!`,
+        `${bugs} ${blocks ? (bugs > 1 ? "blocks are" : "block is") : bugs > 1 ? "lines are" : "line is"} wrong. Tap ${bugs > 1 ? "them" : "it"}!`,
+      );
   }
 }
 
@@ -172,28 +183,32 @@ function CodeView(p: { code: string; lang: string; activeLine?: number; failLine
 // ---------------------------------------------------------------- read-only blocks
 
 function BlockView(p: { prog: Program; active: string | null; failPath: string | null; tapLines?: Map<string, number>; taps?: Set<number>; onTap?: (n: number) => void; big: boolean }) {
+  const lang = useGameLang();
   const { prog } = p;
   const row = (b: Block, path: string) => {
     let bg: string;
     let label: string;
     if (b.k === "act") {
       bg = ACT_STYLE[b.c].bg;
-      label = `${ACT_STYLE[b.c].icon} ${CMD_LABEL[b.c]}`;
+      label = `${ACT_STYLE[b.c].icon} ${tx(lang, CMD_TH[b.c], CMD_LABEL[b.c])}`;
     } else if (b.k === "call") {
       bg = lookOf(prog, b.f).color;
-      label = `${lookOf(prog, b.f).icon} ${b.f === MY_MOVE ? "Do My Move" : b.f}${b.args?.length ? ` (${b.args.join(", ")})` : ""}`;
+      label = `${lookOf(prog, b.f).icon} ${b.f === MY_MOVE ? tx(lang, "ทำท่าของฉัน", "Do My Move") : b.f}${b.args?.length ? ` (${b.args.join(", ")})` : ""}`;
     } else if (b.k === "count") {
       bg = LOOP_BG;
-      label = b.zero ? "🔢 Counter = 0" : "🔢 Counter + 1";
+      label = b.zero ? tx(lang, "🔢 ตัวนับ = 0", "🔢 Counter = 0") : tx(lang, "🔢 ตัวนับ + 1", "🔢 Counter + 1");
     } else if (b.k === "rep") {
       bg = LOOP_BG;
-      label = `🔁 Repeat ${b.n} times`;
+      label = tx(lang, `🔁 ทำซ้ำ ${b.n} ครั้ง`, `🔁 Repeat ${b.n} times`);
     } else if (b.k === "while") {
       bg = LOOP_BG;
-      label = b.cond === "atFlag" && b.neg ? "🔁 Repeat until at the flag" : `🔁 Repeat while ${b.neg ? "not " : ""}${COND_LABEL[b.cond]}`;
+      label =
+        b.cond === "atFlag" && b.neg
+          ? tx(lang, "🔁 ทำซ้ำจนถึงธง", "🔁 Repeat until at the flag")
+          : tx(lang, `🔁 ทำซ้ำขณะที่ ${b.neg ? "ไม่" : ""}${COND_TH[b.cond]}`, `🔁 Repeat while ${b.neg ? "not " : ""}${COND_LABEL[b.cond]}`);
     } else {
       bg = IF_BG;
-      label = `❓ If ${b.neg ? "not " : ""}${COND_LABEL[b.cond]}`;
+      label = tx(lang, `❓ ถ้า ${b.neg ? "ไม่" : ""}${COND_TH[b.cond]}`, `❓ If ${b.neg ? "not " : ""}${COND_LABEL[b.cond]}`);
     }
     const line = p.tapLines?.get(path);
     const tapped = line !== undefined && !!p.taps?.has(line);
@@ -215,7 +230,7 @@ function BlockView(p: { prog: Program; active: string | null; failPath: string |
         {b.k === "if" && list(b.then, `${path}/t`)}
         {b.k === "if" && b.else && (
           <>
-            <div className="ml-3 text-xs font-extrabold uppercase text-[#6b7a88]">else</div>
+            <div className="ml-3 text-xs font-extrabold uppercase text-[#6b7a88]">{tx(lang, "ไม่งั้น", "else")}</div>
             {list(b.else, `${path}/e`)}
           </>
         )}
@@ -224,16 +239,16 @@ function BlockView(p: { prog: Program; active: string | null; failPath: string |
   };
   const list = (bs: Block[], id: string) => <div className={id.includes("/") ? "ml-3 border-l-4 border-[#e3e9ef] pl-2" : ""}>{bs.map((b, i) => row(b, `${id}:${i}`))}</div>;
   return (
-    <div className="rounded-2xl bg-white p-2 shadow-inner" aria-label="Nano's program (read only)">
+    <div className="rounded-2xl bg-white p-2 shadow-inner" aria-label={tx(lang, "โปรแกรมของนาโน (อ่านอย่างเดียว)", "Nano's program (read only)")}>
       {Object.entries(prog.fns).map(([f, body]) => (
         <div key={f} className="mb-2 rounded-xl p-2" style={{ background: `${lookOf(prog, f).color}22` }}>
           <div className="text-sm font-extrabold" style={{ color: lookOf(prog, f).color }}>
-            {lookOf(prog, f).icon} Define {f === MY_MOVE ? "My Move" : f}
+            {lookOf(prog, f).icon} {tx(lang, "สร้าง", "Define")} {f === MY_MOVE ? tx(lang, "ท่าของฉัน", "My Move") : f}
           </div>
           {list(body, `f:${f}`)}
         </div>
       ))}
-      {Object.keys(prog.fns).length > 0 && <div className="mb-1 text-sm font-extrabold text-[#1d2a36]">Main program</div>}
+      {Object.keys(prog.fns).length > 0 && <div className="mb-1 text-sm font-extrabold text-[#1d2a36]">{tx(lang, "โปรแกรมหลัก", "Main program")}</div>}
       {list(prog.main, "m")}
     </div>
   );
@@ -242,11 +257,12 @@ function BlockView(p: { prog: Program; active: string | null; failPath: string |
 // ---------------------------------------------------------------- the panel
 
 export default function PredictPanel({ level, engRef, shownRef, showMap, running, setRunning, active, setActive, fast, setFast, ready, onWin }: Props) {
+  const lang = useGameLang();
   const truth = useMemo(() => predictTruth(level), [level]);
   const maps = useMemo(() => predictMaps(level), [level]);
   const little = !!level.little;
   const bugs = level.bugLines ?? [];
-  const question = level.question ?? defaultQuestion(level, maps.length, bugs.length);
+  const question = level.question ?? defaultQuestion(lang, level, maps.length, bugs.length);
   const robot = level.view === "blocks" || level.view === "typed";
   const fails = level.ask === "count" && level.metric === "fails";
 
@@ -285,8 +301,8 @@ export default function PredictPanel({ level, engRef, shownRef, showMap, running
 
   // Little Bots: the question is read aloud (once the mission card is closed)
   useEffect(() => {
-    if (little && ready && phase === "ask") speak(question);
-  }, [little, ready, phase, question]);
+    if (little && ready && phase === "ask") speak(lang, question);
+  }, [little, ready, phase, question, lang]);
   useEffect(() => () => stopSpeaking(), []);
 
   // answer labels over the map: letters on candidate tiles, compass letters around the map
@@ -360,8 +376,11 @@ export default function PredictPanel({ level, engRef, shownRef, showMap, running
     if (level.ask === "table") setChecked(cells);
     if (predictRight(level, truth, given)) {
       sfx("correct");
-      setNote({ ok: true, text: little ? "Yes! You got it! Watch Nano do it!" : "Yes! You predicted it! Now watch it run." });
-      if (little) speak("Yes! You got it! Watch Nano do it!");
+      setNote({
+        ok: true,
+        text: little ? tx(lang, "ใช่เลย! เธอทำได้! มาดูนาโนทำกัน!", "Yes! You got it! Watch Nano do it!") : tx(lang, "ใช่เลย! เธอทายถูก! ลองดูตอนมันรันกัน", "Yes! You predicted it! Now watch it run."),
+      });
+      if (little) speak(lang, tx(lang, "ใช่เลย! เธอทำได้! มาดูนาโนทำกัน!", "Yes! You got it! Watch Nano do it!"));
       setPhase("done");
       // a code review level runs the FIXED program, so the child sees the fixes work
       const run = tapLevel ? { code: fixedProgram(level), py2: level.view === "py2" } : null;
@@ -374,7 +393,7 @@ export default function PredictPanel({ level, engRef, shownRef, showMap, running
     }
     sfx("wrong");
     setNote({ ok: false, text: wrongText(given) });
-    if (little) speak("Good try! Let's watch Nano, one step at a time.");
+    if (little) speak(lang, tx(lang, "เกือบแล้ว! มาดูนาโนทีละก้าวกัน", "Good try! Let's watch Nano, one step at a time."));
     setShownRun(null);
     setPhase("replay");
     setStep(0);
@@ -384,18 +403,25 @@ export default function PredictPanel({ level, engRef, shownRef, showMap, running
   };
 
   const wrongText = (given: string): string => {
-    const watch = fails ? "Let's watch every map." : "Let's watch what really happens, one step at a time.";
+    const watch = fails
+      ? tx(lang, "มาดูทุกแผนที่กัน", "Let's watch every map.")
+      : tx(lang, "มาดูว่าจริงๆ เกิดอะไรขึ้น ทีละก้าว", "Let's watch what really happens, one step at a time.");
     if (tapLevel) {
       const found = [...taps].filter((n) => bugs.includes(n)).length;
       const extra = taps.size - found;
-      return `You found ${found} of ${bugs.length} wrong ${robot && level.view === "blocks" ? "blocks" : "lines"}${extra ? `, and ${extra} you tapped ${extra > 1 ? "are" : "is"} fine` : ""}. ${watch}`;
+      const thing = tx(lang, robot && level.view === "blocks" ? "บล็อก" : "บรรทัด", robot && level.view === "blocks" ? "blocks" : "lines");
+      return tx(
+        lang,
+        `เธอเจอ${thing}ที่ผิด ${found} จาก ${bugs.length}${extra ? ` และอีก ${extra} ที่แตะนั้นไม่ผิด` : ""} ${watch}`,
+        `You found ${found} of ${bugs.length} wrong ${robot && level.view === "blocks" ? "blocks" : "lines"}${extra ? `, and ${extra} you tapped ${extra > 1 ? "are" : "is"} fine` : ""}. ${watch}`,
+      );
     }
     if (level.ask === "table") {
       const right = (level.table?.fill ?? []).flatMap((r) => truth.rows[r].map((v, c) => (cells[`${r}:${c}`] ?? "").trim() === v)).filter(Boolean).length;
-      return `${right} cell${right === 1 ? " is" : "s are"} right already. ${watch}`;
+      return tx(lang, `ถูกแล้ว ${right} ช่อง ${watch}`, `${right} cell${right === 1 ? " is" : "s are"} right already. ${watch}`);
     }
-    if (level.ask === "count") return `You said ${given}. ${watch}`;
-    return `Good try! ${watch}`;
+    if (level.ask === "count") return tx(lang, `เธอตอบ ${given} ${watch}`, `You said ${given}. ${watch}`);
+    return tx(lang, `เกือบแล้ว! ${watch}`, `Good try! ${watch}`);
   };
 
   /** step-by-step replay: one simulator step per tap, with its block / line lit up */
@@ -468,7 +494,7 @@ export default function PredictPanel({ level, engRef, shownRef, showMap, running
             label = (
               <span className="flex items-center gap-2">
                 <span className="text-3xl">{DIR_ARROW[c]}</span>
-                {c} {!little && <span className="text-sm">{DIR_NAME[c]}</span>}
+                {c} {!little && <span className="text-sm">{tx(lang, DIR_NAME[c].th, DIR_NAME[c].en)}</span>}
               </span>
             );
             bg = MARK_COLORS[ci];
@@ -478,7 +504,7 @@ export default function PredictPanel({ level, engRef, shownRef, showMap, running
             label = (
               <span className="flex items-center gap-2 text-left">
                 <span className={little ? "text-5xl" : "text-3xl"}>{o.icon}</span>
-                {!little && <span className="text-base">{o.text}</span>}
+                {!little && <span className="text-base">{tx(lang, o.th, o.text)}</span>}
               </span>
             );
           } else label = <pre className="whitespace-pre-wrap text-left font-mono text-base">{c}</pre>;
@@ -488,7 +514,7 @@ export default function PredictPanel({ level, engRef, shownRef, showMap, running
               type="button"
               disabled={running || phase !== "ask"}
               onClick={() => submit(c)}
-              aria-label={level.ask === "end_tile" ? `Tile ${LETTERS[i]}` : robot && level.ask === "choose" ? OUTCOMES[c].text : undefined}
+              aria-label={level.ask === "end_tile" ? tx(lang, `ช่อง ${LETTERS[i]}`, `Tile ${LETTERS[i]}`) : robot && level.ask === "choose" ? tx(lang, OUTCOMES[c].th, OUTCOMES[c].text) : undefined}
               className={`flex items-center justify-center rounded-2xl border-4 px-3 py-2 font-extrabold shadow-[0_4px_0_rgba(0,0,0,.2)] active:translate-y-0.5 disabled:opacity-60 ${big} ${
                 wasPicked ? "border-[#1d2a36]" : "border-transparent"
               } ${level.ask === "choose" && !robot ? "justify-start" : ""}`}
@@ -509,7 +535,7 @@ export default function PredictPanel({ level, engRef, shownRef, showMap, running
       onClick={() => submit(given)}
       className="min-h-12 w-full rounded-2xl bg-[#7c4dff] px-4 text-lg font-extrabold text-white shadow-[0_4px_0_#5530c4] active:translate-y-0.5 disabled:bg-[#b9c4cf] disabled:shadow-none"
     >
-      🔮 Check my prediction
+      🔮 {tx(lang, "ตรวจคำทำนาย", "Check my prediction")}
     </button>
   );
 
@@ -523,13 +549,13 @@ export default function PredictPanel({ level, engRef, shownRef, showMap, running
         return (
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-center gap-3">
-              <button type="button" disabled={phase !== "ask" || count <= 0} onClick={() => setCount(count - 1)} className="h-14 w-14 rounded-2xl bg-white text-3xl font-extrabold text-[#1d2a36] shadow disabled:opacity-40" aria-label="One less">
+              <button type="button" disabled={phase !== "ask" || count <= 0} onClick={() => setCount(count - 1)} className="h-14 w-14 rounded-2xl bg-white text-3xl font-extrabold text-[#1d2a36] shadow disabled:opacity-40" aria-label={tx(lang, "ลดหนึ่ง", "One less")}>
                 −
               </button>
               <span className="min-w-16 text-center text-4xl font-extrabold text-[#1d2a36]" aria-live="polite">
                 {count}
               </span>
-              <button type="button" disabled={phase !== "ask" || count >= COUNT_MAX} onClick={() => setCount(count + 1)} className="h-14 w-14 rounded-2xl bg-white text-3xl font-extrabold text-[#1d2a36] shadow disabled:opacity-40" aria-label="One more">
+              <button type="button" disabled={phase !== "ask" || count >= COUNT_MAX} onClick={() => setCount(count + 1)} className="h-14 w-14 rounded-2xl bg-white text-3xl font-extrabold text-[#1d2a36] shadow disabled:opacity-40" aria-label={tx(lang, "เพิ่มหนึ่ง", "One more")}>
                 +
               </button>
             </div>
@@ -547,9 +573,9 @@ export default function PredictPanel({ level, engRef, shownRef, showMap, running
               spellCheck={false}
               autoCapitalize="off"
               autoCorrect="off"
-              placeholder="Type what it prints, one line for each print"
+              placeholder={tx(lang, "พิมพ์สิ่งที่มันพิมพ์ หนึ่งบรรทัดต่อหนึ่งคำสั่งพิมพ์", "Type what it prints, one line for each print")}
               className="w-full rounded-2xl bg-[#0f1720] p-3 font-mono text-base text-[#9ff2b0] outline-none ring-[#7c4dff] focus:ring-4"
-              aria-label="Your prediction of the output"
+              aria-label={tx(lang, "คำทำนายผลลัพธ์ของเธอ", "Your prediction of the output")}
             />
             {checkButton(text, text.trim() !== "")}
           </div>
@@ -592,7 +618,7 @@ export default function PredictPanel({ level, engRef, shownRef, showMap, running
                               inputMode={truth.rows.every((x) => /^\d+$/.test(x[c])) ? "numeric" : "text"}
                               autoCapitalize="off"
                               autoCorrect="off"
-                              aria-label={`${cols[c]}, row ${r + 1}`}
+                              aria-label={tx(lang, `${cols[c]} แถว ${r + 1}`, `${cols[c]}, row ${r + 1}`)}
                               className={`h-11 w-full min-w-14 rounded-lg border-4 text-center outline-none ${was ? (ok ? "border-[#43c463] bg-[#e7f7ea]" : "border-[#ffb020] bg-[#fff8e6]") : "border-[#d5dde5] bg-white"}`}
                             />
                           </td>
@@ -614,7 +640,7 @@ export default function PredictPanel({ level, engRef, shownRef, showMap, running
         return (
           <div className="flex flex-col gap-2">
             <p className="text-center text-sm font-extrabold text-[#6b7a88]">
-              🐞 Tapped {taps.size} · looking for {bugs.length}
+              🐞 {tx(lang, `แตะแล้ว ${taps.size} · ต้องหา ${bugs.length}`, `Tapped ${taps.size} · looking for ${bugs.length}`)}
             </p>
             {checkButton(
               [...taps].sort((a, b) => a - b).join(","),
@@ -631,15 +657,16 @@ export default function PredictPanel({ level, engRef, shownRef, showMap, running
   const langName = level.view === "text" ? (level.lang ?? "code") : level.view === "blocks" ? "blocks" : "python";
   // a replay runs the Python twin of a text view (or a py2 tracing copy): show it with its running line
   const showRef = truth.source.isReference && phase !== "ask";
-  const refLabel = level.view === "text" ? "The same program in Python" : "Nano's tracing copy (prints each row)";
+  const refLabel =
+    level.view === "text" ? tx(lang, "โปรแกรมเดียวกันใน Python", "The same program in Python") : tx(lang, "สำเนาสำหรับไล่ดูของนาโน (พิมพ์ทีละแถว)", "Nano's tracing copy (prints each row)");
   const tapHere = tapLevel && phase === "ask";
 
   return (
     <div className="flex flex-1 shrink-0 flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-lg font-extrabold text-[#1d2a36]">🔮 Predict</h2>
+        <h2 className="text-lg font-extrabold text-[#1d2a36]">🔮 {tx(lang, "ทำนาย", "Predict")}</h2>
         <span className="rounded-xl bg-white px-2.5 py-1 text-sm font-extrabold uppercase text-[#5530c4]">
-          {level.view === "text" ? langName : level.view === "py2" ? "Python" : level.view === "typed" ? "Typed blocks" : "Blocks"}
+          {level.view === "text" ? langName : level.view === "py2" ? "Python" : level.view === "typed" ? tx(lang, "บล็อกพิมพ์", "Typed blocks") : tx(lang, "บล็อก", "Blocks")}
         </span>
       </div>
 
@@ -649,7 +676,7 @@ export default function PredictPanel({ level, engRef, shownRef, showMap, running
         <CodeView
           code={code}
           lang={langName}
-          label={`The program (${langName}, read only)`}
+          label={tx(lang, `โปรแกรม (${langName}, อ่านอย่างเดียว)`, `The program (${langName}, read only)`)}
           activeLine={truth.source.isReference ? undefined : activeLine}
           failLine={truth.source.isReference ? undefined : failLine}
           taps={tapHere ? taps : undefined}
@@ -665,13 +692,13 @@ export default function PredictPanel({ level, engRef, shownRef, showMap, running
       )}
 
       {vars.length > 0 && (
-        <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-all rounded-2xl bg-[#fff8e6] p-2.5 font-mono text-xs font-bold text-[#7a5200]" aria-label="Map data">
+        <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-all rounded-2xl bg-[#fff8e6] p-2.5 font-mono text-xs font-bold text-[#7a5200]" aria-label={tx(lang, "ข้อมูลแผนที่", "Map data")}>
           {vars.map(([k, v]) => showVar(k, v)).join("\n")}
         </pre>
       )}
 
       {fails && (
-        <div className="flex flex-wrap gap-2" aria-label="Maps">
+        <div className="flex flex-wrap gap-2" aria-label={tx(lang, "แผนที่", "Maps")}>
           {maps.map((_, i) => {
             const st = mapStates[i];
             const bg = st === "ok" ? "#43c463" : st === "bad" ? "#e5383b" : st === "run" ? "#ffb020" : "#ffffff";
@@ -684,7 +711,7 @@ export default function PredictPanel({ level, engRef, shownRef, showMap, running
                 className="min-h-11 rounded-xl px-3 text-sm font-extrabold shadow"
                 style={{ background: bg, color: st === "wait" ? "#1d2a36" : "white" }}
               >
-                Map {i + 1} {st === "ok" ? "✓" : st === "bad" ? "✗" : ""}
+                {tx(lang, "แผนที่", "Map")} {i + 1} {st === "ok" ? "✓" : st === "bad" ? "✗" : ""}
               </button>
             );
           })}
@@ -695,7 +722,7 @@ export default function PredictPanel({ level, engRef, shownRef, showMap, running
         <div className="flex items-start justify-between gap-2">
           <h3 className={`font-extrabold text-[#1d2a36] ${little ? "text-2xl" : "text-lg"}`}>{question}</h3>
           {little && (
-            <button type="button" onClick={() => speak(question)} className="h-12 w-12 shrink-0 rounded-2xl bg-white text-2xl shadow" aria-label="Hear the question">
+            <button type="button" onClick={() => speak(lang, question)} className="h-12 w-12 shrink-0 rounded-2xl bg-white text-2xl shadow" aria-label={tx(lang, "ฟังคำถาม", "Hear the question")}>
               🔊
             </button>
           )}
@@ -710,8 +737,8 @@ export default function PredictPanel({ level, engRef, shownRef, showMap, running
       )}
 
       {(printed.length > 0 || (phase === "done" && (main.output?.length ?? 0) > 0)) && (
-        <div className="rounded-2xl bg-[#0f1720] p-2.5 font-mono text-sm text-[#9ff2b0]" aria-label="What the program printed">
-          <div className="mb-1 font-sans text-xs font-extrabold text-[#8fa3b8]">Output</div>
+        <div className="rounded-2xl bg-[#0f1720] p-2.5 font-mono text-sm text-[#9ff2b0]" aria-label={tx(lang, "สิ่งที่โปรแกรมพิมพ์ออกมา", "What the program printed")}>
+          <div className="mb-1 font-sans text-xs font-extrabold text-[#8fa3b8]">{tx(lang, "ผลลัพธ์", "Output")}</div>
           {(phase === "done" ? (main.output ?? []) : printed).map((l, i) => (
             <div key={i}>{l || " "}</div>
           ))}
@@ -722,8 +749,8 @@ export default function PredictPanel({ level, engRef, shownRef, showMap, running
         <div className="flex flex-col gap-2 rounded-2xl bg-white p-3 shadow">
           {!fails && (
             <p className="text-center text-sm font-extrabold text-[#6b7a88]">
-              Step {Math.min(step, steps.length)} of {steps.length}
-              {main.reason === "loop" && " (this loop never ends, so we stop here)"}
+              {tx(lang, `ก้าวที่ ${Math.min(step, steps.length)} จาก ${steps.length}`, `Step ${Math.min(step, steps.length)} of ${steps.length}`)}
+              {main.reason === "loop" && tx(lang, " (ทำซ้ำไม่จบ เลยหยุดตรงนี้)", " (this loop never ends, so we stop here)")}
             </p>
           )}
           <div className="grid grid-cols-2 gap-2">
@@ -734,7 +761,7 @@ export default function PredictPanel({ level, engRef, shownRef, showMap, running
                 onClick={nextStep}
                 className={`rounded-2xl bg-[#ff8a1f] px-3 font-extrabold text-white shadow-[0_4px_0_#c0620c] active:translate-y-0.5 disabled:bg-[#b9c4cf] disabled:shadow-none ${little ? "min-h-16 text-2xl" : "min-h-12 text-lg"}`}
               >
-                👣 Next step
+                👣 {tx(lang, "ก้าวต่อไป", "Next step")}
               </button>
             )}
             <button
@@ -743,7 +770,7 @@ export default function PredictPanel({ level, engRef, shownRef, showMap, running
               onClick={playRest}
               className={`min-h-12 rounded-2xl bg-white px-3 text-base font-extrabold text-[#1d2a36] shadow ring-2 ring-[#e3e9ef] disabled:opacity-40 ${fails ? "col-span-2" : ""}`}
             >
-              {fails ? "▶ Watch every map" : "⏩ Play the rest"}
+              {fails ? tx(lang, "▶ ดูทุกแผนที่", "▶ Watch every map") : tx(lang, "⏩ เล่นที่เหลือ", "⏩ Play the rest")}
             </button>
           </div>
           <button
@@ -752,7 +779,7 @@ export default function PredictPanel({ level, engRef, shownRef, showMap, running
             onClick={tryAgain}
             className={`rounded-2xl bg-[#7c4dff] px-4 font-extrabold text-white shadow-[0_4px_0_#5530c4] active:translate-y-0.5 disabled:opacity-50 ${little ? "min-h-16 text-2xl" : "min-h-12 text-lg"}`}
           >
-            🔁 Answer again
+            🔁 {tx(lang, "ตอบอีกครั้ง", "Answer again")}
           </button>
         </div>
       )}
@@ -768,7 +795,7 @@ export default function PredictPanel({ level, engRef, shownRef, showMap, running
             }}
             className="min-h-12 flex-1 rounded-2xl bg-[#e5383b] px-4 text-lg font-extrabold text-white shadow-[0_4px_0_#a52628]"
           >
-            ■ Stop
+            ■ {tx(lang, "หยุด", "Stop")}
           </button>
         ) : (
           <button
@@ -777,11 +804,11 @@ export default function PredictPanel({ level, engRef, shownRef, showMap, running
             onClick={() => playAll()}
             className="min-h-12 flex-1 rounded-2xl bg-[#43c463] px-4 text-lg font-extrabold text-white shadow-[0_4px_0_#2c8c45] active:translate-y-0.5 disabled:bg-[#b9c4cf] disabled:shadow-none"
           >
-            {phase === "done" ? "▶ Run again" : "🔒 Run (predict first!)"}
+            {phase === "done" ? tx(lang, "▶ รันอีกครั้ง", "▶ Run again") : tx(lang, "🔒 รัน (ทำนายก่อนนะ!)", "🔒 Run (predict first!)")}
           </button>
         )}
         <button type="button" onClick={() => setFast(!fast)} className="min-h-12 rounded-2xl bg-white px-3 text-sm font-extrabold text-[#1d2a36] shadow">
-          {fast ? "Fast" : "Normal"}
+          {fast ? tx(lang, "เร็ว", "Fast") : tx(lang, "ปกติ", "Normal")}
         </button>
       </div>
     </div>

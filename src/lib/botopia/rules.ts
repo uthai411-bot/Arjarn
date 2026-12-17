@@ -10,6 +10,7 @@ import type { CodeLevelDef } from "./levels.ts";
 import { countBlocks, type Block, type Program } from "./program.ts";
 import type { Py2Program } from "./py2.ts";
 import { runAll, type WorldChanges } from "./sim.ts";
+import type { Lang } from "./world.ts";
 
 /** Feature names an open checker may ask for, with how the child reads them. A feature only counts
  *  when it really does something: an empty Repeat / If / My Move (or one that is never used) does
@@ -52,6 +53,48 @@ export const PY2_FEATURES: Record<string, string> = {
   assert: "assert",
   lambda: "a lambda",
   comprehension: "a comprehension [x for x in ...]",
+  import: "import",
+};
+
+/** The same feature names for Thai screens (code words stay English). */
+export const BLOCK_FEATURES_TH: Record<string, string> = {
+  rep: "บล็อกทำซ้ำ",
+  until: "บล็อกทำซ้ำจนถึงธง",
+  while: "บล็อกทำซ้ำขณะที่",
+  if: "บล็อกถ้า",
+  ifelse: "บล็อกถ้า / ไม่งั้น",
+  fn: "บล็อกของเธอเอง (ท่าของฉัน)",
+  count: "ตัวนับ",
+};
+export const PY2_FEATURES_TH: Record<string, string> = {
+  for: "ลูป for",
+  while: "ลูป while",
+  if: "if",
+  elif: "elif",
+  else: "else",
+  ifexpr: "if ในบรรทัดเดียว (a if test else b)",
+  def: "ฟังก์ชัน def",
+  return: "return",
+  print: "print( )",
+  list: "ลิสต์ [ ]",
+  dict: "ดิกชันนารี { }",
+  set: "เซต { }",
+  tuple: "ทูเพิล ( , )",
+  slice: "การหั่น [a:b]",
+  fstring: 'f-string f"..."',
+  recursion: "ฟังก์ชันที่เรียกตัวเอง",
+  and: "and",
+  or: "or",
+  not: "not",
+  break: "break",
+  continue: "continue",
+  class: "คลาส class",
+  inherit: "คลาสที่สร้างต่อจากอีกคลาส",
+  try: "try / except",
+  raise: "raise",
+  assert: "assert",
+  lambda: "lambda",
+  comprehension: "comprehension [x for x in ...]",
   import: "import",
 };
 
@@ -201,14 +244,18 @@ export function py2Features(p: Py2Program): Set<string> {
  * After every map passes: the rules that can still stop the win. size = blocks (or lines for py2),
  * used = the program's features. Returns a message for the child, or null when the program wins.
  */
-export function extraRules(lv: CodeLevelDef, size: number, used: Set<string>): string | null {
-  const unit = lv.py2 ? "lines" : "blocks";
+export function extraRules(lv: CodeLevelDef, size: number, used: Set<string>, lang: Lang = "en"): string | null {
+  const th = lang === "th";
+  const unit = lv.py2 ? (th ? "บรรทัด" : "lines") : th ? "บล็อก" : "blocks";
   if (lv.parRequired && size > lv.par)
-    return `Nano made it, but its backpack only holds ${lv.par} ${unit} and your program has ${size}. Can you make it shorter?`;
+    return th
+      ? `นาโนไปถึงแล้ว แต่กระเป๋าใส่ได้แค่ ${lv.par} ${unit} และโปรแกรมของเธอมี ${size} ลองทำให้สั้นลงอีกนิดนะ`
+      : `Nano made it, but its backpack only holds ${lv.par} ${unit} and your program has ${size}. Can you make it shorter?`;
   const missing = (lv.check?.uses ?? []).filter((f) => !used.has(f));
   if (missing.length) {
-    const names = lv.py2 ? PY2_FEATURES : BLOCK_FEATURES;
-    return `Nano made it! To finish this level, use ${missing.map((f) => names[f] ?? f).join(" and ")} in your program.`;
+    const names = lv.py2 ? (th ? PY2_FEATURES_TH : PY2_FEATURES) : th ? BLOCK_FEATURES_TH : BLOCK_FEATURES;
+    const list = missing.map((f) => names[f] ?? f).join(th ? " และ " : " and ");
+    return th ? `นาโนไปถึงแล้ว! ด่านนี้ต้องใช้ ${list} ในโปรแกรมด้วยนะ` : `Nano made it! To finish this level, use ${list} in your program.`;
   }
   return null;
 }

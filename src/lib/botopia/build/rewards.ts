@@ -8,6 +8,7 @@ import { STAR_BADGE } from "./badges.ts";
 import { MISSIONS, type ScoutMission } from "./scout.ts";
 import { itemDef } from "./items.ts";
 import { addItems, builtCount, cleanBuild, recordTest, type BuildState, type TestOutcome } from "./state.ts";
+import { bt, bx, type BLang } from "./th.ts";
 
 export const FIRST_FINISH = { xp: 40, bits: 30 };
 export const STAR_BITS = 10;
@@ -33,24 +34,24 @@ export function buildChecks(s: BotopiaSave, out: Reward[]) {
 }
 
 /** A finished test run of a build: keeps the best result and gives the rewards. */
-export function finishBuildTest(s: BotopiaSave, id: BlueprintId, o: TestOutcome): Reward[] {
+export function finishBuildTest(s: BotopiaSave, id: BlueprintId, o: TestOutcome, lang: BLang = "en"): Reward[] {
   const out: Reward[] = [];
   const bp = blueprintOf(id);
   if (!bp) return out;
   const st = buildOf(s);
   const r = recordTest(st, bp, o);
   if (r.first) {
-    out.push({ kind: "star", text: `Your ${bp.name.toLowerCase()} finished its first test!` });
+    out.push({ kind: "star", text: bx(lang, `${bt(lang, bp.name)}ของเธอผ่านการทดสอบครั้งแรกแล้ว!`, `Your ${bp.name.toLowerCase()} finished its first test!`) });
     addXp(s, FIRST_FINISH.xp, out);
     addBits(s, FIRST_FINISH.bits, out);
     giveBadge(s, "build-first", out);
   }
   if (r.newStars > 0) {
-    out.push({ kind: "star", text: `${r.newStars} new star${r.newStars > 1 ? "s" : ""}!` });
+    out.push({ kind: "star", text: bx(lang, `ได้ดาวใหม่ ${r.newStars} ดวง!`, `${r.newStars} new star${r.newStars > 1 ? "s" : ""}!`) });
     addBits(s, STAR_BITS * r.newStars, out);
   }
   if (r.better) {
-    out.push({ kind: "star", text: "New personal best!" });
+    out.push({ kind: "star", text: bt(lang, "New personal best!") });
     addBits(s, BEST_BITS, out);
   }
   if ((st.builds[id]?.stars ?? 0) >= 3 && STAR_BADGE[id]) giveBadge(s, STAR_BADGE[id], out);
@@ -62,22 +63,22 @@ export const SCOUT_FIRST = { xp: 20, bits: 15 };
 
 /** A Scout Bot mission won: first win pays XP and Bits, the crates' items come home once a day,
  *  fewer blocks than before pays a little, and finishing every mission gives the Scout Coder badge. */
-export function finishScout(s: BotopiaSave, m: ScoutMission, blocks: number, day: string): Reward[] {
+export function finishScout(s: BotopiaSave, m: ScoutMission, blocks: number, day: string, lang: BLang = "en"): Reward[] {
   const out: Reward[] = [];
   const st = buildOf(s);
   const rec = st.scout[m.id] ?? { done: false, best: null };
   if (!rec.done) {
-    out.push({ kind: "star", text: `Mission "${m.title}" done!` });
+    out.push({ kind: "star", text: bx(lang, `ภารกิจ "${bt(lang, m.title)}" สำเร็จ!`, `Mission "${m.title}" done!`) });
     addXp(s, SCOUT_FIRST.xp, out);
     addBits(s, SCOUT_FIRST.bits, out);
   } else if (rec.best != null && blocks < rec.best) {
-    out.push({ kind: "star", text: "Fewer blocks than before!" });
+    out.push({ kind: "star", text: bt(lang, "Fewer blocks than before!") });
     addBits(s, BEST_BITS, out);
   }
   if (rec.day !== day) {
     const n = addItems(st, m.reward);
     const names = Object.keys(m.reward).map((id) => itemDef(id)?.icon ?? "").join(" ");
-    if (n) out.push({ kind: "star", text: `The Scout Bot brought home ${n} items ${names}` });
+    if (n) out.push({ kind: "star", text: bx(lang, `หุ่นสอดแนมเอาของกลับบ้าน ${n} ชิ้น ${names}`, `The Scout Bot brought home ${n} items ${names}`) });
     rec.day = day;
   }
   rec.done = true;
@@ -100,24 +101,24 @@ function once(s: BotopiaSave, key: string): boolean {
 }
 
 /** The room's team build is finished and this child helped (gave items or put on a part). */
-export function finishTeamBuild(s: BotopiaSave, key: string): Reward[] {
+export function finishTeamBuild(s: BotopiaSave, key: string, lang: BLang = "en"): Reward[] {
   const out: Reward[] = [];
   if (!once(s, key)) return out;
-  out.push({ kind: "star", text: "Your team finished the build together!" });
+  out.push({ kind: "star", text: bt(lang, "Your team finished the build together!") });
   addBits(s, TEAM_BITS, out);
   giveBadge(s, "team-build", out);
   return out;
 }
 
 /** Show & Vote ended: everyone who entered gets a prize, the winners (ties too) a winner badge. */
-export function finishShow(s: BotopiaSave, key: string, entered: boolean, won: boolean): Reward[] {
+export function finishShow(s: BotopiaSave, key: string, entered: boolean, won: boolean, lang: BLang = "en"): Reward[] {
   const out: Reward[] = [];
   if (!entered || !once(s, key)) return out;
-  out.push({ kind: "star", text: "Thanks for showing your build!" });
+  out.push({ kind: "star", text: bt(lang, "Thanks for showing your build!") });
   addBits(s, SHOW_BITS, out);
   giveBadge(s, "show-star", out);
   if (won) {
-    out.push({ kind: "star", text: "Your build won Show & Vote!" });
+    out.push({ kind: "star", text: bt(lang, "Your build won Show & Vote!") });
     addBits(s, WIN_BITS, out);
     giveBadge(s, "show-winner", out);
   }

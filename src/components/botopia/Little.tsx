@@ -9,6 +9,7 @@ import { pic } from "@/lib/botopia/little";
 import { type FailReason, failMessage } from "@/lib/botopia/sim";
 import { sfx } from "@/lib/botopia/sound";
 import { sayAloud, stopVoice } from "@/lib/botopia/voice";
+import { tx, useGameLang } from "@/lib/botopia/lang";
 import { Modal } from "./ui";
 
 /** Reads the mission when it shows, each new hint, the AI card and its question; stops on leaving. */
@@ -31,18 +32,20 @@ export function useLittleVoice(level: BotLevel, intro: boolean, hints: number, f
 const quizWords = (level: BotLevel) => `${level.ai.question} ${level.ai.options.map((o) => pic(o).word).join(", or ")}?`;
 
 /** The big "hear it again" button. */
-export function HearButton({ text, label = "Hear it again" }: { text: string; label?: string }) {
+export function HearButton({ text, label }: { text: string; label?: string }) {
+  const lang = useGameLang();
+  const shown = label ?? tx(lang, "ฟังอีกครั้ง", "Hear it again");
   return (
     <button
       type="button"
       onClick={() => sayAloud(text)}
       className="flex min-h-12 items-center gap-2 rounded-2xl bg-[#e8f4ff] px-4 text-base font-extrabold text-[#0b5f86] shadow-[0_3px_0_#b8d8ef] active:translate-y-0.5"
-      aria-label={`${label}: read it aloud`}
+      aria-label={`${shown}: ${tx(lang, "อ่านให้ฟัง", "read it aloud")}`}
     >
       <span className="text-2xl" aria-hidden>
         🔊
       </span>
-      {label}
+      {shown}
     </button>
   );
 }
@@ -59,29 +62,31 @@ export function Dots({ n, max = n, color = "#ffffff", empty = "rgba(255,255,255,
   );
 }
 
-const FAIL_PIC: Record<FailReason, [string, string]> = {
-  fall: ["💦", "Splash! Nano fell in the water."],
-  counter: ["🔢", "Count again! The number is not right."],
-  tree: ["🌳", "Bonk! A tree is in the way."],
-  wall: ["🧱", "Bonk! A wall is in the way."],
-  rock: ["🪨", "A rock is in the way. Mine it!"],
-  high: ["⬆️", "Too high! Nano needs to jump."],
-  dark: ["🌙", "Stay on the glowing path."],
-  nodig: ["⛏️", "No rock there! Mine only when a rock is in front."],
-  noflag: ["🚩", "Nano stopped before the flag."],
-  gears: ["⚙️", "Get every gear first."],
-  empty: ["🧩", "Add some blocks first!"],
-  loop: ["🔁", "The loop never stops!"],
-  output: ["💬", "Nano said the wrong thing."],
-  error: ["🤔", "Something went wrong."],
+const FAIL_PIC: Record<FailReason, [string, { th: string; en: string }]> = {
+  fall: ["💦", { th: "โอ๊ะ! นาโนตกน้ำ", en: "Splash! Nano fell in the water." }],
+  counter: ["🔢", { th: "นับใหม่นะ! เลขยังไม่ถูก", en: "Count again! The number is not right." }],
+  tree: ["🌳", { th: "ชน! มีต้นไม้ขวางอยู่", en: "Bonk! A tree is in the way." }],
+  wall: ["🧱", { th: "ชน! มีกำแพงขวางอยู่", en: "Bonk! A wall is in the way." }],
+  rock: ["🪨", { th: "มีหินขวางอยู่ ขุดเลย!", en: "A rock is in the way. Mine it!" }],
+  high: ["⬆️", { th: "สูงไป! นาโนต้องกระโดด", en: "Too high! Nano needs to jump." }],
+  dark: ["🌙", { th: "เดินบนทางที่เรืองแสงนะ", en: "Stay on the glowing path." }],
+  nodig: ["⛏️", { th: "ตรงนี้ไม่มีหิน! ขุดตอนมีหินอยู่ข้างหน้านะ", en: "No rock there! Mine only when a rock is in front." }],
+  noflag: ["🚩", { th: "นาโนหยุดก่อนถึงธง", en: "Nano stopped before the flag." }],
+  gears: ["⚙️", { th: "เก็บเฟืองให้ครบก่อนนะ", en: "Get every gear first." }],
+  empty: ["🧩", { th: "ใส่บล็อกก่อนนะ!", en: "Add some blocks first!" }],
+  loop: ["🔁", { th: "ทำซ้ำไม่หยุดเลย!", en: "The loop never stops!" }],
+  output: ["💬", { th: "นาโนพูดไม่ถูก", en: "Nano said the wrong thing." }],
+  error: ["🤔", { th: "มีอะไรผิดนิดหน่อย", en: "Something went wrong." }],
 };
 
 /** A failed run, in pictures and a few words (read aloud). Never a punishment: just a clue. */
 export function LittleFail({ msg }: { msg: string }) {
   const reason = (Object.keys(FAIL_PIC) as FailReason[]).find((r) => msg.endsWith(failMessage(r)));
   const map = /^(Map|Robot) \d+/.exec(msg)?.[0];
-  const [icon, text] = reason ? FAIL_PIC[reason] : ["🤔", msg];
-  const said = `${map ? `${map}. ` : ""}${text} Let's try again!`;
+  const lang = useGameLang();
+  const [icon, text] = reason ? [FAIL_PIC[reason][0], tx(lang, FAIL_PIC[reason][1].th, FAIL_PIC[reason][1].en)] : ["🤔", msg];
+  const mapShown = map ? map.replace(/^Map/, tx(lang, "แผนที่", "Map")).replace(/^Robot/, tx(lang, "หุ่นยนต์", "Robot")) : undefined;
+  const said = `${mapShown ? `${mapShown}. ` : ""}${text} ${tx(lang, "ลองใหม่นะ!", "Let's try again!")}`;
   useEffect(() => sayAloud(said), [said]);
   return (
     <div className="flex items-center gap-3 rounded-2xl border-4 border-[#ffb020] bg-[#fff8e6] p-3" role="status">
@@ -89,11 +94,11 @@ export function LittleFail({ msg }: { msg: string }) {
         {icon}
       </span>
       <div className="flex-1 text-lg font-extrabold text-[#7a4b00]">
-        {map && <span className="mr-1 rounded-lg bg-white px-1.5">{map}</span>}
+        {mapShown && <span className="mr-1 rounded-lg bg-white px-1.5">{mapShown}</span>}
         {text}
-        <span className="block text-sm text-[#9a6b00]">Try again! 👣 Step shows one block at a time.</span>
+        <span className="block text-sm text-[#9a6b00]">{tx(lang, "ลองอีกครั้ง! 👣 ปุ่มทีละก้าวจะโชว์ทีละบล็อก", "Try again! 👣 Step shows one block at a time.")}</span>
       </div>
-      <button type="button" onClick={() => sayAloud(said)} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-2xl shadow" aria-label="Hear it again">
+      <button type="button" onClick={() => sayAloud(said)} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-2xl shadow" aria-label={tx(lang, "ฟังอีกครั้ง", "Hear it again")}>
         🔊
       </button>
     </div>
@@ -141,25 +146,26 @@ export function LittleAiFlow({
   onQuiz: () => void;
   onFinish: () => void;
 }) {
+  const lang = useGameLang();
   const ai = level.ai;
   const opinion = ai.answer === -1;
   useEffect(() => {
     if (flow === "card") window.setTimeout(() => sfx("badge"), 250);
   }, [flow]);
   const right = pick !== null && (opinion || pick === ai.answer);
-  const after = pick === null ? "" : `${opinion ? "" : right ? "Yes! " : "Good try! "}${opinion ? (ai.whyEach?.[pick] ?? ai.why) : ai.why}`;
+  const after = pick === null ? "" : `${opinion ? "" : right ? tx(lang, "ใช่เลย! ", "Yes! ") : tx(lang, "เกือบแล้ว! ", "Good try! ")}${opinion ? (ai.whyEach?.[pick] ?? ai.why) : ai.why}`;
   useEffect(() => {
     if (after) sayAloud(after);
   }, [after]);
 
   if (flow === "card")
     return (
-      <Modal label="Level complete">
+      <Modal label={tx(lang, "ผ่านด่านแล้ว", "Level complete")}>
         <div className="text-center">
           <div className="text-6xl" aria-hidden>
             🎉🤖🎉
           </div>
-          <h2 className="mt-1 text-3xl font-extrabold text-[#1d2a36]">{lab ? "Nano learned it!" : "Nano made it!"}</h2>
+          <h2 className="mt-1 text-3xl font-extrabold text-[#1d2a36]">{lab ? tx(lang, "นาโนเรียนรู้แล้ว!", "Nano learned it!") : tx(lang, "นาโนทำได้แล้ว!", "Nano made it!")}</h2>
         </div>
         <div className="mt-3 rounded-2xl bg-gradient-to-br from-[#e8fbff] to-[#f0ebff] p-4">
           <h3 className="text-xl font-extrabold text-[#1d2a36]">💡 {ai.title}</h3>
@@ -169,13 +175,13 @@ export function LittleAiFlow({
           </div>
         </div>
         <button type="button" onClick={onQuiz} className="mt-4 w-full rounded-2xl bg-[#7c4dff] py-4 text-xl font-extrabold text-white shadow-[0_4px_0_#5530c4]">
-          ❓ Nano&apos;s question →
+          ❓ {tx(lang, "คำถามของนาโน", "Nano's question")} →
         </button>
       </Modal>
     );
 
   return (
-    <Modal label="AI question">
+    <Modal label={tx(lang, "คำถาม AI", "AI question")}>
       <h2 className="pr-2 text-2xl font-extrabold text-[#1d2a36]">{ai.question}</h2>
       <div className="mt-2">
         <HearButton text={quizWords(level)} />
@@ -209,7 +215,7 @@ export function LittleAiFlow({
             {after}
           </p>
           <button type="button" onClick={onFinish} className="mt-3 w-full rounded-2xl bg-[#ff8a1f] py-4 text-xl font-extrabold text-white shadow-[0_4px_0_#c0620c]">
-            ⭐ My stars →
+            ⭐ {tx(lang, "ดาวของฉัน", "My stars")} →
           </button>
         </>
       )}

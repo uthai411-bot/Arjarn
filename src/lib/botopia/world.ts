@@ -102,20 +102,111 @@ export function getLevel(n: number): LevelInfo | null {
   return ALL_LEVELS.find((l) => l.n === n) ?? null;
 }
 
-// full levels of the islands loaded so far, and the loads on the way
-const full = new Map<number, BotLevel[]>();
-const loading = new Map<number, Promise<BotLevel[]>>();
+// Thai text for the levels: public/botopia/th/i<island>.json (scripts/botopia-th-extract.mjs says how it is made).
+// Only the words a child reads are in it; maps, solutions and answers always come from the English level file.
+// A level or island without Thai text yet simply stays English.
+import { getLang, setLang, type Lang } from "./langstate.ts";
+export type { Lang };
+export interface LevelThai {
+  title?: string;
+  mission?: string;
+  learn?: string;
+  hints?: string[];
+  ai?: { title?: string; body?: string; question?: string; options?: string[]; why?: string; whyEach?: string[] };
+}
+/** The language of level text: set from the child's profile (lang.ts). Levels are cached per language. */
+export const setLevelLang = setLang;
+export const levelLang = getLang;
+
+/** One island's Thai text; null when there is none (yet) or the page is not in a browser. */
+const thaiFiles = new Map<number, Promise<LevelThai[] | null>>();
+function loadThai(id: number): Promise<LevelThai[] | null> {
+  if (typeof window === "undefined" || typeof fetch === "undefined") return Promise.resolve(null);
+  let p = thaiFiles.get(id);
+  if (!p) {
+    p = fetch(`/botopia/th/i${id}.json`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => (j && Array.isArray(j.levels) ? (j.levels as LevelThai[]) : null))
+      .catch(() => null);
+    thaiFiles.set(id, p);
+  }
+  return p;
+}
+
+/** Thai names for the lists: public/botopia/th/names.json = { levels: { "<n>": "title" }, islands: { "<id>": "name" } }.
+ *  Changes the light index in place (titles in maps and lists); call once, early. Resolves true when applied. */
+export interface ThaiNames {
+  levels?: Record<string, string>;
+  islands?: Record<string, string>;
+}
+let namesApplied = false;
+export function loadThaiNames(): Promise<boolean> {
+  if (namesApplied || typeof window === "undefined" || typeof fetch === "undefined") return Promise.resolve(false);
+  return fetch("/botopia/th/names.json")
+    .then((r) => (r.ok ? (r.json() as Promise<ThaiNames>) : null))
+    .then((t) => {
+      if (!t) return false;
+      namesApplied = true;
+      for (const isl of ISLANDS) {
+        const name = t.islands?.[isl.id];
+        if (name) isl.name = name;
+        for (const l of isl.levels) {
+          const title = t.levels?.[l.n];
+          if (title) l.title = title;
+        }
+      }
+      return true;
+    })
+    .catch(() => false);
+}
+
+const str = (v: unknown): v is string => typeof v === "string" && v.trim() !== "";
+const sameShape = (a: unknown[] | undefined, b: unknown): b is string[] => Array.isArray(b) && !!a && a.length === b.length && b.every(str);
+
+/** The level with its words in Thai; each part is used only if it fits the English one (same counts). */
+export function withThai(l: BotLevel, t: LevelThai | undefined): BotLevel {
+  if (!t) return l;
+  const ai = { ...l.ai };
+  const a = t.ai;
+  if (a) {
+    if (str(a.title)) ai.title = a.title;
+    if (str(a.body)) ai.body = a.body;
+    if (str(a.question)) ai.question = a.question;
+    if (str(a.why)) ai.why = a.why;
+    if (sameShape(l.ai.options, a.options)) ai.options = a.options;
+    if (l.ai.whyEach && sameShape(l.ai.whyEach, a.whyEach)) ai.whyEach = a.whyEach;
+  }
+  return {
+    ...l,
+    title: str(t.title) ? t.title : l.title,
+    mission: str(t.mission) ? t.mission : l.mission,
+    learn: str(t.learn) ? t.learn : l.learn,
+    hints: sameShape(l.hints, t.hints) ? (t.hints as unknown as BotLevel["hints"]) : l.hints,
+    ai,
+  };
+}
+
+// full levels of the islands loaded so far (one cache per language), and the loads on the way
+const fullBy: Record<Lang, Map<number, BotLevel[]>> = { en: new Map(), th: new Map() };
+const loadingBy: Record<Lang, Map<number, Promise<BotLevel[]>>> = { en: new Map(), th: new Map() };
 
 /** The full levels of an island (a small file of its own, loaded once). */
 export function loadIsland(id: number): Promise<BotLevel[]> {
+  const lang = getLang();
+  const full = fullBy[lang];
+  const loading = loadingBy[lang];
   const have = full.get(id);
   if (have) return Promise.resolve(have);
   let p = loading.get(id);
   if (!p) {
     const load = LOAD_ISLAND[id];
     p = (load ? load() : Promise.resolve([] as LevelDef[])).then(
-      (defs) => {
-        const levels = placeLevels(defs, id - 1) as BotLevel[];
+      async (defs) => {
+        let levels = placeLevels(defs, id - 1) as BotLevel[];
+        if (lang === "th") {
+          const th = await loadThai(id);
+          if (th) levels = levels.map((l, i) => withThai(l, th[i]));
+        }
         full.set(id, levels);
         loading.delete(id);
         return levels;
@@ -139,7 +230,7 @@ export async function loadLevel(n: number): Promise<BotLevel | null> {
 
 /** The full level n if its island is loaded already (no waiting), else null. */
 export function loadedLevel(n: number): BotLevel | null {
-  return full.get(Math.floor((n - 1) / 5) + 1)?.find((l) => l.n === n) ?? null;
+  return fullBy[getLang()].get(Math.floor((n - 1) / 5) + 1)?.find((l) => l.n === n) ?? null;
 }
 
 export function islandOf(n: number): Island {
@@ -147,4 +238,8 @@ export function islandOf(n: number): Island {
 }
 
 /** "Grade 4", "Uni Year 1" */
-export const gradeName = (g: string): string => (g.startsWith("Y") ? `Uni Year ${g.slice(1)}` : `Grade ${g.slice(1)}`);
+export function gradeName(g: string): string {
+  const lang = getLang();
+  const uni = g.startsWith("Y");
+  return lang === "th" ? (uni ? `ปีมหาวิทยาลัย ${g.slice(1)}` : `ชั้น ${g.slice(1)}`) : uni ? `Uni Year ${g.slice(1)}` : `Grade ${g.slice(1)}`;
+}

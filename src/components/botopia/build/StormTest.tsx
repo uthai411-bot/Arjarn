@@ -10,6 +10,7 @@ import { STORM_SECONDS, openHouse, shakeAt, stormResult, windAt, type HouseStats
 import type { BuildRec, TestOutcome } from "@/lib/botopia/build/state";
 import { seeded } from "@/lib/botopia/build/crates";
 import { sfx } from "@/lib/botopia/sound";
+import { tx, useGameLang } from "@/lib/botopia/lang";
 import { buildModel, label } from "./model3d";
 import { Stage, blockTree, dragTurn } from "./stage3d";
 import { BigButton, Say } from "./parts";
@@ -31,6 +32,7 @@ function visitor(r: () => number): THREE.Group {
 }
 
 export default function StormTest({ bp, rec, onDone, onBack }: { bp: Blueprint; rec: BuildRec; onDone: (o: TestOutcome) => void; onBack: () => void }) {
+  const lang = useGameLang();
   const stats = statsOf(bp, rec.picks) as unknown as HouseStats;
   const hostRef = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<"storm" | "result" | "tour">("storm");
@@ -190,22 +192,22 @@ export default function StormTest({ bp, rec, onDone, onBack }: { bp: Blueprint; 
   );
 
   return (
-    <div className="fixed inset-0 z-40 select-none bg-[#8fd3ff]" lang="en">
+    <div className="fixed inset-0 z-40 select-none bg-[#8fd3ff]" lang={lang}>
       <div ref={hostRef} className="absolute inset-0" />
       <button type="button" onClick={onBack} className="absolute left-2 top-2 min-h-11 rounded-2xl bg-white/92 px-4 text-sm font-extrabold text-[#1d2a36] shadow">
-        ← Garage
+        ← {tx(lang, "อู่", "Garage")}
       </button>
       {mode === "storm" && (
         <div className="absolute right-2 top-2 space-y-1.5 rounded-2xl bg-[#1d2a36]/75 p-3">
-          {meter("🌬️", "Wind", wind, "#8fd3ff")}
-          {meter("🌧️", "Rain", wind, "#2f6fe0")}
-          {meter("🛡️", "House", stats.strength, "#43c463")}
-          <div className="text-xs font-bold text-white/85">Wind stronger than your house makes it shake!</div>
+          {meter("🌬️", tx(lang, "ลม", "Wind"), wind, "#8fd3ff")}
+          {meter("🌧️", tx(lang, "ฝน", "Rain"), wind, "#2f6fe0")}
+          {meter("🛡️", tx(lang, "บ้าน", "House"), stats.strength, "#43c463")}
+          <div className="text-xs font-bold text-white/85">{tx(lang, "ลมแรงกว่าบ้านของเธอ บ้านจะสั่น!", "Wind stronger than your house makes it shake!")}</div>
         </div>
       )}
       {mode === "tour" && (
         <div className="absolute inset-x-0 top-2 flex justify-center">
-          <div className="rounded-2xl bg-white/92 px-4 py-2 text-2xl font-extrabold text-[#e5383b]">❤️ {hearts} hearts</div>
+          <div className="rounded-2xl bg-white/92 px-4 py-2 text-2xl font-extrabold text-[#e5383b]">❤️ {tx(lang, `${hearts} หัวใจ`, `${hearts} hearts`)}</div>
         </div>
       )}
       {mode === "result" && (
@@ -215,26 +217,26 @@ export default function StormTest({ bp, rec, onDone, onBack }: { bp: Blueprint; 
               🏠🌈
             </div>
             <h2 className="mt-1 flex items-center justify-center gap-2 text-3xl font-extrabold text-[#1d2a36]">
-              Your house stood strong! <Say text={`Your house stood strong! ${result.stars} stars.`} />
+              {tx(lang, "บ้านของเธอแข็งแรงมาก!", "Your house stood strong!")} <Say text={tx(lang, `บ้านของเธอแข็งแรงมาก! ได้ ${result.stars} ดาว`, `Your house stood strong! ${result.stars} stars.`)} />
             </h2>
-            <div className="mt-1 text-4xl text-[#ffb020]" aria-label={`${result.stars} stars`}>
+            <div className="mt-1 text-4xl text-[#ffb020]" aria-label={tx(lang, `${result.stars} ดาว`, `${result.stars} stars`)}>
               {"★".repeat(result.stars)}
               <span className="text-[#d5dde5]">{"★".repeat(3 - result.stars)}</span>
             </div>
             <div className="mt-2 grid grid-cols-2 gap-2">
               <div className="rounded-2xl bg-[#e7f7ea] p-2">
                 <div className="text-2xl font-extrabold text-[#2c8c45]">{result.safe}%</div>
-                <div className="text-xs font-bold text-[#6b7a88]">🛡️ Safe and still</div>
+                <div className="text-xs font-bold text-[#6b7a88]">🛡️ {tx(lang, "ปลอดภัยและนิ่ง", "Safe and still")}</div>
               </div>
               <div className="rounded-2xl bg-[#eef9ff] p-2">
                 <div className="text-2xl font-extrabold text-[#0b5f86]">{result.dry}%</div>
-                <div className="text-xs font-bold text-[#6b7a88]">🧸 Dry and warm</div>
+                <div className="text-xs font-bold text-[#6b7a88]">🧸 {tx(lang, "แห้งและอุ่น", "Dry and warm")}</div>
               </div>
             </div>
-            {result.stars < 3 && <p className="mt-2 rounded-2xl bg-[#fff6e5] p-2 text-sm font-bold text-[#8a4b00]">Tip: 🧱 brick walls and a tile roof add 🛡️ Strength.</p>}
+            {result.stars < 3 && <p className="mt-2 rounded-2xl bg-[#fff6e5] p-2 text-sm font-bold text-[#8a4b00]">{tx(lang, "เคล็ดลับ: 🧱 ผนังอิฐและหลังคากระเบื้องช่วยเพิ่ม 🛡️ ความแข็งแรง", "Tip: 🧱 brick walls and a tile roof add 🛡️ Strength.")}</p>}
             <div className="mt-3 grid grid-cols-2 gap-2">
               <BigButton onClick={() => setMode("tour")} color="#ff5ca8" shadow="#c43d7a">
-                🏡 Open House
+                🏡 {tx(lang, "เปิดบ้านต้อนรับ", "Open House")}
               </BigButton>
               <BigButton
                 onClick={() => {
@@ -242,7 +244,7 @@ export default function StormTest({ bp, rec, onDone, onBack }: { bp: Blueprint; 
                   setRun((x) => x + 1);
                 }}
               >
-                🔁 Storm again
+                🔁 {tx(lang, "ทดสอบพายุอีกครั้ง", "Storm again")}
               </BigButton>
             </div>
           </div>
@@ -251,7 +253,7 @@ export default function StormTest({ bp, rec, onDone, onBack }: { bp: Blueprint; 
       {mode === "tour" && (
         <div className="absolute inset-x-0 bottom-4 flex justify-center gap-2 px-3">
           <BigButton onClick={onBack} color="#2f6fe0" shadow="#1d4fa8">
-            🔧 Back to the garage
+            🔧 {tx(lang, "กลับไปที่อู่", "Back to the garage")}
           </BigButton>
         </div>
       )}

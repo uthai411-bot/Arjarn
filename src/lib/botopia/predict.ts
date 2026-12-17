@@ -11,18 +11,18 @@ import { type SimResult, runProgram } from "./sim.ts";
 const DIR_LETTER = ["N", "E", "S", "W"] as const;
 
 /** What can happen to Nano (choose questions on block / typed views), with a picture for Little Bots. */
-export const OUTCOMES: Record<string, { text: string; icon: string }> = {
-  win: { text: "Nano reaches the flag", icon: "🏁" },
-  fall: { text: "Nano falls into the water", icon: "💦" },
-  noflag: { text: "Nano stops before the flag", icon: "✋" },
-  tree: { text: "Nano bumps into a tree", icon: "🌳" },
-  wall: { text: "Nano bumps into a wall", icon: "🧱" },
-  rock: { text: "Nano bumps into a rock", icon: "🪨" },
-  high: { text: "Nano is stuck below a high step", icon: "⛰️" },
-  dark: { text: "Nano steps off the glowing path", icon: "🌙" },
-  nodig: { text: "Nano tries to mine, but no rock is there", icon: "⛏️" },
-  gears: { text: "Nano reaches the flag without every gear", icon: "⚙️" },
-  loop: { text: "Nano never stops", icon: "♾️" },
+export const OUTCOMES: Record<string, { text: string; th: string; icon: string }> = {
+  win: { text: "Nano reaches the flag", th: "นาโนถึงธง", icon: "🏁" },
+  fall: { text: "Nano falls into the water", th: "นาโนตกน้ำ", icon: "💦" },
+  noflag: { text: "Nano stops before the flag", th: "นาโนหยุดก่อนถึงธง", icon: "✋" },
+  tree: { text: "Nano bumps into a tree", th: "นาโนชนต้นไม้", icon: "🌳" },
+  wall: { text: "Nano bumps into a wall", th: "นาโนชนกำแพง", icon: "🧱" },
+  rock: { text: "Nano bumps into a rock", th: "นาโนชนหิน", icon: "🪨" },
+  high: { text: "Nano is stuck below a high step", th: "นาโนติดอยู่ใต้ขั้นสูง", icon: "⛰️" },
+  dark: { text: "Nano steps off the glowing path", th: "นาโนก้าวออกจากทางเรืองแสง", icon: "🌙" },
+  nodig: { text: "Nano tries to mine, but no rock is there", th: "นาโนพยายามขุด แต่ไม่มีหิน", icon: "⛏️" },
+  gears: { text: "Nano reaches the flag without every gear", th: "นาโนถึงธงแต่เก็บเฟืองไม่ครบ", icon: "⚙️" },
+  loop: { text: "Nano never stops", th: "นาโนไม่หยุดเลย", icon: "♾️" },
 };
 
 /** The answer program of a level: what runs to find the true answer (and plays in a replay). */

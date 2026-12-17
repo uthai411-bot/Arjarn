@@ -296,16 +296,30 @@ const MESSAGES: Record<TeamFail, string> = {
   loop: "That program is too long. Try Repeat to make it shorter.",
 };
 
-export function teamMessage(r: TeamFail, bot: 0 | 1 = 0): string {
-  return MESSAGES[r].replaceAll("{bot}", BOT_NAMES[bot]);
+const MESSAGES_TH: Record<TeamFail, string> = {
+  fall: "ตูม! {bot} ตกน้ำ ลองเช็กว่า {bot} หันไปทางไหน",
+  tree: "โป๊ก! {bot} เดินชนต้นไม้",
+  wall: "โป๊ก! {bot} เดินชนกำแพง",
+  high: "ขั้นนี้สูงเกินไปสำหรับ {bot}! ใช้กระโดดไปข้างหน้าเพื่อปีนขึ้นหนึ่งบล็อกนะ",
+  gate: "ประตูปิดอยู่ตอนที่ {bot} ไปถึง! ต้องมีหุ่นยนต์ยืนบนปุ่มก่อน ลองใช้รอดู",
+  crash: "โป๊ก! หุ่นยนต์ชนกัน ใช้รอเพื่อให้ตัวหนึ่งไปก่อน",
+  noflag: "{bot} ยังไปไม่ถึงธงของตัวเอง หุ่นยนต์ทั้งสองต้องไปจบที่ธงของตัวเอง",
+  gears: "หุ่นยนต์ทั้งสองถึงแล้ว แต่ทีมยังต้องเก็บเฟืองให้ครบ",
+  empty: "โปรแกรมของ {bot} ยังว่างอยู่ ใส่บล็อกให้หุ่นยนต์ทั้งสองตัวนะ!",
+  loop: "โปรแกรมนี้ยาวเกินไป ลองใช้ทำซ้ำให้สั้นลง",
+};
+const BOT_NAMES_TH = ["นาโน", "โบลต์"] as const;
+
+export function teamMessage(r: TeamFail, bot: 0 | 1 = 0, lang: "th" | "en" = "en"): string {
+  return lang === "th" ? MESSAGES_TH[r].replaceAll("{bot}", BOT_NAMES_TH[bot]) : MESSAGES[r].replaceAll("{bot}", BOT_NAMES[bot]);
 }
 
-export function runTeam(t: ParsedTeam, progs: [Program, Program], maxTicks = 300): TeamResult {
+export function runTeam(t: ParsedTeam, progs: [Program, Program], maxTicks = 300, lang: "th" | "en" = "en"): TeamResult {
   const lists = progs.map((p) => flatten(p)) as [Act[] | null, Act[] | null];
   const done = (r: Omit<TeamResult, "message" | "openAtEnd">, s: TeamState): TeamResult => ({
     ...r,
     openAtEnd: gatesOpen(t, s),
-    message: r.win ? "Teamwork! Both robots made it!" : teamMessage(r.reason!, r.bot ?? 0),
+    message: r.win ? (lang === "th" ? "ทำงานเป็นทีมสุดยอด! หุ่นยนต์ทั้งสองถึงแล้ว!" : "Teamwork! Both robots made it!") : teamMessage(r.reason!, r.bot ?? 0, lang),
   });
   let s = teamStart(t);
   for (const i of [0, 1] as const) {

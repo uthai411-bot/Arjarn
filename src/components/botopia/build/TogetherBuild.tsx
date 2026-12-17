@@ -14,6 +14,8 @@ import { buildOf, finishBuildTest, finishShow, finishTeamBuild } from "@/lib/bot
 import { average, type BuildRoomView, type ShowLook } from "@/lib/together/build-room";
 import { logRoomNote, onRoomEvent, resumeRoom, sendBuildOp, togetherAllowed, useTogether } from "@/lib/together/client";
 import { sfx } from "@/lib/botopia/sound";
+import { tx, useGameLang } from "@/lib/botopia/lang";
+import { bt } from "@/lib/botopia/build/th";
 import Garage, { checkBuildName } from "./Garage";
 import { GarageStage } from "./GarageStage";
 import RaceTest, { type RacePeer } from "./RaceTest";
@@ -75,6 +77,7 @@ function useBuildRoom() {
 type Tab = "team" | "race" | "show";
 
 export default function TogetherBuild({ save, update, onRewards }: { save: BotopiaSave; update: Update; onRewards: (r: Reward[]) => void }) {
+  const lang = useGameLang();
   const tg = useTogether();
   const { b, poses: carPoses } = useBuildRoom();
   const [tab, setTab] = useState<Tab>("team");
@@ -103,7 +106,7 @@ export default function TogetherBuild({ save, update, onRewards }: { save: Botop
     return e;
   };
   const who = (id: string) => room?.players.find((p) => p.id === id);
-  const nameOf = (id: string) => (who(id) ? `${who(id)!.emoji} ${who(id)!.name}` : "Someone");
+  const nameOf = (id: string) => (who(id) ? `${who(id)!.emoji} ${who(id)!.name}` : tx(lang, "ใครสักคน", "Someone"));
 
   // ---- prizes and the parent log (each once)
   const team = b?.team;
@@ -114,7 +117,7 @@ export default function TogetherBuild({ save, update, onRewards }: { save: Botop
   const teamKey = code && team?.bp ? `${code}:team:${team.bp}:${team.made.length}` : "";
   useEffect(() => {
     if (!teamDone || !helped || !teamKey) return;
-    const r = update((s) => finishTeamBuild(s, teamKey));
+    const r = update((s) => finishTeamBuild(s, teamKey, lang));
     if (r?.length) {
       onRewards(r);
       sfx("win");
@@ -128,7 +131,7 @@ export default function TogetherBuild({ save, update, onRewards }: { save: Botop
   useEffect(() => {
     if (!showKey || !show || !me) return;
     const entered = show.entries.some((e) => e.owner === me);
-    const r = update((s) => finishShow(s, showKey, entered, show.winners.includes(me)));
+    const r = update((s) => finishShow(s, showKey, entered, show.winners.includes(me), lang));
     if (r?.length) onRewards(r);
     if (entered) {
       sfx("win");
@@ -158,16 +161,16 @@ export default function TogetherBuild({ save, update, onRewards }: { save: Botop
     if (racing) setPlaying({ kind: "race", n: raceN });
   }, [racing, raceN]);
 
-  if (!allowed) return <Notice text="Play together is switched off. Ask a parent to switch it on in the parent page." />;
+  if (!allowed) return <Notice text={tx(lang, "ปิดการเล่นด้วยกันอยู่ ให้ผู้ปกครองเปิดที่หน้าผู้ปกครองนะ", "Play together is switched off. Ask a parent to switch it on in the parent page.")} />;
   // membership on and the plan has no play-together rooms: a gentle card instead (off: no change)
-  if (!rooms) return <MembersLock what="Building together in a room" compact />;
-  if (!room || !me) return <Notice text="Build together in a room! Go to the Plaza, tap 🤝 Team, and start or join a room. Then come back here." />;
+  if (!rooms) return <MembersLock lang={lang} what={tx(lang, "การสร้างด้วยกันในห้อง", "Building together in a room")} compact />;
+  if (!room || !me) return <Notice text={tx(lang, "สร้างด้วยกันในห้อง! ไปที่ลานกลาง แตะ 🤝 ทีม แล้วสร้างหรือเข้าห้อง จากนั้นกลับมาที่นี่นะ", "Build together in a room! Go to the Plaza, tap 🤝 Team, and start or join a room. Then come back here.")} />;
 
   // ---- full-screen tests
   if (playing?.kind === "team" && teamBp && teamRec) {
     const back = () => setPlaying(null);
     const done = (o: TestOutcome) => {
-      onRewards([{ kind: "star", text: `Team result: ${o.stars} star${o.stars === 1 ? "" : "s"}!` }]);
+      onRewards([{ kind: "star", text: tx(lang, `ผลของทีม: ${o.stars} ดาว!`, `Team result: ${o.stars} star${o.stars === 1 ? "" : "s"}!`) }]);
     };
     return (
       <>
@@ -183,7 +186,7 @@ export default function TogetherBuild({ save, update, onRewards }: { save: Botop
     const mine = st.builds.car;
     const peers: RacePeer[] = race.racers
       .filter((id) => id !== me && carPoses[id] && race.cars[id])
-      .map((id) => ({ id, name: who(id)?.name ?? "Player", look: race.cars[id], pose: { x: carPoses[id][0], z: carPoses[id][1], h: carPoses[id][2] } }));
+      .map((id) => ({ id, name: who(id)?.name ?? tx(lang, "ผู้เล่น", "Player"), look: race.cars[id], pose: { x: carPoses[id][0], z: carPoses[id][1], h: carPoses[id][2] } }));
     return (
       <RaceTest
         bp={car}
@@ -192,7 +195,7 @@ export default function TogetherBuild({ save, update, onRewards }: { save: Botop
         onPose={(p) => void sendBuildOp("race-pose", { p: [p.x, p.z, p.h, p.lap] })}
         onDone={(o) => {
           void act("race-done", { time: o.score });
-          const r = update((s) => finishBuildTest(s, "car", o));
+          const r = update((s) => finishBuildTest(s, "car", o, lang));
           reportPlay(`race:${Date.now()}`);
           if (r?.length) onRewards(r);
         }}
@@ -213,14 +216,14 @@ export default function TogetherBuild({ save, update, onRewards }: { save: Botop
             </span>
           ))}
         </span>
-        {tg.status !== "live" && <span className="text-sm font-bold text-[#b45309]">Connecting…</span>}
+        {tg.status !== "live" && <span className="text-sm font-bold text-[#b45309]">{tx(lang, "กำลังเชื่อมต่อ…", "Connecting…")}</span>}
       </div>
-      <div className="mb-3 grid grid-cols-3 gap-2" role="tablist" aria-label="Together">
+      <div className="mb-3 grid grid-cols-3 gap-2" role="tablist" aria-label={tx(lang, "เล่นด้วยกัน", "Together")}>
         {(
           [
-            ["team", "🧩", "Team build"],
-            ["race", "🏁", "Car race"],
-            ["show", "🏆", "Show & Vote"],
+            ["team", "🧩", tx(lang, "สร้างเป็นทีม", "Team build")],
+            ["race", "🏁", tx(lang, "แข่งรถ", "Car race")],
+            ["show", "🏆", tx(lang, "โชว์และโหวต", "Show & Vote")],
           ] as const
         ).map(([id, icon, label]) => (
           <button
@@ -247,7 +250,7 @@ export default function TogetherBuild({ save, update, onRewards }: { save: Botop
           {msg}
         </p>
       )}
-      {!b && <Notice text="Getting the room ready…" />}
+      {!b && <Notice text={tx(lang, "กำลังเตรียมห้อง…", "Getting the room ready…")} />}
 
       {b && tab === "team" && (
         <TeamTab
@@ -306,20 +309,21 @@ function TeamTab({
   isMember: (id: string) => boolean;
   onTest: () => void;
 }) {
+  const lang = useGameLang();
   const t = b.team;
   const bp = t.bp ? blueprintOf(t.bp) : undefined;
   const [name, setName] = useState("");
   if (!bp) {
     return (
       <div>
-        <Notice text="What will your team build together? Pick one!" />
+        <Notice text={tx(lang, "ทีมของเราจะสร้างอะไรด้วยกันดี? เลือกเลย!", "What will your team build together? Pick one!")} />
         <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {BLUEPRINTS.map((x) => (
             <button key={x.id} type="button" onClick={() => void act("team", { bp: x.id })} className="flex flex-col items-center gap-1 rounded-3xl bg-white p-4 shadow hover:-translate-y-0.5">
               <span className="text-5xl" aria-hidden>
                 {x.icon}
               </span>
-              <span className="text-lg font-extrabold text-[#1d2a36]">{x.name}</span>
+              <span className="text-lg font-extrabold text-[#1d2a36]">{bt(lang, x.name)}</span>
             </button>
           ))}
         </div>
@@ -344,7 +348,7 @@ function TeamTab({
       <div className="grid gap-3 lg:grid-cols-2">
         <div className="rounded-3xl bg-white p-3 shadow">
           <h2 className="mb-2 flex items-center gap-2 text-xl font-extrabold text-[#1d2a36]">
-            📋 Task board <Say text="Pick a part you will make. Tap I'll do it. Each friend makes different parts." />
+            📋 {tx(lang, "กระดานงาน", "Task board")} <Say text={tx(lang, "เลือกชิ้นส่วนที่เธอจะทำ แตะ ฉันทำเอง เพื่อนแต่ละคนทำชิ้นส่วนไม่ซ้ำกัน", "Pick a part you will make. Tap I'll do it. Each friend makes different parts.")} />
           </h2>
           <div className="flex flex-col gap-1.5">
             {bp.slots.map((s) => {
@@ -359,11 +363,11 @@ function TeamTab({
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block font-extrabold text-[#1d2a36]">
-                      {s.name}
-                      {v ? ` · ${v.name} ✓` : ""}
+                      {bt(lang, s.name)}
+                      {v ? ` · ${bt(lang, v.name)} ✓` : ""}
                     </span>
                     <span className="block text-xs font-bold text-[#6b7a88]">
-                      {t.by[s.id] ? `Put on by ${nameOf(t.by[s.id])}` : busy ? `${nameOf(holder!)} is on it` : mine ? "Your part!" : "Nobody yet"}
+                      {t.by[s.id] ? tx(lang, `ติดโดย ${nameOf(t.by[s.id])}`, `Put on by ${nameOf(t.by[s.id])}`) : busy ? tx(lang, `${nameOf(holder!)} กำลังทำอยู่`, `${nameOf(holder!)} is on it`) : mine ? tx(lang, "ส่วนของเธอ!", "Your part!") : tx(lang, "ยังไม่มีใคร", "Nobody yet")}
                     </span>
                   </span>
                   {!busy && (
@@ -372,7 +376,7 @@ function TeamTab({
                       onClick={() => void act("claim", { slot: s.id, take: !mine })}
                       className={`min-h-11 rounded-xl px-3 text-sm font-extrabold ${mine ? "bg-white text-[#6b7a88]" : "bg-[#ff8a1f] text-white"}`}
                     >
-                      {mine ? "Let go" : "I'll do it"}
+                      {mine ? tx(lang, "ปล่อยไป", "Let go") : tx(lang, "ฉันทำเอง", "I'll do it")}
                     </button>
                   )}
                 </div>
@@ -381,31 +385,31 @@ function TeamTab({
           </div>
           {host && (
             <button type="button" onClick={() => void act("team", { bp: null })} className="mt-2 text-xs font-bold text-[#6b7a88] underline">
-              Start a new team build (the team bag stays)
+              {tx(lang, "เริ่มการสร้างเป็นทีมใหม่ (กระเป๋าทีมยังอยู่)", "Start a new team build (the team bag stays)")}
             </button>
           )}
         </div>
         <div className="rounded-3xl bg-white p-3 shadow">
           <h2 className="mb-2 flex items-center gap-2 text-xl font-extrabold text-[#1d2a36]">
-            🎒 Team bag <Say text="Give items from your bag to the team bag. Then anyone can make parts with them." />
+            🎒 {tx(lang, "กระเป๋าทีม", "Team bag")} <Say text={tx(lang, "ให้ของจากกระเป๋าของเธอใส่กระเป๋าทีม แล้วใครๆ ก็ใช้ทำชิ้นส่วนได้", "Give items from your bag to the team bag. Then anyone can make parts with them.")} />
           </h2>
           <div className="flex flex-wrap gap-1.5">
             {ITEMS.filter((i) => (t.bag[i.id] ?? 0) > 0).map((i) => (
               <ItemChip key={i.id} id={i.id} have={t.bag[i.id] ?? 0} />
             ))}
-            {!ITEMS.some((i) => (t.bag[i.id] ?? 0) > 0) && <p className="text-sm font-bold text-[#6b7a88]">Empty. Give some items!</p>}
+            {!ITEMS.some((i) => (t.bag[i.id] ?? 0) > 0) && <p className="text-sm font-bold text-[#6b7a88]">{tx(lang, "ว่างเปล่า ให้ของมาหน่อยนะ!", "Empty. Give some items!")}</p>}
           </div>
-          <h3 className="mb-1 mt-3 text-sm font-extrabold text-[#1d2a36]">Tap to give 1 from your bag:</h3>
+          <h3 className="mb-1 mt-3 text-sm font-extrabold text-[#1d2a36]">{tx(lang, "แตะเพื่อให้ 1 ชิ้นจากกระเป๋าของเธอ:", "Tap to give 1 from your bag:")}</h3>
           <div className="flex flex-wrap gap-1.5">
             {ITEMS.filter((i) => (st.bag[i.id] ?? 0) > 0).map((i) => (
-              <button key={i.id} type="button" onClick={() => void give(i.id)} className="rounded-full active:scale-95" aria-label={`Give 1 ${i.name}`}>
+              <button key={i.id} type="button" onClick={() => void give(i.id)} className="rounded-full active:scale-95" aria-label={tx(lang, `ให้ ${bt(lang, i.name)} 1 ชิ้น`, `Give 1 ${i.name}`)}>
                 <ItemChip id={i.id} have={st.bag[i.id] ?? 0} />
               </button>
             ))}
           </div>
           {helpers.length > 0 && (
             <p className="mt-3 text-sm font-bold text-[#1d2a36]">
-              💝 Given: {helpers.map(([id, n]) => `${nameOf(id)} ${n}`).join(" · ")}
+              💝 {tx(lang, "ให้แล้ว", "Given")}: {helpers.map(([id, n]) => `${nameOf(id)} ${n}`).join(" · ")}
             </p>
           )}
           {t.log.length > 0 && (
@@ -425,20 +429,20 @@ function TeamTab({
           value={name}
           maxLength={24}
           onChange={(e) => setName(e.target.value)}
-          placeholder={t.name || `Name your team ${bp.name.toLowerCase()}`}
-          aria-label="Team build name"
+          placeholder={t.name || tx(lang, `ตั้งชื่อ${bt(lang, bp.name)}ของทีม`, `Name your team ${bp.name.toLowerCase()}`)}
+          aria-label={tx(lang, "ชื่อของที่ทีมสร้าง", "Team build name")}
           className="min-h-11 min-w-0 flex-1 rounded-xl border-2 border-[#e3e9ef] px-3 font-bold text-[#1d2a36]"
         />
         <button
           type="button"
           onClick={async () => {
-            const c = checkBuildName(name);
+            const c = checkBuildName(name, lang);
             if (!c.ok || !c.text) return;
             if (!(await act("name", { name: c.text }))) setName("");
           }}
           className="min-h-11 rounded-xl bg-[#1d2a36] px-4 text-sm font-extrabold text-white"
         >
-          Save name
+          {tx(lang, "บันทึกชื่อ", "Save name")}
         </button>
       </div>
       <Garage
@@ -452,7 +456,7 @@ function TeamTab({
           bag: t.bag as Record<string, number>,
           canUse: (slot) => {
             const h = t.claims[slot];
-            return h && h !== me && isMember(h) ? `${nameOf(h)} is working on that part. Pick another on the task board!` : null;
+            return h && h !== me && isMember(h) ? tx(lang, `${nameOf(h)} กำลังทำชิ้นส่วนนี้อยู่ เลือกชิ้นอื่นจากกระดานงานนะ!`, `${nameOf(h)} is working on that part. Pick another on the task board!`) : null;
           },
           use: (slot, variant) => void act("make", { slot, variant }),
           paint: (main, accent) => void act("paint", { main, accent }),
@@ -463,16 +467,17 @@ function TeamTab({
 }
 
 function RaceTab({ b, me, host, own, nameOf, act }: { b: BuildRoomView; me: string; host: boolean; own: BuildRec | undefined; nameOf: (id: string) => string; act: Act }) {
+  const lang = useGameLang();
   const r = b.race;
   const car = blueprintOf("car") as Blueprint;
   const ready = !!own && isComplete(car, own);
   const order = Object.entries(r.times).sort((a, c) => a[1] - c[1]);
   return (
     <div className="rounded-3xl bg-white p-4 shadow">
-      {r.phase === "idle" && (host ? <BigButton onClick={() => void act("race-open")}>🏁 Open a car race</BigButton> : <Notice text="Wait for the room owner to open a car race." />)}
+      {r.phase === "idle" && (host ? <BigButton onClick={() => void act("race-open")}>🏁 {tx(lang, "เปิดการแข่งรถ", "Open a car race")}</BigButton> : <Notice text={tx(lang, "รอเจ้าของห้องเปิดการแข่งรถนะ", "Wait for the room owner to open a car race.")} />)}
       {r.phase === "lobby" && (
         <div className="flex flex-col gap-3">
-          <Notice text="A car race is open! Join with your car." />
+          <Notice text={tx(lang, "เปิดแข่งรถแล้ว! เข้าร่วมด้วยรถของเธอเลย", "A car race is open! Join with your car.")} />
           <div className="flex flex-wrap gap-2">
             {r.racers.map((id) => (
               <span key={id} className="rounded-full bg-[#e3f7f1] px-3 py-1.5 font-extrabold text-[#0b7a64]">
@@ -480,23 +485,23 @@ function RaceTab({ b, me, host, own, nameOf, act }: { b: BuildRoomView; me: stri
                 {r.cars[id]?.name ? ` · ${r.cars[id].name}` : ""}
               </span>
             ))}
-            {!r.racers.length && <span className="font-bold text-[#6b7a88]">Nobody yet.</span>}
+            {!r.racers.length && <span className="font-bold text-[#6b7a88]">{tx(lang, "ยังไม่มีใคร", "Nobody yet.")}</span>}
           </div>
           {!r.racers.includes(me) &&
             (ready ? (
-              <BigButton onClick={() => void act("race-join", { car: { bp: "car", picks: own!.picks, main: own!.main, accent: own!.accent, name: own!.name } })}>🚗 Join with my car</BigButton>
+              <BigButton onClick={() => void act("race-join", { car: { bp: "car", picks: own!.picks, main: own!.main, accent: own!.accent, name: own!.name } })}>🚗 {tx(lang, "เข้าร่วมด้วยรถของฉัน", "Join with my car")}</BigButton>
             ) : (
-              <p className="font-bold text-[#b45309]">Finish your own car in the garage first (every part).</p>
+              <p className="font-bold text-[#b45309]">{tx(lang, "สร้างรถของเธอที่อู่ให้เสร็จก่อน (ครบทุกชิ้นส่วน)", "Finish your own car in the garage first (every part).")}</p>
             ))}
           {host && (
             <BigButton onClick={() => void act("race-go")} color="#ff5d3a" shadow="#c43d1f" disabled={!r.racers.length}>
-              🚦 Start the race!
+              🚦 {tx(lang, "เริ่มแข่ง!", "Start the race!")}
             </BigButton>
           )}
         </div>
       )}
       {r.phase === "count" && (
-        <Notice text={r.racers.includes(me) ? (r.times[me] != null ? "You finished! Waiting for the others…" : "Get ready!") : "A race is on! Watch the times come in."} />
+        <Notice text={r.racers.includes(me) ? (r.times[me] != null ? tx(lang, "เธอเข้าเส้นชัยแล้ว! รอคนอื่นอยู่…", "You finished! Waiting for the others…") : tx(lang, "เตรียมตัวนะ!", "Get ready!")) : tx(lang, "กำลังแข่งอยู่! ดูเวลาที่เข้ามาได้เลย", "A race is on! Watch the times come in.")} />
       )}
       {(r.phase === "count" || r.phase === "done") && order.length > 0 && (
         <ol className="mt-3 flex flex-col gap-1.5">
@@ -506,19 +511,19 @@ function RaceTab({ b, me, host, own, nameOf, act }: { b: BuildRoomView; me: stri
                 {["🥇", "🥈", "🥉", "🏅"][i] ?? "🏅"}
               </span>
               <span className="flex-1 text-[#1d2a36]">{nameOf(id)}</span>
-              <span className="tabular-nums text-[#7c4dff]">{t} s</span>
+              <span className="tabular-nums text-[#7c4dff]">{t} {tx(lang, "วิ", "s")}</span>
             </li>
           ))}
         </ol>
       )}
       {r.phase === "done" && (
         <div className="mt-3 text-center">
-          <p className="text-2xl font-extrabold text-[#1d2a36]">🎉 Great race, everyone!</p>
+          <p className="text-2xl font-extrabold text-[#1d2a36]">{tx(lang, "🎉 แข่งสนุกมาก ทุกคน!", "🎉 Great race, everyone!")}</p>
           {host && (
             <div className="mt-2 grid grid-cols-2 gap-2">
-              <BigButton onClick={() => void act("race-open")}>🔁 Race again</BigButton>
+              <BigButton onClick={() => void act("race-open")}>🔁 {tx(lang, "แข่งอีกรอบ", "Race again")}</BigButton>
               <BigButton onClick={() => void act("race-end")} color="#9aa7b4" shadow="#6b7a88">
-                Close
+                {tx(lang, "ปิด", "Close")}
               </BigButton>
             </div>
           )}
@@ -529,6 +534,7 @@ function RaceTab({ b, me, host, own, nameOf, act }: { b: BuildRoomView; me: stri
 }
 
 function ShowTab({ b, me, host, st, nameOf, act }: { b: BuildRoomView; me: string; host: boolean; st: ReturnType<typeof cleanBuild>; nameOf: (id: string) => string; act: Act }) {
+  const lang = useGameLang();
   const s = b.show;
   const mine = s.entries.find((e) => e.owner === me);
   const complete = BLUEPRINTS.filter((bp) => st.builds[bp.id] && isComplete(bp, st.builds[bp.id]));
@@ -536,10 +542,10 @@ function ShowTab({ b, me, host, st, nameOf, act }: { b: BuildRoomView; me: strin
   const ranked = s.entries.map((e) => ({ e, avg: average(s, e.owner) })).sort((a, c) => c.avg - a.avg);
   return (
     <div className="rounded-3xl bg-white p-4 shadow">
-      {s.phase === "idle" && (host ? <BigButton onClick={() => void act("show-open")}>🏆 Start Show & Vote</BigButton> : <Notice text="Wait for the room owner to start Show & Vote." />)}
+      {s.phase === "idle" && (host ? <BigButton onClick={() => void act("show-open")}>🏆 {tx(lang, "เริ่มโชว์และโหวต", "Start Show & Vote")}</BigButton> : <Notice text={tx(lang, "รอเจ้าของห้องเริ่มโชว์และโหวตนะ", "Wait for the room owner to start Show & Vote.")} />)}
       {s.phase === "collect" && (
         <div className="flex flex-col gap-3">
-          <Notice text="Show & Vote! Pick one of your builds to show everyone." />
+          <Notice text={tx(lang, "โชว์และโหวต! เลือกของที่สร้างสักชิ้นไปโชว์ทุกคน", "Show & Vote! Pick one of your builds to show everyone.")} />
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {complete.map((bp) => {
               const r = st.builds[bp.id]!;
@@ -554,19 +560,19 @@ function ShowTab({ b, me, host, st, nameOf, act }: { b: BuildRoomView; me: strin
                   <span className="text-4xl" aria-hidden>
                     {bp.icon}
                   </span>
-                  {r.name || bp.name}
+                  {r.name || bt(lang, bp.name)}
                   {chosen && " ✓"}
                 </button>
               );
             })}
-            {!complete.length && <p className="col-span-full font-bold text-[#b45309]">Finish a build in the garage first (every part).</p>}
+            {!complete.length && <p className="col-span-full font-bold text-[#b45309]">{tx(lang, "สร้างของที่อู่ให้เสร็จก่อน (ครบทุกชิ้นส่วน)", "Finish a build in the garage first (every part).")}</p>}
           </div>
           <p className="font-extrabold text-[#1d2a36]">
-            In the show: {s.entries.map((e) => `${blueprintOf(e.bp)?.icon} ${nameOf(e.owner)}`).join(" · ") || "nobody yet"}
+            {tx(lang, "ในโชว์", "In the show")}: {s.entries.map((e) => `${blueprintOf(e.bp)?.icon} ${nameOf(e.owner)}`).join(" · ") || tx(lang, "ยังไม่มีใคร", "nobody yet")}
           </p>
           {host && (
             <BigButton onClick={() => void act("show-start")} disabled={s.entries.length < 2}>
-              🎬 Show the builds! ({s.entries.length})
+              🎬 {tx(lang, `โชว์ของที่สร้าง! (${s.entries.length})`, `Show the builds! (${s.entries.length})`)}
             </BigButton>
           )}
         </div>
@@ -574,34 +580,34 @@ function ShowTab({ b, me, host, st, nameOf, act }: { b: BuildRoomView; me: strin
       {cur && (
         <div className="flex flex-col items-center gap-2">
           <p className="text-sm font-extrabold text-[#6b7a88]">
-            Build {s.turn + 1} of {s.entries.length}
+            {tx(lang, `ชิ้นที่ ${s.turn + 1} จาก ${s.entries.length}`, `Build ${s.turn + 1} of ${s.entries.length}`)}
           </p>
           <ShowStage look={cur} />
           <h2 className="flex items-center gap-2 text-2xl font-extrabold text-[#1d2a36]">
-            {blueprintOf(cur.bp)?.icon} {cur.name || blueprintOf(cur.bp)?.name} <Say text={`${cur.name || blueprintOf(cur.bp)?.name} by ${nameOf(cur.owner).replace(/^\S+\s/, "")}`} />
+            {blueprintOf(cur.bp)?.icon} {cur.name || bt(lang, blueprintOf(cur.bp)?.name ?? "")} <Say text={tx(lang, `${cur.name || bt(lang, blueprintOf(cur.bp)?.name ?? "")} โดย ${nameOf(cur.owner).replace(/^\S+\s/, "")}`, `${cur.name || blueprintOf(cur.bp)?.name} by ${nameOf(cur.owner).replace(/^\S+\s/, "")}`)} />
           </h2>
-          <p className="font-bold text-[#6b7a88]">by {nameOf(cur.owner)}</p>
+          <p className="font-bold text-[#6b7a88]">{tx(lang, "โดย", "by")} {nameOf(cur.owner)}</p>
           {cur.owner === me ? (
-            <p className="rounded-2xl bg-[#eef9ff] p-2 font-extrabold text-[#0b5f86]">This is your build! Your friends are voting. 🙂</p>
+            <p className="rounded-2xl bg-[#eef9ff] p-2 font-extrabold text-[#0b5f86]">{tx(lang, "นี่คือของที่เธอสร้าง! เพื่อนๆ กำลังโหวตอยู่ 🙂", "This is your build! Your friends are voting. 🙂")}</p>
           ) : (
-            <div className="flex gap-1" role="group" aria-label="Your stars">
+            <div className="flex gap-1" role="group" aria-label={tx(lang, "ดาวของเธอ", "Your stars")}>
               {[1, 2, 3, 4, 5].map((n) => {
                 const mineV = s.votes[cur.owner]?.[me] ?? 0;
                 return (
-                  <button key={n} type="button" aria-label={`${n} stars`} onClick={() => void act("vote", { stars: n }).then((e) => !e && sfx("star"))} className={`h-14 w-14 rounded-2xl text-4xl ${n <= mineV ? "text-[#ffb020]" : "text-[#d5dde5]"}`}>
+                  <button key={n} type="button" aria-label={tx(lang, `${n} ดาว`, `${n} stars`)} onClick={() => void act("vote", { stars: n }).then((e) => !e && sfx("star"))} className={`h-14 w-14 rounded-2xl text-4xl ${n <= mineV ? "text-[#ffb020]" : "text-[#d5dde5]"}`}>
                     ★
                   </button>
                 );
               })}
             </div>
           )}
-          <p className="text-sm font-bold text-[#6b7a88]">🗳️ {Object.keys(s.votes[cur.owner] ?? {}).length} votes</p>
-          {host && <BigButton onClick={() => void act("show-next")}>{s.turn < s.entries.length - 1 ? "▶ Next build" : "🏆 See who won"}</BigButton>}
+          <p className="text-sm font-bold text-[#6b7a88]">🗳️ {tx(lang, `${Object.keys(s.votes[cur.owner] ?? {}).length} โหวต`, `${Object.keys(s.votes[cur.owner] ?? {}).length} votes`)}</p>
+          {host && <BigButton onClick={() => void act("show-next")}>{s.turn < s.entries.length - 1 ? tx(lang, "▶ ชิ้นต่อไป", "▶ Next build") : tx(lang, "🏆 ดูว่าใครชนะ", "🏆 See who won")}</BigButton>}
         </div>
       )}
       {s.phase === "done" && (
         <div className="flex flex-col gap-2 text-center">
-          <p className="text-3xl font-extrabold text-[#1d2a36]">🎉 Thank you for showing your builds!</p>
+          <p className="text-3xl font-extrabold text-[#1d2a36]">{tx(lang, "🎉 ขอบคุณที่โชว์ของที่สร้างนะ!", "🎉 Thank you for showing your builds!")}</p>
           <ol className="flex flex-col gap-1.5 text-left">
             {ranked.map(({ e, avg }) => (
               <li key={e.owner} className={`flex items-center gap-2 rounded-2xl p-2 font-extrabold ${s.winners.includes(e.owner) ? "bg-[#fff1b8]" : "bg-[#f4f6f8]"}`}>
@@ -609,16 +615,16 @@ function ShowTab({ b, me, host, st, nameOf, act }: { b: BuildRoomView; me: strin
                   {s.winners.includes(e.owner) ? "🏆" : blueprintOf(e.bp)?.icon}
                 </span>
                 <span className="flex-1 text-[#1d2a36]">
-                  {e.name || blueprintOf(e.bp)?.name} · {nameOf(e.owner)}
+                  {e.name || bt(lang, blueprintOf(e.bp)?.name ?? "")} · {nameOf(e.owner)}
                 </span>
                 <span className="text-[#ffb020]">{avg}★</span>
               </li>
             ))}
           </ol>
-          <p className="text-sm font-bold text-[#6b7a88]">Everyone who showed a build gets a prize. 🎁</p>
+          <p className="text-sm font-bold text-[#6b7a88]">{tx(lang, "ทุกคนที่โชว์ของที่สร้างจะได้รางวัล 🎁", "Everyone who showed a build gets a prize. 🎁")}</p>
           {host && (
             <BigButton onClick={() => void act("show-end")} color="#9aa7b4" shadow="#6b7a88">
-              Close
+              {tx(lang, "ปิด", "Close")}
             </BigButton>
           )}
         </div>

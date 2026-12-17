@@ -57,19 +57,23 @@ export function withPlayerIsland(m: MapSpec): MapSpec {
   };
 }
 
+type L2 = "th" | "en";
+/** Thai or English, by the child's language (this file has no hooks; callers pass `lang`). */
+const T = (lang: L2, th: string, en: string): string => (lang === "th" ? th : en);
+
 /** The map Nano plays, with the level's goal: on a "reach the flag" level gears are a bonus. */
 export const parseCustom = (m: MapSpec & { rules?: LevelRules }): ParsedLevel =>
   parseLevel({ ...withPlayerIsland(m), gearsOptional: rulesOf(m).goal === "flag" });
 
 /** What is wrong with the map, in words for a child, or null if it is ready to test. */
-export function checkGrid(g: Grid): string | null {
+export function checkGrid(g: Grid, lang: L2 = "en"): string | null {
   const cells = g.flat();
   const nanos = cells.filter((c) => "NESW".includes(c.o) && c.o !== "").length;
   const flags = cells.filter((c) => c.o === "F").length;
-  if (nanos !== 1) return nanos ? "Only one Nano, please! Remove the extra one." : "Put Nano 🤖 somewhere on land.";
-  if (flags !== 1) return flags ? "Only one flag, please!" : "Put the flag 🚩 somewhere on land.";
-  if (cells.some((c) => c.o && c.h === 0)) return "Something is floating on the water. Put it on land.";
-  if (cells.filter((c) => c.o === "G").length > MAX_GEARS) return `At most ${MAX_GEARS} gears.`;
+  if (nanos !== 1) return nanos ? T(lang, "มีนาโนได้แค่ตัวเดียวนะ เอาตัวที่เกินออกก่อน", "Only one Nano, please! Remove the extra one.") : T(lang, "วางนาโน 🤖 ไว้บนพื้นดินสักที่นะ", "Put Nano 🤖 somewhere on land.");
+  if (flags !== 1) return flags ? T(lang, "มีธงได้แค่อันเดียวนะ!", "Only one flag, please!") : T(lang, "วางธง 🚩 ไว้บนพื้นดินสักที่นะ", "Put the flag 🚩 somewhere on land.");
+  if (cells.some((c) => c.o && c.h === 0)) return T(lang, "มีของลอยอยู่บนน้ำ ย้ายไปไว้บนพื้นดินนะ", "Something is floating on the water. Put it on land.");
+  if (cells.filter((c) => c.o === "G").length > MAX_GEARS) return T(lang, `มีเฟืองได้มากสุด ${MAX_GEARS} อัน`, `At most ${MAX_GEARS} gears.`);
   return null;
 }
 
@@ -87,6 +91,9 @@ export function knownPalette(levels: Record<number, { done?: boolean } | undefin
 export const NAME_A = ["Tricky", "Sneaky", "Rocky", "Windy", "Super", "Secret", "Twisty", "Giant", "Tiny", "Sunny", "Spooky", "Zigzag"];
 export const NAME_B = ["Trail", "Bridge", "Maze", "Climb", "Island", "Run", "Castle", "Path", "Tower", "Garden", "Cave", "Puzzle"];
 export const NAME_ICON = ["🏝️", "🏔️", "🏰", "🌋", "🌲", "⭐", "🚀", "🐉", "🍀", "💎"];
+/** Thai twins of NAME_A / NAME_B (same order). In Thai the noun comes first: "ทางลับ" + "สุดแสบ". */
+export const NAME_A_TH = ["สุดแสบ", "ลับๆ", "หินๆ", "ลมแรง", "สุดยอด", "ลับสุดยอด", "คดเคี้ยว", "ยักษ์", "จิ๋ว", "แดดจ้า", "สยองๆ", "ซิกแซก"];
+export const NAME_B_TH = ["เส้นทาง", "สะพาน", "เขาวงกต", "ทางปีน", "เกาะ", "ทางวิ่ง", "ปราสาท", "ทางเดิน", "หอคอย", "สวน", "ถ้ำ", "ปริศนา"];
 
 /** A saved family level dressed as a code level, for the block editor, the Python panel and the
  *  simulator. Python levels count lines; `palette` is used by block levels without rules. */
@@ -159,6 +166,11 @@ export const GOALS: Array<{ id: Goal; icon: string; label: string; short: string
   { id: "flag", icon: "🚩", label: "Reach the flag", short: "Get Nano to the flag" },
   { id: "gears", icon: "⚙️", label: "Collect every gear, then the flag", short: "Collect every gear, then reach the flag" },
 ];
+/** Thai goal text by goal id: label (long) and short. */
+export const GOAL_TH: Record<Goal, { label: string; short: string }> = {
+  flag: { label: "ไปให้ถึงธง", short: "พานาโนไปที่ธง" },
+  gears: { label: "เก็บเฟืองให้ครบ แล้วไปที่ธง", short: "เก็บเฟืองให้ครบ แล้วไปที่ธง" },
+};
 
 export const THEMES: Array<{ id: Theme; icon: string; label: string }> = [
   { id: "meadow", icon: "🌼", label: "Meadow" },
@@ -170,6 +182,8 @@ export const THEMES: Array<{ id: Theme; icon: string; label: string }> = [
   { id: "hall", icon: "🏛️", label: "Hall" },
   { id: "maze", icon: "🧩", label: "Maze" },
 ];
+/** Thai theme names by theme id. */
+export const THEME_TH: Partial<Record<Theme, string>> = { meadow: "ทุ่งหญ้า", forest: "ป่า", farm: "ฟาร์ม", mine: "เหมือง", harbor: "ท่าเรือ", city: "เมือง", hall: "ห้องโถง", maze: "เขาวงกต" };
 
 export const MIN_BACKPACK = 1;
 export const MAX_BACKPACK = 40;
@@ -185,6 +199,24 @@ export const PAL_NAME: Record<Pal, string> = {
   fn: "My Move and your own blocks",
   count: "the counter",
 };
+
+/** Thai block names for rule messages (the glossary words); falls back to the English name. */
+export const PAL_NAME_TH: Partial<Record<Pal, string>> = {
+  F: "เดินหน้า",
+  L: "เลี้ยวซ้าย",
+  R: "เลี้ยวขวา",
+  J: "กระโดด",
+  M: "ขุด",
+  Z: "รอ",
+  rep: "ทำซ้ำ",
+  until: "ทำซ้ำจนถึงธง",
+  while: "ทำซ้ำขณะที่",
+  if: "ถ้า",
+  ifelse: "ถ้า / ไม่งั้น",
+  fn: "ท่าของฉันและบล็อกของเธอเอง",
+  count: "ตัวนับ",
+};
+export const palName = (p: Pal, lang: L2): string => (lang === "th" ? PAL_NAME_TH[p] ?? PAL_NAME[p] : PAL_NAME[p]);
 
 export function rulesOf(level: { rules?: LevelRules }): EffectiveRules {
   const r = level.rules;
@@ -221,12 +253,12 @@ export function cleanRules(raw: unknown): LevelRules | undefined {
 }
 
 /** Before testing: do the rules fit the map? A message for the maker, or null. */
-export function checkRuleSetup(rules: LevelRules, g: Grid): string | null {
+export function checkRuleSetup(rules: LevelRules, g: Grid, lang: L2 = "en"): string | null {
   const gears = g.flat().filter((c) => c.o === "G").length;
-  if (rules.goal === "gears" && gears === 0) return "Your goal is to collect gears, but the map has none. Add a gear ⚙️, or pick Reach the flag.";
-  if (!rules.python && !rules.blocks.includes("F")) return "Players need Move forward.";
+  if (rules.goal === "gears" && gears === 0) return T(lang, "เป้าหมายคือเก็บเฟือง แต่แผนที่ไม่มีเฟืองเลย ใส่เฟือง ⚙️ หรือเลือก ไปให้ถึงธง", "Your goal is to collect gears, but the map has none. Add a gear ⚙️, or pick Reach the flag.");
+  if (!rules.python && !rules.blocks.includes("F")) return T(lang, "ผู้เล่นต้องมีบล็อกเดินหน้านะ", "Players need Move forward.");
   if (rules.backpack !== null && (rules.backpack < MIN_BACKPACK || rules.backpack > MAX_BACKPACK))
-    return `The backpack can hold ${MIN_BACKPACK} to ${MAX_BACKPACK} ${rules.python ? "lines" : "blocks"}.`;
+    return T(lang, `กระเป๋าใส่ได้ ${MIN_BACKPACK} ถึง ${MAX_BACKPACK} ${rules.python ? "บรรทัด" : "บล็อก"}`, `The backpack can hold ${MIN_BACKPACK} to ${MAX_BACKPACK} ${rules.python ? "lines" : "blocks"}.`);
   return null;
 }
 
@@ -234,24 +266,24 @@ export function checkRuleSetup(rules: LevelRules, g: Grid): string | null {
  * Do a block program's blocks follow the level's rules? Checked before Nano runs, for the maker and
  * the players alike. A message for the child, or null when the program may run.
  */
-export function checkRules(level: { rules?: LevelRules }, prog: Program): string | null {
+export function checkRules(level: { rules?: LevelRules }, prog: Program, lang: L2 = "en"): string | null {
   const r = rulesOf(level);
-  if (r.python) return "This level is played with Python.";
+  if (r.python) return T(lang, "ด่านนี้เล่นด้วย Python", "This level is played with Python.");
   if (r.blocks) {
     const allowed = r.blocks;
     const ok = (x: Pal) => allowed.includes(x) || (x === "if" && allowed.includes("ifelse")) || (x === "until" && allowed.includes("while"));
     const extra = [...needsOf(prog).pal].filter((p) => !ok(p));
-    if (extra.length) return `This level's rules don't allow ${extra.map((p) => PAL_NAME[p]).join(" or ")}. Use only the blocks on offer.`;
+    if (extra.length) return T(lang, `กติกาของด่านนี้ไม่ให้ใช้ ${extra.map((p) => palName(p, lang)).join(orTh)} ใช้เฉพาะบล็อกที่มีให้นะ`, `This level's rules don't allow ${extra.map((p) => PAL_NAME[p]).join(" or ")}. Use only the blocks on offer.`);
   }
-  return checkBackpack(level, countBlocks(prog));
+  return checkBackpack(level, countBlocks(prog), lang);
 }
 
 /** The backpack rule on its own: size is blocks, or lines of Python. */
-export function checkBackpack(level: { rules?: LevelRules }, size: number): string | null {
+export function checkBackpack(level: { rules?: LevelRules }, size: number, lang: L2 = "en"): string | null {
   const r = rulesOf(level);
   const unit = r.python ? "line" : "block";
   if (r.backpack !== null && size > r.backpack)
-    return `Nano's backpack only holds ${r.backpack} ${unit}${r.backpack === 1 ? "" : "s"}, and this program has ${size}. Can you make it shorter?`;
+    return T(lang, `กระเป๋าของนาโนใส่ได้แค่ ${r.backpack} ${r.python ? "บรรทัด" : "บล็อก"} แต่โปรแกรมนี้มี ${size} ทำให้สั้นลงได้ไหม?`, `Nano's backpack only holds ${r.backpack} ${unit}${r.backpack === 1 ? "" : "s"}, and this program has ${size}. Can you make it shorter?`);
   return null;
 }
 
@@ -312,6 +344,10 @@ export const GAME_ICON = ["🎮", "🏆", "🗺️", "🚀", "🐉", "👑", "�
 export const GAME_A = ["The Great", "The Secret", "The Lost", "The Magic", "The Brave", "The Wild", "The Golden", "The Hidden"];
 export const GAME_B = ["Robot", "Gear", "Island", "Dragon", "Rocket", "Treasure", "Castle", "Forest"];
 export const GAME_C = ["Quest", "Adventure", "Journey", "Race", "Mystery", "Challenge", "Rescue", "Trip"];
+/** Thai twins of GAME_A / B / C (same order); in Thai the name reads C + B + A: "ภารกิจ" "หุ่นยนต์" "ผู้ยิ่งใหญ่". */
+export const GAME_A_TH = ["ผู้ยิ่งใหญ่", "ลึกลับ", "ที่หายไป", "แห่งเวทมนตร์", "ผู้กล้า", "แห่งป่าดง", "สีทอง", "ที่ซ่อนอยู่"];
+export const GAME_B_TH = ["หุ่นยนต์", "เฟือง", "เกาะ", "มังกร", "จรวด", "ขุมทรัพย์", "ปราสาท", "ป่า"];
+export const GAME_C_TH = ["ภารกิจ", "การผจญภัย", "การเดินทาง", "การแข่ง", "ปริศนา", "ศึกท้าทาย", "ภารกิจช่วยเหลือ", "ทริป"];
 
 export const GAME_STORIES: Array<{ icon: string; title: string; text: string }> = [
   { icon: "⚙️", title: "The Lost Gears", text: "A storm blew Nano's gears all over the islands. Help Nano find the way home, one island at a time!" },
@@ -324,7 +360,20 @@ export const GAME_STORIES: Array<{ icon: string; title: string; text: string }> 
   { icon: "🌈", title: "Rainbow Bridge", text: "Each island you finish adds a colour to the rainbow bridge. Finish them all to light it up!" },
 ];
 
-export function gameName(p: { icon: number; a: number; b: number; c: number }): string {
+/** Thai twins of GAME_STORIES (same order). */
+export const GAME_STORIES_TH: Array<{ title: string; text: string }> = [
+  { title: "เฟืองที่หายไป", text: "พายุพัดเฟืองของนาโนกระจายไปทั่วเกาะ ช่วยนาโนหาทางกลับบ้านทีละเกาะนะ!" },
+  { title: "ปาร์ตี้สนุก", text: "วันนี้วันเกิดนาโน! พานาโนข้ามทุกเกาะไปให้ถึงธงปาร์ตี้ทันกินเค้กนะ" },
+  { title: "มังกรใจดี", text: "มังกรใจดีอยากพานาโนไปดูที่โปรดของมัน เธอตามรอยข้ามทุกเกาะได้ไหม?" },
+  { title: "หุ่นยนต์อวกาศ", text: "นาโนลงจอดบนเกาะแปลกใหม่ไกลจากบ้าน สำรวจทีละเกาะแล้วปักธงกันเลย!" },
+  { title: "แผนที่ขุมทรัพย์", text: "นาโนเจอแผนที่ขุมทรัพย์เก่า แต่ละเกาะคือชิ้นส่วนของแผนที่ ตามหาให้ครบนะ!" },
+  { title: "หุบเขาภูเขาไฟ", text: "พื้นสั่นไหวและทางก็ยากมาก วางแผนให้ดี นาโนจะข้ามไปได้แน่" },
+  { title: "ประตูปราสาท", text: "ประตูปราสาทจะเปิดให้หุ่นยนต์ที่ข้ามครบทุกเกาะเท่านั้น เธอเป็นนักเขียนโค้ดคนเก่งคนนั้นไหม?" },
+  { title: "สะพานสายรุ้ง", text: "ทุกเกาะที่เธอเล่นจบจะเพิ่มสีให้สะพานสายรุ้ง เล่นให้จบทุกเกาะเพื่อให้สะพานสว่างขึ้นนะ!" },
+];
+
+export function gameName(p: { icon: number; a: number; b: number; c: number }, lang: L2 = "en"): string {
+  if (lang === "th") return `${GAME_ICON[p.icon] ?? GAME_ICON[0]} ${GAME_C_TH[p.c] ?? GAME_C_TH[0]}${GAME_B_TH[p.b] ?? GAME_B_TH[0]}${GAME_A_TH[p.a] ?? GAME_A_TH[0]}`;
   return `${GAME_ICON[p.icon] ?? GAME_ICON[0]} ${GAME_A[p.a] ?? GAME_A[0]} ${GAME_B[p.b] ?? GAME_B[0]} ${GAME_C[p.c] ?? GAME_C[0]}`;
 }
 
@@ -377,13 +426,13 @@ export function cleanGames(raw: unknown, made: MadeLevel[]): MadeGame[] {
 }
 
 /** Can this game be saved? A message for the maker, or null. */
-export function checkGame(g: { levels: string[]; story: number }, made: MadeLevel[], games: MadeGame[]): string | null {
-  if (games.length >= MAX_GAMES) return `You already have ${MAX_GAMES} games. Delete one to make room.`;
-  if (g.levels.length < GAME_MIN) return `Pick at least ${GAME_MIN} of your levels.`;
-  if (g.levels.length > GAME_MAX) return `A game can have up to ${GAME_MAX} levels.`;
-  if (new Set(g.levels).size !== g.levels.length) return "Each level can be in a game only once.";
-  if (g.levels.some((id) => !made.some((l) => l.id === id))) return "One of those levels is gone. Pick again.";
-  if (!(g.story >= 0 && g.story < GAME_STORIES.length)) return "Pick a story for your game.";
+export function checkGame(g: { levels: string[]; story: number }, made: MadeLevel[], games: MadeGame[], lang: L2 = "en"): string | null {
+  if (games.length >= MAX_GAMES) return T(lang, `เธอมีเกมครบ ${MAX_GAMES} เกมแล้ว ลบสักเกมเพื่อเปิดที่ว่างนะ`, `You already have ${MAX_GAMES} games. Delete one to make room.`);
+  if (g.levels.length < GAME_MIN) return T(lang, `เลือกด่านของเธออย่างน้อย ${GAME_MIN} ด่านนะ`, `Pick at least ${GAME_MIN} of your levels.`);
+  if (g.levels.length > GAME_MAX) return T(lang, `เกมหนึ่งมีได้มากสุด ${GAME_MAX} ด่าน`, `A game can have up to ${GAME_MAX} levels.`);
+  if (new Set(g.levels).size !== g.levels.length) return T(lang, "ด่านหนึ่งอยู่ในเกมได้แค่ครั้งเดียว", "Each level can be in a game only once.");
+  if (g.levels.some((id) => !made.some((l) => l.id === id))) return T(lang, "มีด่านหนึ่งหายไปแล้ว เลือกใหม่อีกครั้งนะ", "One of those levels is gone. Pick again.");
+  if (!(g.story >= 0 && g.story < GAME_STORIES.length)) return T(lang, "เลือกเรื่องราวให้เกมของเธอนะ", "Pick a story for your game.");
   return null;
 }
 
@@ -409,3 +458,5 @@ export function advanceGame(game: MadeGame, play: GamePlay | undefined, levelId:
   const trophy = all && !play?.done;
   return { play: { cleared, done: !!play?.done || all }, trophy };
 }
+
+const orTh = " หรือ ";

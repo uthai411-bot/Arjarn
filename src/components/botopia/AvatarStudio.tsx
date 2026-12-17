@@ -12,7 +12,8 @@ import type { useBotopiaSave } from "./ui";
 import { sfx } from "@/lib/botopia/sound";
 import { family, teamStars } from "@/lib/botopia/family";
 import { ALBUM_MAX, addPhoto, deletePhoto, loadAlbum, type Photo } from "@/lib/botopia/album";
-import { BACKDROPS, POSES, SHOWS_COLOUR, type BackdropId, type PoseId } from "@/lib/botopia/looks";
+import { BACKDROPS, POSES, SHOWS_COLOUR, itemName, type BackdropId, type PoseId } from "@/lib/botopia/looks";
+import { tx, useGameLang, type Lang } from "@/lib/botopia/lang";
 import {
   BADGES,
   OUTFIT_SLOTS,
@@ -33,69 +34,69 @@ import {
 } from "@/lib/botopia/save";
 
 type Update = ReturnType<typeof useBotopiaSave>["update"];
-type Section = { kind: ShopKind | "skin"; title?: string };
-type Tab = { id: string; label: string; icon: string; focus: Focus; sections: Section[] };
+type Section = { kind: ShopKind | "skin"; title?: string; titleTh?: string };
+type Tab = { id: string; label: string; labelTh: string; icon: string; focus: Focus; sections: Section[] };
 
 const TABS: Tab[] = [
   {
     id: "hair",
-    label: "Hair",
+    label: "Hair", labelTh: "ผม",
     icon: "💇",
     focus: "face",
     sections: [
-      { kind: "hairStyle", title: "Hair style" },
-      { kind: "hair", title: "Hair colour" },
-      { kind: "hairFx", title: "Shine and tips" },
-      { kind: "hair2", title: "Tips colour" },
+      { kind: "hairStyle", title: "Hair style", titleTh: "ทรงผม" },
+      { kind: "hair", title: "Hair colour", titleTh: "สีผม" },
+      { kind: "hairFx", title: "Shine and tips", titleTh: "ความเงาและปลายผม" },
+      { kind: "hair2", title: "Tips colour", titleTh: "สีปลายผม" },
     ],
   },
-  { id: "clips", label: "Clips", icon: "🎀", focus: "face", sections: [{ kind: "clip", title: "Hair clips" }, { kind: "band", title: "Headbands and ears" }, { kind: "acc", title: "Clip colour" }] },
-  { id: "hat", label: "Hats", icon: "🎩", focus: "face", sections: [{ kind: "hat" }] },
+  { id: "clips", label: "Clips", labelTh: "กิ๊บ", icon: "🎀", focus: "face", sections: [{ kind: "clip", title: "Hair clips", titleTh: "กิ๊บติดผม" }, { kind: "band", title: "Headbands and ears", titleTh: "ที่คาดผมและหู" }, { kind: "acc", title: "Clip colour", titleTh: "สีกิ๊บ" }] },
+  { id: "hat", label: "Hats", labelTh: "หมวก", icon: "🎩", focus: "face", sections: [{ kind: "hat" }] },
   {
     id: "face",
-    label: "Face",
+    label: "Face", labelTh: "หน้า",
     icon: "😊",
     focus: "face",
     sections: [
-      { kind: "eyeStyle", title: "Eyes" },
-      { kind: "iris", title: "Eye colour" },
-      { kind: "face", title: "Mouth" },
-      { kind: "sticker", title: "Face stickers" },
-      { kind: "skin", title: "Skin" },
+      { kind: "eyeStyle", title: "Eyes", titleTh: "ตา" },
+      { kind: "iris", title: "Eye colour", titleTh: "สีตา" },
+      { kind: "face", title: "Mouth", titleTh: "ปาก" },
+      { kind: "sticker", title: "Face stickers", titleTh: "สติกเกอร์หน้า" },
+      { kind: "skin", title: "Skin", titleTh: "สีผิว" },
     ],
   },
-  { id: "glasses", label: "Glasses", icon: "🕶️", focus: "face", sections: [{ kind: "glasses" }, { kind: "acc", title: "Frame colour" }] },
+  { id: "glasses", label: "Glasses", labelTh: "แว่น", icon: "🕶️", focus: "face", sections: [{ kind: "glasses" }, { kind: "acc", title: "Frame colour", titleTh: "สีกรอบแว่น" }] },
   {
     id: "jewels",
-    label: "Jewels",
+    label: "Jewels", labelTh: "เครื่องประดับ",
     icon: "💎",
     focus: "upper",
     sections: [
-      { kind: "ears", title: "Earrings" },
-      { kind: "neck", title: "Necklaces and ties" },
-      { kind: "wrist", title: "Bracelets and watches" },
-      { kind: "acc", title: "Jewel colour" },
+      { kind: "ears", title: "Earrings", titleTh: "ต่างหู" },
+      { kind: "neck", title: "Necklaces and ties", titleTh: "สร้อยและเนคไท" },
+      { kind: "wrist", title: "Bracelets and watches", titleTh: "กำไลและนาฬิกา" },
+      { kind: "acc", title: "Jewel colour", titleTh: "สีเครื่องประดับ" },
     ],
   },
-  { id: "top", label: "Outfits", icon: "👗", focus: "body", sections: [{ kind: "top", title: "Tops and dresses" }, { kind: "shirt", title: "Colour" }, { kind: "fabric", title: "Pattern and sparkle" }] },
-  { id: "bottom", label: "Bottoms", icon: "👖", focus: "body", sections: [{ kind: "bottom", title: "Trousers and skirts" }, { kind: "pants", title: "Colour" }] },
-  { id: "shoes", label: "Shoes", icon: "👟", focus: "body", sections: [{ kind: "shoeStyle", title: "Shoes" }, { kind: "shoes", title: "Colour" }] },
-  { id: "extras", label: "Extras", icon: "🎒", focus: "body", sections: [{ kind: "back", title: "On your back" }, { kind: "held", title: "In your hand" }, { kind: "acc", title: "Extra colour" }] },
-  { id: "pets", label: "Pets", icon: "🐾", focus: "body", sections: [{ kind: "pet", title: "A pet friend" }] },
-  { id: "nano", label: "Nano", icon: "🤖", focus: "nano", sections: [{ kind: "nano", title: "Nano's paint" }, { kind: "eyes", title: "Nano's eyes" }] },
+  { id: "top", label: "Outfits", labelTh: "ชุด", icon: "👗", focus: "body", sections: [{ kind: "top", title: "Tops and dresses", titleTh: "เสื้อและชุดกระโปรง" }, { kind: "shirt", title: "Colour", titleTh: "สี" }, { kind: "fabric", title: "Pattern and sparkle", titleTh: "ลายและประกาย" }] },
+  { id: "bottom", label: "Bottoms", labelTh: "ท่อนล่าง", icon: "👖", focus: "body", sections: [{ kind: "bottom", title: "Trousers and skirts", titleTh: "กางเกงและกระโปรง" }, { kind: "pants", title: "Colour", titleTh: "สี" }] },
+  { id: "shoes", label: "Shoes", labelTh: "รองเท้า", icon: "👟", focus: "body", sections: [{ kind: "shoeStyle", title: "Shoes", titleTh: "รองเท้า" }, { kind: "shoes", title: "Colour", titleTh: "สี" }] },
+  { id: "extras", label: "Extras", labelTh: "ของเสริม", icon: "🎒", focus: "body", sections: [{ kind: "back", title: "On your back", titleTh: "ที่หลัง" }, { kind: "held", title: "In your hand", titleTh: "ในมือ" }, { kind: "acc", title: "Extra colour", titleTh: "สีของเสริม" }] },
+  { id: "pets", label: "Pets", labelTh: "สัตว์เลี้ยง", icon: "🐾", focus: "body", sections: [{ kind: "pet", title: "A pet friend", titleTh: "เพื่อนสัตว์เลี้ยง" }] },
+  { id: "nano", label: "Nano", labelTh: "นาโน", icon: "🤖", focus: "nano", sections: [{ kind: "nano", title: "Nano's paint", titleTh: "สีของนาโน" }, { kind: "eyes", title: "Nano's eyes", titleTh: "ตาของนาโน" }] },
 ];
 
 /** Colour fields are shown as swatches; everything else as picture cards. */
 const COLOUR_KINDS: ReadonlySet<string> = new Set(["hair", "hair2", "shirt", "pants", "shoes", "acc", "iris", "nano", "eyes"]);
 
 /** Why locked gear is locked, in words a child can act on. */
-function lockText(item: ShopItem, lock: string, team: number): string {
-  if (item.team) return `Team gear: your family needs ${lock.replace("Team ", "")} stars together (now ★${team}).`;
+function lockText(item: ShopItem, lock: string, team: number, lang: Lang): string {
+  if (item.team) return tx(lang, `ของทีม: ครอบครัวต้องมีดาวรวมกัน ${lock.replace("Team ", "")} ดวง (ตอนนี้ ★${team})`, `Team gear: your family needs ${lock.replace("Team ", "")} stars together (now ★${team}).`);
   if (item.badge) {
     const b = BADGES.find((x) => x.id === item.badge);
-    return `Trophy gear: earn the ${b?.name} badge to get it. How: ${b?.how}. Bits can't buy it!`;
+    return tx(lang, "ของรางวัล: ต้องได้เหรียญตรา บิตซื้อไม่ได้นะ!", `Trophy gear: earn the ${b?.name} badge to get it. How: ${b?.how}. Bits can't buy it!`);
   }
-  return `Skill gear: reach ${lock} to earn it. Bits can't buy it!`;
+  return tx(lang, `ของจากฝีมือ: ไปให้ถึง ${lock} แล้วจะได้ บิตซื้อไม่ได้นะ!`, `Skill gear: reach ${lock} to earn it. Bits can't buy it!`);
 }
 
 /** When trying on a colour that only shows with a certain style, try that style on too. */
@@ -107,6 +108,7 @@ function helpersFor(kind: ShopKind, look: Required<Look>): Partial<Look> {
 }
 
 export default function AvatarStudio({ save, update, onReward, onClose }: { save: BotopiaSave; update: Update; onReward: (r: Reward[]) => void; onClose: () => void }) {
+  const lang = useGameLang();
   const [tab, setTab] = useState(TABS[0]);
   const [mode, setMode] = useState<"dress" | "photo" | "album">("dress");
   const [trial, setTrial] = useState<Partial<Look>>({});
@@ -172,11 +174,11 @@ export default function AvatarStudio({ save, update, onReward, onClose }: { save
     // not yours yet: try it on in the studio
     pop();
     setTrial((t) => ({ ...t, ...helpersFor(item.kind, { ...look, ...t } as Required<Look>), [item.kind]: item.value }));
-    setMsg(lock ? lockText(item, lock, team) : `Trying on: ${item.name}. Like it? Buy it for ${item.price} Bits.`);
+    setMsg(lock ? lockText(item, lock, team, lang) : tx(lang, `ลองใส่: ${itemName(item, lang)} ชอบไหม? ซื้อได้ในราคา ${item.price} บิต`, `Trying on: ${item.name}. Like it? Buy it for ${item.price} Bits.`));
   };
 
   const buy = (item: ShopItem) => {
-    if (save.bits < item.price) return setMsg(`You need ${item.price - save.bits} more Bits. Play levels to earn them!`);
+    if (save.bits < item.price) return setMsg(tx(lang, `ต้องใช้อีก ${item.price - save.bits} บิต เล่นด่านเพื่อหาบิตเพิ่มนะ!`, `You need ${item.price - save.bits} more Bits. Play levels to earn them!`));
     const r = update((s) => {
       const out = buyItem(s, item);
       if (out) s.look[item.kind] = item.value;
@@ -191,46 +193,46 @@ export default function AvatarStudio({ save, update, onReward, onClose }: { save
     });
     sfx("bits");
     popRef.current = true;
-    setMsg(`You got the ${item.name}! You're wearing it now.`);
+    setMsg(tx(lang, `ได้ ${itemName(item, lang)} แล้ว! ใส่เลย`, `You got the ${item.name}! You're wearing it now.`));
   };
 
   const random = () => {
     pop();
     update((s) => (s.look = surpriseLook(s, team)));
     setTrial({});
-    setMsg("Ta-da! A random mix of things you own.");
+    setMsg(tx(lang, "ตะ-ดา! ลุคสุ่มจากของที่เธอมี", "Ta-da! A random mix of things you own."));
   };
 
   const trying = Object.keys(trial).length > 0;
 
   return (
-    <div className="absolute inset-0 z-50 flex items-center justify-center bg-[#2a1f4a]/60 p-2 sm:p-3" role="dialog" aria-modal="true" aria-label="Style Studio">
+    <div className="absolute inset-0 z-50 flex items-center justify-center bg-[#2a1f4a]/60 p-2 sm:p-3" role="dialog" aria-modal="true" aria-label={tx(lang, "ห้องแต่งตัว", "Style Studio")}>
       <div className="botopia-pop relative flex max-h-full w-full max-w-5xl flex-col overflow-y-auto rounded-3xl bg-white p-3 shadow-2xl sm:p-4 lg:overflow-hidden">
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close"
+          aria-label={tx(lang, "ปิด", "Close")}
           className="absolute right-3 top-3 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-[#eef2f6] text-2xl font-extrabold text-[#1d2a36]"
         >
           ×
         </button>
         <div className="flex flex-wrap items-center gap-2 pr-14">
-          <h2 className="text-2xl font-extrabold text-[#1d2a36]">🪞 Style Studio</h2>
-          <span className="rounded-xl bg-[#e3faf4] px-3 py-1 font-extrabold text-[#12866c]">◆ {save.bits} Bits</span>
+          <h2 className="text-2xl font-extrabold text-[#1d2a36]">🪞 {tx(lang, "ห้องแต่งตัว", "Style Studio")}</h2>
+          <span className="rounded-xl bg-[#e3faf4] px-3 py-1 font-extrabold text-[#12866c]">◆ {save.bits} {tx(lang, "บิต", "Bits")}</span>
         </div>
-        <p className="pr-14 text-sm font-bold text-[#6b7a88]">Lots of things are free! Earn Bits by playing levels to get more. Never real money.</p>
+        <p className="pr-14 text-sm font-bold text-[#6b7a88]">{tx(lang, "ของฟรีมีเพียบ! เล่นด่านเพื่อหาบิตเพิ่ม ไม่ต้องใช้เงินจริงเลย", "Lots of things are free! Earn Bits by playing levels to get more. Never real money.")}</p>
 
         <div className="mt-2 flex min-h-0 flex-1 flex-col gap-3 lg:flex-row">
           {/* the studio: stays in view while the item list scrolls */}
           <div className="flex shrink-0 flex-col gap-2 lg:w-[44%]">
             <div className="relative h-72 overflow-hidden rounded-2xl bg-gradient-to-b from-[#ffe3ef] to-[#fff6fa] sm:h-96 lg:h-[30rem]">
-              <div ref={hostRef} className="absolute inset-0" aria-label="Your avatar in the Style Studio. Drag to turn it." role="img" />
-              {trying && <span className="pointer-events-none absolute left-2 top-2 rounded-lg bg-[#7c4dff] px-2 py-0.5 text-sm font-extrabold text-white">Trying on</span>}
-              <span className="pointer-events-none absolute bottom-2 right-2 rounded-lg bg-white/80 px-2 py-0.5 text-xs font-bold text-[#6b7a88]">↔ drag to turn</span>
+              <div ref={hostRef} className="absolute inset-0" aria-label={tx(lang, "อวตารของเธอในห้องแต่งตัว ลากเพื่อหมุน", "Your avatar in the Style Studio. Drag to turn it.")} role="img" />
+              {trying && <span className="pointer-events-none absolute left-2 top-2 rounded-lg bg-[#7c4dff] px-2 py-0.5 text-sm font-extrabold text-white">{tx(lang, "กำลังลองใส่", "Trying on")}</span>}
+              <span className="pointer-events-none absolute bottom-2 right-2 rounded-lg bg-white/80 px-2 py-0.5 text-xs font-bold text-[#6b7a88]">↔ {tx(lang, "ลากเพื่อหมุน", "drag to turn")}</span>
             </div>
             <div className="grid grid-cols-3 gap-2">
               <button type="button" onClick={random} className="min-h-14 rounded-2xl bg-[#ff8a1f] px-2 text-sm font-extrabold text-white shadow active:scale-95">
-                🎲 Random look
+                🎲 {tx(lang, "ลุคสุ่ม", "Random look")}
               </button>
               <button
                 type="button"
@@ -241,7 +243,7 @@ export default function AvatarStudio({ save, update, onReward, onClose }: { save
                 aria-pressed={mode === "photo"}
                 className={`min-h-14 rounded-2xl px-2 text-sm font-extrabold shadow active:scale-95 ${mode === "photo" ? "bg-[#1d2a36] text-white" : "bg-[#ff5ca8] text-white"}`}
               >
-                📸 Pose & photo
+                📸 {tx(lang, "ท่าและรูป", "Pose & photo")}
               </button>
               <button
                 type="button"
@@ -252,7 +254,7 @@ export default function AvatarStudio({ save, update, onReward, onClose }: { save
                 aria-pressed={mode === "album"}
                 className={`min-h-14 rounded-2xl px-2 text-sm font-extrabold shadow active:scale-95 ${mode === "album" ? "bg-[#1d2a36] text-white" : "bg-[#7c4dff] text-white"}`}
               >
-                🖼️ My album
+                🖼️ {tx(lang, "อัลบั้ม", "My album")}
               </button>
             </div>
             {trying && mode === "dress" && (
@@ -264,7 +266,7 @@ export default function AvatarStudio({ save, update, onReward, onClose }: { save
                 }}
                 className="min-h-12 rounded-2xl bg-[#eef2f6] px-3 text-sm font-extrabold text-[#1d2a36] active:scale-95"
               >
-                ↩ Back to my look
+                ↩ {tx(lang, "กลับไปลุคเดิม", "Back to my look")}
               </button>
             )}
             <Outfits
@@ -280,12 +282,12 @@ export default function AvatarStudio({ save, update, onReward, onClose }: { save
           </div>
 
           <div className="min-w-0 flex-1 lg:overflow-y-auto lg:pr-1">
-            {mode === "photo" && <PhotoPanel stage={stageRef} onSaved={(ok) => setMsg(ok ? "Photo saved in your album! 🖼️" : "Your album is full. Delete an old photo first.")} msg={msg} />}
+            {mode === "photo" && <PhotoPanel stage={stageRef} onSaved={(ok) => setMsg(ok ? tx(lang, "บันทึกรูปลงอัลบั้มแล้ว! 🖼️", "Photo saved in your album! 🖼️") : tx(lang, "อัลบั้มเต็มแล้ว ลบรูปเก่าก่อนนะ", "Your album is full. Delete an old photo first."))} msg={msg} />}
             {mode === "album" && <AlbumPanel />}
             {mode === "dress" && (
               <>
                 <div className="sticky top-0 z-10 -mx-1 bg-white px-1 pb-1">
-                  <div className="flex gap-1.5 overflow-x-auto pb-1 lg:flex-wrap lg:overflow-visible" role="tablist" aria-label="Wardrobe">
+                  <div className="flex gap-1.5 overflow-x-auto pb-1 lg:flex-wrap lg:overflow-visible" role="tablist" aria-label={tx(lang, "ตู้เสื้อผ้า", "Wardrobe")}>
                     {TABS.map((t) => (
                       <button
                         key={t.id}
@@ -301,7 +303,7 @@ export default function AvatarStudio({ save, update, onReward, onClose }: { save
                         <span className="text-2xl leading-none" aria-hidden>
                           {t.icon}
                         </span>
-                        {t.label}
+                        {tx(lang, t.labelTh, t.label)}
                       </button>
                     ))}
                   </div>
@@ -309,14 +311,14 @@ export default function AvatarStudio({ save, update, onReward, onClose }: { save
                 </div>
                 {tab.sections.map((sec) => (
                   <section key={sec.kind} className="mt-3">
-                    {sec.title && <h3 className="mb-1.5 text-sm font-extrabold text-[#6b7a88]">{sec.title}</h3>}
+                    {sec.title && <h3 className="mb-1.5 text-sm font-extrabold text-[#6b7a88]">{tx(lang, sec.titleTh ?? sec.title, sec.title)}</h3>}
                     {sec.kind === "skin" ? (
                       <div className="grid grid-cols-5 gap-2 sm:grid-cols-6">
                         {SKIN_TONES.map((c, i) => (
                           <button
                             key={c}
                             type="button"
-                            aria-label={`Skin tone ${i + 1}`}
+                            aria-label={tx(lang, `สีผิวแบบที่ ${i + 1}`, `Skin tone ${i + 1}`)}
                             aria-pressed={look.skin === c}
                             onClick={() => wear("skin", c)}
                             className={`flex min-h-16 items-center justify-center rounded-2xl border-4 ${look.skin === c ? "border-[#ff8a1f] bg-[#fff6e5]" : "border-[#eef2f6] bg-white"}`}
@@ -341,7 +343,7 @@ export default function AvatarStudio({ save, update, onReward, onClose }: { save
                   </section>
                 ))}
                 <p className="mt-4 rounded-xl bg-[#f4f6f8] px-3 py-2 text-xs font-bold text-[#6b7a88]">
-                  ◆ = costs Bits (earn them by playing). 🔒 = earned with a badge, a skill or your family&apos;s team stars. Tap anything to try it on first!
+                  {tx(lang, "◆ = ใช้บิต (ได้จากการเล่น) 🔒 = ต้องได้จากเหรียญตรา ฝีมือ หรือดาวทีมของครอบครัว แตะของอะไรก็ได้เพื่อลองใส่ก่อนนะ!", "◆ = costs Bits (earn them by playing). 🔒 = earned with a badge, a skill or your family's team stars. Tap anything to try it on first!")}
                 </p>
               </>
             )}
@@ -352,14 +354,21 @@ export default function AvatarStudio({ save, update, onReward, onClose }: { save
   );
 }
 
-function status(item: ShopItem, save: BotopiaSave, team: number) {
+function status(item: ShopItem, save: BotopiaSave, team: number, lang: Lang) {
   const owned = isOwned(save, item, team);
   const lock = itemLock(save, item, team);
   const worn = save.look[item.kind] === item.value;
-  return { owned, lock, worn, label: worn ? "Wearing ✓" : owned ? (item.price === 0 && !item.badge && !item.skill && !item.team ? "Free" : "Yours") : lock ? `🔒 ${lock}` : `◆ ${item.price}` };
+  const free = item.price === 0 && !item.badge && !item.skill && !item.team;
+  return {
+    owned,
+    lock,
+    worn,
+    label: worn ? tx(lang, "ใส่อยู่ ✓", "Wearing ✓") : owned ? (free ? tx(lang, "ฟรี", "Free") : tx(lang, "ของเธอ", "Yours")) : lock ? `🔒 ${lang === "th" ? lock.replace("Team ", teamTh).replace("Level ", levelTh) : lock}` : `◆ ${item.price}`,
+  };
 }
 
 function BuyButton({ item, save, onBuy }: { item: ShopItem; save: BotopiaSave; onBuy: (i: ShopItem) => void }) {
+  const lang = useGameLang();
   const short = item.price - save.bits;
   return (
     <button
@@ -367,20 +376,21 @@ function BuyButton({ item, save, onBuy }: { item: ShopItem; save: BotopiaSave; o
       onClick={() => onBuy(item)}
       className={`mx-1.5 mb-1.5 min-h-11 rounded-xl px-2 text-sm font-extrabold active:scale-95 ${short > 0 ? "bg-[#eef2f6] text-[#6b7a88]" : "bg-[#12866c] text-white shadow"}`}
     >
-      {short > 0 ? `Need ${short} more` : `Buy ◆ ${item.price}`}
+      {short > 0 ? tx(lang, `ขาดอีก ${short}`, `Need ${short} more`) : tx(lang, `ซื้อ ◆ ${item.price}`, `Buy ◆ ${item.price}`)}
     </button>
   );
 }
 
 function ItemCard({ item, save, team, trying, onPick, onBuy }: { item: ShopItem; save: BotopiaSave; team: number; trying: boolean; onPick: (i: ShopItem) => void; onBuy: (i: ShopItem) => void }) {
-  const { owned, lock, worn, label } = status(item, save, team);
+  const lang = useGameLang();
+  const { owned, lock, worn, label } = status(item, save, team, lang);
   return (
     <div className={`flex flex-col rounded-2xl border-4 ${worn ? "border-[#ff8a1f] bg-[#fff6e5]" : trying ? "border-[#7c4dff] bg-[#f6f2ff]" : "border-[#eef2f6] bg-white"}`}>
       <button type="button" aria-pressed={worn} onClick={() => onPick(item)} className="flex min-h-24 flex-1 flex-col items-center justify-center gap-1 p-1.5 text-center">
         <span className="text-3xl leading-none" aria-hidden>
           {item.icon}
         </span>
-        <span className="text-xs font-extrabold leading-tight text-[#1d2a36]">{item.name}</span>
+        <span className="text-xs font-extrabold leading-tight text-[#1d2a36]">{itemName(item, lang)}</span>
         <span className={`text-xs font-extrabold leading-tight ${worn || owned ? "text-[#43a047]" : lock ? "text-[#8a97a4]" : "text-[#12866c]"}`}>{label}</span>
       </button>
       {trying && !owned && !lock && <BuyButton item={item} save={save} onBuy={onBuy} />}
@@ -389,12 +399,13 @@ function ItemCard({ item, save, team, trying, onPick, onBuy }: { item: ShopItem;
 }
 
 function Swatch({ item, save, team, trying, onPick, onBuy }: { item: ShopItem; save: BotopiaSave; team: number; trying: boolean; onPick: (i: ShopItem) => void; onBuy: (i: ShopItem) => void }) {
-  const { owned, lock, worn, label } = status(item, save, team);
+  const lang = useGameLang();
+  const { owned, lock, worn, label } = status(item, save, team, lang);
   return (
     <div className={`flex flex-col rounded-2xl border-4 ${worn ? "border-[#ff8a1f] bg-[#fff6e5]" : trying ? "border-[#7c4dff] bg-[#f6f2ff]" : "border-[#eef2f6] bg-white"}`}>
-      <button type="button" aria-pressed={worn} aria-label={`${item.name}: ${label}`} onClick={() => onPick(item)} className="flex min-h-20 flex-col items-center justify-center gap-1 p-1 text-center">
+      <button type="button" aria-pressed={worn} aria-label={`${itemName(item, lang)}: ${label}`} onClick={() => onPick(item)} className="flex min-h-20 flex-col items-center justify-center gap-1 p-1 text-center">
         <span className="h-9 w-9 rounded-full border-2 border-black/10" style={{ background: `radial-gradient(circle at 30% 30%, #ffffffaa 0 18%, ${item.value} 19%)` }} />
-        <span className="text-[11px] font-extrabold leading-tight text-[#1d2a36]">{item.name}</span>
+        <span className="text-[11px] font-extrabold leading-tight text-[#1d2a36]">{itemName(item, lang)}</span>
         <span className={`text-[11px] font-extrabold leading-tight ${worn || owned ? "text-[#43a047]" : lock ? "text-[#8a97a4]" : "text-[#12866c]"}`}>{worn ? "✓" : label}</span>
       </button>
       {trying && !owned && !lock && <BuyButton item={item} save={save} onBuy={onBuy} />}
@@ -404,10 +415,11 @@ function Swatch({ item, save, team, trying, onPick, onBuy }: { item: ShopItem; s
 
 /** Three outfit slots: save the whole look, put it back on later. */
 function Outfits({ save, update, team, onDone }: { save: BotopiaSave; update: Update; team: number; onDone: (msg: string, wore: boolean) => void }) {
+  const lang = useGameLang();
   const icon = (kind: ShopKind, v?: string) => SHOP.find((i) => i.kind === kind && i.value === v)?.icon ?? "";
   return (
     <div className="rounded-2xl bg-[#fdf4f8] p-2">
-      <div className="px-1 text-sm font-extrabold text-[#6b7a88]">My outfits</div>
+      <div className="px-1 text-sm font-extrabold text-[#6b7a88]">{tx(lang, "ชุดของฉัน", "My outfits")}</div>
       <div className="mt-1 grid grid-cols-3 gap-1.5">
         {Array.from({ length: OUTFIT_SLOTS }, (_, i) => {
           const o = save.outfits?.[i] ?? null;
@@ -421,7 +433,7 @@ function Outfits({ save, update, team, onDone }: { save: BotopiaSave; update: Up
                     <span className="h-4 w-3 rounded-sm" style={{ background: o.shirt }} />
                   </>
                 ) : (
-                  <span className="text-xs font-bold text-[#8a97a4]">Empty</span>
+                  <span className="text-xs font-bold text-[#8a97a4]">{tx(lang, "ว่าง", "Empty")}</span>
                 )}
               </span>
               {o && (
@@ -429,11 +441,11 @@ function Outfits({ save, update, team, onDone }: { save: BotopiaSave; update: Up
                   type="button"
                   onClick={() => {
                     update((s) => wearOutfit(s, i, team));
-                    onDone(`Outfit ${i + 1} is on!`, true);
+                    onDone(tx(lang, `ใส่ชุด ${i + 1} แล้ว!`, `Outfit ${i + 1} is on!`), true);
                   }}
                   className="min-h-11 rounded-lg bg-[#2f6fe0] text-sm font-extrabold text-white active:scale-95"
                 >
-                  Wear {i + 1}
+                  {tx(lang, `ใส่ ${i + 1}`, `Wear ${i + 1}`)}
                 </button>
               )}
               <button
@@ -441,11 +453,11 @@ function Outfits({ save, update, team, onDone }: { save: BotopiaSave; update: Up
                 onClick={() => {
                   update((s) => saveOutfit(s, i));
                   sfx("tap");
-                  onDone(`Saved what you're wearing as outfit ${i + 1}.`, false);
+                  onDone(tx(lang, `บันทึกชุดที่ใส่อยู่เป็นชุด ${i + 1} แล้ว`, `Saved what you're wearing as outfit ${i + 1}.`), false);
                 }}
                 className="min-h-11 rounded-lg bg-[#eef2f6] text-sm font-extrabold text-[#1d2a36] active:scale-95"
               >
-                {o ? "Replace" : `Save ${i + 1}`}
+                {o ? tx(lang, "แทนที่", "Replace") : tx(lang, `บันทึก ${i + 1}`, `Save ${i + 1}`)}
               </button>
             </div>
           );
@@ -457,6 +469,7 @@ function Outfits({ save, update, team, onDone }: { save: BotopiaSave; update: Up
 
 /** Pick a pose and a backdrop, then take a photo for the album (kept on this device only). */
 function PhotoPanel({ stage, onSaved, msg }: { stage: RefObject<StyleStage | null>; onSaved: (ok: boolean) => void; msg: string }) {
+  const lang = useGameLang();
   const [pose, setPose] = useState<PoseId>("stand");
   const [bg, setBg] = useState<BackdropId>("studio");
   const [flash, setFlash] = useState(false);
@@ -479,7 +492,7 @@ function PhotoPanel({ stage, onSaved, msg }: { stage: RefObject<StyleStage | nul
   return (
     <div className="relative">
       {flash && <div className="pointer-events-none fixed inset-0 z-[60] bg-white/80" aria-hidden />}
-      <h3 className="text-lg font-extrabold text-[#1d2a36]">Strike a pose!</h3>
+      <h3 className="text-lg font-extrabold text-[#1d2a36]">{tx(lang, "โพสท่าเลย!", "Strike a pose!")}</h3>
       <div className="mt-1 grid grid-cols-4 gap-2">
         {POSES.map((p) => (
           <button
@@ -496,11 +509,11 @@ function PhotoPanel({ stage, onSaved, msg }: { stage: RefObject<StyleStage | nul
             <span className="text-3xl leading-none" aria-hidden>
               {p.icon}
             </span>
-            {p.name}
+            {tx(lang, p.th, p.name)}
           </button>
         ))}
       </div>
-      <h3 className="mt-3 text-lg font-extrabold text-[#1d2a36]">Pick a place</h3>
+      <h3 className="mt-3 text-lg font-extrabold text-[#1d2a36]">{tx(lang, "เลือกสถานที่", "Pick a place")}</h3>
       <div className="mt-1 grid grid-cols-4 gap-2">
         {BACKDROPS.map((b) => (
           <button
@@ -517,21 +530,22 @@ function PhotoPanel({ stage, onSaved, msg }: { stage: RefObject<StyleStage | nul
             <span className="text-3xl leading-none" aria-hidden>
               {b.icon}
             </span>
-            {b.name}
+            {tx(lang, b.th, b.name)}
           </button>
         ))}
       </div>
       <button type="button" onClick={shoot} className="mt-4 min-h-16 w-full rounded-2xl bg-[#ff5ca8] text-xl font-extrabold text-white shadow-lg active:scale-95">
-        📸 Take a photo
+        📸 {tx(lang, "ถ่ายรูป", "Take a photo")}
       </button>
       {msg && <p className="mt-2 rounded-xl bg-[#f3efff] px-3 py-2 text-sm font-extrabold text-[#5b3cc4]">{msg}</p>}
-      <p className="mt-2 text-xs font-bold text-[#6b7a88]">Photos stay on this tablet, in your album. They are never sent anywhere.</p>
+      <p className="mt-2 text-xs font-bold text-[#6b7a88]">{tx(lang, "รูปอยู่ในอัลบั้มบนเครื่องนี้เท่านั้น ไม่ถูกส่งไปที่ไหนเลย", "Photos stay on this tablet, in your album. They are never sent anywhere.")}</p>
     </div>
   );
 }
 
 /** The child's photos (newest first): look at one big, or delete it. */
 function AlbumPanel() {
+  const lang = useGameLang();
   const [photos, setPhotos] = useState<Photo[]>(loadAlbum);
   const [big, setBig] = useState<Photo | null>(null);
   const [ask, setAsk] = useState<string | null>(null);
@@ -539,22 +553,22 @@ function AlbumPanel() {
   return (
     <div>
       <h3 className="text-lg font-extrabold text-[#1d2a36]">
-        My album <span className="text-sm text-[#6b7a88]">({photos.length} of {ALBUM_MAX})</span>
+        {tx(lang, "อัลบั้ม", "My album")} <span className="text-sm text-[#6b7a88]">({tx(lang, `${photos.length} จาก ${ALBUM_MAX}`, `${photos.length} of ${ALBUM_MAX}`)})</span>
       </h3>
-      {!photos.length && <p className="mt-2 rounded-xl bg-[#f4f6f8] p-3 text-sm font-bold text-[#6b7a88]">No photos yet. Tap 📸 Pose & photo to take one!</p>}
+      {!photos.length && <p className="mt-2 rounded-xl bg-[#f4f6f8] p-3 text-sm font-bold text-[#6b7a88]">{tx(lang, "ยังไม่มีรูป แตะ 📸 ท่าและรูป เพื่อถ่ายนะ!", "No photos yet. Tap 📸 Pose & photo to take one!")}</p>}
       {big && (
         <div className="mt-2 rounded-2xl bg-[#fdf4f8] p-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={big.src} alt="Your photo" className="mx-auto max-h-80 rounded-xl" />
+          <img src={big.src} alt={tx(lang, "รูปของเธอ", "Your photo")} className="mx-auto max-h-80 rounded-xl" />
           <button type="button" onClick={() => setBig(null)} className="mt-2 min-h-11 w-full rounded-xl bg-white text-sm font-extrabold text-[#1d2a36]">
-            Close
+            {tx(lang, "ปิด", "Close")}
           </button>
         </div>
       )}
       <div className="mt-2 grid grid-cols-3 gap-2">
         {photos.map((p) => (
           <div key={p.id} className="flex flex-col gap-1 rounded-xl bg-[#f4f6f8] p-1">
-            <button type="button" onClick={() => setBig(p)} aria-label="Look at this photo">
+            <button type="button" onClick={() => setBig(p)} aria-label={tx(lang, "ดูรูปนี้", "Look at this photo")}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={p.src} alt="" className="w-full rounded-lg" />
             </button>
@@ -570,15 +584,15 @@ function AlbumPanel() {
                   }}
                   className="min-h-11 rounded-lg bg-[#e5383b] text-xs font-extrabold text-white"
                 >
-                  Delete
+                  {tx(lang, "ลบ", "Delete")}
                 </button>
                 <button type="button" onClick={() => setAsk(null)} className="min-h-11 rounded-lg bg-white text-xs font-extrabold text-[#1d2a36]">
-                  Keep
+                  {tx(lang, "เก็บไว้", "Keep")}
                 </button>
               </div>
             ) : (
               <button type="button" onClick={() => setAsk(p.id)} className="min-h-11 rounded-lg bg-white text-xs font-extrabold text-[#6b7a88]">
-                🗑️ Delete
+                🗑️ {tx(lang, "ลบ", "Delete")}
               </button>
             )}
           </div>
@@ -587,3 +601,6 @@ function AlbumPanel() {
     </div>
   );
 }
+
+const teamTh = "ทีม ";
+const levelTh = "ด่าน ";

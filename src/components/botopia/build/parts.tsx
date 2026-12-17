@@ -8,13 +8,16 @@ import { STAT_MAX, type Blueprint } from "@/lib/botopia/build/blueprints";
 import type { Bag } from "@/lib/botopia/build/state";
 import { sayAloud } from "@/lib/botopia/voice";
 import { sfx } from "@/lib/botopia/sound";
+import { tx, useGameLang } from "@/lib/botopia/lang";
+import { bt } from "@/lib/botopia/build/th";
 
 /** 🔊 reads a sentence aloud (for the children who can't read yet). */
 export function Say({ text, light = false }: { text: string; light?: boolean }) {
+  const lang = useGameLang();
   return (
     <button
       type="button"
-      aria-label="Read aloud"
+      aria-label={tx(lang, "อ่านออกเสียง", "Read aloud")}
       onClick={(e) => {
         e.stopPropagation();
         sayAloud(text);
@@ -28,12 +31,13 @@ export function Say({ text, light = false }: { text: string; light?: boolean }) 
 
 /** One item with how many you have (and need, when `need` is set). */
 export function ItemChip({ id, have, need, big = false }: { id: ItemId; have: number; need?: number; big?: boolean }) {
+  const lang = useGameLang();
   const d = itemDef(id);
   if (!d) return null;
   const short = need !== undefined && have < need;
   return (
     <span
-      title={d.name}
+      title={bt(lang, d.name)}
       className={`inline-flex items-center gap-1 rounded-xl px-2 py-1 font-extrabold tabular-nums ${big ? "text-base" : "text-sm"} ${
         short ? "bg-[#ffe3e3] text-[#c92a2a] ring-2 ring-[#ffb3b3]" : need !== undefined ? "bg-[#e7f7ea] text-[#2c8c45]" : "bg-[#eef2f6] text-[#1d2a36]"
       }`}
@@ -41,7 +45,7 @@ export function ItemChip({ id, have, need, big = false }: { id: ItemId; have: nu
       <span aria-hidden className={big ? "text-xl" : "text-base"}>
         {d.icon}
       </span>
-      <span className="sr-only">{d.name}</span>
+      <span className="sr-only">{bt(lang, d.name)}</span>
       {need !== undefined ? `${Math.min(have, need)}/${need}` : have}
     </span>
   );
@@ -49,6 +53,7 @@ export function ItemChip({ id, have, need, big = false }: { id: ItemId; have: nu
 
 /** "Find 1 more ⚙️ in the Plaza" lines for what is missing. */
 export function MissingHint({ missing }: { missing: Bag }) {
+  const lang = useGameLang();
   const ids = Object.keys(missing) as ItemId[];
   if (!ids.length) return null;
   return (
@@ -56,11 +61,11 @@ export function MissingHint({ missing }: { missing: Bag }) {
       {ids.map((id) => {
         const d = itemDef(id)!;
         const where = whereFound(id)
-          .map((z) => `${ZONE_TEXT[z].icon} ${ZONE_TEXT[z].name}`)
+          .map((z) => `${ZONE_TEXT[z].icon} ${bt(lang, ZONE_TEXT[z].name)}`)
           .join(", ");
         return (
           <li key={id}>
-            Find {missing[id]} more {d.icon} {d.name}: {where}
+            {tx(lang, `หาอีก ${missing[id]} ชิ้น ${d.icon} ${bt(lang, d.name)}: ${where}`, `Find ${missing[id]} more ${d.icon} ${d.name}: ${where}`)}
           </li>
         );
       })}
@@ -70,6 +75,7 @@ export function MissingHint({ missing }: { missing: Bag }) {
 
 /** Stat bars 1-10; `next` shows how a part would change them (green up, red down). */
 export function StatBars({ bp, stats, next, compact = false }: { bp: Blueprint; stats: Record<string, number>; next?: Record<string, number> | null; compact?: boolean }) {
+  const lang = useGameLang();
   return (
     <div className={compact ? "space-y-1" : "space-y-1.5"}>
       {bp.stats.map((st) => {
@@ -78,11 +84,11 @@ export function StatBars({ bp, stats, next, compact = false }: { bp: Blueprint; 
         const lo = Math.min(v, n),
           hi = Math.max(v, n);
         return (
-          <div key={st.id} className="flex items-center gap-2" title={st.hint}>
+          <div key={st.id} className="flex items-center gap-2" title={bt(lang, st.hint)}>
             <span className="w-24 shrink-0 text-sm font-extrabold text-[#1d2a36]">
-              <span aria-hidden>{st.icon}</span> {st.name}
+              <span aria-hidden>{st.icon}</span> {bt(lang, st.name)}
             </span>
-            <span className="relative h-4 flex-1 overflow-hidden rounded-full bg-[#e6ebf0]" aria-label={`${st.name} ${v} of ${STAT_MAX}`}>
+            <span className="relative h-4 flex-1 overflow-hidden rounded-full bg-[#e6ebf0]" aria-label={tx(lang, `${bt(lang, st.name)} ${v} จาก ${STAT_MAX}`, `${st.name} ${v} of ${STAT_MAX}`)}>
               <span className="absolute inset-y-0 left-0 rounded-full bg-[#2f6fe0] transition-all" style={{ width: `${(lo / STAT_MAX) * 100}%` }} />
               {hi > lo && (
                 <span

@@ -6,6 +6,7 @@
 // React takes over the page, so every button that can be seen can also be pressed.
 
 import { useSyncExternalStore } from "react";
+import { tx, useGameLang } from "@/lib/botopia/lang";
 
 const noop = () => () => {};
 
@@ -23,6 +24,7 @@ export default function ReadyCover() {
 /** "Getting Botopia ready…" with a spinner: over the page (cover) while it starts, or on the sky
  *  while a screen's code is still loading. */
 export function LoadingCover({ cover = false }: { cover?: boolean }) {
+  const lang = useGameLang();
   return (
     <div
       className={`fixed inset-0 z-[100] flex items-center justify-center ${cover ? "bg-[#8fd3ff]/55 backdrop-blur-[2px]" : "bg-[#8fd3ff]"}`}
@@ -35,7 +37,7 @@ export function LoadingCover({ cover = false }: { cover?: boolean }) {
           aria-hidden
           className="inline-block size-6 animate-spin rounded-full border-4 border-[#2f6fe0] border-t-transparent"
         />
-        Getting Botopia ready…
+        {tx(lang, "กำลังเตรียม Botopia…", "Getting Botopia ready…")}
       </div>
     </div>
   );

@@ -10,6 +10,9 @@ import { itemDef } from "@/lib/botopia/build/items";
 import { takeCrate, cleanBuild } from "@/lib/botopia/build/state";
 import { buildChecks, buildOf } from "@/lib/botopia/build/rewards";
 import { sfx } from "@/lib/botopia/sound";
+import { tx } from "@/lib/botopia/lang";
+import { levelLang } from "@/lib/botopia/world";
+import { bt } from "@/lib/botopia/build/th";
 import { addBuildLab } from "./plaza3d";
 
 type Update = <T>(fn: (s: BotopiaSave) => T) => T | undefined;
@@ -36,7 +39,8 @@ export function useBuildLabPlaza(save: BotopiaSave | null, update: Update, onRew
               const r: Reward[] = [];
               if (!takeCrate(buildOf(s), c, wave)) return r;
               const d = itemDef(c.item);
-              r.push({ kind: "star", text: `+${c.count} ${d?.icon ?? ""} ${d?.name ?? c.item} for the Build Lab` });
+              const lg = levelLang();
+              r.push({ kind: "star", text: tx(lg, `+${c.count} ${d?.icon ?? ""} ${d ? bt(lg, d.name) : c.item} สำหรับห้องแล็บสร้าง`, `+${c.count} ${d?.icon ?? ""} ${d?.name ?? c.item} for the Build Lab`) });
               buildChecks(s, r);
               return r;
             });

@@ -5,6 +5,7 @@
 
 import { useEffect, type ReactNode } from "react";
 import { sayAloud } from "@/lib/botopia/voice";
+import { tx, useGameLang } from "@/lib/botopia/lang";
 import type { Tier } from "@/lib/botopia/jobs/types";
 import { Say } from "../build/parts";
 
@@ -54,6 +55,7 @@ export function NoteBubble({ note, tier }: { note: Note; tier: Tier }) {
 }
 
 export function HintButton({ onClick, disabled }: { onClick: () => void; disabled?: boolean }) {
+  const lang = useGameLang();
   return (
     <button
       type="button"
@@ -61,7 +63,7 @@ export function HintButton({ onClick, disabled }: { onClick: () => void; disable
       disabled={disabled}
       className="min-h-12 rounded-2xl bg-[#fff4c2] px-4 text-base font-extrabold text-[#8a6100] shadow-[0_3px_0_#e8cf6a] disabled:opacity-50"
     >
-      💡 Hint
+      💡 {tx(lang, "คำใบ้", "Hint")}
     </button>
   );
 }

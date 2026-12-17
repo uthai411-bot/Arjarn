@@ -7,6 +7,7 @@ import { BOOK_GOAL } from "./badges.ts";
 import { JOBS, TITLES, caseOf, jobOfCase } from "./jobs.ts";
 import { bookPages, cleanJobs, fairDone, jobStats, recordCase, titleIdx, type JobsState } from "./state.ts";
 import type { Tier } from "./types.ts";
+import { jt, jx, type JLang } from "./th.ts";
 
 export const CASE_FIRST = { xp: 25, bits: 15 };
 export const BOSS_FIRST = { xp: 60, bits: 40 };
@@ -23,7 +24,7 @@ export function jobsOf(s: BotopiaSave): JobsState {
 }
 
 /** A finished case: keeps the best stars and gives the rewards (with a new title when one is reached). */
-export function finishCase(s: BotopiaSave, id: string, stars: number, tier: Tier): Reward[] {
+export function finishCase(s: BotopiaSave, id: string, stars: number, tier: Tier, lang: JLang = "en"): Reward[] {
   const out: Reward[] = [];
   const c = caseOf(id);
   const job = jobOfCase(id);
@@ -32,17 +33,17 @@ export function finishCase(s: BotopiaSave, id: string, stars: number, tier: Tier
   const before = titleIdx(st, job);
   const r = recordCase(st, id, stars, tier);
   if (r.first) {
-    out.push({ kind: "star", text: `Case solved: ${c.title}! A new page for your Discovery Book.` });
+    out.push({ kind: "star", text: jx(lang, `ไขคดีสำเร็จ: ${c.title}! ได้หน้าใหม่ในสมุดการค้นพบ`, `Case solved: ${c.title}! A new page for your Discovery Book.`) });
     const pay = c.boss ? BOSS_FIRST : CASE_FIRST;
     addXp(s, pay.xp, out);
     addBits(s, pay.bits, out);
   }
   if (r.newStars > 0) {
-    out.push({ kind: "star", text: `${r.newStars} new star${r.newStars > 1 ? "s" : ""}!` });
+    out.push({ kind: "star", text: jx(lang, `ได้ดาวใหม่ ${r.newStars} ดวง!`, `${r.newStars} new star${r.newStars > 1 ? "s" : ""}!`) });
     addBits(s, STAR_BITS * r.newStars, out);
   }
   const after = titleIdx(st, job);
-  if (after > before) out.push({ kind: "rank", text: `${job.name} ${TITLES[after].name}!` });
+  if (after > before) out.push({ kind: "rank", text: jx(lang, `${jt(lang, job.name)} ${jt(lang, TITLES[after].name)}!`, `${job.name} ${TITLES[after].name}!`) });
   jobChecks(s, out);
   return out;
 }

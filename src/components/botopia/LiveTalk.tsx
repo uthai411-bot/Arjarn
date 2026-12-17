@@ -5,6 +5,7 @@
 // device, and for the room owner: mute for everyone and remove from the room.
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { tx, useGameLang } from "@/lib/botopia/lang";
 import { sendKick, sendMute, useTogether } from "@/lib/together/client";
 import { clearVoiceError, joinVoice, leaveVoice, liveVoiceAllowed, startTalk, stopTalk, toggleLocalMute, useLiveVoice } from "@/lib/together/voice";
 
@@ -16,6 +17,7 @@ let mounted = 0;
 let leaveTimer: ReturnType<typeof setTimeout> | null = null;
 
 export default function LiveTalk({ up = true }: { up?: boolean }) {
+  const lang = useGameLang();
   const { room, me } = useTogether();
   const v = useLiveVoice();
   const allowed = useAllowed();
@@ -52,29 +54,29 @@ export default function LiveTalk({ up = true }: { up?: boolean }) {
     <div className="botopia-pop flex flex-wrap justify-center gap-1.5" aria-live="polite">
       {talking.map((p) => (
         <span key={p.id} className="rounded-full bg-[#e5383b] px-3 py-1 text-sm font-extrabold text-white shadow-lg">
-          🔴 {p.emoji} {p.id === me ? "You are" : `${p.name} is`} talking
+          🔴 {p.emoji} {p.id === me ? tx(lang, "เธอกำลังพูด", "You are talking") : tx(lang, `${p.name} กำลังพูด`, `${p.name} is talking`)}
         </span>
       ))}
     </div>
   );
 
   const panel = open && (
-    <div className="botopia-pop flex w-[min(94vw,440px)] flex-col gap-2 rounded-2xl bg-white/97 p-3 shadow-xl" role="dialog" aria-label="Live talk">
+    <div className="botopia-pop flex w-[min(94vw,440px)] flex-col gap-2 rounded-2xl bg-white/97 p-3 shadow-xl" role="dialog" aria-label={tx(lang, "คุยสด", "Live talk")}>
       <div className="flex items-center justify-between">
-        <span className="text-sm font-extrabold text-[#1d2a36]">🎙️ Live talk</span>
-        <button type="button" onClick={() => setOpen(false)} className="h-9 w-9 rounded-xl bg-[#eef2f6] text-lg font-extrabold text-[#1d2a36]" aria-label="Close live talk">
+        <span className="text-sm font-extrabold text-[#1d2a36]">🎙️ {tx(lang, "คุยสด", "Live talk")}</span>
+        <button type="button" onClick={() => setOpen(false)} className="h-9 w-9 rounded-xl bg-[#eef2f6] text-lg font-extrabold text-[#1d2a36]" aria-label={tx(lang, "ปิดคุยสด", "Close live talk")}>
           ×
         </button>
       </div>
 
       {!allowed ? (
-        <p className="rounded-xl bg-[#f4f7fb] p-2 text-sm font-bold text-[#6b7a88]">Live talk is off on this device. A grown-up can turn it on in the parent page.</p>
+        <p className="rounded-xl bg-[#f4f7fb] p-2 text-sm font-bold text-[#6b7a88]">{tx(lang, "เครื่องนี้ปิดคุยสดอยู่ ผู้ปกครองเปิดได้ที่หน้าผู้ปกครอง", "Live talk is off on this device. A grown-up can turn it on in the parent page.")}</p>
       ) : !v.joined ? (
         <>
           <button type="button" onClick={() => void joinVoice()} className="min-h-16 rounded-2xl bg-[#43c463] px-4 text-lg font-extrabold text-white shadow-[0_3px_0_#2e9a4a]">
-            🎙️ Join live talk
+            🎙️ {tx(lang, "เข้าร่วมคุยสด", "Join live talk")}
           </button>
-          <p className="text-xs font-bold text-[#6b7a88]">Hold the big button to talk. Everyone sees 🔴 while you talk. Grown-ups can see who talked and when.</p>
+          <p className="text-xs font-bold text-[#6b7a88]">{tx(lang, "กดปุ่มใหญ่ค้างไว้เพื่อพูด ทุกคนจะเห็น 🔴 ตอนเธอพูด ผู้ใหญ่ดูได้ว่าใครพูดและตอนไหน", "Hold the big button to talk. Everyone sees 🔴 while you talk. Grown-ups can see who talked and when.")}</p>
         </>
       ) : (
         <>
@@ -113,10 +115,10 @@ export default function LiveTalk({ up = true }: { up?: boolean }) {
             }`}
             style={{ WebkitTouchCallout: "none", WebkitUserSelect: "none" }}
           >
-            {mutedByHost ? "🔇 The room owner muted you" : v.live ? "🔴 Talking… let go to stop" : v.holding ? "Opening the microphone…" : "🎙️ Hold to talk"}
+            {mutedByHost ? tx(lang, "🔇 เจ้าของห้องปิดเสียงเธอไว้", "🔇 The room owner muted you") : v.live ? tx(lang, "🔴 กำลังพูด… ปล่อยเพื่อหยุด", "🔴 Talking… let go to stop") : v.holding ? tx(lang, "กำลังเปิดไมโครโฟน…", "Opening the microphone…") : tx(lang, "🎙️ กดค้างเพื่อพูด", "🎙️ Hold to talk")}
           </button>
           <button type="button" onClick={() => void leaveVoice()} className="min-h-10 rounded-xl bg-[#eef2f6] text-sm font-extrabold text-[#1d2a36]">
-            Leave live talk
+            {tx(lang, "ออกจากคุยสด", "Leave live talk")}
           </button>
         </>
       )}
@@ -136,23 +138,23 @@ export default function LiveTalk({ up = true }: { up?: boolean }) {
             const localMuted = v.localMuted.includes(p.id);
             const link = v.peers[p.id];
             const status = isTalking
-              ? "🔴 talking"
+              ? tx(lang, "🔴 กำลังพูด", "🔴 talking")
               : !inVoice
-                ? "not in live talk"
+                ? tx(lang, "ไม่ได้อยู่ในคุยสด", "not in live talk")
                 : !v.joined
-                  ? "in live talk"
+                  ? tx(lang, "อยู่ในคุยสด", "in live talk")
                   : link === "connected"
-                    ? "connected"
+                    ? tx(lang, "เชื่อมต่อแล้ว", "connected")
                     : link === "failed"
-                      ? "couldn't connect"
-                      : "connecting…";
+                      ? tx(lang, "เชื่อมต่อไม่ได้", "couldn't connect")
+                      : tx(lang, "กำลังเชื่อมต่อ…", "connecting…");
             return (
               <li key={p.id} className="flex flex-wrap items-center gap-1.5 rounded-xl bg-[#f4f7fb] p-2">
                 <span className="min-w-0 flex-1 text-sm font-extrabold text-[#1d2a36]">
                   {p.emoji} {p.name}
                   <span className="ml-1 text-xs font-bold text-[#6b7a88]">
                     {status}
-                    {hostMuted && " · muted by owner"}
+                    {hostMuted && tx(lang, " · เจ้าของห้องปิดเสียง", " · muted by owner")}
                   </span>
                 </span>
                 {allowed && v.joined && (
@@ -162,7 +164,7 @@ export default function LiveTalk({ up = true }: { up?: boolean }) {
                     aria-pressed={localMuted}
                     className="min-h-10 rounded-xl bg-white px-2.5 text-xs font-extrabold text-[#1d2a36] shadow"
                   >
-                    {localMuted ? "🔇 Muted for me" : "🔊 Mute for me"}
+                    {localMuted ? tx(lang, "🔇 ปิดเสียงไว้", "🔇 Muted for me") : tx(lang, "🔊 ปิดเสียงเขา", "🔊 Mute for me")}
                   </button>
                 )}
                 {host && (
@@ -172,16 +174,16 @@ export default function LiveTalk({ up = true }: { up?: boolean }) {
                       onClick={() => void sendMute(p.id, !hostMuted)}
                       className="min-h-10 rounded-xl bg-white px-2.5 text-xs font-extrabold text-[#8a5300] shadow"
                     >
-                      {hostMuted ? "Let them talk" : "Mute for all"}
+                      {hostMuted ? tx(lang, "ให้พูดได้", "Let them talk") : tx(lang, "ปิดเสียงทุกคน", "Mute for all")}
                     </button>
                     <button
                       type="button"
                       onClick={() => {
-                        if (window.confirm(`Remove ${p.name} from this room? They can't come back into it.`)) void sendKick(p.id);
+                        if (window.confirm(tx(lang, `ให้ ${p.name} ออกจากห้องนี้ไหม? เขาจะกลับเข้ามาไม่ได้อีก`, `Remove ${p.name} from this room? They can't come back into it.`))) void sendKick(p.id);
                       }}
                       className="min-h-10 rounded-xl bg-white px-2.5 text-xs font-extrabold text-[#e5383b] shadow"
                     >
-                      Remove
+                      {tx(lang, "ให้ออก", "Remove")}
                     </button>
                   </>
                 )}
@@ -204,7 +206,7 @@ export default function LiveTalk({ up = true }: { up?: boolean }) {
           aria-expanded={open}
           className={`min-h-11 rounded-2xl px-4 text-sm font-extrabold text-white shadow-lg ${v.joined ? "bg-[#43c463]" : "bg-[#7a5af8]"}`}
         >
-          🎙️ {v.joined ? "Live talk · on" : host && !allowed ? "Room players" : "Live talk"}
+          🎙️ {v.joined ? tx(lang, "คุยสด · เปิด", "Live talk · on") : host && !allowed ? tx(lang, "คนในห้อง", "Room players") : tx(lang, "คุยสด", "Live talk")}
         </button>
       )}
     </div>

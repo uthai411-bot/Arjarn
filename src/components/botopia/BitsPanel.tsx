@@ -39,18 +39,19 @@ import {
   wrongItems,
 } from "@/lib/botopia/bits";
 import { nanoSay, sfx } from "@/lib/botopia/sound";
+import { tx, useGameLang } from "@/lib/botopia/lang";
 import type { LabProps } from "./Labs";
 
 const btn = "min-h-11 min-w-11 rounded-2xl px-3 text-sm font-extrabold shadow disabled:opacity-40";
 const goBtn = "min-h-12 flex-1 rounded-2xl bg-[#43c463] px-4 text-lg font-extrabold text-white shadow-[0_4px_0_#2c8c45] active:translate-y-0.5 disabled:opacity-50";
 const glowRing = "ring-4 ring-[#ff8a1f] animate-pulse";
-const TITLE: Record<BitsRound["mode"], string> = {
-  lamps: "Binary lamps",
-  pixels: "Pixel picture",
-  rle: "Squeeze code",
-  letters: "Secret letters",
-  parity: "Parity check",
-  rgb: "Colour mixer",
+const TITLE: Record<BitsRound["mode"], { th: string; en: string }> = {
+  lamps: { th: "ไฟเลขฐานสอง", en: "Binary lamps" },
+  pixels: { th: "ภาพพิกเซล", en: "Pixel picture" },
+  rle: { th: "รหัสบีบอัด", en: "Squeeze code" },
+  letters: { th: "ตัวอักษรลับ", en: "Secret letters" },
+  parity: { th: "ตรวจพาริตี", en: "Parity check" },
+  rgb: { th: "เครื่องผสมสี", en: "Colour mixer" },
 };
 
 interface ViewProps<R> {
@@ -62,6 +63,7 @@ interface ViewProps<R> {
 }
 
 export default function BitsPanel({ level, onWin }: LabProps<BitsLevelDef>) {
+  const lang = useGameLang();
   const [ri, setRi] = useState(0);
   const r = level.rounds[ri];
   const [a, setA] = useState<BitsAnswer>(() => initialAnswer(level.rounds[0]));
@@ -94,12 +96,12 @@ export default function BitsPanel({ level, onWin }: LabProps<BitsLevelDef>) {
   const check = () => {
     if (solved) return;
     // nothing answered yet: explain, but it is not a slip
-    if (isEmpty(a)) return setMsg(feedback(r, a, dots));
+    if (isEmpty(a)) return setMsg(feedback(r, a, dots, lang));
     if (!isSolved(r, a)) {
       sfx("oops");
       setMisses((m) => m + 1);
       setSlips((s) => s + 1);
-      setMsg(feedback(r, a, dots));
+      setMsg(feedback(r, a, dots, lang));
       return;
     }
     sfx("correct");
@@ -119,9 +121,14 @@ export default function BitsPanel({ level, onWin }: LabProps<BitsLevelDef>) {
   return (
     <div className="flex touch-manipulation flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-extrabold text-[#1d2a36]">{TITLE[r.mode]}</h2>
+        <h2 className="text-lg font-extrabold text-[#1d2a36]">{tx(lang, TITLE[r.mode].th, TITLE[r.mode].en)}</h2>
         <span className="rounded-xl bg-white px-2.5 py-1 text-xs font-extrabold text-[#1d2a36]">
-          Round {ri + 1} of {level.rounds.length} · ★ {level.par !== undefined ? `${moves} of ${level.par} taps` : slips ? "next time: no slips" : "no slips so far"}
+          {tx(lang, `รอบที่ ${ri + 1} จาก ${level.rounds.length}`, `Round ${ri + 1} of ${level.rounds.length}`)} · ★{" "}
+          {level.par !== undefined
+            ? tx(lang, `แตะ ${moves} จาก ${level.par} ครั้ง`, `${moves} of ${level.par} taps`)
+            : slips
+              ? tx(lang, "ครั้งหน้า: ไม่พลาดเลย", "next time: no slips")
+              : tx(lang, "ยังไม่พลาดเลย", "no slips so far")}
         </span>
       </div>
       <div className="flex gap-1" aria-hidden>
@@ -132,7 +139,7 @@ export default function BitsPanel({ level, onWin }: LabProps<BitsLevelDef>) {
       {r.say && (
         <div className="flex items-center gap-2 rounded-2xl bg-[#eef9ff] p-2 text-base font-extrabold text-[#0b5f86]">
           <p className="flex-1">{r.say}</p>
-          <button type="button" onClick={() => nanoSay(r.say!)} className={`${btn} bg-white`} aria-label="Hear it again">
+          <button type="button" onClick={() => nanoSay(r.say!)} className={`${btn} bg-white`} aria-label={tx(lang, "ฟังอีกครั้ง", "Hear it again")}>
             🔊
           </button>
         </div>
@@ -147,33 +154,33 @@ export default function BitsPanel({ level, onWin }: LabProps<BitsLevelDef>) {
       {r.mode === "rgb" && <Mixer key={ri} r={r} {...view} />}
 
       <p className="text-center text-lg font-extrabold text-[#1d2a36]" role="status">
-        {readout(r, a)}
+        {readout(r, a, lang)}
       </p>
-      {msg && <div className="rounded-2xl border-2 border-[#ffb020] bg-[#fff8e6] p-3 text-sm font-bold text-[#7a5200]">{msg}{glow.size > 0 && " The glowing parts need a look."}</div>}
+      {msg && <div className="rounded-2xl border-2 border-[#ffb020] bg-[#fff8e6] p-3 text-sm font-bold text-[#7a5200]">{msg}{glow.size > 0 && tx(lang, " ดูตรงที่เรืองแสงอีกทีนะ", " The glowing parts need a look.")}</div>}
       {solved && (
         <div className="botopia-pop rounded-2xl bg-[#e7f7ea] p-3 text-center text-lg font-extrabold text-[#2c8c45]">
-          🎉 Yes! {misses === 0 ? "Right on the first try!" : "You worked it out!"}
+          🎉 {tx(lang, "ใช่เลย!", "Yes!")} {misses === 0 ? tx(lang, "ถูกตั้งแต่ครั้งแรก!", "Right on the first try!") : tx(lang, "เธอคิดออกแล้ว!", "You worked it out!")}
         </div>
       )}
       <div className="flex gap-2">
         {!solved && (
           <>
             <button type="button" onClick={check} className={goBtn}>
-              ✓ Check
+              ✓ {tx(lang, "ตรวจ", "Check")}
             </button>
             <button type="button" onClick={() => set(initialAnswer(r))} className={`${btn} bg-white text-[#6b7a88]`}>
-              ↺ Start again
+              ↺ {tx(lang, "เริ่มใหม่", "Start again")}
             </button>
           </>
         )}
         {solved && !last && (
           <button type="button" onClick={() => begin(ri + 1)} className={goBtn}>
-            Next round →
+            {tx(lang, "รอบต่อไป", "Next round")} →
           </button>
         )}
         {solved && last && (
           <button type="button" onClick={playAgain} className={`${btn} flex-1 bg-white text-[#1d2a36]`}>
-            ↺ Play all rounds again
+            ↺ {tx(lang, "เล่นทุกรอบอีกครั้ง", "Play all rounds again")}
           </button>
         )}
       </div>
@@ -195,6 +202,7 @@ function Dots({ n, color = "#1d2a36" }: { n: number; color?: string }) {
 }
 
 function Lamp({ on, value, dots, ghost, onTap, glow }: { on: boolean; value: number; dots: boolean; ghost?: boolean; onTap?: () => void; glow?: boolean }) {
+  const lang = useGameLang();
   const body = (
     <>
       <span
@@ -208,13 +216,14 @@ function Lamp({ on, value, dots, ghost, onTap, glow }: { on: boolean; value: num
       <span className="flex min-h-6 items-center text-lg font-extrabold tabular-nums">{dots ? <Dots n={value} /> : value}</span>
     </>
   );
+  const lampLabel = tx(lang, `ไฟค่า ${value} ${on ? "ติด" : "ดับ"}`, `Lamp worth ${value}, ${on ? "on" : "off"}`);
   const cls = `flex min-h-28 flex-col items-center justify-center gap-1 rounded-2xl bg-white p-1 text-[#1d2a36] shadow ${glow ? glowRing : ""}`;
   return onTap ? (
-    <button type="button" onClick={onTap} aria-pressed={on} aria-label={`Lamp worth ${value}, ${on ? "on" : "off"}`} className={cls}>
+    <button type="button" onClick={onTap} aria-pressed={on} aria-label={lampLabel} className={cls}>
       {body}
     </button>
   ) : (
-    <div className={cls} aria-label={`Lamp worth ${value}, ${on ? "on" : "off"}`}>
+    <div className={cls} aria-label={lampLabel}>
       {body}
     </div>
   );
@@ -230,6 +239,7 @@ function LampRow({ cards, children }: { cards: number; children: React.ReactNode
 
 /** A grid of coloured squares; tappable when onTap is given. */
 function Grid({ rows, palette, onTap, glow, ghost, label, small }: { rows: string[]; palette: ColourName[]; onTap?: (x: number, y: number) => void; glow?: Set<string>; ghost?: string[]; label: string; small?: boolean }) {
+  const lang = useGameLang();
   const w = Math.max(...rows.map((r) => r.length), 1);
   return (
     <div
@@ -248,7 +258,7 @@ function Grid({ rows, palette, onTap, glow, ghost, label, small }: { rows: strin
             <span className="absolute inset-[30%] rounded-full opacity-50" style={{ background: COLOURS[palette[Number(ghostC)]], outline: "2px dashed #1d2a36" }} />
           );
           return onTap ? (
-            <button key={`${x},${y}`} type="button" onClick={() => onTap(x, y)} className={cls} style={style} aria-label={`Row ${y + 1}, square ${x + 1}: ${colourName(palette, Number(c))}`}>
+            <button key={`${x},${y}`} type="button" onClick={() => onTap(x, y)} className={cls} style={style} aria-label={tx(lang, `แถว ${y + 1} ช่อง ${x + 1}: ${colourName(palette, Number(c), lang)}`, `Row ${y + 1}, square ${x + 1}: ${colourName(palette, Number(c))}`)}>
               {mark}
             </button>
           ) : (
@@ -262,9 +272,10 @@ function Grid({ rows, palette, onTap, glow, ghost, label, small }: { rows: strin
 
 /** Pick a paint colour (only when there are more than 2: with 2 colours a tap just flips). */
 function Brushes({ palette, brush, setBrush, dots }: { palette: ColourName[]; brush: number; setBrush: (i: number) => void; dots: boolean }) {
-  if (palette.length <= 2) return <p className="text-center text-xs font-bold text-[#6b7a88]">Tap a square to flip it.</p>;
+  const lang = useGameLang();
+  if (palette.length <= 2) return <p className="text-center text-xs font-bold text-[#6b7a88]">{tx(lang, "แตะช่องเพื่อพลิก", "Tap a square to flip it.")}</p>;
   return (
-    <div className="flex flex-wrap justify-center gap-2" role="group" aria-label="Paint colour">
+    <div className="flex flex-wrap justify-center gap-2" role="group" aria-label={tx(lang, "สีที่ใช้ระบาย", "Paint colour")}>
       {palette.map((c, i) => (
         <button
           key={c}
@@ -274,7 +285,7 @@ function Brushes({ palette, brush, setBrush, dots }: { palette: ColourName[]; br
           className={`flex min-h-11 items-center gap-2 rounded-2xl px-3 text-sm font-extrabold shadow ${brush === i ? "bg-[#1d2a36] text-white" : "bg-white text-[#1d2a36]"}`}
         >
           <span className="h-5 w-5 rounded-full border-2 border-[#1d2a36]" style={{ background: COLOURS[c] }} />
-          {dots ? c : `${i} ${c}`}
+          {dots ? colourName(palette, i, lang) : `${i} ${colourName(palette, i, lang)}`}
         </button>
       ))}
     </div>
@@ -287,8 +298,9 @@ const paint = (rows: string[], x: number, y: number, k: number, brush: number) =
 
 /** One code symbol: a digit, or a colour dot for little ones. */
 function Sym({ c, palette, dots }: { c: number; palette: ColourName[]; dots: boolean }) {
+  const lang = useGameLang();
   return dots ? (
-    <span className="inline-block h-5 w-5 rounded-full border-2 border-[#1d2a36] align-middle" style={{ background: COLOURS[palette[c]] }} aria-label={colourName(palette, c)} />
+    <span className="inline-block h-5 w-5 rounded-full border-2 border-[#1d2a36] align-middle" style={{ background: COLOURS[palette[c]] }} aria-label={colourName(palette, c, lang)} />
   ) : (
     <span className="font-mono">{c}</span>
   );
@@ -297,13 +309,14 @@ function Sym({ c, palette, dots }: { c: number; palette: ColourName[]; dots: boo
 // ---------------------------------------------------------------- lamps
 
 function LampsMake({ r, a, set, glow, dots }: ViewProps<LampsEncode>) {
+  const lang = useGameLang();
   const lamps = a as string;
   const vals = cardValues(r.cards);
   const lit = vals.filter((_, i) => lamps[i] === "1");
   return (
     <>
       <p className="text-center text-2xl font-extrabold text-[#1d2a36]">
-        Make {dots ? <Dots n={r.target} color="#e0a800" /> : r.target}
+        {tx(lang, "ทำเลข", "Make")} {dots ? <Dots n={r.target} color="#e0a800" /> : r.target}
         {dots && ` (${r.target})`}
       </p>
       <LampRow cards={r.cards}>
@@ -319,24 +332,25 @@ function LampsMake({ r, a, set, glow, dots }: ViewProps<LampsEncode>) {
           />
         ))}
       </LampRow>
-      {!dots && <p className="text-center text-sm font-bold text-[#6b7a88]">{lit.length ? `${lit.join(" + ")} = ${bitsValue(lamps)}` : "No lamps on = 0"}</p>}
+      {!dots && <p className="text-center text-sm font-bold text-[#6b7a88]">{lit.length ? `${lit.join(" + ")} = ${bitsValue(lamps)}` : tx(lang, "ไม่มีไฟติด = 0", "No lamps on = 0")}</p>}
     </>
   );
 }
 
 function LampsRead({ r, a, set, glow, dots }: ViewProps<LampsDecode>) {
+  const lang = useGameLang();
   const typed = a as string;
   const max = 2 ** r.cards - 1;
   return (
     <>
-      <p className="text-center text-base font-extrabold text-[#1d2a36]">Which number do these lamps make?</p>
+      <p className="text-center text-base font-extrabold text-[#1d2a36]">{tx(lang, "ไฟเหล่านี้ได้เลขอะไร?", "Which number do these lamps make?")}</p>
       <LampRow cards={r.cards}>
         {cardValues(r.cards).map((v, i) => (
           <Lamp key={i} value={v} dots={dots} on={r.lit[i] === "1"} glow={glow.has("answer") && r.lit[i] === "1"} />
         ))}
       </LampRow>
       {max <= 15 ? (
-        <div className="flex flex-wrap justify-center gap-2" role="group" aria-label="Your answer">
+        <div className="flex flex-wrap justify-center gap-2" role="group" aria-label={tx(lang, "คำตอบของเธอ", "Your answer")}>
           {Array.from({ length: max + 1 }, (_, n) => (
             <button key={n} type="button" onClick={() => set(String(n))} aria-pressed={typed === String(n)} className={`${btn} flex flex-col items-center justify-center gap-1 py-1 text-lg ${dots ? "w-16 px-1" : "w-12"} ${typed === String(n) ? "bg-[#1d2a36] text-white" : "bg-white text-[#1d2a36]"}`}>
               {n}
@@ -345,7 +359,7 @@ function LampsRead({ r, a, set, glow, dots }: ViewProps<LampsDecode>) {
           ))}
         </div>
       ) : (
-        <div className="mx-auto grid w-full max-w-xs grid-cols-3 gap-2" role="group" aria-label="Number pad">
+        <div className="mx-auto grid w-full max-w-xs grid-cols-3 gap-2" role="group" aria-label={tx(lang, "แป้นตัวเลข", "Number pad")}>
           <div className="col-span-3 rounded-2xl bg-white p-2 text-center text-3xl font-extrabold tabular-nums text-[#1d2a36] shadow-inner">{typed || "?"}</div>
           {["1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0"].map((k) => (
             <button
@@ -354,7 +368,7 @@ function LampsRead({ r, a, set, glow, dots }: ViewProps<LampsDecode>) {
               disabled={k === "⌫" ? !typed : typed.length >= String(max).length}
               onClick={() => set(k === "⌫" ? typed.slice(0, -1) : typed === "0" ? k : typed + k)}
               className={`${btn} min-h-12 bg-white text-xl text-[#1d2a36]`}
-              aria-label={k === "⌫" ? "Delete" : k}
+              aria-label={k === "⌫" ? tx(lang, "ลบ", "Delete") : k}
             >
               {k}
             </button>
@@ -368,6 +382,7 @@ function LampsRead({ r, a, set, glow, dots }: ViewProps<LampsDecode>) {
 // ---------------------------------------------------------------- pixels
 
 function Pixels({ r, a, set, glow, dots }: ViewProps<PixelsRound>) {
+  const lang = useGameLang();
   const rows = a as string[];
   const [brush, setBrush] = useState(1);
   const k = r.palette.length;
@@ -375,25 +390,25 @@ function Pixels({ r, a, set, glow, dots }: ViewProps<PixelsRound>) {
   if (r.task === "decode")
     return (
       <>
-        <CodeRows rows={r.picture} palette={r.palette} dots={dots} title="The code" />
+        <CodeRows rows={r.picture} palette={r.palette} dots={dots} title={tx(lang, "รหัส", "The code")} />
         <Brushes palette={r.palette} brush={brush} setBrush={setBrush} dots={dots} />
-        <Grid rows={rows} palette={r.palette} onTap={tap} glow={glow} ghost={r.ghost ? r.picture : undefined} label="Your picture: tap to paint" />
+        <Grid rows={rows} palette={r.palette} onTap={tap} glow={glow} ghost={r.ghost ? r.picture : undefined} label={tx(lang, "ภาพของเธอ: แตะเพื่อระบาย", "Your picture: tap to paint")} />
       </>
     );
   return (
     <>
       <div className="grid grid-cols-2 items-start gap-2">
         <div>
-          <p className="text-center text-xs font-extrabold uppercase text-[#6b7a88]">The picture</p>
-          <Grid rows={r.picture} palette={r.palette} label="The picture" small />
+          <p className="text-center text-xs font-extrabold uppercase text-[#6b7a88]">{tx(lang, "ภาพ", "The picture")}</p>
+          <Grid rows={r.picture} palette={r.palette} label={tx(lang, "ภาพ", "The picture")} small />
         </div>
         <div>
-          <p className="text-center text-xs font-extrabold uppercase text-[#6b7a88]">Your code draws</p>
-          <Grid rows={rows} palette={r.palette} label="What your code draws" small />
+          <p className="text-center text-xs font-extrabold uppercase text-[#6b7a88]">{tx(lang, "รหัสของเธอวาด", "Your code draws")}</p>
+          <Grid rows={rows} palette={r.palette} label={tx(lang, "สิ่งที่รหัสของเธอวาด", "What your code draws")} small />
         </div>
       </div>
       <Brushes palette={r.palette} brush={brush} setBrush={setBrush} dots={dots} />
-      <div className="mx-auto space-y-1" role="group" aria-label="Your code: tap a symbol to change it">
+      <div className="mx-auto space-y-1" role="group" aria-label={tx(lang, "รหัสของเธอ: แตะสัญลักษณ์เพื่อเปลี่ยน", "Your code: tap a symbol to change it")}>
         {rows.map((row, y) => (
           <div key={y} className="flex items-center gap-1">
             <span className="w-6 text-right text-xs font-bold text-[#6b7a88]">{y + 1}</span>
@@ -403,7 +418,7 @@ function Pixels({ r, a, set, glow, dots }: ViewProps<PixelsRound>) {
                 type="button"
                 onClick={() => tap(x, y)}
                 className={`flex h-11 w-11 items-center justify-center rounded-lg bg-white text-lg font-extrabold text-[#1d2a36] shadow ${glow.has(`${x},${y}`) ? glowRing : ""}`}
-                aria-label={`Code row ${y + 1}, place ${x + 1}: ${c}`}
+                aria-label={tx(lang, `แถวรหัส ${y + 1} ตำแหน่ง ${x + 1}: ${c}`, `Code row ${y + 1}, place ${x + 1}: ${c}`)}
               >
                 <Sym c={Number(c)} palette={r.palette} dots={dots} />
               </button>
@@ -434,15 +449,17 @@ function CodeRows({ rows, palette, dots, title }: { rows: string[]; palette: Col
 // ---------------------------------------------------------------- run-length
 
 function RunChip({ run, palette, dots }: { run: Run; palette: ColourName[]; dots: boolean }) {
+  const lang = useGameLang();
   return (
     <span className="inline-flex items-center gap-1 rounded-xl bg-[#eef2f6] px-2 py-1">
-      <span className="h-5 w-5 rounded-full border-2 border-[#1d2a36]" style={{ background: COLOURS[palette[run[0]]] }} aria-label={colourName(palette, run[0])} />
+      <span className="h-5 w-5 rounded-full border-2 border-[#1d2a36]" style={{ background: COLOURS[palette[run[0]]] }} aria-label={colourName(palette, run[0], lang)} />
       {dots ? <Dots n={run[1]} /> : <span className="tabular-nums">{run[1]}</span>}
     </span>
   );
 }
 
 function RunLength({ r, a, set, glow, dots }: ViewProps<RleRound>) {
+  const lang = useGameLang();
   const [brush, setBrush] = useState(1);
   const k = r.palette.length;
   if (r.task === "decode") {
@@ -450,7 +467,7 @@ function RunLength({ r, a, set, glow, dots }: ViewProps<RleRound>) {
     return (
       <>
         <div className="rounded-2xl bg-white p-2 shadow-sm">
-          <p className="text-xs font-extrabold uppercase text-[#6b7a88]">The squeezed code (colour, how many)</p>
+          <p className="text-xs font-extrabold uppercase text-[#6b7a88]">{tx(lang, "รหัสบีบอัด (สี, กี่ช่อง)", "The squeezed code (colour, how many)")}</p>
           {r.runs.map((row, y) => (
             <div key={y} className="flex flex-wrap items-center gap-1 py-0.5 text-sm font-extrabold text-[#1d2a36]">
               <span className="w-6 text-right text-xs font-bold text-[#6b7a88]">{y + 1}</span>
@@ -461,7 +478,7 @@ function RunLength({ r, a, set, glow, dots }: ViewProps<RleRound>) {
           ))}
         </div>
         <Brushes palette={r.palette} brush={brush} setBrush={setBrush} dots={dots} />
-        <Grid rows={rows} palette={r.palette} onTap={(x, y) => set(paint(rows, x, y, k, brush))} glow={glow} label="Your picture: tap to paint" />
+        <Grid rows={rows} palette={r.palette} onTap={(x, y) => set(paint(rows, x, y, k, brush))} glow={glow} label={tx(lang, "ภาพของเธอ: แตะเพื่อระบาย", "Your picture: tap to paint")} />
       </>
     );
   }
@@ -472,15 +489,15 @@ function RunLength({ r, a, set, glow, dots }: ViewProps<RleRound>) {
     <>
       <div className="grid grid-cols-2 items-start gap-2">
         <div>
-          <p className="text-center text-xs font-extrabold uppercase text-[#6b7a88]">The picture</p>
-          <Grid rows={r.picture} palette={r.palette} label="The picture" small />
+          <p className="text-center text-xs font-extrabold uppercase text-[#6b7a88]">{tx(lang, "ภาพ", "The picture")}</p>
+          <Grid rows={r.picture} palette={r.palette} label={tx(lang, "ภาพ", "The picture")} small />
         </div>
         <div>
-          <p className="text-center text-xs font-extrabold uppercase text-[#6b7a88]">Your code draws</p>
-          <Grid rows={rows.map((row) => expandRow(row).slice(0, w))} palette={r.palette} label="What your code draws" small />
+          <p className="text-center text-xs font-extrabold uppercase text-[#6b7a88]">{tx(lang, "รหัสของเธอวาด", "Your code draws")}</p>
+          <Grid rows={rows.map((row) => expandRow(row).slice(0, w))} palette={r.palette} label={tx(lang, "สิ่งที่รหัสของเธอวาด", "What your code draws")} small />
         </div>
       </div>
-      <div className="space-y-2" role="group" aria-label="Your squeezed code">
+      <div className="space-y-2" role="group" aria-label={tx(lang, "รหัสบีบอัดของเธอ", "Your squeezed code")}>
         {rows.map((row, y) => {
           const len = expandRow(row).length;
           return (
@@ -493,18 +510,18 @@ function RunLength({ r, a, set, glow, dots }: ViewProps<RleRound>) {
                       type="button"
                       onClick={() => edit(y, (rr) => ((rr[i][0] = (c + 1) % k), rr))}
                       className="flex h-11 w-11 items-center justify-center rounded-lg"
-                      aria-label={`Run ${i + 1} colour ${colourName(r.palette, c)}: tap to change`}
+                      aria-label={tx(lang, `ช่วงที่ ${i + 1} สี${colourName(r.palette, c, lang)}: แตะเพื่อเปลี่ยน`, `Run ${i + 1} colour ${colourName(r.palette, c)}: tap to change`)}
                     >
                       <span className="h-7 w-7 rounded-full border-2 border-[#1d2a36]" style={{ background: COLOURS[r.palette[c]] }} />
                     </button>
-                    <button type="button" disabled={n <= 1} onClick={() => edit(y, (rr) => ((rr[i][1] = n - 1), rr))} className="h-11 w-11 rounded-lg bg-white font-extrabold disabled:opacity-40" aria-label="One fewer">
+                    <button type="button" disabled={n <= 1} onClick={() => edit(y, (rr) => ((rr[i][1] = n - 1), rr))} className="h-11 w-11 rounded-lg bg-white font-extrabold disabled:opacity-40" aria-label={tx(lang, "ลดหนึ่ง", "One fewer")}>
                       −
                     </button>
                     <span className="min-w-7 text-center text-lg font-extrabold tabular-nums">{dots ? <Dots n={n} /> : n}</span>
-                    <button type="button" disabled={n >= w} onClick={() => edit(y, (rr) => ((rr[i][1] = n + 1), rr))} className="h-11 w-11 rounded-lg bg-white font-extrabold disabled:opacity-40" aria-label="One more">
+                    <button type="button" disabled={n >= w} onClick={() => edit(y, (rr) => ((rr[i][1] = n + 1), rr))} className="h-11 w-11 rounded-lg bg-white font-extrabold disabled:opacity-40" aria-label={tx(lang, "เพิ่มหนึ่ง", "One more")}>
                       +
                     </button>
-                    <button type="button" onClick={() => edit(y, (rr) => rr.filter((_, j) => j !== i))} className="h-11 w-11 rounded-lg font-extrabold text-[#6b7a88]" aria-label="Remove this run">
+                    <button type="button" onClick={() => edit(y, (rr) => rr.filter((_, j) => j !== i))} className="h-11 w-11 rounded-lg font-extrabold text-[#6b7a88]" aria-label={tx(lang, "ลบช่วงนี้", "Remove this run")}>
                       ×
                     </button>
                   </span>
@@ -515,7 +532,7 @@ function RunLength({ r, a, set, glow, dots }: ViewProps<RleRound>) {
                   onClick={() => edit(y, (rr) => [...rr, [rr.length && rr[rr.length - 1][0] === 0 ? 1 : 0, 1]])}
                   className="h-11 rounded-xl border-2 border-dashed border-[#16a2b8] px-2 text-sm font-extrabold text-[#0b7285] disabled:opacity-40"
                 >
-                  + run
+                  + {tx(lang, "ช่วง", "run")}
                 </button>
                 <span className={`ml-auto text-xs font-extrabold ${len === w ? "text-[#2c8c45]" : "text-[#9a6b00]"}`}>
                   {len}/{w}
@@ -532,23 +549,25 @@ function RunLength({ r, a, set, glow, dots }: ViewProps<RleRound>) {
 // ---------------------------------------------------------------- letters
 
 function CodeTable({ table }: { table: "A1" | "ascii" }) {
+  const lang = useGameLang();
   const base = table === "A1" ? 1 : 65;
   return (
     <details className="rounded-2xl bg-white p-2 text-sm shadow-sm">
-      <summary className="min-h-11 cursor-pointer content-center font-extrabold text-[#0b5f86]">Code table ({table === "A1" ? "A = 1" : "ASCII: A = 65"})</summary>
+      <summary className="min-h-11 cursor-pointer content-center font-extrabold text-[#0b5f86]">{tx(lang, "ตารางรหัส", "Code table")} ({table === "A1" ? "A = 1" : "ASCII: A = 65"})</summary>
       <div className="mt-1 flex flex-wrap gap-1">
         {Array.from({ length: 26 }, (_, i) => (
           <span key={i} className="rounded-lg bg-[#eef2f6] px-1.5 py-0.5 font-bold tabular-nums text-[#1d2a36]">
             {String.fromCharCode(65 + i)}={base + i}
           </span>
         ))}
-        {table === "ascii" && <span className="rounded-lg bg-[#eef2f6] px-1.5 py-0.5 font-bold text-[#1d2a36]">a=97 … z=122 · 0=48 · space=32</span>}
+        {table === "ascii" && <span className="rounded-lg bg-[#eef2f6] px-1.5 py-0.5 font-bold text-[#1d2a36]">a=97 … z=122 · 0=48 · {tx(lang, "เว้นวรรค", "space")}=32</span>}
       </div>
     </details>
   );
 }
 
 function Letters({ r, a, set, glow }: ViewProps<LettersRound>) {
+  const lang = useGameLang();
   // decode: start on the first empty slot, so a letter that is already given is not overwritten
   const [sel, setSel] = useState(() => (r.task === "decode" ? Math.max(0, (a as string[]).indexOf("")) : 0));
   const [lo, hi] = TABLE_RANGE[r.codeTable];
@@ -557,7 +576,7 @@ function Letters({ r, a, set, glow }: ViewProps<LettersRound>) {
     return (
       <>
         <CodeTable table={r.codeTable} />
-        <div className="space-y-2" role="group" aria-label="Your codes">
+        <div className="space-y-2" role="group" aria-label={tx(lang, "รหัสของเธอ", "Your codes")}>
           {[...r.word].map((ch, i) => (
             <div key={i} className={`flex flex-wrap items-center gap-1.5 rounded-2xl bg-white p-1.5 shadow-sm ${glow.has(String(i)) ? glowRing : ""}`}>
               <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#1d2a36] text-2xl font-extrabold text-white">{ch === " " ? "␣" : ch}</span>
@@ -573,7 +592,7 @@ function Letters({ r, a, set, glow }: ViewProps<LettersRound>) {
                 </button>
               ))}
               <span className="ml-auto text-right text-xs font-bold text-[#6b7a88]">
-                makes <span className="text-base font-extrabold text-[#1d2a36]">{codeLetter(codes[i], r.codeTable)}</span>
+                {tx(lang, "ได้", "makes")} <span className="text-base font-extrabold text-[#1d2a36]">{codeLetter(codes[i], r.codeTable)}</span>
                 {r.codeTable === "ascii" && <span className="block font-mono">{toBits(codes[i], 8)}</span>}
               </span>
             </div>
@@ -592,7 +611,7 @@ function Letters({ r, a, set, glow }: ViewProps<LettersRound>) {
   return (
     <>
       <CodeTable table={r.codeTable} />
-      <div className="flex flex-wrap justify-center gap-2" role="group" aria-label="The message">
+      <div className="flex flex-wrap justify-center gap-2" role="group" aria-label={tx(lang, "ข้อความ", "The message")}>
         {r.codes.map((code, i) => (
           <button
             key={i}
@@ -600,7 +619,7 @@ function Letters({ r, a, set, glow }: ViewProps<LettersRound>) {
             onClick={() => setSel(i)}
             aria-pressed={sel === i}
             className={`flex min-h-20 min-w-14 flex-col items-center justify-center rounded-2xl bg-white p-1 shadow ${sel === i ? "ring-4 ring-[#7c4dff]" : ""} ${glow.has(String(i)) ? glowRing : ""}`}
-            aria-label={`Code ${code}, your letter ${letters[i] || "empty"}`}
+            aria-label={tx(lang, `รหัส ${code} ตัวอักษรของเธอ ${letters[i] || tx(lang, "ว่าง", "empty")}`, `Code ${code}, your letter ${letters[i] || "empty"}`)}
           >
             <span className="text-sm font-extrabold tabular-nums text-[#6b7a88]">{code}</span>
             <span className="text-3xl font-extrabold text-[#1d2a36]">{letters[i] === " " ? "␣" : letters[i] || "?"}</span>
@@ -608,7 +627,7 @@ function Letters({ r, a, set, glow }: ViewProps<LettersRound>) {
           </button>
         ))}
       </div>
-      <div className="flex flex-wrap justify-center gap-1" role="group" aria-label="Pick a letter">
+      <div className="flex flex-wrap justify-center gap-1" role="group" aria-label={tx(lang, "เลือกตัวอักษร", "Pick a letter")}>
         {letterChoices(r).map((ch) => (
           <button key={ch} type="button" onClick={() => pick(ch)} className="h-11 w-11 rounded-xl bg-white text-lg font-extrabold text-[#1d2a36] shadow">
             {ch === " " ? "␣" : ch}
@@ -622,6 +641,7 @@ function Letters({ r, a, set, glow }: ViewProps<LettersRound>) {
 // ---------------------------------------------------------------- parity
 
 function Parity({ r, a, set, glow }: ViewProps<ParityRound>) {
+  const lang = useGameLang();
   const grid = a as string[];
   const odd = oddLines(grid);
   const showCols = r.task === "fix" || r.solution.length > r.bits.length;
@@ -633,9 +653,11 @@ function Parity({ r, a, set, glow }: ViewProps<ParityRound>) {
   return (
     <>
       <p className="text-center text-sm font-bold text-[#6b7a88]">
-        {r.task === "add" ? "Set the dashed parity bits so every line has an even number of ones." : "One bit flipped on the way! Find it and tap it to flip it back."}
+        {r.task === "add"
+          ? tx(lang, "ตั้งบิตพาริตีที่เป็นเส้นประ ให้ทุกแถวมีเลข 1 เป็นจำนวนคู่", "Set the dashed parity bits so every line has an even number of ones.")
+          : tx(lang, "มีหนึ่งบิตพลิกระหว่างทาง! หาให้เจอ แล้วแตะพลิกกลับ", "One bit flipped on the way! Find it and tap it to flip it back.")}
       </p>
-      <div className="mx-auto grid w-full gap-1" style={{ gridTemplateColumns: `repeat(${w + 1}, minmax(0, 1fr))`, maxWidth: `${(w + 1) * 3.2}rem` }} role="group" aria-label="Bits">
+      <div className="mx-auto grid w-full gap-1" style={{ gridTemplateColumns: `repeat(${w + 1}, minmax(0, 1fr))`, maxWidth: `${(w + 1) * 3.2}rem` }} role="group" aria-label={tx(lang, "บิต", "Bits")}>
         {grid.map((row, y) => [
           ...[...row].map((c, x) => {
             const parity = r.task === "add" && isParityCell(r, x, y);
@@ -648,7 +670,7 @@ function Parity({ r, a, set, glow }: ViewProps<ParityRound>) {
                 disabled={!canTap}
                 onClick={() => set(grid.map((rr, yy) => (yy === y ? rr.slice(0, x) + (c === "1" ? "0" : "1") + rr.slice(x + 1) : rr)))}
                 className={`aspect-square rounded-lg text-xl font-extrabold ${c === "1" ? "bg-[#1d2a36] text-white" : "bg-white text-[#1d2a36]"} ${parity ? "border-4 border-dashed border-[#7c4dff]" : hot ? "border-2 border-[#ffb020]" : ""} ${glow.has(`${x},${y}`) ? glowRing : ""}`}
-                aria-label={`Row ${y + 1}, column ${x + 1}: ${c}${parity ? " (parity bit)" : ""}`}
+                aria-label={tx(lang, `แถว ${y + 1} คอลัมน์ ${x + 1}: ${c}${parity ? " (บิตพาริตี)" : ""}`, `Row ${y + 1}, column ${x + 1}: ${c}${parity ? " (parity bit)" : ""}`)}
               >
                 {c}
               </button>
@@ -658,7 +680,7 @@ function Parity({ r, a, set, glow }: ViewProps<ParityRound>) {
         ])}
         {showCols && [...grid[0]].map((_, x) => badge(ones(grid.map((rr) => rr[x]).join("")), `c${x}`))}
       </div>
-      <p className="text-center text-xs font-bold text-[#6b7a88]">Circles count the ones: green = even, orange = odd.</p>
+      <p className="text-center text-xs font-bold text-[#6b7a88]">{tx(lang, "วงกลมนับเลข 1: เขียว = คู่ ส้ม = คี่", "Circles count the ones: green = even, orange = odd.")}</p>
     </>
   );
 }
@@ -666,12 +688,13 @@ function Parity({ r, a, set, glow }: ViewProps<ParityRound>) {
 // ---------------------------------------------------------------- rgb
 
 const CHANNELS = [
-  { name: "Red", color: "#e5383b" },
-  { name: "Green", color: "#43c463" },
-  { name: "Blue", color: "#2f80ed" },
+  { name: "Red", th: "แดง", color: "#e5383b" },
+  { name: "Green", th: "เขียว", color: "#43c463" },
+  { name: "Blue", th: "น้ำเงิน", color: "#2f80ed" },
 ];
 
 function Mixer({ r, a, set, glow }: ViewProps<RgbRound>) {
+  const lang = useGameLang();
   const rgb = a as Rgb;
   const css = (c: Rgb) => `rgb(${c.join(",")})`;
   return (
@@ -679,21 +702,21 @@ function Mixer({ r, a, set, glow }: ViewProps<RgbRound>) {
       <div className="grid grid-cols-2 gap-2">
         <div className="text-center">
           <div className="h-20 rounded-2xl border-4 border-white shadow" style={{ background: css(r.target) }} />
-          <p className="mt-1 text-xs font-extrabold uppercase text-[#6b7a88]">Match this</p>
+          <p className="mt-1 text-xs font-extrabold uppercase text-[#6b7a88]">{tx(lang, "ทำให้เหมือนนี้", "Match this")}</p>
           {r.showNumbers && <p className="text-sm font-extrabold tabular-nums text-[#1d2a36]">({r.target.join(", ")})</p>}
         </div>
         <div className="text-center">
           <div className="h-20 rounded-2xl border-4 border-white shadow" style={{ background: css(rgb) }} />
-          <p className="mt-1 text-xs font-extrabold uppercase text-[#6b7a88]">Your colour</p>
+          <p className="mt-1 text-xs font-extrabold uppercase text-[#6b7a88]">{tx(lang, "สีของเธอ", "Your colour")}</p>
         </div>
       </div>
-      <div className="space-y-2" role="group" aria-label="Colour bytes">
+      <div className="space-y-2" role="group" aria-label={tx(lang, "ค่าสี", "Colour bytes")}>
         {CHANNELS.map((ch, i) => (
           <div key={ch.name} className={`flex items-center gap-2 rounded-2xl bg-white p-1.5 shadow-sm ${glow.has(String(i)) ? glowRing : ""}`}>
             <span className="w-14 text-sm font-extrabold" style={{ color: ch.color }}>
-              {ch.name}
+              {tx(lang, ch.th, ch.name)}
             </span>
-            <button type="button" disabled={rgb[i] - r.step < 0} onClick={() => set(rgb.map((v, j) => (j === i ? v - r.step : v)) as Rgb)} className={`${btn} bg-[#eef2f6] text-lg text-[#1d2a36]`} aria-label={`Less ${ch.name.toLowerCase()}`}>
+            <button type="button" disabled={rgb[i] - r.step < 0} onClick={() => set(rgb.map((v, j) => (j === i ? v - r.step : v)) as Rgb)} className={`${btn} bg-[#eef2f6] text-lg text-[#1d2a36]`} aria-label={tx(lang, `ลด${ch.th}`, `Less ${ch.name.toLowerCase()}`)}>
               −
             </button>
             <div className="flex-1">
@@ -705,7 +728,7 @@ function Mixer({ r, a, set, glow }: ViewProps<RgbRound>) {
                 <span className="font-mono">{toBits(rgb[i], 8)}</span>
               </div>
             </div>
-            <button type="button" disabled={rgb[i] + r.step > 255} onClick={() => set(rgb.map((v, j) => (j === i ? v + r.step : v)) as Rgb)} className={`${btn} bg-[#eef2f6] text-lg text-[#1d2a36]`} aria-label={`More ${ch.name.toLowerCase()}`}>
+            <button type="button" disabled={rgb[i] + r.step > 255} onClick={() => set(rgb.map((v, j) => (j === i ? v + r.step : v)) as Rgb)} className={`${btn} bg-[#eef2f6] text-lg text-[#1d2a36]`} aria-label={tx(lang, `เพิ่ม${ch.th}`, `More ${ch.name.toLowerCase()}`)}>
               +
             </button>
           </div>

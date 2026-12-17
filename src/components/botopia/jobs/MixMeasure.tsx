@@ -7,6 +7,8 @@ import { useState } from "react";
 import { txt, type MixPuzzle } from "@/lib/botopia/jobs/types";
 import { maxPours, mixHint, mixHits, mixIngredients, mixLook, mixValue, sameRatio, type Pours } from "@/lib/botopia/jobs/engines";
 import { sfx } from "@/lib/botopia/sound";
+import { tx, useGameLang } from "@/lib/botopia/lang";
+import { jt } from "@/lib/botopia/jobs/th";
 import { GoButton, HintButton, NoteBubble, Prompt, type EngineProps, type Note } from "./bits";
 
 function Flask({ color, level, fizz }: { color: string; level: number; fizz: boolean }) {
@@ -33,6 +35,7 @@ function Flask({ color, level, fizz }: { color: string; level: number; fizz: boo
 }
 
 export default function MixMeasure({ p, tier, explore, onWin }: EngineProps<MixPuzzle>) {
+  const lang = useGameLang();
   const [pours, setPours] = useState<Pours>({});
   const [mistakes, setMistakes] = useState(0);
   const [hinted, setHinted] = useState(false);
@@ -42,7 +45,8 @@ export default function MixMeasure({ p, tier, explore, onWin }: EngineProps<MixP
   const goal = p.goals[tier];
   const ings = mixIngredients(p, tier);
   const T = (t: Parameters<typeof txt>[0]) => txt(t, tier);
-  const look = mixLook(p, goal, pours, tier);
+  const look0 = mixLook(p, goal, pours, tier);
+  const look = { ...look0, name: look0.name ? jt(lang, look0.name) : look0.name };
   const total = Object.values(pours).reduce((t, n) => t + n, 0);
   const value = mixValue(p, goal, pours);
   const cap = maxPours(p);
@@ -59,7 +63,7 @@ export default function MixMeasure({ p, tier, explore, onWin }: EngineProps<MixP
 
   const pour = (id: string) => {
     if ((pours[id] ?? 0) >= cap) {
-      setNote({ text: "That's plenty of that one! Press Empty to start again.", tone: "info" });
+      setNote({ text: tx(lang, "ใส่อันนี้เยอะพอแล้ว! กดเทออกเพื่อเริ่มใหม่นะ", "That's plenty of that one! Press Empty to start again."), tone: "info" });
       return;
     }
     sfx("splash");
@@ -76,14 +80,14 @@ export default function MixMeasure({ p, tier, explore, onWin }: EngineProps<MixP
   };
   const check = () => {
     if (!total) {
-      setNote({ text: "Pour something in first!", tone: "info" });
+      setNote({ text: tx(lang, "เทอะไรลงไปก่อนนะ!", "Pour something in first!"), tone: "info" });
       return;
     }
     const ok = mixHits(p, goal, pours);
     if (explore) {
       setFizz(true);
       sfx("sparkle");
-      setNote({ text: look.name ? `You made: ${look.name}!` : "Interesting! Try another mix.", tone: ok ? "good" : "info" });
+      setNote({ text: look.name ? tx(lang, `เธอทำได้: ${look.name}!`, `You made: ${look.name}!`) : tx(lang, "น่าสนใจ! ลองผสมแบบอื่นดูสิ", "Interesting! Try another mix."), tone: ok ? "good" : "info" });
       return;
     }
     if (ok) {
@@ -94,33 +98,33 @@ export default function MixMeasure({ p, tier, explore, onWin }: EngineProps<MixP
     }
     sfx("wrong");
     setMistakes((m) => m + 1);
-    if (goal.kind === "counts") setNote({ text: look.name ? `You made ${look.name}. Not quite! Empty it and try again.` : "Not quite! Empty it and try again.", tone: "oops" });
-    else setNote({ text: `${look.name}. ${value < goal.min ? "Add a bit more." : "That's too much. Empty it and try again."}`, tone: "oops" });
+    if (goal.kind === "counts") setNote({ text: look.name ? tx(lang, `เธอทำได้ ${look.name} ยังไม่ใช่เลย! เทออกแล้วลองใหม่นะ`, `You made ${look.name}. Not quite! Empty it and try again.`) : tx(lang, "ยังไม่ใช่เลย! เทออกแล้วลองใหม่นะ", "Not quite! Empty it and try again."), tone: "oops" });
+    else setNote({ text: `${look.name}. ${value < goal.min ? tx(lang, "เติมอีกนิดนะ", "Add a bit more.") : tx(lang, "มากไปแล้ว เทออกแล้วลองใหม่นะ", "That's too much. Empty it and try again.")}`, tone: "oops" });
   };
   const hint = () => {
     setHinted(true);
     const h = mixHint(p, goal, pours, tier);
     if (h === "reset") {
       setGlow("empty");
-      setNote({ text: "Too much of something. Empty it and start again.", tone: "info" });
+      setNote({ text: tx(lang, "ใส่อะไรบางอย่างมากไป เทออกแล้วเริ่มใหม่นะ", "Too much of something. Empty it and start again."), tone: "info" });
     } else if (h) {
       setGlow(h);
       const i = ings.find((x) => x.id === h)!;
-      setNote({ text: `Try pouring ${T(i.name).toLowerCase()}.`, tone: "info" });
+      setNote({ text: tx(lang, `ลองเท ${T(i.name)} ดูสิ`, `Try pouring ${T(i.name).toLowerCase()}.`), tone: "info" });
     } else {
       setGlow("check");
-      setNote({ text: "Looks right! Press the button to check.", tone: "info" });
+      setNote({ text: tx(lang, "ดูถูกต้องแล้ว! กดปุ่มเพื่อตรวจนะ", "Looks right! Press the button to check."), tone: "info" });
     }
   };
 
   return (
     <div>
-      <Prompt text={explore ? "Mix anything you like and see what happens!" : T(p.ask)} tier={tier}>
+      <Prompt text={explore ? tx(lang, "ผสมอะไรก็ได้ตามใจชอบ แล้วดูว่าเกิดอะไรขึ้น!", "Mix anything you like and see what happens!") : T(p.ask)} tier={tier}>
         {!explore && <HintButton onClick={hint} />}
       </Prompt>
       {!explore && (
         <div className="mb-3 flex items-center gap-3 rounded-2xl bg-[#fff8e1] p-3 shadow">
-          <span className="text-sm font-extrabold uppercase text-[#8a6100]">Goal</span>
+          <span className="text-sm font-extrabold uppercase text-[#8a6100]">{tx(lang, "เป้าหมาย", "Goal")}</span>
           {target && <span className="h-8 w-8 shrink-0 rounded-full ring-2 ring-white" style={{ background: target.color }} aria-hidden />}
           <span className="text-lg font-extrabold text-[#1d2a36]">{T(goal.text)}</span>
         </div>
@@ -148,17 +152,17 @@ export default function MixMeasure({ p, tier, explore, onWin }: EngineProps<MixP
                 </span>
               </span>
               <span className="text-center text-sm font-extrabold text-[#1d2a36]">{T(i.name)}</span>
-              <span className="text-xs font-extrabold tabular-nums text-[#6b7a88]">{"●".repeat(pours[i.id] ?? 0) || "tap to pour"}</span>
+              <span className="text-xs font-extrabold tabular-nums text-[#6b7a88]">{"●".repeat(pours[i.id] ?? 0) || tx(lang, "แตะเพื่อเท", "tap to pour")}</span>
             </button>
           ))}
         </div>
       </div>
       <div className="mt-3 flex flex-wrap justify-center gap-2">
         <button type="button" onClick={empty} className={`min-h-14 rounded-2xl bg-white px-5 text-lg font-extrabold text-[#1d2a36] shadow ${glow === "empty" ? "ring-4 ring-[#ffd23f]" : ""}`}>
-          🫗 Empty
+          🫗 {tx(lang, "เทออก", "Empty")}
         </button>
         <span className={glow === "check" ? "rounded-2xl ring-4 ring-[#ffd23f]" : ""}>
-          <GoButton onClick={check}>{goal.kind === "counts" ? "✨ Mix!" : "✅ Check"}</GoButton>
+          <GoButton onClick={check}>{goal.kind === "counts" ? tx(lang, "✨ ผสม!", "✨ Mix!") : tx(lang, "✅ ตรวจ", "✅ Check")}</GoButton>
         </span>
       </div>
       <NoteBubble note={note} tier={tier} />

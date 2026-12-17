@@ -9,6 +9,7 @@
 import type { Cond, Pal } from "./levels.ts";
 import { ACTION_NAMES, COND_PY, PY_RESERVED, type Block, type Program, defsPython, fnDeps, isInnerName, parsePython, renameFn } from "./program.ts";
 import { CHIP_IDS } from "./chips.ts";
+import type { Lang } from "./world.ts";
 import { RUDE_EN } from "../together/protocol.ts";
 
 export interface MyBlock {
@@ -34,7 +35,7 @@ export const BLOCK_COLORS = ["#d6457a", "#e0662b", "#12a37f", "#2f6fe0", "#8e44e
 /** Ready-made input names, so nobody has to type one on a tablet. */
 export const PARAM_CHOICES = ["times", "steps", "size", "n"];
 
-export const blockLabel = (name: string) => (name === MY_MOVE ? "My Move" : name);
+export const blockLabel = (name: string, lang: Lang = "en") => (name === MY_MOVE ? (lang === "th" ? "ท่าของฉัน" : "My Move") : name);
 export const lookOf = (p: Program, name: string): BlockLook => p.look?.[name] ?? (name === MY_MOVE ? MY_MOVE_LOOK : { icon: "🧩", color: BLOCK_COLORS[0] });
 
 /** What a child typed, as a function name: small letters, spaces become _. */
@@ -44,17 +45,18 @@ export const normName = (raw: string) => raw.trim().toLowerCase().replace(/\s+/g
 const RUDE_INSIDE = ["fuck", "shit", "bitch", "cunt", "asshole", "pussy"];
 
 /** Why a block name can't be used (kid-friendly), or null when it is fine. */
-export function checkBlockName(name: string, taken: string[] = []): string | null {
-  if (name.length < 2 || name.length > 16) return "Use 2 to 16 letters.";
-  if (!/^[a-z]/.test(name)) return "Start the name with a letter.";
-  if (!/^[a-z][a-z0-9_]*$/.test(name)) return "Use only small letters, numbers and _ .";
+export function checkBlockName(name: string, taken: string[] = [], lang: Lang = "en"): string | null {
+  const th = lang === "th";
+  if (name.length < 2 || name.length > 16) return th ? "ใช้ตัวอักษร 2 ถึง 16 ตัวนะ" : "Use 2 to 16 letters.";
+  if (!/^[a-z]/.test(name)) return th ? "ขึ้นต้นชื่อด้วยตัวอักษรภาษาอังกฤษนะ" : "Start the name with a letter.";
+  if (!/^[a-z][a-z0-9_]*$/.test(name)) return th ? "ใช้ได้แค่ตัวพิมพ์เล็ก ตัวเลข และ _ นะ" : "Use only small letters, numbers and _ .";
   const parts = name.split(/[_\d]+/);
-  if (parts.some((w) => RUDE_EN.includes(w)) || RUDE_INSIDE.some((w) => name.includes(w))) return "Let's pick a kinder name. 🙂";
-  if (ACTION_NAMES.includes(name) || Object.values(COND_PY).includes(name)) return `${name} is already one of Nano's commands.`;
-  if (CHIP_IDS.includes(name)) return `${name} is already a power chip.`;
-  if (PY_RESERVED.includes(name)) return `${name} is a Python word. Pick another name.`;
-  if (isInnerName(name)) return `${name} is a special word in Botopia. Pick another name.`;
-  if (name === MY_MOVE || taken.includes(name)) return `You already have a block called ${name}.`;
+  if (parts.some((w) => RUDE_EN.includes(w)) || RUDE_INSIDE.some((w) => name.includes(w))) return th ? "ลองตั้งชื่อที่น่ารักกว่านี้นะ 🙂" : "Let's pick a kinder name. 🙂";
+  if (ACTION_NAMES.includes(name) || Object.values(COND_PY).includes(name)) return th ? `${name} เป็นคำสั่งของนาโนอยู่แล้ว` : `${name} is already one of Nano's commands.`;
+  if (CHIP_IDS.includes(name)) return th ? `${name} เป็นชิปพลังอยู่แล้ว` : `${name} is already a power chip.`;
+  if (PY_RESERVED.includes(name)) return th ? `${name} เป็นคำของ Python ลองเลือกชื่ออื่นนะ` : `${name} is a Python word. Pick another name.`;
+  if (isInnerName(name)) return th ? `${name} เป็นคำพิเศษของ Botopia ลองเลือกชื่ออื่นนะ` : `${name} is a special word in Botopia. Pick another name.`;
+  if (name === MY_MOVE || taken.includes(name)) return th ? `เธอมีบล็อกชื่อ ${name} อยู่แล้ว` : `You already have a block called ${name}.`;
   return null;
 }
 
@@ -119,14 +121,14 @@ export function fitsLevel(p: Program, palette: Pal[], conds: Cond[]): boolean {
  * Copy a saved block (and the blocks it calls) into a program. A function already there with the
  * same name is kept if it is the same or replaced if it is still empty; otherwise it is an error.
  */
-export function addMyBlock(p: Program, b: MyBlock): { prog: Program } | { error: string } {
+export function addMyBlock(p: Program, b: MyBlock, lang: Lang = "en"): { prog: Program } | { error: string } {
   const lib = loadMyBlock(b);
-  if (!lib) return { error: `${b.name} can't be read any more. Delete it from My Blocks.` };
+  if (!lib) return { error: lang === "th" ? `อ่าน ${b.name} ไม่ได้แล้ว ลบออกจากบล็อกของฉันได้เลย` : `${b.name} can't be read any more. Delete it from My Blocks.` };
   const q: Program = JSON.parse(JSON.stringify(p));
   const py = (prog: Program, f: string) => defsPython(prog, [f]);
   for (const f of Object.keys(lib.fns)) {
     const have = q.fns[f];
-    if (have && have.length && py(q, f) !== py(lib, f)) return { error: `This program already has a different block called ${blockLabel(f)}.` };
+    if (have && have.length && py(q, f) !== py(lib, f)) return { error: lang === "th" ? `โปรแกรมนี้มีบล็อกชื่อ ${blockLabel(f, lang)} ที่ไม่เหมือนกันอยู่แล้ว` : `This program already has a different block called ${blockLabel(f)}.` };
   }
   for (const [f, body] of Object.entries(lib.fns)) {
     if (q.fns[f]?.length) continue;

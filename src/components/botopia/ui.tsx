@@ -17,6 +17,7 @@ import {
   writeSave,
 } from "@/lib/botopia/save";
 import { useFullLevels } from "./useFullLevels";
+import { type Lang, tx, useGameLang } from "@/lib/botopia/lang";
 import { scheduleOn } from "@/lib/schedule/events";
 import { avatarPowers } from "@/lib/botopia/powers";
 import { COACH_EVENT, type CoachLine, coach } from "@/lib/botopia/voice";
@@ -71,15 +72,32 @@ export function useCompact(): boolean {
 
 const prefsSnapshot = () => getSoundPrefs();
 const serverPrefs = { sfx: true, music: true, talk: "chirps" as TalkMode };
-const TALK: Record<TalkMode, { icon: string; name: string; next: TalkMode }> = {
-  chirps: { icon: "🤖", name: "Nano chirps", next: "words" },
-  words: { icon: "🗣️", name: "Nano talks", next: "off" },
-  off: { icon: "🤐", name: "Nano is quiet", next: "chirps" },
+const TALK: Record<TalkMode, { icon: string; th: string; name: string; next: TalkMode }> = {
+  chirps: { icon: "🤖", th: "นาโนส่งเสียงร้อง", name: "Nano chirps", next: "words" },
+  words: { icon: "🗣️", th: "นาโนพูดได้", name: "Nano talks", next: "off" },
+  off: { icon: "🤐", th: "นาโนเงียบอยู่", name: "Nano is quiet", next: "chirps" },
 };
+const CAM_TH: Record<string, { name: string; hint: string }> = {
+  follow: { name: "ตามหลัง", hint: "กล้องตามอยู่ข้างหลังเธอ" },
+  close: { name: "ใกล้", hint: "อยู่ใกล้ๆ เหนือไหล่" },
+  far: { name: "ไกล", hint: "เห็นทั้งสถานที่เลย" },
+  top: { name: "มุมสูง", hint: "มองจากฟ้า เหมาะกับการนับช่อง" },
+  free: { name: "อิสระ", hint: "ลากเพื่อมองไปทางไหนก็ได้ กล้องจะอยู่ตรงนั้น" },
+};
+
+const TAG_TH: Record<string, string> = { Tutorial: "สอน", Practice: "ฝึกซ้อม", Twist: "พลิกแพลง", Debug: "แก้บั๊ก", Boss: "บอส" };
+/** A level's tag (Tutorial, Practice, Twist, Debug, Boss) in the game language. */
+export const tagLabel = (lang: Lang, tag: string): string => tx(lang, TAG_TH[tag] ?? tag, tag);
+
+/** "Grade 4" / "ชั้น 4" ("Uni Year 1" / "ปีมหาวิทยาลัย 1") by the game language. */
+export function gradeLabel(lang: Lang, g: string): string {
+  return g.startsWith("Y") ? tx(lang, `มหาวิทยาลัย ปี ${g.slice(1)}`, `Uni Year ${g.slice(1)}`) : tx(lang, `ชั้น ${g.slice(1)}`, `Grade ${g.slice(1)}`);
+}
 const camSnapshot = () => getCamMode();
 
 /** Switches in the top bar: sound effects, music, how Nano talks, and the camera view. */
 export function SoundToggles({ compact = false }: { compact?: boolean }) {
+  const lang = useGameLang();
   const p = useSyncExternalStore(onSoundPrefs, prefsSnapshot, () => serverPrefs);
   const [gear, setGear] = useState(false);
   const cam = useSyncExternalStore(onCamMode, camSnapshot, () => "follow" as const);
@@ -92,6 +110,9 @@ export function SoundToggles({ compact = false }: { compact?: boolean }) {
   const btn = "flex h-11 w-11 items-center justify-center rounded-2xl bg-white/92 text-xl shadow-lg";
   const camInfo = CAM_MODES.find((m) => m.id === cam) ?? CAM_MODES[0];
   const talk = TALK[p.talk];
+  const camName = (m: (typeof CAM_MODES)[number]) => tx(lang, CAM_TH[m.id].name, m.name);
+  const camHint = (m: (typeof CAM_MODES)[number]) => tx(lang, CAM_TH[m.id].hint, m.hint);
+  const talkName = (t: (typeof TALK)[TalkMode]) => tx(lang, t.th, t.name);
   return (
     <div className="relative flex gap-1.5">
       {tip && (
@@ -101,18 +122,18 @@ export function SoundToggles({ compact = false }: { compact?: boolean }) {
       )}
       <button
         type="button"
-        aria-label={`Camera: ${camInfo.name} view (tap for the next view, or press V)`}
+        aria-label={tx(lang, `กล้อง: มุม${camName(camInfo)} (แตะเพื่อเปลี่ยนมุม หรือกดปุ่ม V)`, `Camera: ${camName(camInfo)} view (tap for the next view, or press V)`)}
         onClick={() => {
           const next = nextCamMode();
           const m = CAM_MODES.find((c) => c.id === next) ?? CAM_MODES[0];
-          setTip({ text: `${m.icon} ${m.name} view · ${m.hint}`, n: Date.now() });
+          setTip({ text: tx(lang, `${m.icon} มุม${camName(m)} · ${camHint(m)}`, `${m.icon} ${camName(m)} view · ${camHint(m)}`), n: Date.now() });
         }}
         className={btn}
       >
         <span aria-hidden>{camInfo.icon}</span>
       </button>
       {compact && (
-        <button type="button" aria-label="Sound settings" aria-expanded={gear} onClick={() => setGear((g) => !g)} className={btn}>
+        <button type="button" aria-label={tx(lang, "ตั้งค่าเสียง", "Sound settings")} aria-expanded={gear} onClick={() => setGear((g) => !g)} className={btn}>
           <span aria-hidden>⚙️</span>
         </button>
       )}
@@ -120,11 +141,11 @@ export function SoundToggles({ compact = false }: { compact?: boolean }) {
         <div className={compact ? "absolute right-0 top-13 z-40 flex gap-1.5 rounded-2xl bg-[#1d2a36]/85 p-1.5 shadow-xl" : "contents"}>
       <button
         type="button"
-        aria-label={`${talk.name} (tap to change)`}
+        aria-label={tx(lang, `${talkName(talk)} (แตะเพื่อเปลี่ยน)`, `${talkName(talk)} (tap to change)`)}
         onClick={() => {
           setSoundPrefs({ talk: talk.next });
           const n = TALK[talk.next];
-          setTip({ text: `${n.icon} ${n.name}`, n: Date.now() });
+          setTip({ text: `${n.icon} ${talkName(n)}`, n: Date.now() });
         }}
         className={btn}
       >
@@ -134,7 +155,7 @@ export function SoundToggles({ compact = false }: { compact?: boolean }) {
         type="button"
         data-nosound
         aria-pressed={p.sfx}
-        aria-label={p.sfx ? "Sound effects on (tap to turn off)" : "Sound effects off (tap to turn on)"}
+        aria-label={p.sfx ? tx(lang, "เสียงเอฟเฟกต์เปิดอยู่ (แตะเพื่อปิด)", "Sound effects on (tap to turn off)") : tx(lang, "เสียงเอฟเฟกต์ปิดอยู่ (แตะเพื่อเปิด)", "Sound effects off (tap to turn on)")}
         onClick={() => setSoundPrefs({ sfx: !p.sfx })}
         className={btn}
       >
@@ -144,7 +165,7 @@ export function SoundToggles({ compact = false }: { compact?: boolean }) {
         type="button"
         data-nosound
         aria-pressed={p.music}
-        aria-label={p.music ? "Music on (tap to turn off)" : "Music off (tap to turn on)"}
+        aria-label={p.music ? tx(lang, "เพลงเปิดอยู่ (แตะเพื่อปิด)", "Music on (tap to turn off)") : tx(lang, "เพลงปิดอยู่ (แตะเพื่อเปิด)", "Music off (tap to turn on)")}
         onClick={() => setSoundPrefs({ music: !p.music })}
         className={`${btn} relative`}
       >
@@ -205,6 +226,7 @@ export function usePlayClock(update: ReturnType<typeof useBotopiaSave>["update"]
 export function Hud({ save, children }: { save: BotopiaSave; children?: ReactNode }) {
   const r = rankOf(save.xp);
   const compact = useCompact();
+  const lang = useGameLang();
   if (compact)
     return (
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap items-start justify-between gap-1.5 p-2">
@@ -216,7 +238,7 @@ export function Hud({ save, children }: { save: BotopiaSave; children?: ReactNod
           >
             {r.level}
           </div>
-          <div className="flex h-11 items-center gap-2 rounded-2xl bg-white/92 px-3 text-base font-extrabold tabular-nums text-[#1d2a36] shadow-lg" aria-label={`Stars ${totalStars(save)}, Bits ${save.bits}`}>
+          <div className="flex h-11 items-center gap-2 rounded-2xl bg-white/92 px-3 text-base font-extrabold tabular-nums text-[#1d2a36] shadow-lg" aria-label={tx(lang, `ดาว ${totalStars(save)} บิต ${save.bits}`, `Stars ${totalStars(save)}, Bits ${save.bits}`)}>
             <span>
               <span className="text-[#ffb020]">★</span>
               {totalStars(save)}
@@ -246,7 +268,7 @@ export function Hud({ save, children }: { save: BotopiaSave; children?: ReactNod
             <div className="h-full rounded-full bg-gradient-to-r from-[#7c4dff] to-[#b36bff]" style={{ width: `${Math.round(r.pct * 100)}%` }} />
           </div>
           <div className="mt-0.5 text-[11px] font-bold text-[#6b7a88]">
-            {save.xp} XP{r.next ? ` · ${r.next.xp - save.xp} to ${r.next.title}` : " · max rank"}
+            {save.xp} XP{r.next ? tx(lang, ` · อีก ${r.next.xp - save.xp} ถึง ${r.next.title}`, ` · ${r.next.xp - save.xp} to ${r.next.title}`) : tx(lang, " · ระดับสูงสุดแล้ว", " · max rank")}
           </div>
         </div>
       </div>
@@ -254,8 +276,8 @@ export function Hud({ save, children }: { save: BotopiaSave; children?: ReactNod
       <CoachBubble />
       <div className="pointer-events-auto flex flex-wrap items-center justify-end gap-2">
         <SoundToggles />
-        <Stat color="#ffb020" label="Stars" value={`${totalStars(save)}/${MAX_STARS}`} icon="★" />
-        <Stat color="#2ec4a0" label="Bits" value={save.bits.toLocaleString("en-US")} icon="◆" />
+        <Stat color="#ffb020" label={tx(lang, "ดาว", "Stars")} value={`${totalStars(save)}/${MAX_STARS}`} icon="★" />
+        <Stat color="#2ec4a0" label={tx(lang, "บิต", "Bits")} value={save.bits.toLocaleString("en-US")} icon="◆" />
       </div>
     </div>
   );
@@ -307,18 +329,19 @@ const TOAST_COLOR: Record<Reward["kind"], string> = {
   star: "#ffb020",
   power: "#d6457a",
 };
-const TOAST_TAG: Record<Reward["kind"], string> = {
-  xp: "XP",
-  bits: "Bits",
-  badge: "New badge",
-  rank: "Rank up!",
-  quest: "Quest",
-  star: "Nice!",
-  power: "Power up!",
+const TOAST_TAG: Record<Reward["kind"], { th: string; en: string }> = {
+  xp: { th: "XP", en: "XP" },
+  bits: { th: "บิต", en: "Bits" },
+  badge: { th: "เหรียญตรา ใหม่", en: "New badge" },
+  rank: { th: "เลื่อนระดับ!", en: "Rank up!" },
+  quest: { th: "ภารกิจ", en: "Quest" },
+  star: { th: "เยี่ยม!", en: "Nice!" },
+  power: { th: "พลังเพิ่ม!", en: "Power up!" },
 };
 
 /** Rewards slide in one after another on the right. Rank-ups get a big banner. */
 export function RewardToasts({ rewards }: { rewards: Reward[] }) {
+  const lang = useGameLang();
   const [shown, setShown] = useState<Array<Reward & { id: number }>>([]);
   const seen = useRef(0);
   useEffect(() => {
@@ -349,7 +372,7 @@ export function RewardToasts({ rewards }: { rewards: Reward[] }) {
           .map((r) => (
             <div key={r.id} className="botopia-toast flex items-center gap-2 rounded-2xl bg-white px-3 py-2 shadow-xl">
               <span className="rounded-lg px-2 py-0.5 text-xs font-extrabold text-white" style={{ background: TOAST_COLOR[r.kind] }}>
-                {TOAST_TAG[r.kind]}
+                {tx(lang, TOAST_TAG[r.kind].th, TOAST_TAG[r.kind].en)}
               </span>
               <span className="text-sm font-extrabold text-[#1d2a36]">{r.text}</span>
             </div>
@@ -358,7 +381,7 @@ export function RewardToasts({ rewards }: { rewards: Reward[] }) {
       {power && !rank && (
         <div className="pointer-events-none absolute inset-x-0 top-[12%] z-[60] flex justify-center" aria-live="assertive">
           <div className="botopia-pop rounded-3xl bg-gradient-to-r from-[#d6457a] to-[#ffb020] px-8 py-5 text-center text-white shadow-2xl">
-            <div className="text-sm font-extrabold uppercase">Power up! Your code made you stronger</div>
+            <div className="text-sm font-extrabold uppercase">{tx(lang, "พลังเพิ่ม! โค้ดของเธอทำให้แข็งแกร่งขึ้น", "Power up! Your code made you stronger")}</div>
             <div className="text-3xl font-extrabold">{power.text}</div>
           </div>
         </div>
@@ -366,7 +389,7 @@ export function RewardToasts({ rewards }: { rewards: Reward[] }) {
       {rank && (
         <div className="pointer-events-none absolute inset-x-0 top-[12%] z-[60] flex justify-center" aria-live="assertive">
           <div className="botopia-pop rounded-3xl bg-gradient-to-r from-[#7c4dff] to-[#ff5ca8] px-8 py-5 text-center text-white shadow-2xl">
-            <div className="text-sm font-extrabold uppercase">Rank up!</div>
+            <div className="text-sm font-extrabold uppercase">{tx(lang, "เลื่อนระดับ!", "Rank up!")}</div>
             <div className="text-3xl font-extrabold">{rank.text}</div>
           </div>
         </div>
@@ -435,6 +458,7 @@ export function TouchControls({
   onDash?: (down: boolean) => void;
   jumpRight?: number;
 }) {
+  const lang = useGameLang();
   const [coarse, setCoarse] = useState(false);
   // phones: smaller, see-through controls so they cover less of the world
   const small = useCompact();
@@ -525,7 +549,7 @@ export function TouchControls({
       <div
         className="absolute z-30 touch-none select-none rounded-full border-[3px] border-white/60 bg-black/30 shadow-lg"
         style={{ WebkitTouchCallout: "none", WebkitUserSelect: "none", width: BASE, height: BASE, left: small ? 16 : 28, bottom: small ? 16 : 72, transform: `translate(${baseOff.x}px, ${baseOff.y}px)` }}
-        aria-label="Move"
+        aria-label={tx(lang, "เคลื่อนที่", "Move")}
         onPointerDown={(e) => {
           e.preventDefault();
           // a second finger landing on the stick must not take it over
@@ -553,21 +577,21 @@ export function TouchControls({
         />
       </div>
       <HoldButton
-        label="Jump"
+        label={tx(lang, "กระโดด", "Jump")}
         onChange={onJump}
         className="absolute z-30 rounded-full border-[3px] border-white/70 bg-black/35 font-extrabold uppercase tracking-wide text-white shadow-xl active:scale-95 active:bg-[#ff8a1f]/90"
         style={{ right: jumpRight + (small ? 4 : 16), bottom: small ? 20 : 36, width: JUMP, height: JUMP, fontSize: small ? 15 : 20 }}
       >
-        Jump
+        {tx(lang, "กระโดด", "Jump")}
       </HoldButton>
       {onDash && canDash && (
         <HoldButton
-          label="Dash"
+          label={tx(lang, "พุ่ง", "Dash")}
           onChange={onDash}
           className="absolute z-30 rounded-full border-[3px] border-white/70 bg-black/35 font-extrabold uppercase text-white shadow-xl active:scale-95 active:bg-[#d6457a]/90"
           style={{ right: jumpRight + (small ? 4 : 16) + JUMP + 10, bottom: small ? 30 : 56, width: DASH, height: DASH, fontSize: small ? 11 : 14 }}
         >
-          ⚡ Dash
+          ⚡ {tx(lang, "พุ่ง", "Dash")}
         </HoldButton>
       )}
     </>
@@ -579,6 +603,7 @@ export const playedEnough = (save: BotopiaSave) => !scheduleOn() && save.minutes
 
 /** In the plaza only (never in the middle of a level): after 20 minutes, a friendly break suggestion. */
 export function BreakReminder({ save }: { save: BotopiaSave }) {
+  const lang = useGameLang();
   const [dismissedAt, setDismissedAt] = useState(0);
   const [recap, setRecap] = useState(false);
   const ms = save.minutesToday.ms;
@@ -588,15 +613,18 @@ export function BreakReminder({ save }: { save: BotopiaSave }) {
     <div className="pointer-events-none absolute inset-x-0 bottom-28 z-40 flex justify-center px-3">
       <div className="pointer-events-auto flex max-w-md flex-col gap-2 rounded-2xl bg-white px-4 py-3 shadow-2xl sm:flex-row sm:items-center sm:gap-3">
         <p className="text-sm font-bold text-[#1d2a36]">
-          You&apos;ve built for {Math.round(ms / 60000)} minutes today. Great stopping point! Stretch, drink some water, and Nano
-          will be here when you come back.
+          {tx(
+            lang,
+            `วันนี้เธอสร้างมา ${Math.round(ms / 60000)} นาทีแล้ว หยุดตรงนี้กำลังดีเลย! ยืดเส้นยืดสาย ดื่มน้ำหน่อย แล้วนาโนจะรอเธออยู่นะ`,
+            `You've built for ${Math.round(ms / 60000)} minutes today. Great stopping point! Stretch, drink some water, and Nano will be here when you come back.`,
+          )}
         </p>
         <div className="flex shrink-0 gap-2">
           <button type="button" onClick={() => setRecap(true)} className="min-h-11 flex-1 rounded-xl bg-[#43a047] px-3 text-sm font-extrabold text-white">
-            Take a break
+            {tx(lang, "พักก่อน", "Take a break")}
           </button>
           <button type="button" className="min-h-11 rounded-xl px-3 text-sm font-extrabold text-[#6b7a88]" onClick={() => setDismissedAt(ms)}>
-            Later
+            {tx(lang, "ไว้ก่อน", "Later")}
           </button>
         </div>
       </div>
@@ -609,25 +637,26 @@ export function BreakReminder({ save }: { save: BotopiaSave }) {
  * Shown when the child picks "Stop here" (on every win screen) or "Take a break".
  */
 export function Recap({ save, onClose }: { save: BotopiaSave; onClose?: () => void }) {
+  const lang = useGameLang();
   const day = save.log?.[todayKey()] ?? { ms: 0, levels: [], arenas: [], stars: 0, made: 0 };
   const mins = Math.max(1, Math.round(save.minutesToday.ms / 60000));
   const levels = useFullLevels(day.levels);
   const learned = [...new Set(levels.map((l) => l.learn))].slice(-4);
   const arenas = day.arenas.map((id) => getArena(id)).filter((a) => a !== null);
   return (
-    <Modal label="Today in Botopia" onClose={onClose}>
+    <Modal label={tx(lang, "วันนี้ใน Botopia", "Today in Botopia")} onClose={onClose}>
       <div className="text-center">
         <div className="text-5xl" aria-hidden>
           🌙
         </div>
-        <h2 className="mt-1 text-3xl font-extrabold text-[#1d2a36]">Great session!</h2>
-        <p className="font-bold text-[#6b7a88]">Here&apos;s what you did today in {mins} minute{mins > 1 ? "s" : ""}.</p>
+        <h2 className="mt-1 text-3xl font-extrabold text-[#1d2a36]">{tx(lang, "เล่นได้เยี่ยมเลย!", "Great session!")}</h2>
+        <p className="font-bold text-[#6b7a88]">{tx(lang, `วันนี้เธอทำอะไรไปบ้างใน ${mins} นาที`, `Here's what you did today in ${mins} minute${mins > 1 ? "s" : ""}.`)}</p>
       </div>
       <div className="mt-3 grid grid-cols-3 gap-2 text-center">
         {[
-          ["Levels", levels.length],
-          ["New stars", day.stars],
-          ["Arenas", arenas.length],
+          [tx(lang, "ด่าน", "Levels"), levels.length],
+          [tx(lang, "ดาวใหม่", "New stars"), day.stars],
+          [tx(lang, "สนามประลอง", "Arenas"), arenas.length],
         ].map(([k, v]) => (
           <div key={k} className="rounded-2xl bg-[#eef2f6] p-2">
             <div className="text-2xl font-extrabold text-[#1d2a36]">{v}</div>
@@ -637,7 +666,7 @@ export function Recap({ save, onClose }: { save: BotopiaSave; onClose?: () => vo
       </div>
       {learned.length > 0 ? (
         <div className="mt-3 rounded-2xl bg-[#e7f7ea] p-3">
-          <div className="text-sm font-extrabold uppercase text-[#2c8c45]">What you learned</div>
+          <div className="text-sm font-extrabold uppercase text-[#2c8c45]">{tx(lang, "สิ่งที่เธอได้เรียนรู้", "What you learned")}</div>
           <ul className="mt-1 space-y-1 text-sm font-bold text-[#1d2a36]">
             {learned.map((t) => (
               <li key={t}>💡 {t}</li>
@@ -645,17 +674,17 @@ export function Recap({ save, onClose }: { save: BotopiaSave; onClose?: () => vo
           </ul>
         </div>
       ) : (
-        <p className="mt-3 rounded-2xl bg-[#eef9ff] p-3 text-sm font-bold text-[#0b5f86]">You explored Botopia today. Every builder starts by looking around!</p>
+        <p className="mt-3 rounded-2xl bg-[#eef9ff] p-3 text-sm font-bold text-[#0b5f86]">{tx(lang, "วันนี้เธอสำรวจ Botopia นักสร้างทุกคนเริ่มจากการมองไปรอบๆ นี่แหละ!", "You explored Botopia today. Every builder starts by looking around!")}</p>
       )}
-      {day.made > 0 && <p className="mt-2 text-sm font-extrabold text-[#ff7a45]">🛠 You built {day.made} level{day.made > 1 ? "s" : ""} for your family!</p>}
-      <p className="mt-3 text-sm font-bold text-[#6b7a88]">Tell someone at home one thing you learned. Nano will keep your progress safe.</p>
+      {day.made > 0 && <p className="mt-2 text-sm font-extrabold text-[#ff7a45]">{tx(lang, `🛠 เธอสร้าง ${day.made} ด่านให้ครอบครัวแล้ว!`, `🛠 You built ${day.made} level${day.made > 1 ? "s" : ""} for your family!`)}</p>}
+      <p className="mt-3 text-sm font-bold text-[#6b7a88]">{tx(lang, "ลองเล่าให้คนที่บ้านฟังสักเรื่องที่เธอได้เรียนรู้นะ นาโนจะเก็บความก้าวหน้าของเธอไว้ให้", "Tell someone at home one thing you learned. Nano will keep your progress safe.")}</p>
       <div className="mt-4 grid gap-2 sm:grid-cols-2">
         <a href="/journey" className="rounded-2xl bg-[#43c463] py-3 text-center text-lg font-extrabold text-white shadow-[0_4px_0_#2c8c45]">
-          Bye for now 👋
+          {tx(lang, "แล้วเจอกัน 👋", "Bye for now 👋")}
         </a>
         {onClose && (
           <button type="button" onClick={onClose} className="rounded-2xl bg-white py-3 text-lg font-extrabold text-[#1d2a36] shadow ring-2 ring-[#e3e9ef]">
-            Back
+            {tx(lang, "กลับ", "Back")}
           </button>
         )}
       </div>
@@ -668,12 +697,13 @@ export function Recap({ save, onClose }: { save: BotopiaSave; onClose?: () => vo
  * main button, so the game itself suggests a natural ending instead of an endless "play again".
  */
 export function StopHere({ save, onStop }: { save: BotopiaSave; onStop: () => void }) {
+  const lang = useGameLang();
   const tired = playedEnough(save);
   return (
     <>
       {tired && (
         <p className="mt-3 rounded-2xl bg-[#fff6e5] p-3 text-sm font-bold text-[#9a6b00]">
-          You&apos;ve played {Math.round(save.minutesToday.ms / 60000)} minutes today. This is a perfect place to stop!
+          {tx(lang, `วันนี้เธอเล่นมา ${Math.round(save.minutesToday.ms / 60000)} นาทีแล้ว หยุดตรงนี้กำลังดีเลย!`, `You've played ${Math.round(save.minutesToday.ms / 60000)} minutes today. This is a perfect place to stop!`)}
         </p>
       )}
       <button
@@ -685,13 +715,14 @@ export function StopHere({ save, onStop }: { save: BotopiaSave; onStop: () => vo
             : "mt-2 w-full rounded-2xl bg-[#eef2f6] py-2.5 font-extrabold text-[#1d2a36]"
         }
       >
-        Stop here 🌙
+        {tx(lang, "หยุดแค่นี้ 🌙", "Stop here 🌙")}
       </button>
     </>
   );
 }
 
 export function Modal({ children, onClose, wide, label }: { children: ReactNode; onClose?: () => void; wide?: boolean; label: string }) {
+  const lang = useGameLang();
   useEffect(() => sfx("open"), []);
   useEffect(() => {
     if (!onClose) return;
@@ -706,7 +737,7 @@ export function Modal({ children, onClose, wide, label }: { children: ReactNode;
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={tx(lang, "ปิด", "Close")}
             className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full bg-[#eef2f6] text-xl font-extrabold text-[#1d2a36]"
           >
             ×
@@ -719,8 +750,9 @@ export function Modal({ children, onClose, wide, label }: { children: ReactNode;
 }
 
 export function StarRow({ n, size = 22 }: { n: number; size?: number }) {
+  const lang = useGameLang();
   return (
-    <span className="inline-flex gap-0.5" aria-label={`${n} of 3 stars`}>
+    <span className="inline-flex gap-0.5" aria-label={tx(lang, `${n} จาก 3 ดาว`, `${n} of 3 stars`)}>
       {[0, 1, 2].map((i) => (
         <span key={i} style={{ fontSize: size, color: i < n ? "#ffb020" : "#d5dde5" }} aria-hidden>
           ★

@@ -16,6 +16,10 @@ import { extraRules, py2Features } from "./rules.ts";
 import { levelPy2 } from "./rules-py2.ts";
 import { oracleExtras } from "./oracle.ts";
 
+type Lang = "th" | "en";
+/** Thai or English words for the messages below (English by default). */
+const w = (lang: Lang | undefined, th: string, en: string) => (lang === "th" ? th : en);
+
 export type ProjectLevel = CodeLevelDef & { project: ProjectSpec };
 
 export const isProject = (lv: { project?: ProjectSpec }): lv is { project: ProjectSpec } => !!lv.project;
@@ -151,7 +155,7 @@ const runOpts = (lv: CodeLevelDef) => ({
 });
 
 /** Run one test function: it passes when the program finishes with no Python error and no safety stop. */
-function runTest(lv: CodeLevelDef, files: ProjectFile[], name: string): { pass: boolean; message: string } {
+function runTest(lv: CodeLevelDef, files: ProjectFile[], name: string, lang?: Lang): { pass: boolean; message: string } {
   const b = bundle([...files, { name: "(test runner)", code: `${name}()` }]);
   let prog: Py2Program;
   try {
@@ -167,14 +171,14 @@ function runTest(lv: CodeLevelDef, files: ProjectFile[], name: string): { pass: 
     if (w?.file === "(test runner)") return { pass: false, message: what };
     return { pass: false, message: w ? `${what} (${w.file} line ${w.line})` : what };
   }
-  if (r.reason === "loop") return { pass: false, message: "It never finished: a loop that never ends, or too much work for Nano's time limit." };
+  if (r.reason === "loop") return { pass: false, message: w(lang, "ยังไม่จบสักที: อาจเป็นลูปที่ไม่มีวันจบ หรือมีงานมากเกินเวลาของนาโน", "It never finished: a loop that never ends, or too much work for Nano's time limit.") };
   if ((r.reason && !["noflag", "output", "gears"].includes(r.reason)) || r.steps.some((s) => s.event !== "print"))
-    return { pass: false, message: "Tests and modules must not move Nano: only the entry file drives Nano." };
-  return { pass: true, message: "passed" };
+    return { pass: false, message: w(lang, "เทสต์และโมดูลห้ามสั่งนาโนเดิน มีแค่ไฟล์เริ่มต้นที่ควบคุมนาโน", "Tests and modules must not move Nano: only the entry file drives Nano.") };
+  return { pass: true, message: w(lang, "ผ่านแล้ว", "passed") };
 }
 
 /** Check a project: `text` holds the editable files joined (null = the starting code). */
-export function checkProject(lv: ProjectLevel, text: string | null, opts: { maps?: boolean } = {}): ProjectReport {
+export function checkProject(lv: ProjectLevel, text: string | null, opts: { maps?: boolean; lang?: Lang } = {}): ProjectReport {
   const spec = lv.project;
   const files = projectFiles(spec, text);
   const base: ProjectReport = { tests: [], missing: [], ownProblem: null, maps: null, run: null, prog: null, lines: 0, why: null, win: false };
@@ -208,7 +212,7 @@ export function checkProject(lv: ProjectLevel, text: string | null, opts: { maps
   const tests: TestResult[] = [];
   for (const f of testFiles)
     for (const name of testNames(f.code)) {
-      const r = runTest(lv, loaded, name);
+      const r = runTest(lv, loaded, name, opts.lang);
       tests.push({ name, file: f.name, ...r, ...(f.name === ownFile && !startNames.has(name) ? { own: true } : {}) });
     }
   const have = new Set(tests.map((t) => t.name));
@@ -218,11 +222,11 @@ export function checkProject(lv: ProjectLevel, text: string | null, opts: { maps
   if (spec.own) {
     const own = tests.filter((t) => t.own);
     const need = spec.own.min - own.length;
-    if (need > 0) ownProblem = `Write ${need} more test${need > 1 ? "s" : ""} of your own in ${spec.own.file}: def test_something(): with an assert inside.`;
+    if (need > 0) ownProblem = w(opts.lang, `เขียนเทสต์ของเธอเองเพิ่มอีก ${need} อันใน ${spec.own.file}: def test_something(): พร้อม assert ข้างใน`, `Write ${need} more test${need > 1 ? "s" : ""} of your own in ${spec.own.file}: def test_something(): with an assert inside.`);
     else if (spec.own.catch && own.every((t) => t.pass)) {
       const buggy = loaded.map((f) => (spec.own!.catch![f.name] !== undefined ? { ...f, code: spec.own!.catch![f.name] } : f));
-      const caught = own.some((t) => !runTest(lv, buggy, t.name).pass);
-      if (!caught) ownProblem = "Your new tests also pass on the buggy version, so they would not catch the reported bug. Write a test that fails on the old code.";
+      const caught = own.some((t) => !runTest(lv, buggy, t.name, opts.lang).pass);
+      if (!caught) ownProblem = w(opts.lang, "เทสต์ใหม่ของเธอผ่านบนเวอร์ชันที่มีบั๊กด้วย เลยจับบั๊กที่แจ้งมาไม่ได้ ลองเขียนเทสต์ที่ไม่ผ่านบนโค้ดเก่าดู", "Your new tests also pass on the buggy version, so they would not catch the reported bug. Write a test that fails on the old code.");
     }
   }
   const green = tests.length > 0 && tests.every((t) => t.pass) && !missing.length && !ownProblem;

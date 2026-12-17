@@ -3,6 +3,8 @@
 // the engine's add-on kit, so engine.ts only needs a tiny hook.
 
 import * as THREE from "three";
+import { tx } from "@/lib/botopia/lang";
+import { levelLang } from "@/lib/botopia/world";
 import type { BotopiaEngine } from "../engine";
 import { cratesOf, seeded, waveKey, type Crate } from "@/lib/botopia/build/crates";
 import { itemDef } from "@/lib/botopia/build/items";
@@ -22,7 +24,7 @@ function booth(kit: Kit) {
   kit.block(13, 1, 30, "brick");
   kit.block(11, 1, 30, "brick");
   kit.block(12, 1, 30, "brick");
-  const sign = kit.label("🔧 Build Lab", "#ff7a45");
+  const sign = kit.label(tx(levelLang(), "🔧 ห้องแล็บสร้าง", "🔧 Build Lab"), "#ff7a45");
   sign.scale.set(3.6, 0.9, 1);
   sign.position.set(12, 4.9, 30.2);
   kit.add(sign);

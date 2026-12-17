@@ -8,6 +8,7 @@
 
 import { ALL_LEVELS, ISLANDS, LOST_LEVELS, PLAY_ORDER, WORLD1_COUNT, getLevel, gradeName, islandOf, islandReady } from "./world";
 import { BANDS, GRADES, type GradeId } from "./curriculum";
+import { getLang } from "./langstate";
 import { type Path, computePath, defaultStartGrade, gradeIdx, isGradeId, levelOpenIn, nextAfter } from "./progress";
 import { ARENAS } from "./arena";
 import { CHIPS, type Chip } from "./chips";
@@ -295,56 +296,57 @@ export function setGradePlan(profileId: string, startGrade: GradeId, maxGrade: G
 // ---------- ranks
 
 export const RANKS = [
-  { xp: 0, title: "Rookie Builder" },
-  { xp: 120, title: "Junior Tinkerer" },
-  { xp: 280, title: "Bot Mechanic" },
-  { xp: 480, title: "Circuit Crafter" },
-  { xp: 720, title: "Code Captain" },
-  { xp: 1000, title: "Sensor Scout" },
-  { xp: 1350, title: "Data Detective" },
-  { xp: 1750, title: "Robot Engineer" },
-  { xp: 2200, title: "AI Trainer" },
-  { xp: 2750, title: "Systems Architect" },
-  { xp: 3400, title: "Chief Inventor" },
-  { xp: 4200, title: "Master Inventor" },
-  { xp: 5200, title: "Python Pilot" },
-  { xp: 6400, title: "Neural Navigator" },
-  { xp: 7800, title: "AI Architect" },
-  { xp: 9400, title: "Algorithm Ace" },
-  { xp: 11200, title: "Data Scientist" },
-  { xp: 13200, title: "AI Engineer" },
-  { xp: 15400, title: "Botopia Grand Master" },
+  { xp: 0, title: "Rookie Builder", th: "นักสร้างมือใหม่" },
+  { xp: 120, title: "Junior Tinkerer", th: "ช่างซ่อมฝึกหัด" },
+  { xp: 280, title: "Bot Mechanic", th: "ช่างบอท" },
+  { xp: 480, title: "Circuit Crafter", th: "นักประดิษฐ์วงจร" },
+  { xp: 720, title: "Code Captain", th: "กัปตันโค้ด" },
+  { xp: 1000, title: "Sensor Scout", th: "นักสำรวจเซนเซอร์" },
+  { xp: 1350, title: "Data Detective", th: "นักสืบข้อมูล" },
+  { xp: 1750, title: "Robot Engineer", th: "วิศวกรหุ่นยนต์" },
+  { xp: 2200, title: "AI Trainer", th: "ผู้ฝึกเอไอ" },
+  { xp: 2750, title: "Systems Architect", th: "สถาปนิกระบบ" },
+  { xp: 3400, title: "Chief Inventor", th: "หัวหน้านักประดิษฐ์" },
+  { xp: 4200, title: "Master Inventor", th: "ปรมาจารย์นักประดิษฐ์" },
+  { xp: 5200, title: "Python Pilot", th: "นักบินไพทอน" },
+  { xp: 6400, title: "Neural Navigator", th: "นักเดินเรือประสาทเทียม" },
+  { xp: 7800, title: "AI Architect", th: "สถาปนิกเอไอ" },
+  { xp: 9400, title: "Algorithm Ace", th: "เซียนอัลกอริทึม" },
+  { xp: 11200, title: "Data Scientist", th: "นักวิทยาศาสตร์ข้อมูล" },
+  { xp: 13200, title: "AI Engineer", th: "วิศวกรเอไอ" },
+  { xp: 15400, title: "Botopia Grand Master", th: "แกรนด์มาสเตอร์แห่งโบโทเปีย" },
   // university ranks (Worlds 5-8)
-  { xp: 17600, title: "Junior Researcher" },
-  { xp: 19900, title: "Research Scientist" },
-  { xp: 22300, title: "Lab Lead" },
-  { xp: 24800, title: "Professor Bot" },
-  { xp: 27400, title: "Botopia Dean" },
+  { xp: 17600, title: "Junior Researcher", th: "นักวิจัยฝึกหัด" },
+  { xp: 19900, title: "Research Scientist", th: "นักวิทยาศาสตร์วิจัย" },
+  { xp: 22300, title: "Lab Lead", th: "หัวหน้าแล็บ" },
+  { xp: 24800, title: "Professor Bot", th: "ศาสตราจารย์บอท" },
+  { xp: 27400, title: "Botopia Dean", th: "คณบดีโบโทเปีย" },
   // the full curriculum (about 890 levels, roughly 130 000 XP): ranks keep coming all the way
-  { xp: 31000, title: "Code Sage" },
-  { xp: 35000, title: "Logic Legend" },
-  { xp: 39500, title: "Bug Whisperer" },
-  { xp: 44500, title: "Data Wizard" },
-  { xp: 50000, title: "Network Navigator" },
-  { xp: 56000, title: "Systems Sage" },
-  { xp: 62500, title: "Algorithm Artisan" },
-  { xp: 69500, title: "Compiler Crafter" },
-  { xp: 77000, title: "Machine Learning Mentor" },
-  { xp: 85000, title: "Distributed Dreamer" },
-  { xp: 93500, title: "Theory Titan" },
-  { xp: 102500, title: "Principal Engineer" },
-  { xp: 112000, title: "Chief Scientist" },
-  { xp: 122000, title: "Botopia Laureate" },
-  { xp: 132500, title: "Botopia Hall of Fame" },
+  { xp: 31000, title: "Code Sage", th: "ปราชญ์โค้ด" },
+  { xp: 35000, title: "Logic Legend", th: "ตำนานตรรกะ" },
+  { xp: 39500, title: "Bug Whisperer", th: "ผู้กระซิบบั๊ก" },
+  { xp: 44500, title: "Data Wizard", th: "พ่อมดข้อมูล" },
+  { xp: 50000, title: "Network Navigator", th: "นักเดินเรือเครือข่าย" },
+  { xp: 56000, title: "Systems Sage", th: "ปราชญ์ระบบ" },
+  { xp: 62500, title: "Algorithm Artisan", th: "ช่างศิลป์อัลกอริทึม" },
+  { xp: 69500, title: "Compiler Crafter", th: "นักสร้างคอมไพเลอร์" },
+  { xp: 77000, title: "Machine Learning Mentor", th: "ที่ปรึกษาแมชชีนเลิร์นนิง" },
+  { xp: 85000, title: "Distributed Dreamer", th: "นักฝันระบบกระจาย" },
+  { xp: 93500, title: "Theory Titan", th: "ยักษ์ใหญ่ทฤษฎี" },
+  { xp: 102500, title: "Principal Engineer", th: "วิศวกรอาวุโส" },
+  { xp: 112000, title: "Chief Scientist", th: "หัวหน้านักวิทยาศาสตร์" },
+  { xp: 122000, title: "Botopia Laureate", th: "ผู้ได้รับรางวัลโบโทเปีย" },
+  { xp: 132500, title: "Botopia Hall of Fame", th: "หอเกียรติยศโบโทเปีย" },
 ];
 
 export function rankOf(xp: number) {
   let i = 0;
   while (i + 1 < RANKS.length && xp >= RANKS[i + 1].xp) i++;
   const cur = RANKS[i];
-  const next = RANKS[i + 1] ?? null;
-  const pct = next ? (xp - cur.xp) / (next.xp - cur.xp) : 1;
-  return { level: i + 1, title: cur.title, next, pct };
+  const nx = RANKS[i + 1] ?? null;
+  const next = nx ? { ...nx, title: getLang() === "th" ? nx.th : nx.title } : null;
+  const pct = nx ? (xp - cur.xp) / (nx.xp - cur.xp) : 1;
+  return { level: i + 1, title: getLang() === "th" ? cur.th : cur.title, next, pct };
 }
 
 // ---------- badges

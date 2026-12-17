@@ -13,22 +13,25 @@ export type PowerId = "speed" | "jump" | "double" | "glide" | "dash" | "glow";
 export interface PowerDef {
   id: PowerId;
   name: string;
+  nameTh: string;
   icon: string;
   color: string;
   /** what the power does, for a child */
   does: string;
+  doesTh: string;
   /** the code that charges it, for a child */
   fuel: string;
+  fuelTh: string;
   skills: SkillId[];
 }
 
 export const POWERS: PowerDef[] = [
-  { id: "speed", name: "Turbo Run", icon: "👟", color: "#3d6fe0", does: "Run faster", fuel: "Putting steps in order, variables and fast algorithms", skills: ["sequence", "variables", "algorithms", "complexity", "reading"] },
-  { id: "jump", name: "Spring Jump", icon: "🦘", color: "#f0a020", does: "Jump higher", fuel: "Loops (Repeat blocks, for and while)", skills: ["loops", "structures", "dsa", "maths"] },
-  { id: "double", name: "Double Jump", icon: "✨", color: "#16a2b8", does: "Jump again in the air", fuel: "If / else and logic", skills: ["conditions", "logic", "reasoning", "graphs", "bits"] },
-  { id: "glide", name: "Glider", icon: "🪂", color: "#e5383b", does: "Hold Jump in the air to float down", fuel: "Debugging: finding and fixing mistakes", skills: ["debugging", "softeng", "safety", "security"] },
-  { id: "dash", name: "Dash", icon: "⚡", color: "#d6457a", does: "Zoom forward with the Dash button (or Shift)", fuel: "Functions, My Blocks and classes", skills: ["functions", "oop", "compilers", "systems", "computers"] },
-  { id: "glow", name: "Code Aura", icon: "🌟", color: "#7c4dff", does: "A glowing trail behind you", fuel: "Short code (2-star solutions) and AI levels", skills: ["efficiency", "ai", "ml", "aieng", "mleng", "data", "networks", "databases", "design", "society"] },
+  { id: "speed", name: "Turbo Run", nameTh: "วิ่งเทอร์โบ", icon: "👟", color: "#3d6fe0", does: "Run faster", doesTh: "วิ่งเร็วขึ้น", fuel: "Putting steps in order, variables and fast algorithms", fuelTh: "เรียงขั้นตอน ตัวแปร และอัลกอริทึมที่เร็ว", skills: ["sequence", "variables", "algorithms", "complexity", "reading"] },
+  { id: "jump", name: "Spring Jump", nameTh: "กระโดดสปริง", icon: "🦘", color: "#f0a020", does: "Jump higher", doesTh: "กระโดดสูงขึ้น", fuel: "Loops (Repeat blocks, for and while)", fuelTh: "ลูป (บล็อกทำซ้ำ, for และ while)", skills: ["loops", "structures", "dsa", "maths"] },
+  { id: "double", name: "Double Jump", nameTh: "กระโดดสองชั้น", icon: "✨", color: "#16a2b8", does: "Jump again in the air", doesTh: "กระโดดซ้ำกลางอากาศ", fuel: "If / else and logic", fuelTh: "ถ้า / ไม่งั้น และตรรกะ", skills: ["conditions", "logic", "reasoning", "graphs", "bits"] },
+  { id: "glide", name: "Glider", nameTh: "ร่อน", icon: "🪂", color: "#e5383b", does: "Hold Jump in the air to float down", doesTh: "กดกระโดดค้างในอากาศเพื่อลอยลง", fuel: "Debugging: finding and fixing mistakes", fuelTh: "ดีบัก: หาและแก้ข้อผิดพลาด", skills: ["debugging", "softeng", "safety", "security"] },
+  { id: "dash", name: "Dash", nameTh: "พุ่ง", icon: "⚡", color: "#d6457a", does: "Zoom forward with the Dash button (or Shift)", doesTh: "พุ่งไปข้างหน้าด้วยปุ่มพุ่ง (หรือ Shift)", fuel: "Functions, My Blocks and classes", fuelTh: "ฟังก์ชัน ท่าของฉัน และคลาส", skills: ["functions", "oop", "compilers", "systems", "computers"] },
+  { id: "glow", name: "Code Aura", nameTh: "ออร่าโค้ด", icon: "🌟", color: "#7c4dff", does: "A glowing trail behind you", doesTh: "มีแสงเรืองๆ ตามหลังเธอ", fuel: "Short code (2-star solutions) and AI levels", fuelTh: "โค้ดสั้น (ได้ 2 ดาว) และด่านเอไอ", skills: ["efficiency", "ai", "ml", "aieng", "mleng", "data", "networks", "databases", "design", "society"] },
 ];
 
 /** Levels of charge needed for power level 1, 2, 3 ... (fast at first, then one step every few weeks). */

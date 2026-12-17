@@ -175,9 +175,26 @@ export function stepTaps(from: number, to: number, lo: number, hi: number): numb
   return Infinity;
 }
 
-export const colourName = (palette: ColourName[], i: number) => palette[i] ?? "?";
-const listColours = (palette: ColourName[], row: string) => [...row].map((c) => colourName(palette, Number(c))).join(", ");
-export const runsText = (palette: ColourName[], runs: Run[]) => (runs.length ? runs.map(([c, n]) => `${colourName(palette, c)} ${n}`).join(", ") : "nothing");
+/** Screen language for the words bits.ts makes for the child (English unless the caller asks for Thai). */
+export type BitsLang = "th" | "en";
+const tx = (lang: BitsLang, th: string, en: string) => (lang === "th" ? th : en);
+const COLOUR_TH: Record<ColourName, string> = {
+  white: "ขาว",
+  black: "ดำ",
+  red: "แดง",
+  orange: "ส้ม",
+  yellow: "เหลือง",
+  green: "เขียว",
+  blue: "น้ำเงิน",
+  sky: "ฟ้า",
+  purple: "ม่วง",
+  pink: "ชมพู",
+  brown: "น้ำตาล",
+};
+export const colourName = (palette: ColourName[], i: number, lang: BitsLang = "en") => (palette[i] ? (lang === "th" ? COLOUR_TH[palette[i]] : palette[i]) : "?");
+const listColours = (palette: ColourName[], row: string, lang: BitsLang = "en") => [...row].map((c) => colourName(palette, Number(c), lang)).join(", ");
+export const runsText = (palette: ColourName[], runs: Run[], lang: BitsLang = "en") =>
+  runs.length ? runs.map(([c, n]) => `${colourName(palette, c, lang)} ${n}`).join(", ") : tx(lang, "ไม่มีเลย", "nothing");
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 // ---------------------------------------------------------------- answers
@@ -281,44 +298,56 @@ export function minMoves(r: BitsRound): number | null {
   }
 }
 
-const CH = ["Red", "Green", "Blue"];
+const CH: Array<[string, string]> = [
+  ["แดง", "red"],
+  ["เขียว", "green"],
+  ["น้ำเงิน", "blue"],
+];
 
 /** The live read-out: what the child's answer makes right now. */
-export function readout(r: BitsRound, a: BitsAnswer): string {
+export function readout(r: BitsRound, a: BitsAnswer, lang: BitsLang = "en"): string {
+  const L = (th: string, en: string) => tx(lang, th, en);
   switch (r.mode) {
     case "lamps":
-      if (r.task === "encode") return `Your lamps make ${bitsValue(a as string)}`;
-      return a === "" ? "Tap a number" : `You say ${a}`;
+      if (r.task === "encode") return L(`ไฟของเธอได้เลข ${bitsValue(a as string)}`, `Your lamps make ${bitsValue(a as string)}`);
+      return a === "" ? L("แตะเลขหนึ่งตัว", "Tap a number") : L(`เธอตอบ ${a}`, `You say ${a}`);
     case "pixels":
-      return r.task === "decode" ? "Paint the squares the code tells you" : "The preview shows what your code draws";
+      return r.task === "decode" ? L("ระบายช่องตามที่รหัสบอก", "Paint the squares the code tells you") : L("ตัวอย่างโชว์ว่ารหัสของเธอวาดอะไร", "The preview shows what your code draws");
     case "rle":
-      return r.task === "decode" ? "Paint each row: colour, then how many" : "The preview shows what your runs draw";
-    case "letters":
-      return r.task === "encode" ? `Your codes spell ${(a as number[]).map((n) => codeLetter(n, r.codeTable)).join("")}` : `Your letters: ${(a as string[]).map((c) => c || "_").join("")}`;
+      return r.task === "decode" ? L("ระบายทีละแถว: สี แล้วจำนวน", "Paint each row: colour, then how many") : L("ตัวอย่างโชว์ว่ารหัสของเธอวาดอะไร", "The preview shows what your runs draw");
+    case "letters": {
+      if (r.task === "encode") return L(`รหัสของเธอสะกดว่า ${(a as number[]).map((n) => codeLetter(n, r.codeTable)).join("")}`, `Your codes spell ${(a as number[]).map((n) => codeLetter(n, r.codeTable)).join("")}`);
+      const got = (a as string[]).map((c) => c || "_").join("");
+      return L(`ตัวอักษรของเธอ: ${got}`, `Your letters: ${got}`);
+    }
     case "parity": {
       const odd = oddLines(a as string[]);
       const n = odd.rows.length + (r.task === "fix" || r.solution.length > r.bits.length ? odd.cols.length : 0);
-      return n ? `${n} odd line${n > 1 ? "s" : ""} (orange)` : "Every line is even";
+      return n ? L(`มีแถวคี่ ${n} แถว (สีส้ม)`, `${n} odd line${n > 1 ? "s" : ""} (orange)`) : L("ทุกแถวเป็นเลขคู่แล้ว", "Every line is even");
     }
     case "rgb":
-      return `Your colour is (${(a as Rgb).join(", ")})`;
+      return L(`สีของเธอคือ (${(a as Rgb).join(", ")})`, `Your colour is (${(a as Rgb).join(", ")})`);
   }
 }
 
 /** After a wrong check: say what the answer makes, and how to get closer. Never just "wrong".
  *  `dots`: the level shows codes as colour dots, so name colours instead of digits. */
-export function feedback(r: BitsRound, a: BitsAnswer, dots = false): string {
+export function feedback(r: BitsRound, a: BitsAnswer, dots = false, lang: BitsLang = "en"): string {
+  const L = (th: string, en: string) => tx(lang, th, en);
   switch (r.mode) {
     case "lamps": {
       if (r.task === "encode") {
         const v = bitsValue(a as string);
-        return `Your lamps make ${v}, but we need ${r.target}. ${v > r.target ? "That's too many: turn a lamp off." : "Not enough yet: light another lamp."}`;
+        return L(
+          `ไฟของเธอได้เลข ${v} แต่เราต้องการ ${r.target} ${v > r.target ? "มากไปนะ ลองดับไฟสักดวง" : "ยังไม่พอ ลองเปิดไฟอีกดวง"}`,
+          `Your lamps make ${v}, but we need ${r.target}. ${v > r.target ? "That's too many: turn a lamp off." : "Not enough yet: light another lamp."}`,
+        );
       }
-      if (a === "") return "Add up the numbers under the lit lamps, then tap your answer.";
+      if (a === "") return L("บวกเลขใต้ไฟที่ติดอยู่ แล้วแตะคำตอบ", "Add up the numbers under the lit lamps, then tap your answer.");
       const n = Number(a);
       return n > 2 ** r.cards - 1
-        ? `${n} is too big for ${r.cards} lamps. Add up only the lit ones.`
-        : `${n} would light ${toBits(n, r.cards)}, but these lamps are ${r.lit}. Add up the lit ones again.`;
+        ? L(`${n} ใหญ่เกินไปสำหรับไฟ ${r.cards} ดวง บวกเฉพาะดวงที่ติดนะ`, `${n} is too big for ${r.cards} lamps. Add up only the lit ones.`)
+        : L(`${n} จะทำให้ไฟเป็น ${toBits(n, r.cards)} แต่ไฟตอนนี้เป็น ${r.lit} ลองบวกดวงที่ติดอีกครั้ง`, `${n} would light ${toBits(n, r.cards)}, but these lamps are ${r.lit}. Add up the lit ones again.`);
     }
     case "pixels":
     case "rle": {
@@ -327,34 +356,58 @@ export function feedback(r: BitsRound, a: BitsAnswer, dots = false): string {
         const w = r.picture[0].length;
         const y = r.runs.findIndex((want, i) => !same(rows[i], want));
         const got = expandRow(rows[y]);
-        if (got.length !== w) return `Row ${y + 1} makes ${got.length} squares, but the picture is ${w} wide.`;
-        if (got === r.picture[y]) return `Row ${y + 1} draws the right squares! Now join runs of the same colour that sit side by side, so the code is short.`;
-        return `Your row ${y + 1} draws ${listColours(r.palette, got)}. The picture has ${listColours(r.palette, r.picture[y])}.`;
+        if (got.length !== w) return L(`แถว ${y + 1} ได้ ${got.length} ช่อง แต่ภาพกว้าง ${w} ช่อง`, `Row ${y + 1} makes ${got.length} squares, but the picture is ${w} wide.`);
+        if (got === r.picture[y]) return L(`แถว ${y + 1} วาดช่องถูกแล้ว! ทีนี้รวมสีเดียวกันที่อยู่ติดกัน รหัสจะสั้นลง`, `Row ${y + 1} draws the right squares! Now join runs of the same colour that sit side by side, so the code is short.`);
+        return L(
+          `แถว ${y + 1} ของเธอวาด ${listColours(r.palette, got, lang)} แต่ภาพมี ${listColours(r.palette, r.picture[y], lang)}`,
+          `Your row ${y + 1} draws ${listColours(r.palette, got)}. The picture has ${listColours(r.palette, r.picture[y])}.`,
+        );
       }
       const rows = a as string[];
       const y = r.picture.findIndex((row, i) => rows[i] !== row);
-      const yours = r.mode === "rle" ? runsText(r.palette, compressRow(rows[y])) : r.task === "decode" && r.palette.length === 2 && !dots ? rows[y] : listColours(r.palette, rows[y]);
-      const want = r.mode === "rle" ? runsText(r.palette, r.runs[y]) : r.task === "decode" && r.palette.length === 2 && !dots ? r.picture[y] : listColours(r.palette, r.picture[y]);
+      const show = (lg: BitsLang) => {
+        const bin = r.task === "decode" && r.palette.length === 2 && !dots;
+        return {
+          yours: r.mode === "rle" ? runsText(r.palette, compressRow(rows[y]), lg) : bin ? rows[y] : listColours(r.palette, rows[y], lg),
+          want: r.mode === "rle" ? runsText(r.palette, r.runs[y], lg) : bin ? r.picture[y] : listColours(r.palette, r.picture[y], lg),
+        };
+      };
+      const th = show("th");
+      const en = show("en");
       return r.task === "decode"
-        ? `Your row ${y + 1} is ${yours}, but the code says ${want}.`
-        : `Your code row ${y + 1} draws ${listColours(r.palette, rows[y])}. The picture has ${listColours(r.palette, r.picture[y])}.`;
+        ? L(`แถว ${y + 1} ของเธอคือ ${th.yours} แต่รหัสบอกว่า ${th.want}`, `Your row ${y + 1} is ${en.yours}, but the code says ${en.want}.`)
+        : L(
+            `แถวรหัส ${y + 1} ของเธอวาด ${listColours(r.palette, rows[y], lang)} แต่ภาพมี ${listColours(r.palette, r.picture[y], lang)}`,
+            `Your code row ${y + 1} draws ${listColours(r.palette, rows[y])}. The picture has ${listColours(r.palette, r.picture[y])}.`,
+          );
     }
     case "letters": {
-      if (r.task === "encode") return `Your codes spell "${(a as number[]).map((n) => codeLetter(n, r.codeTable)).join("")}". The word is "${r.word}".`;
-      if (isEmpty(a)) return "Tap a code, find it in the code table, then pick its letter.";
+      if (r.task === "encode") {
+        const spelt = (a as number[]).map((n) => codeLetter(n, r.codeTable)).join("");
+        return L(`รหัสของเธอสะกดว่า "${spelt}" แต่คำคือ "${r.word}"`, `Your codes spell "${spelt}". The word is "${r.word}".`);
+      }
+      if (isEmpty(a)) return L("แตะรหัส หาในตารางรหัส แล้วเลือกตัวอักษร", "Tap a code, find it in the code table, then pick its letter.");
       const got = (a as string[]).map((c) => (c ? letterCode(c, r.codeTable) : "_"));
-      return `Your letters have the codes ${got.join(", ")}. The message is ${r.codes.join(", ")}.`;
+      return L(`ตัวอักษรของเธอมีรหัส ${got.join(", ")} แต่ข้อความคือ ${r.codes.join(", ")}`, `Your letters have the codes ${got.join(", ")}. The message is ${r.codes.join(", ")}.`);
     }
     case "parity": {
       const odd = oddLines(a as string[]);
-      const lines = [...odd.rows.map((y) => `row ${y + 1}`), ...(r.task === "fix" || r.solution.length > r.bits.length ? odd.cols.map((x) => `column ${x + 1}`) : [])];
-      if (r.task === "add") return lines.length ? `${cap(lines.join(" and "))} ${lines.length > 1 ? "have" : "has"} an odd number of ones. Every line needs an even number.` : "Every line is even, but some bits changed. Tap Start again.";
-      if (lines.length) return `${cap(lines.join(" and "))} ${lines.length > 1 ? "are" : "is"} odd. The wrong bit sits where an odd row meets an odd column.`;
-      return "Every line is even again, but more than one bit changed. Tap Start again and flip just one bit.";
+      const wide = r.task === "fix" || r.solution.length > r.bits.length;
+      const th = [...odd.rows.map((y) => `แถว ${y + 1}`), ...(wide ? odd.cols.map((x) => `คอลัมน์ ${x + 1}`) : [])];
+      const en = [...odd.rows.map((y) => `row ${y + 1}`), ...(wide ? odd.cols.map((x) => `column ${x + 1}`) : [])];
+      if (r.task === "add")
+        return en.length
+          ? L(`${th.join(tx(lang, " กับ ", " and "))} มีเลข 1 เป็นจำนวนคี่ ทุกแถวต้องเป็นจำนวนคู่`, `${cap(en.join(" and "))} ${en.length > 1 ? "have" : "has"} an odd number of ones. Every line needs an even number.`)
+          : L("ทุกแถวเป็นเลขคู่ แต่บางบิตเปลี่ยนไป กดเริ่มใหม่นะ", "Every line is even, but some bits changed. Tap Start again.");
+      if (en.length) return L(`${th.join(tx(lang, " กับ ", " and "))} เป็นเลขคี่ บิตที่ผิดอยู่ตรงที่แถวคี่กับคอลัมน์คี่มาเจอกัน`, `${cap(en.join(" and "))} ${en.length > 1 ? "are" : "is"} odd. The wrong bit sits where an odd row meets an odd column.`);
+      return L("ทุกแถวเป็นเลขคู่อีกครั้ง แต่เปลี่ยนไปมากกว่าหนึ่งบิต กดเริ่มใหม่ แล้วพลิกแค่บิตเดียวนะ", "Every line is even again, but more than one bit changed. Tap Start again and flip just one bit.");
     }
     case "rgb": {
-      const parts = (a as Rgb).map((v, i) => `${CH[i].toLowerCase()} is ${v === r.target[i] ? "right" : v > r.target[i] ? "too high" : "too low"}`);
-      return `Your colour is (${(a as Rgb).join(", ")}): ${parts.join(", ")}.`;
+      const state = (v: number, i: number) => (v === r.target[i] ? 0 : v > r.target[i] ? 1 : 2);
+      const thWords = ["ถูกแล้ว", "สูงไป", "ต่ำไป"];
+      const enWords = ["right", "too high", "too low"];
+      const parts = (a as Rgb).map((v, i) => L(`${CH[i][0]}${thWords[state(v, i)]}`, `${CH[i][1]} is ${enWords[state(v, i)]}`));
+      return L(`สีของเธอคือ (${(a as Rgb).join(", ")}): ${parts.join(", ")}`, `Your colour is (${(a as Rgb).join(", ")}): ${parts.join(", ")}.`);
     }
   }
 }

@@ -7,9 +7,11 @@ import { useState } from "react";
 import { txt, type SimSlider, type SliderPuzzle } from "@/lib/botopia/jobs/types";
 import { simHint, simHits, simResult, simSliders, simStart, type Settings } from "@/lib/botopia/jobs/engines";
 import { sfx } from "@/lib/botopia/sound";
+import { tx, useGameLang } from "@/lib/botopia/lang";
 import { GoButton, HintButton, NoteBubble, Prompt, type EngineProps, type Note } from "./bits";
 
 export default function SliderSim({ p, tier, explore, onWin }: EngineProps<SliderPuzzle>) {
+  const lang = useGameLang();
   const [v, setV] = useState<Settings>(() => simStart(p, tier));
   const [mistakes, setMistakes] = useState(0);
   const [hinted, setHinted] = useState(false);
@@ -43,28 +45,28 @@ export default function SliderSim({ p, tier, explore, onWin }: EngineProps<Slide
     }
     sfx("wrong");
     setMistakes((m) => m + 1);
-    setNote({ text: `Not yet! The goal is: ${T(goal.text)}. Keep changing things.`, tone: "oops" });
+    setNote({ text: tx(lang, `ยังไม่ใช่! เป้าหมายคือ: ${T(goal.text)} ลองปรับต่อไปนะ`, `Not yet! The goal is: ${T(goal.text)}. Keep changing things.`), tone: "oops" });
   };
   const hint = () => {
     setHinted(true);
     const h = simHint(p, tier, v);
     if (!h) {
-      setNote({ text: "That looks right! Press Try it.", tone: "info" });
+      setNote({ text: tx(lang, "ดูถูกต้องแล้ว! กดลองเลย", "That looks right! Press Try it."), tone: "info" });
       return;
     }
     const s = sliders.find((x) => x.id === h.id)!;
     setGlow(h.id);
-    setNote({ text: `Try moving "${T(s.name)}" ${h.dir > 0 ? "up" : "down"}.`, tone: "info" });
+    setNote({ text: tx(lang, `ลองเลื่อน "${T(s.name)}" ${h.dir > 0 ? "ขึ้น" : "ลง"}ดูสิ`, `Try moving "${T(s.name)}" ${h.dir > 0 ? "up" : "down"}.`), tone: "info" });
   };
 
   return (
     <div>
-      <Prompt text={explore ? "Move the sliders and watch what changes!" : T(p.ask)} tier={tier}>
+      <Prompt text={explore ? tx(lang, "เลื่อนแถบแล้วดูว่าอะไรเปลี่ยนไป!", "Move the sliders and watch what changes!") : T(p.ask)} tier={tier}>
         {!explore && <HintButton onClick={hint} />}
       </Prompt>
       {!explore && (
         <div className="mb-3 flex items-center gap-3 rounded-2xl bg-[#fff8e1] p-3 shadow">
-          <span className="text-sm font-extrabold uppercase text-[#8a6100]">Goal</span>
+          <span className="text-sm font-extrabold uppercase text-[#8a6100]">{tx(lang, "เป้าหมาย", "Goal")}</span>
           <span className="text-lg font-extrabold text-[#1d2a36]">{T(goal.text)}</span>
         </div>
       )}
@@ -114,7 +116,7 @@ export default function SliderSim({ p, tier, explore, onWin }: EngineProps<Slide
               <span className="rounded-full bg-[#eef4ff] px-3 py-1 text-sm font-extrabold tabular-nums text-[#1d3d7a]">{valueText(s, v[s.id])}</span>
             </div>
             <div className="flex items-center gap-2">
-              <button type="button" aria-label={`Less ${T(s.name)}`} onClick={() => set(s, v[s.id] - s.step)} className="h-12 w-12 shrink-0 rounded-2xl bg-[#eef2f6] text-2xl font-extrabold text-[#1d2a36]">
+              <button type="button" aria-label={tx(lang, `ลด ${T(s.name)}`, `Less ${T(s.name)}`)} onClick={() => set(s, v[s.id] - s.step)} className="h-12 w-12 shrink-0 rounded-2xl bg-[#eef2f6] text-2xl font-extrabold text-[#1d2a36]">
                 −
               </button>
               <input
@@ -127,7 +129,7 @@ export default function SliderSim({ p, tier, explore, onWin }: EngineProps<Slide
                 aria-label={T(s.name)}
                 className="h-10 flex-1 accent-[#7c4dff]"
               />
-              <button type="button" aria-label={`More ${T(s.name)}`} onClick={() => set(s, v[s.id] + s.step)} className="h-12 w-12 shrink-0 rounded-2xl bg-[#eef2f6] text-2xl font-extrabold text-[#1d2a36]">
+              <button type="button" aria-label={tx(lang, `เพิ่ม ${T(s.name)}`, `More ${T(s.name)}`)} onClick={() => set(s, v[s.id] + s.step)} className="h-12 w-12 shrink-0 rounded-2xl bg-[#eef2f6] text-2xl font-extrabold text-[#1d2a36]">
                 +
               </button>
             </div>
@@ -136,7 +138,7 @@ export default function SliderSim({ p, tier, explore, onWin }: EngineProps<Slide
       </div>
       {!explore && (
         <div className="mt-3 flex justify-center">
-          <GoButton onClick={tryIt}>▶ Try it!</GoButton>
+          <GoButton onClick={tryIt}>{tx(lang, "▶ ลองเลย!", "▶ Try it!")}</GoButton>
         </div>
       )}
       <NoteBubble note={note} tier={tier} />

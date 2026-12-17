@@ -24,8 +24,29 @@ import { type Chip, TIER_STYLE, chipById, energyOf, withChips } from "@/lib/boto
 import { type MyBlock, MY_MOVE, addMyBlock, blockLabel, fitsLevel, loadMyBlock, lookOf } from "@/lib/botopia/myblocks";
 import { ChipButton, ChipCard } from "./Chips";
 import { NewBlockForm } from "./MyBlocks";
+import { type Lang, tx, useGameLang } from "@/lib/botopia/lang";
 
 export const FN_NAME = MY_MOVE;
+
+const CMD_PAIR: Record<Cmd, { th: string; en: string }> = {
+  F: { th: "เดินหน้า", en: CMD_LABEL.F },
+  L: { th: "เลี้ยวซ้าย", en: CMD_LABEL.L },
+  R: { th: "เลี้ยวขวา", en: CMD_LABEL.R },
+  J: { th: "กระโดด", en: CMD_LABEL.J },
+  M: { th: "ขุด", en: CMD_LABEL.M },
+  Z: { th: "รอ", en: CMD_LABEL.Z },
+};
+const COND_PAIR: Record<Cond, { th: string; en: string }> = {
+  pathAhead: { th: "มีทางข้างหน้า", en: COND_LABEL.pathAhead },
+  pathLeft: { th: "มีทางทางซ้าย", en: COND_LABEL.pathLeft },
+  pathRight: { th: "มีทางทางขวา", en: COND_LABEL.pathRight },
+  rockAhead: { th: "มีหินข้างหน้า", en: COND_LABEL.rockAhead },
+  atFlag: { th: "ถึงธงแล้ว", en: COND_LABEL.atFlag },
+};
+/** a command's label in the child's language */
+export const cmdLabel = (lang: Lang, c: Cmd) => CMD_PAIR[c][lang === "th" ? "th" : "en"];
+/** a sensor's label in the child's language */
+export const condLabel = (lang: Lang, c: Cond) => COND_PAIR[c][lang === "th" ? "th" : "en"];
 
 export const ACT_STYLE: Record<Cmd, { bg: string; icon: string }> = {
   F: { bg: "#3d6fe0", icon: "↑" },
@@ -82,6 +103,7 @@ function starterProgram(level: CodeLevel): Program {
 }
 
 export default function CodePanel({ level, running, active, failPath, onRun, onStop, onEdit, fast, setFast, arena, noPar, onChange, runLabel, initial, bot = "Nano", myBlocks = [], onStep, backpack = null }: Props) {
+  const lang = useGameLang();
   const [prog, setProg] = useState<Program>(() => initial ?? starterProgram(level));
   const [cursor, setCursor] = useState<{ list: string; i: number }>(() => ({ list: "m", i: (initial ?? starterProgram(level)).main.length }));
   const [showPy, setShowPy] = useState(false);
@@ -186,11 +208,11 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
 
   const dropSaved = (b: MyBlock) => {
     if (running) return;
-    const r = addMyBlock(prog, b);
+    const r = addMyBlock(prog, b, lang);
     if ("error" in r) return setNote(r.error);
     setDrawer(false);
     edit(r.prog, cursor);
-    setNote(`${b.icon} ${blockLabel(b.name)} is ready. Tap its button above to use it.`);
+    setNote(tx(lang, `${b.icon} ${blockLabel(b.name, lang)} พร้อมแล้ว แตะปุ่มของมันด้านบนเพื่อใช้ได้เลย`, `${b.icon} ${blockLabel(b.name)} is ready. Tap its button above to use it.`));
   };
 
   /** − number + stepper (stops taps from moving the cursor) */
@@ -204,7 +226,7 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
           set(Math.max(min, v - 1));
         }}
         className="h-11 w-11 rounded-md bg-white/30 text-lg font-extrabold disabled:opacity-40"
-        aria-label={`Fewer ${what}`}
+        aria-label={tx(lang, `ลด${what}`, `Fewer ${what}`)}
       >
         −
       </button>
@@ -217,7 +239,7 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
           set(Math.min(max, v + 1));
         }}
         className="h-11 w-11 rounded-md bg-white/30 text-lg font-extrabold disabled:opacity-40"
-        aria-label={`More ${what}`}
+        aria-label={tx(lang, `เพิ่ม${what}`, `More ${what}`)}
       >
         +
       </button>
@@ -245,7 +267,7 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
             }}
             className={`min-h-11 rounded-md px-2 text-sm font-extrabold ${v === p ? "bg-white text-[#5530c4]" : "bg-white/25 text-white"}`}
             aria-pressed={v === p}
-            aria-label={v === p ? `Use a number instead of ${p}` : `Use the input ${p}`}
+            aria-label={v === p ? tx(lang, `ใช้ตัวเลขแทน ${p}`, `Use a number instead of ${p}`) : tx(lang, `ใช้ช่องรับค่า ${p}`, `Use the input ${p}`)}
           >
             🔢 {p}
           </button>
@@ -255,14 +277,14 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
   };
 
   const paletteLabel = (p: Pal): { text: string; icon: string; bg: string } => {
-    if (p === "rep") return { text: "Repeat", icon: "🔁", bg: LOOP_BG };
-    if (p === "until") return { text: "Repeat until flag", icon: "🔁", bg: LOOP_BG };
-    if (p === "while") return { text: "Repeat while", icon: "🔁", bg: LOOP_BG };
-    if (p === "if") return { text: "If", icon: "❓", bg: IF_BG };
-    if (p === "ifelse") return { text: "If / else", icon: "❓", bg: IF_BG };
-    if (p === "fn") return { text: "Do My Move", icon: lookOf(prog, FN_NAME).icon, bg: lookOf(prog, FN_NAME).color };
-    if (p === "count") return { text: "Add 1 to counter", icon: "🔢", bg: COUNT_BG };
-    return { text: CMD_LABEL[p], icon: ACT_STYLE[p].icon, bg: ACT_STYLE[p].bg };
+    if (p === "rep") return { text: tx(lang, "ทำซ้ำ", "Repeat"), icon: "🔁", bg: LOOP_BG };
+    if (p === "until") return { text: tx(lang, "ทำซ้ำจนถึงธง", "Repeat until flag"), icon: "🔁", bg: LOOP_BG };
+    if (p === "while") return { text: tx(lang, "ทำซ้ำขณะที่", "Repeat while"), icon: "🔁", bg: LOOP_BG };
+    if (p === "if") return { text: tx(lang, "ถ้า", "If"), icon: "❓", bg: IF_BG };
+    if (p === "ifelse") return { text: tx(lang, "ถ้า / ไม่งั้น", "If / else"), icon: "❓", bg: IF_BG };
+    if (p === "fn") return { text: tx(lang, "ทำท่าของฉัน", "Do My Move"), icon: lookOf(prog, FN_NAME).icon, bg: lookOf(prog, FN_NAME).color };
+    if (p === "count") return { text: tx(lang, "เพิ่มตัวนับ 1", "Add 1 to counter"), icon: "🔢", bg: COUNT_BG };
+    return { text: cmdLabel(lang, p), icon: ACT_STYLE[p].icon, bg: ACT_STYLE[p].bg };
   };
 
   const cursorBar = (key?: string) => <div key={key} className="mx-2 my-0.5 h-1 rounded-full bg-[#ff8a1f]" aria-hidden />;
@@ -279,7 +301,7 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
           });
         }}
         className={`rounded-md px-1.5 py-0.5 text-xs font-extrabold ${b.neg ? "bg-white text-[#e5383b]" : "bg-white/25 text-white/80"}`}
-        aria-label={b.neg ? "Remove not" : "Add not"}
+        aria-label={b.neg ? tx(lang, "เอา not ออก", "Remove not") : tx(lang, "ใส่ not", "Add not")}
       >
         not
       </button>
@@ -293,11 +315,11 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
           })
         }
         className="rounded-md bg-white px-1 py-0.5 text-sm font-extrabold text-[#1d2a36]"
-        aria-label="Sensor"
+        aria-label={tx(lang, "เซนเซอร์", "Sensor")}
       >
         {conds.map((c) => (
           <option key={c} value={c}>
-            {COND_LABEL[c]}
+            {condLabel(lang, c)}
           </option>
         ))}
       </select>
@@ -331,7 +353,7 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
           cursor.list === id ? "border-[#ff8a1f] text-[#c0620c]" : "border-[#d5dde5] text-[#8a97a4]"
         }`}
       >
-        + add inside
+        {tx(lang, "+ เพิ่มข้างใน", "+ add inside")}
       </button>
     </div>
   );
@@ -344,7 +366,7 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
       bg = ACT_STYLE[b.c].bg;
       label = (
         <>
-          <span className="text-lg leading-none">{ACT_STYLE[b.c].icon}</span> {CMD_LABEL[b.c]}
+          <span className="text-lg leading-none">{ACT_STYLE[b.c].icon}</span> {cmdLabel(lang, b.c)}
         </>
       );
     } else if (b.k === "call" && chipById(b.f)) {
@@ -361,7 +383,7 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
       bg = look.color;
       label = (
         <span className="flex flex-wrap items-center gap-1">
-          <span className="text-lg leading-none">{look.icon}</span> {b.f === FN_NAME ? "Do My Move" : b.f}
+          <span className="text-lg leading-none">{look.icon}</span> {b.f === FN_NAME ? tx(lang, "ทำท่าของฉัน", "Do My Move") : b.f}
           {(b.args ?? []).map((a, k) => (
             <span key={k} className="flex items-center gap-1">
               {valuePicker(path, a, 1, (x, v) => x.k === "call" && x.args && (x.args[k] = v), (prog.params?.[b.f] ?? [])[k] ?? "")}
@@ -373,16 +395,16 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
       bg = LOOP_BG;
       label = (
         <span className="flex flex-wrap items-center gap-1">
-          🔁 Repeat
-          {valuePicker(path, b.n, 2, (x, v) => x.k === "rep" && (x.n = v), "times")}
-          times
+          🔁 {tx(lang, "ทำซ้ำ", "Repeat")}
+          {valuePicker(path, b.n, 2, (x, v) => x.k === "rep" && (x.n = v), tx(lang, "จำนวนรอบ", "times"))}
+          {tx(lang, "รอบ", "times")}
         </span>
       );
     } else if (b.k === "count") {
       bg = COUNT_BG;
       label = (
         <span className="flex flex-wrap items-center gap-1">
-          🔢 {b.zero ? "Set counter to 0" : "Add 1 to counter"}
+          🔢 {b.zero ? tx(lang, "ตั้งตัวนับเป็น 0", "Set counter to 0") : tx(lang, "เพิ่มตัวนับ 1", "Add 1 to counter")}
           <button
             type="button"
             disabled={running}
@@ -393,7 +415,7 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
               });
             }}
             className="min-h-11 rounded-md bg-white/25 px-2 text-sm font-extrabold"
-            aria-label={b.zero ? "Change to add 1 to counter" : "Change to set counter to 0"}
+            aria-label={b.zero ? tx(lang, "เปลี่ยนเป็นเพิ่มตัวนับ 1", "Change to add 1 to counter") : tx(lang, "เปลี่ยนเป็นตั้งตัวนับเป็น 0", "Change to set counter to 0")}
           >
             {b.zero ? "→ +1" : "→ 0"}
           </button>
@@ -403,17 +425,17 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
       bg = LOOP_BG;
       label =
         b.cond === "atFlag" && b.neg ? (
-          "🔁 Repeat until at the flag"
+          tx(lang, "🔁 ทำซ้ำจนถึงธง", "🔁 Repeat until at the flag")
         ) : (
           <span className="flex flex-wrap items-center gap-1">
-            🔁 Repeat while {condPicker(path, b)}
+            🔁 {tx(lang, "ทำซ้ำขณะที่", "Repeat while")} {condPicker(path, b)}
           </span>
         );
     } else {
       bg = IF_BG;
       label = (
         <span className="flex flex-wrap items-center gap-1">
-          ❓ If {condPicker(path, b)}
+          ❓ {tx(lang, "ถ้า", "If")} {condPicker(path, b)}
         </span>
       );
     }
@@ -427,7 +449,7 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
             onKeyDown={(e) => e.key === "Enter" && setCursor({ list: listId, i: i + 1 })}
             className="flex min-h-10 flex-1 cursor-pointer items-center gap-2 rounded-lg px-2 py-1 text-left font-extrabold text-white shadow-[0_2px_0_rgba(0,0,0,.2)]"
             style={{ background: bg }}
-            aria-label="Tap to add new blocks after this one"
+            aria-label={tx(lang, "แตะเพื่อเพิ่มบล็อกใหม่ต่อจากบล็อกนี้", "Tap to add new blocks after this one")}
           >
             {label}
           </div>
@@ -435,7 +457,7 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
             type="button"
             disabled={running}
             onClick={() => del(path)}
-            aria-label="Remove block"
+            aria-label={tx(lang, "ลบบล็อก", "Remove block")}
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#eef2f6] text-lg font-extrabold text-[#6b7a88] disabled:opacity-40"
           >
             ×
@@ -444,8 +466,8 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
         {(b.k === "rep" || b.k === "while") && inside(`${path}/b`, b.body)}
         {b.k === "if" && (
           <>
-            {inside(`${path}/t`, b.then, b.else ? "then" : undefined)}
-            {b.else && inside(`${path}/e`, b.else, "else")}
+            {inside(`${path}/t`, b.then, b.else ? tx(lang, "แล้ว", "then") : undefined)}
+            {b.else && inside(`${path}/e`, b.else, tx(lang, "ไม่งั้น", "else"))}
           </>
         )}
       </div>
@@ -455,20 +477,20 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
   return (
     <div className="flex flex-1 shrink-0 flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-lg font-extrabold text-[#1d2a36]">{arena ? "Nano's loadout" : `${bot}'s program`}</h2>
+        <h2 className="text-lg font-extrabold text-[#1d2a36]">{arena ? tx(lang, "ชุดพลังของนาโน", "Nano's loadout") : tx(lang, `โปรแกรมของ${bot === "Nano" ? "นาโน" : bot}`, `${bot}'s program`)}</h2>
         {!arena && (
           <span
             className={`rounded-xl px-2.5 py-1 text-sm font-extrabold ${
               parOk ? "bg-[#fff1c7] text-[#9a6b00]" : level.parRequired && blocks > level.par ? "bg-[#fff0f0] text-[#b04345]" : "bg-white text-[#1d2a36]"
             }`}
           >
-            {noPar ? `${blocks} blocks` : <>{blocks} blocks · {level.parRequired ? "🎒 holds" : "par"} {level.par} {parOk && "★"}</>}
+            {noPar ? `${blocks} ${tx(lang, "บล็อก", "blocks")}` : <>{blocks} {tx(lang, "บล็อก", "blocks")} · {level.parRequired ? tx(lang, "🎒 ใส่ได้", "🎒 holds") : tx(lang, "เป้าหมาย", "par")} {level.par} {parOk && "★"}</>}
           </span>
         )}
         {!arena && backpack !== null && (
           <span
             className={`rounded-xl px-2.5 py-1 text-sm font-extrabold ${blocks > backpack ? "bg-[#fff0f0] text-[#b04345]" : "bg-[#e6fafa] text-[#007a7a]"}`}
-            aria-label={`Backpack: ${blocks} of ${backpack} blocks`}
+            aria-label={tx(lang, `กระเป๋า: ${blocks} จาก ${backpack} บล็อก`, `Backpack: ${blocks} of ${backpack} blocks`)}
           >
             🎒 {blocks}/{backpack}
           </span>
@@ -476,13 +498,13 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
       </div>
 
       {arena && (
-        <div className="rounded-2xl bg-white p-2 shadow" aria-label="Battery">
+        <div className="rounded-2xl bg-white p-2 shadow" aria-label={tx(lang, "แบตเตอรี่", "Battery")}>
           <div className="flex items-center justify-between text-sm font-extrabold">
             <span className={overload ? "text-[#e5383b]" : "text-[#1d2a36]"}>
-              🔋 {energy} / {arena.battery} energy {overload && "· Overload!"}
+              🔋 {energy} / {arena.battery} {tx(lang, "พลังงาน", "energy")} {overload && tx(lang, "· เกินพลัง!", "· Overload!")}
             </span>
             <span className={energy > 0 && energy < arena.rival ? "text-[#2c8c45]" : "text-[#6b7a88]"}>
-              Rival: ⚡{arena.rival} {energy > 0 && energy < arena.rival && "★"}
+              {tx(lang, "คู่แข่ง", "Rival")}: ⚡{arena.rival} {energy > 0 && energy < arena.rival && "★"}
             </span>
           </div>
           <div className="mt-1 h-3 overflow-hidden rounded-full bg-[#e3e9ef]">
@@ -496,7 +518,7 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
 
       {arena && (
         <div>
-          <div className="mb-1 text-xs font-extrabold uppercase text-[#6b7a88]">Power chips · tap ⓘ to look inside</div>
+          <div className="mb-1 text-xs font-extrabold uppercase text-[#6b7a88]">{tx(lang, "ชิปพลัง · แตะ ⓘ เพื่อดูข้างใน", "Power chips · tap ⓘ to look inside")}</div>
           <div className="flex flex-wrap gap-2">
             {arena.chips.map((c) => (
               <ChipButton key={c.id} chip={c} disabled={running} onAdd={() => add(c)} onInfo={() => setPeek(peek?.id === c.id ? null : c)} />
@@ -507,7 +529,7 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
               <ChipCard chip={peek} onClose={() => setPeek(null)} />
             </div>
           )}
-          <div className="mt-2 mb-1 text-xs font-extrabold uppercase text-[#6b7a88]">Plain blocks · ⚡1 each, sensor blocks ⚡2</div>
+          <div className="mt-2 mb-1 text-xs font-extrabold uppercase text-[#6b7a88]">{tx(lang, "บล็อกธรรมดา · ชิ้นละ ⚡1 บล็อกเซนเซอร์ ⚡2", "Plain blocks · ⚡1 each, sensor blocks ⚡2")}</div>
         </div>
       )}
 
@@ -558,7 +580,7 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
             aria-expanded={making}
             className="min-h-11 rounded-xl border-2 border-dashed border-[#d6457a] bg-white px-3 text-sm font-extrabold text-[#a3285a] disabled:opacity-50"
           >
-            + New block
+            {tx(lang, "+ บล็อกใหม่", "+ New block")}
           </button>
           {myBlocks.length > 0 && (
             <button
@@ -568,15 +590,15 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
               aria-expanded={drawer}
               className="min-h-11 rounded-xl bg-white px-3 text-sm font-extrabold text-[#1d2a36] shadow disabled:opacity-50"
             >
-              🧰 My Blocks ({myBlocks.length})
+              🧰 {tx(lang, "บล็อกของฉัน", "My Blocks")} ({myBlocks.length})
             </button>
           )}
         </div>
       )}
       {making && <NewBlockForm taken={fnNames} onMake={makeBlock} onCancel={() => setMaking(false)} />}
       {drawer && (
-        <div className="rounded-2xl bg-white p-2 shadow" aria-label="My Blocks">
-          <div className="mb-1 text-xs font-extrabold uppercase text-[#6b7a88]">My Blocks · tap one to copy it into this program</div>
+        <div className="rounded-2xl bg-white p-2 shadow" aria-label={tx(lang, "บล็อกของฉัน", "My Blocks")}>
+          <div className="mb-1 text-xs font-extrabold uppercase text-[#6b7a88]">{tx(lang, "บล็อกของฉัน · แตะเพื่อคัดลอกเข้าโปรแกรมนี้", "My Blocks · tap one to copy it into this program")}</div>
           <div className="flex flex-wrap gap-2">
             {myBlocks.map((b) => {
               const p = loadMyBlock(b);
@@ -591,9 +613,9 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
                   style={{ background: b.color }}
                 >
                   <span className="text-lg leading-none">{b.icon}</span>
-                  {blockLabel(b.name)}
+                  {blockLabel(b.name, lang)}
                   {b.params.length > 0 && <span className="text-xs">( {b.params.join(", ")} )</span>}
-                  {!fits && <span className="text-xs font-bold">· needs blocks this level doesn&apos;t have</span>}
+                  {!fits && <span className="text-xs font-bold">{tx(lang, "· ด่านนี้ไม่มีบล็อกที่ต้องใช้", "· needs blocks this level doesn't have")}</span>}
                 </button>
               );
             })}
@@ -606,7 +628,7 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
         </p>
       )}
 
-      <div className="min-h-24 flex-1 overflow-y-auto rounded-2xl bg-white p-2 shadow-inner" aria-label="Program blocks">
+      <div className="min-h-24 flex-1 overflow-y-auto rounded-2xl bg-white p-2 shadow-inner" aria-label={tx(lang, "บล็อกของโปรแกรม", "Program blocks")}>
         {fnNames.map((f) => {
           const look = lookOf(prog, f);
           const params = prog.params?.[f] ?? [];
@@ -614,7 +636,7 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
             <div key={f} className="mb-2 rounded-xl p-2" style={{ background: `${look.color}22` }}>
               <div className="flex items-center justify-between gap-2">
                 <div className="text-sm font-extrabold" style={{ color: look.color }}>
-                  {look.icon} Define {blockLabel(f)}
+                  {look.icon} {tx(lang, "สร้าง", "Define")} {blockLabel(f, lang)}
                   {params.length > 0 && <span className="ml-1 rounded-md bg-white px-1.5 text-[#5530c4]">🔢 {params.join(", ")}</span>}
                 </div>
                 {f !== FN_NAME && (
@@ -624,18 +646,18 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
                     onClick={() => deleteBlock(f)}
                     className="min-h-11 shrink-0 rounded-lg bg-white px-2 text-xs font-extrabold text-[#8c1d1f] disabled:opacity-40"
                   >
-                    {confirmDel === f ? "Tap again to delete" : "🗑 Delete"}
+                    {confirmDel === f ? tx(lang, "แตะอีกครั้งเพื่อลบ", "Tap again to delete") : tx(lang, "🗑 ลบ", "🗑 Delete")}
                   </button>
                 )}
               </div>
-              {params.length > 0 && <p className="text-xs font-bold text-[#6b7a88]">Tap 🔢 {params[0]} on a Repeat inside to use the number you give this block.</p>}
+              {params.length > 0 && <p className="text-xs font-bold text-[#6b7a88]">{tx(lang, `แตะ 🔢 ${params[0]} บนบล็อกทำซ้ำข้างใน เพื่อใช้ตัวเลขที่เธอส่งให้บล็อกนี้`, `Tap 🔢 ${params[0]} on a Repeat inside to use the number you give this block.`)}</p>}
               {inside(`f:${f}`, prog.fns[f] ?? [])}
             </div>
           );
         })}
-        {fnNames.length > 0 && <div className="mb-1 text-sm font-extrabold text-[#1d2a36]">Main program</div>}
-        {prog.main.length === 0 && !(cursor.list === "m") && <p className="p-2 text-center text-sm font-bold text-[#8a97a4]">Tap here to add blocks to the main program.</p>}
-        {prog.main.length === 0 && cursor.list === "m" && <p className="p-2 text-center text-sm font-bold text-[#8a97a4]">Tap the coloured blocks above to build {bot}&apos;s program.</p>}
+        {fnNames.length > 0 && <div className="mb-1 text-sm font-extrabold text-[#1d2a36]">{tx(lang, "โปรแกรมหลัก", "Main program")}</div>}
+        {prog.main.length === 0 && !(cursor.list === "m") && <p className="p-2 text-center text-sm font-bold text-[#8a97a4]">{tx(lang, "แตะตรงนี้เพื่อเพิ่มบล็อกในโปรแกรมหลัก", "Tap here to add blocks to the main program.")}</p>}
+        {prog.main.length === 0 && cursor.list === "m" && <p className="p-2 text-center text-sm font-bold text-[#8a97a4]">{tx(lang, `แตะบล็อกสีๆ ด้านบนเพื่อสร้างโปรแกรมของ${bot === "Nano" ? "นาโน" : bot}`, `Tap the coloured blocks above to build ${bot}'s program.`)}</p>}
         {renderList(prog.main, "m")}
         {cursor.list !== "m" && (
           <button
@@ -643,13 +665,13 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
             onClick={() => setCursor({ list: "m", i: prog.main.length })}
             className="mt-1 w-full rounded-lg border-2 border-dashed border-[#d5dde5] px-2 py-1 text-left text-xs font-extrabold text-[#8a97a4]"
           >
-            + add at the end of the main program
+            {tx(lang, "+ เพิ่มท้ายโปรแกรมหลัก", "+ add at the end of the main program")}
           </button>
         )}
       </div>
 
       {showPy && (
-        <pre className="max-h-40 overflow-auto rounded-2xl bg-[#1d2a36] p-3 text-xs font-bold leading-relaxed text-[#bde8ff]" aria-label="Your program in Python">
+        <pre className="max-h-40 overflow-auto rounded-2xl bg-[#1d2a36] p-3 text-xs font-bold leading-relaxed text-[#bde8ff]" aria-label={tx(lang, "โปรแกรมของเธอในภาษา Python", "Your program in Python")}>
           {toPython(arena ? withChips(prog) : prog)}
         </pre>
       )}
@@ -657,7 +679,7 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
       <div className="flex flex-wrap gap-2">
         {running ? (
           <button type="button" onClick={onStop} className="min-h-12 flex-1 rounded-2xl bg-[#e5383b] px-4 text-lg font-extrabold text-white shadow-[0_4px_0_#a52628]">
-            ■ Stop
+            {tx(lang, "■ หยุด", "■ Stop")}
           </button>
         ) : (
           <button
@@ -666,16 +688,16 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
             onClick={() => onRun(prog)}
             className="min-h-12 flex-1 rounded-2xl bg-[#43c463] px-4 text-lg font-extrabold text-white shadow-[0_4px_0_#2c8c45] active:translate-y-0.5 disabled:bg-[#b9c4cf] disabled:shadow-none"
           >
-            {overload ? "🔋 Too much energy" : (runLabel ?? "▶ Run")}
+            {overload ? tx(lang, "🔋 พลังงานมากไป", "🔋 Too much energy") : (runLabel ?? tx(lang, "▶ เริ่ม", "▶ Run"))}
           </button>
         )}
         {onStep && !running && (
-          <button type="button" onClick={() => onStep(prog)} className="min-h-12 rounded-2xl bg-[#2f6fe0] px-3 text-sm font-extrabold text-white shadow" aria-label="Step: run one block at a time">
-            👣 Step
+          <button type="button" onClick={() => onStep(prog)} className="min-h-12 rounded-2xl bg-[#2f6fe0] px-3 text-sm font-extrabold text-white shadow" aria-label={tx(lang, "ทีละก้าว: รันทีละบล็อก", "Step: run one block at a time")}>
+            👣 {tx(lang, "ทีละก้าว", "Step")}
           </button>
         )}
         <button type="button" onClick={() => setFast(!fast)} className="min-h-12 rounded-2xl bg-white px-3 text-sm font-extrabold text-[#1d2a36] shadow">
-          {fast ? "Fast" : "Normal"}
+          {fast ? tx(lang, "เร็ว", "Fast") : tx(lang, "ปกติ", "Normal")}
         </button>
         <button type="button" onClick={() => setShowPy(!showPy)} className="min-h-12 rounded-2xl bg-white px-3 text-sm font-extrabold text-[#3776ab] shadow" aria-pressed={showPy}>
           {"</>"} Python
@@ -686,7 +708,7 @@ export default function CodePanel({ level, running, active, failPath, onRun, onS
           onClick={clear}
           className="min-h-12 rounded-2xl bg-white px-3 text-sm font-extrabold text-[#6b7a88] shadow disabled:opacity-40"
         >
-          {level.starter ? "Reset code" : "Clear"}
+          {level.starter ? tx(lang, "รีเซ็ตโค้ด", "Reset code") : tx(lang, "ล้าง", "Clear")}
         </button>
       </div>
     </div>

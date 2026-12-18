@@ -118,10 +118,10 @@ export interface SpeakLine {
   mood?: Mood;
 }
 
-// Grade 1–4 science and English are read in English by server voices, one per speaker (parent's choice, 2026-12-17):
+// Grade 1–4 science, English, maths and computing are read in English by server voices, one per speaker (parent's choice, 2026-12-17):
 // the teacher and narrator are a young woman, a girl and a boy in the cast get their own voices, other
 // cast members (the snail) a small one. TopicView turns this on per course with setVoiceCast().
-const KIDS_VOICE_COURSES = ["g1", "g2", "g3", "g4"].flatMap((g) => [`${g}-science`, `${g}-english`]);
+const KIDS_VOICE_COURSES = ["g1", "g2", "g3", "g4"].flatMap((g) => ["science", "english", "math", "computing"].map((subject) => `${g}-${subject}`));
 type Voice = [name: string, rate: number, pitch: number];
 const V_TEACHER: Voice = ["en-US-EmmaMultilingualNeural", 0, 5];
 const V_NARRATOR: Voice = ["en-US-EmmaMultilingualNeural", -6, -2];

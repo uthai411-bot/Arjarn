@@ -118,25 +118,49 @@ export interface SpeakLine {
   mood?: Mood;
 }
 
-// Grade 1–4 science, English, maths and computing are read in English by server voices, one per speaker (parent's choice, 2026-12-17):
-// the teacher and narrator are a young woman, a girl and a boy in the cast get their own voices, other
-// cast members (the snail) a small one. TopicView turns this on per course with setVoiceCast().
-const KIDS_VOICE_COURSES = ["g1", "g2", "g3", "g4"].flatMap((g) => ["science", "english", "math", "computing"].map((subject) => `${g}-${subject}`));
+// Science, English, maths and computing of Grades 1–9 are read in English by server voices, one per speaker
+// (parent's choices, 2026-12-17 and 2026-12-18): the teacher and narrator are a young woman, a girl and a boy in
+// the cast get their own voices, other cast members (the snail) a small one. The voices get lower and calmer with
+// the grade: G1–4 "E" (children), G5–6 "T1" (about age 11–12), G7–9 "T2" (about age 13–15).
+// TopicView turns this on per course with setVoiceCast().
 type Voice = [name: string, rate: number, pitch: number];
-const V_TEACHER: Voice = ["en-US-EmmaMultilingualNeural", 0, 5];
-const V_NARRATOR: Voice = ["en-US-EmmaMultilingualNeural", -6, -2];
-const V_GIRL: Voice = ["en-US-AvaMultilingualNeural", 2, 14];
-const V_BOY: Voice = ["en-US-AndrewNeural", 2, 12];
-const V_SMALL: Voice = ["en-US-AnaNeural", -6, -2];
+interface Bank {
+  teacher: Voice;
+  narrator: Voice;
+  girl: Voice;
+  boy: Voice;
+  small: Voice;
+  /** how much of the mood's rate/pitch swing is used (1 = full storyteller) */
+  mood: number;
+}
+const EMMA = "en-US-EmmaMultilingualNeural";
+const AVA = "en-US-AvaMultilingualNeural";
+const ANDREW = "en-US-AndrewNeural";
+const ANA = "en-US-AnaNeural";
+export const BANK_E: Bank = { teacher: [EMMA, 0, 5], narrator: [EMMA, -6, -2], girl: [AVA, 2, 14], boy: [ANDREW, 2, 12], small: [ANA, -6, -2], mood: 1 };
+export const BANK_T1: Bank = { teacher: [EMMA, -2, 2], narrator: [EMMA, -7, -4], girl: [AVA, 0, 7], boy: [ANDREW, 0, 5], small: [ANA, -6, -2], mood: 0.75 };
+export const BANK_T2: Bank = { teacher: [EMMA, -4, -1], narrator: [EMMA, -8, -6], girl: [AVA, -2, 3], boy: [ANDREW, -2, 1], small: [ANA, -7, -3], mood: 0.55 };
+
+/** The voice bank of a course ("g6-math" => T1), or null when its voices are not set up. */
+export function bankOfCourse(courseId: string | null): Bank | null {
+  const m = courseId ? /^g(\d+)-(science|english|math|computing)$/.exec(courseId) : null;
+  if (!m) return null;
+  const g = Number(m[1]);
+  return g >= 1 && g <= 4 ? BANK_E : g <= 6 ? BANK_T1 : g <= 9 ? BANK_T2 : null;
+}
+
+let bank: Bank = BANK_E;
 let castVoices: Map<string, Voice> | null = null;
 
 /** Picks the cast voices for a course (null = none: the device voice reads English). */
 export function setVoiceCast(courseId: string | null, cast: { name: string; emoji: string }[] = []) {
-  if (!courseId || !KIDS_VOICE_COURSES.includes(courseId)) {
+  const b = bankOfCourse(courseId);
+  if (!b) {
     castVoices = null;
     return;
   }
-  castVoices = new Map(cast.map((c) => [c.name, /[👧👩]/u.test(c.emoji) ? V_GIRL : /[👦👨]/u.test(c.emoji) ? V_BOY : V_SMALL]));
+  bank = b;
+  castVoices = new Map(cast.map((c) => [c.name, /[👧👩]/u.test(c.emoji) ? b.girl : /[👦👨]/u.test(c.emoji) ? b.boy : b.small]));
 }
 
 // [rate %, pitch Hz] added to the speaker's own values: the story rises and falls with the mood.
@@ -162,9 +186,11 @@ function clipsOfEn(lines: SpeakLine[], style: VoiceStyle): { clips: Clip[]; from
   for (const line of lines) {
     const clean = flow(speakable(line.text));
     if (!clean) continue;
-    const [voice, br, bp] = line.who === "narrator" ? V_NARRATOR : (line.who && castVoices?.get(line.who)) || V_TEACHER;
+    const [voice, br, bp] = line.who === "narrator" ? bank.narrator : (line.who && castVoices?.get(line.who)) || bank.teacher;
     const tone: Tone = line.mood ?? guess(clean, line.who === "narrator");
     let [r, h] = EN_MOOD[tone];
+    r *= bank.mood;
+    h *= bank.mood;
     if (style === "calm") {
       r = r * 0.4 - 4;
       h *= 0.4;

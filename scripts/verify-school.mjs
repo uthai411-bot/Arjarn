@@ -152,7 +152,9 @@ async function verifyCourse(id) {
     });
   }
   // +4 over the authoring guide for an extra worksheet-practice unit (e.g. g6-math u6).
-  const [lo, hi] = course.grade >= 10 ? [10, 20] : [8, 18];
+  // A "Grammar Power-up" unit (English, 4–6 topics) may take a course up to 20 topics.
+  const grammarUnit = units.some((u) => typeof u.title === "string" && /^Grammar Power-up/.test(u.title));
+  const [lo, hi] = course.grade >= 10 ? [10, 20] : [8, grammarUnit ? 20 : 18];
   if (topics.length < lo || topics.length > hi) errs.push(`${id}: needs ${lo}–${hi} topics (has ${topics.length})`);
   units.forEach((u, i) => {
     if (u.id !== `u${i + 1}`) errs.push(`${id}: unit ${i + 1} id should be u${i + 1}`);

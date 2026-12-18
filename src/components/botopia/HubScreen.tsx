@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BotopiaEngine } from "./engine";
 import { BreakReminder, Hud, Modal, RewardToasts, StarRow, TouchControls, gradeLabel, tagLabel, useBotopiaSave, useCompact, usePlayClock, useSoundScene } from "./ui";
+import HooksBar from "./HooksBar";
 import { sfx } from "@/lib/botopia/sound";
 import { type Lang, syncGameLang, tx, useGameLang } from "@/lib/botopia/lang";
 import { ISLANDS, LOST_LEVELS, islandReady } from "@/lib/botopia/world";
@@ -376,7 +377,13 @@ export default function HubScreen() {
               {tx(lang, "วิธีเล่น", "How to play")}
             </button>
           </div>
-          <div data-compact={compact} className="absolute right-3 top-64 z-20 flex flex-col data-[compact=true]:hidden sm:top-[42%] sm:-translate-y-1/2 items-end gap-1.5">
+          <div data-compact={compact} className="absolute right-3 top-64 z-20 flex flex-col data-[compact=true]:hidden sm:top-[42%] sm:-translate-y-1/2 items-end gap-1.5 max-h-[78vh] overflow-y-auto">
+            <Link href="/botopia/story" className="rounded-2xl bg-gradient-to-r from-[#ff9f1c] to-[#ff5d8f] flex min-h-11 items-center px-4 text-sm font-extrabold text-white shadow-lg">
+              📖 {tx(lang, "เรื่องราว", "Stories")}
+            </Link>
+            <Link href="/botopia/minigames" className="rounded-2xl bg-gradient-to-r from-[#2ec4a0] to-[#2f6fe0] flex min-h-11 items-center px-4 text-sm font-extrabold text-white shadow-lg">
+              🎮 {tx(lang, "มินิเกม", "Mini-games")}
+            </Link>
             <Link href="/botopia/create" className="rounded-2xl bg-[#ff7a45] flex min-h-11 items-center px-4 text-sm font-extrabold text-white shadow-lg">
               🛠 {tx(lang, "สร้าง", "Build")}
             </Link>
@@ -446,6 +453,7 @@ export default function HubScreen() {
           />
           <RewardToasts rewards={rewards} />
           <BreakReminder save={save} />
+          <HooksBar save={save} update={update} />
           {/* kept mounted (hidden) while a panel is open, so live talk keeps going */}
           {room && (
             <div className={panel === null ? "contents" : "hidden"}>
@@ -659,6 +667,8 @@ export default function HubScreen() {
                       ["🔧", tx(lang, "แล็บสร้าง", "Build Lab"), "#ffe3d0", () => router.push("/botopia/build")],
                       ["🏙️", tx(lang, "อาชีพในฝัน", "Dream Jobs"), "#e3eaff", () => router.push("/botopia/jobs")],
                       ["🎯", tx(lang, "ฝึกซ้อม", "Practice"), "#ece6ff", () => router.push("/botopia/practice")],
+                      ["📖", tx(lang, "หนังสือเรื่องราว", "Story Book"), "#fff1d6", () => router.push("/botopia/story")],
+                      ["🎮", tx(lang, "มินิเกม", "Mini-games"), "#e0f5ff", () => router.push("/botopia/minigames")],
                       ["🤝", room ? `${tx(lang, "ทีม", "Team")} · ${room.players.length}` : tx(lang, "ทีม", "Team"), "#e3eeff", () => setPanel("team")],
                       ["🏝️", tx(lang, "ครอบครัว", "Family"), "#dcf5f3", () => setPanel("family")],
                       ["⚡", tx(lang, "พลัง", "Powers"), "#ffe3ee", () => setPanel("powers")],

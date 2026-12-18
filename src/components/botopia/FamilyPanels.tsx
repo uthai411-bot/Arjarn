@@ -11,6 +11,7 @@ import { growth, skillScores } from "@/lib/botopia/skills";
 import { islandOf } from "@/lib/botopia/world";
 import { tx, useGameLang } from "@/lib/botopia/lang";
 import type { useBotopiaSave } from "./ui";
+import { FamilyStoryPanel } from "./FamilyStory";
 
 const MEMBER_COLORS = ["#ff8a1f", "#7c4dff", "#00a6a6", "#e5383b", "#3d6fe0", "#d4a017"];
 
@@ -42,11 +43,19 @@ export function FamilyIsland({ save, update }: { save: BotopiaSave; update: Retu
   const games = familyGames(members);
   const myGames = games.filter((g) => g.owner.me);
   const otherGames = games.filter((g) => !g.owner.me);
+  const [storyOpen, setStoryOpen] = useState(false);
+
+  if (storyOpen) return <FamilyStoryPanel save={save} update={update} onClose={() => setStoryOpen(false)} />;
 
   return (
     <>
       <h2 className="pr-12 text-2xl font-extrabold text-[#1d2a36]">{tx(lang, "🏝️ เกาะครอบครัว", "🏝️ Family Island")}</h2>
       <p className="text-sm font-bold text-[#6b7a88]">{tx(lang, "เล่นด่านที่ครอบครัวสร้าง แล้วสะสมดาวด้วยกันเป็นทีมเดียว", "Play levels your family built, and earn stars together as one team.")}</p>
+
+      <button type="button" onClick={() => setStoryOpen(true)} className="mt-3 flex min-h-12 w-full items-center justify-between rounded-2xl bg-[#fff4d6] px-4 font-extrabold text-[#1d2a36] shadow">
+        <span>{tx(lang, "📖 เรื่องราวของครอบครัว", "📖 Family Story")}</span>
+        <span className="text-sm text-[#8a5a00]">{tx(lang, "ถ้วยรางวัล + วิ่งผลัด ▶", "trophies + Relay ▶")}</span>
+      </button>
 
       <div className="mt-3 rounded-2xl bg-[#e6fafa] p-3">
         <div className="flex items-baseline justify-between">

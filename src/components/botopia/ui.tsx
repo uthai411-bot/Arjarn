@@ -7,7 +7,7 @@ import {
   type BotopiaSave,
   type Reward,
   MAX_STARS,
-  SESSION_BREAK_MS,
+  motivationOf,
   addPlayTime,
   todayKey,
   totalStars,
@@ -599,7 +599,11 @@ export function TouchControls({
 }
 
 /** The gentle 20-minute stopping point. Quiet while a Family Schedule is on: then the schedule is the one timer. */
-export const playedEnough = (save: BotopiaSave) => !scheduleOn() && save.minutesToday.ms >= SESSION_BREAK_MS;
+export const breakMs = (save: BotopiaSave) => {
+  const m = motivationOf(save).breakMin;
+  return m > 0 ? m * 60000 : Infinity;
+};
+export const playedEnough = (save: BotopiaSave) => !scheduleOn() && save.minutesToday.ms >= breakMs(save);
 
 /** In the plaza only (never in the middle of a level): after 20 minutes, a friendly break suggestion. */
 export function BreakReminder({ save }: { save: BotopiaSave }) {
@@ -608,7 +612,8 @@ export function BreakReminder({ save }: { save: BotopiaSave }) {
   const [recap, setRecap] = useState(false);
   const ms = save.minutesToday.ms;
   if (recap) return <Recap save={save} onClose={() => setRecap(false)} />;
-  if (scheduleOn() || ms < SESSION_BREAK_MS || ms - dismissedAt < SESSION_BREAK_MS / 2) return null;
+  const limit = breakMs(save);
+  if (scheduleOn() || ms < limit || ms - dismissedAt < limit / 2) return null;
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-28 z-40 flex justify-center px-3">
       <div className="pointer-events-auto flex max-w-md flex-col gap-2 rounded-2xl bg-white px-4 py-3 shadow-2xl sm:flex-row sm:items-center sm:gap-3">

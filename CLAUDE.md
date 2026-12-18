@@ -71,3 +71,7 @@ CHILD SAFETY (hard rules, enforced in the tutor system prompt and UI):
 
 QUALITY BAR: kid-friendly, joyful, big touch targets, works great on a
 tablet browser. Celebrations on every completed mission. No dark patterns.
+The parent decides how strongly the game pulls a child back (decision 2026-12-18): the default is gentle (no
+streak, no timers, break suggestion after 20 min). Stronger rewards (daily chest, days-in-a-row chain, bigger
+mini-game rewards) and the break length are optional per-child switches on the parent page (save.motivation,
+src/lib/botopia/motivation.ts). Never add real-money purchases, random-paid loot or pressure timers.

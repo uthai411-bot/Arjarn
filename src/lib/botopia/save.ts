@@ -9,6 +9,7 @@
 import { ALL_LEVELS, ISLANDS, LOST_LEVELS, PLAY_ORDER, WORLD1_COUNT, getLevel, gradeName, islandOf, islandReady } from "./world";
 import { BANDS, GRADES, type GradeId } from "./curriculum";
 import { getLang } from "./langstate";
+import { type StoryState, cleanStory } from "./story.ts";
 import { type Path, computePath, defaultStartGrade, gradeIdx, isGradeId, levelOpenIn, nextAfter } from "./progress";
 import { ARENAS } from "./arena";
 import { CHIPS, type Chip } from "./chips";
@@ -114,6 +115,35 @@ export interface BotopiaSave {
   build?: BuildState;
   /** Dream Jobs City: cases solved, stars and the difficulty choice (jobs/state.ts; missing in older saves) */
   jobs?: JobsState;
+  /** Story cards, intros and endings seen (story.ts; missing in older saves) */
+  story?: StoryState;
+  /** Mini-games: best score and plays per game id, and plays that paid Bits today (minigames.ts) */
+  minis?: { best: Record<string, { best: number; plays: number }>; today: { date: string; paid: number } };
+  /** The parent's choices about play time and rewards (set on the parent page; missing = gentle defaults) */
+  motivation?: Motivation;
+  /** Days in a row with some play (only counted and shown when the parent turned "hooks" on) */
+  chain?: { last: string; days: number; best: number };
+  /** the day the daily treasure chest was opened (hooks only) */
+  chest?: string;
+}
+
+/**
+ * The parent decides how much the game pulls a child back. Defaults are gentle (no chain, no chest, a break
+ * suggestion after 20 minutes). The parent may turn the stronger rewards on, and set or switch off the break.
+ */
+export interface Motivation {
+  /** daily treasure chest, a days-in-a-row chain with bonus Bits and extra mini-game rewards */
+  hooks: boolean;
+  /** minutes of play before the "good stopping point" suggestion; 0 = no suggestion */
+  breakMin: number;
+}
+
+export const DEFAULT_MOTIVATION: Motivation = { hooks: false, breakMin: 20 };
+
+export function motivationOf(s: BotopiaSave): Motivation {
+  const m = s.motivation;
+  const breakMin = m && typeof m.breakMin === "number" && Number.isFinite(m.breakMin) ? Math.min(180, Math.max(0, Math.round(m.breakMin))) : DEFAULT_MOTIVATION.breakMin;
+  return { hooks: m?.hooks === true, breakMin };
 }
 
 function today(): string {
@@ -187,6 +217,9 @@ function parseSave(raw: string | null, profileId: string): BotopiaSave {
   if (s.maxGrade !== undefined && !isGradeId(s.maxGrade)) delete s.maxGrade;
   if (s.park !== undefined && !isParkId(s.park)) delete s.park;
   if (s.jobs !== undefined) s.jobs = cleanJobs(s.jobs);
+  if (s.story !== undefined) s.story = cleanStory(s.story);
+  if (s.motivation !== undefined) s.motivation = motivationOf(s);
+  if (s.chain !== undefined && !(s.chain && typeof s.chain.last === "string" && typeof s.chain.days === "number")) delete s.chain;
   // skill gear already earned stays owned for good, even when new levels lower a skill's percentage
   keepSkillGear(s);
   if (s.myBlocks !== undefined)
@@ -285,6 +318,22 @@ export function setGradePlan(profileId: string, startGrade: GradeId, maxGrade: G
     stored.startGrade = startGrade;
     if (maxGrade) stored.maxGrade = maxGrade;
     else delete stored.maxGrade;
+    const text = JSON.stringify(stored);
+    window.localStorage.setItem(k, text);
+    return parseSave(text, profileId);
+  } catch {
+    return null;
+  }
+}
+
+/** The parent page (behind the PIN) sets how much the game pulls a child back. Only this field changes. */
+export function setMotivation(profileId: string, m: Motivation): BotopiaSave | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const k = keyFor(profileId);
+    const raw = window.localStorage.getItem(k);
+    const stored = raw ? (JSON.parse(raw) as Partial<BotopiaSave>) : parseSave(null, profileId);
+    stored.motivation = { hooks: m.hooks === true, breakMin: Math.min(180, Math.max(0, Math.round(m.breakMin))) };
     const text = JSON.stringify(stored);
     window.localStorage.setItem(k, text);
     return parseSave(text, profileId);

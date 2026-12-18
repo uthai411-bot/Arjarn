@@ -7,7 +7,7 @@
 // nothing about why a child plays more.
 
 import { useEffect, useState } from "react";
-import { type BotopiaSave, arenaStars, dayKey, gradeProgress, peekSave, planOf, setGradePlan, totalStars } from "@/lib/botopia/save";
+import { type BotopiaSave, type Motivation, arenaStars, dayKey, gradeProgress, motivationOf, peekSave, planOf, setGradePlan, setMotivation, totalStars } from "@/lib/botopia/save";
 import { type SkillId, growth, skillScores } from "@/lib/botopia/skills";
 import { ALL_LEVELS, gradeName } from "@/lib/botopia/world";
 import type { BotLevel } from "@/lib/botopia/levels";
@@ -137,6 +137,11 @@ export default function BotopiaParentCard({ profileId, name, language }: { profi
     const s = setGradePlan(profileId, start, max);
     if (s) setSave(s);
   };
+  const mot = motivationOf(save);
+  const setMot = (m: Motivation) => {
+    const s = setMotivation(profileId, m);
+    if (s) setSave(s);
+  };
   const gName = (g: string) => (th ? `${gradeTh(g)} (${g})` : gradeName(g));
   const arenas = Object.values(save.arena ?? {}).filter((a) => a.done).length;
   const weekday = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(th ? "th-TH" : "en-GB", { weekday: "short" });
@@ -244,6 +249,44 @@ export default function BotopiaParentCard({ profileId, name, language }: { profi
             {th
               ? "เกาะใหม่ที่สูงกว่าชั้นนี้จะยังไม่เปิด (เกาะที่เล่นไปแล้วยังเล่นได้ตามเดิม)"
               : "New islands above this grade stay closed (islands already started stay open)."}
+          </span>
+        </label>
+      </div>
+
+      <div className="mt-3 rounded-2xl bg-soft p-3">
+        <p className="text-sm font-bold text-navy">{th ? "รางวัลและเวลาเล่น" : "Rewards and play time"}</p>
+        <label className="mt-2 flex min-h-11 items-start gap-3 text-sm font-bold text-navy">
+          <input
+            type="checkbox"
+            checked={mot.hooks}
+            onChange={(e) => setMot({ ...mot, hooks: e.target.checked })}
+            className="mt-0.5 h-6 w-6 shrink-0"
+          />
+          <span>
+            {th ? "รางวัลเต็มรูปแบบ (หีบสมบัติรายวัน, เล่นติดกันหลายวัน, รางวัลมินิเกมใหญ่ขึ้น)" : "Stronger rewards (daily chest, days-in-a-row chain, bigger mini-game rewards)"}
+            <span className="mt-1 block text-xs font-normal text-muted">
+              {th
+                ? "ไม่บังคับ ปิดไว้เป็นค่าเริ่มต้น เมื่อเปิด ลูกจะได้เปิดหีบสมบัติวันละครั้ง (Bits และบางครั้งมีสติกเกอร์) นับวันที่เล่นติดกัน มีโบนัสวันที่ 3 และ 7 และมินิเกมให้ Bits มากขึ้น วันไหนไม่ได้เล่น แค่เริ่มนับใหม่เบา ๆ ไม่มีโทษ ท่านเลือกได้ตามที่เหมาะกับลูก เช่นใช้กระตุ้นให้อยากเรียน"
+                : "Optional, off by default. When on, your child can open one treasure chest a day (Bits, sometimes a sticker), counts days played in a row with bonuses on days 3 and 7, and mini-games give more Bits. A missed day just starts the count again, with no penalty. You choose what suits your child, for example to motivate learning."}
+            </span>
+          </span>
+        </label>
+        <label className="mt-3 block text-sm font-bold text-navy">
+          {th ? "เตือนให้พักหลังเล่น" : "Break reminder after"}
+          <select
+            value={mot.breakMin}
+            onChange={(e) => setMot({ ...mot, breakMin: Number(e.target.value) })}
+            className="mt-1 block min-h-11 w-full rounded-xl border border-black/10 bg-white px-2 text-sm sm:w-64"
+          >
+            {[20, 30, 45, 60].map((m) => (
+              <option key={m} value={m}>
+                {th ? `${m} นาที` : `${m} minutes`}
+              </option>
+            ))}
+            <option value={0}>{th ? "ไม่เตือน" : "Off"}</option>
+          </select>
+          <span className="mt-1 block text-xs font-normal text-muted">
+            {th ? "ข้อความชวนพักเบา ๆ ในแต่ละวัน ค่าเริ่มต้นคือ 20 นาที" : "A gentle suggestion to take a break each day. The default is 20 minutes."}
           </span>
         </label>
       </div>

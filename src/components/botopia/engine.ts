@@ -10,6 +10,7 @@ import type { SimStep } from "@/lib/botopia/sim";
 import { type Surface, footstep, nanoSay, sfx } from "@/lib/botopia/sound";
 import { type AvatarPowers, BASE_POWERS, avatarPowers } from "@/lib/botopia/powers";
 import { loadSave } from "@/lib/botopia/save";
+import type { Scene } from "@/lib/botopia/scenes";
 import { Blocky, NanoBot, box, lamb } from "./avatar";
 import { type CamMode, getCamMode, nextCamMode, onCamMode } from "@/lib/botopia/camera";
 import { type ParkId, type ParkKit, buildPark, parkLandmark, PARK_SKY } from "./parks3d";
@@ -472,6 +473,7 @@ export class BotopiaEngine {
     this.renderer.domElement.style.touchAction = "none";
     this.renderer.domElement.style.display = "block";
     this.perf.stage = lowPower ? 1 : 0;
+    this.lowPower = lowPower;
     this.refreshPowers();
     window.addEventListener("botopia-powers", this.onPowers);
     this.camMode = getCamMode();
@@ -533,6 +535,105 @@ export class BotopiaEngine {
     this.loop();
   }
   private sun: THREE.DirectionalLight;
+  private lowPower = false;
+  /** island scene: one Points object of floating specks (fireflies, bubbles, petals ...) */
+  private specks: { pts: THREE.Points; kind: Scene["ambient"]; base: Float32Array; seed: Float32Array; box: [number, number, number, number, number] } | null = null;
+
+  private clearSpecks() {
+    const s = this.specks;
+    if (!s) return;
+    this.scene.remove(s.pts);
+    s.pts.geometry.dispose();
+    (s.pts.material as THREE.Material).dispose();
+    this.specks = null;
+  }
+
+  /** Add the floating specks of a Scene around an island of w x d cells (at most ~120 points, 50 on low power). */
+  private addSpecks(sc: Scene, w: number, d: number) {
+    if (sc.ambient === "none") return;
+    const n = this.lowPower ? 50 : sc.ambient === "stars" ? 110 : 90;
+    const x0 = -6, z0 = -6, sx = w + 12, sz = d + 12;
+    const high = sc.ambient === "stars" ? 16 : sc.ambient === "snow" || sc.ambient === "leaves" || sc.ambient === "petals" ? 12 : 7;
+    const r = rng(7 + n);
+    const pos = new Float32Array(n * 3);
+    const seed = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      pos[i * 3] = x0 + r() * sx;
+      pos[i * 3 + 1] = 0.8 + r() * high;
+      pos[i * 3 + 2] = z0 + r() * sz;
+      seed[i] = r() * 6.283;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    const big = sc.ambient === "bubbles" || sc.ambient === "petals" || sc.ambient === "leaves";
+    const mat = new THREE.PointsMaterial({
+      color: sc.ambientColor,
+      size: big ? 0.34 : sc.ambient === "stars" ? 0.28 : 0.24,
+      transparent: true,
+      opacity: sc.ambient === "bubbles" ? 0.6 : 0.9,
+      depthWrite: false,
+      sizeAttenuation: true,
+      fog: sc.ambient !== "stars",
+    });
+    const pts = new THREE.Points(geo, mat);
+    pts.frustumCulled = false;
+    this.scene.add(pts);
+    this.specks = { pts, kind: sc.ambient, base: pos.slice(), seed, box: [x0, z0, sx, sz, high + 0.8] };
+  }
+
+  /** Gently move the specks (skipped when the child asked for reduced motion). */
+  private speckTick(dt: number, t: number) {
+    const s = this.specks;
+    if (!s || this.reduceMotion) return;
+    const a = (s.pts.geometry.getAttribute("position") as THREE.BufferAttribute).array as Float32Array;
+    const [x0, z0, sx, sz, top] = s.box;
+    for (let i = 0; i < s.seed.length; i++) {
+      const k = i * 3;
+      const ph = s.seed[i];
+      switch (s.kind) {
+        case "bubbles":
+          a[k + 1] += dt * 0.7;
+          a[k] = s.base[k] + Math.sin(t * 0.8 + ph) * 0.4;
+          break;
+        case "sparks":
+          a[k + 1] += dt * 1.8;
+          a[k] += Math.sin(t * 2 + ph) * dt * 0.8;
+          break;
+        case "snow":
+          a[k + 1] -= dt * 1.1;
+          a[k] = s.base[k] + Math.sin(t * 0.7 + ph) * 0.8;
+          break;
+        case "leaves":
+        case "petals":
+          a[k + 1] -= dt * 0.8;
+          a[k] += (0.5 + Math.sin(t * 1.3 + ph) * 0.6) * dt;
+          a[k + 2] += Math.cos(t * 1.1 + ph) * dt * 0.5;
+          break;
+        case "dust":
+          a[k] += dt * 0.9;
+          a[k + 1] = s.base[k + 1] + Math.sin(t * 0.6 + ph) * 0.5;
+          break;
+        case "stars":
+          a[k + 1] = s.base[k + 1] + Math.sin(t * 0.5 + ph) * 0.25;
+          break;
+        default: // fireflies
+          a[k] = s.base[k] + Math.sin(t * 0.5 + ph) * 1.2;
+          a[k + 1] = s.base[k + 1] + Math.sin(t * 0.9 + ph * 2) * 0.6;
+          a[k + 2] = s.base[k + 2] + Math.cos(t * 0.4 + ph) * 1.2;
+      }
+      // wrap round the island box
+      if (a[k + 1] > top) a[k + 1] = 0.6;
+      else if (a[k + 1] < 0.5) a[k + 1] = top - 0.2;
+      if (a[k] > x0 + sx) {
+        a[k] -= sx;
+        s.base[k] -= sx;
+      }
+      if (a[k + 2] > z0 + sz) a[k + 2] -= sz;
+      else if (a[k + 2] < z0) a[k + 2] += sz;
+    }
+    (s.pts.geometry.getAttribute("position") as THREE.BufferAttribute).needsUpdate = true;
+  }
+  private reduceMotion = typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
   /** Read the child's Code Powers from the save again (after a level is won). */
   refreshPowers() {
@@ -584,6 +685,7 @@ export class BotopiaEngine {
     window.removeEventListener("keydown", this.kDown);
     window.removeEventListener("keyup", this.kUp);
     window.removeEventListener("blur", this.blur);
+    this.clearSpecks();
     this.scene.traverse((o) => {
       const m = o as THREE.Mesh;
       m.geometry?.dispose?.();
@@ -676,6 +778,7 @@ export class BotopiaEngine {
 
   private resetScene() {
     this.vox.map.clear();
+    this.clearSpecks();
     for (const c of [...this.dyn.children]) this.dyn.remove(c);
     this.spin = [];
     this.anims = [];
@@ -995,8 +1098,22 @@ export class BotopiaEngine {
     for (const b of this.extra) b.setParts(n);
   }
 
-  private applyTheme(theme: Theme, night: boolean) {
+  private applyTheme(theme: Theme, night: boolean, sc?: Scene) {
     const s = this.scene;
+    if (sc) {
+      // island scene: own sky, fog, water and light; night scenes stay brighter than the old night so the map reads
+      const nt = !!sc.night;
+      const k = sc.light ?? 1;
+      s.background = new THREE.Color(sc.sky);
+      s.fog = new THREE.Fog(sc.fog, nt ? 26 : 40, nt ? 85 : 110);
+      this.hemi.intensity = (nt ? 0.95 : 1.9) * k;
+      this.waterMat.color.set(sc.water);
+      this.hemi.color.set(nt ? "#b8c8ff" : "#ffffff");
+      this.sun.intensity = (nt ? 0.8 : 2.3) * k;
+      this.sun.color.set(sc.sun ?? (nt ? "#b8c6ff" : "#fff4dc"));
+      for (const c of s.children) if (c.userData.cloud) c.visible = !nt;
+      return;
+    }
     const sky = night ? "#0e1a33" : theme === "mine" ? "#a8c4d8" : "#8fd3ff";
     s.background = new THREE.Color(sky);
     s.fog = new THREE.Fog(night ? "#14223f" : "#bfe6ff", night ? 18 : 40, night ? 60 : 110);
@@ -1055,6 +1172,8 @@ export class BotopiaEngine {
       swarm?: ParsedLevel[];
       noFlag?: boolean;
       keepAvatar?: boolean;
+      /** island look: sky, fog, water, light and floating specks (sceneOf(island)); without it the level looks as before */
+      scene?: Scene;
       /** Team Island: buttons and gates, a look for the second robot, and name tags */
       team?: { buttons: Cell[]; gates: Cell[]; botLook: Look; names: [string, string]; nanoLook?: Look };
     },
@@ -1063,7 +1182,8 @@ export class BotopiaEngine {
     this.resetScene();
     this.level = lv;
     const theme = opts.theme ?? "meadow";
-    this.applyTheme(theme, !!opts.night);
+    this.applyTheme(theme, !!opts.night, opts.scene);
+    if (opts.scene) this.addSpecks(opts.scene, lv.w, lv.d);
     const top: BT = theme === "mine" ? "stone" : theme === "hall" ? "tile" : theme === "maze" ? "tile2" : theme === "harbor" ? "sand" : theme === "city" ? "road" : "grass";
     const sub: BT = theme === "harbor" ? "sand" : theme === "mine" || theme === "city" || theme === "hall" || theme === "maze" ? "stone" : "dirt";
     const isIn = (cells: Array<{ x: number; z: number }>, x: number, z: number) => cells.some((c) => c.x === x && c.z === z);
@@ -1930,6 +2050,7 @@ export class BotopiaEngine {
       }
     }
     for (const a of this.anims) a(t, dt);
+    this.speckTick(dt, t);
     if (this.camGoal) {
       const g = this.camGoal,
         k = Math.min(1, dt * 4);

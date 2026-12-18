@@ -21,7 +21,10 @@ import { type SimResult, type SimStep, levelMaps, runAll } from "@/lib/botopia/s
 import { blockFeatures, extraRules, py2Features } from "@/lib/botopia/rules";
 import { type Reward, collectLostGear, completeLevel, islandsCleared, levelOpen, nextAfterLevel } from "@/lib/botopia/save";
 import { islandOf } from "@/lib/botopia/world";
+import { sceneOf } from "@/lib/botopia/scenes";
 import { coach, sayAloud } from "@/lib/botopia/voice";
+import { type Arc, type Line, arcOfIsland, cleanStory, finishIslandStory, markIntroSeen, storyOfIsland } from "@/lib/botopia/story";
+import { EndingFlow, type EndingResult, StoryDialog } from "./StoryDialog";
 import { reportCoding } from "@/lib/schedule/events";
 import { tx, useGameLang, type Lang } from "@/lib/botopia/lang";
 
@@ -162,8 +165,26 @@ export default function LevelScreen({
   useSoundScene(island.world, level.theme ?? "meadow", !!level.night, save);
   // Nano greets you with the mission, "Let's go!" plays the Botopia motif
   const introSeen = useRef(false);
+  // the island story: its intro plays once, before the first level's mission (never for levels without a story)
+  const storyChecked = useRef(false);
+  const introStoryRef = useRef(false);
+  const [introStory, setIntroStory] = useState<{ arc: Arc; lines: Line[] } | null>(null);
+  const [ending, setEnding] = useState<EndingResult | null>(null);
+  useEffect(() => {
+    if (!save || storyChecked.current) return;
+    storyChecked.current = true;
+    const arc = arcOfIsland(island.id);
+    const st = storyOfIsland(island.id);
+    if (level.idx !== 1 || !arc || !st || st.intro.length === 0 || cleanStory(save.story).seen.includes(island.id)) return;
+    introStoryRef.current = true;
+    update((s) => markIntroSeen(s, island.id));
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setIntroStory({ arc, lines: st.intro });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [!!save]);
   useEffect(() => {
     if (!save) return;
+    if (introStoryRef.current) return;
     if (intro) {
       const id = window.setTimeout(() => nanoSay(level.mission), 300);
       return () => window.clearTimeout(id);
@@ -171,7 +192,7 @@ export default function LevelScreen({
     if (!introSeen.current) sfx("levelStart");
     introSeen.current = true;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [intro, !!save]);
+  }, [intro, !!save, !!introStory]);
   // Run powers Nano up and turns the music down; a failed test gets a soft "oops"
   const wasRunning = useRef(false);
   useEffect(() => {
@@ -241,6 +262,7 @@ export default function LevelScreen({
       lostTaken: i !== 0 || !!save.levels[n]?.lostGear,
       theme: level.theme,
       night: level.night,
+      scene: sceneOf(island.id),
       swarm: swarm ? maps.slice(1) : undefined,
       noFlag: !code && level.kind !== "predict",
       keepAvatar,
@@ -479,6 +501,8 @@ export default function LevelScreen({
   const finish = () => {
     if (!won) return;
     const r = update((s) => completeLevel(s, n, won.bonus, won.right, won.score)) ?? [];
+    const end = update((s) => finishIslandStory(s, island.id, island.levels.map((l) => l.n)));
+    if (end) setEnding(end);
     reportCoding(`level:${n}`);
     setWon({ ...won, rewards: r });
     setRewards((x) => [...x, ...r]);
@@ -657,7 +681,12 @@ export default function LevelScreen({
         </div>
       </section>
 
-      {save && intro && (
+      {introStory && <StoryDialog arc={introStory.arc} lines={introStory.lines} onDone={() => {
+            introStoryRef.current = false;
+            setIntroStory(null);
+          }} />}
+      {ending && <EndingFlow res={ending} onDone={() => setEnding(null)} />}
+      {save && intro && !introStory && (
         <Modal label={tx(lang, "ภารกิจ", "Mission")} onClose={() => setIntro(false)}>
           <span className={`inline-block rounded-lg px-2 py-0.5 text-xs font-extrabold uppercase text-white ${boss ? "bg-[#e5383b]" : "bg-[#43c463]"}`}>
             {island.name} · {tx(lang, "ด่าน", "Level")} {level.idx} · {tagLabel(lang, level.tag)}

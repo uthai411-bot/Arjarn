@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Profile } from "@/types";
 import { TEACHERS, courseTitle, findCourse, teacherName } from "@/lib/school/catalog";
 import type { SchoolTutorContext } from "@/lib/school/tutor-prompt";
-import { getSessionMinutesElapsed } from "@/lib/storage";
+import { pastBreak } from "@/lib/session-break";
 import { appendTranscriptMessage, createTranscriptSession } from "@/lib/transcripts";
 
 interface Msg {
@@ -12,7 +12,6 @@ interface Msg {
   content: string;
 }
 
-const SOFT_END_MINUTES = 20;
 
 /** Round "Ask Teacher X" button plus the chat sheet. Every chat is saved for the parent dashboard. */
 export default function TeacherChat({
@@ -81,7 +80,7 @@ function Sheet({
   useEffect(() => {
     session.current = createTranscriptSession(profile.id, `School · ${course.title}${context.topic ? ` · ${context.topic}` : ""}`).id;
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setSoftEnd(getSessionMinutesElapsed(profile.id) >= SOFT_END_MINUTES);
+    setSoftEnd(pastBreak(profile.id));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -104,7 +103,7 @@ function Sheet({
     setBusy(true);
     const sid = session.current;
     if (sid) appendTranscriptMessage(profile.id, sid, { role: "user", content, timestamp: new Date().toISOString() });
-    if (getSessionMinutesElapsed(profile.id) >= SOFT_END_MINUTES) setSoftEnd(true);
+    if (pastBreak(profile.id)) setSoftEnd(true);
     let reply = "";
     try {
       const res = await fetch("/api/tutor", {

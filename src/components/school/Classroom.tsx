@@ -6,7 +6,7 @@ import { TEACHERS, findCourse, teacherName } from "@/lib/school/catalog";
 import type { Band } from "@/lib/school/game";
 import type { SchoolTutorContext } from "@/lib/school/tutor-prompt";
 import type { Beat, CastMember, RichText, StoryLine } from "@/lib/school/types";
-import { getSessionMinutesElapsed } from "@/lib/storage";
+import { pastBreak } from "@/lib/session-break";
 import {
   SPEEDS,
   getSpeed,
@@ -86,6 +86,7 @@ export default function Classroom({
   const first = beats.findIndex((b) => !("part" in b));
   const [cur, setCur] = useState(Math.max(0, first));
   const [playing, setPlaying] = useState(true);
+  const [breakNote, setBreakNote] = useState(false);
   useEffect(() => {
     const stop = () => {
       token.current++;
@@ -464,6 +465,12 @@ export default function Classroom({
         </div>
       )}
 
+      {breakNote && (
+        <p className="mt-2 rounded-2xl bg-[#fff6dd] px-4 py-3 text-sm font-bold text-[#7a5a00]">
+          {th ? "เรียนมานานแล้ว เป็นจุดพักที่ดีนะ ไปยืดเส้นยืดสาย ดื่มน้ำ แล้วค่อยกลับมาเรียนต่อ 😊" : "You've been learning for a while. This is a good stopping point! Have a stretch and some water, then come back. 😊"}
+        </p>
+      )}
+
       {asking && (
         <form
           className="mt-3 flex gap-2 rounded-2xl bg-white p-2 shadow-lg ring-2"
@@ -473,16 +480,8 @@ export default function Classroom({
             const q = input.trim();
             if (!q || busy) return;
             setInput("");
-            if (getSessionMinutesElapsed(profile.id) >= 20) {
-              setTalkView({
-                at: cur,
-                q,
-                a: th
-                  ? "เรียนมานานแล้ว พักสักหน่อยนะ ดื่มน้ำ ยืดเส้นยืดสาย แล้วค่อยกลับมาเรียนต่อ 😊"
-                  : "You've been learning for a while. This is a good stopping point! Have a stretch and some water, then come back. 😊",
-              });
-              return;
-            }
+            // a gentle suggestion only (the parent sets the time): the teacher still answers
+            setBreakNote(pastBreak(profile.id));
             talk(q);
           }}
         >

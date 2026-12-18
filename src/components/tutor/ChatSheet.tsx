@@ -7,7 +7,7 @@ import { getCareer } from "@/lib/careers";
 import { deriveTierKey } from "@/lib/tiers";
 import { TutorContext } from "@/lib/tutor-prompt";
 import { buildSuggestionChips } from "@/lib/tutorChips";
-import { getSessionMinutesElapsed } from "@/lib/storage";
+import { pastBreak } from "@/lib/session-break";
 import { appendTranscriptMessage, createTranscriptSession } from "@/lib/transcripts";
 
 interface ChatMessage {
@@ -21,7 +21,6 @@ interface ChatSheetProps {
   onClose: () => void;
 }
 
-const SOFT_END_MINUTES = 20;
 
 export default function ChatSheet({ profile, context, onClose }: ChatSheetProps) {
   const lang = profile.language;
@@ -42,7 +41,7 @@ export default function ChatSheet({ profile, context, onClose }: ChatSheetProps)
     const session = createTranscriptSession(profile.id, topic);
     sessionIdRef.current = session.id;
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setShowSoftEnd(getSessionMinutesElapsed(profile.id) >= SOFT_END_MINUTES);
+    setShowSoftEnd(pastBreak(profile.id));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -67,7 +66,7 @@ export default function ChatSheet({ profile, context, onClose }: ChatSheetProps)
       });
     }
 
-    if (getSessionMinutesElapsed(profile.id) >= SOFT_END_MINUTES) {
+    if (pastBreak(profile.id)) {
       setShowSoftEnd(true);
     }
 

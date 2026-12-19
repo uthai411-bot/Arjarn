@@ -101,6 +101,13 @@ export interface Topic {
   teach?: Beat[];
   /** "Watch and talk": a mission to look for, the level's video, quick questions, then a move break. */
   watch?: Watch;
+  /** Extra practice sets after the main one: [Level 2 core, Level 3 challenge], 10–30 questions each. */
+  levels?: PracticeLevel[];
+}
+
+/** One extra practice set of a topic. Question ids: `tNN-L2-pK`, `tNN-L3-pK`. */
+export interface PracticeLevel {
+  practice: Question[];
 }
 
 export interface Watch {

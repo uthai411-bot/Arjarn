@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Profile } from "@/types";
 import {
   TEACHERS,
@@ -28,7 +28,9 @@ import {
 } from "@/lib/school/game";
 import {
   type SchoolRecord,
+  addSeconds,
   courseOpen,
+  saveLevel,
   saveTopic,
 } from "@/lib/school/progress";
 import type {
@@ -273,7 +275,12 @@ function Level({
   const lang = content.lang;
   const { topic, unit, next, index, count } = findTopic(content, topicId)!;
   const steps = useMemo(() => buildSteps(topic, band), [topic, band]);
-  const quiz = useMemo(() => quizOf(topic), [topic]);
+  // lv 1 = the topic's own practice; 2 and 3 = the extra levels (topic.levels[0], [1])
+  const [lv, setLv] = useState(1);
+  const quiz = useMemo(
+    () => (lv > 1 && topic.levels?.[lv - 2] ? topic.levels[lv - 2].practice : quizOf(topic)),
+    [topic, lv],
+  );
   const [si, setSi] = useState(0);
   const [qi, setQi] = useState(0);
   const [right, setRight] = useState(0);
@@ -302,12 +309,30 @@ function Level({
     question: step.kind === "practice" ? stuckOn : undefined,
   };
 
+  // Real time on task: seconds since the last step, counted only while the page is visible, at most 5 minutes per step.
+  const since = useRef<number | null>(null);
+  const flush = () => {
+    if (since.current !== null) addSeconds(courseId, Math.min(300, (Date.now() - since.current) / 1000));
+    since.current = document.hidden ? null : Date.now();
+  };
+  useEffect(() => {
+    since.current = document.hidden ? null : Date.now();
+    document.addEventListener("visibilitychange", flush);
+    return () => {
+      document.removeEventListener("visibilitychange", flush);
+      flush();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const go = (n: number) => {
+    flush();
     setSi(n);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const startPractice = () => {
+  const startPractice = (level = 1) => {
+    setLv(level);
     setQi(0);
     setRight(0);
     setMissed([]);
@@ -329,7 +354,8 @@ function Level({
       setQi(qi + 1);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
-      saveTopic(courseId, topic.id, r, quiz.length, m);
+      if (lv > 1) saveLevel(courseId, topic.id, lv, r, quiz.length, m);
+      else saveTopic(courseId, topic.id, r, quiz.length, m);
       setEarned(stars({ best: [r, quiz.length], at: "", missed: [] }));
       onSaved();
       go(steps.length - 1);
@@ -547,7 +573,7 @@ function Level({
             {steps[si + 1]?.kind === "practice" ? (
               <button
                 type="button"
-                onClick={startPractice}
+                onClick={() => startPractice(lv)}
                 className="min-h-14 rounded-2xl px-7 text-lg font-extrabold text-white shadow-md"
                 style={{ background: t.color }}
               >
@@ -570,6 +596,7 @@ function Level({
         <section className="rounded-3xl bg-white p-5 shadow-sm">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-sm font-bold text-muted">
             <span>
+              {lv > 1 ? `${th ? "รอบ" : "Round"} ${lv} · ` : ""}
               {th ? "ข้อ" : "Challenge"} {qi + 1}/{quiz.length}
             </span>
             {fun && (
@@ -650,7 +677,7 @@ function Level({
             </p>
             <p className="mt-1 text-muted">{praise(right / quiz.length, th)}</p>
           </section>
-          {topic.story && earned > 0 && topic.episode && (
+          {topic.story && earned > 0 && lv === 1 && topic.episode && (
             <div className="mt-4">
               <Episode
                 lines={topic.story.ending}
@@ -663,7 +690,7 @@ function Level({
               />
             </div>
           )}
-          {topic.story && earned > 0 && !topic.episode && (
+          {topic.story && earned > 0 && lv === 1 && !topic.episode && (
             <div className="mt-4">
               <StoryPanel
                 lines={topic.story.ending}
@@ -687,11 +714,27 @@ function Level({
           <div className="mt-5 flex flex-wrap justify-center gap-2">
             <button
               type="button"
-              onClick={startPractice}
+              onClick={() => startPractice(lv)}
               className="min-h-14 rounded-2xl bg-white px-6 font-extrabold text-navy shadow-sm ring-2 ring-[#e2e5ee]"
             >
               {th ? "เล่นอีกครั้ง" : "Play again"}
             </button>
+            {earned > 0 &&
+              (topic.levels ?? []).map((_, i) => {
+                const n = i + 2;
+                if (n === lv) return null;
+                return (
+                  <button
+                    key={n}
+                    type="button"
+                    onClick={() => startPractice(n)}
+                    className="min-h-14 rounded-2xl px-6 font-extrabold text-white shadow-md"
+                    style={{ background: n === lv + 1 ? t.color : "#6b7280" }}
+                  >
+                    🚀 {th ? `รอบ ${n}` : `Round ${n}`} · {n === 2 ? (th ? "ฝึกต่อ" : "Core") : th ? "ท้าทาย" : "Challenge"}
+                  </button>
+                );
+              })}
             {next && (earned > 0 || !fun) ? (
               <a
                 href={`#${next.id}`}

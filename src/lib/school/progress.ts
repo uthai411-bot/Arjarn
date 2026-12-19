@@ -32,6 +32,10 @@ export interface SchoolRecord {
   viewing?: number;
   /** Favourite themes the child picked (ids from game.THEMES), for story retelling. */
   themes?: string[];
+  /** Extra practice levels: course → topic → "2" | "3" → best result. */
+  levels?: Record<string, Record<string, Record<string, TopicResult>>>;
+  /** Real time spent learning, in seconds: course → seconds (capped per step, only while the page is visible). */
+  secs?: Record<string, number>;
 }
 
 type Store = Record<string, SchoolRecord>;
@@ -85,6 +89,33 @@ export function saveTopic(course: string, topic: string, correct: number, total:
     const better = !prev || correct / total >= prev.best[0] / prev.best[1];
     byCourse[topic] = { best: better ? [correct, total] : prev.best, at: new Date().toISOString(), missed };
   });
+}
+
+export function saveLevel(course: string, topic: string, level: number, correct: number, total: number, missed: string[]) {
+  reportLevel(course, `${topic}-L${level}`, correct, total);
+  return updateSchool((r) => {
+    const byTopic = ((r.levels ??= {})[course] ??= {});
+    const byLevel = (byTopic[topic] ??= {});
+    const prev = byLevel[String(level)];
+    const better = !prev || correct / total >= prev.best[0] / prev.best[1];
+    byLevel[String(level)] = { best: better ? [correct, total] : prev.best, at: new Date().toISOString(), missed };
+  });
+}
+
+/** Adds real learning time (seconds) to a course. Callers cap one step's time so an open tab left alone adds nothing. */
+export function addSeconds(course: string, secs: number) {
+  if (!(secs > 0)) return;
+  updateSchool((r) => {
+    const s = (r.secs ??= {});
+    s[course] = Math.round((s[course] ?? 0) + secs);
+  });
+}
+
+/** Hours of real learning time per course, and in total. */
+export function hoursStudied(rec: SchoolRecord, course?: string): number {
+  const s = rec.secs ?? {};
+  const total = course ? (s[course] ?? 0) : Object.values(s).reduce((a, b) => a + b, 0);
+  return total / 3600;
 }
 
 export function saveCheck(course: string, correct: number, total: number) {

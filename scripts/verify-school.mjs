@@ -281,6 +281,25 @@ async function verifyCourse(id) {
       if (stems.has(key)) errs.push(`${w}/${q.id}: same stem as ${stems.get(key)}`);
       else stems.set(key, q.id);
     }
+    // Extra practice rounds: [Round 2 core, Round 3 challenge], 10–30 questions each, ids tNN-L2-pK / tNN-L3-pK.
+    if (t.levels !== undefined) {
+      if (!Array.isArray(t.levels) || t.levels.length < 1 || t.levels.length > 2) errs.push(`${w}: levels needs 1–2 rounds`);
+      else
+        for (const [li, lvl] of t.levels.entries()) {
+          const n = li + 2;
+          const lp = Array.isArray(lvl?.practice) ? lvl.practice : [];
+          if (lp.length < 10 || lp.length > 30) errs.push(`${w}: round ${n} needs 10–30 questions (has ${lp.length})`);
+          for (const [k, q] of lp.entries()) {
+            if (q.id !== `${t.id}-L${n}-p${k + 1}`) errs.push(`${w}: round ${n} question ${k + 1} id should be ${t.id}-L${n}-p${k + 1}`);
+            await checkQuestion(q, `${w}/${q.id}`, course, errs);
+            if (qids.has(q.id)) errs.push(`${w}: duplicate question id ${q.id}`);
+            qids.add(q.id);
+            const key = String(q.stem).trim().toLowerCase();
+            if (stems.has(key)) errs.push(`${w}/${q.id}: same stem as ${stems.get(key)}`);
+            else stems.set(key, q.id);
+          }
+        }
+    }
     const kinds = new Set(practice.map((q) => q.kind));
     if (practice.length >= 5 && kinds.size === 1 && course.family !== "english" && course.family !== "thai" && course.family !== "social") warns.push(`${w}: practice is all ${[...kinds][0]}`);
     const pos = practice.filter((q) => q.kind === "choice").map((q) => q.answer);

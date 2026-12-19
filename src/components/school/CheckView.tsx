@@ -6,12 +6,59 @@ import { PASS, SCHOOL_HREF, TEACHERS, courseHref, courseTitle, familyName, findC
 import { tx } from "@/lib/i18n";
 import { type Answer, allTopics, isCorrect, loadCourse } from "@/lib/school/content";
 import { courseOpen, saveCheck } from "@/lib/school/progress";
-import type { CourseContent } from "@/lib/school/types";
+import type { CourseContent, Question } from "@/lib/school/types";
 import { AnswerInput, QuestionBody, Solution } from "./QuestionCard";
 import { NoProfile, Page, Rich, useSchool } from "./shared";
 import BoardPanel from "@/components/board/BoardPanel";
 
-/** /school/<course>/check: the grade check (2 questions per topic, no feedback until the end). */
+const shuffle = <T,>(a: T[]): T[] => {
+  const b = [...a];
+  for (let i = b.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [b[i], b[j]] = [b[j], b[i]];
+  }
+  return b;
+};
+
+/** Grade check size: about 3 questions per topic, never fewer than 40 nor more than 50 (or the whole pool if smaller). */
+const CHECK_MIN = 40;
+const CHECK_MAX = 50;
+
+/**
+ * Sample the grade check from every topic's questions. Exam-style ones (the topic check and Round 4) come first,
+ * then Rounds 3 and 2 and the practice set. Topics are served round-robin, so every topic is covered before any
+ * topic gets a second extra question. The result keeps course order and has no repeated stems.
+ */
+function buildCheck(content: CourseContent): Question[] {
+  const topics = allTopics(content);
+  const target = Math.min(CHECK_MAX, Math.max(CHECK_MIN, topics.length * 3));
+  const seen = new Set<string>();
+  const lists = topics.map((t) => [
+    ...shuffle([...t.check, ...(t.levels?.[2]?.practice ?? [])]),
+    ...shuffle([...(t.levels?.[1]?.practice ?? []), ...(t.levels?.[0]?.practice ?? []), ...t.practice]),
+  ]);
+  const picked: Question[][] = topics.map(() => []);
+  let total = 0;
+  const order = shuffle(topics.map((_, k) => k));
+  for (let guard = 0; total < target && guard < 200; guard++) {
+    let any = false;
+    for (const k of order) {
+      if (total >= target) break;
+      const q = lists[k].shift();
+      if (!q) continue;
+      any = true;
+      const key = q.stem.trim().toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      picked[k].push(q);
+      total++;
+    }
+    if (!any) break;
+  }
+  return picked.flat();
+}
+
+/** /school/<course>/check: the grade check (40–50 questions sampled from every topic, no feedback until the end). */
 export default function CheckView({ courseId }: { courseId: string }) {
   const course = findCourse(courseId)!;
   const t = TEACHERS[course.family];
@@ -25,7 +72,7 @@ export default function CheckView({ courseId }: { courseId: string }) {
   useEffect(() => {
     loadCourse(courseId).then(setContent);
   }, [courseId]);
-  const qs = useMemo(() => (content ? allTopics(content).flatMap((x) => x.check) : []), [content]);
+  const qs = useMemo(() => (content ? buildCheck(content) : []), [content]);
 
   if (!ready) return null;
   if (!profile) return <NoProfile />;

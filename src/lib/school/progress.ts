@@ -13,6 +13,8 @@ export interface TopicResult {
   at: string;
   /** Question ids missed on the latest try — shared with the teacher as things to revisit. */
   missed: string[];
+  /** Set when the child tested out of the topic's unit instead of playing it. */
+  via?: "testout";
 }
 
 export interface CheckResult {
@@ -88,6 +90,18 @@ export function saveTopic(course: string, topic: string, correct: number, total:
     const prev = byCourse[topic];
     const better = !prev || correct / total >= prev.best[0] / prev.best[1];
     byCourse[topic] = { best: better ? [correct, total] : prev.best, at: new Date().toISOString(), missed };
+  });
+}
+
+/** Test-out of a unit: passing marks every topic of the unit done with the test score. */
+export function saveTestOut(course: string, topics: string[], correct: number, total: number) {
+  return updateSchool((r) => {
+    const byCourse = (r.topics[course] ??= {});
+    for (const id of topics) {
+      const prev = byCourse[id];
+      if (prev && prev.best[0] / prev.best[1] >= correct / total) continue;
+      byCourse[id] = { best: [correct, total], at: new Date().toISOString(), missed: [], via: "testout" };
+    }
   });
 }
 

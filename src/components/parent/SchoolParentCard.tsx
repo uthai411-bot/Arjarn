@@ -3,7 +3,7 @@
 // Botopia School for parents: the child's starting grade (default from age) and progress per course.
 import { useEffect, useState } from "react";
 import { COURSES, GRADES, TEACHERS, ageGrade, courseTitle, thaiGrade } from "@/lib/school/catalog";
-import { type SchoolRecord, loadSchool, startGrade, topicsDone, updateSchool } from "@/lib/school/progress";
+import { type SchoolRecord, hoursStudied, loadSchool, startGrade, topicsDone, updateSchool } from "@/lib/school/progress";
 import { setVideosAllowed, videosAllowed } from "@/lib/school/media";
 import { loadProfiles } from "@/lib/storage";
 import { Modal } from "@/components/account/ui";
@@ -22,7 +22,9 @@ export default function SchoolParentCard({ profileId, name, age, language }: { p
   if (!rec) return null;
 
   const start = startGrade(rec, age);
-  const active = COURSES.filter((c) => rec.topics[c.id] || rec.checks[c.id]);
+  const active = COURSES.filter((c) => rec.topics[c.id] || rec.checks[c.id] || rec.secs?.[c.id]);
+  const total = hoursStudied(rec);
+  const fmt = (h: number) => (h >= 1 ? `${h.toFixed(1)} ${th ? "ชม." : "h"}` : `${Math.round(h * 60)} ${th ? "นาที" : "min"}`);
 
   return (
     <div className="rounded-3xl bg-white p-4 shadow-sm">
@@ -55,6 +57,14 @@ export default function SchoolParentCard({ profileId, name, age, language }: { p
           ? "ลูกเลือกเรียนได้ทุกชั้นจนถึง 3 ชั้นเหนือชั้นเริ่มต้น ชั้นที่สูงกว่านั้นเปิดเมื่อสอบผ่านแบบทดสอบประจำชั้นของวิชานั้น"
           : "Every grade up to 3 above the start grade is open. Higher grades open in a subject when the child passes that subject's grade check."}
       </p>
+      {total > 0 && (
+        <p className="mt-2 rounded-2xl bg-soft px-3 py-2 text-sm font-bold text-navy">
+          ⏱️ {th ? "เวลาเรียนจริงทั้งหมด" : "Real learning time so far"}: {fmt(total)}
+          <span className="block text-xs font-normal text-muted">
+            {th ? "นับเฉพาะตอนหน้าจอเปิดอยู่ และไม่เกิน 5 นาทีต่อหนึ่งขั้น" : "Counted only while the page is open, at most 5 minutes per step."}
+          </span>
+        </p>
+      )}
       {active.length === 0 ? (
         <p className="mt-3 text-sm text-muted">{th ? "ยังไม่ได้เริ่มเรียน" : "Not started yet."}</p>
       ) : (
@@ -68,6 +78,7 @@ export default function SchoolParentCard({ profileId, name, age, language }: { p
                 <span className="font-bold">{courseTitle(c, language)}</span>
                 <span className="text-muted">
                   · {th ? "เรียนแล้ว" : "done"} {topicsDone(rec, c.id)} {th ? "บท" : "topics"}
+                  {rec.secs?.[c.id] ? ` · ⏱️ ${fmt(hoursStudied(rec, c.id))}` : ""}
                   {hard ? ` · ${th ? "ยังต้องฝึก" : "needs practice"} ${hard}` : ""}
                   {check ? ` · ${th ? "ทดสอบ" : "check"} ${check.best[0]}/${check.best[1]}${check.passed ? " ✓" : ""}` : ""}
                 </span>

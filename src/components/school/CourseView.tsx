@@ -79,6 +79,24 @@ export default function CourseView({ courseId }: { courseId: string }) {
 
           <LevelMap uiLang={ui} course={course} content={content} results={results} band={b} />
 
+          {content.units.some((u) => u.topics.some((x) => stars(results[x.id]) === 0)) && (
+            <section className="mt-6 rounded-3xl bg-white p-5 shadow-sm">
+              <p className="font-extrabold text-navy">⏩ {th ? "รู้แล้วใช่ไหม? ข้ามได้ทั้งหน่วย" : "Know it already? Skip a whole unit"}</p>
+              <p className="mt-1 text-sm text-muted">
+                {th ? "ทำข้อสอบ 10 ข้อของหน่วย ถ้าได้ 80% ขึ้นไปจะข้ามทุกบทในหน่วยนั้น ไม่ผ่านก็ไม่เสียอะไร" : "Take a 10-question test on a unit. Score 80% or more and every topic in it counts as done. Missing it costs nothing."}
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {content.units
+                  .filter((u) => u.topics.some((x) => stars(results[x.id]) === 0))
+                  .map((u) => (
+                    <Link key={u.id} href={`/school/${courseId}/testout#${u.id}`} className="min-h-11 rounded-full bg-soft px-4 py-2.5 text-sm font-bold text-navy">
+                      <Rich text={u.title} lang={content.lang} />
+                    </Link>
+                  ))}
+              </div>
+            </section>
+          )}
+
           <section className="mt-6 rounded-3xl p-5 text-white shadow-md" style={{ background: t.color }}>
             <p className="text-lg font-extrabold">{fun ? (th ? "👾 ด่านบอส · แบบทดสอบประจำชั้น" : "👾 Boss level · Grade check") : th ? "🏁 แบบทดสอบประจำชั้น" : "🏁 Grade check"}</p>
             <p className="mt-1 text-sm font-bold opacity-90">

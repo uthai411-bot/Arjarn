@@ -191,11 +191,12 @@ type Step =
 /** Deepened levels (Grade 3 up: 10–15 practice questions) play the whole set. */
 const deep = (topic: Topic) => topic.practice.length >= 10;
 
-/** The 5-question quiz for episode levels: spread across the practice set, easiest first. */
+/** The quiz for episode levels: 10 questions (practice, then Round 2), easiest first. */
 function quizOf(topic: Topic) {
   const p = topic.practice;
   if (!topic.episode?.length || p.length <= 5 || deep(topic)) return p;
-  return [0, 1, 2, 3, 4].map((k) => p[Math.round((k * (p.length - 1)) / 4)]);
+  // 10 questions: the whole practice set, topped up with the first Round 2 questions
+  return [...p, ...(topic.levels?.[0]?.practice ?? [])].slice(0, 10);
 }
 
 function buildSteps(topic: Topic, b: Band): Step[] {

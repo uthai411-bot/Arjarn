@@ -7,7 +7,7 @@ import { tx } from "@/lib/i18n";
 import { useDocTitle } from "@/hooks/useDocTitle";
 import { allTopics, loadCourse } from "@/lib/school/content";
 import { band as bandOf, playful, stars } from "@/lib/school/game";
-import { courseOpen } from "@/lib/school/progress";
+import { courseOpen, dueTopics } from "@/lib/school/progress";
 import LevelMap from "./LevelMap";
 import type { CourseContent } from "@/lib/school/types";
 import TeacherChat from "./TeacherChat";
@@ -94,6 +94,27 @@ export default function CourseView({ courseId }: { courseId: string }) {
                     </Link>
                   ))}
               </div>
+            </section>
+          )}
+
+          {done.length > 0 && (
+            <section className="mt-6 rounded-3xl bg-white p-5 shadow-sm">
+              <p className="font-extrabold text-navy">🔁 {th ? "ทบทวนให้จำได้นาน" : "Review to remember"}</p>
+              <p className="mt-1 text-sm text-muted">
+                {(() => {
+                  const n = dueTopics(rec, courseId).length;
+                  return n > 0
+                    ? th
+                      ? `ถึงเวลาทบทวน ${n} บท · มีรอบ 5 (ผสมทั้งหน่วย) และรอบ 6 (ผสมทั้งวิชา) ด้วย`
+                      : `${n} topic${n > 1 ? "s" : ""} ready to review · plus Round 5 (unit mix) and Round 6 (course mix)`
+                    : th
+                      ? "วันนี้ไม่มีบทค้าง ลองรอบ 5 (ผสมทั้งหน่วย) หรือรอบ 6 (ผสมทั้งวิชา) ได้"
+                      : "Nothing due today. Try Round 5 (unit mix) or Round 6 (course mix).";
+                })()}
+              </p>
+              <Link href={`/school/${courseId}/review`} className="mt-3 inline-flex min-h-12 items-center rounded-2xl bg-soft px-5 font-extrabold text-navy">
+                {th ? "ไปทบทวน" : "Go to review"}
+              </Link>
             </section>
           )}
 

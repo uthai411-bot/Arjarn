@@ -38,6 +38,10 @@ export interface SchoolRecord {
   levels?: Record<string, Record<string, Record<string, TopicResult>>>;
   /** Real time spent learning, in seconds: course → seconds (capped per step, only while the page is visible). */
   secs?: Record<string, number>;
+  /** Spaced review: course → topic → Leitner box (0–5) and the date it is next due (YYYY-MM-DD, local). */
+  rev?: Record<string, Record<string, { box: number; due: string }>>;
+  /** Best result of the mixed rounds: course → "r5:u1" (Round 5, one unit) | "r6" (Round 6, whole course) | "today". */
+  mix?: Record<string, Record<string, TopicResult>>;
 }
 
 type Store = Record<string, SchoolRecord>;
@@ -169,4 +173,55 @@ export function courseOpen(rec: SchoolRecord, age: number, courseId: string): bo
 /** Topics done (practice tried with at least 60% right) in a course. */
 export function topicsDone(rec: SchoolRecord, course: string): number {
   return Object.values(rec.topics[course] ?? {}).filter((t) => t.best[0] / t.best[1] >= 0.6).length;
+}
+
+// ---- Spaced review and mixed rounds (Round 5 = one unit, Round 6 = the whole course) ----
+
+/** Days until a topic comes back for review, by Leitner box: right answers move it up, misses send it to tomorrow. */
+export const REVIEW_DAYS = [1, 3, 7, 14, 30, 60];
+
+const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const addDays = (d: Date, n: number) => {
+  const x = new Date(d);
+  x.setDate(x.getDate() + n);
+  return x;
+};
+
+/** A done topic's review state: stored, else box 0 due the day after it was last played. */
+export function reviewState(rec: SchoolRecord, course: string, topic: string): { box: number; due: string } | null {
+  const r = rec.topics[course]?.[topic];
+  if (!r || r.best[0] / r.best[1] < 0.6) return null;
+  return rec.rev?.[course]?.[topic] ?? { box: 0, due: ymd(addDays(new Date(r.at), REVIEW_DAYS[0])) };
+}
+
+/** Topics of a course that are due for review today (or earlier), most overdue first. */
+export function dueTopics(rec: SchoolRecord, course: string, now = new Date()): string[] {
+  const today = ymd(now);
+  return Object.keys(rec.topics[course] ?? {})
+    .map((id) => ({ id, s: reviewState(rec, course, id) }))
+    .filter((x): x is { id: string; s: { box: number; due: string } } => !!x.s && x.s.due <= today)
+    .sort((a, b) => a.s.due.localeCompare(b.s.due) || a.s.box - b.s.box)
+    .map((x) => x.id);
+}
+
+/**
+ * Saves a mixed-round or review session. `perTopic` maps each topic that was asked to [right, asked] (first try).
+ * 70% or more moves the topic up a box; less sends it back to box 0 for tomorrow.
+ */
+export function saveMix(course: string, key: string, correct: number, total: number, perTopic: Record<string, [number, number]>) {
+  reportLevel(course, `mix-${key}`, correct, total);
+  return updateSchool((r) => {
+    const now = new Date();
+    const revs = ((r.rev ??= {})[course] ??= {});
+    for (const [id, [c, n]] of Object.entries(perTopic)) {
+      if (n === 0) continue;
+      const cur = reviewState(r, course, id) ?? { box: 0, due: ymd(now) };
+      const box = c / n >= 0.7 ? Math.min(REVIEW_DAYS.length - 1, cur.box + 1) : 0;
+      revs[id] = { box, due: ymd(addDays(now, c / n >= 0.7 ? REVIEW_DAYS[box] : 1)) };
+    }
+    const m = ((r.mix ??= {})[course] ??= {});
+    const prev = m[key];
+    const better = !prev || correct / total >= prev.best[0] / prev.best[1];
+    m[key] = { best: better ? [correct, total] : prev.best, at: now.toISOString(), missed: [] };
+  });
 }

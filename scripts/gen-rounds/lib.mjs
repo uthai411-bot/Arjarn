@@ -1,7 +1,7 @@
 // Shared helpers for the Round 2 / Round 3 practice generators (public/school/<course>.json, topic.levels).
 // A generator makes questions whose answers are computed, so they are exact; the verifier re-checks every
 // maths answer with Python. Usage: see gen-rounds/g1-math.mjs.
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 export const ROOT = new URL("../..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
@@ -197,4 +197,61 @@ export function deepen(courseId, extra) {
   writeFileSync(file, out);
   console.log(`${courseId}: ${added} lesson blocks added`);
   if (notes.length) console.log("NOTES:\n  " + notes.join("\n  "));
+}
+
+/**
+ * Append a new unit of topics to the END of a course (existing topic ids never change).
+ * unit = { title, intro?, optional?, topics: [{ title, goals, standard, lesson, practice, check, quest, story, facts }] }
+ * Topic ids (tNN) and question ids (tNN-pK, tNN-cK) are assigned here. Re-running with the same unit title
+ * replaces that unit's topics but keeps their ids, rounds (`levels`) and everything else from the first run.
+ * Returns the topic ids, in order. Then call applyRounds for them, and addMap for the map.
+ */
+export function addUnit(courseId, unit) {
+  const file = join(ROOT, "public", "school", `${courseId}.json`);
+  const raw = readFileSync(file, "utf8");
+  const crlf = raw.includes("\r\n");
+  const course = JSON.parse(raw);
+  let maxT = 0;
+  for (const u of course.units) for (const t of u.topics) maxT = Math.max(maxT, Number(t.id.slice(1)));
+  const same = course.units.find((u) => u.title === unit.title);
+  let target = same;
+  if (!target) {
+    const maxU = Math.max(...course.units.map((u) => Number(u.id.slice(1))));
+    target = { id: `u${maxU + 1}`, title: unit.title, topics: [] };
+    course.units.push(target);
+  }
+  if (unit.intro) target.intro = unit.intro;
+  if (unit.optional) target.optional = true;
+  const ids = [];
+  unit.topics.forEach((t, i) => {
+    const old = target.topics[i];
+    const id = old?.id ?? `t${String(++maxT).padStart(2, "0")}`;
+    const fixIds = (qs, tag) => qs.map((q, k) => ({ ...q, id: `${id}-${tag}${k + 1}` }));
+    const topic = { id, ...t, practice: fixIds(t.practice, "p"), check: fixIds(t.check, "c") };
+    if (old?.levels && !t.levels) topic.levels = old.levels;
+    target.topics[i] = topic;
+    ids.push(id);
+  });
+  let out = JSON.stringify(course, null, 2) + "\n";
+  if (crlf) out = out.replace(/\n/g, "\r\n");
+  writeFileSync(file, out);
+  console.log(`${courseId}: unit "${unit.title}" (${target.id}) topics ${ids.join(", ")}`);
+  return ids;
+}
+
+/**
+ * Merge entries into the course's map overlay (public/school/map/<course>.json).
+ * spec = { units: { u8: { land, icon } }, topics: { t27: { icon, label (<=22 chars), labelTh?, needs?: ["t05"] } } }
+ */
+export function addMap(courseId, spec) {
+  const file = join(ROOT, "public", "school", "map", `${courseId}.json`);
+  const raw = existsSync(file) ? readFileSync(file, "utf8") : "";
+  const crlf = raw.includes("\r\n");
+  const map = raw ? JSON.parse(raw) : { course: courseId, units: {}, topics: {} };
+  map.units = { ...(map.units ?? {}), ...(spec.units ?? {}) };
+  map.topics = { ...(map.topics ?? {}), ...(spec.topics ?? {}) };
+  let out = JSON.stringify(map, null, 2) + "\n";
+  if (crlf) out = out.replace(/\n/g, "\r\n");
+  writeFileSync(file, out);
+  console.log(`${courseId}: map updated (${Object.keys(spec.topics ?? {}).length} topics)`);
 }

@@ -30,7 +30,7 @@ const CHECK_MAX = 50;
  * topic gets a second extra question. The result keeps course order and has no repeated stems.
  */
 function buildCheck(content: CourseContent): Question[] {
-  const topics = allTopics(content);
+  const topics = content.units.filter((u) => !u.optional).flatMap((u) => u.topics);
   const target = Math.min(CHECK_MAX, Math.max(CHECK_MIN, topics.length * 3));
   const seen = new Set<string>();
   const lists = topics.map((t) => [

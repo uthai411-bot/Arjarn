@@ -163,6 +163,8 @@ export interface CastMember {
 export interface Unit {
   id: string;
   title: RichText;
+  /** Optional review (e.g. English-as-a-second-language power-up): left out of the grade check. */
+  optional?: boolean;
   topics: Topic[];
 }
 

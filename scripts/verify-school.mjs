@@ -172,7 +172,7 @@ async function verifyCourse(id) {
     else t.goals.forEach((g, j) => checkRich(g, `${w}/goal${j + 1}`, errs));
     if (typeof t.standard !== "string" || t.standard.length < 8) errs.push(`${w}: needs a standard`);
     const blocks = Array.isArray(t.lesson) ? t.lesson : [];
-    if (blocks.length < 3 || blocks.length > 14) errs.push(`${w}: lesson needs 3–14 blocks`);
+    if (blocks.length < 3 || blocks.length > 20) errs.push(`${w}: lesson needs 3–20 blocks`);
     if (!blocks.some((b) => b.type === "text")) errs.push(`${w}: lesson needs a text block`);
     if (!blocks.some((b) => b.type === "example")) errs.push(`${w}: lesson needs a worked example`);
     let n = 0;
@@ -281,9 +281,9 @@ async function verifyCourse(id) {
       if (stems.has(key)) errs.push(`${w}/${q.id}: same stem as ${stems.get(key)}`);
       else stems.set(key, q.id);
     }
-    // Extra practice rounds: [Round 2 core, Round 3 challenge], 10–30 questions each, ids tNN-L2-pK / tNN-L3-pK.
+    // Extra practice rounds: [Round 2 core, Round 3 challenge, Round 4 exam style], 10–30 questions each, ids tNN-L2-pK / -L3- / -L4-.
     if (t.levels !== undefined) {
-      if (!Array.isArray(t.levels) || t.levels.length < 1 || t.levels.length > 2) errs.push(`${w}: levels needs 1–2 rounds`);
+      if (!Array.isArray(t.levels) || t.levels.length < 1 || t.levels.length > 3) errs.push(`${w}: levels needs 1–3 rounds (Round 2 core, 3 challenge, 4 exam style)`);
       else
         for (const [li, lvl] of t.levels.entries()) {
           const n = li + 2;

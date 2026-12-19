@@ -117,6 +117,12 @@ export function applyRounds(courseId, banks) {
   const used = new Set();
   for (const u of course.units)
     for (const t of u.topics) for (const q of [...t.practice, ...t.check]) used.add(String(q.stem).trim().toLowerCase());
+  // stems of rounds that stay as they are (not in this bank) are taken too
+  for (const u of course.units)
+    for (const t of u.topics)
+      (t.levels ?? []).forEach((l, i) => {
+        if (!banks[t.id]?.[i + 2]) for (const q of l.practice) used.add(String(q.stem).trim().toLowerCase());
+      });
   const missing = [];
   let total = 0;
   for (const u of course.units)
@@ -126,10 +132,13 @@ export function applyRounds(courseId, banks) {
         missing.push(`${t.id} (no bank)`);
         continue;
       }
-      t.levels = [2, 3].map((round) => {
+      // only the rounds present in the bank are written; other rounds already in the file are kept
+      const levels = t.levels ?? [];
+      for (const round of [2, 3, 4]) {
+        if (!b[round]) continue;
         const out = [];
         let dropped = 0;
-        for (const q of b[round] ?? []) {
+        for (const q of b[round]) {
           const key = String(q.stem).trim().toLowerCase();
           if (used.has(key)) {
             dropped++;
@@ -141,12 +150,51 @@ export function applyRounds(courseId, banks) {
         if (out.length < 15 || dropped) missing.push(`${t.id} round ${round}: ${out.length} kept, ${dropped} duplicate stems dropped`);
         const practice = out.slice(0, 30).map((q, i) => ({ id: `${t.id}-L${round}-p${i + 1}`, ...q }));
         total += practice.length;
-        return { practice };
-      });
+        levels[round - 2] = { practice };
+      }
+      t.levels = levels;
     }
   let out = JSON.stringify(course, null, 2) + "\n";
   if (crlf) out = out.replace(/\n/g, "\r\n");
   writeFileSync(file, out);
   console.log(`${courseId}: ${total} round questions written`);
   if (missing.length) console.log("NOTES:\n  " + missing.join("\n  "));
+}
+
+/**
+ * Adds teaching blocks to topics: `extra[topicId] = [lessonBlock, ...]` (same block types as the lesson:
+ * text, example, terms, tip, table, figure, think). New blocks go before the topic's final `think` block when
+ * it has one, otherwise at the end. Existing blocks are never changed. Re-running adds nothing twice: a block
+ * whose text/title is already in the lesson is skipped. Max 20 blocks per lesson.
+ */
+export function deepen(courseId, extra) {
+  const file = join(ROOT, "public", "school", `${courseId}.json`);
+  const raw = readFileSync(file, "utf8");
+  const crlf = raw.includes("\r\n");
+  const course = JSON.parse(raw);
+  const sig = (b) => String(b.text ?? b.title ?? JSON.stringify(b.terms ?? b.table ?? b.alt ?? "")).trim();
+  let added = 0;
+  const notes = [];
+  for (const u of course.units)
+    for (const t of u.topics) {
+      const add = extra[t.id];
+      if (!add) {
+        notes.push(`${t.id}: no extra blocks`);
+        continue;
+      }
+      const have = new Set(t.lesson.map(sig));
+      const fresh = add.filter((b) => !have.has(sig(b)));
+      const room = 20 - t.lesson.length;
+      const take = fresh.slice(0, Math.max(0, room));
+      if (take.length < fresh.length) notes.push(`${t.id}: only ${take.length} of ${fresh.length} fit (20-block limit)`);
+      const last = t.lesson[t.lesson.length - 1];
+      if (last?.type === "think") t.lesson.splice(t.lesson.length - 1, 0, ...take);
+      else t.lesson.push(...take);
+      added += take.length;
+    }
+  let out = JSON.stringify(course, null, 2) + "\n";
+  if (crlf) out = out.replace(/\n/g, "\r\n");
+  writeFileSync(file, out);
+  console.log(`${courseId}: ${added} lesson blocks added`);
+  if (notes.length) console.log("NOTES:\n  " + notes.join("\n  "));
 }

@@ -732,7 +732,7 @@ function Level({
                     className="min-h-14 rounded-2xl px-6 font-extrabold text-white shadow-md"
                     style={{ background: n === lv + 1 ? t.color : "#6b7280" }}
                   >
-                    🚀 {th ? `รอบ ${n}` : `Round ${n}`} · {n === 2 ? (th ? "ฝึกต่อ" : "Core") : th ? "ท้าทาย" : "Challenge"}
+                    🚀 {th ? `รอบ ${n}` : `Round ${n}`} · {n === 2 ? (th ? "ฝึกต่อ" : "Core") : n === 3 ? (th ? "ท้าทาย" : "Challenge") : th ? "แบบข้อสอบ" : "Exam style"}
                   </button>
                 );
               })}

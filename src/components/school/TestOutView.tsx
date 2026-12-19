@@ -20,8 +20,8 @@ const shuffle = <T,>(a: T[]): T[] => {
   return x;
 };
 
-/** Hardest first: the topic's check questions, then Round 3, Round 2, then practice. */
-const pool = (t: Topic): Question[] => [...shuffle(t.check), ...shuffle(t.levels?.[1]?.practice ?? []), ...shuffle(t.levels?.[0]?.practice ?? []), ...shuffle(t.practice)];
+/** Hardest first: the topic's check questions, then Round 4, Round 3, Round 2, then practice. */
+const pool = (t: Topic): Question[] => [...shuffle(t.check), ...shuffle(t.levels?.[2]?.practice ?? []), ...shuffle(t.levels?.[1]?.practice ?? []), ...shuffle(t.levels?.[0]?.practice ?? []), ...shuffle(t.practice)];
 
 /** 10 mixed questions across the unit's topics: one from each topic in turn, until there are 10. */
 function buildTest(unit: Unit): { q: Question; topic: Topic }[] {

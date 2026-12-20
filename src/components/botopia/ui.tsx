@@ -615,7 +615,7 @@ export function BreakReminder({ save }: { save: BotopiaSave }) {
   const limit = breakMs(save);
   if (scheduleOn() || ms < limit || ms - dismissedAt < limit / 2) return null;
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-28 z-40 flex justify-center px-3">
+    <div className="pointer-events-none absolute inset-x-0 bottom-28 z-40 flex justify-center px-3 any-pointer-coarse:bottom-36">
       <div className="pointer-events-auto flex max-w-md flex-col gap-2 rounded-2xl bg-white px-4 py-3 shadow-2xl sm:flex-row sm:items-center sm:gap-3">
         <p className="text-sm font-bold text-[#1d2a36]">
           {tx(

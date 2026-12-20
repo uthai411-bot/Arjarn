@@ -67,6 +67,12 @@ export const TRUSTED_CHANNELS = [
   "BBC Learning English",
   "Tynker",
   "Khan Academy Computing",
+  // Added at the parent's request (2026-12-20) for the chips strand and binary/logic topics.
+  "Branch Education",
+  "Veritasium",
+  "Intel",
+  "Socratica Kids",
+  "Potato Pirates",
   // Thai-language channels, added at the parent's request (2026-12-15): public or institutional publishers.
   "ThaiPBS Kids",
   "OBEC Channel",

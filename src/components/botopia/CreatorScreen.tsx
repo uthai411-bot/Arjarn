@@ -14,6 +14,7 @@ import { SaveBlocksRow } from "./MyBlocks";
 import { Hud, Modal, Recap, RewardToasts, StopHere, TouchControls, nextClass, playedEnough, useBotopiaSave, usePlayClock, useSoundScene } from "./ui";
 import { type Program, countBlocks, toPython } from "@/lib/botopia/program";
 import { runProgram } from "@/lib/botopia/sim";
+import { duck, sfx } from "@/lib/botopia/sound";
 import type { Py2Program } from "@/lib/botopia/py2";
 import type { MapSpec, Pal } from "@/lib/botopia/levels";
 import { customPyWins, runCustomPy } from "@/lib/botopia/custom-py";
@@ -185,6 +186,22 @@ export default function CreatorScreen() {
   const pyMaps = useMemo(() => [withPlayerIsland(spec)], [spec]);
   const made = save?.made?.length ?? 0;
   useSoundScene("hub", rules.theme, rules.night, save);
+  // Same cues as a normal level: Nano powers up and the music ducks while a program runs, a failed test says "oops", a win cheers
+  const wasRunning = useRef(false);
+  useEffect(() => {
+    if (running && !wasRunning.current) sfx("run");
+    else if (!running && wasRunning.current && !fail && win === null) sfx("stop");
+    wasRunning.current = running;
+    duck(running);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [running]);
+  useEffect(() => {
+    if (fail) sfx("oops");
+  }, [fail]);
+  useEffect(() => {
+    if (win !== null) sfx("win");
+  }, [win]);
+  useEffect(() => () => duck(false), []);
   const setRules = (r: Partial<LevelRules>) => {
     setFail(null);
     setRuleEdit({ ...rules, ...r });

@@ -377,7 +377,7 @@ export default function HubScreen() {
               {tx(lang, "วิธีเล่น", "How to play")}
             </button>
           </div>
-          <div data-compact={compact} className="absolute right-3 top-64 z-20 flex flex-col data-[compact=true]:hidden sm:top-[42%] sm:-translate-y-1/2 items-end gap-1.5 max-h-[78vh] overflow-y-auto any-pointer-coarse:top-auto! any-pointer-coarse:bottom-3! any-pointer-coarse:left-[232px]! any-pointer-coarse:right-[240px]! any-pointer-coarse:translate-y-0! any-pointer-coarse:max-h-none! any-pointer-coarse:flex-row! any-pointer-coarse:flex-wrap! any-pointer-coarse:justify-center! any-pointer-coarse:items-center! any-pointer-coarse:overflow-visible! any-pointer-coarse:[&>*]:px-2.5 any-pointer-coarse:[&>*]:text-[13px]">
+          <div data-compact={compact} className="absolute right-3 top-64 z-20 flex flex-col data-[compact=true]:hidden sm:top-[42%] sm:-translate-y-1/2 items-end gap-1.5 max-h-[78vh] overflow-y-auto any-pointer-coarse:top-auto! any-pointer-coarse:bottom-5! any-pointer-coarse:left-[232px]! any-pointer-coarse:right-[240px]! any-pointer-coarse:translate-y-0! any-pointer-coarse:max-h-none! any-pointer-coarse:flex-row! any-pointer-coarse:flex-wrap! any-pointer-coarse:justify-center! any-pointer-coarse:items-center! any-pointer-coarse:overflow-visible! any-pointer-coarse:[&>*]:px-2.5 any-pointer-coarse:[&>*]:text-[13px]">
             <Link href="/school" className="hidden min-h-11 items-center rounded-2xl bg-white/92 px-4 text-sm font-extrabold text-[#1d2a36] shadow-lg any-pointer-coarse:flex">
               🏫 {tx(lang, "โรงเรียน", "School")}
             </Link>

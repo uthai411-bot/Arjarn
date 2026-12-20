@@ -520,7 +520,11 @@ export function TouchControls({
     if (l > R * 1.1) {
       // drag the base along with the thumb
       const pull = l - R * 1.1;
-      origin.current = { x: origin.current.x + (dx / l) * pull, y: origin.current.y + (dy / l) * pull };
+      // the stick follows the thumb, but never off the screen and never past the middle (the Jump button and the menu live on the right)
+      const pad = BASE / 2 + 12;
+      const nx = Math.min(Math.max(origin.current.x + (dx / l) * pull, pad), Math.max(pad, window.innerWidth * 0.45));
+      const ny = Math.min(Math.max(origin.current.y + (dy / l) * pull, pad), Math.max(pad, window.innerHeight - pad));
+      origin.current = { x: nx, y: ny };
       setBaseOff({ x: origin.current.x - home.current.x, y: origin.current.y - home.current.y });
       dx = cx - origin.current.x;
       dy = cy - origin.current.y;

@@ -84,7 +84,19 @@ if (ok())
 /** Plain words for speaking: fractions as "3 over 4", no markdown, emoji dropped. */
 export function speakable(s: string): string {
   return s
-    .replace(/\[\[(-?\d+ )?([\w.-]+)\/([\w.]+)\]\]/g, (_, w, n, d) => `${w ?? ""}${n} over ${d}`)
+    .replace(/\[\[(-?\d+ )?([\w.-]+)\/([\w.]+)\]\]/g, (_, w, n, d) => {
+      const nice: Record<string, string> = { "1/2": "one half", "1/3": "one third", "2/3": "two thirds", "1/4": "one quarter", "3/4": "three quarters" };
+      const f = nice[`${n}/${d}`] ?? `${n} over ${d}`;
+      return w ? `${w}and ${f}` : f;
+    })
+    // blanks in fill-in questions, and unit symbols right after a number
+    .replace(/_{3,}/g, " blank ")
+    .replace(/(\d)\s?km\/h\b/g, "$1 kilometres per hour")
+    .replace(/(\d)\s?m\/s\b/g, "$1 metres per second")
+    .replace(/(\d)\s?°C\b/g, "$1 degrees Celsius")
+    .replace(/(\d)\s?mL\b/g, "$1 millilitres")
+    .replace(/(\d)\s?mm\b/g, "$1 millimetres")
+    .replace(/(\d)\s?(N|J)(?![\w])/g, (_, d, u) => `${d} ${u === "N" ? "newtons" : "joules"}`)
     .replace(/\*\*|__/g, "")
     // maths and code signs that neural voices skip or mangle: say them as words (English lines only use these)
     .replace(/\|([^|\s][^|]{0,10}[^|\s]|[^|\s])\|/g, "the absolute value of $1")

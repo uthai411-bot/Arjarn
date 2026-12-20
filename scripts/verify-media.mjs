@@ -63,6 +63,10 @@ export const TRUSTED_CHANNELS = [
   "Smithsonian Channel",
   "Smithsonian's National Museum of Natural History",
   "Natural History Museum",
+  // Added at the parent's approval (2026-12-20) to fill the last topics without a video; names must match oEmbed author_name.
+  "BBC Learning English",
+  "Tynker",
+  "Khan Academy Computing",
   // Thai-language channels, added at the parent's request (2026-12-15): public or institutional publishers.
   "ThaiPBS Kids",
   "OBEC Channel",

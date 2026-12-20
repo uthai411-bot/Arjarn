@@ -229,7 +229,7 @@ export function Hud({ save, children }: { save: BotopiaSave; children?: ReactNod
   const lang = useGameLang();
   if (compact)
     return (
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap items-start justify-between gap-1.5 p-2">
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap items-start justify-between gap-1.5 p-2 pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))] pt-[max(0.5rem,env(safe-area-inset-top))]">
         <div className="pointer-events-auto flex items-center gap-1.5">
           <div
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-[3px] border-white bg-[#7c4dff] text-lg font-extrabold text-white shadow-lg"
@@ -552,7 +552,7 @@ export function TouchControls({
     <>
       <div
         className="absolute z-30 touch-none select-none rounded-full border-[3px] border-white/60 bg-black/30 shadow-lg"
-        style={{ WebkitTouchCallout: "none", WebkitUserSelect: "none", width: BASE, height: BASE, left: small ? 16 : 28, bottom: small ? 16 : 72, transform: `translate(${baseOff.x}px, ${baseOff.y}px)` }}
+        style={{ WebkitTouchCallout: "none", WebkitUserSelect: "none", width: BASE, height: BASE, left: `calc(${small ? 16 : 28}px + env(safe-area-inset-left))`, bottom: `calc(${small ? 16 : 72}px + env(safe-area-inset-bottom))`, transform: `translate(${baseOff.x}px, ${baseOff.y}px)` }}
         aria-label={tx(lang, "เคลื่อนที่", "Move")}
         onPointerDown={(e) => {
           e.preventDefault();
@@ -584,7 +584,7 @@ export function TouchControls({
         label={tx(lang, "กระโดด", "Jump")}
         onChange={onJump}
         className="absolute z-30 rounded-full border-[3px] border-white/70 bg-black/35 font-extrabold uppercase tracking-wide text-white shadow-xl active:scale-95 active:bg-[#ff8a1f]/90"
-        style={{ right: jumpRight + (small ? 4 : 16), bottom: small ? 20 : 36, width: JUMP, height: JUMP, fontSize: small ? 15 : 20 }}
+        style={{ right: `calc(${jumpRight + (small ? 4 : 16)}px + env(safe-area-inset-right))`, bottom: `calc(${small ? 20 : 36}px + env(safe-area-inset-bottom))`, width: JUMP, height: JUMP, fontSize: small ? 15 : 20 }}
       >
         {tx(lang, "กระโดด", "Jump")}
       </HoldButton>
@@ -593,7 +593,7 @@ export function TouchControls({
           label={tx(lang, "พุ่ง", "Dash")}
           onChange={onDash}
           className="absolute z-30 rounded-full border-[3px] border-white/70 bg-black/35 font-extrabold uppercase text-white shadow-xl active:scale-95 active:bg-[#d6457a]/90"
-          style={{ right: jumpRight + (small ? 4 : 16) + JUMP + 10, bottom: small ? 30 : 56, width: DASH, height: DASH, fontSize: small ? 11 : 14 }}
+          style={{ right: `calc(${jumpRight + (small ? 4 : 16) + JUMP + 10}px + env(safe-area-inset-right))`, bottom: `calc(${small ? 30 : 56}px + env(safe-area-inset-bottom))`, width: DASH, height: DASH, fontSize: small ? 11 : 14 }}
         >
           ⚡ {tx(lang, "พุ่ง", "Dash")}
         </HoldButton>
@@ -619,7 +619,7 @@ export function BreakReminder({ save }: { save: BotopiaSave }) {
   const limit = breakMs(save);
   if (scheduleOn() || ms < limit || ms - dismissedAt < limit / 2) return null;
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-28 z-40 flex justify-center px-3 any-pointer-coarse:bottom-36">
+    <div className="pointer-events-none absolute inset-x-0 bottom-28 z-40 flex justify-center px-3">
       <div className="pointer-events-auto flex max-w-md flex-col gap-2 rounded-2xl bg-white px-4 py-3 shadow-2xl sm:flex-row sm:items-center sm:gap-3">
         <p className="text-sm font-bold text-[#1d2a36]">
           {tx(

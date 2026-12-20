@@ -342,7 +342,7 @@ export default function HubScreen() {
                 type="button"
                 aria-label={tx(lang, "เมนู", "Menu")}
                 onClick={() => setPanel("menu")}
-                className="absolute left-2 top-16 z-20 flex h-12 w-12 items-center justify-center rounded-full border-[3px] border-white bg-[#1d2a36]/90 text-2xl text-white shadow-lg active:scale-95"
+                className="absolute left-[max(0.5rem,env(safe-area-inset-left))] top-16 z-20 flex h-12 w-12 items-center justify-center rounded-full border-[3px] border-white bg-[#1d2a36]/90 text-2xl text-white shadow-lg active:scale-95"
               >
                 ☰
               </button>
@@ -369,7 +369,7 @@ export default function HubScreen() {
               })()}
             </>
           )}
-          <div className="absolute bottom-3 left-3 z-20 flex gap-2 any-pointer-coarse:hidden data-[compact=true]:hidden" data-compact={compact}>
+          <div className="absolute bottom-3 left-[max(0.75rem,env(safe-area-inset-left))] z-20 flex gap-2 any-pointer-coarse:bottom-[280px] any-pointer-coarse:flex-col any-pointer-coarse:items-start data-[compact=true]:hidden" data-compact={compact}>
             <Link href="/school" className="rounded-2xl bg-white/92 px-4 py-3 text-sm font-extrabold text-[#1d2a36] shadow-lg">
               🏫 {tx(lang, "โรงเรียน", "School")}
             </Link>
@@ -377,13 +377,7 @@ export default function HubScreen() {
               {tx(lang, "วิธีเล่น", "How to play")}
             </button>
           </div>
-          <div data-compact={compact} className="absolute right-3 top-64 z-20 flex flex-col data-[compact=true]:hidden sm:top-[42%] sm:-translate-y-1/2 items-end gap-1.5 max-h-[78vh] overflow-y-auto any-pointer-coarse:top-auto! any-pointer-coarse:bottom-5! any-pointer-coarse:left-[232px]! any-pointer-coarse:right-[240px]! any-pointer-coarse:translate-y-0! any-pointer-coarse:max-h-none! any-pointer-coarse:flex-row! any-pointer-coarse:flex-wrap! any-pointer-coarse:justify-center! any-pointer-coarse:items-center! any-pointer-coarse:overflow-visible! any-pointer-coarse:[&>*]:px-2.5 any-pointer-coarse:[&>*]:text-[13px]">
-            <Link href="/school" className="hidden min-h-11 items-center rounded-2xl bg-white/92 px-4 text-sm font-extrabold text-[#1d2a36] shadow-lg any-pointer-coarse:flex">
-              🏫 {tx(lang, "โรงเรียน", "School")}
-            </Link>
-            <button type="button" onClick={() => setPanel("help")} className="hidden min-h-11 items-center rounded-2xl bg-white/92 px-4 text-sm font-extrabold text-[#1d2a36] shadow-lg any-pointer-coarse:flex">
-              {tx(lang, "วิธีเล่น", "How to play")}
-            </button>
+          <div data-compact={compact} className="absolute right-[max(0.75rem,env(safe-area-inset-right))] top-64 z-20 flex flex-col data-[compact=true]:hidden sm:top-[42%] sm:-translate-y-1/2 items-end gap-1.5 max-h-[78vh] overflow-y-auto any-pointer-coarse:bottom-[160px]! any-pointer-coarse:top-14! any-pointer-coarse:max-h-none! any-pointer-coarse:translate-y-0! any-pointer-coarse:gap-1! any-pointer-coarse:[&>*]:min-h-10!">
             <Link href="/botopia/story" className="rounded-2xl bg-gradient-to-r from-[#ff9f1c] to-[#ff5d8f] flex min-h-11 items-center px-4 text-sm font-extrabold text-white shadow-lg">
               📖 {tx(lang, "เรื่องราว", "Stories")}
             </Link>
@@ -435,7 +429,7 @@ export default function HubScreen() {
             </div>
           )}
           {near && panel === null && (
-            <div className="absolute inset-x-0 bottom-36 z-30 flex justify-center sm:bottom-24 any-pointer-coarse:bottom-32!">
+            <div className="absolute inset-x-0 bottom-36 z-30 flex justify-center sm:bottom-24">
               <button
                 type="button"
                 onClick={() => open(near)}

@@ -438,7 +438,26 @@ export class BotopiaEngine {
   private ready = false;
   private follow: "avatar" | "nano" | "team" = "avatar";
   private camT = new THREE.Vector3();
-  input = { x: 0, y: 0, jump: false, dash: false };
+  /** A Jump tap shorter than one frame (slow tablets) must still jump: the press is latched until physics reads it. */
+  private jumpTap = false;
+  input = (() => {
+    const tap = () => {
+      this.jumpTap = true;
+    };
+    let j = false;
+    return {
+      x: 0,
+      y: 0,
+      dash: false,
+      get jump() {
+        return j;
+      },
+      set jump(v: boolean) {
+        if (v && !j) tap();
+        j = v;
+      },
+    };
+  })();
   /** Code Powers (powers.ts): what the child's code has taught the avatar to do */
   private powers: AvatarPowers = BASE_POWERS;
   private jumpHeld = false;
@@ -644,7 +663,7 @@ export class BotopiaEngine {
     }
   }
 
-  /** Slow tablet? Lower the graphics step by step until it runs smoothly (about 40+ frames a second). */
+  /** Slow tablet? Lower the graphics step by step until it runs smoothly (about 50 frames a second, so touch controls feel sharp). */
   private tuneQuality(frameMs: number) {
     const p = this.perf;
     if (p.stage >= 2) return;
@@ -655,7 +674,7 @@ export class BotopiaEngine {
     const avg = p.sum / (p.frames - 29);
     p.frames = 0;
     p.sum = 0;
-    if (avg < 25) {
+    if (avg < 20) {
       p.stage = 2; // fast enough: stop measuring
       return;
     }
@@ -1693,14 +1712,16 @@ export class BotopiaEngine {
     // Jumping: a press is remembered for a moment (so an early tap still jumps on landing), and a
     // jump still works just after walking off an edge. Double Jump power: once more in the air.
     const jumpNow = (this.keys.has(" ") || this.input.jump) && !this.paused;
-    const pressed = jumpNow && !this.jumpHeld;
+    const tapped = this.jumpTap && !this.paused;
+    this.jumpTap = false;
+    const pressed = (jumpNow && !this.jumpHeld) || tapped;
     this.jumpHeld = jumpNow;
     if (this.onGround) {
       this.lastGround = this.elapsed;
       this.airJumps = 0;
     }
-    this.jumpBuf = pressed ? 0.15 : Math.max(0, this.jumpBuf - dt);
-    const grounded = this.lastGround >= 0 && this.elapsed - this.lastGround < 0.12 && this.vel.y <= 0.01;
+    this.jumpBuf = pressed ? 0.2 : Math.max(0, this.jumpBuf - dt);
+    const grounded = this.lastGround >= 0 && this.elapsed - this.lastGround < 0.15 && this.vel.y <= 0.01;
     if (this.jumpBuf > 0 && grounded) {
       this.vel.y = pw.jump;
       this.onGround = false;
@@ -1764,7 +1785,7 @@ export class BotopiaEngine {
       let d = target - this.yaw;
       while (d > Math.PI) d -= Math.PI * 2;
       while (d < -Math.PI) d += Math.PI * 2;
-      this.yaw += d * Math.min(1, dt * 16);
+      this.yaw += d * Math.min(1, dt * 30);
       // the camera eases round behind the avatar only while it runs (mostly) forward. It used to swing
       // on sideways input too, so holding the stick (or a key) to the right made the avatar run in a
       // circle instead of to the right: now the avatar always goes where the finger points on screen.

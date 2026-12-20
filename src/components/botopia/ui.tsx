@@ -533,7 +533,7 @@ export function TouchControls({
     setKnob({ x: dx, y: dy });
     // dead zone (so a resting thumb's jitter doesn't move or turn the avatar), then full speed quickly:
     // a child's thumb doesn't need to reach the rim. The direction is exactly where the knob points.
-    const m = Math.min(1, Math.max(0, (Math.min(l, R) / R - 0.15) / 0.5));
+    const m = Math.min(1, Math.max(0, (Math.min(l, R) / R - 0.1) / 0.4));
     if (m === 0) return onMove(0, 0);
     onMove((dx / Math.min(l, R)) * m, (-dy / Math.min(l, R)) * m);
   };

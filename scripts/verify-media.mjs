@@ -69,6 +69,7 @@ export const TRUSTED_CHANNELS = [
   "Khan Academy Computing",
   "Khan Academy Labs", // Added at the parent's request (2026-12-21)
   "The STEAMist", // Added at the parent's request (2026-12-22)
+  "sofatutor US", // Added at the parent's request (2026-12-22)
   // Added at the parent's request (2026-12-20) for the chips strand and binary/logic topics.
   "Branch Education",
   "Veritasium",

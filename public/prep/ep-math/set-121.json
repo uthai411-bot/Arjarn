@@ -1,0 +1,716 @@
+{
+ "id": "ep-math-121",
+ "subject": "ep-math",
+ "number": 121,
+ "level": 4,
+ "grade": 6,
+ "timeMinutes": 90,
+ "questions": [
+  {
+   "id": "ep-math-121-01",
+   "topic": "patterns-sequences",
+   "difficulty": 2,
+   "marks": 2.5,
+   "kind": "number",
+   "stem": "What is the units digit of the sum 3^2026 + 7^2027 + 2^2025? (a^n means a multiplied by itself n times, for example 2^3 = 2 × 2 × 2.)",
+   "answer": "4",
+   "check": "(pow(3,2026,10)+pow(7,2027,10)+pow(2,2025,10))%10",
+   "hints": [
+    "Write out 3^1, 3^2, 3^3, ... and look at the units digits. You will see them repeat in a cycle.",
+    "Find the length of the cycle, then see what remainder the power leaves when divided by that length.",
+    "Do the same for 7 and 2, then add only the units digits."
+   ],
+   "solution": [
+    "**Given / asked:** the sum of three powers; we need only the units digit of the sum.",
+    "**Plan:** the units digits of 3^n, 7^n and 2^n repeat in a cycle of length 4, so we only need the remainder of the power when divided by 4. No need to multiply everything out.",
+    "Step 1: the units digits of 3^n go 3, 9, 7, 1. 2026 ÷ 4 leaves remainder 2, so it is the 2nd in the cycle: 9.",
+    "Step 2: the units digits of 7^n go 7, 9, 3, 1. 2027 ÷ 4 leaves remainder 3, so it is the 3rd in the cycle: 3.",
+    "Step 3: the units digits of 2^n go 2, 4, 8, 6. 2025 ÷ 4 leaves remainder 1, so it is the 1st in the cycle: 2.",
+    "Step 4: add the units digits: 9 + 3 + 2 = 14, so the units digit of the sum is 4.",
+    "**Check:** try small powers: 3^2 + 7^3 + 2^1 = 9 + 343 + 2 = 354, whose units digit is 4, matching this method. Answer: **4**"
+   ],
+   "trap": "Common mistake: dividing the whole power by the wrong number (for example 2026 ÷ 3), or using the first position in the cycle when the remainder is 0 instead of the last. Some also add the whole numbers instead of adding only the units digits."
+  },
+  {
+   "id": "ep-math-121-02",
+   "topic": "ch-g6-remainder-hcf",
+   "difficulty": 2,
+   "marks": 2.5,
+   "kind": "number",
+   "stem": "What is the greatest whole number that leaves remainder 5 when it divides 845, and remainder 13 when it divides 1,333?",
+   "answer": "120",
+   "check": "max(d for d in range(14,2000) if 845%d==5 and 1333%d==13)",
+   "hints": [
+    "If 845 leaves remainder 5, will 845 − 5 divide exactly by that number?",
+    "Do the same with 1,333, then find the number that divides both of the results exactly.",
+    "Remember that the divisor must be bigger than the remainders."
+   ],
+   "solution": [
+    "**Given / asked:** a divisor d leaves remainder 5 when dividing 845 and remainder 13 when dividing 1,333. We want the greatest such d.",
+    "**Plan:** once the remainders are taken away, the numbers left must divide exactly by d, so find the HCF (highest common factor) of 845 − 5 and 1,333 − 13.",
+    "Step 1: 845 − 5 = 840 and 1,333 − 13 = 1,320.",
+    "Step 2: 840 = 2 × 2 × 2 × 3 × 5 × 7 and 1,320 = 2 × 2 × 2 × 3 × 5 × 11. The common factors give 2 × 2 × 2 × 3 × 5 = 120.",
+    "Step 3: the divisor must be greater than the biggest remainder, 13, and 120 > 13, so it works.",
+    "**Check:** 845 ÷ 120 = 7 remainder 5 and 1,333 ÷ 120 = 11 remainder 13, as the question says. Answer: **120**"
+   ],
+   "trap": "Common mistake: finding the HCF of 845 and 1,333 directly without taking away the remainders first (this gives 1 or a number that does not fit), and not checking that the divisor is greater than the remainders."
+  },
+  {
+   "id": "ep-math-121-03",
+   "topic": "factors-multiples",
+   "difficulty": 2,
+   "marks": 2.5,
+   "kind": "choice",
+   "stem": "Let A = 2^a × 3^2 × 5^3 and B = 2^4 × 3^b × 5^d, where a, b and d are counting numbers. The HCF (highest common factor) of A and B is 2^2 × 3 × 5, and the LCM (lowest common multiple) of A and B is 2^4 × 3^2 × 5^3. What is A + B?",
+   "options": [
+    "5,220",
+    "9,240",
+    "4,740",
+    "4,500"
+   ],
+   "answer": 2,
+   "check": "[A+B for a in range(1,8) for b in range(1,6) for d in range(1,6) for A in [2**a*9*125] for B in [16*3**b*5**d] if math.gcd(A,B)==60 and A*B//math.gcd(A,B)==16*9*125][0]",
+   "value": "4,740",
+   "hints": [
+    "For the HCF take the smaller power of each prime; for the LCM take the larger power.",
+    "Look at one prime at a time (2, then 3, then 5) to see which condition tells you a, b and d.",
+    "Once you know a, b and d, work out A and B for real."
+   ],
+   "solution": [
+    "**Given / asked:** A and B are written as products of prime powers with unknown a, b and d. We need A + B.",
+    "**Plan:** the HCF takes the smallest power of each prime and the LCM takes the largest, so we look at each prime separately.",
+    "Step 1: prime 2: the HCF has 2^2, so the smaller of a and 4 is 2. Since 4 is not 2, a = 2 (the LCM has 2^4, which comes from B).",
+    "Step 2: prime 3: the HCF has 3^1, so the smaller of 2 and b is 1, giving b = 1. Prime 5: the HCF has 5^1, so the smaller of 3 and d is 1, giving d = 1 (the LCM has 5^3, which comes from A).",
+    "Step 3: A = 2^2 × 3^2 × 5^3 = 4 × 9 × 125 = 4,500 and B = 2^4 × 3 × 5 = 16 × 15 = 240.",
+    "**Check:** the HCF of 4,500 and 240 is 60 = 2^2 × 3 × 5, and the LCM = 4,500 × 240 ÷ 60 = 18,000 = 2^4 × 3^2 × 5^3, which matches. A + B = 4,500 + 240 = 4,740. Answer: **4,740**"
+   ],
+   "trap": "Common mistake: 5,220 comes from taking b = 2 (using A's power of 3 for B). 9,240 comes from taking a = 3 for the prime 2. 4,500 is only the value of A, forgetting to add B."
+  },
+  {
+   "id": "ep-math-121-04",
+   "topic": "ch-g6-divisibility",
+   "difficulty": 2,
+   "marks": 2.5,
+   "kind": "number",
+   "stem": "A four-digit number has the form 2□7□ (each □ stands for a digit from 0 to 9, and the digits may repeat). How many such numbers are exactly divisible by 6?",
+   "answer": "17",
+   "check": "sum(1 for a in range(10) for b in range(10) if int('2%d7%d'%(a,b))%6==0)",
+   "hints": [
+    "A number divisible by 6 must be divisible by what? (Think of 6 = 2 × 3.)",
+    "What must the units digit be, and what must be true of the sum of the digits?",
+    "Take each possible units digit in turn and count how many hundreds digits fit."
+   ],
+   "solution": [
+    "**Given / asked:** numbers of the form 2 a 7 b that are divisible by 6; count them.",
+    "**Plan:** divisible by 6 means divisible by 2 and by 3 at the same time: the units digit is even and the digit sum is divisible by 3.",
+    "Step 1: the digit sum = 2 + a + 7 + b = 9 + a + b must be divisible by 3, so a + b must be divisible by 3.",
+    "Step 2: split by the units digit b. b = 0 gives a = 0, 3, 6, 9 (4 numbers). b = 2 gives a = 1, 4, 7 (3 numbers). b = 4 gives a = 2, 5, 8 (3 numbers). b = 6 gives a = 0, 3, 6, 9 (4 numbers). b = 8 gives a = 1, 4, 7 (3 numbers).",
+    "Step 3: the total is 4 + 3 + 3 + 4 + 3 = 17 numbers.",
+    "**Check:** 2073 is not counted because its units digit is odd, while 2172 ÷ 6 = 362 exactly, so it is counted. Answer: **17**"
+   ],
+   "trap": "Common mistake: checking only that the digit sum is divisible by 3 and forgetting that the units digit must be even, which counts more than 17; or checking only the even units digit and counting 5 × 10 = 50."
+  },
+  {
+   "id": "ep-math-121-05",
+   "topic": "ch-g6-telescoping",
+   "difficulty": 2,
+   "marks": 2.5,
+   "kind": "choice",
+   "stem": "What is the value of [[2/3]] + [[2/15]] + [[2/35]] + ... + [[2/399]] − [[1/7]]? (The denominator of each term is the product of two odd numbers next to each other: 1 × 3, 3 × 5, 5 × 7, ..., 19 × 21.)",
+   "options": [
+    "[[17/21]]",
+    "[[20/21]]",
+    "[[10/21]]",
+    "[[1/3]]"
+   ],
+   "answer": 0,
+   "check": "sum(Fraction(2,(2*k-1)*(2*k+1)) for k in range(1,11)) - Fraction(1,7)",
+   "value": "17/21",
+   "hints": [
+    "Try writing [[2/3]] as a difference of two fractions, for example [[1/1]] − [[1/3]].",
+    "Write every term as a difference in the same way, then see which parts cancel.",
+    "Only the first and the last parts are left. Then take away [[1/7]]."
+   ],
+   "solution": [
+    "**Given / asked:** a sum of fractions whose denominators are products of neighbouring odd numbers, minus [[1/7]].",
+    "**Plan:** the denominators differ by exactly 2, which matches the numerator, so each term splits into a difference, for example [[2/15]] = [[1/3]] − [[1/5]] and [[2/35]] = [[1/5]] − [[1/7]]. Neighbouring terms then cancel.",
+    "Step 1: rewrite as ([[1/1]] − [[1/3]]) + ([[1/3]] − [[1/5]]) + ... + ([[1/19]] − [[1/21]]).",
+    "Step 2: all the middle parts cancel, leaving [[1/1]] − [[1/21]] = [[20/21]].",
+    "Step 3: take away [[1/7]] = [[3/21]]: [[20/21]] − [[3/21]] = [[17/21]].",
+    "**Check:** try just two terms: [[2/3]] + [[2/15]] = [[12/15]], and 1 − [[1/5]] = [[4/5]] = [[12/15]]. Answer: **[[17/21]]**"
+   ],
+   "trap": "Common mistake: forgetting to subtract [[1/7]] gives [[20/21]]. Forgetting that the numerator is 2 halves the total to [[10/21]], and subtracting [[1/7]] then gives [[1/3]]."
+  },
+  {
+   "id": "ep-math-121-06",
+   "topic": "ch-g6-custom-ops",
+   "difficulty": 2,
+   "marks": 2.5,
+   "kind": "number",
+   "stem": "A new operation ★ is defined by a ★ b = a × b − a − b. For example, 5 ★ 3 = 15 − 5 − 3 = 7. If (x ★ 4) ★ 3 = 25, what is x?",
+   "answer": "6",
+   "check": "next(x for x in range(0,200) if (lambda f: f(f(x,4),3))(lambda a,b: a*b-a-b)==25)",
+   "hints": [
+    "Start with the brackets: write the result of x ★ 4 as an expression in x.",
+    "Treat that result as one number and use the rule again with 3.",
+    "You get an equation in x. Solve it."
+   ],
+   "solution": [
+    "**Given / asked:** the rule a ★ b = a × b − a − b; find x so that (x ★ 4) ★ 3 = 25.",
+    "**Plan:** do the inside bracket first, then use the rule a second time on the result. This gives an equation with only one unknown.",
+    "Step 1: x ★ 4 = 4x − x − 4 = 3x − 4.",
+    "Step 2: (3x − 4) ★ 3 = 3(3x − 4) − (3x − 4) − 3 = 2(3x − 4) − 3 = 6x − 11.",
+    "Step 3: 6x − 11 = 25, so 6x = 36 and x = 6.",
+    "**Check:** 6 ★ 4 = 24 − 6 − 4 = 14, and 14 ★ 3 = 42 − 14 − 3 = 25 ✓ Answer: **6**"
+   ],
+   "trap": "Common mistake: using the wrong order, such as x ★ (4 ★ 3) instead of (x ★ 4) ★ 3, or expanding 3(3x − 4) and forgetting to subtract the whole bracket (3x − 4), which gives 6x − 7."
+  },
+  {
+   "id": "ep-math-121-07",
+   "topic": "percent",
+   "difficulty": 2,
+   "marks": 2.5,
+   "kind": "choice",
+   "stem": "A shopkeeper buys 20 shirts at 400 baht each. The label price is 40% above the cost price. He sells 15 shirts at the label price. The rest are sold at 25% off the label price. How much profit does he make in total?",
+   "options": [
+    "3,200 baht",
+    "2,400 baht",
+    "1,900 baht",
+    "2,500 baht"
+   ],
+   "answer": 3,
+   "check": "15*(400*140//100)+5*(400*140//100*75//100)-20*400",
+   "value": "2,500",
+   "hints": [
+    "Find the label price of one shirt first, then the reduced price.",
+    "Split the money received into two parts: shirts sold at label price and shirts sold with a discount.",
+    "Total profit = total money received − total cost of all 20 shirts."
+   ],
+   "solution": [
+    "**Given / asked:** cost 400 baht each for 20 shirts; label price 40% above cost; 15 sold at label price; 5 sold at 25% off the label price. Find the total profit.",
+    "**Plan:** work in order: label price, then reduced price, then the money from both groups, then take away the total cost.",
+    "Step 1: label price = 400 × 140 ÷ 100 = 560 baht.",
+    "Step 2: reduced price = 560 × 75 ÷ 100 = 420 baht.",
+    "Step 3: money received = 15 × 560 + 5 × 420 = 8,400 + 2,100 = 10,500 baht. Total cost = 20 × 400 = 8,000 baht.",
+    "Step 4: profit = 10,500 − 8,000 = 2,500 baht.",
+    "**Check:** at label price the profit is 160 baht per shirt, so 15 shirts give 2,400. The other 5 shirts give 20 baht each, which is 100 baht. 2,400 + 100 = 2,500. Answer: **2,500 baht**"
+   ],
+   "trap": "Common mistake: 3,200 comes from forgetting the discount and selling all shirts at label price. 2,400 counts the profit on the first 15 shirts only. 1,900 comes from taking 25% off the cost price (300 baht) instead of off the label price.",
+   "multiStep": true
+  },
+  {
+   "id": "ep-math-121-08",
+   "topic": "logic-counting",
+   "difficulty": 2,
+   "marks": 2.5,
+   "kind": "number",
+   "stem": "Among the whole numbers from 1 to 300, how many are divisible by 4 or by 6 (or both), but not divisible by 5?",
+   "answer": "80",
+   "check": "sum(1 for n in range(1,301) if (n%4==0 or n%6==0) and n%5!=0)",
+   "hints": [
+    "Count the multiples of 4 and the multiples of 6, but take care not to count twice those that are both.",
+    "Numbers divisible by both 4 and 6 are the multiples of the LCM (lowest common multiple) of 4 and 6.",
+    "Then count those that are divisible by 5 in the same way and remove them."
+   ],
+   "solution": [
+    "**Given / asked:** count the numbers from 1 to 300 that are multiples of 4 or 6 but not multiples of 5.",
+    "**Plan:** count \"4 or 6\" by adding and then subtracting the overlap, then remove the multiples of 5 (these must be multiples of 20 or 30).",
+    "Step 1: multiples of 4: 300 ÷ 4 = 75. Multiples of 6: 50. Multiples of both are the multiples of 12: 25. So there are 75 + 50 − 25 = 100 numbers.",
+    "Step 2: in this group, the multiples of 5 are the multiples of 20 (15 of them) and of 30 (10 of them), with the overlap being the multiples of 60 (5 of them). So 15 + 10 − 5 = 20 numbers.",
+    "Step 3: take them away: 100 − 20 = 80 numbers.",
+    "**Check:** from 1 to 60 there are 20 multiples of 4 or 6. Those divisible by 5 are 20, 30, 40 and 60, which is 4, leaving 16. Multiply by 5 blocks (300 ÷ 60): 16 × 5 = 80 ✓ Answer: **80**"
+   ],
+   "trap": "Common mistake: adding 75 + 50 = 125 without subtracting the numbers counted twice, or removing all 60 multiples of 5 even though most of them are not in the \"4 or 6\" group."
+  },
+  {
+   "id": "ep-math-121-09",
+   "topic": "volume-capacity",
+   "difficulty": 2,
+   "marks": 2.5,
+   "kind": "choice",
+   "stem": "A rectangular fish tank has an inside floor 2 feet wide and 3 feet long. The water is 1 foot 6 inches deep (1 foot = 12 inches). Six cube-shaped stones, each with sides 6 inches long, are put in. They sink completely and no water spills out. By how many inches does the water level rise?",
+   "options": [
+    "3 inches",
+    "1.5 inches",
+    "6 inches",
+    "0.75 inches"
+   ],
+   "answer": 1,
+   "check": "Fraction(6*6**3, 24*36)",
+   "value": "1.5",
+   "hints": [
+    "The water rises because the stones push water out of the way (they take up space).",
+    "Change every length to inches before you calculate.",
+    "Volume pushed aside = area of the tank floor × the rise in water level."
+   ],
+   "solution": [
+    "**Given / asked:** floor 2 feet × 3 feet; six cube stones with 6-inch sides; find how many inches the water rises.",
+    "**Plan:** the sunken stones push aside their own volume of water, so the total volume of the stones = floor area × rise. Change everything to inches.",
+    "Step 1: floor = 24 inches × 36 inches = 864 square inches.",
+    "Step 2: one stone = 6 × 6 × 6 = 216 cubic inches, so 6 stones = 1,296 cubic inches.",
+    "Step 3: rise = 1,296 ÷ 864 = 1.5 inches. (The original depth of 18 inches does not affect the answer.)",
+    "**Check:** 864 × 1.5 = 1,296 ✓ Answer: **1.5 inches**"
+   ],
+   "trap": "Common mistake: 3 inches comes from thinking 2 feet = 12 inches (floor 12 × 36 = 432). 6 inches is just the height of a stone. 0.75 inches comes from counting only 3 stones.",
+   "multiStep": true
+  },
+  {
+   "id": "ep-math-121-10",
+   "topic": "ch-g6-divisibility",
+   "difficulty": 2,
+   "marks": 2.5,
+   "kind": "number",
+   "stem": "A four-digit number has the form 5□□8 (each □ stands for a digit from 0 to 9, and the digits may repeat). How many such numbers are divisible by 11 and also divisible by 4?",
+   "answer": "4",
+   "check": "sum(1 for a in range(10) for b in range(10) if int('5%d%d8'%(a,b))%11==0 and int('5%d%d8'%(a,b))%4==0)",
+   "hints": [
+    "For 11: the difference between the sum of the digits in odd places and the sum of the digits in even places must be 0 or a multiple of 11.",
+    "Write that difference using the two missing digits, then find the pairs that make it 0 or ±11.",
+    "For 4: only the last two digits matter."
+   ],
+   "solution": [
+    "**Given / asked:** numbers 5 a b 8 divisible by both 11 and 4; count them.",
+    "**Plan:** use the rule for 11 (difference of the odd-place and even-place digit sums) and the rule for 4 (last two digits divisible by 4), then count the pairs (a, b) that pass both.",
+    "Step 1: rule for 11: the digits in odd places (counting from the left) are 5 and b; in even places they are a and 8. The difference is (5 + b) − (a + 8) = b − a − 3, which must be 0 or ±11.",
+    "Step 2: b − a = 3 gives (a, b) = (0,3), (1,4), (2,5), (3,6), (4,7), (5,8), (6,9). b − a = −8 gives (8,0), (9,1). (b − a = 14 and −14 are impossible.)",
+    "Step 3: rule for 4: the last two digits b8 must be divisible by 4, so b must be even (08, 28, 48, 68, 88 all pass).",
+    "Step 4: keep the pairs with b even: (1,4), (3,6), (5,8), (8,0). That leaves 4 numbers: 5148, 5368, 5588, 5808.",
+    "**Check:** 5148 ÷ 11 = 468 and 5148 ÷ 4 = 1,287, both exact. Answer: **4**"
+   ],
+   "trap": "Common mistake: using only the rule for 11, which gives 9 numbers, and forgetting the filter for 4; or adding all the digits instead of finding the difference between odd and even places."
+  },
+  {
+   "id": "ep-math-121-11",
+   "topic": "ch-g6-recurrence",
+   "difficulty": 3,
+   "marks": 4.5,
+   "kind": "number",
+   "stem": "Mek climbs a staircase from the floor (step 0) to step 10, taking 1 step or 2 steps at a time, and must land on step 5 exactly. How many different ways can Mek climb? (A different order of steps counts as a different way.)",
+   "answer": "64",
+   "check": "(lambda w: w[5]*w[5])(__import__('functools').reduce(lambda w,_: w+[w[-1]+w[-2]], range(4), [1,1]))",
+   "hints": [
+    "Start by counting the ways to reach small steps: steps 1, 2, 3 and 4. Look for a pattern in the numbers.",
+    "Step n can only be reached from step n − 1 (a 1-step) or from step n − 2 (a 2-step).",
+    "Because Mek must land on step 5, split the climb into two parts and use the multiplication principle."
+   ],
+   "solution": [
+    "**Given / asked:** steps of 1 or 2 from step 0 to step 10, landing on step 5; find the number of ways.",
+    "**Plan:** let w(n) be the number of ways to reach step n. Step n comes from n − 1 or n − 2, so w(n) = w(n − 1) + w(n − 2). Because step 5 is compulsory, split into 0 → 5 and 5 → 10 and multiply.",
+    "Step 1: w(1) = 1 and w(2) = 2 (1+1 or 2). Then w(3) = 3, w(4) = 5 and w(5) = 8.",
+    "Step 2: from step 0 to step 5 there are 8 ways.",
+    "Step 3: from step 5 to step 10 is also a climb of 5 steps, so there are 8 ways again.",
+    "Step 4: the two parts are independent, so the total is 8 × 8 = 64 ways.",
+    "**Check:** without the compulsory step 5 there would be w(10) = 89 ways, which is more than 64, as it should be (64 is part of the 89). Answer: **64**"
+   ],
+   "trap": "Common mistake: counting all the ways to step 10 (89) without forcing step 5, or counting only one part (8 ways) and forgetting to multiply by the other part."
+  },
+  {
+   "id": "ep-math-121-12",
+   "topic": "logic-counting",
+   "difficulty": 3,
+   "marks": 4.5,
+   "kind": "number",
+   "stem": "Four-digit numbers are made from the cards 1, 2, 3, 4, 5, 6 (each card is used at most once in a number). How many such numbers are greater than 3,000 and divisible by 4?",
+   "answer": "66",
+   "check": "sum(1 for n in range(3001,10000) if len(set(str(n)))==4 and set(str(n))<=set('123456') and n%4==0)",
+   "hints": [
+    "Divisibility by 4 depends only on the last two digits. Find the possible last-two-digit pairs first.",
+    "Greater than 3,000 means the thousands digit must be one of which cards?",
+    "Take each pair of last two digits in turn and count the choices for the thousands and hundreds digits."
+   ],
+   "solution": [
+    "**Given / asked:** four-digit numbers with different digits from the cards 1–6, greater than 3,000 and divisible by 4.",
+    "**Plan:** for 4 look at the last two digits; for \"greater than 3,000\" look at the thousands digit (it must be 3, 4, 5 or 6). So we split by the last two digits.",
+    "Step 1: pairs of different digits for the last two places that are divisible by 4: 12, 16, 24, 32, 36, 52, 56, 64 (44 is out because it repeats a digit). That is 8 pairs.",
+    "Step 2: for each pair, 4 cards are left. The thousands digit is chosen from the remaining cards that are 3 or more, and the hundreds digit from the other 3 cards. Pair 12 leaves 3, 4, 5, 6, so there are 4 choices for the thousands digit, giving 4 × 3 = 12.",
+    "Step 3: pairs 16, 24, 32 and 52 each leave 3 cards that are 3 or more, giving 3 × 3 = 9 numbers per pair, 36 in total. Pairs 36, 56 and 64 each leave 2 cards that are 3 or more, giving 2 × 3 = 6 per pair, 18 in total.",
+    "Step 4: the total is 12 + 36 + 18 = 66 numbers.",
+    "**Check:** take pair 36: the cards 1, 2, 4, 5 are left, and the thousands digit can be 4 or 5, which is 2 choices, for example 4136 ÷ 4 = 1,034 ✓ Answer: **66**"
+   ],
+   "trap": "Common mistake: counting the pair 44, which uses the card 4 twice, or forgetting that the thousands digit cannot be 1 or 2 and using 6 − 2 = 4 choices for every pair."
+  },
+  {
+   "id": "ep-math-121-13",
+   "topic": "equations",
+   "difficulty": 3,
+   "marks": 4.5,
+   "kind": "number",
+   "stem": "At a sports day, 60 tickets were sold for a total of 2,120 baht. The number of student tickets is 2 times the number of small-child tickets. The ticket prices are in the table. How many adult tickets were sold?",
+   "table": {
+    "header": [
+     "Type of ticket",
+     "Price per ticket (baht)"
+    ],
+    "rows": [
+     [
+      "Adult",
+      "50"
+     ],
+     [
+      "Student",
+      "30"
+     ],
+     [
+      "Small child",
+      "10"
+     ]
+    ],
+    "caption": "Sports day ticket prices"
+   },
+   "answer": "27",
+   "unit": "tickets",
+   "check": "(lambda k: 60-3*k)(next(k for k in range(0,21) if 50*(60-3*k)+30*2*k+10*k==2120))",
+   "hints": [
+    "Group the student and small-child tickets into sets: 1 small-child ticket and 2 student tickets in each set.",
+    "One set has 3 tickets. How much do they cost, compared with 3 adult tickets?",
+    "Suppose all 60 tickets were adult tickets. How much money would be missing? How much does each set take away?"
+   ],
+   "solution": [
+    "**Given / asked:** 60 tickets bring in 2,120 baht; students = 2 × small children; adult 50 baht, student 30 baht, small child 10 baht. Find the number of adult tickets.",
+    "**Plan:** group 1 small-child ticket + 2 student tickets as 1 set (3 tickets), then use the \"suppose all are adults\" method.",
+    "Step 1: 1 set costs 10 + 30 + 30 = 70 baht. If those 3 tickets were adult tickets they would cost 150 baht, a difference of 80 baht per set.",
+    "Step 2: if all 60 tickets were adult tickets the money would be 60 × 50 = 3,000 baht. The real amount is less by 3,000 − 2,120 = 880 baht.",
+    "Step 3: number of sets = 880 ÷ 80 = 11 sets, so there are 11 small-child tickets and 22 student tickets.",
+    "Step 4: adult tickets = 60 − 33 = 27.",
+    "**Check:** 27 × 50 + 22 × 30 + 11 × 10 = 1,350 + 660 + 110 = 2,120 ✓ Answer: **27 tickets**"
+   ],
+   "trap": "Common mistake: splitting the 60 tickets into three equal parts, or not using the condition that students are 2 times small children, which leaves too many unknowns to solve.",
+   "multiStep": true
+  },
+  {
+   "id": "ep-math-121-14",
+   "topic": "fractions",
+   "difficulty": 3,
+   "marks": 4.5,
+   "kind": "number",
+   "stem": "Let a = 4 + [[1/5]], b = 3 + (1 ÷ a) and c = 2 + (1 ÷ b). If c is written as a fraction in its simplest form [[p/q]], what is p + q?",
+   "answer": "225",
+   "check": "(lambda c: c.numerator+c.denominator)(2+1/(3+1/(4+Fraction(1,5))))",
+   "hints": [
+    "Start with the innermost one, a, and write it as an improper fraction.",
+    "1 ÷ a is the reciprocal of a. Use it to build up one layer at a time.",
+    "At the end, write the fraction in its simplest form first, then add the numerator and denominator."
+   ],
+   "solution": [
+    "**Given / asked:** a, b and c are defined one after another; find p + q when c = [[p/q]] in simplest form.",
+    "**Plan:** work from the innermost layer outwards. Write each layer as an improper fraction and flip it to divide (1 ÷ a fraction = its reciprocal).",
+    "Step 1: a = 4 + [[1/5]] = [[21/5]], so 1 ÷ a = [[5/21]].",
+    "Step 2: b = 3 + [[5/21]] = [[68/21]], so 1 ÷ b = [[21/68]].",
+    "Step 3: c = 2 + [[21/68]] = [[157/68]].",
+    "Step 4: 157 is a prime number, and 68 = 2 × 2 × 17 has no common factor with 157, so the fraction is in simplest form: p = 157 and q = 68, giving p + q = 225.",
+    "**Check:** estimate c ≈ 2 + 0.31 = 2.31, and 157 ÷ 68 ≈ 2.31 ✓ Answer: **225**"
+   ],
+   "trap": "Common mistake: forgetting to flip the fraction in 1 ÷ a (adding [[21/5]] directly), adding the whole numbers without changing to improper fractions, or not checking that the fraction is in simplest form."
+  },
+  {
+   "id": "ep-math-121-15",
+   "topic": "measurement-units",
+   "difficulty": 3,
+   "marks": 4.5,
+   "kind": "number",
+   "stem": "Three teachers are on duty in the school library at these times. Ms Orn: 08:40–12:25. Mr Banja: 10:15–14:50. Ms Jane: 12:35–16:00. For how many minutes in total are **at least 2 teachers** in the library at the same time?",
+   "answer": "265",
+   "unit": "minutes",
+   "check": "len([m for m in range(24*60) if sum(s<=m<e for s,e in [(8*60+40,12*60+25),(10*60+15,14*60+50),(12*60+35,16*60)])>=2])",
+   "hints": [
+    "Draw a time line and show each teacher's period as a bar.",
+    "Find where the bars overlap for each pair (Orn and Banja, Banja and Jane, Orn and Jane).",
+    "Be careful with gaps. Do not include a gap in your total."
+   ],
+   "solution": [
+    "**Given / asked:** the duty times of three teachers; find the total time when at least 2 are there together.",
+    "**Plan:** find the overlap for each pair, then check that the overlaps do not count the same time twice.",
+    "Step 1: Orn and Banja: from 10:15 to 12:25 = 2 hours 10 minutes = 130 minutes.",
+    "Step 2: Banja and Jane: from 12:35 to 14:50 = 2 hours 15 minutes = 135 minutes.",
+    "Step 3: Orn and Jane: Orn leaves at 12:25 before Jane arrives at 12:35, so they never overlap. The two periods above are also separate (there is a gap from 12:25 to 12:35), so nothing is counted twice.",
+    "Step 4: total = 130 + 135 = 265 minutes.",
+    "**Check:** the period 10:15–14:50 lasts 275 minutes. Take away the 10-minute gap (12:25–12:35) when only Banja is there: 265 minutes ✓ Answer: **265 minutes**"
+   ],
+   "trap": "Common mistake: counting 10:15 to 14:50 as one block of 275 minutes without noticing the 10 minutes (12:25–12:35) when Banja is alone, or finding only the time when all three are there (which never happens).",
+   "multiStep": true
+  },
+  {
+   "id": "ep-math-121-16",
+   "topic": "area-perimeter",
+   "difficulty": 3,
+   "marks": 4.5,
+   "kind": "number",
+   "stem": "In the figure, a rectangle 7 cm wide and 12 cm long overlaps a square with sides 8 cm. Part R is the overlap, part P is the part of the rectangle that is not overlapped, and part Q is the part of the square that is not overlapped (the size of part R is not given). By how many square centimetres is the area of part P greater than the area of part Q?",
+   "figure": "<svg viewBox=\"0 0 300 210\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"sans-serif\" font-size=\"14\"><rect x=\"20\" y=\"20\" width=\"168\" height=\"98\" fill=\"#dbeafe\" stroke=\"#1e2761\" stroke-width=\"2\"/><rect x=\"120\" y=\"70\" width=\"112\" height=\"112\" fill=\"#fde68a\" fill-opacity=\"0.75\" stroke=\"#1e2761\" stroke-width=\"2\"/><text x=\"55\" y=\"75\" fill=\"#1e2761\" font-size=\"18\">P</text><text x=\"150\" y=\"100\" fill=\"#1e2761\" font-size=\"18\">R</text><text x=\"190\" y=\"155\" fill=\"#1e2761\" font-size=\"18\">Q</text><text x=\"86\" y=\"14\" fill=\"#1e2761\">12 cm</text><text x=\"2\" y=\"74\" fill=\"#1e2761\" font-size=\"12\">7 cm</text><text x=\"152\" y=\"200\" fill=\"#1e2761\">8 cm</text></svg>",
+   "figureAlt": "A rectangle 7 wide and 12 long overlaps a square with side 8. The overlap is marked R, the part of the rectangle only is P, and the part of the square only is Q.",
+   "answer": "20",
+   "unit": "cm²",
+   "check": "12*7-8*8",
+   "hints": [
+    "It does not matter that you do not know the size of part R. Try writing the area of the rectangle using P and R.",
+    "Write the area of the square using Q and R as well, then compare the two areas.",
+    "Part R is inside both shapes. What happens when you subtract one area from the other?"
+   ],
+   "solution": [
+    "**Given / asked:** a 12 × 7 rectangle and a square with side 8 overlap. Find how much bigger P is than Q without knowing the size of the overlap R.",
+    "**Plan:** notice that R belongs to both shapes in the same amount, so it cancels out when the two areas are subtracted.",
+    "Step 1: area of rectangle = P + R = 12 × 7 = 84 cm².",
+    "Step 2: area of square = Q + R = 8 × 8 = 64 cm².",
+    "Step 3: subtract: (P + R) − (Q + R) = P − Q = 84 − 64 = 20.",
+    "**Check:** if R = 10, then P = 74 and Q = 54, a difference of 20. If R = 20, then P = 64 and Q = 44, still a difference of 20. Answer: **20 cm²**"
+   ],
+   "trap": "Common mistake: trying to find the size of part R first and then getting stuck, or thinking R must be taken away before comparing, when R cancels by itself without needing its value."
+  },
+  {
+   "id": "ep-math-121-17",
+   "topic": "area-perimeter",
+   "difficulty": 3,
+   "marks": 4.5,
+   "kind": "choice",
+   "stem": "Pan places 4 square pieces of paper side by side, touching, with their bottom edges on the same line, as in the figure. The areas of the four squares are 100, 64, 25 and 16 square centimetres. What is the perimeter of the whole shape in centimetres?",
+   "figure": "<svg viewBox=\"0 0 320 200\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"sans-serif\" font-size=\"14\"><rect x=\"20\" y=\"70\" width=\"100\" height=\"100\" fill=\"#dbeafe\" stroke=\"#1e2761\" stroke-width=\"2\"/><rect x=\"120\" y=\"90\" width=\"80\" height=\"80\" fill=\"#dcfce7\" stroke=\"#1e2761\" stroke-width=\"2\"/><rect x=\"200\" y=\"120\" width=\"50\" height=\"50\" fill=\"#fde68a\" stroke=\"#1e2761\" stroke-width=\"2\"/><rect x=\"250\" y=\"130\" width=\"40\" height=\"40\" fill=\"#fbcfe8\" stroke=\"#1e2761\" stroke-width=\"2\"/><text x=\"52\" y=\"125\" fill=\"#1e2761\">100</text><text x=\"150\" y=\"135\" fill=\"#1e2761\">64</text><text x=\"214\" y=\"150\" fill=\"#1e2761\">25</text><text x=\"260\" y=\"154\" fill=\"#1e2761\">16</text><line x1=\"10\" y1=\"170\" x2=\"300\" y2=\"170\" stroke=\"#1e2761\" stroke-width=\"2\"/><text x=\"20\" y=\"190\" fill=\"#1e2761\" font-size=\"12\">Numbers show area (cm²)</text></svg>",
+   "figureAlt": "Four squares side by side from left to right, getting smaller like steps, with areas 100, 64, 25 and 16 square centimetres. Their bottom edges are on the same line.",
+   "options": [
+    "108",
+    "54",
+    "74",
+    "62"
+   ],
+   "answer": 2,
+   "check": "2*(sum(math.isqrt(a) for a in (100,64,25,16)) + max(math.isqrt(a) for a in (100,64,25,16)))",
+   "value": "74",
+   "hints": [
+    "Find the side length of each square from its area first.",
+    "Walk along the stepped top edge, then compare with walking round the rectangle that just surrounds the shape.",
+    "The total distance going down the steps equals the height of the tallest square. How does that help?"
+   ],
+   "solution": [
+    "**Given / asked:** four squares with areas 100, 64, 25 and 16 placed side by side with the bottom edges level; find the perimeter of the whole shape.",
+    "**Plan:** find the sides, then use the idea that the perimeter of a stepped shape equals the perimeter of the rectangle around it (the total going up equals the total going down, which is the greatest height).",
+    "Step 1: the sides are 10, 8, 5 and 4 cm (because 10 × 10 = 100, 8 × 8 = 64, 5 × 5 = 25 and 4 × 4 = 16).",
+    "Step 2: the total width = 10 + 8 + 5 + 4 = 27 cm and the greatest height = 10 cm.",
+    "Step 3: the bottom is 27 cm long. The horizontal parts along the top also add up to 27 cm (because they move across the whole width). The vertical parts going down the steps add up to 10 cm, and so do the left side and the right side together with the steps.",
+    "Step 4: perimeter = 2 × (27 + 10) = 74 cm.",
+    "**Check:** count directly: bottom 27, left side 10, top horizontal parts 10 + 8 + 5 + 4 = 27, and the drops 2 + 3 + 1 = 6 plus the last square's right side 4 gives 10 ✓ Answer: **74 cm**"
+   ],
+   "trap": "Common mistake: 108 comes from adding the perimeters of all four squares (4 × 27) without removing the sides that touch. 54 comes from adding only the side lengths and doubling, forgetting the heights. 62 comes from using the height of the last square (4) instead of the tallest height."
+  },
+  {
+   "id": "ep-math-121-18",
+   "topic": "area-perimeter",
+   "difficulty": 3,
+   "marks": 4.5,
+   "kind": "number",
+   "stem": "Two squares overlap as in the figure. The overlap is also a square, and its area is [[1/4]] of the area of the small square and [[1/9]] of the area of the large square. The total area of the whole shape (counting the overlap once) is 192 square centimetres. How long is the side of the large square in centimetres?",
+   "figure": "<svg viewBox=\"0 0 240 240\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"sans-serif\" font-size=\"14\"><rect x=\"20\" y=\"20\" width=\"144\" height=\"144\" fill=\"#dbeafe\" stroke=\"#1e2761\" stroke-width=\"2\"/><rect x=\"116\" y=\"116\" width=\"96\" height=\"96\" fill=\"#fde68a\" fill-opacity=\"0.75\" stroke=\"#1e2761\" stroke-width=\"2\"/><text x=\"50\" y=\"80\" fill=\"#1e2761\">Large square</text><text x=\"150\" y=\"196\" fill=\"#1e2761\" font-size=\"12\">Small square</text><text x=\"119\" y=\"144\" fill=\"#1e2761\" font-size=\"12\">Overlap</text></svg>",
+   "figureAlt": "A large square and a small square overlap at a corner. The overlap is a smaller square.",
+   "answer": "12",
+   "unit": "cm",
+   "check": "math.isqrt(9*192//12)",
+   "hints": [
+    "Let the overlap be 1 part, and write the areas of the small and large squares as numbers of parts.",
+    "The total area counting the overlap once = both squares added together, minus the overlap one time.",
+    "Find the area of the large square, then find the side, which is the number that multiplied by itself gives that area."
+   ],
+   "solution": [
+    "**Given / asked:** overlap = [[1/4]] of the small square = [[1/9]] of the large square; total area 192. Find the side of the large square.",
+    "**Plan:** let the overlap be 1 part and write every area in parts. The overlap is counted in both squares, so it must be subtracted once.",
+    "Step 1: small square = 4 parts, large square = 9 parts, overlap = 1 part.",
+    "Step 2: total area = 4 + 9 − 1 = 12 parts (the overlap is subtracted once because it was counted twice).",
+    "Step 3: 12 parts = 192 cm², so 1 part = 16 cm².",
+    "Step 4: large square = 9 × 16 = 144 cm², so its side is 12 cm (because 12 × 12 = 144).",
+    "**Check:** small square = 64 (side 8), overlap = 16 (side 4), and 144 + 64 − 16 = 192 ✓ Answer: **12 cm**"
+   ],
+   "trap": "Common mistake: adding the two squares without subtracting the overlap gives 13 parts (192 ÷ 13 does not divide exactly), or answering with the area 144 without taking the square root to find the side."
+  },
+  {
+   "id": "ep-math-121-19",
+   "topic": "ch-g6-similar-triangles",
+   "difficulty": 3,
+   "marks": 4.5,
+   "kind": "number",
+   "stem": "In the figure, triangle ABC has D on AB and E on AC, with DE parallel to BC (the figure is not drawn to scale). AD is 4 cm, DB is 6 cm, and triangle ADE has an area of 32 square centimetres. What is the area of the trapezium DBCE in square centimetres?",
+   "figure": "<svg viewBox=\"0 0 300 190\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"sans-serif\" font-size=\"14\"><polygon points=\"150,15 40,165 260,165\" fill=\"#dbeafe\" stroke=\"#1e2761\" stroke-width=\"2\"/><polygon points=\"150,15 106,75 194,75\" fill=\"#fde68a\" stroke=\"#1e2761\" stroke-width=\"2\"/><text x=\"145\" y=\"12\" fill=\"#1e2761\">A</text><text x=\"86\" y=\"82\" fill=\"#1e2761\">D</text><text x=\"198\" y=\"82\" fill=\"#1e2761\">E</text><text x=\"22\" y=\"178\" fill=\"#1e2761\">B</text><text x=\"262\" y=\"178\" fill=\"#1e2761\">C</text><text x=\"104\" y=\"48\" fill=\"#1e2761\" font-size=\"12\">4</text><text x=\"62\" y=\"124\" fill=\"#1e2761\" font-size=\"12\">6</text><text x=\"140\" y=\"104\" fill=\"#1e2761\" font-size=\"12\">32</text></svg>",
+   "figureAlt": "Triangle ABC with the line DE parallel to the base BC, meeting AB at D and AC at E. AD is 4, DB is 6, and triangle ADE has area 32.",
+   "answer": "168",
+   "unit": "cm²",
+   "check": "Fraction(32)*(Fraction(25,4)-1)",
+   "hints": [
+    "Since DE is parallel to BC, triangles ADE and ABC are similar. Find the ratio of matching sides AD : AB.",
+    "For similar shapes with sides in the ratio m : n, the areas are in the ratio (m × m) : (n × n).",
+    "Trapezium DBCE = big triangle ABC − small triangle ADE."
+   ],
+   "solution": [
+    "**Given / asked:** DE ∥ BC, AD = 4, DB = 6, area of triangle ADE = 32. Find the area of the trapezium DBCE.",
+    "**Plan:** DE ∥ BC makes triangle ADE similar to triangle ABC, so find the ratio of the sides, square it to get the ratio of the areas, then subtract to find the trapezium.",
+    "Step 1: AB = 4 + 6 = 10, so AD : AB = 4 : 10 = 2 : 5.",
+    "Step 2: the ratio of the areas ADE : ABC = (2 × 2) : (5 × 5) = 4 : 25.",
+    "Step 3: triangle ADE = 4 parts = 32 cm², so 1 part = 8 cm² and triangle ABC = 25 parts = 200 cm².",
+    "Step 4: trapezium DBCE = 200 − 32 = 168 cm² (or 21 parts × 8 = 168).",
+    "**Check:** the ratio of trapezium to small triangle is 21 : 4, and 168 ÷ 32 = 5.25 = [[21/4]] ✓ Answer: **168 cm²**"
+   ],
+   "trap": "Common mistake: using the area ratio equal to the side ratio (2 : 5) gives triangle ABC = 80 and the trapezium 48, which is wrong. Another mistake is using AD : DB = 4 : 6 instead of AD : AB."
+  },
+  {
+   "id": "ep-math-121-20",
+   "topic": "volume-capacity",
+   "difficulty": 3,
+   "marks": 4.5,
+   "kind": "choice",
+   "stem": "A pyramid has a square base with sides 12 cm and a height of 10 cm. The top is cut off by a plane parallel to the base, 5 cm above the base (the piece cut off is a smaller pyramid similar to the original). What is the volume of the part that is left, in cubic centimetres? (Volume of a pyramid = [[1/3]] × base area × height.)",
+   "options": [
+    "420",
+    "480",
+    "240",
+    "360"
+   ],
+   "answer": 0,
+   "check": "Fraction(1,3)*12*12*10*Fraction(7,8)",
+   "value": "420",
+   "hints": [
+    "First find the volume of the whole pyramid with [[1/3]] × base area × height.",
+    "The top piece has height 5 cm. What fraction of the original height is that? What fraction of the original base side is it?",
+    "If every length is [[1/2]] of the original, what fraction of the volume is it?"
+   ],
+   "solution": [
+    "**Given / asked:** a pyramid with base 12 × 12 and height 10 is cut 5 cm above the base; find the volume left.",
+    "**Plan:** the part left = the original pyramid − the small top pyramid. The top pyramid is similar to the original, so use the ratio of volumes instead of calculating the small base.",
+    "Step 1: original pyramid = [[1/3]] × (12 × 12) × 10 = [[1/3]] × 1,440 = 480 cm³.",
+    "Step 2: the top pyramid has height 10 − 5 = 5, which is [[1/2]] of the original, and its base side is also [[1/2]] of the original, which is 6.",
+    "Step 3: volume of the top = [[1/3]] × (6 × 6) × 5 = 60 cm³, which is [[1/8]] of the original (because [[1/2]] × [[1/2]] × [[1/2]] = [[1/8]]).",
+    "Step 4: the part left = 480 − 60 = 420 cm³.",
+    "**Check:** [[7/8]] of 480 = 420 ✓ Answer: **420 cm³**"
+   ],
+   "trap": "Common mistake: 240 comes from thinking that cutting off half the height leaves half the volume. 360 comes from using [[1/4]] for the top (squaring instead of cubing). 480 is the volume of the original pyramid, forgetting to take away the top."
+  },
+  {
+   "id": "ep-math-121-21",
+   "topic": "logic-counting",
+   "difficulty": 3,
+   "marks": 6,
+   "kind": "number",
+   "stem": "In this addition of two three-digit numbers, each letter P, Q, R and S stands for a different digit (P, Q and S are not 0).\nP Q R + Q R P = S P P Q\nWhat is the three-digit number P Q R?",
+   "answer": "495",
+   "check": "(lambda L: L[0] if len(L)==1 else -1)([100*a+10*b+c for a in range(1,10) for b in range(1,10) for c in range(10) for d in range(1,10) if len({a,b,c,d})==4 and (100*a+10*b+c)+(100*b+10*c+a)==1000*d+100*a+10*a+b])",
+   "hints": [
+    "What is the biggest possible sum of two three-digit numbers? Then look at the thousands digit S of the sum.",
+    "Start with the units column or the hundreds column: the units digit of the sum is Q, and the tens digit of the sum is P.",
+    "Try S = 1 and find the condition for the hundreds column. Is there a carry from the tens column?"
+   ],
+   "solution": [
+    "**Given / asked:** P Q R + Q R P = S P P Q, with different digits for different letters. Find the number P Q R.",
+    "**Plan:** add column by column with carrying. Find the thousands digit S first, then work through the hundreds, tens and units.",
+    "Step 1: the sum of two three-digit numbers is at most 999 + 999 = 1,998, so S = 1.",
+    "Step 2: hundreds column: P + Q + (carry from the tens) must give hundreds digit P and carry 1 to the thousands. So P + Q + carry = 10 + P, which means Q + carry = 10. Since Q is at most 9 and the carry is 0 or 1, Q = 9 and there is a carry of 1 from the tens column.",
+    "Step 3: tens column: Q + R + (carry from the units) must give tens digit P and carry 1. With Q = 9 this gives R + carry from the units = P + 1.",
+    "Step 4: units column: R + P must end in Q = 9. If there were a carry, R + P = 19, which is impossible (two digits that are not 9 add to at most 15). So there is no carry, R + P = 9, and R = P + 1. Solving gives P = 4 and R = 5.",
+    "**Check:** 495 + 954 = 1,449, which reads S P P Q = 1, 4, 4, 9 ✓ The letters stand for different digits (4, 9, 5, 1) ✓ Answer: **495**"
+   ],
+   "trap": "Common mistake: guessing digits at random without using the carrying, or forgetting that S must be 1, which makes it impossible to work through the conditions."
+  },
+  {
+   "id": "ep-math-121-22",
+   "topic": "percent",
+   "difficulty": 3,
+   "marks": 6,
+   "kind": "number",
+   "stem": "A restaurant works out the bill like this. A 20% coupon is taken off the food price first. Then a 10% service charge is added, worked out on the food price after the coupon. Then 7% VAT (value added tax) is added to the total of (food after the coupon + service charge). The receipt shows a final amount of 1,177 baht. What was the food price before the coupon, in baht?",
+   "answer": "1250",
+   "unit": "baht",
+   "check": "Fraction(1177)/Fraction(107,100)/Fraction(11,10)/Fraction(8,10)",
+   "hints": [
+    "Draw the steps of the bill as arrows, then work backwards from the final amount.",
+    "The last step is adding 7% VAT. The amount before VAT is what percentage of the final amount?",
+    "The step before that is adding 10% service charge, and before that taking off the 20% coupon."
+   ],
+   "solution": [
+    "**Given / asked:** the order of the bill: 20% coupon off, then 10% service charge added, then 7% VAT added. The final amount is 1,177 baht. Find the price before the coupon.",
+    "**Plan:** turn each step into a multiplication (× 0.80, × 1.10, × 1.07) and work backwards by dividing. Be careful which amount each percentage is taken from.",
+    "Step 1: VAT of 7% is taken on the amount before VAT, so final amount = amount before VAT × 107 ÷ 100. The amount before VAT = 1,177 ÷ 1.07 = 1,100 baht.",
+    "Step 2: the 10% service charge is taken on the food price after the coupon, so 1,100 = food after the coupon × 1.10. The food after the coupon = 1,100 ÷ 1.1 = 1,000 baht.",
+    "Step 3: the coupon takes 20% off, leaving 80% of the original price, so 1,000 = original price × 0.8. The original price = 1,000 ÷ 0.8 = 1,250 baht.",
+    "**Check:** 1,250 × 0.8 = 1,000; add the service charge 100 to get 1,100; add VAT 77 to get 1,177 ✓ Answer: **1,250 baht**"
+   ],
+   "trap": "Common mistake: adding or subtracting 7%, 10% and 20% of 1,177 directly because each percentage seems to be from the same amount, or adding 10% + 7% − 20% in one go. Each percentage is taken from a different amount.",
+   "multiStep": true
+  },
+  {
+   "id": "ep-math-121-23",
+   "topic": "area-perimeter",
+   "difficulty": 3,
+   "marks": 6,
+   "kind": "number",
+   "stem": "A park in the shape of the quadrilateral ABCD is drawn on a grid map where 1 square is 3 metres in real life. Its corners are A(1, 3), B(5, 1), C(9, 5) and D(4, 7) (coordinates are counted in squares). Grass must be laid over the whole park at 40 baht per square metre. How much must be paid for the grass, in baht?",
+   "figure": "<svg viewBox=\"0 0 330 270\" xmlns=\"http://www.w3.org/2000/svg\" font-family=\"sans-serif\" font-size=\"13\"><line x1=\"30\" y1=\"16\" x2=\"30\" y2=\"240\" stroke=\"#cbd5e1\" stroke-width=\"1\"/><line x1=\"58\" y1=\"16\" x2=\"58\" y2=\"240\" stroke=\"#cbd5e1\" stroke-width=\"1\"/><line x1=\"86\" y1=\"16\" x2=\"86\" y2=\"240\" stroke=\"#cbd5e1\" stroke-width=\"1\"/><line x1=\"114\" y1=\"16\" x2=\"114\" y2=\"240\" stroke=\"#cbd5e1\" stroke-width=\"1\"/><line x1=\"142\" y1=\"16\" x2=\"142\" y2=\"240\" stroke=\"#cbd5e1\" stroke-width=\"1\"/><line x1=\"170\" y1=\"16\" x2=\"170\" y2=\"240\" stroke=\"#cbd5e1\" stroke-width=\"1\"/><line x1=\"198\" y1=\"16\" x2=\"198\" y2=\"240\" stroke=\"#cbd5e1\" stroke-width=\"1\"/><line x1=\"226\" y1=\"16\" x2=\"226\" y2=\"240\" stroke=\"#cbd5e1\" stroke-width=\"1\"/><line x1=\"254\" y1=\"16\" x2=\"254\" y2=\"240\" stroke=\"#cbd5e1\" stroke-width=\"1\"/><line x1=\"282\" y1=\"16\" x2=\"282\" y2=\"240\" stroke=\"#cbd5e1\" stroke-width=\"1\"/><line x1=\"310\" y1=\"16\" x2=\"310\" y2=\"240\" stroke=\"#cbd5e1\" stroke-width=\"1\"/><line x1=\"30\" y1=\"240\" x2=\"310\" y2=\"240\" stroke=\"#cbd5e1\" stroke-width=\"1\"/><line x1=\"30\" y1=\"212\" x2=\"310\" y2=\"212\" stroke=\"#cbd5e1\" stroke-width=\"1\"/><line x1=\"30\" y1=\"184\" x2=\"310\" y2=\"184\" stroke=\"#cbd5e1\" stroke-width=\"1\"/><line x1=\"30\" y1=\"156\" x2=\"310\" y2=\"156\" stroke=\"#cbd5e1\" stroke-width=\"1\"/><line x1=\"30\" y1=\"128\" x2=\"310\" y2=\"128\" stroke=\"#cbd5e1\" stroke-width=\"1\"/><line x1=\"30\" y1=\"100\" x2=\"310\" y2=\"100\" stroke=\"#cbd5e1\" stroke-width=\"1\"/><line x1=\"30\" y1=\"72\" x2=\"310\" y2=\"72\" stroke=\"#cbd5e1\" stroke-width=\"1\"/><line x1=\"30\" y1=\"44\" x2=\"310\" y2=\"44\" stroke=\"#cbd5e1\" stroke-width=\"1\"/><line x1=\"30\" y1=\"16\" x2=\"310\" y2=\"16\" stroke=\"#cbd5e1\" stroke-width=\"1\"/><line x1=\"30\" y1=\"240\" x2=\"310\" y2=\"240\" stroke=\"#1e2761\" stroke-width=\"2\"/><line x1=\"30\" y1=\"240\" x2=\"30\" y2=\"12\" stroke=\"#1e2761\" stroke-width=\"2\"/><text x=\"26\" y=\"257\" fill=\"#1e2761\" font-size=\"12\">0</text><text x=\"82\" y=\"257\" fill=\"#1e2761\" font-size=\"12\">2</text><text x=\"138\" y=\"257\" fill=\"#1e2761\" font-size=\"12\">4</text><text x=\"194\" y=\"257\" fill=\"#1e2761\" font-size=\"12\">6</text><text x=\"250\" y=\"257\" fill=\"#1e2761\" font-size=\"12\">8</text><text x=\"306\" y=\"257\" fill=\"#1e2761\" font-size=\"12\">10</text><text x=\"12\" y=\"188\" fill=\"#1e2761\" font-size=\"12\">2</text><text x=\"12\" y=\"132\" fill=\"#1e2761\" font-size=\"12\">4</text><text x=\"12\" y=\"76\" fill=\"#1e2761\" font-size=\"12\">6</text><text x=\"12\" y=\"20\" fill=\"#1e2761\" font-size=\"12\">8</text><polygon points=\"58,156 170,212 282,100 142,44\" fill=\"#dcfce7\" fill-opacity=\"0.8\" stroke=\"#1e2761\" stroke-width=\"2\"/><text x=\"40\" y=\"150\" fill=\"#1e2761\">A</text><text x=\"166\" y=\"230\" fill=\"#1e2761\">B</text><text x=\"288\" y=\"98\" fill=\"#1e2761\">C</text><text x=\"138\" y=\"38\" fill=\"#1e2761\">D</text></svg>",
+   "figureAlt": "A coordinate grid with the quadrilateral ABCD. The corners are A(1,3), B(5,1), C(9,5) and D(4,7).",
+   "answer": "9000",
+   "unit": "baht",
+   "check": "abs(sum(x1*y2-x2*y1 for (x1,y1),(x2,y2) in zip([(1,3),(5,1),(9,5),(4,7)],[(5,1),(9,5),(4,7),(1,3)])))//2*9*40",
+   "hints": [
+    "Draw a rectangle that fits exactly round ABCD, and see how many right-angled triangles at the corners lie outside the shape.",
+    "First find the area in grid squares, then change it to real square metres.",
+    "1 grid square is 3 metres long. How many square metres is 1 square on the grid?"
+   ],
+   "solution": [
+    "**Given / asked:** quadrilateral ABCD on a grid (1 square = 3 metres); find the cost of grass at 40 baht per square metre.",
+    "**Plan:** draw a rectangle round the shape (x from 1 to 9, y from 1 to 7), take away the four right-angled triangles at the corners, then change the units of area.",
+    "Step 1: the surrounding rectangle is 9 − 1 = 8 squares wide and 7 − 1 = 6 squares high, so its area is 48 grid squares.",
+    "Step 2: the bottom-left right-angled triangle (legs 2 and 4) = [[1/2]] × 2 × 4 = 4, and the bottom-right one (legs 4 and 4) = 8.",
+    "Step 3: the top-right triangle (legs 2 and 5) = 5, and the top-left triangle (legs 4 and 3) = 6. The four corners total 4 + 8 + 5 + 6 = 23 grid squares.",
+    "Step 4: the area of the park = 48 − 23 = 25 grid squares. 1 grid square = 3 × 3 = 9 m², so the area is 25 × 9 = 225 m².",
+    "Step 5: the cost of the grass = 225 × 40 = 9,000 baht.",
+    "**Check:** using the cross-multiplication method (the formula for the area of a polygon from coordinates) also gives 25 grid squares. Answer: **9,000 baht**"
+   ],
+   "trap": "Common mistake: forgetting to square the scale (thinking 25 grid squares = 25 × 3 = 75 m²), which gives 75 × 40 = 3,000 baht, or forgetting to take away one of the corner triangles.",
+   "multiStep": true
+  },
+  {
+   "id": "ep-math-121-24",
+   "topic": "triangles-polygons",
+   "difficulty": 3,
+   "marks": 6,
+   "kind": "number",
+   "stem": "A fence in the shape of a triangle must have a perimeter of 30 metres, and each side must be a whole number of metres long. Triangles with the same set of side lengths count as the same type (for example 10, 10, 10 and 8, 10, 12 are different types). How many different types of triangle can be made?",
+   "answer": "19",
+   "unit": "types",
+   "check": "sum(1 for a in range(1,30) for b in range(a,30) for c in range(b,30) if a+b+c==30 and a+b>c)",
+   "hints": [
+    "In a triangle the two shorter sides together must be longer than the longest side. If the perimeter is 30, what values can the longest side have?",
+    "Let a ≤ b ≤ c and take each value of c in turn.",
+    "For each c, a + b = 30 − c and b ≤ c. Count how many values b can have."
+   ],
+   "solution": [
+    "**Given / asked:** count the triangles with whole-number sides and perimeter 30 (the same set of lengths counts once).",
+    "**Plan:** order the sides a ≤ b ≤ c and use the triangle rule a + b > c to find the range of c, then take each c in turn so nothing is counted twice or missed.",
+    "Step 1: a + b = 30 − c must be greater than c, so 30 − c > c, which gives c < 15. Also c must be at least 10 (because c is the longest side, so 3c ≥ 30). So c = 10, 11, 12, 13 or 14.",
+    "Step 2: c = 10: a + b = 20 and b ≤ 10 gives (10, 10), which is 1 type. c = 11: a + b = 19 gives (9, 10), (8, 11), which is 2 types.",
+    "Step 3: c = 12: a + b = 18 gives (9, 9), (8, 10), (7, 11), (6, 12), which is 4 types. c = 13: a + b = 17 gives (8, 9), (7, 10), (6, 11), (5, 12), (4, 13), which is 5 types.",
+    "Step 4: c = 14: a + b = 16 gives (8, 8), (7, 9), (6, 10), (5, 11), (4, 12), (3, 13), (2, 14), which is 7 types.",
+    "Step 5: the total is 1 + 2 + 4 + 5 + 7 = 19 types.",
+    "**Check:** try c = 15: then a + b = 15, which is not greater than 15, so it is not a triangle. This matches the range we found. Answer: **19 types**"
+   ],
+   "trap": "Common mistake: forgetting the rule a + b > c, so c = 15 and above are counted by mistake, or counting (a, b, c) in a different order as a different type, which counts the same triangle twice."
+  },
+  {
+   "id": "ep-math-121-25",
+   "topic": "factors-multiples",
+   "difficulty": 3,
+   "marks": 6,
+   "kind": "number",
+   "stem": "There are several three-digit whole numbers that leave remainder 3 when divided by 4, remainder 4 when divided by 5, remainder 5 when divided by 6, and are exactly divisible by 7. Find the sum of all these numbers.",
+   "answer": "1617",
+   "check": "sum(n for n in range(100,1000) if n%4==3 and n%5==4 and n%6==5 and n%7==0)",
+   "hints": [
+    "Notice that each remainder is 1 less than its divisor. What happens if you add 1 to the number?",
+    "The numbers that become divisible by 4, 5 and 6 after adding 1 are the multiples of what?",
+    "Once you have the general form, use the three-digit condition and divisibility by 7 to pick the numbers."
+   ],
+   "solution": [
+    "**Given / asked:** n leaves remainder 3 on dividing by 4, 4 on dividing by 5, 5 on dividing by 6, and is divisible by 7. Find the sum of all such three-digit numbers.",
+    "**Plan:** each remainder is 1 less than its divisor, so n + 1 is divisible by 4, 5 and 6, which makes it a multiple of their LCM.",
+    "Step 1: the LCM of 4, 5 and 6 is 60, so n + 1 = 60k, or n = 60k − 1, for example 59, 119, 179, ...",
+    "Step 2: for three digits, n = 60k − 1 is between 100 and 999, so k = 2, 3, ..., 16.",
+    "Step 3: n must be divisible by 7: 60k − 1 = 7 × (8k) + (4k − 1) because 60 = 56 + 4, so 4k − 1 must be a multiple of 7. This gives k = 2, 9, 16 (4k − 1 = 7, 35, 63).",
+    "Step 4: the numbers are 119, 539 and 959.",
+    "Step 5: the sum = 119 + 539 + 959 = 1,617.",
+    "**Check:** 539 ÷ 4 = 134 remainder 3, 539 ÷ 5 = 107 remainder 4, 539 ÷ 6 = 89 remainder 5, and 539 ÷ 7 = 77 exactly ✓ Answer: **1,617**"
+   ],
+   "trap": "Common mistake: using the LCM plus the remainder (60k + 3) instead of subtracting 1, which does not match the remainders, or including two-digit numbers such as 59, or forgetting the condition of divisibility by 7."
+  }
+ ]
+}

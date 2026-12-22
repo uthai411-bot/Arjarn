@@ -96,9 +96,13 @@ export default function ExamPlayer({ subject, number }: { subject: Subject; numb
     submitted.current = true;
     const stats: Record<string, [number, number]> = {};
     let score = 0;
+    let earned = 0;
+    let possible = 0;
     set.questions.forEach((q, i) => {
       const ok = isCorrect(q, responses[i] ?? null);
       if (ok) score++;
+      possible += q.marks ?? 0;
+      if (ok) earned += q.marks ?? 0;
       const cur = stats[q.topic] ?? [0, 0];
       stats[q.topic] = [cur[0] + (ok ? 1 : 0), cur[1] + 1];
     });
@@ -106,6 +110,7 @@ export default function ExamPlayer({ subject, number }: { subject: Subject; numb
       at: new Date().toISOString(),
       score,
       total: set.questions.length,
+      ...(possible > 0 ? { earned: Math.round(earned * 100) / 100, possible: Math.round(possible * 100) / 100 } : {}),
       seconds: elapsed,
       timed: secondsLeft !== null,
       responses,
@@ -278,6 +283,7 @@ export default function ExamPlayer({ subject, number }: { subject: Subject; numb
                     {current + 1}.
                   </span>
                   <RichText text={q.stem} />
+                  {q.marks ? <span className="ml-2 whitespace-nowrap rounded-full bg-soft px-2 py-0.5 align-middle text-xs font-bold text-muted">{t.marksLabel(q.marks)}</span> : null}
                 </p>
                 <button
                   type="button"
@@ -488,6 +494,7 @@ function ResultView({
           <span className="text-2xl text-muted"> / {attempt.total}</span>
         </p>
         <p className="mt-1 text-lg font-bold text-navy">{t.scoreLine(pct, fmtTime(attempt.seconds))}</p>
+        {attempt.possible ? <p className="mt-1 text-xl font-extrabold" style={{ color: info.color }}>{t.pointsLine(attempt.earned ?? 0, attempt.possible)}</p> : null}
         <p className="mt-2 text-navy/80">{message}</p>
         <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:justify-center">
           <button type="button" onClick={onRetry} className="min-h-12 rounded-2xl bg-soft px-6 font-bold text-navy">
@@ -594,6 +601,7 @@ function ReviewCard({
   onToggle: () => void;
 }) {
   const ok = isCorrect(q, response);
+  const [hintsShown, setHintsShown] = useState(0);
   const passage = q.passage ? set.passages?.find((p) => p.id === q.passage) : undefined;
   const yours =
     response === null || response === ""
@@ -658,6 +666,20 @@ function ReviewCard({
         </p>
       )}
 
+      {q.hints?.length ? (
+        <div className="mt-3">
+          {q.hints.slice(0, hintsShown).map((h, i) => (
+            <p key={i} className="mb-2 rounded-xl bg-[#EFF6FF] px-3 py-2 text-sm text-navy">
+              💡 <RichText text={h} />
+            </p>
+          ))}
+          {hintsShown < q.hints.length && (
+            <button type="button" onClick={() => setHintsShown((n) => n + 1)} className="min-h-10 rounded-full bg-[#EFF6FF] px-4 text-sm font-bold text-navy">
+              {t.hintBtn(hintsShown, q.hints.length)}
+            </button>
+          )}
+        </div>
+      ) : null}
       <button type="button" onClick={onToggle} aria-expanded={open} className="mt-3 min-h-10 rounded-full px-4 text-sm font-bold" style={{ background: info.tint, color: info.color }}>
         {open ? t.hideSteps : t.showSteps}
       </button>

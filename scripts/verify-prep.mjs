@@ -36,12 +36,16 @@ export const SPEC = {
 };
 /** "ep-math" → "math": the subject kind decides which content rules apply. */
 const kindOf = (subject) => subject.replace(/^ep-/, "");
-const levelOf = (n) => (n <= 20 ? 1 : n <= 80 ? 2 : 3);
+const levelOf = (n) => (n > 100 ? 4 : n <= 20 ? 1 : n <= 80 ? 2 : 3);
+// Level 4 = "Olympiad stretch" sets (numbers 101+): exam-sized papers with marks that add up to 100.
+// Numbers 101–110 build on grade 4, 111–120 on grade 5, 121–130 on grade 6 (131+ reserved).
+export const LEVEL4 = { math: { questions: 25, minutes: 90 } };
+const gradeOfL4 = (n) => (n >= 101 && n <= 110 ? 4 : n >= 111 && n <= 120 ? 5 : n >= 121 && n <= 130 ? 6 : null);
 const pad = (n) => String(n).padStart(3, "0");
 
 const args = process.argv.slice(2);
 const subjects = args[0] && SPEC[args[0]] ? [args[0]] : Object.keys(SPEC);
-const only = args.slice(1).map(Number).filter((n) => n >= 1 && n <= 100);
+const only = args.slice(1).map(Number).filter((n) => n >= 1 && n <= 999);
 
 let py = null;
 async function python() {
@@ -126,7 +130,7 @@ async function verifySubject(subject) {
     const set = JSON.parse(readFileSync(join(dir, file), "utf8"));
     const sid = `${subject}-${pad(n)}`;
     const spec = SPEC[subject];
-    index.push({ number: n, level: set.level, questions: set.questions?.length ?? 0, timeMinutes: set.timeMinutes });
+    index.push({ number: n, level: set.level, ...(set.grade ? { grade: set.grade } : {}), questions: set.questions?.length ?? 0, timeMinutes: set.timeMinutes });
     // Stems from every set count toward the duplicate check, even when only some sets are checked.
     for (const q of set.questions ?? []) {
       // Questions on a passage belong to that set's own passage, so they're scoped to the set.
@@ -150,8 +154,18 @@ async function verifySubject(subject) {
     if (set.subject !== subject) e.push(`${file}: subject should be ${subject}`);
     if (set.number !== n) e.push(`${file}: number should be ${n}`);
     if (set.level !== levelOf(n)) e.push(`${file}: level should be ${levelOf(n)} for set ${n}`);
-    if (set.timeMinutes !== spec.minutes) e.push(`${file}: timeMinutes should be ${spec.minutes}`);
-    if (set.questions?.length !== spec.questions) e.push(`${file}: needs ${spec.questions} questions, has ${set.questions?.length}`);
+    const l4 = levelOf(n) === 4 ? LEVEL4[kindOf(subject)] : null;
+    if (levelOf(n) === 4 && !l4) e.push(`${file}: no level-4 spec for ${subject} yet`);
+    const want = l4 ?? spec;
+    if (set.timeMinutes !== want.minutes) e.push(`${file}: timeMinutes should be ${want.minutes}`);
+    if (set.questions?.length !== want.questions) e.push(`${file}: needs ${want.questions} questions, has ${set.questions?.length}`);
+    if (levelOf(n) === 4) {
+      if (set.grade !== gradeOfL4(n)) e.push(`${file}: grade should be ${gradeOfL4(n)} for set ${n}`);
+      const total = (set.questions ?? []).reduce((a, q) => a + (q.marks ?? 0), 0);
+      if (Math.abs(total - 100) > 0.01) e.push(`${file}: marks add up to ${total}, need 100`);
+      const nums = (set.questions ?? []).filter((q) => q.kind === "number").length;
+      if (nums < Math.ceil((set.questions?.length ?? 0) * 0.6)) e.push(`${file}: level-4 papers need at least 60% fill-in-number questions (has ${nums})`);
+    }
 
     const passageIds = new Set((set.passages ?? []).map((p) => p.id));
     const usedPassages = new Set();
@@ -183,7 +197,13 @@ async function verifySubject(subject) {
         const m = /(?<![Tt]he )\b(Bee|Ice|Bow|Fern|Gift|Gun|Oat|Mint|Pond|Boss|Tan|Mew|Sun|Bank|Win|Earth|First|Sky|Rain|Snow|Cake|Pie|Book|Golf|Ball|Tree|Leaf|Jelly|Honey|Milk|Beer|Bird|Moon|Star|Rose|Grape|Lemon|Coke|Pepsi|Cream|Ink|Pin|Top|Pop)\b(?='s| [a-z]+s\b| is\b| was\b| has\b| did\b| wants\b)/.exec(q.stem ?? "");
         if (m) e.push(`${w}: name "${m[1]}" is an English word — use another name (AUTHORING-EP.md)`);
       }
-      if (!(q.solution?.length >= 2)) e.push(`${w}: solution needs 2+ steps`);
+      if (!(q.solution?.length >= (levelOf(n) === 4 ? 4 : 2))) e.push(`${w}: solution needs ${levelOf(n) === 4 ? 4 : 2}+ steps`);
+      if (levelOf(n) === 4) {
+        if (typeof q.marks !== "number" || q.marks <= 0) e.push(`${w}: level-4 question needs marks`);
+        if (!(q.hints?.length >= 2 && q.hints.length <= 3)) e.push(`${w}: level-4 question needs 2–3 hints`);
+        for (const [j, h] of (q.hints ?? []).entries()) checkRich(h, `${w}/hint${j + 1}`, e);
+        if (q.trap === undefined) e.push(`${w}: level-4 question needs a trap note`);
+      } else if (q.marks !== undefined || q.hints !== undefined) e.push(`${w}: marks/hints are for level-4 sets only`);
       for (const [j, s] of (q.solution ?? []).entries()) checkRich(s, `${w}/solution${j + 1}`, e);
       // Solutions and traps talk about the content, never the option letter, so answers can be
       // re-balanced across A–D without rewriting them.

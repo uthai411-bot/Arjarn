@@ -11,6 +11,9 @@ export interface Attempt {
   at: string;
   score: number;
   total: number;
+  /** Weighted sets (level 4): marks earned and available. */
+  earned?: number;
+  possible?: number;
   seconds: number;
   timed: boolean;
   responses: Response[];

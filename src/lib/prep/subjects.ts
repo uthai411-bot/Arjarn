@@ -157,10 +157,11 @@ export async function loadSet(s: Subject, n: number): Promise<PrepSet | null> {
 }
 
 /** Level names and colours. Pages show the name via prepText(lang).levelName (EP names differ). */
-export const LEVEL_LABEL: Record<1 | 2 | 3, { th: string; en: string; color: string }> = {
+export const LEVEL_LABEL: Record<1 | 2 | 3 | 4, { th: string; en: string; color: string }> = {
   1: { th: "อุ่นเครื่อง", en: "Warm-up", color: "#16A34A" },
   2: { th: "มาตรฐานสาธิต", en: "Satit standard", color: "#2563EB" },
   3: { th: "ท้าทาย", en: "Challenge", color: "#9333EA" },
+  4: { th: "โอลิมปิก", en: "Olympiad", color: "#BE123C" },
 };
 
 // ---------- answer checking ----------

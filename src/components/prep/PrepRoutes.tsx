@@ -14,7 +14,7 @@ export function PrepSetRoute({ subject }: { subject: Subject }) {
   const m = usePathMatch(new RegExp(`^/prep/${subject}/set/(\\d{1,3})/?$`));
   if (m === undefined) return null;
   const number = m ? Number(m[1]) : NaN;
-  if (!Number.isInteger(number) || number < 1 || number > 100) notFound();
+  if (!Number.isInteger(number) || number < 1 || number > 999) notFound();
   // key: a fresh player per set, so moving to the next set resets its state.
   return <ExamPlayer key={`${subject}-${number}`} subject={subject} number={number} />;
 }

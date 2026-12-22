@@ -34,6 +34,10 @@ interface QuestionBase {
   /** A simple SVG drawing (shown as an image, never run as code). */
   figure?: string;
   figureAlt?: string;
+  /** Level-4 sets: marks for this question (a set adds up to 100). */
+  marks?: number;
+  /** Up to 3 progressive hints shown after the exam (idea first, then the first step); never the answer. */
+  hints?: RichText[];
   /** Worked solution, one step per entry. */
   solution: RichText[];
   /** The usual mistake and why it's wrong. */
@@ -80,8 +84,10 @@ export interface PrepSet {
   subject: Subject;
   /** 1–100 */
   number: number;
-  /** 1 = warm-up (ป.4–5 level), 2 = standard Satit level, 3 = challenge. */
-  level: 1 | 2 | 3;
+  /** 1 = warm-up (ป.4–5 level), 2 = standard Satit level, 3 = challenge, 4 = Olympiad stretch (sets 101+). */
+  level: 1 | 2 | 3 | 4;
+  /** Level 4 only: the grade (4, 5 or 6) the stretch builds on. */
+  grade?: 4 | 5 | 6;
   timeMinutes: number;
   passages?: PrepPassage[];
   questions: PrepQuestion[];
@@ -108,7 +114,8 @@ export interface PrepTopic {
 /** One row of public/prep/<subject>/index.json. */
 export interface PrepSetSummary {
   number: number;
-  level: 1 | 2 | 3;
+  level: 1 | 2 | 3 | 4;
+  grade?: 4 | 5 | 6;
   questions: number;
   timeMinutes: number;
 }

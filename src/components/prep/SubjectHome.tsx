@@ -98,10 +98,13 @@ export default function SubjectHome({ subject }: { subject: Subject }) {
 
         {tab === "sets" && index && (
           <div className="mt-6 flex flex-col gap-6">
-            {([1, 2, 3] as const).map((level) => {
+            {([1, 2, 3, 4] as const).map((level) => {
               const sets = index.sets.filter((s) => s.level === level);
               if (!sets.length) return null;
               const color = LEVEL_LABEL[level].color;
+              const groups = level === 4
+                ? ([4, 5, 6] as const).map((g) => ({ g: g as number, list: sets.filter((x) => x.grade === g) })).filter((x) => x.list.length)
+                : [{ g: 0, list: sets }];
               return (
                 <section key={level}>
                   <h2 className="mb-2 flex items-center gap-2 text-lg font-extrabold text-navy">
@@ -109,8 +112,11 @@ export default function SubjectHome({ subject }: { subject: Subject }) {
                     {t.levelName(level)}
                     <span className="text-sm font-semibold text-muted">{t.setRange(sets[0].number, sets[sets.length - 1].number)}</span>
                   </h2>
+                  {groups.map(({ g, list }) => (
+                  <div key={g} className="mb-3">
+                  {g ? <h3 className="mb-1 text-sm font-extrabold text-muted">{t.gradeHeading(g)}</h3> : null}
                   <ul className="grid grid-cols-4 gap-2 sm:grid-cols-6 md:grid-cols-8">
-                    {sets.map((s) => {
+                    {list.map((s) => {
                       const best = bestScore(attempts[setId(subject, s.number)]);
                       const pct = best ? Math.round((best.score / best.total) * 100) : null;
                       return (
@@ -137,6 +143,8 @@ export default function SubjectHome({ subject }: { subject: Subject }) {
                       );
                     })}
                   </ul>
+                  </div>
+                  ))}
                 </section>
               );
             })}

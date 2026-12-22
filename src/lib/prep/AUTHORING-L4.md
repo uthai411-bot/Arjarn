@@ -94,3 +94,28 @@ Never copy real exam items; write new ones.
   add a topic `ch-...` to that subject's `topics.json` (>=3 points, >=1 example, tips) with an ATOMIC read-modify-write; each added topic must
   be asked in your set. Look at the existing topics.json entries for the exact shape (science lessons are Thai; English lessons explain in Thai).
 - A different agent solves each paper blind (`node scripts/prep-blind.mjs <subject> <n>`); keys must survive that.
+
+---
+
+# English Program (EP) level-4 papers — adaptation of the Thai-programme L4 sets
+
+EP subjects: `ep-math`, `ep-science`, `ep-english`. Read `src/lib/prep/AUTHORING-EP.md` too: **everything is in English**
+(stems, options, passages, hints, solutions, traps, lesson text), British spelling (colour, metre, trapezium), CEFR A2-B1 wording even in
+math/science, define harder words in the stem, units cm/m/kg/ml/°C, money in baht, "Answer: **...**" at the end of solutions (never an option
+letter), "Common mistake: ..." for traps, point/town labels P, Q, R, S (never A-D in stems that also have lettered options),
+avoid Thai nicknames that are English words (the verifier rejects a list: Bee, Ice, Sun, Rain, ...). Thai and international names mixed.
+
+**Job = faithful adaptation, not new problems.** For each Thai level-4 set `<subject>/set-N.json` write `ep-<subject>/set-N.json`:
+same question order, marks, tiers, difficulty, numbers, answers, options order (so the answer index is unchanged), `check`/`value`/`answer`,
+figures (translate labels, `figureAlt` in English; keep the SVG geometry), tables. Translate stem, options, hints, solution steps,
+trap, and lesson topics. Changes that ARE allowed/required: `id` `ep-<subject>-NNN-QQ`, `subject` `ep-<subject>`, topic ids stay the same
+(add the English lesson for every `ch-...` topic the set uses to `public/prep/ep-<subject>/topics.json` with an ATOMIC read-modify-write;
+topics that only exist in the Thai bank must be added there with `subject: "ep-<subject>"`, `title.en` English, `title.th` Thai name,
+points/examples/tips in English with Thai terms in brackets on first use, copying the shape of existing entries). Replace Thai-only
+cultural references with natural English-friendly ones when needed, but do not change numbers/answers. For math items that use `**..**`
+inside or Thai units, convert (บาท -> baht, ซม. -> cm, ตารางเซนติเมตร -> cm², ก ข ค letters in cryptarithms -> P Q R S or A B C used as digit letters only when no
+option letters conflict: prefer P, Q, R). Update `"multiStep": true` on at least 5 of the longer word problems (verifier requires it for ep-math)
+and the `"process": true` flags stay for ep-science. ep-english: the grammar/vocabulary/cloze/reading items are already English; translate only
+hints, solutions (written in English explaining the rule), traps and lessons; keep each passage unchanged (or lightly adapted).
+Verify with `node scripts/verify-prep.mjs ep-<subject> <n>` (the verifier recomputes math checks and enforces marks/tiers/hints/solutions).
+Blind review will be run afterwards on the English papers.

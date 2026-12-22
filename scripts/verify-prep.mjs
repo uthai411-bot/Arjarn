@@ -288,7 +288,7 @@ async function verifySubject(subject) {
       const need = levelOf(n) === 1 ? 3 : 5;
       if (ms < need) e.push(`${sid}: ${ms} questions marked "multiStep": true (need ${need}+)`);
     }
-    if (subject === "ep-english") {
+    if (subject === "ep-english" && levelOf(n) !== 4) {
       // Cloze passage + 2–3 reading passages; longer B1 texts.
       const ps = set.passages ?? [];
       if (ps.length < 3 || ps.length > 4) e.push(`${sid}: EP English needs 3–4 passages (cloze + reading)`);
@@ -299,7 +299,7 @@ async function verifySubject(subject) {
       const reading = (set.questions ?? []).filter((q) => q.passage).length;
       if (reading < 20 || reading > 28) e.push(`${sid}: ${reading} passage questions (aim 10 cloze + 12–15 reading)`);
     }
-    if (subject === "english") {
+    if (subject === "english" || (subject === "ep-english" && levelOf(n) === 4)) {
       const ps = set.passages ?? [];
       const l4e = levelOf(n) === 4;
       if (ps.length < 2 || ps.length > (l4e ? 4 : 3)) e.push(`${sid}: English needs 2–${l4e ? 4 : 3} reading passages`);

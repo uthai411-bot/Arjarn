@@ -39,7 +39,12 @@ const kindOf = (subject) => subject.replace(/^ep-/, "");
 const levelOf = (n) => (n > 100 ? 4 : n <= 20 ? 1 : n <= 80 ? 2 : 3);
 // Level 4 = "Olympiad stretch" sets (numbers 101+): exam-sized papers with marks that add up to 100.
 // Numbers 101–110 build on grade 4, 111–120 on grade 5, 121–130 on grade 6 (131+ reserved).
-export const LEVEL4 = { math: { questions: 25, minutes: 90 } };
+// `tiers` = the exact mark values the paper must contain (count x marks); they add up to 100.
+export const LEVEL4 = {
+  math: { questions: 25, minutes: 90, tiers: [[10, 2.5], [10, 4.5], [5, 6]], minNumber: 0.6, minSolution: 4, minHints: 2 },
+  science: { questions: 40, minutes: 90, tiers: [[16, 1.25], [16, 2.5], [8, 5]], minNumber: 0, minSolution: 3, minHints: 1 },
+  english: { questions: 30, minutes: 90, tiers: [[10, 2], [10, 3], [10, 5]], minNumber: 0, minSolution: 3, minHints: 1 },
+};
 const gradeOfL4 = (n) => (n >= 101 && n <= 110 ? 4 : n >= 111 && n <= 120 ? 5 : n >= 121 && n <= 130 ? 6 : null);
 const pad = (n) => String(n).padStart(3, "0");
 
@@ -164,7 +169,12 @@ async function verifySubject(subject) {
       const total = (set.questions ?? []).reduce((a, q) => a + (q.marks ?? 0), 0);
       if (Math.abs(total - 100) > 0.01) e.push(`${file}: marks add up to ${total}, need 100`);
       const nums = (set.questions ?? []).filter((q) => q.kind === "number").length;
-      if (nums < Math.ceil((set.questions?.length ?? 0) * 0.6)) e.push(`${file}: level-4 papers need at least 60% fill-in-number questions (has ${nums})`);
+      if (l4 && nums < Math.ceil((set.questions?.length ?? 0) * l4.minNumber)) e.push(`${file}: level-4 papers need at least ${l4.minNumber * 100}% fill-in-number questions (has ${nums})`);
+      if (l4) {
+        const have = {};
+        for (const q of set.questions ?? []) have[q.marks] = (have[q.marks] ?? 0) + 1;
+        for (const [c, m] of l4.tiers) if ((have[m] ?? 0) !== c) e.push(`${file}: needs ${c} questions worth ${m} marks (has ${have[m] ?? 0})`);
+      }
     }
 
     const passageIds = new Set((set.passages ?? []).map((p) => p.id));
@@ -197,10 +207,12 @@ async function verifySubject(subject) {
         const m = /(?<![Tt]he )\b(Bee|Ice|Bow|Fern|Gift|Gun|Oat|Mint|Pond|Boss|Tan|Mew|Sun|Bank|Win|Earth|First|Sky|Rain|Snow|Cake|Pie|Book|Golf|Ball|Tree|Leaf|Jelly|Honey|Milk|Beer|Bird|Moon|Star|Rose|Grape|Lemon|Coke|Pepsi|Cream|Ink|Pin|Top|Pop)\b(?='s| [a-z]+s\b| is\b| was\b| has\b| did\b| wants\b)/.exec(q.stem ?? "");
         if (m) e.push(`${w}: name "${m[1]}" is an English word — use another name (AUTHORING-EP.md)`);
       }
-      if (!(q.solution?.length >= (levelOf(n) === 4 ? 4 : 2))) e.push(`${w}: solution needs ${levelOf(n) === 4 ? 4 : 2}+ steps`);
+      const minSol = levelOf(n) === 4 ? (LEVEL4[kindOf(subject)]?.minSolution ?? 4) : 2;
+      if (!(q.solution?.length >= minSol)) e.push(`${w}: solution needs ${minSol}+ steps`);
       if (levelOf(n) === 4) {
         if (typeof q.marks !== "number" || q.marks <= 0) e.push(`${w}: level-4 question needs marks`);
-        if (!(q.hints?.length >= 2 && q.hints.length <= 3)) e.push(`${w}: level-4 question needs 2–3 hints`);
+        const minH = LEVEL4[kindOf(subject)]?.minHints ?? 2;
+        if (!(q.hints?.length >= minH && q.hints.length <= 3)) e.push(`${w}: level-4 question needs ${minH}–3 hints`);
         for (const [j, h] of (q.hints ?? []).entries()) checkRich(h, `${w}/hint${j + 1}`, e);
         if (q.trap === undefined) e.push(`${w}: level-4 question needs a trap note`);
       } else if (q.marks !== undefined || q.hints !== undefined) e.push(`${w}: marks/hints are for level-4 sets only`);
@@ -289,13 +301,14 @@ async function verifySubject(subject) {
     }
     if (subject === "english") {
       const ps = set.passages ?? [];
-      if (ps.length < 2 || ps.length > 3) e.push(`${sid}: English needs 2–3 reading passages`);
+      const l4e = levelOf(n) === 4;
+      if (ps.length < 2 || ps.length > (l4e ? 4 : 3)) e.push(`${sid}: English needs 2–${l4e ? 4 : 3} reading passages`);
       for (const p of ps) {
         const words = p.text.split(/\s+/).filter(Boolean).length;
-        if (words < 100 || words > 280) e.push(`${sid}: passage ${p.id} has ${words} words (aim 120–250)`);
+        if (words < 100 || words > (l4e ? 360 : 280)) e.push(`${sid}: passage ${p.id} has ${words} words (aim ${l4e ? "150–320" : "120–250"})`);
       }
       const reading = (set.questions ?? []).filter((q) => q.passage).length;
-      if (reading < 10 || reading > 14) e.push(`${sid}: ${reading} reading questions (aim 12)`);
+      if (reading < 10 || reading > (l4e ? 18 : 14)) e.push(`${sid}: ${reading} reading questions (aim ${l4e ? "12–16" : "12"})`);
     }
 
     // Answer balance.

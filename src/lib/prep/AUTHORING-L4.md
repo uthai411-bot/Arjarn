@@ -55,3 +55,42 @@ old copy. At least one question in your set must use each topic you add.
 ## Review
 A different agent will solve the paper blind (`node scripts/prep-blind.mjs math <n>`) and write
 `content-review/prep/math-<n>.json`; the checker fails on any disagreement. Make the items unambiguous.
+
+---
+
+# Science and English level-4 papers (sets 101 / 111 / 121 per grade 4 / 5 / 6)
+
+Same philosophy as math: the real papers (ASMOPSS science/English, สตรีวิทยา ม.1 science/English) test
+**reasoning on a stimulus** (figure, table, graph, claim, passage), not recall. Reports to mine for skills and gaps:
+`content-review/asmopss/analysis-SCI-G4.md`, `analysis-SCI-G6.md`, `analysis-ENG.md`,
+`content-review/entrance-exam/analysis-SC-A/B/C.md`, `analysis-EN-A/B.md`, `content-review/m1-exams/analysis-SCI.md`,
+`content-review/UPGRADE-PLAN.md` (Phase 2 Science, Phase 3 English). Read the matching `AUTHORING.md` section too.
+Never copy real exam items; write new ones.
+
+## Layout (checked by `node scripts/verify-prep.mjs <subject> <n>`)
+- Files `public/prep/science/set-101.json` etc. (Thai programme subjects `science`, `english`), `"level":4`, `"grade":4|5|6` by number
+  (101→4, 111→5, 121→6; 102/112/122 are second sets), `"timeMinutes":90`.
+- **science: 40 questions**, marks exactly 16 x 1.25 (Q1-16), 16 x 2.5 (Q17-32), 8 x 5 (Q33-40) = 100.
+  **english: 30 questions**, marks 10 x 2 (Q1-10), 10 x 3 (Q11-20), 10 x 5 (Q21-30) = 100.
+- Every question has `marks`, `hints` (1-3, progressive, never the answer), `trap` (the commonest wrong idea and how each
+  wrong option arises), `solution` of **3+ steps** (state what the stimulus shows, the science/grammar idea and why, eliminate the
+  wrong options by reason, end with `ตอบ **...**`, never an option letter), `difficulty` (mostly 2-3), `topic` (existing id).
+- Choice items by default (4 options, one clearly right, wrong options from real misconceptions, similar length; "combination"
+  options such as "1 and 3 only" are welcome for science). A few `kind:"number"` are fine in science (reading a value from a graph).
+- **science**: at least **12 of 40** marked `"process": true`; at least **14 of 40 have a `figure`** (SVG with `figureAlt`:
+  circuits, apparatus, graphs, food webs, life cycles, moon/orbit diagrams, lever/pulley, rock layers, plant parts, pedigrees...)
+  or a `table`; include student-claim items ("who is correct"), NOT-correct (negation, bold the **NOT** as `**ไม่**`) items,
+  two-experiment comparison, anomalous data point. Plants and Earth science are heavily weighted in the real papers.
+  Science accuracy list in `AUTHORING.md` applies. M.1-level ideas only if the stem supplies what the child needs.
+- **english** (the `english` subject = English-language papers for Thai children; stems/options in English, solutions explain in Thai
+  quoting the English): CEFR **B1-B2** (ป.4 set about B1, ป.5 B1+, ป.6 B1-B2). 2-4 passages (150-320 words, news/science/world-topic
+  style, readability about FK 6-9: main purpose, cause/effect, phrase-in-context, writer's attitude, inference) with 12-16 passage
+  questions in total, plus vocabulary in context (abstract near-synonyms: prevention, essential, alternative, exhibition, humidity...),
+  grammar (whole-sentence correct/incorrect, embedded questions, connectors, enough/too/a little, conditionals, passive), long dialogues
+  (4-6 lines, choose the best reply or the missing line), cloze as a passage with numbered blanks, notice/chart reading with a `table`.
+  Passages go in `set.passages` (id, text) and questions point to them with `"passage":"<id>"`.
+- Original content, child-safe, Thai-contexts for names/situations in English texts are fine; no brands.
+- Lessons: if a concept (e.g. moments/latent heat/dominant-recessive for science; embedded questions, B2 vocabulary for English) has no lesson,
+  add a topic `ch-...` to that subject's `topics.json` (>=3 points, >=1 example, tips) with an ATOMIC read-modify-write; each added topic must
+  be asked in your set. Look at the existing topics.json entries for the exact shape (science lessons are Thai; English lessons explain in Thai).
+- A different agent solves each paper blind (`node scripts/prep-blind.mjs <subject> <n>`); keys must survive that.

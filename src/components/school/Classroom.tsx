@@ -5,7 +5,7 @@ import type { Profile } from "@/types";
 import { TEACHERS, findCourse, teacherName } from "@/lib/school/catalog";
 import type { Band } from "@/lib/school/game";
 import type { SchoolTutorContext } from "@/lib/school/tutor-prompt";
-import type { Beat, CastMember, RichText, StoryLine } from "@/lib/school/types";
+import type { Beat, CastMember, Mood, RichText, StoryLine } from "@/lib/school/types";
 import { pastBreak } from "@/lib/session-break";
 import {
   SPEEDS,
@@ -13,6 +13,7 @@ import {
   setSpeed,
   speak as say,
   speakLines,
+  prefetchLines,
   canSpeakLang,
   speakable,
   stopSpeaking,
@@ -175,8 +176,13 @@ export default function Classroom({
       speakLines(
         [{ text: line.text, who: line.who, mood: line.mood }],
         lang,
-        () => setTimeout(after, 350),
+        () => setTimeout(after, 60),
       );
+      // the next lines (and the answers to a question) are fetched while this one plays: no gap
+      const ahead: { text: string; who?: string; mood?: Mood }[] = [1, 2].map((d) => lines[cur + d]).filter(Boolean).map((l) => ({ text: l.text, who: l.who, mood: l.mood }));
+      const b0 = beats[cur];
+      if ("ask" in b0) ahead.push({ text: b0.yes }, { text: b0.no });
+      prefetchLines(ahead, lang);
       const safety = setTimeout(after, ms * 2.5 + 2000);
       return () => clearTimeout(safety);
     }
@@ -210,7 +216,7 @@ export default function Classroom({
     };
     setPlaying(false);
     if (voice) {
-      say(b.yes, lang, () => setTimeout(goOn, 500));
+      say(b.yes, lang, () => setTimeout(goOn, 60));
       setTimeout(goOn, 9000);
     } else setTimeout(goOn, Math.max(1800, b.yes.length * 55) / speed);
   };

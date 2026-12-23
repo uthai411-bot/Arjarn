@@ -5,7 +5,7 @@
 
 import type { Mood } from "./types";
 import { EN_MOOD, TONES, guess, type Tone } from "./mood";
-import { pieces, playClips, serverVoiceUsable, stopServerVoice, type Clip } from "./server-voice";
+import { pieces, playClips, serverVoiceUsable, stopServerVoice, type Clip, warmClips } from "./server-voice";
 
 export type VoiceStyle = "streamer" | "calm";
 
@@ -275,6 +275,12 @@ export function speakLines(lines: SpeakLine[], lang: "en" | "th", onEnd?: () => 
     if (r === "done" || r === "stopped" || my !== gen) return onEnd?.();
     speakLinesDevice(from.slice(r.failedAt), lang, onEnd, style);
   });
+}
+
+/** Gets the audio for lines that will be spoken soon, so each line starts the moment the one before it ends. */
+export function prefetchLines(lines: SpeakLine[], lang: "en" | "th", style: VoiceStyle = getVoiceStyle()) {
+  if ((lang !== "th" && !castVoices) || !serverVoiceUsable() || !lines.length) return;
+  warmClips((lang === "th" ? clipsOf(lines, style) : clipsOfEn(lines, style)).clips);
 }
 
 /**

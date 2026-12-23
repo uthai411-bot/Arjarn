@@ -8,6 +8,7 @@ import {
   getSpeed,
   setSpeed,
   speakLines,
+  prefetchLines,
   canSpeakLang,
   speakable,
   stopSpeaking,
@@ -98,7 +99,11 @@ export default function Episode({
       speakLines(
         [{ text: line.text, who: line.who, mood: line.mood }],
         lang,
-        () => setTimeout(advance, 350),
+        () => setTimeout(advance, 60),
+      );
+      prefetchLines(
+        [1, 2].map((d) => lines[cur + d]).filter(Boolean).map((l) => ({ text: l.text, who: l.who, mood: l.mood })),
+        lang,
       );
       // Some devices never report the end of speech: never let the story freeze.
       const safety = setTimeout(advance, ms * 2.5 + 2000);

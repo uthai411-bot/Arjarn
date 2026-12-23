@@ -62,6 +62,12 @@ function fetchClip(c: Clip): Promise<string> {
   return p;
 }
 
+/** Fetches clips ahead of time (into the same cache playClips uses) so the next line starts with no gap. */
+export function warmClips(clips: Clip[]) {
+  if (!serverVoiceUsable()) return;
+  for (const c of clips) fetchClip(c).catch(() => undefined);
+}
+
 let gen = 0;
 
 /**

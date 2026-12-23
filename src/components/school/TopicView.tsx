@@ -45,7 +45,7 @@ import BoardPanel from "@/components/board/BoardPanel";
 import { questionText } from "@/lib/board/question";
 import Classroom from "./Classroom";
 import Episode from "./Episode";
-import { setVoiceCast } from "@/lib/school/voice";
+import { prefetchLines, setVoiceCast } from "@/lib/school/voice";
 import { RetellButtons, StoryPanel } from "./Story";
 import TeacherChat from "./TeacherChat";
 import WatchTalk from "./WatchTalk";
@@ -309,6 +309,17 @@ function Level({
       .map((x) => x.title),
     question: step.kind === "practice" ? stuckOn : undefined,
   };
+
+  // Warm the first lines of the class while the child is still on the story / video, so the class starts the moment it opens.
+  useEffect(() => {
+    const beats = topic.lecture?.length ? topic.lecture : topic.teach;
+    if (!beats?.length) return;
+    const first = beats
+      .flatMap((b) => ("part" in b ? [] : [{ text: "ask" in b ? b.ask : b.text, who: b.who, mood: b.mood }]))
+      .slice(0, 3);
+    prefetchLines(first, content.lang);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [topic.id]);
 
   // Real time on task: seconds since the last step, counted only while the page is visible, at most 5 minutes per step.
   const since = useRef<number | null>(null);

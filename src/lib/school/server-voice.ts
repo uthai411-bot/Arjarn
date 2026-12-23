@@ -133,6 +133,27 @@ export async function playClips(clips: Clip[]): Promise<"done" | "stopped" | { f
   return "done";
 }
 
+// A silent empty clip: playing it once inside a tap unlocks the shared audio element on iOS Safari,
+// which otherwise refuses to start sound that no tap started (lines are fetched first, so play() comes late).
+const SILENT = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
+let unlocked = false;
+export function unlockServerVoice() {
+  if (unlocked || typeof Audio === "undefined") return;
+  unlocked = true;
+  player ??= new Audio();
+  const a = player;
+  if (!a.paused || a.src) return; // a real line is already loaded or playing
+  a.src = SILENT;
+  a.play().then(
+    () => {
+      if (a.src === SILENT) a.pause();
+    },
+    () => {
+      unlocked = false; // not allowed here: try again on the next tap
+    },
+  );
+}
+
 export function stopServerVoice() {
   gen++;
   if (player && !player.paused) player.pause();

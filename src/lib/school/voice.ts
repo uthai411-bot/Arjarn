@@ -5,7 +5,7 @@
 
 import type { Mood } from "./types";
 import { EN_MOOD, TONES, guess, type Tone } from "./mood";
-import { pieces, playClips, serverVoiceUsable, stopServerVoice, type Clip, warmClips } from "./server-voice";
+import { pieces, playClips, serverVoiceUsable, stopServerVoice, type Clip, unlockServerVoice, warmClips } from "./server-voice";
 
 export type VoiceStyle = "streamer" | "calm";
 
@@ -324,6 +324,31 @@ export const canSpeakLang = (lang: "en" | "th") => ok() || ((lang === "th" || !!
 /** Speaks one piece of text (tone worked out per sentence). */
 export function speak(text: string, lang: "en" | "th", onEnd?: () => void, style: VoiceStyle = getVoiceStyle()) {
   speakLines([{ text }], lang, onEnd, style);
+}
+
+let primedDevice = false;
+/**
+ * iPhones only let sound start from a tap. A class or story plays line after line by itself, so on the first tap
+ * of the page we unlock both the audio element (server voice) and the device voice (silent utterance); after that
+ * a line that has to fall back to the device voice is still heard.
+ */
+export function primeVoice() {
+  if (typeof window === "undefined") return;
+  unlockServerVoice();
+  if (primedDevice || !ok()) return;
+  const s = window.speechSynthesis;
+  if (s.speaking || s.pending) return;
+  primedDevice = true;
+  try {
+    const u = new SpeechSynthesisUtterance(" ");
+    u.volume = 0;
+    s.speak(u);
+  } catch {
+    primedDevice = false;
+  }
+}
+if (typeof window !== "undefined") {
+  for (const ev of ["touchend", "click", "keydown"]) window.addEventListener(ev, primeVoice, { capture: true, passive: true });
 }
 
 export function stopSpeaking() {

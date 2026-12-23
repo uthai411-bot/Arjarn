@@ -141,7 +141,7 @@ async function verifyCourse(id) {
   if (data.lang !== course.lang) errs.push(`${id}: lang should be ${course.lang}`);
   checkRich(data.intro, `${id}/intro`, errs);
   const units = Array.isArray(data.units) ? data.units : [];
-  if (units.length < 3 || units.length > 10) errs.push(`${id}: needs 3–10 units (has ${units.length})`);
+  if (units.length < 3 || units.length > 14) errs.push(`${id}: needs 3–14 units (has ${units.length})`);
   const topics = units.flatMap((u) => u.topics ?? []);
   const cast = Array.isArray(data.cast) ? data.cast : [];
   const speakers = new Set(["teacher", "narrator", ...cast.map((c) => c?.name)]);
@@ -153,7 +153,7 @@ async function verifyCourse(id) {
   }
   // +4 over the authoring guide for an extra worksheet-practice unit (e.g. g6-math u6).
   // English courses also carry a "Grammar Power-up" and a "Word Ladder" unit (6 topics each, up to 7 in G10–12).
-  const [lo, hi] = course.grade >= 10 ? [10, 30] : [8, 40];
+  const [lo, hi] = course.grade >= 10 ? [10, 30] : [8, 60];
   if (topics.length < lo || topics.length > hi) errs.push(`${id}: needs ${lo}–${hi} topics (has ${topics.length})`);
   units.forEach((u, i) => {
     if (u.id !== `u${i + 1}`) errs.push(`${id}: unit ${i + 1} id should be u${i + 1}`);

@@ -1,0 +1,705 @@
+[
+ {
+  "part": "Part 1 · Protocols",
+  "goals": [
+   1
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "When you phone a friend, you both follow unwritten rules. One says hello, you take turns, and you say goodbye. Computers need rules too, but written exactly.",
+  "mood": "excited"
+ },
+ {
+  "who": "teacher",
+  "text": "A protocol is an agreed set of rules for how devices send and understand data. It sets the message format, the order of steps, and what to do on failure.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Because every maker follows the same protocols, a phone from one company can load a page from a server built by another.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Here are the protocols you need to know.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Protocol",
+     "What it is for"
+    ],
+    "rows": [
+     [
+      "HTTP",
+      "asking for and sending web pages"
+     ],
+     [
+      "HTTPS",
+      "the same, but secure and encrypted"
+     ],
+     [
+      "DNS",
+      "turning a name into an IP address"
+     ],
+     [
+      "SMTP",
+      "sending email to a mail server"
+     ],
+     [
+      "TCP",
+      "numbering packets, checking they arrive, resending lost ones"
+     ],
+     [
+      "IP",
+      "addressing packets and passing them on, router to router"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "A teacher sends an email to the whole class. Which protocol takes it to the mail server?",
+  "options": [
+   "HTTPS",
+   "SMTP",
+   "DNS"
+  ],
+  "answer": 1,
+  "yes": "Yes. SMTP is the protocol for sending email.",
+  "no": "One of these sends email. The others find addresses and fetch web pages.",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "Which protocol numbers the packets and asks for any missing ones to be sent again?",
+  "options": [
+   "IP",
+   "DNS",
+   "TCP"
+  ],
+  "answer": 2,
+  "yes": "Yes. TCP keeps track of the packets. IP only addresses them and passes them on.",
+  "no": "One protocol checks that all packets arrived. The other one only delivers them.",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Every device on a network has an IP address. An IPv4 address is four numbers, like 192.168.1.20. Each number is from 0 to 255.",
+  "mood": "calm",
+  "show": {
+   "type": "big",
+   "text": "192 . 168 . 1 . 20"
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "Why can each number in an IPv4 address be at most 255?",
+  "options": [
+   "Each one is stored in one byte, and a byte holds 0 to 255",
+   "Because 255 is a lucky number",
+   "Because there are only 255 websites"
+  ],
+  "answer": 0,
+  "yes": "Yes. One byte has eight bits, so it holds 256 values from 0 to 255. Four bytes make 32 bits.",
+  "no": "Think about how many values eight bits can hold.",
+  "mood": "curious"
+ },
+ {
+  "part": "Part 2 · Packets and layers",
+  "goals": [
+   2
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Data is not sent in one lump. It is cut into small packets. Each packet has a header and a payload.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Packet",
+     "Header",
+     "Payload"
+    ],
+    "rows": [
+     [
+      "1",
+      "from, to, number 1",
+      "first piece of the data"
+     ],
+     [
+      "2",
+      "from, to, number 2",
+      "second piece of the data"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "The header holds the sender address, the receiver address and the packet number. The payload is the piece of the actual data.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "A file is 5200 bytes and a packet carries up to 1000. That is 5.2, so you need 6 packets. Always round up.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Packets",
+     "Bytes carried"
+    ],
+    "rows": [
+     [
+      "1 to 5",
+      "1000 each: 5000"
+     ],
+     [
+      "6",
+      "the last 200 bytes"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "A photo is 7300 bytes. Each packet carries up to 2000 bytes. How many packets are needed?",
+  "options": [
+   "3",
+   "5",
+   "4"
+  ],
+  "answer": 2,
+  "yes": "Yes. 3 packets carry only 6000 bytes, so a fourth carries the last 1300.",
+  "no": "Three packets carry 6000 bytes. Is that enough for 7300?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Packets may take different routes, so they can arrive in the wrong order. The numbers let TCP put them back in order, and spot any that are missing.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Arrived in this order",
+     "TCP rebuilds"
+    ],
+    "rows": [
+     [
+      "3, 1, 4, 2",
+      "1, 2, 3, 4"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "Packets numbered 2, 4, 1 and 5 arrive. What does TCP do about the missing one?",
+  "options": [
+   "It asks for the whole file again",
+   "It asks for packet 3 to be sent again",
+   "It ignores it and carries on"
+  ],
+  "answer": 1,
+  "yes": "Yes. The numbers show that packet 3 is missing, so only that packet is requested again.",
+  "no": "The numbers show exactly which packet is missing. What is the smartest fix?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Protocols work in layers. In a simple four layer model each layer does one job.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Layer",
+     "Job",
+     "Example"
+    ],
+    "rows": [
+     [
+      "Application",
+      "what the program wants to say",
+      "HTTP, SMTP"
+     ],
+     [
+      "Transport",
+      "number and check packets",
+      "TCP"
+     ],
+     [
+      "Internet",
+      "address and deliver",
+      "IP"
+     ],
+     [
+      "Link",
+      "send bits over the wire or air",
+      "Wi-Fi, Ethernet cable"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Each layer trusts the layers above and below. So you can swap Wi-Fi for a cable without changing the web browser.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "ask": "You unplug the Wi-Fi and use a cable instead. Which layer changes?",
+  "options": [
+   "Transport layer",
+   "Link layer",
+   "Application layer"
+  ],
+  "answer": 1,
+  "yes": "Yes. Only the way the bits travel changed. The browser and TCP do not need to know.",
+  "no": "Which layer is about the wire or the air?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Now follow a web address. First DNS finds the IP address. Then TCP opens a connection and makes packets. IP delivers them. The server replies, and TCP rebuilds the page.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Step",
+     "What happens"
+    ],
+    "rows": [
+     [
+      "1",
+      "DNS: what is the IP address of this name?"
+     ],
+     [
+      "2",
+      "TCP: open a connection and make numbered packets"
+     ],
+     [
+      "3",
+      "IP: deliver them over routers"
+     ],
+     [
+      "4",
+      "Reply comes back; TCP rebuilds the page in order"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "You type a web address. What happens first?",
+  "options": [
+   "The server sends the page",
+   "TCP rebuilds the page",
+   "DNS looks up the IP address"
+  ],
+  "answer": 2,
+  "yes": "Yes. The browser cannot connect until it knows the IP address.",
+  "no": "You cannot send packets until you know where to send them.",
+  "mood": "curious"
+ },
+ {
+  "part": "Part 3 · Caesar cipher",
+  "goals": [
+   3
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Encryption scrambles a message so only the right person can read it. The message is plaintext. After scrambling it is ciphertext. A key controls the scrambling.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "A Caesar cipher is a very old method. Move every letter forward by the key. With key two, A becomes C. Letters at the end go round: Y becomes A.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Letter",
+     "Key 2"
+    ],
+    "rows": [
+     [
+      "A",
+      "C"
+     ],
+     [
+      "K",
+      "M"
+     ],
+     [
+      "E",
+      "G"
+     ],
+     [
+      "Y",
+      "A"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "So KEY with key two: K becomes M, E becomes G, Y goes round to A. The ciphertext is MGA.",
+  "mood": "calm",
+  "show": {
+   "type": "big",
+   "text": "KEY   →   MGA"
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "Encrypt ZOO with key 4. Which ciphertext is right?",
+  "options": [
+   "DSS",
+   "CSS",
+   "DOO"
+  ],
+  "answer": 0,
+  "yes": "Yes. Z goes round to D. Each O moves four places to S.",
+  "no": "Move every letter four places forward. Z needs to go round past Z.",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "To decrypt, move back by the key. Take MGA with key two. M goes back to K. G goes back to E. A goes back round to Y.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Cipher letter",
+     "Move back 2",
+     "Plain letter"
+    ],
+    "rows": [
+     [
+      "M",
+      "K",
+      "K"
+     ],
+     [
+      "G",
+      "E",
+      "E"
+     ],
+     [
+      "A",
+      "Y",
+      "Y"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "Decrypt GJJ using key 5. Which plaintext is right?",
+  "options": [
+   "LOO",
+   "BDD",
+   "BEE"
+  ],
+  "answer": 2,
+  "yes": "Yes. Move each letter back five places: G to B, and J to E.",
+  "no": "To decrypt you move backwards, not forwards.",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Python can do the same sum. The ord function gives a letter's number, and A is 65. Take 65 away, add the key, use remainder 26, then add 65 back.",
+  "mood": "calm",
+  "show": {
+   "type": "big",
+   "text": "code = (ord(ch) - 65 + shift) % 26 + 65"
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Trace K with shift two. ord of K is 75. Take away 65 is 10. Add 2 is 12. Add 65 is 77, which is M.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Step",
+     "K",
+     "Y"
+    ],
+    "rows": [
+     [
+      "ord(ch)",
+      "75",
+      "89"
+     ],
+     [
+      "minus 65",
+      "10",
+      "24"
+     ],
+     [
+      "plus shift 2",
+      "12",
+      "26"
+     ],
+     [
+      "remainder 26",
+      "12",
+      "0"
+     ],
+     [
+      "plus 65",
+      "77 = M",
+      "65 = A"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "What does the remainder 26 step do in the program?",
+  "options": [
+   "Doubles the shift",
+   "Makes the letters go round from Z back to A",
+   "Turns capital letters into small letters"
+  ],
+  "answer": 1,
+  "yes": "Yes. Without it, Y plus two would run off the end of the alphabet.",
+  "no": "Look at the Y column. What happens to 26?",
+  "mood": "curious",
+  "show": {
+   "type": "big",
+   "text": "(ord(ch) - 65 + shift) % 26"
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "The Caesar cipher is weak. It has only 25 useful keys, so a computer tries them all in a flash. This is a brute force attack.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "There is a second trick. In English, E is the most common letter. If H is the most common ciphertext letter, E moved to H, so the key is three.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "ask": "In a long ciphertext, the most common letter is G. In English the most common letter is E. What key was probably used?",
+  "options": [
+   "7",
+   "2",
+   "6"
+  ],
+  "answer": 1,
+  "yes": "Yes. E moved forward two places to G.",
+  "no": "Count how many places you move from E to G.",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Modern encryption uses very long keys. A key with n bits has 2 to the power n possible values. A longer key is much harder to brute force.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Key bits",
+     "Possible keys"
+    ],
+    "rows": [
+     [
+      "8",
+      "256"
+     ],
+     [
+      "10",
+      "1024"
+     ],
+     [
+      "128",
+      "more than anyone can try"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "A key has 6 bits. How many different keys are possible?",
+  "options": [
+   "12",
+   "36",
+   "64"
+  ],
+  "answer": 2,
+  "yes": "Yes. Each bit doubles the number of keys, so 2 to the power 6 is 64.",
+  "no": "Each extra bit doubles the number of keys. Start with 2 and double five more times.",
+  "mood": "curious"
+ },
+ {
+  "part": "Part 4 · Keys and the padlock",
+  "goals": [
+   4
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Symmetric encryption uses the same key to lock and unlock. It is fast. But both people need the key, and it must be shared in secret.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "ask": "Two friends want to use a shared secret key. What is the safest way to share it?",
+  "options": [
+   "Hand it over in person, then send messages online",
+   "Send it in the same message as the secret",
+   "Put it in the email subject line"
+  ],
+  "answer": 0,
+  "yes": "Yes. The key must travel separately. Sending it with the message would give it to anyone who reads the message.",
+  "no": "If a stranger can see the message, what would they see next to it?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Public-key encryption uses a pair of keys. Anyone may have the public key, and it locks messages for you. Only you keep the private key, and it unlocks them.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Key",
+     "Who has it",
+     "Does what"
+    ],
+    "rows": [
+     [
+      "public",
+      "anyone",
+      "locks a message for you"
+     ],
+     [
+      "private",
+      "only you",
+      "unlocks the message"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Think of an open padlock. Anyone can snap it shut on a box, but only the owner has the key that opens it.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "ask": "Fah puts her public key on her website for everyone to see. Is that a problem?",
+  "options": [
+   "Yes: anyone could then read her messages",
+   "Yes: she should have kept both keys secret",
+   "No: the public key can only lock messages, not unlock them"
+  ],
+  "answer": 2,
+  "yes": "Yes. Only her private key unlocks messages, and she never shares that.",
+  "no": "Which key unlocks the messages: public or private?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Websites use both kinds. With HTTPS, public-key encryption helps the two computers agree a secret key safely. Then they switch to fast symmetric encryption.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "The padlock in the browser means the connection is encrypted. It does not mean the website is honest. A bad website can have a padlock too.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "ask": "A page with a padlock asks for private details, and you do not know why. What should you do?",
+  "options": [
+   "Ask the page to keep it secret",
+   "Stop, and tell a trusted adult",
+   "Type the details, because of the padlock"
+  ],
+  "answer": 1,
+  "yes": "Yes. The padlock does not prove the site is honest, so ask a trusted adult before you share anything.",
+  "no": "The padlock only protects the journey. Does it prove the people are honest?",
+  "mood": "curious"
+ },
+ {
+  "part": "Recap"
+ },
+ {
+  "who": "teacher",
+  "text": "Here is the whole class on one board.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Idea",
+     "Remember"
+    ],
+    "rows": [
+     [
+      "protocol",
+      "agreed rules for devices"
+     ],
+     [
+      "HTTP/HTTPS, DNS, SMTP",
+      "pages, name to IP, email"
+     ],
+     [
+      "TCP and IP",
+      "TCP numbers and checks packets; IP addresses and delivers"
+     ],
+     [
+      "packets",
+      "header plus payload; round up when counting"
+     ],
+     [
+      "Caesar",
+      "shift forward to encrypt, back to decrypt; only 25 keys"
+     ],
+     [
+      "public and private key",
+      "public locks, private unlocks"
+     ],
+     [
+      "padlock",
+      "encrypted, not necessarily honest"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Usual mistakes: forgetting to go round from Z to A, rounding packets down, and trusting a padlock too much. You understand how the internet keeps secrets. Amazing!",
+  "mood": "hype"
+ }
+]

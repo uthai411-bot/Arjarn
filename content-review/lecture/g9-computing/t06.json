@@ -1,0 +1,601 @@
+[
+ {
+  "part": "Part 1 · Parity checks",
+  "goals": [
+   1
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Welcome! Today you become a data detective. We find mistakes in data that has travelled.",
+  "mood": "excited",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Sent",
+     "Received"
+    ],
+    "rows": [
+     [
+      "1",
+      "0"
+     ]
+    ],
+    "caption": "Interference flipped a bit!"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Interference, or electrical noise, can flip a bit. A one can become a zero. The receiver cannot just trust what arrives.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "A parity check adds one extra bit to each byte, called the parity bit. Sender and receiver agree on even or odd parity.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "With even parity, the sender sets the parity bit so the total number of ones is even. Let me show you.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "The data 1 1 0 1 0 0 0 has three ones. That is odd, so the parity bit is 1, making four ones.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Data",
+     "Ones",
+     "Parity bit",
+     "Sent byte"
+    ],
+    "rows": [
+     [
+      "1101000",
+      "3",
+      "1",
+      "11101000"
+     ],
+     [
+      "1001001",
+      "3",
+      "1",
+      "11001001"
+     ],
+     [
+      "1000001",
+      "2",
+      "0",
+      "01000001"
+     ]
+    ],
+    "caption": "Even parity: total ones must be even."
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Your turn. Count the ones in 1 0 1 1 0 1 1. I counted for you: there are five.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "ask": "With even parity, what is the parity bit for 1 0 1 1 0 1 1?",
+  "options": [
+   "0",
+   "1"
+  ],
+  "answer": 1,
+  "yes": "Yes. Five is odd, so the parity bit is 1 and the total becomes six.",
+  "no": "The total number of ones, including the parity bit, must be even. Is five even?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "The receiver counts the ones in the whole byte, including the parity bit. If the count is wrong, there is an error.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "ask": "Even parity is used. Which received byte contains an error?",
+  "options": [
+   "10100110",
+   "11011010",
+   "01011001"
+  ],
+  "answer": 1,
+  "yes": "Yes. 1 1 0 1 1 0 1 0 has five ones, which is odd.",
+  "no": "Count the ones in each byte. Which count is odd?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "There is a weakness. If two bits flip, the count of ones is the same type again, and the error is missed.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Sent 0 1 0 1 1 0 0 1 has four ones. If two bits flip, 0 1 1 1 0 0 0 1 still has four ones. The check passes, but the data is wrong.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Byte",
+     "Ones",
+     "Parity check"
+    ],
+    "rows": [
+     [
+      "01011001 (sent)",
+      "4",
+      "Even: OK"
+     ],
+     [
+      "01110001 (received)",
+      "4",
+      "Even: passes, but wrong"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "A byte is sent with even parity, and two bits flip in transit. What does the parity check do?",
+  "options": [
+   "It always detects the error",
+   "It may not notice the error",
+   "It corrects both bits"
+  ],
+  "answer": 1,
+  "yes": "Yes. With two flips, the number of ones can stay even, so the mistake slips through.",
+  "no": "What happens to the count of ones when two bits change?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "A single parity bit only tells you something is wrong, not where. To find the wrong bit, send a parity block.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "A parity block has several bytes and an extra parity byte. The parity byte holds a parity bit for each column.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Here is a received block with even parity. First, count the ones in each row. Byte 1 has four. Byte 2 has four. Byte 3 has five.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Bit",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8"
+    ],
+    "rows": [
+     [
+      "Byte 1",
+      "1",
+      "0",
+      "1",
+      "1",
+      "0",
+      "1",
+      "0",
+      "0"
+     ],
+     [
+      "Byte 2",
+      "0",
+      "1",
+      "1",
+      "0",
+      "0",
+      "1",
+      "1",
+      "0"
+     ],
+     [
+      "Byte 3",
+      "1",
+      "1",
+      "0",
+      "1",
+      "0",
+      "0",
+      "1",
+      "1"
+     ],
+     [
+      "Byte 4",
+      "0",
+      "0",
+      "1",
+      "1",
+      "1",
+      "1",
+      "0",
+      "0"
+     ],
+     [
+      "Parity byte",
+      "0",
+      "0",
+      "1",
+      "0",
+      "1",
+      "1",
+      "0",
+      "1"
+     ]
+    ],
+    "caption": "A parity block received with even parity."
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Five is odd, so the wrong bit is in byte 3. Now count each column, including the parity byte.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "ask": "Which column has an odd number of ones?",
+  "options": [
+   "Column 3",
+   "Column 4",
+   "Column 6"
+  ],
+  "answer": 1,
+  "yes": "Yes. Column 4 has 1 plus 0 plus 1 plus 1 plus 0, which is three.",
+  "no": "Count down each column, including the parity byte. Look for the odd total.",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "The wrong bit is where byte 3 and column 4 cross. It arrived as one, so it should be zero.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "ask": "What does the receiver do to fix the block?",
+  "options": [
+   "Flips byte 3, bit 4 from 1 to 0",
+   "Asks for the whole block again",
+   "Flips every bit in byte 3"
+  ],
+  "answer": 0,
+  "yes": "Yes. Once the wrong bit is located, it can simply be flipped back.",
+  "no": "The crossing point shows exactly one wrong bit. What is the simplest fix?",
+  "mood": "curious"
+ },
+ {
+  "part": "Part 2 · Checksums, echo checks and check digits",
+  "goals": [
+   2
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "A checksum is a value worked out from the data using an agreed rule. It is sent with the data.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Our rule: add the bytes, then keep the remainder after dividing by 256. Take the bytes 100, 120 and 150.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "The total is 370. Divide by 256: that goes once with remainder 114. So the checksum is 114.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Step",
+     "Result"
+    ],
+    "rows": [
+     [
+      "Add 100 + 120 + 150",
+      "370"
+     ],
+     [
+      "370 ÷ 256",
+      "1 remainder 114"
+     ],
+     [
+      "Checksum",
+      "114"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "The receiver does the same sum on what arrives. If its answer differs from the checksum sent, the data is asked for again.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "ask": "The checksum sent was 114. The receiver adds the bytes it got and finds 115. What happens?",
+  "options": [
+   "The data is accepted",
+   "The data is requested again",
+   "The checksum is ignored"
+  ],
+  "answer": 1,
+  "yes": "Yes. The answers do not match, so something changed in transit.",
+  "no": "Compare the two numbers. Are they the same?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "The bytes are 200, 90 and 60. What is the checksum with the same rule?",
+  "options": [
+   "350",
+   "94",
+   "256"
+  ],
+  "answer": 1,
+  "yes": "Yes. The total is 350, and 350 minus 256 is 94.",
+  "no": "First add the bytes. Then keep only the remainder after dividing by 256.",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "In an echo check, the receiver sends the data back. The sender compares it with the original, and resends if they differ.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "ask": "What is the weakness of an echo check?",
+  "options": [
+   "It cannot detect any errors",
+   "It cannot tell whether the error happened on the way there or the way back",
+   "It only works for numbers"
+  ],
+  "answer": 1,
+  "yes": "Yes. A difference could have happened in either direction.",
+  "no": "The data travels there and back. If it differs, where could the error have happened?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "A check digit is an extra digit worked out from the other digits. It catches mistakes when a number is typed or scanned.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "For ISBN-13, multiply the first 12 digits by 1, 3, 1, 3 and so on, and add. For 978030640615 the total is 93.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "The remainder after dividing by 10 is 3. Then 10 minus 3 is 7. So the check digit is 7.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Digits",
+     "9",
+     "7",
+     "8",
+     "0",
+     "3",
+     "0",
+     "6",
+     "4",
+     "0",
+     "6",
+     "1",
+     "5"
+    ],
+    "rows": [
+     [
+      "Weight",
+      "1",
+      "3",
+      "1",
+      "3",
+      "1",
+      "3",
+      "1",
+      "3",
+      "1",
+      "3",
+      "1",
+      "3"
+     ],
+     [
+      "Product",
+      "9",
+      "21",
+      "8",
+      "0",
+      "3",
+      "0",
+      "6",
+      "12",
+      "0",
+      "18",
+      "1",
+      "15"
+     ]
+    ],
+    "caption": "Total = 93, remainder 3, check digit 10 − 3 = 7"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Your turn. Another book has the total 107 after multiplying and adding.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "ask": "What is its check digit?",
+  "options": [
+   "107",
+   "7",
+   "3"
+  ],
+  "answer": 2,
+  "yes": "Yes. The remainder is 7, and 10 minus 7 is 3.",
+  "no": "First the remainder after dividing by 10. Then subtract it from 10.",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "If the remainder is 0, the check digit is 0. A common slip is writing the remainder as the check digit without subtracting from 10.",
+  "mood": "calm"
+ },
+ {
+  "part": "Part 3 · Automatic repeat request",
+  "goals": [
+   3
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "ARQ stands for Automatic Repeat reQuest. It uses replies to make sure data arrives correctly.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "When data arrives with no errors, the receiver sends back an acknowledgement. The sender waits a set time, called the timeout.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Step",
+     "What happens"
+    ],
+    "rows": [
+     [
+      "1",
+      "Sender sends the data and starts waiting"
+     ],
+     [
+      "2",
+      "Receiver checks for errors"
+     ],
+     [
+      "3",
+      "No errors: receiver sends an acknowledgement"
+     ],
+     [
+      "4",
+      "If it arrives before the timeout, the sender is done"
+     ],
+     [
+      "5",
+      "If not, the sender sends the data again"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "It keeps sending again until it gets an acknowledgement.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "ask": "What is the timeout in ARQ?",
+  "options": [
+   "The set time the sender waits for an acknowledgement",
+   "The time the receiver takes to open the file",
+   "The time it takes to fix a parity error"
+  ],
+  "answer": 0,
+  "yes": "Yes. When it runs out without a reply, the sender sends the data again.",
+  "no": "The sender is waiting for something. How long does it wait before giving up?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "A receiver finds an error and sends no acknowledgement. What does the sender do?",
+  "options": [
+   "Waits for the timeout, then sends the data again",
+   "Sends the next data anyway",
+   "Deletes the data"
+  ],
+  "answer": 0,
+  "yes": "Yes. No acknowledgement before the timeout means resend.",
+  "no": "What is the sender waiting for? What does it do if that never comes?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Slip to avoid: the acknowledgement means the data arrived correctly. No acknowledgement means the sender must try again.",
+  "mood": "calm"
+ },
+ {
+  "part": "Recap"
+ },
+ {
+  "who": "teacher",
+  "text": "Here is the summary.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Method",
+     "Remember"
+    ],
+    "rows": [
+     [
+      "Parity bit",
+      "Makes ones even or odd; finds an error, not where"
+     ],
+     [
+      "Parity block",
+      "Rows and columns cross at the wrong bit"
+     ],
+     [
+      "Checksum",
+      "Rule on the data; compare the answers"
+     ],
+     [
+      "Echo check",
+      "Data sent back; cannot tell which way the error happened"
+     ],
+     [
+      "Check digit",
+      "Calculated from the digits; catches typing errors"
+     ],
+     [
+      "ARQ",
+      "Acknowledgement plus timeout, then resend"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "You can now catch bad data like a detective. Go and solve the practice cases!",
+  "mood": "hype"
+ }
+]

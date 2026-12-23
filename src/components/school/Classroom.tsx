@@ -26,6 +26,7 @@ import {
 import { Rich } from "./shared";
 import Scene from "./Scene";
 import { VOICE_KEY } from "./Episode";
+import { readPos, savePos } from "@/lib/school/resume";
 
 type Ask = Extract<Beat, { ask: RichText }>;
 type Msg = { role: "user" | "assistant"; content: string };
@@ -51,6 +52,7 @@ export default function Classroom({
   context,
   onDone,
   sticky = false,
+  posId,
 }: {
   beats: Beat[];
   courseId: string;
@@ -62,6 +64,8 @@ export default function Classroom({
   onDone: () => void;
   /** Teacher-led classes: the board (passage, table, working) stays up until the next board or the next page, so a question can point at it. */
   sticky?: boolean;
+  /** Remember the line the class is on (this tab only), so a reload does not send the child back to the start. */
+  posId?: string;
 }) {
   const course = findCourse(courseId)!;
   const t = TEACHERS[course.family];
@@ -86,7 +90,15 @@ export default function Classroom({
     });
   }, [beats, sticky]);
   const first = beats.findIndex((b) => !("part" in b));
-  const [cur, setCur] = useState(Math.max(0, first));
+  const [cur, setCur] = useState(() => {
+    const start = Math.max(0, first);
+    if (!posId || typeof window === "undefined") return start;
+    const p = readPos(posId);
+    return p !== null && p > start && p < beats.length - 1 && !("part" in beats[p]) ? p : start;
+  });
+  useEffect(() => {
+    if (posId) savePos(posId, cur);
+  }, [posId, cur]);
   const [playing, setPlaying] = useState(true);
   const [breakNote, setBreakNote] = useState(false);
   useEffect(() => {

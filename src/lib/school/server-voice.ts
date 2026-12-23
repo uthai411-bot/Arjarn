@@ -95,6 +95,7 @@ export function warmClips(clips: Clip[]) {
 }
 
 let gen = 0;
+let cancelPlay: (() => void) | null = null;
 
 /**
  * Plays the clips in order. Resolves "done" when all played, "stopped" when stopServerVoice() or a newer
@@ -116,16 +117,30 @@ export async function playClips(clips: Clip[]): Promise<"done" | "stopped" | { f
     }
     if (my !== gen) return "stopped";
     const ended = await new Promise<"ok" | "fail" | "stopped">((resolve) => {
-      const off = () => {
-        a.onended = a.onerror = a.onpause = null;
-      };
-      a.onended = () => (off(), resolve("ok"));
-      a.onerror = () => (off(), resolve("fail"));
-      a.onpause = () => {
+      // Handlers are shared by every call (one audio element): a call may only remove its own. The play()
+      // of a clip that was cut off a moment after it started rejects (AbortError) AFTER the next call has
+      // installed its handlers; removing those left the new clip without an "ended" signal, so the class
+      // waited for its slow safety timer (6–15 s) after the sound had already finished.
+      const onended = () => (off(), resolve("ok"));
+      const onerror = () => (off(), resolve("fail"));
+      const onpause = () => {
         if (!a.ended && my !== gen) (off(), resolve("stopped"));
       };
+      const off = () => {
+        if (a.onended === onended) a.onended = a.onerror = a.onpause = null;
+        if (cancelPlay === cancel) cancelPlay = null;
+      };
+      const cancel = () => (off(), resolve("stopped"));
+      cancelPlay?.(); // a call that was replaced before its pause event arrived: let it finish as stopped
+      cancelPlay = cancel;
+      a.onended = onended;
+      a.onerror = onerror;
+      a.onpause = onpause;
       a.src = url;
-      a.play().catch(() => (off(), resolve(my === gen ? "fail" : "stopped")));
+      a.play().catch(() => {
+        if (my === gen) (off(), resolve("fail"));
+        else cancel();
+      });
     });
     if (ended === "stopped" || my !== gen) return "stopped";
     if (ended === "fail") return { failedAt: i };
@@ -157,4 +172,5 @@ export function unlockServerVoice() {
 export function stopServerVoice() {
   gen++;
   if (player && !player.paused) player.pause();
+  cancelPlay?.();
 }

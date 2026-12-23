@@ -54,6 +54,7 @@ import { videosAllowed } from "@/lib/school/media";
 import { useAccess } from "@/lib/account/access";
 import { can } from "@/lib/account/membership";
 import MembersLock from "@/components/account/MembersLock";
+import { clearPos, readPos, savePos } from "@/lib/school/resume";
 import {
   NoProfile,
   Page,
@@ -282,7 +283,13 @@ function Level({
     () => (lv > 1 && topic.levels?.[lv - 2] ? topic.levels[lv - 2].practice : quizOf(topic)),
     [topic, lv],
   );
-  const [si, setSi] = useState(0);
+  const posId = `${courseId}.${topic.id}.step`;
+  const [si, setSi] = useState(() => {
+    if (typeof window === "undefined") return 0;
+    const p = readPos(posId);
+    // never resume on the last (finished) page or past the end
+    return p !== null && p < steps.length - 1 ? p : 0;
+  });
   const [qi, setQi] = useState(0);
   const [right, setRight] = useState(0);
   const [missed, setMissed] = useState<string[]>([]);
@@ -340,6 +347,10 @@ function Level({
   const go = (n: number) => {
     flush();
     setSi(n);
+    if (n >= steps.length - 1) {
+      clearPos(posId);
+      clearPos(`${courseId}.${topic.id}.cls`);
+    } else savePos(posId, n);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -505,6 +516,7 @@ function Level({
             courseId={courseId}
             cast={topic.lecture?.length ? [] : cast}
             sticky={!!topic.lecture?.length}
+            posId={`${courseId}.${topic.id}.cls`}
             lang={lang}
             band={band}
             profile={profile}

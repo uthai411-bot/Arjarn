@@ -4,10 +4,10 @@
 // short shouts, suspense on "...", curious on questions, calmer narration). "calm" keeps it gentle.
 
 import type { Mood } from "./types";
+import { EN_MOOD, TONES, guess, type Tone } from "./mood";
 import { pieces, playClips, serverVoiceUsable, stopServerVoice, type Clip } from "./server-voice";
 
 export type VoiceStyle = "streamer" | "calm";
-type Tone = Mood | "normal" | "story";
 
 const STYLE_KEY = "ajarn.school.voice";
 const ok = () => typeof window !== "undefined" && "speechSynthesis" in window;
@@ -117,27 +117,6 @@ export function speakable(s: string): string {
     .trim();
 }
 
-// [rate, pitch, volume] per tone. Small pitch moves keep it human; rate and volume carry the energy.
-const TONES: Record<Tone, [number, number, number]> = {
-  hype: [1.1, 1.16, 1],
-  excited: [1.03, 1.1, 1],
-  curious: [0.95, 1.08, 0.95],
-  suspense: [0.82, 0.93, 0.8],
-  calm: [0.9, 1, 0.9],
-  sad: [0.86, 0.92, 0.85],
-  story: [0.93, 0.99, 0.95],
-  normal: [0.98, 1.03, 1],
-};
-
-/** Tone of one sentence when the writer didn't set one. */
-function guess(p: string, narrator: boolean): Tone {
-  const words = p.split(/\s+/).length;
-  if (/\.\.\.|…/.test(p)) return "suspense";
-  if (p.endsWith("!")) return words <= 5 || /[A-Z]{3,}/.test(p) ? "hype" : "excited";
-  if (p.endsWith("?")) return "curious";
-  return narrator ? "story" : "normal";
-}
-
 export interface SpeakLine {
   text: string;
   who?: string;
@@ -188,18 +167,6 @@ export function setVoiceCast(courseId: string | null, cast: { name: string; emoj
   bank = b;
   castVoices = new Map(cast.map((c) => [c.name, /[👧👩]/u.test(c.emoji) ? b.girl : /[👦👨]/u.test(c.emoji) ? b.boy : b.small]));
 }
-
-// [rate %, pitch Hz] added to the speaker's own values: the story rises and falls with the mood.
-const EN_MOOD: Record<Tone, [number, number]> = {
-  hype: [8, 6],
-  excited: [4, 4],
-  curious: [-2, 3],
-  suspense: [-14, -5],
-  calm: [-5, -2],
-  sad: [-8, -4],
-  story: [-3, 0],
-  normal: [0, 0],
-};
 
 /** Speech only (the words on screen stay): very short openers join the next sentence so it flows like talk. */
 const flow = (t: string) => t.replace(/^(Yes|Hmm|Ooh|Whoa|Wait)[.!] /, "$1, ");

@@ -7,6 +7,7 @@ import { secMsGec } from "../src/lib/tts/edge-token.ts";
 import { audioOf, isTurnEnd, isVoice, requestMessages, stamp, connectUrl, connectHeaders, PITCH_RE, RATE_RE } from "../src/lib/tts/edge-tts.ts";
 import { needFor } from "../src/lib/account/gate.ts";
 import { pieces } from "../src/lib/school/server-voice.ts";
+import { gameTone, moodDelta, moodParts, partClips } from "../src/lib/game/narrate.ts";
 
 let fails = 0;
 let n = 0;
@@ -63,6 +64,20 @@ ok(PITCH_RE.test("+8Hz") && !PITCH_RE.test("8Hz"), "pitch format");
 const long = Array.from({ length: 300 }, (_, i) => `คำ${i}`).join(" ");
 const ps = pieces(long);
 ok(ps.length > 1 && ps.every((p) => p.length <= 500) && ps.join(" ") === long, "long text split at spaces into ≤500-char pieces");
+
+// game read-aloud follows the story: moods from words and punctuation, gentle clamped deltas, valid clip params
+ok(gameTone("Yay! It works!", "en") === "hype" && gameTone("Try again, almost there!", "en") === "calm" && gameTone("It is dark in here...", "en") === "suspense" && gameTone("What is next?", "en") === "curious", "game moods from words, ! ? ...");
+ok(gameTone("เย้! ทำได้แล้ว!", "th") === "hype" && gameTone("ลองใหม่อีกครั้งนะ", "th") === "calm" && gameTone("ระวังนะ มืดมาก", "th") === "suspense", "Thai game moods");
+let gentle = true;
+for (const t of ["hype", "excited", "curious", "suspense", "calm", "sad", "story", "normal"]) for (const l of ["en", "th"]) {
+  const [r, h] = moodDelta(t, l);
+  if (r < -15 || r > 10 || h < -6 || h > 10) gentle = false;
+}
+ok(gentle, "mood deltas stay within -15..+10 % and -6..+10 Hz");
+const mixed = partClips(moodParts("Sprout Isle is dark... Nano says: you did it! Take your time.", "en"), "en");
+ok(mixed.length === 3 && mixed.every((c) => RATE_RE.test(c.rate) && PITCH_RE.test(c.pitch) && isVoice(c.voice)) && new Set(mixed.map((c) => c.rate + c.pitch)).size === 3, "mood clips differ in rate/pitch (so cache keys differ) and validate");
+ok(partClips(moodParts("เย้! ทำได้แล้ว!", "th"), "th", { rate: -8, pitch: 14 }).every((c) => RATE_RE.test(c.rate) && PITCH_RE.test(c.pitch) && c.voice === undefined), "Thai mood clips keep the default voice and validate");
+ok(moodParts("Pi is 3.5 today. Nice!", "en").map((p) => p.text).join(" ") === "Pi is 3.5 today. Nice!", "decimals are not sentence ends");
 
 if (process.argv.includes("--live")) {
   const { connectUrl: url } = await import("../src/lib/tts/edge-tts.ts");

@@ -16,10 +16,10 @@ import { Modal } from "./ui";
 export function useLittleVoice(level: BotLevel, intro: boolean, hints: number, flow: string | null) {
   const little = !!level.little;
   useEffect(() => {
-    if (little && intro) sayAloud(level.mission);
+    if (little && intro) sayAloud(level.mission, "excited");
   }, [little, intro, level.mission]);
   useEffect(() => {
-    if (little && hints > 0) sayAloud(level.hints[hints - 1]);
+    if (little && hints > 0) sayAloud(level.hints[hints - 1], "calm");
   }, [little, hints, level.hints]);
   useEffect(() => {
     if (!little) return;

@@ -106,8 +106,8 @@ export default function CheckPage() {
         {rows.length < 6 && <li className="p-3 text-muted">⏳ {tx(L, "กำลังตรวจ…", "Checking…")}</li>}
       </ul>
       <div className="grid grid-cols-2 gap-3">
-        <button onClick={() => test("th-TH")} className="min-h-14 rounded-2xl bg-purple px-4 font-extrabold text-white">{tx(L, "🔊 ทดสอบเสียงไทย", "🔊 Test Thai")}</button>
-        <button onClick={() => test("en-US")} className="min-h-14 rounded-2xl bg-purple px-4 font-extrabold text-white">{tx(L, "🔊 ทดสอบเสียงอังกฤษ", "🔊 Test English")}</button>
+        <button onClick={() => test("th-TH")} className="min-h-14 rounded-2xl bg-purple px-4 font-extrabold text-white">{tx(L, "🔊 ทดสอบเสียงไทย (เสียงในเครื่อง)", "🔊 Test Thai (device voice)")}</button>
+        <button onClick={() => test("en-US")} className="min-h-14 rounded-2xl bg-purple px-4 font-extrabold text-white">{tx(L, "🔊 ทดสอบเสียงอังกฤษ (เสียงในเครื่อง)", "🔊 Test English (device voice)")}</button>
       </div>
       {speakLog && <p className="rounded-2xl bg-white p-3 text-sm">🔊 {speakLog}</p>}
       <button onClick={() => navigator.clipboard?.writeText(text)} className="min-h-12 rounded-2xl bg-white px-4 font-bold shadow-sm">{tx(L, "📋 คัดลอกผลตรวจ", "📋 Copy the results")}</button>

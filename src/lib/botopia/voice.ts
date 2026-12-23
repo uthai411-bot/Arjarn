@@ -1,18 +1,20 @@
-// Botopia — Little Bots read-aloud. The browser's own English voice reads missions, hints, mistakes
+// Botopia — Little Bots read-aloud. The lessons' neural voices (Thai Niwat, English Emma, from /api/tts for
+// signed-in members) read, else the browser's own voice reads missions, hints, mistakes
 // and AI cards to children who can't read much yet. iPad Safari only speaks after a tap, so text
 // that arrives earlier waits for the first tap. Parents can switch it off (saved on this device).
 
 import { type Mood, getSoundPrefs, nanoMood } from "./sound";
 import { getLang } from "./langstate.ts";
-import { pieces, playClips, serverVoiceUsable, stopServerVoice } from "../school/server-voice.ts";
+import { playClips, serverVoiceUsable, stopServerVoice } from "../school/server-voice.ts";
+import { type Tone, deviceMood, moodParts, partClips, speakEnglishNeural } from "../game/narrate.ts";
 
 const KEY = "ajarn.botopia.voice";
 let on: boolean | null = null;
 
 const hasDevice = () => typeof window !== "undefined" && "speechSynthesis" in window;
 const thai = () => getLang() === "th";
-/** Thai can also be spoken by the server voice, on devices with no speech engine of their own. */
-const supported = () => hasDevice() || (thai() && serverVoiceUsable());
+/** Both languages can also be spoken by the server voice, on devices with no speech engine of their own. */
+const supported = () => hasDevice() || serverVoiceUsable();
 
 /** Read-aloud is on unless a parent switched it off. */
 export function voiceOn(): boolean {
@@ -70,37 +72,43 @@ let speakTimer: ReturnType<typeof setTimeout> | undefined;
 
 /** Thai: the Niwat neural voice from the server, a little higher and slower so it sounds like a friendly teenager
  *  (the parent chose this on 2026-12-18); the device's own Thai voice when the server can't answer. */
-function speakThaiServer(text: string, rate: number, pitch: number): void {
+function speakThaiServer(text: string, rate: number, pitch: number, tone?: Tone): void {
   stopServerVoice();
   if (hasDevice()) window.speechSynthesis.cancel();
+  // base voice, then each sentence's mood moves it a little (game/narrate.ts, tables shared with the lessons)
   const pct = Math.max(-30, Math.min(30, Math.round((rate - 0.9) * 100) - 4));
   const hz = Math.max(0, Math.min(20, Math.round((pitch - 1) * 60) + 8));
-  const clips = pieces(text).map((t) => ({ text: t, rate: `${pct < 0 ? "-" : "+"}${Math.abs(pct)}%`, pitch: `+${hz}Hz` }));
-  void playClips(clips).then((r) => {
-    if (typeof r === "object" && hasDevice()) speakDevice(text, rate, pitch, "th-TH");
+  const parts = moodParts(text, "th", tone);
+  void playClips(partClips(parts, "th", { rate: pct, pitch: hz })).then((r) => {
+    if (typeof r === "object" && hasDevice()) speakDevice(parts.slice(r.failedAt), rate, pitch, "th-TH");
   });
 }
 
-function speakNow(text: string, rate = 0.86, pitch = 1.1) {
-  if (thai() && serverVoiceUsable()) return speakThaiServer(text, rate, pitch);
-  speakDevice(text, rate, pitch, thai() ? "th-TH" : "en-US");
+/** tone: the mood when the caller knows it (a win, a hint); otherwise every sentence's mood is read from its words. */
+function speakNow(text: string, rate = 0.86, pitch = 1.1, tone?: Tone) {
+  if (thai() && serverVoiceUsable()) return speakThaiServer(text, rate, pitch, tone);
+  // English: the lessons' teacher voice (Emma); the device voice when the server can't answer
+  if (serverVoiceUsable()) return speakEnglishNeural(text, tone);
+  speakDevice(moodParts(text, thai() ? "th" : "en", tone), rate, pitch, thai() ? "th-TH" : "en-US");
 }
 
-function speakDevice(text: string, rate: number, pitch: number, lang: string) {
-  if (!hasDevice()) return;
+function speakDevice(parts: { text: string; tone: Tone }[], rate: number, pitch: number, lang: string) {
+  if (!hasDevice() || !parts.length) return;
   const s = window.speechSynthesis;
   const busy = s.speaking || s.pending;
   s.cancel();
   clearTimeout(speakTimer);
-  const u = new SpeechSynthesisUtterance(text);
   const v = lang === "th-TH" ? (s.getVoices().find((x) => /^th/i.test(x.lang)) ?? null) : pickVoice();
-  // Android: forcing a voice object often gives silence; let the phone's engine pick its voice for the language
-  if (v && !android()) u.voice = v;
-  u.lang = v?.lang.replace("_", "-") ?? lang;
-  u.rate = rate;
-  u.pitch = pitch;
+  const us = parts.map((p) => {
+    const u = new SpeechSynthesisUtterance(p.text);
+    // Android: forcing a voice object often gives silence; let the phone's engine pick its voice for the language
+    if (v && !android()) u.voice = v;
+    u.lang = v?.lang.replace("_", "-") ?? lang;
+    [u.rate, u.pitch] = deviceMood(p.tone, lang === "th-TH" ? "th" : "en", rate, pitch);
+    return u;
+  });
   const go = () => {
-    s.speak(u);
+    us.forEach((u) => s.speak(u));
     if (s.paused) s.resume();
   };
   // Android Chrome swallows a speak() that comes right after cancel()
@@ -110,27 +118,33 @@ function speakDevice(text: string, rate: number, pitch: number, lang: string) {
 
 let tapped = false;
 let waiting = "";
+let waitingTone: Tone | undefined;
 const UNLOCK = ["touchend", "click", "keydown"]; // events Safari counts as a real tap
 
 function onFirstTap() {
   if (tapped) return;
   tapped = true;
   UNLOCK.forEach((ev) => window.removeEventListener(ev, onFirstTap, true));
-  if (waiting && voiceOn()) speakNow(waiting);
+  if (waiting && voiceOn()) speakNow(waiting, undefined, undefined, waitingTone);
   waiting = "";
+  waitingTone = undefined;
 }
 
-/** Read a text aloud now, or at the first tap if the browser doesn't allow sound yet. */
-export function sayAloud(text: string): void {
+/** Read a text aloud now, or at the first tap if the browser doesn't allow sound yet.
+ *  tone: the mood when the caller knows it ("excited" for a level intro, "calm" for a hint); left out, each sentence's
+ *  mood is read from its words and ! ? ... */
+export function sayAloud(text: string, tone?: Tone): void {
   const t = forEars(text);
   if (!t || !supported() || !voiceOn() || childBusy()) return;
-  if (tapped) return speakNow(t);
+  if (tapped) return speakNow(t, undefined, undefined, tone);
   if (!waiting) UNLOCK.forEach((ev) => window.addEventListener(ev, onFirstTap, true));
   waiting = t;
+  waitingTone = tone;
 }
 
 export function stopVoice(): void {
   waiting = "";
+  waitingTone = undefined;
   clearTimeout(speakTimer);
   stopServerVoice();
   if (hasDevice()) window.speechSynthesis.cancel();
@@ -173,6 +187,18 @@ const LINES: Record<CoachMoment, string[]> = {
   power: ["Power up!"],
   rank: ["Rank up!"],
   badge: ["New badge!"],
+};
+
+/** How Nano's spoken line sounds: cheers lively, a miss kind and calm. */
+const TONE: Record<CoachMoment, Tone> = {
+  hello: "excited",
+  start: "excited",
+  win: "hype",
+  perfect: "hype",
+  fail: "calm",
+  power: "hype",
+  rank: "hype",
+  badge: "excited",
 };
 
 const MOOD: Record<CoachMoment, Mood> = {
@@ -245,10 +271,11 @@ export function coach(moment: CoachMoment, extra = ""): void {
   // spoken words: a calm, natural voice (not squeaky), and only if the parent allows read-aloud
   if (talk === "words" && supported() && voiceOn() && !childBusy()) {
     const t = forEars(text);
-    if (tapped) speakNow(t, 0.95, 1.05);
+    if (tapped) speakNow(t, 0.95, 1.05, TONE[moment]);
     else {
       if (!waiting) UNLOCK.forEach((ev) => window.addEventListener(ev, onFirstTap, true));
       waiting = t;
+      waitingTone = TONE[moment];
     }
   } else nanoMood(MOOD[moment]);
 }

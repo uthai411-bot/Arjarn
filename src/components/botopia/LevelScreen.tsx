@@ -653,7 +653,7 @@ export default function LevelScreen({
             {level.hints.slice(0, hints).map((h, i) => (
               <li key={i} className={little ? "flex items-center gap-2" : undefined}>
                 {little && (
-                  <button type="button" onClick={() => sayAloud(h)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-xl shadow" aria-label={tx(lang, `ฟังคำใบ้ ${i + 1}`, `Hear hint ${i + 1}`)}>
+                  <button type="button" onClick={() => sayAloud(h, "calm")} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-xl shadow" aria-label={tx(lang, `ฟังคำใบ้ ${i + 1}`, `Hear hint ${i + 1}`)}>
                     🔊
                   </button>
                 )}

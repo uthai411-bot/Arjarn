@@ -490,7 +490,7 @@ function Level({
           </section>
           <LessonMedia courseId={courseId} topicId={topic.id} ui={ui} color={t.color} videos={!topic.watch && videosAllowed(profile)} />
           <Classroom
-            beats={topic.teach}
+            beats={topic.lecture?.length ? topic.lecture : topic.teach}
             courseId={courseId}
             cast={cast}
             lang={lang}

@@ -91,6 +91,16 @@ for (const c of courses) {
         if (parts !== 2) err(c, tid, `teach has ${parts} parts (needs 2)`);
         if (asks < 3) err(c, tid, `teach has ${asks} check-ins (needs 3+)`);
       }
+      if (t.lecture) {
+        for (const [k, b] of t.lecture.entries()) {
+          if ("part" in b) checkText(c, tid, `lecture part ${k + 1}`, b.part, 14);
+          else if ("ask" in b) {
+            checkText(c, tid, `lecture ask ${k + 1}`, b.ask, limit + 6);
+            checkText(c, tid, `lecture yes ${k + 1}`, b.yes, limit + 8);
+            checkText(c, tid, `lecture no ${k + 1}`, b.no, limit + 8);
+          } else checkText(c, tid, `lecture beat ${k + 1}`, b.text, limit + 4);
+        }
+      }
       if (t.watch) {
         checkText(c, tid, "watch mission", t.watch.mission, limit + 8);
         checkText(c, tid, "watch move", t.watch.move, limit + 12);

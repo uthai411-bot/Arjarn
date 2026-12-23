@@ -99,6 +99,12 @@ export interface Topic {
   episode?: StoryLine[];
   /** The cartoon class: the teacher and cast teach the topic as a conversation, with check-in questions. */
   teach?: Beat[];
+  /**
+   * Teacher-led class (pilot): replaces `teach` when present. One teacher explains, shows, works an example, then the child tries,
+   * in 3–5 parts, each part marked with the goals (1-based, from `goals`) it teaches; the last part is the recap.
+   * `teach` stays as the story-style class. Checked by verify-school.
+   */
+  lecture?: Beat[];
   /** "Watch and talk": a mission to look for, the level's video, quick questions, then a move break. */
   watch?: Watch;
   /** Extra practice sets after the main one: [Round 2 core, Round 3 challenge, Round 4 exam style], 10–30 questions each. */
@@ -132,7 +138,7 @@ export type Visual =
 /** One beat of the cartoon class. */
 export type Beat =
   /** Starts a new part of the class, e.g. "Part 1: What is a hundred?". */
-  | { part: RichText }
+  | { part: RichText; goals?: number[] }
   /** Someone speaks ("teacher", "narrator" or a cast name), optionally with a picture. */
   | { who: string; text: RichText; show?: Visual; mood?: Mood }
   /** Someone asks the child a quick question; `yes` / `no` is the teacher's reply. Never graded. */

@@ -260,6 +260,56 @@ async function verifyCourse(id) {
       });
       if (asks < 3) errs.push(`${w}: class needs at least 3 check-in questions`);
     }
+    if (t.lecture !== undefined) {
+      const L = t.lecture;
+      if (!Array.isArray(L) || L.length < 30 || L.length > 80) errs.push(`${w}: lecture needs 30–80 beats`);
+      else {
+        const VIS2 = new Set(["big", "blocks", "line", "table", "emoji"]);
+        if (!("part" in L[0])) errs.push(`${w}/lecture: should start with a part`);
+        const partIdx = L.map((b, k) => ("part" in b ? k : -1)).filter((k) => k >= 0);
+        if (partIdx.length < 3 || partIdx.length > 6) errs.push(`${w}/lecture: needs 3–6 parts (has ${partIdx.length})`);
+        const covered = new Set();
+        partIdx.forEach((k, pi) => {
+          const end = pi + 1 < partIdx.length ? partIdx[pi + 1] : L.length;
+          const body = L.slice(k + 1, end);
+          const isRecap = pi === partIdx.length - 1;
+          const goals = L[k].goals ?? [];
+          if (!isRecap && !goals.length) errs.push(`${w}/lecture part ${pi + 1}: needs goals (which of the topic's goals it teaches)`);
+          for (const g of goals) {
+            if (!Number.isInteger(g) || g < 1 || g > (t.goals?.length ?? 0)) errs.push(`${w}/lecture part ${pi + 1}: goal ${g} does not exist`);
+            covered.add(g);
+          }
+          if (!isRecap) {
+            if (!body.some((b) => "ask" in b)) errs.push(`${w}/lecture part ${pi + 1}: needs a check-in question for the child`);
+            if (!body.some((b) => b.show)) errs.push(`${w}/lecture part ${pi + 1}: needs a picture or board (show)`);
+          }
+        });
+        (t.goals ?? []).forEach((_, gi) => {
+          if (!covered.has(gi + 1)) errs.push(`${w}/lecture: goal ${gi + 1} is not taught by any part`);
+        });
+        let asks = 0;
+        L.forEach((b, k) => {
+          const at = `${w}/lecture${k + 1}`;
+          if ("part" in b) return checkRich(b.part, at, errs);
+          if (b.who !== "teacher") errs.push(`${at}: the teacher-led class has only the teacher speaking (got "${b.who}")`);
+          if ("ask" in b) {
+            asks++;
+            checkRich(b.ask, at, errs);
+            if (!Array.isArray(b.options) || b.options.length < 2 || b.options.length > 4) errs.push(`${at}: ask needs 2–4 options`);
+            else b.options.forEach((o) => checkRich(o, at, errs));
+            if (!Number.isInteger(b.answer) || b.answer < 0 || b.answer >= (b.options?.length ?? 0)) errs.push(`${at}: bad answer index`);
+            if (!b.yes || !b.no) errs.push(`${at}: ask needs yes and no replies`);
+          } else checkRich(b.text, at, errs);
+          if (b.mood !== undefined && !MOODS.has(b.mood)) errs.push(`${at}: unknown mood "${b.mood}"`);
+          if (b.show && !VIS2.has(b.show.type)) errs.push(`${at}: unknown picture type "${b.show.type}"`);
+          if (b.show?.type === "table" && !(b.show.table?.header?.length && b.show.table?.rows?.length)) errs.push(`${at}: table picture needs table.header and table.rows`);
+          if (b.show?.type === "blocks" && ![b.show.h, b.show.t, b.show.o].every((x) => Number.isInteger(x) && x >= 0 && x <= 20)) errs.push(`${at}: blocks need whole numbers 0–20`);
+          if (b.show?.type === "line" && !(b.show.to > b.show.from && b.show.step > 0 && (b.show.to - b.show.from) / b.show.step <= 60)) errs.push(`${at}: bad number line`);
+        });
+        if (asks < 8) errs.push(`${w}/lecture: needs at least 8 check-in questions (has ${asks})`);
+        if (!t.teach) errs.push(`${w}: a lecture still needs the story class (teach)`);
+      }
+    }
     const practice = Array.isArray(t.practice) ? t.practice : [];
     const check = Array.isArray(t.check) ? t.check : [];
     // From Grade 3 up a practice set may hold up to 15 questions (the parent's 10–15 per level).

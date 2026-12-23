@@ -34,23 +34,49 @@ export function pieces(text: string): string[] {
   return out;
 }
 
+let failStreak = 0;
+
+/**
+ * One request, tried up to 3 times: the speech service now and then answers 502 or drops a call, most often
+ * when several lines are fetched at once. A single hiccup must not silence the class (on an iPhone the device
+ * voice cannot start by itself, so a fallback there is silence). Only a signed-out answer (401/403) switches the
+ * server voice off for a day; three clips in a row that fail even after the retries switch it off for 30 seconds.
+ */
+async function requestClip(c: Clip): Promise<string> {
+  for (let attempt = 0; ; attempt++) {
+    let auth = false;
+    try {
+      const r = await fetch("/api/tts", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(c),
+        credentials: "same-origin",
+      });
+      if (r.status === 401 || r.status === 403) {
+        auth = true;
+        downUntil = Date.now() + 24 * 3600_000;
+        throw new Error(`tts ${r.status}`);
+      }
+      if (!r.ok) throw new Error(`tts ${r.status}`);
+      const url = URL.createObjectURL(await r.blob());
+      failStreak = 0;
+      return url;
+    } catch (e) {
+      if (auth) throw e;
+      if (attempt >= 2) {
+        if (++failStreak >= 3) downUntil = Date.now() + 30_000;
+        throw e;
+      }
+      await new Promise((ok) => setTimeout(ok, 500 * (attempt + 1)));
+    }
+  }
+}
+
 function fetchClip(c: Clip): Promise<string> {
   const key = `${c.voice ?? ""}|${c.rate}|${c.pitch}|${c.text}`;
   const had = urls.get(key);
   if (had) return had;
-  const p = fetch("/api/tts", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(c),
-    credentials: "same-origin",
-  }).then(async (r) => {
-    if (!r.ok) {
-      // signed out / demo: don't ask again this visit; service trouble: try again in a minute
-      downUntil = Date.now() + (r.status === 401 || r.status === 403 ? 24 * 3600_000 : 60_000);
-      throw new Error(`tts ${r.status}`);
-    }
-    return URL.createObjectURL(await r.blob());
-  });
+  const p = requestClip(c);
   p.catch(() => urls.delete(key));
   urls.set(key, p);
   if (urls.size > 80) {

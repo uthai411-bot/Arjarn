@@ -1,0 +1,11 @@
+# Independent review of a newly written course of teacher-led classes
+
+You did NOT write these classes. Review course `<course>` (files `content-review/lecture/<course>/tNN.json`; the lessons they teach are in `public/school/<course>.json`, topic by topic: goals, lesson, teach, practice). Read `content-review/lecture/BRIEF.md`-family briefs only as needed: `BRIEF-g1012.md` (how the classes should be written) and `BRIEF-audit.md` (how the on-screen board works: one speaker line at a time + the beat's `show`, sticky until the next `show` or part).
+
+For EVERY topic:
+1. SOLVE EVERY ASK BLIND. Cover the `answer`; work the question out yourself from the lesson and the board; then compare. Fix any ask where: the marked answer is wrong; two options are defensible; no option is right; the `yes`/`no` reply is false or gives the answer away in the `no`; it needs a figure/passage/data that is not on the board; the arithmetic or a fact is wrong. Check every number, equation, unit, date, name, quote.
+2. BOARD. Anything the teacher says to read/look at/use must be visible now (own `show` or still-standing board from the same part). The board must not already state the answer of the ask it sits under (give the ask its own `show` with only the question's material). Stale boards from earlier examples must not contradict the words.
+3. LEVEL AND LANGUAGE. Right for the grade/exam board of the course (UK = British spelling and IGCSE-style; US = American spelling and AP/common-core style). Words not symbols in speech (formulas and code go on the board). No invented facts beyond standard textbook knowledge; keep sensitive topics factual and age-appropriate. Original examples only, no copied text.
+4. COVERAGE. Each lesson goal is taught and checked at least once; no part is empty or repetitive; no sentence cut off; no stray numbers.
+Fix problems directly in the lecture JSON files (valid JSON, same beat format, keep `answer` indexes consistent, spoken lines at most 30 words, keep 8+ asks per class). Then run `node scripts/check-lecture.mjs <course>` until 0 errors. Do not run inject, git, or touch `public/school`, other courses or other agents' files. Use a private scratch folder named `review-<course>` for helper scripts.
+Hand back in max 120 words: asks fixed (by reason), boards fixed, facts corrected, and any remaining doubt (topic, beat).

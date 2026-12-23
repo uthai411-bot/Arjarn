@@ -21,7 +21,8 @@ for (const course of process.argv.slice(2)) {
         for (const k of ["text", "ask", "yes", "no"]) if (typeof b[k] === "string") { const n = speak(b[k]); if (n !== b[k]) { b[k] = n; changed++; } }
       }
       if (!("part" in b) && !("ask" in b) && words(b.text) > max) {
-        const sents = b.text.match(/[^.!?]+[.!?]+(\s+|$)/g)?.map((s) => s.trim()) ?? [];
+        // split only after . ! ? followed by a space and a capital/quote, never inside decimals; nothing is dropped
+        const sents = b.text.split(/(?<=[.!?])\s+(?=[A-Z"'“(\[0-9])/).map((s) => s.trim()).filter(Boolean);
         if (sents.length >= 2) {
           // split where the first part is closest to half the words
           let best = 1, bestD = 1e9, acc = 0;

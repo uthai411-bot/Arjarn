@@ -1,0 +1,10 @@
+# g2-english: non-lecture defects (public/school/g2-english.json)
+
+Scanned practice, check, levels[].practice, lesson, episode, story, watch for pointing at content that is not shown. A question can only show `stem`, `table` and `figure`; the defects below refer to a story/poem/text that is not in the question.
+
+1. t12 practice[1], practice[3], practice[5], practice[6] - "In the story, what does Fern want to find?", "Which event happens first? (Arun points at the sand / Fern sees a pink shell / A wave pulls the shell away)", "Who found the shell for Fern?", "Which is the best word to describe Arun?". The only story text is the 3 sentences quoted inside practice[0] (no Arun, no pink shell, nobody who finds the shell). Fix: put the short Fern and Arun story (4 to 6 sentences) in each stem, or reword each stem to carry its facts ("Fern lost her shell and Arun found it. Who found the shell?").
+2. t13 practice[0] to practice[5] - "In "The Rain Song", which word rhymes with roof?", "How many verses does "The Rain Song" have?", "Which words are repeated at the start of both verses?", "Which word rhymes with lane in the poem?", "What happens at the end of the poem?" (also practice[3] options refer to it). The poem is never given. Fix: add the full poem text (with line breaks) to each stem, as levels[2].practice[0] does for "The Frog Song".
+3. t14 practice[0], practice[1] - "Read the text "Honeybees". How many legs does a honeybee have?" and "What is the name of a honeybee's home?" (free-type answers). No text is included. Fix: add the short Honeybees text (with subheadings) to the stems, or make them stand-alone facts.
+4. t21 practice[5] - "What is the lesson of this fable?" Unlike practice[0] to [4] and [7], the fable is not repeated in the stem, so "this fable" has nothing to point to. Fix: paste "The Proud Turtle" into the stem.
+
+Minor, not defects: t05 level and t16 level "How many words in this list..." carry the list inline (fine). Episodes and story hooks narrate their content in the lines (fine).

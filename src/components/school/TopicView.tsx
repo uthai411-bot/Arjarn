@@ -503,7 +503,7 @@ function Level({
           <Classroom
             beats={topic.lecture?.length ? topic.lecture : topic.teach}
             courseId={courseId}
-            cast={cast}
+            cast={topic.lecture?.length ? [] : cast}
             lang={lang}
             band={band}
             profile={profile}

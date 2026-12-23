@@ -36,7 +36,7 @@ export const SPEC = {
 };
 /** "ep-math" → "math": the subject kind decides which content rules apply. */
 const kindOf = (subject) => subject.replace(/^ep-/, "");
-const levelOf = (n) => (n > 100 ? 4 : n <= 20 ? 1 : n <= 80 ? 2 : 3);
+const levelOf = (n) => (n > 200 ? 5 : n > 100 ? 4 : n <= 20 ? 1 : n <= 80 ? 2 : 3);
 // Level 4 = "Olympiad stretch" sets (numbers 101+): exam-sized papers with marks that add up to 100.
 // Numbers 101–110 build on grade 4, 111–120 on grade 5, 121–130 on grade 6 (131+ reserved).
 // `tiers` = the exact mark values the paper must contain (count x marks); they add up to 100.
@@ -44,6 +44,14 @@ export const LEVEL4 = {
   math: { questions: 25, minutes: 90, tiers: [[10, 2.5], [10, 4.5], [5, 6]], minNumber: 0.6, minSolution: 4, minHints: 2 },
   science: { questions: 40, minutes: 90, tiers: [[16, 1.25], [16, 2.5], [8, 5]], minNumber: 0, minSolution: 3, minHints: 1 },
   english: { questions: 30, minutes: 90, tiers: [[10, 2], [10, 3], [10, 5]], minNumber: 0, minSolution: 3, minHints: 1 },
+};
+// Level 5 = "O-NET ป.6 mock" papers (numbers 201+), Thai programme only. They re-use questions already in
+// the banks (so they skip the duplicate check) and follow the NIETS paper shape: question count, minutes and
+// the marks per question, adding up to 100. Math: items 1-11 choice at 6.5, items 12-15 fill-in at 7.125.
+export const LEVEL5 = {
+  math: { questions: 15, minutes: 60, tiers: [[11, 6.5], [4, 7.125]], numbers: 4 },
+  science: { questions: 20, minutes: 60, tiers: [[20, 5]], numbers: 0 },
+  english: { questions: 32, minutes: 60, tiers: [[32, 3.125]], numbers: 0 },
 };
 const gradeOfL4 = (n) => (n >= 101 && n <= 110 ? 4 : n >= 111 && n <= 120 ? 5 : n >= 121 && n <= 130 ? 6 : null);
 const pad = (n) => String(n).padStart(3, "0");
@@ -137,7 +145,7 @@ async function verifySubject(subject) {
     const spec = SPEC[subject];
     index.push({ number: n, level: set.level, ...(set.grade ? { grade: set.grade } : {}), questions: set.questions?.length ?? 0, timeMinutes: set.timeMinutes });
     // Stems from every set count toward the duplicate check, even when only some sets are checked.
-    for (const q of set.questions ?? []) {
+    for (const q of n > 200 ? [] : set.questions ?? []) {
       // Questions on a passage belong to that set's own passage, so they're scoped to the set.
       const key = norm(q.stem) + (q.passage ? `|${sid}|${q.passage}` : "") + (q.table ? JSON.stringify(q.table) : "");
       if (stems.has(key) && stems.get(key) !== q.id) errs.push(`${q.id}: same stem as ${stems.get(key)}`);
@@ -161,7 +169,9 @@ async function verifySubject(subject) {
     if (set.level !== levelOf(n)) e.push(`${file}: level should be ${levelOf(n)} for set ${n}`);
     const l4 = levelOf(n) === 4 ? LEVEL4[kindOf(subject)] : null;
     if (levelOf(n) === 4 && !l4) e.push(`${file}: no level-4 spec for ${subject} yet`);
-    const want = l4 ?? spec;
+    const l5 = levelOf(n) === 5 && !subject.startsWith("ep-") ? LEVEL5[subject] : null;
+    if (levelOf(n) === 5 && !l5) e.push(`${file}: no O-NET mock spec for ${subject}`);
+    const want = l4 ?? l5 ?? spec;
     if (set.timeMinutes !== want.minutes) e.push(`${file}: timeMinutes should be ${want.minutes}`);
     if (set.questions?.length !== want.questions) e.push(`${file}: needs ${want.questions} questions, has ${set.questions?.length}`);
     if (levelOf(n) === 4) {
@@ -175,6 +185,20 @@ async function verifySubject(subject) {
         for (const q of set.questions ?? []) have[q.marks] = (have[q.marks] ?? 0) + 1;
         for (const [c, m] of l4.tiers) if ((have[m] ?? 0) !== c) e.push(`${file}: needs ${c} questions worth ${m} marks (has ${have[m] ?? 0})`);
       }
+    }
+
+    if (l5) {
+      if (set.grade !== 6) e.push(`${file}: O-NET mocks are grade 6`);
+      const total = (set.questions ?? []).reduce((a, q) => a + (q.marks ?? 0), 0);
+      if (Math.abs(total - 100) > 0.01) e.push(`${file}: marks add up to ${total}, need 100`);
+      const have = {};
+      for (const q of set.questions ?? []) have[q.marks] = (have[q.marks] ?? 0) + 1;
+      for (const [c, m] of l5.tiers) if ((have[m] ?? 0) !== c) e.push(`${file}: needs ${c} questions worth ${m} marks (has ${have[m] ?? 0})`);
+      const nums = (set.questions ?? []).filter((q) => q.kind === "number").length;
+      if (nums !== l5.numbers) e.push(`${file}: needs ${l5.numbers} fill-in-number questions (has ${nums})`);
+      if (l5.numbers) (set.questions ?? []).forEach((q, i) => {
+        if ((q.kind === "number") !== (i >= want.questions - l5.numbers)) e.push(`${file}: fill-in questions must be the last ${l5.numbers}`);
+      });
     }
 
     const passageIds = new Set((set.passages ?? []).map((p) => p.id));
@@ -209,13 +233,15 @@ async function verifySubject(subject) {
       }
       const minSol = levelOf(n) === 4 ? (LEVEL4[kindOf(subject)]?.minSolution ?? 4) : 2;
       if (!(q.solution?.length >= minSol)) e.push(`${w}: solution needs ${minSol}+ steps`);
-      if (levelOf(n) === 4) {
+      if (levelOf(n) === 5) {
+        if (typeof q.marks !== "number" || q.marks <= 0) e.push(`${w}: O-NET mock question needs marks`);
+      } else if (levelOf(n) === 4) {
         if (typeof q.marks !== "number" || q.marks <= 0) e.push(`${w}: level-4 question needs marks`);
         const minH = LEVEL4[kindOf(subject)]?.minHints ?? 2;
         if (!(q.hints?.length >= minH && q.hints.length <= 3)) e.push(`${w}: level-4 question needs ${minH}–3 hints`);
         for (const [j, h] of (q.hints ?? []).entries()) checkRich(h, `${w}/hint${j + 1}`, e);
         if (q.trap === undefined) e.push(`${w}: level-4 question needs a trap note`);
-      } else if (q.marks !== undefined || q.hints !== undefined) e.push(`${w}: marks/hints are for level-4 sets only`);
+      } else if (q.marks !== undefined || q.hints !== undefined) e.push(`${w}: marks/hints are for level-4 and O-NET mock sets only`);
       for (const [j, s] of (q.solution ?? []).entries()) checkRich(s, `${w}/solution${j + 1}`, e);
       // Solutions and traps talk about the content, never the option letter, so answers can be
       // re-balanced across A–D without rewriting them.
@@ -279,7 +305,7 @@ async function verifySubject(subject) {
       }
     }
     for (const id of passageIds) if (!usedPassages.has(id)) e.push(`${sid}: passage ${id} is not used`);
-    if (kindOf(subject) === "science") {
+    if (kindOf(subject) === "science" && levelOf(n) !== 5) {
       const proc = (set.questions ?? []).filter((q) => q.process).length;
       if (proc < 12) e.push(`${sid}: ${proc} questions marked "process": true (need 12+)`);
     }
@@ -299,7 +325,12 @@ async function verifySubject(subject) {
       const reading = (set.questions ?? []).filter((q) => q.passage).length;
       if (reading < 20 || reading > 28) e.push(`${sid}: ${reading} passage questions (aim 10 cloze + 12–15 reading)`);
     }
-    if (subject === "english" || (subject === "ep-english" && levelOf(n) === 4)) {
+    if (l5 && subject === "english") {
+      const ps = set.passages ?? [];
+      if (ps.length < 1 || ps.length > 2) e.push(`${sid}: O-NET English mock needs 1–2 reading passages`);
+      const reading = (set.questions ?? []).filter((q) => q.passage).length;
+      if (reading < 6 || reading > 14) e.push(`${sid}: ${reading} reading questions (aim 8–12)`);
+    } else if (subject === "english" || (subject === "ep-english" && levelOf(n) === 4)) {
       const ps = set.passages ?? [];
       const l4e = levelOf(n) === 4;
       if (ps.length < 2 || ps.length > (l4e ? 4 : 3)) e.push(`${sid}: English needs 2–${l4e ? 4 : 3} reading passages`);

@@ -84,8 +84,8 @@ export interface PrepSet {
   subject: Subject;
   /** 1–100 */
   number: number;
-  /** 1 = warm-up (ป.4–5 level), 2 = standard Satit level, 3 = challenge, 4 = Olympiad stretch (sets 101+). */
-  level: 1 | 2 | 3 | 4;
+  /** 1 = warm-up (ป.4–5 level), 2 = standard Satit level, 3 = challenge, 4 = Olympiad stretch (sets 101+), 5 = O-NET ป.6 mock (sets 201+, grade 6). */
+  level: 1 | 2 | 3 | 4 | 5;
   /** Level 4 only: the grade (4, 5 or 6) the stretch builds on. */
   grade?: 4 | 5 | 6;
   timeMinutes: number;
@@ -114,7 +114,7 @@ export interface PrepTopic {
 /** One row of public/prep/<subject>/index.json. */
 export interface PrepSetSummary {
   number: number;
-  level: 1 | 2 | 3 | 4;
+  level: 1 | 2 | 3 | 4 | 5;
   grade?: 4 | 5 | 6;
   questions: number;
   timeMinutes: number;

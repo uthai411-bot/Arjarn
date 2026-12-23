@@ -14,7 +14,7 @@ export interface PrepText {
   subjectTitle: (info: SubjectInfo) => string;
   /** Title of a topic (topics.json has both). */
   topicTitle: (title: { th: string; en: string }) => string;
-  levelName: (level: 1 | 2 | 3 | 4) => string;
+  levelName: (level: 1 | 2 | 3 | 4 | 5) => string;
   /** Level-4 (Olympiad) sets: marks per question, points total, progressive hints. */
   marksLabel: (marks: number) => string;
   pointsLine: (earned: number, possible: number) => string;
@@ -121,7 +121,7 @@ const TH: PrepText = {
   loading: "กำลังโหลด…",
   subjectTitle: (info) => info.title.th,
   topicTitle: (title) => title.th,
-  levelName: (level) => ({ 1: "อุ่นเครื่อง", 2: "มาตรฐานสาธิต", 3: "ท้าทาย", 4: "โอลิมปิก (ท้าทายสูง)" })[level],
+  levelName: (level) => ({ 1: "อุ่นเครื่อง", 2: "มาตรฐานสาธิต", 3: "ท้าทาย", 4: "โอลิมปิก (ท้าทายสูง)", 5: "O-NET ป.6 จำลอง (ข้อสอบกลางประเทศ)" })[level],
   marksLabel: (m) => `${m} คะแนน`,
   pointsLine: (e, p) => `ได้ ${e} จาก ${p} คะแนน`,
   hintBtn: (shown, total) => (shown === 0 ? `💡 ขอใบ้ (1/${total})` : shown < total ? `💡 ใบ้เพิ่ม (${shown + 1}/${total})` : "💡 ใบ้ครบแล้ว"),
@@ -232,7 +232,7 @@ const EN: PrepText = {
   loading: "Loading…",
   subjectTitle: (info) => info.title.en,
   topicTitle: (title) => title.en,
-  levelName: (level) => ({ 1: "Warm-up", 2: "Satit EP standard", 3: "Challenge", 4: "Olympiad (stretch)" })[level],
+  levelName: (level) => ({ 1: "Warm-up", 2: "Satit EP standard", 3: "Challenge", 4: "Olympiad (stretch)", 5: "O-NET Grade 6 mock (national test)" })[level],
   marksLabel: (m) => `${m} marks`,
   pointsLine: (e, p) => `${e} of ${p} marks`,
   hintBtn: (shown, total) => (shown === 0 ? `💡 Hint (1/${total})` : shown < total ? `💡 Another hint (${shown + 1}/${total})` : "💡 All hints shown"),
@@ -342,7 +342,7 @@ const EN: PrepText = {
 /** English chrome around a regular-track (Thai) paper, for a child who uses Botopia in English. */
 const EN_REGULAR: PrepText = {
   ...EN,
-  levelName: (level) => ({ 1: "Warm-up", 2: "Satit standard", 3: "Challenge", 4: "Olympiad (stretch)" })[level],
+  levelName: (level) => ({ 1: "Warm-up", 2: "Satit standard", 3: "Challenge", 4: "Olympiad (stretch)", 5: "O-NET Grade 6 mock (national test)" })[level],
   marksLabel: (m) => `${m} marks`,
   pointsLine: (e, p) => `${e} of ${p} marks`,
   hintBtn: (shown, total) => (shown === 0 ? `💡 Hint (1/${total})` : shown < total ? `💡 Another hint (${shown + 1}/${total})` : "💡 All hints shown"),

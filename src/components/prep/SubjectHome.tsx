@@ -98,7 +98,7 @@ export default function SubjectHome({ subject }: { subject: Subject }) {
 
         {tab === "sets" && index && (
           <div className="mt-6 flex flex-col gap-6">
-            {([1, 2, 3, 4] as const).map((level) => {
+            {([1, 2, 3, 4, 5] as const).map((level) => {
               const sets = index.sets.filter((s) => s.level === level);
               if (!sets.length) return null;
               const color = LEVEL_LABEL[level].color;

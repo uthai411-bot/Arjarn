@@ -62,6 +62,7 @@ export default function ExamPlayer({ subject, number }: { subject: Subject; numb
       setSet(s);
       setTopics(Object.fromEntries((tps ?? []).map((t) => [t.id, t])));
       setDraft(loadDraft(id));
+      setTimed(s.level !== 5); // O-NET mocks: the clock is the child's choice
       setPhase("intro");
     });
     return () => {

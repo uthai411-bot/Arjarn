@@ -50,6 +50,7 @@ export default function Classroom({
   profile,
   context,
   onDone,
+  sticky = false,
 }: {
   beats: Beat[];
   courseId: string;
@@ -59,6 +60,8 @@ export default function Classroom({
   profile: Profile;
   context: SchoolTutorContext;
   onDone: () => void;
+  /** Teacher-led classes: the board (passage, table, working) stays up until the next board or the next page, so a question can point at it. */
+  sticky?: boolean;
 }) {
   const course = findCourse(courseId)!;
   const t = TEACHERS[course.family];
@@ -68,22 +71,20 @@ export default function Classroom({
   const canSpeak = typeof window !== "undefined" && canSpeakLang(lang);
 
   // The stage shows lines only; page titles become the header.
-  const lines: StoryLine[] = useMemo(
-    () =>
-      beats.map((b) =>
-        "part" in b
-          ? { who: "narrator", text: b.part }
-          : "ask" in b
-            ? {
-                who: b.who,
-                text: b.ask,
-                mood: b.mood ?? "curious",
-                show: b.show,
-              }
-            : { who: b.who, text: b.text, mood: b.mood, show: b.show },
-      ),
-    [beats],
-  );
+  const lines: StoryLine[] = useMemo(() => {
+    let board: StoryLine["show"];
+    return beats.map((b): StoryLine => {
+      if ("part" in b) {
+        board = undefined;
+        return { who: "narrator", text: b.part };
+      }
+      if (b.show) board = b.show;
+      const show = b.show ?? (sticky ? board : undefined);
+      return "ask" in b
+        ? { who: b.who, text: b.ask, mood: b.mood ?? "curious", show }
+        : { who: b.who, text: b.text, mood: b.mood, show };
+    });
+  }, [beats, sticky]);
   const first = beats.findIndex((b) => !("part" in b));
   const [cur, setCur] = useState(Math.max(0, first));
   const [playing, setPlaying] = useState(true);

@@ -504,6 +504,7 @@ function Level({
             beats={topic.lecture?.length ? topic.lecture : topic.teach}
             courseId={courseId}
             cast={topic.lecture?.length ? [] : cast}
+            sticky={!!topic.lecture?.length}
             lang={lang}
             band={band}
             profile={profile}

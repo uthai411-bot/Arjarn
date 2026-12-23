@@ -13,6 +13,10 @@ import { api, applyMe, clearLocalAccount, localAccount, type Me } from "@/lib/ac
 import { flush, isQuietKey, lastChangedKeys, subscribeSync, syncNow, syncStatus, watchStorage, whenSignedOut, type SyncStatus } from "@/lib/account/sync";
 
 const OPEN = (p: string) => p === "/" || p === "/check" || p === "/parent" || p.startsWith("/parent/");
+// A level, class, practice set or game in progress: its state lives only in the page, so a reload would throw the child back to the start.
+// The pulled values are already in localStorage, so the next page the child opens shows them.
+const IN_PROGRESS = (p: string) =>
+  /^\/(school\/[^/]+\/(play|check|review|testout)|prep\/[^/]+\/(lesson|set)|botopia\/(level|practice|team|arena|play|game|build|create|minigames|story))(\/|$)/.test(p);
 
 export default function AccountSync() {
   const path = usePathname() ?? "/";
@@ -66,7 +70,7 @@ export default function AccountSync() {
       // another device saved newer progress: reload so this page shows it (and never writes old data back).
       // Family Schedule values alone (today's minutes, the parent's +15 / pause) never reload the page:
       // the schedule engine reads them by itself, so a level in progress is not interrupted.
-      if (changed && !lastChangedKeys().every(isQuietKey) && !OPEN(window.location.pathname)) {
+      if (changed && !lastChangedKeys().every(isQuietKey) && !OPEN(window.location.pathname) && !IN_PROGRESS(window.location.pathname)) {
         const k = "ajarn.account.reloadedAt";
         const prev = Number(window.sessionStorage.getItem(k) ?? 0);
         if (Date.now() - prev > 15_000) {

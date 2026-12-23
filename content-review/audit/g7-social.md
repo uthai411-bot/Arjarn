@@ -1,0 +1,9 @@
+# g7-social: non-lecture audit (report only, public/school not edited)
+
+Scanned practice, check, levels (none exist), lesson, episode, story, watch, and teach (unused, lecture exists) for lines that point at something not on screen. All practice/check questions that need data (iced tea / ice cream tables, t03 dig layers) carry their own `table`. Remaining defects are low severity and all in the cartoon story or lessons:
+
+- t07 lesson[5] (example, step 1): "Look at the map: Angkor lay near the great lake Tonle Sap, and Pagan beside the Irrawaddy River." No map or figure is in the block. Fix: reword to "Angkor lay near ..." (drop "Look at the map:") or add a `figure`.
+- t10 episode[5], [7]: "Each dot is one million people. Look where they've landed." / "But look at the middle of Asia ... hardly any dots!" The Dot Map is never drawn (the lines carry the facts in words). Fix: reword to "Picture each dot as one million people" or attach a `show`.
+- t08 episode[0-4]: "Southeast Asia appears, painted in strange colours" and "Read the legend in the corner." The colour map and legend are not shown; lines 5-9 give the colours in words, so it still works. Fix: "Here is the legend" with a `show` table (Red Britain, Blue France, Orange Netherlands, stripes Philippines).
+- t05 episode[13]: "And look at this map card. Towns that once sent gifts to Sukhothai have stopped." No card shown; the sentence itself carries the fact. Fix: "Here is a map card: ..." with `show`, or "I see on the map card that towns ...".
+- t04 episode[9-11], [18] and t09 episode[13], [20]: "None of the cards has a name label", "a number in the corner of the map: 1 : 4,000,000", "Read the grid. Read the scale." The facts are spoken (card contents, scale, coordinates) so the child can follow; optional: add a `show` with the three card descriptions / the scale and coordinates.

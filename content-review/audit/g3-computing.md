@@ -1,0 +1,6 @@
+# g3-computing: non-lecture audit (report only; public/school not edited)
+
+Questions can show only `table` or `figure`. Practice, check and levels stems that carry code embed it as text, so those are fine. All lesson blocks, facts and `teach` (unused, lecture exists) were scanned too.
+
+1. t03 levels[1].practice[9] (id t03-L3-p10). Quote: "The loop below is repeat until x position > 100. Which change makes it stop after fewer times round?" Options: "Change x by 1 instead of change x by 10" / "Start at x: -50 instead of x: 0" / "Change x by 25 instead of change x by 10". Nothing is below: the loop (start x 0, change x by 10) is never shown, yet the options assume it. Fix: put the script in the stem, for example "go to x: 0 y: 0 / repeat until x position > 100 / | change x by 10 / end".
+2. t19 episode[4] "And look at the left side. A big grey wall!" and story.hook[1] / t23 episode[4] "Look! A lovely lantern picture." and episode[7] "Under the picture there is tiny writing." The cartoon asks the child to look at a photo or picture that has no `show`. Minor, since the narration describes it. Fix if wanted: add a `show` emoji or big text (for example a lantern emoji with "grey wall on the left"), or drop the word "look".

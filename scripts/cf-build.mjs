@@ -113,12 +113,13 @@ writeFileSync(
 // The site's own Content-Security-Policy, report-only for now (see docs/cloudflare.md, "Content-Security-Policy").
 const CSP_REPORT_ONLY = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
+  // Cloudflare's own web-analytics beacon is added to every page by Cloudflare (dashboard setting), so it is allowed here
+  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://static.cloudflareinsights.com",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "media-src 'self' data: blob:",
   "font-src 'self' data:",
-  "connect-src 'self'",
+  "connect-src 'self' https://cloudflareinsights.com",
   "worker-src 'self' blob:",
   "frame-src https://www.youtube-nocookie.com",
   "object-src 'none'",

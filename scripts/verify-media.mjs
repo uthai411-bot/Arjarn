@@ -34,6 +34,11 @@ export const TRUSTED_CHANNELS = [
   "Common Sense Media",
   "Khan Academy India - English",
   "Khan Academy Vietnam",
+  // Cartoon channels, approved by the parent (2026-12-24).
+  "Pants Bear Kids - Cartoons",
+  "OxfordSparks",
+  "LearningMole",
+  "Common Sense Education",
   "NASA",
   "NASA Space Place",
   "NASA Jet Propulsion Laboratory",

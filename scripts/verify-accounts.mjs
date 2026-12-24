@@ -325,6 +325,11 @@ console.log("self-managed children");
   check(pv.json.results[0].result === "ok", "parent switches lesson videos off");
   const kv = await kid.call("PUT", `save/${childId}`, { items: [{ k: "@profile.lessonVideos", v: null, base: pv.json.results[0].ver, at: clock + 4 }] });
   check(kv.json.results[0].result === "kept" && kv.json.results[0].v === "false", "a child's device can't switch lesson videos back on");
+  // Botopia School "AI subject": a parent-only switch too
+  const pa = await p.call("PUT", `save/${childId}`, { items: [{ k: "@profile.aiSubject", v: "false", base: 0, at: clock + 5 }] });
+  check(pa.json.results[0].result === "ok", "parent switches the AI subject off");
+  const ka = await kid.call("PUT", `save/${childId}`, { items: [{ k: "@profile.aiSubject", v: null, base: pa.json.results[0].ver, at: clock + 6 }] });
+  check(ka.json.results[0].result === "kept" && ka.json.results[0].v === "false", "a child's device can't switch the AI subject back on");
   // devices
   const list = await p.call("GET", "sessions");
   check(list.json.sessions.length >= 3 && list.json.sessions.some((s) => s.label === "iPad · Safari") && list.json.sessions.some((s) => s.current), "parent sees the family's devices");

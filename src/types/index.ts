@@ -273,4 +273,6 @@ export interface Profile {
   scheduleControl?: import("@/lib/schedule/core").ScheduleControl;
   /** "Videos in lessons" (Botopia School): false when a parent switched it off; missing = on. Parent-only. */
   lessonVideos?: boolean;
+  /** "AI subject" (Botopia School, Grades 3–12): false when a parent switched it off; missing = on. Parent-only. */
+  aiSubject?: boolean;
 }

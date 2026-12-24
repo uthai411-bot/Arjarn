@@ -24,6 +24,7 @@ import { useDocTitle } from "@/hooks/useDocTitle";
 import { type SchoolIndex, loadIndex } from "@/lib/school/content";
 import { isOpen, startGrade, topicsDone, updateSchool } from "@/lib/school/progress";
 import type { Track } from "@/lib/school/types";
+import { aiAllowed } from "@/lib/school/ai-switch";
 import { Bar, NoProfile, Page, useSchool } from "./shared";
 import ThemePicker from "./ThemePicker";
 
@@ -42,7 +43,7 @@ export default function SchoolHome() {
   const grade = rec.viewing ?? start;
   const tracks = tracksAt(grade);
   const track: Exclude<Track, "core"> | undefined = tracks.length ? (rec.track && tracks.includes(rec.track) ? rec.track : tracks[0]) : undefined;
-  const courses = coursesOf(grade, track);
+  const courses = coursesOf(grade, track).filter((c) => c.family !== "ai" || aiAllowed(profile));
   const anyOpen = (g: number) => (["math", "english", "science", "computing", "thai", "social", "ai"] as const).some((f) => isOpen(rec, profile.age, g, f));
 
   const pick = (g: number) => {

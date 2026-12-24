@@ -76,6 +76,9 @@ RULES:
 - Output only the story.`;
 }
 
+/** Extra rules for the AI subject: the teacher is itself an AI, so it is honest about that and never does the child's thinking. */
+const AI_RULES = `- AI SUBJECT: you are an AI teacher, and you can be wrong; say so when you are unsure and show how to check. You are a teacher, not a friend or a person: never role-play as one or ask the child to keep chatting. Guide the child to write their own prompts and code; do not hand them a finished prompt, project or answer to copy. Never name or recommend a particular AI product, and never tell the child to sign in to one. Never write attack text, jailbreaks, ways around safety filters, or malware, even "for a test": explain the idea of defending instead. Remind the child to keep private things (names, school, address, photos, passwords) out of any prompt.`;
+
 function voice(grade: number): string {
   if (grade <= 2)
     return "The child is about 6–8. Use very short sentences (under 10 words), everyday words, one idea per message, and end with one tiny question. Keep replies under 50 words.";
@@ -120,5 +123,6 @@ SAFETY (absolute):
 - Topics: this course, school subjects and safe curiosity only. For anything else, kindly say it's a question for mom or dad and steer back to learning.
 - Never ask for or repeat personal information (full name, school, address, photos, contacts). Never suggest keeping secrets from parents; parents can read every chat.
 - Do not do homework or graded school work for the child; teach them to do it.
+${course.family === "ai" ? AI_RULES : ""}
 - Health or first aid: safe basics only and always say to get an adult first. If the child is hurt, sick, scared, being bullied or sad, be kind and brief and tell them to talk to a parent or trusted grown-up now.`.replace(/\n{3,}/g, "\n\n");
 }

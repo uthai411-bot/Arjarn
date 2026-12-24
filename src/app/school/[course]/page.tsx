@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import AiGate from "@/components/school/AiGate";
 import CourseView from "@/components/school/CourseView";
 import { COURSES, findCourse } from "@/lib/school/catalog";
 
@@ -10,5 +11,9 @@ export function generateStaticParams() {
 export default async function SchoolCoursePage({ params }: { params: Promise<{ course: string }> }) {
   const { course } = await params;
   if (!findCourse(course)) notFound();
-  return <CourseView courseId={course} />;
+  return (
+    <AiGate courseId={course}>
+      <CourseView courseId={course} />
+    </AiGate>
+  );
 }

@@ -5,6 +5,8 @@
 import { FAMILY_ORDER, coursesOf, courseHref, findCourse, topicHref, SCHOOL_HREF } from "@/lib/school/catalog";
 import { allTopics, loadCourse, loadIndex } from "@/lib/school/content";
 import { loadSchool, startGrade } from "@/lib/school/progress";
+import { aiAllowed } from "@/lib/school/ai-switch";
+import { loadProfiles } from "@/lib/storage";
 import { band, missingNeeds, stars } from "@/lib/school/game";
 import { loadMap, needsOf } from "@/lib/school/map";
 import { type Access, can } from "@/lib/account/membership";
@@ -18,7 +20,8 @@ export interface Suggestion {
 
 export async function suggestLevel(profileId: string, age: number, subjects: string[], access?: Access | null): Promise<Suggestion> {
   const rec = loadSchool(profileId);
-  const allowed = (family: string) => !subjects.length || subjects.includes(family);
+  const aiOn = aiAllowed(loadProfiles().find((p) => p.id === profileId));
+  const allowed = (family: string) => (family !== "ai" || aiOn) && (!subjects.length || subjects.includes(family));
   const index = await loadIndex();
 
   // weak spots: recent levels with a low best score

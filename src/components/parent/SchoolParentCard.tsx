@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { COURSES, GRADES, TEACHERS, ageGrade, courseTitle, thaiGrade } from "@/lib/school/catalog";
 import { type SchoolRecord, hoursStudied, loadSchool, startGrade, topicsDone, updateSchool } from "@/lib/school/progress";
 import { setVideosAllowed, videosAllowed } from "@/lib/school/media";
+import { aiAllowed, setAiAllowed } from "@/lib/school/ai-switch";
 import { loadProfiles } from "@/lib/storage";
 import { Modal } from "@/components/account/ui";
 import VideoReviewList from "./VideoReviewList";
@@ -13,11 +14,13 @@ export default function SchoolParentCard({ profileId, name, age, language }: { p
   const th = language === "th";
   const [rec, setRec] = useState<SchoolRecord | null>(null);
   const [videos, setVideos] = useState(true);
+  const [ai, setAi] = useState(true);
   const [review, setReview] = useState(false);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setRec(loadSchool(profileId));
     setVideos(videosAllowed(loadProfiles().find((p) => p.id === profileId)));
+    setAi(aiAllowed(loadProfiles().find((p) => p.id === profileId)));
   }, [profileId]);
   if (!rec) return null;
 
@@ -111,6 +114,29 @@ export default function SchoolParentCard({ profileId, name, age, language }: { p
           className={`relative h-8 w-14 shrink-0 rounded-full transition ${videos ? "bg-purple" : "bg-white"}`}
         >
           <span className={`absolute top-1 h-6 w-6 rounded-full shadow transition ${videos ? "left-7 bg-white" : "left-1 bg-navy/30"}`} />
+        </button>
+      </div>
+      <div className="mt-3 flex items-center justify-between gap-4 rounded-2xl bg-soft p-3">
+        <div>
+          <p className="text-sm font-bold text-navy">🦜 {th ? "วิชา AI (ปัญญาประดิษฐ์)" : "AI subject"}</p>
+          <p className="text-xs text-muted">
+            {th
+              ? `ตั้งแต่ป.3 ถึง ม.6: เรียนว่า AI ทำงานอย่างไร เขียนคำสั่งให้ชัด ตรวจคำตอบที่ผิด และใช้อย่างปลอดภัย ทุกอย่างเป็นบทเรียนในแอป ไม่มีการคุยกับ AI จริง ปิดเมื่อไหร่ก็ได้ ${name} เปลี่ยนเองไม่ได้`
+              : `Grades 3–12: how AI works, writing clear prompts, checking wrong answers and staying safe. All of it is lessons inside the app, with no live AI chat. Turn it off any time. ${name} can't change this.`}
+          </p>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={ai}
+          aria-label={th ? `วิชา AI ของ ${name}` : `AI subject for ${name}`}
+          onClick={() => {
+            setAiAllowed(profileId, !ai);
+            setAi(!ai);
+          }}
+          className={`relative h-8 w-14 shrink-0 rounded-full transition ${ai ? "bg-purple" : "bg-white"}`}
+        >
+          <span className={`absolute top-1 h-6 w-6 rounded-full shadow transition ${ai ? "left-7 bg-white" : "left-1 bg-navy/30"}`} />
         </button>
       </div>
       <p className="mt-2 text-xs text-muted">{th ? "บทสนทนากับครู AI ทุกวิชาดูได้ในประวัติแชท" : "Every chat with the AI teachers appears in the chat history."}</p>

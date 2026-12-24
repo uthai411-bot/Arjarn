@@ -94,6 +94,8 @@ export function childMayWrite(k: string, selfManaged: boolean): boolean {
   if (k === "@profile.scheduleControl") return false;
   // Botopia School's "Videos in lessons" switch: only a parent turns it on or off
   if (k === "@profile.lessonVideos") return false;
+  // the AI subject switch: only a parent turns it on or off
+  if (k === "@profile.aiSubject") return false;
   if (k === "@profile.schedule") return selfManaged;
   return true;
 }

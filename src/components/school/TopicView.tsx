@@ -51,6 +51,7 @@ import TeacherChat from "./TeacherChat";
 import WatchTalk from "./WatchTalk";
 import LessonMedia, { MediaButton } from "./LessonMedia";
 import { videosAllowed } from "@/lib/school/media";
+import PromptLab from "./PromptLab";
 import { useAccess } from "@/lib/account/access";
 import { can } from "@/lib/account/membership";
 import MembersLock from "@/components/account/MembersLock";
@@ -568,6 +569,7 @@ function Level({
               />
             ))}
           </div>
+          {step.notes && <PromptLab courseId={courseId} topicId={topic.id} topicTitle={topic.title} profile={profile} color={t.color} />}
           {step.fact && (
             <div
               className="school-anim mt-4 rounded-3xl border-2 border-dashed p-5"

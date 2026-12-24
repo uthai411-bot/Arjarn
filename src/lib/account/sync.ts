@@ -20,8 +20,8 @@ export type SyncStatus = "off" | "saving" | "saved" | "offline" | "error";
 
 const SHARED_STORES = ["ajarn.transcripts", "ajarn.school.v1", "ajarn.prep.v1"];
 // "schedule" (Family Schedule rules) and "scheduleControl" (+15 min, homework, pause) are set by a parent
-// "lessonVideos" (Botopia School's "Videos in lessons" switch) and "aiSubject" (the AI subject switch) are parent-only too
-const PROFILE_FIELDS = ["progress", "screenTime", "language", "career", "schedule", "scheduleControl", "lessonVideos", "aiSubject"] as const;
+// "lessonVideos" (Botopia School's "Videos in lessons" switch) and "aiSubject" and "promptLab" (the AI subject and Prompt Lab switches) are parent-only too
+const PROFILE_FIELDS = ["progress", "screenTime", "language", "career", "schedule", "scheduleControl", "lessonVideos", "aiSubject", "promptLab"] as const;
 const NEVER = [/^ajarn\.botopia\.album\./, /^ajarn\.account/, /^ajarn\.sessionStart\./, /^ajarn\.schedule\.local\./];
 // daily records (old screen-time logs, Family Schedule days): the last 14 days sync
 const SCREEN_LOG = /^ajarn\.(?:screentime|schedule)\.[a-z0-9]+\.(\d{4}-\d{2}-\d{2})$/;

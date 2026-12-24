@@ -275,4 +275,6 @@ export interface Profile {
   lessonVideos?: boolean;
   /** "AI subject" (Botopia School, Grades 3–12): false when a parent switched it off; missing = on. Parent-only. */
   aiSubject?: boolean;
+  /** "Prompt Lab" (a real model answers a short prompt, AI subject): false when a parent switched it off; missing = on. Parent-only. */
+  promptLab?: boolean;
 }

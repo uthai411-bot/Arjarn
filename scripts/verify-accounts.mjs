@@ -330,6 +330,11 @@ console.log("self-managed children");
   check(pa.json.results[0].result === "ok", "parent switches the AI subject off");
   const ka = await kid.call("PUT", `save/${childId}`, { items: [{ k: "@profile.aiSubject", v: null, base: pa.json.results[0].ver, at: clock + 6 }] });
   check(ka.json.results[0].result === "kept" && ka.json.results[0].v === "false", "a child's device can't switch the AI subject back on");
+  // Prompt Lab: parent-only as well
+  const pl = await p.call("PUT", `save/${childId}`, { items: [{ k: "@profile.promptLab", v: "false", base: 0, at: clock + 7 }] });
+  check(pl.json.results[0].result === "ok", "parent switches the Prompt Lab off");
+  const kl = await kid.call("PUT", `save/${childId}`, { items: [{ k: "@profile.promptLab", v: null, base: pl.json.results[0].ver, at: clock + 8 }] });
+  check(kl.json.results[0].result === "kept" && kl.json.results[0].v === "false", "a child's device can't switch the Prompt Lab back on");
   // devices
   const list = await p.call("GET", "sessions");
   check(list.json.sessions.length >= 3 && list.json.sessions.some((s) => s.label === "iPad · Safari") && list.json.sessions.some((s) => s.current), "parent sees the family's devices");

@@ -6,6 +6,7 @@ import { COURSES, GRADES, TEACHERS, ageGrade, courseTitle, thaiGrade } from "@/l
 import { type SchoolRecord, hoursStudied, loadSchool, startGrade, topicsDone, updateSchool } from "@/lib/school/progress";
 import { setVideosAllowed, videosAllowed } from "@/lib/school/media";
 import { aiAllowed, setAiAllowed } from "@/lib/school/ai-switch";
+import { labAllowed, setLabAllowed } from "@/lib/school/lab";
 import { loadProfiles } from "@/lib/storage";
 import { Modal } from "@/components/account/ui";
 import VideoReviewList from "./VideoReviewList";
@@ -15,12 +16,14 @@ export default function SchoolParentCard({ profileId, name, age, language }: { p
   const [rec, setRec] = useState<SchoolRecord | null>(null);
   const [videos, setVideos] = useState(true);
   const [ai, setAi] = useState(true);
+  const [lab, setLab] = useState(true);
   const [review, setReview] = useState(false);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setRec(loadSchool(profileId));
     setVideos(videosAllowed(loadProfiles().find((p) => p.id === profileId)));
     setAi(aiAllowed(loadProfiles().find((p) => p.id === profileId)));
+    setLab(labAllowed(loadProfiles().find((p) => p.id === profileId)));
   }, [profileId]);
   if (!rec) return null;
 
@@ -137,6 +140,29 @@ export default function SchoolParentCard({ profileId, name, age, language }: { p
           className={`relative h-8 w-14 shrink-0 rounded-full transition ${ai ? "bg-purple" : "bg-white"}`}
         >
           <span className={`absolute top-1 h-6 w-6 rounded-full shadow transition ${ai ? "left-7 bg-white" : "left-1 bg-navy/30"}`} />
+        </button>
+      </div>
+      <div className="mt-3 flex items-center justify-between gap-4 rounded-2xl bg-soft p-3">
+        <div>
+          <p className="text-sm font-bold text-navy">🧪 {th ? "Prompt Lab (AI ตอบจริง)" : "Prompt Lab (a real AI answers)"}</p>
+          <p className="text-xs text-muted">
+            {th
+              ? `ในวิชา AI เด็กเขียนคำสั่งสั้น ๆ (ไม่เกิน 300 ตัวอักษร) แล้ว AI ตอบจริง ระบบกันข้อมูลส่วนตัว ไม่มีแชทต่อเนื่อง ลองได้รอบละ 6 ครั้ง ทุกครั้งอ่านได้ในประวัติแชท ${name} เปลี่ยนเองไม่ได้`
+              : `In the AI subject, a child writes a short prompt (up to 300 characters) and a real AI answers. Private details are blocked, there is no ongoing chat, 6 tries per visit, and every try is in the chat history. ${name} can't change this.`}
+          </p>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={lab}
+          aria-label={th ? `Prompt Lab ของ ${name}` : `Prompt Lab for ${name}`}
+          onClick={() => {
+            setLabAllowed(profileId, !lab);
+            setLab(!lab);
+          }}
+          className={`relative h-8 w-14 shrink-0 rounded-full transition ${lab ? "bg-purple" : "bg-white"}`}
+        >
+          <span className={`absolute top-1 h-6 w-6 rounded-full shadow transition ${lab ? "left-7 bg-white" : "left-1 bg-navy/30"}`} />
         </button>
       </div>
       <p className="mt-2 text-xs text-muted">{th ? "บทสนทนากับครู AI ทุกวิชาดูได้ในประวัติแชท" : "Every chat with the AI teachers appears in the chat history."}</p>

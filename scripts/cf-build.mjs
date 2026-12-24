@@ -125,6 +125,10 @@ writeFileSync(
     // School lesson photos: names stay the same when a picture changes, so a week, not a year
     "/school/media/img/*",
     "  Cache-Control: public, max-age=604800",
+    // Python runner for code levels: a child's code may not call other sites (see public/py-worker.mjs)
+    "/py-worker.mjs",
+    "  Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval'; connect-src 'self'",
+    "  Cache-Control: no-cache",
     "",
   ].join("\n"),
 );

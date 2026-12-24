@@ -5,8 +5,32 @@
 import { loadPyodide } from "/pyodide/pyodide.mjs";
 
 const ready = loadPyodide({ indexURL: "/pyodide/" });
+// A child's code must not reach the network (the cookie of this site would go with a same-site request).
+// Once Pyodide has loaded its own files, every way out is replaced by one that refuses. The site also sends a
+// Content-Security-Policy for this file (public/_headers: connect-src 'self'), so other sites are closed twice.
+function closeNetwork() {
+  const refuse = () => {
+    throw new Error("The network is switched off for code levels.");
+  };
+  for (const name of ["fetch", "XMLHttpRequest", "WebSocket", "EventSource", "importScripts", "Worker", "SharedWorker", "WebTransport", "RTCPeerConnection"]) {
+    try {
+      Object.defineProperty(self, name, { value: refuse, writable: false, configurable: false });
+    } catch {
+      /* not present in this browser */
+    }
+  }
+  try {
+    Object.defineProperty(self.navigator, "sendBeacon", { value: refuse, configurable: false });
+  } catch {
+    /* ignore */
+  }
+}
+
 ready.then(
-  () => self.postMessage({ type: "ready" }),
+  () => {
+    closeNetwork();
+    self.postMessage({ type: "ready" });
+  },
   (err) => self.postMessage({ type: "load-error", error: String(err) }),
 );
 

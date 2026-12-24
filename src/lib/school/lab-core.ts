@@ -21,6 +21,24 @@ export const LABS: Record<string, LabDef> = {
     ],
     example: "Write a notice for the school fair.",
   },
+  "g4-ai/t07": {
+    task: { en: "Ask for a description of your favourite animal. First try a very short prompt, then a very long one, then a just-right one. Which answer is best?", th: "ลองสั่งให้เขียนบรรยายสัตว์ที่ชอบ ครั้งแรกสั้นมาก ครั้งที่สองยาวมาก ครั้งที่สามกำลังดี แล้วดูว่าคำตอบไหนดีที่สุด" },
+    checks: [
+      { en: "My prompt was not too vague: it said what to write.", th: "คำสั่งไม่คลุมเครือเกินไป บอกว่าให้เขียนอะไร" },
+      { en: "It was not too long: every word helped.", th: "ไม่ยาวเกินไป ทุกคำมีประโยชน์" },
+      { en: "I compared two answers and picked the better prompt.", th: "ฉันเทียบสองคำตอบและเลือกคำสั่งที่ดีกว่า" },
+    ],
+    example: "Describe a red panda in 2 sentences for a younger child.",
+  },
+  "g4-ai/t08": {
+    task: { en: "Ask for a riddle about the moon. Change just one thing in your prompt (like the audience or the length) and ask again. What changed in the answer?", th: "ลองสั่งให้แต่งปริศนาเรื่องดวงจันทร์ แล้วเปลี่ยนคำสั่งแค่อย่างเดียว (เช่น ผู้อ่านหรือความยาว) แล้วถามใหม่ ดูว่าคำตอบเปลี่ยนอย่างไร" },
+    checks: [
+      { en: "I changed only one thing between my two prompts.", th: "ฉันเปลี่ยนแค่อย่างเดียวระหว่างสองคำสั่ง" },
+      { en: "I can say what changed in the answer.", th: "ฉันบอกได้ว่าคำตอบเปลี่ยนอะไร" },
+      { en: "I decided which prompt is better, and why.", th: "ฉันตัดสินได้ว่าคำสั่งไหนดีกว่า เพราะอะไร" },
+    ],
+    example: "Write a riddle about the moon for a 7-year-old.",
+  },
 };
 
 export const labFor = (courseId: string, topicId: string): LabDef | undefined => LABS[`${courseId}/${topicId}`];

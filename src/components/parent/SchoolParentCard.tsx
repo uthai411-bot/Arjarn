@@ -60,8 +60,8 @@ export default function SchoolParentCard({ profileId, name, age, language }: { p
       </label>
       <p className="mt-1 text-xs text-muted">
         {th
-          ? "ลูกเลือกเรียนได้ทุกชั้นจนถึง 3 ชั้นเหนือชั้นเริ่มต้น ชั้นที่สูงกว่านั้นเปิดเมื่อสอบผ่านแบบทดสอบประจำชั้นของวิชานั้น"
-          : "Every grade up to 3 above the start grade is open. Higher grades open in a subject when the child passes that subject's grade check."}
+          ? "ทุกชั้นเปิดให้ลูกเลือกเรียนได้เลย ตามความเก่งของแต่ละคน ภายในแต่ละคอร์สยังต้องผ่านด่านก่อนหน้าก่อนเปิดด่านถัดไป และลูกข้ามด้วยการสอบข้ามได้"
+          : "Every grade is open, so a child can follow their own pace. Inside a course, a level opens after the one before it, and the child can test out."}
       </p>
       {total > 0 && (
         <p className="mt-2 rounded-2xl bg-soft px-3 py-2 text-sm font-bold text-navy">
@@ -124,8 +124,8 @@ export default function SchoolParentCard({ profileId, name, age, language }: { p
           <p className="text-sm font-bold text-navy">🦜 {th ? "วิชา AI (ปัญญาประดิษฐ์)" : "AI subject"}</p>
           <p className="text-xs text-muted">
             {th
-              ? `ตั้งแต่ป.3 ถึง ม.6: เรียนว่า AI ทำงานอย่างไร เขียนคำสั่งให้ชัด ตรวจคำตอบที่ผิด และใช้อย่างปลอดภัย ทุกอย่างเป็นบทเรียนในแอป ไม่มีการคุยกับ AI จริง ปิดเมื่อไหร่ก็ได้ ${name} เปลี่ยนเองไม่ได้`
-              : `Grades 3–12: how AI works, writing clear prompts, checking wrong answers and staying safe. All of it is lessons inside the app, with no live AI chat. Turn it off any time. ${name} can't change this.`}
+              ? `ตั้งแต่ป.3 ถึง ม.6: เรียนว่า AI ทำงานอย่างไร เขียนคำสั่งให้ชัด ตรวจคำตอบที่ผิด และใช้อย่างปลอดภัย เป็นบทเรียนในแอป (AI ตอบจริงเฉพาะใน Prompt Lab ด้านล่าง ซึ่งมีสวิตช์แยก) ม.1 ขึ้นไปมีห้อง Code Lab ให้รันโค้ดไพทอนจริงบนเครื่องของลูก ไม่ต่ออินเทอร์เน็ต หยุดเองใน 5 วินาที ปิดวิชา AI เมื่อไหร่ก็ได้ ${name} เปลี่ยนเองไม่ได้`
+              : `Grades 3–12: how AI works, writing clear prompts, checking wrong answers and staying safe. It is lessons inside the app (a real AI answers only in the Prompt Lab below, which has its own switch). From Grade 7 there is a Code Lab where the child runs real Python on their own device, with no internet, stopped after 5 seconds. Turn the AI subject off any time. ${name} can't change this.`}
           </p>
         </div>
         <button
@@ -147,8 +147,8 @@ export default function SchoolParentCard({ profileId, name, age, language }: { p
           <p className="text-sm font-bold text-navy">🧪 {th ? "Prompt Lab (AI ตอบจริง)" : "Prompt Lab (a real AI answers)"}</p>
           <p className="text-xs text-muted">
             {th
-              ? `ในวิชา AI เด็กเขียนคำสั่งสั้น ๆ (ไม่เกิน 300 ตัวอักษร) แล้ว AI ตอบจริง ระบบกันข้อมูลส่วนตัว ไม่มีแชทต่อเนื่อง ลองได้รอบละ 6 ครั้ง ทุกครั้งอ่านได้ในประวัติแชท ${name} เปลี่ยนเองไม่ได้`
-              : `In the AI subject, a child writes a short prompt (up to 300 characters) and a real AI answers. Private details are blocked, there is no ongoing chat, 6 tries per visit, and every try is in the chat history. ${name} can't change this.`}
+              ? `ในวิชา AI เด็กเขียนคำสั่งสั้น ๆ (ไม่เกิน 300 ตัวอักษร ป.4–6, 600 ม.1–2, 800 ม.3–6) แล้ว AI ตอบจริง ระบบกันข้อมูลส่วนตัว ไม่มีแชทต่อเนื่อง ลองได้รอบละ 6 ครั้ง ทุกครั้งอ่านได้ในประวัติแชท ${name} เปลี่ยนเองไม่ได้`
+              : `In the AI subject, a child writes a short prompt (up to 300 characters in Grades 4–6, 600 in 7–8, 800 in 9–12) and a real AI answers. Private details are blocked, there is no ongoing chat, 6 tries per visit, and every try is in the chat history. ${name} can't change this.`}
           </p>
         </div>
         <button

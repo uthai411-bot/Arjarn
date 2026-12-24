@@ -53,6 +53,8 @@ import LessonMedia, { MediaButton } from "./LessonMedia";
 import { videosAllowed } from "@/lib/school/media";
 import PromptLab from "./PromptLab";
 import CodeLab from "./CodeLab";
+import { labFor } from "@/lib/school/lab-core";
+import { codeLabFor } from "@/lib/school/codelab-core";
 import { useAccess } from "@/lib/account/access";
 import { can } from "@/lib/account/membership";
 import MembersLock from "@/components/account/MembersLock";
@@ -202,7 +204,9 @@ function quizOf(topic: Topic) {
   return [...p, ...(topic.levels?.[0]?.practice ?? [])].slice(0, 10);
 }
 
-function buildSteps(topic: Topic, b: Band): Step[] {
+function buildSteps(topic: Topic, b: Band, courseId: string): Step[] {
+  // A topic with a Prompt Lab or Code Lab always gets the notes page, because that is where the lab sits.
+  const notesPage = deep(topic) || !!labFor(courseId, topic.id) || !!codeLabFor(courseId, topic.id);
   // Episode levels: story episode → level-up pages → 5-question quiz → ending.
   if (topic.episode?.length && topic.teach?.length)
     return [
@@ -210,7 +214,7 @@ function buildSteps(topic: Topic, b: Band): Step[] {
       ...(topic.watch ? [{ kind: "watch" as const }] : []),
       { kind: "class" },
       // deepened levels: the worked examples live in the written lesson, so show it as notes
-      ...(deep(topic) ? [{ kind: "learn" as const, blocks: topic.lesson, first: false, fact: topic.facts?.[0], notes: true }] : []),
+      ...(notesPage ? [{ kind: "learn" as const, blocks: topic.lesson, first: false, fact: topic.facts?.[0], notes: true }] : []),
       { kind: "practice" },
       { kind: "end" },
     ];
@@ -278,7 +282,7 @@ function Level({
   const th = ui === "th";
   const lang = content.lang;
   const { topic, unit, next, index, count } = findTopic(content, topicId)!;
-  const steps = useMemo(() => buildSteps(topic, band), [topic, band]);
+  const steps = useMemo(() => buildSteps(topic, band, courseId), [topic, band, courseId]);
   // lv 1 = the topic's own practice; 2 and 3 = the extra levels (topic.levels[0], [1])
   const [lv, setLv] = useState(1);
   const quiz = useMemo(

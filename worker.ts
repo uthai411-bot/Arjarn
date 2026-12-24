@@ -54,6 +54,14 @@ async function aiTurnAllowed(req: Request, env: Env): Promise<Response | null> {
   return j.ok ? null : Response.json({ error: j.why ?? "plan_daily_limit" }, { status: 429 });
 }
 
+/** Prompt Lab: the parent's switches are also checked here, so a child's own device cannot get around them. */
+async function labAllowedFor(req: Request, env: Env): Promise<Response | null> {
+  const token = tokenOf(req);
+  const r = await accounts(env).fetch(new Request("https://accounts.internal/lab-allowed", { headers: { cookie: `bt_session=${token ?? ""}` } }));
+  const j = r.ok ? ((await r.json()) as { ok: boolean; why?: string }) : { ok: false, why: "server" };
+  return j.ok ? null : Response.json({ error: j.why ?? "lab_off" }, { status: 403 });
+}
+
 /** Only our own pages may call the AI, within the daily cap (see ai-quota-do.ts). */
 async function aiAllowed(req: Request, env: Env, familyId: string): Promise<Response | null> {
   const url = new URL(req.url);
@@ -130,6 +138,13 @@ const worker = {
       return stub.fetch(new Request(`https://rooms${to}${url.search}`, req));
     }
     if (who && (path === "/api/tutor" || path === "/api/quiz") && req.method === "POST") {
+      if (path === "/api/tutor") {
+        const peek = (await req.clone().json().catch(() => null)) as { lab?: unknown } | null;
+        if (peek && peek.lab !== undefined) {
+          const off = await labAllowedFor(req, env);
+          if (off) return off;
+        }
+      }
       if (path === "/api/tutor" && membershipOn(env)) {
         const over = await aiTurnAllowed(req, env);
         if (over) return over;

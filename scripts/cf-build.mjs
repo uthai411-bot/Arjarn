@@ -110,6 +110,24 @@ writeFileSync(
     .join("\n") + "\n",
 );
 
+// The site's own Content-Security-Policy, report-only for now (see docs/cloudflare.md, "Content-Security-Policy").
+const CSP_REPORT_ONLY = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "media-src 'self' data: blob:",
+  "font-src 'self' data:",
+  "connect-src 'self'",
+  "worker-src 'self' blob:",
+  "frame-src https://www.youtube-nocookie.com",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'self'",
+  "report-uri /api/csp-report",
+].join("; ");
+
 // headers for files (Cloudflare reads out/_headers)
 // /_next/static/* names carry a content hash, so a phone may keep them for a year without asking
 // again. Cloudflare's default (max-age=0, must-revalidate) made every page load re-check each of
@@ -125,6 +143,10 @@ writeFileSync(
     // School lesson photos: names stay the same when a picture changes, so a week, not a year
     "/school/media/img/*",
     "  Cache-Control: public, max-age=604800",
+    // Whole site: a Content-Security-Policy in REPORT-ONLY mode (nothing is blocked; breaches are only reported to
+    // /api/csp-report, which logs them). Read the log, fix what it names, then switch to the enforcing header.
+    "/*",
+    `  Content-Security-Policy-Report-Only: ${CSP_REPORT_ONLY}`,
     // Python runner for code levels: a child's code may not call other sites (see public/py-worker.mjs)
     "/py-worker.mjs",
     "  Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval'; connect-src 'self'",

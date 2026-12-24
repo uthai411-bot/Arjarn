@@ -147,6 +147,12 @@ const worker = {
       // Estimated AI spend this month (numbers only), for the parent to check.
       return env.QUOTA.get(env.QUOTA.idFromName("ai")).fetch(new Request("https://quota/status"));
     }
+    if (path === "/api/csp-report" && req.method === "POST") {
+      // browsers report what the report-only Content-Security-Policy would have blocked: log a short line, keep nothing
+      const body = (await req.text()).slice(0, 1500);
+      console.warn("csp-report", body.replace(/[\r\n]+/g, " "));
+      return new Response(null, { status: 204 });
+    }
     if (path.startsWith("/api/")) return new Response("Not found", { status: 404 });
 
     const fam = FAMILY.exec(path);

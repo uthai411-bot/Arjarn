@@ -7824,7 +7824,7 @@
             },
             {
               "who": "teacher",
-              "text": "The humble question: the agent might be wrong, so how can we check? The approval gate is the check. It works only if the human is informed and has real authority."
+              "text": "The agent might be wrong, so how can we check? The approval gate is the check. It works only if the human is informed and has real authority."
             },
             {
               "part": "Recap"
@@ -8765,7 +8765,11 @@
             },
             {
               "who": "teacher",
-              "text": "A common slip: checking only that the key exists. A key that exists with a silly value still breaks your program later."
+              "text": "A common slip: checking only that the key exists. A key with a silly value still breaks your program later."
+            },
+            {
+              "who": "teacher",
+              "text": "And check before you use. Do any arithmetic with a value only after every check has passed."
             },
             {
               "part": "Part 3 · Retry with a budget and a fallback",
@@ -8999,6 +9003,41 @@
             {
               "who": "teacher",
               "text": "Why small steps? They are easier to test, and when something fails you know exactly where. Log which step failed and stop there."
+            },
+            {
+              "who": "teacher",
+              "text": "Chains are less reliable than single steps, and there is a rule for how much. When steps are independent, one failing does not change the chance of the other.",
+              "show": {
+                "type": "table",
+                "table": {
+                  "header": [
+                    "Steps",
+                    "Each right",
+                    "All right (multiply)"
+                  ],
+                  "rows": [
+                    [
+                      "Two",
+                      "0.9 and 0.9",
+                      "0.9 × 0.9 = 0.81, so 81 per cent"
+                    ],
+                    [
+                      "Three, mixed",
+                      "0.9, 0.5 and 0.8",
+                      "0.9 × 0.5 × 0.8 = 0.36, so 36 per cent"
+                    ]
+                  ],
+                  "caption": "A chain of independent steps: multiply the chances"
+                }
+              }
+            },
+            {
+              "who": "teacher",
+              "text": "Then you multiply the chances, as decimals. Two steps, each right nine times in ten: nought point nine times nought point nine is nought point eight one."
+            },
+            {
+              "who": "teacher",
+              "text": "That is eighty one per cent."
             },
             {
               "who": "teacher",
@@ -10041,6 +10080,63 @@
               "yes": "Yes. The spec is missing a case, so you fix the spec first. The human owns the spec.",
               "no": "Can you say which part is wrong if the spec is silent?",
               "mood": "curious"
+            },
+            {
+              "who": "teacher",
+              "text": "Part units are a classic trap. A rule says: each further hour, or part of an hour, counts as a whole hour. That means rounding up, never down.",
+              "show": {
+                "type": "big",
+                "text": "Rule: up to and including 1 hour costs 20 baht. Each further hour, or part of one, adds 10 baht."
+              }
+            },
+            {
+              "who": "teacher",
+              "text": "Take three hours twelve minutes, written as 3.2 hours. The first hour is covered by the 20 baht. That leaves 2.2 further hours.",
+              "show": {
+                "type": "table",
+                "table": {
+                  "header": [
+                    "Step",
+                    "Working",
+                    "Result"
+                  ],
+                  "rows": [
+                    [
+                      "Base fee",
+                      "up to and including 1 hour",
+                      "20 baht"
+                    ],
+                    [
+                      "Further time",
+                      "3.2 − 1 = 2.2 hours",
+                      "rounds up to 3"
+                    ],
+                    [
+                      "Extra charge",
+                      "3 × 10 baht",
+                      "30 baht"
+                    ],
+                    [
+                      "Total",
+                      "20 + 30",
+                      "50 baht"
+                    ]
+                  ],
+                  "caption": "Worked example: 3.2 hours"
+                }
+              }
+            },
+            {
+              "who": "teacher",
+              "text": "Part of an hour counts as a whole one, so that is 3 further hours: 3 times 10 is 30, and the total is 50 baht."
+            },
+            {
+              "who": "teacher",
+              "text": "Now the AI trap. A draft that keeps only the whole-number part of 2.2 gets 2, rounding down. It charges 40 instead of 50."
+            },
+            {
+              "who": "teacher",
+              "text": "A test with a part-unit input such as 3.2 catches it at once."
             },
             {
               "who": "teacher",
@@ -11137,6 +11233,42 @@
             },
             {
               "who": "teacher",
+              "text": "The same slip happens at the other end. A loop over range of the length minus one stops early and skips the last item.",
+              "show": {
+                "type": "table",
+                "table": {
+                  "header": [
+                    "Loop",
+                    "Positions visited",
+                    "Skips"
+                  ],
+                  "rows": [
+                    [
+                      "range(len(names))",
+                      "0, 1, 2",
+                      "nothing"
+                    ],
+                    [
+                      "range(1, len(names))",
+                      "1, 2",
+                      "the first item"
+                    ],
+                    [
+                      "range(len(names) - 1)",
+                      "0, 1",
+                      "the last item"
+                    ]
+                  ],
+                  "caption": "Three names: Ann, Bo, Cy"
+                }
+              }
+            },
+            {
+              "who": "teacher",
+              "text": "With five items that loop runs four times. The table shows all three loops on three names."
+            },
+            {
+              "who": "teacher",
               "text": "Third, invented functions. A model may call a method that does not exist, because the name looks plausible. Example: add on a list."
             },
             {
@@ -12186,6 +12318,38 @@
                       "Add a commit that undoes an earlier one"
                     ]
                   ]
+                }
+              }
+            },
+            {
+              "who": "teacher",
+              "text": "Two more commands, for two situations. An uncommitted bad edit: restore throws it away and brings back the last committed file. An already committed change: use revert.",
+              "show": {
+                "type": "table",
+                "table": {
+                  "header": [
+                    "Command",
+                    "What it does",
+                    "Use when"
+                  ],
+                  "rows": [
+                    [
+                      "git restore file",
+                      "Discard uncommitted changes to that file",
+                      "The edit is bad and not committed"
+                    ],
+                    [
+                      "git revert id",
+                      "Add a commit that undoes an earlier one",
+                      "The bad change is already committed"
+                    ],
+                    [
+                      "git log",
+                      "List the commits, newest first",
+                      "You want to see the history"
+                    ]
+                  ],
+                  "caption": "Undo and look"
                 }
               }
             },
@@ -15604,6 +15768,28 @@
                     ]
                   ],
                   "caption": "Report both numbers and the remaining failure"
+                }
+              }
+            },
+            {
+              "who": "teacher",
+              "text": "How much did it improve? Subtract: ninety six minus eighty eight is eight. Say eight percentage points, not eight per cent, because you are comparing two percentages.",
+              "show": {
+                "type": "table",
+                "table": {
+                  "header": [
+                    "Before",
+                    "After",
+                    "Improvement"
+                  ],
+                  "rows": [
+                    [
+                      "88 per cent",
+                      "96 per cent",
+                      "96 − 88 = 8 percentage points"
+                    ]
+                  ],
+                  "caption": "Subtract the pass rates"
                 }
               }
             },

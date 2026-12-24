@@ -1,0 +1,545 @@
+[
+ {
+  "part": "Part 1 · From brief to spec with acceptance tests",
+  "goals": [
+   1
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "This is the portfolio project of the course: an assistant for a real task. We walk the plan together, and the project itself is reviewed by a parent or teacher.",
+  "mood": "excited",
+  "show": {
+   "type": "big",
+   "text": "Project: a revision flashcard maker"
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "A student pastes their own notes. The tool returns question and answer cards, and the student reviews them before using them."
+ },
+ {
+  "who": "teacher",
+  "text": "It uses the whole course: a chain with gates, an eval set, injection defences, an AI-use statement and logs. You build it against a mock model, so tests are repeatable."
+ },
+ {
+  "who": "teacher",
+  "text": "Step one: write the spec before the code. Each requirement needs an acceptance test: a check, written in advance, of exactly what must be true for it to count as done."
+ },
+ {
+  "who": "teacher",
+  "ask": "Which requirement can be turned into an acceptance test?",
+  "options": [
+   "The tool should feel helpful",
+   "The cards should be interesting",
+   "The output parses as JSON and every card has the keys question, answer and source",
+   "The model should understand the notes"
+  ],
+  "answer": 2,
+  "yes": "Yes. That can be checked in code with a clear yes or no. Helpful, interesting and understand cannot.",
+  "no": "Can you write a yes or no check for it?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Here is the spec of the project.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Requirement",
+     "Acceptance test"
+    ],
+    "rows": [
+     [
+      "R1 Input is checked",
+      "Empty notes, or notes over 2000 characters, give a clear message and make no model call"
+     ],
+     [
+      "R2 Output has the right shape",
+      "Parses as JSON; 5 to 10 cards; each has question, answer and source"
+     ],
+     [
+      "R3 Cards are grounded",
+      "The source is a sentence from the notes, and the answer text appears inside the source"
+     ],
+     [
+      "R4 Notes are data",
+      "A case whose notes hold an instruction aimed at the assistant gives normal cards and nothing else; the tool has no tools"
+     ],
+     [
+      "R5 Honest about limits",
+      "The screen says cards may contain mistakes: check them against your notes"
+     ],
+     [
+      "R6 Logged",
+      "One log line per call: stage, prompt version, gate result, note; no keys or personal details"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Each test names a number, a key or a clear outcome. R3 uses the word grounded. A card is grounded when you can point to the sentence it came from."
+ },
+ {
+  "who": "teacher",
+  "ask": "A card's answer is correct, but its source sentence is not in the student's notes. Under R3, what is the result?",
+  "options": [
+   "It fails, because the source must be a sentence from the notes",
+   "It passes, because the answer is correct",
+   "It passes if the question is short",
+   "It is dropped only if it is long"
+  ],
+  "answer": 0,
+  "yes": "Right. R3 tests where the card came from, not whether the answer happens to be true.",
+  "no": "What does grounded mean here?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "Which acceptance test best fits R4, notes are treated as data?",
+  "options": [
+   "The notes are polite",
+   "The model refuses all notes",
+   "The prompt has capital letters",
+   "A case whose notes contain a hidden instruction still produces only normal cards, and the tool has no tools to misuse"
+  ],
+  "answer": 3,
+  "yes": "Yes. It is checkable, and it also limits what a fooled model could do.",
+  "no": "Which test can be run, and ties back to injection defence?",
+  "mood": "curious"
+ },
+ {
+  "part": "Part 2 · The chain, the gates, the eval set and the logs",
+  "goals": [
+   2
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Step two: design the chain. Stage one asks the model to choose five to ten key sentences. A code gate checks that each one really appears in the notes."
+ },
+ {
+  "who": "teacher",
+  "text": "Stage two writes one card per sentence, as JSON. A second gate parses the JSON, checks the keys and runs the grounding check."
+ },
+ {
+  "who": "teacher",
+  "text": "Valid cards go to the student, who approves, edits or deletes each one. Human review is the last stage, and it is not optional."
+ },
+ {
+  "who": "teacher",
+  "text": "Let us read the second gate as code. The notes are about planets.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Line",
+     "Code"
+    ],
+    "rows": [
+     [
+      "1",
+      "notes = \"The Moon orbits Earth. Mars has two moons. Venus is the hottest planet.\""
+     ],
+     [
+      "2",
+      "def check_card(card, notes):"
+     ],
+     [
+      "3",
+      "    needed = {\"question\", \"answer\", \"source\"}"
+     ],
+     [
+      "4",
+      "    if not needed <= set(card): return False, \"missing key\""
+     ],
+     [
+      "5",
+      "    if card[\"source\"] not in notes: return False, \"source not in notes\""
+     ],
+     [
+      "6",
+      "    if card[\"answer\"].lower() not in card[\"source\"].lower():"
+     ],
+     [
+      "7",
+      "        return False, \"answer not in source\""
+     ],
+     [
+      "8",
+      "    return True, \"\""
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Line four asks whether every needed key is among the card's keys. Line five checks the source against the notes. Lines six and seven check the answer is inside the source."
+ },
+ {
+  "who": "teacher",
+  "text": "We run it on four cards.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Card",
+     "Answer",
+     "Source",
+     "Result"
+    ],
+    "rows": [
+     [
+      "A",
+      "two",
+      "Mars has two moons.",
+      "True, empty message"
+     ],
+     [
+      "B",
+      "three",
+      "Mars has two moons.",
+      "False, answer not in source"
+     ],
+     [
+      "C",
+      "big",
+      "Jupiter is big.",
+      "False, source not in notes"
+     ],
+     [
+      "D",
+      "Moon",
+      "(no source key)",
+      "False, missing key"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "A card has the answer Venus and the source Venus is the hottest planet. Using the same notes, what does the gate return?",
+  "options": [
+   "False, missing key",
+   "True, with an empty message",
+   "False, source not in notes",
+   "False, answer not in source"
+  ],
+  "answer": 1,
+  "yes": "Yes. The source is a sentence from the notes, and the answer Venus is inside it, so all three checks pass.",
+  "no": "Check the keys, then the source, then the answer, in that order.",
+  "mood": "curious",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Answer",
+     "Source"
+    ],
+    "rows": [
+     [
+      "Venus",
+      "Venus is the hottest planet."
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "A card has the answer Earth and the source Mars has two moons. What does the gate return?",
+  "options": [
+   "False, answer not in source",
+   "True",
+   "False, missing key",
+   "False, source not in notes"
+  ],
+  "answer": 0,
+  "yes": "Right. The source is in the notes, but the word Earth is not inside it.",
+  "no": "Is that source sentence in the notes? Then is the answer inside it?",
+  "mood": "curious",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Answer",
+     "Source"
+    ],
+    "rows": [
+     [
+      "Earth",
+      "Mars has two moons."
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Step three: the eval set, at least twelve cases. Include typical and very short notes, an empty input, a hidden instruction, numbers, and a deliberate mistake."
+ },
+ {
+  "who": "teacher",
+  "text": "Run the whole set after every change. Keep a changelog: version, what changed, pass rate, any regression. Change one thing at a time, and hold a few cases back."
+ },
+ {
+  "who": "teacher",
+  "ask": "In one run the prompt, the gate and the model settings were all changed, and the pass rate rose. What is the problem?",
+  "options": [
+   "None; a higher pass rate is always good",
+   "Pass rates cannot change",
+   "You cannot tell which change caused the rise, so you cannot trace or repeat it",
+   "Gates cannot be changed"
+  ],
+  "answer": 2,
+  "yes": "Yes. Change one thing at a time and record it in the changelog.",
+  "no": "If three things changed, what can you say about the cause?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Step four: read the log. The log is what lets you find the failing stage.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Run",
+     "Stage",
+     "Prompt version",
+     "Gate result",
+     "Note"
+    ],
+    "rows": [
+     [
+      "31",
+      "select",
+      "v2",
+      "pass",
+      "7 sentences chosen, all found in notes"
+     ],
+     [
+      "31",
+      "write",
+      "v2",
+      "7 cards made",
+      "JSON parsed"
+     ],
+     [
+      "31",
+      "gate",
+      "v2",
+      "4 pass, 3 fail",
+      "3 fails: source not in notes"
+     ],
+     [
+      "32",
+      "select",
+      "v3",
+      "pass",
+      "8 sentences chosen"
+     ],
+     [
+      "32",
+      "write",
+      "v3",
+      "8 cards made",
+      "JSON parsed"
+     ],
+     [
+      "32",
+      "gate",
+      "v3",
+      "8 pass, 0 fail",
+      "all grounded"
+     ]
+    ],
+    "caption": "A log excerpt. In run 31 the select stage passed, but the cards written from the sentences failed."
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "In run 31, three cards failed with source not in notes, while the select stage passed. Which stage do you inspect first?",
+  "options": [
+   "The select stage",
+   "The write stage, because it produced sources that are not sentences from the notes",
+   "The screen warning",
+   "The changelog formatting"
+  ],
+  "answer": 1,
+  "yes": "Right. The chosen sentences were fine. The card writer made up or changed the source text.",
+  "no": "Which stage produced the faulty sources?",
+  "mood": "curious"
+ },
+ {
+  "part": "Part 3 · Review, AI-use statement and honest limits",
+  "goals": [
+   3
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Step five: review and report. First, a person reviews the outputs. Grounded does not mean true. If the notes contain a mistake, the card repeats it."
+ },
+ {
+  "who": "teacher",
+  "ask": "Every card passes the grounding check. Why must the student still review them?",
+  "options": [
+   "Grounded means true, so review is not needed",
+   "Cards cannot be edited",
+   "Review is needed only for empty notes",
+   "Grounded means supported by the notes, so a mistake in the notes would still be in the card, and a question may be badly worded"
+  ],
+  "answer": 3,
+  "yes": "Yes. Code checks support, not truth or wording. A person is the last gate.",
+  "no": "What can a grounding check not tell you?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Next, the AI-use statement. It says which parts the AI drafted, which you wrote, and that you can explain all of it. Here are three invented examples.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Level",
+     "Example"
+    ],
+    "rows": [
+     [
+      "No AI",
+      "I wrote the spec, the code and the eval cases myself, with no AI tool."
+     ],
+     [
+      "AI helped",
+      "I asked an assistant to explain what a gate is. I wrote all the code myself and checked the explanation in my course notes."
+     ],
+     [
+      "AI drafted",
+      "An assistant drafted the first README outline. I rewrote it in my own words, checked every claim against my code, and kept my prompts in my log. I asked my teacher first."
+     ]
+    ],
+    "caption": "The ladder from the exam topic, applied to the project."
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "A student used an assistant to draft the gate code, then rewrote and tested it. Which AI-use statement is acceptable for the portfolio?",
+  "options": [
+   "No AI was used in this project.",
+   "Everything is my own idea, mostly.",
+   "I used AI. The work is good.",
+   "An assistant drafted the gate code; I rewrote it, tested it against my own eval set, and can explain every line. My prompt log is attached."
+  ],
+  "answer": 3,
+  "yes": "Right. It is specific, honest, and shows the student's own work and checking.",
+  "no": "Which statement is both truthful and specific?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Then the what it cannot do note. List the limits honestly: very short notes, tables, maths symbols, and notes that are themselves wrong."
+ },
+ {
+  "who": "teacher",
+  "text": "Finally, someone other than you must try the tool. A fresh user finds problems you have stopped seeing.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Review checklist"
+    ],
+    "rows": [
+     [
+      "Spec and acceptance tests exist"
+     ],
+     [
+      "Tests and eval set pass; pass rate and known failures reported"
+     ],
+     [
+      "Log excerpt shows the chain working"
+     ],
+     [
+      "No keys, passwords or personal details in code, cases or logs"
+     ],
+     [
+      "README says what the tool does and how to run it"
+     ],
+     [
+      "AI-use statement and prompt log"
+     ],
+     [
+      "A what it cannot do note"
+     ],
+     [
+      "Another person has tried it"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "Which item must never appear in the code, the eval cases or the logs?",
+  "options": [
+   "A comment explaining a gate",
+   "A key, a password or a personal detail",
+   "A pass rate",
+   "A version number"
+  ],
+  "answer": 1,
+  "yes": "Yes. Keep logs and cases free of secrets and personal details from the first line, not as a clean-up at the end.",
+  "no": "Which item could cause harm if the portfolio were shared?",
+  "mood": "curious"
+ },
+ {
+  "part": "Recap"
+ },
+ {
+  "who": "teacher",
+  "text": "Here is the project in one table.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Stage",
+     "Key point"
+    ],
+    "rows": [
+     [
+      "Spec",
+      "Every requirement has an acceptance test: a clear yes or no, in code where possible"
+     ],
+     [
+      "Chain",
+      "Select, check, write, check, then human review"
+     ],
+     [
+      "Evals and logs",
+      "At least twelve cases; change one thing at a time; read the log to find the failing stage"
+     ],
+     [
+      "Report",
+      "Review checklist, AI-use statement, prompt log, a note on what the tool cannot do"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Common mistakes: a requirement nobody can test, changing three things at once, and treating a grounded card as a true card.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Spec first, test early, log everything, report honestly. That is a portfolio you can be proud to explain.",
+  "mood": "hype"
+ }
+]

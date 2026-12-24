@@ -1,0 +1,551 @@
+[
+ {
+  "part": "Part 1 · What refactoring is, and how tests protect it",
+  "goals": [
+   1
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "AI can write Python that works but is messy. Today you learn to clean it up safely, and to keep only what you can explain.",
+  "mood": "excited",
+  "show": {
+   "type": "big",
+   "text": "Same behaviour. Better code."
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Remember from Computing: in Grade 7 you wrote Python functions and tested them with test data. Today we use those same habits on code the AI wrote.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Refactoring means changing how code is written, its names and structure, without changing what it does.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Change",
+     "Refactor?",
+     "Why"
+    ],
+    "rows": [
+     [
+      "Rename t to discounted_price",
+      "Yes",
+      "Results stay the same"
+     ],
+     [
+      "Remove a repeated block",
+      "Yes",
+      "Results stay the same"
+     ],
+     [
+      "Change the discount from ten to twenty per cent",
+      "No",
+      "Results change: new behaviour"
+     ],
+     [
+      "Add a new customer type",
+      "No",
+      "New feature"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "The key words are without changing what it does. So how do you know you did not break something? You run the same tests before and after.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "If every result is identical, the behaviour is unchanged. If a result differs, you did not refactor. You changed the behaviour, and that is a bug or a different feature.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "ask": "Which change is a refactor?",
+  "options": [
+   "Raising the student discount from half to three quarters",
+   "Renaming the variable r to fare_total everywhere in one function",
+   "Adding a new rider type called senior",
+   "Deleting a test that fails"
+  ],
+  "answer": 1,
+  "yes": "Yes. A rename changes no result. The other changes alter behaviour or hide a problem.",
+  "no": "A refactor must leave every result the same. Which change does that?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "You refactor a function. Your test gave 10 before, and now gives 12. What does this show?",
+  "options": [
+   "The behaviour changed, so it is a bug or a new feature, not a pure refactor",
+   "The refactor worked, because it is higher",
+   "Tests are not needed for refactors",
+   "The computer made a rounding mistake"
+  ],
+  "answer": 0,
+  "yes": "Right. Different results mean the behaviour changed. Fix it, or decide on purpose that you want the change.",
+  "no": "Refactor means same behaviour. What does a different test result tell you?",
+  "mood": "curious"
+ },
+ {
+  "part": "Part 2 · Spot the problems in messy code",
+  "goals": [
+   2
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Here is a function an AI wrote for a shop. Members get ten per cent off. Read it with me.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "def calc(a, b):"
+     ],
+     [
+      "    if b == \"member\":"
+     ],
+     [
+      "        t = a - a * 0.1"
+     ],
+     [
+      "        return t"
+     ],
+     [
+      "    else:"
+     ],
+     [
+      "        t = a - a * 0"
+     ],
+     [
+      "        return t"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "First look at the names. calc, a, b and t say nothing. You must guess that a is a price and b is the customer type.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Next, repeated code. Both branches work out t and return it. The else branch even takes away a times zero, which does nothing.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Then the magic number: zero point one. It is the member discount, but nothing says so. A named value, a constant, would explain it.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Problem",
+     "In this code",
+     "Fix"
+    ],
+    "rows": [
+     [
+      "Unclear names",
+      "calc, a, b, t",
+      "price_after_discount, price, customer_type"
+     ],
+     [
+      "Repeated code",
+      "t worked out and returned in both branches",
+      "One return for members, one for everyone else"
+     ],
+     [
+      "Unused work",
+      "a * 0 subtracts nothing",
+      "Delete it"
+     ],
+     [
+      "Magic number",
+      "0.1",
+      "MEMBER_DISCOUNT = 0.1"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Before I change anything, I write the tests. calc of 200 for a member gives 180.0. calc of 200 for a guest gives 200. I keep both.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Call",
+     "Result"
+    ],
+    "rows": [
+     [
+      "calc(200, \"member\")",
+      "180.0"
+     ],
+     [
+      "calc(200, \"guest\")",
+      "200"
+     ]
+    ],
+    "caption": "The tests, kept for before and after."
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Now I refactor. Name the discount. Then a clear function: for a member, return the price after the discount. Otherwise return the price.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "MEMBER_DISCOUNT = 0.1"
+     ],
+     [
+      ""
+     ],
+     [
+      "def price_after_discount(price, customer_type):"
+     ],
+     [
+      "    if customer_type == \"member\":"
+     ],
+     [
+      "        return price * (1 - MEMBER_DISCOUNT)"
+     ],
+     [
+      "    return price"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Run the same tests. Member 200 gives 180.0. Guest 200 gives 200. Same results, so the behaviour is unchanged, and the code is easy to explain.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Here is a new function from the same shop. Read it on the board.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "def fare(d, s):"
+     ],
+     [
+      "    if s == \"student\":"
+     ],
+     [
+      "        r = d * 5 * 0.5"
+     ],
+     [
+      "        return r"
+     ],
+     [
+      "    else:"
+     ],
+     [
+      "        r = d * 5"
+     ],
+     [
+      "        return r"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "Which problem does the fare function NOT have?",
+  "options": [
+   "Unclear names",
+   "Magic numbers",
+   "Dead code that never runs",
+   "Repeated code"
+  ],
+  "answer": 2,
+  "yes": "Yes. Every line can run, so there is no dead code. But the names d, s and r say nothing, and 5 and 0.5 are unexplained numbers.",
+  "no": "Check each line: can it run? Then look at the names and the numbers.",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Your turn on the same function. The tests are: fare of 4 for a student gives 10.0, and fare of 4 for an adult gives 20.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "ask": "Which refactor keeps both of those results?",
+  "options": [
+   "Name the rate and the student factor, and use clear names, with the same maths",
+   "Change the rate from 5 to 6 to round the numbers",
+   "Return 10.0 for every rider",
+   "Remove the student branch"
+  ],
+  "answer": 0,
+  "yes": "Yes. Same maths, clearer names, and the two tests still give 10.0 and 20.",
+  "no": "Run the tests in your head: which version still gives 10.0 for a student and 20 for an adult?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Here is a sneaky one. Look at this function.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "def total_score(scores):"
+     ],
+     [
+      "    total = 0"
+     ],
+     [
+      "    best = max(scores)"
+     ],
+     [
+      "    for s in scores:"
+     ],
+     [
+      "        total = total + s"
+     ],
+     [
+      "    return total"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "The variable best is never used, so it is dead code. But max of the scores is still calculated.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "With an empty list, max has nothing to look at, and Python raises a ValueError. The function crashes, even though best was never needed.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "ask": "What does total_score on an empty list do?",
+  "options": [
+   "It returns zero without any problem",
+   "It crashes with a ValueError because of the unused max line",
+   "It returns None",
+   "It prints best"
+  ],
+  "answer": 1,
+  "yes": "Yes. Dead code is not always harmless. Deleting the unused line removes the crash and keeps total_score of 4 and 6 equal to 10.",
+  "no": "Even unused lines run. What does max of an empty list do?",
+  "mood": "curious"
+ },
+ {
+  "part": "Part 3 · Keep only what I can explain",
+  "goals": [
+   3
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Now the golden rule of this unit: keep only what I can explain. Go through the code line by line and say what each line does in your own words.",
+  "mood": "calm",
+  "show": {
+   "type": "big",
+   "text": "Keep only what I can explain"
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "If you cannot explain a line, you have three moves. First, ask AI to explain that one line, with a tiny example.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Move",
+     "What you do"
+    ],
+    "rows": [
+     [
+      "1. Ask",
+      "Paste only that line. Say: explain it, and do not change the code."
+     ],
+     [
+      "2. Check",
+      "Run a tiny test in Python. The explanation can be wrong too."
+     ],
+     [
+      "3. Decide",
+      "Still cannot explain it? Replace it with simpler code, or delete it."
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Second, check the explanation yourself with a small test. AI explanations can be wrong, and Echo's favourite question is: I might be wrong, how can we check?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Here is a recorded example. A model answered: round of total comma one rounds to the nearest whole number.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "A model answered",
+     "Check with Python",
+     "Result"
+    ],
+    "rows": [
+     [
+      "\"round(total, 1) rounds to the nearest whole number.\"",
+      "round(2.46, 1)",
+      "2.5, not 2"
+     ],
+     [
+      "The 1 means one decimal place",
+      "round(2.46)",
+      "2"
+     ]
+    ],
+    "caption": "The explanation was false. The test caught it."
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "The explanation was false. The 1 means one decimal place, so two point four six becomes two point five. Without a test, you would have believed a wrong explanation.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "ask": "An AI explains a line, but you cannot tell whether the explanation is right. What is the best next step?",
+  "options": [
+   "Trust it because it sounds sure",
+   "Delete all the tests",
+   "Run a tiny test of that line in Python and compare",
+   "Paste your whole real project with names into the prompt"
+  ],
+  "answer": 2,
+  "yes": "Yes. A tiny test is evidence. If the line still makes no sense, replace it with something simpler.",
+  "no": "How can you find out whether an explanation is true, rather than just believe it?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "You still cannot explain a clever one-line trick after asking and testing. What do you do?",
+  "options": [
+   "Replace it with simpler code you do understand",
+   "Keep it, since short code is always better",
+   "Hide it inside a comment",
+   "Keep it and tell nobody"
+  ],
+  "answer": 0,
+  "yes": "Right. Short is not always better. Code you cannot explain is a risk you do not need.",
+  "no": "The rule is keep only what I can explain. What happens to a line you cannot explain?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "When you ask AI to explain a line, which habit is safest?",
+  "options": [
+   "Paste the whole file with real passwords for context",
+   "Paste only that line, say do not change the code, and leave out real names and passwords",
+   "Ask it to rewrite everything at once",
+   "Share your school name so it knows you"
+  ],
+  "answer": 1,
+  "yes": "Yes. Small, focused, private. You stay in control, and nothing personal leaves your hands.",
+  "no": "What is the smallest safe thing you can paste? And what must never be in it?",
+  "mood": "curious"
+ },
+ {
+  "part": "Recap"
+ },
+ {
+  "who": "teacher",
+  "text": "Here is the class in one table.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Idea",
+     "Remember"
+    ],
+    "rows": [
+     [
+      "Refactor",
+      "Better structure and names, same behaviour"
+     ],
+     [
+      "Proof",
+      "Same tests before and after, same results"
+     ],
+     [
+      "Smells",
+      "Unclear names, repeated code, dead code, magic numbers"
+     ],
+     [
+      "Dead code",
+      "Can still crash, e.g. max of an empty list"
+     ],
+     [
+      "Explain",
+      "Ask AI for one line, check with a test, or replace it"
+     ],
+     [
+      "The rule",
+      "Keep only what I can explain"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Mistakes to avoid: changing behaviour while refactoring, trusting an explanation without a test, and keeping lines you cannot explain.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Clean code you can explain is code you own. Brilliant work today!",
+  "mood": "hype"
+ }
+]

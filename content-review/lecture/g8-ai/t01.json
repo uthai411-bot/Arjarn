@@ -1,0 +1,611 @@
+[
+ {
+  "part": "Part 1 · Three sets, three jobs",
+  "goals": [
+   1
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Welcome. I am Teacher Echo, a parrot that copies patterns very well. Today's question: how do we know a model really learned, and did not just memorise?",
+  "mood": "excited",
+  "show": {
+   "type": "big",
+   "text": "learned a pattern  or  memorised?"
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Remember from Computing: a model learns patterns from training data, then meets data it has never seen. Today we test whether it copes with that.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Picture a student who memorises last year's exam answers. Perfect on last year's paper. Useless on a new one. A model can do exactly the same.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "So before training, we split the labelled examples into three sets. Each set has one job.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Set",
+     "The model sees it?",
+     "Its job"
+    ],
+    "rows": [
+     [
+      "Training",
+      "Yes, it learns from it",
+      "Teach the model"
+     ],
+     [
+      "Validation",
+      "No, held back",
+      "Compare models and settings while we build"
+     ],
+     [
+      "Test",
+      "No, locked away",
+      "One honest final score, at the very end"
+     ]
+    ],
+    "caption": "Three sets, three jobs."
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "A common split is about 70 per cent training, 15 per cent validation and 15 per cent test. Those numbers are a choice, not a law.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Let us split a pile. Nok has 120 labelled photos. Seventy per cent for training is 84 photos. Fifteen per cent is 18 photos for validation, and 18 for test.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Set",
+     "Share",
+     "Photos"
+    ],
+    "rows": [
+     [
+      "Training",
+      "70%",
+      "84"
+     ],
+     [
+      "Validation",
+      "15%",
+      "18"
+     ],
+     [
+      "Test",
+      "15%",
+      "18"
+     ],
+     [
+      "Total",
+      "100%",
+      "120"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "Mali tries three different settings and wants to know which setting is best. Which set should she use to compare them?",
+  "options": [
+   "Training set",
+   "Validation set",
+   "Test set",
+   "All three mixed together"
+  ],
+  "answer": 1,
+  "yes": "Yes. The validation set is for comparing models and settings while we build. It is data the model did not learn from.",
+  "no": "Which set is held back during building, but is not the locked final exam?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "Ton is finished building. He wants one honest final score to report. Which set does he use, and how often?",
+  "options": [
+   "The training set, as often as he likes",
+   "The validation set, until the score is high",
+   "The test set, again and again until it looks good",
+   "The test set, once"
+  ],
+  "answer": 3,
+  "yes": "Yes. The test set is the final exam. If you keep peeking and adjusting, it stops being fair.",
+  "no": "The final exam should be taken once. Which set is locked away until the end?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "A class has 240 labelled examples and splits them 70, 15 and 15 per cent. How many go in the validation set?",
+  "options": [
+   "36",
+   "168",
+   "24",
+   "48"
+  ],
+  "answer": 0,
+  "yes": "Yes. Fifteen per cent of 240 is 36. The training set gets 168 and the test set also gets 36.",
+  "no": "Fifteen per cent is 15 out of every 100. Try 10 per cent first, then add half of that.",
+  "mood": "curious"
+ },
+ {
+  "part": "Part 2 · Reading accuracy in Python",
+  "goals": [
+   2
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "To compare models we need a score. The usual one is accuracy: correct predictions divided by the number of examples.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Here is a tiny Python function that measures it. We will read it line by line. It is on the board, and I will say it in words.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Line",
+     "Code"
+    ],
+    "rows": [
+     [
+      "1",
+      "def accuracy(model, data):"
+     ],
+     [
+      "2",
+      "    right = 0"
+     ],
+     [
+      "3",
+      "    for x, label in data:"
+     ],
+     [
+      "4",
+      "        if model(x) == label:"
+     ],
+     [
+      "5",
+      "            right += 1"
+     ],
+     [
+      "6",
+      "    return right / len(data)"
+     ]
+    ],
+    "caption": "Counting how many predictions are right."
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "In words: set right to zero. Go through every example, which is an input x with its true label. If the model's prediction equals the label, add one to right.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "At the end, return right divided by the number of examples. That is all accuracy is: a count of the right ones, divided by the total.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "A real run. Nok sorts mangoes as ripe or green from a softness reading, 1 to 10. Her model says ripe at 6 or more. Five validation mangoes.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Softness x",
+     "True label",
+     "Model says",
+     "Right?",
+     "right so far"
+    ],
+    "rows": [
+     [
+      "2",
+      "green",
+      "green",
+      "yes",
+      "1"
+     ],
+     [
+      "4",
+      "green",
+      "green",
+      "yes",
+      "2"
+     ],
+     [
+      "7",
+      "ripe",
+      "ripe",
+      "yes",
+      "3"
+     ],
+     [
+      "9",
+      "ripe",
+      "ripe",
+      "yes",
+      "4"
+     ],
+     [
+      "5",
+      "ripe",
+      "green",
+      "no",
+      "4"
+     ]
+    ],
+    "caption": "Tracing accuracy on five validation mangoes."
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Four of five are right, so accuracy is 4 divided by 5, which is 0.8, or 80 per cent. The mango with softness 5 was the miss.",
+  "mood": "calm",
+  "show": {
+   "type": "big",
+   "text": "4 / 5 = 0.8  →  80%"
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "A model is tested on 24 validation examples and gets 18 right. What does the function return?",
+  "options": [
+   "18",
+   "0.18",
+   "0.75",
+   "1.33"
+  ],
+  "answer": 2,
+  "yes": "Yes. Eighteen divided by 24 is 0.75. The function returns a fraction between 0 and 1, not a count.",
+  "no": "The function returns right divided by the number of examples. Which number goes on top?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "In the function, when does right go up by one?",
+  "options": [
+   "Every time the loop runs",
+   "When the model's prediction is wrong",
+   "When the model's prediction equals the true label",
+   "Only for the first example"
+  ],
+  "answer": 2,
+  "yes": "Yes. The if line checks model(x) against label, and only a match adds one.",
+  "no": "Read line 4 aloud. What is being compared?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "The same function runs on a data set of 8 examples and the model gets every one right. What is returned?",
+  "options": [
+   "1.0",
+   "8",
+   "0.0",
+   "0.8"
+  ],
+  "answer": 0,
+  "yes": "Yes. Eight divided by eight is 1.0, which is 100 per cent.",
+  "no": "If right equals the number of examples, what is a number divided by itself?",
+  "mood": "curious"
+ },
+ {
+  "part": "Part 3 · Spotting overfitting",
+  "goals": [
+   3
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Now the big warning. Training accuracy shows how well the model fits what it has seen. Validation accuracy shows how it copes with new data.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Overfitting means the model fitted the training examples so closely, accidents and noise included, that it does badly on new data. The warning sign is a gap.",
+  "mood": "calm",
+  "show": {
+   "type": "big",
+   "text": "high training score  +  much lower validation score  =  overfitting"
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Ton trains one model for five rounds and writes down both scores after every round. Watch the two columns.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Round",
+     "Training accuracy",
+     "Validation accuracy",
+     "Gap"
+    ],
+    "rows": [
+     [
+      "1",
+      "55%",
+      "52%",
+      "3"
+     ],
+     [
+      "2",
+      "68%",
+      "65%",
+      "3"
+     ],
+     [
+      "3",
+      "80%",
+      "74%",
+      "6"
+     ],
+     [
+      "4",
+      "92%",
+      "70%",
+      "22"
+     ],
+     [
+      "5",
+      "99%",
+      "61%",
+      "38"
+     ]
+    ],
+    "caption": "Toy numbers: training keeps rising, validation peaks then falls."
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Training accuracy only goes up. Validation rises, peaks at round 3, then drops. By round 5 the gap is 38 points. The model is memorising.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "ask": "Look at the table. After which round was the model best on new data, and so the best place to stop?",
+  "options": [
+   "Round 5",
+   "Round 3",
+   "Round 1",
+   "Round 4"
+  ],
+  "answer": 1,
+  "yes": "Yes. Validation accuracy peaked at 74 per cent in round 3, before the gap opened up.",
+  "no": "Which round has the highest validation score, not training score?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "A model scores 97 per cent on training and 64 per cent on validation. What is the most likely problem?",
+  "options": [
+   "Underfitting",
+   "The test set is too large",
+   "The model is perfect",
+   "Overfitting"
+  ],
+  "answer": 3,
+  "yes": "Yes. A big gap between a high training score and a low validation score is the sign of overfitting.",
+  "no": "Is the gap large or small? And which score is high?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "Another model scores 51 per cent on training and 49 per cent on validation, on a two-label problem. What is the best description?",
+  "options": [
+   "Overfitting: the gap is too small",
+   "Underfitting: it is too simple to find the pattern",
+   "Excellent: the scores are close",
+   "Data leak: the sets overlap"
+  ],
+  "answer": 1,
+  "yes": "Yes. Both scores are poor, so it has not found the pattern. Close scores alone do not mean good.",
+  "no": "Look at both numbers, not only the gap. Is either one good?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "How do we reduce overfitting? Collect more and more varied examples. Use a simpler model. Stop training at the best validation round. Remove wrongly labelled examples.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Fix",
+     "Why it helps"
+    ],
+    "rows": [
+     [
+      "More, varied examples",
+      "Harder to memorise, easier to find the real pattern"
+     ],
+     [
+      "Simpler model",
+      "Less room to copy accidents"
+     ],
+     [
+      "Stop early",
+      "Stop at the best validation round"
+     ],
+     [
+      "Clean the labels",
+      "Wrong labels are patterns to copy"
+     ]
+    ],
+    "caption": "Always check the effect on validation, never on training."
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "Which action would NOT help against overfitting?",
+  "options": [
+   "Adding more varied examples",
+   "Stopping at the best validation round",
+   "Removing wrongly labelled examples",
+   "Training much longer while only watching the training score"
+  ],
+  "answer": 3,
+  "yes": "Yes. Training longer can raise the training score while validation falls. That is how overfitting grows.",
+  "no": "Which action only makes the model memorise more?",
+  "mood": "curious"
+ },
+ {
+  "part": "Part 4 · Choosing a model, keeping the test",
+  "goals": [
+   4
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Now we choose between models. The rule: choose by validation score. Never choose by training score, because a memoriser always wins that.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Fah builds three sorters for the same task. Which one should she pick?",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Model",
+     "Training",
+     "Validation"
+    ],
+    "rows": [
+     [
+      "A",
+      "99%",
+      "71%"
+     ],
+     [
+      "B",
+      "86%",
+      "84%"
+     ],
+     [
+      "C",
+      "72%",
+      "71%"
+     ]
+    ],
+    "caption": "Pick by the validation column."
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Model A looks best on training, but has a 28 point gap. Model C is steady but weak. Model B has the best validation score, 84 per cent. Fah picks B.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "ask": "Fah picks model B. Which score should she report to her teacher as the honest final result?",
+  "options": [
+   "The score from running B once on the test set",
+   "B's training score, 86%",
+   "The best score she saw on any set",
+   "B's validation score, because she used it to pick B"
+  ],
+  "answer": 0,
+  "yes": "Yes. The validation set helped choose B, so it is no longer a fresh exam. The test set is the one that has never been used.",
+  "no": "Which set has she not touched yet?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "Ton checks the test score, dislikes it, changes his settings and tests again. What has gone wrong?",
+  "options": [
+   "Nothing, the test set is meant for tuning",
+   "He should have used the training set instead",
+   "He is tuning on the test set, so it is no longer a fair final exam",
+   "He should have used a smaller model"
+  ],
+  "answer": 2,
+  "yes": "Yes. Once you adjust until the test looks good, it acts like validation data. Settings belong on the validation set.",
+  "no": "What was the test set supposed to stay for?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "By mistake, the same 10 photos are in both the training set and the validation set. What happens to the validation score?",
+  "options": [
+   "It becomes lower than the truth",
+   "It stays honest",
+   "It looks better than it should, and means little",
+   "It becomes exactly zero"
+  ],
+  "answer": 2,
+  "yes": "Yes. This is a data leak. The model has seen those photos, so the check is not new data. Never let an example sit in two sets.",
+  "no": "Would the model find photos it has already learned easier or harder?",
+  "mood": "curious"
+ },
+ {
+  "part": "Recap"
+ },
+ {
+  "who": "teacher",
+  "text": "The key ideas on one board.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Idea",
+     "Remember"
+    ],
+    "rows": [
+     [
+      "Three sets",
+      "Training learns, validation compares, test gives the final honest score once"
+     ],
+     [
+      "Accuracy",
+      "right divided by the number of examples"
+     ],
+     [
+      "Overfitting",
+      "High training score, much lower validation score"
+     ],
+     [
+      "Fixes",
+      "More varied data, simpler model, stop early, clean labels"
+     ],
+     [
+      "Choosing",
+      "Pick by validation, report from the test set at the end"
+     ]
+    ],
+    "caption": "Common mistakes: choosing by training score, tuning on the test set, and letting one example sit in two sets."
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Good habit: I might be wrong, so how can we check? A held-back set is how a model checks itself. You can now tell memorising from learning. Brilliant work!",
+  "mood": "hype"
+ }
+]

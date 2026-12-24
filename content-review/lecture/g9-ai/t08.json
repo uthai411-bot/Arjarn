@@ -1,0 +1,816 @@
+[
+ {
+  "part": "Part 1 · Describe the task",
+  "goals": [
+   1
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Today a helper writes the database query, and you stay in charge. Writing is quick for the helper. Describing and checking are your job.",
+  "mood": "excited",
+  "show": {
+   "type": "big",
+   "text": "Describe → Read → Test"
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Remember from Computing: a table has records and fields, and SQL uses SELECT, FROM, WHERE, ORDER BY, COUNT and SUM. We will not re-learn those.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Here is the catch. An AI helper cannot see your table. It only knows what you put in the prompt, and where there is a gap, it guesses.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Here is our table, a school tuck shop. SaleID is the key, and Qty is how many items were sold in that sale.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "SaleID",
+     "Item",
+     "Qty",
+     "PriceBaht",
+     "Day"
+    ],
+    "rows": [
+     [
+      "1",
+      "Fruit cup",
+      "3",
+      "20",
+      "Mon"
+     ],
+     [
+      "2",
+      "Noodles",
+      "2",
+      "35",
+      "Mon"
+     ],
+     [
+      "3",
+      "Fruit cup",
+      "5",
+      "20",
+      "Tue"
+     ],
+     [
+      "4",
+      "Juice",
+      "4",
+      "15",
+      "Tue"
+     ],
+     [
+      "5",
+      "Noodles",
+      "1",
+      "35",
+      "Wed"
+     ],
+     [
+      "6",
+      "Juice",
+      "6",
+      "15",
+      "Wed"
+     ]
+    ],
+    "caption": "Tuck shop table SALES"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "A good request has four parts. One, the table name and every field with its data type. Two, the question in plain words.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Part",
+     "What to give"
+    ],
+    "rows": [
+     [
+      "1",
+      "Table name and every field, with its data type"
+     ],
+     [
+      "2",
+      "The question in plain words"
+     ],
+     [
+      "3",
+      "One example of the result you expect"
+     ],
+     [
+      "4",
+      "The format: reply with one SQL query only"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Three, if you can, an example of the result you expect. Four, the format, such as: reply with one SQL query only.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Compare a weak request with a stronger one. Look at what the weak one leaves the model to guess.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Version",
+     "Prompt",
+     "What changes"
+    ],
+    "rows": [
+     [
+      "Weak",
+      "Count the juices.",
+      "Which table? Which fields? Count records or add quantities? Nothing is said."
+     ],
+     [
+      "Stronger",
+      "Table SALES(SaleID integer key, Item text, Qty integer, PriceBaht integer, Day text). How many juices were sold altogether? Reply with one SQL query only.",
+      "Names the table and every field with its type, asks one clear question, and fixes the format."
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "The weak request says only: count the juices. What is the biggest problem with it?",
+  "options": [
+   "It is too short to be read by a computer",
+   "It never names the table or fields, so the model must guess them",
+   "It uses the word juices",
+   "It asks for a query"
+  ],
+  "answer": 1,
+  "yes": "Yes. With no table or field names, the model fills the gap with a guess, and a guess can look very convincing.",
+  "no": "Think about what the model can see. Does it know your field names?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Now you try. Another request is written below. Which of the four parts is missing?",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Prompt"
+    ],
+    "rows": [
+     [
+      "Table SALES(SaleID integer key, Item text, Qty integer, PriceBaht integer, Day text). Which items were sold on Monday? Give an example result: Fruit cup, Noodles."
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "Which of the four parts is missing from that request?",
+  "options": [
+   "The table name",
+   "The field types",
+   "The format, such as reply with one SQL query only",
+   "The question"
+  ],
+  "answer": 2,
+  "yes": "Yes. The table, the types, the question and an example result are all there. Only the format line is missing, so the model might add a long explanation.",
+  "no": "Check the parts one by one. Which one do you not see in the prompt?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "Which request gives an AI helper the most useful information for a query about sales on Wednesday?",
+  "options": [
+   "Table SALES with fields and types listed. Question: which items were sold on Wednesday? Reply with one query only.",
+   "Please look at my sales and tell me about Wednesday.",
+   "Write SQL for the tuck shop.",
+   "Sales on Wednesday, fast!"
+  ],
+  "answer": 0,
+  "yes": "Yes. It has the table, the fields with types, a clear question and a format, so there is very little to guess.",
+  "no": "The best prompt names the table and its fields and asks one precise question.",
+  "mood": "curious"
+ },
+ {
+  "part": "Part 2 · Read and trace",
+  "goals": [
+   2
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Now the model has answered. Never run it blind. First read it in words, then trace it on the sample table.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Here is a recorded answer. A model answered this query for the question: which items were sold on Monday?",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "SELECT Item"
+     ],
+     [
+      "FROM SALES"
+     ],
+     [
+      "WHERE Day = 'Monday';"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Read it in words: show the Item of every record where Day is Monday. Now trace. Which records have Day equal to that text?",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "SaleID",
+     "Item",
+     "Qty",
+     "PriceBaht",
+     "Day"
+    ],
+    "rows": [
+     [
+      "1",
+      "Fruit cup",
+      "3",
+      "20",
+      "Mon"
+     ],
+     [
+      "2",
+      "Noodles",
+      "2",
+      "35",
+      "Mon"
+     ],
+     [
+      "3",
+      "Fruit cup",
+      "5",
+      "20",
+      "Tue"
+     ],
+     [
+      "4",
+      "Juice",
+      "4",
+      "15",
+      "Tue"
+     ],
+     [
+      "5",
+      "Noodles",
+      "1",
+      "35",
+      "Wed"
+     ],
+     [
+      "6",
+      "Juice",
+      "6",
+      "15",
+      "Wed"
+     ]
+    ],
+    "caption": "Tuck shop table SALES"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "Look at the table. What does that query return?",
+  "options": [
+   "Fruit cup and Noodles",
+   "Fruit cup, Noodles, Fruit cup",
+   "Juice",
+   "Nothing at all, because the stored value is Mon, not Monday"
+  ],
+  "answer": 3,
+  "yes": "Yes. The table stores Mon, so no record matches the text Monday. The query runs with no error, and returns nothing. Read the stored values!",
+  "no": "Compare the text in quotes with the words actually stored in the Day column.",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Notice this. A query can run perfectly and still give the wrong result. The quotes must match the stored value exactly.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Second recorded answer, for: how many items were sold on Wednesday? We trace it row by row.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "SELECT SUM(Qty)"
+     ],
+     [
+      "FROM SALES"
+     ],
+     [
+      "WHERE Day = 'Wed';"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Step one: WHERE keeps records 5 and 6. Step two: their quantities are 1 and 6. Step three: SUM adds them.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Step",
+     "What happens"
+    ],
+    "rows": [
+     [
+      "WHERE Day = 'Wed'",
+      "Keeps SaleID 5 and SaleID 6"
+     ],
+     [
+      "Qty values",
+      "1 and 6"
+     ],
+     [
+      "SUM(Qty)",
+      "1 + 6 = 7"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "Here is a new query. What does it return?",
+  "options": [
+   "3",
+   "1",
+   "2",
+   "8"
+  ],
+  "answer": 2,
+  "yes": "Yes. Only Noodles records match: SaleID 2 and SaleID 5. COUNT counts records, and there are two.",
+  "no": "Find the Noodles records first. COUNT counts how many records, not the quantities.",
+  "mood": "curious",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "SELECT COUNT(SaleID)"
+     ],
+     [
+      "FROM SALES"
+     ],
+     [
+      "WHERE Item = 'Noodles';"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "This query asks for the SaleID of records with Qty of four or more, smallest Qty first. In what order do the SaleIDs come back?",
+  "options": [
+   "3, 4, 6",
+   "4, 3, 6",
+   "6, 3, 4",
+   "4, 6, 3"
+  ],
+  "answer": 1,
+  "yes": "Yes. Qty four or more keeps SaleID 3 with Qty 5, SaleID 4 with Qty 4 and SaleID 6 with Qty 6. Sorted by Qty, smallest first, that gives 4, then 3, then 6.",
+  "no": "First keep the records with Qty at least four. Then sort by Qty, not by SaleID.",
+  "mood": "curious",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "SELECT SaleID"
+     ],
+     [
+      "FROM SALES"
+     ],
+     [
+      "WHERE Qty >= 4"
+     ],
+     [
+      "ORDER BY Qty;"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "part": "Part 3 · Five common mistakes",
+  "goals": [
+   3
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "When you read an AI query, hunt for five mistakes. Here they are on one board.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Mistake",
+     "What it looks like",
+     "What goes wrong"
+    ],
+    "rows": [
+     [
+      "Invented field",
+      "A name not in the table header",
+      "The query fails, or reads the wrong thing"
+     ],
+     [
+      "COUNT instead of SUM",
+      "COUNT(Qty) for a total",
+      "You get how many records, not the total"
+     ],
+     [
+      "AND instead of OR",
+      "Day = 'Mon' AND Day = 'Wed'",
+      "Nothing can match both"
+     ],
+     [
+      "Quotes",
+      "Day = Mon, or a different spelling",
+      "Error, or no matches"
+     ],
+     [
+      "Missing WHERE",
+      "No filter at all",
+      "Every record is used"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "First, the invented field. A model wants a field called Quantity because that sounds right. Our table says Qty.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "SELECT SUM(Quantity)"
+     ],
+     [
+      "FROM SALES;"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "Why is that query a problem?",
+  "options": [
+   "Quantity is not a field in the table. The real field is Qty",
+   "SUM can never be used on numbers",
+   "FROM must come before SELECT",
+   "The semicolon is wrong"
+  ],
+  "answer": 0,
+  "yes": "Yes. Always compare each name in the query with the table header. A sound-right name is still invented.",
+  "no": "Compare every field name in the query with the header row of the table.",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Second, COUNT instead of SUM. Question: how many fruit cups were sold altogether? Fruit cup records have quantities 3 and 5.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "SELECT COUNT(Qty)"
+     ],
+     [
+      "FROM SALES"
+     ],
+     [
+      "WHERE Item = 'Fruit cup';"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "COUNT gives 2, because there are two records. The answer should be 3 plus 5, which is 8. SUM is the fix.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "ask": "The question is: what is the total quantity sold on Tuesday? Which query is correct?",
+  "options": [
+   "SELECT COUNT(Qty) FROM SALES WHERE Day = 'Tue';",
+   "SELECT SUM(Qty) FROM SALES;",
+   "SELECT SUM(Qty) FROM SALES WHERE Day = Tue;",
+   "SELECT SUM(Qty) FROM SALES WHERE Day = 'Tue';"
+  ],
+  "answer": 3,
+  "yes": "Yes. Total means SUM, only for Tuesday, with the text in quotes. It returns 5 plus 4, which is 9.",
+  "no": "Total means adding values. And check that the filter and the quotes are both present.",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Third, AND against OR. Question: which sales happened on Monday or on Wednesday? A model wrote this.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "SELECT SaleID"
+     ],
+     [
+      "FROM SALES"
+     ],
+     [
+      "WHERE Day = 'Mon' AND Day = 'Wed';"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "No record has two days at once. So AND returns nothing. With OR it returns SaleID 1, 2, 5 and 6.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "ask": "A model joined two conditions with AND. The question was: which sales were juice or noodles? What does that query return?",
+  "options": [
+   "Every juice and noodles record",
+   "Nothing, because no record is both items",
+   "Only the juice records",
+   "Every record in the table"
+  ],
+  "answer": 1,
+  "yes": "Yes. AND needs both conditions in the same record, and one record has only one Item. The fix is OR.",
+  "no": "AND needs both conditions true for the same record. Can one record hold two items?",
+  "mood": "curious",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "SELECT SaleID"
+     ],
+     [
+      "FROM SALES"
+     ],
+     [
+      "WHERE Item = 'Juice' AND Item = 'Noodles';"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Fourth, quotes. Text needs quotes, and the text must match the stored value, including spelling. A missing quote usually gives an error.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "ask": "Which WHERE line matches the Item Juice correctly in our table?",
+  "options": [
+   "WHERE Item = Juice",
+   "WHERE Item = 'juices'",
+   "WHERE Item = 'Juice'",
+   "WHERE 'Item' = Juice"
+  ],
+  "answer": 2,
+  "yes": "Yes. The text is in quotes and matches the stored spelling.",
+  "no": "Text values need quotes, and must be spelled as stored.",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Fifth, a missing WHERE. If you forget it, the query covers every record. Sum of Qty over the whole table is 21, which is not the Tuesday total.",
+  "mood": "calm"
+ },
+ {
+  "part": "Part 4 · Test it on a tiny table",
+  "goals": [
+   4
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Here is the habit that protects you. Before trusting a query on thousands of records, test it on a tiny table you can read yourself.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Test table: three records. Question: how many juices altogether? Work it out by hand first.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "SaleID",
+     "Item",
+     "Qty"
+    ],
+    "rows": [
+     [
+      "1",
+      "Juice",
+      "2"
+     ],
+     [
+      "2",
+      "Juice",
+      "3"
+     ],
+     [
+      "3",
+      "Noodles",
+      "4"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "By hand, two plus three is five. That is your expected result. You write it down before you run anything.",
+  "mood": "calm",
+  "show": {
+   "type": "big",
+   "text": "Expected result: 5"
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "A model gave a query that uses COUNT on Qty for the juice records. On the test table it returns 2. Two is not five, so the query is wrong.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "SELECT COUNT(Qty)"
+     ],
+     [
+      "FROM SALES"
+     ],
+     [
+      "WHERE Item = 'Juice';"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "The model's query returned 2 but your expected result was 5. What is the best next step?",
+  "options": [
+   "Change COUNT to SUM, then run it on the test table again",
+   "Trust the query, because it ran without an error",
+   "Change the expected result to 2",
+   "Run the query on a bigger table instead"
+  ],
+  "answer": 0,
+  "yes": "Yes. The result does not match your hand-worked answer, so you fix the query and test again. Never change your expected result to fit the query.",
+  "no": "The hand-worked answer is the evidence. What should you do when the query disagrees with it?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "A query runs with no error. What can you say?",
+  "options": [
+   "It must be right",
+   "It is right if the model sounded confident",
+   "It is right if it has a WHERE line",
+   "It may still be wrong. Only a result you worked out yourself and compared can tell you"
+  ],
+  "answer": 3,
+  "yes": "Yes. No error is not the same as the right answer. That is why you work out the expected result first.",
+  "no": "Think about the query that returned nothing for Monday, with no error.",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "One more test: try a day with no matching records. COUNT returns zero, and SUM can come back empty rather than zero. Your page must cope with that.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "I might be wrong, how can we check? That is the whole class in one question. Describe, read, trace, test.",
+  "mood": "calm"
+ },
+ {
+  "part": "Recap"
+ },
+ {
+  "who": "teacher",
+  "text": "Here is everything on one board.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Step",
+     "What you do"
+    ],
+    "rows": [
+     [
+      "Describe",
+      "Table, fields with types, the question, an expected result, the format"
+     ],
+     [
+      "Read",
+      "Say it in words, then trace on the sample table"
+     ],
+     [
+      "Hunt",
+      "Invented field, COUNT or SUM, AND or OR, quotes, missing WHERE"
+     ],
+     [
+      "Test",
+      "Work out the answer by hand on a tiny table, then compare"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "You now describe, read and test queries instead of trusting them. That is exactly what a careful builder does. Excellent work.",
+  "mood": "hype"
+ }
+]

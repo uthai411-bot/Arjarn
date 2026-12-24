@@ -1,0 +1,671 @@
+[
+ {
+  "part": "Part 1 · Reading a CSV: rows, columns, split and strip",
+  "goals": [
+   1
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Today AI helps you clean and summarise a table of data. You will read its code, and then check the answer yourself, with your own sums.",
+  "mood": "excited",
+  "show": {
+   "type": "big",
+   "text": "Safe data. Read the code. Recompute."
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Remember from Computing: Grade 7 Python gave you lists, loops and validation. Now we use them on a data file.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "A CSV file is a plain text table. The first line holds the column names. Each later line is one row, with commas between the columns.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Line",
+     "What it is"
+    ],
+    "rows": [
+     [
+      "day,item,sold",
+      "The header: three column names"
+     ],
+     [
+      "Mon,rice,12",
+      "A row: day Mon, item rice, sold 12"
+     ],
+     [
+      "Mon,noodles, 8",
+      "A row, with an extra space before 8"
+     ]
+    ],
+    "caption": "A tiny canteen file."
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "In Python we can hold the file as a list of lines. Here is our small canteen file as a list.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "lines = ["
+     ],
+     [
+      "    \"day,item,sold\","
+     ],
+     [
+      "    \"Mon,rice,12\","
+     ],
+     [
+      "    \"Mon,noodles, 8\","
+     ],
+     [
+      "    \"Tue,rice,\","
+     ],
+     [
+      "    \"Tue,Noodles,15\","
+     ],
+     [
+      "    \"Wed,rice,10\","
+     ],
+     [
+      "]"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "The method split cuts a string at every comma and gives a list of parts. Two commas make three parts.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code",
+     "Gives"
+    ],
+    "rows": [
+     [
+      "\"Mon,rice,12\".split(\",\")",
+      "[\"Mon\", \"rice\", \"12\"]"
+     ],
+     [
+      "parts[0]",
+      "\"Mon\""
+     ],
+     [
+      "parts[1]",
+      "\"rice\""
+     ],
+     [
+      "len(parts)",
+      "3"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "Here is a different line: Fri,juice,7 split at the commas. What is parts at position two?",
+  "options": [
+   "\"7\"",
+   "\"juice\"",
+   "\"Fri\"",
+   "The number 7 without quotes"
+  ],
+  "answer": 0,
+  "yes": "Yes. Counting starts at zero, so position two is the third part. It is still text, a string, even though it looks like a number.",
+  "no": "Counting starts at zero. Which part is position two? And is it text or a number?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Two more tools. strip removes spaces from both ends. lower makes every letter small, so Noodles with a capital becomes noodles.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code",
+     "Gives"
+    ],
+    "rows": [
+     [
+      "\" 8\".strip()",
+      "\"8\""
+     ],
+     [
+      "\"Noodles\".lower()",
+      "\"noodles\""
+     ],
+     [
+      "\" Rice \".strip().lower()",
+      "\"rice\""
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "What does \" Tea \".strip().lower() give?",
+  "options": [
+   "\" tea \"",
+   "\"Tea\"",
+   "\"tea\"",
+   "\"TEA\""
+  ],
+  "answer": 2,
+  "yes": "Yes. strip removes the spaces, then lower makes the letters small.",
+  "no": "Do the left tool first, then the next one. What does each do to the text?",
+  "mood": "curious"
+ },
+ {
+  "part": "Part 2 · Dirty data and what cleaning code makes",
+  "goals": [
+   2
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Three things in that file are dirty. A value is missing in the Tuesday rice row. There is an extra space before the eight. One Noodles has a capital N.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Problem",
+     "Where",
+     "Why it matters"
+    ],
+    "rows": [
+     [
+      "Missing value",
+      "Tue,rice,",
+      "int(\"\") crashes with a ValueError"
+     ],
+     [
+      "Extra space",
+      "\" 8\"",
+      "Messy text, needs strip"
+     ],
+     [
+      "Different capital",
+      "Noodles and noodles",
+      "The computer sees two different items"
+     ],
+     [
+      "Numbers stored as text",
+      "\"12\", \"8\"",
+      "You cannot add text; you need int"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Computers treat Noodles and noodles as different text. Without lower, noodles would be counted as two separate items.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Here is the cleaning code the AI wrote. I will read it in words. Make an empty list called rows. Go through every line after the header.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "rows = []"
+     ],
+     [
+      "for line in lines[1:]:"
+     ],
+     [
+      "    parts = line.split(\",\")"
+     ],
+     [
+      "    day = parts[0].strip()"
+     ],
+     [
+      "    item = parts[1].strip().lower()"
+     ],
+     [
+      "    sold = parts[2].strip()"
+     ],
+     [
+      "    if sold != \"\":"
+     ],
+     [
+      "        rows.append((day, item, int(sold)))"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "For each line: split at commas. Take the day and strip it. Take the item, strip it and make it lower case. Take the sold text and strip it.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Then: if sold is not empty, add the day, the item and int of sold to rows. int makes the text into a number.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Check the second row. Mon,noodles, 8 splits into Mon, noodles and a space and 8. Strip makes the 8 clean. int makes it a number.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Line",
+     "sold after strip",
+     "Kept?",
+     "Row added"
+    ],
+    "rows": [
+     [
+      "Mon,rice,12",
+      "\"12\"",
+      "yes",
+      "(\"Mon\", \"rice\", 12)"
+     ],
+     [
+      "Mon,noodles, 8",
+      "\"8\"",
+      "yes",
+      "(\"Mon\", \"noodles\", 8)"
+     ],
+     [
+      "Tue,rice,",
+      "\"\"",
+      "no",
+      "nothing"
+     ],
+     [
+      "Tue,Noodles,15",
+      "\"15\"",
+      "yes",
+      "(\"Tue\", \"noodles\", 15)"
+     ],
+     [
+      "Wed,rice,10",
+      "\"10\"",
+      "yes",
+      "(\"Wed\", \"rice\", 10)"
+     ]
+    ],
+    "caption": "Four rows are kept, one is dropped."
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "Why does the code ask if sold is not empty before calling int?",
+  "options": [
+   "int cannot read the number ten",
+   "int of an empty string crashes with a ValueError",
+   "The header would be counted twice",
+   "Python cannot split a line with a space"
+  ],
+  "answer": 1,
+  "yes": "Yes. int needs something to read. The empty Tuesday cell has nothing, so the if keeps the crash away.",
+  "no": "What would int do with a string that has nothing in it?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Now a very important idea. Missing is not zero. If you quietly turn the empty cell into zero, the average drops.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "The report would pretend that Tuesday's rice sold nothing. A careful helper drops the row or marks it, and says so: one row had no value and was left out.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Let me try a second file, and you predict. The header is day, drink, cups.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "\"Mon,tea,3\""
+     ],
+     [
+      "\"Mon,tea, 2\""
+     ],
+     [
+      "\"Tue,milk,\""
+     ],
+     [
+      "\"Tue,Milk,4\""
+     ],
+     [
+      "\"Wed,Tea,6\""
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "Using the same cleaning code on that file, how many rows are kept?",
+  "options": [
+   "5",
+   "3",
+   "4",
+   "2"
+  ],
+  "answer": 2,
+  "yes": "Yes. Five data rows, but the Tuesday milk row has no number and is dropped. Four are kept.",
+  "no": "Count the data rows. Then take away every row whose last part is empty.",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "After cleaning, what is the item in the last row?",
+  "options": [
+   "\"tea\"",
+   "\"Tea\"",
+   "\"wed\"",
+   "\"6\""
+  ],
+  "answer": 0,
+  "yes": "Yes. The item is the second part, Tea, and lower makes it tea.",
+  "no": "Which column is the item? What does lower do to a capital letter?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "A helper cleans the file by turning every empty cell into zero and keeping the row. What is the problem?",
+  "options": [
+   "It pretends something sold zero, which lowers the average and hides that data was missing",
+   "Nothing, zero is always safe",
+   "Python cannot handle zero",
+   "The file becomes longer"
+  ],
+  "answer": 0,
+  "yes": "Right. Missing means unknown, which is not the same as zero. Say what you did with it.",
+  "no": "Does an empty cell mean nothing sold, or that we do not know?",
+  "mood": "curious"
+ },
+ {
+  "part": "Part 3 · Check the AI's summary by recomputing",
+  "goals": [
+   3
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "AI is good at writing cleaning code, but it can also make a confident mistake. A summary is a claim. So we recompute it from the clean rows.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "A model answered: Rice sold more than noodles. Sales rose every day. The average was 11. Let us check each claim.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Clean row",
+     "Day",
+     "Item",
+     "Sold"
+    ],
+    "rows": [
+     [
+      "1",
+      "Mon",
+      "rice",
+      "12"
+     ],
+     [
+      "2",
+      "Mon",
+      "noodles",
+      "8"
+     ],
+     [
+      "3",
+      "Tue",
+      "noodles",
+      "15"
+     ],
+     [
+      "4",
+      "Wed",
+      "rice",
+      "10"
+     ]
+    ],
+    "caption": "The clean rows from the canteen file."
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Rice: twelve plus ten is twenty-two. Noodles: eight plus fifteen is twenty-three. So noodles sold more, and the first claim is wrong.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Item",
+     "Sum",
+     "Total"
+    ],
+    "rows": [
+     [
+      "Rice",
+      "12 + 10",
+      "22"
+     ],
+     [
+      "Noodles",
+      "8 + 15",
+      "23"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Daily totals: Monday twenty, Tuesday fifteen, Wednesday ten. Sales fell each day, so the second claim is wrong too.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Day",
+     "Sum",
+     "Total"
+    ],
+    "rows": [
+     [
+      "Mon",
+      "12 + 8",
+      "20"
+     ],
+     [
+      "Tue",
+      "15",
+      "15"
+     ],
+     [
+      "Wed",
+      "10",
+      "10"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Average per row: forty-five divided by four is eleven point two five. About eleven is fine, but the summary should also mention the dropped row.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Now a new file's summary, with the clean rows from the drinks file: tea 3, tea 2, milk 4, tea 6.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Item",
+     "Rows",
+     "Total"
+    ],
+    "rows": [
+     [
+      "tea",
+      "3, 2, 6",
+      "11"
+     ],
+     [
+      "milk",
+      "4",
+      "4"
+     ]
+    ],
+    "caption": "Recomputed from the clean rows."
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "A model answered: Milk sold more than tea. Using the table, is that claim right?",
+  "options": [
+   "Yes: milk has the biggest single row",
+   "No: tea sold 11 and milk sold 4",
+   "Yes: milk has more days",
+   "It cannot be checked"
+  ],
+  "answer": 1,
+  "yes": "Yes. Compare totals, not single rows. Tea 11 beats milk 4.",
+  "no": "Add up each item's sold column. Which total is bigger?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "A model answered: Tea sells best on hot days. Which statement about this claim is true?",
+  "options": [
+   "It is right because tea is a hot drink",
+   "It is right because the AI sounded sure",
+   "It is not in the data, because the file has no weather column",
+   "It can be checked by counting the rows"
+  ],
+  "answer": 2,
+  "yes": "Right. A claim that goes beyond the columns you gave is a guess. The data has day, drink and cups, nothing about heat.",
+  "no": "Which columns does the file have? Does any of them mention weather?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "The AI says the average cups per row was about 3.75. You find 15 divided by 4 is 3.75. What should you do?",
+  "options": [
+   "Accept the number, and still check the other claims",
+   "Reject it, because AI is never right",
+   "Round it to 5",
+   "Delete the data"
+  ],
+  "answer": 0,
+  "yes": "Yes. Trust your own calculation. Here it agrees, so that claim holds. Check the rest one by one.",
+  "no": "Your sum matches the AI's. What does that say about that one claim?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Last rule: safe data only. Before you give any file to an AI, remove names, phone numbers, addresses and ID numbers. Use made-up or already anonymous data.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "And ask for the code and an explanation, not only the answer. Then you can run it and see for yourself. I might be wrong, how can we check? Recompute.",
+  "mood": "curious"
+ },
+ {
+  "part": "Recap"
+ },
+ {
+  "who": "teacher",
+  "text": "Here is the class in one table.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Idea",
+     "Remember"
+    ],
+    "rows": [
+     [
+      "CSV",
+      "Header line, then rows; commas separate columns"
+     ],
+     [
+      "split, strip, lower",
+      "Cut at commas, trim spaces, small letters"
+     ],
+     [
+      "Dirty data",
+      "Missing values, extra spaces, capitals, numbers as text"
+     ],
+     [
+      "Missing",
+      "Is not zero: drop or mark it, and say so"
+     ],
+     [
+      "Check",
+      "Recompute the totals from clean rows"
+     ],
+     [
+      "Safe data",
+      "No personal details in any file you share"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Mistakes to avoid: turning empty cells into zero, trusting a summary without recomputing, and sharing personal data.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "You can clean data and check what AI says about it. That is real data skill. Superb work!",
+  "mood": "hype"
+ }
+]

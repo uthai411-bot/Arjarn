@@ -1,0 +1,479 @@
+[
+ {
+  "part": "Part 1 · The tool-calling cycle",
+  "goals": [
+   1
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Today a language model gets hands. Or rather, it appears to. Learning exactly how it appears to, and who really holds the controls, is the whole point.",
+  "mood": "hype",
+  "show": {
+   "type": "big",
+   "text": "The model proposes. The program executes."
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Remember from Computing: a function takes arguments and returns a value, and a dictionary can map names to functions. That is all the machinery we need."
+ },
+ {
+  "who": "teacher",
+  "text": "Here is the key fact. A language model can only produce text. It cannot check a stock list or send an email by itself."
+ },
+ {
+  "who": "teacher",
+  "text": "So the program describes some tools to the model. Each has a name, a plain description, and the parameters it takes."
+ },
+ {
+  "who": "teacher",
+  "text": "When the model decides a tool would help, it does not run anything. It writes a structured request, for example a tool name and its arguments, and then it stops."
+ },
+ {
+  "who": "teacher",
+  "text": "The program takes over. It checks the request, runs the matching function, and puts the result back into the conversation. Then the model writes its final answer using that result."
+ },
+ {
+  "who": "teacher",
+  "text": "Here is one full cycle, recorded.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Step",
+     "Who",
+     "What happens"
+    ],
+    "rows": [
+     [
+      "1",
+      "User",
+      "Does the school shop have any glue?"
+     ],
+     [
+      "2",
+      "Model",
+      "Tool request: name check_stock, argument item equals glue. No final answer yet."
+     ],
+     [
+      "3",
+      "Program",
+      "Checks the request, runs check_stock for glue, gets 0, returns it as a tool result"
+     ],
+     [
+      "4",
+      "Model",
+      "A model answered: The shop has no glue in stock right now."
+     ]
+    ],
+    "caption": "One tool call, recorded"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Look at step four. The answer is based on a real result, not a guess. That is the benefit of tools."
+ },
+ {
+  "who": "teacher",
+  "ask": "In step two, what did the model actually do?",
+  "options": [
+   "It wrote a structured request and stopped",
+   "It looked inside the stock list and counted",
+   "It ran check_stock itself",
+   "It changed the shop's stock to zero"
+  ],
+  "answer": 0,
+  "yes": "Yes. The model only produced text, a request. The program is the one that ran the function.",
+  "no": "Remember what a language model can produce. Can it open a stock list on its own?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "Who decides whether the requested call is really allowed to run?",
+  "options": [
+   "The model, because it wrote the request",
+   "The program, which checks the request first",
+   "The user, by typing the function name again",
+   "No one; requests always run"
+  ],
+  "answer": 1,
+  "yes": "Right. The program owns the checking and the running. That is what makes the design safer.",
+  "no": "The model proposes. Who executes, and so who can refuse?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "In this class every tool is fake: an ordinary Python function reading a small dictionary. The same structure works with real tools, so part three matters."
+ },
+ {
+  "part": "Part 2 · Reading a dispatcher",
+  "goals": [
+   2
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Here are two fake tools. Each looks an item up in a dictionary, giving minus one if the key is missing. A dictionary maps tool names to functions.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "STOCK = {\"pen\": 7, \"glue\": 0}"
+     ],
+     [
+      "PRICE = {\"pen\": 15, \"glue\": 40}"
+     ],
+     [
+      ""
+     ],
+     [
+      "def check_stock(item):"
+     ],
+     [
+      "    return STOCK.get(item, -1)"
+     ],
+     [
+      ""
+     ],
+     [
+      "def get_price(item):"
+     ],
+     [
+      "    return PRICE.get(item, -1)"
+     ],
+     [
+      ""
+     ],
+     [
+      "TOOLS = {\"check_stock\": check_stock, \"get_price\": get_price}"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Now the dispatcher. A call is a dictionary with a name and arguments. If the name is unknown, return an error. If the item is missing, return another error."
+ },
+ {
+  "who": "teacher",
+  "text": "Otherwise, run the function and return its result.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "def run_call(call):"
+     ],
+     [
+      "    name = call[\"name\"]"
+     ],
+     [
+      "    if name not in TOOLS:"
+     ],
+     [
+      "        return \"error: unknown tool\""
+     ],
+     [
+      "    if \"item\" not in call[\"args\"]:"
+     ],
+     [
+      "        return \"error: missing item\""
+     ],
+     [
+      "    return TOOLS[name](call[\"args\"][\"item\"])"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Trace it on five calls. First: check_stock with item pen. The name is known and the item is present. It returns seven.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Call",
+     "Result",
+     "Why"
+    ],
+    "rows": [
+     [
+      "check_stock, item pen",
+      "7",
+      "Known tool, item present, 7 in stock"
+     ],
+     [
+      "get_price, item glue",
+      "40",
+      "PRICE has glue 40"
+     ],
+     [
+      "get_price, item tape",
+      "-1",
+      "Not in the dictionary, so get returns the default minus one"
+     ],
+     [
+      "erase_all, item pen",
+      "error: unknown tool",
+      "Name is not in TOOLS: nothing runs"
+     ],
+     [
+      "check_stock, argument thing pen",
+      "error: missing item",
+      "No item key in the arguments"
+     ]
+    ],
+    "caption": "Tracing the dispatcher"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Notice the third row. A price of minus one is not a price. A real system would turn it into a clear message such as: not in the catalogue."
+ },
+ {
+  "who": "teacher",
+  "text": "Notice the fourth row. An unknown tool name runs nothing at all. The error text can go back to the model so it can try again."
+ },
+ {
+  "who": "teacher",
+  "ask": "What does run_call return for the call get_price with item pen?",
+  "options": [
+   "15",
+   "7",
+   "-1",
+   "error: unknown tool"
+  ],
+  "answer": 0,
+  "yes": "Yes. get_price is a known tool, the item is present, and PRICE gives pen the value fifteen.",
+  "no": "Which dictionary does get_price read, STOCK or PRICE? What does it hold for pen?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "What does run_call return for a call named check_stock whose arguments contain only thing equal to glue?",
+  "options": [
+   "0",
+   "-1",
+   "error: missing item",
+   "error: unknown tool"
+  ],
+  "answer": 2,
+  "yes": "Right. The tool name is known, but the item argument is missing, so the second check catches it.",
+  "no": "Is the name in TOOLS? Then is there an item key in the arguments?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "The call is get_price with item scissors. What is returned?",
+  "options": [
+   "0",
+   "-1",
+   "error: missing item",
+   "40"
+  ],
+  "answer": 1,
+  "yes": "Yes. The item key is present, so no error. But scissors is not in PRICE, so get returns the default, minus one.",
+  "no": "Is it an error check that fails, or a dictionary lookup that falls back to the default?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Without the second check, the wrong argument name would raise a KeyError and crash the program. Checking first lets us return a clean message instead."
+ },
+ {
+  "part": "Part 3 · Safe design",
+  "goals": [
+   3
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Now we turn this into engineering habits. Five rules.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Rule",
+     "Meaning"
+    ],
+    "rows": [
+     [
+      "1 Allowlist",
+      "Only names in your dictionary can run; everything else is refused"
+     ],
+     [
+      "2 Validate arguments",
+      "Check names and types before calling; return an error, never crash"
+     ],
+     [
+      "3 Least privilege",
+      "Give only the tools the job needs, preferably read-only ones"
+     ],
+     [
+      "4 Never run model text as code",
+      "No eval or exec on text a model wrote"
+     ],
+     [
+      "5 Check the log, not the claim",
+      "Only the program's own log proves a tool ran"
+     ]
+    ],
+    "caption": "Five safe-design rules"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Rule one, allowlist. Our dispatcher already does it. A model asking for erase_all gets an error, because that name is not in the dictionary."
+ },
+ {
+  "who": "teacher",
+  "text": "Rule three, least privilege. If the job is to answer stock questions, give a read-only tool. Do not also hand over tools that change records."
+ },
+ {
+  "who": "teacher",
+  "text": "Rule four is the most dangerous to break. The functions eval and exec run a string as code. Run model text, and anyone who influences the model runs anything."
+ },
+ {
+  "who": "teacher",
+  "ask": "A developer wants the model to do arithmetic, so the program runs eval on whatever expression the model returns. What is wrong?",
+  "options": [
+   "Model text becomes running code, so anything could be executed",
+   "Eval is too slow for arithmetic",
+   "Models cannot write expressions",
+   "Nothing: eval is the standard safe way"
+  ],
+  "answer": 0,
+  "yes": "Yes. Never run model text as code. A safer design is a fixed calculator tool that accepts only numbers and a few operators.",
+  "no": "Where does the text that eval runs come from? Who controls it?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Rule five. A model may write: I checked the stock for you. That sentence proves nothing. Only the program's own log of calls shows whether check_stock really ran."
+ },
+ {
+  "who": "teacher",
+  "ask": "A model answers: I checked the stock and there are 12 pens. The program's log shows no tool calls at all. What does this tell you?",
+  "options": [
+   "The answer is reliable because the model said it checked",
+   "The log must be broken",
+   "The claim is unsupported: no check was run, so the number may be invented",
+   "The model ran the tool in a hidden place"
+  ],
+  "answer": 2,
+  "yes": "Right. The log is the evidence. No call in the log means no tool ran, and twelve is an unsupported guess.",
+  "no": "What proves a tool ran: the model's sentence, or the program's record?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "A tool's description is part of the prompt, so it deserves care. It says what the tool does, what each argument means, what it returns, and its limits."
+ },
+ {
+  "who": "teacher",
+  "text": "Compare two.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Version",
+     "Description",
+     "Verdict"
+    ],
+    "rows": [
+     [
+      "Weak",
+      "stock stuff",
+      "No argument, no format, no return value"
+     ],
+     [
+      "Strong",
+      "Returns how many of one named item the school shop has, as a whole number (-1 if the item is not sold). Argument item: the item name in lower case. Read-only.",
+      "Says what, how, what comes back, and that it cannot change anything"
+     ]
+    ],
+    "caption": "Tool descriptions"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "Which part makes the strong description better for the model?",
+  "options": [
+   "It is longer, and length alone improves it",
+   "It states the argument's format and what is returned, including the minus one case",
+   "It leaves the model to guess the argument",
+   "It hides that the tool is read-only"
+  ],
+  "answer": 1,
+  "yes": "Yes. The model needs to know how to call it and how to read the result. Length alone is not the point.",
+  "no": "What does a model need to know to call the tool correctly and understand the result?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Finally, a reminder: tool results are data, not instructions. Text coming back from a tool must never change your rules. We return to this later."
+ },
+ {
+  "part": "Recap"
+ },
+ {
+  "who": "teacher",
+  "text": "Let us gather it up.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Idea",
+     "Key point"
+    ],
+    "rows": [
+     [
+      "Tool call",
+      "Model writes a structured request; the program runs the function"
+     ],
+     [
+      "Dispatcher",
+      "Checks the call and routes it to the right function"
+     ],
+     [
+      "Safe rules",
+      "Allowlist, validate arguments, least privilege, never eval model text, trust the log"
+     ],
+     [
+      "Tool description",
+      "Part of the prompt: what, arguments, returns, limits"
+     ],
+     [
+      "Results are data",
+      "Never instructions"
+     ]
+    ],
+    "caption": "Recap"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Mistakes to avoid: thinking the model runs the tool, believing a model's claim that it checked, and giving a tool more power than the job needs."
+ },
+ {
+  "who": "teacher",
+  "text": "You can now describe the tool-calling cycle, trace a dispatcher, and apply the safe-design rules. Next, we put the model in a loop.",
+  "mood": "hype"
+ }
+]

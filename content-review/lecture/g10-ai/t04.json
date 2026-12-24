@@ -1,0 +1,560 @@
+[
+ {
+  "part": "Part 1 · Requests and responses",
+  "goals": [
+   1
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Every app that talks to a model, a map or a weather service uses an API. Today you learn to read one, safely.",
+  "mood": "excited"
+ },
+ {
+  "who": "teacher",
+  "text": "An API, an application programming interface, is an agreed way for one program to ask another for something."
+ },
+ {
+  "who": "teacher",
+  "text": "Your program is the client. The other program, usually on another computer, is the server. The client sends a request and the server sends back a response."
+ },
+ {
+  "who": "teacher",
+  "text": "In this course every call goes to a mock API, a pretend server inside the lesson. There is no network and no key. Real APIs follow the same pattern.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "",
+     "Parts",
+     "Example"
+    ],
+    "rows": [
+     [
+      "Request",
+      "Method, address (endpoint), headers, body",
+      "GET /books"
+     ],
+     [
+      "Response",
+      "Status code, headers, body (often JSON)",
+      "200 and a body with a count"
+     ]
+    ],
+    "caption": "One request, one response"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "The method says what you want to do. GET reads something. POST sends something, such as a message for a model to answer."
+ },
+ {
+  "who": "teacher",
+  "ask": "A program wants to read the list of library books from a server. Which method fits?",
+  "options": [
+   "GET, because it reads something",
+   "POST, because it reads and sends nothing",
+   "STATUS, because it checks the list",
+   "KEY, because it opens the list"
+  ],
+  "answer": 0,
+  "yes": "Yes. GET reads. POST sends data, such as the messages you want a model to answer.",
+  "no": "Which method name means reading rather than sending?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "A response arrives. Which part tells you whether the request worked?",
+  "options": [
+   "The method",
+   "The endpoint address",
+   "The status code",
+   "The size of the body"
+  ],
+  "answer": 2,
+  "yes": "Right. The status code is the quick answer to did it work.",
+  "no": "Which part comes back with the response and is a three-digit number?",
+  "mood": "curious"
+ },
+ {
+  "part": "Part 2 · Status codes and the right reaction",
+  "goals": [
+   2
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "A status code is a three-digit number. Codes that start with 4 mean the request has a problem. Codes that start with 5 mean the server has one.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Status",
+     "Meaning",
+     "What to do"
+    ],
+    "rows": [
+     [
+      "200",
+      "OK",
+      "Use the body"
+     ],
+     [
+      "400",
+      "Bad request, your request is malformed",
+      "Fix it, do not just retry"
+     ],
+     [
+      "401",
+      "Not authorised, key missing or wrong",
+      "Check the key"
+     ],
+     [
+      "404",
+      "Not found",
+      "Check the address or id"
+     ],
+     [
+      "429",
+      "Too many requests",
+      "Wait, then retry"
+     ],
+     [
+      "500",
+      "Server error",
+      "Retry later, not your fault"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Look at the code and see who must act. If the request is wrong, retrying the same request wastes time. If the server is struggling, waiting may help."
+ },
+ {
+  "who": "teacher",
+  "ask": "A call returns 400 because the body was malformed. What is the right reaction?",
+  "options": [
+   "Send the same request ten times quickly",
+   "Fix the request, because the same request will fail again",
+   "Wait an hour and send it again unchanged",
+   "Create a new key"
+  ],
+  "answer": 1,
+  "yes": "Yes. A 400 is about your request, so the request must change.",
+  "no": "Who needs to change something when the request is malformed?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "A call returns 500. The request was correct. Which reaction fits?",
+  "options": [
+   "Retry later, because the server had a problem",
+   "Delete the key",
+   "Change the address",
+   "Fix the JSON in the body"
+  ],
+  "answer": 0,
+  "yes": "Right. A 5 code points at the server, so waiting and retrying is reasonable.",
+  "no": "Does the first digit point at your request or at the server?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Now a mock server we can read line by line. It checks the key first, then the path.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "def mock_api(path, key):"
+     ],
+     [
+      "    if key != \"class-key\":"
+     ],
+     [
+      "        return {\"status\": 401}"
+     ],
+     [
+      "    if path == \"/books\":"
+     ],
+     [
+      "        return {\"status\": 200, \"body\": {\"count\": 3}}"
+     ],
+     [
+      "    return {\"status\": 404}"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "If the key is not class-key, it returns 401 straight away. If the path is slash books, it returns 200 with a count of 3. Anything else returns 404."
+ },
+ {
+  "who": "teacher",
+  "text": "Trace a call: path slash books, with the right key. The key matches, the path matches, so the status is 200. The count is 3."
+ },
+ {
+  "who": "teacher",
+  "ask": "The program calls the mock API with the path slash shelf and the correct key, then prints the status. What does it print?",
+  "options": [
+   "404",
+   "200",
+   "401",
+   "3"
+  ],
+  "answer": 0,
+  "yes": "Yes. The key is right, so no 401, but /shelf matches no path, so the status is 404.",
+  "no": "Check the key first. Then check which path the code recognises.",
+  "mood": "curious",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "def mock_api(path, key):"
+     ],
+     [
+      "    if key != \"class-key\":"
+     ],
+     [
+      "        return {\"status\": 401}"
+     ],
+     [
+      "    if path == \"/books\":"
+     ],
+     [
+      "        return {\"status\": 200, \"body\": {\"count\": 3}}"
+     ],
+     [
+      "    return {\"status\": 404}"
+     ],
+     [
+      "r = mock_api(\"/shelf\", \"class-key\")"
+     ],
+     [
+      "print(r[\"status\"])"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "A call uses the path slash books, but with a wrong key. What status comes back?",
+  "options": [
+   "200",
+   "404",
+   "401",
+   "400"
+  ],
+  "answer": 2,
+  "yes": "Right. The key check comes first, so the path never matters.",
+  "no": "Which line of the function runs first?",
+  "mood": "curious"
+ },
+ {
+  "part": "Part 3 · Reading JSON in Python",
+  "goals": [
+   3
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Most APIs send data as JSON, a plain-text way to write data. An object sits in curly brackets as key and value pairs. An array sits in square brackets."
+ },
+ {
+  "who": "teacher",
+  "text": "Text must be in double quotes. A comma after the last item is not allowed. Values can be text, numbers, true, false, null, objects or arrays."
+ },
+ {
+  "who": "teacher",
+  "ask": "Which of these is valid JSON?",
+  "options": [
+   "{\"name\": \"Ann\", \"age\": 12,}",
+   "{\"name\": \"Ann\", \"age\": 12}",
+   "{'name': 'Ann'}",
+   "{name: \"Ann\"}"
+  ],
+  "answer": 1,
+  "yes": "Yes. The others have a trailing comma, single quotes, or a key without quotes.",
+  "no": "Look for double quotes on all text and no comma after the last item.",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "In Python, json dot loads turns JSON text into dictionaries and lists. Remember from Computing: you read a dictionary by key and a list by an index starting at zero.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "import json"
+     ],
+     [
+      "reply = '{\"book\": \"Maps\", \"pages\": 120, \"loaned\": true, \"authors\": [\"Ann\", \"Bo\"]}'"
+     ],
+     [
+      "data = json.loads(reply)"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Now data is a dictionary. Its pages entry is 120, so data of pages plus 10 is 130. The authors entry is a list, so index 1 gives Bo.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "import json"
+     ],
+     [
+      "reply = '{\"book\": \"Maps\", \"pages\": 120, \"loaned\": true, \"authors\": [\"Ann\", \"Bo\"]}'"
+     ],
+     [
+      "data = json.loads(reply)"
+     ],
+     [
+      "print(data[\"pages\"] + 10)"
+     ],
+     [
+      "print(data[\"authors\"][1])"
+     ],
+     [
+      "print(data[\"loaned\"])"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "The third line prints True. The JSON text said true in lower case. Python writes True with a capital, and json dot loads converts it for you."
+ },
+ {
+  "who": "teacher",
+  "ask": "A reply is loaded into d. Its items list holds Maps with 120 pages, then Stars with 90 pages. What does this code print?",
+  "options": [
+   "90",
+   "120",
+   "2",
+   "Stars"
+  ],
+  "answer": 0,
+  "yes": "Yes. The second item has index 1, and its pages value is 90.",
+  "no": "Take the list first, then its index, then the key.",
+  "mood": "curious",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "d = json.loads('{\"items\": [{\"title\": \"Maps\", \"pages\": 120}, {\"title\": \"Stars\", \"pages\": 90}], \"total\": 2}')"
+     ],
+     [
+      "print(d[\"items\"][1][\"pages\"])"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "The same d also has a total entry equal to 2. What does this code print?",
+  "options": [
+   "210",
+   "2120",
+   "92",
+   "122"
+  ],
+  "answer": 3,
+  "yes": "Right. d of total is 2, and the first item has 120 pages, so the sum is 122.",
+  "no": "Both values are numbers, so they are added, not joined.",
+  "mood": "curious",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "d = json.loads('{\"items\": [{\"title\": \"Maps\", \"pages\": 120}, {\"title\": \"Stars\", \"pages\": 90}], \"total\": 2}')"
+     ],
+     [
+      "print(d[\"total\"] + d[\"items\"][0][\"pages\"])"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "part": "Part 4 · Keeping keys safe",
+  "goals": [
+   4
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "An API key is a secret string. It tells the server who is calling, and who pays. Anyone with your key can run up your bill."
+ },
+ {
+  "who": "teacher",
+  "text": "So never write a key in code. Never post it in chat, in a screenshot or on a public page. Never save it in a shared repository."
+ },
+ {
+  "who": "teacher",
+  "text": "Instead load it when the program runs, from an environment variable. Give each key the fewest permissions it needs, and a spending limit.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Way",
+     "Safe?"
+    ],
+    "rows": [
+     [
+      "Key typed into the code",
+      "No: it travels with the code"
+     ],
+     [
+      "Key in an environment variable",
+      "Yes: it lives outside the code"
+     ],
+     [
+      "Key in a screenshot or chat",
+      "No: anyone who sees it can use it"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "The board shows the wrong way and then the right way. The key here is a fake.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "KEY = \"FAKE-key-123\""
+     ],
+     [
+      ""
+     ],
+     [
+      "import os"
+     ],
+     [
+      "KEY = os.environ[\"BOOK_KEY\"]"
+     ]
+    ],
+    "caption": "First line wrong, last two lines right"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "Which way of giving a program its key is safest?",
+  "options": [
+   "Type it into the program file",
+   "Read it from an environment variable at run time",
+   "Paste it into the team chat",
+   "Put it in a comment next to the code"
+  ],
+  "answer": 1,
+  "yes": "Yes. The key stays outside the code, so sharing the code does not share the key.",
+  "no": "Which option keeps the key out of the files and messages that other people can see?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "If a key might have leaked, revoke it at once. Create a new key, and tell the adult or teacher responsible. Children in this course never handle real keys."
+ },
+ {
+  "who": "teacher",
+  "ask": "A key was typed into code last week, then deleted from the file. The code history still has it. What should you do?",
+  "options": [
+   "Treat it as leaked, revoke it and tell the responsible adult",
+   "Nothing, because it is gone from the file",
+   "Rename the variable",
+   "Wait to see whether anyone uses it"
+  ],
+  "answer": 0,
+  "yes": "Right. Saved history can still show the old key, so it must be revoked.",
+  "no": "Is deleting the line enough if a copy is stored in history?",
+  "mood": "curious"
+ },
+ {
+  "part": "Recap"
+ },
+ {
+  "who": "teacher",
+  "text": "Recap.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Idea",
+     "Key point"
+    ],
+    "rows": [
+     [
+      "API",
+      "Client sends a request, server sends a response"
+     ],
+     [
+      "Request",
+      "Method, endpoint, headers, body"
+     ],
+     [
+      "Response",
+      "Status code, headers, body"
+     ],
+     [
+      "Status codes",
+      "4 means your request is wrong, 5 means the server; retry only if it may pass"
+     ],
+     [
+      "JSON",
+      "Double quotes, no trailing comma; json.loads gives dictionaries and lists"
+     ],
+     [
+      "Keys",
+      "Environment variable, never in code, revoke at once if leaked"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Read the code, trust the evidence, and keep the key secret. Well done.",
+  "mood": "hype"
+ }
+]

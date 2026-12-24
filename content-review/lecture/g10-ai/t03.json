@@ -1,0 +1,523 @@
+[
+ {
+  "part": "Part 1 · Probabilities and sampling",
+  "goals": [
+   1
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Ask a model the same question twice and you may get two different answers. Today we learn why, and how to test an app that behaves like that.",
+  "mood": "excited"
+ },
+ {
+  "who": "teacher",
+  "text": "At every step a model does not produce one word. It produces a probability for every possible next token.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Next token after \"The cat sat on the\"",
+     "Probability (invented)"
+    ],
+    "rows": [
+     [
+      "mat",
+      "0.45"
+     ],
+     [
+      "sofa",
+      "0.25"
+     ],
+     [
+      "roof",
+      "0.15"
+     ],
+     [
+      "fence",
+      "0.10"
+     ],
+     [
+      "moon",
+      "0.05"
+     ]
+    ],
+    "caption": "A made-up distribution; real models score tens of thousands of tokens"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Then the app picks one token. That pick is called sampling. The token is appended and the process repeats."
+ },
+ {
+  "who": "teacher",
+  "text": "If the app always picks the most likely token, that is greedy choice, and the output is very predictable. Here it would always pick mat."
+ },
+ {
+  "who": "teacher",
+  "text": "If it picks at random in proportion to the probabilities, then mat comes up about 45 per cent of the time, and sofa about 25 per cent."
+ },
+ {
+  "who": "teacher",
+  "ask": "What does a language model produce at each step, before a token is chosen?",
+  "options": [
+   "A probability for every possible next token",
+   "One final sentence",
+   "A single word that is always correct",
+   "A list of sources it has read"
+  ],
+  "answer": 0,
+  "yes": "Yes. The choice of token is a separate step, called sampling.",
+  "no": "Look at the table on the board. What kind of numbers does it show?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Because sampling can pick differently each time, two runs can give different text. Take the chance that two independent runs both choose the same token."
+ },
+ {
+  "who": "teacher",
+  "ask": "Using the table, two independent runs sample at random. What is the chance that both pick sofa?",
+  "options": [
+   "0.5",
+   "0.25",
+   "0.0625",
+   "0.45"
+  ],
+  "answer": 2,
+  "yes": "Right. 0.25 times 0.25 is 0.0625, about 6 per cent.",
+  "no": "For two independent events you multiply the probabilities.",
+  "mood": "curious",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Next token after \"The cat sat on the\"",
+     "Probability (invented)"
+    ],
+    "rows": [
+     [
+      "mat",
+      "0.45"
+     ],
+     [
+      "sofa",
+      "0.25"
+     ],
+     [
+      "roof",
+      "0.15"
+     ],
+     [
+      "fence",
+      "0.10"
+     ],
+     [
+      "moon",
+      "0.05"
+     ]
+    ],
+    "caption": "A made-up distribution; real models score tens of thousands of tokens"
+   }
+  }
+ },
+ {
+  "part": "Part 2 · Temperature and top-p",
+  "goals": [
+   2
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Temperature reshapes the probabilities before the pick. At a low temperature, likely tokens become even more likely. The output is predictable and repeatable."
+ },
+ {
+  "who": "teacher",
+  "text": "At a high temperature the probabilities flatten. Unlikely tokens get a real chance. The output is more varied, but it can wander or make more errors.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Temperature",
+     "Output",
+     "Risk"
+    ],
+    "rows": [
+     [
+      "Low",
+      "Predictable, repeatable",
+      "Can feel dull"
+     ],
+     [
+      "High",
+      "Varied, surprising",
+      "Can wander or make errors"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Two more settings limit the choice. Top-k keeps only the k most likely tokens. Top-p keeps the smallest group of top tokens whose probabilities add up to at least p."
+ },
+ {
+  "who": "teacher",
+  "text": "Worked example with top-p of 0.9. Add from the top: 0.45, then 0.70, then 0.85, then 0.95.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Token",
+     "Probability",
+     "Running total"
+    ],
+    "rows": [
+     [
+      "mat",
+      "0.45",
+      "0.45"
+     ],
+     [
+      "sofa",
+      "0.25",
+      "0.70"
+     ],
+     [
+      "roof",
+      "0.15",
+      "0.85"
+     ],
+     [
+      "fence",
+      "0.10",
+      "0.95"
+     ],
+     [
+      "moon",
+      "0.05",
+      "1.00"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "The total first reaches at least 0.9 at fence, so we keep mat, sofa, roof and fence. Only moon is excluded."
+ },
+ {
+  "who": "teacher",
+  "ask": "Same table, but top-p is 0.6. Which tokens stay in the group?",
+  "options": [
+   "mat and sofa",
+   "mat only",
+   "mat, sofa and roof",
+   "All five tokens"
+  ],
+  "answer": 0,
+  "yes": "Yes. mat alone gives 0.45, which is below 0.6. Adding sofa gives 0.70, which is enough.",
+  "no": "Keep adding tokens from the top until the running total reaches 0.6.",
+  "mood": "curious",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Next token after \"The cat sat on the\"",
+     "Probability (invented)"
+    ],
+    "rows": [
+     [
+      "mat",
+      "0.45"
+     ],
+     [
+      "sofa",
+      "0.25"
+     ],
+     [
+      "roof",
+      "0.15"
+     ],
+     [
+      "fence",
+      "0.10"
+     ],
+     [
+      "moon",
+      "0.05"
+     ]
+    ],
+    "caption": "A made-up distribution; real models score tens of thousands of tokens"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Now match the setting to the job.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Task",
+     "Suitable setting",
+     "Why"
+    ],
+    "rows": [
+     [
+      "Pull an invoice number into a fixed format",
+      "Low temperature",
+      "One correct, consistent answer"
+     ],
+     [
+      "Label a message with one of three tags",
+      "Low temperature",
+      "Same input should give the same label"
+     ],
+     [
+      "Brainstorm names for a school club",
+      "Higher temperature",
+      "Variety is the goal"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "An app must label each support message as billing, technical or other. Which setting suits it best?",
+  "options": [
+   "High temperature, so labels are surprising",
+   "Low temperature, so the same message gets the same label",
+   "No settings exist for this",
+   "High temperature, so more labels appear"
+  ],
+  "answer": 1,
+  "yes": "Right. A labelling task wants consistent answers, not variety.",
+  "no": "Does this task want one steady answer or many different ones?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "A club wants thirty different ideas for a poster slogan. Which setting suits it best?",
+  "options": [
+   "A higher temperature, because variety is the goal",
+   "The lowest temperature, to repeat the best slogan",
+   "A top-p of zero",
+   "Neither, because slogans cannot be generated"
+  ],
+  "answer": 0,
+  "yes": "Yes. When you want variety, you let less likely tokens have a chance.",
+  "no": "Which choice makes less likely tokens more available?",
+  "mood": "curious"
+ },
+ {
+  "part": "Part 3 · Same settings, different answers",
+  "goals": [
+   3
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Determinism means the same input always gives the same output. A low temperature moves a model towards that, but do not rely on it."
+ },
+ {
+  "who": "teacher",
+  "text": "Many hosted services do not promise identical output, even at the lowest setting. Hardware, batching of requests and silent model updates can all change results."
+ },
+ {
+  "who": "teacher",
+  "text": "Some services offer a seed setting that makes runs more repeatable. Treat it as a help, not a guarantee."
+ },
+ {
+  "who": "teacher",
+  "ask": "A report says: at the lowest temperature, runs became more repeatable, and we measured how much. Another report says: temperature zero guarantees identical output. Which report is the safe one?",
+  "options": [
+   "The first, because it claims less and measured it",
+   "The second, because zero means no randomness anywhere",
+   "Both are equally safe",
+   "Neither, because temperature has no effect"
+  ],
+  "answer": 0,
+  "yes": "Yes. Write more repeatable, and test it. Never promise identical output.",
+  "no": "Which statement can be checked with evidence, and which promises too much?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "The professional habit is to log every run. Keep the prompt, the settings, the model name and version you were told, the time and the output.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Log field",
+     "Example"
+    ],
+    "rows": [
+     [
+      "Prompt",
+      "The exact text sent"
+     ],
+     [
+      "Settings",
+      "Temperature, top-p, seed if any"
+     ],
+     [
+      "Model",
+      "Name and version you were told"
+     ],
+     [
+      "Time",
+      "Date and time of the run"
+     ],
+     [
+      "Output",
+      "What came back"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "Two runs of the same test gave different results on different days. Which log entry helps most to investigate?",
+  "options": [
+   "The output only",
+   "Only a note saying it failed",
+   "Prompt, settings, model version, time and output for every run",
+   "A thumbs-up from the tester"
+  ],
+  "answer": 2,
+  "yes": "Right. With the full record you can compare the two runs and see what changed.",
+  "no": "To compare two runs you need to know what each one was given, not only what came out.",
+  "mood": "curious"
+ },
+ {
+  "part": "Part 4 · Tests that tolerate variation",
+  "goals": [
+   4
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "This variation makes tests flaky. A flaky test passes on Monday and fails on Tuesday, with no change to the code."
+ },
+ {
+  "who": "teacher",
+  "text": "Habit one: never test for exact wording. Test a property that the answer must have, such as an allowed label, valid JSON, or fewer than 50 words."
+ },
+ {
+  "who": "teacher",
+  "text": "Habit two: run each case several times. Habit three: report a pass rate and compare it with a bar you chose in advance."
+ },
+ {
+  "who": "teacher",
+  "ask": "A test for a labeller needs to survive wording changes. Which check tests a property?",
+  "options": [
+   "The reply is exactly one of billing, technical or other",
+   "The reply equals a long sentence copied from yesterday's run",
+   "The reply starts with the same first five words",
+   "The reply has the same number of letters as yesterday's"
+  ],
+  "answer": 0,
+  "yes": "Yes. An allowed label is a property that every good answer must have.",
+  "no": "Which check would still pass if the wording changed but the answer stayed correct?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Worked example. We run one case 20 times and 17 runs pass. Seventeen over twenty is 0.85, an 85 per cent pass rate.",
+  "show": {
+   "type": "big",
+   "text": "17 ÷ 20 = 0.85 → pass rate 85%"
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "The bar chosen in advance is 90 per cent. 85 is below 90, so the prompt is not good enough yet. Improve it, then test again."
+ },
+ {
+  "who": "teacher",
+  "ask": "Another prompt passes 18 of 20 runs. The bar was 95 per cent. What is the right conclusion?",
+  "options": [
+   "It passes, because 18 is a high number",
+   "90 per cent is below the bar, so improve and retest",
+   "It passes, because 90 is close to 95",
+   "The bar should be lowered to 90 now"
+  ],
+  "answer": 1,
+  "yes": "Right. The bar was set in advance, and 90 is below 95.",
+  "no": "Work out the pass rate, then compare it with the bar, without changing the bar.",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "One lucky run proves little. Suppose each run passes with probability 0.9. Three in a row pass with probability 0.9 times 0.9 times 0.9, which is 0.729.",
+  "show": {
+   "type": "big",
+   "text": "0.9 × 0.9 × 0.9 = 0.729"
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "Each run of a prompt passes with probability 0.8. What is the chance that three runs in a row all pass?",
+  "options": [
+   "0.512",
+   "0.8",
+   "0.6",
+   "2.4"
+  ],
+  "answer": 0,
+  "yes": "Yes. 0.8 times 0.8 times 0.8 is 0.512, so a single clean streak is weak evidence.",
+  "no": "Independent runs multiply. A probability can never be above 1.",
+  "mood": "curious"
+ },
+ {
+  "part": "Recap"
+ },
+ {
+  "who": "teacher",
+  "text": "Recap.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Idea",
+     "Key point"
+    ],
+    "rows": [
+     [
+      "Sampling",
+      "The model gives probabilities; the app picks a token"
+     ],
+     [
+      "Temperature",
+      "Low is predictable and repeatable; high is varied and riskier"
+     ],
+     [
+      "Top-p",
+      "Keep the smallest top group that adds up to at least p"
+     ],
+     [
+      "Determinism",
+      "Low temperature helps; never promise identical output"
+     ],
+     [
+      "Logging",
+      "Prompt, settings, model version, time, output"
+     ],
+     [
+      "Testing",
+      "Check properties, run many times, report a pass rate against a bar"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Variation is not a bug to hide. It is something to measure. Well done.",
+  "mood": "hype"
+ }
+]

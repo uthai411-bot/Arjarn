@@ -1,0 +1,539 @@
+[
+ {
+  "part": "Part 1 · The pipeline",
+  "goals": [
+   1
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Today we assemble a small question-answering system. Everything we need you already know. We only join the pieces in a line.",
+  "mood": "hype",
+  "show": {
+   "type": "big",
+   "text": "Retrieve → Build prompt → Model → Answer with sources"
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Remember from Computing: dictionaries, functions and sorting. That is all the Python we need. We will read and trace the code, not run it."
+ },
+ {
+  "who": "teacher",
+  "text": "In this class the documents live inside the program, and the model's answers are recorded examples that I wrote. There is no live model."
+ },
+ {
+  "who": "teacher",
+  "text": "A pipeline is a set of steps in a fixed order. Each uses the output of the one before. Ours has four steps, shown on the board."
+ },
+ {
+  "who": "teacher",
+  "text": "First, the documents. A dictionary maps a short name to a passage. The name will become the label we cite.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "docs = {"
+     ],
+     [
+      "    \"pool\": \"Pool hours: Monday to Friday 6:00 to 21:00. Saturday 8:00 to 18:00.\","
+     ],
+     [
+      "    \"locker\": \"Lockers are cleared every Sunday night.\","
+     ],
+     [
+      "    \"lessons\": \"Trial lessons run on Saturday at 10:00 for ages 8 to 12.\","
+     ],
+     [
+      "}"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Now the retriever. The function words lower-cases the text, replaces punctuation with spaces, and splits it into a list of words.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "def words(text):"
+     ],
+     [
+      "    return text.lower().replace(\".\", \" \").replace(\",\", \" \").replace(\":\", \" \").split()"
+     ],
+     [
+      ""
+     ],
+     [
+      "def score(query, text):"
+     ],
+     [
+      "    w = words(text)"
+     ],
+     [
+      "    return sum(w.count(q) for q in words(query))"
+     ],
+     [
+      ""
+     ],
+     [
+      "def retrieve(query, k, min_score):"
+     ],
+     [
+      "    scored = [(score(query, text), name) for name, text in docs.items()]"
+     ],
+     [
+      "    scored.sort(reverse=True)"
+     ],
+     [
+      "    return [name for s, name in scored[:k] if s >= min_score]"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "The function score counts how many times each query word appears in a passage, and adds the counts together."
+ },
+ {
+  "who": "teacher",
+  "text": "The function retrieve scores every passage and sorts the highest first. It keeps the best k, and drops any whose score is below the minimum score."
+ },
+ {
+  "who": "teacher",
+  "text": "Let us trace one. Query: when are lockers cleared. In the locker passage, lockers, are and cleared each appear once. When does not appear. So the score is three.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Passage",
+     "Matching query words",
+     "Score"
+    ],
+    "rows": [
+     [
+      "pool",
+      "none",
+      "0"
+     ],
+     [
+      "locker",
+      "are, cleared, lockers",
+      "3"
+     ],
+     [
+      "lessons",
+      "none",
+      "0"
+     ]
+    ],
+    "caption": "Scores for: when are lockers cleared"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "With k equal to two and a minimum score of one, only locker has a score of at least one. The result is a list with just locker."
+ },
+ {
+  "who": "teacher",
+  "ask": "Using the same passages, what does score give for the query where is the pool, against the pool passage?",
+  "options": [
+   "1",
+   "0",
+   "2",
+   "3"
+  ],
+  "answer": 0,
+  "yes": "Yes. Only the word pool appears in the pool passage. Where, is and the do not appear there.",
+  "no": "Check each query word in the pool passage: where, is, the, pool. Which appear?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "The scores for a query are pool 2, lessons 2 and locker 0. With k equal to one and a minimum score of one, how many passages does retrieve return?",
+  "options": [
+   "Two passages, because two tie",
+   "One passage",
+   "No passages, because of the tie",
+   "Three passages"
+  ],
+  "answer": 1,
+  "yes": "Right. k equal to one keeps only the single best, even when two passages tie.",
+  "no": "k limits how many are kept. How many does k equal one allow?",
+  "mood": "curious"
+ },
+ {
+  "part": "Part 2 · The grounded prompt",
+  "goals": [
+   2
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Now the middle step: building the prompt. Here is the function.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "def build_prompt(question, names):"
+     ],
+     [
+      "    parts = [\"Answer using only the passages. If they do not contain the answer, say I do not know.\"]"
+     ],
+     [
+      "    for n in names:"
+     ],
+     [
+      "        parts.append(\"[\" + n + \"] \" + docs[n])"
+     ],
+     [
+      "    parts.append(\"Question: \" + question)"
+     ],
+     [
+      "    return \"\\n\".join(parts)"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "It starts a list with the rules. For each retrieved passage it adds the name in square brackets, then the text. Finally it adds the question."
+ },
+ {
+  "who": "teacher",
+  "text": "The labels matter. They let the model, and the reader, refer to a source. An answer can end with locker in brackets, and anyone can look it up."
+ },
+ {
+  "who": "teacher",
+  "text": "Here is what the program builds for the query when are lockers cleared, with one retrieved passage.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Line",
+     "Content"
+    ],
+    "rows": [
+     [
+      "1",
+      "Answer using only the passages. If they do not contain the answer, say I do not know."
+     ],
+     [
+      "2",
+      "[locker] Lockers are cleared every Sunday night."
+     ],
+     [
+      "3",
+      "Question: when are lockers cleared"
+     ]
+    ],
+    "caption": "The built prompt: 3 lines"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "The retriever returns two passages, pool and lessons. How many lines does the built prompt have?",
+  "options": [
+   "4",
+   "2",
+   "3",
+   "5"
+  ],
+  "answer": 0,
+  "yes": "Yes. One rules line, two passage lines and one question line make four.",
+  "no": "Count the rules line, one line per passage, and the question line.",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "A grounded prompt has four parts, in order. The rules. The labelled passages. The question. And the output format, such as: answer in one sentence and cite the label."
+ },
+ {
+  "who": "teacher",
+  "text": "The labels and separators show the model where evidence ends and the user's question begins. Rules first and question last is a common, readable layout."
+ },
+ {
+  "who": "teacher",
+  "text": "Now judge a recorded answer. The retrieved passage is: Lockers are cleared every Sunday night.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Question",
+     "A model answered"
+    ],
+    "rows": [
+     [
+      "When are lockers cleared?",
+      "Every Sunday night [locker]. Items are kept for 30 days."
+     ]
+    ],
+    "caption": "Recorded answer, to be judged"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "Which part of this answer is not supported by the passage?",
+  "options": [
+   "Items are kept for 30 days",
+   "Every Sunday night",
+   "The citation of locker",
+   "Nothing: all of it is supported"
+  ],
+  "answer": 0,
+  "yes": "Yes. Thirty days is not in the passage. The model added a detail from nowhere. That breaks the rule of using only the passages.",
+  "no": "Compare each claim with the passage, one at a time. Which claim has no match?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "This is the faithfulness check you will use again in the next topic. Every claim must trace back to a labelled passage."
+ },
+ {
+  "who": "teacher",
+  "ask": "Why does the prompt include the rule: say I do not know if the passages lack the answer?",
+  "options": [
+   "It makes the model run faster",
+   "It deletes the passages after use",
+   "It gives the model a safe way out instead of guessing",
+   "It stops the question being asked"
+  ],
+  "answer": 2,
+  "yes": "Right. Without a safe option, a model tends to produce a plausible answer anyway.",
+  "no": "What would the model do if the passages had no answer and it had no permission to say so?",
+  "mood": "curious"
+ },
+ {
+  "part": "Part 3 · When nothing matches, and when common words win",
+  "goals": [
+   3
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Now a harder case. Someone asks: what is the cafe menu. Our documents say nothing about it.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Passage",
+     "Score for: what is the cafe menu"
+    ],
+    "rows": [
+     [
+      "pool",
+      "0"
+     ],
+     [
+      "locker",
+      "0"
+     ],
+     [
+      "lessons",
+      "0"
+     ]
+    ],
+    "caption": "No passage matches"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "With a minimum score of zero, retrieve still returns the top two. They are unrelated. A model handed irrelevant passages may still try to answer."
+ },
+ {
+  "who": "teacher",
+  "text": "Set the minimum score to one. Now no passage qualifies, and retrieve returns an empty list. That is the signal to skip the model completely."
+ },
+ {
+  "who": "teacher",
+  "text": "The program then shows a fixed fallback message, such as: I could not find this in the club documents. Please ask the front desk.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "names = retrieve(question, 2, 1)"
+     ],
+     [
+      "if not names:"
+     ],
+     [
+      "    print(\"I could not find this in the club documents. Please ask the front desk.\")"
+     ],
+     [
+      "else:"
+     ],
+     [
+      "    prompt = build_prompt(question, names)"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "The query is what is the swim kit price, and every passage scores zero. With a minimum score of one and the code above, what happens?",
+  "options": [
+   "Retrieve returns an empty list, and the fallback message is shown",
+   "Retrieve returns the two best passages, and the model answers",
+   "The program crashes because nothing matched",
+   "The prompt is built with no passages and the model answers anyway"
+  ],
+  "answer": 0,
+  "yes": "Yes. Scores of zero are below the minimum of one, so nothing qualifies and the program shows the fallback.",
+  "no": "Is any score at least the minimum of one? What does an empty list do to the line if not names?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "Which is the better behaviour for a help desk system when no passage answers the question?",
+  "options": [
+   "Give its best guess in a confident tone",
+   "Say clearly that it cannot find the answer and point to a person",
+   "Return the first passage whatever it is",
+   "Repeat the question back and stop"
+  ],
+  "answer": 1,
+  "yes": "Right. A wrong confident answer can mislead someone. An honest I do not know sends them to a person who can help.",
+  "no": "Which mistake is worse for the person asking: no answer, or a wrong one stated as fact?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Now the second trap. Common words can win. Query: is the pool open on saturday."
+ },
+ {
+  "who": "teacher",
+  "text": "The pool passage scores two: pool and saturday. But the lessons passage also scores two: on and saturday. The word on is common, yet it earned a point.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Passage",
+     "Query words found",
+     "Score"
+    ],
+    "rows": [
+     [
+      "pool",
+      "pool, saturday",
+      "2"
+     ],
+     [
+      "lessons",
+      "on, saturday",
+      "2"
+     ],
+     [
+      "locker",
+      "none",
+      "0"
+     ]
+    ],
+    "caption": "A tie caused by a common word"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "The tie is broken only by sort order, not by meaning. Change the passage names and the order changes. That is fragile."
+ },
+ {
+  "who": "teacher",
+  "text": "Two fixes. Remove very common words, called stop words, before scoring. Or use idf weights, as in the last topic. And then test again."
+ },
+ {
+  "who": "teacher",
+  "ask": "Why is it a problem that lessons ties with pool for the query is the pool open on saturday?",
+  "options": [
+   "A common word earned a point, so the tie is not based on relevance",
+   "Lessons is a longer passage",
+   "Ties are impossible in Python",
+   "The pool passage has no label"
+  ],
+  "answer": 0,
+  "yes": "Yes. The point from on says nothing about relevance. Stop words or idf weights fix it.",
+  "no": "What did the lessons passage score from: a meaningful word, or a very common one?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "One more habit. After any fix, test again with the same question. Echo's phrase applies: I might be wrong, how can we check? The check is a test."
+ },
+ {
+  "part": "Recap"
+ },
+ {
+  "who": "teacher",
+  "text": "Let us gather it up.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Idea",
+     "Key point"
+    ],
+    "rows": [
+     [
+      "Pipeline",
+      "Retrieve, build the prompt, ask the model, show answer and sources"
+     ],
+     [
+      "Grounded prompt",
+      "Rules, labelled passages, question, output format"
+     ],
+     [
+      "Citation",
+      "A label that points to the passage a claim came from"
+     ],
+     [
+      "Minimum score",
+      "Below it, a passage is treated as not relevant"
+     ],
+     [
+      "Fallback",
+      "A fixed message when nothing qualifies; skip the model"
+     ],
+     [
+      "Common words",
+      "Can fool a keyword score: use stop words or idf, then test again"
+     ]
+    ],
+    "caption": "Recap"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Mistakes to avoid: setting the minimum score to zero, letting a model add details that are not in the passages, and trusting a tie that came from a common word."
+ },
+ {
+  "who": "teacher",
+  "text": "You can now read a small question-answering program, write a grounded prompt, and make it say I do not know when it should. Next, we measure how well it works.",
+  "mood": "hype"
+ }
+]

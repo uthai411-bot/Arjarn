@@ -1,0 +1,591 @@
+[
+ {
+  "part": "Part 1 · A checklist for code you did not write",
+  "goals": [
+   1
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "An AI helper gives you forty lines of code. It runs on the first try. Do you ship it? Today you learn why that is the moment to slow down.",
+  "mood": "hype"
+ },
+ {
+  "who": "teacher",
+  "text": "AI-written code is a draft from a fast helper that has never run your program and cannot see your data. It often works, and that is why people stop looking."
+ },
+ {
+  "who": "teacher",
+  "text": "A reviewer's job is to find what the tests did not. Use a checklist of five steps. Run, read, edge cases, safety, origin.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Step",
+     "Question to ask"
+    ],
+    "rows": [
+     [
+      "Run",
+      "Does it work on normal input?"
+     ],
+     [
+      "Read",
+      "Can I explain every line?"
+     ],
+     [
+      "Edge cases",
+      "What about empty, smallest, largest, wrong type?"
+     ],
+     [
+      "Safety",
+      "Secrets, unsafe queries, unchecked input?"
+     ],
+     [
+      "Origin",
+      "Where do the libraries and ideas come from, and under which licences?"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Let me review a small recorded draft. A model answered with this function. I wrote it as an example.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Line",
+     "Code"
+    ],
+    "rows": [
+     [
+      "1",
+      "def average(nums):"
+     ],
+     [
+      "2",
+      "    return sum(nums) / len(nums)"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Run: for four, six and eight it gives six. Good. Read: add them up, divide by how many. I can explain both lines. Now the edge cases."
+ },
+ {
+  "who": "teacher",
+  "text": "What about an empty list? The sum is zero, but the length is also zero. Dividing by zero raises ZeroDivisionError and the program stops.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Input",
+     "Result"
+    ],
+    "rows": [
+     [
+      "[4, 6, 8]",
+      "6.0"
+     ],
+     [
+      "[]",
+      "ZeroDivisionError"
+     ]
+    ],
+    "caption": "Running the draft on a normal input and on an edge case"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "The draft passed on three normal inputs, and the reviewer shipped it. Which checklist step was skipped?",
+  "options": [
+   "Run",
+   "Edge cases",
+   "Read",
+   "Origin"
+  ],
+  "answer": 1,
+  "yes": "Yes. An empty list is exactly the kind of input an edge-case check would try.",
+  "no": "Which step asks what happens with empty or odd input?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "Which input is the best edge case for a function that finds the longest word in a list of words?",
+  "options": [
+   "An empty list",
+   "A list of three ordinary words",
+   "A list with the word apple twice",
+   "A list of five common words"
+  ],
+  "answer": 0,
+  "yes": "Right. An empty list has no longest word, so the function must decide what to do.",
+  "no": "An edge case is at the extreme. Which input is smallest?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Remember the rule. If you cannot explain a line, do not ship it. Tests only cover the cases someone thought of. Reading finds the rest."
+ },
+ {
+  "part": "Part 2 · Security flaws",
+  "goals": [
+   2
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Remember from Computing: input validation, and keys and passwords must stay secret. Now look for these flaws in code you did not write."
+ },
+ {
+  "who": "teacher",
+  "text": "Here is a recorded AI draft with two flaws. The key is a placeholder, not a real one.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Line",
+     "Code"
+    ],
+    "rows": [
+     [
+      "1",
+      "DB_PASSWORD = \"PLACEHOLDER-123\""
+     ],
+     [
+      "2",
+      ""
+     ],
+     [
+      "3",
+      "def find_book(cur, title):"
+     ],
+     [
+      "4",
+      "    cur.execute(\"SELECT * FROM books WHERE title = '\" + title + \"'\")"
+     ],
+     [
+      "5",
+      "    return cur.fetchall()"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Flaw one is on line one. A secret is written in the code. Anyone who can read the file, or its history, can read the password."
+ },
+ {
+  "who": "teacher",
+  "text": "The fix: keep secrets in the environment, never commit them. And if a secret was ever committed, replace it. Deleting it later is not enough."
+ },
+ {
+  "who": "teacher",
+  "text": "Flaw two is on line four. The query is built by joining strings. So text typed by a user becomes part of the database command."
+ },
+ {
+  "who": "teacher",
+  "text": "That can change what the query does. This is called SQL injection. I will only describe it. Our goal is defence.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Version",
+     "How the query is built",
+     "Safe?"
+    ],
+    "rows": [
+     [
+      "Joined strings",
+      "text pasted into the command",
+      "No"
+     ],
+     [
+      "Parameterised query",
+      "placeholder in the command, value passed separately",
+      "Yes"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "The safe form uses a placeholder, and passes the value separately, so the database never treats the value as a command.",
+  "show": {
+   "type": "big",
+   "text": "cur.execute(\"SELECT * FROM books WHERE title = ?\", (title,))"
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "Which line of the draft is a hard-coded secret?",
+  "options": [
+   "Line 3, the function name",
+   "Line 4, the query",
+   "Line 1, the password written in the code",
+   "Line 5, the return"
+  ],
+  "answer": 2,
+  "yes": "Yes. A password written in the file is a hard-coded secret.",
+  "no": "Which line contains something that should have been kept private?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "Which change makes the book search safe from SQL injection?",
+  "options": [
+   "Use a placeholder and pass the title as a separate value",
+   "Make the title lowercase",
+   "Add a comment above the query",
+   "Print the title before the query"
+  ],
+  "answer": 0,
+  "yes": "Right. The placeholder keeps the user's text as data, never part of the command.",
+  "no": "The problem is joining text into the command. What stops that?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Two related flaws. The function eval, given typed text, runs whatever the text says. To read a number, use int instead. And never trust input without checking it."
+ },
+ {
+  "who": "teacher",
+  "ask": "A draft reads a pupil's age with eval of the typed text. What is the problem, and the fix?",
+  "options": [
+   "Nothing, eval only reads numbers",
+   "Typed text can run as code, so use int to read a number instead",
+   "It is too slow, so use eval twice",
+   "It needs a longer variable name"
+  ],
+  "answer": 1,
+  "yes": "Yes. Eval runs the text as code, so a number reader such as int is the safe tool.",
+  "no": "What does eval do with the text it is given?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "A key was committed by mistake. What now? Replace the key. Removing the line later does not remove it from history."
+ },
+ {
+  "part": "Part 3 · Hidden bugs in neat code",
+  "goals": [
+   3
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Hidden bugs live in code that looks tidy. Three families: shared default values, off-by-one loops, and invented functions."
+ },
+ {
+  "who": "teacher",
+  "text": "First, the shared default. In Python, a default like an empty list is made once, when the function is defined. Every call reuses the same list.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Line",
+     "Code"
+    ],
+    "rows": [
+     [
+      "1",
+      "def add_tag(tag, tags=[]):"
+     ],
+     [
+      "2",
+      "    tags.append(tag)"
+     ],
+     [
+      "3",
+      "    return tags"
+     ],
+     [
+      "4",
+      ""
+     ],
+     [
+      "5",
+      "add_tag(\"red\")"
+     ],
+     [
+      "6",
+      "add_tag(\"blue\")"
+     ],
+     [
+      "7",
+      "print(add_tag(\"green\"))"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Trace it. The list starts empty. Red goes in, then blue, then green, always into the same list.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Call",
+     "The list afterwards"
+    ],
+    "rows": [
+     [
+      "add_tag red",
+      "[red]"
+     ],
+     [
+      "add_tag blue",
+      "[red, blue]"
+     ],
+     [
+      "add_tag green",
+      "[red, blue, green]"
+     ]
+    ],
+    "caption": "It prints ['red', 'blue', 'green'], not ['green']"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "The fix: use None as the default, and make a new list inside the function when it is None."
+ },
+ {
+  "who": "teacher",
+  "ask": "The same function is called once with the tag a and once, later, with the tag b, with no list given. What does the second call return?",
+  "options": [
+   "A list holding only b",
+   "An empty list",
+   "An error",
+   "A list holding a and b"
+  ],
+  "answer": 3,
+  "yes": "Yes. The default list is shared, so the second call sees the first call's item.",
+  "no": "Is the default list created fresh on every call?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Second, off-by-one. Look at this loop. The names are Ann, Bo and Cy.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Line",
+     "Code"
+    ],
+    "rows": [
+     [
+      "1",
+      "names = [\"Ann\", \"Bo\", \"Cy\"]"
+     ],
+     [
+      "2",
+      "for i in range(1, len(names)):"
+     ],
+     [
+      "3",
+      "    print(names[i])"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "The positions in a list start at zero. This loop starts at one, so it skips Ann. It prints Bo and Cy only."
+ },
+ {
+  "who": "teacher",
+  "ask": "A draft wants to print every name, but uses range starting at one. What is missing from the output?",
+  "options": [
+   "The last item",
+   "The middle item",
+   "The first item",
+   "Nothing is missing"
+  ],
+  "answer": 2,
+  "yes": "Right. List positions start at zero, so starting at one skips the first item.",
+  "no": "Which position does a list start at?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Third, invented functions. A model may call a method that does not exist, because the name looks plausible. Example: add on a list."
+ },
+ {
+  "who": "teacher",
+  "text": "A list has append, not add. Running the call raises an AttributeError. Models can also suggest packages that do not exist.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Draft says",
+     "Reality"
+    ],
+    "rows": [
+     [
+      "scores.add(9)",
+      "a list has append, so error"
+     ],
+     [
+      "install a package with a plausible name",
+      "check it exists and is the well-known one first"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "Why check a suggested package before installing it?",
+  "options": [
+   "The name may not exist, and someone else could register a made-up name",
+   "Packages never have names",
+   "Installing is always safe if the name sounds right",
+   "Models always suggest real packages"
+  ],
+  "answer": 0,
+  "yes": "Yes. A made-up name could be registered by someone else, so check it is real and well known.",
+  "no": "Does a plausible name prove the package exists?",
+  "mood": "curious"
+ },
+ {
+  "part": "Part 4 · Origin, licences and being open about AI",
+  "goals": [
+   4
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Now origin. Code usually has an owner. An open-source licence says what you may do with it. Conditions often apply, like keeping the copyright notice."
+ },
+ {
+  "who": "teacher",
+  "text": "If a project has no licence, you cannot assume you have permission. A model's output can also closely resemble existing code.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Situation",
+     "What to do"
+    ],
+    "rows": [
+     [
+      "Library with a licence",
+      "Read the licence; follow its conditions"
+     ],
+     [
+      "Library with no licence",
+      "Do not assume permission; ask or choose another"
+     ],
+     [
+      "Long or distinctive code from a model",
+      "Look for the original and its licence, or write your own"
+     ],
+     [
+      "AI helped you",
+      "Record it in your notes and README"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "You find a useful project with no licence file. What is the sensible assumption?",
+  "options": [
+   "You may reuse it freely",
+   "You do not have permission to reuse it",
+   "You may copy it if you rename it",
+   "Licences only matter for money"
+  ],
+  "answer": 1,
+  "yes": "Yes. Without a licence you cannot assume permission, so ask the owner or use something else.",
+  "no": "Does silence from the owner mean permission?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "A model gives you a long, very distinctive function. What is the best habit?",
+  "options": [
+   "Look for the original and its licence, or write your own version",
+   "Paste it in without a note",
+   "Remove all comments so nobody sees",
+   "Claim you wrote it by hand"
+  ],
+  "answer": 0,
+  "yes": "Right. Long distinctive code may come from somewhere with conditions, so check, or write your own.",
+  "no": "What if someone else owns what the model resembles?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "Which README note about AI help is the most honest?",
+  "options": [
+   "The helper is not mentioned",
+   "Everything was written by me alone",
+   "The helper drafted the search function, and I reviewed and tested it",
+   "The helper wrote it, so it must be correct"
+  ],
+  "answer": 2,
+  "yes": "Yes. A clear note says what the helper did and what you checked. Being open is professional.",
+  "no": "Which note says exactly what happened?",
+  "mood": "curious"
+ },
+ {
+  "part": "Recap"
+ },
+ {
+  "who": "teacher",
+  "text": "The review on one board.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Check",
+     "Look for"
+    ],
+    "rows": [
+     [
+      "Run and read",
+      "Works on normal input; I can explain every line"
+     ],
+     [
+      "Edge cases",
+      "Empty, smallest, largest, wrong type"
+     ],
+     [
+      "Security",
+      "Secrets in code, joined-string queries, eval, unchecked input"
+     ],
+     [
+      "Hidden bugs",
+      "Shared defaults, off-by-one, invented functions and packages"
+     ],
+     [
+      "Origin",
+      "Licences; record what AI helped with"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Common slips: stopping when it runs, trusting a plausible package name, and assuming no licence means free to use."
+ },
+ {
+  "who": "teacher",
+  "text": "You can now review code like a careful engineer. Brilliant work!",
+  "mood": "hype"
+ }
+]

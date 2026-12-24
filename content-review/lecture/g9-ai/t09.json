@@ -1,0 +1,713 @@
+[
+ {
+  "part": "Part 1 · Weak and checked validation",
+  "goals": [
+   1
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "An AI helper writes code that looks right.",
+  "mood": "excited",
+  "show": {
+   "type": "big",
+   "text": "Validation · Injection · Secrets"
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Today we ask a harder question: is it safe? We review three risks: validation, injection and secrets.",
+  "mood": "excited"
+ },
+ {
+  "who": "teacher",
+  "text": "Remember from Computing: validation checks range, length, type, presence and format, so impossible data cannot get in.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "We use that now on code a model wrote.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Why does model code skip safety checks? It copies the code it has seen, and most examples are written for normal input.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "The model does not know who will use your program.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "So the code often works on the happy path and fails on everything else. Your review job is to try the unhappy paths.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Here is a function a helper might write. It reads a quantity typed by a user. The quantity must be between 1 and 20.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "def set_quantity(text):"
+     ],
+     [
+      "    qty = int(text)"
+     ],
+     [
+      "    return qty"
+     ]
+    ],
+    "caption": "Version 1"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Say it in words: turn the text into a whole number, then give it back. That is all. There is no check.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Try the text seven. It becomes the number 7. Fine. Now try the text abc. The conversion crashes the program with an error.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Input text",
+     "Result of version 1"
+    ],
+    "rows": [
+     [
+      "7",
+      "7"
+     ],
+     [
+      "abc",
+      "crash: int() cannot convert it"
+     ],
+     [
+      "-5",
+      "-5, accepted"
+     ],
+     [
+      "0",
+      "0, accepted"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "Which input makes version 1 crash instead of returning a number?",
+  "options": [
+   "12",
+   "abc",
+   "0",
+   "-3"
+  ],
+  "answer": 1,
+  "yes": "Yes. The text abc cannot become a whole number, so the conversion fails. The numbers minus three and zero do not crash it, but they are impossible quantities that it accepts.",
+  "no": "Which input is not a number at all?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Now version 2. It checks the type first, with isdigit.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "def set_quantity(text):"
+     ],
+     [
+      "    if not text.isdigit():"
+     ],
+     [
+      "        return None"
+     ],
+     [
+      "    qty = int(text)"
+     ],
+     [
+      "    if qty < 1 or qty > 20:"
+     ],
+     [
+      "        return None"
+     ],
+     [
+      "    return qty"
+     ]
+    ],
+    "caption": "Version 2, with checks"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Then it checks the range, one to twenty. Anything else returns None, which means no value.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Trace the text minus three. The minus sign is not a digit, so isdigit is false and the function returns None.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Input",
+     "isdigit?",
+     "Range check",
+     "Returns"
+    ],
+    "rows": [
+     [
+      "-3",
+      "false",
+      "not reached",
+      "None"
+     ],
+     [
+      "7",
+      "true",
+      "1 to 20: passes",
+      "7"
+     ],
+     [
+      "0",
+      "true",
+      "below 1: fails",
+      "None"
+     ],
+     [
+      "3.5",
+      "false (has a dot)",
+      "not reached",
+      "None"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Trace the text seven. It passes both checks and returns 7.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "ask": "Using version 2, what does set_quantity with the text 0 return?",
+  "options": [
+   "0",
+   "1",
+   "None",
+   "It crashes"
+  ],
+  "answer": 2,
+  "yes": "Yes. The text 0 is all digits, so it passes the first check. But zero is below one, so the range check returns None.",
+  "no": "The text passes the digit check. Now ask: is zero inside the range one to twenty?",
+  "mood": "curious",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "def set_quantity(text):"
+     ],
+     [
+      "    if not text.isdigit():"
+     ],
+     [
+      "        return None"
+     ],
+     [
+      "    qty = int(text)"
+     ],
+     [
+      "    if qty < 1 or qty > 20:"
+     ],
+     [
+      "        return None"
+     ],
+     [
+      "    return qty"
+     ]
+    ],
+    "caption": "Version 2, with checks"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "Using version 2, what does set_quantity with the text 3.5 return?",
+  "options": [
+   "None",
+   "3",
+   "3.5",
+   "4"
+  ],
+  "answer": 0,
+  "yes": "Yes. The dot is not a digit, so isdigit is false at once and the function returns None. It never reaches the number conversion.",
+  "no": "The dot is not a digit. Which check comes first?",
+  "mood": "curious",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "def set_quantity(text):"
+     ],
+     [
+      "    if not text.isdigit():"
+     ],
+     [
+      "        return None"
+     ],
+     [
+      "    qty = int(text)"
+     ],
+     [
+      "    if qty < 1 or qty > 20:"
+     ],
+     [
+      "        return None"
+     ],
+     [
+      "    return qty"
+     ]
+    ],
+    "caption": "Version 2, with checks"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "The method is simple. Test with a normal input, an empty or odd input, and an out of range input.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Then see what the code does with each.",
+  "mood": "calm"
+ },
+ {
+  "part": "Part 2 · Injection and placeholders",
+  "goals": [
+   2
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Some programs build a command by joining pieces of text.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "If a piece comes from a user, it can be read as part of the command instead of as plain data. That is injection.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "We will not use any attack. A harmless surname is enough to see the weakness. Here is a query built by joining text.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "query = \"SELECT Grade FROM STUDENTS WHERE Name = '\" + name + \"'\""
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "With the name Mali, the finished text is a normal query, and it works. The name sits between the quotes.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "name",
+     "Finished query text"
+    ],
+    "rows": [
+     [
+      "Mali",
+      "SELECT Grade FROM STUDENTS WHERE Name = 'Mali'"
+     ],
+     [
+      "O'Neil",
+      "SELECT Grade FROM STUDENTS WHERE Name = 'O'Neil'"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Now the surname O'Neil. The quote inside the name ends the text early, and the rest is read as command.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "The program crashes. The same flaw would let a stranger type commands instead of a name.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "The fix is a placeholder, also called a parameter. The command has a question mark where the value goes.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "execute(\"SELECT Grade FROM STUDENTS WHERE Name = ?\", (name,))"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "The value is sent separately, so it is always treated as data.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "ask": "Which statement best explains why a placeholder is safer than joining text?",
+  "options": [
+   "It makes the query run faster",
+   "It encrypts the name",
+   "It checks that the name is a real person",
+   "The value travels separately from the command, so it is always read as data"
+  ],
+  "answer": 3,
+  "yes": "Yes. The command and the value are kept apart. Whatever the user types stays data and is never run as a command.",
+  "no": "Think about what a placeholder keeps apart.",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "Which of these builds the query in the unsafe way?",
+  "options": [
+   "Using a question mark where the value goes",
+   "Sending the value as a parameter",
+   "Joining the user's text into the command with a plus sign",
+   "Keeping the command and the value separate"
+  ],
+  "answer": 2,
+  "yes": "Yes. Joining user text into the command is the warning sign. If you see it in AI code, ask for placeholders.",
+  "no": "One option glues user text straight into the command. Which one?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Important: a model saying this code is secure is not evidence. It cannot run your whole system.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Your review and your tests are the evidence. Echo says: I might be wrong, so how can we check?",
+  "mood": "calm"
+ },
+ {
+  "part": "Part 3 · Secrets",
+  "goals": [
+   3
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "A secret is something that gives access: a password, or an API key, which is a long code that lets a program use a service.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Three rules. Never write a real secret in your code. Never paste it into a prompt.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Do not",
+     "Do instead"
+    ],
+    "rows": [
+     [
+      "Write a key inside the code",
+      "Keep it outside, in a private settings file or an environment variable that is not shared"
+     ],
+     [
+      "Paste a password into a prompt",
+      "Describe the problem without the secret"
+     ],
+     [
+      "Share a screenshot showing a key",
+      "Check the screenshot first, then crop or hide it"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Never leave it in a screenshot or a shared file. In this course you only ever see fake keys.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Here is a snippet with a fake key. A model wrote it. Look for what a careful reviewer would change first.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "API_KEY = \"FAKE-KEY-0000\""
+     ],
+     [
+      "def get_data():"
+     ],
+     [
+      "    return call_service(API_KEY)"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "What is the first thing a careful reviewer changes in that snippet?",
+  "options": [
+   "Rename the function",
+   "Move the key out of the code into a private setting that is not shared",
+   "Add a comment about the key",
+   "Make the key longer"
+  ],
+  "answer": 1,
+  "yes": "Yes. A key written in code travels with the code. If the file is shared, the key goes with it. Keep secrets outside the code.",
+  "no": "Where would the key end up if you shared this file with a friend?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "A student realises they pasted a real password into a chat with an AI helper. What should they do?",
+  "options": [
+   "Tell a trusted adult at once so the password can be changed",
+   "Say nothing, since nobody will notice",
+   "Delete the message and carry on, because that fixes it",
+   "Paste a new password to replace it"
+  ],
+  "answer": 0,
+  "yes": "Yes. Deleting is not enough, because copies may already exist. A trusted adult can help replace the password quickly. Telling is always right.",
+  "no": "Is deleting enough, if copies may already exist? Who can help change the password?",
+  "mood": "curious"
+ },
+ {
+  "part": "Part 4 · The review checklist",
+  "goals": [
+   4
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Now we put the three risks together, plus one more: unknown packages. This is your checklist for any AI-written code.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Risk",
+     "What to look for in AI code",
+     "What to do"
+    ],
+    "rows": [
+     [
+      "Weak validation",
+      "Input used straight away, no type or range check",
+      "Add checks and test with bad input"
+     ],
+     [
+      "Injection",
+      "A command built by joining user text with a plus sign",
+      "Use placeholders"
+     ],
+     [
+      "Secrets",
+      "A key or password written in the code",
+      "Move it out, then replace it"
+     ],
+     [
+      "Unknown package",
+      "An import you do not recognise",
+      "Check it is real and trusted; ask an adult before installing"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Unknown packages matter because a model can invent a package name that does not exist.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "A stranger could later publish something harmful under that name.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Here is a recorded snippet from a helper. Run the checklist on it, one risk at a time.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "import quickgraphz"
+     ],
+     [
+      "name = input(\"Name: \")"
+     ],
+     [
+      "query = \"SELECT * FROM PUPILS WHERE Name = '\" + name + \"'\""
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "Which line of that snippet would make a careful programmer stop and check before running anything?",
+  "options": [
+   "The second line: asking for input",
+   "The third line: naming a variable query",
+   "None of them",
+   "The first line: a package they do not recognise"
+  ],
+  "answer": 3,
+  "yes": "Yes. First, check that quickgraphz is real and trusted, and ask an adult before installing. The third line also builds a query by joining text, so it needs a placeholder.",
+  "no": "Look at each line against the checklist. One line imports something unknown.",
+  "mood": "curious",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "import quickgraphz"
+     ],
+     [
+      "name = input(\"Name: \")"
+     ],
+     [
+      "query = \"SELECT * FROM PUPILS WHERE Name = '\" + name + \"'\""
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "A model wrote some code, and you tested it only with the input 5, which worked. Is the code ready to use?",
+  "options": [
+   "Yes, because it worked once",
+   "No. Test bad and odd inputs, and review for injection and secrets",
+   "Yes, if the model said it was secure",
+   "Yes, if it is short"
+  ],
+  "answer": 1,
+  "yes": "Yes. One good test proves very little. Review the unhappy paths and run the whole checklist.",
+  "no": "One happy input does not show what happens with bad input.",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Least privilege is one more good habit: give a program only the permissions it really needs.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "A report that only reads data needs read-only access.",
+  "mood": "calm"
+ },
+ {
+  "part": "Recap"
+ },
+ {
+  "who": "teacher",
+  "text": "Your safety review on one board.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Risk",
+     "Quick test or fix"
+    ],
+    "rows": [
+     [
+      "Validation",
+      "Try wrong type, out of range and odd input"
+     ],
+     [
+      "Injection",
+      "Placeholders, never joined user text"
+     ],
+     [
+      "Secrets",
+      "Keep out of code and prompts; if leaked, tell a trusted adult"
+     ],
+     [
+      "Packages",
+      "Know it is real before installing; ask an adult"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Remember the usual mistake: trusting code because it ran once. You are the reviewer, so you stay in charge. Great work today.",
+  "mood": "hype"
+ }
+]

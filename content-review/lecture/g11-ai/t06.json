@@ -1,0 +1,637 @@
+[
+ {
+  "part": "Part 1 · The agent loop",
+  "goals": [
+   1
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "In the last topic the model proposed one tool call. Today the model is put in a loop, and we study what keeps that loop safe.",
+  "mood": "hype",
+  "show": {
+   "type": "big",
+   "text": "Plan → Act → Observe → Stop?"
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Remember from Computing: a loop repeats until a condition says stop, and a loop whose condition can never become true runs forever."
+ },
+ {
+  "who": "teacher",
+  "text": "An agent is a program that puts a model inside a loop. At each turn the model plans: it decides the next step from the goal and the history."
+ },
+ {
+  "who": "teacher",
+  "text": "Then the program acts: it runs the chosen tool. The result is observed: it is added to the history that the model sees."
+ },
+ {
+  "who": "teacher",
+  "text": "Then the loop either repeats, or stops. Four words: plan, act, observe, stop.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Stage",
+     "Who",
+     "What happens"
+    ],
+    "rows": [
+     [
+      "Plan",
+      "Model",
+      "Chooses the next step, or gives a final answer"
+     ],
+     [
+      "Act",
+      "Program",
+      "Runs the chosen tool"
+     ],
+     [
+      "Observe",
+      "Program",
+      "Adds the result to the history"
+     ],
+     [
+      "Stop",
+      "Program",
+      "Ends the loop when a condition is met"
+     ]
+    ],
+    "caption": "The agent loop"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "The model suggests. The program owns the loop, its limits, and the decision to end."
+ },
+ {
+  "who": "teacher",
+  "ask": "In an agent loop, which stage adds the tool's result to the history the model reads?",
+  "options": [
+   "Observe",
+   "Plan",
+   "Act",
+   "Stop"
+  ],
+  "answer": 0,
+  "yes": "Yes. Observe means the result is recorded in the history. Then the next plan can use it.",
+  "no": "Act runs the tool. Which stage records what came back?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "Who guarantees that the loop will eventually end?",
+  "options": [
+   "The model, because it knows when it is finished",
+   "The user, who watches and presses stop",
+   "The program, with limits it controls",
+   "No one; loops end by themselves"
+  ],
+  "answer": 2,
+  "yes": "Right. A model might never decide it is finished, so the program must enforce the end.",
+  "no": "If the model keeps asking for more tool calls, who can still refuse to continue?",
+  "mood": "curious"
+ },
+ {
+  "part": "Part 2 · Tracing an agent",
+  "goals": [
+   2
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "To trace an agent without a live model, we use a fake model, an ordinary function that follows a fixed rule. Here are the tools again, then the fake model.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "STOCK = {\"pen\": 7, \"glue\": 0, \"tape\": 3}"
+     ],
+     [
+      ""
+     ],
+     [
+      "def check_stock(item):"
+     ],
+     [
+      "    return STOCK.get(item, -1)"
+     ],
+     [
+      ""
+     ],
+     [
+      "TOOLS = {\"check_stock\": check_stock}"
+     ],
+     [
+      ""
+     ],
+     [
+      "def run_call(call):"
+     ],
+     [
+      "    name = call[\"name\"]"
+     ],
+     [
+      "    if name not in TOOLS:"
+     ],
+     [
+      "        return \"error: unknown tool\""
+     ],
+     [
+      "    return TOOLS[name](call[\"args\"][\"item\"])"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "The fake model asks for check_stock on the next item in a list: pen, then glue.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "def fake_model(log):"
+     ],
+     [
+      "    if len(log) >= 2:"
+     ],
+     [
+      "        return {\"final\": \"Checked two items.\"}"
+     ],
+     [
+      "    item = [\"pen\", \"glue\", \"tape\"][len(log)]"
+     ],
+     [
+      "    return {\"name\": \"check_stock\", \"args\": {\"item\": item}}"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Once the log holds two results, it gives a final answer."
+ },
+ {
+  "who": "teacher",
+  "text": "Now the agent. Repeat up to max steps. Ask the model. If it gave a final answer, return done, the steps used, and the tool calls run.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "def agent(max_steps):"
+     ],
+     [
+      "    log = []"
+     ],
+     [
+      "    for step in range(max_steps):"
+     ],
+     [
+      "        decision = fake_model(log)"
+     ],
+     [
+      "        if \"final\" in decision:"
+     ],
+     [
+      "            return \"done\", step + 1, len(log)"
+     ],
+     [
+      "        log.append(run_call(decision))"
+     ],
+     [
+      "    return \"step limit\", max_steps, len(log)"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Otherwise run the call and record the result. If the loop ends without a final answer, return step limit."
+ },
+ {
+  "who": "teacher",
+  "text": "Trace agent with max steps ten. Step zero: the log is empty, so the model asks for pen. The call runs, and the log holds one result."
+ },
+ {
+  "who": "teacher",
+  "text": "Step one: the log holds one result, so the model asks for glue. Step two: the log holds two results, so the model gives a final answer.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Step",
+     "Log length before",
+     "Model decision",
+     "Log length after"
+    ],
+    "rows": [
+     [
+      "0",
+      "0",
+      "check_stock pen",
+      "1"
+     ],
+     [
+      "1",
+      "1",
+      "check_stock glue",
+      "2"
+     ],
+     [
+      "2",
+      "2",
+      "final",
+      "2"
+     ]
+    ],
+    "caption": "Trace of agent(10): returns (done, 3, 2)"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "It returns done, three, two. Three steps used, because step two is the third turn. Two tool calls run."
+ },
+ {
+  "who": "teacher",
+  "ask": "What does agent with max steps two return?",
+  "options": [
+   "done, 2, 2",
+   "step limit, 2, 2",
+   "done, 3, 2",
+   "step limit, 3, 2"
+  ],
+  "answer": 1,
+  "yes": "Yes. Two turns are used, both for tool calls. The model would only give its final answer on a third turn, which the limit does not allow.",
+  "no": "How many turns are allowed? On which turn does the model finish?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "What does agent with max steps three return?",
+  "options": [
+   "step limit, 3, 3",
+   "step limit, 3, 2",
+   "done, 2, 2",
+   "done, 3, 2"
+  ],
+  "answer": 3,
+  "yes": "Right. The third turn is step two, where the model gives its final answer. So it finishes just in time, with two tool calls.",
+  "no": "Step numbers start at zero. On which step number does the model give its final answer, and is that within three turns?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Why do stop conditions matter? A real model may never decide it is finished. It can repeat itself or chase a wrong idea. Each turn costs time and tokens."
+ },
+ {
+  "who": "teacher",
+  "text": "So the program stops the loop for any of these reasons.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Stop condition",
+     "Example"
+    ],
+    "rows": [
+     [
+      "Final answer",
+      "The model says it is finished"
+     ],
+     [
+      "Step limit",
+      "Maximum number of turns reached"
+     ],
+     [
+      "Token or time budget",
+      "The task has used up what it is worth"
+     ],
+     [
+      "Repeated call",
+      "The same call is asked twice in a row"
+     ],
+     [
+      "Unfixable tool failure",
+      "A tool fails in a way the agent cannot repair"
+     ],
+     [
+      "A person must decide",
+      "The next action needs human approval"
+     ]
+    ],
+    "caption": "Stop conditions"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Let me show a stuck agent. The function agent2 remembers the last decision. If the same call comes twice in a row, it returns stuck.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "def agent2(model, max_steps):"
+     ],
+     [
+      "    log = []"
+     ],
+     [
+      "    last = None"
+     ],
+     [
+      "    for step in range(max_steps):"
+     ],
+     [
+      "        decision = model(log)"
+     ],
+     [
+      "        if \"final\" in decision:"
+     ],
+     [
+      "            return \"done\", len(log)"
+     ],
+     [
+      "        if decision == last:"
+     ],
+     [
+      "            return \"stuck\", len(log)"
+     ],
+     [
+      "        last = decision"
+     ],
+     [
+      "        log.append(run_call(decision))"
+     ],
+     [
+      "    return \"step limit\", len(log)"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Take a model that always asks for check_stock on glue. Step zero: the call runs. Step one: the same decision again, so it returns stuck."
+ },
+ {
+  "who": "teacher",
+  "ask": "A model always asks for exactly the same call. What does agent2 return for that model with max steps ten?",
+  "options": [
+   "stuck, 1",
+   "step limit, 10",
+   "done, 1",
+   "stuck, 10"
+  ],
+  "answer": 0,
+  "yes": "Yes. The first call runs once. The second request matches the last one, so the loop ends at once with one logged result.",
+  "no": "How many calls run before the second, identical one is spotted?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "A model that alternates between pen and glue never repeats back to back. Only the step limit would stop it. So we need several guardrails, not one."
+ },
+ {
+  "part": "Part 3 · Budgets, guardrails and hand-over",
+  "goals": [
+   3
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Now budgets, by arithmetic. Suppose each step adds about five hundred tokens to the history, and the total budget is thirty-six hundred.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Quantity",
+     "Value"
+    ],
+    "rows": [
+     [
+      "Total budget",
+      "3,600 tokens"
+     ],
+     [
+      "Reserved for first prompt and final answer",
+      "800 tokens"
+     ],
+     [
+      "Left for steps",
+      "3,600 − 800 = 2,800"
+     ],
+     [
+      "Tokens per step",
+      "500"
+     ],
+     [
+      "Most steps",
+      "2,800 // 500 = 5"
+     ]
+    ],
+    "caption": "A token budget"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Two thousand eight hundred divided by five hundred is five point six. A sixth step would need three thousand. So five steps, rounded down."
+ },
+ {
+  "who": "teacher",
+  "ask": "The budget is 5,000 tokens. The first prompt and final answer need 1,000 reserved. Each step adds 800 tokens. What is the most steps you can allow?",
+  "options": [
+   "6",
+   "4",
+   "5",
+   "7"
+  ],
+  "answer": 2,
+  "yes": "Yes. Five thousand minus one thousand leaves four thousand. Four thousand divided by eight hundred is exactly five.",
+  "no": "Subtract the reserved tokens first. Then divide what is left by the tokens per step.",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "In practice you also count time, not only tokens, because a slow tool call can use up the clock."
+ },
+ {
+  "who": "teacher",
+  "text": "Here is a table of guardrails and what each prevents.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Guardrail",
+     "What it prevents"
+    ],
+    "rows": [
+     [
+      "Step limit",
+      "Endless loops and runaway cost"
+     ],
+     [
+      "Token or time budget",
+      "One task using more than it is worth"
+     ],
+     [
+      "Repeated-call check",
+      "Retrying the same failing action again and again"
+     ],
+     [
+      "Allowlist and argument checks",
+      "Calls to tools, or with values, that should not happen"
+     ],
+     [
+      "Log every step",
+      "Being unable to explain afterwards what the agent did"
+     ],
+     [
+      "Hand over to a person",
+      "Guessing when the situation needs a decision"
+     ]
+    ],
+    "caption": "Guardrails around an agent loop"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "An agent keeps calling a tool that always returns an error, with the identical call each time. Which guardrail catches this fastest?",
+  "options": [
+   "The allowlist, because the tool name is wrong",
+   "The repeated-call check",
+   "Logging, because logs end loops",
+   "A larger step limit"
+  ],
+  "answer": 1,
+  "yes": "Right. An identical call twice in a row is exactly what the repeated-call check catches. The step limit would catch it too, only later.",
+  "no": "Which guardrail looks at whether the same call is being repeated?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Now the last point, the ending. When a limit stops the agent, say so. Report what was done and what is left, and hand the rest to a person."
+ },
+ {
+  "who": "teacher",
+  "text": "Compare two endings.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Ending",
+     "Message",
+     "Verdict"
+    ],
+    "rows": [
+     [
+      "Bad",
+      "All items checked successfully.",
+      "Sounds like success, but the step limit stopped it after two of five items"
+     ],
+     [
+      "Good",
+      "I stopped at the step limit after checking pen and glue. Tape, ruler and tissue are not checked. Please decide how to continue.",
+      "Honest about what was done and what is left"
+     ]
+    ],
+    "caption": "Ending when a limit stops the agent"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "An agent hit its step limit after finishing four of ten tasks. Which final message is right?",
+  "options": [
+   "I completed four of the ten tasks and stopped at the step limit. The other six are not done.",
+   "All tasks are complete.",
+   "I finished the important ones, so you need not check.",
+   "I ran into a small problem and fixed it."
+  ],
+  "answer": 0,
+  "yes": "Yes. It reports exactly what was done and what remains, so a person can decide. Never end with something that sounds like success.",
+  "no": "Which message tells the truth about the six unfinished tasks?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Echo's phrase fits again: I might be wrong, how can we check? For an agent, the log is how we check, and the limit is how we stay in control."
+ },
+ {
+  "part": "Recap"
+ },
+ {
+  "who": "teacher",
+  "text": "Let us gather it up.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Idea",
+     "Key point"
+    ],
+    "rows": [
+     [
+      "Agent loop",
+      "Plan, act, observe, stop; the program owns the loop"
+     ],
+     [
+      "Stop conditions",
+      "Final answer, step limit, budget, repeated call, unfixable failure, person must decide"
+     ],
+     [
+      "Tracing",
+      "Count steps and tool calls turn by turn; steps start at zero"
+     ],
+     [
+      "Budget arithmetic",
+      "Subtract the reserve, then divide by tokens per step, round down"
+     ],
+     [
+      "Guardrails",
+      "Limits, repeat check, allowlist, log, hand-over"
+     ],
+     [
+      "Honest ending",
+      "Say what was done and what is left"
+     ]
+    ],
+    "caption": "Recap"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Mistakes to avoid: trusting the model to stop itself, forgetting that step numbers start at zero, and ending a limited run with a message that sounds like success."
+ },
+ {
+  "who": "teacher",
+  "text": "You can now describe the loop, trace a small agent, and design limits that keep it honest and safe. Next, we decide which actions need a person's approval.",
+  "mood": "hype"
+ }
+]

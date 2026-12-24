@@ -1,0 +1,592 @@
+[
+ {
+  "part": "Part 1 · Delimiters: keep instructions and data apart",
+  "goals": [
+   1
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Today we make a model's answer something a program can use. First, a problem: a prompt often mixes two kinds of text.",
+  "mood": "excited"
+ },
+ {
+  "who": "teacher",
+  "text": "Your instructions, and the data the model must work on, such as a notice to summarise. If they run together, the model can lose track of where the data ends.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "A delimiter fixes that. It is a marker, such as a line of three dashes or triple quotes, that says: everything between these markers is data.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Here is a recorded example that I wrote. The instruction is above the lines, and the data is between them.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Prompt",
+     "A model answered"
+    ],
+    "rows": [
+     [
+      "Summarise the notice between the lines in one sentence.\n---\nSwimming club moves to the north pool on Wednesday. Bring a towel.\n---",
+      "Swimming club moves to the north pool on Wednesday, and members should bring a towel."
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "The instruction is clear. The data is clearly marked. And the answer is one sentence, as asked.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "ask": "What is a delimiter in a prompt?",
+  "options": [
+   "A number that sets how long the answer is",
+   "A marker that shows where the data starts and ends",
+   "A secret code that unlocks the model",
+   "A word that makes the model answer louder"
+  ],
+  "answer": 1,
+  "yes": "Yes. It separates your instructions from the material to work on.",
+  "no": "Think of the three dashes above and below the notice. What are they doing?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "Which prompt uses a delimiter well?",
+  "options": [
+   "Summarise it. The bake sale is on Friday. Bring coins. Thanks.",
+   "Do the summary for the bake sale thing, Friday, coins.",
+   "Summarise this notice in one sentence the bake sale is on Friday bring coins.",
+   "Summarise the text between triple quotes in one sentence. \"\"\"The bake sale is on Friday. Bring coins.\"\"\""
+  ],
+  "answer": 3,
+  "yes": "Yes. The data sits between markers, and the instruction names them.",
+  "no": "Look for markers around the data, and an instruction that points to them.",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "One honest warning. Delimiters help a lot, but they are not a lock. A model can still be fooled by text inside the data.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "ask": "Mali says: I used delimiters, so nothing inside the data can ever change what the model does. Is she right?",
+  "options": [
+   "No. Delimiters help, but they are not a lock.",
+   "Yes, but only with three dashes.",
+   "No. Delimiters make the model ignore the data.",
+   "Yes. Delimiters make data completely safe."
+  ],
+  "answer": 0,
+  "yes": "Yes. They help a lot, but they are not a guarantee.",
+  "no": "Remember what I said: a help, or a lock?",
+  "mood": "curious"
+ },
+ {
+  "part": "Part 2 · Asking for a table or JSON",
+  "goals": [
+   2
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Next, structured output. A friendly paragraph is hard for a program to use. A fixed shape is easy.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "If you want a table, name its columns. If a program will read the answer, ask for JSON, a plain-text format for labelled data.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "JSON has strict rules. Keep this table in mind.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "JSON rule",
+     "Example"
+    ],
+    "rows": [
+     [
+      "Curly braces around the whole thing",
+      "{ ... }"
+     ],
+     [
+      "Keys in double quotes, a colon, then the value",
+      "\"day\": \"Monday\""
+     ],
+     [
+      "Commas between pairs, none after the last",
+      "\"day\": \"Monday\", \"room\": 3"
+     ],
+     [
+      "Text in double quotes, numbers without quotes",
+      "\"room\": 3"
+     ],
+     [
+      "null means no value",
+      "\"room\": null"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "A good JSON prompt says which keys to use, what to do when a value is missing, and to return only the JSON.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Watch it work. The data is between triple quotes.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Prompt",
+     "A model answered"
+    ],
+    "rows": [
+     [
+      "Read the text between triple quotes. Return only JSON with the keys club, day and room. Use null for anything missing.\n\"\"\"Chess club meets on Monday in Room 3.\"\"\"",
+      "{\"club\": \"Chess\", \"day\": \"Monday\", \"room\": 3}"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Now the same prompt with a missing detail. The room is not mentioned. The answer must use null, not a guess.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Data",
+     "A model answered"
+    ],
+    "rows": [
+     [
+      "Art club meets on Friday.",
+      "{\"club\": \"Art\", \"day\": \"Friday\", \"room\": null}"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "Which of these is valid JSON?",
+  "options": [
+   "{\"club\": \"Chess\", \"day\": \"Monday\",}",
+   "{'club': 'Chess', 'day': 'Monday'}",
+   "{\"club\": \"Chess\", \"day\": \"Monday\"}",
+   "{club: \"Chess\", day: \"Monday\"}"
+  ],
+  "answer": 2,
+  "yes": "Yes. Double quotes on keys and text, and no comma after the last pair.",
+  "no": "Check three things: quotes on keys, double quotes, and a comma after the last pair.",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "A notice does not mention a room. What should a well-built prompt make the model put for the room?",
+  "options": [
+   "Nothing, so the key is left out",
+   "A guess, such as 1",
+   "null",
+   "The word maybe in double quotes"
+  ],
+  "answer": 2,
+  "yes": "Yes. null says there is no value, so nothing is invented.",
+  "no": "A guess would be an invented fact. What does JSON use for no value?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "In JSON, how should the room number 3 be written?",
+  "options": [
+   "\"room\": 3",
+   "\"room\": '3'",
+   "room = 3",
+   "\"room\": \"three\""
+  ],
+  "answer": 0,
+  "yes": "Yes. A number has no quotes. Text needs double quotes.",
+  "no": "Numbers are not written in quotes. Which option is a number with the right key?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "Which prompt asks well for JSON?",
+  "options": [
+   "Write something like JSON, whatever you like.",
+   "Give me the info in a nice way.",
+   "Tell me about the club in lots of detail.",
+   "Return only JSON with the keys club, day and room. Use null for anything missing."
+  ],
+  "answer": 3,
+  "yes": "Yes. It names the keys, handles missing values and asks for only JSON.",
+  "no": "Look for named keys and an instruction about missing values.",
+  "mood": "curious"
+ },
+ {
+  "part": "Part 3 · Reading JSON in Python",
+  "goals": [
+   3
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Python can turn a JSON text into a dictionary: a collection of labelled values. You look up a value by its key, like a word in a dictionary.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "The json module does it with json dot loads. You do not write new Python. You only read it. Here is the program.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Line",
+     "Code",
+     "What happens"
+    ],
+    "rows": [
+     [
+      "1",
+      "import json",
+      "bring in the json tools"
+     ],
+     [
+      "2",
+      "reply = '{\"club\": \"Chess\", \"day\": \"Monday\", \"room\": 3}'",
+      "the model's answer, as text"
+     ],
+     [
+      "3",
+      "data = json.loads(reply)",
+      "turn the text into a dictionary"
+     ],
+     [
+      "4",
+      "print(data[\"club\"])",
+      "look up the key club"
+     ],
+     [
+      "5",
+      "print(data[\"room\"] * 2)",
+      "look up room, then multiply"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Line 3 turns the text into a dictionary called data. Line 4 looks up the key club. The value stored there is Chess, so it prints Chess.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Line 5 looks up room. The value is the number 3. Three times 2 is 6, so it prints 6.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Line",
+     "Output"
+    ],
+    "rows": [
+     [
+      "4",
+      "Chess"
+     ],
+     [
+      "5",
+      "6"
+     ]
+    ],
+    "caption": "The program prints Chess, then 6"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "Your turn. What does this program print?",
+  "options": [
+   "Friday, then 10",
+   "Friday, then 17",
+   "day, then 17",
+   "Art, then 17"
+  ],
+  "answer": 1,
+  "yes": "Yes. The key day gives Friday. The key room gives 7, and 7 plus 10 is 17.",
+  "no": "Look up each key in the dictionary. Then do the sum with the number.",
+  "mood": "curious",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Line",
+     "Code",
+     "What happens"
+    ],
+    "rows": [
+     [
+      "1",
+      "import json",
+      ""
+     ],
+     [
+      "2",
+      "reply = '{\"club\": \"Art\", \"day\": \"Friday\", \"room\": 7}'",
+      ""
+     ],
+     [
+      "3",
+      "data = json.loads(reply)",
+      ""
+     ],
+     [
+      "4",
+      "print(data[\"day\"])",
+      ""
+     ],
+     [
+      "5",
+      "print(data[\"room\"] + 10)",
+      ""
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "What does json.loads do?",
+  "options": [
+   "It sends a prompt to the model.",
+   "It turns JSON text into a Python dictionary.",
+   "It checks that the facts in the JSON are true.",
+   "It deletes the JSON."
+  ],
+  "answer": 1,
+  "yes": "Yes. It converts text into a dictionary you can look values up in. It does not check the facts.",
+  "no": "The name has a hint: load a string. What do you get after loading?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "A dictionary has the key club with the value Chess. How do you read the club?",
+  "options": [
+   "data.club()",
+   "data(club)",
+   "data > club",
+   "data[\"club\"]"
+  ],
+  "answer": 3,
+  "yes": "Yes. Square brackets, with the key in quotes.",
+  "no": "Reading a value by its key uses square brackets, like looking up a list position.",
+  "mood": "curious"
+ },
+ {
+  "part": "Part 4 · Check before you trust",
+  "goals": [
+   4
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Here is the important habit. A model can still make mistakes with a format. So a good program checks before it trusts.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Here are three recorded replies. I wrote them to show typical problems. In each case, json.loads stops with an error.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Model reply",
+     "What is wrong",
+     "Result"
+    ],
+    "rows": [
+     [
+      "Sure! Here is the JSON: {\"club\": \"Art\"}",
+      "chatter before the braces",
+      "json.loads gives an error"
+     ],
+     [
+      "{'club': 'Art'}",
+      "single quotes",
+      "json.loads gives an error"
+     ],
+     [
+      "{\"club\": \"Art\",}",
+      "comma after the last pair",
+      "json.loads gives an error"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "There is a fourth problem. The JSON is fine but a key is missing. Then looking up the key fails. Here is the safe way to read it.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Line",
+     "Code",
+     "What happens"
+    ],
+    "rows": [
+     [
+      "1",
+      "data = json.loads(reply)",
+      "the reply has no room key"
+     ],
+     [
+      "2",
+      "if \"room\" in data:",
+      "is the key there?"
+     ],
+     [
+      "3",
+      "    print(data[\"room\"])",
+      "only if it is"
+     ],
+     [
+      "4",
+      "else:",
+      "otherwise"
+     ],
+     [
+      "5",
+      "    print(\"room missing\")",
+      "prints room missing"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "So we work at both ends. In the prompt: ask for only JSON. In the code: test for the keys you need. Treat every model answer as untrusted input.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "ask": "A program breaks when a model answers: Sure! Here is your JSON, and then the braces. What are two good fixes?",
+  "options": [
+   "Ask for only JSON in the prompt, and check the reply in the code.",
+   "Use a longer prompt, and a bigger screen.",
+   "Ask the model to be polite, and run it again.",
+   "Nothing. This cannot be fixed."
+  ],
+  "answer": 0,
+  "yes": "Yes. One fix in the prompt, one in the code. Together they make the program safe.",
+  "no": "One fix goes in the prompt. One goes in the code. What does each one do?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "The JSON loads fine, but the key room is missing. Which line avoids an error?",
+  "options": [
+   "data[\"room\"] = data[\"room\"]",
+   "print(data[\"room\"])",
+   "if \"room\" in data: print(data[\"room\"])",
+   "print(data.room.room)"
+  ],
+  "answer": 2,
+  "yes": "Yes. Test that the key is there before reading it.",
+  "no": "Which line first asks: is the key there?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "A reply loads without any error as JSON. Is it safe to use with no other checks?",
+  "options": [
+   "No. JSON is always unsafe.",
+   "Yes. If it loads, everything inside is correct.",
+   "No. The keys might be missing and the values might be wrong.",
+   "Yes. json.loads checks the facts."
+  ],
+  "answer": 2,
+  "yes": "Yes. Loading only proves the shape is valid text. The content still needs checking.",
+  "no": "Does json.loads know whether the room is the right room?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "I might be wrong, how can we check? In a program, the answer is: write the check. That is the lesson of the whole topic.",
+  "mood": "curious"
+ },
+ {
+  "part": "Recap"
+ },
+ {
+  "who": "teacher",
+  "text": "Here is the class in one table.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Idea",
+     "What to remember"
+    ],
+    "rows": [
+     [
+      "Delimiter",
+      "A marker around the data. Helps, but is not a lock"
+     ],
+     [
+      "Table or JSON",
+      "Name the columns or keys, say what to do for missing values"
+     ],
+     [
+      "JSON rules",
+      "Double quotes, colon, commas, no comma after the last, null for none"
+     ],
+     [
+      "json.loads",
+      "Turns JSON text into a dictionary; look up with data[\"key\"]"
+     ],
+     [
+      "Check",
+      "Ask for only JSON, test keys, treat output as untrusted"
+     ]
+    ],
+    "caption": "Common mistakes: single quotes, a comma after the last pair, and trusting output without checking"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "You can now ask for structured output, read it in Python and guard against mistakes. Great work!",
+  "mood": "hype"
+ }
+]

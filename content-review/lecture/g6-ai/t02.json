@@ -1,0 +1,766 @@
+[
+  {
+    "part": "Part 1 · A picture is a grid of numbers",
+    "goals": [
+      1
+    ]
+  },
+  {
+    "who": "teacher",
+    "text": "Hello, I am Teacher Echo. A funny secret first: a computer never sees a cat, a face or a sign. It only gets numbers.",
+    "mood": "excited",
+    "show": {
+      "type": "big",
+      "text": "Picture  →  numbers  →  label"
+    }
+  },
+  {
+    "who": "teacher",
+    "text": "Remember from Computing: a picture is a grid of tiny squares called pixels, and every pixel is stored as a number in binary.",
+    "mood": "calm"
+  },
+  {
+    "who": "teacher",
+    "text": "In a greyscale picture, each pixel is one number from zero to two hundred and fifty-five. Zero is black. Two hundred and fifty-five is white.",
+    "mood": "calm",
+    "show": {
+      "type": "table",
+      "table": {
+        "header": [
+          "Pixel value",
+          "Looks like"
+        ],
+        "rows": [
+          [
+            "0",
+            "black"
+          ],
+          [
+            "128",
+            "middle grey"
+          ],
+          [
+            "255",
+            "white"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "who": "teacher",
+    "ask": "In a greyscale picture, which pixel value is the darkest?",
+    "options": [
+      "255",
+      "0",
+      "128"
+    ],
+    "answer": 1,
+    "yes": "Yes. Zero is black, so it is the darkest.",
+    "no": "Black is the smallest number on the scale.",
+    "mood": "curious",
+    "show": {
+      "type": "table",
+      "table": {
+        "header": [
+          "Pixel value"
+        ],
+        "rows": [
+          [
+            "255"
+          ],
+          [
+            "0"
+          ],
+          [
+            "128"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "who": "teacher",
+    "text": "One number from zero to two hundred and fifty-five fits in eight bits, which is one byte. So one greyscale pixel needs one byte.",
+    "mood": "calm"
+  },
+  {
+    "who": "teacher",
+    "text": "To count the bytes, multiply the width by the height. A greyscale picture, 4 pixels wide and 3 tall, has 12 pixels. So it needs 12 bytes.",
+    "mood": "calm",
+    "show": {
+      "type": "table",
+      "table": {
+        "header": [
+          "Width",
+          "Height",
+          "Pixels",
+          "Bytes"
+        ],
+        "rows": [
+          [
+            "4",
+            "3",
+            "4 × 3 = 12",
+            "12"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "who": "teacher",
+    "ask": "A greyscale picture is 9 pixels wide and 3 pixels tall. How many bytes does it need?",
+    "options": [
+      "12",
+      "27",
+      "81"
+    ],
+    "answer": 1,
+    "yes": "Yes. Nine times three is twenty-seven pixels, and each needs one byte.",
+    "no": "Multiply width by height. Do not add them, and do not multiply by three twice.",
+    "mood": "curious",
+    "show": {
+      "type": "table",
+      "table": {
+        "header": [
+          "Width",
+          "Height"
+        ],
+        "rows": [
+          [
+            "9",
+            "3"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "who": "teacher",
+    "text": "A colour pixel is usually stored as three numbers, for red, green and blue. So a colour picture needs three times as many numbers.",
+    "mood": "calm"
+  },
+  {
+    "who": "teacher",
+    "text": "Example: a colour picture is 5 wide and 4 tall. Pixels: 5 times 4 is 20. Numbers: 20 times 3 is 60. So it needs 60 bytes.",
+    "mood": "calm",
+    "show": {
+      "type": "table",
+      "table": {
+        "header": [
+          "Step",
+          "Working",
+          "Result"
+        ],
+        "rows": [
+          [
+            "Pixels",
+            "5 × 4",
+            "20"
+          ],
+          [
+            "Numbers",
+            "20 × 3",
+            "60"
+          ],
+          [
+            "Bytes",
+            "one byte per number",
+            "60"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "who": "teacher",
+    "ask": "A colour picture is 6 pixels wide and 2 pixels tall. How many numbers does it need?",
+    "options": [
+      "12",
+      "18",
+      "36"
+    ],
+    "answer": 2,
+    "yes": "Yes. Six times two is twelve pixels, and each colour pixel needs three numbers, so thirty-six.",
+    "no": "First count the pixels. Then multiply by three, because of red, green and blue.",
+    "mood": "curious",
+    "show": {
+      "type": "table",
+      "table": {
+        "header": [
+          "Width",
+          "Height",
+          "Numbers per pixel"
+        ],
+        "rows": [
+          [
+            "6",
+            "2",
+            "3"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "who": "teacher",
+    "text": "Common mistake: forgetting the three for colour. If the picture is colour, always multiply the pixels by three.",
+    "mood": "calm"
+  },
+  {
+    "part": "Part 2 · Labelling by counting differences",
+    "goals": [
+      2
+    ]
+  },
+  {
+    "who": "teacher",
+    "text": "Now the AI part. Here is a toy classifier.",
+    "mood": "calm"
+  },
+  {
+    "who": "teacher",
+    "text": "A classifier is a program that gives a picture a label. Our pictures are 5 by 5, black and white.",
+    "mood": "calm"
+  },
+  {
+    "who": "teacher",
+    "text": "In our pictures, 1 means a dark pixel and 0 means white. We store three templates: the letters T and L, and a plus sign.",
+    "mood": "calm",
+    "show": {
+      "type": "table",
+      "table": {
+        "header": [
+          "Row",
+          "Template T",
+          "Template L",
+          "Template plus"
+        ],
+        "rows": [
+          [
+            "1",
+            "11111",
+            "10000",
+            "00100"
+          ],
+          [
+            "2",
+            "00100",
+            "10000",
+            "00100"
+          ],
+          [
+            "3",
+            "00100",
+            "10000",
+            "11111"
+          ],
+          [
+            "4",
+            "00100",
+            "10000",
+            "00100"
+          ],
+          [
+            "5",
+            "00100",
+            "11111",
+            "00100"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "who": "teacher",
+    "text": "To label a new picture, count the pixels that are different from each template.",
+    "mood": "calm"
+  },
+  {
+    "who": "teacher",
+    "text": "The template with the fewest differences wins. This count is a distance, like in the fruit program.",
+    "mood": "calm"
+  },
+  {
+    "who": "teacher",
+    "text": "Let me do one. A new picture is on the board. We compare it with the template L, row by row.",
+    "mood": "calm",
+    "show": {
+      "type": "table",
+      "table": {
+        "header": [
+          "Row",
+          "New picture",
+          "Template L",
+          "Differences"
+        ],
+        "rows": [
+          [
+            "1",
+            "10000",
+            "10000",
+            "0"
+          ],
+          [
+            "2",
+            "10000",
+            "10000",
+            "0"
+          ],
+          [
+            "3",
+            "10100",
+            "10000",
+            "1"
+          ],
+          [
+            "4",
+            "10000",
+            "10000",
+            "0"
+          ],
+          [
+            "5",
+            "11111",
+            "11111",
+            "0"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "who": "teacher",
+    "text": "Only row three differs, in one pixel. So the distance to L is one. Now compare with T. The picture is very different, so the number is large.",
+    "mood": "calm",
+    "show": {
+      "type": "table",
+      "table": {
+        "header": [
+          "Template",
+          "Differences"
+        ],
+        "rows": [
+          [
+            "T",
+            "13"
+          ],
+          [
+            "L",
+            "1"
+          ],
+          [
+            "plus",
+            "13"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "who": "teacher",
+    "text": "The smallest distance is one, to L. So the label is L. The program never understood a letter. It counted differences between grids of numbers.",
+    "mood": "excited"
+  },
+  {
+    "who": "teacher",
+    "text": "Your turn. A new picture is on the board. Compare it with the plus template. Only the middle row can be different.",
+    "mood": "calm",
+    "show": {
+      "type": "table",
+      "table": {
+        "header": [
+          "Row",
+          "New picture",
+          "Template plus",
+          "Differences"
+        ],
+        "rows": [
+          [
+            "1",
+            "00100",
+            "00100",
+            "0"
+          ],
+          [
+            "2",
+            "00100",
+            "00100",
+            "0"
+          ],
+          [
+            "3",
+            "11011",
+            "11111",
+            "?"
+          ],
+          [
+            "4",
+            "00100",
+            "00100",
+            "0"
+          ],
+          [
+            "5",
+            "00100",
+            "00100",
+            "0"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "who": "teacher",
+    "ask": "Look at the middle row of the new picture and of the plus template. How many pixels are different there?",
+    "options": [
+      "0",
+      "1",
+      "2"
+    ],
+    "answer": 1,
+    "yes": "Yes. Only the third pixel differs, so that row has one difference.",
+    "no": "Put the two rows side by side and compare digit by digit.",
+    "mood": "curious",
+    "show": {
+      "type": "table",
+      "table": {
+        "header": [
+          "New row",
+          "Plus row"
+        ],
+        "rows": [
+          [
+            "11011",
+            "11111"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "who": "teacher",
+    "ask": "All the other rows match the plus template. So the distance to plus is one. The distances to T and L are much bigger. What is the label?",
+    "options": [
+      "T",
+      "plus",
+      "L"
+    ],
+    "answer": 1,
+    "yes": "Yes. The fewest differences wins, and plus has only one.",
+    "no": "The template with the fewest differences wins. Which one is nearest?",
+    "mood": "curious",
+    "show": {
+      "type": "table",
+      "table": {
+        "header": [
+          "Template",
+          "Distance"
+        ],
+        "rows": [
+          [
+            "T",
+            "9"
+          ],
+          [
+            "L",
+            "13"
+          ],
+          [
+            "plus",
+            "1"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "who": "teacher",
+    "ask": "The new picture on the board is compared with T. Only row three differs, by one pixel. What label does the classifier give?",
+    "options": [
+      "L",
+      "plus",
+      "T"
+    ],
+    "answer": 2,
+    "yes": "Yes. A distance of one to T is the smallest, so the label is T.",
+    "no": "Which template is it almost identical to?",
+    "mood": "curious",
+    "show": {
+      "type": "table",
+      "table": {
+        "header": [
+          "Row",
+          "New picture",
+          "Template T"
+        ],
+        "rows": [
+          [
+            "1",
+            "11111",
+            "11111"
+          ],
+          [
+            "2",
+            "00100",
+            "00100"
+          ],
+          [
+            "3",
+            "00000",
+            "00100"
+          ],
+          [
+            "4",
+            "00100",
+            "00100"
+          ],
+          [
+            "5",
+            "00100",
+            "00100"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "part": "Part 3 · From pixels to a label",
+    "goals": [
+      3
+    ]
+  },
+  {
+    "who": "teacher",
+    "text": "Real classifiers follow the same steps as our toy one. Four steps, always in this order.",
+    "mood": "calm",
+    "show": {
+      "type": "table",
+      "table": {
+        "header": [
+          "Step",
+          "Name",
+          "What happens"
+        ],
+        "rows": [
+          [
+            "1",
+            "Pixels",
+            "The picture becomes numbers"
+          ],
+          [
+            "2",
+            "Features",
+            "Pick out useful facts, like how many pixels are dark"
+          ],
+          [
+            "3",
+            "Model",
+            "Compare with what it learned"
+          ],
+          [
+            "4",
+            "Label",
+            "Output a label, often with a confidence"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "who": "teacher",
+    "text": "A feature is something worked out from the pixels. For example: the count of dark pixels, or whether the top row is all dark.",
+    "mood": "calm"
+  },
+  {
+    "who": "teacher",
+    "ask": "A program counts how many pixels in the picture are dark. Which step is that?",
+    "options": [
+      "Pixels",
+      "Label",
+      "Features"
+    ],
+    "answer": 2,
+    "yes": "Yes. A count worked out from the pixels is a feature.",
+    "no": "The pixels are the raw numbers. What do we call a fact worked out from them?",
+    "mood": "curious"
+  },
+  {
+    "who": "teacher",
+    "ask": "Which list shows the steps in the right order?",
+    "options": [
+      "Pixels, features, model, label",
+      "Features, pixels, label, model",
+      "Pixels, model, features, label"
+    ],
+    "answer": 0,
+    "yes": "Yes. First numbers, then features, then compare with the model, then the label.",
+    "no": "You cannot compare or label before you have numbers. Start from the picture.",
+    "mood": "curious"
+  },
+  {
+    "who": "teacher",
+    "text": "The label often comes with a confidence, such as T, 95 per cent sure. Confidence is how sure the program says it is.",
+    "mood": "calm",
+    "show": {
+      "type": "big",
+      "text": "Label: T     Confidence: 95%"
+    }
+  },
+  {
+    "who": "teacher",
+    "text": "Here is the key: confidence is a guess, not a promise. A program can be wrong and still sound very sure.",
+    "mood": "calm"
+  },
+  {
+    "who": "teacher",
+    "ask": "A classifier says a blurry picture is a sign, with 97 per cent confidence. What is the sensible view?",
+    "options": [
+      "It must be right, because 97 is so high",
+      "It is still a guess, so check the picture",
+      "Confidence only matters under 50 per cent"
+    ],
+    "answer": 1,
+    "yes": "Yes. High confidence is not proof, especially with a blurry picture.",
+    "no": "Think about the word guess. Can a guess still be wrong?",
+    "mood": "curious"
+  },
+  {
+    "part": "Part 4 · Why pictures can fool the classifier",
+    "goals": [
+      4
+    ]
+  },
+  {
+    "who": "teacher",
+    "text": "The classifier only compares numbers. If the numbers change a lot, it can go wrong, even if a person sees the same thing.",
+    "mood": "calm"
+  },
+  {
+    "who": "teacher",
+    "text": "I might be wrong, how can we check? We test odd pictures.",
+    "mood": "calm"
+  },
+  {
+    "who": "teacher",
+    "text": "Four things change the numbers. Light, angle, resolution and background.",
+    "mood": "calm",
+    "show": {
+      "type": "table",
+      "table": {
+        "header": [
+          "What changes",
+          "Effect on the numbers",
+          "Possible mistake"
+        ],
+        "rows": [
+          [
+            "Light (dim)",
+            "Every pixel number gets smaller",
+            "Looks very different to the model"
+          ],
+          [
+            "Angle",
+            "Shapes sit in different places",
+            "Matches the wrong template"
+          ],
+          [
+            "Resolution (very few pixels)",
+            "Small details are lost",
+            "Cannot see small differences"
+          ],
+          [
+            "Background",
+            "Extra dark or bright pixels",
+            "Counts differ from a clean picture"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "who": "teacher",
+    "ask": "A classifier learned only from clean, bright photos. Now it sees a photo taken in dim light. What is likely?",
+    "options": [
+      "The numbers change, so mistakes are more likely",
+      "Nothing changes, because the object is the same",
+      "It will say it does not know"
+    ],
+    "answer": 0,
+    "yes": "Yes. Dim light makes every number smaller, so the picture can look very different to the program.",
+    "no": "A person sees the same object. But what does the program see?",
+    "mood": "curious"
+  },
+  {
+    "who": "teacher",
+    "ask": "A photo is shrunk to only a few pixels, so the fine details vanish. Which cause of mistakes is this?",
+    "options": [
+      "Light",
+      "Angle",
+      "Resolution"
+    ],
+    "answer": 2,
+    "yes": "Yes. Resolution is how many pixels a picture has, and few pixels lose detail.",
+    "no": "The photo has fewer pixels. Which word names the number of pixels?",
+    "mood": "curious"
+  },
+  {
+    "who": "teacher",
+    "ask": "What helps most when a classifier fails in new light, new angles and new backgrounds?",
+    "options": [
+      "Show it more varied training pictures",
+      "Make the confidence number bigger",
+      "Test it only on the training pictures"
+    ],
+    "answer": 0,
+    "yes": "Yes. Varied pictures teach it about different light, angles and backgrounds. Correct labels matter too.",
+    "no": "How do we help it learn about situations it has not seen?",
+    "mood": "curious"
+  },
+  {
+    "part": "Recap"
+  },
+  {
+    "who": "teacher",
+    "text": "Four ideas to keep.",
+    "mood": "calm",
+    "show": {
+      "type": "table",
+      "table": {
+        "header": [
+          "Idea",
+          "Key point"
+        ],
+        "rows": [
+          [
+            "Pixels",
+            "Grey: 1 byte each. Colour: 3 numbers each. Bytes = width × height (× 3 for colour)"
+          ],
+          [
+            "Templates",
+            "Count differences; the fewest wins"
+          ],
+          [
+            "Steps",
+            "Pixels, features, model, label with confidence"
+          ],
+          [
+            "Mistakes",
+            "Light, angle, resolution, background; confidence is a guess"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "who": "teacher",
+    "text": "Common mistakes: forgetting to multiply by three for colour, and trusting a high confidence number.",
+    "mood": "calm"
+  },
+  {
+    "who": "teacher",
+    "text": "You turned pictures into numbers and numbers into labels. Brilliant work, pixel detective!",
+    "mood": "hype"
+  }
+]

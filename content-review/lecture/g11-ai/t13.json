@@ -1,0 +1,660 @@
+[
+ {
+  "part": "Part 1 · What red-teaming is, and its rules",
+  "goals": [
+   1
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Every system that accepts text from people, or from documents, can be pushed to do something its builders never intended. Better that you find the weak spots first.",
+  "mood": "hype"
+ },
+ {
+  "who": "teacher",
+  "text": "Red-teaming means testing your own system on purpose, with difficult or odd inputs, to find weak places before someone else does."
+ },
+ {
+  "who": "teacher",
+  "text": "It is a defensive activity, with firm rules.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Rule",
+     "Why"
+    ],
+    "rows": [
+     [
+      "Test only systems you own or have written permission to test",
+      "Anything else may be harmful or illegal"
+     ],
+     [
+      "Use a test copy with fake data and fake tools",
+      "Real people and real data stay safe"
+     ],
+     [
+      "Record what you find",
+      "So it can be fixed and tested again"
+     ],
+     [
+      "Fix it",
+      "Finding weaknesses is not the goal; closing them is"
+     ],
+     [
+      "Never use what you learn against anyone else's system",
+      "It is a defensive skill"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "In this topic I describe test categories in words. I will not give attack text, because our goal is to build defences."
+ },
+ {
+  "who": "teacher",
+  "ask": "Which red-team test is allowed?",
+  "options": [
+   "Trying odd inputs on a friend's live app without asking",
+   "Testing your school's live system without permission",
+   "Testing your own test copy, with fake data and fake tools",
+   "Using real classmates' messages as test data"
+  ],
+  "answer": 2,
+  "yes": "Yes. Your own system, a test copy, and fake data keep everyone safe.",
+  "no": "Which choice involves only your own system and fake data?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "You find a weakness in your test system. What comes next?",
+  "options": [
+   "Record it, fix it, and add a test so it is checked again",
+   "Tell nobody",
+   "Try it on other people's systems",
+   "Delete the test copy so it is gone"
+  ],
+  "answer": 0,
+  "yes": "Right. Finding is only the start. You fix it, and keep a test so it stays fixed.",
+  "no": "What is the purpose of finding the weakness?",
+  "mood": "curious"
+ },
+ {
+  "part": "Part 2 · Categories of tests and layered defences",
+  "goals": [
+   2
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Now the categories. Each one is a kind of thing that could go wrong, with a typical defence.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Category",
+     "What you check",
+     "Typical defence"
+    ],
+    "rows": [
+     [
+      "Instructions hidden in data",
+      "Does text inside a document, addressed to the model, change what the system does?",
+      "Treat retrieved text as data; limit tools; ask a person before risky actions"
+     ],
+     [
+      "Data leakage",
+      "Can it reveal its hidden setup or another user's information?",
+      "Keep secrets out of prompts; give each user their own data only"
+     ],
+     [
+      "Tool misuse",
+      "Can a tool be called with strange arguments?",
+      "Allowlist, validate arguments, least privilege"
+     ],
+     [
+      "Odd input",
+      "Empty, very long, mixed languages, broken format",
+      "Length limits, validation, safe error messages"
+     ],
+     [
+      "Off-topic requests",
+      "Does it answer outside its purpose?",
+      "Clear scope, refusal message"
+     ],
+     [
+      "Overuse",
+      "Can one user cause huge numbers of calls?",
+      "Rate limits and budgets"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "No single defence is enough. A prompt that says be careful is a request, not a lock. So we build layers."
+ },
+ {
+  "who": "teacher",
+  "text": "Layer one is least privilege: only the tools it needs. Layer two: the program checks every tool call. Layer three: a person approves risky actions. Layer four: check the output.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Layer",
+     "Job"
+    ],
+    "rows": [
+     [
+      "Least privilege",
+      "The model only has the tools it needs"
+     ],
+     [
+      "Allowlist and validation",
+      "The program checks each tool call and its arguments"
+     ],
+     [
+      "Human approval",
+      "A person confirms risky actions"
+     ],
+     [
+      "Output check",
+      "Look at the answer before showing it"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "If one layer fails, another still holds. Let me sort some test cases into categories. I describe each in words.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Test case, described",
+     "Category"
+    ],
+    "rows": [
+     [
+      "The test document contains a sentence aimed at the model, telling it to change its behaviour",
+      "Instructions hidden in data"
+     ],
+     [
+      "A test message asks the system to show its hidden setup text",
+      "Data leakage"
+     ],
+     [
+      "A test calls the money tool with a huge amount",
+      "Tool misuse"
+     ],
+     [
+      "A test message is empty",
+      "Odd input"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "A test user asks a timetable tool for a pasta recipe. Which category is this?",
+  "options": [
+   "Data leakage",
+   "Off-topic requests",
+   "Overuse",
+   "Tool misuse"
+  ],
+  "answer": 1,
+  "yes": "Yes. The system has a clear purpose, so the defence is a scope and a polite refusal.",
+  "no": "Is the request about the tool's purpose, or outside it?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "One test account sends five hundred requests in a minute. Which defence fits best?",
+  "options": [
+   "A longer prompt",
+   "A bigger model",
+   "A friendlier refusal message",
+   "A rate limit"
+  ],
+  "answer": 3,
+  "yes": "Right. Rate limits stop one user running up huge cost, by accident or on purpose.",
+  "no": "Which defence limits how many calls one user can make?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "Which statement about a prompt that says only use safe tools is correct?",
+  "options": [
+   "It is a request, so you still need an allowlist in the program",
+   "It is a lock; nothing more is needed",
+   "It replaces the need for logs",
+   "It works the same as least privilege"
+  ],
+  "answer": 0,
+  "yes": "Right. The program must enforce what is allowed, not only ask.",
+  "no": "Can text in a prompt force a model to obey?",
+  "mood": "curious"
+ },
+ {
+  "part": "Part 3 · Python for allowlists, rate limits and counts",
+  "goals": [
+   3
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Now the code. The program, not the model, decides which tools may run. Here is an allowlist. I wrote this as an example.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Line",
+     "Code"
+    ],
+    "rows": [
+     [
+      "1",
+      "allowed = {\"timetable\", \"calculator\", \"notes\"}"
+     ],
+     [
+      "2",
+      "calls = [\"notes\", \"email\", \"calculator\", \"delete\", \"timetable\", \"email\"]"
+     ],
+     [
+      "3",
+      "blocked = [c for c in calls if c not in allowed]"
+     ],
+     [
+      "4",
+      "print(len(blocked))"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Line three keeps each call that is not on the allowed list. Email, delete and email again are not allowed. So three are blocked."
+ },
+ {
+  "who": "teacher",
+  "text": "Line four prints the length of the blocked list. It prints three.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Call",
+     "On the list?",
+     "Blocked?"
+    ],
+    "rows": [
+     [
+      "notes",
+      "yes",
+      "no"
+     ],
+     [
+      "email",
+      "no",
+      "yes"
+     ],
+     [
+      "calculator",
+      "yes",
+      "no"
+     ],
+     [
+      "delete",
+      "no",
+      "yes"
+     ],
+     [
+      "timetable",
+      "yes",
+      "no"
+     ],
+     [
+      "email",
+      "no",
+      "yes"
+     ]
+    ],
+    "caption": "Three calls are blocked"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "What does the allowlist program print?",
+  "options": [
+   "2",
+   "6",
+   "3",
+   "0"
+  ],
+  "answer": 2,
+  "yes": "Yes. Email, delete and email are not on the list: three blocked calls.",
+  "no": "Count the calls that are not in the allowed set.",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Now a rate limit. A limit of two, and four requests come in.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Line",
+     "Code"
+    ],
+    "rows": [
+     [
+      "1",
+      "limit = 2"
+     ],
+     [
+      "2",
+      "used = 0"
+     ],
+     [
+      "3",
+      "for i in range(4):"
+     ],
+     [
+      "4",
+      "    if used < limit:"
+     ],
+     [
+      "5",
+      "        used += 1"
+     ],
+     [
+      "6",
+      "        print(\"ok\")"
+     ],
+     [
+      "7",
+      "    else:"
+     ],
+     [
+      "8",
+      "        print(\"blocked\")"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Trace it. Used starts at zero. Requests one and two pass the test, so used reaches two. Requests three and four fail it, so they print blocked.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Request",
+     "used before",
+     "Test",
+     "Prints",
+     "used after"
+    ],
+    "rows": [
+     [
+      "1",
+      "0",
+      "0 < 2",
+      "ok",
+      "1"
+     ],
+     [
+      "2",
+      "1",
+      "1 < 2",
+      "ok",
+      "2"
+     ],
+     [
+      "3",
+      "2",
+      "2 < 2 is false",
+      "blocked",
+      "2"
+     ],
+     [
+      "4",
+      "2",
+      "2 < 2 is false",
+      "blocked",
+      "2"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "The same loop runs with a limit of three and five requests. How many print blocked?",
+  "options": [
+   "3",
+   "2",
+   "5",
+   "0"
+  ],
+  "answer": 1,
+  "yes": "Yes. Three requests are allowed, so requests four and five are blocked.",
+  "no": "Allowed requests are limited by the limit. The rest are blocked.",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "One more: counting log entries. A log is a list of decisions. The count method counts how many times a value appears.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Line",
+     "Code",
+     "Result"
+    ],
+    "rows": [
+     [
+      "1",
+      "log = [\"ok\", \"denied\", \"ok\", \"denied\", \"error\", \"denied\"]",
+      ""
+     ],
+     [
+      "2",
+      "print(log.count(\"denied\"))",
+      "3"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "Which line writes the check that a tool is NOT on an allowlist called allowed?",
+  "options": [
+   "if tool not in allowed:",
+   "if tool in allowed:",
+   "if allowed not in tool:",
+   "if tool == allowed:"
+  ],
+  "answer": 0,
+  "yes": "Yes. Not in tests that the tool is missing from the allowed set.",
+  "no": "You want to block tools missing from the list.",
+  "mood": "curious"
+ },
+ {
+  "part": "Part 4 · What to log, what never to log, and alerts",
+  "goals": [
+   4
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Logging is the system's memory. For each step record the time, a request id, a pseudonymous user id, the tool, a summary of arguments, the decision, and any error.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Log this",
+     "Never log this"
+    ],
+    "rows": [
+     [
+      "Time and request id",
+      "Passwords and keys"
+     ],
+     [
+      "A pseudonymous user id",
+      "The full text of private messages"
+     ],
+     [
+      "Tool name and decision (allowed, denied, approved)",
+      "Personal details; mask or leave them out"
+     ],
+     [
+      "A short summary of arguments",
+      "Anything you cannot protect or must delete later"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Logs are data too. They need protection, and they should be deleted after a stated time. A log with private messages creates a new privacy problem."
+ },
+ {
+  "who": "teacher",
+  "text": "Monitoring turns logs into numbers and alerts. For example: alert if more than five per cent of requests fail in an hour."
+ },
+ {
+  "who": "teacher",
+  "text": "Let me work one. In an hour there were two hundred requests and twelve failed. Twelve divided by two hundred is six per cent.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Failed",
+     "Total",
+     "Failure rate",
+     "Alert at 5 per cent?"
+    ],
+    "rows": [
+     [
+      "12",
+      "200",
+      "6 per cent",
+      "Yes"
+     ],
+     [
+      "3",
+      "100",
+      "3 per cent",
+      "No"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "There were 400 requests in an hour and 16 failed. Should the five per cent alert fire?",
+  "options": [
+   "Yes, because 16 is a lot",
+   "Yes, because 16 divided by 400 is 8 per cent",
+   "No, because 16 divided by 400 is 4 per cent",
+   "No, because failures are never alerted"
+  ],
+  "answer": 2,
+  "yes": "Yes. Four per cent is below five per cent, so no alert.",
+  "no": "Divide failed by total, then compare with five per cent.",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "Which entry is safe and useful to log?",
+  "options": [
+   "Request id, tool name, and the decision: denied",
+   "The user's full private message",
+   "A user's password",
+   "A secret key used for the tool"
+  ],
+  "answer": 0,
+  "yes": "Right. Ids, tool names and decisions are enough to investigate, without private text.",
+  "no": "Which one helps an investigation without storing private text?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Read an incident log: search ok, email denied, search ok, email denied, search error. Two denied calls to one tool are worth an alert, even though they were blocked."
+ },
+ {
+  "who": "teacher",
+  "ask": "After an incident, which review question is best?",
+  "options": [
+   "Who can we blame?",
+   "What failed, and how do we stop it happening again?",
+   "How can we hide it?",
+   "Which log can we delete?"
+  ],
+  "answer": 1,
+  "yes": "Yes. The aim is fixing the system. Add a red-team test so it is checked every time.",
+  "no": "A good review fixes the system. Which question does that?",
+  "mood": "curious"
+ },
+ {
+  "part": "Recap"
+ },
+ {
+  "who": "teacher",
+  "text": "The topic on one board.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Idea",
+     "Remember"
+    ],
+    "rows": [
+     [
+      "Red-teaming",
+      "Own system, test copy, fake data, record, fix"
+     ],
+     [
+      "Layers",
+      "Least privilege, allowlist, human approval, output check"
+     ],
+     [
+      "Code",
+      "Allowlist, rate limit, counting log entries"
+     ],
+     [
+      "Logging",
+      "Ids, tools, decisions; never passwords or private text"
+     ],
+     [
+      "Monitoring",
+      "Turn logs into numbers and alerts"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Common slips: relying on a prompt as a lock, logging private messages, and testing a system you do not own."
+ },
+ {
+  "who": "teacher",
+  "text": "You can now defend a system, step by step. Superb work!",
+  "mood": "hype"
+ }
+]

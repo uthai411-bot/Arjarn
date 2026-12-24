@@ -1,0 +1,640 @@
+[
+ {
+  "part": "Part 1 · From an idea to a spec",
+  "goals": [
+   1
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Today you build a game with an AI, but the order is spec first, code second. You will be able to read the code, test it, and fix it.",
+  "mood": "excited"
+ },
+ {
+  "who": "teacher",
+  "text": "Our game is Coin Collector. A coin falls, and a player at the bottom moves left and right to catch it. Here is the idea, and its problem.",
+  "mood": "calm",
+  "show": {
+   "type": "big",
+   "text": "\"A game where you catch coins.\""
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "That idea cannot be tested. How wide is the player? How fast does the coin fall? What counts as caught? A spec answers those with objects, controls, rules and numbers.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Objects: a player, 50 pixels wide, at the bottom of a 300 by 300 canvas, and a falling coin. Controls: arrow keys move the player 10 pixels, inside the canvas.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Part of the spec",
+     "Coin Collector"
+    ],
+    "rows": [
+     [
+      "Objects",
+      "player 50 pixels wide at the bottom; a falling coin"
+     ],
+     [
+      "Controls",
+      "Left and Right arrows move the player 10 pixels; stay inside the canvas"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Rules: the coin falls 5 pixels a frame. At y equals 270, inside the player's width means score plus one. Otherwise lives go down by one.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Part of the spec",
+     "Coin Collector"
+    ],
+    "rows": [
+     [
+      "Rules",
+      "falls 5 pixels a frame; at y 270 caught means score plus 1, missed means lives minus 1; then a new coin; game over at 0 lives"
+     ],
+     [
+      "Numbers",
+      "3 lives to start"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Last, an acceptance test with real numbers. A player at x equals 100 covers 100 to 150. A coin at 130 is caught. A coin at 160 is missed.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Player x",
+     "Covers",
+     "Coin x",
+     "Expected"
+    ],
+    "rows": [
+     [
+      "100",
+      "100 to 150",
+      "130",
+      "caught"
+     ],
+     [
+      "100",
+      "100 to 150",
+      "160",
+      "missed"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "A spec says: the player moves quickly and the game is fun. Which addition makes it testable?",
+  "options": [
+   "The game should feel exciting to play",
+   "With the player at x equals 100, pressing Right once moves it to x equals 110",
+   "The player should move at a fair speed",
+   "It should be easy for everyone"
+  ],
+  "answer": 1,
+  "yes": "Yes. There is a start state, an action and an exact result, so a stranger can mark pass or fail.",
+  "no": "Look for the line with a number, an action and an exact result.",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Coordinates: x counts from the left edge, and y counts down from the top. So y zero is the top, and a bigger y is lower down.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "ask": "On a 300 by 300 canvas, where is the point with x equals 290 and y equals 10?",
+  "options": [
+   "Near the top right corner",
+   "Near the top left corner",
+   "Near the bottom right corner",
+   "Near the bottom left corner"
+  ],
+  "answer": 0,
+  "yes": "Yes. A large x is far to the right. A small y is near the top.",
+  "no": "x counts from the left. y counts down from the top. Which corner is that?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "A coin is at y equals 40 in one frame and y equals 45 in the next. Which way did it move?",
+  "options": [
+   "Up the screen, by 5 pixels",
+   "Right, by 5 pixels",
+   "Down the screen, by 5 pixels",
+   "Left, by 5 pixels"
+  ],
+  "answer": 2,
+  "yes": "Yes. Y grows downwards on a canvas, and the change is 5.",
+  "no": "Which axis changed, and which way does y count?",
+  "mood": "curious"
+ },
+ {
+  "part": "Part 2 · Reading the update step",
+  "goals": [
+   2
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Now an AI wrote the code for the spec. Remember from Computing: variables, if statements and functions. A game adds one idea, the game loop.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "The game loop is a function that runs again and again, about sixty times a second. Each run is a frame: update the state, then draw it.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "State means the variables that describe the game right now: playerX, coinX, coinY, score and lives. Here is the update step, so read it against the spec.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Line",
+     "Code",
+     "What happens"
+    ],
+    "rows": [
+     [
+      "1",
+      "let playerX = 100;",
+      "the player's left edge"
+     ],
+     [
+      "2",
+      "let coinX = 130;",
+      "the coin's x position"
+     ],
+     [
+      "3",
+      "let coinY = 0;",
+      "the coin starts at the top"
+     ],
+     [
+      "4",
+      "let score = 0;",
+      ""
+     ],
+     [
+      "5",
+      "let lives = 3;",
+      ""
+     ],
+     [
+      "6",
+      "function update() {",
+      ""
+     ],
+     [
+      "7",
+      "    coinY = coinY + 5;",
+      "fall 5 pixels a frame"
+     ],
+     [
+      "8",
+      "    if (coinY >= 270) {",
+      "the coin has reached the player's row"
+     ],
+     [
+      "9",
+      "        if (coinX >= playerX && coinX <= playerX + 50) {",
+      "inside the player's width?"
+     ],
+     [
+      "10",
+      "            score = score + 1;",
+      "caught"
+     ],
+     [
+      "11",
+      "        } else {",
+      ""
+     ],
+     [
+      "12",
+      "            lives = lives - 1;",
+      "missed"
+     ],
+     [
+      "13",
+      "        }",
+      ""
+     ],
+     [
+      "14",
+      "        coinY = 0;",
+      "new coin at the top"
+     ],
+     [
+      "15",
+      "        coinX = Math.floor(Math.random() * 300);",
+      "at a random x"
+     ],
+     [
+      "16",
+      "    }",
+      ""
+     ],
+     [
+      "17",
+      "}",
+      ""
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Match spec to code. Falling is line seven. The check at 270 is line eight, and the width test is line nine. A new coin is lines fourteen and fifteen.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Trace it. The coin starts at y zero and moves 5 a frame. Five times the frame number equals 270 when the frame number is 54.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Frame",
+     "coinY after the move",
+     "Check coinY >= 270"
+    ],
+    "rows": [
+     [
+      "1",
+      "5",
+      "no"
+     ],
+     [
+      "2",
+      "10",
+      "no"
+     ],
+     [
+      "53",
+      "265",
+      "no"
+     ],
+     [
+      "54",
+      "270",
+      "yes"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "With a speed of 6 instead of 5, on which frame does coinY first reach 270?",
+  "options": [
+   "Frame 45",
+   "Frame 54",
+   "Frame 44",
+   "Frame 270"
+  ],
+  "answer": 0,
+  "yes": "Yes. 270 divided by 6 is 45, and 6 times 45 is exactly 270.",
+  "no": "How many steps of 6 make 270?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Now the catch test. The player covers 100 to 150. A coin at x equals 130 is inside, so score becomes 1 and lives stay at 3.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "coinX",
+     "Inside 100 to 150?",
+     "score",
+     "lives"
+    ],
+    "rows": [
+     [
+      "130",
+      "yes",
+      "1",
+      "3"
+     ],
+     [
+      "160",
+      "no",
+      "0",
+      "2"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "playerX is 100 and the coin falls at x equals 160. What are score and lives after the check?",
+  "options": [
+   "score 1, lives 3",
+   "score 0, lives 2",
+   "score 0, lives 3",
+   "score 1, lives 2"
+  ],
+  "answer": 1,
+  "yes": "Yes. 160 is outside 100 to 150, so it is a miss and lives go from 3 to 2.",
+  "no": "Is 160 between 100 and 150? What does the else branch do?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Next, key input, in a separate piece of code. When a key goes down, the program checks which key and moves the player 10 pixels.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Line",
+     "Code",
+     "What happens"
+    ],
+    "rows": [
+     [
+      "1",
+      "document.addEventListener(\"keydown\", function (e) {",
+      "runs when a key is pressed"
+     ],
+     [
+      "2",
+      "    if (e.key === \"ArrowLeft\") { playerX = playerX - 10; }",
+      "move left"
+     ],
+     [
+      "3",
+      "    if (e.key === \"ArrowRight\") { playerX = playerX + 10; }",
+      "move right"
+     ],
+     [
+      "4",
+      "});",
+      ""
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "playerX is 0 and the Left arrow is pressed once. What is playerX?",
+  "options": [
+   "0, because the canvas stops it",
+   "10",
+   "300",
+   "-10, because nothing stops it"
+  ],
+  "answer": 3,
+  "yes": "Yes. The code subtracts 10 and has no limit, so the player slides off the canvas. The spec says it must stay inside.",
+  "no": "Read the key code line by line. Is there anything that stops playerX going below zero?",
+  "mood": "curious"
+ },
+ {
+  "part": "Part 3 · Finding typical bugs",
+  "goals": [
+   3
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Generated code is usually close, not perfect. The same few bugs appear again and again. Let us meet them, and learn to describe each fix precisely.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Bug one: a boundary written the wrong way. The spec says at y equals 270. Suppose the code says coinY greater than 270, not greater than or equal.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Test",
+     "Frame it triggers",
+     "coinY then"
+    ],
+    "rows": [
+     [
+      "coinY >= 270 (spec)",
+      "54",
+      "270"
+     ],
+     [
+      "coinY > 270 (bug)",
+      "55",
+      "275"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "The check says coinY must be greater than 270, and the coin falls 5 pixels a frame. On which frame does the check first fire?",
+  "options": [
+   "Frame 55",
+   "Frame 54",
+   "Frame 56",
+   "Frame 270"
+  ],
+  "answer": 0,
+  "yes": "Yes. At frame 54 coinY is exactly 270, which is not greater than 270. It fires one frame later, at 275.",
+  "no": "Does 270 count as greater than 270?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "A tester would notice that coins land a little late. A precise report: the check should use greater than or equal to 270, to match the spec.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Bug two: a missing reset. Suppose the line that puts coinY back to 0 is deleted. After the first miss, coinY stays above 270.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Frame",
+     "coinY",
+     "lives (after check)"
+    ],
+    "rows": [
+     [
+      "54",
+      "270",
+      "2"
+     ],
+     [
+      "55",
+      "275",
+      "1"
+     ],
+     [
+      "56",
+      "280",
+      "0"
+     ]
+    ],
+    "caption": "With the reset line missing, a miss is counted every frame."
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "The reset line is missing and the first coin is missed. What happens next?",
+  "options": [
+   "Lives drop once and the next coin falls normally",
+   "Nothing: the score goes up instead",
+   "Lives drop every frame until the game ends",
+   "The program stops with an error at once"
+  ],
+  "answer": 2,
+  "yes": "Yes. coinY never goes back to 0, so the check is true on every frame and each frame counts a new miss.",
+  "no": "If coinY is never reset, is the check still true on the next frame?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Bug three: assign, not compare. A single equals sets a value. Three equals compare two values. Mixing them up is a classic.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Line",
+     "Code",
+     "What happens"
+    ],
+    "rows": [
+     [
+      "1",
+      "if (e.key = \"ArrowLeft\") {",
+      "BUG: assigns, so the condition is always true"
+     ],
+     [
+      "2",
+      "    playerX = playerX - 10;",
+      "runs on every key"
+     ],
+     [
+      "3",
+      "}",
+      ""
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "The key check uses a single equals sign, not three. A player presses the Right arrow. What happens?",
+  "options": [
+   "The player moves right",
+   "The player moves left, because the condition is always true",
+   "Nothing happens",
+   "The program shows an error at the line"
+  ],
+  "answer": 1,
+  "yes": "Yes. A single equals assigns the text, and the condition is then true for every key.",
+  "no": "What does a single equals do? What value does the condition then have?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "A good report names the line, the symptom and the fix. For example: the key check uses one equals sign. It needs three.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "ask": "Which report to the AI is best for the player sliding off the canvas?",
+  "options": [
+   "The player moves wrongly sometimes",
+   "Fix the controls, please",
+   "Rewrite the whole game so nothing can go wrong",
+   "playerX can go below 0 or above 250. Add limits so it stays between 0 and 250"
+  ],
+  "answer": 3,
+  "yes": "Yes. It names the variable, the symptom with numbers, and the fix. Canvas width 300 minus player width 50 gives 250.",
+  "no": "A good report names what is wrong, with numbers, and what you expect.",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Read AI game code before you run it, and run it only in a sandbox: a restricted page with no network and no access to your files.",
+  "mood": "calm"
+ },
+ {
+  "part": "Recap"
+ },
+ {
+  "who": "teacher",
+  "text": "The whole class on one board.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Idea",
+     "Remember"
+    ],
+    "rows": [
+     [
+      "Spec",
+      "Objects, controls, rules and numbers that can be tested"
+     ],
+     [
+      "Game loop",
+      "Each frame: update the state, then draw it"
+     ],
+     [
+      "Canvas",
+      "x from the left, y down from the top"
+     ],
+     [
+      "Trace",
+      "Frames equals distance divided by speed; check the boundary"
+     ],
+     [
+      "Typical bugs",
+      "Wrong comparison, missing reset, no limit on movement, one equals for three"
+     ]
+    ],
+    "caption": "Common mistakes: running code without reading it, and reporting it is broken with no detail."
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Spec first, read the code, test, and report precisely. That is real game development. You did really well!",
+  "mood": "hype"
+ }
+]

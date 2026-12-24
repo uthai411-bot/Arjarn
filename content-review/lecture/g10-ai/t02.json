@@ -1,0 +1,424 @@
+[
+ {
+  "part": "Part 1 · A model keeps no memory",
+  "goals": [
+   1
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Why does a long chat with a model start to go wrong? To answer that we need to know what a model really remembers. The answer is surprising: nothing.",
+  "mood": "excited"
+ },
+ {
+  "who": "teacher",
+  "text": "A language model is stateless. It keeps nothing between requests. It sees only the tokens in the request it is given right now."
+ },
+ {
+  "who": "teacher",
+  "text": "So how does a chat app seem to remember? It re-sends the conversation every time: the system prompt, the earlier messages, and your new message.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Request",
+     "What the app sends"
+    ],
+    "rows": [
+     [
+      "1",
+      "System prompt + user 1"
+     ],
+     [
+      "2",
+      "System prompt + user 1 + reply 1 + user 2"
+     ],
+     [
+      "3",
+      "System prompt + user 1 + reply 1 + user 2 + reply 2 + user 3"
+     ]
+    ],
+    "caption": "The model sees all of it each time, as if for the first time"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Think of a function that stores nothing. Its answer depends only on what you pass in."
+ },
+ {
+  "who": "teacher",
+  "ask": "A student sends the message \"What about the second one?\" to a model, with no earlier messages in the request. What happens?",
+  "options": [
+   "The model has nothing to show which second one is meant",
+   "It looks up the earlier chat in its own memory",
+   "It remembers the last conversation from yesterday",
+   "It reads the student's screen to find out"
+  ],
+  "answer": 0,
+  "yes": "Right. Without the history in the request, the words have nothing to refer to.",
+  "no": "What information does the model actually receive in that single request?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Count the messages. After three full exchanges, a fourth user message arrives. The app sends the system prompt, six earlier messages and the new one."
+ },
+ {
+  "who": "teacher",
+  "ask": "A chat app re-sends everything each time. Three exchanges are done and a fourth user message arrives. How many messages are in this request, including the system prompt?",
+  "options": [
+   "2",
+   "7",
+   "8",
+   "4"
+  ],
+  "answer": 2,
+  "yes": "Yes. One system message, six from three exchanges, and one new message make 8.",
+  "no": "Count the system prompt, then two messages for each finished exchange, then the new message.",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Product memory features work the same way. A saved note, such as the user prefers short answers, is inserted into later prompts. The model's parameters do not change."
+ },
+ {
+  "part": "Part 2 · Does the history fit?",
+  "goals": [
+   2
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Everything shares one limit, called the context window. It is measured in tokens and counts the instructions, the history, pasted documents and the reply itself."
+ },
+ {
+  "who": "teacher",
+  "text": "Because the reply needs room, an app reserves space for it before deciding how much history to send."
+ },
+ {
+  "who": "teacher",
+  "text": "Worked example, with invented numbers. The window is 3,000 tokens. The system prompt takes 250. We reserve 500 for the reply. Each exchange takes about 400.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Item",
+     "Tokens"
+    ],
+    "rows": [
+     [
+      "Context window",
+      "3,000"
+     ],
+     [
+      "System prompt",
+      "250"
+     ],
+     [
+      "Reserved for the reply",
+      "500"
+     ],
+     [
+      "Each exchange (question + answer)",
+      "400"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Space for history is 3,000 minus 250 minus 500. That is 2,250 tokens.",
+  "show": {
+   "type": "big",
+   "text": "3,000 − 250 − 500 = 2,250"
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Now divide by the size of one exchange. 2,250 divided by 400 is 5.625. Only whole exchanges fit, so the answer is 5."
+ },
+ {
+  "who": "teacher",
+  "text": "At the sixth question the app must drop the oldest exchange, or summarise it. What was said first goes first."
+ },
+ {
+  "who": "teacher",
+  "ask": "Your turn. Window 4,000 tokens, system prompt 300, reply reserve 700, and each exchange 500. How many full exchanges of history fit?",
+  "options": [
+   "6",
+   "7",
+   "8",
+   "5"
+  ],
+  "answer": 0,
+  "yes": "Yes. 4,000 minus 300 minus 700 is 3,000, and 3,000 divided by 500 is exactly 6.",
+  "no": "Subtract both the system prompt and the reply reserve, then divide by the exchange size.",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "In a chat, 8 exchanges have happened but only 5 fit in the window. Which exchanges does the app drop first?",
+  "options": [
+   "Exchanges 6, 7 and 8, the newest ones",
+   "Exchanges 1, 2 and 3, the oldest ones",
+   "Exchanges 4, 5 and 6, from the middle",
+   "None, the model decides by itself"
+  ],
+  "answer": 1,
+  "yes": "Right. Truncation normally cuts the oldest messages first.",
+  "no": "Which messages does an app usually cut to make room for the new one?",
+  "mood": "curious"
+ },
+ {
+  "part": "Part 3 · Why long chats drift",
+  "goals": [
+   3
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Drift means a long chat gradually ignores its earlier rules or facts. There are four main causes. Truncation is the first."
+ },
+ {
+  "who": "teacher",
+  "text": "Imagine a recorded chat. At message 1 the student typed: only quiz me, never give the answers. The app keeps just the last 10 messages."
+ },
+ {
+  "who": "teacher",
+  "text": "For a while the model quizzes well. At message 14 the first message is no longer in the request, and the model starts giving answers."
+ },
+ {
+  "who": "teacher",
+  "text": "Nothing was forgotten. The rule simply stopped being sent. This is why we avoid saying the model forgot. We say the text was no longer in the request."
+ },
+ {
+  "who": "teacher",
+  "text": "Cause two: buried details. In a very long prompt, details in the middle are often used less reliably than those near the start or the end."
+ },
+ {
+  "who": "teacher",
+  "text": "Cause three: carried-over mistakes. A wrong answer stays in the history, and a model that continues a pattern may repeat it."
+ },
+ {
+  "who": "teacher",
+  "text": "Cause four: rising cost. Every turn re-sends everything, so long chats get slower and dearer.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Cause",
+     "What happens"
+    ],
+    "rows": [
+     [
+      "Truncation",
+      "Old messages, and the rules in them, are cut"
+     ],
+     [
+      "Buried details",
+      "Middle-of-prompt facts are used less reliably"
+     ],
+     [
+      "Carried-over mistakes",
+      "An early wrong answer is repeated"
+     ],
+     [
+      "Rising cost",
+      "Each turn re-sends more tokens"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "In a recorded chat, the bot gave a wrong date at message 4. At message 12 it repeats the same wrong date. Which cause is this?",
+  "options": [
+   "Truncation of the oldest messages",
+   "A smaller window than before",
+   "A carried-over mistake from the history",
+   "Lower cost per turn"
+  ],
+  "answer": 2,
+  "yes": "Yes. The early wrong answer stayed in the history and was continued.",
+  "no": "The wrong date was in the history. What does that suggest?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "A student pastes a 20-page text, with one key instruction in the middle. The reply ignores it. Which cause fits best?",
+  "options": [
+   "A buried detail in the middle of a long prompt",
+   "Truncation of the newest message",
+   "A carried-over mistake",
+   "A faster model"
+  ],
+  "answer": 0,
+  "yes": "Right. Details in the middle of a very long prompt are often used less reliably.",
+  "no": "Where in the prompt was the instruction placed?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "A tutor bot obeys the rule never give answers for 12 messages, then breaks it at message 14. The app keeps the last 10 messages. Which description is best?",
+  "options": [
+   "The model forgot because it got tired",
+   "The rule was in message 1, which was no longer being sent",
+   "The model deleted the rule on purpose",
+   "The rule was too short to count"
+  ],
+  "answer": 1,
+  "yes": "Yes. The text left the request, so the model could not use it.",
+  "no": "Ask what was actually inside the request at message 14.",
+  "mood": "curious"
+ },
+ {
+  "part": "Part 4 · Choosing a fix",
+  "goals": [
+   4
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Every fix works by controlling what is inside the window. Here are four.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Fix",
+     "How it works",
+     "Watch out for"
+    ],
+    "rows": [
+     [
+      "Pin the system prompt",
+      "Sent first in every request, even when old messages are cut",
+      "Keep it short; it uses space every time"
+     ],
+     [
+      "Summarise old turns",
+      "A short summary replaces many messages",
+      "A summary can drop or distort a detail"
+     ],
+     [
+      "Start a fresh chat",
+      "New task, new window, with a short handover",
+      "You must carry the rules over yourself"
+     ],
+     [
+      "Saved notes or retrieval",
+      "Store facts outside the chat, add only relevant ones",
+      "Wrong or stale notes mislead the model"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Back to the drifting bot. The cause was a rule in message 1. Fix one: move the rule into the system prompt, which the app pins."
+ },
+ {
+  "who": "teacher",
+  "text": "Fix two: after every 10 exchanges, replace old messages with a short note of topics covered and the student's weak points."
+ },
+ {
+  "who": "teacher",
+  "text": "Then test it. Run a recorded chat of 30 messages and check that the rule still holds at message 30. A fix is only a guess until you test it."
+ },
+ {
+  "who": "teacher",
+  "ask": "A coaching bot must always answer in two sentences. After 40 messages it starts writing long answers. Which fix is best?",
+  "options": [
+   "Put the two-sentence rule in the pinned system prompt",
+   "Ask the user to repeat the rule every message",
+   "Increase the temperature",
+   "Delete the whole chat history every turn"
+  ],
+  "answer": 0,
+  "yes": "Yes. A pinned rule is sent in every request, even after old messages are cut.",
+  "no": "Which option guarantees the rule travels with every request?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "Yesterday's chat covered fractions. Today the student wants to practise a different subject. Which fix suits this?",
+  "options": [
+   "Keep one endless chat so nothing is lost",
+   "Remove the system prompt",
+   "Start a fresh chat with a short handover message",
+   "Paste the whole old chat into the new one"
+  ],
+  "answer": 2,
+  "yes": "Right. A new task deserves a clean window, plus a short note of any rules to carry over.",
+  "no": "Think about what the old chat adds that the new task does not need.",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "A bigger window helps, but it does not remove the problem. It costs more per request, and details can still be buried."
+ },
+ {
+  "who": "teacher",
+  "ask": "A summary replaces 20 old messages. What is the main risk?",
+  "options": [
+   "The summary makes the window smaller",
+   "The summary can drop or distort a detail",
+   "The model stops being stateless",
+   "The old messages are charged twice"
+  ],
+  "answer": 1,
+  "yes": "Yes. Summaries save tokens but can lose a detail, so test them.",
+  "no": "What do you lose when many messages become a few sentences?",
+  "mood": "curious"
+ },
+ {
+  "part": "Recap"
+ },
+ {
+  "who": "teacher",
+  "text": "Recap.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Idea",
+     "Key point"
+    ],
+    "rows": [
+     [
+      "Stateless",
+      "A model keeps nothing; the app re-sends the history"
+     ],
+     [
+      "Window",
+      "Instructions, history, documents and reply share one limit"
+     ],
+     [
+      "Fit check",
+      "Window − system prompt − reply reserve, divide by exchange size"
+     ],
+     [
+      "Drift",
+      "Truncation, buried details, carried mistakes, rising cost"
+     ],
+     [
+      "Fixes",
+      "Pin the rules, summarise, fresh chat, saved notes, then test"
+     ],
+     [
+      "Wording",
+      "Say the text was no longer in the request, not that the model forgot"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Control what is in the window, and you control how the chat behaves. Well done.",
+  "mood": "hype"
+ }
+]

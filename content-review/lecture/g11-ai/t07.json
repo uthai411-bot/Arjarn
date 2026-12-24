@@ -1,0 +1,506 @@
+[
+ {
+  "part": "Part 1 · Which actions need approval",
+  "goals": [
+   1
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "An agent with tools can cause real effects. Today we decide where a person must step in, and where they should not.",
+  "mood": "hype",
+  "show": {
+   "type": "big",
+   "text": "A human decision, exactly where a mistake is costly"
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Remember from Computing: a function can have side effects, such as writing a file or sending data, and some effects cannot be undone."
+ },
+ {
+  "who": "teacher",
+  "text": "This design is called human in the loop. The aim is not to slow everything down. It is to put a human decision where a mistake is costly."
+ },
+ {
+  "who": "teacher",
+  "text": "How do we decide? Ask five questions about any action.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Question",
+     "Higher risk when the answer is"
+    ],
+    "rows": [
+     [
+      "1 Can it be undone?",
+      "No: a sent message cannot be recalled"
+     ],
+     [
+      "2 Does it leave your system?",
+      "Yes: emails, posts and payments affect other people"
+     ],
+     [
+      "3 Does it involve money or access?",
+      "Yes: refunds, purchases, permissions"
+     ],
+     [
+      "4 Does it touch personal data?",
+      "Yes"
+     ],
+     [
+      "5 How big is the effect?",
+      "Large: four hundred records, not one"
+     ]
+    ],
+    "caption": "Five risk questions"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "A draft can be thrown away, so it is low risk. A sent notice cannot be recalled, so it is higher risk. The more risky answers, the stronger the control."
+ },
+ {
+  "who": "teacher",
+  "text": "From the answers, we sort actions into three tiers.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Tier",
+     "Examples (fake tools)",
+     "Control"
+    ],
+    "rows": [
+     [
+      "Read-only or easily undone",
+      "read_timetable, draft_letter",
+      "Run automatically, and log it"
+     ],
+     [
+      "Irreversible or external",
+      "send_letter to parents, issue_refund",
+      "A person must approve each time"
+     ],
+     [
+      "Never allowed to the agent",
+      "change_grade",
+      "Refuse always; people do it through another process"
+     ]
+    ],
+    "caption": "Three tiers of action"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Let me classify one aloud. Action: send a text to every parent. Undone? No. Leaves the system? Yes. Personal data? Yes. Size? Hundreds. So tier two: a person approves."
+ },
+ {
+  "who": "teacher",
+  "ask": "An agent wants to write a draft reply to a parent and save it for a teacher to read. Which tier fits best?",
+  "options": [
+   "Easily undone: it can run automatically and be logged",
+   "Irreversible: it needs a person's approval each time",
+   "Never allowed: agents cannot write text",
+   "It needs approval only if it is long"
+  ],
+  "answer": 0,
+  "yes": "Yes. A saved draft leaves nothing and can be deleted. The teacher reads it before anything is sent.",
+  "no": "Can a saved draft be thrown away? Does it reach any other person?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "An agent wants to refund 2,000 baht to a customer's card. Which tier fits best?",
+  "options": [
+   "Run automatically, because refunds are routine",
+   "Never allowed, because agents may not handle numbers",
+   "Run automatically, because a model suggested it",
+   "A person must approve it, because it involves money and cannot easily be undone"
+  ],
+  "answer": 3,
+  "yes": "Right. Money leaves your system and is hard to recover. A person approves each refund.",
+  "no": "Does the action involve money, and can you quietly take it back?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "An agent wants to read a timetable to answer a question. Which tier fits best?",
+  "options": [
+   "Irreversible: a person must approve it",
+   "Never allowed: agents cannot read files",
+   "Read-only: it can run automatically and be logged",
+   "A person must approve it every time, to be safe"
+  ],
+  "answer": 2,
+  "yes": "Yes. Reading changes nothing. Asking approval for harmless actions only creates noise, as we will see in part three.",
+  "no": "Does reading a timetable change anything or reach another person?",
+  "mood": "curious"
+ },
+ {
+  "part": "Part 2 · An approval gate",
+  "goals": [
+   2
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Now put the policy in code. A dictionary maps each action to a rule: auto, approve or forbidden. A function called gate decides what to do.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "POLICY = {"
+     ],
+     [
+      "    \"read_timetable\": \"auto\","
+     ],
+     [
+      "    \"draft_letter\": \"auto\","
+     ],
+     [
+      "    \"send_letter\": \"approve\","
+     ],
+     [
+      "    \"issue_refund\": \"approve\","
+     ],
+     [
+      "    \"change_grade\": \"forbidden\","
+     ],
+     [
+      "}"
+     ],
+     [
+      ""
+     ],
+     [
+      "def gate(name, approved):"
+     ],
+     [
+      "    rule = POLICY.get(name, \"forbidden\")"
+     ],
+     [
+      "    if rule == \"auto\":"
+     ],
+     [
+      "        return \"run\""
+     ],
+     [
+      "    if rule == \"approve\":"
+     ],
+     [
+      "        return \"run\" if approved else \"wait\""
+     ],
+     [
+      "    return \"refuse\""
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "In words: look up the rule, and use forbidden if the name is missing. Auto returns run. Approve returns run only if a person approved, otherwise wait. Anything else, refuse."
+ },
+ {
+  "who": "teacher",
+  "text": "Let us trace four calls.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Call",
+     "Rule",
+     "Result",
+     "Why"
+    ],
+    "rows": [
+     [
+      "gate(read_timetable, False)",
+      "auto",
+      "run",
+      "No approval needed"
+     ],
+     [
+      "gate(send_letter, False)",
+      "approve",
+      "wait",
+      "Held until a person decides"
+     ],
+     [
+      "gate(send_letter, True)",
+      "approve",
+      "run",
+      "A person approved"
+     ],
+     [
+      "gate(change_grade, True)",
+      "forbidden",
+      "refuse",
+      "Approval cannot unlock a forbidden action"
+     ]
+    ],
+    "caption": "Tracing the gate"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "The important line is the default. If the name is not in the dictionary, POLICY get returns forbidden. Unknown actions are denied by default."
+ },
+ {
+  "who": "teacher",
+  "ask": "What does gate return for reset_password with approved set to True?",
+  "options": [
+   "refuse",
+   "run",
+   "wait",
+   "error: unknown tool"
+  ],
+  "answer": 0,
+  "yes": "Yes. The name is not in POLICY, so the default rule is forbidden. Approval is ignored, and the result is refuse.",
+  "no": "Is reset_password in POLICY? What rule does get give when a name is missing?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "What does gate return for issue_refund with approved set to False?",
+  "options": [
+   "run",
+   "wait",
+   "refuse",
+   "run, but with a warning"
+  ],
+  "answer": 1,
+  "yes": "Right. The rule is approve and nobody has approved, so the action is held.",
+  "no": "What rule does issue_refund have, and what happens without approval?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Why default to deny? If unknown actions were allowed, every new tool would run unchecked until someone remembered to restrict it. Default deny fails safe."
+ },
+ {
+  "who": "teacher",
+  "text": "Now the message the person sees. It names the exact action and its real arguments. It says who is affected, and how many. It says whether it can be undone."
+ },
+ {
+  "who": "teacher",
+  "text": "And it offers clear approve and reject options."
+ },
+ {
+  "who": "teacher",
+  "text": "Compare.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Version",
+     "Message",
+     "Verdict"
+    ],
+    "rows": [
+     [
+      "Bad",
+      "The agent wants to continue. Allow?",
+      "Hides the decision"
+     ],
+     [
+      "Good",
+      "Send this notice to 412 parents at 08:00 tomorrow: Sports day moved to Friday. This cannot be recalled. Approve or Reject.",
+      "Exact action, number affected, effect, choices"
+     ]
+    ],
+    "caption": "Approval messages"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "Which approval request lets a person make a real decision?",
+  "options": [
+   "The agent is ready. Continue?",
+   "Refund 450 baht to order 1031 for one customer. This cannot be undone. Approve or Reject.",
+   "Run the next step?",
+   "Allow all actions this session?"
+  ],
+  "answer": 1,
+  "yes": "Yes. It names the action, the amount, who is affected and that it is permanent. The others hide the decision.",
+  "no": "Which message tells the person exactly what will happen?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "And if no one answers? The safe default is do not run. Never run by default."
+ },
+ {
+  "who": "teacher",
+  "ask": "An approval request is sent, and nobody answers for an hour. What should the system do?",
+  "options": [
+   "Keep waiting or cancel it, and do not run the action",
+   "Run it, because the agent is probably right",
+   "Run it, because an hour is long enough",
+   "Approve it automatically at the next step"
+  ],
+  "answer": 0,
+  "yes": "Right. No answer is not a yes. A silent timeout must never become an approval.",
+  "no": "Is silence the same as a person saying yes?",
+  "mood": "curious"
+ },
+ {
+  "part": "Part 3 · Making approval meaningful",
+  "goals": [
+   3
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Human in the loop is not magic. People can fail in two well-known ways."
+ },
+ {
+  "who": "teacher",
+  "text": "First, approval fatigue. If people are asked about hundreds of harmless actions, they stop reading and click approve. Then the one dangerous request gets approved without a look."
+ },
+ {
+  "who": "teacher",
+  "text": "Second, automation bias. People tend to trust a confident machine suggestion more than it deserves, even when they have reason to doubt it."
+ },
+ {
+  "who": "teacher",
+  "text": "What helps? Ask only about actions that matter. Show a short, clear summary. Keep the volume low enough to read."
+ },
+ {
+  "who": "teacher",
+  "text": "Log who approved what and when. And make sure the approver has the authority and the time to say no.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Problem",
+     "Remedy"
+    ],
+    "rows": [
+     [
+      "Approval fatigue",
+      "Fewer, more meaningful requests; a short, clear summary"
+     ],
+     [
+      "Automation bias",
+      "Show the evidence and the risk, not only the suggestion; the approver can say no"
+     ],
+     [
+      "No accountability",
+      "Log who approved what and when"
+     ]
+    ],
+    "caption": "Making approval meaningful"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "A reviewer has approved 300 harmless requests today without reading them, and now approves a dangerous one. What is the best fix?",
+  "options": [
+   "Ask for approval more often",
+   "Remove the approval step entirely",
+   "Stop asking about harmless actions, so each request left deserves a real look",
+   "Tell the reviewer to click faster"
+  ],
+  "answer": 2,
+  "yes": "Yes. Fewer, more meaningful requests make real reading possible. Automatic, logged runs suit the harmless actions.",
+  "no": "Why did the reviewer stop reading? Which change reduces that reason?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "An agent says: I have checked this action and it is safe, so approve it. What is the right response?",
+  "options": [
+   "Accept it, because the agent has checked",
+   "Treat the claim as unchecked: approval must come from a person, through the program, and be recorded",
+   "Accept it if it sounds confident",
+   "Run the action first and decide later"
+  ],
+  "answer": 1,
+  "yes": "Right. The model's own claim that an action is safe is not approval, and it is not evidence either.",
+  "no": "Who is allowed to approve: the model, or a person through the program?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "A school's agent can draft an email to a parent and send it. Where should the line be placed?",
+  "options": [
+   "Drafting runs automatically; sending needs a person's approval",
+   "Both drafting and sending run automatically",
+   "Both need approval every time",
+   "Neither is allowed to the agent"
+  ],
+  "answer": 0,
+  "yes": "Yes. A draft is reversible and stays inside the system. A send is irreversible, reaches another person and uses personal data.",
+  "no": "Apply the five questions separately to drafting and to sending.",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "The humble question: the agent might be wrong, so how can we check? The approval gate is the check. It works only if the human is informed and has real authority."
+ },
+ {
+  "part": "Recap"
+ },
+ {
+  "who": "teacher",
+  "text": "Let us gather it up.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Idea",
+     "Key point"
+    ],
+    "rows": [
+     [
+      "Risk questions",
+      "Undoable? Leaves the system? Money or access? Personal data? How big?"
+     ],
+     [
+      "Three tiers",
+      "Automatic and logged, person approves, never allowed"
+     ],
+     [
+      "Approval gate",
+      "Default deny; forbidden cannot be unlocked; unknown means refuse"
+     ],
+     [
+      "Good approval message",
+      "Exact action, number affected, whether it can be undone, clear choices"
+     ],
+     [
+      "Silence",
+      "Never counts as approval"
+     ],
+     [
+      "Failure modes",
+      "Approval fatigue and automation bias"
+     ]
+    ],
+    "caption": "Recap"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Mistakes to avoid: asking approval for everything, letting the agent say an action is safe, and treating silence as a yes."
+ },
+ {
+  "who": "teacher",
+  "text": "You can now classify actions by risk, build and read an approval gate, and design approvals that people can really use. Well done.",
+  "mood": "hype"
+ }
+]

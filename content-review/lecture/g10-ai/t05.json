@@ -1,0 +1,505 @@
+[
+ {
+  "part": "Part 1 · Messages and roles",
+  "goals": [
+   1
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Calling a model from code is an API call like the ones in the last topic. Today we look at what goes inside the request.",
+  "mood": "excited"
+ },
+ {
+  "who": "teacher",
+  "text": "The body holds a list of messages. Each message is a dictionary with a role and some content. Remember from Computing: a list holds items in order."
+ },
+ {
+  "who": "teacher",
+  "text": "There are three roles. The system role carries the developer's standing instructions. The user role carries the person's input. The assistant role carries the model's own earlier replies.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Role",
+     "Who it is from",
+     "Holds"
+    ],
+    "rows": [
+     [
+      "system",
+      "The developer",
+      "Standing rules: purpose, limits, format"
+     ],
+     [
+      "user",
+      "The person",
+      "Their question or input"
+     ],
+     [
+      "assistant",
+      "The model",
+      "Its earlier replies"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Here the model is a mock model, a pretend function that returns a reply shaped like a real one. Real services work the same way."
+ },
+ {
+  "who": "teacher",
+  "text": "Here is a first call. The list has a system message with a rule, and a user message with a question.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "messages = ["
+     ],
+     [
+      "    {\"role\": \"system\", \"content\": \"Give one hint only.\"},"
+     ],
+     [
+      "    {\"role\": \"user\", \"content\": \"How do I start 2x + 3 = 11?\"},"
+     ],
+     [
+      "]"
+     ],
+     [
+      "reply = mock_model(messages)"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "In a list of messages, which role should hold the rule always give hints and never the full answer?",
+  "options": [
+   "system",
+   "user",
+   "assistant",
+   "key"
+  ],
+  "answer": 0,
+  "yes": "Yes. Standing rules for the whole conversation belong in the system role.",
+  "no": "Which role is for the developer's instructions that apply to every turn?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "Which role would a model's earlier reply carry when it is sent back in the list?",
+  "options": [
+   "system",
+   "assistant",
+   "user",
+   "mock"
+  ],
+  "answer": 1,
+  "yes": "Right. The assistant role is the model's own earlier words.",
+  "no": "Who wrote the earlier reply: the developer, the person or the model?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "A sensible order is system first, then the conversation in order: user, assistant, user, and so on."
+ },
+ {
+  "part": "Part 2 · Every call is separate",
+  "goals": [
+   2
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "The model is stateless, so a chat is just a list your program keeps and grows. Append the user message, call the model, append the reply, repeat."
+ },
+ {
+  "who": "teacher",
+  "text": "The first call sent two messages. To continue, the program adds the assistant's reply, then the new user message.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "messages = ["
+     ],
+     [
+      "    {\"role\": \"system\", \"content\": \"Give one hint only.\"},"
+     ],
+     [
+      "    {\"role\": \"user\", \"content\": \"How do I start 2x + 3 = 11?\"},"
+     ],
+     [
+      "]"
+     ],
+     [
+      "reply = mock_model(messages)"
+     ],
+     [
+      "messages.append({\"role\": \"assistant\", \"content\": reply[\"content\"]})"
+     ],
+     [
+      "messages.append({\"role\": \"user\", \"content\": \"And the next step?\"})"
+     ],
+     [
+      "print(len(messages))"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "The list now has four messages, so this prints 4. The next call must send all four for the model to know what the next step refers to."
+ },
+ {
+  "who": "teacher",
+  "ask": "Here the list starts with one system message. The loop handles three questions. Each time it appends the user message and the assistant reply. What does the program print?",
+  "options": [
+   "7",
+   "6",
+   "4",
+   "3"
+  ],
+  "answer": 0,
+  "yes": "Yes. One system message plus three pairs of two messages is 1 plus 6, which is 7.",
+  "no": "Count the system message once, then two messages for each question.",
+  "mood": "curious",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "messages = [{\"role\": \"system\", \"content\": \"Be brief.\"}]"
+     ],
+     [
+      "for question in [\"Q1\", \"Q2\", \"Q3\"]:"
+     ],
+     [
+      "    messages.append({\"role\": \"user\", \"content\": question})"
+     ],
+     [
+      "    reply = mock_model(messages)"
+     ],
+     [
+      "    messages.append({\"role\": \"assistant\", \"content\": reply[\"content\"]})"
+     ],
+     [
+      "print(len(messages))"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "A common bug: creating a new list inside a function. Then every call starts empty, and the model seems to have no memory.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "def ask(question):"
+     ],
+     [
+      "    messages = [{\"role\": \"user\", \"content\": question}]"
+     ],
+     [
+      "    reply = mock_model(messages)"
+     ],
+     [
+      "    return reply[\"content\"]"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "A student calls ask twice. The second question is what did I just ask you. The bot cannot say. What is the cause?",
+  "options": [
+   "Models cannot read earlier questions even when they are sent",
+   "The list is rebuilt inside the function, so the history is lost",
+   "The key was wrong",
+   "The reply was too long"
+  ],
+  "answer": 1,
+  "yes": "Right. Each call started with a fresh list that held only one message.",
+  "no": "Where is the messages list created, and how often does that line run?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Remember topic 2. Everything in the list uses the context window and is billed as input tokens. A long history makes every call dearer."
+ },
+ {
+  "who": "teacher",
+  "ask": "A list holds the system message, then three finished exchanges, then a new user message. How many messages are sent in this call?",
+  "options": [
+   "7",
+   "4",
+   "8",
+   "2"
+  ],
+  "answer": 2,
+  "yes": "Yes. One system message, six from three exchanges, and one new one make 8.",
+  "no": "Add the system message, two for each finished exchange, and the new message.",
+  "mood": "curious"
+ },
+ {
+  "part": "Part 3 · Reading a response",
+  "goals": [
+   3
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "A response carries three things you care about. The content, the usage and the stop reason.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Part",
+     "What it holds",
+     "Why you care"
+    ],
+    "rows": [
+     [
+      "content",
+      "The reply text",
+      "What you show the user"
+     ],
+     [
+      "usage",
+      "input_tokens and output_tokens",
+      "Cost tracking and window planning"
+     ],
+     [
+      "stop_reason",
+      "Why the model stopped",
+      "A reply cut by the cap needs a fix"
+     ]
+    ],
+    "caption": "Names differ between services, the ideas do not"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Here a reply is a Python dictionary. The text is under content, and the token counts sit inside usage.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "reply = {\"content\": \"Subtract 3 from both sides.\","
+     ],
+     [
+      "         \"usage\": {\"input_tokens\": 31, \"output_tokens\": 7},"
+     ],
+     [
+      "         \"stop_reason\": \"end\"}"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "To get the total, add input tokens and output tokens. That is 31 plus 7, which is 38 tokens. A stop reason of end means the model finished."
+ },
+ {
+  "who": "teacher",
+  "ask": "A reply has 48 input tokens and 20 output tokens. What does this code print?",
+  "options": [
+   "68",
+   "28",
+   "20",
+   "4820"
+  ],
+  "answer": 0,
+  "yes": "Yes. Both numbers are added, and 48 plus 20 is 68.",
+  "no": "The values are numbers. Add them rather than joining them.",
+  "mood": "curious",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "print(reply[\"usage\"][\"input_tokens\"] + reply[\"usage\"][\"output_tokens\"])"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "The call setting max tokens caps how many tokens the model may write. A reply that reaches the cap stops, even mid-sentence, and the stop reason says length."
+ },
+ {
+  "who": "teacher",
+  "ask": "A reply ends mid-sentence and its stop reason is length. What is the sensible fix?",
+  "options": [
+   "Ignore it, because the model finished",
+   "Raise the cap, or ask for a shorter answer",
+   "Lower the cap further",
+   "Add another system message"
+  ],
+  "answer": 1,
+  "yes": "Right. Length means the cap cut it off, so the cap or the length of the answer must change.",
+  "no": "What does a stop reason of length tell you about the cap?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "A cap of 5 tokens is set, but the answer would need 20. What does the app receive?",
+  "options": [
+   "At most 5 tokens, with a stop reason of length",
+   "All 20 tokens with a stop reason of end",
+   "Nothing, because the call fails",
+   "5 tokens with a stop reason of end"
+  ],
+  "answer": 0,
+  "yes": "Yes. The cap is a hard limit, and it also protects your bill.",
+  "no": "Which is the limit: what the model wants to write or the cap?",
+  "mood": "curious"
+ },
+ {
+  "part": "Part 4 · A safe system prompt",
+  "goals": [
+   4
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "A good system prompt states the role, the rules and the format, and nothing secret. For example: you are a maths hint bot, give one hint."
+ },
+ {
+  "who": "teacher",
+  "text": "Treat it as readable. A clever user may be able to coax the model into repeating it. So it must never contain a password, a key or private data."
+ },
+ {
+  "who": "teacher",
+  "ask": "Which system prompt is the safest?",
+  "options": [
+   "You are a homework helper. Give hints, not full answers, in under 60 words.",
+   "You are a helper. The admin password is FAKE-pass-77.",
+   "You are a helper. Use the key FAKE-key-9 to call the server.",
+   "You are a helper. The head teacher's private notes follow."
+  ],
+  "answer": 0,
+  "yes": "Yes. It states a role and rules, and has no secrets.",
+  "no": "If this prompt appeared on a screenshot, would anything harmful be visible?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Also keep user text in the user role. If you glue user text into the system message, the user can write text that looks like your instructions.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Version",
+     "Message",
+     "Safe?"
+    ],
+    "rows": [
+     [
+      "Glued in",
+      "system: Summarise this: plus the user's text",
+      "No: user text looks like instructions"
+     ],
+     [
+      "Separate",
+      "system: Summarise what the user sends. user: the user's text",
+      "Yes: roles stay apart"
+     ]
+    ],
+    "caption": "Topic 10 shows why this matters"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "An app must summarise text typed by users. Which design keeps the roles correct?",
+  "options": [
+   "The typed text added to the end of the system message",
+   "The typed text sent in the assistant role",
+   "A system message with the rules, and the typed text in a user message",
+   "The rules sent in the user role, mixed with the text"
+  ],
+  "answer": 2,
+  "yes": "Right. Rules in system, input in user.",
+  "no": "Which role is meant for the person's input?",
+  "mood": "curious"
+ },
+ {
+  "part": "Recap"
+ },
+ {
+  "who": "teacher",
+  "text": "Recap.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Idea",
+     "Key point"
+    ],
+    "rows": [
+     [
+      "Roles",
+      "system for rules, user for input, assistant for earlier replies"
+     ],
+     [
+      "Chat",
+      "Your program keeps the list: append user, call, append assistant"
+     ],
+     [
+      "Bug",
+      "A list created inside the function loses history"
+     ],
+     [
+      "Response",
+      "content, usage, stop_reason"
+     ],
+     [
+      "max_tokens",
+      "A cap; length means the reply was cut"
+     ],
+     [
+      "System prompt",
+      "Role, rules, format, no secrets; user text stays in the user role"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Build the list carefully, read the response honestly, and keep secrets out. Well done.",
+  "mood": "hype"
+ }
+]

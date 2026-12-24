@@ -1,0 +1,560 @@
+[
+ {
+  "part": "Part 1 · What model size means",
+  "goals": [
+   1
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Today we choose a model the way an engineer does: with numbers and tests, not by reputation. First, what does size mean?",
+  "mood": "excited"
+ },
+ {
+  "who": "teacher",
+  "text": "A language model is a huge collection of numbers called parameters, also called weights. Training adjusts them until the model predicts text well."
+ },
+ {
+  "who": "teacher",
+  "text": "Model size usually means the number of parameters. More parameters can hold more patterns, so larger models tend to do better on hard, open tasks.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Feature",
+     "Smaller model",
+     "Larger model"
+    ],
+    "rows": [
+     [
+      "Hard, open tasks",
+      "Often lower quality",
+      "Often higher quality"
+     ],
+     [
+      "Speed",
+      "Faster",
+      "Slower"
+     ],
+     [
+      "Cost per request",
+      "Lower",
+      "Higher"
+     ],
+     [
+      "Can run on your own device?",
+      "More likely",
+      "Rarely"
+     ]
+    ],
+    "caption": "Typical patterns, not laws"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Hard, open tasks means long reasoning, careful writing and rare topics. Notice the words tend to and often. These are patterns, not laws."
+ },
+ {
+  "who": "teacher",
+  "ask": "What does the size of a language model usually mean?",
+  "options": [
+   "The number of parameters it contains",
+   "The number of tokens it may read in one request",
+   "The number of users it can serve at once",
+   "The number of words in its answer"
+  ],
+  "answer": 0,
+  "yes": "Yes. Size is the parameter count. The number of tokens per request is a different idea, the context window.",
+  "no": "Think about the numbers that training adjusts inside the model.",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Size is not the only thing that matters. Training data quality, the training method and tuning for a job also count."
+ },
+ {
+  "who": "teacher",
+  "text": "So a smaller model that is well trained for a narrow task can beat a larger one at that task."
+ },
+ {
+  "who": "teacher",
+  "ask": "A small model tuned only for sorting messages beat a larger general model at sorting. Which explanation fits best?",
+  "options": [
+   "Smaller models are always more accurate",
+   "The larger model had fewer parameters",
+   "Training data and tuning for the job matter as well as size",
+   "Parameters are not used when sorting"
+  ],
+  "answer": 2,
+  "yes": "Right. Size is one factor among several, and a narrow task can favour a well-tuned small model.",
+  "no": "Check each option against the idea that size is not the only factor.",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Every model choice is a trade-off between three things: quality, speed and cost. Speed is called latency, how long the user waits.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Corner",
+     "Question it answers"
+    ],
+    "rows": [
+     [
+      "Quality",
+      "How often is the answer good enough?"
+     ],
+     [
+      "Speed (latency)",
+      "How long does the user wait?"
+     ],
+     [
+      "Cost",
+      "What do I pay for each request?"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "A larger model does more computation for every token it reads and writes. So it is usually slower and dearer."
+ },
+ {
+  "who": "teacher",
+  "ask": "A team swaps its model for a larger one from the same maker. Which change is most likely?",
+  "options": [
+   "Better on hard tasks, but slower and more expensive",
+   "Faster and cheaper, with the same quality",
+   "Better on every task, at the same cost",
+   "Worse on hard tasks but cheaper"
+  ],
+  "answer": 0,
+  "yes": "Yes. The usual pattern is more quality on hard tasks, paid for with time and money.",
+  "no": "Remember the table: what usually goes up with size, and what usually goes down?",
+  "mood": "curious"
+ },
+ {
+  "part": "Part 2 · Estimating cost and delay",
+  "goals": [
+   2
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Hosted models are priced per token. There is one price for input tokens, everything you send, and often a higher price for output tokens."
+ },
+ {
+  "who": "teacher",
+  "text": "Here is the formula. Cost is input tokens over a thousand times the input price, plus output tokens over a thousand times the output price.",
+  "show": {
+   "type": "big",
+   "text": "cost = input ÷ 1,000 × input price + output ÷ 1,000 × output price"
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Example, with invented prices. An app gets 1,000 requests a day. Each sends 800 input tokens and receives 150 output tokens.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Item",
+     "Value"
+    ],
+    "rows": [
+     [
+      "Requests per day",
+      "1,000"
+     ],
+     [
+      "Input tokens per request",
+      "800"
+     ],
+     [
+      "Output tokens per request",
+      "150"
+     ],
+     [
+      "Input price (Mini)",
+      "0.10 baht per 1,000"
+     ],
+     [
+      "Output price (Mini)",
+      "0.30 baht per 1,000"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Input first. 800 over 1,000 is 0.8. Times 0.10 gives 0.08 baht."
+ },
+ {
+  "who": "teacher",
+  "text": "Output next. 150 over 1,000 is 0.15. Times 0.30 gives 0.045 baht."
+ },
+ {
+  "who": "teacher",
+  "text": "One request costs 0.08 plus 0.045, which is 0.125 baht. A day of 1,000 requests costs 125 baht.",
+  "show": {
+   "type": "big",
+   "text": "0.08 + 0.045 = 0.125 baht → × 1,000 = 125 baht a day"
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Now suppose a larger model charges ten times as much. The same traffic costs 1,250 baht a day. Whether the extra quality is worth it is the real question."
+ },
+ {
+  "who": "teacher",
+  "ask": "Your turn, new numbers. 500 requests a day, each with 400 input tokens and 100 output tokens. Input costs 0.20 baht and output 0.60 baht per thousand. What is the daily cost?",
+  "options": [
+   "0.14 baht",
+   "70 baht",
+   "40 baht",
+   "70,000 baht"
+  ],
+  "answer": 1,
+  "yes": "Yes. One request is 0.08 plus 0.06, which is 0.14 baht. Times 500 gives 70 baht.",
+  "no": "First find the cost of one request. Remember to divide the tokens by a thousand, and then multiply by the number of requests.",
+  "mood": "curious",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Item",
+     "Value"
+    ],
+    "rows": [
+     [
+      "Requests per day",
+      "500"
+     ],
+     [
+      "Input tokens per request",
+      "400 at 0.20 per 1,000"
+     ],
+     [
+      "Output tokens per request",
+      "100 at 0.60 per 1,000"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Latency has a similar shape. There is a short wait before the first token, then a fixed time for each token written."
+ },
+ {
+  "who": "teacher",
+  "ask": "A reply of 200 tokens arrives. The first token takes 0.5 seconds and each token after that takes 0.02 seconds. The user waits about how long in total?",
+  "options": [
+   "4.0 seconds",
+   "200.5 seconds",
+   "4.5 seconds",
+   "0.52 seconds"
+  ],
+  "answer": 2,
+  "yes": "Right. 200 times 0.02 is 4 seconds, plus the 0.5 second start makes 4.5 seconds.",
+  "no": "Multiply the number of tokens by the time per token, then add the first wait.",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "So a long answer takes longer than a short one. Asking for a brief answer makes an app both faster and cheaper."
+ },
+ {
+  "who": "teacher",
+  "ask": "An app wants to cut both cost and delay without changing the model. Which change helps most?",
+  "options": [
+   "Ask for shorter answers",
+   "Paste a long manual into every request",
+   "Add many more example answers to every prompt",
+   "Ask for the longest possible explanation"
+  ],
+  "answer": 0,
+  "yes": "Yes. Fewer output tokens means less to pay for and less to wait for.",
+  "no": "Which choice reduces the number of tokens, rather than adding them?",
+  "mood": "curious"
+ },
+ {
+  "part": "Part 3 · Choosing the smallest model that passes",
+  "goals": [
+   3
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Do not choose by reputation or by size alone. Choose by evidence from your own task."
+ },
+ {
+  "who": "teacher",
+  "text": "Method: write the task and a quality bar before testing. Test the smallest reasonable model first. If it passes, use it.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Step",
+     "What you do"
+    ],
+    "rows": [
+     [
+      "1",
+      "Write the task and a quality bar, for example 90 per cent correct"
+     ],
+     [
+      "2",
+      "Collect real test examples"
+     ],
+     [
+      "3",
+      "Test the smallest reasonable model"
+     ],
+     [
+      "4",
+      "If it fails, improve the prompt and retest"
+     ],
+     [
+      "5",
+      "Still short? Try the next size up"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "Why should you write the quality bar before you run the tests?",
+  "options": [
+   "Because models refuse to run without a bar",
+   "So the pass mark is not bent to fit the result you hope for",
+   "Because it makes the tests run faster",
+   "So that the bar always equals the model price"
+  ],
+  "answer": 1,
+  "yes": "Yes. A bar chosen in advance keeps the decision honest.",
+  "no": "What could go wrong if you chose the pass mark after seeing the scores?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Worked example. Task: label 40 test emails as urgent or not urgent. Bar: at least 36 of 40 correct, which is 90 per cent.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Model",
+     "Correct of 40",
+     "Per cent",
+     "Passes bar?"
+    ],
+    "rows": [
+     [
+      "Small",
+      "35",
+      "87.5",
+      "No"
+     ],
+     [
+      "Medium",
+      "37",
+      "92.5",
+      "Yes"
+     ],
+     [
+      "Large",
+      "39",
+      "97.5",
+      "Yes"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Small scores 35, which is below 36, so it fails. Medium and large both pass. Medium is the smallest that passes, so we choose medium."
+ },
+ {
+  "who": "teacher",
+  "text": "Large scores higher, but the bar was 90 per cent, and medium meets it. We pay for quality we need, not quality we admire."
+ },
+ {
+  "who": "teacher",
+  "ask": "A different task. Bar: at least 45 of 50 correct. Small scores 47, medium scores 49 and large scores 50. Which do you choose?",
+  "options": [
+   "Small, because it is the smallest that meets the bar",
+   "Medium, because it is in the middle",
+   "Large, because it scored highest",
+   "None, because no model scored 100 per cent"
+  ],
+  "answer": 0,
+  "yes": "Right. Small passes at 47 of 50, so there is no evidence that the others are needed.",
+  "no": "Which is the smallest model whose score reaches the bar?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "Bar: at least 45 of 50. Small scores 40 and medium scores 43. What is the sensible next step?",
+  "options": [
+   "Lower the bar to 80 per cent so that medium passes",
+   "Choose small anyway because it is cheapest",
+   "Improve the prompt and retest, then try a larger model if still short",
+   "Choose the largest model without testing it"
+  ],
+  "answer": 2,
+  "yes": "Yes. Fix the prompt first, then climb a size, and keep the bar fixed.",
+  "no": "Which option keeps the bar and still uses evidence?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Two common mistakes. Assuming the biggest model is always needed. And assuming the cheapest one is fine. Neither is evidence."
+ },
+ {
+  "part": "Part 4 · Routing and small on-device models",
+  "goals": [
+   4
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Many products use routing. A small model answers the easy requests, and only the hard ones go to a large model."
+ },
+ {
+  "who": "teacher",
+  "text": "Invented cost units. 80 per cent of requests are easy and cost 1 unit. 20 per cent are hard and cost 10. Ignore the router's own cost.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Request type",
+     "Share",
+     "Cost each"
+    ],
+    "rows": [
+     [
+      "Easy (small model)",
+      "0.8",
+      "1 unit"
+     ],
+     [
+      "Hard (large model)",
+      "0.2",
+      "10 units"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Average cost is zero point eight times one, plus zero point two times ten. That is 0.8 plus 2, which is 2.8 units.",
+  "show": {
+   "type": "big",
+   "text": "0.8 × 1 + 0.2 × 10 = 2.8 units, against 10 units for sending everything to the large model"
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "A new mix. 90 per cent of requests are easy and cost 1 unit. 10 per cent are hard and cost 20 units. What is the average cost, ignoring the router?",
+  "options": [
+   "2.9 units",
+   "10.5 units",
+   "18.1 units",
+   "21 units"
+  ],
+  "answer": 0,
+  "yes": "Yes. 0.9 times 1 is 0.9, and 0.1 times 20 is 2. Together that is 2.9 units.",
+  "no": "Weight each cost by its share of the requests. Do not just average the two prices.",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Routing needs a way to tell easy from hard. That router can misjudge, so you test it on examples too."
+ },
+ {
+  "who": "teacher",
+  "ask": "What is the main point of routing?",
+  "options": [
+   "Every request is answered by the largest model",
+   "The average cost stays low while quality stays high where it matters",
+   "The model no longer needs any testing",
+   "Latency and cost cannot be measured any more"
+  ],
+  "answer": 1,
+  "yes": "Right. Easy work is cheap, and the hard work still gets the stronger model.",
+  "no": "Think about which requests go to the expensive model.",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "A small model can even run on a phone or laptop. The data stays on the device and it works offline. The price is lower capability."
+ },
+ {
+  "who": "teacher",
+  "ask": "A notes app on a tablet must tidy short notes offline, and the notes must never leave the device. Which design fits?",
+  "options": [
+   "A small model running on the device",
+   "A large hosted model for every note",
+   "A router that sends every note to a hosted model",
+   "No model at all, because offline use is impossible"
+  ],
+  "answer": 0,
+  "yes": "Yes. A small on-device model keeps the data local and works offline.",
+  "no": "Which option needs no network and keeps the notes on the tablet?",
+  "mood": "curious"
+ },
+ {
+  "part": "Recap"
+ },
+ {
+  "who": "teacher",
+  "text": "Recap. Four ideas to keep, and two mistakes to avoid.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Idea",
+     "Key point"
+    ],
+    "rows": [
+     [
+      "Size",
+      "Parameter count; larger tends to be better on hard tasks, slower and dearer"
+     ],
+     [
+      "Cost",
+      "Input ÷ 1,000 × price plus output ÷ 1,000 × price"
+     ],
+     [
+      "Delay",
+      "First wait plus time per token written"
+     ],
+     [
+      "Choosing",
+      "Fix a bar first; test the smallest model first"
+     ],
+     [
+      "Routing",
+      "Easy to small, hard to large; test the router"
+     ],
+     [
+      "Mistakes",
+      "Always biggest, or always cheapest, with no test"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Choose with evidence from your own examples, and you will spend less and still hit the bar. Well done.",
+  "mood": "hype"
+ }
+]

@@ -1,0 +1,640 @@
+[
+ {
+  "part": "Part 1 · Chunking",
+  "goals": [
+   1
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Last topic we said retrieval finds the right passages. Today we build the search by hand, so you can see exactly how it works and exactly how it fails.",
+  "mood": "hype",
+  "show": {
+   "type": "big",
+   "text": "Cut, score, match"
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Remember from Computing: you can slice lists and loop over them in Python. Retrieval is built from exactly those tools."
+ },
+ {
+  "who": "teacher",
+  "text": "The first job happens before any search. The documents are cut into chunks: short passages that can be scored one by one and pasted into a prompt."
+ },
+ {
+  "who": "teacher",
+  "text": "Why cut at all? Imagine searching a six-hundred-page handbook as one piece. The best match would be the whole handbook. That is useless as evidence."
+ },
+ {
+  "who": "teacher",
+  "text": "Here is a chunking function. It takes a list of words, a size and an overlap. The step is the size minus the overlap.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "def chunk(words, size, overlap):"
+     ],
+     [
+      "    step = size - overlap"
+     ],
+     [
+      "    out = []"
+     ],
+     [
+      "    for i in range(0, len(words), step):"
+     ],
+     [
+      "        out.append(words[i:i + size])"
+     ],
+     [
+      "    return out"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Then it loops: start at zero, and jump forward by the step each time, cutting a slice of the given size."
+ },
+ {
+  "who": "teacher",
+  "text": "Let me trace it on twelve words, a b c d e f g h i j k l, with size five and overlap two."
+ },
+ {
+  "who": "teacher",
+  "text": "Step one: the step is five minus two, which is three. So i takes the values zero, three, six and nine.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "i",
+     "Slice",
+     "Chunk"
+    ],
+    "rows": [
+     [
+      "0",
+      "words[0:5]",
+      "a b c d e"
+     ],
+     [
+      "3",
+      "words[3:8]",
+      "d e f g h"
+     ],
+     [
+      "6",
+      "words[6:11]",
+      "g h i j k"
+     ],
+     [
+      "9",
+      "words[9:14]",
+      "j k l"
+     ]
+    ],
+    "caption": "Size 5, overlap 2 on 12 words"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Four chunks. Notice the last slice runs past the end. Python does not complain. It simply stops at the end of the list, so the last chunk is shorter."
+ },
+ {
+  "who": "teacher",
+  "text": "Each chunk repeats the last two words of the one before it. That repeat is the overlap. It protects a sentence that would otherwise be cut exactly at a boundary."
+ },
+ {
+  "who": "teacher",
+  "ask": "Same twelve words, size five and overlap two. Which words does the third chunk contain?",
+  "options": [
+   "g h i j k",
+   "f g h i j",
+   "e f g h i",
+   "g h i j k l"
+  ],
+  "answer": 0,
+  "yes": "Yes. The third chunk starts at i equals six, which is word g, and takes five words.",
+  "no": "The starting positions are zero, three, six and nine. Which letter sits at position six?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Now you try, and I do the first step. Seven words, size three, no overlap. The step is three, so i takes the values zero, three and six."
+ },
+ {
+  "who": "teacher",
+  "ask": "How many chunks does this make, and what is the last one?",
+  "options": [
+   "Two chunks, and the last has one word",
+   "Three chunks, and the last has one word",
+   "Three chunks, and the last has three words",
+   "Seven chunks of one word each"
+  ],
+  "answer": 1,
+  "yes": "Right. Slices at zero, three and six give three chunks. The slice from six holds only the seventh word.",
+  "no": "List the values of i: zero, three, six. How many slices is that, and how many words remain for the last?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Now the trade-off. Chunk size has no perfect value.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Chunk size",
+     "Good",
+     "Bad"
+    ],
+    "rows": [
+     [
+      "Small",
+      "Precise; little irrelevant text in the prompt",
+      "A fact may be cut away from the words that explain it"
+     ],
+     [
+      "Large",
+      "Keeps context together",
+      "Carries irrelevant text into the prompt; uses up the context window"
+     ]
+    ],
+    "caption": "Chunk size trade-off"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Many systems cut on natural boundaries such as paragraphs or headings. They also add the title to each chunk so it makes sense on its own."
+ },
+ {
+  "who": "teacher",
+  "ask": "A chunk says only: It closes at 17:00 on Fridays. What has gone wrong?",
+  "options": [
+   "The chunk is too large for the context window",
+   "The overlap was set too high",
+   "The chunk lost the earlier words that explain what the word it means",
+   "The chunk contains too many rare words"
+  ],
+  "answer": 2,
+  "yes": "Yes. Without the title or the earlier sentence we cannot tell what closes. Adding the title to each chunk helps.",
+  "no": "Read the chunk alone. Can you tell what the word it points to?",
+  "mood": "curious"
+ },
+ {
+  "part": "Part 2 · Keyword scoring",
+  "goals": [
+   2
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Now the search itself. The simplest score counts how often the query's words appear in a chunk. This idea is called term frequency."
+ },
+ {
+  "who": "teacher",
+  "text": "Let us use three chunks from a swimming club.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Chunk",
+     "Text"
+    ],
+    "rows": [
+     [
+      "0",
+      "pool opens at 6 and closes at 21"
+     ],
+     [
+      "1",
+      "swim club trial lessons run on saturday"
+     ],
+     [
+      "2",
+      "the club shop closes at 17 on saturday"
+     ]
+    ],
+    "caption": "Three chunks"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Here is the scoring function in words. For each word of the query, count how many times it appears in the chunk, and add them all up.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "def score(query, chunk):"
+     ],
+     [
+      "    words = chunk.split()"
+     ],
+     [
+      "    total = 0"
+     ],
+     [
+      "    for q in query.split():"
+     ],
+     [
+      "        total += words.count(q)"
+     ],
+     [
+      "    return total"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Query: club closes saturday. Chunk zero has only closes, so its score is one. Chunk one has club and saturday, so two. Chunk two has all three, so three.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Chunk",
+     "club",
+     "closes",
+     "saturday",
+     "Score"
+    ],
+    "rows": [
+     [
+      "0",
+      "0",
+      "1",
+      "0",
+      "1"
+     ],
+     [
+      "1",
+      "1",
+      "0",
+      "1",
+      "2"
+     ],
+     [
+      "2",
+      "1",
+      "1",
+      "1",
+      "3"
+     ]
+    ],
+    "caption": "Counting for: club closes saturday"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Chunk two wins, which is sensible. But watch what happens with a different query: pool closes at."
+ },
+ {
+  "who": "teacher",
+  "text": "Chunk zero has pool once, closes once and at twice. That is four. Chunk two has closes once and at once, which is two.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Chunk",
+     "pool",
+     "closes",
+     "at",
+     "Score"
+    ],
+    "rows": [
+     [
+      "0",
+      "1",
+      "1",
+      "2",
+      "4"
+     ],
+     [
+      "1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     [
+      "2",
+      "0",
+      "1",
+      "1",
+      "2"
+     ]
+    ],
+    "caption": "Counting for: pool closes at"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Here is the flaw. The word at is very common. It earned chunk zero two points, yet it says nothing about relevance."
+ },
+ {
+  "who": "teacher",
+  "text": "The fix is inverse document frequency, idf. It gives a rare word more weight than a common one. Multiply the two ideas and you have TF-IDF."
+ },
+ {
+  "who": "teacher",
+  "text": "A simplified teaching version: a word's weight is one divided by the number of chunks containing it. Pool is in one chunk: weight one. Closes is in two: a half.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Word",
+     "Chunks containing it",
+     "Weight"
+    ],
+    "rows": [
+     [
+      "pool",
+      "1",
+      "1"
+     ],
+     [
+      "closes",
+      "2",
+      "[[1/2]]"
+     ],
+     [
+      "at",
+      "2",
+      "[[1/2]]"
+     ],
+     [
+      "17",
+      "1",
+      "1"
+     ],
+     [
+      "club",
+      "2",
+      "[[1/2]]"
+     ]
+    ],
+    "caption": "Simplified idf weights"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Now the weighted score is the count times the weight, added up. Try the query closes at 17.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Chunk",
+     "closes",
+     "at",
+     "17",
+     "Weighted score"
+    ],
+    "rows": [
+     [
+      "0",
+      "1 × [[1/2]]",
+      "2 × [[1/2]]",
+      "0",
+      "[[1/2]] + 1 = 1.5"
+     ],
+     [
+      "1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     [
+      "2",
+      "1 × [[1/2]]",
+      "1 × [[1/2]]",
+      "1 × 1",
+      "[[1/2]] + [[1/2]] + 1 = 2"
+     ]
+    ],
+    "caption": "Weighted scores for: closes at 17"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Plain counting gave a tie, three each. The weights break the tie: chunk two wins because it contains seventeen, a rare word, while chunk zero got its points from at."
+ },
+ {
+  "who": "teacher",
+  "ask": "Why does idf give more weight to a rare word than to a common one?",
+  "options": [
+   "A rare word tells you more about which chunk is relevant",
+   "Rare words are always spelled correctly",
+   "Common words are banned by the model",
+   "A rare word makes the chunk shorter"
+  ],
+  "answer": 0,
+  "yes": "Yes. A word found in only one chunk points straight at it. A word found everywhere points nowhere.",
+  "no": "Which kind of word helps you tell chunks apart: one found everywhere, or one found in a single chunk?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "Query: pool closes at. With the simplified weights, what is the weighted score of chunk zero?",
+  "options": [
+   "2",
+   "4",
+   "2.5",
+   "1.5"
+  ],
+  "answer": 2,
+  "yes": "Right. Pool gives one, closes gives a half, and two copies of at give one more. One plus a half plus one is two and a half.",
+  "no": "Add up count times weight for each word. Do not forget at appears twice in the chunk.",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "The improved version of this idea is BM25. It still rewards rare words. But repeats of a word add less and less. That is called saturation."
+ },
+ {
+  "who": "teacher",
+  "text": "BM25 also adjusts for chunk length, so a long chunk does not win just by containing more words."
+ },
+ {
+  "who": "teacher",
+  "ask": "Which is a BM25 idea that plain counting lacks?",
+  "options": [
+   "Every word counts the same",
+   "Repeats of a word add less and less to the score",
+   "A chunk's score grows without limit as a word repeats",
+   "Longer chunks always score higher"
+  ],
+  "answer": 1,
+  "yes": "Yes. That is saturation. The tenth copy of a word is worth much less than the first.",
+  "no": "Plain counting adds the same amount for every repeat. What does BM25 change about repeats?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "A warning. Keyword search compares exact tokens. The text 15:30 is not the word 15. And closes does not match closing."
+ },
+ {
+  "who": "teacher",
+  "text": "Clean the text first: lower-case it, strip punctuation, or reduce words to a stem."
+ },
+ {
+  "part": "Part 3 · Embeddings, and when each method fails",
+  "goals": [
+   3
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Now a different failure. A user asks: How do I get my money back? The document is titled Refund policy. They share no words at all. Keyword search scores zero.",
+  "show": {
+   "type": "big",
+   "text": "Query: How do I get my money back?   Chunk: Refund policy"
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "An embedding model solves this. It turns a piece of text into a list of numbers, called a vector. Texts with similar meaning get vectors that are close together."
+ },
+ {
+  "who": "teacher",
+  "text": "You do not need the mathematics. Think of a map where similar meanings sit near each other. Money back and refund would be neighbours."
+ },
+ {
+  "who": "teacher",
+  "text": "To search, the program embeds the query. Each chunk was embedded once in advance. It then returns the chunks whose vectors are nearest to the query."
+ },
+ {
+  "who": "teacher",
+  "text": "Embeddings are not magic. They can blur exact codes and rare names, and it is harder to explain why a chunk matched.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Method",
+     "Good at",
+     "Weak at"
+    ],
+    "rows": [
+     [
+      "Keyword (TF-IDF, BM25)",
+      "Exact names, codes, numbers; fast; easy to explain",
+      "Different words for the same idea"
+     ],
+     [
+      "Embeddings",
+      "Same meaning in different words",
+      "Exact codes and rare names can blur; hard to explain a match"
+     ],
+     [
+      "Both together (hybrid)",
+      "Covers both kinds of query",
+      "More parts to build and test"
+     ]
+    ],
+    "caption": "Choosing a search method"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "A user asks: room 7B key. Which method suits this query best, and why?",
+  "options": [
+   "Keyword search, because 7B is an exact code",
+   "Embeddings, because exact codes are what vectors store best",
+   "Neither, because short queries cannot be searched",
+   "Embeddings, because keyword search ignores numbers"
+  ],
+  "answer": 0,
+  "yes": "Yes. Exact codes are what keyword search is best at, and embeddings may blur them.",
+  "no": "Is the query about meaning, or about one exact code that must match?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "A user asks: where do I collect something I left behind? The passage is titled Lost property. Which method finds it more reliably?",
+  "options": [
+   "Keyword search, because the words are the same",
+   "Neither method can find it",
+   "Embeddings, because the meaning matches even though the words differ",
+   "Keyword search, because it understands meaning"
+  ],
+  "answer": 2,
+  "yes": "Right. Left behind and lost property mean the same thing. Embeddings place them near each other.",
+  "no": "Do the query and the passage share any words? Which method looks at meaning?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "In practice, systems often use both and combine the results. That is called hybrid search. Cost: more parts to build and to test. Benefit: both kinds of query are covered."
+ },
+ {
+  "part": "Recap"
+ },
+ {
+  "who": "teacher",
+  "text": "Let us gather it up.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Idea",
+     "Key point"
+    ],
+    "rows": [
+     [
+      "Chunking",
+      "Cut documents into short passages; size and overlap are a trade-off"
+     ],
+     [
+      "Overlap",
+      "Shared words so a cut does not split an idea"
+     ],
+     [
+      "Term frequency",
+      "Count query words in a chunk"
+     ],
+     [
+      "idf and BM25",
+      "Rare words count more; repeats and length are adjusted"
+     ],
+     [
+      "Embeddings",
+      "Vectors that place similar meanings close together"
+     ],
+     [
+      "Hybrid",
+      "Keywords for exact codes, embeddings for meaning"
+     ]
+    ],
+    "caption": "Recap"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Mistakes to avoid: forgetting the last short chunk, trusting plain counts when common words dominate, and assuming embeddings can never fail."
+ },
+ {
+  "who": "teacher",
+  "text": "You can now trace chunking, score chunks by hand, and say when to use keywords or embeddings. Next, we join these pieces into a working question-answering program.",
+  "mood": "hype"
+ }
+]

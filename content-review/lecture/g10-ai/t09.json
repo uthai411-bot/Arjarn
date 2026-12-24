@@ -1,0 +1,601 @@
+[
+ {
+  "part": "Part 1 · Eval sets and the cases inside them",
+  "goals": [
+   1
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "You changed one sentence of a prompt and the example you were staring at now works. Did you improve it, or break three other cases you did not look at?",
+  "mood": "excited",
+  "show": {
+   "type": "big",
+   "text": "How do you know a prompt is better?"
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Remember from Computing: a test compares actual output with expected output, and a regression test re-runs old tests after a change. Prompts behave the same way."
+ },
+ {
+  "who": "teacher",
+  "text": "Model output also varies from run to run. So one good try proves very little. The remedy is an eval set, short for evaluation set."
+ },
+ {
+  "who": "teacher",
+  "text": "An eval set is a fixed collection of test cases for one task. You re-run it every time the prompt, the model or the settings change.",
+  "show": {
+   "type": "big",
+   "text": "Eval set = fixed test cases, re-run after every change"
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "A prompt gave a perfect answer on the one input you tried. What does that show?",
+  "options": [
+   "That the model has memorised the prompt",
+   "That the prompt is safe to release",
+   "Very little: one input on one run says nothing about other inputs or other runs",
+   "That the prompt will pass any eval set"
+  ],
+  "answer": 2,
+  "yes": "Right. One case on one run cannot show how the prompt behaves elsewhere.",
+  "no": "How many inputs and how many runs did you actually test?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Each case has an input and a rule for a good output. The rule may be an exact value, or properties such as valid JSON, or under forty words."
+ },
+ {
+  "who": "teacher",
+  "text": "A useful set mixes four kinds of case.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Kind",
+     "What it is",
+     "Example for a notice summariser"
+    ],
+    "rows": [
+     [
+      "Typical",
+      "The most common real inputs",
+      "A normal notice about a bake sale"
+     ],
+     [
+      "Edge",
+      "Unusual inputs",
+      "An empty paste, one word, a very long paste, another language"
+     ],
+     [
+      "Safe-failure",
+      "Cases where the right behaviour is to refuse or say unknown",
+      "A question the notes cannot answer; notes with an instruction hidden inside"
+     ],
+     [
+      "Past-bug",
+      "Failures you have already met",
+      "The notice that once produced a wrong date"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "A notice summariser is given a paste containing only the word Hello. Which kind of case is this?",
+  "options": [
+   "Edge",
+   "Past-bug",
+   "Typical",
+   "Safe-failure"
+  ],
+  "answer": 0,
+  "yes": "Yes. A single word is an unusual input, so it is an edge case.",
+  "no": "Is it a common real input, or an unusual one?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "The notes say nothing about a trip fee, yet the user asks for it. The right behaviour is to say it is not in the notes. Which kind of case is this?",
+  "options": [
+   "Typical",
+   "Edge",
+   "Past-bug",
+   "Safe-failure"
+  ],
+  "answer": 3,
+  "yes": "Right. The correct behaviour is to say unknown, and that is a safe-failure case.",
+  "no": "The correct output here is not an answer. Which kind of case expects a refusal?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Past-bug cases grow the set. Every failure you meet becomes a permanent case, so the same bug cannot quietly come back."
+ },
+ {
+  "who": "teacher",
+  "ask": "Last week a summary showed the wrong date. You fixed the prompt. What should you do with that input?",
+  "options": [
+   "Delete it, because it is fixed",
+   "Add it to the eval set as a past-bug case",
+   "Move it to a different task's set",
+   "Run it once and forget it"
+  ],
+  "answer": 1,
+  "yes": "Yes. A fixed bug becomes a permanent test, so a later change cannot silently bring it back.",
+  "no": "What protects you from the same bug returning later?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "How big should the set be? Start with twenty to fifty realistic cases and keep growing it."
+ },
+ {
+  "part": "Part 2 · Pass rates, flaky cases and regressions",
+  "goals": [
+   2
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "The pass rate is the number passed, divided by the total, times one hundred.",
+  "show": {
+   "type": "big",
+   "text": "pass rate = passed ÷ total × 100"
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Worked example. A prompt passes twenty one of thirty cases. Twenty one divided by thirty is nought point seven. Times one hundred, that is seventy per cent.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Step",
+     "Calculation"
+    ],
+    "rows": [
+     [
+      "Passed ÷ total",
+      "21 ÷ 30 = 0.7"
+     ],
+     [
+      "× 100",
+      "0.7 × 100 = 70"
+     ],
+     [
+      "Pass rate",
+      "70%"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "A prompt passes seventeen of twenty five cases. What is the pass rate?",
+  "options": [
+   "68 per cent",
+   "17 per cent",
+   "73 per cent",
+   "85 per cent"
+  ],
+  "answer": 0,
+  "yes": "Yes. Seventeen divided by twenty five is nought point six eight, so sixty eight per cent.",
+  "no": "Divide passed by total first, then multiply by one hundred.",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Size matters. With twenty cases, one case is worth five points of pass rate. So a rise from seventy to seventy five per cent may be a single lucky case."
+ },
+ {
+  "who": "teacher",
+  "text": "Because outputs vary, run each case several times or fix the settings. Report counts, such as three of five."
+ },
+ {
+  "who": "teacher",
+  "text": "A case that passes on some runs and fails on others, with the same prompt and settings, is flaky. It tells you the prompt leaves too much to chance."
+ },
+ {
+  "who": "teacher",
+  "ask": "The same case passes on three of five runs with identical settings. What do we call it, and what does it suggest?",
+  "options": [
+   "A regression, because it fails sometimes",
+   "An edge case: it must be unusual",
+   "Flaky: the prompt leaves too much to chance",
+   "A held-out case: it is hidden"
+  ],
+  "answer": 2,
+  "yes": "Right. Passing sometimes and failing sometimes with the same setup is flakiness.",
+  "no": "Nothing changed between the runs. What does that tell you about the output?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Now comparing two versions. Totals alone can mislead, so we compare case by case. Here are eight cases.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Case",
+     "Version 1",
+     "Version 2"
+    ],
+    "rows": [
+     [
+      "1",
+      "pass",
+      "pass"
+     ],
+     [
+      "2",
+      "pass",
+      "fail"
+     ],
+     [
+      "3",
+      "pass",
+      "pass"
+     ],
+     [
+      "4",
+      "fail",
+      "pass"
+     ],
+     [
+      "5",
+      "pass",
+      "pass"
+     ],
+     [
+      "6",
+      "fail",
+      "pass"
+     ],
+     [
+      "7",
+      "pass",
+      "pass"
+     ],
+     [
+      "8",
+      "fail",
+      "fail"
+     ]
+    ],
+    "caption": "Version 1: 5 of 8, 62.5%. Version 2: 6 of 8, 75%."
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Version two looks better: seventy five per cent against sixty two point five. But look at case two. It passed before and fails now. That is a regression."
+ },
+ {
+  "who": "teacher",
+  "ask": "Which case is the regression in the table?",
+  "options": [
+   "Case 4",
+   "Case 2",
+   "Case 8",
+   "Case 6"
+  ],
+  "answer": 1,
+  "yes": "Yes. Case 2 passed in version 1 and fails in version 2. Cases 4 and 6 were fixed, and case 8 failed both times.",
+  "no": "A regression passed before and fails now. Find that row.",
+  "mood": "curious",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Case",
+     "Version 1",
+     "Version 2"
+    ],
+    "rows": [
+     [
+      "2",
+      "pass",
+      "fail"
+     ],
+     [
+      "4",
+      "fail",
+      "pass"
+     ],
+     [
+      "6",
+      "fail",
+      "pass"
+     ],
+     [
+      "8",
+      "fail",
+      "fail"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "Version two has the higher pass rate but a regression on one case. What is the sensible decision?",
+  "options": [
+   "Ship it, because the total is higher",
+   "Ship it only on Fridays",
+   "Delete the regressed case so the totals look fine",
+   "Do not ship yet: find why that case broke, fix it and re-run the whole set"
+  ],
+  "answer": 3,
+  "yes": "Right. A higher total can hide a break. Investigate, fix, and run everything again.",
+  "no": "Would deleting the case fix the problem or just hide it?",
+  "mood": "curious"
+ },
+ {
+  "part": "Part 3 · Graders and their weaknesses",
+  "goals": [
+   3
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "A grader decides whether one output passes its case. Choose the cheapest grader that really tests the property you care about, and know its weakness.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Grader",
+     "Good for",
+     "Weakness"
+    ],
+    "rows": [
+     [
+      "Exact match",
+      "Numbers, labels, yes or no",
+      "Brittle: 4.0 is not equal to 4"
+     ],
+     [
+      "Contains or pattern",
+      "Required words or formats",
+      "Can pass wrong text: 7 is inside 17"
+     ],
+     [
+      "Format check",
+      "Structure and length",
+      "Says nothing about whether the content is true"
+     ],
+     [
+      "Code against a reference",
+      "Code and calculations",
+      "Needs reference answers"
+     ],
+     [
+      "Model as judge",
+      "Tone and other qualities code cannot measure",
+      "Can be biased or wrong; check against human grades"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Let us read a tiny eval harness. A dictionary stands in for the model's outputs.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Line",
+     "Code"
+    ],
+    "rows": [
+     [
+      "1",
+      "cases = [(\"2+2\", \"4\"), (\"9-3\", \"6\"), (\"5*5\", \"25\"), (\"8/2\", \"4\")]"
+     ],
+     [
+      "2",
+      "outputs = {\"2+2\": \" 4\", \"9-3\": \"6.0\", \"5*5\": \"twenty five\", \"8/2\": \"4\"}"
+     ],
+     [
+      "3",
+      "def grade(output, expect):"
+     ],
+     [
+      "4",
+      "    return output.strip() == expect"
+     ],
+     [
+      "5",
+      "passed = 0"
+     ],
+     [
+      "6",
+      "for text, expect in cases:"
+     ],
+     [
+      "7",
+      "    if grade(outputs[text], expect): passed += 1"
+     ],
+     [
+      "8",
+      "print(passed / len(cases) * 100)"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "The grader strips spaces from the output, then needs an exact match with the expected text. We trace each case.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Case",
+     "Output after strip",
+     "Expected",
+     "Pass?"
+    ],
+    "rows": [
+     [
+      "2+2",
+      "4",
+      "4",
+      "yes"
+     ],
+     [
+      "9-3",
+      "6.0",
+      "6",
+      "no"
+     ],
+     [
+      "5*5",
+      "twenty five",
+      "25",
+      "no"
+     ],
+     [
+      "8/2",
+      "4",
+      "4",
+      "yes"
+     ]
+    ],
+    "caption": "2 of 4 passed, so it prints 50.0"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "In the trace, the second case fails although six point nought is the right value. What is the real problem?",
+  "options": [
+   "The model is wrong",
+   "The case should have been deleted",
+   "The eval set is too small",
+   "The grader is too strict for this output format"
+  ],
+  "answer": 3,
+  "yes": "Yes. That is a grader problem, not a model problem. Comparing numbers with float on both sides would be fairer. Test your graders too.",
+  "no": "The value is right. What decided it was wrong?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "A grader passes any output that contains the text 7. The model says the total is seventeen. What happens?",
+  "options": [
+   "It fails, correctly",
+   "It passes, wrongly",
+   "It crashes",
+   "It asks a human"
+  ],
+  "answer": 1,
+  "yes": "Right. The digit 7 is inside seventeen, so a contains check can pass wrong answers.",
+  "no": "Is the character 7 somewhere inside seventeen?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "A grader checks that the output is valid JSON with the key title. Which weakness remains?",
+  "options": [
+   "It is slow because it uses a model",
+   "It fails on any JSON",
+   "It cannot tell whether the title is true or sensible",
+   "It only works for numbers"
+  ],
+  "answer": 2,
+  "yes": "Yes. A format check proves structure only. Content needs a different grader.",
+  "no": "What does a format check actually look at?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "You need to grade whether a summary has a friendly tone, which code cannot measure. What is the sensible choice, and what must you do?",
+  "options": [
+   "A model as judge, checked against human grades on a sample",
+   "Exact match, and nothing else",
+   "A format check, because tone is a format",
+   "No grader; trust the first impression"
+  ],
+  "answer": 0,
+  "yes": "Right. A judge model can score tone, but it can be biased or wrong, so you compare it with human scores.",
+  "no": "Which grader can read tone, and what keeps it honest?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "One more safeguard. If you tune the prompt until every visible case passes, you may have fitted the prompt to those cases. That is overfitting again, as with training data."
+ },
+ {
+  "who": "teacher",
+  "text": "So keep a held-out set: cases hidden while you tune, run once at the end. A big drop there means the prompt learned your examples, not the task."
+ },
+ {
+  "who": "teacher",
+  "ask": "A prompt passes every case you tuned on, but fails half the held-out cases. What is the likely explanation?",
+  "options": [
+   "The held-out cases are always harder",
+   "The model has been updated",
+   "The prompt was fitted to the visible examples and does not generalise",
+   "Held-out cases are not real tests"
+  ],
+  "answer": 2,
+  "yes": "Yes. That gap is the sign of overfitting to the examples you could see.",
+  "no": "Which cases did you tune on, and which did the prompt never see?",
+  "mood": "curious"
+ },
+ {
+  "part": "Recap"
+ },
+ {
+  "who": "teacher",
+  "text": "Here is the class in one table.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Idea",
+     "Remember"
+    ],
+    "rows": [
+     [
+      "Eval set",
+      "Fixed cases for one task, re-run after every change: typical, edge, safe-failure, past-bug"
+     ],
+     [
+      "Pass rate",
+      "Passed ÷ total × 100; run cases several times; flaky means sometimes passes"
+     ],
+     [
+      "Compare versions",
+      "Case by case; a case that passed and now fails is a regression"
+     ],
+     [
+      "Graders",
+      "Exact, contains, format, code against reference, judge: each has a weakness"
+     ],
+     [
+      "Held-out set",
+      "Hidden cases that reveal overfitting"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Common mistakes: trusting one good try, reading only the total, and forgetting that graders can be wrong too.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Build the set, run it every time, compare case by case. Then you know, instead of hoping.",
+  "mood": "hype"
+ }
+]

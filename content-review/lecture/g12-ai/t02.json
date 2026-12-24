@@ -1,0 +1,463 @@
+[
+ {
+  "part": "Part 1 · Three numbers and your own test set",
+  "goals": [
+   1
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "A product does not choose a model once. It chooses for every request. Three numbers matter: quality, latency and cost.",
+  "mood": "hype"
+ },
+ {
+  "who": "teacher",
+  "text": "Quality is how well it does your task. Latency is how long the user waits. Cost is tokens in plus tokens out.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Number",
+     "Meaning"
+    ],
+    "rows": [
+     [
+      "Quality",
+      "How well it does your task"
+     ],
+     [
+      "Latency",
+      "How long the user waits"
+     ],
+     [
+      "Cost",
+      "Input tokens plus output tokens, priced"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "No option wins on all three. Engineering means choosing the trade-off on purpose, not hoping."
+ },
+ {
+  "who": "teacher",
+  "text": "Remember from Grade 10 AI: bigger models tend to cost more and answer more slowly. A public ranking measures other people's tasks."
+ },
+ {
+  "who": "teacher",
+  "text": "A ranking can help you pick candidates. It cannot tell you how a model handles your students' questions in your format."
+ },
+ {
+  "who": "teacher",
+  "text": "So you compare on your own eval set: realistic inputs, each with a check. You will build one in the next topic."
+ },
+ {
+  "who": "teacher",
+  "ask": "A team picks the model at the top of a public ranking, without testing it. What is the main weakness of that choice?",
+  "options": [
+   "Rankings always list the cheapest model first",
+   "The ranking measures other people's tasks, not theirs",
+   "Rankings only count latency",
+   "A top model cannot be used with a system prompt"
+  ],
+  "answer": 1,
+  "yes": "Yes. Only your own eval set tells you how the model handles your inputs and your format.",
+  "no": "Whose tasks does a public ranking measure?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "Which rule picks a model most sensibly?",
+  "options": [
+   "The newest model released",
+   "The largest model available",
+   "The cheapest option that passes your eval set with a safe margin",
+   "The model with the fastest first word, whatever its quality"
+  ],
+  "answer": 2,
+  "yes": "Right. Pass your own test first, then take the cheapest, and re-check when anything changes.",
+  "no": "Which rule uses your own evidence and also respects cost?",
+  "mood": "curious"
+ },
+ {
+  "part": "Part 2 · Estimating cost from tokens",
+  "goals": [
+   3
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Cost comes from tokens. Output tokens usually cost more than input tokens, because the model produces them one after another."
+ },
+ {
+  "who": "teacher",
+  "text": "These rates are made up for practice. Small model: 0.02 baht per thousand input tokens, 0.06 per thousand output. Large model: 0.30 in, 0.90 out.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Model",
+     "Input, baht per 1,000",
+     "Output, baht per 1,000"
+    ],
+    "rows": [
+     [
+      "Small",
+      "0.02",
+      "0.06"
+     ],
+     [
+      "Large",
+      "0.30",
+      "0.90"
+     ]
+    ],
+    "caption": "Made-up rates"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "A request has three thousand tokens in and one thousand out. Convert to thousands first: three input units, one output unit."
+ },
+ {
+  "who": "teacher",
+  "text": "Small model: three times 0.02 is 0.06. One times 0.06 is 0.06. Together, 0.12 baht.",
+  "show": {
+   "type": "big",
+   "text": "Small: 3 × 0.02 + 1 × 0.06 = 0.06 + 0.06 = 0.12 baht"
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Large model: three times 0.30 is 0.90. One times 0.90 is 0.90. Together, 1.80 baht.",
+  "show": {
+   "type": "big",
+   "text": "Large: 3 × 0.30 + 1 × 0.90 = 0.90 + 0.90 = 1.80 baht"
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Fifteen times as much for the same request. At five thousand requests a day, that is 600 baht against 9,000 baht.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Model",
+     "Per request",
+     "5,000 requests a day"
+    ],
+    "rows": [
+     [
+      "Small",
+      "0.12 baht",
+      "600 baht"
+     ],
+     [
+      "Large",
+      "1.80 baht",
+      "9,000 baht"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "A request has 2,000 tokens in and 2,000 tokens out on the small model. Using the same rates, what does it cost?",
+  "options": [
+   "0.08 baht",
+   "0.04 baht",
+   "0.16 baht",
+   "0.24 baht"
+  ],
+  "answer": 2,
+  "yes": "Yes. Two times 0.02 is 0.04, two times 0.06 is 0.12, and together 0.16 baht.",
+  "no": "Convert each side to thousands, multiply by its own rate, then add. Output has the higher rate.",
+  "mood": "curious",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Model",
+     "In",
+     "Out"
+    ],
+    "rows": [
+     [
+      "Small",
+      "0.02 per 1,000",
+      "0.06 per 1,000"
+     ]
+    ],
+    "caption": "2,000 in, 2,000 out"
+   }
+  }
+ },
+ {
+  "part": "Part 3 · Routing and cascades",
+  "goals": [
+   2
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Routing sends each request to the model that fits it. A router can be simple rules, or a small classifier."
+ },
+ {
+  "who": "teacher",
+  "text": "A cascade is a different pattern. Try the small model first. Run a cheap check on its answer. Only if the check fails, send the request to the large model.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Step",
+     "What happens"
+    ],
+    "rows": [
+     [
+      "1",
+      "Send the request to the small model"
+     ],
+     [
+      "2",
+      "Run a cheap check: valid format? cites a passage? passes the test?"
+     ],
+     [
+      "3a",
+      "Check passes: return the small answer"
+     ],
+     [
+      "3b",
+      "Check fails: send to the large model"
+     ]
+    ],
+    "caption": "A cascade"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Notice what an escalated request costs. It paid for the small attempt and then for the large one. Nothing is refunded."
+ },
+ {
+  "who": "teacher",
+  "text": "Suppose nine requests in ten pass the check. Cost per request on average: all pay 0.12, and one in ten also pays 1.80.",
+  "show": {
+   "type": "big",
+   "text": "0.12 + 0.1 × 1.80 = 0.12 + 0.18 = 0.30 baht"
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "At five thousand requests that is 1,500 baht a day, against 9,000 for the large model alone."
+ },
+ {
+  "who": "teacher",
+  "ask": "In that cascade, what is the average cost per request?",
+  "options": [
+   "0.30 baht, because every request pays for the small model and one in ten also pays for the large",
+   "0.288 baht, because only nine in ten pay for the small model",
+   "1.92 baht, because every request pays for both",
+   "0.18 baht, because only the escalated requests cost anything"
+  ],
+  "answer": 0,
+  "yes": "Yes. The small attempt is paid by everyone, and the escalation is added for one in ten.",
+  "no": "Does an escalated request skip the small model's cost? Count who pays for what.",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "What must be true for a cascade to be safe?",
+  "options": [
+   "The large model must be cheaper than the small model",
+   "The check on the small answer must be reliable",
+   "The small model must never be used",
+   "The check must be run by the user"
+  ],
+  "answer": 1,
+  "yes": "Right. If the check passes wrong answers, they go straight to the user.",
+  "no": "The large model only sees what the check lets through. What decides that?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "A router can misroute. A hard question sent to the small model may give a student a wrong answer. Measure the router too."
+ },
+ {
+  "who": "teacher",
+  "ask": "A router sends 20 per cent of requests to the large model. A team celebrates the saving. What should they also measure?",
+  "options": [
+   "Only the saving in baht",
+   "Only the speed of the large model",
+   "How often the router sends a hard question to the small model, and what that costs",
+   "Nothing, the saving proves it works"
+  ],
+  "answer": 2,
+  "yes": "Yes. Savings do not matter if misrouted hard questions give students wrong answers.",
+  "no": "A cheaper system is only good if its answers are still right. What could go wrong silently?",
+  "mood": "curious"
+ },
+ {
+  "part": "Part 4 · Latency and caching",
+  "goals": [
+   3
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "A model produces its answer one token after another, so a long answer takes longer. Three levers reduce waiting."
+ },
+ {
+  "who": "teacher",
+  "text": "Ask for shorter answers when short is enough. Use a smaller model where quality allows. And stream the answer.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Lever",
+     "What it changes"
+    ],
+    "rows": [
+     [
+      "Shorter answers",
+      "Fewer output tokens, so less time and less cost"
+     ],
+     [
+      "Smaller model",
+      "Faster, if quality still passes"
+     ],
+     [
+      "Streaming",
+      "First words appear at once, total time unchanged"
+     ]
+    ],
+    "caption": "Latency levers"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Streaming does not make the whole answer arrive sooner. It makes the wait feel shorter, because the user starts reading."
+ },
+ {
+  "who": "teacher",
+  "text": "Now caching. Prompt caching: if the beginning of a context is the same as a recent call, the provider can reuse work for that beginning."
+ },
+ {
+  "who": "teacher",
+  "text": "So order matters. Put what never changes first: system prompt, tool descriptions, a long reference document. Put what changes last: the user's question.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Order",
+     "Cache result"
+    ],
+    "rows": [
+     [
+      "System prompt, tools, reference document, then question",
+      "The long fixed beginning can match"
+     ],
+     [
+      "Question first, then the fixed parts",
+      "Changed start, no match from the first character"
+     ]
+    ],
+    "caption": "Context order and prompt caching"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "Which context order helps prompt caching?",
+  "options": [
+   "The user's question first, then the rules",
+   "Fixed rules and reference text first, the user's question last",
+   "A timestamp at the very start, then the rules",
+   "The question in the middle of the rules"
+  ],
+  "answer": 1,
+  "yes": "Yes. A changed character early in the context breaks the match from that point onward.",
+  "no": "Where must the identical part sit if a repeated beginning is to be reused?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Response caching is different. It stores a finished answer and returns it for an identical request. It suits public, unchanging facts, such as opening hours."
+ },
+ {
+  "who": "teacher",
+  "ask": "Which answer should a response cache NOT store under one shared key?",
+  "options": [
+   "A student's personalised reading plan",
+   "The library's opening hours",
+   "The loan period in the public handbook",
+   "The address of the school library"
+  ],
+  "answer": 0,
+  "yes": "Right. Personalised or private answers must never be cached under a key that other users share.",
+  "no": "Which answer depends on one person and could leak to another?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "A user waits too long for a long answer, and you cannot change the model. Which change makes the wait feel shorter?",
+  "options": [
+   "Cache the answer under a shared key",
+   "Reorder the system prompt after the question",
+   "Stream the answer so the first words appear at once",
+   "Pin the model version"
+  ],
+  "answer": 2,
+  "yes": "Yes. Streaming shows the words as they are produced, so the user starts reading early.",
+  "no": "Which change affects what the user sees while the answer is still being produced?",
+  "mood": "curious"
+ },
+ {
+  "part": "Recap"
+ },
+ {
+  "who": "teacher",
+  "text": "Quality, latency and cost. Test on your own eval set. Route or cascade. Estimate cost from tokens in and out. Cache wisely.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Idea",
+     "Remember"
+    ],
+    "rows": [
+     [
+      "Choose",
+      "Cheapest option that passes your eval set with a margin"
+     ],
+     [
+      "Cost",
+      "Convert to thousands, multiply by the in-rate and the out-rate, add"
+     ],
+     [
+      "Cascade",
+      "Everyone pays for the small model; some also pay for the large one"
+     ],
+     [
+      "Latency",
+      "Shorter answers, smaller model, streaming"
+     ],
+     [
+      "Caching",
+      "Fixed parts first; never share private answers"
+     ]
+    ],
+    "caption": "Recap"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Choose the trade-off on purpose, and measure it. That is what separates engineering from guessing.",
+  "mood": "hype"
+ }
+]

@@ -1,0 +1,458 @@
+[
+ {
+  "part": "Part 1 · The parts of an AI product",
+  "goals": [
+   1
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Remember from Computing: an app, the client, talks to a server over a network, and a database stores data for the server.",
+  "mood": "hype"
+ },
+ {
+  "who": "teacher",
+  "text": "An AI product is ordinary software with a model added. Most failures happen in the software around the model. Learn the parts and you can find the problem."
+ },
+ {
+  "who": "teacher",
+  "text": "Five parts. Front end, back end, model, storage, and queue with workers.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Part",
+     "Its job",
+     "Never put here"
+    ],
+    "rows": [
+     [
+      "Front end (user's device)",
+      "Shows the screen, collects input, shows the answer as it arrives",
+      "API keys, rules the user must not change, other people's data"
+     ],
+     [
+      "Back end (your server)",
+      "Logs users in, checks input, builds the context, calls the model, checks output, applies limits, writes logs",
+      "Nothing that must be trusted should be left to the front end"
+     ],
+     [
+      "Model (through an API)",
+      "Turns a context into output",
+      "Decisions that need a guarantee: it can be wrong"
+     ],
+     [
+      "Storage",
+      "Accounts, chats, documents and search index, logs, caches",
+      "Personal data kept longer than needed"
+     ],
+     [
+      "Queue and workers",
+      "A queue holds waiting jobs; workers take them one by one",
+      "Work the user must see instantly"
+     ]
+    ],
+    "caption": "The parts of an AI product"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "Which part runs on the user's device and shows the screen?",
+  "options": [
+   "The front end",
+   "The back end",
+   "The queue",
+   "The model"
+  ],
+  "answer": 0,
+  "yes": "Yes. The front end collects input and shows the answer. Everything it contains can be read by someone determined.",
+  "no": "Which part is sent to the user's phone or browser?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "A teammate says a message-size limit in the front end is enough to protect the service. What is wrong with that?",
+  "options": [
+   "Front ends cannot check the size of a message",
+   "Size limits only apply to the model",
+   "Front-end checks can be skipped, so important checks must be repeated on the back end",
+   "A back end cannot check sizes"
+  ],
+  "answer": 2,
+  "yes": "Right. A front-end check is a courtesy to the user. The back end must enforce it.",
+  "no": "Who controls the front end: you, or the user who has the code on their own device?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Why does a back end sit between user and model? The code of an app is sent to the user's device, so a key hidden inside is not hidden."
+ },
+ {
+  "who": "teacher",
+  "text": "The back end holds secrets, applies limits and filters, controls cost, protects privacy, and lets you change the model without changing the app."
+ },
+ {
+  "who": "teacher",
+  "ask": "Where should the API key for the model be stored?",
+  "options": [
+   "In the front end, hidden in the code",
+   "On the back end, where the user's device cannot read it",
+   "In the user's message",
+   "In the chat history"
+  ],
+  "answer": 1,
+  "yes": "Yes. A key is a secret that lets a program use, and be billed for, a service. Keep secrets off the device.",
+  "no": "Which part is never sent to the user's device?",
+  "mood": "curious"
+ },
+ {
+  "part": "Part 2 · Tracing a request, with its data and secrets",
+  "goals": [
+   2
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Follow one request through the library assistant. All data is made up. A student types a question.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Step",
+     "Part",
+     "What happens",
+     "Data or secret involved"
+    ],
+    "rows": [
+     [
+      "1",
+      "Front end",
+      "Sends the question to your back end with a login token, never straight to the model",
+      "Login token"
+     ],
+     [
+      "2",
+      "Back end",
+      "Checks login, rate limit and message size",
+      "Account id"
+     ],
+     [
+      "3",
+      "Back end and storage",
+      "Searches the index, only among documents this student may see",
+      "Permission list"
+     ],
+     [
+      "4",
+      "Back end",
+      "Builds the context and calls the model",
+      "API key, on the server only"
+     ],
+     [
+      "5",
+      "Back end",
+      "Checks the output: format, a source, nothing banned; writes a log without personal data",
+      "Short log"
+     ],
+     [
+      "6",
+      "Back end and front end",
+      "Streams the answer back, shown as it arrives",
+      "Answer text"
+     ]
+    ],
+    "caption": "One request, six steps"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Look at step three. Permissions are applied before the passages are chosen, not after."
+ },
+ {
+  "who": "teacher",
+  "text": "Suppose the index holds every student's uploaded essay. If the search ran first, another student's essay might enter the context."
+ },
+ {
+  "who": "teacher",
+  "text": "Once text is in the context, the model may repeat it. Fixing the answer afterwards is too late. Filter first, then retrieve."
+ },
+ {
+  "who": "teacher",
+  "ask": "The search index holds every student's essays. Where must the permission filter run?",
+  "options": [
+   "Before retrieval, so other students' text never enters the context",
+   "After the answer, by deleting names",
+   "In the front end, with a hidden field",
+   "Inside the model, by asking it to be careful"
+  ],
+  "answer": 0,
+  "yes": "Yes. If private text never reaches the context, it cannot appear in an answer.",
+  "no": "Once text is in the context, can you promise the model will not repeat it?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "Where should the per-user rate limit be applied?",
+  "options": [
+   "In the model",
+   "In the front end, on the user's device",
+   "On the back end, which knows who is asking and how often",
+   "In the queue, after the job has run"
+  ],
+  "answer": 2,
+  "yes": "Right. Limits are rules that must be trusted, so they belong on the server.",
+  "no": "Which part is trusted, and also knows the user's account?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Step five has two details. The back end checks the output before it reaches the user. And the log carries no personal data: a short record is enough."
+ },
+ {
+  "who": "teacher",
+  "ask": "A developer wants to log every full question with the student's name, just in case. What is the better design?",
+  "options": [
+   "Keep full logs for ever",
+   "A short log with an account id, and only the details needed for debugging",
+   "Put the logs in the front end",
+   "Skip logs completely"
+  ],
+  "answer": 1,
+  "yes": "Yes. Useful logs are short and free of names. Retention is set by need.",
+  "no": "Which choice keeps debugging possible without storing more personal data than needed?",
+  "mood": "curious"
+ },
+ {
+  "part": "Part 3 · Queues, streaming, caching and where checks live",
+  "goals": [
+   3
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Some jobs are slow, may fail and need a retry, or arrive in a burst. Think of summarising a three hundred page report."
+ },
+ {
+  "who": "teacher",
+  "text": "Holding the user's connection open is fragile. Instead the back end puts the job in a queue and replies at once with a job id."
+ },
+ {
+  "who": "teacher",
+  "text": "Workers take jobs one at a time and store the results. A queue lets the system accept work faster than it can process it, then catch up.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Step",
+     "What happens"
+    ],
+    "rows": [
+     [
+      "1",
+      "Back end puts the job in the queue"
+     ],
+     [
+      "2",
+      "Back end replies at once with a job id"
+     ],
+     [
+      "3",
+      "A worker takes the job, does it, stores the result"
+     ],
+     [
+      "4",
+      "The front end asks for the result, or is told when it is ready"
+     ]
+    ],
+    "caption": "A queue and workers"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "A burst. 900 jobs arrive within a minute. Each worker finishes 15 jobs a minute, and 6 workers are running."
+ },
+ {
+  "who": "teacher",
+  "text": "Six workers at fifteen each handle ninety jobs a minute. Nine hundred divided by ninety is ten minutes to clear the queue.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Quantity",
+     "Working",
+     "Result"
+    ],
+    "rows": [
+     [
+      "Rate of the team",
+      "6 × 15",
+      "90 jobs per minute"
+     ],
+     [
+      "Time to clear 900 jobs",
+      "900 ÷ 90",
+      "10 minutes"
+     ],
+     [
+      "Rate needed to clear in 5 minutes",
+      "900 ÷ 5",
+      "180 jobs per minute"
+     ],
+     [
+      "Workers needed",
+      "180 ÷ 15",
+      "12 workers"
+     ]
+    ],
+    "caption": "Queue arithmetic"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "The same 900 jobs arrive, each worker does 15 a minute, and there are 8 workers. How long to clear the queue?",
+  "options": [
+   "7.5 minutes",
+   "6 minutes",
+   "10 minutes",
+   "12 minutes"
+  ],
+  "answer": 0,
+  "yes": "Yes. Eight times fifteen is 120 jobs a minute, and 900 divided by 120 is 7.5 minutes.",
+  "no": "Find the team's rate first, then divide the jobs by that rate.",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "A student is chatting and wants to see words as they appear. Which tool fits?",
+  "options": [
+   "A queue with a job id, checked an hour later",
+   "A shared response cache",
+   "Streaming, so the first words appear at once",
+   "A longer system prompt"
+  ],
+  "answer": 2,
+  "yes": "Right. Streaming suits chat. A queue suits slow work the user does not need instantly.",
+  "no": "Does the user need to see something immediately, or can they come back later?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "Which job suits a queue best?",
+  "options": [
+   "Answering a quick yes or no question in chat",
+   "Summarising a three hundred page report overnight",
+   "Showing a login screen",
+   "Checking the length of a message"
+  ],
+  "answer": 1,
+  "yes": "Yes. Slow, retryable work that nobody needs instantly is what queues and workers are for.",
+  "no": "Which task is slow enough that the user should not wait with an open connection?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Caches follow the rule from the previous topic. Stable, public results may be cached. Private data is never cached under a key other users share."
+ },
+ {
+  "who": "teacher",
+  "text": "Last, where do the checks live? Validation of input, limits, filters on output: all on the back end. The front end only helps the user.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Check",
+     "Where it belongs"
+    ],
+    "rows": [
+     [
+      "Size and format of input",
+      "Back end (front end copy is a courtesy)"
+     ],
+     [
+      "Rate limit per user",
+      "Back end"
+     ],
+     [
+      "Permissions before retrieval",
+      "Back end, before the search"
+     ],
+     [
+      "Output format and banned content",
+      "Back end, before it reaches the user"
+     ],
+     [
+      "Showing errors nicely",
+      "Front end"
+     ]
+    ],
+    "caption": "Where checks live"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "A message-length check exists only in the front end. A user sends a huge message straight to the server. What happens?",
+  "options": [
+   "The front end blocks it anyway",
+   "The model refuses automatically",
+   "The check never runs, so the back end must have its own limit",
+   "The queue deletes it"
+  ],
+  "answer": 2,
+  "yes": "Yes. Requests can skip the front end entirely.",
+  "no": "Does a check in the app run if someone calls the server without the app?",
+  "mood": "curious"
+ },
+ {
+  "part": "Recap"
+ },
+ {
+  "who": "teacher",
+  "text": "Five parts. Trace a request. Keys and checks on the back end. Permissions before retrieval. Queue for slow jobs, streaming for chat.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Idea",
+     "Remember"
+    ],
+    "rows": [
+     [
+      "Front end",
+      "Screen and input; nothing secret or trusted"
+     ],
+     [
+      "Back end",
+      "Secrets, limits, filters, context, logs"
+     ],
+     [
+      "Permissions",
+      "Before retrieval"
+     ],
+     [
+      "Queue",
+      "Slow or bursty jobs; time = jobs ÷ team rate"
+     ],
+     [
+      "Streaming",
+      "Chat: first words at once"
+     ],
+     [
+      "Mistake",
+      "We will move the key to the server later"
+     ]
+    ],
+    "caption": "Recap"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Put secrets and checks where you control them, from the first day. Most AI bugs live in the code around the model.",
+  "mood": "hype"
+ }
+]

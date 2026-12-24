@@ -1,0 +1,538 @@
+[
+ {
+  "part": "Part 1 · Tests first, and assert",
+  "goals": [
+   1,
+   2
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "A model writes code fast. But fast code can be wrong. How do we catch it? With tests, and we write them first.",
+  "mood": "excited"
+ },
+ {
+  "who": "teacher",
+  "text": "Spec for today: entry fee takes an age. Under six is free. Ages six to seventeen pay thirty baht. Eighteen and over pay sixty baht.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Before I see any code, I write test cases from the spec alone. A test case is one input with the output the spec says it should give.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Why first? If you read the code first, you tend to test what the code does, mistakes included. Tests written first test what the program should do."
+ },
+ {
+  "who": "teacher",
+  "text": "Python has a short way to write a test: assert. It means: I claim this is true. If true, nothing happens. If false, Python stops with an AssertionError.",
+  "mood": "calm",
+  "show": {
+   "type": "big",
+   "text": "assert entry_fee(6) == 30"
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "So a passing assert is silent, and a failing assert shouts. Several assert lines make a tiny test suite that you can run again and again."
+ },
+ {
+  "who": "teacher",
+  "ask": "An assert line is true when the program reaches it. What happens?",
+  "options": [
+   "It prints True",
+   "The program stops with an error",
+   "Nothing, the program carries on",
+   "It asks you to confirm"
+  ],
+  "answer": 2,
+  "yes": "Yes. A true claim is silent. Only a false claim stops the program.",
+  "no": "Does a true claim need to make any noise?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Now the test cases for entry fee. I choose numbers on both sides of each edge: 5 and 6, then 17 and 18. And one normal case.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "assert entry_fee(5) == 0"
+     ],
+     [
+      "assert entry_fee(6) == 30"
+     ],
+     [
+      "assert entry_fee(16) == 30"
+     ],
+     [
+      "assert entry_fee(17) == 30"
+     ],
+     [
+      "assert entry_fee(18) == 60"
+     ]
+    ],
+    "caption": "Tests written from the spec, before any code"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Look at the edges. The fee changes between five and six, and between seventeen and eighteen. Testing both sides catches a slip of one."
+ },
+ {
+  "who": "teacher",
+  "ask": "A spec says: a child aged 12 or under gets a discount. Which three ages make the best tests?",
+  "options": [
+   "3, 7 and 10",
+   "12, 13 and 40",
+   "1, 50 and 99",
+   "11, 12 and 13"
+  ],
+  "answer": 3,
+  "yes": "Yes. 12 is the last discounted age and 13 is the first that is not. 11 is a normal case.",
+  "no": "Where does the price change? Pick ages on both sides of that edge.",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "One more habit: include an odd input, such as an empty list, a zero or a negative number.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "ask": "A spec says total price takes a list of prices and returns their sum. Which test checks an odd input?",
+  "options": [
+   "assert total([10, 20]) == 30",
+   "assert total([5]) == 5",
+   "assert total([]) == 0",
+   "assert total([1, 2, 3]) == 6"
+  ],
+  "answer": 2,
+  "yes": "Yes. An empty list is the odd case. The spec should say what comes back, and the test pins it down.",
+  "no": "Which test uses an input with nothing in it?",
+  "mood": "curious"
+ },
+ {
+  "part": "Part 2 · Run the tests by hand and find the bug",
+  "goals": [
+   3
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Now a model answers my spec with some code. Here it is. I run the tests by hand, one by one.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "def entry_fee(age):"
+     ],
+     [
+      "    if age < 6:"
+     ],
+     [
+      "        return 0"
+     ],
+     [
+      "    elif age < 17:"
+     ],
+     [
+      "        return 30"
+     ],
+     [
+      "    else:"
+     ],
+     [
+      "        return 60"
+     ]
+    ],
+    "caption": "A model answered"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Test one: entry fee of five. Five is less than six, so it returns zero. Pass."
+ },
+ {
+  "who": "teacher",
+  "text": "Test two: six. Six is not less than six, but it is less than seventeen, so thirty. Pass. Test three: sixteen gives thirty. Pass."
+ },
+ {
+  "who": "teacher",
+  "text": "Test four: seventeen. Is seventeen less than seventeen? No. So it goes to the else branch and returns sixty. The test expects thirty. Fail!",
+  "mood": "suspense",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Test",
+     "Expected",
+     "Code gives",
+     "Result"
+    ],
+    "rows": [
+     [
+      "5",
+      "0",
+      "0",
+      "pass"
+     ],
+     [
+      "6",
+      "30",
+      "30",
+      "pass"
+     ],
+     [
+      "16",
+      "30",
+      "30",
+      "pass"
+     ],
+     [
+      "17",
+      "30",
+      "60",
+      "FAIL"
+     ],
+     [
+      "18",
+      "60",
+      "60",
+      "pass"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "The bug is the number in the second condition. It says less than 17, but seventeen should still pay thirty. It should say less than 18.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "This is a boundary error: the code is off by one at the edge of a range. Only the edge test found it."
+ },
+ {
+  "who": "teacher",
+  "text": "Here are four common bugs and a test that catches each. Keep this table.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Kind of bug",
+     "What it looks like",
+     "A test that catches it"
+    ],
+    "rows": [
+     [
+      "Boundary error",
+      "less than where less than or equal was needed",
+      "Values on both sides of the edge"
+     ],
+     [
+      "Wrong operator",
+      "plus instead of times",
+      "An example where right and wrong results differ"
+     ],
+     [
+      "Missing case",
+      "No handling for empty or negative input",
+      "An empty, zero or negative input"
+     ],
+     [
+      "Wrong thing returned",
+      "print instead of return",
+      "Any example at all"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "Here is code for a ride. The spec says: riders 120 centimetres or taller can ride. Run the tests by hand. Which one fails?",
+  "options": [
+   "assert can_ride(100) == False",
+   "assert can_ride(119) == False",
+   "assert can_ride(120) == True",
+   "assert can_ride(150) == True"
+  ],
+  "answer": 2,
+  "yes": "Yes. 120 is not greater than 120, so the code says False, but the spec says True. The edge test found it.",
+  "no": "Try each number. Which one sits exactly on the edge, and what does the code do with it?",
+  "mood": "curious",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "def can_ride(height):"
+     ],
+     [
+      "    if height > 120:"
+     ],
+     [
+      "        return True"
+     ],
+     [
+      "    else:"
+     ],
+     [
+      "        return False"
+     ]
+    ],
+    "caption": "can_ride(height)"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "What kind of bug is the ride code?",
+  "options": [
+   "Wrong thing returned",
+   "Missing case",
+   "Wrong operator: it uses plus",
+   "Boundary error"
+  ],
+  "answer": 3,
+  "yes": "Yes. Greater than should be greater than or equal to. It is wrong exactly at the edge.",
+  "no": "Which test failed, and where is that number in the range?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Next, wrong operator. Spec: total cost takes a price and a quantity and returns price times quantity. A model wrote price plus quantity.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Test",
+     "Expected",
+     "Code gives"
+    ],
+    "rows": [
+     [
+      "total_cost(40, 3)",
+      "120",
+      "43"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "Which kind of bug is this?",
+  "options": [
+   "Wrong operator",
+   "Boundary error",
+   "Missing case",
+   "Wrong thing returned"
+  ],
+  "answer": 0,
+  "yes": "Yes. Plus was used where times was needed. An example where the two give different results shows it.",
+  "no": "Compare the expected 120 with 43. What small symbol would give 120?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Missing case: first word of the text. The model wrote split, then position zero. It works for red green. It crashes for empty text.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Test",
+     "Expected",
+     "Code gives"
+    ],
+    "rows": [
+     [
+      "first_word(\"red green\")",
+      "\"red\"",
+      "\"red\""
+     ],
+     [
+      "first_word(\"\")",
+      "\"\"",
+      "IndexError"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "The code never thought about empty text. That is a missing case, and only an odd-input test finds it."
+ },
+ {
+  "part": "Part 3 · What a failing test tells you",
+  "goals": [
+   2,
+   3
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Last part. What does a passing or failing assert tell us? And what if a test fails? Is the code always wrong?",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "Wrong thing returned. A function prints the double of a number instead of returning it. Then assert double of four equals eight fails. Why?",
+  "mood": "curious",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "def double(n):"
+     ],
+     [
+      "    print(n * 2)"
+     ],
+     [
+      ""
+     ],
+     [
+      "assert double(4) == 8"
+     ]
+    ],
+    "caption": "The function prints 8, but returns nothing"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "The call prints eight, but gives back None, Python's word for nothing. None is not equal to eight, so the assert fails."
+ },
+ {
+  "who": "teacher",
+  "ask": "The double function above is run with that assert. What happens?",
+  "options": [
+   "It prints 8 and passes",
+   "It prints 8, then stops with an AssertionError",
+   "It returns 8 and passes",
+   "It crashes before printing"
+  ],
+  "answer": 1,
+  "yes": "Yes. It prints, but gives back None, and None is not equal to 8.",
+  "no": "Does print give a value back to the caller? What does the function return?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "A failing test has three possible causes: the code is wrong, the test is wrong, or the spec is unclear. Work out the expected value by hand first."
+ },
+ {
+  "who": "teacher",
+  "ask": "The spec says under six is free. The test on the board fails, but the code follows the spec. What is wrong?",
+  "options": [
+   "The test, because six is not under six",
+   "The code",
+   "The spec",
+   "Python"
+  ],
+  "answer": 0,
+  "yes": "Yes. Six is not under six, so the expected value should be thirty. Always work the expected answer out from the spec.",
+  "no": "Check the spec by hand. Is six under six?",
+  "mood": "curious",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Code"
+    ],
+    "rows": [
+     [
+      "assert entry_fee(6) == 0"
+     ]
+    ],
+    "caption": "The test that fails"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "Five tests pass on AI code. What can you honestly say?",
+  "options": [
+   "The code has no bugs",
+   "The code is correct for every input",
+   "Those five cases work, but bugs may remain",
+   "The spec is perfect"
+  ],
+  "answer": 2,
+  "yes": "Yes. Tests can show that bugs exist. They can never prove that none exist.",
+  "no": "Five inputs were tried. What about all the others?",
+  "mood": "curious"
+ },
+ {
+  "part": "Recap"
+ },
+ {
+  "who": "teacher",
+  "text": "Here is the test-first routine.",
+  "mood": "calm",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Step",
+     "Remember"
+    ],
+    "rows": [
+     [
+      "Write tests first",
+      "From the spec: normal, both sides of each edge, odd input"
+     ],
+     [
+      "assert",
+      "Silent if true, AssertionError if false"
+     ],
+     [
+      "Run by hand",
+      "Find the first failing test"
+     ],
+     [
+      "Name the bug",
+      "Boundary, wrong operator, missing case, wrong thing returned"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Common mistakes: reading the code before writing tests, testing only normal values, and thinking that passing tests prove the code is perfect.",
+  "mood": "calm"
+ },
+ {
+  "who": "teacher",
+  "text": "With a spec and good tests, you stay in charge of the model. Brilliant work!",
+  "mood": "hype"
+ }
+]

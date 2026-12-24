@@ -1,0 +1,558 @@
+[
+ {
+  "part": "Part 1 · From spec to tests",
+  "goals": [
+   1
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "AI-written code usually looks right, and often runs. So looking is not enough. Today you put tests in charge.",
+  "mood": "hype"
+ },
+ {
+  "who": "teacher",
+  "text": "Remember from Computing: a test calls your code with chosen inputs and compares the result with the expected output. We write the tests before the code."
+ },
+ {
+  "who": "teacher",
+  "text": "This method is called test-driven development, or TDD. You decide what correct means. The model only proposes code."
+ },
+ {
+  "who": "teacher",
+  "text": "Here is our spec, a small one for a library.",
+  "show": {
+   "type": "big",
+   "text": "Spec: late_fine(days_late) returns the fine in baht for a library book. 0 days late costs 0. Each day late costs 5 baht, up to a maximum of 50 baht. A negative number of days raises ValueError."
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Step one: pick ordinary cases. One day late should cost 5. Four days late should cost 20. Check these by hand from the spec."
+ },
+ {
+  "who": "teacher",
+  "text": "Step two: pick boundary cases. A boundary is where the rule changes. Here that is zero days, and the cap at ten days and eleven days."
+ },
+ {
+  "who": "teacher",
+  "text": "Step three: pick error cases. A negative number of days must raise ValueError.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Case",
+     "Input",
+     "Expected",
+     "Kind"
+    ],
+    "rows": [
+     [
+      "1",
+      "0",
+      "0",
+      "boundary: smallest valid"
+     ],
+     [
+      "2",
+      "1",
+      "5",
+      "ordinary"
+     ],
+     [
+      "3",
+      "4",
+      "20",
+      "ordinary"
+     ],
+     [
+      "4",
+      "10",
+      "50",
+      "boundary: just reaches the cap"
+     ],
+     [
+      "5",
+      "11",
+      "50",
+      "boundary: just past the cap"
+     ],
+     [
+      "6",
+      "-1",
+      "ValueError",
+      "error case"
+     ]
+    ],
+    "caption": "Tests written from the spec"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "In the spec, the fine is capped at 50 baht. Which pair of inputs best tests the cap boundary?",
+  "options": [
+   "2 and 3",
+   "10 and 11",
+   "50 and 100",
+   "0 and 1"
+  ],
+  "answer": 1,
+  "yes": "Yes. At ten days the fine just reaches 50, and eleven days is the first day past the cap.",
+  "no": "The boundary is where the rule changes. Which day is that?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "By the spec, what should a book that is 7 days late cost?",
+  "options": [
+   "50 baht",
+   "12 baht",
+   "7 baht",
+   "35 baht"
+  ],
+  "answer": 3,
+  "yes": "Right. Seven days at 5 baht each is 35 baht, below the cap of 50.",
+  "no": "Multiply the days by the daily fine, then compare with the cap.",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "Which test list is the weakest safety net for this spec?",
+  "options": [
+   "Inputs 1, 2, 3 and 4 only",
+   "Inputs 0, 10, 11 and minus 1",
+   "Inputs 1, 10, 11 and minus 1",
+   "Inputs 0, 4, 11 and minus 1"
+  ],
+  "answer": 0,
+  "yes": "Yes. Small numbers never reach the cap or the error case, so a wrong cap would never be noticed.",
+  "no": "Which list never touches the cap or the error case?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "A slip to avoid: testing only easy, ordinary inputs. Bugs live at the edges."
+ },
+ {
+  "part": "Part 2 · Red, green, refactor",
+  "goals": [
+   2
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "TDD has a rhythm with three colours. Red: run the new test and watch it fail. That proves the test can fail.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Colour",
+     "What you do"
+    ],
+    "rows": [
+     [
+      "Red",
+      "Write the test and run it; it fails"
+     ],
+     [
+      "Green",
+      "Write the smallest code that passes"
+     ],
+     [
+      "Refactor",
+      "Tidy the code; tests stay green"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Green means the smallest code that passes. Not the cleverest. Then refactor: tidy up, and run the tests again after each change."
+ },
+ {
+  "who": "teacher",
+  "text": "Now a recorded AI draft. A model answered with this function. I wrote it as an example.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Line",
+     "Code"
+    ],
+    "rows": [
+     [
+      "1",
+      "def late_fine(days_late):"
+     ],
+     [
+      "2",
+      "    if days_late < 0:"
+     ],
+     [
+      "3",
+      "        raise ValueError"
+     ],
+     [
+      "4",
+      "    return 5 * days_late"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Run our tests on it. Zero gives 0, one gives 5, four gives 20, ten gives 50. All four pass.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Case",
+     "Input",
+     "Expected",
+     "The draft gives",
+     "Result"
+    ],
+    "rows": [
+     [
+      "1",
+      "0",
+      "0",
+      "0",
+      "pass"
+     ],
+     [
+      "2",
+      "1",
+      "5",
+      "5",
+      "pass"
+     ],
+     [
+      "3",
+      "4",
+      "20",
+      "20",
+      "pass"
+     ],
+     [
+      "4",
+      "10",
+      "50",
+      "50",
+      "pass"
+     ],
+     [
+      "5",
+      "11",
+      "50",
+      "55",
+      "FAIL"
+     ],
+     [
+      "6",
+      "-1",
+      "ValueError",
+      "ValueError",
+      "pass"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Eleven days gives 55, but the spec says the cap is 50. The draft forgot the cap. Only the boundary test caught it."
+ },
+ {
+  "who": "teacher",
+  "text": "The fix: take the smaller of the daily total and 50. In Python that is min. Now all six tests turn green, and they stay as a safety net.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Line",
+     "Code"
+    ],
+    "rows": [
+     [
+      "4",
+      "    return min(5 * days_late, 50)"
+     ]
+    ],
+    "caption": "The fixed line"
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "ask": "Before any code exists, you run a new test and it already passes. What does that tell you?",
+  "options": [
+   "The code is perfect",
+   "Red is not needed",
+   "The test may be too weak, because it never failed",
+   "The spec is wrong"
+  ],
+  "answer": 2,
+  "yes": "Yes. Red proves the test can fail. A test that cannot fail protects nothing.",
+  "no": "What is the point of seeing red first?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "The draft passes all tests. What is the refactor step?",
+  "options": [
+   "Tidy the code, then run all the tests again",
+   "Delete the tests that passed",
+   "Add features without tests",
+   "Rewrite the tests to match the code"
+  ],
+  "answer": 0,
+  "yes": "Right. Refactor changes the shape of the code, never its behaviour, and the tests prove that.",
+  "no": "Refactor keeps the behaviour. How do you prove it?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "Why tests first protect you from AI mistakes: the model can write confident code that is wrong. Your tests come from the spec, so they do not share its mistakes."
+ },
+ {
+  "part": "Part 3 · A failing test: code, test or spec?",
+  "goals": [
+   3
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "When a test fails, ask three questions in order. First: does the spec say what the test expects? If not, the test is wrong."
+ },
+ {
+  "who": "teacher",
+  "text": "Second: does the code follow the spec? If not, the code is wrong. Third: is the spec unclear or missing a case? Then fix the spec first.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Question",
+     "If the answer is no"
+    ],
+    "rows": [
+     [
+      "1 Does the spec agree with the test?",
+      "Fix the test"
+     ],
+     [
+      "2 Does the code follow the spec?",
+      "Fix the code"
+     ],
+     [
+      "3 Is the spec clear and complete?",
+      "Fix the spec, then the rest"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Never change a test only to make it pass. Let me work one. A test says eleven days late should cost 50, and the code returns 55.",
+  "show": {
+   "type": "big",
+   "text": "Spec: late_fine(days_late) returns the fine in baht for a library book. 0 days late costs 0. Each day late costs 5 baht, up to a maximum of 50 baht. A negative number of days raises ValueError."
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "The spec caps the fine at 50. So the test agrees with the spec. The code does not. So the code is wrong."
+ },
+ {
+  "who": "teacher",
+  "ask": "A test says that eleven days late should cost 55 baht. The spec says the fine is capped at 50. Which part is wrong?",
+  "options": [
+   "The code",
+   "The test",
+   "The spec",
+   "None of them"
+  ],
+  "answer": 1,
+  "yes": "Yes. The spec caps the fine at 50, so a test that expects 55 disagrees with the spec.",
+  "no": "Compare the number in the test with what the spec says.",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "The code returns 5 for one day late. A test expects 5, and the spec says 5 baht a day. A teammate says to change the test to 6. What is right?",
+  "options": [
+   "Change the test to match the teammate",
+   "Change the spec to 6",
+   "Leave the test; the code and the test both follow the spec",
+   "Delete the test"
+  ],
+  "answer": 2,
+  "yes": "Right. Everything agrees with the spec, so nothing needs fixing here.",
+  "no": "Do the test and the code both match the spec?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "A test asks for the fine for two and a half days late. The spec says nothing about part days. What should you do first?",
+  "options": [
+   "Decide what the spec should say about part days, then fix whatever follows",
+   "Delete the test",
+   "Let the model decide",
+   "Assume it should round down"
+  ],
+  "answer": 0,
+  "yes": "Yes. The spec is missing a case, so you fix the spec first. The human owns the spec.",
+  "no": "Can you say which part is wrong if the spec is silent?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "text": "A tip: do not ask the model to write the tests from its own code. Tests made from the code confirm whatever the code does, bugs included."
+ },
+ {
+  "part": "Part 4 · Prompting the helper, then reviewing",
+  "goals": [
+   4
+  ]
+ },
+ {
+  "who": "teacher",
+  "text": "Now the prompt to an AI helper. Recorded examples again, written by me. Compare a weak prompt and a stronger one.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Version",
+     "Prompt",
+     "What changes"
+    ],
+    "rows": [
+     [
+      "Weak",
+      "Write a late fine function for my library.",
+      "No spec, no tests; the model guesses"
+     ],
+     [
+      "Stronger",
+      "Here is the spec and six tests. Write late_fine so all tests pass. Do not change the tests. Explain how the cap and the negative case are handled.",
+      "Gives spec and tests, forbids editing the tests, asks for an explanation to review"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "A good prompt has four features. The spec, the tests, the rule do not change the tests, and a request to explain each edge case."
+ },
+ {
+  "who": "teacher",
+  "ask": "Look at the board. Which feature is missing from this prompt?",
+  "options": [
+   "It names a function",
+   "It mentions the spec",
+   "It is too polite",
+   "It does not include the tests themselves or say not to change them"
+  ],
+  "answer": 3,
+  "yes": "Yes. Without the tests and a rule against editing them, the helper can quietly change the tests.",
+  "no": "What could the helper do to make tests pass without fixing the code?",
+  "mood": "curious",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Prompt"
+    ],
+    "rows": [
+     [
+      "Write late_fine from this spec, and make the tests pass."
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Then you review what comes back. Run the tests. Read the code. Check that the explanation matches what the code really does."
+ },
+ {
+  "who": "teacher",
+  "ask": "The helper returns code and says all tests pass, but you have not run them. What is the best next step?",
+  "options": [
+   "Trust the message",
+   "Run the tests yourself and read the code",
+   "Ask it to say it again",
+   "Ship it, because the tests are written"
+  ],
+  "answer": 1,
+  "yes": "Right. A claim that tests pass is not a test run. You run them.",
+  "no": "Who should check that the tests really pass?",
+  "mood": "curious"
+ },
+ {
+  "who": "teacher",
+  "ask": "The helper changed a failing test so it passes. What do you do?",
+  "options": [
+   "Restore the original test and fix the code instead",
+   "Keep the new test",
+   "Ask for a longer function",
+   "Remove the whole test file"
+  ],
+  "answer": 0,
+  "yes": "Yes. The tests come from the spec. Changing a test to pass hides the bug.",
+  "no": "Which part came from the spec, the test or the code?",
+  "mood": "curious"
+ },
+ {
+  "part": "Recap"
+ },
+ {
+  "who": "teacher",
+  "text": "The topic on one board.",
+  "show": {
+   "type": "table",
+   "table": {
+    "header": [
+     "Idea",
+     "Remember"
+    ],
+    "rows": [
+     [
+      "TDD",
+      "Spec, then tests, then code"
+     ],
+     [
+      "Test types",
+      "Ordinary, boundary, error"
+     ],
+     [
+      "Red, green, refactor",
+      "Fail, smallest pass, tidy"
+     ],
+     [
+      "Failing test",
+      "Check spec, then code, then spec gaps"
+     ],
+     [
+      "Prompt",
+      "Spec and tests, do not change tests, explain edges"
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "who": "teacher",
+  "text": "Common slips: only easy test inputs, changing a test to make it pass, and trusting the claim that tests pass instead of running them."
+ },
+ {
+  "who": "teacher",
+  "text": "You now know how to keep an AI helper honest with tests. Great work!",
+  "mood": "hype"
+ }
+]

@@ -109,7 +109,7 @@ async function checkQuestion(q, where, course, errs) {
   if (q.kind === "choice") {
     if (!Array.isArray(q.options) || q.options.length < 3 || q.options.length > 4) return errs.push(`${where}: choice needs 3–4 options`);
     q.options.forEach((o, i) => checkRich(o, `${where}/option${i + 1}`, errs));
-    const seen = new Set(q.options.map((o) => String(o).trim().toLowerCase()));
+    const seen = new Set(q.options.map((o) => (/^en-/.test(course?.id ?? course ?? "") ? String(o).trim() : String(o).trim().toLowerCase())));
     if (seen.size !== q.options.length) errs.push(`${where}: duplicate options`);
     if (!Number.isInteger(q.answer) || q.answer < 0 || q.answer >= q.options.length) errs.push(`${where}: answer index out of range`);
     if (q.options.some((o) => /all of the above|none of the above|ถูกทุกข้อ|ผิดทุกข้อ/i.test(o))) errs.push(`${where}: no all/none of the above`);
@@ -344,7 +344,7 @@ async function verifyCourse(id) {
     for (const q of [...practice, ...check]) {
       if (qids.has(q.id)) errs.push(`${w}: duplicate question id ${q.id}`);
       qids.add(q.id);
-      const key = String(q.stem).trim().toLowerCase();
+      const key = String(q.stem).trim().toLowerCase() + (/^en-(pre|a1|a2|b1|b2)$/.test(id) ? "|" + JSON.stringify([q.audio ?? "", q.options ?? q.answer ?? q.answers ?? ""]).toLowerCase() : ""); // ladder: generic stems are fine when audio/options differ
       if (stems.has(key)) errs.push(`${w}/${q.id}: same stem as ${stems.get(key)}`);
       else stems.set(key, q.id);
     }
@@ -361,7 +361,7 @@ async function verifyCourse(id) {
             await checkQuestion(q, `${w}/${q.id}`, course, errs);
             if (qids.has(q.id)) errs.push(`${w}: duplicate question id ${q.id}`);
             qids.add(q.id);
-            const key = String(q.stem).trim().toLowerCase();
+            const key = String(q.stem).trim().toLowerCase() + (/^en-(pre|a1|a2|b1|b2)$/.test(id) ? "|" + JSON.stringify([q.audio ?? "", q.options ?? q.answer ?? q.answers ?? ""]).toLowerCase() : ""); // ladder: generic stems are fine when audio/options differ
             if (stems.has(key)) errs.push(`${w}/${q.id}: same stem as ${stems.get(key)}`);
             else stems.set(key, q.id);
           }

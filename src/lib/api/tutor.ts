@@ -5,7 +5,7 @@ import { CareerId } from "@/types";
 import { type OnUsage, costUsd } from "./usage";
 import { buildRetellPrompt, buildSchoolPrompt, cleanContext } from "@/lib/school/tutor-prompt";
 import { findCourse } from "@/lib/school/catalog";
-import { LABS, LAB_MAX_CHARS, LAB_SYSTEM, looksPersonal } from "@/lib/school/lab-core";
+import { LABS, labMaxChars, labMaxTokens, labSystem, looksPersonal } from "@/lib/school/lab-core";
 import { type ImageGate, MAX_TUTOR_BODY, buildCheckRules, buildPrepPersona, checkUserText, cleanPrep, prepareCheck } from "./board-check";
 
 type Block = { type: "text"; text: string } | { type: "image"; source: { type: "base64"; media_type: "image/jpeg" | "image/png" | "image/webp"; data: string } };
@@ -95,16 +95,16 @@ export async function handleTutor(
   return streamReply(apiKey, systemPrompt, maxTokens, turns, body.profile?.language, onUsage);
 }
 
-/** Prompt Lab: only levels listed in lab.ts, one prompt of at most LAB_MAX_CHARS, no history, a short locked reply. */
+/** Prompt Lab: only levels listed in lab.ts, one prompt of at most labMaxChars(), no history, a short locked reply. */
 async function handleLab(body: TutorRequestBody, apiKey: string, onUsage: OnUsage | undefined): Promise<Response> {
   const lab = body.lab as { courseId?: unknown; topicId?: unknown; prompt?: unknown } | null;
   if (!lab || typeof lab !== "object" || typeof lab.courseId !== "string" || typeof lab.topicId !== "string" || !LABS[`${lab.courseId}/${lab.topicId}`]) {
     return Response.json({ error: "unknown_lab" }, { status: 400 });
   }
   const prompt = typeof lab.prompt === "string" ? lab.prompt.trim() : "";
-  if (!prompt || prompt.length > LAB_MAX_CHARS) return Response.json({ error: "bad_prompt" }, { status: 400 });
+  if (!prompt || prompt.length > labMaxChars(lab.courseId)) return Response.json({ error: "bad_prompt" }, { status: 400 });
   if (looksPersonal(prompt)) return Response.json({ error: "personal" }, { status: 422 });
-  return streamReply(apiKey, LAB_SYSTEM, 220, [{ role: "user", content: prompt }], body.profile?.language, onUsage);
+  return streamReply(apiKey, labSystem(lab.courseId), labMaxTokens(lab.courseId), [{ role: "user", content: prompt }], body.profile?.language, onUsage);
 }
 
 /** "Ask the teacher to check my working": the subject teacher's prompt plus the checking rules, one picture. */

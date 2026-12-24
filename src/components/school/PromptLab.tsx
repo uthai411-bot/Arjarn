@@ -6,7 +6,7 @@
 import { useRef, useState } from "react";
 import { tx } from "@/lib/i18n";
 import type { Profile } from "@/types";
-import { LAB_MAX_CHARS, LAB_MAX_TRIES, labAllowed, labFor, looksPersonal } from "@/lib/school/lab";
+import { LAB_MAX_TRIES, labMaxChars, labAllowed, labFor, looksPersonal } from "@/lib/school/lab";
 import { aiAllowed } from "@/lib/school/ai-switch";
 import { appendTranscriptMessage, createTranscriptSession } from "@/lib/transcripts";
 import { findCourse } from "@/lib/school/catalog";
@@ -15,6 +15,7 @@ type Try = { prompt: string; reply: string };
 
 export default function PromptLab({ courseId, topicId, topicTitle, profile, color }: { courseId: string; topicId: string; topicTitle: string; profile: Profile; color: string }) {
   const def = labFor(courseId, topicId);
+  const max = labMaxChars(courseId);
   const lang = profile.language === "en" ? "en" : "th";
   const [text, setText] = useState("");
   const [tries, setTries] = useState<Try[]>([]);
@@ -63,7 +64,7 @@ export default function PromptLab({ courseId, topicId, topicTitle, profile, colo
       </p>
       <textarea
         value={text}
-        onChange={(e) => setText(e.target.value.slice(0, LAB_MAX_CHARS))}
+        onChange={(e) => setText(e.target.value.slice(0, max))}
         placeholder={def.example}
         rows={3}
         aria-label={tx(lang, "เขียนคำสั่งของฉัน", "Write my prompt")}
@@ -74,7 +75,7 @@ export default function PromptLab({ courseId, topicId, topicTitle, profile, colo
           {busy ? "⏳" : tx(lang, "ลองเลย", "Try it")}
         </button>
         <span className="text-xs text-muted">
-          {text.length}/{LAB_MAX_CHARS} · {tries.length}/{LAB_MAX_TRIES}
+          {text.length}/{max} · {tries.length}/{LAB_MAX_TRIES}
         </span>
       </div>
       {msg === "personal" && <p role="alert" className="mt-2 text-sm font-bold text-[#b42318]">{tx(lang, "ดูเหมือนมีข้อมูลส่วนตัวในคำสั่ง ลองเขียนใหม่โดยไม่ใส่ชื่อ ที่อยู่ เบอร์ หรืออีเมลนะ", "That looks like it has private details. Write it again without names, addresses, numbers or e-mail.")}</p>}

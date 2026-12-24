@@ -52,6 +52,7 @@ import WatchTalk from "./WatchTalk";
 import LessonMedia, { MediaButton } from "./LessonMedia";
 import { videosAllowed } from "@/lib/school/media";
 import PromptLab from "./PromptLab";
+import CodeLab from "./CodeLab";
 import { useAccess } from "@/lib/account/access";
 import { can } from "@/lib/account/membership";
 import MembersLock from "@/components/account/MembersLock";
@@ -569,6 +570,7 @@ function Level({
               />
             ))}
           </div>
+          {step.notes && <CodeLab courseId={courseId} topicId={topic.id} profile={profile} color={t.color} />}
           {step.notes && <PromptLab courseId={courseId} topicId={topic.id} topicTitle={topic.title} profile={profile} color={t.color} />}
           {step.fact && (
             <div

@@ -155,7 +155,7 @@ export const BANK_T2: Bank = { teacher: [EMMA, -4, -1], narrator: [EMMA, -8, -6]
 
 /** The voice bank of a course ("g6-math" => T1), or null when its voices are not set up. */
 export function bankOfCourse(courseId: string | null): Bank | null {
-  const m = courseId ? /^g(\d+)-(science|english|math|computing)$/.exec(courseId) : null;
+  const m = courseId ? /^g(\d+)-(science|english|math|computing|ai)$/.exec(courseId) : null;
   if (!m) return null;
   const g = Number(m[1]);
   return g >= 1 && g <= 4 ? BANK_E : g <= 6 ? BANK_T1 : g <= 9 ? BANK_T2 : null;

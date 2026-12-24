@@ -24,6 +24,16 @@ const IMG = join(MEDIA, "img");
 
 /** Channels whose videos may appear in lessons (author_name as YouTube's oEmbed reports it). */
 export const TRUSTED_CHANNELS = [
+  // Added at the parent's approval (2026-12-24) for the AI subject; names match oEmbed author_name.
+  "3Blue1Brown",
+  "StatQuest with Josh Starmer",
+  "Computerphile",
+  "IBM Technology",
+  "Google",
+  "BBC Newsround",
+  "Common Sense Media",
+  "Khan Academy India - English",
+  "Khan Academy Vietnam",
   "NASA",
   "NASA Space Place",
   "NASA Jet Propulsion Laboratory",

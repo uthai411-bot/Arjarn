@@ -28,6 +28,8 @@ export interface SchoolRecord {
   checks: Record<string, CheckResult>;
   /** Grade 10–12 system the child follows. */
   track?: Exclude<Track, "core">;
+  /** Grades 3–9: which edition of the AI subject the shelf shows ("en" by default; Grades 10–12 follow the system instead). */
+  aiEdition?: "en" | "th";
   /** Starting grade set by a parent; defaults to the age grade. */
   grade?: number;
   /** Last grade the child looked at, so /school reopens there. */

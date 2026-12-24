@@ -42,7 +42,8 @@ export async function suggestLevel(profileId: string, age: number, subjects: str
   // the next unfinished level: the subject with the fewest levels done goes first
   const grade = startGrade(rec, age);
   const courses = coursesOf(grade, rec.track)
-    .filter((c) => allowed(c.family) && index.courses[c.id])
+    // one edition of the AI subject, as on the School shelf (Grade 10-12: by system, otherwise the child's pick)
+    .filter((c) => allowed(c.family) && index.courses[c.id] && (c.family !== "ai" || c.id.endsWith("-ai-th") === (grade >= 10 ? rec.track === "th" : rec.aiEdition === "th")))
     .sort((a, b) => done(a.id) - done(b.id) || FAMILY_ORDER.indexOf(a.family) - FAMILY_ORDER.indexOf(b.family));
   function done(id: string) {
     return Object.values(rec.topics[id] ?? {}).filter((r) => stars(r) > 0).length;

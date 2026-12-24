@@ -43,7 +43,11 @@ export default function SchoolHome() {
   const grade = rec.viewing ?? start;
   const tracks = tracksAt(grade);
   const track: Exclude<Track, "core"> | undefined = tracks.length ? (rec.track && tracks.includes(rec.track) ? rec.track : tracks[0]) : undefined;
-  const courses = coursesOf(grade, track).filter((c) => c.family !== "ai" || aiAllowed(profile));
+  // One edition of the AI subject at a time: Grades 10–12 follow the system (Thai system → Thai edition, UK/US/IB → English);
+  // Grades 3–9 follow the child's own pick (English by default, so earlier progress stays on the shelf).
+  const aiThai = grade >= 10 ? track === "th" : rec.aiEdition === "th";
+  const hasAi = grade >= 3 && aiAllowed(profile);
+  const courses = coursesOf(grade, track).filter((c) => c.family !== "ai" || (aiAllowed(profile) && c.id.endsWith("-ai-th") === aiThai));
   const anyOpen = (g: number) => (["math", "english", "science", "computing", "thai", "social", "ai"] as const).some((f) => isOpen(rec, profile.age, g, f));
 
   const pick = (g: number) => {
@@ -143,6 +147,28 @@ export default function SchoolHome() {
               </button>
             ))}
           </div>
+        </div>
+      )}
+
+      {hasAi && grade < 10 && (
+        <div className="mt-3 flex flex-wrap items-center gap-2 rounded-3xl bg-white p-3 shadow-sm">
+          <p className="px-1 text-sm font-bold text-navy">{tx(lang, "วิชา AI เรียนเป็นภาษา", "The AI subject in")}</p>
+          {(["en", "th"] as const).map((k) => (
+            <button
+              key={k}
+              type="button"
+              aria-pressed={(k === "th") === aiThai}
+              onClick={() => {
+                updateSchool((r) => {
+                  r.aiEdition = k;
+                }, profile.id);
+                reload();
+              }}
+              className={`min-h-11 rounded-2xl px-4 text-sm font-extrabold ${(k === "th") === aiThai ? "bg-navy text-white" : "bg-[#eef0fb] text-navy"}`}
+            >
+              {k === "th" ? tx(lang, "ไทย", "Thai") : tx(lang, "อังกฤษ (EP)", "English (EP)")}
+            </button>
+          ))}
         </div>
       )}
 

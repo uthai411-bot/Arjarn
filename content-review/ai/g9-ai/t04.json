@@ -1,0 +1,591 @@
+{
+  "unit": "u2",
+  "unitIntro": "Now you build. You will have an AI write web pages and a small game from your specs, read and test what it wrote, tune it by playing, and learn who owns the pictures and sounds you use.",
+  "topic": {
+    "id": "t04",
+    "title": "AI + HTML/CSS: build, restyle, and check accessibility",
+    "goals": [
+      "Read an AI-written HTML and CSS page and say what its elements and rules do",
+      "Predict how a CSS change restyles a page, and ask for a restyle with a precise prompt",
+      "Check a page for accessibility (alt text, heading order, contrast, labels, keyboard use, not relying on colour alone) and report what to fix"
+    ],
+    "standard": "Botopia AI strand B (Build): web pages with an AI pair-programmer; WCAG 2.x principles (perceivable, operable, understandable, robust) in outline; Computing: HTML and CSS",
+    "lesson": [
+      {
+        "type": "text",
+        "text": "Remember from Computing: HTML says what each part of a page is, and CSS says how it looks. An AI can write both in seconds, but you are the reviewer. Before you accept a page, you read it: which element is a heading, which is a control, which rule changes which colour. Then you **check it works for everyone**, including people who use a keyboard instead of a mouse, a screen reader instead of their eyes, or a very bright screen."
+      },
+      {
+        "type": "example",
+        "title": "Reading a page an AI wrote",
+        "steps": [
+          "A model answered with: <\u200bh1>Study Planner<\u200b/h1>, <\u200blabel for=\"task\">Task<\u200b/label>, <\u200binput id=\"task\" type=\"text\">, <\u200bbutton>Add<\u200b/button> and a style block with h1 { color: navy; } and .card { padding: 16px; background: #fff; }.",
+          "h1 is the main heading. label for=\"task\" is joined to the input with the id task, so the field has a name. button is a real control the keyboard can reach.",
+          "h1 { color: navy; } changes every h1. .card { ... } changes every element with class=\"card\", adding 16 pixels of space inside its edge.",
+          "Reading before running means you know what to point at when you ask for a change."
+        ]
+      },
+      {
+        "type": "table",
+        "table": {
+          "header": [
+            "Accessibility check",
+            "What to look for",
+            "A good fix"
+          ],
+          "rows": [
+            [
+              "Alt text",
+              "a meaningful image needs a short text description in its alt attribute",
+              "alt=\"Bar chart of homework hours per day\"; a purely decorative image gets alt=\"\""
+            ],
+            [
+              "Heading order",
+              "one h1, then h2 sections, then h3 inside them; choose levels for structure, not size",
+              "use CSS to change how big a heading looks"
+            ],
+            [
+              "Contrast",
+              "normal text should have at least 4.5 to 1 against its background (large text 3 to 1)",
+              "darker text or a lighter background; check with a contrast tool"
+            ],
+            [
+              "Labels",
+              "every input needs a label; a placeholder disappears and is not a label",
+              "label for=\"task\" joined to input id=\"task\""
+            ],
+            [
+              "Keyboard",
+              "every control must work with Tab and Enter",
+              "use button or a (link), not a div with a click"
+            ],
+            [
+              "Not colour alone",
+              "do not show an error only by turning something red",
+              "add words or an icon: \"Task name is required\""
+            ]
+          ]
+        }
+      },
+      {
+        "type": "text",
+        "text": "These checks come from the idea behind the Web Content Accessibility Guidelines (WCAG), the widely used standard for accessible web content. You do not need to memorise the numbers; the habit matters: **check, then report**. A good report names the element, the problem and what you expected."
+      },
+      {
+        "type": "example",
+        "title": "Check a recorded page",
+        "steps": [
+          "A model answered with this page:\n<\u200bh1>Study Planner<\u200b/h1>\n<\u200bimg src=\"chart.png\">\n<\u200binput type=\"text\" placeholder=\"Task\">\n<\u200bdiv onclick=\"add()\">Add<\u200b/div>\n<\u200bp style=\"color:#bbb\">Due soon<\u200b/p>",
+          "Image with no alt: problem 1. The text field has only a placeholder and no label: problem 2.",
+          "The Add control is a div with a click, so Tab skips it: problem 3. The light grey text (#bbb on white is only about 1.9 to 1) fails contrast: problem 4.",
+          "Four problems. The heading is fine. Your next prompt: \"Fix these four: add alt text to the chart, add a label to the text field, change the div to a button, and make the Due soon text at least 4.5 to 1 against white. Do not change anything else.\""
+        ]
+      },
+      {
+        "type": "text",
+        "text": "**Restyling with prompts.** A vague request (\"make it prettier\") changes things you wanted to keep. A precise one names what to change and what to keep: \"Change only the CSS. Make headings navy, body text at least 16px, and keep every colour pair at 4.5 to 1 or better. Do not change the HTML.\" Then read the new CSS and test again. A change that fixes one thing can break another."
+      },
+      {
+        "type": "tip",
+        "text": "Common mistake: trusting \"I have made the page fully accessible.\" That is a claim, not a test. Press Tab through the page yourself, check each image and label, and test contrast with a tool."
+      },
+      {
+        "type": "think",
+        "text": "Pick a page you use every day. Which of the six accessibility checks does it pass, and which would a person using only a keyboard notice first?"
+      }
+    ],
+    "practice": [
+      {
+        "id": "t04-p1",
+        "kind": "choice",
+        "stem": "Which element is the best choice for an \"Add task\" control, so that people using only the keyboard can reach and press it?",
+        "options": [
+          "a span with a click event",
+          "a button",
+          "an img",
+          "a div with a click event"
+        ],
+        "answer": 1,
+        "hint": "The keyboard can move to some elements with Tab and press them with Enter by default.",
+        "solution": [
+          "A div or span does nothing for the keyboard unless extra code is added.",
+          "A button can be reached with Tab and pressed with Enter or Space.",
+          "So use a button."
+        ]
+      },
+      {
+        "id": "t04-p2",
+        "kind": "choice",
+        "stem": "A page's style block contains h2 { color: navy; }. What does this rule do?",
+        "options": [
+          "Makes every h2 heading navy",
+          "Makes only the first h2 navy",
+          "Makes all paragraphs navy",
+          "Adds a heading called navy"
+        ],
+        "answer": 0,
+        "hint": "The part before the braces is the selector: which elements the rule applies to.",
+        "solution": [
+          "The selector h2 matches every h2 element.",
+          "The property color sets the text colour to navy.",
+          "So every h2 heading becomes navy."
+        ]
+      },
+      {
+        "id": "t04-p3",
+        "kind": "number",
+        "stem": "A box has a content width of 200px, 16px of padding on its left and on its right, and a 2px border on its left and on its right. With the default box model, how wide is the box in total, in pixels?",
+        "answer": "236",
+        "hint": "The total is the content plus the padding plus the border on both sides.",
+        "solution": [
+          "Padding on both sides is 16 + 16 = 32.",
+          "Border on both sides is 2 + 2 = 4.",
+          "200 + 32 + 4 = 236 pixels."
+        ],
+        "unit": "px",
+        "check": "200 + 2*16 + 2*2",
+        "value": "236"
+      },
+      {
+        "id": "t04-p4",
+        "kind": "choice",
+        "stem": "An image shows a bar chart of homework hours per day, tallest on Wednesday. Which alt text is best?",
+        "options": [
+          "A very nice picture of a chart that our class made last week",
+          "chart",
+          "image1.png",
+          "Bar chart: homework hours per day, highest on Wednesday"
+        ],
+        "answer": 3,
+        "hint": "The text should give someone who cannot see the picture the same useful information.",
+        "solution": [
+          "\"chart\" and the filename say nothing useful.",
+          "A long chatty description adds noise.",
+          "A short description of what the chart shows works best."
+        ]
+      },
+      {
+        "id": "t04-p5",
+        "kind": "choice",
+        "stem": "A contrast tool reports 2.8 to 1 for light grey body text on white. The usual minimum for normal text is 4.5 to 1. What is the right judgement?",
+        "options": [
+          "Fail, so remove the text",
+          "Pass: grey text is fine",
+          "Fail: use darker text or a lighter background and test again",
+          "Pass, because the page looks fine on your own screen"
+        ],
+        "answer": 2,
+        "hint": "Compare the measured ratio with the minimum.",
+        "solution": [
+          "2.8 is lower than 4.5, so it is not enough contrast.",
+          "How it looks on one bright screen does not matter.",
+          "Change the colours and re-check the ratio."
+        ]
+      },
+      {
+        "id": "t04-p6",
+        "kind": "choice",
+        "stem": "A model used h1 for the page title, then h4 for the section \"Today\" because h4 looks smaller. What is the better practice?",
+        "options": [
+          "Keep h4: size is what matters",
+          "Use h2 for the section and use CSS to make it the size you want",
+          "Replace the heading with bold text in a div",
+          "Use h1 for every heading"
+        ],
+        "answer": 1,
+        "hint": "Heading levels describe the page's structure. CSS controls size.",
+        "solution": [
+          "Screen-reader users move through headings by level, so skipping levels is confusing.",
+          "Use h2 for a section under the h1.",
+          "Then change how it looks with CSS."
+        ]
+      },
+      {
+        "id": "t04-p7",
+        "kind": "number",
+        "stem": "Check this page against the list: images need alt text, inputs need labels, controls must be real buttons or links, and text needs at least 4.5 to 1 contrast. The light grey text is about 1.9 to 1.\n<\u200bh1>Study Planner<\u200b/h1>\n<\u200bimg src=\"chart.png\">\n<\u200binput type=\"text\" placeholder=\"Task\">\n<\u200bdiv onclick=\"add()\">Add<\u200b/div>\n<\u200bp style=\"color:#bbb\">Due soon<\u200b/p>\nHow many problems are there?",
+        "answer": "4",
+        "hint": "Check the image, the input, the Add control and the text colour, one at a time.",
+        "solution": [
+          "The img has no alt text: problem 1.",
+          "The input has a placeholder but no label: problem 2.",
+          "The Add control is a div, not a button: problem 3.",
+          "The grey text at 1.9 to 1 fails contrast: problem 4. The heading is fine, so there are 4 problems."
+        ],
+        "check": "1 + 1 + 1 + 1",
+        "value": "4"
+      },
+      {
+        "id": "t04-p8",
+        "kind": "choice",
+        "stem": "Which prompt is the best way to restyle a page you like?",
+        "options": [
+          "Change only the CSS: make headings navy, body text at least 16px, keep every colour pair at 4.5 to 1 or better, and do not change the HTML",
+          "Make it look like the best website you know",
+          "Make it prettier",
+          "Redo the whole page in a modern style"
+        ],
+        "answer": 0,
+        "hint": "A good restyle prompt says what to change, what to keep and how you will check.",
+        "solution": [
+          "\"Prettier\" and \"modern\" are opinions and may break what already works.",
+          "The precise prompt names the scope, the changes and a limit that can be tested.",
+          "That is the one to use."
+        ]
+      },
+      {
+        "id": "t04-p9",
+        "kind": "write",
+        "stem": "Write a prompt asking an AI to build a one-page recycling club page for students.",
+        "checklist": [
+          "It says who the page is for and its purpose",
+          "It lists the sections or elements the page must have",
+          "It includes accessibility requirements (for example alt text, labels and contrast)",
+          "It states a constraint, such as one HTML file and no outside libraries",
+          "It says how you will check the result, such as keyboard use and contrast"
+        ],
+        "model": "Build a one-page recycling club page for Year 9 students. It needs a heading, a short intro, a list of three recycling tips and a sign-up form with a label on every field. Use one HTML file with no outside libraries. Every image needs alt text and text needs 4.5 to 1 contrast. I will check it with the Tab key and a contrast tool.",
+        "minWords": 15,
+        "hint": "Use the brief parts from earlier: user, requirements, constraints and acceptance checks.",
+        "solution": [
+          "Name the audience and the sections.",
+          "Add accessibility requirements and a constraint.",
+          "Say how you will check it. A model prompt is shown after you write yours."
+        ]
+      },
+      {
+        "id": "t04-p10",
+        "kind": "choice",
+        "stem": "A model answered: \"I have made the page fully accessible.\" What is your best next step?",
+        "options": [
+          "Read only the first line of the page",
+          "Publish it, because the model said so",
+          "Ask the model to say it again more confidently",
+          "Test it yourself: press Tab through the page, check images, labels and contrast, and note what fails"
+        ],
+        "answer": 3,
+        "hint": "A claim is not a test.",
+        "solution": [
+          "The model's statement is not evidence.",
+          "Repeating it adds nothing.",
+          "Your own checks give pass or fail results you can report."
+        ]
+      }
+    ],
+    "check": [
+      {
+        "id": "t04-c1",
+        "kind": "choice",
+        "stem": "Which HTML makes a \"Remove\" control that works with the keyboard?",
+        "options": [
+          "a div with the text Remove and a click event",
+          "a span with the text Remove and a click event",
+          "a button with the text Remove",
+          "a p with the text Remove"
+        ],
+        "answer": 2,
+        "hint": "Think of the element the browser already treats as a control.",
+        "solution": [
+          "Divs, spans and paragraphs are not controls.",
+          "A button can be reached with Tab and pressed with Enter.",
+          "So a button is the right choice."
+        ]
+      },
+      {
+        "id": "t04-c2",
+        "kind": "number",
+        "stem": "One rem equals the page's base font size. If the base size is 16px, how many pixels is 1.25rem?",
+        "answer": "20",
+        "hint": "Multiply 1.25 by the base size.",
+        "solution": [
+          "1.25 × 16 = 20.",
+          "So 1.25rem is 20 pixels."
+        ],
+        "unit": "px",
+        "check": "1.25 * 16",
+        "value": "20"
+      },
+      {
+        "id": "t04-c3",
+        "kind": "choice",
+        "stem": "A thin decorative line image is only there for looks. What alt text is best?",
+        "options": [
+          "decorative divider image",
+          "an empty alt (alt with nothing between the quotes), so a screen reader skips it",
+          "no alt attribute at all",
+          "line"
+        ],
+        "answer": 1,
+        "hint": "A screen reader reads alt text aloud. Is a decorative line worth reading?",
+        "solution": [
+          "Reading \"line\" or \"decorative divider image\" aloud on every page is noise.",
+          "A missing alt can make a screen reader read the file name.",
+          "An empty alt says: this image carries no information, skip it."
+        ]
+      },
+      {
+        "id": "t04-c4",
+        "kind": "choice",
+        "stem": "A sign-up form shows an error only by turning the box red. What is the accessibility problem and the best fix?",
+        "options": [
+          "Colour alone carries the message, so add words such as \"Name is required\"",
+          "Errors should not be shown at all",
+          "The box should be blue instead of red",
+          "Red is too bright, so use pink"
+        ],
+        "answer": 0,
+        "hint": "Some people cannot see the difference between certain colours.",
+        "solution": [
+          "Changing the shade does not fix the problem.",
+          "People who cannot tell the colours apart, or use a screen reader, miss the message.",
+          "Add a text message so the error is not shown by colour alone."
+        ]
+      },
+      {
+        "id": "t04-c5",
+        "kind": "choice",
+        "stem": "You test a page a model built. Pressing Tab skips the Add control, the photo has no alt text, and the main text has 3 to 1 contrast. Which follow-up prompt is best?",
+        "options": [
+          "Rewrite the whole page",
+          "Fix the accessibility",
+          "Make it accessible, you did it wrong",
+          "Fix three things and change nothing else: make Add a real button, add alt text to the photo, and darken the main text to at least 4.5 to 1 against its background"
+        ],
+        "answer": 3,
+        "hint": "A precise report names each problem, what you expect, and what to leave alone.",
+        "solution": [
+          "The first two prompts do not say what is wrong.",
+          "Rewriting everything risks losing the parts that work.",
+          "The precise prompt names each failure, the fix and the scope."
+        ]
+      }
+    ],
+    "quest": "The Page Nobody Could Join",
+    "story": {
+      "hook": [
+        {
+          "who": "Sana",
+          "text": "The recycling club page is finished. The AI built it in two minutes and it looks fantastic: green headings, a big photo, a pink Join button."
+        },
+        {
+          "who": "Leo",
+          "text": "Nam from the club uses a screen reader and only the keyboard. He says he cannot tell what the photo shows, and he cannot find a Join button at all."
+        },
+        {
+          "who": "Sana",
+          "text": "But I can see it, and it works with my mouse! What is wrong with a page that looks perfect?"
+        }
+      ],
+      "ending": [
+        {
+          "who": "Sana",
+          "text": "I tested it like Nam would: Tab through the page, check the alt text, check the labels. The Join button was a div, the photo had no alt, and the grey text was too faint."
+        },
+        {
+          "who": "Leo",
+          "text": "You wrote it up as three precise problems and told the AI to change nothing else."
+        },
+        {
+          "who": "Sana",
+          "text": "Nam joined the club in under a minute."
+        },
+        {
+          "who": "teacher",
+          "text": "You tested from another person's point of view. That is how builders find problems their own eyes miss."
+        }
+      ]
+    },
+    "facts": [
+      "The Web Content Accessibility Guidelines ask for a contrast ratio of at least 4.5 to 1 for normal-size text at their commonly required level, called AA.",
+      "The alt text of an image is what a screen reader reads aloud in its place, and what the browser shows if the picture fails to load."
+    ],
+    "episode": [
+      {
+        "who": "narrator",
+        "text": "Friday afternoon. The recycling club page glows on Sana's screen: green headings, a big photo, a pink Join button.",
+        "mood": "excited"
+      },
+      {
+        "who": "Sana",
+        "text": "Two minutes! I only wrote one sentence and the AI built the whole page. Isn't it beautiful?",
+        "mood": "excited"
+      },
+      {
+        "who": "Leo",
+        "text": "It is. But Nam says he cannot use it. He tried it this morning.",
+        "mood": "curious"
+      },
+      {
+        "who": "Sana",
+        "text": "Nam? He is the club's best sorter of plastic. What did he say?",
+        "mood": "curious"
+      },
+      {
+        "who": "Leo",
+        "text": "He uses a screen reader and the keyboard. The page just says 'image' and then 'image' again. And there is no Join anywhere.",
+        "mood": "sad"
+      },
+      {
+        "who": "Sana",
+        "text": "But there is a big pink Join button! Right there!",
+        "mood": "suspense"
+      },
+      {
+        "who": "Juno",
+        "text": "Hoo. Can the keyboard reach it? Press Tab a few times.",
+        "mood": "calm"
+      },
+      {
+        "who": "narrator",
+        "text": "Sana presses Tab. A frame jumps from link to link. It skips the pink Join button completely.",
+        "mood": "suspense"
+      },
+      {
+        "who": "Leo",
+        "text": "That is what Nam meant. It is only a box with a click on it. The browser does not treat it as a control.",
+        "mood": "curious"
+      },
+      {
+        "who": "teacher",
+        "text": "Here is the lesson. An AI writes a page that looks right to your eyes. Your job is to test it the way different people will use it.",
+        "mood": "calm"
+      },
+      {
+        "who": "Juno",
+        "text": "Hoo. I have a checklist. Alt text. Heading order. Contrast. Labels. Keyboard. Not colour alone.",
+        "mood": "calm"
+      },
+      {
+        "who": "Sana",
+        "text": "And when something fails, do I tell the AI the page is broken?",
+        "mood": "curious"
+      },
+      {
+        "who": "teacher",
+        "text": "No. You tell it which element, what is wrong, and what you expect. And you tell it what not to change.",
+        "mood": "calm"
+      },
+      {
+        "who": "Leo",
+        "text": "What about my idea to make the page more colourful? Will that fix anything?",
+        "mood": "curious"
+      },
+      {
+        "who": "Juno",
+        "text": "Hoo. A restyle can easily break contrast. You must predict what the CSS changes, then test again.",
+        "mood": "calm"
+      },
+      {
+        "who": "narrator",
+        "text": "On the screen, the grey sub-heading fades almost into the white background.",
+        "mood": "suspense"
+      },
+      {
+        "who": "teacher",
+        "text": "Power up on pages, styles and checks. Then let Nam join the club.",
+        "mood": "hype"
+      }
+    ],
+    "teach": [
+      {
+        "part": "Power-up 1 · Read what the AI wrote"
+      },
+      {
+        "who": "teacher",
+        "text": "Remember from Computing: HTML describes what each part is, and CSS says how it looks."
+      },
+      {
+        "who": "teacher",
+        "text": "A CSS rule has a selector and properties. h2 with color navy makes every h2 navy. A rule with a class selector changes every element with that class."
+      },
+      {
+        "who": "Sana",
+        "ask": "A rule says h2 colour navy. What does it change?",
+        "options": [
+          "Every h2 heading",
+          "Every paragraph",
+          "Only the first heading"
+        ],
+        "answer": 0,
+        "yes": "Yes. The selector h2 matches all h2 elements.",
+        "no": "The selector says which elements the rule applies to."
+      },
+      {
+        "who": "teacher",
+        "text": "Restyling prompts should say what to change and what to keep. For example: change only the CSS, keep the HTML the same, and keep text contrast at four and a half to one."
+      },
+      {
+        "part": "Power-up 2 · The accessibility checks and check, then report"
+      },
+      {
+        "who": "teacher",
+        "text": "Alt text describes a meaningful picture for people who cannot see it. A decorative picture gets an empty alt, so a screen reader skips it."
+      },
+      {
+        "who": "teacher",
+        "text": "Headings go in order: one h1, then h2, then h3. Choose the level for the structure, and use CSS for the size."
+      },
+      {
+        "who": "teacher",
+        "text": "Text needs enough contrast with its background: at least four and a half to one for normal text. Every input needs a label. A placeholder is not a label."
+      },
+      {
+        "who": "Leo",
+        "ask": "Which element lets a keyboard user press the Add control?",
+        "options": [
+          "A div with a click event",
+          "A button",
+          "A paragraph"
+        ],
+        "answer": 1,
+        "yes": "Yes. A button can be reached with Tab and pressed with Enter.",
+        "no": "Look for the element the browser already treats as a control."
+      },
+      {
+        "who": "Sana",
+        "ask": "An error is shown only by turning a box red. What should you add?",
+        "options": [
+          "A darker red",
+          "A text message",
+          "Nothing"
+        ],
+        "answer": 1,
+        "yes": "Yes. Do not rely on colour alone.",
+        "no": "Some people cannot tell colours apart. What else can carry the message?"
+      },
+      {
+        "who": "teacher",
+        "text": "A model saying fully accessible is a claim. Press Tab through the page. Check each picture and label. Test contrast with a tool."
+      },
+      {
+        "who": "teacher",
+        "text": "Then write a precise report: the element, the problem, and what you expect. And say what to leave unchanged."
+      },
+      {
+        "who": "Leo",
+        "ask": "Which follow-up is best?",
+        "options": [
+          "Fix the page, it is wrong",
+          "Make the Add control a real button, add alt text to the photo, and change nothing else",
+          "Rewrite everything"
+        ],
+        "answer": 1,
+        "yes": "Yes. Specific, scoped, and it protects what works.",
+        "no": "A good report names each problem and the scope of the change."
+      },
+      {
+        "who": "teacher",
+        "text": "Pages that work for everyone are better pages. Go and let Nam join the club!",
+        "mood": "excited"
+      }
+    ]
+  },
+  "map": {
+    "icon": "🌐",
+    "label": "AI web pages",
+    "labelTh": "หน้าเว็บกับ AI",
+    "needs": [
+      "t01"
+    ]
+  }
+}

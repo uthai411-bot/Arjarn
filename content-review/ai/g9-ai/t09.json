@@ -1,0 +1,617 @@
+{
+  "topic": {
+    "id": "t09",
+    "title": "Is AI-written code safe? Validation, injection and secrets",
+    "goals": [
+      "Spot missing input validation in AI-written code and read the fix by tracing it",
+      "Recognise a query built by joining user text, and explain why placeholders are safer",
+      "Explain why secrets such as keys and passwords never belong in code or prompts, and what to do if one leaks",
+      "Review AI-written code with a checklist: validation, injection, secrets and unknown packages"
+    ],
+    "standard": "Botopia AI strand S (Safe, honest, fair) and B (Build): reviewing AI-written code for security, with Computing G9 Cyber security and Validation; AI4K12 Big Idea 5 (Societal Impact): responsibility for what we build",
+    "lesson": [
+      {
+        "type": "text",
+        "text": "**Remember from Computing:** validation checks (range, length, type, presence, format) stop impossible data from getting in, and good defences protect passwords and data. AI-written code needs the same care. A model writes code that looks like the code it has seen, and most example code is written for **normal input**. It does not know who will use your program or what they might type. So the code often works on the happy path and fails on everything else. You review it for three risks: weak validation, injection and secrets."
+      },
+      {
+        "type": "text",
+        "text": "**Validation.** Compare two versions of a function that reads a quantity typed by a user, between 1 and 20."
+      },
+      {
+        "type": "example",
+        "title": "Weak and checked validation",
+        "steps": [
+          "Version 1, as an AI helper might write it:\ndef set_quantity(text):\n    qty = int(text)\n    return qty\nIt works for \"7\". The text \"abc\" makes int() crash, and \"-5\" is accepted, which is impossible for a quantity.",
+          "Version 2, with checks:\ndef set_quantity(text):\n    if not text.isdigit():\n        return None\n    qty = int(text)\n    if qty < 1 or qty > 20:\n        return None\n    return qty",
+          "Trace \"25\": isdigit() is true, qty is 25, but 25 is above 20, so it returns None. Trace \"-3\": the minus sign is not a digit, so isdigit() is false and it returns None. Trace \"7\": it passes both checks and returns 7."
+        ]
+      },
+      {
+        "type": "text",
+        "text": "**Injection.** Some programs build a command by joining text together. If part of that text comes from a user, the user's text can end up being read as part of the **command** instead of as plain **data**. This is called injection, and SQL injection has been among the most common web security problems for many years. You do not need an attack to see the weakness. A harmless surname is enough."
+      },
+      {
+        "type": "example",
+        "title": "Glue or placeholder",
+        "steps": [
+          "Joined text, as an AI helper often writes it:\nquery = \"SELECT Grade FROM STUDENTS WHERE Name = '\" + name + \"'\"",
+          "With name \"Mali\" the query text is: SELECT Grade FROM STUDENTS WHERE Name = 'Mali'. This works.",
+          "With the surname O'Neil the text becomes ... Name = 'O'Neil'. The quote inside the name ends the text value early, so the rest is read as command. The program crashes, and the same weakness lets a stranger type commands instead of a name.",
+          "The fix is a placeholder (a parameter): execute(\"SELECT Grade FROM STUDENTS WHERE Name = ?\", (name,)). The command and the value travel separately, so the value is always treated as data."
+        ]
+      },
+      {
+        "type": "text",
+        "text": "**Secrets.** A secret is something that gives access: a password, or an API key (a long code that lets a program use a service). Never write a real secret in your code, never paste it into a prompt, and never leave it in a screenshot or a shared file. Keep it outside the code, for example in a private settings file or an environment variable that is not shared. If one leaks, tell a trusted adult at once so it can be replaced. Deleting the file is not enough, because copies may already exist. In this course you only ever see fake keys."
+      },
+      {
+        "type": "table",
+        "table": {
+          "header": [
+            "Risk",
+            "What to look for in AI code",
+            "What to do"
+          ],
+          "rows": [
+            [
+              "Weak validation",
+              "Input used straight away, with no type or range check",
+              "Add checks and test with bad input"
+            ],
+            [
+              "Injection",
+              "A command built by joining user text with +",
+              "Use placeholders (parameters)"
+            ],
+            [
+              "Secrets",
+              "A key or password written in the code",
+              "Move it out, then replace it"
+            ],
+            [
+              "Unknown package",
+              "An import you do not recognise",
+              "Check it is real and trusted, ask an adult before installing"
+            ]
+          ]
+        }
+      },
+      {
+        "type": "terms",
+        "terms": [
+          {
+            "term": "injection",
+            "meaning": "User text being read as part of a command instead of as plain data."
+          },
+          {
+            "term": "placeholder",
+            "meaning": "A marker such as ? in a command, where the value is supplied separately."
+          },
+          {
+            "term": "secret",
+            "meaning": "A password or key that gives access and must never be written in code or prompts."
+          },
+          {
+            "term": "least privilege",
+            "meaning": "Giving a program only the permissions it really needs, for example read-only access for a report."
+          }
+        ]
+      },
+      {
+        "type": "tip",
+        "text": "An AI helper saying \"this code is secure\" is not evidence. The model has no way to run your whole system. Security comes from your review and your tests, not from the model's confidence."
+      },
+      {
+        "type": "think",
+        "text": "A model invents the name of a code package that does not exist, and a stranger later publishes a harmful package with that name. How could a careful programmer avoid being caught out?"
+      }
+    ],
+    "practice": [
+      {
+        "id": "t09-p1",
+        "kind": "choice",
+        "stem": "Why does AI-written code often skip safety checks?",
+        "options": [
+          "The model always wants to hide risks from the user",
+          "Safety checks cannot be written in Python",
+          "It copies common example code, which is mostly written for normal input",
+          "The model refuses to write checks unless asked in capital letters"
+        ],
+        "answer": 2,
+        "hint": "Think about the kind of code the model has seen most of.",
+        "solution": [
+          "Models write code that looks like the examples they learned from.",
+          "Most examples handle normal input and leave out the dangerous cases.",
+          "So the reviewer must add or demand the checks."
+        ]
+      },
+      {
+        "id": "t09-p2",
+        "kind": "number",
+        "stem": "An AI helper wrote this function:\ndef set_quantity(text):\n    qty = int(text)\n    return qty\nWhat does print(set_quantity(\"-5\")) display?",
+        "answer": "-5",
+        "hint": "int(\"-5\") works. Is there any check that stops it?",
+        "solution": [
+          "int(\"-5\") is the number -5.",
+          "There is no range check, so it is returned.",
+          "It prints -5, an impossible quantity."
+        ]
+      },
+      {
+        "id": "t09-p3",
+        "kind": "word",
+        "stem": "Here is the checked version:\ndef set_quantity(text):\n    if not text.isdigit():\n        return None\n    qty = int(text)\n    if qty < 1 or qty > 20:\n        return None\n    return qty\nWhat does print(set_quantity(\"25\")) display?",
+        "answers": [
+          "None",
+          "none"
+        ],
+        "hint": "Which check does 25 fail?",
+        "solution": [
+          "\"25\" passes isdigit(), so qty becomes 25.",
+          "25 is above 20, so the range check returns None.",
+          "It prints None."
+        ]
+      },
+      {
+        "id": "t09-p4",
+        "kind": "choice",
+        "stem": "Here is the checked version:\ndef set_quantity(text):\n    if not text.isdigit():\n        return None\n    qty = int(text)\n    if qty < 1 or qty > 20:\n        return None\n    return qty\nWhich input does it accept and return as a number?",
+        "options": [
+          "12",
+          "0",
+          "-3",
+          "3.5"
+        ],
+        "answer": 0,
+        "hint": "Test each input against isdigit() and then against the range 1 to 20.",
+        "solution": [
+          "\"0\" is a digit but is below 1.",
+          "\"-3\" and \"3.5\" contain a symbol that is not a digit.",
+          "Only \"12\" passes every check, so it returns 12."
+        ]
+      },
+      {
+        "id": "t09-p5",
+        "kind": "choice",
+        "stem": "Which line is risky because it joins the user's text into the command text?",
+        "options": [
+          "name = input(\"Name: \")",
+          "query = \"SELECT Grade FROM STUDENTS WHERE Name = '\" + name + \"'\"",
+          "cursor.execute(\"SELECT Grade FROM STUDENTS WHERE Name = ?\", (name,))",
+          "print(\"Searching...\")"
+        ],
+        "answer": 1,
+        "hint": "Look for the + that glues the variable inside the command.",
+        "solution": [
+          "The line with + builds the command out of the user's text.",
+          "The placeholder line keeps command and value apart, so it is the safer pattern."
+        ]
+      },
+      {
+        "id": "t09-p6",
+        "kind": "choice",
+        "stem": "This code is run with name = \"Mali\":\nquery = \"SELECT Grade FROM STUDENTS WHERE Name = '\" + name + \"'\"\nWhat is the text of the query?",
+        "options": [
+          "SELECT Grade FROM STUDENTS WHERE Name = 'Mali'",
+          "SELECT Grade FROM STUDENTS WHERE Name = Mali",
+          "SELECT Grade FROM STUDENTS WHERE Name = 'name'",
+          "SELECT Grade FROM STUDENTS WHERE Name"
+        ],
+        "answer": 0,
+        "hint": "Replace name with its value and keep the quotes from the string.",
+        "solution": [
+          "The string pieces are joined: the start, then Mali, then a closing quote.",
+          "The result is SELECT Grade FROM STUDENTS WHERE Name = 'Mali'."
+        ]
+      },
+      {
+        "id": "t09-p7",
+        "kind": "choice",
+        "stem": "Why is a placeholder (a ? with the value passed separately) safer than joining text?",
+        "options": [
+          "It makes the query run faster",
+          "The command and the value are kept apart, so the value is only ever treated as data",
+          "It encrypts the database file",
+          "It stops the user from typing at all"
+        ],
+        "answer": 1,
+        "hint": "What is mixed together in the unsafe version?",
+        "solution": [
+          "In the unsafe version, data and command are one piece of text.",
+          "With a placeholder the database receives them separately.",
+          "So the user's text cannot turn into a command."
+        ]
+      },
+      {
+        "id": "t09-p8",
+        "kind": "choice",
+        "stem": "Where should a program's API key be kept?",
+        "options": [
+          "In a comment at the top of the file so it is easy to find",
+          "In the prompt, so the AI can write code that uses it",
+          "In the file name, so it is never forgotten",
+          "Outside the code, in a private settings file or environment variable that is not shared"
+        ],
+        "answer": 3,
+        "hint": "Think about who might see the code, a screenshot or a prompt.",
+        "solution": [
+          "Code, prompts and screenshots get shared and copied.",
+          "A key must live somewhere that is not shared with them."
+        ]
+      },
+      {
+        "id": "t09-p9",
+        "kind": "choice",
+        "stem": "A student notices a key was written in code that was already shared with the class. What should they do first?",
+        "options": [
+          "Tell a teacher or parent so the key can be replaced, because deleting the file is not enough",
+          "Delete the file and tell nobody",
+          "Rename the variable that holds the key",
+          "Wait and see if anyone notices"
+        ],
+        "answer": 0,
+        "hint": "Copies of a shared file may already exist.",
+        "solution": [
+          "Once shared, the key may already be copied.",
+          "Only replacing the key makes the old one useless.",
+          "A trusted adult must help, so tell them straight away."
+        ]
+      },
+      {
+        "id": "t09-p10",
+        "kind": "write",
+        "stem": "An AI helper wrote this code:\nAPI_KEY = \"EXAMPLE-KEY-123\"\ndef find_student(name):\n    query = \"SELECT * FROM STUDENTS WHERE Name = '\" + name + \"'\"\n    return run(query)\nWrite a short review note with two problems and how to fix each one.",
+        "checklist": [
+          "It names the key written in the code as a problem",
+          "It names the joined query text as a problem",
+          "It gives a fix for each problem",
+          "It does not copy any real secret"
+        ],
+        "model": "Problem 1: the key is written in the code, so move it to a private settings file and replace it if it was shared. Problem 2: the query joins the name into the text, so use a placeholder so the name is only data.",
+        "minWords": 15,
+        "hint": "There is one secret problem and one injection problem.",
+        "solution": [
+          "Problem 1: API_KEY is written in the code. Fix: keep it outside the code.",
+          "Problem 2: the query is built with +. Fix: use a placeholder."
+        ]
+      },
+      {
+        "id": "t09-p11",
+        "kind": "choice",
+        "stem": "An AI helper's code starts with: import superchart9000. You have never heard of that package. What is the best next step?",
+        "options": [
+          "Install it straight away, because the AI would not invent a name",
+          "Delete the import line and hope the code still works",
+          "Check that the package really exists and is trusted, and ask a teacher or parent before installing it",
+          "Ask the AI to promise it is safe"
+        ],
+        "answer": 2,
+        "hint": "Models can invent names that sound real.",
+        "solution": [
+          "A model can invent a package name, and someone could publish harmful code under it.",
+          "So verify first and ask an adult before installing anything."
+        ]
+      }
+    ],
+    "check": [
+      {
+        "id": "t09-c1",
+        "kind": "number",
+        "stem": "def check_score(text):\n    if not text.isdigit():\n        return -1\n    score = int(text)\n    if score > 100:\n        return -1\n    return score\nprint(check_score(\"85\") + check_score(\"abc\") + check_score(\"130\"))\nWhat does the last line print?",
+        "answer": "83",
+        "hint": "Work out each call on its own first.",
+        "solution": [
+          "check_score(\"85\") is 85.",
+          "\"abc\" is not digits, so it returns -1.",
+          "130 is above 100, so it returns -1.",
+          "85 + (-1) + (-1) = 83."
+        ]
+      },
+      {
+        "id": "t09-c2",
+        "kind": "choice",
+        "stem": "An AI helper wrote qty = int(text) with no checks. Which typed input makes the program crash rather than quietly accept a wrong value?",
+        "options": [
+          "40",
+          "forty",
+          "-40",
+          "0"
+        ],
+        "answer": 1,
+        "hint": "int() can turn some text into a number and cannot turn other text into one.",
+        "solution": [
+          "\"40\", \"-40\" and \"0\" are all converted to numbers, so no crash (although -40 is a bad value).",
+          "\"forty\" cannot be converted, so int() raises an error."
+        ]
+      },
+      {
+        "id": "t09-c3",
+        "kind": "choice",
+        "stem": "A search page joins the typed name into its query. A student with the surname O'Neil makes it crash. Why?",
+        "options": [
+          "The database cannot store names with letters",
+          "The name is too short to search for",
+          "The query was written in capital letters",
+          "The quote mark inside the name ends the text value early, so part of the name is read as command"
+        ],
+        "answer": 3,
+        "hint": "Where does the text value end?",
+        "solution": [
+          "The query uses a quote to end the name.",
+          "A quote inside the name ends it too soon.",
+          "The rest of the name is then read as command, which is why joined text is unsafe."
+        ]
+      },
+      {
+        "id": "t09-c4",
+        "kind": "choice",
+        "stem": "A student pastes a real password into a prompt, to help an AI fix the login code. How should the student treat that password now?",
+        "options": [
+          "As exposed: it has left their control, so it should be replaced with help from an adult",
+          "As safe, because the chat is private",
+          "As safe, if they delete the message afterwards",
+          "As safe, if the AI promises to forget it"
+        ],
+        "answer": 0,
+        "hint": "Can the student know where a typed prompt is stored or who can read it?",
+        "solution": [
+          "A prompt leaves your device and you do not control copies of it.",
+          "Deleting or promising does not undo that.",
+          "Treat the password as exposed and replace it, with an adult's help."
+        ]
+      },
+      {
+        "id": "t09-c5",
+        "kind": "number",
+        "stem": "An AI helper wrote this code:\nimport fastgraphs9\nKEY = \"EXAMPLE-KEY-456\"\ndef lookup(id):\n    return run(\"SELECT * FROM ITEMS WHERE ID = \" + id)\nThe review checklist has four risks: an unknown package, a secret in the code, a query built by joining text, and input that is never checked. How many of the four risks does this code contain?",
+        "answer": "4",
+        "hint": "Check the four risks one by one against the four lines.",
+        "solution": [
+          "fastgraphs9 is a package you do not recognise.",
+          "KEY is a secret written in the code.",
+          "The query joins id into the text with +.",
+          "id is used with no validation, so all 4 risks are present."
+        ]
+      }
+    ],
+    "quest": "Review Before You Run",
+    "story": {
+      "hook": [
+        {
+          "who": "Sana",
+          "text": "My AI helper wrote the search page for the school app in one go. It works in every test I tried."
+        },
+        {
+          "who": "Leo",
+          "text": "I typed my cousin's surname, O'Neil, and the whole app crashed with a database error.",
+          "mood": "excited"
+        },
+        {
+          "who": "Juno",
+          "text": "No attacker, no clever trick, only a name. What does one crash on a harmless surname tell us about the code the AI wrote?",
+          "mood": "suspense"
+        }
+      ],
+      "ending": [
+        {
+          "who": "Sana",
+          "text": "The query was built by joining the typed name into the text. The quote in the name ended the value early."
+        },
+        {
+          "who": "Leo",
+          "text": "And we found a key written in the file, and a package nobody recognised. Three problems in twenty lines.",
+          "mood": "curious"
+        },
+        {
+          "who": "Juno",
+          "text": "You did not ask the AI whether it was safe. You read it with a checklist and tested bad input.",
+          "mood": "calm"
+        },
+        {
+          "who": "teacher",
+          "text": "That is the right habit. The model writes the first draft, and you are responsible for the code you run."
+        }
+      ]
+    },
+    "facts": [
+      "In Python, the text \"-5\" fails isdigit(), because the minus sign is not a digit character.",
+      "Python's built-in sqlite3 module lets you put a question mark in a query and pass the value separately, which keeps data and command apart."
+    ],
+    "episode": [
+      {
+        "who": "narrator",
+        "text": "Monday morning. The school app has a new search page, written mostly by an AI helper.",
+        "mood": "calm"
+      },
+      {
+        "who": "Sana",
+        "text": "I read the code and ran my tests. Everything passed. Time to show the class!",
+        "mood": "excited"
+      },
+      {
+        "who": "Leo",
+        "text": "Let me try one thing first. My cousin's surname, O, apostrophe, Neil.",
+        "mood": "curious"
+      },
+      {
+        "who": "narrator",
+        "text": "Leo types the name and presses search. The screen turns white, then red.",
+        "mood": "suspense",
+        "show": {
+          "type": "big",
+          "text": "Database error"
+        }
+      },
+      {
+        "who": "Sana",
+        "text": "It crashed! But O'Neil is a perfectly normal name.",
+        "mood": "sad"
+      },
+      {
+        "who": "Juno",
+        "text": "Your tests only used names like Mali and Ton. The code had never met a name with a quote mark.",
+        "mood": "calm"
+      },
+      {
+        "who": "Leo",
+        "text": "So the AI wrote code for the happy path. It handled the input it expected.",
+        "mood": "curious"
+      },
+      {
+        "who": "Sana",
+        "text": "I asked the AI if the code was secure. It said yes, very confidently.",
+        "mood": "sad"
+      },
+      {
+        "who": "Juno",
+        "text": "A confident answer is not evidence. The model cannot run your system. Only you can test it.",
+        "mood": "calm"
+      },
+      {
+        "who": "narrator",
+        "text": "Sana opens the file again. Near the top, a line she never read closely.",
+        "mood": "suspense"
+      },
+      {
+        "who": "Leo",
+        "text": "That looks like a key, written right in the code. And that import. Have you heard of that package?",
+        "mood": "curious"
+      },
+      {
+        "who": "Sana",
+        "text": "No. I never checked. I just trusted the code.",
+        "mood": "sad"
+      },
+      {
+        "who": "Leo",
+        "text": "So what exactly went wrong, and how do we review code properly?",
+        "mood": "curious"
+      },
+      {
+        "who": "Juno",
+        "text": "Three small things, hiding in plain sight. Let us find them one at a time.",
+        "mood": "suspense"
+      },
+      {
+        "who": "teacher",
+        "text": "Today you learn a review checklist for AI-written code: validation, injection, secrets and unknown packages. Let us start.",
+        "mood": "hype"
+      }
+    ],
+    "teach": [
+      {
+        "part": "Part 1 · Validation and injection"
+      },
+      {
+        "who": "teacher",
+        "text": "AI helpers write code that looks like the code they have seen, and most examples only handle normal input."
+      },
+      {
+        "who": "teacher",
+        "text": "So the first review question is: what happens with input nobody expected? Letters instead of numbers, a minus sign, an empty box."
+      },
+      {
+        "who": "Sana",
+        "ask": "A function does int of the typed text and nothing else. What happens if someone types the word forty?",
+        "options": [
+          "It returns 40",
+          "It crashes with an error",
+          "It returns zero"
+        ],
+        "answer": 1,
+        "yes": "Yes. int cannot turn that word into a number, so the program crashes unless you check first.",
+        "no": "int only converts digits. The word forty is not digits, so what happens?"
+      },
+      {
+        "who": "teacher",
+        "text": "You already know the fix from Computing: a type check, then a range check. Test with bad input, not only good input."
+      },
+      {
+        "who": "teacher",
+        "text": "Second risk: injection. Some code builds a command by joining the user's text into it."
+      },
+      {
+        "who": "Leo",
+        "text": "Like glueing the name into a query with a plus sign.",
+        "show": {
+          "type": "big",
+          "text": "query = start + name + end"
+        }
+      },
+      {
+        "who": "teacher",
+        "text": "Then the name is no longer just data. A quote mark inside it can end the value early, and the rest is read as command."
+      },
+      {
+        "who": "Juno",
+        "ask": "What is the safer pattern?",
+        "options": [
+          "Glue the text in, but in capital letters",
+          "Use a placeholder and pass the value separately",
+          "Ask the user to be careful"
+        ],
+        "answer": 1,
+        "yes": "Right. The database gets the command and the value separately, so the value stays data.",
+        "no": "Hoping users behave is not a defence. Which option keeps command and data apart?"
+      },
+      {
+        "part": "Part 2 · Secrets and the review checklist"
+      },
+      {
+        "who": "teacher",
+        "text": "Third risk: secrets. A key or password written in code gets copied with the code, into shared folders and screenshots."
+      },
+      {
+        "who": "teacher",
+        "text": "And never paste a real secret into a prompt. Once it leaves your device, you do not control where it goes."
+      },
+      {
+        "who": "Sana",
+        "ask": "A key was written in a file you already shared. What is the first step?",
+        "options": [
+          "Delete the file and tell nobody",
+          "Tell a trusted adult so the key can be replaced",
+          "Hope nobody noticed"
+        ],
+        "answer": 1,
+        "yes": "Yes. Deleting does not undo copies. A replaced key makes the old one useless.",
+        "no": "Copies may already exist. Which option actually makes the old key useless?"
+      },
+      {
+        "who": "teacher",
+        "text": "Fourth: unknown packages. Models can invent a name that sounds real. Check that it exists and is trusted, and ask an adult before installing."
+      },
+      {
+        "who": "Leo",
+        "text": "So the checklist is: validation, injection, secrets, packages. Plus least privilege, give the code only the permissions it needs."
+      },
+      {
+        "who": "Juno",
+        "ask": "The AI says the code is secure. What does that prove?",
+        "options": [
+          "Nothing by itself; you still review and test",
+          "That the code is safe to run",
+          "That there are no secrets in it"
+        ],
+        "answer": 0,
+        "yes": "Exactly. Confidence is not evidence. Your review and tests are the evidence.",
+        "no": "The model cannot run your whole system. What does its confidence really prove?"
+      },
+      {
+        "who": "teacher",
+        "text": "The AI writes the first draft. You read it, test it with bad input, and take responsibility for what you run.",
+        "mood": "excited"
+      }
+    ]
+  },
+  "map": {
+    "icon": "🛡️",
+    "label": "Safe AI code",
+    "labelTh": "โค้ด AI ปลอดภัย",
+    "needs": [
+      "t08"
+    ]
+  },
+  "unit": "u3"
+}

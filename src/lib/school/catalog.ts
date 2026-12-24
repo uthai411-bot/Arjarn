@@ -19,10 +19,11 @@ export const TEACHERS: Record<Family, Teacher> = {
   science: { family: "science", name: "Teacher Nova", emoji: "🐙", color: "#27ae60", style: "a curious octopus who turns every idea into a small experiment" },
   computing: { family: "computing", name: "Teacher Byte", emoji: "🤖", color: "#7c4dff", style: "a calm robot who breaks problems into small steps and tests them" },
   thai: { family: "thai", name: "ครูมะลิ", nameEn: "Teacher Mali", emoji: "🐘", color: "#e0598b", style: "a gentle elephant who teaches Thai language and literature with rhymes and stories" },
+  ai: { family: "ai", name: "Teacher Echo", emoji: "🦜", color: "#f5c518", style: "a clever parrot who copies patterns very well, says 'I might be wrong, how can we check?', and never does your thinking for you" },
   social: { family: "social", name: "Teacher Atlas", emoji: "🐢", color: "#16a3a3", style: "a wise turtle who has travelled through history and around the world" },
 };
 
-export const FAMILY_ORDER: Family[] = ["math", "english", "science", "computing", "thai", "social"];
+export const FAMILY_ORDER: Family[] = ["math", "english", "science", "computing", "thai", "social", "ai"];
 
 export const FAMILY_NAME: Record<Family, string> = {
   math: "Mathematics",
@@ -31,6 +32,7 @@ export const FAMILY_NAME: Record<Family, string> = {
   computing: "Computing",
   thai: "Thai",
   social: "Social Studies",
+  ai: "AI",
 };
 
 /** Subject names in Thai, for Thai-mode chrome (FAMILY_NAME is the English twin). */
@@ -41,6 +43,7 @@ export const FAMILY_NAME_TH: Record<Family, string> = {
   computing: "วิทยาการคำนวณ",
   thai: "ภาษาไทย",
   social: "สังคมศึกษา",
+  ai: "ปัญญาประดิษฐ์ (AI)",
 };
 export const familyName = (f: Family, lang: "th" | "en") => (lang === "th" ? FAMILY_NAME_TH[f] : FAMILY_NAME[f]);
 
@@ -86,14 +89,15 @@ const coreLabelTh = (grade: number) => `หลักสูตรแกนกล�
 
 function core(grade: number): Course[] {
   const label = grade <= 8 ? `UK Year ${ukYear(grade)}` : "IGCSE year 1";
-  return FAMILY_ORDER.map((family) => ({
+  // The AI subject starts in Grade 3 (Grades 10–12 use the shared course from sharedUpper).
+  return FAMILY_ORDER.filter((family) => family !== "ai" || grade >= 3).map((family) => ({
     id: `g${grade}-${family}`,
     grade,
     family,
     track: "core" as Track,
     title: family === "thai" ? thaiTitle(grade) : `${FAMILY_NAME[family]} · Grade ${grade}`,
     titleEn: family === "thai" ? `Thai Language · Grade ${grade}` : undefined,
-    label: family === "thai" || family === "social" ? coreLabelTh(grade) : label,
+    label: family === "thai" || family === "social" ? coreLabelTh(grade) : family === "ai" ? "AI literacy and building" : label,
     labelEn: family === "thai" || family === "social" ? `Thai core curriculum · Grade ${grade}` : undefined,
     lang: family === "thai" ? "th" : "en",
   }));
@@ -114,6 +118,7 @@ function sharedUpper(grade: number): Course[] {
   return [
     { id: `g${grade}-thai`, grade, family: "thai", track: "core", title: thaiTitle(grade), titleEn: `Thai Language · Grade ${grade}`, label: "หลักสูตรแกนกลางฯ", labelEn: "Thai core curriculum", lang: "th" },
     { id: `g${grade}-social`, grade, family: "social", track: "core", title: `Social Studies · Grade ${grade}`, label: `Thai core curriculum · Grade ${grade}`, lang: "en" },
+    { id: `g${grade}-ai`, grade, family: "ai", track: "core", title: `AI · Grade ${grade}`, label: "AI literacy and building", lang: "en" },
   ];
 }
 

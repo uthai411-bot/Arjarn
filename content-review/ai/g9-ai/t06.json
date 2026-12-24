@@ -1,0 +1,601 @@
+{
+  "unit": "u2",
+  "topic": {
+    "id": "t06",
+    "title": "Playtest and balance: iterate with prompts and observations",
+    "goals": [
+      "Plan a playtest that records numbers and notes from several testers on the same version",
+      "Summarise playtest data (mean, median, range) and compare it with a target to decide what to change",
+      "Write a change request that cites the data, changes one thing, and re-test afterwards to catch anything the change broke"
+    ],
+    "standard": "Botopia AI strand B (Build): iterate on a build with evidence; Computing: testing and data handling (mean and median in outline)",
+    "lesson": [
+      {
+        "type": "text",
+        "text": "A game that runs is not yet a game that is **fun** or **fair**. You are the worst person to judge your own game: you know the rules, you have played it a hundred times, and you never press the wrong key. **Playtesting** means watching other people use it, recording what happens, and changing the game because of evidence. With an AI pair-programmer the loop is: observe, decide one change, prompt, read the change, re-test."
+      },
+      {
+        "type": "table",
+        "table": {
+          "header": [
+            "Record",
+            "How",
+            "Example"
+          ],
+          "rows": [
+            [
+              "Time survived",
+              "a number in seconds",
+              "12"
+            ],
+            [
+              "Score",
+              "a number",
+              "5"
+            ],
+            [
+              "Cause of ending",
+              "a short note",
+              "lost all lives to fast stars"
+            ],
+            [
+              "Quit early?",
+              "yes or no",
+              "yes, after 10 seconds"
+            ],
+            [
+              "Comment",
+              "the tester's own words, written down",
+              "\"I could not tell where the basket was\""
+            ]
+          ]
+        }
+      },
+      {
+        "type": "text",
+        "text": "**How to run a playtest.** Use the same version for every tester. Use at least five people who did not build the game. Watch silently: do not explain the rules or defend the game, because a real player has no one to explain it to. Write down numbers and what they say. Never tune a game from one tester."
+      },
+      {
+        "type": "example",
+        "title": "Read the numbers",
+        "steps": [
+          "Five testers' times survived, in seconds: 8, 10, 12, 14, 56. The design target is that a typical player survives 30 to 45 seconds.",
+          "Mean = (8 + 10 + 12 + 14 + 56) ÷ 5 = 100 ÷ 5 = 20 seconds. Median = the middle value when sorted = 12 seconds. Range = 56 − 8 = 48 seconds.",
+          "One player (an outlier, who had played similar games for years) pulls the mean up. The median, 12, describes the typical player better. The typical player survives 12 seconds, far below the target of 30 to 45, so the game is too hard.",
+          "Decide a change that moves the median up: slow the star, add lives or widen the basket. Pick one."
+        ]
+      },
+      {
+        "type": "text",
+        "text": "Good code keeps the numbers you will tune in one place, as named constants at the top. Then a change request can say which one.\nconst STAR_SPEED = 4;\nconst LIVES_AT_START = 3;\nconst BASKET_WIDTH = 60;"
+      },
+      {
+        "type": "example",
+        "title": "Turn the observation into a prompt",
+        "steps": [
+          "Weak prompt: \"Make it easier.\" The model may change many things, and you will not know which one mattered.",
+          "Better: \"Playtest: 5 testers, median survival 12 seconds, target 30 to 45. Change only STAR_SPEED from 4 to 3. Do not change anything else, and list every line you changed.\"",
+          "Read the reply. If it changed more than STAR_SPEED, reject it. Then run the playtest again with new testers. Suppose the new times are 24, 28, 30, 33 and 35. The median is 30, inside the target, so you stop tuning."
+        ]
+      },
+      {
+        "type": "text",
+        "text": "**Regressions.** A change that fixes one thing can break another. After each change, re-run the acceptance tests you had before. If one that used to pass now fails, that is a **regression**. Slowing the star is safe, but a model that \"helpfully\" tidies the whole file might not be."
+      },
+      {
+        "type": "text",
+        "text": "A small program can do the sums. Read it and predict what it prints. It adds up the five times, then divides by how many there are:\nlet times = [12, 30, 18, 24, 6];\nlet total = 0;\nfor (let i = 0; i < times.length; i++) {\n    total = total + times[i];\n}\nconsole.log(total / times.length);"
+      },
+      {
+        "type": "tip",
+        "text": "Common mistakes: changing three things at once, tuning to please one loud tester, quoting only the mean when one score is far from the rest, and changing the target after you see the data."
+      },
+      {
+        "type": "think",
+        "text": "Your game has a target of 30 to 45 seconds, but your friends keep saying it is boring, not hard. What would you record in the next playtest to find out why?"
+      }
+    ],
+    "practice": [
+      {
+        "id": "t06-p1",
+        "kind": "choice",
+        "stem": "Why should you playtest with people who did not build the game?",
+        "options": [
+          "They are better at programming",
+          "You already know the rules and cannot see what confuses a new player",
+          "It makes the game run faster",
+          "They will tell you the game is good"
+        ],
+        "answer": 1,
+        "hint": "Think about what you know that a new player does not.",
+        "solution": [
+          "The tester does not need to be a programmer.",
+          "You, the builder, know the rules and never hit the confusing parts.",
+          "A new person finds problems you cannot see."
+        ]
+      },
+      {
+        "id": "t06-p2",
+        "kind": "number",
+        "stem": "Five testers survived for 8, 10, 12, 14 and 56 seconds. What is the mean time, in seconds?",
+        "answer": "20",
+        "hint": "Add the five times, then divide by five.",
+        "solution": [
+          "8 + 10 + 12 + 14 + 56 = 100.",
+          "100 ÷ 5 = 20.",
+          "The mean is 20 seconds."
+        ],
+        "unit": "seconds",
+        "check": "(8+10+12+14+56)/5",
+        "value": "20"
+      },
+      {
+        "id": "t06-p3",
+        "kind": "number",
+        "stem": "Using the same five times, 8, 10, 12, 14 and 56 seconds, what is the median?",
+        "answer": "12",
+        "hint": "Put them in order and take the middle one.",
+        "solution": [
+          "The times are already in order.",
+          "With five values, the middle one is the third.",
+          "The median is 12 seconds."
+        ],
+        "unit": "seconds",
+        "check": "sorted([8,10,12,14,56])[2]",
+        "value": "12"
+      },
+      {
+        "id": "t06-p4",
+        "kind": "choice",
+        "stem": "For those five times, which number describes the typical player better, the mean (20) or the median (12)?",
+        "options": [
+          "The median, because the one very high score (56) pulls the mean upwards",
+          "Neither can be used",
+          "They are the same thing",
+          "The mean, because it uses every number"
+        ],
+        "answer": 0,
+        "hint": "Which one stays put when one score is very different from the rest?",
+        "solution": [
+          "The mean is dragged up by the 56.",
+          "The median is the middle value, so one extreme score does not move it much.",
+          "So the median, 12, is a better picture of a typical player."
+        ]
+      },
+      {
+        "id": "t06-p5",
+        "kind": "choice",
+        "stem": "The target is that a typical player survives 30 to 45 seconds. The playtest median is 12 seconds. What is the right conclusion?",
+        "options": [
+          "The game is perfect",
+          "The testers are the problem",
+          "The game is too easy, so make it faster",
+          "The game is too hard, so choose one change that makes it easier and re-test"
+        ],
+        "answer": 3,
+        "hint": "Compare the typical result with the target range.",
+        "solution": [
+          "12 is below 30, so players are losing much sooner than intended.",
+          "So the game is too hard.",
+          "Choose one change that makes it easier and test again."
+        ]
+      },
+      {
+        "id": "t06-p6",
+        "kind": "choice",
+        "stem": "Which is the best change request after the playtest?",
+        "options": [
+          "Make the game easier",
+          "Fix everything that testers disliked",
+          "Playtest: median survival 12 seconds, target 30 to 45. Change only STAR_SPEED from 4 to 3, change nothing else and list every line you changed",
+          "Rewrite the game so that it is more fun"
+        ],
+        "answer": 2,
+        "hint": "A good request cites data, names the one thing to change and says how to check the result.",
+        "solution": [
+          "The first, second and fourth requests are vague and may change many things.",
+          "The third cites numbers, names one constant and asks for a list of changes.",
+          "That is the one to use."
+        ]
+      },
+      {
+        "id": "t06-p7",
+        "kind": "choice",
+        "stem": "You change the star speed, the number of lives and the basket width all at once, and the median survival rises from 12 to 40 seconds. What is the problem with doing it this way?",
+        "options": [
+          "There is no problem",
+          "You cannot tell which change caused the improvement",
+          "Three changes always make a game worse",
+          "Changing numbers is not allowed"
+        ],
+        "answer": 1,
+        "hint": "Think about how you would explain the result to a teammate.",
+        "solution": [
+          "Three changes happened together.",
+          "You cannot say which one did the work, or whether one of them made things worse.",
+          "Change one thing at a time and re-test."
+        ]
+      },
+      {
+        "id": "t06-p8",
+        "kind": "number",
+        "stem": "let times = [12, 30, 18, 24, 6];\nlet total = 0;\nfor (let i = 0; i < times.length; i++) {\n    total = total + times[i];\n}\nconsole.log(total / times.length);\nWhat does this program print?",
+        "answer": "18",
+        "hint": "Add up all the times in the list, then divide by how many there are.",
+        "solution": [
+          "The loop adds each time: 12 + 30 + 18 + 24 + 6 = 90.",
+          "times.length is 5.",
+          "90 ÷ 5 = 18, so it prints 18."
+        ],
+        "check": "(12+30+18+24+6)/5",
+        "value": "18"
+      },
+      {
+        "id": "t06-p9",
+        "kind": "write",
+        "stem": "Write a change request to an AI for a catching game. The playtest data: 5 testers, median survival 12 seconds, target 30 to 45 seconds.",
+        "checklist": [
+          "It states the observation with the numbers",
+          "It states the target",
+          "It asks the model to change exactly one named thing (for example one constant)",
+          "It asks the model to change nothing else and to list the lines it changed",
+          "It says how you will re-test"
+        ],
+        "model": "Playtest: 5 testers, median survival 12 seconds, target 30 to 45 seconds. Change only STAR_SPEED from 4 to 3. Do not change anything else and list each line you changed. I will re-test with five new players and compare the median.",
+        "minWords": 20,
+        "hint": "Use the weak-prompt-to-better-prompt example from the lesson.",
+        "solution": [
+          "Start with the numbers and the target.",
+          "Name one constant and say what must not change.",
+          "End with how you will test again. A model prompt is shown after you write yours."
+        ]
+      },
+      {
+        "id": "t06-p10",
+        "kind": "word",
+        "stem": "After a change, an acceptance test that used to pass now fails. What is this kind of problem called? (one word)",
+        "answers": [
+          "regression",
+          "a regression"
+        ],
+        "hint": "The game has gone backwards.",
+        "solution": [
+          "A change fixed one thing but broke something that worked.",
+          "This is called a regression."
+        ]
+      }
+    ],
+    "check": [
+      {
+        "id": "t06-c1",
+        "kind": "choice",
+        "stem": "Which is the best way to run a playtest?",
+        "options": [
+          "Watch silently, use the same version for each tester, and write down numbers and comments",
+          "Ask only your best friend",
+          "Change the game between testers so each gets the newest version",
+          "Explain every rule first and stay beside the tester to help"
+        ],
+        "answer": 0,
+        "hint": "A real player will not have the builder beside them.",
+        "solution": [
+          "Explaining and helping hides the problems a new player would hit.",
+          "Changing the game between testers makes the data impossible to compare.",
+          "Silent watching, one version and written records give useful evidence."
+        ]
+      },
+      {
+        "id": "t06-c2",
+        "kind": "number",
+        "stem": "Six testers survived 10, 16, 22, 28, 34 and 100 seconds. What is the median, in seconds? (With six values, take the mean of the two middle ones.)",
+        "answer": "25",
+        "hint": "Find the third and fourth values, then find the number halfway between them.",
+        "solution": [
+          "The values are in order. The middle two are 22 and 28.",
+          "(22 + 28) ÷ 2 = 25.",
+          "The median is 25 seconds."
+        ],
+        "unit": "seconds",
+        "check": "(22+28)/2",
+        "value": "25"
+      },
+      {
+        "id": "t06-c3",
+        "kind": "choice",
+        "stem": "After tuning, five new testers survive 24, 28, 30, 33 and 35 seconds. The target for a typical player is 30 to 45 seconds. What should you do?",
+        "options": [
+          "Throw away the data",
+          "Make the game harder at once",
+          "Keep changing the game until every tester gets 45",
+          "Note that the median, 30, is in the target, accept this version, and record the numbers"
+        ],
+        "answer": 3,
+        "hint": "Find the median, then compare it with the target range.",
+        "solution": [
+          "Sorted, the middle value is 30.",
+          "30 is inside 30 to 45.",
+          "The version meets its target, so stop tuning and record the result."
+        ]
+      },
+      {
+        "id": "t06-c4",
+        "kind": "word",
+        "stem": "Numbers you plan to tune, such as STAR_SPEED, are best kept in one place as named what? (one word)",
+        "answers": [
+          "constants",
+          "constant",
+          "named constants",
+          "named constant"
+        ],
+        "hint": "In the code they appear with the word const.",
+        "solution": [
+          "Keeping tunable numbers in one place makes them easy to find and name in a prompt.",
+          "They are called constants."
+        ]
+      },
+      {
+        "id": "t06-c5",
+        "kind": "choice",
+        "stem": "A playtest of your catching game gives a median survival of 55 seconds, but the target is 30 to 45 seconds, and three of five testers said it was boring. Which follow-up prompt is best?",
+        "options": [
+          "Rewrite the whole game",
+          "Make it more exciting",
+          "Playtest median 55 seconds, target 30 to 45. Change only STAR_SPEED from 3 to 4 and nothing else, and list every line you changed",
+          "Change speed, lives, colours and music"
+        ],
+        "answer": 2,
+        "hint": "The game is too easy. Choose one change, cite the data and limit the scope.",
+        "solution": [
+          "The vague and multi-change prompts cannot be tested cleanly.",
+          "A faster star makes the game harder, which matches the data.",
+          "The second prompt cites the numbers, changes one constant and asks for a list of changes."
+        ]
+      }
+    ],
+    "quest": "Five Players, One Star",
+    "story": {
+      "hook": [
+        {
+          "who": "Sana",
+          "text": "At the fair five students tried Star Catcher. Four of them lost all their lives in under fifteen seconds. One, Ploy's cousin who plays games all day, lasted nearly a minute."
+        },
+        {
+          "who": "Leo",
+          "text": "Sana says the game is fine because she wins every time. Ploy says it is too hard. I say we have no idea."
+        },
+        {
+          "who": "teacher",
+          "text": "I might be wrong, but when opinions clash, numbers can help. What would you record, and what would you change?"
+        }
+      ],
+      "ending": [
+        {
+          "who": "Leo",
+          "text": "We wrote down the times: 8, 10, 12, 14 and 56 seconds. The median was 12, far below our target of thirty to forty-five."
+        },
+        {
+          "who": "Sana",
+          "text": "So I asked the AI to change only STAR_SPEED, from 4 to 3, and list every line it touched."
+        },
+        {
+          "who": "Leo",
+          "text": "New testers, new numbers: median 30. Inside the target. No more arguing."
+        },
+        {
+          "who": "teacher",
+          "text": "You used evidence, changed one thing and measured again. That is how designers settle an argument."
+        }
+      ]
+    },
+    "facts": [
+      "Game designers often playtest with people who did not make the game, because creators know the rules too well to see what confuses a new player.",
+      "The median is less affected by one extreme value than the mean is, which is why it describes a typical result better when one score is very different from the others."
+    ],
+    "episode": [
+      {
+        "who": "narrator",
+        "text": "Late afternoon at the fair. Star Catcher has had its first five players.",
+        "mood": "calm"
+      },
+      {
+        "who": "Sana",
+        "text": "Everybody had fun! I think the game is perfect.",
+        "mood": "excited"
+      },
+      {
+        "who": "Leo",
+        "text": "Did you see how fast they lost? Four of the five were done in about ten seconds.",
+        "mood": "curious"
+      },
+      {
+        "who": "Sana",
+        "text": "That is only because they were not paying attention. I win every time.",
+        "mood": "calm"
+      },
+      {
+        "who": "narrator",
+        "text": "Ploy says: It is too hard, Sana. The star comes too quickly for a beginner.",
+        "mood": "sad"
+      },
+      {
+        "who": "Sana",
+        "text": "No it is not. I tested it myself fifty times.",
+        "mood": "suspense"
+      },
+      {
+        "who": "Juno",
+        "text": "Hoo. And that, Sana, is the problem. You have practised fifty times. They had one go.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "text": "Builders, opinions are loud and numbers are quiet. But numbers are fair. A playtest records what happens, not what we hope will happen.",
+        "mood": "calm"
+      },
+      {
+        "who": "Leo",
+        "text": "What do we record?",
+        "mood": "curious"
+      },
+      {
+        "who": "Juno",
+        "text": "Time survived. Score. Why the game ended. And what the player says, in their own words.",
+        "mood": "calm"
+      },
+      {
+        "who": "Sana",
+        "text": "And I should not explain the rules, even if they get stuck?",
+        "mood": "curious"
+      },
+      {
+        "who": "teacher",
+        "text": "Especially then. A real player will not have you standing next to them.",
+        "mood": "calm"
+      },
+      {
+        "who": "narrator",
+        "text": "Leo writes the times on a card: eight, ten, twelve, fourteen, and fifty-six.",
+        "mood": "suspense"
+      },
+      {
+        "who": "Leo",
+        "text": "The average is twenty seconds. That does not look too bad.",
+        "mood": "curious"
+      },
+      {
+        "who": "Juno",
+        "text": "Hoo. Look at the fifty-six. Who was that?",
+        "mood": "calm"
+      },
+      {
+        "who": "narrator",
+        "text": "Ploy says: My cousin. She plays this kind of game every day.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "text": "One extreme score pulls the average. The median, the middle value, says twelve seconds. Which one tells you about the typical player?",
+        "mood": "calm"
+      },
+      {
+        "who": "Sana",
+        "text": "And then what? I tell the AI to make it easier?",
+        "mood": "curious"
+      },
+      {
+        "who": "teacher",
+        "text": "Not yet. Power up on measuring and changing, then fix the game with evidence.",
+        "mood": "hype"
+      }
+    ],
+    "teach": [
+      {
+        "part": "Power-up 1 · Run a playtest"
+      },
+      {
+        "who": "teacher",
+        "text": "You are the worst person to judge your own game. You know the rules and you have practised a hundred times."
+      },
+      {
+        "who": "teacher",
+        "text": "So watch new people play. Use the same version for each tester. Stay silent. Write down time survived, score, why the game ended, and what they say."
+      },
+      {
+        "who": "Sana",
+        "ask": "A tester gets stuck. What do you do?",
+        "options": [
+          "Explain the rules at once",
+          "Watch and write down where they got stuck",
+          "Take the controls"
+        ],
+        "answer": 1,
+        "yes": "Yes. A real player will not have you beside them, so the stuck moment is data.",
+        "no": "A real player has no builder next to them. What does that tell you?"
+      },
+      {
+        "part": "Power-up 2 · Read the numbers and one change at a time"
+      },
+      {
+        "who": "teacher",
+        "text": "Five times: eight, ten, twelve, fourteen and fifty-six seconds. The mean adds them up and divides by five, giving twenty."
+      },
+      {
+        "who": "teacher",
+        "text": "The median is the middle value when they are in order. Here it is twelve. One extreme score drags the mean up, but not the median."
+      },
+      {
+        "who": "Leo",
+        "ask": "The target is thirty to forty-five seconds. The median is twelve. What does that say?",
+        "options": [
+          "The game is too hard",
+          "The game is too easy",
+          "The game is perfect"
+        ],
+        "answer": 0,
+        "yes": "Yes. Typical players last much less than the target.",
+        "no": "Compare twelve with thirty. Is the typical player surviving longer or shorter than planned?"
+      },
+      {
+        "who": "Sana",
+        "ask": "Which is the better picture of a typical player when one score is very high?",
+        "options": [
+          "The mean",
+          "The median",
+          "The range"
+        ],
+        "answer": 1,
+        "yes": "Yes. The median is not pulled by the extreme score.",
+        "no": "Which value does one extreme number not drag?"
+      },
+      {
+        "who": "teacher",
+        "text": "Put the numbers you will tune at the top of the code as named constants, like star speed. Then your request can name one."
+      },
+      {
+        "who": "teacher",
+        "text": "Weak prompt: make it easier. Better: median twelve seconds, target thirty to forty-five, change only star speed from four to three, change nothing else, and list every line changed."
+      },
+      {
+        "who": "Leo",
+        "ask": "Why change only one thing?",
+        "options": [
+          "So you know what caused the result",
+          "It is cheaper",
+          "Models can only change one thing"
+        ],
+        "answer": 0,
+        "yes": "Yes. Then the cause is clear.",
+        "no": "If three things change, can you tell which one helped?"
+      },
+      {
+        "who": "teacher",
+        "text": "After the change, test again with new testers, and re-run your old acceptance tests. If one that passed now fails, that is a regression."
+      },
+      {
+        "who": "Sana",
+        "ask": "A test that used to pass now fails after a change. What is it called?",
+        "options": [
+          "A regression",
+          "A playtest",
+          "A target"
+        ],
+        "answer": 0,
+        "yes": "Yes. The game went backwards on something that worked.",
+        "no": "The name starts with re."
+      },
+      {
+        "who": "teacher",
+        "text": "Measure, change one thing, measure again. Go and fix the star with evidence!",
+        "mood": "excited"
+      }
+    ]
+  },
+  "map": {
+    "icon": "📊",
+    "label": "Playtest",
+    "labelTh": "ทดสอบเกม",
+    "needs": [
+      "t05"
+    ]
+  }
+}

@@ -11,13 +11,23 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const course = process.argv[2];
 if (!course) { console.error("usage: node scripts/add-topics.mjs <course>"); process.exit(1); }
-const dir = join(ROOT, "content-review", "curriculum-gap", "new", course);
+const aiDir = join(ROOT, "content-review", "ai", course);
+const dir = existsSync(aiDir) ? aiDir : join(ROOT, "content-review", "curriculum-gap", "new", course);
 if (!existsSync(dir)) { console.error("no folder " + dir); process.exit(1); }
 const cp = join(ROOT, "public", "school", course + ".json");
 const mp = join(ROOT, "public", "school", "map", course + ".json");
-const raw = readFileSync(cp, "utf8");
+// A brand-new course (the AI subject) starts from content-review/ai/<course>/_course.json: {id, lang, intro, cast}.
+let raw;
+if (existsSync(cp)) raw = readFileSync(cp, "utf8");
+else {
+  const base = join(dir, "_course.json");
+  if (!existsSync(base)) { console.error("no course file and no _course.json in " + dir); process.exit(1); }
+  { const b = JSON.parse(readFileSync(base, "utf8")); delete b.unitDefs; raw = JSON.stringify({ ...b, units: [] }, null, 2); }
+}
 const crlf = raw.includes("\r\n");
 const c = JSON.parse(raw);
+const baseFile = join(dir, "_course.json");
+const unitDefs = existsSync(baseFile) ? (JSON.parse(readFileSync(baseFile, "utf8")).unitDefs || []) : [];
 const mraw = existsSync(mp) ? readFileSync(mp, "utf8") : null;
 const m = mraw ? JSON.parse(mraw) : { course, units: {}, topics: {} };
 const num = (id) => parseInt(id.slice(1), 10);
@@ -26,6 +36,10 @@ for (const f of readdirSync(dir).filter((x) => /^t\d+\.json$/.test(x)).sort()) {
   const d = JSON.parse(readFileSync(join(dir, f), "utf8"));
   const t = d.topic;
   if (!t || t.id !== f.slice(0, -5)) { console.error(`${f}: topic.id must equal the file name`); process.exit(1); }
+  if (typeof d.unit === "string" && !c.units.find((x) => x.id === d.unit)) {
+    const def = unitDefs.find((x) => x.id === d.unit);
+    if (def) d.unit = { ...def, intro: d.unitIntro || `In this unit: ${def.title}.` };
+  }
   const uid = typeof d.unit === "string" ? d.unit : d.unit.id;
   let u = c.units.find((x) => x.id === uid);
   if (!u) {

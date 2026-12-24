@@ -35,6 +35,7 @@ export const FAMILY_ICON: Record<Family, string> = {
   computing: "💻",
   thai: "🐘",
   social: "🌏",
+  ai: "🦜",
 };
 
 export const LANDS: Land[] = [

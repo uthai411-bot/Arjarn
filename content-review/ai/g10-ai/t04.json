@@ -1,0 +1,638 @@
+{
+  "unit": "u2",
+  "unitIntro": "A model on its own is only a box that predicts text. Real apps talk to models, and to other services, through APIs. In this unit you read requests and replies, call a (mock) model from code, automate chores, and handle errors and costs, all with Python you already know.",
+  "topic": {
+    "id": "t04",
+    "title": "What an API is: request, response, JSON, and keys that never go in code",
+    "goals": [
+      "Describe an API call as a request and a response, and name their parts",
+      "Read status codes and choose the right reaction",
+      "Read JSON and use it in Python",
+      "Handle API keys safely: environment variables, never in code, revoke if leaked"
+    ],
+    "standard": "Botopia AI strand T (Tools and systems); UNESCO AI competency framework: AI system design (Apply); links to Computing: dictionaries and try/except",
+    "lesson": [
+      {
+        "type": "text",
+        "text": "An **API** (application programming interface) is an agreed way for one program to ask another program for something. Your program is the **client**; the other program, usually on a different computer, is the **server**. The client sends a **request**, the server sends back a **response**. Language models are offered this way, and so are weather services, maps and payment systems. In this course every call goes to a **mock API**: a pretend server that runs inside the lesson, so there is no network and no key. Real APIs follow exactly the same pattern."
+      },
+      {
+        "type": "table",
+        "table": {
+          "header": [
+            "",
+            "Parts",
+            "Example"
+          ],
+          "rows": [
+            [
+              "Request",
+              "Method (GET reads, POST sends), address (endpoint), headers, body",
+              "GET /weather"
+            ],
+            [
+              "Response",
+              "Status code, headers, body (often JSON)",
+              "200 and a body with the temperature"
+            ]
+          ],
+          "caption": "Every API conversation is one request and one response."
+        }
+      },
+      {
+        "type": "table",
+        "table": {
+          "header": [
+            "Status code",
+            "Meaning",
+            "What to do"
+          ],
+          "rows": [
+            [
+              "200",
+              "OK",
+              "Use the body"
+            ],
+            [
+              "400",
+              "Bad request: your request is malformed",
+              "Fix the request, do not just retry"
+            ],
+            [
+              "401",
+              "Not authorised: key missing or wrong",
+              "Check the key"
+            ],
+            [
+              "404",
+              "Not found: no such address or item",
+              "Check the address or id"
+            ],
+            [
+              "429",
+              "Too many requests",
+              "Wait, then retry (next topics)"
+            ],
+            [
+              "500",
+              "Server error",
+              "Retry later; not your fault"
+            ]
+          ],
+          "caption": "Codes starting with 4 mean the request has a problem; codes starting with 5 mean the server has one."
+        }
+      },
+      {
+        "type": "text",
+        "text": "Most APIs send and receive **JSON**, a plain-text way to write data. An **object** is written between curly brackets as key and value pairs, an **array** between square brackets, and text must be in **double quotes**. Values can be text, numbers, true, false, null, objects or arrays. A comma after the last item is not allowed. In Python, json.loads(text) turns JSON text into dictionaries and lists, and json.dumps(data) turns Python data back into JSON text. Remember from Computing: you read a dictionary with its key, and a list with an index that starts at 0."
+      },
+      {
+        "type": "example",
+        "title": "Reading a reply",
+        "steps": [
+          "import json\nreply = '{\"city\": \"Chiang Mai\", \"temp_c\": 31, \"rain\": false, \"tags\": [\"hot\", \"dry\"]}'\ndata = json.loads(reply)",
+          "data[\"city\"] is \"Chiang Mai\" and data[\"temp_c\"] + 2 is 33.",
+          "data[\"tags\"][1] is \"dry\" (index 0 is \"hot\").",
+          "data[\"rain\"] is False in Python, even though it was written false in the JSON text."
+        ]
+      },
+      {
+        "type": "text",
+        "text": "An **API key** is a secret string that tells the server who is calling, and who should be billed. Anyone who has your key can use your account and run up your bill. So: never write a key in code, never post it in chat, screenshots, or a public page, and never save it in a shared repository. Load it at run time from an **environment variable** or a secrets store. Give each key the fewest permissions it needs and a spending limit. If a key might have leaked, **revoke it at once**, create a new one and tell the adult or teacher responsible. Children in this course never handle real keys: that is a job for a parent or teacher."
+      },
+      {
+        "type": "example",
+        "title": "A key the wrong way and the right way",
+        "steps": [
+          "Wrong: the key travels with the code.",
+          "KEY = \"abc123-FAKE\"",
+          "Right: the key lives outside the code.",
+          "import os\nKEY = os.environ[\"WEATHER_KEY\"]",
+          "The right version also lets each person (or each server) use their own key without editing the program.",
+          "And a key that was in code once may still be in the saved history, so treat it as leaked."
+        ]
+      },
+      {
+        "type": "example",
+        "title": "Reacting to a mock API reply",
+        "steps": [
+          "def mock_api(path, key):\n    if key != \"demo-key\":\n        return {\"status\": 401, \"body\": {\"error\": \"bad key\"}}\n    if path == \"/weather\":\n        return {\"status\": 200, \"body\": {\"temp_c\": 31}}\n    return {\"status\": 404, \"body\": {\"error\": \"not found\"}}",
+          "r = mock_api(\"/weather\", \"demo-key\")\nprint(r[\"status\"])",
+          "The key matches, the path is /weather, so the reply has status 200 and the program prints 200.",
+          "With a wrong key the first check catches it and the status is 401. With the path /rain the status is 404."
+        ]
+      },
+      {
+        "type": "terms",
+        "terms": [
+          {
+            "term": "API",
+            "meaning": "An agreed way for programs to send requests and receive responses."
+          },
+          {
+            "term": "status code",
+            "meaning": "A three-digit number in a response that says whether the request worked."
+          },
+          {
+            "term": "JSON",
+            "meaning": "A plain-text format for data using objects, arrays, text, numbers, true, false and null."
+          },
+          {
+            "term": "API key",
+            "meaning": "A secret string that identifies and authorises the caller."
+          },
+          {
+            "term": "environment variable",
+            "meaning": "A named value set outside the program, which the program can read when it runs."
+          }
+        ]
+      },
+      {
+        "type": "tip",
+        "text": "JSON writes true, false and null in lower case; Python writes True, False and None. json.loads does the conversion for you."
+      },
+      {
+        "type": "think",
+        "text": "Why is a key in a screenshot as risky as a key in code? What other places could a key leak from? Discuss with Teacher Echo."
+      }
+    ],
+    "practice": [
+      {
+        "id": "t04-p1",
+        "kind": "choice",
+        "stem": "In this course an **API** is best described as:",
+        "options": [
+          "An agreed way for one program to send a request to another program and receive a response",
+          "A programming language for drawing pictures",
+          "A password that unlocks a website",
+          "A kind of computer chip"
+        ],
+        "answer": 0,
+        "hint": "The letters stand for application programming interface: an interface between programs.",
+        "solution": [
+          "An API sets out how a program must ask for something and what it will get back.",
+          "It is not a language, a password or hardware."
+        ]
+      },
+      {
+        "id": "t04-p2",
+        "kind": "choice",
+        "stem": "A response from an API has several parts. Which part tells you **whether the request worked**?",
+        "options": [
+          "The size of the key",
+          "The temperature setting",
+          "The name of the programmer",
+          "The status code"
+        ],
+        "answer": 3,
+        "hint": "It is a three-digit number such as 200 or 404.",
+        "solution": [
+          "Every HTTP response starts with a status code.",
+          "200 means OK; codes starting with 4 mean a problem with the request; codes starting with 5 mean a problem on the server."
+        ]
+      },
+      {
+        "id": "t04-p3",
+        "kind": "number",
+        "stem": "Which status code means **\"not found\"**: the address or item you asked for does not exist?",
+        "answer": "404",
+        "hint": "It is the best-known status code of all.",
+        "solution": [
+          "200 means OK, 401 means not authorised, 429 means too many requests, 500 means a server error.",
+          "The code for \"not found\" is 404."
+        ]
+      },
+      {
+        "id": "t04-p4",
+        "kind": "choice",
+        "stem": "A request to an API comes back with status **401**. What is the most likely cause?",
+        "options": [
+          "The server crashed",
+          "The API key is missing or wrong",
+          "You asked for too many requests in a minute",
+          "The page was found but is empty"
+        ],
+        "answer": 1,
+        "hint": "401 means you are not authorised.",
+        "solution": [
+          "401 means the server does not accept who you say you are.",
+          "The usual cause is a missing, wrong or expired key.",
+          "A crash is 5xx, and too many requests is 429."
+        ]
+      },
+      {
+        "id": "t04-p5",
+        "kind": "number",
+        "stem": "This Python code reads a reply from a mock weather API. What does it print?\nimport json\nreply = '{\"city\": \"Chiang Mai\", \"temp_c\": 31, \"rain\": false, \"tags\": [\"hot\", \"dry\"]}'\ndata = json.loads(reply)\nprint(data[\"temp_c\"] + 2)",
+        "answer": "33",
+        "hint": "json.loads turns the JSON text into a Python dictionary; then use the key.",
+        "solution": [
+          "data[\"temp_c\"] is 31.",
+          "31 + 2 = 33, so the program prints 33."
+        ],
+        "check": "31 + 2",
+        "value": "33"
+      },
+      {
+        "id": "t04-p6",
+        "kind": "word",
+        "stem": "Using the same code:\nimport json\nreply = '{\"city\": \"Chiang Mai\", \"temp_c\": 31, \"rain\": false, \"tags\": [\"hot\", \"dry\"]}'\ndata = json.loads(reply)\nprint(data[\"tags\"][1])\nWhat does it print?",
+        "answers": [
+          "dry"
+        ],
+        "hint": "tags is a list; counting starts at 0.",
+        "solution": [
+          "data[\"tags\"] is the list [\"hot\", \"dry\"].",
+          "Index 1 is the second item, so it prints dry."
+        ]
+      },
+      {
+        "id": "t04-p7",
+        "kind": "choice",
+        "stem": "Which of these is **valid JSON**?",
+        "options": [
+          "{'name': 'Mali', 'age': 15}",
+          "{name: \"Mali\", age: 15}",
+          "{\"name\": \"Mali\", \"age\": 15}",
+          "{\"name\": \"Mali\", \"age\": 15,}"
+        ],
+        "answer": 2,
+        "hint": "JSON needs double quotes around keys and text, and no comma after the last item.",
+        "solution": [
+          "Single quotes are not allowed in JSON.",
+          "Keys must be in double quotes.",
+          "A trailing comma is not allowed.",
+          "So only {\"name\": \"Mali\", \"age\": 15} is valid."
+        ]
+      },
+      {
+        "id": "t04-p8",
+        "kind": "choice",
+        "stem": "A teammate stores an API key as a line in the program: KEY = \"abc123-FAKE\". What is the best advice?",
+        "options": [
+          "Fine, if the file is named secret.py",
+          "Make the key longer",
+          "Email the file to the whole team",
+          "Read it from an environment variable instead, and never put the key in code you share or save in a repository"
+        ],
+        "answer": 3,
+        "hint": "Anyone who can read the code can then use the key.",
+        "solution": [
+          "A key in source code travels with the code: to backups, to shared copies and to public pages.",
+          "Load it at run time from an environment variable (or a secrets store) and keep it out of the code."
+        ]
+      },
+      {
+        "id": "t04-p9",
+        "kind": "number",
+        "stem": "Here is a mock API.\ndef mock_api(path, key):\n    if key != \"demo-key\":\n        return {\"status\": 401, \"body\": {\"error\": \"bad key\"}}\n    if path == \"/weather\":\n        return {\"status\": 200, \"body\": {\"temp_c\": 31}}\n    return {\"status\": 404, \"body\": {\"error\": \"not found\"}}\nreply = mock_api(\"/rain\", \"demo-key\")\nWhat number is reply[\"status\"]?",
+        "answer": "404",
+        "hint": "Check the key first, then the path.",
+        "solution": [
+          "The key matches \"demo-key\", so the 401 branch is skipped.",
+          "The path \"/rain\" is not \"/weather\", so the function returns the last line.",
+          "That reply has status 404."
+        ]
+      },
+      {
+        "id": "t04-p10",
+        "kind": "write",
+        "stem": "Write **2 to 3 sentences** for a project's README telling a teammate how the program gets its API key.",
+        "checklist": [
+          "It says the key is read from an environment variable (or a similar secret store), not written in the code",
+          "It says the key must never be shared, posted or committed",
+          "It says what to do if the key leaks (for example revoke it and make a new one)"
+        ],
+        "model": "The program reads the key from the environment variable WEATHER_KEY, so the key is never written in the code. Never paste the key into chat, screenshots or the repository. If it leaks, revoke it straight away and create a new one.",
+        "minWords": 15,
+        "hint": "Cover where the key lives, what never to do with it, and the response to a leak.",
+        "solution": [
+          "Say where the key comes from: an environment variable.",
+          "Say what must never happen to it: it is not put in code, shared or committed.",
+          "Say the leak plan: revoke and replace the key."
+        ]
+      }
+    ],
+    "check": [
+      {
+        "id": "t04-c1",
+        "kind": "choice",
+        "stem": "A program asks an API for /orders/99 and gets status 404. What does this most likely mean, and what should the developer do?",
+        "options": [
+          "The server is overloaded, so retry forever",
+          "There is no order at that address, so check the address or id",
+          "The key is wrong, so change the temperature",
+          "Everything is fine"
+        ],
+        "answer": 1,
+        "hint": "404 means the thing asked for was not found.",
+        "solution": [
+          "404 means the address or item does not exist.",
+          "Retrying the same request will not help: check the id and the address.",
+          "Wrong key is 401 and overload is usually 429 or 5xx."
+        ]
+      },
+      {
+        "id": "t04-c2",
+        "kind": "number",
+        "stem": "What does this Python program print?\nimport json\ntext = '{\"items\": [{\"name\": \"pen\", \"qty\": 3}, {\"name\": \"ruler\", \"qty\": 2}]}'\ndata = json.loads(text)\ntotal = 0\nfor item in data[\"items\"]:\n    total = total + item[\"qty\"]\nprint(total)",
+        "answer": "5",
+        "hint": "Loop over the list of items and add each qty.",
+        "solution": [
+          "The list has two items: the pen has qty 3 and the ruler has qty 2.",
+          "total goes 0, then 3, then 5.",
+          "The program prints 5."
+        ],
+        "check": "3 + 2",
+        "value": "5"
+      },
+      {
+        "id": "t04-c3",
+        "kind": "choice",
+        "stem": "A student accidentally posts code containing a live key on a public page. What should they do **first**?",
+        "options": [
+          "Revoke the key at once, create a new one, and tell the adult or teacher responsible",
+          "Delete the page and hope no one saw it",
+          "Change the variable name in the code",
+          "Do nothing: keys expire quickly"
+        ],
+        "answer": 0,
+        "hint": "Assume anyone may already have copied it.",
+        "solution": [
+          "Deleting the page does not undo copies, so assume the key is exposed.",
+          "Revoke it so it stops working, make a new one, and tell the person responsible.",
+          "Then fix how keys are stored so it cannot happen again."
+        ]
+      },
+      {
+        "id": "t04-c4",
+        "kind": "word",
+        "stem": "Here is a mock API.\ndef mock_api(path, key):\n    if key != \"demo-key\":\n        return {\"status\": 401, \"body\": {\"error\": \"bad key\"}}\n    if path == \"/weather\":\n        return {\"status\": 200, \"body\": {\"temp_c\": 31}}\n    return {\"status\": 404, \"body\": {\"error\": \"not found\"}}\nr = mock_api(\"/weather\", \"wrong\")\nif r[\"status\"] == 200:\n    print(\"temp\", r[\"body\"][\"temp_c\"])\nelse:\n    print(\"problem\", r[\"status\"])\nWhat does the program print? (Two words.)",
+        "answers": [
+          "problem 401",
+          "problem  401"
+        ],
+        "hint": "Is \"wrong\" the same as \"demo-key\"?",
+        "solution": [
+          "The key is \"wrong\", not \"demo-key\", so the function returns the 401 reply.",
+          "The status is not 200, so the else branch runs.",
+          "It prints: problem 401."
+        ]
+      },
+      {
+        "id": "t04-c5",
+        "kind": "choice",
+        "stem": "A student wrote this program, but it crashes with a NameError.\nimport json\ndata = json.loads('{\"ok\": true}')\nif data[\"ok\"] == true:\n    print(\"success\")\nWhat is the bug?",
+        "options": [
+          "JSON cannot hold true or false",
+          "json.loads must be replaced with json.dumps",
+          "The key ok must be in single quotes",
+          "Python's boolean is True, with a capital T, not true"
+        ],
+        "answer": 3,
+        "hint": "JSON and Python spell this value differently.",
+        "solution": [
+          "In JSON text the value is written true, but json.loads turns it into Python's True.",
+          "In Python code, true is not defined, so it raises a NameError.",
+          "The fix is: if data[\"ok\"] == True (or simply if data[\"ok\"])."
+        ]
+      }
+    ],
+    "quest": "The Key Under the Doormat",
+    "story": {
+      "hook": [
+        {
+          "who": "Sana",
+          "text": "Our weather widget works. Leo copied the whole project folder to show a friend's class."
+        },
+        {
+          "who": "Leo",
+          "text": "I pasted the project into our class chat so they could run it. Why is Mr Anan so worried about one line near the top?",
+          "mood": "curious"
+        },
+        {
+          "who": "Juno",
+          "text": "The line is KEY equals a long string. What could a stranger do with it?",
+          "mood": "suspense"
+        }
+      ],
+      "ending": [
+        {
+          "who": "Sana",
+          "text": "That string is our API key. Anyone who has it can make calls, and our account pays the bill."
+        },
+        {
+          "who": "Leo",
+          "text": "So we revoked it, made a new one, and now the program reads it from an environment variable."
+        },
+        {
+          "who": "teacher",
+          "text": "You fixed the cause as well as the symptom: revoke, replace, and change how keys are stored."
+        }
+      ]
+    },
+    "facts": [
+      "HTTP status codes were standardised so that every web server answers with the same small set of numbers; 404 for not found is one of the most famous.",
+      "JSON stands for JavaScript Object Notation, but it is used by programs written in almost every language, including Python."
+    ],
+    "episode": [
+      {
+        "who": "narrator",
+        "text": "The app studio. The weather widget for the school hall screen is finally working.",
+        "mood": "calm"
+      },
+      {
+        "who": "Sana",
+        "text": "It shows thirty-one degrees and no rain. All from one small request.",
+        "mood": "excited"
+      },
+      {
+        "who": "Leo",
+        "text": "What is actually happening when it asks for the weather?",
+        "mood": "curious"
+      },
+      {
+        "who": "Juno",
+        "text": "Hoo. A request goes out, and a response comes back. Like ordering at a food stall.",
+        "mood": "calm"
+      },
+      {
+        "who": "Sana",
+        "text": "The request has an address, called an endpoint, and a method. Get means please read.",
+        "mood": "calm"
+      },
+      {
+        "who": "Sana",
+        "text": "The response has a status code. Two hundred means all good. Four oh four means not found.",
+        "mood": "calm"
+      },
+      {
+        "who": "Leo",
+        "text": "And the body of the response? It looks like curly brackets and quotes.",
+        "mood": "curious"
+      },
+      {
+        "who": "Juno",
+        "text": "That is JSON. Text, but organised, so a program can read it.",
+        "mood": "calm"
+      },
+      {
+        "who": "Leo",
+        "text": "Easy enough. So what is Mr Anan worried about?",
+        "mood": "curious"
+      },
+      {
+        "who": "Sana",
+        "text": "The key. The weather service gave us a secret string. It says who is calling.",
+        "mood": "calm"
+      },
+      {
+        "who": "Leo",
+        "text": "I put it in the top of the code. Right where I could find it.",
+        "mood": "calm"
+      },
+      {
+        "who": "narrator",
+        "text": "Leo pastes the whole project into the class chat to share it. Juno's feathers ruffle.",
+        "mood": "suspense"
+      },
+      {
+        "who": "Juno",
+        "text": "Hoo! Leo. What is on line three?",
+        "mood": "suspense"
+      },
+      {
+        "who": "Leo",
+        "text": "The key. Why? It is only a line of letters and numbers.",
+        "mood": "curious"
+      },
+      {
+        "who": "Sana",
+        "text": "Anyone who reads that line can send requests as us. And the bill comes to us.",
+        "mood": "calm"
+      },
+      {
+        "who": "Leo",
+        "text": "Oh no. Fifty students have seen it.",
+        "mood": "sad"
+      },
+      {
+        "who": "Juno",
+        "text": "So what do we do first? And how do we stop it happening again?",
+        "mood": "suspense"
+      },
+      {
+        "who": "teacher",
+        "text": "I might be wrong about how far it has spread, so let us act carefully. First, the parts of an API call.",
+        "mood": "calm"
+      },
+      {
+        "who": "Sana",
+        "text": "We learn the parts, then fix the key.",
+        "mood": "hype"
+      }
+    ],
+    "teach": [
+      {
+        "part": "Part 1: Requests, responses and status codes"
+      },
+      {
+        "who": "teacher",
+        "text": "An API is an agreed way for programs to talk. The client sends a request, the server sends a response."
+      },
+      {
+        "who": "teacher",
+        "text": "A request has a method, an address, headers and sometimes a body. A response has a status code and usually a body."
+      },
+      {
+        "who": "teacher",
+        "text": "Two hundred is success. Four hundred and one means not authorised. Four oh four means not found. Five hundred is a server error."
+      },
+      {
+        "who": "Leo",
+        "text": "So four-something is my mistake, and five-something is theirs?",
+        "mood": "curious"
+      },
+      {
+        "who": "teacher",
+        "text": "Mostly, yes. Four hundred codes say the request has a problem. Five hundred codes say the server has one."
+      },
+      {
+        "who": "Sana",
+        "ask": "A request gets status four hundred and one. What do you check?",
+        "options": [
+          "The key",
+          "The server's power cable",
+          "The temperature setting"
+        ],
+        "answer": 0,
+        "yes": "Yes. Four oh one means not authorised, so check the key.",
+        "no": "Four oh one means the server does not accept who you are. What proves who you are?"
+      },
+      {
+        "part": "Part 2: JSON and keys"
+      },
+      {
+        "who": "teacher",
+        "text": "JSON is plain text for data. Curly brackets hold objects, square brackets hold lists, and text needs double quotes."
+      },
+      {
+        "who": "teacher",
+        "text": "In Python, json dot loads turns the text into dictionaries and lists. Then you use keys and indexes as usual."
+      },
+      {
+        "who": "Juno",
+        "ask": "In a list of two items, which index is the second item?",
+        "options": [
+          "Zero",
+          "One",
+          "Two"
+        ],
+        "answer": 1,
+        "yes": "Right. Counting starts at zero, so the second item is index one.",
+        "no": "Counting starts at zero. What number does the second item get?"
+      },
+      {
+        "who": "teacher",
+        "text": "A key is a secret. Never write it in code. Read it from an environment variable at run time."
+      },
+      {
+        "who": "teacher",
+        "text": "If a key might have leaked, revoke it at once, make a new one, and tell the adult responsible."
+      },
+      {
+        "who": "Leo",
+        "ask": "A key was posted in a class chat by mistake. What is the best first step?",
+        "options": [
+          "Delete the message and relax",
+          "Revoke the key and create a new one",
+          "Make the key shorter"
+        ],
+        "answer": 1,
+        "yes": "Yes. Deleting does not undo copies, so cancel the key.",
+        "no": "Assume someone already copied it. What makes a copied key useless?"
+      },
+      {
+        "who": "teacher",
+        "text": "Last point: JSON writes true in lower case, but Python writes True with a capital. json dot loads converts it."
+      },
+      {
+        "who": "teacher",
+        "text": "Request, response, status, JSON, secret key. That is an API in five ideas."
+      },
+      {
+        "who": "Juno",
+        "text": "Noted. Keys live outside code.",
+        "mood": "excited"
+      }
+    ]
+  },
+  "map": {
+    "icon": "🔌",
+    "label": "What an API is",
+    "labelTh": "API คืออะไร",
+    "needs": [
+      "t03"
+    ]
+  }
+}

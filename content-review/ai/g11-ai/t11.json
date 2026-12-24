@@ -1,0 +1,580 @@
+{
+ "unit": "u3",
+ "topic": {
+  "title": "Version control: commits, branches, diffs and reverting a bad AI change",
+  "goals": [
+   "Explain commit, history, branch, merge and revert in plain words",
+   "Read a diff and say which lines were added, removed or unchanged",
+   "Trace a short sequence of git commands and state the resulting history",
+   "Use branches and small commits to keep AI changes safe, and undo a bad one"
+  ],
+  "standard": "Botopia AI strand B (Build): version control for AI-assisted work; commits, branches, diffs, revert. Links to Computing project management",
+  "lesson": [
+   {
+    "type": "text",
+    "text": "An AI helper can change ten files in a minute. If the change breaks something, you need a way back. **Version control** records the history of a project as a series of **commits**: each commit is a snapshot of the files with a message and an id, and it points to the commit before it. **Git** is the most widely used tool for this. History lets you see what changed, when and why, and return to any earlier snapshot."
+   },
+   {
+    "type": "table",
+    "table": {
+     "header": [
+      "Command",
+      "What it does"
+     ],
+     "rows": [
+      [
+       "git status",
+       "Shows which files have changed since the last commit"
+      ],
+      [
+       "git add file",
+       "Marks changes to go into the next commit"
+      ],
+      [
+       "git commit -m \"message\"",
+       "Saves a snapshot with a message"
+      ],
+      [
+       "git log --oneline",
+       "Lists the history, one commit per line"
+      ],
+      [
+       "git diff",
+       "Shows the changes you have not yet committed"
+      ],
+      [
+       "git switch -c name",
+       "Creates a new branch and moves to it"
+      ],
+      [
+       "git merge name",
+       "Brings a branch's commits into the current branch"
+      ],
+      [
+       "git revert id",
+       "Adds a new commit that undoes an earlier commit"
+      ],
+      [
+       "git restore file",
+       "Throws away uncommitted changes to a file"
+      ]
+     ],
+     "caption": "The commands in this topic"
+    }
+   },
+   {
+    "type": "text",
+    "text": "A **branch** is a movable name for a line of commits. The main branch holds the version you trust. A new branch lets you, or an AI helper, try something without touching main. If the experiment works, **merge** it; if not, delete the branch and nothing is lost. A good habit: commit a clean, working state before every AI change, work on a branch, run the tests, read the diff, and only then merge."
+   },
+   {
+    "type": "text",
+    "text": "A **diff** shows the difference between two versions. Lines that start with a minus sign were removed, lines that start with a plus sign were added, and lines that start with a space are unchanged context. Reading the diff of an AI change is the fastest way to review it, because you see only what moved."
+   },
+   {
+    "type": "example",
+    "title": "Reading a diff",
+    "steps": [
+     "  def total(prices):\n-     t = 0\n-     for p in prices:\n-         t += p\n-     return t\n+     return sum(prices)",
+     "The first line, the def line, has no sign: it is unchanged.",
+     "Four lines were removed and one line was added, so the function is shorter.",
+     "The new version has two lines in all: the unchanged def line and the new return line. Check that the shorter version still behaves the same, and that the tests agree."
+    ]
+   },
+   {
+    "type": "example",
+    "title": "Tracing a history",
+    "steps": [
+     "Start: main has 3 commits.",
+     "git switch -c ai-try creates a branch and moves to it. Still 3 commits, now visible from the new branch.",
+     "Two commits are made on ai-try. That branch now has 5 commits; main still has 3.",
+     "The experiment is good, so git switch main and git merge ai-try. Main now has all 5 commits.",
+     "Later a bug is found in the last commit. git revert on it adds a sixth commit that undoes the change. History is kept, not erased."
+    ]
+   },
+   {
+    "type": "tip",
+    "text": "Commit small and often, and write messages that say what changed and why, for example: Round shipping weight up to whole kilograms. Never commit passwords or keys. If one is committed, deleting it later does not remove it from history, so the key must be replaced."
+   },
+   {
+    "type": "terms",
+    "terms": [
+     {
+      "term": "commit",
+      "meaning": "A saved snapshot of the project with a message."
+     },
+     {
+      "term": "branch",
+      "meaning": "A separate line of commits where you can try things safely."
+     },
+     {
+      "term": "merge",
+      "meaning": "Combining the commits of one branch into another."
+     },
+     {
+      "term": "diff",
+      "meaning": "A listing of the lines added and removed between two versions."
+     },
+     {
+      "term": "revert",
+      "meaning": "Making a new commit that undoes an earlier commit and keeps the history."
+     }
+    ]
+   },
+   {
+    "type": "think",
+    "text": "Why is it safer to let the AI helper work on a branch than on main? Explain to Teacher Echo what you would do if its change breaks the tests."
+   }
+  ],
+  "practice": [
+   {
+    "id": "t11-p1",
+    "kind": "choice",
+    "stem": "What is a commit?",
+    "options": [
+     "A copy of the project on a USB stick",
+     "A message sent to the AI helper",
+     "A saved snapshot of the project, with a message, that points to the commit before it",
+     "A kind of error in the code"
+    ],
+    "answer": 2,
+    "hint": "Think of a save point in a game, with a note on it.",
+    "solution": [
+     "Each commit stores the state of the files with a message.",
+     "It links to the previous commit, which makes a history."
+    ]
+   },
+   {
+    "id": "t11-p2",
+    "kind": "choice",
+    "stem": "Why would you create a branch before asking an AI helper for a large change?",
+    "options": [
+     "So you can try the change without touching the trusted main version, and drop it if it goes wrong",
+     "Because git cannot work without branches",
+     "To make the commit messages longer",
+     "So the tests run faster"
+    ],
+    "answer": 0,
+    "hint": "What do you keep safe by working elsewhere?",
+    "solution": [
+     "Main holds the version you trust.",
+     "A branch isolates the experiment.",
+     "If it fails, delete the branch and nothing is lost."
+    ]
+   },
+   {
+    "id": "t11-p3",
+    "kind": "number",
+    "stem": "Main has 3 commits. You run git switch -c ai-try and make 2 commits on ai-try. How many commits does main have now?",
+    "answer": "3",
+    "hint": "Commits on a branch do not appear on main until they are merged.",
+    "solution": [
+     "Main has not changed.",
+     "It still has 3 commits."
+    ],
+    "check": "3",
+    "value": "3"
+   },
+   {
+    "id": "t11-p4",
+    "kind": "number",
+    "stem": "Continuing the same history: you switch back to main and merge ai-try, which holds 2 new commits on top of main's 3. How many commits does main have after the merge?",
+    "answer": "5",
+    "hint": "The merge brings in the branch's commits.",
+    "solution": [
+     "Main had 3 commits.",
+     "The merge adds the 2 commits from ai-try.",
+     "3 + 2 = 5."
+    ],
+    "check": "3+2",
+    "value": "5"
+   },
+   {
+    "id": "t11-p5",
+    "kind": "choice",
+    "stem": "An AI change was committed and has broken the app. You want to undo it and keep the history clear. Which command fits best?",
+    "options": [
+     "Delete the whole project folder",
+     "git add everything again",
+     "git log",
+     "git revert on that commit, which adds a new commit that undoes it"
+    ],
+    "answer": 3,
+    "hint": "Look for the command whose job is to undo a commit.",
+    "solution": [
+     "revert makes a new commit with the opposite change.",
+     "The history stays honest: you can see the change and its undoing."
+    ]
+   },
+   {
+    "id": "t11-p6",
+    "kind": "number",
+    "stem": "A history has 4 commits. You run git revert on the latest commit. How many commits are in the history now?",
+    "answer": "5",
+    "hint": "Revert adds a commit; it does not delete one.",
+    "solution": [
+     "Revert creates a new commit that undoes the old one.",
+     "4 + 1 = 5."
+    ],
+    "check": "4+1",
+    "value": "5"
+   },
+   {
+    "id": "t11-p7",
+    "kind": "number",
+    "stem": "How many lines does this diff remove?\n  def total(prices):\n-     t = 0\n-     for p in prices:\n-         t += p\n-     return t\n+     return sum(prices)",
+    "answer": "4",
+    "hint": "Count the lines that start with a minus sign.",
+    "solution": [
+     "The lines for t = 0, for, t += p and return t start with a minus sign.",
+     "Four lines were removed."
+    ],
+    "check": "4",
+    "value": "4"
+   },
+   {
+    "id": "t11-p8",
+    "kind": "choice",
+    "stem": "When is the best moment to commit, relative to a big AI change?",
+    "options": [
+     "Never, because commits are only for finished products",
+     "Before it, when everything works, and then again after each working step",
+     "Only after a month of work",
+     "Only if the AI asks you to"
+    ],
+    "answer": 1,
+    "hint": "You need a clean point to return to.",
+    "solution": [
+     "A commit before the change is your safe starting point.",
+     "Commits after each working step keep the changes small and easy to undo."
+    ]
+   },
+   {
+    "id": "t11-p9",
+    "kind": "write",
+    "stem": "You asked the helper to round shipping weights up to whole kilograms and it worked. Write a good one-line commit message.",
+    "checklist": [
+     "It says what changed",
+     "It says why, or the effect",
+     "It is one short line",
+     "It contains no secrets or personal details"
+    ],
+    "model": "Round shipping weight up to whole kilograms so part-kilogram parcels are charged correctly",
+    "hint": "What changed, and why.",
+    "solution": [
+     "A message says what changed.",
+     "A good one adds the reason.",
+     "Keep it to one short line, with no secrets."
+    ],
+    "minWords": 6
+   }
+  ],
+  "check": [
+   {
+    "id": "t11-c1",
+    "kind": "choice",
+    "stem": "You have edited a file with the AI helper, have not committed, and the edit is bad. Which command throws the uncommitted change away?",
+    "options": [
+     "git revert",
+     "git merge",
+     "git restore file",
+     "git log"
+    ],
+    "answer": 2,
+    "hint": "Nothing has been committed yet, so there is no commit to revert.",
+    "solution": [
+     "The change is only in the working folder.",
+     "git restore file discards uncommitted changes to the file.",
+     "Be sure first: discarded changes cannot always be brought back."
+    ]
+   },
+   {
+    "id": "t11-c2",
+    "kind": "number",
+    "stem": "How many lines does the new version of the file have?\n  import json\n- def load(path):\n-     return json.load(open(path))\n+ def load(path):\n+     with open(path) as f:\n+         return json.load(f)\n  print(load(\"a.json\"))",
+    "answer": "5",
+    "hint": "Count the unchanged lines and the added lines. Do not count the removed ones.",
+    "solution": [
+     "Unchanged lines: import json and the print line, which is 2.",
+     "Added lines: def load, with open and return, which is 3.",
+     "2 + 3 = 5."
+    ],
+    "check": "2+3",
+    "value": "5"
+   },
+   {
+    "id": "t11-c3",
+    "kind": "choice",
+    "stem": "An API key was committed by mistake, and the next commit deletes it from the file. Is the problem solved?",
+    "options": [
+     "Yes, the file no longer has it",
+     "No, the key is still in the history, so it must be replaced",
+     "Yes, because git hides old commits",
+     "No, but only if the file is large"
+    ],
+    "answer": 1,
+    "hint": "Does history keep old versions?",
+    "solution": [
+     "Version control keeps earlier snapshots.",
+     "Anyone who can see the history can see the key.",
+     "Replace the key with a new one."
+    ]
+   },
+   {
+    "id": "t11-c4",
+    "kind": "number",
+    "stem": "main has 2 commits. You create a branch x and make 2 commits on it. You switch back to main and make 1 commit there. You have not merged. How many commits are on main?",
+    "answer": "3",
+    "hint": "Only commits made on main count.",
+    "solution": [
+     "Main started with 2 commits.",
+     "The 2 commits on x are not on main.",
+     "The one commit made on main makes 3."
+    ],
+    "check": "2+1",
+    "value": "3"
+   },
+   {
+    "id": "t11-c5",
+    "kind": "choice",
+    "stem": "Which routine is safest for an AI-written change?",
+    "options": [
+     "Commit a working state, create a branch, apply the change, run the tests, read the diff, then merge only if it is good",
+     "Apply the change on main and fix problems later",
+     "Apply the change, delete the old files and commit once",
+     "Ask the model to merge it for you"
+    ],
+    "answer": 0,
+    "hint": "Look for a clean starting point, isolation, checks and a decision.",
+    "solution": [
+     "A clean commit is the way back.",
+     "A branch isolates the change, and the tests and the diff review it.",
+     "Merge only after the review."
+    ]
+   }
+  ],
+  "quest": "Undo the Midnight Change",
+  "story": {
+   "hook": [
+    {
+     "who": "Mateo",
+     "text": "A helper rewrote half the order system last night. This morning nothing works and nobody remembers what it touched."
+    },
+    {
+     "who": "Noor",
+     "text": "Can we get yesterday's working version back without losing the good parts?"
+    }
+   ],
+   "ending": [
+    {
+     "who": "Noor",
+     "text": "Because we committed before the change, the history showed exactly what moved. One revert and the shop was back."
+    },
+    {
+     "who": "Mateo",
+     "text": "Small commits and a branch for the risky work. That is why you could undo it in a minute."
+    }
+   ]
+  },
+  "facts": [
+   "Git was created in 2005 by Linus Torvalds to manage the development of the Linux kernel.",
+   "A git commit is identified by a long code made from its contents, so two commits with different contents never share an id."
+  ],
+  "episode": [
+   {
+    "who": "narrator",
+    "text": "Friday, 9:05. The order system is down.",
+    "mood": "suspense"
+   },
+   {
+    "who": "Mateo",
+    "text": "What changed since yesterday?",
+    "mood": "calm"
+   },
+   {
+    "who": "Noor",
+    "text": "The helper rewrote the discount code and, apparently, a few other files.",
+    "mood": "calm"
+   },
+   {
+    "who": "Mateo",
+    "text": "Apparently?",
+    "mood": "suspense"
+   },
+   {
+    "who": "Noor",
+    "text": "I accepted all the changes at once at the end of the day.",
+    "mood": "sad"
+   },
+   {
+    "who": "teacher",
+    "text": "That is a very common mistake. It happens when there is no way to see what moved.",
+    "mood": "calm"
+   },
+   {
+    "who": "Noor",
+    "text": "Is there a version of yesterday afternoon anywhere?",
+    "mood": "curious"
+   },
+   {
+    "who": "teacher",
+    "text": "Did you commit before you started?",
+    "mood": "curious"
+   },
+   {
+    "who": "Noor",
+    "text": "Yes. The tests were green and I committed.",
+    "mood": "calm"
+   },
+   {
+    "who": "Mateo",
+    "text": "Then we can look at the difference between that commit and now.",
+    "mood": "excited"
+   },
+   {
+    "who": "teacher",
+    "text": "That is a diff. Minus lines were removed, plus lines were added.",
+    "mood": "calm"
+   },
+   {
+    "who": "Noor",
+    "text": "Fourteen files. The discount change is fine. One of the others broke the cart.",
+    "mood": "curious"
+   },
+   {
+    "who": "Mateo",
+    "text": "Can we undo only that one?",
+    "mood": "curious"
+   },
+   {
+    "who": "teacher",
+    "text": "If it was a separate commit, a revert undoes just that one. I might be wrong, so check the log.",
+    "mood": "calm"
+   },
+   {
+    "who": "Noor",
+    "text": "It was one giant commit.",
+    "mood": "sad"
+   },
+   {
+    "who": "Mateo",
+    "text": "Then next time, a branch and small commits.",
+    "mood": "calm"
+   },
+   {
+    "who": "teacher",
+    "text": "Let us recover first, and then build the habit.",
+    "mood": "calm"
+   }
+  ],
+  "teach": [
+   {
+    "part": "Part 1: Commits and branches"
+   },
+   {
+    "who": "teacher",
+    "text": "A commit is a snapshot with a message, linked to the one before. The chain is your history.",
+    "mood": "calm"
+   },
+   {
+    "who": "Noor",
+    "text": "A branch is a separate line of commits. Main stays safe while we experiment.",
+    "mood": "calm"
+   },
+   {
+    "who": "Mateo",
+    "ask": "Main has three commits. You make two commits on a new branch. How many commits does main have?",
+    "options": [
+     "Three",
+     "Five",
+     "Two"
+    ],
+    "answer": 0,
+    "yes": "Right. Main only changes when you merge.",
+    "no": "Do commits on a branch appear on main before a merge?"
+   },
+   {
+    "part": "Part 2: Reading a diff and undoing a bad change"
+   },
+   {
+    "who": "teacher",
+    "text": "A diff shows what changed. A minus line was removed, a plus line was added, and a plain line is unchanged.",
+    "mood": "calm"
+   },
+   {
+    "who": "Noor",
+    "ask": "A diff shows four minus lines and one plus line. Is the code now longer or shorter?",
+    "options": [
+     "Shorter",
+     "Longer",
+     "The same"
+    ],
+    "answer": 0,
+    "yes": "Yes, it lost three lines.",
+    "no": "Four lines left and one came in."
+   },
+   {
+    "who": "Mateo",
+    "text": "Reading the diff of an AI change is the quickest review, because you see only what moved.",
+    "mood": "calm"
+   },
+   {
+    "who": "teacher",
+    "text": "If the change is not committed, restore the file. If it is committed, revert it. Revert adds a new commit and keeps the history honest.",
+    "mood": "calm"
+   },
+   {
+    "who": "Noor",
+    "ask": "A history has four commits and you revert the latest. How many commits now?",
+    "options": [
+     "Three",
+     "Five",
+     "Four"
+    ],
+    "answer": 1,
+    "yes": "Right. Revert adds a commit; it does not remove one.",
+    "no": "Does revert delete the old commit or add a new one?"
+   },
+   {
+    "who": "Mateo",
+    "ask": "A key was committed by mistake. What must you do?",
+    "options": [
+     "Nothing, delete the line",
+     "Replace the key, because history keeps old versions",
+     "Rename the file"
+    ],
+    "answer": 1,
+    "yes": "Yes. It is still in the history.",
+    "no": "Where does an old version of the file live?"
+   },
+   {
+    "who": "teacher",
+    "text": "The safe routine: commit a working state, branch, change, test, read the diff, merge.",
+    "mood": "calm"
+   },
+   {
+    "who": "Noor",
+    "text": "And small commits with clear messages.",
+    "mood": "excited"
+   },
+   {
+    "who": "Noor",
+    "text": "Small commits with clear messages make every change easy to find and undo.",
+    "mood": "calm"
+   },
+   {
+    "who": "teacher",
+    "text": "Back to the order system. Time to revert.",
+    "mood": "hype"
+   }
+  ],
+  "id": "t11"
+ },
+ "map": {
+  "icon": "🌿",
+  "label": "Version control",
+  "labelTh": "ควบคุมเวอร์ชัน",
+  "needs": [
+   "t09"
+  ]
+ }
+}

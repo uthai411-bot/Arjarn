@@ -1,0 +1,629 @@
+{
+  "unit": "u3",
+  "unitIntro": "Now a model will write Python for you, and you will stay the pilot. You will describe the program first, read the code before you run it, test it, and debug it with help. Understand before you outsource.",
+  "topic": {
+    "id": "t08",
+    "title": "Describe the program first: inputs, outputs, examples (a spec)",
+    "goals": [
+      "Write a spec for a small Python function: its name, its inputs, what it returns and its rules",
+      "Add worked examples to a spec, including an edge case, so that it has no gaps",
+      "Tell a vague request from a clear spec, and choose the prompt that gives code you can check"
+    ],
+    "standard": "Botopia AI strand B (Build): turn an idea into a spec (inputs, outputs, examples) before asking a model for code; builds on Computing KS3 functions and test plans",
+    "lesson": [
+      {
+        "type": "text",
+        "text": "Remember from Computing: you already write functions with parameters and return values, and a test plan lists inputs with the results you expect. This unit is about using a language model to write Python for you. The first skill is not typing a prompt. It is deciding, in writing, what the program must do. That written description is called a **spec** (short for specification)."
+      },
+      {
+        "type": "text",
+        "text": "Why first? A language model predicts the code that is most likely to follow your words. If your words are vague, it fills every gap with a guess, and it will not tell you which parts were guesses. A guess might happen to be right, but you cannot tell unless you wrote down what you wanted. Teacher Echo says: I might be wrong, how can we check? A spec is how you check."
+      },
+      {
+        "type": "table",
+        "table": {
+          "header": [
+            "Part of a spec",
+            "The question it answers",
+            "Example"
+          ],
+          "rows": [
+            [
+              "Purpose",
+              "What is it for?",
+              "Gives a label for a quiz score"
+            ],
+            [
+              "Name and inputs",
+              "What is it called, and what goes in?",
+              "grade_label(score), a whole number"
+            ],
+            [
+              "Output",
+              "What comes back?",
+              "A string: Gold, Silver or Try again"
+            ],
+            [
+              "Rules",
+              "What must it do, and what must it never do?",
+              "Return the label; never call input() or print()"
+            ],
+            [
+              "Examples",
+              "Which exact input gives which exact output?",
+              "grade_label(80) returns Gold"
+            ]
+          ],
+          "caption": "The five parts of a small spec"
+        }
+      },
+      {
+        "type": "example",
+        "title": "A spec for grade_label",
+        "steps": [
+          "Purpose: turn a quiz score into a label.",
+          "Name and input: grade_label(score), where score is a whole number.",
+          "Output: the string \"Gold\" if score is 80 or more, \"Silver\" if it is 50 to 79, \"Try again\" if it is below 50, and \"Invalid\" if it is below 0 or above 100.",
+          "Rules: return the label, do not print it, and do not use input().",
+          "Examples: grade_label(95) returns \"Gold\". grade_label(80) returns \"Gold\". grade_label(79) returns \"Silver\". grade_label(49) returns \"Try again\". grade_label(120) returns \"Invalid\"."
+        ]
+      },
+      {
+        "type": "text",
+        "text": "Examples are the strongest part. They remove arguments about what a sentence means, and they double as tests later. Choose examples at the **edges**, the boundary data you met in Computing: here 80 and 79, 50 and 49, 0 and 100. Models and people most often slip at an edge. Also say what should happen with input that does not make sense, such as 120 or an empty list. If the spec stays silent, the model chooses for you."
+      },
+      {
+        "type": "example",
+        "title": "From spec to prompt to code you can check",
+        "steps": [
+          "Prompt: Write a Python function grade_label(score) that takes a whole number and returns \"Gold\" for 80 or more, \"Silver\" for 50 to 79, \"Try again\" for 0 to 49 and \"Invalid\" below 0 or above 100. Return the label; do not print or use input(). Examples: grade_label(80) returns \"Gold\", grade_label(79) returns \"Silver\", grade_label(120) returns \"Invalid\".",
+          "A model answered:\ndef grade_label(score):\n    if score < 0 or score > 100:\n        return \"Invalid\"\n    if score >= 80:\n        return \"Gold\"\n    elif score >= 50:\n        return \"Silver\"\n    else:\n        return \"Try again\"",
+          "Check it against the examples, one by one: 95 gives Gold, 80 gives Gold, 79 gives Silver, 49 gives Try again, 120 gives Invalid. All match the spec.",
+          "Because the spec had examples, you could check the answer in a minute. With the vague request \"write a program about grades\" there is nothing to check it against."
+        ]
+      },
+      {
+        "type": "terms",
+        "terms": [
+          {
+            "term": "spec",
+            "meaning": "A short written description of what a program must do, written before the code."
+          },
+          {
+            "term": "input and output",
+            "meaning": "The values that go into a function and the value that comes back."
+          },
+          {
+            "term": "edge case",
+            "meaning": "An input at the very edge of what is allowed, or one that is empty or odd, where mistakes hide."
+          },
+          {
+            "term": "vague request",
+            "meaning": "A request with gaps, so the model has to guess what you meant."
+          }
+        ]
+      },
+      {
+        "type": "tip",
+        "text": "A spec does not make the code correct. It makes the code checkable. Also keep personal details out of your spec and examples: use made-up values such as Player One, never real names, addresses or school names."
+      },
+      {
+        "type": "think",
+        "text": "Pick a tiny tool you would like, for example a function that says whether a word is a palindrome. What would you write for its inputs, its output and three examples, one of them an edge case?"
+      }
+    ],
+    "practice": [
+      {
+        "id": "t08-p1",
+        "kind": "choice",
+        "stem": "Which sentence in a spec describes an OUTPUT?",
+        "options": [
+          "It receives a list of marks.",
+          "It returns the highest mark as a whole number.",
+          "The function is called best_mark."
+        ],
+        "answer": 1,
+        "hint": "The output is what comes back, not what goes in.",
+        "solution": [
+          "\"It receives a list of marks\" describes the input, and \"called best_mark\" is the name.",
+          "\"It returns the highest mark as a whole number\" says what comes back, so it is the output."
+        ]
+      },
+      {
+        "id": "t08-p2",
+        "kind": "number",
+        "stem": "A spec says: total_cost(price, count) returns price times count. According to the spec, what should total_cost(25, 4) return?",
+        "answer": "100",
+        "hint": "Multiply the two inputs.",
+        "solution": [
+          "The spec says price times count.",
+          "25 × 4 = 100."
+        ],
+        "check": "25 * 4",
+        "value": "100"
+      },
+      {
+        "id": "t08-p3",
+        "kind": "word",
+        "stem": "In a spec, what do we call the values that go INTO a function?",
+        "answers": [
+          "input",
+          "inputs",
+          "parameter",
+          "parameters",
+          "argument",
+          "arguments"
+        ],
+        "hint": "The opposite of output.",
+        "solution": [
+          "Values that go into a function are its inputs (its parameters).",
+          "Values that come back are the output."
+        ]
+      },
+      {
+        "id": "t08-p4",
+        "kind": "choice",
+        "stem": "Which request gives a model the most to work with?",
+        "options": [
+          "Write a Python function average(marks) that takes a list of numbers and returns their mean as a float. Example: average([2, 4, 6]) returns 4.0.",
+          "Write something to help with my homework.",
+          "Make a really good program, as good as you can."
+        ],
+        "answer": 0,
+        "hint": "Look for a name, an input, an output and an example.",
+        "solution": [
+          "Asking for something to help with homework, or for a really good program, leaves the model to guess what the program is.",
+          "The request that names average(marks), says what goes in and what comes back, and gives an example is the one you can check."
+        ]
+      },
+      {
+        "id": "t08-p5",
+        "kind": "choice",
+        "stem": "A spec says grade_label(score) returns \"Gold\" for 80 or more. A model might wrongly write score > 80. Which extra example would catch that mistake?",
+        "options": [
+          "grade_label(95) returns \"Gold\"",
+          "grade_label(79) returns \"Silver\"",
+          "grade_label(80) returns \"Gold\""
+        ],
+        "answer": 2,
+        "hint": "Which input gives a different answer with > than with >=?",
+        "solution": [
+          "With score > 80, the inputs 95 and 79 still give the right labels.",
+          "The input 80 is the only one that differs: > gives Silver, but the spec says Gold.",
+          "So the example at the edge, 80, catches the mistake."
+        ]
+      },
+      {
+        "id": "t08-p6",
+        "kind": "choice",
+        "stem": "A prompt says: Write a function that checks a password. Which addition closes the biggest gap?",
+        "options": [
+          "Please make it good.",
+          "A password is valid if it has at least 8 characters; return True or False.",
+          "Make it as fast as possible."
+        ],
+        "answer": 1,
+        "hint": "What does the model not know about this function yet?",
+        "solution": [
+          "\"Good\" and \"fast\" do not tell the model what a valid password is.",
+          "The rule and the return value are the missing parts, so adding them closes the gap."
+        ]
+      },
+      {
+        "id": "t08-p7",
+        "kind": "word",
+        "stem": "A spec says last_letter(word) returns the last letter of a word, for example last_letter(\"moss\") returns \"s\". A model answered:\ndef last_letter(word):\n    return word[0]\nWhat does the model's code return for \"moss\"? (Type just the letter.)",
+        "answers": [
+          "m"
+        ],
+        "hint": "In Python, word[0] is the very first character.",
+        "solution": [
+          "word[0] is the first character of the string.",
+          "For \"moss\" that is \"m\", not \"s\". The example in the spec shows the model's code is wrong."
+        ]
+      },
+      {
+        "id": "t08-p8",
+        "kind": "choice",
+        "stem": "A spec is for average(marks), which takes a list. Which input is the most useful edge case to give an example for?",
+        "options": [
+          "an empty list []",
+          "a list of three marks",
+          "a list that has the number 5 in it twice"
+        ],
+        "answer": 0,
+        "hint": "Think about what the average formula divides by.",
+        "solution": [
+          "An empty list has no marks, so the formula would divide by zero.",
+          "Only the spec can say what should happen then (for example, return 0), so it needs an example."
+        ]
+      },
+      {
+        "id": "t08-p9",
+        "kind": "write",
+        "stem": "Write a prompt that asks a model for a Python function is_even(n).",
+        "hint": "Use the five parts of a spec: name, input, output, rule, examples.",
+        "solution": [
+          "A model answer is shown after you try.",
+          "A good prompt has the name, the input, the output, a rule and examples."
+        ],
+        "checklist": [
+          "It names the function and its input (is_even and n)",
+          "It says what the function returns (True or False)",
+          "It includes at least one example with an exact input and output",
+          "It contains no personal details"
+        ],
+        "model": "Write a Python function is_even(n) that takes a whole number n and returns True if n is even and False if it is odd. Do not use input() or print(). Examples: is_even(4) returns True, is_even(7) returns False, is_even(0) returns True.",
+        "minWords": 12
+      },
+      {
+        "id": "t08-p10",
+        "kind": "choice",
+        "stem": "Which order of work is best when you want a model to write code?",
+        "options": [
+          "Ask for the code, run it, then write down what it should have done",
+          "Ask for the code and trust it if it runs without an error",
+          "Write the spec, ask for the code, then check the code against the spec's examples"
+        ],
+        "answer": 2,
+        "hint": "Code that runs is not the same as code that is right.",
+        "solution": [
+          "If the spec comes after the code, you only describe what the code already does.",
+          "Running without an error does not prove the answers are right.",
+          "Spec first, then code, then a check against the examples."
+        ]
+      }
+    ],
+    "check": [
+      {
+        "id": "t08-c1",
+        "kind": "choice",
+        "stem": "A spec says: shout(text). Input: a string. Examples: shout(\"hi\") returns \"HI!\" and shout(\"go\") returns \"GO!\". Which sentence states the missing rule best?",
+        "options": [
+          "It prints the text.",
+          "It returns the text in capital letters with an exclamation mark added at the end.",
+          "It makes the text louder."
+        ],
+        "answer": 1,
+        "hint": "A rule must say exactly what comes back.",
+        "solution": [
+          "\"Prints\" is wrong: the examples say the function returns a value.",
+          "\"Louder\" is too vague to check.",
+          "The sentence about capital letters and an exclamation mark says exactly what is returned."
+        ]
+      },
+      {
+        "id": "t08-c2",
+        "kind": "number",
+        "stem": "A spec says: bulk_price(count) returns 10 baht for each item, but 8 baht for each item when count is 12 or more. Example: bulk_price(5) returns 50. What should bulk_price(12) return?",
+        "answer": "96",
+        "hint": "Is 12 at or past the edge?",
+        "solution": [
+          "12 is \"12 or more\", so each item costs 8 baht.",
+          "12 × 8 = 96."
+        ],
+        "check": "12 * 8",
+        "value": "96"
+      },
+      {
+        "id": "t08-c3",
+        "kind": "choice",
+        "stem": "Prompt X: Write code to sort my quiz scores.\nPrompt Y: Write a Python function sort_scores(scores) that takes a list of whole numbers and returns a new list from highest to lowest, leaving the original unchanged. Example: sort_scores([3, 9, 5]) returns [9, 5, 3].\nWhich prompt gives code you can check, and why?",
+        "options": [
+          "Y, because its example gives an exact input and output to test the code with",
+          "X, because a shorter prompt is always better",
+          "Y, because longer prompts always give correct code"
+        ],
+        "answer": 0,
+        "hint": "Ask what you could test the answer against.",
+        "solution": [
+          "Length does not make code correct, and shorter is not always better.",
+          "Y names the function, the input and the output, and its example is something you can test.",
+          "That is why Y gives code you can check."
+        ]
+      },
+      {
+        "id": "t08-c4",
+        "kind": "choice",
+        "stem": "A spec says fizz(n) returns \"Fizz\" when n can be divided by 3 exactly, and str(n) otherwise. A model answered:\ndef fizz(n):\n    if n % 3 == 1:\n        return \"Fizz\"\n    return str(n)\nWhich spec example would show that this code is wrong?",
+        "options": [
+          "fizz(2) returns \"2\"",
+          "fizz(5) returns \"5\"",
+          "fizz(6) returns \"Fizz\""
+        ],
+        "answer": 2,
+        "hint": "Work out what the code returns for each example.",
+        "solution": [
+          "fizz(2): 2 % 3 is 2, so the code returns \"2\". It matches.",
+          "fizz(5): 5 % 3 is 2, so the code returns \"5\". It matches.",
+          "fizz(6): 6 % 3 is 0, so the code returns \"6\", but the spec says \"Fizz\". This example shows the bug."
+        ]
+      },
+      {
+        "id": "t08-c5",
+        "kind": "write",
+        "stem": "Write a spec (not a prompt) for a function count_vowels(text) that counts the vowels a, e, i, o and u in a piece of text.",
+        "hint": "Use the parts of a spec: name, input, output, rules and examples.",
+        "solution": [
+          "A model answer is shown after you try.",
+          "Check that your edge case (empty text) has an exact expected answer."
+        ],
+        "checklist": [
+          "It names the function and its input",
+          "It says what the function returns",
+          "It has at least two examples, one of them an edge case such as empty text",
+          "It says the function must not use input() or print()"
+        ],
+        "model": "Name and input: count_vowels(text), where text is a string. Output: a whole number, how many of the letters a, e, i, o and u are in text (capital letters count too). Rules: return the number; do not use input() or print(). Examples: count_vowels(\"moss\") returns 1. count_vowels(\"Echo\") returns 2. count_vowels(\"\") returns 0.",
+        "minWords": 15
+      }
+    ],
+    "quest": "The Spec That Saved the Scoreboard",
+    "story": {
+      "hook": [
+        {
+          "who": "Lin",
+          "text": "I asked a model: \"write a program for the club's points.\" It sent sixty lines that ask everyone for their full name and email!"
+        },
+        {
+          "who": "Omar",
+          "text": "And when I typed 80 it said \"Silver\". We wanted Gold at 80. Is the model broken?"
+        },
+        {
+          "who": "Moss",
+          "text": "Squeak! Or did we just not tell it what we wanted? How could we find out?",
+          "mood": "curious"
+        }
+      ],
+      "ending": [
+        {
+          "who": "Lin",
+          "text": "We wrote the spec first: one function, one input, one output, and examples at 80 and 79.",
+          "mood": "excited"
+        },
+        {
+          "who": "Omar",
+          "text": "The new code gave Gold at 80 and Silver at 79, and it asked nobody for anything. I checked every example myself."
+        },
+        {
+          "who": "Moss",
+          "text": "Squeak! No guessing this time.",
+          "mood": "hype"
+        },
+        {
+          "who": "teacher",
+          "text": "You decided what you wanted before you asked. That plan is what made the answer checkable. Well done."
+        }
+      ]
+    },
+    "facts": [
+      "In Python, a function that has no return statement gives back None, which is why a spec must say whether a function returns a value or prints it.",
+      "Writing down the expected results before the code is the idea behind test-driven development, a method used by many professional programmers."
+    ],
+    "episode": [
+      {
+        "who": "narrator",
+        "text": "Robotics club, Friday afternoon. Moss's whiteboard says: new scoreboard by Monday.",
+        "mood": "calm"
+      },
+      {
+        "who": "Lin",
+        "text": "I'll ask a language model to write it. Watch. \"Write a program for the club's points.\" Done!",
+        "mood": "excited"
+      },
+      {
+        "who": "Omar",
+        "text": "That took you five seconds. Let's see what comes back.",
+        "mood": "curious"
+      },
+      {
+        "who": "narrator",
+        "text": "Code scrolls onto the screen. Sixty lines. Then a prompt appears.",
+        "mood": "suspense"
+      },
+      {
+        "who": "Moss",
+        "text": "It's asking for a full name. And an email address. And a school name.",
+        "mood": "suspense"
+      },
+      {
+        "who": "Lin",
+        "text": "I never asked for that! Why would a scoreboard need my email?",
+        "mood": "sad"
+      },
+      {
+        "who": "teacher",
+        "text": "Echo here. The model cannot read your mind. It predicted a program that looks like club points. I might be wrong. How can we check?",
+        "mood": "calm"
+      },
+      {
+        "who": "Omar",
+        "text": "We ask it again, but with the real details?"
+      },
+      {
+        "who": "teacher",
+        "text": "Close. Before you ask again, write down what the program must do. A spec: name, input, output, rules, examples."
+      },
+      {
+        "who": "Lin",
+        "text": "Fine. The function is grade_label. It takes a score, a whole number.",
+        "mood": "curious"
+      },
+      {
+        "who": "Omar",
+        "text": "Output is a word. Gold at 80 or more, Silver from 50, otherwise Try again. And no input, no print."
+      },
+      {
+        "who": "Moss",
+        "text": "Examples! Put 80 in, and 79. Those are the edges. Squeak!",
+        "mood": "excited"
+      },
+      {
+        "who": "narrator",
+        "text": "The second answer is only nine lines long. Omar tests each example by hand.",
+        "mood": "calm"
+      },
+      {
+        "who": "Omar",
+        "text": "Eighty, Gold. Seventy-nine, Silver. Forty-nine, Try again. A hundred and twenty, Invalid. All five match.",
+        "mood": "excited"
+      },
+      {
+        "who": "Lin",
+        "text": "The first time, I had nothing to check it against. This time I did.",
+        "mood": "hype"
+      },
+      {
+        "who": "teacher",
+        "text": "That is the whole skill. The spec is not for the model. It is for you."
+      },
+      {
+        "who": "narrator",
+        "text": "The scoreboard goes up on Monday, and it asks nobody for anything.",
+        "mood": "calm"
+      }
+    ],
+    "teach": [
+      {
+        "part": "Power-up 1 · What a spec is"
+      },
+      {
+        "who": "teacher",
+        "text": "A **spec** is a short written description of what a program must do. You write it before any code exists."
+      },
+      {
+        "who": "teacher",
+        "text": "Why? A language model predicts likely code from your words. Where your words are vague, it guesses."
+      },
+      {
+        "who": "teacher",
+        "ask": "A prompt says: make something for scores. What will the model do about the missing details?",
+        "options": [
+          "It guesses them",
+          "It asks you and waits",
+          "It leaves them out"
+        ],
+        "answer": 0,
+        "yes": "Right. It fills the gaps with likely-looking guesses, and it does not mark which parts are guesses.",
+        "no": "Think about what a predictor does when it has no information."
+      },
+      {
+        "who": "teacher",
+        "text": "A small spec has five parts."
+      },
+      {
+        "who": "teacher",
+        "text": "Purpose, name and inputs, output, rules, and examples.",
+        "show": {
+          "type": "table",
+          "table": {
+            "header": [
+              "Part",
+              "Question"
+            ],
+            "rows": [
+              [
+                "Purpose",
+                "what is it for"
+              ],
+              [
+                "Name and inputs",
+                "what goes in"
+              ],
+              [
+                "Output",
+                "what comes back"
+              ],
+              [
+                "Rules",
+                "what it must never do"
+              ],
+              [
+                "Examples",
+                "exact input and output"
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "who": "Lin",
+        "text": "So the name and the input tell the model what goes in, and the output tells it what comes back.",
+        "mood": "curious"
+      },
+      {
+        "who": "teacher",
+        "ask": "Which part says: return the label, never use input()?",
+        "options": [
+          "Purpose",
+          "Rules",
+          "Examples"
+        ],
+        "answer": 1,
+        "yes": "Yes. Rules say what the function must do and must never do.",
+        "no": "Which part sets limits on how the function behaves?"
+      },
+      {
+        "part": "Power-up 2 · Examples and edges"
+      },
+      {
+        "who": "teacher",
+        "text": "Examples are the strongest part. They give an exact input and an exact output, so nobody has to guess what a sentence means."
+      },
+      {
+        "who": "teacher",
+        "text": "Put your examples at the edges. If Gold starts at 80, test 80 and 79."
+      },
+      {
+        "who": "Omar",
+        "ask": "Gold is 80 or more. A model wrote score greater than 80. Which example catches it?",
+        "options": [
+          "95",
+          "80",
+          "79"
+        ],
+        "answer": 1,
+        "yes": "Yes. Only 80 gives a different answer: the code says Silver, the spec says Gold.",
+        "no": "Which input gives a different answer with greater-than than with greater-than-or-equal?"
+      },
+      {
+        "who": "Omar",
+        "text": "And I can run the examples by hand to check the code. Even without running it.",
+        "mood": "excited"
+      },
+      {
+        "who": "teacher",
+        "text": "Also say what should happen with odd input, like an empty list. If the spec is silent, the model chooses for you."
+      },
+      {
+        "who": "Moss",
+        "ask": "Which is a good edge case for a function that averages a list of marks?",
+        "options": [
+          "a list of three marks",
+          "an empty list",
+          "a list of ten marks"
+        ],
+        "answer": 1,
+        "yes": "Squeak! An empty list means dividing by zero, so the spec must say what to return.",
+        "no": "What does an average divide by?"
+      },
+      {
+        "who": "teacher",
+        "text": "One more rule: keep real names, addresses and school names out of your spec. Use made-up values such as Player One."
+      },
+      {
+        "who": "teacher",
+        "text": "Spec first. Then code. Then check the code against your examples. Back to the scoreboard.",
+        "mood": "excited"
+      }
+    ]
+  },
+  "map": {
+    "icon": "📝",
+    "label": "Write a spec",
+    "labelTh": "เขียนสเปก",
+    "needs": [
+      "t04"
+    ]
+  }
+}

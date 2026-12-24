@@ -1,0 +1,699 @@
+{
+  "unit": "u1",
+  "unitIntro": "Before you write prompts, look inside the machine. In this unit you will see how a language model cuts text into tokens, build a tiny word predictor of your own in Python, and meet the idea of a neural network. Echo will keep asking: I might be wrong, how can we check?",
+  "topic": {
+    "id": "t01",
+    "title": "Tokens, context and temperature: why one prompt gives different answers",
+    "goals": [
+      "Explain that a language model reads and writes tokens, and count tokens with a given rule",
+      "Explain the context window and what a model cannot see when a chat is too long",
+      "Describe temperature as a randomness setting and predict how it changes answers",
+      "Explain why the same prompt can give different answers"
+    ],
+    "standard": "Botopia AI strand U (Understand), AI4K12 Big Idea 3 (Learning): a language model predicts the next piece of text from patterns in data",
+    "lesson": [
+      {
+        "type": "text",
+        "text": "Remember from Grade 5 AI: a language model predicts the next word. This year we look closer. A model does not read letters or whole sentences. It reads and writes **tokens**: small pieces of text. A token can be a short common word, a piece of a long word, a number piece or a punctuation mark. Different models cut text in different ways, so the same sentence can have different token counts in different models."
+      },
+      {
+        "type": "example",
+        "title": "Counting tokens with a pretend rule",
+        "steps": [
+          "Pretend rule for this lesson: every word is one token and every punctuation mark is one token.",
+          "Text: Hello, Moss! Do you like robots?",
+          "Cut it up: Hello | , | Moss | ! | Do | you | like | robots | ?",
+          "Count the pieces: 8 tokens. Real models use cleverer rules, but counting works the same way."
+        ]
+      },
+      {
+        "type": "text",
+        "text": "A model can only look at a limited number of tokens at once. This limit is the **context window**. It has to hold your prompt, the chat so far and the answer the model is writing. Think of a desk of fixed size: when new pages arrive and the desk is full, the oldest pages are pushed off the edge. The model cannot use text that is no longer in the window. A brand-new chat starts with an empty window, so a model does not remember an old chat unless the app pastes the old text back in."
+      },
+      {
+        "type": "example",
+        "title": "What falls out of a small window?",
+        "steps": [
+          "Pretend window: 16 tokens. Chat so far (pretend rule):",
+          "My robot is called Bolt. = 6 tokens. Write a poem about rain. = 6 tokens. Make it shorter. = 4 tokens.",
+          "That is 6 + 6 + 4 = 16 tokens: the window is exactly full.",
+          "Now the child asks: What is my robot called? That is 6 more tokens, so 22 in total.",
+          "22 - 16 = 6 tokens must fall out. They are the oldest ones: the whole first message.",
+          "The name Bolt is gone, so the model can only guess. It might even invent a name."
+        ]
+      },
+      {
+        "type": "text",
+        "text": "How does the model choose its next token? It gives every possible token a **chance**, and the app then picks one at random, using those chances like a spinner with big and small slices. The picked token is added to the text, and the model does it all again for the next token. **Temperature** is a setting that changes the size of the slices. At a low temperature the biggest slice wins almost every time. At a high temperature the small slices win more often, so answers are more varied and more surprising."
+      },
+      {
+        "type": "table",
+        "table": {
+          "header": [
+            "Next word",
+            "Low temperature",
+            "Medium",
+            "High temperature"
+          ],
+          "rows": [
+            [
+              "rice",
+              "85%",
+              "40%",
+              "28%"
+            ],
+            [
+              "noodles",
+              "10%",
+              "30%",
+              "26%"
+            ],
+            [
+              "mango",
+              "4%",
+              "20%",
+              "24%"
+            ],
+            [
+              "bananas",
+              "1%",
+              "10%",
+              "22%"
+            ]
+          ],
+          "caption": "Made-up chances for: I like to eat ___"
+        }
+      },
+      {
+        "type": "text",
+        "text": "Because the choice involves chance, and because every chosen token changes everything that comes after it, the same prompt can give a different answer each time. That is not a bug. It is how the model works. A low temperature gives answers that are more repeatable. A high temperature gives answers that are more varied, which is good for brainstorming names and risky for facts."
+      },
+      {
+        "type": "terms",
+        "terms": [
+          {
+            "term": "token",
+            "meaning": "A small piece of text that a model reads and writes: a word, part of a word or a punctuation mark."
+          },
+          {
+            "term": "context window",
+            "meaning": "The most tokens a model can look at at once: the prompt, the chat so far and its own answer."
+          },
+          {
+            "term": "temperature",
+            "meaning": "A setting for how random the choice of the next token is: low is steady, high is adventurous."
+          },
+          {
+            "term": "sampling",
+            "meaning": "Picking the next token by chance, using the chances the model gives each one."
+          }
+        ]
+      },
+      {
+        "type": "tip",
+        "text": "A low temperature does not make an answer true. It only makes the model likely to give the same answer again. A wrong answer can be repeated every time."
+      },
+      {
+        "type": "think",
+        "text": "You need ten different names for the shopkeepers in a game. Would you use a low or a high temperature? What about a helper that fixes spelling mistakes? Explain your choices to Teacher Echo."
+      }
+    ],
+    "practice": [
+      {
+        "id": "t01-p1",
+        "kind": "choice",
+        "stem": "What is a token?",
+        "options": [
+          "A small piece of text that a model reads and writes",
+          "A coin you pay to use a chatbot",
+          "A whole page of a book",
+          "A password for the chatbot"
+        ],
+        "answer": 0,
+        "hint": "Think about the pieces the model cuts text into.",
+        "solution": [
+          "Models do not read whole sentences in one go.",
+          "They cut text into small pieces called tokens, such as words, parts of words and punctuation marks."
+        ]
+      },
+      {
+        "id": "t01-p2",
+        "kind": "number",
+        "stem": "Pretend rule: every word is one token and every punctuation mark is one token. How many tokens are in this text?\nMoss builds a robot.",
+        "answer": "5",
+        "hint": "Count each word, then add the full stop.",
+        "solution": [
+          "Moss | builds | a | robot | . is 4 words and 1 punctuation mark.",
+          "4 + 1 = 5 tokens."
+        ],
+        "check": "4 + 1",
+        "value": "5"
+      },
+      {
+        "id": "t01-p3",
+        "kind": "number",
+        "stem": "Same pretend rule (every word and every punctuation mark is one token). How many tokens are in this text?\nHi! Can you help me, please?",
+        "answer": "9",
+        "hint": "Do not forget the exclamation mark, the comma and the question mark.",
+        "solution": [
+          "Words: Hi, Can, you, help, me, please = 6.",
+          "Punctuation: the exclamation mark, the comma and the question mark = 3.",
+          "6 + 3 = 9 tokens."
+        ],
+        "check": "6 + 3",
+        "value": "9"
+      },
+      {
+        "id": "t01-p4",
+        "kind": "choice",
+        "stem": "What is the context window?",
+        "options": [
+          "The screen where the chat is shown",
+          "The most text a model can look at at once, including the chat so far",
+          "A list of websites the model can open",
+          "The time limit for one answer"
+        ],
+        "answer": 1,
+        "hint": "It is about how much the model can hold in view.",
+        "solution": [
+          "The context window is a limit on tokens: prompt, earlier chat and the answer being written.",
+          "Text outside the window cannot be used by the model."
+        ]
+      },
+      {
+        "id": "t01-p5",
+        "kind": "number",
+        "stem": "A pretend model has a window of 12 tokens. The chat so far has these messages (pretend rule):\nPlan a poster for robot club. = 7 tokens\nUse blue and yellow. = 5 tokens\nAdd a title. = 4 tokens\nMake it fun. = 4 tokens\nHow many of the oldest tokens no longer fit in the window?",
+        "answer": "8",
+        "hint": "Add up all the tokens, then subtract the window size.",
+        "solution": [
+          "7 + 5 + 4 + 4 = 20 tokens in total.",
+          "The window holds 12, so 20 - 12 = 8 tokens fall out."
+        ],
+        "check": "(7 + 5 + 4 + 4) - 12",
+        "value": "8"
+      },
+      {
+        "id": "t01-p6",
+        "kind": "choice",
+        "stem": "A club member asked a model for a one-line slogan three times with exactly the same prompt and got three different slogans. What is the best explanation?",
+        "options": [
+          "The model is broken and must be repaired",
+          "The model forgot the prompt between the three tries",
+          "The model picks each next token by chance, so answers vary",
+          "Someone changed the prompt secretly"
+        ],
+        "answer": 2,
+        "hint": "Think about how the next token is chosen.",
+        "solution": [
+          "Nothing is broken. The model gives chances to many tokens and the app picks one at random.",
+          "So the same prompt can give different answers."
+        ]
+      },
+      {
+        "id": "t01-p7",
+        "kind": "choice",
+        "stem": "A helper must turn messy text into the same tidy format every time, and the club wants it as repeatable as possible. Which temperature suits it best?",
+        "options": [
+          "A low temperature",
+          "A high temperature",
+          "It does not matter, temperature never changes anything",
+          "A temperature that changes every minute"
+        ],
+        "answer": 0,
+        "hint": "Do you want steady answers or surprising ones?",
+        "solution": [
+          "Low temperature makes the biggest slice win almost every time.",
+          "That makes the answers more repeatable."
+        ]
+      },
+      {
+        "id": "t01-p8",
+        "kind": "choice",
+        "stem": "Look at the made-up chances in the lesson table. At a low temperature, which word does the model pick most of the time for: I like to eat ___?",
+        "options": [
+          "bananas",
+          "mango",
+          "noodles",
+          "rice"
+        ],
+        "answer": 3,
+        "hint": "Find the biggest number in the low temperature column.",
+        "solution": [
+          "At a low temperature rice has 85%, far more than any other word.",
+          "So rice is picked most of the time."
+        ]
+      },
+      {
+        "id": "t01-p9",
+        "kind": "word",
+        "stem": "What is the name of the setting that controls how random the model's choice of the next token is?",
+        "answers": [
+          "temperature",
+          "the temperature",
+          "temperature setting"
+        ],
+        "hint": "It is also a word for how hot or cold something is.",
+        "solution": [
+          "The setting is called temperature.",
+          "Low is steady and high is adventurous."
+        ]
+      },
+      {
+        "id": "t01-p10",
+        "kind": "choice",
+        "stem": "Omar chatted for a very long time, named his hero Bolt in the first message and asked at the end: What is the hero called? A model answered: The hero is called Ziggy. Which explanation is most likely?",
+        "options": [
+          "The model dislikes the name Bolt",
+          "The first message no longer fits in the context window, so the model guessed",
+          "The model needs a higher temperature to read names",
+          "The model never reads names"
+        ],
+        "answer": 1,
+        "hint": "Where was the name Bolt in the chat, and how long has the chat become?",
+        "solution": [
+          "The name was at the very start. In a very long chat the oldest text can fall outside the window.",
+          "Without Bolt in view, the model can only guess a name, so it may invent one like Ziggy.",
+          "A fix is to repeat the key facts near the end of the chat."
+        ]
+      }
+    ],
+    "check": [
+      {
+        "id": "t01-c1",
+        "kind": "number",
+        "stem": "Pretend rule: every word and every punctuation mark is one token. How many tokens are in this text?\nWait, is that right?",
+        "answer": "6",
+        "hint": "Count the words, then the comma and the question mark.",
+        "solution": [
+          "Words: Wait, is, that, right = 4.",
+          "Punctuation: , and ? = 2.",
+          "4 + 2 = 6 tokens."
+        ],
+        "check": "4 + 2",
+        "value": "6"
+      },
+      {
+        "id": "t01-c2",
+        "kind": "choice",
+        "stem": "Midway through a very long chat, a model starts to ignore a rule you gave in your first message. Which is the most likely reason?",
+        "options": [
+          "The model is angry with you",
+          "The first message may have fallen out of the context window",
+          "The temperature was set to zero tokens",
+          "The model only reads the last word"
+        ],
+        "answer": 1,
+        "hint": "Think about what happens to the oldest text when the window is full.",
+        "solution": [
+          "A model can only use text that is inside its window.",
+          "In a very long chat the oldest messages can be pushed out, so their rules are no longer seen."
+        ]
+      },
+      {
+        "id": "t01-c3",
+        "kind": "choice",
+        "stem": "Which statement about temperature is true?",
+        "options": [
+          "A low temperature makes every answer true",
+          "A high temperature makes the model smarter",
+          "A low temperature makes answers more repeatable but not always correct",
+          "Temperature is the number of tokens in a chat"
+        ],
+        "answer": 2,
+        "hint": "Remember the tip: repeatable does not mean true.",
+        "solution": [
+          "Temperature changes how random the choice is, not how much the model knows.",
+          "A wrong answer at low temperature can be repeated every time."
+        ]
+      },
+      {
+        "id": "t01-c4",
+        "kind": "number",
+        "stem": "A pretend model has a window of 15 tokens. The chat has four messages of 6, 5, 7 and 5 tokens, in that order. Each time the window is full, the oldest tokens fall out first. How many tokens of the second message are still inside the window?",
+        "answer": "3",
+        "hint": "First find how many tokens fall out in total, then see which messages they come from.",
+        "solution": [
+          "Total: 6 + 5 + 7 + 5 = 23 tokens. The window holds 15, so 8 tokens fall out.",
+          "The oldest 8 tokens are all 6 of the first message and 2 of the second message.",
+          "The second message has 5 - 2 = 3 tokens left inside the window."
+        ],
+        "check": "5 - ((6 + 5 + 7 + 5 - 15) - 6)",
+        "value": "3"
+      },
+      {
+        "id": "t01-c5",
+        "kind": "choice",
+        "stem": "Lin runs one prompt three times and gets three different answers. Omar says: The model is broken, let us report a bug. What is the best reply?",
+        "options": [
+          "Different answers are expected, because tokens are picked by chance. Let us test the answers instead of blaming the model",
+          "You are right, a good model gives one answer every time",
+          "Different answers prove the model is lying",
+          "We should lower the context window"
+        ],
+        "answer": 0,
+        "hint": "Is chance part of how the next token is chosen?",
+        "solution": [
+          "Sampling uses chance, so answers can differ even when nothing is broken.",
+          "A scientist checks the answers rather than guessing the model is faulty."
+        ]
+      }
+    ],
+    "quest": "The Three Shopkeeper Names",
+    "story": {
+      "hook": [
+        {
+          "who": "Lin",
+          "text": "I asked a chat helper for a shopkeeper's name three times, with exactly the same words. I got three different names."
+        },
+        {
+          "who": "Omar",
+          "text": "And last night I told it my hero is called Bolt. Hours later, it said the hero was Ziggy. It forgot!"
+        },
+        {
+          "who": "teacher",
+          "text": "A calculator gives the same answer every time. Is this helper broken, or is it doing exactly what it was built to do?",
+          "mood": "curious"
+        }
+      ],
+      "ending": [
+        {
+          "who": "Lin",
+          "text": "It picks each next token by chance, so answers can differ. Temperature is the dial that makes the choice steadier or more adventurous.",
+          "mood": "excited"
+        },
+        {
+          "who": "Omar",
+          "text": "And my chat was longer than its context window. Bolt fell off the desk, so it guessed. Next time I will repeat the key facts."
+        },
+        {
+          "who": "teacher",
+          "text": "You did not blame the helper. You tested it, found two causes and planned a fix. That is how an engineer thinks."
+        }
+      ]
+    },
+    "facts": [
+      "Models usually cut long or rare words into several tokens, while short common words are often a single token, so a long word can count as more than one.",
+      "A chat model does not remember an old chat by itself. The app has to send the earlier text back in each time, and only as much as fits in the context window."
+    ],
+    "episode": [
+      {
+        "who": "narrator",
+        "text": "Robotics club, first week of term. Lin is building a small game called Moss Quest.",
+        "mood": "excited"
+      },
+      {
+        "who": "Lin",
+        "text": "Every character needs a name. I asked a chat helper for a name for the shopkeeper otter.",
+        "mood": "excited"
+      },
+      {
+        "who": "Omar",
+        "text": "Run it again. Exactly the same words. Let's see what it says.",
+        "mood": "curious"
+      },
+      {
+        "who": "narrator",
+        "text": "Lin presses the button three times. Three answers appear on the screen.",
+        "mood": "suspense",
+        "show": {
+          "type": "big",
+          "text": "1. Pebble\n2. Captain Fizz\n3. Mr Whiskerwick"
+        }
+      },
+      {
+        "who": "Omar",
+        "text": "Same prompt, three different answers! Is the helper broken?",
+        "mood": "curious"
+      },
+      {
+        "who": "Lin",
+        "text": "A calculator says four for two plus two, every time. Why not this helper?",
+        "mood": "curious"
+      },
+      {
+        "who": "Moss",
+        "text": "Squeak! I like Captain Fizz, but I want to know why it keeps changing its mind.",
+        "mood": "excited"
+      },
+      {
+        "who": "teacher",
+        "text": "Good detectives. I copy patterns, and I might be wrong, so let's check together.",
+        "mood": "calm"
+      },
+      {
+        "who": "Omar",
+        "text": "Then here is a second mystery. Last night I planned the whole game in one very long chat.",
+        "mood": "curious"
+      },
+      {
+        "who": "Omar",
+        "text": "At the start I told it the hero is a robot called Bolt. I never changed it.",
+        "mood": "calm"
+      },
+      {
+        "who": "narrator",
+        "text": "Omar types a question at the end of the long chat: What is the hero called?",
+        "mood": "suspense"
+      },
+      {
+        "who": "narrator",
+        "text": "The answer appears.",
+        "mood": "suspense",
+        "show": {
+          "type": "big",
+          "text": "A model answered:\nThe hero is called Ziggy."
+        }
+      },
+      {
+        "who": "Omar",
+        "text": "Ziggy? I never said Ziggy! It forgot Bolt completely.",
+        "mood": "sad"
+      },
+      {
+        "who": "Lin",
+        "text": "Maybe it can only hold so much in its head at once.",
+        "mood": "curious"
+      },
+      {
+        "who": "Moss",
+        "text": "Like my backpack. Stuff in too much and the first things fall out the back.",
+        "mood": "excited"
+      },
+      {
+        "who": "Omar",
+        "text": "So two mysteries. Why do answers change, and why did it forget?",
+        "mood": "curious"
+      },
+      {
+        "who": "teacher",
+        "text": "Both have names. One is about how the model picks its words. The other is about how much it can see at once.",
+        "mood": "calm"
+      },
+      {
+        "who": "Lin",
+        "text": "How does it pick words at all? Does it understand them like we do?",
+        "mood": "curious"
+      },
+      {
+        "who": "teacher",
+        "text": "It reads and writes small pieces of text. Each time, it picks the next piece by chance, weighted by how likely it is.",
+        "mood": "calm"
+      },
+      {
+        "who": "Omar",
+        "text": "Weighted by chance? Like a spinner with big slices and small slices?",
+        "mood": "excited"
+      },
+      {
+        "who": "teacher",
+        "text": "Lovely picture, Omar. Keep it. A dial can even change the size of the slices.",
+        "mood": "calm"
+      },
+      {
+        "who": "Moss",
+        "text": "A dial? I love dials!",
+        "mood": "hype"
+      },
+      {
+        "who": "Lin",
+        "text": "So how many pieces fit in its head, and what does the dial do?",
+        "mood": "curious"
+      },
+      {
+        "who": "narrator",
+        "text": "On the screen, the Moss Quest shopkeeper waits for a name.",
+        "mood": "suspense"
+      },
+      {
+        "who": "teacher",
+        "text": "Power up, club. Let's open the helper and look inside.",
+        "mood": "hype"
+      }
+    ],
+    "teach": [
+      {
+        "part": "Power-up 1 · Tokens and the window"
+      },
+      {
+        "who": "teacher",
+        "text": "A language model does not read letters or whole sentences. It reads **tokens**: small pieces of text."
+      },
+      {
+        "who": "teacher",
+        "text": "A token can be a short word, a piece of a long word, or a punctuation mark. This split is made up, to show the idea.",
+        "show": {
+          "type": "big",
+          "text": "un | believ | able"
+        }
+      },
+      {
+        "who": "teacher",
+        "ask": "Pretend rule: every word and every punctuation mark is one token. How many tokens in: Hello, Moss!",
+        "options": [
+          "3",
+          "4",
+          "2"
+        ],
+        "answer": 1,
+        "yes": "Yes! Hello, comma, Moss, exclamation mark. Four tokens.",
+        "no": "Count the comma and the exclamation mark too. They are tokens in this pretend rule."
+      },
+      {
+        "who": "Omar",
+        "text": "So even a comma costs a token?",
+        "mood": "curious"
+      },
+      {
+        "who": "teacher",
+        "text": "In this pretend rule, yes. Real models cut text differently, so their counts differ."
+      },
+      {
+        "who": "teacher",
+        "text": "The **context window** is how many tokens the model can look at at once: your prompt, the chat so far, and its own answer.",
+        "show": {
+          "type": "big",
+          "text": "[ old text ... newer text ]"
+        }
+      },
+      {
+        "who": "teacher",
+        "ask": "A chat gets longer than the window. Which text falls out first?",
+        "options": [
+          "The oldest text",
+          "The newest text",
+          "The middle"
+        ],
+        "answer": 0,
+        "yes": "Yes! Like pages pushed off the edge of a desk, the oldest go first.",
+        "no": "Think of a desk. New pages arrive on top. Which pages get pushed off?"
+      },
+      {
+        "who": "Moss",
+        "text": "Squeak! Like my backpack. The first things I packed fall out.",
+        "mood": "excited"
+      },
+      {
+        "who": "teacher",
+        "text": "A new chat starts with an empty window. A model does not remember old chats unless the app pastes them in."
+      },
+      {
+        "who": "Omar",
+        "ask": "Bolt was named at the very start of a huge chat. What is the best fix?",
+        "options": [
+          "Repeat the key facts near the end",
+          "Type in capital letters",
+          "Ask the same question three times"
+        ],
+        "answer": 0,
+        "yes": "Yes! Put the important facts back inside the window.",
+        "no": "The text must be inside the window to be used. How can you put it back?"
+      },
+      {
+        "part": "Power-up 2 · Temperature"
+      },
+      {
+        "who": "teacher",
+        "text": "For each next token, the model gives every option a chance. The app picks one at random, like a spinner.",
+        "show": {
+          "type": "table",
+          "table": {
+            "header": [
+              "Word",
+              "Low",
+              "High"
+            ],
+            "rows": [
+              [
+                "rice",
+                "85%",
+                "28%"
+              ],
+              [
+                "noodles",
+                "10%",
+                "26%"
+              ],
+              [
+                "mango",
+                "4%",
+                "24%"
+              ],
+              [
+                "bananas",
+                "1%",
+                "22%"
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "who": "teacher",
+        "text": "**Temperature** is a dial for the slices. Low: the biggest slice nearly always wins. High: small slices win more often."
+      },
+      {
+        "who": "teacher",
+        "ask": "A helper must give the same tidy answer each time. Which temperature?",
+        "options": [
+          "Low",
+          "High"
+        ],
+        "answer": 0,
+        "yes": "Yes! Low temperature is steadier and more repeatable.",
+        "no": "Do you want steady answers or surprising answers here?"
+      },
+      {
+        "who": "Lin",
+        "text": "And for ten wild names for shopkeepers?",
+        "mood": "curious"
+      },
+      {
+        "who": "teacher",
+        "text": "A higher temperature. More variety also means more risk of odd or wrong answers."
+      },
+      {
+        "who": "Omar",
+        "ask": "Does low temperature make every answer correct?",
+        "options": [
+          "Yes, always",
+          "No, only more repeatable"
+        ],
+        "answer": 1,
+        "yes": "Right. A wrong answer can be repeated every time.",
+        "no": "Repeatable and true are different things. Can a wrong answer be repeated?"
+      },
+      {
+        "who": "teacher",
+        "text": "So: tokens, a window and a dial. Different answers are not a bug. Back to the club!",
+        "mood": "excited"
+      }
+    ]
+  },
+  "map": {
+    "icon": "🔤",
+    "label": "Tokens & temp",
+    "labelTh": "โทเคนและอุณหภูมิ",
+    "needs": []
+  }
+}

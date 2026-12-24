@@ -1,0 +1,1404 @@
+{
+  "unit": "u1",
+  "unitIntro": "Welcome, detectives of data. In this unit you will find out how a computer learns from examples, how it sees a picture as numbers, and how a fair-looking program can still be unfair. Teacher Echo will help, but you do the thinking.",
+  "topic": {
+    "id": "t01",
+    "title": "Rules vs examples: a toy that learns",
+    "goals": [
+      "Tell a program with written rules from a program that learns from labelled examples",
+      "Name features and labels, and say how nearest neighbour chooses a label",
+      "Trace a short Python function that finds the closest example",
+      "Explain why more varied, correctly labelled examples help, and why a fair test uses new cases"
+    ],
+    "standard": "AI4K12 Big Idea 3 (Learning): computers can learn from data; KS3 Computing: read and trace short Python programs",
+    "lesson": [
+      {
+        "type": "text",
+        "text": "Remember from Computing: an algorithm is a list of exact steps, and a function is code with a name that you can use again. Today you meet a different way to get a computer to decide something. There are two ways. In the first, a person writes **rules**: if the width is more than 7, say orange. In the second, the person gives the computer **examples** that already have answers, and the computer works out its guess by comparing a new thing with those examples. The second way is called **machine learning**, and it is the idea behind most modern AI."
+      },
+      {
+        "type": "terms",
+        "terms": [
+          {
+            "term": "feature",
+            "meaning": "A number or fact that describes one example, such as width or sweetness."
+          },
+          {
+            "term": "label",
+            "meaning": "The answer we want to predict for an example, such as lemon or orange."
+          },
+          {
+            "term": "training examples",
+            "meaning": "Examples whose features and label are both known. The program learns from these."
+          },
+          {
+            "term": "nearest neighbour",
+            "meaning": "A method that gives a new example the label of the training example that is closest to it."
+          },
+          {
+            "term": "distance",
+            "meaning": "A number that says how different two examples are. Small distance means very alike."
+          }
+        ]
+      },
+      {
+        "type": "text",
+        "text": "Our toy world has two fruits, lemons and oranges. Each fruit has two features: its width in centimetres and its sweetness from 0 to 10. A lemon is small and sour, an orange is bigger and sweeter. Here are four training examples, each with its label."
+      },
+      {
+        "type": "table",
+        "table": {
+          "header": [
+            "Width (cm)",
+            "Sweetness",
+            "Label"
+          ],
+          "rows": [
+            [
+              "5",
+              "1",
+              "lemon"
+            ],
+            [
+              "6",
+              "2",
+              "lemon"
+            ],
+            [
+              "8",
+              "6",
+              "orange"
+            ],
+            [
+              "9",
+              "7",
+              "orange"
+            ]
+          ],
+          "caption": "The training examples used in the lesson."
+        }
+      },
+      {
+        "type": "text",
+        "text": "To compare a new fruit with an example we need a distance. One simple way is to find how far apart the widths are, how far apart the sweetness scores are, and add the two gaps. The distance between a fruit (7, 5) and an example (8, 6) is 1 + 1 = 2. A gap is always positive, so Python uses **abs**, which drops a minus sign: abs(-3) is 3 and abs(3) is 3."
+      },
+      {
+        "type": "example",
+        "title": "Worked example: nearest neighbour by hand",
+        "steps": [
+          "A new fruit has width 7 and sweetness 5. We measure its distance to every training example.",
+          "To (5, 1) lemon: 2 + 4 = 6.  To (6, 2) lemon: 1 + 3 = 4.",
+          "To (8, 6) orange: 1 + 1 = 2.  To (9, 7) orange: 2 + 2 = 4.",
+          "The smallest distance is 2, and it belongs to the orange at (8, 6).",
+          "So the program guesses orange. Nobody wrote the rule 'width 7 and sweetness 5 means orange'. The answer came from the examples."
+        ]
+      },
+      {
+        "type": "text",
+        "text": "Here is the same idea as Python. Each row of the list examples holds width, sweetness and label, so row[0] is the width, row[1] is the sweetness and row[2] is the label. The function guess keeps the smallest distance seen so far in best_d (it starts at 100, bigger than any real distance) and the label that went with it in best_label."
+      },
+      {
+        "type": "text",
+        "text": "examples = [\n    [5, 1, \"lemon\"],\n    [6, 2, \"lemon\"],\n    [8, 6, \"orange\"],\n    [9, 7, \"orange\"]\n]\ndef distance(w1, s1, w2, s2):\n    return abs(w1 - w2) + abs(s1 - s2)\ndef guess(w, s):\n    best_d = 100\n    best_label = \"\"\n    for row in examples:\n        d = distance(w, s, row[0], row[1])\n        if d < best_d:\n            best_d = d\n            best_label = row[2]\n    return best_label"
+      },
+      {
+        "type": "example",
+        "title": "Tracing guess(7, 5)",
+        "steps": [
+          "The loop looks at the four rows in order. Row 1 gives d = 6. That is less than 100, so best_d becomes 6 and best_label becomes lemon.",
+          "Row 2 gives d = 4. That is less than 6, so best_d becomes 4 and best_label becomes lemon.",
+          "Row 3 gives d = 2. That is less than 4, so best_d becomes 2 and best_label becomes orange.",
+          "Row 4 gives d = 4. That is not less than 2, so nothing changes.",
+          "The function returns orange."
+        ]
+      },
+      {
+        "type": "tip",
+        "text": "The test is d < best_d, with a strict 'less than'. If two examples are equally close, the first one found keeps its place, because a tie is not smaller. Always check how a program breaks ties."
+      },
+      {
+        "type": "text",
+        "text": "Why bother with examples when rules are so quick to write? Rules are fine when a person knows the exact rule. But a rule such as 'width over 7 means orange' breaks as soon as a new fruit arrives, say a lime, and a person has to rewrite it. With the example method we simply add more labelled examples. The method has limits, too. It can only give a label it has seen, so a banana would be called a lemon or an orange. It is only as good as its examples: a wrongly labelled example will lead to wrong guesses near it, and examples that cover only part of the world leave the rest unknown. Real AI uses far more examples and far more features, but the heart of the idea is the same: compare with what you have seen."
+      },
+      {
+        "type": "tip",
+        "text": "Machine learning does not mean the computer understands lemons. It compares numbers. Garbage in, garbage out: weak examples give weak guesses."
+      },
+      {
+        "type": "think",
+        "text": "A shop adds a third fruit, limes, and gives you five labelled lime examples. What do you change in the example program, and what would you have to change in the rule program?"
+      }
+    ],
+    "practice": [
+      {
+        "id": "t01-p1",
+        "kind": "choice",
+        "stem": "Which program learns from examples instead of following rules written by a person?",
+        "options": [
+          "One that says 'if the word free appears, mark it as spam' and never changes",
+          "One that gets many labelled photos and compares new photos with them",
+          "One that always prints the same sentence",
+          "One that adds two numbers"
+        ],
+        "answer": 1,
+        "hint": "Look for the one that is given data with answers.",
+        "solution": [
+          "A rule program does exactly what its author typed.",
+          "A learning program is given examples with answers and uses them to decide new cases.",
+          "So the one with the labelled photos learns from examples."
+        ]
+      },
+      {
+        "id": "t01-p2",
+        "kind": "word",
+        "stem": "In the toy fruit data, the thing we want to predict (lemon or orange) is called the ___.",
+        "answers": [
+          "label",
+          "the label",
+          "labels"
+        ],
+        "hint": "It is the answer that goes with each training example.",
+        "solution": [
+          "Features describe the fruit.",
+          "The label is the answer we want to predict.",
+          "So the word is label."
+        ]
+      },
+      {
+        "id": "t01-p3",
+        "kind": "word",
+        "stem": "Width and sweetness describe each fruit. What do we call numbers like these?",
+        "answers": [
+          "features",
+          "feature",
+          "the features",
+          "a feature"
+        ],
+        "hint": "They describe an example; they are not the answer.",
+        "solution": [
+          "Numbers that describe an example are features.",
+          "The answer (lemon or orange) is the label.",
+          "So they are features."
+        ]
+      },
+      {
+        "id": "t01-p4",
+        "kind": "number",
+        "stem": "In the lesson a distance is the gap in width plus the gap in sweetness. What is the distance between the fruits (3, 4) and (6, 8)?",
+        "answer": "7",
+        "hint": "Find 6 - 3 and 8 - 4, then add.",
+        "solution": [
+          "Width gap: 6 - 3 = 3.",
+          "Sweetness gap: 8 - 4 = 4.",
+          "3 + 4 = 7."
+        ]
+      },
+      {
+        "id": "t01-p5",
+        "kind": "number",
+        "stem": "What is the distance between a new fruit (7, 5) and the training example (5, 1)?",
+        "answer": "6",
+        "hint": "Width gap first, then sweetness gap.",
+        "solution": [
+          "Width gap: 7 - 5 = 2.",
+          "Sweetness gap: 5 - 1 = 4.",
+          "2 + 4 = 6."
+        ]
+      },
+      {
+        "id": "t01-p6",
+        "kind": "choice",
+        "stem": "A new fruit has distances 6, 4, 2 and 4 to four examples labelled lemon, lemon, orange and orange (in that order). What does the nearest-neighbour method guess?",
+        "options": [
+          "orange",
+          "lemon",
+          "It cannot decide because two distances are equal",
+          "It guesses the label of the first example"
+        ],
+        "answer": 0,
+        "hint": "Find the smallest distance, then read its label.",
+        "solution": [
+          "The smallest distance is 2.",
+          "The third example has distance 2, and its label is orange.",
+          "The guess is orange."
+        ]
+      },
+      {
+        "id": "t01-p7",
+        "kind": "number",
+        "stem": "The function guess uses a for loop over the list examples. The list holds 4 rows. How many times does the body of the loop run for one call to guess?",
+        "answer": "4",
+        "hint": "A for loop runs once for each item in the list.",
+        "solution": [
+          "The loop takes one row of the list at a time.",
+          "There are 4 rows.",
+          "So the body runs 4 times."
+        ]
+      },
+      {
+        "id": "t01-p8",
+        "kind": "word",
+        "stem": "In the function guess, which variable holds the smallest distance found so far?",
+        "answers": [
+          "best_d"
+        ],
+        "hint": "Look at the variable that starts at 100.",
+        "solution": [
+          "best_d starts at 100, bigger than any real distance.",
+          "Each time a smaller distance is found, best_d is updated.",
+          "So the variable is best_d."
+        ]
+      },
+      {
+        "id": "t01-p9",
+        "kind": "choice",
+        "stem": "Arjun feeds the lemon-or-orange program a banana (width 30, sweetness 0). Why does it still print a label?",
+        "options": [
+          "It recognises the banana and renames the label",
+          "It crashes because bananas are not in the list",
+          "It looks the word banana up on the internet",
+          "It can only choose from the labels it has seen, so it picks the nearest one"
+        ],
+        "answer": 3,
+        "hint": "Think about which labels the examples contain.",
+        "solution": [
+          "The training examples only hold lemon and orange.",
+          "The method always returns the label of the nearest example.",
+          "So a banana is forced into lemon or orange."
+        ]
+      },
+      {
+        "id": "t01-p10",
+        "kind": "choice",
+        "stem": "Which change usually makes a nearest-neighbour program better?",
+        "options": [
+          "Add examples with random labels",
+          "Use only one example for each label",
+          "Add more correctly labelled examples that cover different kinds of fruit",
+          "Remove the examples that are hard to label"
+        ],
+        "answer": 2,
+        "hint": "Think about what the program learns from.",
+        "solution": [
+          "The method compares new cases with the examples it has.",
+          "More correct and varied examples cover more cases.",
+          "So adding more correctly labelled, varied examples helps."
+        ]
+      }
+    ],
+    "check": [
+      {
+        "id": "t01-c1",
+        "kind": "choice",
+        "stem": "A mango sorter has these training examples (colour score, softness score, label): (8, 7, ripe), (9, 9, ripe), (2, 1, unripe), (3, 2, unripe). A new mango scores (6, 6). Using distance = colour gap + softness gap, what label does nearest neighbour give?",
+        "options": [
+          "unripe",
+          "ripe",
+          "It is a tie",
+          "It cannot give a label for a new mango"
+        ],
+        "answer": 1,
+        "hint": "Measure the distance to each of the four examples.",
+        "solution": [
+          "To (8, 7): 2 + 1 = 3. To (9, 9): 3 + 3 = 6.",
+          "To (2, 1): 4 + 5 = 9. To (3, 2): 3 + 4 = 7.",
+          "The smallest distance is 3, to a ripe mango, so the label is ripe."
+        ]
+      },
+      {
+        "id": "t01-c2",
+        "kind": "number",
+        "stem": "In the mango question (examples (8, 7, ripe), (9, 9, ripe), (2, 1, unripe), (3, 2, unripe)), a different new mango scores (4, 3). What is its smallest distance to any training example?",
+        "answer": "2",
+        "hint": "Measure all four distances and take the smallest.",
+        "solution": [
+          "To (8, 7): 8. To (9, 9): 11.",
+          "To (2, 1): 4. To (3, 2): 2.",
+          "The smallest distance is 2."
+        ]
+      },
+      {
+        "id": "t01-c3",
+        "kind": "choice",
+        "stem": "Pixel the cat sits on the keyboard and changes one training example from (5, 1, lemon) to (5, 1, orange). What is the most likely effect?",
+        "options": [
+          "New fruits near width 5 and sweetness 1 may be wrongly called orange",
+          "Nothing, the program ignores labels",
+          "The program stops and prints an error",
+          "Every fruit in the whole world becomes an orange"
+        ],
+        "answer": 0,
+        "hint": "Think about which new fruits are closest to that example.",
+        "solution": [
+          "Nearest neighbour copies the label of the closest example.",
+          "A wrong label spreads to fruits that are close to that example.",
+          "So new fruits nearby may be wrongly called orange."
+        ]
+      },
+      {
+        "id": "t01-c4",
+        "kind": "choice",
+        "stem": "A rule program says 'width over 7 means orange'. A lime (small, green and sharp) is added to the market. Which sentence is true?",
+        "options": [
+          "Both programs will call the lime a lime automatically",
+          "Neither program can ever be changed",
+          "The example program must be rewritten from scratch, the rule program need not change",
+          "The rule program needs a person to rewrite its rule, but the example program can learn by adding labelled lime examples"
+        ],
+        "answer": 3,
+        "hint": "Who has to do the work when the world changes?",
+        "solution": [
+          "A rule only knows what its author wrote.",
+          "The example program gets new knowledge from new labelled examples.",
+          "So the rule must be rewritten, while examples can just be added."
+        ]
+      },
+      {
+        "id": "t01-c5",
+        "kind": "choice",
+        "stem": "Look at this line from the function: if d < best_d:. Arjun changes it to if d <= best_d:. For two examples at equal distance, what changes?",
+        "options": [
+          "Nothing can change",
+          "The program prints an error",
+          "The later example now wins the tie instead of the first",
+          "Neither example is ever chosen"
+        ],
+        "answer": 2,
+        "hint": "What happens to a tie with 'less than or equal'?",
+        "solution": [
+          "With <, a tie does not replace the best, so the first example stays.",
+          "With <=, the later example replaces it.",
+          "So the later example now wins the tie."
+        ]
+      }
+    ],
+    "quest": "The Fruit Sorter Mystery",
+    "story": {
+      "hook": [
+        {
+          "who": "Nara",
+          "text": "Our club fruit sorter calls every lime a lemon! Arjun's rule says width over 7 means orange."
+        },
+        {
+          "who": "Arjun",
+          "text": "I can add another rule for limes, then another for plums, then another..."
+        },
+        {
+          "who": "Pixel",
+          "text": "Meow? (Pixel steps on the keyboard and changes a label in the list.)"
+        },
+        {
+          "who": "narrator",
+          "text": "Is there a way to teach the sorter without writing a rule for every fruit?"
+        }
+      ],
+      "ending": [
+        {
+          "who": "Nara",
+          "text": "We gave it labelled examples of limes, and it copied the closest one. No new rule at all!"
+        },
+        {
+          "who": "Arjun",
+          "text": "And we tested it on fruits it had never seen, so the score is honest."
+        },
+        {
+          "who": "teacher",
+          "text": "You fixed Pixel's wrong label and tested on new fruits. That is careful, strategic work."
+        }
+      ]
+    },
+    "facts": [
+      "The nearest-neighbour idea is old: statisticians described it in the 1950s, long before phones had cameras.",
+      "A program that learns from examples can still be wrong, so people test it on examples it has never seen."
+    ],
+    "episode": [
+      {
+        "who": "narrator",
+        "text": "Saturday at the Tech Club. A new fruit sorter sits on the table with a screen that says: READY.",
+        "mood": "calm"
+      },
+      {
+        "who": "Arjun",
+        "text": "I wrote the rules myself. Width over seven means orange. Anything else is a lemon.",
+        "mood": "excited"
+      },
+      {
+        "who": "Nara",
+        "text": "Let us test it. Here comes a basket from the market!",
+        "mood": "hype"
+      },
+      {
+        "who": "narrator",
+        "text": "The first fruit rolls in. It is small, green and sharp-smelling.",
+        "mood": "suspense"
+      },
+      {
+        "who": "Arjun",
+        "text": "A lime! The sorter says: lemon.",
+        "mood": "sad"
+      },
+      {
+        "who": "Nara",
+        "text": "It is wrong. We never told it about limes.",
+        "mood": "curious"
+      },
+      {
+        "who": "Arjun",
+        "text": "No problem. I will add one more rule. And another for plums, and another for kiwis.",
+        "mood": "calm"
+      },
+      {
+        "who": "Pixel",
+        "text": "Meow.",
+        "mood": "calm"
+      },
+      {
+        "who": "narrator",
+        "text": "Pixel walks across the keyboard. The screen flickers and a list of fruit numbers appears.",
+        "mood": "suspense"
+      },
+      {
+        "who": "Nara",
+        "text": "Wait. Look at this list. Every fruit has a width, a sweetness and a name.",
+        "mood": "curious"
+      },
+      {
+        "who": "Arjun",
+        "text": "Those are examples with answers. What if the sorter just compared a new fruit with the list?",
+        "mood": "curious"
+      },
+      {
+        "who": "Nara",
+        "text": "Then we would not need a rule for every fruit. But how would it pick the closest one?",
+        "mood": "curious"
+      },
+      {
+        "who": "Arjun",
+        "text": "And what if the list has a mistake in it, like a lemon labelled as an orange?",
+        "mood": "sad"
+      },
+      {
+        "who": "teacher",
+        "text": "I am Teacher Echo. I copy patterns very well, and I might be wrong. So how can we check?",
+        "mood": "curious"
+      },
+      {
+        "who": "teacher",
+        "text": "Let us find out how a program can learn from examples. Open your notebooks.",
+        "mood": "excited"
+      }
+    ],
+    "teach": [
+      {
+        "part": "Part 1: Rules and examples"
+      },
+      {
+        "who": "teacher",
+        "text": "There are two ways to make a computer decide. In the first way, a person writes the rules.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "text": "Arjun's rule was: if the width is over seven, say orange. That is a rule.",
+        "mood": "calm",
+        "show": {
+          "type": "big",
+          "text": "if width > 7: orange"
+        }
+      },
+      {
+        "who": "teacher",
+        "text": "In the second way, we give the computer examples that already have answers.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "text": "Each example has features, such as width and sweetness, and a label, such as lemon or orange.",
+        "mood": "calm",
+        "show": {
+          "type": "table",
+          "table": {
+            "header": [
+              "Width",
+              "Sweetness",
+              "Label"
+            ],
+            "rows": [
+              [
+                "5",
+                "1",
+                "lemon"
+              ],
+              [
+                "8",
+                "6",
+                "orange"
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "who": "teacher",
+        "ask": "In the table, which column is the label?",
+        "options": [
+          "Width",
+          "Sweetness",
+          "Label"
+        ],
+        "answer": 2,
+        "yes": "Yes. The label is the answer we want to predict.",
+        "no": "The label is the answer, the name of the fruit."
+      },
+      {
+        "who": "Nara",
+        "text": "So how does the program give a new fruit a label?",
+        "mood": "curious"
+      },
+      {
+        "who": "teacher",
+        "text": "It measures how far the new fruit is from each example, and copies the label of the closest one.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "text": "That is called nearest neighbour. Distance is the width gap plus the sweetness gap.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "ask": "A new fruit is seven wide and five sweet. An example is eight wide and six sweet. What is the distance?",
+        "options": [
+          "2",
+          "1",
+          "13"
+        ],
+        "answer": 0,
+        "yes": "Right. One plus one is two.",
+        "no": "Find each gap first: eight take seven, then six take five. Then add them.",
+        "show": {
+          "type": "big",
+          "text": "(7, 5) to (8, 6)"
+        }
+      },
+      {
+        "part": "Part 2: Reading the code and spotting limits"
+      },
+      {
+        "who": "teacher",
+        "text": "In Python, the function guess loops over every example and keeps the smallest distance it has seen.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "text": "It uses less than, not less than or equal to. So on a tie, the first example keeps its place.",
+        "mood": "calm"
+      },
+      {
+        "who": "Arjun",
+        "text": "What if I show it a banana? It has no banana label.",
+        "mood": "curious"
+      },
+      {
+        "who": "teacher",
+        "ask": "What will the program do with a banana?",
+        "options": [
+          "Call it a banana",
+          "Pick the nearest label it knows",
+          "Say it does not know"
+        ],
+        "answer": 1,
+        "yes": "Yes. It can only return a label it has seen, so a banana gets forced into lemon or orange.",
+        "no": "It only has the labels in its list. It cannot invent a new one."
+      },
+      {
+        "who": "teacher",
+        "text": "So examples matter. More varied examples help. A wrong label can fool the program near it.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "ask": "Why must we test on fruit that is not in the training list?",
+        "options": [
+          "Because training fruits are always right",
+          "To check it works on new cases",
+          "To make the list longer"
+        ],
+        "answer": 1,
+        "yes": "Yes. A training example is its own nearest neighbour, so a test on the list proves little.",
+        "no": "Think about what we really want: good guesses on new fruit."
+      },
+      {
+        "who": "teacher",
+        "text": "You can now explain how a program learns from examples. Echo might be wrong, so keep checking!",
+        "mood": "excited"
+      }
+    ],
+    "watch": {
+      "mission": "Listen for the difference between a rule written by a person and an answer copied from examples.",
+      "questions": [
+        {
+          "ask": "In machine learning, what is a label?",
+          "options": [
+            "The answer we want to predict",
+            "A sticker on the computer",
+            "A measurement"
+          ],
+          "answer": 0,
+          "yes": "Yes. The label is the answer, like lemon or orange.",
+          "no": "Think about what we want the program to tell us."
+        },
+        {
+          "ask": "What does nearest neighbour copy?",
+          "options": [
+            "The label of the closest example",
+            "The biggest number",
+            "The first example"
+          ],
+          "answer": 0,
+          "yes": "Yes. The closest example gives its label.",
+          "no": "The closest example, measured by distance."
+        },
+        {
+          "ask": "What can make a learning program give wrong answers?",
+          "options": [
+            "Poor or wrong examples",
+            "Using Python",
+            "Running it twice"
+          ],
+          "answer": 0,
+          "yes": "Yes. Weak examples give weak guesses.",
+          "no": "The program learns from its examples, so think about them."
+        }
+      ],
+      "move": "Robot moves! Stand near a friend. Step one step for the width gap and one for the sweetness gap: that is the distance."
+    },
+    "levels": [
+      {
+        "practice": [
+          {
+            "id": "t01-L2-p1",
+            "kind": "choice",
+            "stem": "In machine learning, what is a 'training example'?",
+            "options": [
+              "A question with no answer",
+              "An example whose features and label are both known",
+              "A rule written by a person",
+              "A copy of the program"
+            ],
+            "answer": 1,
+            "hint": "Training examples teach the program, so they come with answers.",
+            "solution": [
+              "A training example has features and its label.",
+              "The program learns by comparing new cases with them."
+            ]
+          },
+          {
+            "id": "t01-L2-p2",
+            "kind": "choice",
+            "stem": "Which pair is a feature and a label for a pet photo program?",
+            "options": [
+              "Feature: ear length; label: cat",
+              "Feature: cat; label: ear length",
+              "Feature: dog; label: cat",
+              "Feature: label; label: feature"
+            ],
+            "answer": 0,
+            "hint": "The label is the answer we want to predict.",
+            "solution": [
+              "Ear length is a measurement that describes the pet, so it is a feature.",
+              "cat is the answer we want, so it is the label."
+            ]
+          },
+          {
+            "id": "t01-L2-p3",
+            "kind": "number",
+            "stem": "What is the distance between (2, 2) and (5, 6) using the width gap plus sweetness gap?",
+            "answer": "7",
+            "hint": "Gaps: 5 - 2 and 6 - 2.",
+            "solution": [
+              "Gap one: 3.",
+              "Gap two: 4.",
+              "3 + 4 = 7."
+            ]
+          },
+          {
+            "id": "t01-L2-p4",
+            "kind": "number",
+            "stem": "What is the distance between (9, 3) and (4, 8)?",
+            "answer": "10",
+            "hint": "Subtract the smaller from the larger each time.",
+            "solution": [
+              "Gap one: 9 - 4 = 5.",
+              "Gap two: 8 - 3 = 5.",
+              "5 + 5 = 10."
+            ]
+          },
+          {
+            "id": "t01-L2-p5",
+            "kind": "number",
+            "stem": "What does abs(-8) give in Python?",
+            "answer": "8",
+            "hint": "abs drops the minus sign.",
+            "solution": [
+              "abs gives a number's size without its sign.",
+              "abs(-8) is 8."
+            ]
+          },
+          {
+            "id": "t01-L2-p6",
+            "kind": "number",
+            "stem": "What does abs(6 - 10) give in Python?",
+            "answer": "4",
+            "hint": "First work out 6 - 10.",
+            "solution": [
+              "6 - 10 is -4.",
+              "abs(-4) is 4."
+            ]
+          },
+          {
+            "id": "t01-L2-p7",
+            "kind": "word",
+            "stem": "Which Python word did the lesson use to ignore the minus sign of a gap?",
+            "answers": [
+              "abs"
+            ],
+            "hint": "It is a three-letter word.",
+            "solution": [
+              "Python's abs gives a number without its sign.",
+              "The word is abs."
+            ]
+          },
+          {
+            "id": "t01-L2-p8",
+            "kind": "choice",
+            "stem": "Nara has examples (3, 3, small) and (9, 9, big). A new item (4, 3) arrives. What label does nearest neighbour give?",
+            "options": [
+              "big",
+              "medium",
+              "It cannot decide",
+              "small"
+            ],
+            "answer": 3,
+            "hint": "Work out both distances.",
+            "solution": [
+              "To (3, 3): 1 + 0 = 1.",
+              "To (9, 9): 5 + 6 = 11.",
+              "The nearer example is small."
+            ]
+          },
+          {
+            "id": "t01-L2-p9",
+            "kind": "choice",
+            "stem": "Nara has examples (3, 3, small) and (9, 9, big). A new item (8, 7) arrives. What label does it get?",
+            "options": [
+              "small",
+              "medium",
+              "big",
+              "It cannot decide"
+            ],
+            "answer": 2,
+            "hint": "Compute both distances.",
+            "solution": [
+              "To (3, 3): 5 + 4 = 9.",
+              "To (9, 9): 1 + 2 = 3.",
+              "The nearer example is big."
+            ]
+          },
+          {
+            "id": "t01-L2-p10",
+            "kind": "choice",
+            "stem": "A program that says 'if the temperature is above 30, print hot' is an example of",
+            "options": [
+              "a program that learns from examples",
+              "a rule written by a person",
+              "a nearest-neighbour program",
+              "a program with no features"
+            ],
+            "answer": 1,
+            "hint": "Who wrote the 30?",
+            "solution": [
+              "A person chose 30 and typed the rule.",
+              "Nothing was learned from labelled examples."
+            ]
+          },
+          {
+            "id": "t01-L2-p11",
+            "kind": "choice",
+            "stem": "Why does the function guess start best_d at 100?",
+            "options": [
+              "So that the first real distance is always smaller and replaces it",
+              "Because 100 is the answer",
+              "Because Python needs a hundred",
+              "So the loop runs 100 times"
+            ],
+            "answer": 0,
+            "hint": "It needs a value bigger than any real distance.",
+            "solution": [
+              "The test is d < best_d.",
+              "If best_d starts at 100, the first real distance (smaller) passes the test.",
+              "That is why it starts high."
+            ]
+          },
+          {
+            "id": "t01-L2-p12",
+            "kind": "number",
+            "stem": "The list examples has 12 rows. How many times does a for loop over it run its body for one call?",
+            "answer": "12",
+            "hint": "One time per row.",
+            "solution": [
+              "A for loop runs once for each item.",
+              "12 rows means 12 runs."
+            ]
+          },
+          {
+            "id": "t01-L2-p13",
+            "kind": "choice",
+            "stem": "Which is better training data for a program that tells cats from dogs?",
+            "options": [
+              "Ten photos of one white cat",
+              "Photos with the labels mixed up",
+              "Photos with no labels",
+              "Photos of many kinds of cats and dogs, each with the correct label"
+            ],
+            "answer": 3,
+            "hint": "Think about variety and correctness.",
+            "solution": [
+              "The program can only learn what its examples show.",
+              "Many kinds, correctly labelled, is the best choice."
+            ]
+          },
+          {
+            "id": "t01-L2-p14",
+            "kind": "word",
+            "stem": "The method that gives a new example the label of the closest training example is called nearest ___.",
+            "answers": [
+              "neighbour",
+              "neighbor",
+              "neighbours"
+            ],
+            "hint": "It is a word for someone who lives close to you.",
+            "solution": [
+              "The closest example is the nearest neighbour.",
+              "The word is neighbour."
+            ]
+          },
+          {
+            "id": "t01-L2-p15",
+            "kind": "choice",
+            "stem": "In row = [8, 6, \"orange\"], which expression gives the label?",
+            "options": [
+              "row[0]",
+              "row[1]",
+              "row[2]",
+              "row[3]"
+            ],
+            "answer": 2,
+            "hint": "Python counts places from 0.",
+            "solution": [
+              "row[0] is 8, row[1] is 6.",
+              "row[2] is \"orange\"."
+            ]
+          }
+        ]
+      },
+      {
+        "practice": [
+          {
+            "id": "t01-L3-p1",
+            "kind": "choice",
+            "stem": "A new fruit (7, 4) is tested on the four lesson examples: (5,1) lemon, (6,2) lemon, (8,6) orange, (9,7) orange. The distances are 5, 3, 3 and 5. What does the lesson's guess function return, and why?",
+            "options": [
+              "orange, because the last of the equal distances wins",
+              "lemon, because the first of the two equal smallest distances is kept",
+              "It returns both labels",
+              "It returns an empty label"
+            ],
+            "answer": 1,
+            "hint": "The test is d < best_d, a strict less than.",
+            "solution": [
+              "The smallest distance is 3, found first at the lemon (6, 2).",
+              "The orange at (8, 6) has distance 3 too, but 3 < 3 is false.",
+              "So the label stays lemon."
+            ]
+          },
+          {
+            "id": "t01-L3-p2",
+            "kind": "number",
+            "stem": "Using the lesson examples, what is the distance from the new fruit (9, 3) to the nearest example?",
+            "answer": "4",
+            "hint": "Four distances: 6, 4, 4, 4 in order. Which is smallest?",
+            "solution": [
+              "Distances: 6, 4, 4 and 4.",
+              "The smallest is 4."
+            ]
+          },
+          {
+            "id": "t01-L3-p3",
+            "kind": "choice",
+            "stem": "A club makes a pet-photo program with 100 photos of dogs and 5 photos of cats. A new cat photo is more likely to be wrongly called a dog because",
+            "options": [
+              "there are far fewer cat examples than dog examples to compare with",
+              "cats are harder for all computers",
+              "the program dislikes cats",
+              "dogs have more features"
+            ],
+            "answer": 0,
+            "hint": "Think about how many examples of each label exist.",
+            "solution": [
+              "Nearest neighbour compares with examples it has.",
+              "Few cat examples means a new cat may fall nearer a dog example.",
+              "So the lopsided data is the reason."
+            ]
+          },
+          {
+            "id": "t01-L3-p4",
+            "kind": "choice",
+            "stem": "The program uses width and sweetness. Pixel adds a third feature to every fruit: the number of stickers on the fruit. Is that likely to help?",
+            "options": [
+              "Yes, more features are always better",
+              "Yes, stickers measure ripeness",
+              "No, because Python allows only two features",
+              "No, the feature has nothing to do with the label and may add noise"
+            ],
+            "answer": 3,
+            "hint": "Does a sticker tell you whether a fruit is a lemon or an orange?",
+            "solution": [
+              "Useful features relate to the label.",
+              "Stickers are unrelated, so they only add noise to the distance.",
+              "So it is unlikely to help."
+            ]
+          },
+          {
+            "id": "t01-L3-p5",
+            "kind": "choice",
+            "stem": "Which statement about rules and examples is correct?",
+            "options": [
+              "Rules always beat examples",
+              "Examples need no human work at all",
+              "A rule is exact and simple but a person must rewrite it; examples let the program adjust when data change",
+              "Rules can learn on their own"
+            ],
+            "answer": 2,
+            "hint": "Compare who does the work in each way.",
+            "solution": [
+              "Rules: a person writes and updates them.",
+              "Examples: people collect and label data, then the program adapts.",
+              "So the first sentence is correct."
+            ]
+          },
+          {
+            "id": "t01-L3-p6",
+            "kind": "number",
+            "stem": "Nara adds 3 new labelled examples to the 4 lesson examples. Then she runs guess once. How many times does the loop body run?",
+            "answer": "7",
+            "hint": "Count all the rows.",
+            "solution": [
+              "4 + 3 = 7 rows.",
+              "The loop body runs 7 times."
+            ]
+          },
+          {
+            "id": "t01-L3-p7",
+            "kind": "choice",
+            "stem": "Here is guess with a bug: best_d starts at 0 instead of 100. What happens?",
+            "options": [
+              "It works exactly as before",
+              "No distance is less than 0, so the function returns the empty label",
+              "It always returns orange",
+              "It prints a syntax error"
+            ],
+            "answer": 1,
+            "hint": "Compare each d with best_d = 0.",
+            "solution": [
+              "The test is d < best_d, so d < 0.",
+              "Distances are never negative, so the test never passes.",
+              "best_label stays empty."
+            ]
+          },
+          {
+            "id": "t01-L3-p8",
+            "kind": "choice",
+            "stem": "A wrongly labelled training example is a problem for nearest neighbour. Which sentence describes the problem best?",
+            "options": [
+              "A wrong label can fool the program for new items that are close to it",
+              "A wrong label is always ignored",
+              "A wrong label changes every answer in the same way",
+              "A wrong label only matters if it is the last in the list"
+            ],
+            "answer": 0,
+            "hint": "Think about which new items copy that label.",
+            "solution": [
+              "Nearest neighbour copies the label of the closest example.",
+              "Items close to the wrong example copy its wrong label.",
+              "Other items are not affected."
+            ]
+          },
+          {
+            "id": "t01-L3-p9",
+            "kind": "choice",
+            "stem": "A nearest-neighbour program has examples of three fruits: lemon, orange and mango. It is shown a pineapple. What does it do?",
+            "options": [
+              "It returns pineapple",
+              "It stops and says it does not know",
+              "It asks the user for the label",
+              "It returns lemon, orange or mango, whichever is nearest"
+            ],
+            "answer": 3,
+            "hint": "It can only return labels from its training examples.",
+            "solution": [
+              "The label list is lemon, orange and mango.",
+              "The program returns the nearest one of those, even if wrong.",
+              "So pineapple is forced into one of three labels."
+            ]
+          },
+          {
+            "id": "t01-L3-p10",
+            "kind": "choice",
+            "stem": "Which of these is a good test of the program?",
+            "options": [
+              "Try only the four training examples again",
+              "Try nothing, since the code is short",
+              "Try fruits that are not in the training examples, and check the labels",
+              "Change the labels until the output looks nice"
+            ],
+            "answer": 2,
+            "hint": "A fair test uses new cases.",
+            "solution": [
+              "A training example is always nearest to itself, so it is always right.",
+              "New fruits show whether the program has really learned something useful."
+            ]
+          },
+          {
+            "id": "t01-L3-p11",
+            "kind": "number",
+            "stem": "Distance from (4, 7) to (10, 2) using width gap plus sweetness gap?",
+            "answer": "11",
+            "hint": "Gaps: 6 and 5.",
+            "solution": [
+              "10 - 4 = 6.",
+              "7 - 2 = 5.",
+              "6 + 5 = 11."
+            ]
+          },
+          {
+            "id": "t01-L3-p12",
+            "kind": "choice",
+            "stem": "Which of these changes would make the program need fewer rules written by a person?",
+            "options": [
+              "Writing more if lines for every fruit",
+              "Collecting more labelled examples instead of writing more if rules",
+              "Deleting the labels",
+              "Making the loop run backwards"
+            ],
+            "answer": 1,
+            "hint": "Which approach replaces typed rules with data?",
+            "solution": [
+              "The aim of machine learning is to let data do the work.",
+              "More labelled examples replace extra rules."
+            ]
+          },
+          {
+            "id": "t01-L3-p13",
+            "kind": "choice",
+            "stem": "Arjun says: 'The program knows what a lemon tastes like.' Echo says: 'I might be wrong, how can we check?' Which test checks Arjun's claim best?",
+            "options": [
+              "Look at the code: it only compares numbers, so it has no idea of taste",
+              "Run it ten more times",
+              "Ask the program how it feels",
+              "Add more print lines"
+            ],
+            "answer": 0,
+            "hint": "What does the program actually do with a fruit?",
+            "solution": [
+              "The program only measures distances between numbers.",
+              "It has no taste or understanding.",
+              "Reading the code shows that."
+            ]
+          },
+          {
+            "id": "t01-L3-p14",
+            "kind": "number",
+            "stem": "The example (6, 2, lemon) is at distance 1 from a new fruit (6, 3). What is the distance from (6, 3) to (9, 7)?",
+            "answer": "7",
+            "hint": "Gaps: 3 and 4.",
+            "solution": [
+              "9 - 6 = 3.",
+              "7 - 3 = 4.",
+              "3 + 4 = 7."
+            ]
+          },
+          {
+            "id": "t01-L3-p15",
+            "kind": "choice",
+            "stem": "Which is the best reason to keep some labelled examples back as a test set?",
+            "options": [
+              "To make the program run faster",
+              "To make the training set smaller for no reason",
+              "Because Python needs two lists",
+              "To see how the program does on examples it has not learned from"
+            ],
+            "answer": 3,
+            "hint": "A fair test must be fair.",
+            "solution": [
+              "If we test on the training examples, it looks perfect but proves little.",
+              "Held-back examples show how the program copes with new cases."
+            ]
+          }
+        ]
+      },
+      {
+        "practice": [
+          {
+            "id": "t01-L4-p1",
+            "kind": "word",
+            "stem": "Arjun's program has a bug. It should return the label of the nearest example, but it returns the label of the farthest one because the test says: if d > best_d. Which single symbol should replace the > so that smaller distances win?",
+            "answers": [
+              "<",
+              "less than"
+            ],
+            "hint": "Smaller distances should win.",
+            "solution": [
+              "The test must pass when d is smaller than best_d.",
+              "The correct symbol is <."
+            ]
+          },
+          {
+            "id": "t01-L4-p2",
+            "kind": "number",
+            "stem": "Nara's list has two rows, [2, 2, \"small\"] and [8, 8, \"big\"]. She runs print(distance(3, 5, 2, 2)) with the lesson's distance function. What number is printed?",
+            "answer": "4",
+            "hint": "Gaps: 3 - 2 and 5 - 2.",
+            "solution": [
+              "Gap one: 1.",
+              "Gap two: 3.",
+              "1 + 3 = 4."
+            ]
+          },
+          {
+            "id": "t01-L4-p3",
+            "kind": "choice",
+            "stem": "Find the mistake. Arjun writes: def distance(w1, s1, w2, s2): return (w1 - w2) + (s1 - s2). Why can this give a wrong 'distance'?",
+            "options": [
+              "There are too many brackets",
+              "Python cannot subtract",
+              "A gap can be negative, so positives and negatives can cancel; abs should be used",
+              "It should multiply instead"
+            ],
+            "answer": 2,
+            "hint": "Try w1 = 1, w2 = 4, s1 = 4, s2 = 1.",
+            "solution": [
+              "Try (1, 4) and (4, 1): (1 - 4) + (4 - 1) = -3 + 3 = 0.",
+              "A distance of 0 would say they are the same fruit, which is wrong.",
+              "abs on each gap fixes it."
+            ]
+          },
+          {
+            "id": "t01-L4-p4",
+            "kind": "number",
+            "stem": "Trace the loop. A new item has distances 9, 5, 5, 2, 7 to the five rows (in that order) and best_d starts at 100. How many times does best_d get a new value?",
+            "answer": "3",
+            "hint": "A new value is stored only when d < best_d.",
+            "solution": [
+              "9 < 100, so best_d becomes 9 (change 1).",
+              "5 < 9, so best_d becomes 5 (change 2). The next 5 < 5 is false.",
+              "2 < 5, so best_d becomes 2 (change 3). 7 < 2 is false.",
+              "There are 3 changes."
+            ]
+          },
+          {
+            "id": "t01-L4-p5",
+            "kind": "choice",
+            "stem": "A school tests its fruit program only on the same four examples it learned from, and gets 4 out of 4. The headteacher says it is perfect. What is wrong with this?",
+            "options": [
+              "Four examples are too few to count",
+              "Each training example is nearest to itself, so the test says nothing about new fruits",
+              "The program should score more than 100%",
+              "Nothing is wrong"
+            ],
+            "answer": 1,
+            "hint": "What is the nearest neighbour of an example that is already in the list?",
+            "solution": [
+              "A training example has distance 0 to itself.",
+              "So it always gets its own label back.",
+              "The test must use new fruits."
+            ]
+          },
+          {
+            "id": "t01-L4-p6",
+            "kind": "word",
+            "stem": "Pixel's program labels everything 'orange' because every training example she gave it was an orange. In one word, what is missing from her training data?",
+            "answers": [
+              "variety",
+              "diversity",
+              "lemons",
+              "different labels"
+            ],
+            "hint": "Think about the labels in the list.",
+            "solution": [
+              "All the examples have the same label.",
+              "The data lack variety, so the program has nothing else to say."
+            ]
+          },
+          {
+            "id": "t01-L4-p7",
+            "kind": "word",
+            "stem": "Two rows are at distance 6 from a new item. The first row is [5, 1, \"lemon\"] and the second is [9, 7, \"orange\"]. Both are the nearest. The lesson's strict test d < best_d is used. What label does guess return?",
+            "answers": [
+              "lemon"
+            ],
+            "hint": "Which row wins a tie with a strict less-than?",
+            "solution": [
+              "The first row is found first and the second does not beat it.",
+              "The label is lemon."
+            ]
+          },
+          {
+            "id": "t01-L4-p8",
+            "kind": "choice",
+            "stem": "Which of these is a problem that no amount of correct examples of lemons and oranges will fix for nearest neighbour?",
+            "options": [
+              "Asking it to name a fruit that is not among its labels",
+              "Giving it too few examples",
+              "Giving it an uneven number of examples",
+              "Giving it a new fruit"
+            ],
+            "answer": 0,
+            "hint": "What can it never invent?",
+            "solution": [
+              "It only returns labels from its training examples.",
+              "A new label needs a labelled example of that fruit, not just more of the old ones."
+            ]
+          },
+          {
+            "id": "t01-L4-p9",
+            "kind": "choice",
+            "stem": "Echo says: 'I copy patterns very well, and I might be wrong.' Which part of the nearest-neighbour method fits best?",
+            "options": [
+              "It reasons about fruit like a person",
+              "It never makes a mistake",
+              "It checks the label against a dictionary",
+              "It copies the label of the closest example, and it can be wrong when the examples are poor"
+            ],
+            "answer": 3,
+            "hint": "Compare with copying patterns.",
+            "solution": [
+              "Nearest neighbour copies the closest example's label.",
+              "Poor or missing examples lead to wrong copies."
+            ]
+          },
+          {
+            "id": "t01-L4-p10",
+            "kind": "number",
+            "stem": "The examples list holds 6 rows. A call to guess makes 6 calls to distance. After Nara adds 4 more rows, how many calls to distance does one call to guess make?",
+            "answer": "10",
+            "hint": "One call to distance per row.",
+            "solution": [
+              "6 + 4 = 10 rows.",
+              "10 calls to distance."
+            ]
+          },
+          {
+            "id": "t01-L4-p11",
+            "kind": "choice",
+            "stem": "Which of the following is a feature rather than a label for a photo program that tells ripe from unripe bananas?",
+            "options": [
+              "ripe",
+              "unripe",
+              "The average yellow colour of the photo",
+              "the word banana"
+            ],
+            "answer": 2,
+            "hint": "Features are measurements; labels are answers.",
+            "solution": [
+              "The yellow score is measured from the photo.",
+              "ripe and unripe are answers, so they are labels."
+            ]
+          },
+          {
+            "id": "t01-L4-p12",
+            "kind": "choice",
+            "stem": "Find the mistake in this reasoning: 'My program got 3 out of 4 new fruits right, so it is certain about every answer.'",
+            "options": [
+              "There is no mistake",
+              "Getting most test answers right does not mean every answer is certain",
+              "3 out of 4 is more than 100%",
+              "A program can never be right"
+            ],
+            "answer": 1,
+            "hint": "What does 3 out of 4 tell you?",
+            "solution": [
+              "3 out of 4 means 75% of those tests were right.",
+              "It says nothing about being certain of the next one."
+            ]
+          },
+          {
+            "id": "t01-L4-p13",
+            "kind": "number",
+            "stem": "What percentage of 8 new test fruits are labelled correctly if the program gets 6 of them right?",
+            "answer": "75",
+            "unit": "%",
+            "hint": "Divide 6 by 8, then multiply by 100.",
+            "solution": [
+              "6 divided by 8 is 0.75.",
+              "0.75 as a percentage is 75."
+            ]
+          },
+          {
+            "id": "t01-L4-p14",
+            "kind": "choice",
+            "stem": "Which is the best next step if the program keeps calling small limes lemons?",
+            "options": [
+              "Add several correctly labelled lime examples to the training list",
+              "Delete all the lemon examples",
+              "Rewrite guess to always say lime",
+              "Remove the sweetness feature"
+            ],
+            "answer": 0,
+            "hint": "Teach it what a lime looks like.",
+            "solution": [
+              "The program has no lime label.",
+              "Adding labelled lime examples gives it that label to copy."
+            ]
+          },
+          {
+            "id": "t01-L4-p15",
+            "kind": "word",
+            "stem": "Type the Python word that starts the line which repeats code once for every row in examples: ___ row in examples:",
+            "answers": [
+              "for"
+            ],
+            "hint": "A loop that goes through a list.",
+            "solution": [
+              "We write for row in examples: to go through each row.",
+              "The word is for."
+            ]
+          },
+          {
+            "id": "t01-L4-p16",
+            "kind": "write",
+            "stem": "Write 2 or 3 sentences for a younger pupil that explain the difference between a rule program and a learning program. Use the lemon and orange example.",
+            "checklist": [
+              "I say a rule program is written by a person",
+              "I say a learning program uses labelled examples",
+              "I use the lemon and orange example",
+              "I do not use any personal details"
+            ],
+            "model": "A rule program follows an if rule that a person typed, such as width over 7 means orange. A learning program is given labelled examples of lemons and oranges and gives a new fruit the label of the closest one. If new fruits appear, we can add examples instead of rewriting rules.",
+            "minWords": 15,
+            "hint": "Say who writes the knowledge in each case.",
+            "solution": [
+              "A good answer: a person types the rules in the first kind; the second kind gets its knowledge from labelled examples."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "map": {
+    "icon": "🧩",
+    "label": "Rules vs examples",
+    "labelTh": "กฎกับตัวอย่าง",
+    "needs": []
+  }
+}

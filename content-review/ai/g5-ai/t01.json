@@ -1,0 +1,1499 @@
+{
+  "unit": "u1",
+  "topic": {
+    "id": "t01",
+    "title": "Predict the next word: what a language model really does",
+    "goals": [
+      "Explain that a language model guesses the next word (or piece of a word) from the words before it",
+      "Use counts from a tiny text to find the most likely next word",
+      "Explain why the same prompt can give different answers",
+      "Say why predicting words is not the same as understanding or knowing"
+    ],
+    "standard": "AI4K12 Big Idea 3 (Learning): machines learn patterns from data; Botopia AI strand U (Understand), how language models work",
+    "lesson": [
+      {
+        "type": "text",
+        "text": "When you chat with an AI helper, a **language model** is doing the work. Its main job is surprisingly small: look at the words so far and **predict the next word**. Your phone keyboard does a tiny version of this when it suggests a word above the keys. Remember from Computing: a program follows steps that a person wrote. A language model is different, because nobody wrote a rule for every sentence. It learned patterns from a huge amount of text."
+      },
+      {
+        "type": "text",
+        "text": "Real models work with small pieces of text called **tokens**. A token can be a whole word, part of a word, or a full stop. To keep things simple we will say \"word\" in this topic. The idea is the same. During **training**, the model reads enormous amounts of text and learns which pieces tend to follow which. After training it does not look sentences up in a list. It uses what it learned to make a guess about what comes next."
+      },
+      {
+        "type": "example",
+        "title": "Play the next-word game",
+        "steps": [
+          "Our tiny training text has four lines: \"the cat sat on the mat\", \"the cat sat on the sofa\", \"the dog sat on the mat\", \"the cat slept on the sofa\".",
+          "Question: which word is most likely after \"the cat\"?",
+          "Count what followed \"the cat\": \"sat\" came 2 times and \"slept\" came 1 time.",
+          "\"sat\" has the biggest count, so \"sat\" is the most likely next word.",
+          "Now add \"sat\" and guess again. After \"sat on the\" we saw \"mat\" 2 times and \"sofa\" 1 time, so \"mat\" is most likely."
+        ]
+      },
+      {
+        "type": "table",
+        "table": {
+          "header": [
+            "After these words",
+            "Next word and how many times"
+          ],
+          "rows": [
+            [
+              "the cat",
+              "sat 2, slept 1"
+            ],
+            [
+              "sat on the",
+              "mat 2, sofa 1"
+            ],
+            [
+              "on the",
+              "mat 2, sofa 2 (a tie)"
+            ]
+          ],
+          "caption": "Counts from the tiny text."
+        }
+      },
+      {
+        "type": "text",
+        "text": "A real model does not always choose the single most likely word. It often picks **among** the likely words, using chance, so a likely word wins more often but not every time. That is why you can ask the same question twice and get two different answers. When two words are tied, either one can come out. A model writes its answer **one word at a time**: it guesses a word, adds it to the text, and guesses again."
+      },
+      {
+        "type": "terms",
+        "terms": [
+          {
+            "term": "language model",
+            "meaning": "A program trained on lots of text to predict what comes next."
+          },
+          {
+            "term": "token",
+            "meaning": "A small piece of text the model works with: a word, part of a word, or a symbol."
+          },
+          {
+            "term": "training",
+            "meaning": "The stage where the model learns patterns from lots of example text."
+          },
+          {
+            "term": "prediction",
+            "meaning": "A best guess about what comes next."
+          }
+        ]
+      },
+      {
+        "type": "tip",
+        "text": "Common mistakes: thinking the model looks the answer up in a secret encyclopedia; thinking the most likely word must be the true word; and thinking that a smooth sentence means the model understands it. A model that writes \"the cat sat on the mat\" has learned how those words usually go together. It has never held a cat."
+      },
+      {
+        "type": "think",
+        "text": "Your phone suggests the word \"you\" after \"thank\". Why do you think it chose that word? What would you expect it to suggest after \"happy\"?"
+      }
+    ],
+    "practice": [
+      {
+        "id": "t01-p1",
+        "kind": "choice",
+        "stem": "What is the main job of a language model?",
+        "options": [
+          "To look the answer up in a hidden encyclopedia",
+          "To think and feel like a person",
+          "To search the whole web for every word",
+          "To guess the next word, using the words so far"
+        ],
+        "answer": 3,
+        "hint": "Think of the keyboard suggestions on a phone.",
+        "solution": [
+          "A language model reads the words so far.",
+          "It predicts a likely next word, then repeats.",
+          "So its main job is guessing the next word."
+        ]
+      },
+      {
+        "id": "t01-p2",
+        "kind": "word",
+        "stem": "The small pieces of text that a language model works with are called ___.",
+        "answers": [
+          "tokens",
+          "token"
+        ],
+        "hint": "A token can be a word, part of a word, or a symbol.",
+        "solution": [
+          "The model does not always use whole words.",
+          "Its small pieces of text are called tokens."
+        ]
+      },
+      {
+        "id": "t01-p3",
+        "kind": "number",
+        "stem": "A tiny text has these lines:\n\"the cat sat on the mat\"\n\"the cat sat on the sofa\"\n\"the dog sat on the mat\"\n\"the cat slept on the sofa\"\nHow many times does \"sat\" come straight after \"the cat\"?",
+        "answer": "2",
+        "hint": "Look at each line and count only the places where \"sat\" follows \"the cat\".",
+        "solution": [
+          "Find every \"the cat\" in the lines.",
+          "Check which of them are followed by \"sat\".",
+          "The count is 2."
+        ]
+      },
+      {
+        "id": "t01-p4",
+        "kind": "choice",
+        "stem": "A tiny text has these lines:\n\"the cat sat on the mat\"\n\"the cat sat on the sofa\"\n\"the dog sat on the mat\"\n\"the cat slept on the sofa\"\nA word guesser has to predict the word after \"the cat\". Which word does the text make most likely?",
+        "options": [
+          "slept",
+          "dog",
+          "sat",
+          "mat"
+        ],
+        "answer": 2,
+        "hint": "Count what follows, then pick the word with the biggest count.",
+        "solution": [
+          "Count each word that follows \"the cat\".",
+          "\"sat\" 2, \"slept\" 1.",
+          "The biggest count wins: \"sat\"."
+        ]
+      },
+      {
+        "id": "t01-p5",
+        "kind": "number",
+        "stem": "A tiny text has these lines:\n\"we like rice\"\n\"we like noodles\"\n\"we like rice\"\n\"they like rice\"\n\"we eat rice\"\nHow many times does \"rice\" come straight after \"we like\"?",
+        "answer": "2",
+        "hint": "Look at each line and count only the places where \"rice\" follows \"we like\".",
+        "solution": [
+          "Find every \"we like\" in the lines.",
+          "Check which of them are followed by \"rice\".",
+          "The count is 2."
+        ]
+      },
+      {
+        "id": "t01-p6",
+        "kind": "choice",
+        "stem": "Two words are tied for most likely. What can happen?",
+        "options": [
+          "Either word may be chosen",
+          "The model always picks the longer word",
+          "The model stops and gives no answer",
+          "The model always picks the first word in the alphabet"
+        ],
+        "answer": 0,
+        "hint": "A tie means neither word has a bigger count.",
+        "solution": [
+          "With a tie, neither word is more likely.",
+          "So either one can come out.",
+          "Either word may be chosen."
+        ]
+      },
+      {
+        "id": "t01-p7",
+        "kind": "choice",
+        "stem": "Arjun asks the same question twice and gets two different answers. Why can this happen?",
+        "options": [
+          "The first answer broke the model",
+          "The model picks among likely words with some chance",
+          "The model forgot the question",
+          "Someone changed the training text between the two questions"
+        ],
+        "answer": 1,
+        "hint": "Think about how the next word is picked.",
+        "solution": [
+          "The model has a list of likely next words.",
+          "It picks among them with some chance.",
+          "So the same question can give different answers."
+        ]
+      },
+      {
+        "id": "t01-p8",
+        "kind": "choice",
+        "stem": "A model writes \"A cat has four legs.\" Which sentence is true about this?",
+        "options": [
+          "It has seen and touched a real cat",
+          "It must be true because the model wrote it smoothly",
+          "It looked the sentence up in a list of facts",
+          "It wrote the words that usually follow each other, which is not the same as knowing cats"
+        ],
+        "answer": 3,
+        "hint": "Prediction is about patterns in words.",
+        "solution": [
+          "The model learned which words follow which.",
+          "Writing a smooth sentence is not the same as understanding it.",
+          "So it predicts words and has never held a cat."
+        ]
+      },
+      {
+        "id": "t01-p9",
+        "kind": "word",
+        "stem": "A model writes its answer one ___ at a time (type the missing word).",
+        "answers": [
+          "word",
+          "token",
+          "word or token",
+          "piece"
+        ],
+        "hint": "It guesses, adds the guess, then guesses again.",
+        "solution": [
+          "It guesses one piece of text.",
+          "Then it adds that piece and guesses again.",
+          "So it writes one word at a time."
+        ]
+      }
+    ],
+    "check": [
+      {
+        "id": "t01-c1",
+        "kind": "choice",
+        "stem": "Your phone suggests \"morning\" after you type \"good\". What is the phone doing?",
+        "options": [
+          "Predicting a likely next word from patterns it learned",
+          "Reading your mind",
+          "Knowing what time it is",
+          "Looking in a dictionary of all your friends' messages"
+        ],
+        "answer": 0,
+        "hint": "Ask what usually follows the word \"good\".",
+        "solution": [
+          "Many texts have \"good morning\".",
+          "The phone learned that pattern.",
+          "So it predicts the likely next word."
+        ]
+      },
+      {
+        "id": "t01-c2",
+        "kind": "number",
+        "stem": "A tiny text has these lines:\n\"i play football\"\n\"i play chess\"\n\"you play football\"\n\"i play football\"\n\"i watch football\"\nHow many times does \"football\" come straight after \"i play\"?",
+        "answer": "2",
+        "hint": "Look at each line and count only the places where \"football\" follows \"i play\".",
+        "solution": [
+          "Find every \"i play\" in the lines.",
+          "Check which of them are followed by \"football\".",
+          "The count is 2."
+        ]
+      },
+      {
+        "id": "t01-c3",
+        "kind": "choice",
+        "stem": "A model gives a different story each time you press \"try again\". What is the best explanation?",
+        "options": [
+          "It has a different brain each time",
+          "It is tired of the same story",
+          "It chooses among several likely words, so the path can change",
+          "It only knows one word"
+        ],
+        "answer": 2,
+        "hint": "Each choice of next word changes what comes after.",
+        "solution": [
+          "Each word is chosen among likely ones.",
+          "A different word early on changes everything after it.",
+          "So the stories differ."
+        ]
+      },
+      {
+        "id": "t01-c4",
+        "kind": "choice",
+        "stem": "Nara says: \"The model wrote a smooth, confident sentence, so it must know the answer.\" What is the best reply?",
+        "options": [
+          "You are right. Smooth sentences are always true",
+          "Smooth does not mean true. It predicts likely words, so check the claim",
+          "It is true if the sentence is long",
+          "It is true if it uses big words"
+        ],
+        "answer": 1,
+        "hint": "Predicting words is not the same as knowing.",
+        "solution": [
+          "The model aims at words that fit the pattern.",
+          "A fitting sentence can still be wrong.",
+          "So we check the claim."
+        ]
+      },
+      {
+        "id": "t01-c5",
+        "kind": "choice",
+        "stem": "Here is a tiny text: \"red apple\", \"red apple\", \"red ball\". After \"red\", the model picks \"apple\" and then guesses again. What happens in the second guess?",
+        "options": [
+          "It forgets the first word",
+          "It starts a new topic",
+          "It stops, because one guess is the limit",
+          "It guesses the next word using the text including \"apple\""
+        ],
+        "answer": 3,
+        "hint": "The guessed word is added before the next guess.",
+        "solution": [
+          "The model adds the new word to the text.",
+          "Then it guesses again from the longer text.",
+          "So the second guess uses \"red apple\"."
+        ]
+      }
+    ],
+    "quest": "The Great Word Guess",
+    "story": {
+      "hook": [
+        {
+          "who": "Nara",
+          "text": "Arjun, the club's chat helper just finished my headline for the school newspaper."
+        },
+        {
+          "who": "Arjun",
+          "text": "I asked it the same question twice. It gave two different answers!"
+        },
+        {
+          "who": "Pixel",
+          "text": "Meow. Mrrow."
+        },
+        {
+          "who": "teacher",
+          "text": "Is the chatbot thinking, or doing something simpler? How can we find out?"
+        }
+      ],
+      "ending": [
+        {
+          "who": "Nara",
+          "text": "It guesses one word at a time, picking among words that fit the pattern."
+        },
+        {
+          "who": "Arjun",
+          "text": "So different answers come from different likely picks. We tested it with a tiny text and counted."
+        },
+        {
+          "who": "teacher",
+          "text": "You counted, compared and checked instead of guessing. That is how scientists think."
+        }
+      ]
+    },
+    "facts": [
+      "Many phone keyboards suggest the next word as you type. That is a small next-word guesser.",
+      "A language model can give different answers to the same question, because it picks among several likely words using chance."
+    ],
+    "episode": [
+      {
+        "who": "narrator",
+        "text": "Would you rather? A robot that knows everything, or a robot that is a brilliant guesser?",
+        "mood": "excited"
+      },
+      {
+        "who": "Nara",
+        "text": "Look! The club's chat helper finished my newspaper headline all by itself!",
+        "mood": "hype"
+      },
+      {
+        "who": "Arjun",
+        "text": "Cool. I asked it to finish the same sentence twice, and the answers were different.",
+        "mood": "curious"
+      },
+      {
+        "who": "Pixel",
+        "text": "Meow?",
+        "mood": "curious"
+      },
+      {
+        "who": "Nara",
+        "text": "How can it be different if it knows the answer?",
+        "mood": "curious"
+      },
+      {
+        "who": "Arjun",
+        "text": "Maybe it has lots of answers and picks one.",
+        "mood": "calm"
+      },
+      {
+        "who": "narrator",
+        "text": "Teacher Echo the parrot flutters onto the desk and cocks her head.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "text": "I copy patterns very well. But I might be wrong about how the chat helper works. How can we check?",
+        "mood": "curious"
+      },
+      {
+        "who": "Nara",
+        "text": "We could play its game ourselves, with a tiny text.",
+        "mood": "excited"
+      },
+      {
+        "who": "Arjun",
+        "text": "I will write four short lines on cards. We count which word follows which.",
+        "mood": "excited"
+      },
+      {
+        "who": "narrator",
+        "text": "They write cards: the cat sat on the mat, the cat sat on the sofa, and two more.",
+        "mood": "calm"
+      },
+      {
+        "who": "Nara",
+        "text": "After the cat, the word sat came two times. Slept came once.",
+        "mood": "excited"
+      },
+      {
+        "who": "Arjun",
+        "text": "So sat is the best guess. But slept is possible.",
+        "mood": "curious"
+      },
+      {
+        "who": "Pixel",
+        "text": "Mrrow!",
+        "mood": "hype"
+      },
+      {
+        "who": "narrator",
+        "text": "Pixel walks across the cards and mixes them up. Now the lines are in a muddle.",
+        "mood": "suspense"
+      },
+      {
+        "who": "Nara",
+        "text": "Uh oh. If we guess by chance, would we get the same line every time?",
+        "mood": "suspense"
+      },
+      {
+        "who": "teacher",
+        "text": "Here is a puzzle for you. The chat helper writes one word at a time. How does it choose each word?",
+        "mood": "curious"
+      }
+    ],
+    "teach": [
+      {
+        "part": "Part 1 · Guessing by counting"
+      },
+      {
+        "who": "teacher",
+        "text": "A chat helper runs on a **language model**. Its main job is simple: look at the words so far, and guess the next word.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "text": "Your phone keyboard does a tiny version of this. You type good, and it suggests morning.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "text": "Real models work in small pieces called **tokens**. A token can be a word, part of a word, or a symbol. I will say word to keep it simple.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "ask": "What does a language model do at its core?",
+        "options": [
+          "Looks up answers in a hidden book",
+          "Guesses the next word from the words so far",
+          "Feels what the words mean"
+        ],
+        "answer": 1,
+        "yes": "Yes. It predicts the next word, one word at a time.",
+        "no": "Think about the phone keyboard suggestions. Guessing what comes next is the job."
+      },
+      {
+        "who": "teacher",
+        "text": "Four tiny lines. The cat sat on the mat. The cat sat on the sofa. The dog sat on the mat. The cat slept on the sofa.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "text": "After the words the cat, sat came two times and slept came once. So sat is the most likely guess.",
+        "mood": "calm",
+        "show": {
+          "type": "table",
+          "table": {
+            "header": [
+              "After the cat",
+              "Times"
+            ],
+            "rows": [
+              [
+                "sat",
+                "2"
+              ],
+              [
+                "slept",
+                "1"
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "who": "teacher",
+        "ask": "After sat on the, mat came two times and sofa came once. Which word is most likely?",
+        "options": [
+          "mat",
+          "sofa",
+          "dog"
+        ],
+        "answer": 0,
+        "yes": "Yes. Mat has the bigger count.",
+        "no": "Compare the counts. Mat came twice and sofa came once."
+      },
+      {
+        "who": "teacher",
+        "text": "When two words have the same count, that is a tie. Either word can come out.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "ask": "Two words are tied. What can happen?",
+        "options": [
+          "The model stops",
+          "Either word can be picked",
+          "It always picks the longer one"
+        ],
+        "answer": 1,
+        "yes": "Yes. A tie means neither is more likely.",
+        "no": "A tie means equal counts. So neither word has an advantage."
+      },
+      {
+        "part": "Part 2 · Likely is not the same as true"
+      },
+      {
+        "who": "teacher",
+        "text": "A real model picks among likely words using chance. So the same question can give different answers.",
+        "mood": "calm"
+      },
+      {
+        "who": "Arjun",
+        "text": "So that is why my two answers were different!",
+        "mood": "excited"
+      },
+      {
+        "who": "teacher",
+        "text": "Yes. And here is the big warning. Predicting words that fit is not the same as knowing.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "text": "The model learned how words go together. It has never held a cat or seen the sea. A smooth sentence can still be wrong.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "ask": "A model writes a smooth, confident sentence. What should you do?",
+        "options": [
+          "Believe it, because it sounds sure",
+          "Check the claim if it matters",
+          "Ask it to say it louder"
+        ],
+        "answer": 1,
+        "yes": "Yes. Smooth does not mean true.",
+        "no": "Sounding sure is not proof. Check the claim."
+      },
+      {
+        "who": "teacher",
+        "text": "Now back to Nara and Arjun. The helper guesses one word at a time, among likely words. That is why the answers changed!",
+        "mood": "hype"
+      }
+    ],
+    "watch": {
+      "mission": "Look for the moment a word is chosen. Does the choice come from knowing, or from how likely the word is?",
+      "questions": [
+        {
+          "ask": "What does a language model do at its core?",
+          "options": [
+            "Predicts the next word",
+            "Searches a secret library",
+            "Thinks like a person"
+          ],
+          "answer": 0,
+          "yes": "Yes. It guesses what comes next.",
+          "no": "Think about phone keyboard suggestions."
+        },
+        {
+          "ask": "Why can the same question get two different answers?",
+          "options": [
+            "The model picks among likely words with some chance",
+            "The computer is tired",
+            "Nobody can tell"
+          ],
+          "answer": 0,
+          "yes": "Yes. A different early pick changes the rest.",
+          "no": "Think about how the next word is chosen."
+        },
+        {
+          "ask": "A sentence sounds smooth and sure. Is it true?",
+          "options": [
+            "Always",
+            "Not always, so we check",
+            "Only if it is long"
+          ],
+          "answer": 1,
+          "yes": "Right. Smooth is not the same as true.",
+          "no": "Fitting a pattern is not the same as being correct."
+        }
+      ],
+      "move": "Word chain! Stand up. Take turns saying one word to continue a silly sentence, like a language model. Do three rounds. Did you pick the most likely word, or a surprise?"
+    },
+    "levels": [
+      {
+        "practice": [
+          {
+            "id": "t01-L2-p1",
+            "kind": "number",
+            "stem": "A tiny text has these lines:\n\"rain fell on the roof\"\n\"rain fell on the road\"\n\"sun fell on the roof\"\n\"rain fell on the roof\"\nHow many times does \"on\" come straight after \"rain fell\"?",
+            "answer": "3",
+            "hint": "Look at each line and count only the places where \"on\" follows \"rain fell\".",
+            "solution": [
+              "Find every \"rain fell\" in the lines.",
+              "Check which of them are followed by \"on\".",
+              "The count is 3."
+            ]
+          },
+          {
+            "id": "t01-L2-p2",
+            "kind": "number",
+            "stem": "A tiny text has these lines:\n\"birds can fly\"\n\"birds can sing\"\n\"fish can swim\"\n\"birds can fly\"\n\"birds can swim\"\nHow many times does \"fly\" come straight after \"birds can\"?",
+            "answer": "2",
+            "hint": "Look at each line and count only the places where \"fly\" follows \"birds can\".",
+            "solution": [
+              "Find every \"birds can\" in the lines.",
+              "Check which of them are followed by \"fly\".",
+              "The count is 2."
+            ]
+          },
+          {
+            "id": "t01-L2-p3",
+            "kind": "choice",
+            "stem": "A tiny text has these lines:\n\"we like rice\"\n\"we like noodles\"\n\"we like rice\"\n\"they like rice\"\n\"we eat rice\"\nA word guesser has to predict the word after \"we like\". Which word does the text make most likely?",
+            "options": [
+              "noodles",
+              "eat",
+              "rice",
+              "they"
+            ],
+            "answer": 2,
+            "hint": "Count what follows, then pick the word with the biggest count.",
+            "solution": [
+              "Count each word that follows \"we like\".",
+              "\"rice\" 2, \"noodles\" 1.",
+              "The biggest count wins: \"rice\"."
+            ]
+          },
+          {
+            "id": "t01-L2-p4",
+            "kind": "word",
+            "stem": "A tiny text has these lines:\n\"birds can fly\"\n\"birds can sing\"\n\"fish can swim\"\n\"birds can fly\"\n\"birds can swim\"\nType the word that is most likely to come after \"birds can\".",
+            "answers": [
+              "fly"
+            ],
+            "hint": "Count what follows, then pick the biggest count.",
+            "solution": [
+              "Count each word that follows \"birds can\".",
+              "\"fly\" 2, \"sing\" 1, \"swim\" 1.",
+              "The most likely word is \"fly\"."
+            ]
+          },
+          {
+            "id": "t01-L2-p5",
+            "kind": "choice",
+            "stem": "What does a language model learn during training?",
+            "options": [
+              "The names of every person",
+              "Which words tend to follow which",
+              "How to see through a camera",
+              "A list of today's news"
+            ],
+            "answer": 1,
+            "hint": "Training uses lots of example text.",
+            "solution": [
+              "Training shows the model lots of text.",
+              "It learns patterns of which words follow which.",
+              "That is what it uses to predict."
+            ]
+          },
+          {
+            "id": "t01-L2-p6",
+            "kind": "number",
+            "stem": "A tiny text has these lines:\n\"my kite is red\"\n\"my kite is blue\"\n\"my bike is red\"\n\"my kite is red\"\n\"my kite is big\"\nHow many times does \"red\" come straight after \"my kite is\"?",
+            "answer": "2",
+            "hint": "Look at each line and count only the places where \"red\" follows \"my kite is\".",
+            "solution": [
+              "Find every \"my kite is\" in the lines.",
+              "Check which of them are followed by \"red\".",
+              "The count is 2."
+            ]
+          },
+          {
+            "id": "t01-L2-p7",
+            "kind": "number",
+            "stem": "A tiny text has these lines:\n\"the cat sat on the mat\"\n\"the cat sat on the sofa\"\n\"the dog sat on the mat\"\n\"the cat slept on the sofa\"\nIn all, how many times does a word come straight after \"the cat\"?",
+            "answer": "3",
+            "hint": "Count every place \"the cat\" appears with a word after it.",
+            "solution": [
+              "Find each \"the cat\" that has a word after it.",
+              "Count them all, whatever the next word is.",
+              "The total is 3."
+            ]
+          },
+          {
+            "id": "t01-L2-p8",
+            "kind": "choice",
+            "stem": "A token is...",
+            "options": [
+              "A small piece of text: a word, part of a word, or a symbol",
+              "A coin used to pay for chats",
+              "A secret password",
+              "A picture inside the model"
+            ],
+            "answer": 0,
+            "hint": "It is a unit of text.",
+            "solution": [
+              "The model reads text in small pieces.",
+              "Those pieces are tokens.",
+              "A token can be a word or part of one."
+            ]
+          },
+          {
+            "id": "t01-L2-p9",
+            "kind": "number",
+            "stem": "A tiny text has these lines:\n\"i play football\"\n\"i play chess\"\n\"you play football\"\n\"i play football\"\n\"i watch football\"\nHow many times does \"chess\" come straight after \"i play\"?",
+            "answer": "1",
+            "hint": "Look at each line and count only the places where \"chess\" follows \"i play\".",
+            "solution": [
+              "Find every \"i play\" in the lines.",
+              "Check which of them are followed by \"chess\".",
+              "The count is 1."
+            ]
+          },
+          {
+            "id": "t01-L2-p10",
+            "kind": "choice",
+            "stem": "A tiny text has these lines:\n\"my kite is red\"\n\"my kite is blue\"\n\"my bike is red\"\n\"my kite is red\"\n\"my kite is big\"\nA word guesser has to predict the word after \"my kite is\". Which word does the text make most likely?",
+            "options": [
+              "blue",
+              "big",
+              "bike",
+              "red"
+            ],
+            "answer": 3,
+            "hint": "Count what follows, then pick the word with the biggest count.",
+            "solution": [
+              "Count each word that follows \"my kite is\".",
+              "\"red\" 2, \"blue\" 1, \"big\" 1.",
+              "The biggest count wins: \"red\"."
+            ]
+          },
+          {
+            "id": "t01-L2-p11",
+            "kind": "choice",
+            "stem": "Which of these is a next-word prediction?",
+            "options": [
+              "Counting the legs of a spider",
+              "After \"peanut butter and\" the guess is \"jelly\"",
+              "Drawing a map of the school",
+              "Adding two numbers"
+            ],
+            "answer": 1,
+            "hint": "Look for guessing a word from the words before it.",
+            "solution": [
+              "Next-word prediction means guessing from the words so far.",
+              "\"peanut butter and\" is followed by a likely word.",
+              "So guessing \"jelly\" is a prediction."
+            ]
+          },
+          {
+            "id": "t01-L2-p12",
+            "kind": "number",
+            "stem": "A tiny text has these lines:\n\"birds can fly\"\n\"birds can sing\"\n\"fish can swim\"\n\"birds can fly\"\n\"birds can swim\"\nIn all, how many times does a word come straight after \"birds can\"?",
+            "answer": "4",
+            "hint": "Count every place \"birds can\" appears with a word after it.",
+            "solution": [
+              "Find each \"birds can\" that has a word after it.",
+              "Count them all, whatever the next word is.",
+              "The total is 4."
+            ]
+          },
+          {
+            "id": "t01-L2-p13",
+            "kind": "number",
+            "stem": "A tiny text has these lines:\n\"rain fell on the roof\"\n\"rain fell on the road\"\n\"sun fell on the roof\"\n\"rain fell on the roof\"\nHow many times does \"on\" come straight after \"sun fell\"?",
+            "answer": "1",
+            "hint": "Look at each line and count only the places where \"on\" follows \"sun fell\".",
+            "solution": [
+              "Find every \"sun fell\" in the lines.",
+              "Check which of them are followed by \"on\".",
+              "The count is 1."
+            ]
+          },
+          {
+            "id": "t01-L2-p14",
+            "kind": "word",
+            "stem": "A tiny text has these lines:\n\"rain fell on the roof\"\n\"rain fell on the road\"\n\"sun fell on the roof\"\n\"rain fell on the roof\"\nType the word that is most likely to come after \"rain fell on the\".",
+            "answers": [
+              "roof"
+            ],
+            "hint": "Count what follows, then pick the biggest count.",
+            "solution": [
+              "Count each word that follows \"rain fell on the\".",
+              "\"roof\" 2, \"road\" 1.",
+              "The most likely word is \"roof\"."
+            ]
+          },
+          {
+            "id": "t01-L2-p15",
+            "kind": "choice",
+            "stem": "Pixel walks over the keyboard and the model suggests a strange word. What is the best idea?",
+            "options": [
+              "A strange word can be chosen if it fits the pattern a little",
+              "The model is broken for ever",
+              "The model read Pixel's mind",
+              "Strange words are never chosen"
+            ],
+            "answer": 0,
+            "hint": "Models pick by likelihood, and likely is not certain.",
+            "solution": [
+              "The model picks by likelihood.",
+              "Odd inputs make odd guesses.",
+              "So a strange word can come out."
+            ]
+          },
+          {
+            "id": "t01-L2-p16",
+            "kind": "number",
+            "stem": "A tiny text has these lines:\n\"we like rice\"\n\"we like noodles\"\n\"we like rice\"\n\"they like rice\"\n\"we eat rice\"\nHow many times does \"like\" come straight after \"we\"?",
+            "answer": "3",
+            "hint": "Look at each line and count only the places where \"like\" follows \"we\".",
+            "solution": [
+              "Find every \"we\" in the lines.",
+              "Check which of them are followed by \"like\".",
+              "The count is 3."
+            ]
+          },
+          {
+            "id": "t01-L2-p17",
+            "kind": "choice",
+            "stem": "Why does the model add each new word to the text before the next guess?",
+            "options": [
+              "To make the file bigger",
+              "To count the letters",
+              "The next guess depends on all the words so far",
+              "To hide its first guess"
+            ],
+            "answer": 2,
+            "hint": "Each word changes what fits next.",
+            "solution": [
+              "Each new word changes the pattern.",
+              "So the next guess uses the longer text.",
+              "The next guess depends on all words so far."
+            ]
+          },
+          {
+            "id": "t01-L2-p18",
+            "kind": "choice",
+            "stem": "A tiny text has these lines:\n\"i play football\"\n\"i play chess\"\n\"you play football\"\n\"i play football\"\n\"i watch football\"\nA word guesser has to predict the word after \"i play\". Which word does the text make most likely?",
+            "options": [
+              "chess",
+              "watch",
+              "you",
+              "football"
+            ],
+            "answer": 3,
+            "hint": "Count what follows, then pick the word with the biggest count.",
+            "solution": [
+              "Count each word that follows \"i play\".",
+              "\"football\" 2, \"chess\" 1.",
+              "The biggest count wins: \"football\"."
+            ]
+          },
+          {
+            "id": "t01-L2-p19",
+            "kind": "number",
+            "stem": "In a tiny text the word \"play\" comes after \"I\" 3 times, and the word \"watch\" comes after \"I\" 1 time. Those are the only words after \"I\". In all, how many words come straight after \"I\"?",
+            "answer": "4",
+            "hint": "Add the two counts.",
+            "solution": [
+              "\"play\" follows \"I\" 3 times.",
+              "\"watch\" follows \"I\" 1 time.",
+              "3 + 1 = 4."
+            ]
+          }
+        ]
+      },
+      {
+        "practice": [
+          {
+            "id": "t01-L3-p1",
+            "kind": "number",
+            "stem": "A tiny text has these lines:\n\"the cat sat on the mat\"\n\"the cat sat on the sofa\"\n\"the dog sat on the mat\"\n\"the cat slept on the sofa\"\nHow many times does \"mat\" come straight after \"the\"?",
+            "answer": "2",
+            "hint": "Look at each line and count only the places where \"mat\" follows \"the\".",
+            "solution": [
+              "Find every \"the\" in the lines.",
+              "Check which of them are followed by \"mat\".",
+              "The count is 2."
+            ]
+          },
+          {
+            "id": "t01-L3-p2",
+            "kind": "number",
+            "stem": "A tiny text has these lines:\n\"the cat sat on the mat\"\n\"the cat sat on the sofa\"\n\"the dog sat on the mat\"\n\"the cat slept on the sofa\"\nHow many times does \"sofa\" come straight after \"on the\"?",
+            "answer": "2",
+            "hint": "Look at each line and count only the places where \"sofa\" follows \"on the\".",
+            "solution": [
+              "Find every \"on the\" in the lines.",
+              "Check which of them are followed by \"sofa\".",
+              "The count is 2."
+            ]
+          },
+          {
+            "id": "t01-L3-p3",
+            "kind": "choice",
+            "stem": "A tiny text has these lines:\n\"the cat sat on the mat\"\n\"the cat sat on the sofa\"\n\"the dog sat on the mat\"\n\"the cat slept on the sofa\"\nA word guesser has to predict the word after \"sat on the\". Which word does the text make most likely?",
+            "options": [
+              "sofa",
+              "cat",
+              "mat",
+              "slept"
+            ],
+            "answer": 2,
+            "hint": "Count what follows, then pick the word with the biggest count.",
+            "solution": [
+              "Count each word that follows \"sat on the\".",
+              "\"mat\" 2, \"sofa\" 1.",
+              "The biggest count wins: \"mat\"."
+            ]
+          },
+          {
+            "id": "t01-L3-p4",
+            "kind": "number",
+            "stem": "A tiny text has these lines:\n\"the cat sat on the mat\"\n\"the cat sat on the sofa\"\n\"the dog sat on the mat\"\n\"the cat slept on the sofa\"\nIn all, how many times does a word come straight after \"on the\"?",
+            "answer": "4",
+            "hint": "Count every place \"on the\" appears with a word after it.",
+            "solution": [
+              "Find each \"on the\" that has a word after it.",
+              "Count them all, whatever the next word is.",
+              "The total is 4."
+            ]
+          },
+          {
+            "id": "t01-L3-p5",
+            "kind": "choice",
+            "stem": "In the tiny text \"the cat sat on the mat\", \"the cat sat on the sofa\", \"the dog sat on the mat\", \"the cat slept on the sofa\", what comes after \"on the\"?",
+            "options": [
+              "A tie between \"mat\" and \"sofa\"",
+              "\"mat\" always",
+              "\"sofa\" always",
+              "\"dog\" most often"
+            ],
+            "answer": 0,
+            "hint": "Count mat and sofa after \"on the\".",
+            "solution": [
+              "After \"on the\": mat 2, sofa 2.",
+              "The counts are equal.",
+              "So it is a tie."
+            ]
+          },
+          {
+            "id": "t01-L3-p6",
+            "kind": "number",
+            "stem": "A tiny text has these lines:\n\"we like rice\"\n\"we like noodles\"\n\"we like rice\"\n\"they like rice\"\n\"we eat rice\"\nHow many times does \"noodles\" come straight after \"we like\"?",
+            "answer": "1",
+            "hint": "Look at each line and count only the places where \"noodles\" follows \"we like\".",
+            "solution": [
+              "Find every \"we like\" in the lines.",
+              "Check which of them are followed by \"noodles\".",
+              "The count is 1."
+            ]
+          },
+          {
+            "id": "t01-L3-p7",
+            "kind": "number",
+            "stem": "A tiny text has these lines:\n\"we like rice\"\n\"we like noodles\"\n\"we like rice\"\n\"they like rice\"\n\"we eat rice\"\nIn all, how many times does a word come straight after \"we like\"?",
+            "answer": "3",
+            "hint": "Count every place \"we like\" appears with a word after it.",
+            "solution": [
+              "Find each \"we like\" that has a word after it.",
+              "Count them all, whatever the next word is.",
+              "The total is 3."
+            ]
+          },
+          {
+            "id": "t01-L3-p8",
+            "kind": "word",
+            "stem": "A tiny text has these lines:\n\"my kite is red\"\n\"my kite is blue\"\n\"my bike is red\"\n\"my kite is red\"\n\"my kite is big\"\nType the word that is most likely to come after \"my\".",
+            "answers": [
+              "kite"
+            ],
+            "hint": "Count what follows, then pick the biggest count.",
+            "solution": [
+              "Count each word that follows \"my\".",
+              "\"kite\" 4, \"bike\" 1.",
+              "The most likely word is \"kite\"."
+            ]
+          },
+          {
+            "id": "t01-L3-p9",
+            "kind": "choice",
+            "stem": "A model has seen \"the sky is blue\" 50 times and \"the sky is green\" once. It writes \"the sky is\". Which is best?",
+            "options": [
+              "Only \"blue\" can ever come out",
+              "\"blue\" is likely and \"green\" is possible, but less likely",
+              "\"green\" is just as likely as \"blue\"",
+              "It will refuse to answer"
+            ],
+            "answer": 1,
+            "hint": "More examples means more likely, not certain.",
+            "solution": [
+              "\"blue\" has far more examples.",
+              "\"green\" still has a small chance.",
+              "So blue is likely and green is possible."
+            ]
+          },
+          {
+            "id": "t01-L3-p10",
+            "kind": "number",
+            "stem": "A tiny text has these lines:\n\"i play football\"\n\"i play chess\"\n\"you play football\"\n\"i play football\"\n\"i watch football\"\nHow many times does \"play\" come straight after \"i\"?",
+            "answer": "3",
+            "hint": "Look at each line and count only the places where \"play\" follows \"i\".",
+            "solution": [
+              "Find every \"i\" in the lines.",
+              "Check which of them are followed by \"play\".",
+              "The count is 3."
+            ]
+          },
+          {
+            "id": "t01-L3-p11",
+            "kind": "number",
+            "stem": "A tiny text has these lines:\n\"i play football\"\n\"i play chess\"\n\"you play football\"\n\"i play football\"\n\"i watch football\"\nIn all, how many times does a word come straight after \"i play\"?",
+            "answer": "3",
+            "hint": "Count every place \"i play\" appears with a word after it.",
+            "solution": [
+              "Find each \"i play\" that has a word after it.",
+              "Count them all, whatever the next word is.",
+              "The total is 3."
+            ]
+          },
+          {
+            "id": "t01-L3-p12",
+            "kind": "choice",
+            "stem": "A tiny text has these lines:\n\"birds can fly\"\n\"birds can sing\"\n\"fish can swim\"\n\"birds can fly\"\n\"birds can swim\"\nA word guesser has to predict the word after \"birds can\". Which word does the text make most likely?",
+            "options": [
+              "swim",
+              "sing",
+              "fish",
+              "fly"
+            ],
+            "answer": 3,
+            "hint": "Count what follows, then pick the word with the biggest count.",
+            "solution": [
+              "Count each word that follows \"birds can\".",
+              "\"fly\" 2, \"sing\" 1, \"swim\" 1.",
+              "The biggest count wins: \"fly\"."
+            ]
+          },
+          {
+            "id": "t01-L3-p13",
+            "kind": "choice",
+            "stem": "Arjun trains a toy model only on text about cats. He asks it about boats. What is likely?",
+            "options": [
+              "It guesses poorly, because it learned patterns about cats",
+              "It answers perfectly about boats",
+              "It refuses to guess",
+              "It learns boats instantly from the question"
+            ],
+            "answer": 0,
+            "hint": "A model only learned from what it was shown.",
+            "solution": [
+              "Training text was about cats.",
+              "So its patterns are about cats.",
+              "It guesses poorly about boats."
+            ]
+          },
+          {
+            "id": "t01-L3-p14",
+            "kind": "number",
+            "stem": "A tiny text has these lines:\n\"my kite is red\"\n\"my kite is blue\"\n\"my bike is red\"\n\"my kite is red\"\n\"my kite is big\"\nHow many times does \"kite\" come straight after \"my\"?",
+            "answer": "4",
+            "hint": "Look at each line and count only the places where \"kite\" follows \"my\".",
+            "solution": [
+              "Find every \"my\" in the lines.",
+              "Check which of them are followed by \"kite\".",
+              "The count is 4."
+            ]
+          },
+          {
+            "id": "t01-L3-p15",
+            "kind": "choice",
+            "stem": "A tiny text has these lines:\n\"rain fell on the roof\"\n\"rain fell on the road\"\n\"sun fell on the roof\"\n\"rain fell on the roof\"\nA word guesser has to predict the word after \"fell on the\". Which word does the text make most likely?",
+            "options": [
+              "road",
+              "rain",
+              "roof",
+              "sun"
+            ],
+            "answer": 2,
+            "hint": "Count what follows, then pick the word with the biggest count.",
+            "solution": [
+              "Count each word that follows \"fell on the\".",
+              "\"roof\" 3, \"road\" 1.",
+              "The biggest count wins: \"roof\"."
+            ]
+          },
+          {
+            "id": "t01-L3-p16",
+            "kind": "choice",
+            "stem": "Two models see the same words. One always picks the top word, the other picks among likely words. Which can give a different answer each time?",
+            "options": [
+              "The one that always picks the top word",
+              "The one that picks among likely words with chance",
+              "Neither can ever change",
+              "Both change every time, whatever the text"
+            ],
+            "answer": 1,
+            "hint": "Chance in the choice leads to variety.",
+            "solution": [
+              "Always choosing the top word is fixed.",
+              "Choosing among likely words uses chance.",
+              "So only the second one varies."
+            ]
+          },
+          {
+            "id": "t01-L3-p17",
+            "kind": "number",
+            "stem": "A text has \"rain\" 6 times after \"heavy\" and \"snow\" 2 times after \"heavy\". How many more times does \"rain\" follow \"heavy\" than \"snow\"?",
+            "answer": "4",
+            "hint": "Subtract the counts.",
+            "solution": [
+              "\"rain\" follows 6 times.",
+              "\"snow\" follows 2 times.",
+              "6 - 2 = 4."
+            ]
+          },
+          {
+            "id": "t01-L3-p18",
+            "kind": "number",
+            "stem": "A tiny text has these lines:\n\"birds can fly\"\n\"birds can sing\"\n\"fish can swim\"\n\"birds can fly\"\n\"birds can swim\"\nHow many times does \"swim\" come straight after \"can\"?",
+            "answer": "2",
+            "hint": "Look at each line and count only the places where \"swim\" follows \"can\".",
+            "solution": [
+              "Find every \"can\" in the lines.",
+              "Check which of them are followed by \"swim\".",
+              "The count is 2."
+            ]
+          },
+          {
+            "id": "t01-L3-p19",
+            "kind": "choice",
+            "stem": "Why can a language model write a poem about the sea without ever seeing the sea?",
+            "options": [
+              "It has eyes and a boat",
+              "It once swam in a lake",
+              "The poem is copied word for word from one book every time",
+              "It learned how words about the sea usually go together"
+            ],
+            "answer": 3,
+            "hint": "It learned from text, not from experience.",
+            "solution": [
+              "It never saw the sea.",
+              "It learned patterns of words about the sea.",
+              "So it can write fitting words."
+            ]
+          },
+          {
+            "id": "t01-L3-p20",
+            "kind": "word",
+            "stem": "A tiny text has these lines:\n\"the cat sat on the mat\"\n\"the cat sat on the sofa\"\n\"the dog sat on the mat\"\n\"the cat slept on the sofa\"\nType the word that is most likely to come after \"the dog\".",
+            "answers": [
+              "sat"
+            ],
+            "hint": "Count what follows, then pick the biggest count.",
+            "solution": [
+              "Count each word that follows \"the dog\".",
+              "\"sat\" 1.",
+              "The most likely word is \"sat\"."
+            ]
+          }
+        ]
+      },
+      {
+        "practice": [
+          {
+            "id": "t01-L4-p1",
+            "kind": "word",
+            "stem": "In the tiny text \"we play\", \"we play\", \"we swim\", which word is most likely after \"we\"?",
+            "answers": [
+              "play"
+            ],
+            "hint": "Count both words after \"we\".",
+            "solution": [
+              "After \"we\": play 2, swim 1.",
+              "The biggest count is play."
+            ]
+          },
+          {
+            "id": "t01-L4-p2",
+            "kind": "choice",
+            "stem": "Find the mistake. Arjun says: \"The model picked 'sat' because it knows what cats do.\" What is wrong?",
+            "options": [
+              "Nothing, models know cats well",
+              "It picked \"sat\" at random from the alphabet",
+              "It picked \"sat\" because \"sat\" often followed those words in its training",
+              "It looked at a real cat"
+            ],
+            "answer": 2,
+            "hint": "Why a word is picked: patterns, not knowing.",
+            "solution": [
+              "The model counts patterns in text.",
+              "It has not seen what a cat does.",
+              "So the pick came from training patterns."
+            ]
+          },
+          {
+            "id": "t01-L4-p3",
+            "kind": "number",
+            "stem": "A tiny text has these lines:\n\"the cat sat on the mat\"\n\"the cat sat on the sofa\"\n\"the dog sat on the mat\"\n\"the cat slept on the sofa\"\nHow many times does \"on\" come straight after \"the cat sat\"?",
+            "answer": "2",
+            "hint": "Look at each line and count only the places where \"on\" follows \"the cat sat\".",
+            "solution": [
+              "Find every \"the cat sat\" in the lines.",
+              "Check which of them are followed by \"on\".",
+              "The count is 2."
+            ]
+          },
+          {
+            "id": "t01-L4-p4",
+            "kind": "number",
+            "stem": "A model gives \"yes\" with chance 7 out of 10 and \"no\" with chance 3 out of 10. Over 10 picks, about how many would you expect to be \"yes\"?",
+            "answer": "7",
+            "hint": "Use the likelihoods.",
+            "solution": [
+              "\"yes\" has 7 out of 10 chances.",
+              "So about 7 of 10 picks are yes.",
+              "The answer is 7."
+            ]
+          },
+          {
+            "id": "t01-L4-p5",
+            "kind": "choice",
+            "stem": "Find the mistake. Nara says: \"If the model is tied between two words, it will say 'I do not know'.\"",
+            "options": [
+              "She is right, a tie makes it stop",
+              "A tie just means either word can be picked",
+              "A tie makes it pick both words together",
+              "A tie makes it choose the longer word"
+            ],
+            "answer": 1,
+            "hint": "Think about what a model does with equal counts.",
+            "solution": [
+              "A model must still guess a next word.",
+              "With a tie it picks either one.",
+              "It does not say that it does not know."
+            ]
+          },
+          {
+            "id": "t01-L4-p6",
+            "kind": "word",
+            "stem": "A tiny text has these lines:\n\"we like rice\"\n\"we like noodles\"\n\"we like rice\"\n\"they like rice\"\n\"we eat rice\"\nType the word that is most likely to come after \"we like\".",
+            "answers": [
+              "rice"
+            ],
+            "hint": "Count what follows, then pick the biggest count.",
+            "solution": [
+              "Count each word that follows \"we like\".",
+              "\"rice\" 2, \"noodles\" 1.",
+              "The most likely word is \"rice\"."
+            ]
+          },
+          {
+            "id": "t01-L4-p7",
+            "kind": "choice",
+            "stem": "Which question shows the difference between predicting and knowing?",
+            "options": [
+              "Does the model know it is true, or does it just fit the pattern?",
+              "How many letters are in the answer?",
+              "How big is the screen?",
+              "Who typed first?"
+            ],
+            "answer": 0,
+            "hint": "Look for the question about truth versus pattern.",
+            "solution": [
+              "Prediction fits patterns.",
+              "Knowing means the claim is true.",
+              "So the best question asks about true versus fits the pattern."
+            ]
+          },
+          {
+            "id": "t01-L4-p8",
+            "kind": "number",
+            "stem": "A tiny text has these lines:\n\"rain fell on the roof\"\n\"rain fell on the road\"\n\"sun fell on the roof\"\n\"rain fell on the roof\"\nHow many times does \"roof\" come straight after \"rain fell on the\"?",
+            "answer": "2",
+            "hint": "Look at each line and count only the places where \"roof\" follows \"rain fell on the\".",
+            "solution": [
+              "Find every \"rain fell on the\" in the lines.",
+              "Check which of them are followed by \"roof\".",
+              "The count is 2."
+            ]
+          },
+          {
+            "id": "t01-L4-p9",
+            "kind": "choice",
+            "stem": "Arjun feeds a model a text with a mistake: \"a spider has six legs\" many times. What might it predict?",
+            "options": [
+              "It will correct the mistake itself",
+              "It will always write \"eight\"",
+              "It will refuse to write about spiders",
+              "\"six\" can look likely, because that was in the text"
+            ],
+            "answer": 3,
+            "hint": "The model copies patterns in its training text.",
+            "solution": [
+              "The model learns from the text it is given.",
+              "If the text is wrong, the pattern is wrong.",
+              "So \"six\" can look likely."
+            ]
+          },
+          {
+            "id": "t01-L4-p10",
+            "kind": "number",
+            "stem": "A tiny text has these lines:\n\"rain fell on the roof\"\n\"rain fell on the road\"\n\"sun fell on the roof\"\n\"rain fell on the roof\"\nIn all, how many times does a word come straight after \"rain fell on the\"?",
+            "answer": "3",
+            "hint": "Count every place \"rain fell on the\" appears with a word after it.",
+            "solution": [
+              "Find each \"rain fell on the\" that has a word after it.",
+              "Count them all, whatever the next word is.",
+              "The total is 3."
+            ]
+          },
+          {
+            "id": "t01-L4-p11",
+            "kind": "number",
+            "stem": "A tiny text has 12 lines. \"the\" starts 9 of them. How many do NOT start with \"the\"?",
+            "answer": "3",
+            "hint": "Subtract from 12.",
+            "solution": [
+              "Total lines: 12.",
+              "Lines starting with \"the\": 9.",
+              "12 - 9 = 3."
+            ]
+          },
+          {
+            "id": "t01-L4-p12",
+            "kind": "word",
+            "stem": "Complete: a language model works out the next word from the ___ before it.",
+            "answers": [
+              "words",
+              "word",
+              "text",
+              "tokens"
+            ],
+            "hint": "What does it read before it guesses?",
+            "solution": [
+              "The model reads the words so far.",
+              "Those words come before the guess.",
+              "So: the words before it."
+            ]
+          },
+          {
+            "id": "t01-L4-p13",
+            "kind": "choice",
+            "stem": "Which statement is the best summary?",
+            "options": [
+              "A language model is a person inside a computer",
+              "A language model predicts likely next words, which can sound right without being checked",
+              "A language model only stores true sentences",
+              "A language model never changes its answers"
+            ],
+            "answer": 1,
+            "hint": "Combine prediction and checking.",
+            "solution": [
+              "It predicts words from patterns.",
+              "Sounding right is not the same as being true.",
+              "So the first statement is best."
+            ]
+          },
+          {
+            "id": "t01-L4-p14",
+            "kind": "number",
+            "stem": "A tiny text has these lines:\n\"i play football\"\n\"i play chess\"\n\"you play football\"\n\"i play football\"\n\"i watch football\"\nHow many times does \"football\" come straight after \"you play\"?",
+            "answer": "1",
+            "hint": "Look at each line and count only the places where \"football\" follows \"you play\".",
+            "solution": [
+              "Find every \"you play\" in the lines.",
+              "Check which of them are followed by \"football\".",
+              "The count is 1."
+            ]
+          },
+          {
+            "id": "t01-L4-p15",
+            "kind": "choice",
+            "stem": "A tiny text has these lines:\n\"we like rice\"\n\"we like noodles\"\n\"we like rice\"\n\"they like rice\"\n\"we eat rice\"\nA word guesser has to predict the word after \"we\". Which word does the text make most likely?",
+            "options": [
+              "like",
+              "eat",
+              "rice",
+              "they"
+            ],
+            "answer": 0,
+            "hint": "Count what follows, then pick the word with the biggest count.",
+            "solution": [
+              "Count each word that follows \"we\".",
+              "\"like\" 3, \"eat\" 1.",
+              "The biggest count wins: \"like\"."
+            ]
+          },
+          {
+            "id": "t01-L4-p16",
+            "kind": "choice",
+            "stem": "After training, the model gets the words \"once upon a\". What is a sensible way to describe what happens?",
+            "options": [
+              "It looks up a story with the same title",
+              "It waits for a person to tell it the word",
+              "It predicts a likely next word, adds it, and continues",
+              "It picks a random letter and stops"
+            ],
+            "answer": 2,
+            "hint": "One guess at a time.",
+            "solution": [
+              "It reads the words so far.",
+              "It predicts a likely next word and adds it.",
+              "Then it repeats."
+            ]
+          },
+          {
+            "id": "t01-L4-p17",
+            "kind": "number",
+            "stem": "A model writes 5 words in a row. Each word is a new guess. How many guesses did it make?",
+            "answer": "5",
+            "hint": "One guess for each word.",
+            "solution": [
+              "Each word needs one guess.",
+              "5 words need 5 guesses.",
+              "The answer is 5."
+            ]
+          },
+          {
+            "id": "t01-L4-p18",
+            "kind": "choice",
+            "stem": "Pixel types nonsense: \"zzxq\". The model still predicts something. Why?",
+            "options": [
+              "It must have understood the nonsense",
+              "It looked the word up in a dictionary",
+              "It has a secret rule for zzxq",
+              "It always makes a best guess, even from strange words"
+            ],
+            "answer": 3,
+            "hint": "A model keeps guessing, whatever the input.",
+            "solution": [
+              "A language model always guesses a next word.",
+              "Odd input gives a guess that may be odd.",
+              "It does not mean it understood."
+            ]
+          },
+          {
+            "id": "t01-L4-p19",
+            "kind": "word",
+            "stem": "A tiny text has these lines:\n\"i play football\"\n\"i play chess\"\n\"you play football\"\n\"i play football\"\n\"i watch football\"\nType the word that is most likely to come after \"i play\".",
+            "answers": [
+              "football"
+            ],
+            "hint": "Count what follows, then pick the biggest count.",
+            "solution": [
+              "Count each word that follows \"i play\".",
+              "\"football\" 2, \"chess\" 1.",
+              "The most likely word is \"football\"."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "map": {
+    "icon": "🔮",
+    "label": "Next word",
+    "labelTh": "เดาคำถัดไป",
+    "needs": []
+  },
+  "unitIntro": "Chatbots feel magical, so let us open one up. Teacher Echo will show you what a language model really does, why it can sound sure and still be wrong, and why it has never heard of yesterday."
+}

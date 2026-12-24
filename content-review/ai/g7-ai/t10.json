@@ -1,0 +1,606 @@
+{
+  "unit": "u3",
+  "topic": {
+    "id": "t10",
+    "title": "Test it: write test cases first, then find the bug AI made",
+    "goals": [
+      "Write test cases from a spec before any code exists, including a boundary case and an empty or odd input",
+      "Write a test as an assert line and say what a passing or failing assert does",
+      "Run test cases by hand against AI code to find the failing one, and name the kind of bug"
+    ],
+    "standard": "Botopia AI strand B (Build): test-first with a model; builds on Computing KS3 testing (normal, boundary and erroneous data)",
+    "lesson": [
+      {
+        "type": "text",
+        "text": "Remember from Computing: a test plan lists an input, the result you expect and, after running, the actual result, and good test data is normal, boundary and erroneous. With a model, add one rule: **write the tests first**, from the spec, before you look at any code. Why? If you write tests after reading the code, you tend to test what the code does, mistakes included. Tests written first test what the program is supposed to do."
+      },
+      {
+        "type": "text",
+        "text": "Python has a short way to write a test: **assert**. The line assert f(3) == 6 means: I claim that f(3) gives 6. If the claim is true, nothing happens and the program carries on. If it is false, Python stops with an **AssertionError** and points at the line that failed. A set of assert lines is a tiny test suite you can run again and again."
+      },
+      {
+        "type": "example",
+        "title": "Tests first, then the code",
+        "steps": [
+          "Spec: ticket_price(age) returns 40 baht for ages under 12, 80 baht for ages 12 to 59 and 50 baht for ages 60 or more.",
+          "assert ticket_price(5) == 40\nassert ticket_price(11) == 40\nassert ticket_price(12) == 80\nassert ticket_price(59) == 80\nassert ticket_price(60) == 50",
+          "These come from the spec alone. They include the numbers on both sides of each edge: 11 and 12, 59 and 60.",
+          "A model answered:\ndef ticket_price(age):\n    if age < 12:\n        return 40\n    elif age < 59:\n        return 80\n    else:\n        return 50",
+          "Run the tests by hand. ticket_price(5) gives 40: pass. 11 gives 40: pass. 12 gives 80: pass. 59: is 59 < 59? No, so the else branch gives 50, but the test expects 80. Fail! 60 gives 50: pass.",
+          "The bug is a **boundary error**: the code says age < 59 but the spec says ages up to 59 get 80, so it should say age < 60. The tests at 59 and 60 found it. The tests at 5 and 11 never could."
+        ]
+      },
+      {
+        "type": "table",
+        "table": {
+          "header": [
+            "Kind of bug",
+            "What it looks like",
+            "A test that catches it"
+          ],
+          "rows": [
+            [
+              "Boundary error",
+              "< instead of <=, or 59 instead of 60",
+              "The values on each side of the edge"
+            ],
+            [
+              "Wrong operator",
+              "+ instead of *, or and instead of or",
+              "An example where the right and wrong results differ"
+            ],
+            [
+              "Missing case",
+              "No handling for an empty list, zero or a negative number",
+              "An empty, zero or negative input"
+            ],
+            [
+              "Wrong thing returned",
+              "print instead of return, so the function gives back None",
+              "Any example at all"
+            ]
+          ],
+          "caption": "Four common bugs in AI-written code"
+        }
+      },
+      {
+        "type": "example",
+        "title": "A missing case",
+        "steps": [
+          "Spec: highest(nums) returns the biggest number in a list of numbers.",
+          "A model answered:\ndef highest(nums):\n    best = 0\n    for n in nums:\n        if n > best:\n            best = n\n    return best",
+          "Tests such as highest([3, 9, 4]) == 9 pass, so the code looks fine.",
+          "Now try a list of negative numbers: assert highest([-5, -2]) == -2. The code starts with best = 0, and neither -5 nor -2 is bigger than 0, so it returns 0. The assert fails.",
+          "The bug is a **missing case** (an unspoken guess that numbers are never negative). A fix is to start with best = nums[0]."
+        ]
+      },
+      {
+        "type": "terms",
+        "terms": [
+          {
+            "term": "test case",
+            "meaning": "One input together with the output the spec says it should give."
+          },
+          {
+            "term": "assert",
+            "meaning": "A Python line that claims something is true and stops with an AssertionError if it is not."
+          },
+          {
+            "term": "boundary error",
+            "meaning": "A bug at the edge of a range, often caused by < where <= was needed."
+          },
+          {
+            "term": "test-first",
+            "meaning": "Writing the test cases from the spec before looking at the code."
+          }
+        ]
+      },
+      {
+        "type": "tip",
+        "text": "Tests can show that bugs exist. They can never prove that none exist. Also check the test itself: if a test fails, the code, the test or the spec might be wrong. Work out the expected value by hand from the spec first."
+      },
+      {
+        "type": "think",
+        "text": "If a test fails, how would you decide whether the code is wrong, the test is wrong or the spec is unclear? What would you check first?"
+      }
+    ],
+    "practice": [
+      {
+        "id": "t10-p1",
+        "kind": "choice",
+        "stem": "When are the test cases written in the test-first method?",
+        "options": [
+          "After reading the AI's code",
+          "Before looking at the code",
+          "After handing in the project"
+        ],
+        "answer": 1,
+        "hint": "The name of the method gives it away.",
+        "solution": [
+          "Test-first means the tests come first, from the spec.",
+          "Tests written after the code tend to copy what the code does."
+        ]
+      },
+      {
+        "id": "t10-p2",
+        "kind": "choice",
+        "stem": "The line assert double(4) == 8 runs, and double(4) really returns 8. What happens?",
+        "options": [
+          "Nothing: the program carries on",
+          "It prints True on the screen",
+          "It stops with an error"
+        ],
+        "answer": 0,
+        "hint": "An assert only speaks up when its claim is false.",
+        "solution": [
+          "If the claim is true, an assert does nothing.",
+          "Only a false claim stops the program with an AssertionError."
+        ]
+      },
+      {
+        "id": "t10-p3",
+        "kind": "choice",
+        "stem": "A spec says free_entry(age) is True when age is under 5. Which two ages are the best boundary tests?",
+        "options": [
+          "1 and 20",
+          "0 and 100",
+          "4 and 5"
+        ],
+        "answer": 2,
+        "hint": "Boundary data sits on each side of the edge.",
+        "solution": [
+          "The edge is between 4 (free) and 5 (not free).",
+          "Testing 4 and 5 checks both sides of it."
+        ]
+      },
+      {
+        "id": "t10-p4",
+        "kind": "number",
+        "stem": "A model wrote:\ndef double(n):\n    return n + 2\nThe test assert double(2) == 4 passes. What value does double(3) return? (The spec says double(3) should be 6.)",
+        "answer": "5",
+        "hint": "Add 2 to 3.",
+        "solution": [
+          "double(3) is 3 + 2 = 5.",
+          "The spec says 6, so assert double(3) == 6 fails.",
+          "One passing test did not show the bug."
+        ],
+        "check": "3 + 2",
+        "value": "5"
+      },
+      {
+        "id": "t10-p5",
+        "kind": "choice",
+        "stem": "This code is tested:\ndef is_even(n):\n    return n % 2 == 1\nWhat happens when assert is_even(4) == True runs?",
+        "options": [
+          "Nothing, because 4 is even",
+          "Python stops with an AssertionError, because is_even(4) returns False",
+          "Python stops with a NameError"
+        ],
+        "answer": 1,
+        "hint": "Work out 4 % 2 first.",
+        "solution": [
+          "4 % 2 is 0, and 0 == 1 is False.",
+          "So is_even(4) returns False, and the claim == True is false.",
+          "That causes an AssertionError."
+        ]
+      },
+      {
+        "id": "t10-p6",
+        "kind": "choice",
+        "stem": "A spec says: a discount applies when the total is 500 baht or more. The code says if total > 500. What kind of bug is this?",
+        "options": [
+          "A boundary error",
+          "A missing case",
+          "A wrong thing returned"
+        ],
+        "answer": 0,
+        "hint": "Which input does the code treat differently from the spec?",
+        "solution": [
+          "A total of exactly 500 gets no discount, but the spec says it should.",
+          "The mistake is at the edge, so it is a boundary error."
+        ]
+      },
+      {
+        "id": "t10-p7",
+        "kind": "write",
+        "stem": "Write three test cases for first_word(sentence), which returns the first word of a sentence whose words are separated by single spaces. Write each as: first_word(\"...\") returns \"...\".",
+        "hint": "Use at least one edge case: the shortest sentence you can think of.",
+        "solution": [
+          "A model answer is shown after you try.",
+          "Expected outputs must come from the spec, not from running code."
+        ],
+        "checklist": [
+          "I wrote at least three tests, each with an input and an expected output",
+          "One test is a sentence with only one word",
+          "I worked out the expected outputs by hand from the spec",
+          "My tests contain no personal details"
+        ],
+        "model": "first_word(\"the quick fox\") returns \"the\". first_word(\"hello\") returns \"hello\". first_word(\"good morning Moss\") returns \"good\".",
+        "minWords": 9
+      },
+      {
+        "id": "t10-p8",
+        "kind": "number",
+        "stem": "Here is a function and four tests.\ndef last(items):\n    return items[-1]\n\nassert last([1, 2, 3]) == 3\nassert last([\"a\"]) == \"a\"\nassert last([5, 6]) == 5\nassert last([9, 8, 7, 6]) == 6\nIf the four assert lines run one after the other, how many of them pass (are true)?",
+        "answer": "3",
+        "hint": "Work out each claim. items[-1] is the last item.",
+        "solution": [
+          "last([1, 2, 3]) is 3: pass. last([\"a\"]) is \"a\": pass.",
+          "last([5, 6]) is 6, not 5: fail. last([9, 8, 7, 6]) is 6: pass.",
+          "Three of the four claims are true."
+        ]
+      },
+      {
+        "id": "t10-p9",
+        "kind": "choice",
+        "stem": "highest(nums) is meant to return the biggest number in a list, and the code starts with best = 0. Which test finds the bug?",
+        "options": [
+          "assert highest([3, 9, 4]) == 9",
+          "assert highest([0, 1]) == 1",
+          "assert highest([-5, -2]) == -2"
+        ],
+        "answer": 2,
+        "hint": "Which input makes the starting value 0 matter?",
+        "solution": [
+          "For [3, 9, 4] the code gives 9, and for [0, 1] it gives 1: both pass.",
+          "For [-5, -2] the code gives 0 instead of -2: the test fails.",
+          "So the negative-numbers test finds the bug."
+        ]
+      },
+      {
+        "id": "t10-p10",
+        "kind": "choice",
+        "stem": "A test fails. What do you do first?",
+        "options": [
+          "Delete the test, because it is in the way",
+          "Work out the expected value from the spec by hand, then look at the code",
+          "Ask the model to remove the assert"
+        ],
+        "answer": 1,
+        "hint": "A failing test says something is wrong, but not yet which part.",
+        "solution": [
+          "The test might be wrong, so check its expected value against the spec.",
+          "Deleting the test hides the problem instead of finding it."
+        ]
+      }
+    ],
+    "check": [
+      {
+        "id": "t10-c1",
+        "kind": "choice",
+        "stem": "Why write tests before looking at the AI's code?",
+        "options": [
+          "Tests written after seeing the code tend to copy what the code does, mistakes included",
+          "AI code cannot run until the tests exist",
+          "Tests make the code run faster"
+        ],
+        "answer": 0,
+        "hint": "Think about what you are testing against.",
+        "solution": [
+          "Tests should check the spec, not the code.",
+          "After reading the code, it is easy to expect whatever the code does."
+        ]
+      },
+      {
+        "id": "t10-c2",
+        "kind": "number",
+        "stem": "The spec says shipping(weight) costs 30 baht for parcels under 5 kg and 60 baht for 5 kg or more. A model answered:\ndef shipping(weight):\n    if weight <= 5:\n        return 30\n    return 60\nWhat does shipping(5) return?",
+        "answer": "30",
+        "hint": "Is 5 <= 5?",
+        "solution": [
+          "5 <= 5 is True, so the first branch runs.",
+          "shipping(5) returns 30, but the spec says 60."
+        ]
+      },
+      {
+        "id": "t10-c3",
+        "kind": "choice",
+        "stem": "A model's shipping(weight) code says if weight <= 5: return 30, but the spec says that 5 kg or more costs 60 baht. What kind of bug is this?",
+        "options": [
+          "A missing case: there is no branch for heavy parcels",
+          "A wrong thing returned: it prints instead of returning",
+          "A boundary error: <= should be <"
+        ],
+        "answer": 2,
+        "hint": "The test that fails is exactly at the edge.",
+        "solution": [
+          "The code does return values, and it does have a branch for heavy parcels.",
+          "Only the edge value 5 is treated differently from the spec.",
+          "That is a boundary error."
+        ]
+      },
+      {
+        "id": "t10-c4",
+        "kind": "choice",
+        "stem": "The spec says count_long(words) returns how many words have more than 5 letters. A model answered:\ndef count_long(words):\n    n = 0\n    for w in words:\n        if len(w) >= 5:\n            n = n + 1\n    return n\nWhich test fails?",
+        "options": [
+          "assert count_long([\"kiwi\", \"fig\"]) == 0",
+          "assert count_long([\"apple\", \"banana\", \"kiwi\"]) == 1",
+          "assert count_long([]) == 0"
+        ],
+        "answer": 1,
+        "hint": "Count the letters in apple.",
+        "solution": [
+          "For [\"kiwi\", \"fig\"] and [] the code returns 0: both pass.",
+          "apple has exactly 5 letters, so len(w) >= 5 counts it. The code returns 2, but the spec says only banana counts.",
+          "The test with apple and banana fails."
+        ]
+      },
+      {
+        "id": "t10-c5",
+        "kind": "word",
+        "stem": "What is the name of the error Python raises when an assert line claims something that is false?",
+        "answers": [
+          "AssertionError",
+          "assertion error",
+          "an AssertionError"
+        ],
+        "hint": "It is named after the keyword.",
+        "solution": [
+          "The keyword is assert.",
+          "A false assert raises an AssertionError."
+        ]
+      }
+    ],
+    "quest": "The Tester Who Found Fifty-Nine",
+    "story": {
+      "hook": [
+        {
+          "who": "Omar",
+          "text": "The ticket machine code looked perfect. It charged 40 baht for children and 80 for adults, and my five tests were green."
+        },
+        {
+          "who": "Lin",
+          "text": "Then a visitor aged 59 was charged 50 baht, the price for 60 and over!"
+        },
+        {
+          "who": "Moss",
+          "text": "Squeak! Five tests passed and the bug was still hiding. Which tests should we have written?",
+          "mood": "suspense"
+        }
+      ],
+      "ending": [
+        {
+          "who": "Omar",
+          "text": "I should have tested the edges: 11 and 12, 59 and 60. The test at 59 fails, and it points straight at the line.",
+          "mood": "excited"
+        },
+        {
+          "who": "Lin",
+          "text": "The model wrote age less than 59. One number is wrong. It should be 60."
+        },
+        {
+          "who": "Moss",
+          "text": "Squeak! Tests first, edges included.",
+          "mood": "hype"
+        },
+        {
+          "who": "teacher",
+          "text": "You chose tests that could fail. That strategy is what finds bugs."
+        }
+      ]
+    },
+    "facts": [
+      "Boundary bugs are so common that programmers have a name for the classic one: an off-by-one error.",
+      "In Python, an assert line is switched off when a program is run with optimisation turned on, so real programs use it mostly for tests and checks while developing."
+    ],
+    "episode": [
+      {
+        "who": "narrator",
+        "text": "The robotics club is building a ticket machine for the school science fair.",
+        "mood": "calm"
+      },
+      {
+        "who": "Lin",
+        "text": "Spec is done. Under twelve pays 40 baht. Twelve to fifty-nine pays 80. Sixty or more pays 50.",
+        "mood": "excited"
+      },
+      {
+        "who": "Omar",
+        "text": "And I wrote five tests before we asked the model for any code. Five, eight, twenty, forty and seventy. All easy ones.",
+        "mood": "curious"
+      },
+      {
+        "who": "teacher",
+        "text": "Echo here. Do your tests include the numbers right at the edges? I might be wrong, but I do not see 12, 59 or 60.",
+        "mood": "calm"
+      },
+      {
+        "who": "Omar",
+        "text": "Hmm. No edges. I'll add 12, 59 and 60, but only after we see the code."
+      },
+      {
+        "who": "teacher",
+        "text": "Add them now. If you wait until you have seen the code, you might only test what the code does.",
+        "mood": "calm"
+      },
+      {
+        "who": "narrator",
+        "text": "Omar adds three more assert lines. Then the model's code arrives.",
+        "mood": "suspense"
+      },
+      {
+        "who": "Lin",
+        "text": "It looks tidy. Four lines of if and elif. I'd say it's perfect.",
+        "mood": "hype"
+      },
+      {
+        "who": "Moss",
+        "text": "Squeak! Run the tests, one by one, by hand first.",
+        "mood": "excited"
+      },
+      {
+        "who": "Omar",
+        "text": "The first five pass. Twelve, 80, pass. Fifty-nine...",
+        "mood": "suspense"
+      },
+      {
+        "who": "Omar",
+        "text": "Fifty-nine gives 50! The test says 80. Failure!",
+        "mood": "sad"
+      },
+      {
+        "who": "Lin",
+        "text": "The code says age less than fifty-nine. It should say less than sixty!",
+        "mood": "excited"
+      },
+      {
+        "who": "teacher",
+        "text": "A boundary error. One number, one character, found only because you tested the edge."
+      },
+      {
+        "who": "Omar",
+        "text": "If I hadn't added the edge tests, I'd never have known.",
+        "mood": "calm"
+      },
+      {
+        "who": "Lin",
+        "text": "We change it to sixty and run all eight tests again. Green.",
+        "mood": "hype"
+      },
+      {
+        "who": "teacher",
+        "text": "Tests can show a bug exists. They can never prove there are none. So keep adding good ones.",
+        "mood": "calm"
+      }
+    ],
+    "teach": [
+      {
+        "part": "Power-up 1 · Tests first"
+      },
+      {
+        "who": "teacher",
+        "text": "Write your tests from the spec before you look at any code. Then the tests judge the code, not the other way round."
+      },
+      {
+        "who": "teacher",
+        "text": "Python gives us **assert**. It claims something is true. If it is false, Python stops with an AssertionError."
+      },
+      {
+        "who": "teacher",
+        "text": "Here is a test for a function called double.",
+        "show": {
+          "type": "big",
+          "text": "assert double(3) == 6"
+        }
+      },
+      {
+        "who": "Omar",
+        "ask": "double(3) really returns 6. What does that assert line do?",
+        "options": [
+          "Prints True",
+          "Nothing, the program carries on",
+          "Stops with an error"
+        ],
+        "answer": 1,
+        "yes": "Yes. A true claim is silent. Only a false claim shouts.",
+        "no": "Does a true assert need to say anything?"
+      },
+      {
+        "who": "teacher",
+        "text": "Good tests include the edges. If the discount starts at 500, test 499 and 500."
+      },
+      {
+        "who": "Lin",
+        "ask": "A spec says children under 12 pay 40 baht. Which two ages best test the edge?",
+        "options": [
+          "5 and 30",
+          "11 and 12",
+          "1 and 100"
+        ],
+        "answer": 1,
+        "yes": "Yes. 11 is the last child price and 12 is the first one that is not.",
+        "no": "The edge is where the price changes."
+      },
+      {
+        "who": "Moss",
+        "text": "So the test at 11 and 12 will fail if the model wrote less than 11 or less-than-or-equal 12. Squeak!",
+        "mood": "excited"
+      },
+      {
+        "part": "Power-up 2 · Finding the bug"
+      },
+      {
+        "who": "teacher",
+        "text": "Run the tests by hand against the code. Find the first test that fails, then name the kind of bug."
+      },
+      {
+        "who": "teacher",
+        "text": "Four common bugs.",
+        "show": {
+          "type": "table",
+          "table": {
+            "header": [
+              "Bug",
+              "Clue"
+            ],
+            "rows": [
+              [
+                "Boundary error",
+                "less-than where less-or-equal was needed"
+              ],
+              [
+                "Wrong operator",
+                "plus instead of times"
+              ],
+              [
+                "Missing case",
+                "empty list, zero or negative"
+              ],
+              [
+                "Wrong thing returned",
+                "print instead of return"
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "who": "Omar",
+        "ask": "A function starts with best equals 0, then looks for the biggest number. It fails on a list of negative numbers. Which kind of bug?",
+        "options": [
+          "Boundary error",
+          "Missing case",
+          "Wrong operator"
+        ],
+        "answer": 1,
+        "yes": "Right. The code quietly assumed that numbers are never negative.",
+        "no": "What input did the model not think about?"
+      },
+      {
+        "who": "Lin",
+        "text": "And one passing test never proves anything, right?",
+        "mood": "curious"
+      },
+      {
+        "who": "teacher",
+        "text": "Right. Tests can show bugs. They cannot prove there are none."
+      },
+      {
+        "who": "teacher",
+        "ask": "A test fails. What do you check first?",
+        "options": [
+          "Delete the test",
+          "The expected value, worked out by hand from the spec",
+          "Ask the model to make the test pass"
+        ],
+        "answer": 1,
+        "yes": "Yes. The test, the code or the spec could be wrong. Check the test first.",
+        "no": "What if the test itself has the wrong expected value?"
+      },
+      {
+        "who": "teacher",
+        "text": "Tests first, edges included. Now back to the ticket machine.",
+        "mood": "excited"
+      }
+    ]
+  },
+  "map": {
+    "icon": "🧪",
+    "label": "Test it first",
+    "labelTh": "ทดสอบก่อน",
+    "needs": [
+      "t09"
+    ]
+  }
+}

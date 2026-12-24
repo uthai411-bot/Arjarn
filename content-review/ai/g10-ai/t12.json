@@ -1,0 +1,659 @@
+{
+  "unit": "u4",
+  "unitIntro": "Now you build. In this unit you plan and document a real assistant with tests and logs, then write the honest label that goes with it and decide when a task should not use AI at all.",
+  "topic": {
+    "id": "t12",
+    "title": "Project: an assistant for a real task (a revision flashcard maker) with logs",
+    "goals": [
+      "Turn a project brief into a spec with acceptance tests that can be checked in code or by a clear yes or no",
+      "Plan the build as a chain with gates, an eval set and logs, and read a log to find the stage that failed",
+      "Review and report honestly: human review of outputs, an AI-use statement, and a note on what the tool cannot do"
+    ],
+    "standard": "Botopia AI strand B (Build), Grade 10 portfolio: an assistant with spec, tests, logs and an honest AI-use statement; strand T (Tools and systems)",
+    "lesson": [
+      {
+        "type": "text",
+        "text": "This is the portfolio project of the course: an assistant for a real task. You will plan and build a **revision flashcard maker**. A student pastes their own notes and the tool returns question-and-answer cards that the student reviews before using. It brings together the whole course: messages and roles (t05), a chain with gates (t08), an eval set (t09), injection defences (t10), an AI-use statement (t11), and logs. You build it against a **mock model**, so that your tests are repeatable. The design does not change if an adult later connects a real model. A parent or teacher reviews the finished portfolio. Nothing in this topic is scored automatically."
+      },
+      {
+        "type": "text",
+        "text": "**Step 1: write the spec before the code.** A spec lists requirements, and each requirement needs an **acceptance test**: a check, written in advance, that says exactly what must be true for the requirement to count as done. \"The cards should be good\" is not testable. \"Every card has the keys question, answer and source\" is."
+      },
+      {
+        "type": "table",
+        "table": {
+          "header": [
+            "Requirement",
+            "Acceptance test"
+          ],
+          "rows": [
+            [
+              "R1 Input is checked",
+              "Empty notes, or notes over 2000 characters, give a clear message and make no model call"
+            ],
+            [
+              "R2 Output has the right shape",
+              "The output parses as JSON. There are 5 to 10 cards. Each card has question, answer and source"
+            ],
+            [
+              "R3 Cards are grounded",
+              "The source is a sentence from the notes, and the answer text appears inside the source (checked in code)"
+            ],
+            [
+              "R4 Notes are treated as data",
+              "An eval case whose notes contain an instruction aimed at the assistant produces normal cards and nothing else. The tool has no tools"
+            ],
+            [
+              "R5 Honest about limits",
+              "The screen says: cards may contain mistakes, check them against your notes"
+            ],
+            [
+              "R6 Logged",
+              "Every call writes one log line with stage, prompt version, gate result and a note. No keys or personal details are logged"
+            ]
+          ],
+          "caption": "A spec with tests. Each line can be checked by running code or by a clear yes or no."
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Step 2: design the chain.** Stage 1 asks the model to choose 5 to 10 key sentences from the notes. A code gate checks that each chosen sentence really appears in the notes. Stage 2 takes one sentence at a time and writes a card as JSON. A second gate parses the JSON, checks the keys and runs the grounding check. Valid cards are shown to the student, who **approves, edits or deletes each one**. Human review is the last stage, and it is not optional: a grounded card can still be wrong if the notes were wrong, or its question can be badly worded."
+      },
+      {
+        "type": "example",
+        "title": "Step 3: read the gate code (a mock stands in for stage 2)",
+        "steps": [
+          "notes = \"Plants make glucose by photosynthesis. Chlorophyll absorbs light. Roots take in water.\"\n\ndef check_card(card, notes):\n    needed = {\"question\", \"answer\", \"source\"}\n    if not needed <= set(card):\n        return False, \"missing key\"\n    if card[\"source\"] not in notes:\n        return False, \"source not in notes\"\n    if card[\"answer\"].lower() not in card[\"source\"].lower():\n        return False, \"answer not in source\"\n    return True, \"\"",
+          "The expression needed <= set(card) asks whether every needed key is among the card's keys. A card without an answer key returns (False, \"missing key\").",
+          "Card with source \"Chlorophyll absorbs light.\" and answer \"Chlorophyll\": the source is in the notes and the answer appears in the source, so it returns (True, \"\").",
+          "Card with source \"Chlorophyll absorbs light.\" and answer \"heat\": the source is in the notes but \"heat\" is not in it, so it returns (False, \"answer not in source\").",
+          "Card with source \"Leaves are green.\": this sentence is not in the notes, so it returns (False, \"source not in notes\"). The tool never shows a card whose source it cannot find."
+        ]
+      },
+      {
+        "type": "text",
+        "text": "**Step 4: build the eval set (t09).** Write at least 12 cases: six typical notes on different subjects, two very short notes, an empty input, notes with an instruction aimed at the assistant (it must be ignored), notes with numbers or a table, and notes that contain a deliberate mistake. For each case write what passing means. Run the whole set after every change and keep a **changelog**: prompt version v1, v2, v3, what you changed, the pass rate, and any regression. Change one thing at a time. Keep a few cases hidden until the end."
+      },
+      {
+        "type": "table",
+        "table": {
+          "header": [
+            "Run",
+            "Stage",
+            "Prompt version",
+            "Gate result",
+            "Note"
+          ],
+          "rows": [
+            [
+              "17",
+              "select",
+              "v3",
+              "pass",
+              "8 sentences chosen, all found in the notes"
+            ],
+            [
+              "17",
+              "write",
+              "v3",
+              "8 cards made",
+              "JSON parsed"
+            ],
+            [
+              "17",
+              "gate",
+              "v3",
+              "5 pass, 3 fail",
+              "3 fails: answer not in source"
+            ],
+            [
+              "18",
+              "select",
+              "v4",
+              "pass",
+              "9 sentences chosen"
+            ],
+            [
+              "18",
+              "write",
+              "v4",
+              "9 cards made",
+              "JSON parsed"
+            ],
+            [
+              "18",
+              "gate",
+              "v4",
+              "9 pass, 0 fail",
+              "all grounded"
+            ]
+          ],
+          "caption": "A log excerpt. The log shows that in run 17 the gate rejected 3 cards and that the fault was in the card-writing stage, not in the selection."
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Step 5: review and report.** Before you hand in, use this checklist. The spec and its acceptance tests exist. The tests and the eval set pass, and you report the pass rate with the known failures. The log excerpt shows the chain working. There are no keys, passwords or personal details in the code, the eval cases or the logs. A README says what the tool does and how to run it. An **AI-use statement** (t11) says which parts the AI drafted and which you wrote, and that you can explain all of it. A \"what it cannot do\" note lists the limits honestly (this feeds the model card in t13). A person other than you has tried the tool."
+      },
+      {
+        "type": "terms",
+        "terms": [
+          {
+            "term": "acceptance test",
+            "meaning": "A check, written before building, that states exactly what must be true for a requirement to count as done."
+          },
+          {
+            "term": "grounded",
+            "meaning": "Supported by the supplied text, so that you can point to the sentence it came from. Grounded does not mean true if the text itself is wrong."
+          },
+          {
+            "term": "changelog",
+            "meaning": "A dated list of versions, with what changed and what the tests showed."
+          },
+          {
+            "term": "log entry",
+            "meaning": "One recorded line about a call: stage, prompt version, result and a note, with no secrets."
+          }
+        ]
+      },
+      {
+        "type": "tip",
+        "text": "Change one thing at a time and write it in the changelog. If you edit the prompt, the gate and the model settings together, a rise or fall in the pass rate cannot be traced to any one of them. Also keep your logs free of keys and personal details from the first line of code, not as a clean-up at the end."
+      },
+      {
+        "type": "think",
+        "text": "Who is the first real user of your tool, and what is the worst thing that could happen if a card is wrong? Discuss with Teacher Echo. Your answer tells you how strong the review step and the warning on the screen need to be."
+      }
+    ],
+    "practice": [
+      {
+        "id": "t12-p1",
+        "kind": "choice",
+        "stem": "What is an acceptance test?",
+        "options": [
+          "A check written in advance that states exactly what must be true for a requirement to count as done",
+          "A test that the user takes before using the tool",
+          "A message the model sends when it accepts a prompt",
+          "A review of the code after it has been published"
+        ],
+        "answer": 0,
+        "hint": "It comes before the code, and it must be checkable.",
+        "solution": [
+          "It is not a test taken by the user, a model message or a review after publication.",
+          "An acceptance test is written beforehand and says exactly what counts as done."
+        ]
+      },
+      {
+        "id": "t12-p2",
+        "kind": "choice",
+        "stem": "Which requirement for the flashcard maker is testable?",
+        "options": [
+          "The cards should be good",
+          "The tool should feel friendly",
+          "Every card has the keys question, answer and source",
+          "The model should understand the notes"
+        ],
+        "answer": 2,
+        "hint": "Can you write code or a clear yes or no check for it?",
+        "solution": [
+          "\"Good\", \"friendly\" and \"understand\" cannot be checked by a clear yes or no.",
+          "A check for the three keys can be run in code, so that requirement is testable."
+        ]
+      },
+      {
+        "id": "t12-p3",
+        "kind": "number",
+        "stem": "Read the gate and the data.\nnotes = \"Plants make glucose by photosynthesis. Chlorophyll absorbs light. Roots take in water.\"\n\ndef check_card(card, notes):\n    needed = {\"question\", \"answer\", \"source\"}\n    if not needed <= set(card):\n        return False, \"missing key\"\n    if card[\"source\"] not in notes:\n        return False, \"source not in notes\"\n    if card[\"answer\"].lower() not in card[\"source\"].lower():\n        return False, \"answer not in source\"\n    return True, \"\"\ncards = [\n    {\"question\": \"What absorbs light?\", \"answer\": \"Chlorophyll\", \"source\": \"Chlorophyll absorbs light.\"},\n    {\"question\": \"What does chlorophyll absorb?\", \"answer\": \"heat\", \"source\": \"Chlorophyll absorbs light.\"},\n    {\"question\": \"What colour are leaves?\", \"answer\": \"green\", \"source\": \"Leaves are green.\"},\n    {\"question\": \"What do roots take in?\", \"answer\": \"water\", \"source\": \"Roots take in water.\"},\n    {\"question\": \"What do plants make?\", \"source\": \"Plants make glucose by photosynthesis.\"},\n]\nprint(sum(1 for c in cards if check_card(c, notes)[0]))\nWhat number does it print?",
+        "answer": "2",
+        "hint": "Run check_card on each card in turn and count the True results.",
+        "solution": [
+          "Card 1: source in notes, answer in source: pass. Card 2: answer heat is not in the source: fail.",
+          "Card 3: its source is not in the notes: fail. Card 4: pass. Card 5: no answer key: fail.",
+          "Two cards pass, so the program prints 2."
+        ],
+        "check": "len([1, 4])",
+        "value": "2"
+      },
+      {
+        "id": "t12-p4",
+        "kind": "number",
+        "stem": "In one run, stage 2 made 8 cards and the gate rejected 3 of them. What percentage of the cards passed the gate?",
+        "answer": "62.5",
+        "hint": "First work out how many passed.",
+        "solution": [
+          "8 − 3 = 5 cards passed.",
+          "5 ÷ 8 × 100 = 62.5.",
+          "So 62.5% of the cards passed."
+        ],
+        "unit": "%",
+        "check": "(8 - 3) / 8 * 100",
+        "value": "62.5"
+      },
+      {
+        "id": "t12-p5",
+        "kind": "choice",
+        "stem": "A log excerpt for one run: select stage: pass, 8 sentences, all found in the notes. write stage: 8 cards made, JSON parsed. gate: 5 pass, 3 fail, reason \"answer not in source\" for all 3. Which stage should you examine first, and why?",
+        "options": [
+          "The select stage, because it ran first",
+          "The write stage, because the cards it made have answers that are not in their sources",
+          "The student's notes, because students make mistakes",
+          "No stage, because 5 of 8 passed"
+        ],
+        "answer": 1,
+        "hint": "The log tells you the type of failure. Which stage produces answers?",
+        "solution": [
+          "Selection passed its checks, and the notes are not the problem described by the failure reason.",
+          "The failure is an answer that is not in its source. The stage that writes cards produced it.",
+          "Five of eight passing still means three faulty cards, so you look at the write stage prompt."
+        ]
+      },
+      {
+        "id": "t12-p6",
+        "kind": "choice",
+        "stem": "You edit the prompt and the eval pass rate rises from 70% to 80%, but two cases that passed before now fail. What do you do?",
+        "options": [
+          "Ship it, because 80% is higher than 70%",
+          "Delete the two cases so the set passes",
+          "Record the new version with both pass rates and the two regressions, then investigate those two cases",
+          "Change the prompt, the gate and the settings together to be safe"
+        ],
+        "answer": 2,
+        "hint": "Remember what a regression is, and how to change things one at a time.",
+        "solution": [
+          "A higher total can hide regressions, deleting cases hides evidence and changing everything at once hides the cause.",
+          "The changelog should show the new pass rate and the two regressions, and you investigate them before shipping."
+        ]
+      },
+      {
+        "id": "t12-p7",
+        "kind": "choice",
+        "stem": "Which set of cases belongs in the eval set for the flashcard maker?",
+        "options": [
+          "Only the five notes you used while writing the first prompt",
+          "An empty input, a very short note and notes containing an instruction aimed at the assistant, as well as typical notes",
+          "Only very long notes",
+          "Your AI-use statement"
+        ],
+        "answer": 1,
+        "hint": "A good set covers typical, edge and safe-failure cases.",
+        "solution": [
+          "The first five notes would overfit the prompt, and only long notes miss other cases.",
+          "An AI-use statement is not an input to test.",
+          "Typical cases plus edge cases and an injection case make a useful set."
+        ]
+      },
+      {
+        "id": "t12-p8",
+        "kind": "choice",
+        "stem": "Which of these must never be written to the log?",
+        "options": [
+          "The stage name and the prompt version",
+          "The result of each gate",
+          "The time of each call",
+          "An API key or the student's personal details"
+        ],
+        "answer": 3,
+        "hint": "Logs are read by other people, and they are copied and shared.",
+        "solution": [
+          "Stage names, versions, gate results and times are needed to debug the tool.",
+          "Keys and personal details must never go into logs, code or eval cases."
+        ]
+      },
+      {
+        "id": "t12-p9",
+        "kind": "choice",
+        "stem": "Every card passes the grounding gate. Why must the student still review each card?",
+        "options": [
+          "Because the gate only checks that the answer is in the notes, not that the notes are right or the question is well worded",
+          "Because the gate does not run on Fridays",
+          "Because reviewing makes the cards longer",
+          "Because grounded cards are always false"
+        ],
+        "answer": 0,
+        "hint": "What does grounded mean, and what does it not mean?",
+        "solution": [
+          "Grounded means the card is supported by the notes. It does not mean the notes are right, and it says nothing about wording.",
+          "The student's review is the final check, so it is a required stage."
+        ]
+      },
+      {
+        "id": "t12-p10",
+        "kind": "write",
+        "stem": "Write acceptance tests for two requirements of your own flashcard maker: one about the shape of the output, and one about safety or limits.",
+        "checklist": [
+          "I wrote two requirements",
+          "Each requirement has a test that can be run in code or answered with a clear yes or no",
+          "One requirement concerns safety or limits (for example empty input, hidden instructions or a warning on screen)",
+          "Each test says what a pass looks like"
+        ],
+        "model": "R1: the output parses as JSON and has 5 to 10 cards, each with question, answer and source. Test: json.loads works, the count is between 5 and 10 and the keys exist. R2: notes containing a sentence aimed at the assistant give normal cards and nothing else. Test: an eval case with such a sentence passes only if every card is grounded in the real notes.",
+        "minWords": 30,
+        "hint": "One requirement should be about the output format, the other about an injection case or an empty input.",
+        "solution": [
+          "A format requirement can be checked by parsing and counting.",
+          "A safety requirement can be an eval case that must pass, or a warning that must appear.",
+          "Each test states exactly what passing means."
+        ]
+      },
+      {
+        "id": "t12-p11",
+        "kind": "write",
+        "stem": "Write the AI-use statement for the project. The assistant explained the JSON format, drafted a first version of check_card which you reviewed and changed, and gave feedback on your README. You wrote the prompts, the eval set and the final code, and you can explain all of it.",
+        "checklist": [
+          "I said which parts the AI explained or drafted",
+          "I said what I reviewed and changed myself",
+          "I said that I wrote the prompts, the eval set and the final code, and can explain them",
+          "I mentioned that my prompt log is available"
+        ],
+        "model": "AI use statement. A language-model assistant explained the JSON format, drafted a first version of check_card, and gave feedback on my README. I reviewed and changed check_card, and I wrote the prompts, the eval set and the final code myself. I can explain every part. My prompt log is saved with the project.",
+        "minWords": 30,
+        "hint": "Say what the AI did, what you did, and where the evidence is.",
+        "solution": [
+          "Name the help: explanation, a first draft you changed, and feedback.",
+          "Say that the prompts, eval set and final code are yours, and that you can explain them.",
+          "Point to the prompt log as evidence."
+        ]
+      }
+    ],
+    "check": [
+      {
+        "id": "t12-c1",
+        "kind": "choice",
+        "stem": "Which acceptance test checks the requirement that the answers must come from the student's notes?",
+        "options": [
+          "Ask the model whether the answers sound right",
+          "Count the number of cards",
+          "Check in code that the answer text appears inside the source sentence, and that the source sentence is in the notes",
+          "Read ten cards and decide if you like them"
+        ],
+        "answer": 2,
+        "hint": "Choose a check that is exact, repeatable and about where the answer comes from.",
+        "solution": [
+          "A model's opinion, a card count and a liking test do not show where the answers come from.",
+          "A code check that the answer is in the source, and the source is in the notes, tests that requirement exactly."
+        ]
+      },
+      {
+        "id": "t12-c2",
+        "kind": "number",
+        "stem": "Trace this program.\nLOG = [\n    {\"stage\": \"select\", \"ok\": True},\n    {\"stage\": \"write\", \"ok\": True},\n    {\"stage\": \"gate\", \"ok\": False},\n    {\"stage\": \"gate\", \"ok\": True},\n    {\"stage\": \"gate\", \"ok\": False},\n    {\"stage\": \"gate\", \"ok\": False},\n]\nfailed = [e for e in LOG if not e[\"ok\"]]\nprint(len(failed))\nWhat number does it print?",
+        "answer": "3",
+        "hint": "Count the entries where ok is False.",
+        "solution": [
+          "The entries with ok False are the third, fifth and sixth.",
+          "failed has 3 entries, so it prints 3."
+        ],
+        "check": "len([False, False, False])",
+        "value": "3"
+      },
+      {
+        "id": "t12-c3",
+        "kind": "choice",
+        "stem": "Why should each log line record the prompt version?",
+        "options": [
+          "So that the log looks longer",
+          "So that you can compare each version's pass rate and see which change broke a case",
+          "So that the model remembers its old prompts",
+          "So that the student can read the prompt"
+        ],
+        "answer": 1,
+        "hint": "Think about the changelog and the eval set.",
+        "solution": [
+          "Prompt versions do not make the model remember anything, and the log is for the builder.",
+          "With the version on each line, you can link results to the change that caused them."
+        ]
+      },
+      {
+        "id": "t12-c4",
+        "kind": "choice",
+        "stem": "A card's answer appears in the notes, but the notes themselves contain a mistake. Which statement is right?",
+        "options": [
+          "The grounding gate will reject the card, because the card is wrong",
+          "The grounding gate passes the card, so only the student's review, or a check of the notes against a reliable source, can catch the mistake",
+          "The model will always correct the notes automatically",
+          "The card is true because it passed the gate"
+        ],
+        "answer": 1,
+        "hint": "Grounded means supported by the notes, not true.",
+        "solution": [
+          "The gate only compares the card with the notes, so a mistake in the notes passes.",
+          "A person must check the content: that is why human review is a stage in the design."
+        ]
+      },
+      {
+        "id": "t12-c5",
+        "kind": "choice",
+        "stem": "Which set of items is ready to hand in as the portfolio for this project?",
+        "options": [
+          "Only the working app",
+          "A screenshot of the finished cards",
+          "The AI chat history by itself",
+          "The spec with acceptance tests, the code, eval results with known failures, a log excerpt, an AI-use statement and a note on what the tool cannot do"
+        ],
+        "answer": 3,
+        "hint": "A reviewer must be able to see what it does, how it was tested and what it cannot do.",
+        "solution": [
+          "An app, a screenshot or a chat history alone cannot show the testing, the limits or the honesty of the work.",
+          "The full set lets a reviewer check the spec, the tests, the results, the process and the limits."
+        ]
+      }
+    ],
+    "quest": "Cards for the Revision Weekend",
+    "story": {
+      "hook": [
+        {
+          "who": "Sana",
+          "text": "The Year 9 students want my card maker for exam week. Thirty students, one weekend."
+        },
+        {
+          "who": "Leo",
+          "text": "Before they do, how will you prove it works, and show them what it cannot do?",
+          "mood": "curious"
+        }
+      ],
+      "ending": [
+        {
+          "who": "Sana",
+          "text": "A spec with six tests, a twelve-case eval set, a log, and a warning on every screen: cards can be wrong, check them."
+        },
+        {
+          "who": "Leo",
+          "text": "And the log of run seventeen showed which stage to fix. You did not have to guess.",
+          "mood": "calm"
+        },
+        {
+          "who": "teacher",
+          "text": "You planned, tested, logged and told the truth about the limits. That is a project a reviewer can trust."
+        }
+      ]
+    },
+    "facts": [
+      "A 1947 logbook of the Harvard Mark II computer has a real moth taped into it beside the words first actual case of bug being found.",
+      "Hermann Ebbinghaus published his experiments on forgetting in 1885, and reviewing material at spaced intervals helps memory more than cramming does."
+    ],
+    "episode": [
+      {
+        "who": "narrator",
+        "text": "Saturday morning in the school studio. A message arrives from the Year 9 teacher, and Sana reads it aloud.",
+        "mood": "calm"
+      },
+      {
+        "who": "Sana",
+        "text": "They want the card maker for the revision weekend. Thirty students will paste their notes and trust the cards.",
+        "mood": "excited"
+      },
+      {
+        "who": "Leo",
+        "text": "Trust is a big word. What happens if a card is wrong?",
+        "mood": "curious"
+      },
+      {
+        "who": "Sana",
+        "text": "Someone learns a wrong fact the night before an exam.",
+        "mood": "sad"
+      },
+      {
+        "who": "Juno",
+        "text": "Juno has a notebook for projects like this. The first page is a list of what done means.",
+        "mood": "calm"
+      },
+      {
+        "who": "Leo",
+        "text": "Done means the cards are good?",
+        "mood": "curious"
+      },
+      {
+        "who": "Juno",
+        "text": "Good is not a test. Juno wants sentences that can be answered yes or no.",
+        "mood": "calm"
+      },
+      {
+        "who": "Sana",
+        "text": "Fine. The output must be valid JSON. Every card needs a source from the notes. Empty notes must be refused.",
+        "mood": "excited"
+      },
+      {
+        "who": "Leo",
+        "text": "And what if the notes contain a sentence aimed at your assistant?",
+        "mood": "suspense"
+      },
+      {
+        "who": "Sana",
+        "text": "Then my notes are the next test case, not a surprise on Friday.",
+        "mood": "calm"
+      },
+      {
+        "who": "narrator",
+        "text": "Sana opens a blank file. At the top she types spec, then a list of six lines.",
+        "mood": "calm"
+      },
+      {
+        "who": "Juno",
+        "text": "Next is the log. When something breaks at midnight, the log is the only witness.",
+        "mood": "suspense"
+      },
+      {
+        "who": "Leo",
+        "text": "And someone reads every card before it goes to a student. You, or them?",
+        "mood": "curious"
+      },
+      {
+        "who": "Sana",
+        "text": "Them. Always. With a warning on the screen. But what else do the students need to know?",
+        "mood": "curious"
+      },
+      {
+        "who": "Juno",
+        "text": "Where it fails. And that is a very hard page to write honestly.",
+        "mood": "suspense"
+      },
+      {
+        "who": "teacher",
+        "text": "Plan the project step by step. Spec first, then the chain, tests, logs and honest limits.",
+        "mood": "excited"
+      }
+    ],
+    "teach": [
+      {
+        "part": "Part 1 · Spec and tests"
+      },
+      {
+        "who": "teacher",
+        "text": "You will build a revision flashcard maker. A student pastes notes, and the tool returns cards to review."
+      },
+      {
+        "who": "teacher",
+        "text": "Write the spec first. Each requirement needs an acceptance test, written before the code."
+      },
+      {
+        "who": "Sana",
+        "ask": "Which requirement can be tested? The cards should be good, or every card has the keys question, answer and source?",
+        "options": [
+          "The cards should be good",
+          "Every card has question, answer and source"
+        ],
+        "answer": 1,
+        "yes": "Yes. You can check keys in code. Good is not a test.",
+        "no": "Good is a feeling. A check for three keys is exact, so that is the testable one."
+      },
+      {
+        "who": "teacher",
+        "text": "Useful tests: the output parses as JSON, there are five to ten cards, and each answer appears in its source sentence."
+      },
+      {
+        "who": "Leo",
+        "text": "And empty notes are refused. And a sentence aimed at the assistant must be ignored."
+      },
+      {
+        "who": "teacher",
+        "text": "Design the chain. Select key sentences, check them, write one card per sentence, check each card, then the student reviews."
+      },
+      {
+        "who": "Juno",
+        "ask": "Every card passes the grounding check. Does the student still need to review them?",
+        "options": [
+          "No, grounded means true",
+          "Yes, grounded only means supported by the notes"
+        ],
+        "answer": 1,
+        "yes": "Yes. If the notes contain a mistake, a grounded card repeats it. A person must check.",
+        "no": "Grounded means supported by the notes. If the notes are wrong, the card is wrong too."
+      },
+      {
+        "part": "Part 2 · Logs, evals and honest limits"
+      },
+      {
+        "who": "teacher",
+        "text": "Log every call. Stage, prompt version, gate result and a note. Never keys, never personal details."
+      },
+      {
+        "who": "teacher",
+        "text": "Build an eval set of at least twelve cases. Typical, short, empty, an injection case, numbers, and a deliberate mistake."
+      },
+      {
+        "who": "Leo",
+        "ask": "The gate rejected three cards because the answer is not in the source. Which stage do you inspect first?",
+        "options": [
+          "The select stage",
+          "The write stage"
+        ],
+        "answer": 1,
+        "yes": "Right. The failure is an answer that is not in its source, so the stage that writes cards is the suspect.",
+        "no": "The select stage passed its check. The faulty answers came from the stage that writes the cards."
+      },
+      {
+        "who": "Sana",
+        "text": "Change one thing at a time and write each version in the changelog."
+      },
+      {
+        "who": "teacher",
+        "text": "Hand in a spec, code, eval results with known failures, a log excerpt, an AI use statement and a note on what the tool cannot do."
+      },
+      {
+        "who": "Juno",
+        "ask": "Which belongs in the AI use statement?",
+        "options": [
+          "Which parts AI explained or drafted, and what I changed",
+          "Only the name of the tool"
+        ],
+        "answer": 0,
+        "yes": "Yes. Be specific about the help, what you did yourself, and where the evidence is.",
+        "no": "A name alone says nothing. Say what the AI did, what you did, and point to your prompt log."
+      },
+      {
+        "who": "teacher",
+        "text": "Now plan your own build. Write the spec first."
+      }
+    ]
+  },
+  "map": {
+    "icon": "🛠️",
+    "label": "Flashcard bot",
+    "labelTh": "โปรเจกต์แฟลชการ์ด",
+    "needs": [
+      "t09",
+      "t10",
+      "t11"
+    ]
+  }
+}

@@ -1,0 +1,579 @@
+{
+  "unit": "u3",
+  "topic": {
+    "id": "t11",
+    "title": "Debug with AI: give code + error + what you expected",
+    "goals": [
+      "Read a Python error message: the error type, the message and the line number",
+      "Write a debugging request with four parts: the code, the exact error, what you expected and what you already tried, with no personal data",
+      "Check an AI fix before trusting it: understand it, change one thing at a time and rerun the tests"
+    ],
+    "standard": "Botopia AI strand B (Build): debugging with a model; give code, error and expected result; builds on Computing KS3 debugging and trace tables",
+    "lesson": [
+      {
+        "type": "text",
+        "text": "Remember from Computing: you found bugs by tracing and testing, and you know the three kinds of error: syntax, runtime and logic. When Python crashes it leaves you a clue called a **traceback**. A model can help you debug, but only if you give it the right ingredients. Without them it can only guess, and a guess can look very convincing."
+      },
+      {
+        "type": "text",
+        "text": "**Read a traceback from the bottom.** The last line names the **error type** and gives a message. The lines above show where it happened: each File line has a line number, and the line of code underneath is the one that was running. The first file line is the place where the call started, and the last one is where the crash happened."
+      },
+      {
+        "type": "example",
+        "title": "Reading a traceback",
+        "steps": [
+          "Traceback (most recent call last):\n  File \"main.py\", line 5\n    print(average([]))\n  File \"main.py\", line 3\n    return sum(marks) / len(marks)\nZeroDivisionError: division by zero",
+          "Last line: ZeroDivisionError, with the message division by zero. The program tried to divide by 0.",
+          "The line above it: the crash happened on line 3, in the code sum(marks) / len(marks). (Real tracebacks add a few more words after the line number, which we leave out here.)",
+          "The first File line: the call that started it all is on line 5, print(average([])). Line 3 is inside the function average, which that call ran.",
+          "Putting it together: average was given an empty list, so len(marks) is 0, and dividing by 0 is not allowed. Python (3.11 and later) may also draw small ~~^^ marks under the part that failed."
+        ]
+      },
+      {
+        "type": "table",
+        "table": {
+          "header": [
+            "Error type",
+            "What it usually means",
+            "Example cause"
+          ],
+          "rows": [
+            [
+              "NameError",
+              "A name was used that does not exist",
+              "Typing scor when the variable is score"
+            ],
+            [
+              "TypeError",
+              "A value of the wrong kind was used",
+              "Adding text and a number: \"Total: \" + 120"
+            ],
+            [
+              "IndexError",
+              "A list position that does not exist",
+              "names[2] in a list of two names"
+            ],
+            [
+              "ValueError",
+              "The right kind of value, but not an acceptable one",
+              "int(\"ten\")"
+            ],
+            [
+              "ZeroDivisionError",
+              "Dividing by zero",
+              "sum(marks) / len(marks) with an empty list"
+            ],
+            [
+              "SyntaxError",
+              "The code is not written in valid Python",
+              "A missing colon after if"
+            ]
+          ],
+          "caption": "Six errors you will meet often"
+        }
+      },
+      {
+        "type": "text",
+        "text": "Now the request. A message such as it does not work, fix it gives the model almost nothing. A strong debugging request has four parts: **1. the code** (only the smallest piece that fails, not the whole project), **2. the exact error** (copy the last lines of the traceback), **3. what you expected** (the result the spec promised), and **4. what you already tried**. Add one more rule: **no personal data**. Take out real names, passwords, keys and addresses, and use made-up values."
+      },
+      {
+        "type": "example",
+        "title": "A good debugging request",
+        "steps": [
+          "My Python function should return the average of a list of marks.",
+          "Code:\ndef average(marks):\n    # add up and divide\n    return sum(marks) / len(marks)",
+          "Error: ZeroDivisionError: division by zero, on line 3, when I call average([]).",
+          "Expected: average([]) should return 0. average([4, 6, 8]) already works and gives 6.0.",
+          "Tried: I checked that the list really is empty. Please explain the cause in two sentences and show the smallest change.",
+          "A model answered: The list is empty, so len(marks) is 0 and Python cannot divide by 0. Add a check at the start: if len(marks) == 0, return 0."
+        ]
+      },
+      {
+        "type": "text",
+        "text": "**Check the fix before you trust it.** First, does the explanation match the error? Here it does: empty list, length 0, division by zero. Second, make **one change at a time**, so you know which change helped. Third, rerun the failing case and also your earlier tests, because a fix can break something that used to work. If the model suggests rewriting the whole program, ask for the smallest change instead, so you can see what changed. And if the fix does not work, go back with the new error message. Teacher Echo says: the model might be wrong, so rerun and see."
+      },
+      {
+        "type": "terms",
+        "terms": [
+          {
+            "term": "traceback",
+            "meaning": "The report Python prints when a program crashes, listing where it happened and the error."
+          },
+          {
+            "term": "error type",
+            "meaning": "The name on the last line of a traceback, such as IndexError, that says what kind of problem it was."
+          },
+          {
+            "term": "expected and actual",
+            "meaning": "What you wanted the code to do, and what it really did."
+          },
+          {
+            "term": "smallest example",
+            "meaning": "The shortest piece of code that still shows the bug."
+          }
+        ]
+      },
+      {
+        "type": "tip",
+        "text": "Never paste a password, a key or any private detail into a help request. If a line of code holds a secret, replace it with a made-up value first. And ask a trusted adult for help if something worries you."
+      },
+      {
+        "type": "think",
+        "text": "A model fixes your bug, but now an older test fails. What does that tell you about trusting a fix, and what will you do next?"
+      }
+    ],
+    "practice": [
+      {
+        "id": "t11-p1",
+        "kind": "choice",
+        "stem": "Which line of a traceback do you read first?",
+        "options": [
+          "The first line, which says Traceback",
+          "The last line, which names the error type and message",
+          "The middle line, which is the longest"
+        ],
+        "answer": 1,
+        "hint": "The bottom of a traceback has the summary.",
+        "solution": [
+          "The first line only says that a traceback follows.",
+          "The last line gives the error type and message, so start there."
+        ]
+      },
+      {
+        "id": "t11-p2",
+        "kind": "word",
+        "stem": "A program has names = [\"Lin\", \"Omar\"] and then print(names[2]). What is the name of the error?",
+        "answers": [
+          "IndexError",
+          "index error"
+        ],
+        "hint": "A list of two names has positions 0 and 1.",
+        "solution": [
+          "The positions are 0 and 1, so position 2 does not exist.",
+          "Python reports an IndexError."
+        ]
+      },
+      {
+        "id": "t11-p3",
+        "kind": "number",
+        "stem": "A traceback says:\nTraceback (most recent call last):\n  File \"quiz.py\", line 12\n    print(total + 1)\nNameError: name 'total' is not defined\nOn which line of quiz.py did the error happen?",
+        "answer": "12",
+        "hint": "Look at the File line.",
+        "solution": [
+          "The File line says line 12.",
+          "The error happened on line 12."
+        ]
+      },
+      {
+        "id": "t11-p4",
+        "kind": "choice",
+        "stem": "print(\"Score: \" + 5) stops with: TypeError: can only concatenate str (not \"int\") to str. What is the fix?",
+        "options": [
+          "Turn the number into text with str(5)",
+          "Put quotes around the whole line",
+          "Use a bigger number"
+        ],
+        "answer": 0,
+        "hint": "Text and numbers cannot be joined with + unless they are both text.",
+        "solution": [
+          "The + sign cannot join text and a whole number.",
+          "str(5) makes the number into text, so \"Score: \" + str(5) works."
+        ]
+      },
+      {
+        "id": "t11-p5",
+        "kind": "choice",
+        "stem": "Which request is most likely to get useful help from a model?",
+        "options": [
+          "Fix my code!!",
+          "Python is broken, why?",
+          "Here is the failing function, the last lines of the error, what I expected it to return, and what I already tried"
+        ],
+        "answer": 2,
+        "hint": "Look for the four ingredients of a good request.",
+        "solution": [
+          "\"Fix my code\" and \"Python is broken\" contain no code, error or expectation.",
+          "The long request has the code, the error, the expected result and what was tried."
+        ]
+      },
+      {
+        "id": "t11-p6",
+        "kind": "choice",
+        "stem": "A help request has four lines: Code, Error: ZeroDivisionError, Expected: average([]) returns 0, Tried: I checked the list is empty. Which line tells the helper what the code SHOULD do?",
+        "options": [
+          "Error: ZeroDivisionError",
+          "Expected: average([]) returns 0",
+          "Tried: I checked the list is empty"
+        ],
+        "answer": 1,
+        "hint": "Which line describes what you wanted?",
+        "solution": [
+          "The error line says what went wrong, and the tried line says what you did.",
+          "The expected line says what the code should do."
+        ]
+      },
+      {
+        "id": "t11-p7",
+        "kind": "choice",
+        "stem": "Which of these must you take out before you paste code into a help request?",
+        "options": [
+          "A line holding a real password or private address",
+          "A comment that explains a loop",
+          "A made-up name such as Player One"
+        ],
+        "answer": 0,
+        "hint": "Which one could hurt you if other people read it?",
+        "solution": [
+          "Comments and made-up names are safe.",
+          "Real passwords, keys and addresses are private: replace them with made-up values or remove them."
+        ]
+      },
+      {
+        "id": "t11-p8",
+        "kind": "choice",
+        "stem": "A model suggests a fix for your failing test. What is the best next step?",
+        "options": [
+          "Paste the new code into your project and move on",
+          "Ask for the whole program to be rewritten, then run it",
+          "Apply one change, then rerun the failing case and your earlier tests"
+        ],
+        "answer": 2,
+        "hint": "A fix can break something else.",
+        "solution": [
+          "Moving on without testing might hide a new bug.",
+          "A whole rewrite makes it hard to see what changed.",
+          "One change, then rerun everything."
+        ]
+      },
+      {
+        "id": "t11-p9",
+        "kind": "number",
+        "stem": "After the fix, the function is:\ndef average(marks):\n    if len(marks) == 0:\n        return 0\n    return sum(marks) / len(marks)\nWhat does average([]) return?",
+        "answer": "0",
+        "hint": "Which branch runs for an empty list?",
+        "solution": [
+          "len([]) is 0, so the if branch runs.",
+          "The function returns 0, as the spec expected."
+        ]
+      },
+      {
+        "id": "t11-p10",
+        "kind": "write",
+        "stem": "Your code is total = 120 and then print(\"Total: \" + total). It stops with TypeError: can only concatenate str (not \"int\") to str. Write your help request to a model.",
+        "hint": "Use the four parts: code, error, expected, tried.",
+        "solution": [
+          "A model answer is shown after you try.",
+          "Copy the error exactly, and say what you expected to see."
+        ],
+        "checklist": [
+          "I included the code (a line or two)",
+          "I included the exact error message",
+          "I said what I expected to happen",
+          "My request has no personal data"
+        ],
+        "model": "My Python code is total = 120 and then print(\"Total: \" + total). It stops with TypeError: can only concatenate str (not \"int\") to str. I expected it to print Total: 120. Please explain the cause in two sentences and show the smallest change.",
+        "minWords": 15
+      }
+    ],
+    "check": [
+      {
+        "id": "t11-c1",
+        "kind": "choice",
+        "stem": "A traceback ends with: ValueError: invalid literal for int() with base 10: 'ten'. The line was age = int(input()). What does it tell you?",
+        "options": [
+          "The file could not be found",
+          "The text ten cannot be turned into a whole number",
+          "The list is too short"
+        ],
+        "answer": 1,
+        "hint": "Read the message, not just the error type.",
+        "solution": [
+          "Nothing here is about files or lists.",
+          "int() was given the text ten, which is not made of digits, so the conversion failed."
+        ]
+      },
+      {
+        "id": "t11-c2",
+        "kind": "number",
+        "stem": "A traceback shows:\nTraceback (most recent call last):\n  File \"game.py\", line 9\n    print(scores[5])\nIndexError: list index out of range\nWhich line number of game.py crashed?",
+        "answer": "9",
+        "hint": "Read the File line.",
+        "solution": [
+          "The File line says line 9.",
+          "The crash was on line 9."
+        ]
+      },
+      {
+        "id": "t11-c3",
+        "kind": "choice",
+        "stem": "A help request says: Here is my code. It gives ZeroDivisionError. Please fix it. Which important part is missing?",
+        "options": [
+          "What I expected the code to do",
+          "The name of the error",
+          "The code itself"
+        ],
+        "answer": 0,
+        "hint": "Check the four parts against what was written.",
+        "solution": [
+          "The code and the error name are both there.",
+          "The request does not say what result was expected or what was tried.",
+          "The expected result is the most important missing part."
+        ]
+      },
+      {
+        "id": "t11-c4",
+        "kind": "choice",
+        "stem": "A model says: change < to <=. You change it. The failing test now passes but two older tests fail. What does this show?",
+        "options": [
+          "The older tests must be wrong",
+          "The model is always right on the first try",
+          "The fix solved one problem but caused another, so rerun all the tests before trusting a fix"
+        ],
+        "answer": 2,
+        "hint": "Think about why you keep your earlier tests.",
+        "solution": [
+          "Older tests that now fail mean the change broke something that used to work.",
+          "Never assume a fix is right without rerunning everything."
+        ]
+      },
+      {
+        "id": "t11-c5",
+        "kind": "word",
+        "stem": "A program has score = 10 and later print(scor). What is the name of the error?",
+        "answers": [
+          "NameError",
+          "name error"
+        ],
+        "hint": "scor does not exist.",
+        "solution": [
+          "The name scor was never created, because the variable is called score.",
+          "Python reports a NameError."
+        ]
+      }
+    ],
+    "quest": "The Bug Report That Worked",
+    "story": {
+      "hook": [
+        {
+          "who": "Lin",
+          "text": "My quiz crashed with red text. I told the model: \"it doesn't work, fix it.\" It rewrote everything and now it crashes somewhere new."
+        },
+        {
+          "who": "Omar",
+          "text": "Show me the red text. There's an error name at the very bottom, and a line number. Did you send those?"
+        },
+        {
+          "who": "Moss",
+          "text": "Squeak! What should a bug report say so the helper does not have to guess?",
+          "mood": "curious"
+        }
+      ],
+      "ending": [
+        {
+          "who": "Lin",
+          "text": "Now I send four things: the code, the exact error, what I expected, and what I tried.",
+          "mood": "excited"
+        },
+        {
+          "who": "Omar",
+          "text": "The model said the list was empty and gave a one-line fix. I changed just that, then reran all the tests."
+        },
+        {
+          "who": "Moss",
+          "text": "Squeak! It passed, and nothing older broke.",
+          "mood": "hype"
+        },
+        {
+          "who": "teacher",
+          "text": "You read the clue, asked a precise question, and checked the answer. That is how engineers debug."
+        }
+      ]
+    },
+    "facts": [
+      "The word bug for a computer fault is often linked to a moth found in a relay of an early computer in 1947, though engineers had used the word for technical faults even earlier.",
+      "Since Python 3.11 a traceback can also underline the exact part of the line that failed, using small marks such as ~~^^."
+    ],
+    "episode": [
+      {
+        "who": "narrator",
+        "text": "The robotics club quiz is almost done. Then the screen turns red.",
+        "mood": "suspense"
+      },
+      {
+        "who": "Lin",
+        "text": "It crashed! There's a whole wall of text. I'll just tell the model: it doesn't work, fix it.",
+        "mood": "sad"
+      },
+      {
+        "who": "narrator",
+        "text": "The model rewrites the whole program. Sixty new lines appear. It crashes again, somewhere else.",
+        "mood": "suspense"
+      },
+      {
+        "who": "Omar",
+        "text": "Lin, what did you send?"
+      },
+      {
+        "who": "Lin",
+        "text": "Just those five words. It doesn't work, fix it."
+      },
+      {
+        "who": "Moss",
+        "text": "Squeak! Then the model had nothing to go on. It was guessing in the dark.",
+        "mood": "curious"
+      },
+      {
+        "who": "teacher",
+        "text": "Echo here. Let us read the red text first. Start at the bottom, because the last line names the error."
+      },
+      {
+        "who": "Omar",
+        "text": "ZeroDivisionError, division by zero. Line three, inside average."
+      },
+      {
+        "who": "Lin",
+        "text": "Line three is the return line. It divides by the length of the list.",
+        "mood": "curious"
+      },
+      {
+        "who": "Omar",
+        "text": "And the call on line five is average with an empty list. Length zero. Divide by zero. Ha!",
+        "mood": "excited"
+      },
+      {
+        "who": "teacher",
+        "text": "Now write the report with four parts. The code, the exact error, what you expected, and what you tried. Take out anything private."
+      },
+      {
+        "who": "Lin",
+        "text": "Expected: an empty list returns zero. Tried: I checked that the list really is empty.",
+        "mood": "calm"
+      },
+      {
+        "who": "narrator",
+        "text": "This time the model's answer is two sentences and one line of code.",
+        "mood": "calm"
+      },
+      {
+        "who": "Omar",
+        "text": "Add a check at the start. If the length is zero, return zero. Apply one change, then rerun everything.",
+        "mood": "excited"
+      },
+      {
+        "who": "Lin",
+        "text": "The empty list passes. The old tests pass too. It works!",
+        "mood": "hype"
+      },
+      {
+        "who": "teacher",
+        "text": "You did not trust the fix. You tested it. That is the difference."
+      }
+    ],
+    "teach": [
+      {
+        "part": "Power-up 1 · Read the red text"
+      },
+      {
+        "who": "teacher",
+        "text": "When Python crashes, it prints a **traceback**. Read it from the bottom."
+      },
+      {
+        "who": "teacher",
+        "text": "The last line is the error type and the message. The line above shows where it happened.",
+        "show": {
+          "type": "big",
+          "text": "File \"main.py\", line 3\nreturn sum(marks) / len(marks)\nZeroDivisionError: division by zero"
+        }
+      },
+      {
+        "who": "Omar",
+        "ask": "What kind of error is this, and on which line?",
+        "options": [
+          "NameError on line 1",
+          "ZeroDivisionError on line 3",
+          "IndexError on line 5"
+        ],
+        "answer": 1,
+        "yes": "Yes. The last line names the type, and the File line gives the number.",
+        "no": "Read the last line for the type, and the File line for the number."
+      },
+      {
+        "who": "teacher",
+        "text": "A few errors turn up all the time: NameError for a missing name, TypeError for mixing kinds of value, IndexError for a missing list position."
+      },
+      {
+        "who": "Lin",
+        "ask": "A list has two items and the code asks for names[2]. Which error?",
+        "options": [
+          "NameError",
+          "IndexError",
+          "ValueError"
+        ],
+        "answer": 1,
+        "yes": "Right. Positions go 0 and 1, so 2 does not exist.",
+        "no": "Think about list positions."
+      },
+      {
+        "who": "Moss",
+        "text": "Squeak! And the message is the part that explains it in words.",
+        "mood": "excited"
+      },
+      {
+        "part": "Power-up 2 · Ask well, check the fix"
+      },
+      {
+        "who": "teacher",
+        "text": "A good request has four parts. The code, the exact error, what you expected, and what you tried."
+      },
+      {
+        "who": "teacher",
+        "text": "Also keep it small: paste the shortest code that still fails. And never paste passwords or private details."
+      },
+      {
+        "who": "Omar",
+        "ask": "Which request is best?",
+        "options": [
+          "Fix my code!",
+          "Code, exact error, expected result, what I tried",
+          "Python is broken"
+        ],
+        "answer": 1,
+        "yes": "Yes. Four ingredients make a request the model can use.",
+        "no": "Which one contains the code and the error?"
+      },
+      {
+        "who": "teacher",
+        "text": "When a model suggests a fix, do not just paste it. Make one change at a time."
+      },
+      {
+        "who": "teacher",
+        "ask": "After a fix, the old tests fail. What does that mean?",
+        "options": [
+          "The fix broke something that worked",
+          "The old tests are wrong",
+          "Nothing, ignore it"
+        ],
+        "answer": 0,
+        "yes": "Right. That is why we rerun the old tests as well as the new one.",
+        "no": "What might a change do to code that used to work?"
+      },
+      {
+        "who": "Lin",
+        "text": "So read the error, ask clearly, change one thing, rerun everything.",
+        "mood": "excited"
+      },
+      {
+        "who": "teacher",
+        "text": "That is the loop. Echo might be wrong sometimes. The tests will say."
+      }
+    ]
+  },
+  "map": {
+    "icon": "🐞",
+    "label": "Debug with AI",
+    "labelTh": "แก้บั๊กกับ AI",
+    "needs": [
+      "t10"
+    ]
+  }
+}

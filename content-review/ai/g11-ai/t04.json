@@ -1,0 +1,576 @@
+{
+  "unit": "u1",
+  "topic": {
+    "id": "t04",
+    "title": "Evaluate RAG: right chunk, faithful answer",
+    "goals": [
+      "Build a small evaluation set and compute hit rate at k and mean reciprocal rank for retrieval",
+      "Separate retrieval failures from generation failures, and faithfulness from correctness",
+      "Use evaluation results to choose a fix, and avoid fooling yourself with a test set you tuned on"
+    ],
+    "standard": "Botopia AI strand T (Tools and systems): evaluation sets; AI4K12 Big Idea 3 (Learning): testing data differs from training data",
+    "lesson": [
+      {
+        "type": "text",
+        "text": "Remember from Computing: you test a program with inputs whose correct outputs you know in advance. A RAG system needs the same discipline, because it can fail quietly: a smooth, confident answer says nothing about whether the right passage was found. You evaluate two stages separately. **Retrieval:** did the expected passage come back? **Generation:** did the answer stay true to the passages it was given?"
+      },
+      {
+        "type": "text",
+        "text": "An **evaluation set** (eval set) is a list of realistic questions, each with the passage that should answer it and the key fact the answer must contain. Include some questions that **cannot** be answered from the documents; the right behaviour there is a refusal. Write the set before you tune the system, keep it small enough to read, and keep some questions aside that you never tune on."
+      },
+      {
+        "type": "example",
+        "title": "Hit rate at k (trace by hand)",
+        "steps": [
+          "tests = [\n    (\"library friday\", \"hours\"),\n    (\"lost property\", \"lost\"),\n    (\"guest wifi\", \"guest\"),\n    (\"exam timetable\", \"exams\"),\n]\nresults = {\n    \"library friday\": [\"hours\", \"guest\", \"lost\"],\n    \"lost property\": [\"guest\", \"lost\", \"hours\"],\n    \"guest wifi\": [\"guest\", \"hours\", \"lost\"],\n    \"exam timetable\": [\"lost\", \"hours\", \"guest\"],\n}",
+          "def hit_rate(k):\n    hits = 0\n    for q, expected in tests:\n        if expected in results[q][:k]:\n            hits += 1\n    return hits / len(tests)",
+          "hit_rate(1): library friday finds hours first, a hit. lost property has guest first, a miss. guest wifi hits. exam timetable never retrieves exams, a miss. 2 hits out of 4 is 0.5.",
+          "hit_rate(2): lost property now hits because lost is second. That is 3 hits out of 4, so 0.75.",
+          "hit_rate(3) stays 0.75: the exams passage is never retrieved at any rank. Raising k cannot fix a passage the search never finds."
+        ]
+      },
+      {
+        "type": "example",
+        "title": "Mean reciprocal rank (MRR)",
+        "steps": [
+          "def mrr():\n    total = 0\n    for q, expected in tests:\n        r = results[q]\n        if expected in r:\n            total += 1 / (r.index(expected) + 1)\n    return total / len(tests)",
+          "Hit rate says whether the passage was in the top k. Reciprocal rank also rewards putting it near the top: rank 1 scores 1, rank 2 scores 1/2, rank 3 scores 1/3, not found scores 0.",
+          "For the set above: 1 + 1/2 + 1 + 0 = 2.5, divided by 4 tests gives 0.625."
+        ]
+      },
+      {
+        "type": "table",
+        "table": {
+          "header": [
+            "Retrieved the right passage?",
+            "Answer faithful to the passages?",
+            "What it means"
+          ],
+          "rows": [
+            [
+              "Yes",
+              "Yes",
+              "Working as designed"
+            ],
+            [
+              "Yes",
+              "No",
+              "Generation failure: tighten the prompt, shorten the context, check the model's behaviour"
+            ],
+            [
+              "No",
+              "Yes (to the wrong text)",
+              "Retrieval failure: the answer is grounded but wrong. Fix chunking, scoring, embeddings or the documents"
+            ],
+            [
+              "No",
+              "No",
+              "Both stages failed: fix retrieval first"
+            ]
+          ],
+          "caption": "Diagnosing a bad answer"
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Faithful** means every claim in the answer is supported by the retrieved passages. **Correct** means it matches the truth. They are different. If the retrieved passage is out of date, a model can be perfectly faithful and still wrong. You check faithfulness by comparing each claim with the passage, one claim at a time. People can do this reliably on a small set. A second model can be used as a judge to scale the checking, but a judge can also be wrong or biased, so a sample of its verdicts should be read by a person."
+      },
+      {
+        "type": "tip",
+        "text": "If you adjust chunk size, weights or prompts until all 20 test questions pass, those 20 no longer measure how the system treats new questions. This is overfitting to the test set. Keep a held-out set and score it only occasionally."
+      },
+      {
+        "type": "terms",
+        "terms": [
+          {
+            "term": "eval set",
+            "meaning": "Questions with known expected passages and facts, used to measure a system."
+          },
+          {
+            "term": "hit rate at k",
+            "meaning": "The share of test questions whose expected passage is among the top k results."
+          },
+          {
+            "term": "MRR",
+            "meaning": "The mean over questions of 1 divided by the rank of the expected passage (0 if missing)."
+          },
+          {
+            "term": "faithfulness",
+            "meaning": "Whether every claim in an answer is supported by the supplied passages."
+          }
+        ]
+      },
+      {
+        "type": "think",
+        "text": "Your hit rate is 0.9 but users still complain about wrong answers. List two different places the problem could be, and the test you would add for each. Discuss with Teacher Echo."
+      }
+    ],
+    "practice": [
+      {
+        "id": "t04-p1",
+        "kind": "number",
+        "stem": "What does this print?\ntests = [\n    (\"library friday\", \"hours\"),\n    (\"lost property\", \"lost\"),\n    (\"guest wifi\", \"guest\"),\n    (\"exam timetable\", \"exams\"),\n]\nresults = {\n    \"library friday\": [\"hours\", \"guest\", \"lost\"],\n    \"lost property\": [\"guest\", \"lost\", \"hours\"],\n    \"guest wifi\": [\"guest\", \"hours\", \"lost\"],\n    \"exam timetable\": [\"lost\", \"hours\", \"guest\"],\n}\ndef hit_rate(k):\n    hits = 0\n    for q, expected in tests:\n        if expected in results[q][:k]:\n            hits += 1\n    return hits / len(tests)\nprint(hit_rate(1))",
+        "answer": "0.5",
+        "hint": "For each test, is the expected name the first item of its list?",
+        "solution": [
+          "library friday: hours is first, a hit.",
+          "lost property: guest is first, a miss. guest wifi is a hit. exam timetable is a miss.",
+          "2 hits out of 4 tests is 0.5."
+        ],
+        "check": "2/4",
+        "value": "0.5"
+      },
+      {
+        "id": "t04-p2",
+        "kind": "number",
+        "stem": "Using the same data and function, what does hit_rate(2) return?\ntests = [\n    (\"library friday\", \"hours\"),\n    (\"lost property\", \"lost\"),\n    (\"guest wifi\", \"guest\"),\n    (\"exam timetable\", \"exams\"),\n]\nresults = {\n    \"library friday\": [\"hours\", \"guest\", \"lost\"],\n    \"lost property\": [\"guest\", \"lost\", \"hours\"],\n    \"guest wifi\": [\"guest\", \"hours\", \"lost\"],\n    \"exam timetable\": [\"lost\", \"hours\", \"guest\"],\n}\ndef hit_rate(k):\n    hits = 0\n    for q, expected in tests:\n        if expected in results[q][:k]:\n            hits += 1\n    return hits / len(tests)",
+        "answer": "0.75",
+        "hint": "Look at the first two items of each list.",
+        "solution": [
+          "lost property has lost as its second item, so it now hits.",
+          "exam timetable still misses.",
+          "3 hits out of 4 is 0.75."
+        ],
+        "check": "3/4",
+        "value": "0.75"
+      },
+      {
+        "id": "t04-p3",
+        "kind": "choice",
+        "stem": "What does a hit rate at k of 0.8 tell you?",
+        "options": [
+          "The model's answers are 80 percent correct",
+          "For 80 percent of the test questions the expected passage was among the top k results",
+          "80 percent of the documents were deleted",
+          "The expected passage was always ranked first"
+        ],
+        "answer": 1,
+        "hint": "It is about retrieval, not the final answer.",
+        "solution": [
+          "Hit rate at k looks only at the retrieved list.",
+          "A question counts as a hit if its expected passage is in the first k.",
+          "So 0.8 means 80 percent of questions were hits."
+        ]
+      },
+      {
+        "id": "t04-p4",
+        "kind": "number",
+        "stem": "The expected passage was ranked 1st, 2nd, 2nd and 1st for four test questions. What is the mean reciprocal rank?",
+        "answer": "0.75",
+        "hint": "Compute 1 divided by each rank, then average.",
+        "solution": [
+          "Reciprocal ranks: 1, 1/2, 1/2, 1.",
+          "Sum: 3.",
+          "Mean: 3 divided by 4 is 0.75."
+        ],
+        "check": "(1 + 1/2 + 1/2 + 1)/4",
+        "value": "0.75"
+      },
+      {
+        "id": "t04-p5",
+        "kind": "choice",
+        "stem": "Case: the expected passage was retrieved at rank 1 (it says lost property is kept 14 days). The model's answer says 30 days. Which stage failed and what is a sensible first fix?",
+        "options": [
+          "Generation failed: tighten the grounding instructions or shorten the context, then retest",
+          "Retrieval failed: add more documents",
+          "Nothing failed, because the passage was found",
+          "The eval set failed: delete the question"
+        ],
+        "answer": 0,
+        "hint": "Was the right evidence available to the model?",
+        "solution": [
+          "The right passage was in the prompt.",
+          "The answer contradicts it, so the model did not stay faithful.",
+          "Improve the prompt or context and rerun the eval set."
+        ]
+      },
+      {
+        "id": "t04-p6",
+        "kind": "choice",
+        "stem": "An outdated handbook says lost property is kept 30 days; the new rule is 14 days. The system retrieves the old passage and answers \"30 days\". How should this answer be described?",
+        "options": [
+          "Unfaithful and incorrect",
+          "Correct but unfaithful",
+          "Faithful to its passage but not correct",
+          "Both faithful and correct"
+        ],
+        "answer": 2,
+        "hint": "Compare the answer with the passage, then with the truth.",
+        "solution": [
+          "The answer matches the retrieved passage, so it is faithful.",
+          "The passage is out of date, so the answer is wrong.",
+          "Faithful and correct are different tests."
+        ]
+      },
+      {
+        "id": "t04-p7",
+        "kind": "choice",
+        "stem": "Why should an eval set include some questions the documents cannot answer?",
+        "options": [
+          "To make the hit rate look higher",
+          "Because every question must be unanswerable",
+          "To test how fast the search is",
+          "To check that the system says it does not know instead of inventing an answer"
+        ],
+        "answer": 3,
+        "hint": "What should the system do when its sources are silent?",
+        "solution": [
+          "A good system refuses when evidence is missing.",
+          "Only unanswerable questions can test that behaviour.",
+          "Without them you would never see invented answers."
+        ]
+      },
+      {
+        "id": "t04-p8",
+        "kind": "write",
+        "stem": "Write one new test case for the help desk eval set: a realistic student question, the passage that should answer it, and the key fact the answer must contain.",
+        "checklist": [
+          "It is a realistic question a student might ask",
+          "It names the passage or document that holds the answer",
+          "It states the key fact the answer must contain",
+          "It contains no personal details"
+        ],
+        "model": "Question: until what time can guests use the guest network on school days? Expected passage: guest. The answer must say 16:00.",
+        "minWords": 14,
+        "hint": "Use the three parts: question, expected passage, required fact.",
+        "solution": [
+          "Choose a question the documents answer.",
+          "Name the passage you expect retrieval to return.",
+          "Say which fact must appear in a correct answer.",
+          "The model answer shows one case."
+        ]
+      }
+    ],
+    "check": [
+      {
+        "id": "t04-c1",
+        "kind": "number",
+        "stem": "In a five-question test the expected passage was found at these ranks: question 1 rank 1, question 2 rank 4, question 3 rank 2, question 4 not found, question 5 rank 1. What is the hit rate at k = 2?",
+        "answer": "0.6",
+        "hint": "Count the questions whose rank is 2 or better.",
+        "solution": [
+          "Questions 1, 3 and 5 are within the top 2.",
+          "That is 3 hits out of 5.",
+          "3 divided by 5 is 0.6."
+        ],
+        "check": "3/5",
+        "value": "0.6"
+      },
+      {
+        "id": "t04-c2",
+        "kind": "number",
+        "stem": "Using the same five results (ranks 1, 4, 2, not found, 1), what is the mean reciprocal rank?",
+        "answer": "0.55",
+        "hint": "Use 0 for the question that was not found.",
+        "solution": [
+          "Reciprocal ranks: 1, 1/4, 1/2, 0, 1.",
+          "Sum: 2.75.",
+          "Divide by 5 questions: 0.55."
+        ],
+        "check": "(1 + 1/4 + 1/2 + 0 + 1)/5",
+        "value": "0.55"
+      },
+      {
+        "id": "t04-c3",
+        "kind": "choice",
+        "stem": "The expected passage is ranked 1st, yet the answer states a time that is not in it. What should the team do first?",
+        "options": [
+          "Increase k so the passage is retrieved",
+          "Fix the generation stage, such as the grounding instruction, and rerun the eval set",
+          "Add more chunks to the document set",
+          "Stop evaluating, because retrieval is perfect"
+        ],
+        "answer": 1,
+        "hint": "Retrieval did its job. Where did the answer go wrong?",
+        "solution": [
+          "The right evidence was in the prompt.",
+          "The answer ignored or contradicted it.",
+          "So the generation instruction or context is the problem."
+        ]
+      },
+      {
+        "id": "t04-c4",
+        "kind": "choice",
+        "stem": "A team adjusts chunk size and scoring weights until all 20 of its test questions pass, and then tells the school the system is 100 percent accurate. What is the main flaw?",
+        "options": [
+          "The setting was tuned on those same 20 questions, so the result may not hold for new questions",
+          "Twenty is too many questions for any test",
+          "Chunk size cannot affect accuracy",
+          "Passing a test means the test was written wrongly"
+        ],
+        "answer": 0,
+        "hint": "Ask whether the system has ever seen a question it was not tuned for.",
+        "solution": [
+          "Tuning until the test passes fits the system to that test.",
+          "This is overfitting to the test set.",
+          "Keep a held-out set that is never used for tuning."
+        ]
+      },
+      {
+        "id": "t04-c5",
+        "kind": "choice",
+        "stem": "Retrieved: [lost-old] Lost property is kept 30 days. The newest handbook says 14 days. A model answered: \"30 days [lost-old]\". Which statement is true?",
+        "options": [
+          "The answer is unfaithful, so retrain the model",
+          "The answer is correct, because it cites a source",
+          "The answer is faithful but wrong, so the fix is in the documents or retrieval, not the prompt",
+          "The answer is unfaithful, because 30 is larger than 14"
+        ],
+        "answer": 2,
+        "hint": "Is the claim supported by the passage? Is the passage right?",
+        "solution": [
+          "The claim matches the retrieved passage: faithful.",
+          "The passage is out of date: incorrect.",
+          "Remove or update the old document and check retrieval prefers the current one."
+        ]
+      }
+    ],
+    "quest": "The Ninety Percent That Was Not",
+    "story": {
+      "hook": [
+        {
+          "who": "Mateo",
+          "text": "Our test run says the bot passes everything. Staff still found three wrong answers by lunchtime.",
+          "mood": "suspense"
+        },
+        {
+          "who": "Noor",
+          "text": "We tuned the settings on those same twenty questions all week.",
+          "mood": "curious"
+        },
+        {
+          "who": "Mateo",
+          "text": "If the test only measures what we tuned for, what is it actually telling us?",
+          "mood": "curious"
+        }
+      ],
+      "ending": [
+        {
+          "who": "Noor",
+          "text": "We split the questions: some to tune on, some kept hidden. The hidden score was lower, and now it is honest.",
+          "mood": "calm"
+        },
+        {
+          "who": "Mateo",
+          "text": "And each failure says where to look: search, prompt or documents.",
+          "mood": "excited"
+        },
+        {
+          "who": "teacher",
+          "text": "You treated a good score with suspicion and asked how it was produced. That habit is what separates a demo from a product.",
+          "mood": "calm"
+        }
+      ]
+    },
+    "facts": [
+      "A system can retrieve the perfect passage and still write a wrong answer, and it can write a faithful answer from the wrong passage. Measuring the two stages separately shows which one broke.",
+      "Reciprocal rank rewards high placement: finding the right passage at rank 1 scores 1, but at rank 10 it scores only one tenth."
+    ],
+    "episode": [
+      {
+        "who": "narrator",
+        "text": "Level four. The team meets to decide whether the bot can open to all students.",
+        "mood": "excited"
+      },
+      {
+        "who": "Mateo",
+        "text": "Give me one number. Is it good?",
+        "mood": "calm"
+      },
+      {
+        "who": "Noor",
+        "text": "Nineteen out of twenty test questions pass.",
+        "mood": "excited"
+      },
+      {
+        "who": "narrator",
+        "text": "At the back of the room, a teacher raises a hand.",
+        "mood": "suspense"
+      },
+      {
+        "who": "Mateo",
+        "text": "Yes? You have a wrong answer?",
+        "mood": "curious"
+      },
+      {
+        "who": "narrator",
+        "text": "The teacher says the bot told a student that lost property is kept for thirty days.",
+        "mood": "suspense"
+      },
+      {
+        "who": "Noor",
+        "text": "But that passed my test.",
+        "mood": "sad"
+      },
+      {
+        "who": "teacher",
+        "text": "Noor, how did you choose the twenty questions?",
+        "mood": "calm"
+      },
+      {
+        "who": "Noor",
+        "text": "I wrote them while building the search. Then I adjusted until they all worked.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "text": "So the system learned to pass those twenty. New questions are a different test.",
+        "mood": "calm"
+      },
+      {
+        "who": "Mateo",
+        "text": "Also, why did it say thirty? Is the search broken or the model?",
+        "mood": "curious"
+      },
+      {
+        "who": "Noor",
+        "text": "I would have to look. If the old handbook was retrieved, the answer may be faithful to the wrong text.",
+        "mood": "curious"
+      },
+      {
+        "who": "teacher",
+        "text": "Exactly. Faithful and correct are different. We need to measure the two stages separately.",
+        "mood": "calm"
+      },
+      {
+        "who": "Mateo",
+        "text": "How?",
+        "mood": "curious"
+      },
+      {
+        "who": "teacher",
+        "text": "Write the expected passage for each question. Check whether it came back, and at what rank. Then check each claim in the answer.",
+        "mood": "calm"
+      },
+      {
+        "who": "Noor",
+        "text": "And hide some questions from myself.",
+        "mood": "calm"
+      },
+      {
+        "who": "narrator",
+        "text": "The clock on the wall says the doors open to students in one hour.",
+        "mood": "suspense"
+      },
+      {
+        "who": "teacher",
+        "text": "Then let us build the evaluation properly.",
+        "mood": "hype"
+      }
+    ],
+    "teach": [
+      {
+        "part": "Part 1: Measuring retrieval"
+      },
+      {
+        "who": "teacher",
+        "text": "An eval set is a list of questions with the expected passage and the key fact for each.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "text": "Hit rate at k asks: is the expected passage in the top k results? Count the hits and divide by the number of questions.",
+        "mood": "calm"
+      },
+      {
+        "who": "Noor",
+        "ask": "Ten questions. The expected passage is in the top three for seven of them. What is the hit rate at three?",
+        "options": [
+          "0.7",
+          "0.3",
+          "7"
+        ],
+        "answer": 0,
+        "yes": "Yes. Seven out of ten.",
+        "no": "Divide the number of hits by the number of questions."
+      },
+      {
+        "who": "teacher",
+        "text": "Mean reciprocal rank also rewards a high position. Rank one is worth one. Rank two is worth a half.",
+        "mood": "calm"
+      },
+      {
+        "who": "Mateo",
+        "text": "So if the right passage is always first, the score is one.",
+        "mood": "calm"
+      },
+      {
+        "who": "Mateo",
+        "ask": "The expected passage is never retrieved. What is its reciprocal rank?",
+        "options": [
+          "One",
+          "Zero",
+          "One half"
+        ],
+        "answer": 1,
+        "yes": "Right. Not found scores zero.",
+        "no": "If it is never found, there is no rank to divide by. What score does that earn?"
+      },
+      {
+        "part": "Part 2: Faithful is not the same as correct"
+      },
+      {
+        "who": "teacher",
+        "text": "Faithful means every claim is supported by the retrieved text. Correct means it matches the truth.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "text": "If the retrieved passage is out of date, an answer can be faithful and wrong.",
+        "mood": "calm"
+      },
+      {
+        "who": "Noor",
+        "ask": "The right passage was retrieved, but the answer says something not in it. Which stage failed?",
+        "options": [
+          "Retrieval",
+          "Generation",
+          "The eval set"
+        ],
+        "answer": 1,
+        "yes": "Yes. The evidence was there.",
+        "no": "Was the evidence in the prompt?"
+      },
+      {
+        "who": "teacher",
+        "text": "If the right passage was never retrieved, fix chunking, search or the documents first.",
+        "mood": "calm"
+      },
+      {
+        "who": "Noor",
+        "text": "And include questions with no answer, to test the refusal.",
+        "mood": "calm"
+      },
+      {
+        "who": "Mateo",
+        "ask": "You tuned on all your test questions and they pass. Should you trust the score for new questions?",
+        "options": [
+          "Yes, completely",
+          "No, keep a held-out set",
+          "Only on Fridays"
+        ],
+        "answer": 1,
+        "yes": "Right. Tuning fits the system to the test.",
+        "no": "A test you tuned on cannot tell you how new questions will go."
+      },
+      {
+        "who": "teacher",
+        "text": "Models can be used as judges to speed things up, but read a sample yourself.",
+        "mood": "calm"
+      },
+      {
+        "who": "Mateo",
+        "text": "Good. A number I can trust is worth waiting for.",
+        "mood": "hype"
+      }
+    ]
+  },
+  "map": {
+    "icon": "📏",
+    "label": "Evaluate RAG",
+    "labelTh": "วัดผล RAG",
+    "needs": [
+      "t03"
+    ]
+  }
+}

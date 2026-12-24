@@ -1,0 +1,602 @@
+{
+  "unit": "u4",
+  "topic": {
+    "id": "t13",
+    "title": "Capstone build: iterate, test, evaluate",
+    "goals": [
+      "Build in small steps: a minimum working version first, tests before changes, one change at a time",
+      "Read and trace a small evaluation script, and find the bug in a test or in the code under test",
+      "Compare versions with pass rates, regressions and a held-out test set, and keep a changelog",
+      "Review AI-written code before trusting it: security, hidden bugs, secrets and licences"
+    ],
+    "standard": "Botopia AI strand B (Build) and T (Tools and systems), capstone for Grade 12; UNESCO AI competency framework for students, AI system design dimension (Create level); NIST AI Risk Management Framework 1.0 (2023), measure and manage functions in outline",
+    "lesson": [
+      {
+        "type": "text",
+        "text": "Remember from earlier topics: you have met evaluation sets, regression suites and prompt versioning. The build phase puts them to work on your own capstone. The rule for the whole phase: **no change without a measurement.** Inside this app you read and trace code and plan the work; the build itself and any live runs happen in your own safe sandbox, with your parent's switch on, using invented data and a mock or recorded model. Never use real keys, real accounts or personal data."
+      },
+      {
+        "type": "text",
+        "text": "**The build loop.** (1) Build the **minimum working version**, even if it is ugly, so that input reaches output end to end. (2) Write the acceptance tests from your design and run them to get a **baseline** pass rate. (3) Change **one** thing: a prompt line, a retrieval setting, a rule. (4) Run all the tests again. (5) Record the result in a **changelog**: what changed, why, pass rate before and after. (6) Keep the change only if the numbers support it. Repeat. When you change two things at once and the score rises, you do not know which change helped, and the next change may undo it."
+      },
+      {
+        "type": "example",
+        "title": "Tracing a tiny evaluation script",
+        "steps": [
+          "Read the code:\ncases = [(\"2+2\", \"4\"), (\"3*3\", \"9\"), (\"10-4\", \"6\"), (\"8/2\", \"4\")]\ndef assistant(q):\n    return str(eval(q))\npassed = 0\nfor q, want in cases:\n    if assistant(q) == want:\n        passed += 1\nprint(passed)",
+          "Case 1: eval(\"2+2\") is the number 4, str gives \"4\", equal to \"4\": pass.",
+          "Cases 2 and 3 pass in the same way.",
+          "Case 4: the division 8/2 gives 4.0 in Python, str gives \"4.0\", which is not equal to \"4\": fail.",
+          "The script prints 3. The fault is in the test comparison or output format, not in arithmetic. Also note the code runs whatever text it receives; that is a security problem, see below."
+        ]
+      },
+      {
+        "type": "text",
+        "text": "**Regressions and held-out data.** A **regression** is a case that passed before and fails now. A change that fixes two cases and breaks one has a net gain of one, but you must look at which case broke: a broken safety case matters more than a fixed formatting case. Split your cases: a **development set** that you look at while improving, and a **held-out test set** you run only at the end (or rarely) to see whether improvements are real or just tuned to the cases you studied. If you keep adjusting until the held-out set passes, it has become a development set."
+      },
+      {
+        "type": "text",
+        "text": "**Reviewing AI-written code.** If an AI assistant drafts part of your code, you stay the author. Read every line; run the tests; look for the usual problems. Does it run user text as code? Is there a secret, such as a key, written into the file? Does it call a library function that does not exist or does something different from what you think? Is there a boundary mistake, such as using greater-than where greater-than-or-equal was meant? Does it copy code with a licence you must respect? Is data written to a place you did not intend? Keep the prompt, the draft and your review notes: they are part of your AI-use statement."
+      },
+      {
+        "type": "table",
+        "table": {
+          "header": [
+            "Habit",
+            "Why it matters"
+          ],
+          "rows": [
+            [
+              "One change at a time",
+              "You know which change moved the score"
+            ],
+            [
+              "Baseline first",
+              "You can tell progress from noise"
+            ],
+            [
+              "Changelog with numbers",
+              "You and a reviewer can follow the story"
+            ],
+            [
+              "Held-out test set",
+              "Shows whether gains are real"
+            ],
+            [
+              "Decline cases in the tests",
+              "Catches inventing and unsafe answers"
+            ],
+            [
+              "Review before trusting AI code",
+              "You are accountable for what ships"
+            ]
+          ],
+          "caption": "The build habits you will be reviewed on."
+        }
+      },
+      {
+        "type": "text",
+        "text": "**Cost and time.** A model call has a cost in time and money. Estimate it before you run many tests. If a pilot makes 200 calls of 1500 tokens each and the budget charges 2 credits per 1000 tokens, the pilot costs 200 × 1.5 × 2 = 600 credits. Cache repeated calls where you can, test with a small model or a recorded mock first, and stop early if a run is clearly failing."
+      },
+      {
+        "type": "terms",
+        "terms": [
+          {
+            "term": "baseline",
+            "meaning": "The pass rate of the first working version, used for comparison."
+          },
+          {
+            "term": "regression",
+            "meaning": "A case that passed in the earlier version and fails in the new one."
+          },
+          {
+            "term": "development set",
+            "meaning": "Cases you look at and learn from while improving the tool."
+          },
+          {
+            "term": "held-out test set",
+            "meaning": "Cases kept aside to check whether improvements are real."
+          },
+          {
+            "term": "changelog",
+            "meaning": "A dated list of changes with the reason and the measured effect."
+          }
+        ]
+      },
+      {
+        "type": "tip",
+        "text": "If a score jumps up after a small change, be suspicious before you celebrate. Check that the tests are not leaking the answers and that you did not edit the tests to match the output."
+      },
+      {
+        "type": "think",
+        "text": "You have ten tests and a deadline. Would you rather have a tool with a 95% pass rate on tests you wrote last, or one with 85% on tests you wrote first? Explain to Teacher Echo."
+      }
+    ],
+    "practice": [
+      {
+        "id": "t13-p1",
+        "kind": "choice",
+        "stem": "Which order matches the build loop?",
+        "options": [
+          "Change many things, then test once",
+          "Minimum working version, baseline tests, change one thing, retest, record in the changelog",
+          "Write the report first, then the code",
+          "Release first, then test"
+        ],
+        "answer": 1,
+        "hint": "Start small, measure, then change one thing.",
+        "solution": [
+          "Begin with a working version and a baseline.",
+          "Then change one thing, retest and record it."
+        ]
+      },
+      {
+        "id": "t13-p2",
+        "kind": "number",
+        "stem": "What does this program print?\ncases = [(\"2+2\", \"4\"), (\"3*3\", \"9\"), (\"10-4\", \"6\"), (\"8/2\", \"4\")]\ndef assistant(q):\n    return str(eval(q))\npassed = 0\nfor q, want in cases:\n    if assistant(q) == want:\n        passed += 1\nprint(passed)",
+        "answer": "3",
+        "hint": "Work out each case; check what type the division returns.",
+        "solution": [
+          "The first three cases give \"4\", \"9\" and \"6\".",
+          "8/2 gives 4.0, so the string is \"4.0\" and fails.",
+          "It prints 3."
+        ],
+        "check": "3",
+        "value": "3"
+      },
+      {
+        "id": "t13-p3",
+        "kind": "choice",
+        "stem": "In the previous program, why does the case (\"8/2\", \"4\") fail?",
+        "options": [
+          "Division returns the float 4.0, which as text is \"4.0\", not \"4\"",
+          "The case has a typing mistake",
+          "Python cannot divide",
+          "The list is too short"
+        ],
+        "answer": 0,
+        "hint": "Compare the two strings character by character.",
+        "solution": [
+          "8/2 evaluates to 4.0 in Python.",
+          "str(4.0) is \"4.0\", which differs from \"4\"."
+        ]
+      },
+      {
+        "id": "t13-p4",
+        "kind": "choice",
+        "stem": "The function assistant(q) in the previous program passes user text to eval. What is the right judgement?",
+        "options": [
+          "It is faster than other methods",
+          "It is only a problem in other languages",
+          "It is fine because the user is friendly",
+          "It runs user text as code, so it is unsafe; use a restricted parser for the maths you allow"
+        ],
+        "answer": 3,
+        "hint": "Whatever the text says, eval executes it.",
+        "solution": [
+          "eval executes whatever text it is given.",
+          "That makes it unsafe; parse only the allowed arithmetic instead."
+        ]
+      },
+      {
+        "id": "t13-p5",
+        "kind": "number",
+        "stem": "Version A and B are tested on six cases (1 pass, 0 fail).\nA = [1, 1, 0, 1, 1, 0]\nB = [1, 0, 1, 1, 1, 1]\nHow many regressions does B have, that is cases that passed in A and fail in B?",
+        "answer": "1",
+        "hint": "Compare position by position: A is 1 and B is 0.",
+        "solution": [
+          "Position 1: A=1, B=1. Position 2: A=1, B=0, a regression.",
+          "Positions 3 to 6 have no case with A=1 and B=0.",
+          "There is 1 regression."
+        ],
+        "check": "sum(1 for a,b in zip([1,1,0,1,1,0],[1,0,1,1,1,1]) if a and not b)",
+        "value": "1"
+      },
+      {
+        "id": "t13-p6",
+        "kind": "number",
+        "stem": "cases = list(range(10))\ndev = cases[:6]\ntest = cases[6:]\nHow many cases are in the held-out list test?",
+        "answer": "4",
+        "hint": "The slice cases[6:] starts at index 6.",
+        "solution": [
+          "Indexes 6, 7, 8 and 9 are in test.",
+          "That is 4 cases."
+        ],
+        "check": "len(list(range(10))[6:])",
+        "value": "4"
+      },
+      {
+        "id": "t13-p7",
+        "kind": "choice",
+        "stem": "Version 1 passes 5 of 10 cases. You change the prompt and the retrieval setting together, and version 2 passes 7 of 10. What is the problem?",
+        "options": [
+          "There is no baseline",
+          "Nothing, 7 is better than 5",
+          "You cannot tell which change helped, so one may be hurting",
+          "The pass rate is invalid"
+        ],
+        "answer": 2,
+        "hint": "Two changes, one score.",
+        "solution": [
+          "With two changes together you cannot tell which one caused the gain.",
+          "Change one thing at a time."
+        ]
+      },
+      {
+        "id": "t13-p8",
+        "kind": "number",
+        "stem": "notes = {\"p1\": \"the library opens at 8\", \"p2\": \"lunch is at noon\"}\ndef answer(q):\n    for page, text in notes.items():\n        if q in text:\n            return text + \" (\" + page + \")\"\n    return \"I cannot find this in the notes\"\ntests = [(\"library\", \"p1\"), (\"noon\", \"p2\"), (\"gym\", None), (\"lunch\", \"p2\"), (\"8\", \"p2\")]\nok = 0\nfor q, page in tests:\n    r = answer(q)\n    if page is None:\n        ok += r == \"I cannot find this in the notes\"\n    else:\n        ok += page in r\nprint(ok)",
+        "answer": "4",
+        "hint": "Trace the five tests one at a time. Which query matches which note?",
+        "solution": [
+          "library, noon, gym and lunch behave as expected: 4 passes.",
+          "The query 8 matches page p1, but the test expects p2, so it fails.",
+          "It prints 4."
+        ],
+        "check": "4",
+        "value": "4"
+      },
+      {
+        "id": "t13-p9",
+        "kind": "choice",
+        "stem": "In the previous program, the last test is wrong, not the code. What is the best fix?",
+        "options": [
+          "Delete the test because it fails",
+          "Correct the expected page to p1, and note the change in the changelog",
+          "Change the code so that every query returns p2",
+          "Add more notes until it passes"
+        ],
+        "answer": 1,
+        "hint": "A test that disagrees with the correct behaviour needs correcting, with a record.",
+        "solution": [
+          "The query 8 appears in the page p1 note.",
+          "Fix the expected value and record why, not to hide a failure."
+        ]
+      },
+      {
+        "id": "t13-p10",
+        "kind": "choice",
+        "stem": "What does this print?\ndef decide(score):\n    return \"answer\" if score > 0.7 else \"decline\"\nprint([decide(s) for s in (0.9, 0.7, 0.4)])",
+        "options": [
+          "['answer', 'answer', 'decline']",
+          "['answer', 'decline', 'decline']",
+          "['decline', 'decline', 'decline']",
+          "['answer', 'decline', 'answer']"
+        ],
+        "answer": 1,
+        "hint": "The condition uses greater than, not greater than or equal.",
+        "solution": [
+          "0.9 is greater than 0.7: answer.",
+          "0.7 is not greater than 0.7: decline. 0.4: decline.",
+          "The list is ['answer', 'decline', 'decline']."
+        ]
+      },
+      {
+        "id": "t13-p11",
+        "kind": "number",
+        "stem": "A pilot makes 200 calls of 1500 tokens each. The budget charges 2 credits per 1000 tokens. How many credits does the pilot cost?",
+        "answer": "600",
+        "hint": "Tokens per call in thousands times credits times calls.",
+        "solution": [
+          "Each call is 1.5 thousand tokens, so 3 credits.",
+          "200 × 3 = 600 credits."
+        ],
+        "check": "200*1.5*2",
+        "value": "600"
+      },
+      {
+        "id": "t13-p12",
+        "kind": "write",
+        "stem": "Write a changelog entry for a change you made to your capstone: what changed, why, and the pass rate before and after.",
+        "checklist": [
+          "It says what changed",
+          "It says why",
+          "It gives the pass rate before and after as numbers",
+          "It says only one thing was changed"
+        ],
+        "model": "Version 3: added the rule \"answer only from the quoted passages, otherwise say you cannot find it\". Why: five invented answers in the decline tests. Pass rate on the development set went from 14 of 20 to 18 of 20. Only this line changed.",
+        "minWords": 25,
+        "hint": "State the change, the reason, the numbers and that it was one change.",
+        "solution": [
+          "Name the single change.",
+          "Give the reason.",
+          "Give before and after."
+        ]
+      }
+    ],
+    "check": [
+      {
+        "id": "t13-c1",
+        "kind": "choice",
+        "stem": "Why keep a held-out test set and rarely run it?",
+        "options": [
+          "To lower the pass rate",
+          "To show whether improvements are real and not tuned to the cases you studied",
+          "To make the project longer",
+          "Because tests are secret"
+        ],
+        "answer": 1,
+        "hint": "Think about studying the exam paper itself.",
+        "solution": [
+          "Repeated tuning on the same cases can fool you.",
+          "A held-out set checks whether the gains are real."
+        ]
+      },
+      {
+        "id": "t13-c2",
+        "kind": "number",
+        "stem": "On the same development set, version 1 passes 10 of 20 cases and version 2 passes 14 of 20. By how many percentage points did the pass rate rise?",
+        "answer": "20",
+        "hint": "Convert each to a percentage and subtract.",
+        "solution": [
+          "10 of 20 is 50%, and 14 of 20 is 70%.",
+          "The rise is 20 percentage points."
+        ],
+        "unit": "percentage points",
+        "check": "14/20*100-10/20*100",
+        "value": "20"
+      },
+      {
+        "id": "t13-c3",
+        "kind": "number",
+        "stem": "What does this program print?\ntests = [(\"a\", True), (\"b\", False), (\"c\", True), (\"d\", True)]\nresults = [True, True, False, True]\nfailed = [name for (name, want), got in zip(tests, results) if want != got]\nprint(len(failed))",
+        "answer": "2",
+        "hint": "Compare each wanted value with the result.",
+        "solution": [
+          "a: True and True, ok. b: False and True, fail.",
+          "c: True and False, fail. d: True and True, ok.",
+          "Two failures; it prints 2."
+        ],
+        "check": "2",
+        "value": "2"
+      },
+      {
+        "id": "t13-c4",
+        "kind": "choice",
+        "stem": "An AI assistant drafts a function that includes a line setting a long key string directly in the file. What should you do?",
+        "options": [
+          "Remove it; never write secrets in code, use a placeholder and keep real keys out of the project",
+          "Make the key longer",
+          "Post it so others can test",
+          "Keep it, the code works"
+        ],
+        "answer": 0,
+        "hint": "Where should secrets live?",
+        "solution": [
+          "A secret in the file can leak when the file is shared.",
+          "Use a placeholder; real keys stay out of the project."
+        ]
+      },
+      {
+        "id": "t13-c5",
+        "kind": "choice",
+        "stem": "Mateo's new version fixes 2 formatting cases and breaks 1 case in which the tool must decline to repeat fake personal details. What is the best decision?",
+        "options": [
+          "Delete the broken test",
+          "Stop testing",
+          "Keep it, 2 is more than 1",
+          "Look at which case broke: a broken safety case may outweigh two formatting fixes, so fix it before keeping the change"
+        ],
+        "answer": 3,
+        "hint": "Do all cases matter equally?",
+        "solution": [
+          "A safety regression is more serious than formatting gains.",
+          "Fix the regression or reject the change, and record the decision."
+        ]
+      }
+    ],
+    "quest": "One change at a time",
+    "story": {
+      "hook": [
+        {
+          "who": "Mateo",
+          "text": "I changed the prompt, the retrieval and the formatting last night. The score rose and I cannot say why.",
+          "mood": "suspense"
+        }
+      ],
+      "ending": [
+        {
+          "who": "Noor",
+          "text": "Baseline, one change, retest, changelog. Now each point of the score has a reason.",
+          "mood": "calm"
+        },
+        {
+          "who": "teacher",
+          "text": "You protected the held-out set and fixed the test that was wrong. That is careful engineering.",
+          "mood": "calm"
+        }
+      ]
+    },
+    "facts": [
+      "A regression is a case that passed before and fails after a change, and teams run a regression suite on every release to catch them.",
+      "Running arbitrary text with the eval function in Python executes it as code, which is why it is avoided for user input."
+    ],
+    "episode": [
+      {
+        "who": "narrator",
+        "text": "Week three of the capstone. The tool works, and Mateo has a long face.",
+        "mood": "calm"
+      },
+      {
+        "who": "Mateo",
+        "text": "Pass rate went from fourteen of twenty to eighteen. I do not know why.",
+        "mood": "sad"
+      },
+      {
+        "who": "Noor",
+        "text": "What did you change?",
+        "mood": "curious"
+      },
+      {
+        "who": "Mateo",
+        "text": "The prompt. Also how many passages we retrieve. And the answer format.",
+        "mood": "calm"
+      },
+      {
+        "who": "Noor",
+        "text": "Three things at once. Which one helped?",
+        "mood": "curious"
+      },
+      {
+        "who": "Mateo",
+        "text": "I cannot tell. Maybe one of them hurts.",
+        "mood": "sad"
+      },
+      {
+        "who": "teacher",
+        "text": "That is why we change one thing at a time. Go back to the baseline.",
+        "mood": "calm"
+      },
+      {
+        "who": "Noor",
+        "text": "And write each result in the changelog, with the before and after numbers.",
+        "mood": "calm"
+      },
+      {
+        "who": "Mateo",
+        "text": "I also have a test that fails, and I think the test is wrong.",
+        "mood": "curious"
+      },
+      {
+        "who": "Noor",
+        "text": "Show me. Which query, which expected page?",
+        "mood": "curious"
+      },
+      {
+        "who": "Mateo",
+        "text": "The query is eight. The test expects page two. The note on page one says the library opens at eight.",
+        "mood": "calm"
+      },
+      {
+        "who": "Noor",
+        "text": "Then the test is wrong. Fix it, and write down why.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "text": "Never delete a test to make it pass. Correct it, and leave a record.",
+        "mood": "calm"
+      },
+      {
+        "who": "Mateo",
+        "text": "The assistant also wrote a function that runs whatever text it gets.",
+        "mood": "curious"
+      },
+      {
+        "who": "Noor",
+        "text": "That is a security problem. Replace it with a parser that allows only arithmetic.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "text": "Let us rebuild the loop step by step and read the scripts line by line.",
+        "mood": "calm"
+      }
+    ],
+    "teach": [
+      {
+        "part": "Part 1 · The loop"
+      },
+      {
+        "who": "teacher",
+        "text": "Build a minimum working version. Run your acceptance tests for a baseline. Change one thing. Test again. Record it.",
+        "mood": "calm"
+      },
+      {
+        "who": "Noor",
+        "ask": "You changed two things and the score rose. What can you say?",
+        "options": [
+          "Not which one helped",
+          "Both helped",
+          "Neither helped"
+        ],
+        "answer": 0,
+        "yes": "Right. Change one thing at a time.",
+        "no": "Could one of the changes be hurting?"
+      },
+      {
+        "who": "teacher",
+        "text": "Write each change in the changelog, with the reason and the pass rate before and after.",
+        "mood": "calm"
+      },
+      {
+        "part": "Part 2 · Reading evaluation code"
+      },
+      {
+        "who": "teacher",
+        "text": "Trace the script line by line. A division gives a float, so eight over two is four point zero, and as text it is not four.",
+        "mood": "calm"
+      },
+      {
+        "who": "Mateo",
+        "ask": "The text of eight over two is four point zero. A test expects the text four. What happens?",
+        "options": [
+          "The test fails",
+          "The test passes",
+          "The program stops"
+        ],
+        "answer": 0,
+        "yes": "Yes. The strings differ.",
+        "no": "Compare the two strings exactly."
+      },
+      {
+        "who": "teacher",
+        "text": "A test can be wrong too. Correct it and record why. Never delete a failing test to get a pass.",
+        "mood": "calm"
+      },
+      {
+        "part": "Part 3 · Regressions and review"
+      },
+      {
+        "who": "teacher",
+        "text": "A regression passed before and fails now. Look at which case broke. A safety case outweighs formatting fixes.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "text": "Keep a development set to learn from, and a held-out set to check that gains are real.",
+        "mood": "calm"
+      },
+      {
+        "who": "Noor",
+        "ask": "Why run the held-out set rarely?",
+        "options": [
+          "So that you do not tune to it",
+          "To save electricity",
+          "Because it is broken"
+        ],
+        "answer": 0,
+        "yes": "Right. Tuning to it makes it a development set.",
+        "no": "What happens if you keep adjusting until it passes?"
+      },
+      {
+        "who": "teacher",
+        "text": "Review AI-written code line by line. Does it run user text as code? Is a secret written in the file? Is a boundary wrong?",
+        "mood": "calm"
+      },
+      {
+        "who": "Mateo",
+        "text": "And keep the prompt, the draft and my notes for my AI-use statement.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "text": "Estimate cost before big runs. Calls times tokens times the charge.",
+        "mood": "calm"
+      },
+      {
+        "who": "Noor",
+        "text": "No change without a measurement.",
+        "mood": "calm"
+      }
+    ]
+  },
+  "map": {
+    "icon": "🛠️",
+    "label": "Capstone build",
+    "labelTh": "สร้างโครงงาน",
+    "needs": [
+      "t12"
+    ]
+  }
+}

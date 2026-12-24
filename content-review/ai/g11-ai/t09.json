@@ -1,0 +1,538 @@
+{
+ "unit": "u3",
+ "unitIntro": "In this unit you use an AI helper to write software while you stay in charge. You write the spec and the tests, review the code for security and hidden bugs, keep every change safe with version control, and document the project clearly.",
+ "topic": {
+  "title": "Spec to tests to code: test-driven development with AI",
+  "goals": [
+   "Turn a written spec into example tests, including boundary and error cases",
+   "Explain red, green, refactor and why tests written first protect you from AI mistakes",
+   "Read a failing test and decide whether the code, the test or the spec is wrong",
+   "Write a prompt that gives an AI helper the spec and the tests, and review what comes back"
+  ],
+  "standard": "Botopia AI strand B (Build): spec, tests, then code; the human owns the spec and the tests. Links to Computing testing and AI4K12 Big Idea 5",
+  "lesson": [
+   {
+    "type": "text",
+    "text": "Remember from Computing: a test calls your code with chosen inputs and compares the result with the expected output. With an AI helper, tests matter even more. AI-written code usually looks right and often runs, so looking is not enough. **Test-driven development (TDD)** puts the tests first: write the spec, turn it into tests, then ask for code that makes the tests pass. You decide what \"correct\" means; the model only proposes code."
+   },
+   {
+    "type": "example",
+    "title": "From spec to tests",
+    "steps": [
+     "Spec: shipping_fee(weight_kg) returns the fee in baht. Up to and including 1 kg costs 40. Each further kilogram, or part of one, adds 15. A weight of 0 or less, or more than 20 kg, raises ValueError.",
+     "Pick ordinary cases: 3 kg gives 70 (40 plus two extra kilograms at 15).",
+     "Pick boundary cases, where the rule changes: 1 gives 40; 1.2 gives 55, because the part of a kilogram counts as a whole one; 20 gives 325.",
+     "Pick error cases: 0 raises ValueError; 20.5 raises ValueError.",
+     "def test_fee():\n    assert shipping_fee(0.5) == 40\n    assert shipping_fee(1) == 40\n    assert shipping_fee(1.2) == 55\n    assert shipping_fee(3) == 70\n    assert shipping_fee(20) == 325"
+    ]
+   },
+   {
+    "type": "text",
+    "text": "TDD has a rhythm. **Red**: run the new test before the code exists or works, and watch it fail; this proves the test can fail. **Green**: write the smallest code that passes. **Refactor**: tidy the code while the tests stay green. With AI, you give the spec and the tests to the helper, run the tests on what comes back, and read the code before you trust it."
+   },
+   {
+    "type": "example",
+    "title": "A recorded AI draft that passes the easy tests",
+    "steps": [
+     "def shipping_fee(weight_kg):\n    if weight_kg <= 0 or weight_kg > 20:\n        raise ValueError\n    extra = max(0, int(weight_kg) - 1)\n    return 40 + 15 * extra",
+     "For 0.5, 1, 3 and 20 this draft gives 40, 40, 70 and 325. These all match, so a test list with only whole numbers would pass.",
+     "For 1.2 it computes int(1.2), which is 1, so extra is 0 and the fee is 40. The spec says 55. The boundary test fails and shows the bug: int drops the part of a kilogram.",
+     "The fix is to round up: math.ceil(weight_kg) - 1 extra kilograms. The tests turn green and stay as a safety net for later changes."
+    ]
+   },
+   {
+    "type": "text",
+    "text": "When a test fails, ask three questions in order. Does the **spec** say what the test expects? If not, the test is wrong. Does the code follow the spec? If not, the code is wrong. Is the spec itself unclear or missing a case? Then fix the spec first. Never change a test only to make it pass."
+   },
+   {
+    "type": "tip",
+    "text": "Do not ask the model to write the tests from its own code. Tests made from the code will confirm whatever the code already does, bugs included. The tests come from the spec, and you check them."
+   },
+   {
+    "type": "text",
+    "text": "Passing tests show that those cases work. They do not prove the code is correct everywhere, so choose cases that could expose a mistake: boundaries, empty or smallest input, and errors. A good prompt for the helper contains the spec, the tests, the rule \"do not change the tests\", and a request to explain how each edge case is handled so that you can review it."
+   },
+   {
+    "type": "terms",
+    "terms": [
+     {
+      "term": "test-driven development",
+      "meaning": "Writing the tests before the code, then writing code until they pass."
+     },
+     {
+      "term": "boundary case",
+      "meaning": "An input at the edge of a rule, such as exactly 1 kg or exactly 20 kg."
+     },
+     {
+      "term": "red, green, refactor",
+      "meaning": "Fail the test, make it pass with simple code, then tidy up."
+     },
+     {
+      "term": "regression",
+      "meaning": "A feature that worked before and breaks after a change."
+     }
+    ]
+   },
+   {
+    "type": "think",
+    "text": "Why is a test list made only of whole numbers a weak safety net for the shipping function? Explain it to Teacher Echo in your own words."
+   }
+  ],
+  "practice": [
+   {
+    "id": "t09-p1",
+    "kind": "choice",
+    "stem": "What is the order of work in test-driven development?",
+    "options": [
+     "Code first, then tests written from the code",
+     "Ask the model, then run it once, then write the spec",
+     "Spec, tests, then code that makes the tests pass",
+     "Tests only after the product is released"
+    ],
+    "answer": 2,
+    "hint": "The word first is in the name of the method.",
+    "solution": [
+     "The human decides what correct means before any code exists.",
+     "So the order is spec, tests, code."
+    ]
+   },
+   {
+    "id": "t09-p2",
+    "kind": "number",
+    "stem": "The spec says: up to and including 1 kg costs 40 baht, and each further kilogram, or part of one, adds 15 baht. What is the correct fee for a 2.5 kg parcel?",
+    "answer": "70",
+    "hint": "2.5 kg counts as 3 kilograms in total.",
+    "solution": [
+     "Round up: 3 kilograms in all.",
+     "The first kilogram is 40 baht and two more kilograms add 30.",
+     "40 + 30 = 70."
+    ],
+    "unit": "baht",
+    "check": "40 + 15*(math.ceil(2.5)-1)",
+    "value": "70"
+   },
+   {
+    "id": "t09-p3",
+    "kind": "number",
+    "stem": "An AI draft computes the fee as 40 + 15 * max(0, int(weight) - 1). What does it return for 4.2 kg?",
+    "answer": "85",
+    "hint": "int(4.2) drops the decimal part.",
+    "solution": [
+     "int(4.2) is 4.",
+     "Extra kilograms: 4 - 1 = 3, so 15 × 3 = 45.",
+     "40 + 45 = 85. The spec says 100, so this draft is wrong."
+    ],
+    "unit": "baht",
+    "check": "40 + 15*max(0, int(4.2)-1)",
+    "value": "85"
+   },
+   {
+    "id": "t09-p4",
+    "kind": "choice",
+    "stem": "The spec says weights above 20 kg raise ValueError. Which pair of test inputs best tests the boundary?",
+    "options": [
+     "20 and 20.1",
+     "5 and 10",
+     "1 and 2",
+     "100 and 200"
+    ],
+    "answer": 0,
+    "hint": "A boundary test sits on both sides of the edge.",
+    "solution": [
+     "The edge is at 20.",
+     "20 must be accepted and a value just above, such as 20.1, must be rejected.",
+     "That pair tests the boundary."
+    ]
+   },
+   {
+    "id": "t09-p5",
+    "kind": "word",
+    "stem": "In red, green, refactor, which colour stands for the stage where the new test fails? Type the colour.",
+    "answers": [
+     "red"
+    ],
+    "hint": "It is the first word of the phrase.",
+    "solution": [
+     "Red is the stage where you watch the new test fail.",
+     "That shows the test can detect a problem."
+    ]
+   },
+   {
+    "id": "t09-p6",
+    "kind": "choice",
+    "stem": "A test says shipping_fee(1) == 45, but the spec says up to and including 1 kg costs 40. The test fails. What is wrong?",
+    "options": [
+     "The code, because it returns 40",
+     "The spec, because 45 looks nicer",
+     "Nothing, tests cannot be wrong",
+     "The test, because it disagrees with the spec"
+    ],
+    "answer": 3,
+    "hint": "Decide first what the spec says.",
+    "solution": [
+     "The spec is the authority: 1 kg costs 40.",
+     "The test expects a value the spec does not give.",
+     "So the test is wrong and must be fixed."
+    ]
+   },
+   {
+    "id": "t09-p7",
+    "kind": "choice",
+    "stem": "Why is it a weak idea to ask the model to write the tests from the code it just wrote?",
+    "options": [
+     "Models cannot write tests",
+     "The tests will tend to confirm what the code does, including its bugs",
+     "Tests written by a model always fail",
+     "It uses too many words"
+    ],
+    "answer": 1,
+    "hint": "Where do the expected values come from?",
+    "solution": [
+     "Expected values should come from the spec.",
+     "Tests built from the code copy the code's behaviour.",
+     "So they confirm bugs instead of catching them."
+    ]
+   },
+   {
+    "id": "t09-p8",
+    "kind": "write",
+    "stem": "Write the prompt you would send to an AI helper to get the shipping_fee function, once you have the spec and the tests ready.",
+    "checklist": [
+     "It includes the spec or says it is attached",
+     "It includes the tests or says they are attached",
+     "It says the tests must not be changed",
+     "It asks the helper to explain how edge cases are handled"
+    ],
+    "model": "Here is the spec and the tests for shipping_fee. Write the function so every test passes. Do not change the tests. Then explain in one sentence each how you handle weights of exactly 1 kg and above 20 kg.",
+    "hint": "Give the helper what it needs, and say what it must not do.",
+    "solution": [
+     "The helper needs the spec and the tests.",
+     "State the rule: do not change the tests.",
+     "Ask for an explanation so that you can review the edge cases."
+    ],
+    "minWords": 15
+   },
+   {
+    "id": "t09-p9",
+    "kind": "number",
+    "stem": "A function must accept a score from 0 to 100 inclusive. A careful tester writes boundary tests just outside and just inside each edge: -1, 0, 100 and 101. How many boundary tests is that?",
+    "answer": "4",
+    "hint": "Count the values listed.",
+    "solution": [
+     "Two edges, with one value on each side of each edge.",
+     "That makes 2 × 2 = 4 tests."
+    ],
+    "check": "2*2",
+    "value": "4"
+   }
+  ],
+  "check": [
+   {
+    "id": "t09-c1",
+    "kind": "number",
+    "stem": "Using the spec (40 baht up to and including 1 kg, then 15 baht for each further kilogram or part of one), what is the correct fee for a 7.1 kg parcel?",
+    "answer": "145",
+    "hint": "Round 7.1 up to whole kilograms first.",
+    "solution": [
+     "7.1 kg counts as 8 kilograms.",
+     "Seven extra kilograms at 15 baht is 105.",
+     "40 + 105 = 145."
+    ],
+    "unit": "baht",
+    "check": "40 + 15*(math.ceil(7.1)-1)",
+    "value": "145"
+   },
+   {
+    "id": "t09-c2",
+    "kind": "choice",
+    "stem": "The AI helper's function passes all three tests you wrote: 1 kg, 3 kg and 20 kg. What can you conclude?",
+    "options": [
+     "The function is correct for every weight",
+     "The spec was perfect",
+     "Only that those three cases work; other cases, such as 1.2 kg, still need tests",
+     "The tests were unnecessary"
+    ],
+    "answer": 2,
+    "hint": "How many weights have you actually tried?",
+    "solution": [
+     "Passing tests proves only the cases tested.",
+     "Whole numbers can hide a rounding bug.",
+     "Add decimal and error cases before you trust it."
+    ]
+   },
+   {
+    "id": "t09-c3",
+    "kind": "choice",
+    "stem": "Why do you run a new test before the code works, and watch it fail?",
+    "options": [
+     "To make the build slower",
+     "To prove the test can actually detect a problem",
+     "Because passing tests are not allowed",
+     "To train the model"
+    ],
+    "answer": 1,
+    "hint": "What would it mean if the test passed on code that does nothing?",
+    "solution": [
+     "A test that cannot fail tells you nothing.",
+     "Seeing it fail first shows that it checks something real."
+    ]
+   },
+   {
+    "id": "t09-c4",
+    "kind": "choice",
+    "stem": "The spec says each further kilogram, or part of one, adds 15 baht. The test expects shipping_fee(1.2) == 55, and the code returns 40. Where is the mistake?",
+    "options": [
+     "In the code, which drops the part of a kilogram",
+     "In the test, because 55 is too high",
+     "In the Python language",
+     "In the spec, which must be rewritten"
+    ],
+    "answer": 0,
+    "hint": "Work out the fee by hand from the spec.",
+    "solution": [
+     "By the spec, 1.2 kg counts as 2 kilograms: 40 + 15 = 55.",
+     "The test matches the spec, so the code is wrong.",
+     "The code must round up."
+    ]
+   },
+   {
+    "id": "t09-c5",
+    "kind": "number",
+    "stem": "Which of these test inputs does the AI draft (40 + 15 * max(0, int(weight) - 1)) fail? Count them: 0.5, 1, 1.2, 3, 3.5, 20.",
+    "answer": "2",
+    "hint": "Compare the draft with the spec for each value.",
+    "solution": [
+     "The draft is right for 0.5, 1, 3 and 20.",
+     "It is wrong for 1.2, which gives 40 instead of 55, and for 3.5, which gives 70 instead of 85.",
+     "Two tests fail."
+    ],
+    "check": "len([x for x in (0.5,1,1.2,3,3.5,20) if 40+15*(math.ceil(x)-1) != 40+15*max(0,int(x)-1)])",
+    "value": "2"
+   }
+  ],
+  "quest": "The Parcel That Cost Too Little",
+  "story": {
+   "hook": [
+    {
+     "who": "Mateo",
+     "text": "The shop's new shipping calculator, written by an AI helper, passed every test we have. Customers with light parcels are being undercharged."
+    },
+    {
+     "who": "Noor",
+     "text": "Which test could we have written to catch it?"
+    }
+   ],
+   "ending": [
+    {
+     "who": "Noor",
+     "text": "Our tests used only whole kilograms. A test for 1.2 kg would have failed in seconds."
+    },
+    {
+     "who": "Mateo",
+     "text": "You wrote the boundary cases from the spec and not from the code. That is the habit that protects us."
+    }
+   ]
+  },
+  "facts": [
+   "Kent Beck popularised test-driven development in the early 2000s through the Extreme Programming community.",
+   "A test suite can show that a bug exists, but it can never prove that no bugs exist."
+  ],
+  "episode": [
+   {
+    "who": "narrator",
+    "text": "Tuesday. The shop's shipping calculator has been live for two days.",
+    "mood": "calm"
+   },
+   {
+    "who": "Mateo",
+    "text": "Finance says the shipping income is lower than expected.",
+    "mood": "suspense"
+   },
+   {
+    "who": "Noor",
+    "text": "The AI helper wrote the function in one go. All our tests were green.",
+    "mood": "curious"
+   },
+   {
+    "who": "Mateo",
+    "text": "Show me the tests.",
+    "mood": "calm"
+   },
+   {
+    "who": "Noor",
+    "text": "One kilogram, three kilograms, twenty kilograms.",
+    "mood": "calm"
+   },
+   {
+    "who": "teacher",
+    "text": "All whole numbers. What does the spec say about a parcel of one point two kilograms?",
+    "mood": "curious"
+   },
+   {
+    "who": "Noor",
+    "text": "Each further kilogram, or part of one, adds fifteen baht. So it costs fifty five.",
+    "mood": "curious"
+   },
+   {
+    "who": "Mateo",
+    "text": "And what does the code return?",
+    "mood": "calm"
+   },
+   {
+    "who": "Noor",
+    "text": "Forty. It uses int, which throws away the decimals.",
+    "mood": "suspense"
+   },
+   {
+    "who": "teacher",
+    "text": "The code looked right and the tests agreed. Both the code and the tests missed the same case.",
+    "mood": "calm"
+   },
+   {
+    "who": "Mateo",
+    "text": "Could we have asked the model to write better tests?",
+    "mood": "curious"
+   },
+   {
+    "who": "teacher",
+    "text": "From the spec, yes. From its own code, it would only copy what the code does. I might be wrong, so check it.",
+    "mood": "calm"
+   },
+   {
+    "who": "Noor",
+    "text": "So we write the boundary tests first, and watch them fail.",
+    "mood": "excited"
+   },
+   {
+    "who": "Mateo",
+    "text": "Why watch them fail?",
+    "mood": "curious"
+   },
+   {
+    "who": "teacher",
+    "text": "A test that has never failed might not be testing anything.",
+    "mood": "calm"
+   },
+   {
+    "who": "Noor",
+    "text": "Then we give the helper the spec and the tests, and tell it not to change the tests.",
+    "mood": "calm"
+   },
+   {
+    "who": "teacher",
+    "text": "Good plan. Let us do it properly: red, green, refactor.",
+    "mood": "hype"
+   }
+  ],
+  "teach": [
+   {
+    "part": "Part 1: Spec, then tests"
+   },
+   {
+    "who": "teacher",
+    "text": "In test-driven development the human decides what correct means. The spec comes first, then the tests, then the code.",
+    "mood": "calm"
+   },
+   {
+    "who": "Noor",
+    "text": "Good tests include ordinary cases, boundary cases, and error cases.",
+    "mood": "calm"
+   },
+   {
+    "who": "Mateo",
+    "ask": "The spec says weights above twenty kilograms are rejected. Which input is the best boundary test?",
+    "options": [
+     "Five kilograms",
+     "Twenty point one kilograms",
+     "A thousand kilograms"
+    ],
+    "answer": 1,
+    "yes": "Yes. Just over the edge, where the rule changes.",
+    "no": "A boundary test sits right next to the edge of the rule."
+   },
+   {
+    "part": "Part 2: Red, green, refactor and when a test fails, and the prompt"
+   },
+   {
+    "who": "teacher",
+    "text": "Red: run the new test and watch it fail. Green: write the smallest code that passes. Refactor: tidy up while the tests stay green.",
+    "mood": "calm"
+   },
+   {
+    "who": "Noor",
+    "ask": "Why watch the test fail first?",
+    "options": [
+     "To prove the test can detect a problem",
+     "To slow the team down",
+     "Because the model asks for it"
+    ],
+    "answer": 0,
+    "yes": "Right. A test that can never fail is worthless.",
+    "no": "What would a passing test on empty code tell you?"
+   },
+   {
+    "who": "Mateo",
+    "text": "With an AI helper, we run the tests on what it writes, and we still read the code.",
+    "mood": "calm"
+   },
+   {
+    "who": "teacher",
+    "text": "When a test fails, ask what the spec says. If the test disagrees, fix the test. If the code disagrees, fix the code.",
+    "mood": "calm"
+   },
+   {
+    "who": "Noor",
+    "ask": "The spec says one point two kilograms costs fifty five. The test expects fifty five and the code returns forty. What is wrong?",
+    "options": [
+     "The code",
+     "The test",
+     "Python"
+    ],
+    "answer": 0,
+    "yes": "Yes. The test matches the spec.",
+    "no": "Work out the fee by hand from the spec first."
+   },
+   {
+    "who": "Mateo",
+    "text": "The prompt to the helper contains the spec, the tests, the rule do not change the tests, and a request to explain the edge cases.",
+    "mood": "calm"
+   },
+   {
+    "who": "Mateo",
+    "ask": "The AI's code passes all your tests. What can you say for certain?",
+    "options": [
+     "It is correct for every input",
+     "Those cases work",
+     "The spec was good"
+    ],
+    "answer": 1,
+    "yes": "Exactly. Passing tests prove only the cases tested.",
+    "no": "How many inputs did you actually try?"
+   },
+   {
+    "who": "teacher",
+    "text": "That is why we choose cases that could expose a mistake.",
+    "mood": "calm"
+   },
+   {
+    "who": "Noor",
+    "text": "The decimal test is red. Now we can fix it with a round up.",
+    "mood": "excited"
+   },
+   {
+    "who": "teacher",
+    "text": "Back to the shipping calculator. Watch the tests turn green.",
+    "mood": "hype"
+   }
+  ],
+  "id": "t09"
+ },
+ "map": {
+  "icon": "✅",
+  "label": "Tests first",
+  "labelTh": "เขียนเทสต์ก่อน",
+  "needs": [
+   "t08"
+  ]
+ }
+}

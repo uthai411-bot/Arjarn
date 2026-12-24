@@ -1,0 +1,590 @@
+{
+  "unit": "u2",
+  "topic": {
+    "id": "t06",
+    "title": "Automations: scripts that do chores safely",
+    "goals": [
+      "Decide which chores are good candidates for automation",
+      "Read and trace a Python script that renames or filters a list of file names",
+      "Make an automation safe: dry run, no deleting, collision check, a log and a human check",
+      "Plan a note-summarising script that calls a (mock) model with guards, privacy care and a cost estimate"
+    ],
+    "standard": "Botopia AI strand B (Build) and S (Safe, honest, fair); UNESCO AI competency framework: AI system design (Apply); links to Computing: loops, strings and lists",
+    "lesson": [
+      {
+        "type": "text",
+        "text": "An **automation** is a script that does a chore the same way every time: renaming files, sorting downloads, summarising notes. The best chores to automate are **repetitive**, follow **clear rules** and are **easy to check**. Chores that need judgement, care for people or cannot be undone are poor candidates, or need a person in the loop. Remember from Computing: loops, if statements, lists and string methods are all you need for most chore scripts."
+      },
+      {
+        "type": "example",
+        "title": "Renaming with a rule",
+        "steps": [
+          "files = [\"IMG_001.JPG\", \"IMG_002.JPG\", \"notes.txt\", \"IMG_003.JPG\"]\ncount = 0\nfor name in files:\n    if name.startswith(\"IMG_\"):\n        new = \"trip_\" + name[4:].lower()\n        print(name, \"->\", new)\n        count = count + 1\nprint(count)",
+          "name[4:] drops the first four characters (IMG_) and lower() changes JPG to jpg.",
+          "It prints IMG_001.JPG -> trip_001.jpg, then the same for 002 and 003, and finally 3.",
+          "notes.txt does not start with IMG_, so it is left alone."
+        ]
+      },
+      {
+        "type": "text",
+        "text": "A chore script can do real harm quickly, because it acts on many files at once. Use these habits. **Dry run first**: print what would change and change nothing. **Never delete** in an early version; move or report instead. **Check for collisions**: two files given the same new name will overwrite each other. **Keep a log** of every change so that it can be undone. **Be idempotent**: running it twice should not break anything. **Stop on surprises** such as an unexpected file type. **Check a sample** by hand after the run."
+      },
+      {
+        "type": "example",
+        "title": "Catching a collision",
+        "steps": [
+          "files = [\"a.JPG\", \"A.jpg\", \"b.JPG\"]\nseen = {}\nfor name in files:\n    new = name.lower()\n    if new in seen:\n        print(\"collision\", name)\n    seen[new] = name",
+          "a.JPG becomes a.jpg and is stored in seen. A.jpg also becomes a.jpg, which is already in seen, so the program prints collision A.jpg.",
+          "Without this check, the second rename would silently overwrite the first file.",
+          "The dictionary seen remembers which new names have been used."
+        ]
+      },
+      {
+        "type": "text",
+        "text": "A model can do the part of a chore that needs language, such as summarising notes. The script loops over the notes and calls a (mock) model for each. Guard the loop: **skip empty input**, **cut very long input** to a safe length, **catch errors** (topic 7) and keep a log. Put a **person in the loop**: a summary is a draft that someone reads before it is used. Estimate the **cost** before the run (tokens times price), and use a cap."
+      },
+      {
+        "type": "example",
+        "title": "Estimating a summarising run (prices invented)",
+        "steps": [
+          "The script summarises 200 notes. Each note is 300 input tokens and returns 60 output tokens.",
+          "Prices: 0.10 baht per 1,000 input tokens and 0.30 baht per 1,000 output tokens.",
+          "One note: 0.3 × 0.10 + 0.06 × 0.30 = 0.03 + 0.018 = 0.048 baht.",
+          "The run: 200 × 0.048 = 9.6 baht. Do a dry run on five notes first and compare with your estimate."
+        ]
+      },
+      {
+        "type": "text",
+        "text": "Finally, **privacy**. Notes often contain names, contacts or marks of other people. Build and test with **made-up sample data**. Do not send real personal data about other people to a model service unless the responsible adult and the school's rules allow it. If in doubt, ask first, and remove personal details before the script reads the notes."
+      },
+      {
+        "type": "terms",
+        "terms": [
+          {
+            "term": "automation",
+            "meaning": "A script that performs a chore by itself, following fixed rules."
+          },
+          {
+            "term": "dry run",
+            "meaning": "Running a script so that it only reports what it would change."
+          },
+          {
+            "term": "collision",
+            "meaning": "Two items given the same name, so one overwrites the other."
+          },
+          {
+            "term": "idempotent",
+            "meaning": "Safe to run more than once: the second run changes nothing more."
+          },
+          {
+            "term": "human in the loop",
+            "meaning": "A person reviews or approves the script's work before it matters."
+          }
+        ]
+      },
+      {
+        "type": "tip",
+        "text": "Estimate before you run: files affected, tokens, and cost. If the number surprises you, you have just saved yourself a mistake."
+      },
+      {
+        "type": "think",
+        "text": "Pick one chore you do every week. Is it repetitive, rule-based and easy to check? What could go wrong if a script did it wrongly? Talk it through with Teacher Echo."
+      }
+    ],
+    "practice": [
+      {
+        "id": "t06-p1",
+        "kind": "choice",
+        "stem": "Which chore is the **best** candidate for an automation script?",
+        "options": [
+          "Deciding a fair grade for a student's essay",
+          "Renaming 500 photos by one fixed rule",
+          "Writing a heartfelt apology to a friend",
+          "Choosing which career to follow"
+        ],
+        "answer": 1,
+        "hint": "Good automations are repetitive, rule-based and easy to check.",
+        "solution": [
+          "Renaming by a fixed rule is repetitive and every result can be checked.",
+          "Grades, apologies and careers need human judgement and care."
+        ]
+      },
+      {
+        "id": "t06-p2",
+        "kind": "choice",
+        "stem": "What is a **dry run** of an automation script?",
+        "options": [
+          "Running it on a computer that is switched off",
+          "Running it so that it only prints what it would change, without changing anything",
+          "Running it twice in a row",
+          "Running it without a model"
+        ],
+        "answer": 1,
+        "hint": "Dry means no water: nothing really changes.",
+        "solution": [
+          "A dry run goes through the same steps but only reports the changes it would make.",
+          "You read the list, fix any surprises, and only then run it for real."
+        ]
+      },
+      {
+        "id": "t06-p3",
+        "kind": "number",
+        "stem": "What number does the last line of this program print?\nfiles = [\"IMG_001.JPG\", \"IMG_002.JPG\", \"notes.txt\", \"IMG_003.JPG\"]\ncount = 0\nfor name in files:\n    if name.startswith(\"IMG_\"):\n        new = \"trip_\" + name[4:].lower()\n        print(name, \"->\", new)\n        count = count + 1\nprint(count)",
+        "answer": "3",
+        "hint": "Count how many names start with IMG_.",
+        "solution": [
+          "IMG_001.JPG, IMG_002.JPG and IMG_003.JPG start with IMG_; notes.txt does not.",
+          "count goes up three times.",
+          "The last line prints 3."
+        ],
+        "check": "3",
+        "value": "3"
+      },
+      {
+        "id": "t06-p4",
+        "kind": "word",
+        "stem": "In Python, what does this expression give? (Type the result without quotes.)\n\"IMG_001.JPG\"[4:].lower()",
+        "answers": [
+          "001.jpg"
+        ],
+        "hint": "[4:] drops the first four characters; lower() makes the rest lower case.",
+        "solution": [
+          "\"IMG_001.JPG\"[4:] drops I, M, G and _, leaving \"001.JPG\".",
+          ".lower() changes it to \"001.jpg\"."
+        ]
+      },
+      {
+        "id": "t06-p5",
+        "kind": "choice",
+        "stem": "Why should an early version of a clean-up script **never delete** files?",
+        "options": [
+          "Deleting is slow",
+          "Python cannot delete files",
+          "A mistake in the rule could destroy work that cannot be undone",
+          "Deleting always uses a model"
+        ],
+        "answer": 2,
+        "hint": "What if the rule you wrote is slightly wrong?",
+        "solution": [
+          "A bug or a wrong rule applied to many files can remove things you meant to keep.",
+          "Safer: move files to a folder, or only report what you would delete, and let a person decide."
+        ]
+      },
+      {
+        "id": "t06-p6",
+        "kind": "choice",
+        "stem": "A rename script gives two different files the same new name. What is the danger?",
+        "options": [
+          "Nothing: names do not matter",
+          "The computer will refuse to start",
+          "The files will merge into one bigger file",
+          "One file may overwrite the other, and its contents are lost"
+        ],
+        "answer": 3,
+        "hint": "What happens when you save a file under a name that already exists?",
+        "solution": [
+          "Many systems overwrite an existing file without asking.",
+          "So check for collisions before renaming: keep a set of new names and stop or add a number if one repeats."
+        ]
+      },
+      {
+        "id": "t06-p7",
+        "kind": "number",
+        "stem": "A script summarises notes. It skips any note that is empty. How many summaries does it make?\nnotes = [\"Met club. Agreed to meet Friday.\", \"\", \"Bake sale: 40 cakes, 15 baht each.\"]\nsummaries = []\nfor note in notes:\n    if note.strip() == \"\":\n        continue\n    summaries.append(summarise(note))\nprint(len(summaries))",
+        "answer": "2",
+        "hint": "continue jumps to the next note without summarising.",
+        "solution": [
+          "The second note is empty, so continue skips it.",
+          "The other two notes are summarised.",
+          "It prints 2."
+        ],
+        "check": "3 - 1",
+        "value": "2"
+      },
+      {
+        "id": "t06-p8",
+        "kind": "number",
+        "stem": "A script sends **200 notes** to a model. Each note is **300 input tokens** and gets **60 output tokens** back. Prices (invented): **0.10 baht** per 1,000 input tokens and **0.30 baht** per 1,000 output tokens. What does the whole run cost?",
+        "answer": "9.6",
+        "hint": "Find the cost of one note, then multiply by 200.",
+        "solution": [
+          "One note: 0.3 × 0.10 + 0.06 × 0.30 = 0.03 + 0.018 = 0.048 baht.",
+          "200 notes: 200 × 0.048 = 9.6 baht."
+        ],
+        "unit": "baht",
+        "check": "200*(0.3*0.10 + 0.06*0.30)",
+        "value": "9.6"
+      },
+      {
+        "id": "t06-p9",
+        "kind": "choice",
+        "stem": "A student wants a script to summarise class notes that contain classmates' full names and phone numbers. What is the best plan?",
+        "options": [
+          "Send them all to a model service straight away",
+          "Post the notes online so the script can find them",
+          "Test with made-up sample notes first, remove personal details, and ask the responsible adult before real notes are sent anywhere",
+          "Ask the model to guess which ones are private"
+        ],
+        "answer": 2,
+        "hint": "Personal details about other people are not yours to send.",
+        "solution": [
+          "Names and phone numbers are personal data about other people.",
+          "Use invented sample data to build and test, strip personal details, and get permission from the adult responsible before any real notes leave the school's own tools."
+        ]
+      },
+      {
+        "id": "t06-p10",
+        "kind": "write",
+        "stem": "Write a **short safety plan** (2 to 3 sentences) for a script that renames the files in a shared class folder.",
+        "checklist": [
+          "It says to do a dry run first and read the list",
+          "It says changes are logged or originals are backed up, so they can be undone",
+          "It says the script never deletes and checks for two files getting the same name",
+          "It says a person checks a sample of the result"
+        ],
+        "model": "First I will do a dry run that only prints each old name and new name, and read the list myself. The script will keep a log of every change and will never delete anything, and it will stop if two files would get the same name. After the real run I will check a sample of files.",
+        "minWords": 15,
+        "hint": "Think: before, during and after the run.",
+        "solution": [
+          "Before: a dry run that only prints the changes.",
+          "During: a log, no deleting, and a check for duplicate new names.",
+          "After: a person spot-checks the result."
+        ]
+      }
+    ],
+    "check": [
+      {
+        "id": "t06-c1",
+        "kind": "choice",
+        "stem": "Which chore would you **most** sensibly automate?",
+        "options": [
+          "Turning 200 monthly spreadsheet exports into one fixed layout",
+          "Choosing a birthday present for a friend",
+          "Deciding whether a classmate's joke was kind",
+          "Writing a personal letter of thanks"
+        ],
+        "answer": 0,
+        "hint": "Look for repeated steps that follow a clear rule.",
+        "solution": [
+          "Converting many files into one layout follows the same rule every time and can be checked.",
+          "The other three depend on judgement and personal feeling."
+        ]
+      },
+      {
+        "id": "t06-c2",
+        "kind": "number",
+        "stem": "How many lines does this program print?\nfiles = [\"x.TXT\", \"y.txt\", \"Z.TXT\", \"w.txt\"]\nfor name in files:\n    new = name.lower()\n    if new != name:\n        print(\"would rename\", name, \"to\", new)",
+        "answer": "2",
+        "hint": "A line is printed only when lower() changes the name.",
+        "solution": [
+          "x.TXT becomes x.txt, so it prints.",
+          "y.txt is already lower case, so nothing prints.",
+          "Z.TXT becomes z.txt, so it prints. w.txt does not.",
+          "Two lines are printed."
+        ],
+        "check": "2",
+        "value": "2"
+      },
+      {
+        "id": "t06-c3",
+        "kind": "choice",
+        "stem": "This script renames files in a folder with no other checks:\nfor name in files:\n    os_rename(name, name.lower())\n(os_rename is a pretend function that renames a file.) The folder holds report.txt and Report.txt. What safeguard is missing?",
+        "options": [
+          "A bigger folder",
+          "A check for two files ending up with the same new name, plus a dry run",
+          "A model call",
+          "A longer file name"
+        ],
+        "answer": 1,
+        "hint": "What are the two new names?",
+        "solution": [
+          "Both report.txt and Report.txt become report.txt.",
+          "The second rename would overwrite the first, losing a file.",
+          "A collision check and a dry run would have shown the problem before anything changed."
+        ]
+      },
+      {
+        "id": "t06-c4",
+        "kind": "number",
+        "stem": "A script sends **150 notes** to a model. Each note has **400 input tokens** and gets **100 output tokens** back. Prices (invented): **0.20 baht** per 1,000 input tokens and **0.60 baht** per 1,000 output tokens. What does the run cost?",
+        "answer": "21",
+        "hint": "Cost per note first: input part plus output part.",
+        "solution": [
+          "One note: 0.4 × 0.20 + 0.1 × 0.60 = 0.08 + 0.06 = 0.14 baht.",
+          "150 notes: 150 × 0.14 = 21 baht."
+        ],
+        "unit": "baht",
+        "check": "150*(0.4*0.20 + 0.1*0.60)",
+        "value": "21"
+      },
+      {
+        "id": "t06-c5",
+        "kind": "choice",
+        "stem": "Which order is the safest way to bring a new automation into use?",
+        "options": [
+          "Run it for real, then check if anything is missing",
+          "Real run on everything, then delete the log",
+          "Skip testing because the rule looks simple",
+          "Dry run on sample data, read the output, real run with a log, then spot-check the result"
+        ],
+        "answer": 3,
+        "hint": "Check before you change, and keep a record while you change.",
+        "solution": [
+          "Start with a dry run on sample data and read what it would do.",
+          "Then run for real while logging each change, so that it can be undone.",
+          "Finish with a spot-check by a person."
+        ]
+      }
+    ],
+    "quest": "The Great Photo Mix-up",
+    "story": {
+      "hook": [
+        {
+          "who": "Sana",
+          "text": "Our club has 600 trip photos with names like IMG_0417.JPG. I wrote a script to rename them all in one go."
+        },
+        {
+          "who": "Leo",
+          "text": "Before you press run: what happens if two photos end up with the same new name?",
+          "mood": "curious"
+        },
+        {
+          "who": "Juno",
+          "text": "Sixty photos are already missing from last month's experiment. Nobody knows why.",
+          "mood": "suspense"
+        }
+      ],
+      "ending": [
+        {
+          "who": "Sana",
+          "text": "Last month's script overwrote files that got the same new name. Now it does a dry run first and stops on any collision."
+        },
+        {
+          "who": "Leo",
+          "text": "And it logs every rename, so anything can be undone. We checked a sample by hand too."
+        },
+        {
+          "who": "teacher",
+          "text": "You planned for the failure before it happened. That is what makes an automation trustworthy."
+        }
+      ]
+    },
+    "facts": [
+      "Computers normally overwrite a file if you save another one with exactly the same name in the same folder, usually without asking.",
+      "Programmers use a dry run, a mode that only reports changes, for scripts that rename or delete many files."
+    ],
+    "episode": [
+      {
+        "who": "narrator",
+        "text": "The app studio. Sana has six hundred photos from the school trip in one folder.",
+        "mood": "calm"
+      },
+      {
+        "who": "Sana",
+        "text": "They are all called IMG underscore something. I want them called trip, then a number.",
+        "mood": "calm"
+      },
+      {
+        "who": "Leo",
+        "text": "That is a job for a loop. Look at each file name, and build a new one.",
+        "mood": "excited"
+      },
+      {
+        "who": "Sana",
+        "text": "Lower case, drop the first four letters, add the word trip. Ten lines of code.",
+        "mood": "excited"
+      },
+      {
+        "who": "Juno",
+        "text": "Hoo. Splendid. Why are you smiling, Leo?",
+        "mood": "curious"
+      },
+      {
+        "who": "Leo",
+        "text": "Because it only saves time if nothing goes wrong. And I always ask what could go wrong.",
+        "mood": "curious"
+      },
+      {
+        "who": "Sana",
+        "text": "What could go wrong? It is only renaming.",
+        "mood": "calm"
+      },
+      {
+        "who": "Leo",
+        "text": "Two files that end up with the same new name. The second would overwrite the first.",
+        "mood": "suspense"
+      },
+      {
+        "who": "Juno",
+        "text": "And I recall the experiment last month. Sixty photos vanished. Nobody could explain it.",
+        "mood": "sad"
+      },
+      {
+        "who": "Sana",
+        "text": "Hmm. That is exactly the kind of bug a loop makes in one second.",
+        "mood": "calm"
+      },
+      {
+        "who": "Leo",
+        "text": "So before the real run, we print what would happen. A dry run.",
+        "mood": "calm"
+      },
+      {
+        "who": "Sana",
+        "text": "And keep a log of every rename. If something is wrong, we can undo it.",
+        "mood": "calm"
+      },
+      {
+        "who": "Juno",
+        "text": "And no deleting. Ever. Not in version one.",
+        "mood": "calm"
+      },
+      {
+        "who": "narrator",
+        "text": "Sana types the dry run. Six hundred lines scroll past. She spots something odd near the bottom.",
+        "mood": "suspense"
+      },
+      {
+        "who": "Sana",
+        "text": "Look at these two. Different cameras, same new name.",
+        "mood": "suspense"
+      },
+      {
+        "who": "Leo",
+        "text": "A collision! The real run would have lost one photo.",
+        "mood": "excited"
+      },
+      {
+        "who": "Juno",
+        "text": "The same idea works for summarising notes with a model, too, with a cost estimate first.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "text": "I might be wrong about your code, so let us test it first, as good builders do.",
+        "mood": "calm"
+      },
+      {
+        "who": "Sana",
+        "text": "Let us learn the habits that make an automation safe.",
+        "mood": "hype"
+      }
+    ],
+    "teach": [
+      {
+        "part": "Part 1: Choosing and tracing chores"
+      },
+      {
+        "who": "teacher",
+        "text": "Automate chores that are repetitive, rule-based and easy to check. Keep people in charge of judgement."
+      },
+      {
+        "who": "teacher",
+        "text": "A rename script loops over file names, tests a rule with startswith, and builds a new name with slicing and lower."
+      },
+      {
+        "who": "Sana",
+        "ask": "Which chore is a good candidate?",
+        "options": [
+          "Moving a thousand files into folders by their year",
+          "Deciding who deserves a prize",
+          "Writing a private letter"
+        ],
+        "answer": 0,
+        "yes": "Yes. It is repetitive, rule-based and easy to check.",
+        "no": "Look for the chore with a clear rule that you can check afterwards."
+      },
+      {
+        "who": "Sana",
+        "text": "So a loop, an if, and a little string work. Is that really all a chore script needs?",
+        "mood": "curious"
+      },
+      {
+        "who": "teacher",
+        "text": "Often, yes. The skill is in the safety habits, not in clever code. Remember: loops, lists and strings from Computing."
+      },
+      {
+        "who": "teacher",
+        "text": "Take the name IMG underscore zero zero one dot JPG. Slice from index four and lower it, and you get zero zero one dot jpg."
+      },
+      {
+        "who": "Leo",
+        "ask": "How many characters does the slice from index four remove?",
+        "options": [
+          "Three",
+          "Four",
+          "Five"
+        ],
+        "answer": 1,
+        "yes": "Right. The first four characters are removed.",
+        "no": "The slice starts at index four. How many characters come before it?"
+      },
+      {
+        "part": "Part 2: Safety, models and cost"
+      },
+      {
+        "who": "teacher",
+        "text": "Safety habits. Dry run first. Never delete. Check for collisions. Keep a log. Stop on surprises. Check a sample."
+      },
+      {
+        "who": "Leo",
+        "text": "A collision means two files get the same new name and one is overwritten.",
+        "mood": "curious"
+      },
+      {
+        "who": "Juno",
+        "ask": "What does a dry run do?",
+        "options": [
+          "Changes files quietly",
+          "Prints what would change, and changes nothing",
+          "Deletes the old files"
+        ],
+        "answer": 1,
+        "yes": "Yes. You read the plan before anything happens.",
+        "no": "Think about the word dry. Does anything change?"
+      },
+      {
+        "who": "teacher",
+        "text": "To summarise notes, loop over them and call a mock model. Skip empty notes, cut very long ones, and keep a person in the loop."
+      },
+      {
+        "who": "Sana",
+        "text": "And a person reads the summaries before anyone uses them?",
+        "mood": "curious"
+      },
+      {
+        "who": "teacher",
+        "text": "Yes. A summary is a draft. A person stays in the loop."
+      },
+      {
+        "who": "teacher",
+        "text": "Estimate cost first: tokens times price, for input and for output separately. And test with made-up notes, not real private ones."
+      },
+      {
+        "who": "Sana",
+        "ask": "One note costs forty-eight thousandths of a baht. How much do two hundred notes cost?",
+        "options": [
+          "Nine point six baht",
+          "Ninety-six baht",
+          "Zero point nine six baht"
+        ],
+        "answer": 0,
+        "yes": "Correct. Two hundred times point oh four eight is nine point six.",
+        "no": "Multiply point oh four eight by two hundred. Is the answer closer to ten or to a hundred?"
+      },
+      {
+        "who": "Juno",
+        "text": "Noted: dry run, no delete, log it, test with made-up data.",
+        "mood": "excited"
+      }
+    ]
+  },
+  "map": {
+    "icon": "🤖",
+    "label": "Automations",
+    "labelTh": "สคริปต์ทำงานแทน",
+    "needs": [
+      "t05"
+    ]
+  }
+}

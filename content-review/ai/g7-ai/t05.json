@@ -1,0 +1,617 @@
+{
+  "unit": "u2",
+  "topic": {
+    "id": "t05",
+    "title": "Delimiters and structured output: ask for a table or JSON you can use",
+    "goals": [
+      "Use delimiters to separate instructions from the text the model must work on",
+      "Ask for a table or JSON with named fields in a fixed shape",
+      "Read a simple JSON reply in Python and pull out a value",
+      "Explain why a program must check a model's output before using it"
+    ],
+    "standard": "Botopia AI strand P (Prompt craft) and strand B (Build), G7 prompt method: delimiters and structured output; Python read-only code",
+    "lesson": [
+      {
+        "type": "text",
+        "text": "A prompt often mixes two kinds of text: your **instructions** and the **data** the model should work on, such as a notice to summarise. If they run together, the model may treat part of the data as an instruction or lose track of where the data ends. **Delimiters** fix this. A delimiter is a marker, such as a line of three dashes or triple quotes, that says: everything between these markers is data. Delimiters help a lot, but they are not a lock. In Grade 8 you will see why a model can still be fooled by text inside data."
+      },
+      {
+        "type": "example",
+        "title": "Instructions above, data between delimiters",
+        "steps": [
+          "Prompt: Summarise the notice between the lines in one sentence.",
+          "---",
+          "Robotics club moves to Room 12 on Friday. Bring a charged laptop.",
+          "---",
+          "A model answered: The robotics club moves to Room 12 on Friday and members should bring a charged laptop.",
+          "The instruction is clear, the data is clearly marked, and the answer is one sentence as asked."
+        ]
+      },
+      {
+        "type": "text",
+        "text": "Next, **structured output**. A friendly paragraph is hard for a program to use. If you want a table, name its columns. If a program will read the answer, ask for **JSON**: a plain-text format for labelled data. JSON has curly braces, keys in double quotes, a colon between key and value, and commas between pairs. Text values are in double quotes, numbers are not, and null means no value. Say exactly which keys you want, say what to do when a value is missing, and say return only the JSON."
+      },
+      {
+        "type": "example",
+        "title": "Asking for JSON",
+        "steps": [
+          "Prompt: Read the text between triple quotes. Return only JSON with the keys name, day and room. Use null for anything missing.",
+          "\"\"\"Mali is leading the robot workshop on Tuesday in Room 4.\"\"\"",
+          "A model answered: {\"name\": \"Mali\", \"day\": \"Tuesday\", \"room\": 4}",
+          "If the text had not mentioned a room, the answer should contain \"room\": null instead of a guess."
+        ]
+      },
+      {
+        "type": "text",
+        "text": "Python can turn a JSON text into a **dictionary**: a collection of labelled values, where you look up a value by its key, like finding a word in a dictionary. The built-in json module does it with json.loads. The lookup data[\"day\"] gives the value stored under the key day. You do not need to write any new Python to use it: you only read it."
+      },
+      {
+        "type": "example",
+        "title": "Reading the reply in Python",
+        "steps": [
+          "import json\nreply = '{\"name\": \"Mali\", \"day\": \"Tuesday\", \"room\": 4}'\ndata = json.loads(reply)\nprint(data[\"day\"])\nprint(data[\"room\"] + 1)",
+          "json.loads turns the text into a dictionary called data.",
+          "data[\"day\"] is Tuesday, so the first line prints Tuesday.",
+          "data[\"room\"] is the number 4, so data[\"room\"] + 1 is 5. The program prints Tuesday and then 5."
+        ]
+      },
+      {
+        "type": "text",
+        "text": "A model can still make mistakes with a format. It might add chatter such as Sure! Here is the JSON before the braces, use single quotes, leave a comma at the end or leave a key out. Then json.loads stops with an error, or data[\"room\"] fails because the key is missing. So a good program **checks before it trusts**. Ask for only JSON in the prompt, and in the program test that the keys you need are there, for example if \"room\" in data. Treat every model answer as untrusted input."
+      },
+      {
+        "type": "terms",
+        "terms": [
+          {
+            "term": "delimiter",
+            "meaning": "A marker such as --- or triple quotes that shows where data starts and ends."
+          },
+          {
+            "term": "JSON",
+            "meaning": "A plain-text format for labelled data: keys and values in braces."
+          },
+          {
+            "term": "key",
+            "meaning": "The label of a value in a dictionary or in JSON, such as day."
+          },
+          {
+            "term": "structured output",
+            "meaning": "An answer in a fixed shape, such as a table or JSON, that a program or person can use."
+          }
+        ]
+      },
+      {
+        "type": "tip",
+        "text": "Common JSON mistakes: single quotes instead of double quotes, a comma after the last item, and keys without quotes. Any of these makes json.loads fail."
+      },
+      {
+        "type": "think",
+        "text": "Why might a program break if a model answers Sure! Here is your JSON and then the braces? What two things could you do, one in the prompt and one in the code?"
+      }
+    ],
+    "practice": [
+      {
+        "id": "t05-p1",
+        "kind": "choice",
+        "stem": "What is a delimiter in a prompt?",
+        "options": [
+          "A word that makes the model answer faster",
+          "A marker that shows where the data to work on starts and ends",
+          "A password for the model",
+          "A way to make the model forget the prompt"
+        ],
+        "answer": 1,
+        "hint": "Think of the three dashes or the triple quotes.",
+        "solution": [
+          "A delimiter separates the instructions from the data.",
+          "It makes clear which text is the material and which text is the order."
+        ]
+      },
+      {
+        "id": "t05-p2",
+        "kind": "choice",
+        "stem": "Which prompt uses a delimiter well?",
+        "options": [
+          "Translate into Thai Hello, welcome to the club.",
+          "Translate this and also something else for me.",
+          "Translate the text between the lines into Thai.\n---\nHello, welcome to the club.\n---",
+          "Hello, welcome to the club. Thai please do it."
+        ],
+        "answer": 2,
+        "hint": "Look for markers around the data.",
+        "solution": [
+          "The first prompt marks the data between two lines, so the model knows exactly what to translate.",
+          "The others mix the instruction and the data together."
+        ]
+      },
+      {
+        "id": "t05-p3",
+        "kind": "choice",
+        "stem": "Which of these is valid JSON?",
+        "options": [
+          "{\"name\": \"Sam\", \"age\": 12}",
+          "{'name': 'Sam', 'age': 12}",
+          "{name: \"Sam\", age: 12}",
+          "{\"name\": \"Sam\", \"age\": 12,}"
+        ],
+        "answer": 0,
+        "hint": "Keys and text values need double quotes, and no comma after the last pair.",
+        "solution": [
+          "Single quotes, keys without quotes and a final extra comma all break JSON.",
+          "The first option follows every rule."
+        ]
+      },
+      {
+        "id": "t05-p4",
+        "kind": "number",
+        "stem": "What does the last line print?\nimport json\nreply = '{\"name\": \"Mali\", \"day\": \"Tuesday\", \"room\": 4}'\ndata = json.loads(reply)\nprint(data[\"room\"])",
+        "answer": "4",
+        "hint": "Find the value stored under the key room.",
+        "solution": [
+          "json.loads turns the text into a dictionary.",
+          "The key room holds the number 4, so the program prints 4."
+        ],
+        "check": "4",
+        "value": "4"
+      },
+      {
+        "id": "t05-p5",
+        "kind": "number",
+        "stem": "What does this print?\nimport json\ndata = json.loads('{\"quiz\": 7, \"bonus\": 3}')\nprint(data[\"quiz\"] + data[\"bonus\"])",
+        "answer": "10",
+        "hint": "Look up both values, then add them.",
+        "solution": [
+          "data[\"quiz\"] is 7 and data[\"bonus\"] is 3.",
+          "7 + 3 = 10."
+        ],
+        "check": "7 + 3",
+        "value": "10"
+      },
+      {
+        "id": "t05-p6",
+        "kind": "word",
+        "stem": "What do we call the label of a value in a JSON object, such as day in \"day\": \"Tuesday\"?",
+        "answers": [
+          "key",
+          "a key",
+          "the key"
+        ],
+        "hint": "The value is Tuesday. What is day?",
+        "solution": [
+          "The label is called the key. The thing it points to is the value."
+        ]
+      },
+      {
+        "id": "t05-p7",
+        "kind": "choice",
+        "stem": "A model answered: Sure! Here you go: {\"a\": 1}. The program calls json.loads on the whole reply and crashes. What is the best fix?",
+        "options": [
+          "Add more please to the prompt",
+          "Use a longer prompt with a role",
+          "Delete the program's print lines",
+          "Ask for only the JSON with no other words, and make the program handle a bad reply"
+        ],
+        "answer": 3,
+        "hint": "The reply contains extra words before the braces. How can both the prompt and the code deal with that?",
+        "solution": [
+          "json.loads only accepts the JSON text, so the extra words cause an error.",
+          "In the prompt say return only JSON. In the program, do not trust the reply: check it, and handle failures."
+        ]
+      },
+      {
+        "id": "t05-p8",
+        "kind": "write",
+        "stem": "Write a prompt that gives a model one sentence between triple quotes and asks it to return only JSON with the keys name, day and room. Say what to do if something is missing.",
+        "checklist": [
+          "It puts the sentence between delimiters such as triple quotes",
+          "It names the keys name, day and room",
+          "It says to return only JSON and nothing else",
+          "It says what to do when a value is missing, such as use null"
+        ],
+        "model": "Read the text between triple quotes. Return only JSON with the keys name, day and room, and nothing else. Use null for anything that is missing.\n\"\"\"Mali is leading the robot workshop on Tuesday in Room 4.\"\"\"",
+        "minWords": 15,
+        "hint": "Instruction first, then the markers around the data, then the shape of the answer.",
+        "solution": [
+          "The instruction names the keys and says to return only JSON.",
+          "It says what to do for missing values: null.",
+          "The data sits between triple quotes so the model knows where it starts and ends."
+        ]
+      },
+      {
+        "id": "t05-p9",
+        "kind": "choice",
+        "stem": "The program needs the key room, but a model's JSON reply does not contain it. What happens at data[\"room\"], and what is the safest check?",
+        "options": [
+          "It prints 0, so no check is needed",
+          "It fails with a missing-key error, so check that room is in data before using it",
+          "It guesses the room number, so no check is needed",
+          "It prints null, so no check is needed"
+        ],
+        "answer": 1,
+        "hint": "Is every key guaranteed to be there?",
+        "solution": [
+          "Looking up a key that is not in the dictionary stops the program with an error.",
+          "A check such as if \"room\" in data lets the program handle a missing key calmly."
+        ]
+      },
+      {
+        "id": "t05-p10",
+        "kind": "choice",
+        "stem": "Why should a program treat a model's answer as untrusted input?",
+        "options": [
+          "The format can be wrong or incomplete even when the prompt asked for it clearly",
+          "Because models are always lying",
+          "Because JSON cannot be read by Python",
+          "Because delimiters stop working"
+        ],
+        "answer": 0,
+        "hint": "What can go wrong with the shape of a reply?",
+        "solution": [
+          "A model may add chatter, leave out a key or break the format.",
+          "Checking first keeps the program from crashing or using wrong data."
+        ]
+      }
+    ],
+    "check": [
+      {
+        "id": "t05-c1",
+        "kind": "choice",
+        "stem": "What is the main job of delimiters in a prompt?",
+        "options": [
+          "To make the answer longer",
+          "To keep a prompt secret",
+          "To make clear which text is the instruction and which text is the data",
+          "To give the model a role"
+        ],
+        "answer": 2,
+        "hint": "Think about what a marker can show.",
+        "solution": [
+          "Delimiters mark where the data begins and ends.",
+          "That helps the model keep instructions and data apart."
+        ]
+      },
+      {
+        "id": "t05-c2",
+        "kind": "number",
+        "stem": "How many items are in the list the program prints the length of?\nimport json\ndata = json.loads('{\"items\": [\"pen\", \"ruler\", \"tape\"]}')\nprint(len(data[\"items\"]))",
+        "answer": "3",
+        "hint": "Look up items first. Then count what is inside.",
+        "solution": [
+          "data[\"items\"] is the list pen, ruler, tape.",
+          "len of a list with 3 things is 3."
+        ],
+        "check": "3",
+        "value": "3"
+      },
+      {
+        "id": "t05-c3",
+        "kind": "choice",
+        "stem": "Which prompt is best for turning a sentence into data a program can use?",
+        "options": [
+          "Read the text between triple quotes and return only JSON with the keys title and players. Use null if missing.\n\"\"\"Moss Quest is a game for 2 players.\"\"\"",
+          "Tell me about this game nicely: Moss Quest is a game for 2 players.",
+          "Summarise the text. Write a long answer.",
+          "Make a table of everything you know about games."
+        ],
+        "answer": 0,
+        "hint": "You need a marked text, a named shape and a rule for missing values.",
+        "solution": [
+          "The best prompt marks the data, names the keys, asks for only JSON and says what to do if a value is missing.",
+          "The others are loose requests that a program could not read."
+        ]
+      },
+      {
+        "id": "t05-c4",
+        "kind": "choice",
+        "stem": "Lin's program reads a model's JSON reply and says the model used single quotes: {'title': 'Moss Quest'}. What happens with json.loads?",
+        "options": [
+          "It works, because single quotes are the same",
+          "It fails, because JSON needs double quotes",
+          "It turns the single quotes into numbers",
+          "It fixes the quotes by itself"
+        ],
+        "answer": 1,
+        "hint": "What did the lesson say about quotes in JSON?",
+        "solution": [
+          "JSON requires double quotes around keys and text values.",
+          "With single quotes json.loads reports an error."
+        ]
+      },
+      {
+        "id": "t05-c5",
+        "kind": "number",
+        "stem": "A program reads this reply and runs the last line. What does it print?\nimport json\ndata = json.loads('{\"title\": \"Moss Quest\", \"players\": 2, \"tags\": [\"fun\", \"otter\"]}')\nprint(data[\"players\"] * 3)",
+        "answer": "6",
+        "hint": "Find the value under players, then multiply it by 3.",
+        "solution": [
+          "data[\"players\"] is the number 2.",
+          "2 × 3 = 6, so the program prints 6."
+        ],
+        "check": "2 * 3",
+        "value": "6"
+      }
+    ],
+    "quest": "Make the Quiz Machine Listen",
+    "story": {
+      "hook": [
+        {
+          "who": "Lin",
+          "text": "My quiz game asks the helper for a question, but the game cannot read the answer. It just sees a blob of text."
+        },
+        {
+          "who": "Omar",
+          "text": "And when the helper adds Sure! Here you go! at the start, my game crashes every time."
+        },
+        {
+          "who": "teacher",
+          "text": "A helper that chats is great for people. How do we get answers a program can read?",
+          "mood": "curious"
+        }
+      ],
+      "ending": [
+        {
+          "who": "Lin",
+          "text": "I name the keys and ask for only JSON. The game reads the answer with json.loads.",
+          "mood": "excited"
+        },
+        {
+          "who": "Omar",
+          "text": "And delimiters mark the text it works on. I also check that every key is there before I use it."
+        },
+        {
+          "who": "teacher",
+          "text": "You asked for the shape you needed and still checked the result. That is careful engineering."
+        }
+      ]
+    },
+    "facts": [
+      "JSON stands for JavaScript Object Notation, but it is used by almost every programming language, including Python, for sending data between programs."
+    ],
+    "episode": [
+      {
+        "who": "narrator",
+        "text": "Lin's quiz game, Moss Quest, is nearly ready. It needs one thing: new questions every day.",
+        "mood": "excited"
+      },
+      {
+        "who": "Lin",
+        "text": "The helper can write questions for me. The game just has to read them.",
+        "mood": "excited"
+      },
+      {
+        "who": "narrator",
+        "text": "Lin asks for a quiz question about otters and runs her game.",
+        "mood": "suspense"
+      },
+      {
+        "who": "narrator",
+        "text": "On the screen, the game shows the helper's reply as one big block.",
+        "mood": "suspense",
+        "show": {
+          "type": "big",
+          "text": "A model answered:\nSure! Here is a fun question. What do otters hold hands for while sleeping? The answer is that they don't float away."
+        }
+      },
+      {
+        "who": "Moss",
+        "text": "Squeak! Otters do that! But where is the question and where is the answer?",
+        "mood": "excited"
+      },
+      {
+        "who": "Lin",
+        "text": "The game does not know either. It cannot cut the answer out of the sentence.",
+        "mood": "sad"
+      },
+      {
+        "who": "Omar",
+        "text": "That's because the helper answers like a friend, and the game is not a friend. It is a program.",
+        "mood": "calm"
+      },
+      {
+        "who": "Lin",
+        "text": "Then I will ask for a table, with a column for the question and one for the answer.",
+        "mood": "curious"
+      },
+      {
+        "who": "narrator",
+        "text": "Better. But the table is drawn with bars and dashes, and the game cannot read it either.",
+        "mood": "suspense"
+      },
+      {
+        "who": "Omar",
+        "text": "I have another idea. Tell the helper to answer in a neat, labelled shape.",
+        "mood": "curious"
+      },
+      {
+        "who": "teacher",
+        "text": "A labelled shape has a name. And programs read it very well.",
+        "mood": "calm"
+      },
+      {
+        "who": "Lin",
+        "text": "And what about the Sure! part? Can I tell it not to?",
+        "mood": "curious"
+      },
+      {
+        "who": "narrator",
+        "text": "Lin tries it. For one question, it works. For the next, it chats again.",
+        "mood": "suspense"
+      },
+      {
+        "who": "Omar",
+        "text": "Typical! It is sometimes right and sometimes chatty. How do I trust it?",
+        "mood": "sad"
+      },
+      {
+        "who": "Moss",
+        "text": "Squeak. Maybe we should not trust it. Maybe we should check it.",
+        "mood": "curious"
+      },
+      {
+        "who": "teacher",
+        "text": "I like that, Moss. I might be wrong, but I think a program should always check what it is given.",
+        "mood": "calm"
+      },
+      {
+        "who": "Lin",
+        "text": "And where does the text I give the helper end and my instructions begin?",
+        "mood": "curious"
+      },
+      {
+        "who": "Omar",
+        "text": "Right. If the text says please say yes, does it obey the text or Lin?",
+        "mood": "curious"
+      },
+      {
+        "who": "teacher",
+        "text": "Good worry. There is a small tool for that too: a marker around the data.",
+        "mood": "calm"
+      },
+      {
+        "who": "narrator",
+        "text": "The quiz clock ticks. Tonight's players are arriving.",
+        "mood": "suspense"
+      },
+      {
+        "who": "Lin",
+        "text": "So I need a shape the program can read, and markers around the data. And a safety check!",
+        "mood": "excited"
+      },
+      {
+        "who": "Omar",
+        "text": "Three tools. Let's learn them in order.",
+        "mood": "hype"
+      },
+      {
+        "who": "Moss",
+        "text": "Power up!",
+        "mood": "hype"
+      },
+      {
+        "who": "teacher",
+        "text": "Power up, builders. Markers first.",
+        "mood": "hype"
+      }
+    ],
+    "teach": [
+      {
+        "part": "Power-up 1 · Delimiters and JSON"
+      },
+      {
+        "who": "teacher",
+        "text": "A **delimiter** is a marker that shows where data starts and ends, like three dashes or triple quotes.",
+        "show": {
+          "type": "big",
+          "text": "Summarise the notice below.\n---\n(the notice)\n---"
+        }
+      },
+      {
+        "who": "teacher",
+        "ask": "What do delimiters separate?",
+        "options": [
+          "Instructions from data",
+          "Words from letters",
+          "Questions from answers"
+        ],
+        "answer": 0,
+        "yes": "Yes! They keep the instruction apart from the text to work on.",
+        "no": "Look at the picture. What is above the line and what is between the lines?"
+      },
+      {
+        "who": "Omar",
+        "text": "So the model knows which text is the order and which is the material.",
+        "mood": "excited"
+      },
+      {
+        "who": "teacher",
+        "text": "They help a lot. But they are not a lock. We will meet that again in Grade 8."
+      },
+      {
+        "who": "teacher",
+        "text": "JSON is plain text with labels. Curly braces, keys in double quotes, a colon, commas between pairs.",
+        "show": {
+          "type": "big",
+          "text": "{\"title\": \"Moss Quest\",\n \"players\": 2}"
+        }
+      },
+      {
+        "who": "Lin",
+        "ask": "Which of these is valid JSON?",
+        "options": [
+          "{\"day\": \"Friday\"}",
+          "{'day': 'Friday'}",
+          "{day: Friday}"
+        ],
+        "answer": 0,
+        "yes": "Yes! Double quotes around the key and the text value.",
+        "no": "JSON needs double quotes around keys and text values. Which one has them?"
+      },
+      {
+        "who": "teacher",
+        "text": "In the prompt, name the keys, say return only JSON, and say what to do when a value is missing."
+      },
+      {
+        "who": "Moss",
+        "text": "Like null? Null means nothing here.",
+        "mood": "curious"
+      },
+      {
+        "who": "teacher",
+        "text": "Yes. null says there is no value, so the model does not guess."
+      },
+      {
+        "part": "Power-up 2 · Read it, then check it"
+      },
+      {
+        "who": "teacher",
+        "text": "In Python, json loads turns the text into a dictionary. Then you look up a value by its key.",
+        "show": {
+          "type": "big",
+          "text": "data = json.loads(reply)\nprint(data[\"day\"])"
+        }
+      },
+      {
+        "who": "teacher",
+        "ask": "The key room holds the number 4. What is data room plus one?",
+        "options": [
+          "5",
+          "4",
+          "41"
+        ],
+        "answer": 0,
+        "yes": "Yes! The number 4 plus 1 is 5.",
+        "no": "The value is the number 4, not text. What is 4 plus 1?"
+      },
+      {
+        "who": "Omar",
+        "text": "And if the helper leaves out a key, my program crashes!",
+        "mood": "sad"
+      },
+      {
+        "who": "teacher",
+        "ask": "What should a program do before using a key from a model's reply?",
+        "options": [
+          "Check the key is there",
+          "Trust it, because the prompt was clear",
+          "Delete the reply"
+        ],
+        "answer": 0,
+        "yes": "Yes! Check first. A model can still get the format wrong.",
+        "no": "Can a model still break the format, even after a clear prompt?"
+      },
+      {
+        "who": "teacher",
+        "text": "Marker, shape, check. Back to the Quiz Machine!",
+        "mood": "excited"
+      }
+    ]
+  },
+  "map": {
+    "icon": "🧾",
+    "label": "Structured output",
+    "labelTh": "ผลลัพธ์มีโครงสร้าง",
+    "needs": [
+      "t04"
+    ]
+  }
+}

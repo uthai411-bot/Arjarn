@@ -1,0 +1,629 @@
+{
+  "unit": "u4",
+  "unitIntro": "Now you step back and judge. You will measure AI output with rubrics and pass rates, make answers stick to a source, think through the risks, and finish with a project of your own.",
+  "topic": {
+    "id": "t10",
+    "title": "Evaluate outputs: rubrics, golden examples and pass rates",
+    "goals": [
+      "Write rubric checks that are yes/no and can be applied the same way every time",
+      "Use golden examples as a test set and score recorded outputs against them, by hand and with a short Python script",
+      "Calculate a pass rate and compare two prompt versions fairly on the same test set",
+      "Explain the limits of testing: a single good answer, variation between runs, tuning to the test set and small test sets"
+    ],
+    "standard": "Botopia AI strand B (Build) and T (Tools): evaluation of model output with rubrics and test sets; AI4K12 Big Idea 3 (Learning): testing on data a system has not seen; Anthropic-style practice of writing evaluations before iterating on prompts",
+    "lesson": [
+      {
+        "type": "text",
+        "text": "Last topic you tested one query. Real AI tools run again and again, on many different inputs, so you need a repeatable way to judge them. A model may give a good answer once and a poor one the next time, and a prompt that works on the example you wrote it for may fail on others. **Evaluation** replaces \"it seemed fine\" with evidence. It has three parts: a **rubric** (the checks), a **test set** (the inputs) and a **pass rate** (the score)."
+      },
+      {
+        "type": "text",
+        "text": "A **rubric** is a list of yes/no checks that any two people would apply in the same way. \"Is the summary good?\" is not a check, because people disagree. \"Is the summary 25 words or fewer?\", \"Does it name the date?\" and \"Does it contain a fact that is not in the notice?\" are checks. Take them from your spec: each requirement becomes at least one check."
+      },
+      {
+        "type": "text",
+        "text": "A **golden example** is an input paired with the correct output, decided by a person before the test. Together they form the test set. Suppose a prompt must return the first date in a message, or the word NONE if there is no date."
+      },
+      {
+        "type": "table",
+        "table": {
+          "header": [
+            "Input message",
+            "Golden output"
+          ],
+          "rows": [
+            [
+              "See you on 14 March at the library",
+              "14 March"
+            ],
+            [
+              "Sports day moved to 2 July",
+              "2 July"
+            ],
+            [
+              "No date has been set yet",
+              "NONE"
+            ],
+            [
+              "Homework due 9 May, test on 12 May",
+              "9 May"
+            ],
+            [
+              "Concert on 30 April at 6 pm",
+              "30 April"
+            ]
+          ]
+        }
+      },
+      {
+        "type": "example",
+        "title": "Score a prompt with code",
+        "steps": [
+          "A model answered the five messages with: 14 March, 2 July, 1 June, 9 may, 30 April. Score them with a short Python script:\nexpected = [\"14 March\", \"2 July\", \"NONE\", \"9 May\", \"30 April\"]\ngot = [\"14 March\", \"2 July\", \"1 June\", \"9 may\", \"30 April\"]\npassed = 0\nfor i in range(len(expected)):\n    if got[i].strip().lower() == expected[i].strip().lower():\n        passed = passed + 1\nprint(passed, \"of\", len(expected))\nprint(passed / len(expected) * 100)",
+          "The script cleans each answer with strip() (removes spaces at the ends) and lower() (ignores capital letters), so \"9 may\" matches \"9 May\".",
+          "\"1 June\" does not match NONE: the model made up a date for the message that had none. The other four match.",
+          "It prints 4 of 5, then 80.0. The pass rate is 4 out of 5, which is 80%."
+        ]
+      },
+      {
+        "type": "example",
+        "title": "Compare two prompts fairly",
+        "steps": [
+          "Prompt version 1 passes 12 of 20 test messages: 12 ÷ 20 × 100 = 60%.",
+          "Prompt version 2 adds the rule \"reply NONE if there is no date\". It passes 16 of 20: 80%.",
+          "The comparison is fair because both versions ran on the same 20 messages and only one thing changed.",
+          "Now set aside some messages the prompt has never been tuned on and test those too. If the score drops a lot there, the prompt was tuned only to the first set."
+        ]
+      },
+      {
+        "type": "text",
+        "text": "Know the limits. Five cases tell you little: three right answers in a row happens by luck quite often. Model output can differ between runs, so repeat tests that matter. Do not judge on the examples you used to write the prompt, and never ask the same model to mark its own answer, because that is not independent evidence. A pass rate shows how a prompt behaved on **this** test set. It is not a guarantee for every input."
+      },
+      {
+        "type": "terms",
+        "terms": [
+          {
+            "term": "rubric",
+            "meaning": "A list of yes/no checks used to judge an output in the same way every time."
+          },
+          {
+            "term": "golden example",
+            "meaning": "An input paired with the correct output, decided by a person before testing."
+          },
+          {
+            "term": "pass rate",
+            "meaning": "The number of tests passed divided by the number run, usually written as a percentage."
+          },
+          {
+            "term": "hold-out set",
+            "meaning": "Test cases kept back and not used while improving the prompt, to see if it works on new inputs."
+          }
+        ]
+      },
+      {
+        "type": "tip",
+        "text": "If you keep editing a prompt until every test passes, you may only be fitting it to those tests. Keep a few unseen cases for the end."
+      },
+      {
+        "type": "think",
+        "text": "A chatbot passes 19 of 20 tests, but the one failure is a message about medicine. Does the 95% pass rate tell you enough to decide? What else would you want to know?"
+      }
+    ],
+    "practice": [
+      {
+        "id": "t10-p1",
+        "kind": "choice",
+        "stem": "Which of these is a checkable rubric item for a summary?",
+        "options": [
+          "The summary is good",
+          "The summary is 30 words or fewer",
+          "The summary feels friendly",
+          "The summary is impressive"
+        ],
+        "answer": 1,
+        "hint": "Could two different people answer it the same way?",
+        "solution": [
+          "Only the word count can be counted by anyone.",
+          "The others depend on opinion.",
+          "So the check is: 30 words or fewer."
+        ]
+      },
+      {
+        "id": "t10-p2",
+        "kind": "choice",
+        "stem": "A prompt gave a correct answer on the first try. Why is that not enough to say the prompt works?",
+        "options": [
+          "It may fail on other inputs, and the model's answers can differ from run to run",
+          "The first answer from a model is always wrong",
+          "A prompt can only be tested after it has been printed",
+          "One answer is enough if the model sounds confident"
+        ],
+        "answer": 0,
+        "hint": "Think about different inputs and different runs.",
+        "solution": [
+          "One success shows little.",
+          "Other inputs may behave differently, and the same input can give different answers on another run.",
+          "More cases give better evidence."
+        ]
+      },
+      {
+        "id": "t10-p3",
+        "kind": "number",
+        "stem": "A prompt passes 18 of 20 test cases. What is its pass rate, as a percentage?",
+        "unit": "%",
+        "check": "18/20*100",
+        "value": "90",
+        "answer": "90",
+        "hint": "Divide passes by the number of tests, then multiply by 100.",
+        "solution": [
+          "18 ÷ 20 = 0.9.",
+          "0.9 × 100 = 90."
+        ]
+      },
+      {
+        "id": "t10-p4",
+        "kind": "number",
+        "stem": "Prompt version 1 passes 9 of 12 test cases. What is its pass rate, as a percentage?",
+        "unit": "%",
+        "check": "9/12*100",
+        "value": "75",
+        "answer": "75",
+        "hint": "Passes divided by tests, times 100.",
+        "solution": [
+          "9 ÷ 12 = 0.75.",
+          "0.75 × 100 = 75."
+        ]
+      },
+      {
+        "id": "t10-p5",
+        "kind": "word",
+        "stem": "In a test set, each input comes with an output that a person has decided is correct before testing. What is such a pair called?",
+        "answers": [
+          "golden example",
+          "golden examples",
+          "golden"
+        ],
+        "hint": "It is named after the colour of a prize.",
+        "solution": [
+          "An input paired with the correct output is a golden example.",
+          "A set of them is the test set."
+        ]
+      },
+      {
+        "id": "t10-p6",
+        "kind": "number",
+        "stem": "What does this Python print?\nexpected = [\"red\", \"blue\", \"green\", \"blue\"]\ngot = [\"Red\", \"blue \", \"yellow\", \"Blue\"]\npassed = 0\nfor i in range(len(expected)):\n    if got[i].strip().lower() == expected[i]:\n        passed = passed + 1\nprint(passed)",
+        "answer": "3",
+        "hint": "Clean each answer with strip() and lower(), then compare it with expected.",
+        "solution": [
+          "Red becomes red: match.",
+          "\"blue \" becomes blue: match.",
+          "yellow is not green: no match.",
+          "Blue becomes blue: match.",
+          "It prints 3."
+        ]
+      },
+      {
+        "id": "t10-p7",
+        "kind": "choice",
+        "stem": "Prompt version 1 passes 12 of 20 cases. Prompt version 2 passes 15 of 20 cases, but they are 20 different, easier cases. What can you say?",
+        "options": [
+          "Version 2 is better, because 15 is more than 12",
+          "Version 1 is better, because it was tested first",
+          "You cannot tell which is better, because they were tested on different cases",
+          "Both are equal, because both had 20 cases"
+        ],
+        "answer": 2,
+        "hint": "For a fair comparison, what should stay the same?",
+        "solution": [
+          "The two versions faced different tests.",
+          "Easier cases could raise a score on their own.",
+          "Run both on the same set to compare fairly."
+        ]
+      },
+      {
+        "id": "t10-p8",
+        "kind": "choice",
+        "stem": "A student edits a prompt until all 10 test cases pass. A week later it fails on new messages. What most likely went wrong?",
+        "options": [
+          "The model forgot the prompt",
+          "The prompt was tuned to those 10 cases, and no unseen cases were kept for the final test",
+          "Passing all 10 tests means it must work everywhere",
+          "The new messages were too long to count"
+        ],
+        "answer": 1,
+        "hint": "What did the student use to improve the prompt and to judge it?",
+        "solution": [
+          "The same 10 cases were used to tune and to judge.",
+          "That can hide a prompt that only fits those cases.",
+          "Keep a hold-out set of unseen cases for the final check."
+        ]
+      },
+      {
+        "id": "t10-p9",
+        "kind": "write",
+        "stem": "A prompt must summarise a school notice in one sentence for parents. Write three yes/no checks for its rubric.",
+        "checklist": [
+          "Each check is a yes/no question",
+          "At least one check uses a number, such as a word limit",
+          "At least one check is about not adding facts that are not in the notice",
+          "No check uses a vague word such as good or nice"
+        ],
+        "model": "1. Is the summary exactly one sentence? 2. Is it 25 words or fewer? 3. Does it avoid any fact that is not in the notice?",
+        "minWords": 15,
+        "hint": "Make each check something two people would judge the same way.",
+        "solution": [
+          "Write yes/no questions, not opinions.",
+          "Use a count (one sentence, 25 words).",
+          "Add a check against invented facts.",
+          "Avoid vague words."
+        ]
+      },
+      {
+        "id": "t10-p10",
+        "kind": "number",
+        "stem": "The notice says: \"Sports day will be held on 2 July at the school field.\" A model answered: \"Sports day is on 2 July at the school field. Bring a water bottle!\" The rubric has four checks: (1) exactly one sentence, (2) 25 words or fewer, (3) names the date, (4) adds no fact that is not in the notice. How many checks does the answer pass?",
+        "answer": "2",
+        "hint": "Mark each check yes or no. Count the sentences and look for anything extra.",
+        "solution": [
+          "(1) No: there are two sentences.",
+          "(2) Yes: it has 14 words.",
+          "(3) Yes: it names 2 July.",
+          "(4) No: the water bottle is not in the notice.",
+          "It passes 2 of 4."
+        ]
+      },
+      {
+        "id": "t10-p11",
+        "kind": "choice",
+        "stem": "Why should an important test be run more than once on the same prompt?",
+        "options": [
+          "The pass rate always doubles on the second run",
+          "The golden examples change each time",
+          "Prompts stop working after one run",
+          "The model's output can differ between runs, so one run may be lucky or unlucky"
+        ],
+        "answer": 3,
+        "hint": "Is a model's answer exactly the same every time?",
+        "solution": [
+          "Output can vary between runs.",
+          "A single run can look better or worse than usual.",
+          "Repeating shows how reliable the prompt is."
+        ]
+      }
+    ],
+    "check": [
+      {
+        "id": "t10-c1",
+        "kind": "number",
+        "stem": "A prompt passes 7 of 8 test cases. What is its pass rate, as a percentage?",
+        "unit": "%",
+        "check": "7/8*100",
+        "value": "87.5",
+        "answer": "87.5",
+        "hint": "Divide 7 by 8, then multiply by 100.",
+        "solution": [
+          "7 ÷ 8 = 0.875.",
+          "0.875 × 100 = 87.5."
+        ]
+      },
+      {
+        "id": "t10-c2",
+        "kind": "choice",
+        "stem": "Which rubric check can two different people apply in the same way?",
+        "options": [
+          "Does the reply contain the order number?",
+          "Is the reply helpful?",
+          "Is the reply pleasant to read?",
+          "Is the reply clever?"
+        ],
+        "answer": 0,
+        "hint": "Pick the check with a clear yes or no.",
+        "solution": [
+          "You can look for the order number and see it is there or not.",
+          "Helpful, pleasant and clever depend on opinion."
+        ]
+      },
+      {
+        "id": "t10-c3",
+        "kind": "number",
+        "stem": "What does this Python print?\ncases = [\"ok\", \"OK \", \"no\", \"Ok\", \"yes\"]\npassed = 0\nfor c in cases:\n    if c.strip().lower() == \"ok\":\n        passed = passed + 1\nprint(passed)",
+        "answer": "3",
+        "hint": "Clean each case with strip() and lower() before comparing.",
+        "solution": [
+          "\"ok\" matches.",
+          "\"OK \" becomes ok: it matches.",
+          "\"no\" does not match.",
+          "\"Ok\" becomes ok: it matches.",
+          "\"yes\" does not match, so it prints 3."
+        ]
+      },
+      {
+        "id": "t10-c4",
+        "kind": "choice",
+        "stem": "You have two versions of a prompt and want to know which is better. What is the fairest test?",
+        "options": [
+          "Run each on a different set and compare how they feel",
+          "Ask the model which version it prefers",
+          "Run both versions on the same set of golden examples and compare the pass rates",
+          "Pick the one that was written last"
+        ],
+        "answer": 2,
+        "hint": "What should be identical for both versions?",
+        "solution": [
+          "A fair test changes one thing, the prompt, and keeps the test set the same.",
+          "Then the pass rates can be compared."
+        ]
+      },
+      {
+        "id": "t10-c5",
+        "kind": "choice",
+        "stem": "A prompt version passes 17 of 20 cases it was tuned on. On 10 new, unseen cases it passes 6. What does this suggest?",
+        "options": [
+          "The prompt is perfect, because 17 of 20 is high",
+          "The prompt may be tuned to the first cases, so the first score overstates how well it works",
+          "The new cases must be wrong",
+          "Unseen cases do not matter"
+        ],
+        "answer": 1,
+        "hint": "Compare the pass rate on the tuned set with the pass rate on the new set.",
+        "solution": [
+          "On the tuned cases: 85%. On the new cases: 60%.",
+          "A big drop on unseen cases is a warning sign of over-tuning.",
+          "The honest result is somewhere between, and needs more testing."
+        ]
+      }
+    ],
+    "quest": "The Three-Message Test",
+    "story": {
+      "hook": [
+        {
+          "who": "Leo",
+          "text": "My date-finder prompt got the first three messages right. Three out of three. I say we ship it to the whole class."
+        },
+        {
+          "who": "Sana",
+          "text": "I just ran it on twenty messages from the club inbox, and a few of them looked odd.",
+          "mood": "curious"
+        },
+        {
+          "who": "Juno",
+          "text": "Three out of three sounds perfect. But is three enough to decide?",
+          "mood": "curious"
+        },
+        {
+          "who": "Juno",
+          "text": "And if twenty is better, how do we turn twenty answers into one number we can trust?",
+          "mood": "suspense"
+        }
+      ],
+      "ending": [
+        {
+          "who": "Sana",
+          "text": "We wrote the right answer for each of the twenty messages first. Then we scored the model's answers against them."
+        },
+        {
+          "who": "Leo",
+          "text": "The score was lower than I hoped. It invented a date when a message had none. So I added one rule to the prompt.",
+          "mood": "excited"
+        },
+        {
+          "who": "Juno",
+          "text": "And you tested the new version on the same twenty, plus new messages it had never seen.",
+          "mood": "calm"
+        },
+        {
+          "who": "teacher",
+          "text": "You trusted evidence, not a lucky start. Test sets and pass rates turn a feeling into something you can check."
+        }
+      ]
+    },
+    "facts": [
+      "If you flip a fair coin three times, you get three heads about one time in eight, so three lucky results in a row prove very little.",
+      "Software teams re-run their old tests after every change, to catch something that used to work and now breaks. This is called regression testing."
+    ],
+    "episode": [
+      {
+        "who": "narrator",
+        "text": "Club night. Leo has built a prompt that finds the date in a message.",
+        "mood": "calm"
+      },
+      {
+        "who": "Leo",
+        "text": "Look at this. I tried it on three messages and it got all three right. Perfect score!",
+        "mood": "hype"
+      },
+      {
+        "who": "Sana",
+        "text": "Nice. Where did the three messages come from?",
+        "mood": "curious"
+      },
+      {
+        "who": "Leo",
+        "text": "I wrote them while I was writing the prompt. They were the examples I had in my head.",
+        "mood": "calm"
+      },
+      {
+        "who": "Juno",
+        "text": "So the prompt was built around those three, and then tested on those three.",
+        "mood": "calm"
+      },
+      {
+        "who": "Leo",
+        "text": "Well, yes. But it worked every time I ran it.",
+        "mood": "excited"
+      },
+      {
+        "who": "narrator",
+        "text": "Sana opens the club inbox and pastes in twenty real messages. Dates, no dates, two dates, odd spellings.",
+        "mood": "suspense",
+        "show": {
+          "type": "big",
+          "text": "20 messages"
+        }
+      },
+      {
+        "who": "Sana",
+        "text": "Let us see how your prompt handles the messy ones.",
+        "mood": "curious"
+      },
+      {
+        "who": "narrator",
+        "text": "The answers scroll past. Some look right. Some look strange.",
+        "mood": "suspense"
+      },
+      {
+        "who": "Leo",
+        "text": "That one is fine. That one is fine. Wait. That message has no date at all, and the model gave a date.",
+        "mood": "sad"
+      },
+      {
+        "who": "Sana",
+        "text": "I count about fourteen that look right. But I am not sure about three of them.",
+        "mood": "curious"
+      },
+      {
+        "who": "Juno",
+        "text": "Looks right to you, or matches the right answer? Those are not the same thing.",
+        "mood": "calm"
+      },
+      {
+        "who": "Leo",
+        "text": "So how do we decide, without just arguing about it?",
+        "mood": "curious"
+      },
+      {
+        "who": "Sana",
+        "text": "We need the right answers written down first, and a way to turn the results into one number.",
+        "mood": "curious"
+      },
+      {
+        "who": "teacher",
+        "text": "That is today's lesson. Rubrics, golden examples and pass rates: how to judge AI output with evidence.",
+        "mood": "hype"
+      }
+    ],
+    "teach": [
+      {
+        "part": "Part 1 · Rubrics and golden examples"
+      },
+      {
+        "who": "teacher",
+        "text": "One good answer is a story. A hundred checked answers is evidence. So we build a small test."
+      },
+      {
+        "who": "teacher",
+        "text": "First, a rubric: a list of yes or no checks that any two people would answer the same way."
+      },
+      {
+        "who": "Sana",
+        "ask": "Which is a better rubric check: is the summary good, or is the summary under twenty five words?",
+        "options": [
+          "Is the summary good",
+          "Is it under twenty five words"
+        ],
+        "answer": 1,
+        "yes": "Yes. You can count words. Two people will agree.",
+        "no": "Good is an opinion. Which check could two people answer identically?"
+      },
+      {
+        "who": "teacher",
+        "text": "Second, golden examples. An input and the right output, decided by a person before the test starts.",
+        "show": {
+          "type": "table",
+          "table": {
+            "header": [
+              "Input",
+              "Golden output"
+            ],
+            "rows": [
+              [
+                "Sports day moved to 2 July",
+                "2 July"
+              ],
+              [
+                "No date has been set yet",
+                "NONE"
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "who": "Leo",
+        "text": "So the right answers come first, and then we compare. Nobody is allowed to change them after seeing the result."
+      },
+      {
+        "who": "teacher",
+        "text": "Exactly. Otherwise you could just move the goalposts. And a short script can compare answers for you, after cleaning spaces and capital letters."
+      },
+      {
+        "who": "Juno",
+        "ask": "A model says 9 may. The golden answer is 9 May. After lower casing both, do they match?",
+        "options": [
+          "Yes, they match",
+          "No, they differ"
+        ],
+        "answer": 0,
+        "yes": "Yes. Lower casing removes the difference in capital letters.",
+        "no": "Once both are lower case they read nine may, nine may. Do they match?"
+      },
+      {
+        "part": "Part 2 · Pass rates and fair comparison"
+      },
+      {
+        "who": "teacher",
+        "text": "A pass rate is passes divided by tests, written as a percentage. Four passes out of five is eighty percent."
+      },
+      {
+        "who": "Sana",
+        "ask": "A prompt passes 15 of 20 tests. What is the pass rate?",
+        "options": [
+          "65 percent",
+          "75 percent",
+          "85 percent"
+        ],
+        "answer": 1,
+        "yes": "Yes. Fifteen divided by twenty is zero point seven five, so seventy five percent.",
+        "no": "Divide fifteen by twenty, then multiply by one hundred."
+      },
+      {
+        "who": "teacher",
+        "text": "To compare two prompts, run both on the same test set and change only one thing."
+      },
+      {
+        "who": "Leo",
+        "text": "If I used easier messages for version two, the score would go up for no good reason."
+      },
+      {
+        "who": "teacher",
+        "text": "Right. And keep a few unseen cases back. If you tune a prompt until every test passes, you may have fitted it to those tests only."
+      },
+      {
+        "who": "Juno",
+        "ask": "A prompt gets ninety percent on the cases it was tuned on and sixty percent on new ones. What does that suggest?",
+        "options": [
+          "The first score overstates how well it works",
+          "The new cases are unfair",
+          "The prompt is finished"
+        ],
+        "answer": 0,
+        "yes": "Yes. A big drop on unseen cases is the warning sign.",
+        "no": "Which score is the better guide to how the prompt behaves on new input?"
+      },
+      {
+        "who": "teacher",
+        "text": "And remember the limits. A pass rate is evidence about this test set, not a guarantee for every input.",
+        "mood": "calm"
+      }
+    ]
+  },
+  "map": {
+    "icon": "📊",
+    "label": "Evaluate",
+    "labelTh": "ประเมินผล AI",
+    "needs": [
+      "t09"
+    ]
+  }
+}

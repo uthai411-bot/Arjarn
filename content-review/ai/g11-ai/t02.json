@@ -1,0 +1,571 @@
+{
+  "unit": "u1",
+  "topic": {
+    "id": "t02",
+    "title": "Search by hand: chunking, keyword scoring and embeddings",
+    "goals": [
+      "Split a document into chunks and trace how chunk size and overlap change the result",
+      "Score chunks against a query with word counts and rarity weights, as in TF-IDF and BM25",
+      "Explain by intuition how embeddings find passages by meaning, and when keywords or embeddings fail"
+    ],
+    "standard": "Botopia AI strand T (Tools and systems): retrieval; AI4K12 Big Idea 3 (Learning): representing text as numbers. Embeddings by intuition only",
+    "lesson": [
+      {
+        "type": "text",
+        "text": "Remember from Computing: you can read, loop over and slice lists and strings in Python. Retrieval is built from exactly those tools. Before any search, the documents are cut into **chunks**, short passages that can be scored one by one and pasted into a prompt. Searching a whole 600-page handbook as one piece would return the whole handbook."
+      },
+      {
+        "type": "example",
+        "title": "Chunking with overlap (trace by hand)",
+        "steps": [
+          "def chunk(words, size, overlap):\n    step = size - overlap\n    out = []\n    for i in range(0, len(words), step):\n        out.append(words[i:i + size])\n    return out",
+          "Call chunk on the ten words a b c d e f g h i j with size 4 and overlap 1. The step is 4 − 1 = 3, so i takes the values 0, 3, 6, 9.",
+          "The slices are a b c d, then d e f g, then g h i j, then j alone. That is 4 chunks.",
+          "Each chunk repeats one word of the one before it. The overlap protects a sentence that would otherwise be cut exactly at a boundary."
+        ]
+      },
+      {
+        "type": "text",
+        "text": "**Chunk size is a trade-off.** Small chunks are precise, but a fact may be separated from the words that explain it. Large chunks keep context, but they carry a lot of irrelevant text into the prompt and use up the context window. Many systems cut on natural boundaries such as paragraphs or headings, and add a title to each chunk so it makes sense on its own."
+      },
+      {
+        "type": "text",
+        "text": "**Keyword scoring.** The simplest score counts how often the query's words appear in a chunk. This is the idea of **term frequency**. Count alone has a flaw: words like \"the\" and \"at\" appear everywhere, so they say nothing about which chunk is relevant. **Inverse document frequency (idf)** fixes this by giving a **rare** word more weight than a common one. The product of the two is **TF-IDF**. **BM25** is a widely used improved version of the same idea: it still rewards rare words, but extra repeats of a word add less and less (saturation), and it adjusts for chunk length so that long chunks do not win just by containing more words."
+      },
+      {
+        "type": "example",
+        "title": "Counting, then weighting (trace by hand)",
+        "steps": [
+          "chunks = [\n    \"library hours monday to thursday 8 to 17\",\n    \"library closes friday at 15:30\",\n    \"canteen opens at 7 and closes at 15\",\n]",
+          "def score(query, chunk):\n    words = chunk.split()\n    total = 0\n    for q in query.split():\n        total += words.count(q)\n    return total",
+          "score(\"library closes friday\", chunks[1]) adds library 1, closes 1, friday 1, giving 3. The other two chunks give 1 each, so chunk 1 wins.",
+          "def weight(word):\n    n = sum(1 for c in chunks if word in c.split())\n    return 0 if n == 0 else 1 / n\n\ndef wscore(query, chunk):\n    return sum(weight(q) * chunk.split().count(q) for q in query.split())",
+          "Here weight is 1 divided by the number of chunks containing the word: library 0.5, closes 0.5, friday 1.",
+          "wscore(\"library closes friday\", chunks[1]) = 0.5 + 0.5 + 1 = 2.0. Chunks 0 and 2 get 0.5 each.",
+          "This is a simplified idf for teaching. Real BM25 uses a logarithm and two tuning constants, but the idea is the same: rare words count for more."
+        ]
+      },
+      {
+        "type": "tip",
+        "text": "Keyword search compares exact tokens. The text 15:30 is not the word 15, and \"closes\" does not match \"closing\" unless you clean the text first (lower-case it, strip punctuation, or reduce words to a stem)."
+      },
+      {
+        "type": "text",
+        "text": "**Embeddings, by intuition.** A keyword search fails when the question and the passage use different words: \"How do I get my money back?\" versus \"Refund policy\". An **embedding** model turns a piece of text into a list of numbers (a **vector**) so that texts with similar meaning get vectors that are close together. To search, the program embeds the query, embeds each chunk once in advance, and returns the chunks whose vectors are nearest to the query. You do not need the maths: think of a map where similar meanings sit near each other."
+      },
+      {
+        "type": "table",
+        "table": {
+          "header": [
+            "Method",
+            "Good at",
+            "Weak at"
+          ],
+          "rows": [
+            [
+              "Keyword (TF-IDF, BM25)",
+              "Exact names, codes, numbers; fast; easy to explain",
+              "Different words for the same idea"
+            ],
+            [
+              "Embeddings",
+              "Same meaning in different words",
+              "Exact codes and rare names can blur; harder to explain why a chunk matched"
+            ],
+            [
+              "Both together (hybrid)",
+              "Covers both kinds of query",
+              "More parts to build and test"
+            ]
+          ],
+          "caption": "Choosing a search method"
+        }
+      },
+      {
+        "type": "terms",
+        "terms": [
+          {
+            "term": "chunk",
+            "meaning": "A short passage cut from a document so it can be scored and placed in a prompt."
+          },
+          {
+            "term": "overlap",
+            "meaning": "Words shared by neighbouring chunks so that a cut does not split an idea."
+          },
+          {
+            "term": "idf",
+            "meaning": "A weight that is larger for words that appear in few chunks."
+          },
+          {
+            "term": "embedding",
+            "meaning": "A vector of numbers that places a text so that similar meanings are close together."
+          }
+        ]
+      },
+      {
+        "type": "think",
+        "text": "Your help desk gets the query \"room 7B key\" and later \"where do I collect something I left behind?\". Which search method suits each, and why might you use both? Discuss with Teacher Echo."
+      }
+    ],
+    "practice": [
+      {
+        "id": "t02-p1",
+        "kind": "number",
+        "stem": "What does this code return for the length of the result?\ndef chunk(words, size, overlap):\n    step = size - overlap\n    out = []\n    for i in range(0, len(words), step):\n        out.append(words[i:i + size])\n    return out\nwords = \"a b c d e f g h i j\".split()\nprint(len(chunk(words, 4, 1)))",
+        "answer": "4",
+        "hint": "The step is size minus overlap. List the starting positions of i.",
+        "solution": [
+          "step = 4 − 1 = 3, so i is 0, 3, 6, 9.",
+          "That gives four slices, the last one holding only j.",
+          "It prints 4."
+        ],
+        "check": "len(range(0,10,3))",
+        "value": "4"
+      },
+      {
+        "id": "t02-p2",
+        "kind": "choice",
+        "stem": "Why do chunking programs usually add an overlap between neighbouring chunks?",
+        "options": [
+          "So that the model is retrained on repeated text",
+          "So that every chunk has exactly the same length",
+          "So that a sentence cut at a boundary still appears whole in at least one chunk",
+          "So that searching becomes slower and safer"
+        ],
+        "answer": 2,
+        "hint": "Think about a sentence that falls exactly where a cut is made.",
+        "solution": [
+          "Without overlap a cut can split one idea into two halves.",
+          "Neither half then contains the whole fact.",
+          "Overlap repeats a few words so one chunk keeps the idea together."
+        ]
+      },
+      {
+        "id": "t02-p3",
+        "kind": "number",
+        "stem": "Trace this code. What does the last line print?\nchunks = [\n    \"library hours monday to thursday 8 to 17\",\n    \"library closes friday at 15:30\",\n    \"canteen opens at 7 and closes at 15\",\n]\ndef score(query, chunk):\n    words = chunk.split()\n    total = 0\n    for q in query.split():\n        total += words.count(q)\n    return total\nprint(score(\"library closes friday\", chunks[1]))",
+        "answer": "3",
+        "hint": "Count each query word in chunks[1], which is the second chunk.",
+        "solution": [
+          "chunks[1] is \"library closes friday at 15:30\".",
+          "library appears once, closes once, friday once.",
+          "1 + 1 + 1 = 3."
+        ],
+        "check": "3",
+        "value": "3"
+      },
+      {
+        "id": "t02-p4",
+        "kind": "choice",
+        "stem": "In plain counting, why do words like \"the\" and \"at\" make poor search clues?",
+        "options": [
+          "They appear in almost every chunk, so they do not separate relevant chunks from irrelevant ones",
+          "They are too short for a computer to read",
+          "They never appear in any document",
+          "They are always the first word of a chunk"
+        ],
+        "answer": 0,
+        "hint": "What would a word that is in every chunk tell you about any one chunk?",
+        "solution": [
+          "A clue is useful when it differs between chunks.",
+          "Very common words appear in nearly all of them.",
+          "Idf lowers their weight and raises the weight of rare words."
+        ]
+      },
+      {
+        "id": "t02-p5",
+        "kind": "number",
+        "stem": "Using these chunks and functions, what does wscore(\"library closes friday\", chunks[1]) return?\nchunks = [\n    \"library hours monday to thursday 8 to 17\",\n    \"library closes friday at 15:30\",\n    \"canteen opens at 7 and closes at 15\",\n]\ndef weight(word):\n    n = sum(1 for c in chunks if word in c.split())\n    return 0 if n == 0 else 1 / n\n\ndef wscore(query, chunk):\n    return sum(weight(q) * chunk.split().count(q) for q in query.split())",
+        "answer": "2",
+        "hint": "Work out the weight of each query word first: 1 divided by the number of chunks that contain it.",
+        "solution": [
+          "library is in chunks 0 and 1, so its weight is 0.5.",
+          "closes is in chunks 1 and 2, so 0.5. friday is only in chunk 1, so 1.",
+          "Chunk 1 holds each once: 0.5 + 0.5 + 1 = 2."
+        ],
+        "check": "0.5 + 0.5 + 1",
+        "value": "2"
+      },
+      {
+        "id": "t02-p6",
+        "kind": "choice",
+        "stem": "A team cuts its handbook into chunks of 2000 words. What is the most likely problem?",
+        "options": [
+          "The chunks can never be scored",
+          "Each chunk carries a lot of irrelevant text into the prompt and uses up the context window",
+          "The overlap becomes negative",
+          "The model forgets how to read"
+        ],
+        "answer": 1,
+        "hint": "Remember that retrieved chunks are pasted into the prompt.",
+        "solution": [
+          "A large chunk may contain the answer in one sentence.",
+          "The rest of it is noise that costs tokens.",
+          "Smaller chunks, cut at paragraph boundaries, are usually more precise."
+        ]
+      },
+      {
+        "id": "t02-p7",
+        "kind": "choice",
+        "stem": "A user asks \"How do I get my money back?\" The handbook section is titled \"Refund policy\" and never uses those exact words. Which method is most likely to find it?",
+        "options": [
+          "Plain keyword counting, because it understands synonyms",
+          "Neither method could ever find it",
+          "Embeddings, because they match by meaning rather than exact words",
+          "Chunking with no overlap"
+        ],
+        "answer": 2,
+        "hint": "The query and the passage mean the same but share no words.",
+        "solution": [
+          "Keyword counting needs shared words.",
+          "An embedding places both texts near each other because the meaning is similar.",
+          "So embeddings suit this query."
+        ]
+      },
+      {
+        "id": "t02-p8",
+        "kind": "word",
+        "stem": "What is the name for the list of numbers that represents the meaning of a text so that similar texts are close together?",
+        "answers": [
+          "embedding",
+          "an embedding",
+          "vector",
+          "a vector",
+          "embeddings"
+        ],
+        "hint": "It is the key word of the section about meaning-based search.",
+        "solution": [
+          "The model turns text into a vector of numbers.",
+          "That vector is called an embedding."
+        ]
+      }
+    ],
+    "check": [
+      {
+        "id": "t02-c1",
+        "kind": "number",
+        "stem": "How many chunks does chunk(words, 6, 2) return for twelve words?\ndef chunk(words, size, overlap):\n    step = size - overlap\n    out = []\n    for i in range(0, len(words), step):\n        out.append(words[i:i + size])\n    return out\nwords = list(\"abcdefghijkl\")",
+        "answer": "3",
+        "hint": "The step is 6 − 2 = 4. Which values does i take below 12?",
+        "solution": [
+          "The step is 4, so i takes 0, 4, 8.",
+          "The slices start at a, e and i.",
+          "There are 3 chunks."
+        ],
+        "check": "len(range(0,12,4))",
+        "value": "3"
+      },
+      {
+        "id": "t02-c2",
+        "kind": "number",
+        "stem": "Trace this code (use the chunks and score function from the lesson). What does it print?\nchunks = [\n    \"library hours monday to thursday 8 to 17\",\n    \"library closes friday at 15:30\",\n    \"canteen opens at 7 and closes at 15\",\n]\ndef score(query, chunk):\n    words = chunk.split()\n    total = 0\n    for q in query.split():\n        total += words.count(q)\n    return total\nprint(score(\"canteen closes at\", chunks[2]))",
+        "answer": "4",
+        "hint": "Count each query word separately in chunks[2], the canteen chunk.",
+        "solution": [
+          "chunks[2] is \"canteen opens at 7 and closes at 15\".",
+          "canteen 1, closes 1, at 2.",
+          "1 + 1 + 2 = 4."
+        ],
+        "check": "1 + 1 + 2",
+        "value": "4"
+      },
+      {
+        "id": "t02-c3",
+        "kind": "number",
+        "stem": "With the weights from the lesson (1 divided by the number of chunks containing the word), what does wscore(\"closes at 15\", chunks[2]) return?\nchunks = [\n    \"library hours monday to thursday 8 to 17\",\n    \"library closes friday at 15:30\",\n    \"canteen opens at 7 and closes at 15\",\n]\ndef weight(word):\n    n = sum(1 for c in chunks if word in c.split())\n    return 0 if n == 0 else 1 / n\n\ndef wscore(query, chunk):\n    return sum(weight(q) * chunk.split().count(q) for q in query.split())",
+        "answer": "2.5",
+        "hint": "Find each word's weight, then multiply by its count in chunks[2].",
+        "solution": [
+          "closes is in chunks 1 and 2: weight 0.5, count 1, so 0.5.",
+          "at is in chunks 1 and 2: weight 0.5, count 2, so 1.",
+          "15 is only in chunk 2, so its weight is 1, count 1, so 1. Total 0.5 + 1 + 1 = 2.5."
+        ],
+        "check": "0.5 + 1 + 1",
+        "value": "2.5"
+      },
+      {
+        "id": "t02-c4",
+        "kind": "choice",
+        "stem": "A support team searches for the exact product code \"ZX-4471\" in thousands of chunks. Which approach should they rely on first?",
+        "options": [
+          "Embeddings only, because codes have meaning",
+          "Keyword matching, because an exact code is a precise token and embeddings may blur similar-looking codes",
+          "Neither, because codes cannot be searched",
+          "Chunking with a very large overlap"
+        ],
+        "answer": 1,
+        "hint": "Ask whether this query is about meaning or about an exact string.",
+        "solution": [
+          "An exact code must match character for character.",
+          "Keyword search does that directly.",
+          "Embeddings capture meaning and can treat similar codes as alike, so a hybrid is often best."
+        ]
+      },
+      {
+        "id": "t02-c5",
+        "kind": "choice",
+        "stem": "A student changes the chunking function to step = size + overlap. For size 4 and overlap 1 on ten words, what goes wrong?",
+        "options": [
+          "Some words fall between chunks and are never searched, because the windows skip ahead",
+          "Every chunk becomes empty",
+          "The function runs forever",
+          "Nothing changes, because overlap is cosmetic"
+        ],
+        "answer": 0,
+        "hint": "Work out the starting positions with step 5 and slices of length 4.",
+        "solution": [
+          "With step 5 the slices start at 0 and 5.",
+          "Slice 0 covers positions 0 to 3 and slice 5 covers 5 to 8.",
+          "Position 4 is in no chunk, so that word can never be retrieved."
+        ]
+      }
+    ],
+    "quest": "The Search Engine We Built Ourselves",
+    "story": {
+      "hook": [
+        {
+          "who": "Noor",
+          "text": "Students keep asking \"how do I get my money back\", and our handbook only says \"refund policy\".",
+          "mood": "curious"
+        },
+        {
+          "who": "Mateo",
+          "text": "My count-the-words search gave the canteen menu first. The word \"the\" is everywhere in it.",
+          "mood": "suspense"
+        },
+        {
+          "who": "Noor",
+          "text": "How do we make the search care about the right words, and the right meaning?",
+          "mood": "curious"
+        }
+      ],
+      "ending": [
+        {
+          "who": "Noor",
+          "text": "We cut the handbook into small chunks with a little overlap, and weight rare words higher.",
+          "mood": "calm"
+        },
+        {
+          "who": "Mateo",
+          "text": "The menu dropped to the bottom. For the money question we add a meaning search on top.",
+          "mood": "excited"
+        },
+        {
+          "who": "teacher",
+          "text": "You traced the code before trusting it, and matched the method to the query. That is strategy.",
+          "mood": "calm"
+        }
+      ]
+    },
+    "facts": [
+      "BM25 is a keyword ranking method that has been used in search engines for decades, and it is still a strong baseline that newer systems are compared against.",
+      "An embedding is not a definition of a word. It is a list of numbers learned from patterns in text, which is why similar meanings end up near each other."
+    ],
+    "episode": [
+      {
+        "who": "narrator",
+        "text": "Level two. The help desk now has a rough search, and Mateo wants to see it work.",
+        "mood": "excited"
+      },
+      {
+        "who": "Mateo",
+        "text": "Ask it how to get a refund for a cancelled trip.",
+        "mood": "calm"
+      },
+      {
+        "who": "Noor",
+        "text": "I wrote a scoring function. It counts how often the question's words appear in each passage.",
+        "mood": "calm"
+      },
+      {
+        "who": "narrator",
+        "text": "The top result appears. It is a long passage about the canteen.",
+        "mood": "suspense"
+      },
+      {
+        "who": "Mateo",
+        "text": "Why the canteen?",
+        "mood": "curious"
+      },
+      {
+        "who": "Noor",
+        "text": "It contains the word the one hundred times. My count loves it.",
+        "mood": "sad"
+      },
+      {
+        "who": "teacher",
+        "text": "Common words give no clue. What would make a word useful as a clue?",
+        "mood": "calm"
+      },
+      {
+        "who": "Mateo",
+        "text": "If it is rare. Only a few passages have it.",
+        "mood": "curious"
+      },
+      {
+        "who": "Noor",
+        "text": "So rare words should be worth more. Like a fingerprint.",
+        "mood": "excited"
+      },
+      {
+        "who": "teacher",
+        "text": "That is the idea behind idf. Now look at the passage that should win. It is titled Refund policy.",
+        "mood": "calm"
+      },
+      {
+        "who": "Noor",
+        "text": "But the question says money back. Not refund. The words do not match at all.",
+        "mood": "suspense"
+      },
+      {
+        "who": "Mateo",
+        "text": "Could we list every way a person might say it?",
+        "mood": "curious"
+      },
+      {
+        "who": "Noor",
+        "text": "There are too many. There has to be a way to match meaning.",
+        "mood": "curious"
+      },
+      {
+        "who": "teacher",
+        "text": "Turn each text into a list of numbers, so similar meanings are close together. Then search for the nearest.",
+        "mood": "calm"
+      },
+      {
+        "who": "Noor",
+        "text": "Like a map of ideas. Money back and refund are neighbours.",
+        "mood": "excited"
+      },
+      {
+        "who": "Mateo",
+        "text": "And the passage is two thousand words long. Will that still work?",
+        "mood": "suspense"
+      },
+      {
+        "who": "teacher",
+        "text": "First learn to cut it into chunks. Then we test the scoring by hand.",
+        "mood": "hype"
+      }
+    ],
+    "teach": [
+      {
+        "part": "Part 1: Chunks and keyword scores"
+      },
+      {
+        "who": "teacher",
+        "text": "A chunk is a short passage cut from a document. Small chunks are precise. Large chunks keep context but waste window space.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "text": "Overlap repeats a few words between chunks so a cut does not split an idea.",
+        "mood": "calm"
+      },
+      {
+        "who": "Noor",
+        "ask": "Chunks of four words with an overlap of one. How far does the window move each step?",
+        "options": [
+          "Four words",
+          "Three words",
+          "Five words"
+        ],
+        "answer": 1,
+        "yes": "Yes. Size minus overlap.",
+        "no": "The step is the size minus the overlap."
+      },
+      {
+        "who": "teacher",
+        "text": "Keyword scoring counts how often query words appear. Idf makes rare words count more.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "text": "BM25 is a popular, improved version. Repeats help less and less, and long chunks are not unfairly favoured.",
+        "mood": "calm"
+      },
+      {
+        "who": "Mateo",
+        "ask": "Which word is the best clue: a word in every chunk, or a word in only two chunks?",
+        "options": [
+          "Every chunk",
+          "Only two chunks",
+          "They are equal"
+        ],
+        "answer": 1,
+        "yes": "Right. A rare word separates the chunks.",
+        "no": "A clue is useful when it differs between chunks."
+      },
+      {
+        "who": "Noor",
+        "text": "And tokens must match exactly, so clean the text first.",
+        "mood": "calm"
+      },
+      {
+        "part": "Part 2: Search by meaning"
+      },
+      {
+        "who": "teacher",
+        "text": "An embedding turns text into a vector of numbers. Similar meanings get close vectors.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "text": "Embed each chunk in advance. At question time, embed the query and pick the nearest chunks.",
+        "mood": "calm"
+      },
+      {
+        "who": "Noor",
+        "ask": "The query says money back. The passage says refund. Which method helps most?",
+        "options": [
+          "Exact keyword match",
+          "Embeddings",
+          "Counting the word the"
+        ],
+        "answer": 1,
+        "yes": "Yes. Different words, same meaning.",
+        "no": "The words do not match, so which method looks at meaning?"
+      },
+      {
+        "who": "teacher",
+        "text": "But embeddings can blur exact codes and rare names.",
+        "mood": "calm"
+      },
+      {
+        "who": "Mateo",
+        "text": "So for a product code I want the keyword search.",
+        "mood": "calm"
+      },
+      {
+        "who": "Mateo",
+        "ask": "Which query is best suited to keyword search?",
+        "options": [
+          "An exact order code",
+          "A vague question about feelings",
+          "A request for a poem"
+        ],
+        "answer": 0,
+        "yes": "Yes. Exact strings need exact matching.",
+        "no": "Which query depends on matching characters exactly?"
+      },
+      {
+        "who": "teacher",
+        "text": "Many real systems combine both and then test them.",
+        "mood": "calm"
+      },
+      {
+        "who": "Noor",
+        "text": "Then I will build the hybrid and trace it by hand first.",
+        "mood": "hype"
+      }
+    ]
+  },
+  "map": {
+    "icon": "🔎",
+    "label": "Search by hand",
+    "labelTh": "ค้นหาด้วยมือ",
+    "needs": [
+      "t01"
+    ]
+  }
+}

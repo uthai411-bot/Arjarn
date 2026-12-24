@@ -1,0 +1,585 @@
+{
+  "unit": "u2",
+  "topic": {
+    "id": "t05",
+    "title": "AI + JavaScript: a canvas game from a spec (sandboxed page)",
+    "goals": [
+      "Turn a game idea into a spec with objects, controls, rules and numbers that can be tested",
+      "Read AI-written JavaScript for a canvas game (state variables, an update step, drawing, key input) and trace its values",
+      "Find typical bugs in generated game code (boundaries, a missing reset, = instead of ===) and describe each fix precisely"
+    ],
+    "standard": "Botopia AI strand B (Build): a browser game from a spec with an AI pair-programmer; Computing G8: JavaScript variables, selection, loops, functions",
+    "lesson": [
+      {
+        "type": "text",
+        "text": "Remember from Computing: you already know JavaScript variables, if statements, functions and arrays. A game adds one new idea, the **game loop**: a function that runs again and again, many times a second. Each run (a **frame**) first **updates** the numbers that describe the game, then **draws** them on a **canvas**. An AI can write the whole thing, but if you cannot read the loop, you cannot test it or fix it. So you start with a spec, then you read the code against the spec."
+      },
+      {
+        "type": "table",
+        "table": {
+          "header": [
+            "Idea",
+            "What it means",
+            "Example"
+          ],
+          "rows": [
+            [
+              "canvas",
+              "a rectangle of pixels the page lets code draw on",
+              "300 pixels wide and 300 high"
+            ],
+            [
+              "coordinates",
+              "x counts from the left edge, y counts down from the top edge",
+              "y = 0 is the top; larger y is lower on the screen"
+            ],
+            [
+              "state",
+              "variables that describe the game right now",
+              "basketX, starX, starY, score, lives"
+            ],
+            [
+              "update",
+              "changes the state by one frame",
+              "starY = starY + 4"
+            ],
+            [
+              "draw",
+              "paints the state on the canvas, for example with fillRect(x, y, width, height)",
+              "a 60 by 10 basket at basketX"
+            ],
+            [
+              "game loop",
+              "update and draw, then ask the browser for the next frame with requestAnimationFrame",
+              "usually about 60 frames a second"
+            ]
+          ]
+        }
+      },
+      {
+        "type": "example",
+        "title": "A spec for Star Catcher",
+        "steps": [
+          "Objects: a basket (60 pixels wide, at the bottom of a 300 by 300 canvas) and a star that falls.",
+          "Controls: the Left and Right arrow keys move the basket 10 pixels. It must stay inside the canvas.",
+          "Rules: the star falls 4 pixels a frame. When it reaches y = 280, if its x is inside the basket's width the score goes up by 1, otherwise lives go down by 1. Then a new star appears at the top at a random x. The game ends when lives reach 0.",
+          "Acceptance test: with the basket at x = 120, a star at x = 150 is caught; a star at x = 200 is not. Starting with 3 lives, three misses in a row ends the game."
+        ]
+      },
+      {
+        "type": "text",
+        "text": "Here is the update step an AI wrote for that spec. Read it against the rules: every spec line should be visible in the code.\nlet basketX = 120;\nlet starX = 150;\nlet starY = 0;\nlet score = 0;\nlet lives = 3;\n\nfunction update() {\n    starY = starY + 4;\n    if (starY >= 280) {\n        if (starX >= basketX && starX <= basketX + 60) {\n            score = score + 1;\n        } else {\n            lives = lives - 1;\n        }\n        starY = 0;\n        starX = Math.floor(Math.random() * 300);\n    }\n}"
+      },
+      {
+        "type": "example",
+        "title": "Trace the code",
+        "steps": [
+          "The star starts at starY = 0 and moves 4 pixels a frame. The test is starY >= 280, and 280 ÷ 4 = 70, so it arrives on frame 70. At about 60 frames a second, that is a little over a second.",
+          "With basketX = 120 the basket covers x from 120 to 120 + 60 = 180. starX = 150 is inside, so score becomes 1. starX = 200 is outside, so lives becomes 2.",
+          "After either result, starY = 0 puts a new star at the top. Without that line the star would stay below 280 and count a new miss in every frame."
+        ]
+      },
+      {
+        "type": "text",
+        "text": "Key handling comes in a separate piece of code:\ndocument.addEventListener(\"keydown\", function (e) {\n    if (e.key === \"ArrowLeft\") { basketX = basketX - 10; }\n    if (e.key === \"ArrowRight\") { basketX = basketX + 10; }\n});\nThis follows the spec's controls, but not the rule \"must stay inside the canvas\": nothing stops basketX going below 0 or above 240. A good report to the AI says so, with the numbers."
+      },
+      {
+        "type": "tip",
+        "text": "Common bugs in generated game code: a boundary written with the wrong comparison (> instead of >=), a reset line that is missing, no limit on movement, and = (assign) written where === (compare) was meant. For example if (lives = 0) sets lives to 0 and the condition is false, so the game over code never runs. Run AI-made code only in a sandbox, a restricted page with no network and no access to your files, and read it first."
+      },
+      {
+        "type": "think",
+        "text": "Which single line of the update step would you change to make the star fall twice as fast, and what would you need to re-check afterwards?"
+      }
+    ],
+    "practice": [
+      {
+        "id": "t05-p1",
+        "kind": "choice",
+        "stem": "Which game spec line can be tested with a clear pass or fail?",
+        "options": [
+          "The star falls fast",
+          "The star falls 4 pixels every frame",
+          "The game feels exciting",
+          "The basket moves smoothly"
+        ],
+        "answer": 1,
+        "hint": "Choose the line with a number you can measure.",
+        "solution": [
+          "\"Fast\", \"exciting\" and \"smoothly\" are opinions.",
+          "\"4 pixels every frame\" can be checked by printing starY each frame.",
+          "So the second line is testable."
+        ]
+      },
+      {
+        "id": "t05-p2",
+        "kind": "choice",
+        "stem": "On a canvas, what happens to an object's position when its y value increases?",
+        "options": [
+          "It moves down the screen",
+          "It moves to the right",
+          "It does not move",
+          "It moves up the screen"
+        ],
+        "answer": 0,
+        "hint": "On a canvas, y = 0 is the top edge.",
+        "solution": [
+          "x counts from the left edge, and y counts from the top edge.",
+          "A larger y is further from the top.",
+          "So increasing y moves the object down."
+        ]
+      },
+      {
+        "id": "t05-p3",
+        "kind": "number",
+        "stem": "In the Star Catcher code, the star starts at starY = 0 and moves 4 pixels each frame. The check is starY >= 280. On which frame does the star first reach the check?",
+        "answer": "70",
+        "hint": "Divide the distance by the distance moved each frame.",
+        "solution": [
+          "The star must travel 280 pixels.",
+          "It moves 4 pixels each frame.",
+          "280 ÷ 4 = 70, so frame 70."
+        ],
+        "check": "280 / 4",
+        "value": "70"
+      },
+      {
+        "id": "t05-p4",
+        "kind": "number",
+        "stem": "The star's speed is changed to 5 pixels per frame. The check is still starY >= 280. On which frame does the star first reach the check?",
+        "answer": "56",
+        "hint": "Same calculation, new speed.",
+        "solution": [
+          "The star must travel 280 pixels, now at 5 per frame.",
+          "280 ÷ 5 = 56.",
+          "It reaches the check on frame 56."
+        ],
+        "check": "280 / 5",
+        "value": "56"
+      },
+      {
+        "id": "t05-p5",
+        "kind": "number",
+        "stem": "The basket is at basketX = 120 and is 60 pixels wide. The code catches a star when starX >= basketX && starX <= basketX + 60. How many whole-number starX values (counting both ends) are caught?",
+        "answer": "61",
+        "hint": "List the end values, then count both ends.",
+        "solution": [
+          "The smallest caught value is 120 and the largest is 120 + 60 = 180.",
+          "Counting both ends: 180 − 120 + 1 = 61.",
+          "So 61 whole-number positions are caught."
+        ],
+        "check": "180 - 120 + 1",
+        "value": "61"
+      },
+      {
+        "id": "t05-p6",
+        "kind": "number",
+        "stem": "basketX starts at 120. The key code subtracts 10 for each Left press and adds 10 for each Right press. The player presses Left 3 times and Right once. What is basketX?",
+        "answer": "100",
+        "hint": "Work out the net movement first.",
+        "solution": [
+          "Left 3 times: 3 × 10 = 30 to the left.",
+          "Right once: 10 to the right.",
+          "120 − 30 + 10 = 100."
+        ],
+        "check": "120 - 3*10 + 10",
+        "value": "100"
+      },
+      {
+        "id": "t05-p7",
+        "kind": "choice",
+        "stem": "A model wrote: if (lives = 0) { gameOver(); }. What actually happens?",
+        "options": [
+          "It reports a syntax error and nothing runs",
+          "It checks whether lives is 3",
+          "gameOver() runs whenever lives is 0",
+          "It sets lives to 0, the condition counts as false, and gameOver() never runs"
+        ],
+        "answer": 3,
+        "hint": "A single = assigns a value. Think about what 0 counts as in a condition.",
+        "solution": [
+          "A single = is assignment, not comparison.",
+          "The assignment sets lives to 0, and the value 0 counts as false.",
+          "So gameOver() never runs. The fix is lives === 0 (or lives <= 0)."
+        ]
+      },
+      {
+        "id": "t05-p8",
+        "kind": "choice",
+        "stem": "In another version, the model left out the line starY = 0 after the star reached the bottom. What will the player see?",
+        "options": [
+          "The score doubles",
+          "Nothing unusual",
+          "The star stays at the bottom and every frame counts as a new miss, so lives run out almost at once",
+          "The star goes back up by itself"
+        ],
+        "answer": 2,
+        "hint": "Trace two or three frames after starY reaches 280.",
+        "solution": [
+          "Without the reset, starY keeps increasing past 280.",
+          "The test starY >= 280 is true in every frame, so each frame loses a life.",
+          "Three lives are gone in about three frames."
+        ]
+      },
+      {
+        "id": "t05-p9",
+        "kind": "write",
+        "stem": "Write a short spec for a small browser game you would ask an AI to build, such as a dodge or catch game.",
+        "checklist": [
+          "It names the objects (for example the player and the thing that moves)",
+          "It says how the player controls the game",
+          "It states the rules, including how the player scores and how the game ends",
+          "It includes numbers, such as speed, size or lives",
+          "It includes one acceptance test with a start value and an expected result"
+        ],
+        "model": "Dodge game on a 300 by 300 canvas. Objects: a player square (30 by 30) and rocks. Controls: Left and Right arrow keys move the player 8 pixels and it stays inside the canvas. Rules: rocks fall 3 pixels a frame; touching a rock loses 1 of 3 lives; the score goes up by 1 for each rock that reaches the bottom; the game ends at 0 lives. Test: with 3 lives, three touches end the game.",
+        "minWords": 20,
+        "hint": "Use the Star Catcher spec as a model: objects, controls, rules, test.",
+        "solution": [
+          "List the objects and the controls.",
+          "Write the rules with numbers.",
+          "End with one test that has a start value and an expected result."
+        ]
+      },
+      {
+        "id": "t05-p10",
+        "kind": "choice",
+        "stem": "You have an AI-written game page you did not write. What is the best way to try it first?",
+        "options": [
+          "Run it straight away in a page where you are signed in to your accounts",
+          "Read the code, then run it in a sandbox: a restricted page with no network or file access",
+          "Send it to all your friends before testing",
+          "Only look at the screenshot the AI describes"
+        ],
+        "answer": 1,
+        "hint": "Code you did not write should be read before it is trusted, and run somewhere it cannot do harm.",
+        "solution": [
+          "Unread code could do things you did not ask for.",
+          "A sandbox limits what a page can reach.",
+          "So read it first and run it in a sandbox."
+        ]
+      }
+    ],
+    "check": [
+      {
+        "id": "t05-c1",
+        "kind": "choice",
+        "stem": "Which line is the best spec for the basket's movement?",
+        "options": [
+          "The basket moves 10 pixels left or right per arrow key press and stays between x = 0 and x = 240",
+          "The basket is controlled by the player",
+          "The basket moves like in other games",
+          "The basket should move nicely"
+        ],
+        "answer": 0,
+        "hint": "Look for a line with numbers and a limit that can be tested.",
+        "solution": [
+          "The other lines are vague.",
+          "The second line gives the step size and the allowed range.",
+          "You can test it by pressing keys and printing basketX."
+        ]
+      },
+      {
+        "id": "t05-c2",
+        "kind": "number",
+        "stem": "The star speed is now 8 pixels per frame, and the check is starY >= 280. On which frame does it first reach the check?",
+        "answer": "35",
+        "hint": "Divide 280 by the speed.",
+        "solution": [
+          "280 ÷ 8 = 35.",
+          "The star reaches the check on frame 35."
+        ],
+        "check": "280 / 8",
+        "value": "35"
+      },
+      {
+        "id": "t05-c3",
+        "kind": "choice",
+        "stem": "A model wrote the catch test as starX > basketX && starX < basketX + 60. With basketX = 120, which stars miss, although the spec says the basket covers x from 120 to 180?",
+        "options": [
+          "Stars at x = 150",
+          "All stars",
+          "No stars",
+          "Stars at exactly x = 120 and x = 180"
+        ],
+        "answer": 3,
+        "hint": "Compare > and < with >= and <= at the two end values.",
+        "solution": [
+          "Stars at x = 150 are inside either way.",
+          "At x = 120, the test 120 > 120 is false, and at x = 180, 180 < 180 is false.",
+          "So the stars at the two edges miss, which is a boundary bug."
+        ]
+      },
+      {
+        "id": "t05-c4",
+        "kind": "word",
+        "stem": "Which browser function schedules the next run of the game loop just before the next screen redraw? (one word)",
+        "answers": [
+          "requestAnimationFrame",
+          "requestanimationframe",
+          "requestAnimationFrame()"
+        ],
+        "hint": "It begins with request and ends with Frame.",
+        "solution": [
+          "The loop must ask the browser to call it again.",
+          "That function is requestAnimationFrame."
+        ]
+      },
+      {
+        "id": "t05-c5",
+        "kind": "choice",
+        "stem": "While testing, you hold the Right arrow and the basket slides off the right edge of the canvas. Which follow-up prompt is best?",
+        "options": [
+          "The game is broken",
+          "Make the basket better",
+          "The spec says the basket stays between x = 0 and x = 240, but it leaves the canvas when Right is held. Change only the key handler so basketX is limited to that range",
+          "Rewrite the whole game"
+        ],
+        "answer": 2,
+        "hint": "A good report names the symptom, the spec line it breaks and the scope of the change.",
+        "solution": [
+          "The first two replies do not say what is wrong.",
+          "Rewriting risks the parts that work.",
+          "The best prompt gives the symptom, the rule and the limit on what to change."
+        ]
+      }
+    ],
+    "quest": "The Star That Fell Through",
+    "story": {
+      "hook": [
+        {
+          "who": "Sana",
+          "text": "For the school fair I asked the AI for a catching game: a basket, a falling star, three lives. It ran first time and everyone loved it."
+        },
+        {
+          "who": "Leo",
+          "text": "Until Ploy held the Right arrow too long. The basket slid off the screen, the stars all missed, and the lives ran out. She called the game unfair."
+        },
+        {
+          "who": "Sana",
+          "text": "It is sixty lines of code I did not write. Where do I even look?"
+        }
+      ],
+      "ending": [
+        {
+          "who": "Sana",
+          "text": "I wrote the spec lines next to the code. One line said the basket stays inside the canvas, and the key handler had nothing to enforce it."
+        },
+        {
+          "who": "Leo",
+          "text": "So your prompt named the symptom, the spec line, and told it to change only the key handler."
+        },
+        {
+          "who": "Sana",
+          "text": "One fix, and the star game is fair again."
+        },
+        {
+          "who": "teacher",
+          "text": "You read the code against the spec instead of guessing. That is how you debug a program you did not write."
+        }
+      ]
+    },
+    "facts": [
+      "On a canvas the origin, x = 0 and y = 0, is the top-left corner, and y grows downwards. This is different from most graphs in maths.",
+      "The requestAnimationFrame function usually runs your loop about 60 times a second on a typical screen, and faster on screens that refresh faster."
+    ],
+    "episode": [
+      {
+        "who": "narrator",
+        "text": "School fair morning. The game table has a big screen and a queue of students.",
+        "mood": "excited"
+      },
+      {
+        "who": "Sana",
+        "text": "Star Catcher is ready! A basket, a falling star, three lives. The AI wrote it from my one-page spec.",
+        "mood": "excited"
+      },
+      {
+        "who": "Leo",
+        "text": "Impressive. Did you read the code?",
+        "mood": "curious"
+      },
+      {
+        "who": "Sana",
+        "text": "It works. Why would I read sixty lines I did not write?",
+        "mood": "calm"
+      },
+      {
+        "who": "narrator",
+        "text": "Ploy starts to play. The stars drop one after another. She holds the Right arrow...",
+        "mood": "suspense"
+      },
+      {
+        "who": "narrator",
+        "text": "Ploy says: Wait. Where is my basket? It left the screen!",
+        "mood": "sad"
+      },
+      {
+        "who": "narrator",
+        "text": "A star falls through the empty bottom of the canvas. Lives: two. Then one. Then zero.",
+        "mood": "suspense"
+      },
+      {
+        "who": "narrator",
+        "text": "Ploy says: This game is not fair! I could not even get back!",
+        "mood": "sad"
+      },
+      {
+        "who": "Leo",
+        "text": "I told you something could go wrong.",
+        "mood": "curious"
+      },
+      {
+        "who": "Juno",
+        "text": "Hoo. Do not panic. A game is just numbers that change. Which numbers move the basket?",
+        "mood": "calm"
+      },
+      {
+        "who": "Sana",
+        "text": "basketX. And the arrow keys change it by ten each press.",
+        "mood": "curious"
+      },
+      {
+        "who": "Juno",
+        "text": "And what stops it from becoming a number like four hundred?",
+        "mood": "calm"
+      },
+      {
+        "who": "Sana",
+        "text": "...Nothing. I never asked for that. Or did I? I do not remember.",
+        "mood": "sad"
+      },
+      {
+        "who": "teacher",
+        "text": "That is why the spec comes first. Each line of the spec should show up in the code, and each should be testable.",
+        "mood": "calm"
+      },
+      {
+        "who": "Leo",
+        "text": "And the loop? How does it make anything move?",
+        "mood": "curious"
+      },
+      {
+        "who": "teacher",
+        "text": "Every frame it updates the numbers, draws them, and asks the browser to run it again. About sixty frames a second.",
+        "mood": "calm"
+      },
+      {
+        "who": "Sana",
+        "text": "So I can work out when the star arrives. Distance divided by speed. And I can trace the code by hand.",
+        "mood": "excited"
+      },
+      {
+        "who": "teacher",
+        "text": "Power up on the game loop and its classic bugs. Then fix Star Catcher before the next player arrives.",
+        "mood": "hype"
+      }
+    ],
+    "teach": [
+      {
+        "part": "Power-up 1 · The game loop"
+      },
+      {
+        "who": "teacher",
+        "text": "Remember from Computing: you know variables, if statements and functions in JavaScript. A game adds a loop that runs every frame."
+      },
+      {
+        "who": "teacher",
+        "text": "Each frame has two jobs. Update changes the numbers, like the star's y. Draw paints them on the canvas. Then the browser is asked for the next frame."
+      },
+      {
+        "who": "teacher",
+        "text": "On a canvas, x counts from the left and y counts down from the top. So a bigger y means lower on the screen."
+      },
+      {
+        "who": "Sana",
+        "ask": "A star falls four pixels each frame, from y of zero to y of two hundred eighty. How many frames does it take?",
+        "options": [
+          "Seventy",
+          "Sixty",
+          "Two hundred eighty"
+        ],
+        "answer": 0,
+        "yes": "Yes. Two hundred eighty divided by four is seventy.",
+        "no": "Divide the distance by the distance moved each frame."
+      },
+      {
+        "part": "Power-up 2 · Read it against the spec and classic bugs"
+      },
+      {
+        "who": "teacher",
+        "text": "A spec has objects, controls, rules and numbers. Each line should be visible in the code, and testable."
+      },
+      {
+        "who": "teacher",
+        "text": "The catch rule says the star's x must be between the basket's left edge and its left edge plus sixty. Written as code, that is greater than or equal, and less than or equal."
+      },
+      {
+        "who": "Leo",
+        "ask": "The basket's left edge is one hundred twenty and it is sixty wide. Which star x values are caught, counting both ends?",
+        "options": [
+          "One hundred twenty to one hundred eighty",
+          "One hundred twenty to one hundred sixty",
+          "One hundred twenty one to one hundred seventy nine"
+        ],
+        "answer": 0,
+        "yes": "Yes. Both ends count when the code uses greater than or equal, and less than or equal.",
+        "no": "Add the width to the left edge to get the right edge."
+      },
+      {
+        "who": "Juno",
+        "text": "Hoo. If the code used plain greater than and less than, the two edge values would miss. Always test the edges.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "text": "Missing reset: if the star's y is not set back to zero, it stays below the line and every frame counts as a miss."
+      },
+      {
+        "who": "teacher",
+        "text": "No limit on movement: nothing stops the basket leaving the canvas unless you ask for it."
+      },
+      {
+        "who": "teacher",
+        "text": "And one equals sign assigns a value, while three equals signs compare. If lives equals zero with one sign, the game over code never runs."
+      },
+      {
+        "who": "Sana",
+        "ask": "Why does the one sign version never end the game?",
+        "options": [
+          "It sets lives to zero and the condition counts as false",
+          "It compares lives with three",
+          "It makes lives bigger"
+        ],
+        "answer": 0,
+        "yes": "Yes. Assignment gives zero, and zero counts as false.",
+        "no": "One equals sign is assignment, not a comparison."
+      },
+      {
+        "who": "Leo",
+        "ask": "What is the best report for the basket leaving the screen?",
+        "options": [
+          "The game is broken",
+          "The basket must stay between zero and two hundred forty. It leaves when Right is held. Change only the key handler",
+          "Rewrite everything"
+        ],
+        "answer": 1,
+        "yes": "Yes. Symptom, rule and scope.",
+        "no": "A precise report names the symptom, the spec rule and the scope."
+      },
+      {
+        "who": "teacher",
+        "text": "Read it against the spec, trace it with numbers, run it in a sandbox. Now go and save the star!",
+        "mood": "excited"
+      }
+    ]
+  },
+  "map": {
+    "icon": "🎮",
+    "label": "AI + JS game",
+    "labelTh": "เกม JS กับ AI",
+    "needs": [
+      "t04"
+    ]
+  }
+}

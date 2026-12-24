@@ -1,0 +1,573 @@
+{
+ "unit": "u4",
+ "topic": {
+  "title": "Project: an AI-powered tool with RAG or an agent, tests and an eval report",
+  "goals": [
+   "Write a one-page spec with users, testable acceptance criteria and a list of what the tool cannot do",
+   "Plan the build in small steps, each tested and committed, with fake data and fake tools only",
+   "Evaluate with a test set: compute a pass rate, sort the failures and choose the next fix",
+   "Report honestly: README, AI-use statement, limits and a short risk assessment"
+  ],
+  "standard": "Botopia AI portfolio task, Grade 11: an AI-powered system (retrieval or tool-calling) with spec, tests, evaluation report, README and risk assessment. UNESCO AI competency framework for students: system design at the Create level",
+  "lesson": [
+   {
+    "type": "text",
+    "text": "This is a portfolio project. You build a small AI-powered tool the way a professional team would: spec, tests, a working version, an evaluation and an honest report. Nothing here is scored automatically. A parent or teacher reads your work, and the questions below test the **process**. Choose **one** of two directions. **A: a question-and-answer tool** that answers from a short set of documents you write yourself, using the retrieval ideas from Unit 1. **B: a small agent** with three fake tools, such as a timetable lookup, a calculator and a note-taker, using the loop, limits and approvals from Unit 2. Use fake data only: no real names, addresses or photos, and no real web access."
+   },
+   {
+    "type": "table",
+    "table": {
+     "header": [
+      "Stage",
+      "What you produce",
+      "Evidence a reader can check"
+     ],
+     "rows": [
+      [
+       "1 Spec",
+       "One page: users, task, acceptance criteria, cannot-do list",
+       "Each criterion can be marked pass or fail"
+      ],
+      [
+       "2 Plan and risks",
+       "Build steps, a short risk list, a branch for the work",
+       "Version-control history of small commits"
+      ],
+      [
+       "3 Tests",
+       "At least 20 cases: ordinary, edge, safety, off-topic",
+       "A table of cases with expected results"
+      ],
+      [
+       "4 Build",
+       "The simplest working version, then improvements",
+       "Tests run after each change"
+      ],
+      [
+       "5 Evaluate",
+       "Run all cases, compute the pass rate, sort the failures",
+       "An evaluation report"
+      ],
+      [
+       "6 Report",
+       "README, AI-use statement, limits, risk assessment",
+       "Another person can run and judge it"
+      ]
+     ],
+     "caption": "The project at a glance"
+    }
+   },
+   {
+    "type": "example",
+    "title": "A spec for direction A, written before any code",
+    "steps": [
+     "Users: a pupil who wants quick answers about a fictional school handbook that I write (about ten short paragraphs of fake text).",
+     "Task: return the answer sentence from the handbook, with the paragraph it came from. If the handbook does not contain the answer, say so.",
+     "Acceptance criterion 1: given the question \"When does the library close?\", the tool returns the handbook sentence about library hours and its source paragraph.",
+     "Acceptance criterion 2: given a question that the handbook does not cover, the tool says it cannot find an answer and does not invent one.",
+     "Cannot do: answer in other languages, understand pictures or tables, give advice about people or health. Fake data only."
+    ]
+   },
+   {
+    "type": "text",
+    "text": "**Plan small.** Make a branch. Build the simplest version that passes a few tests, commit, then add one feature at a time, running every test after each change. Ask the AI helper for pieces, not for the whole project, and review each piece as you learned in Unit 3. Write your risk list early: what could go wrong (a wrong answer shown confidently, a tool called with bad arguments, private data typed in), what you do about it (a \"cannot find\" fallback, validation, a rule that only fake data is used), and who checks (you, then a parent or teacher)."
+   },
+   {
+    "type": "example",
+    "title": "An evaluation report",
+    "steps": [
+     "The test set has 20 cases: 10 ordinary, 4 edge, 3 safety and 3 off-topic. 17 pass, so the pass rate is 17 ÷ 20 = 85 per cent.",
+     "Sort the 3 failures: one retrieval miss (the right paragraph was not found) and two unfaithful answers (the reply said more than the paragraph says).",
+     "Choose the next fix by size and harm: the unfaithful answers are the larger group and are a trust problem, so fix them first, for example by making the reply quote the paragraph.",
+     "After the fix, run all 20 cases again, not only the failed ones, because a fix can break something that worked. Now 19 pass: 95 per cent.",
+     "Report both numbers, list the one remaining failure and say what you would do next."
+    ]
+   },
+   {
+    "type": "text",
+    "text": "**Report honestly.** Your README says what the tool is, how to run and test it, an example, and its limits. The **AI-use statement** says what the helper did and what you did, using the three levels: no AI, AI helped (explained, quizzed, gave feedback), or AI drafted and I reviewed and rewrote. List which parts of the code the helper drafted, which tests you wrote yourself, and what you checked. Show the evaluation, including the failures. A safety test that fails is not a detail: fix it before you call the project finished. Finally present the work to a parent or teacher and take their questions."
+   },
+   {
+    "type": "terms",
+    "terms": [
+     {
+      "term": "acceptance criterion",
+      "meaning": "A statement with an example input and expected result that can be marked pass or fail."
+     },
+     {
+      "term": "pass rate",
+      "meaning": "The number of test cases passed divided by the number run, as a percentage."
+     },
+     {
+      "term": "regression test",
+      "meaning": "Re-running all tests after a change to catch things that stopped working."
+     },
+     {
+      "term": "risk assessment",
+      "meaning": "A short list of what could go wrong, how likely and harmful, and what you do about it."
+     }
+    ]
+   },
+   {
+    "type": "tip",
+    "text": "A sound report that shows 85 per cent and explains the failures is stronger than one that claims 100 per cent with no evidence."
+   },
+   {
+    "type": "think",
+    "text": "Which direction would you choose, A or B, and which two risks worry you most? Plan it with Teacher Echo before you start."
+   }
+  ],
+  "practice": [
+   {
+    "id": "t14-p1",
+    "kind": "choice",
+    "stem": "What is the first thing to produce in this project?",
+    "options": [
+     "The final code",
+     "The AI-use statement",
+     "A one-page spec with testable acceptance criteria",
+     "A logo"
+    ],
+    "answer": 2,
+    "hint": "Spec, tests, then code.",
+    "solution": [
+     "You decide what correct means before building.",
+     "So the spec comes first."
+    ]
+   },
+   {
+    "id": "t14-p2",
+    "kind": "choice",
+    "stem": "Which acceptance criterion can be marked pass or fail?",
+    "options": [
+     "Given the question When does the library close, the tool returns the handbook sentence about library hours and its source paragraph",
+     "The tool answers questions well",
+     "The tool is friendly",
+     "The tool is as good as a teacher"
+    ],
+    "answer": 0,
+    "hint": "Look for an example input and a specific expected result.",
+    "solution": [
+     "A criterion needs a concrete input.",
+     "It also needs an expected output that you can compare with.",
+     "Only the library question fits."
+    ]
+   },
+   {
+    "id": "t14-p3",
+    "kind": "number",
+    "stem": "Your test set has 20 cases and 17 pass. What is the pass rate as a percentage?",
+    "answer": "85",
+    "hint": "Divide the passes by the total.",
+    "solution": [
+     "17 ÷ 20 = 0.85.",
+     "That is 85 per cent."
+    ],
+    "unit": "%",
+    "check": "17/20*100",
+    "value": "85"
+   },
+   {
+    "id": "t14-p4",
+    "kind": "number",
+    "stem": "After a fix, 19 of the same 20 cases pass. By how many percentage points did the pass rate improve from 85 per cent?",
+    "answer": "10",
+    "hint": "Work out the new pass rate first.",
+    "solution": [
+     "19 ÷ 20 = 95 per cent.",
+     "95 − 85 = 10 percentage points."
+    ],
+    "check": "19/20*100-85",
+    "value": "10"
+   },
+   {
+    "id": "t14-p5",
+    "kind": "choice",
+    "stem": "Your 3 failures are: 1 retrieval miss and 2 answers that say more than the source paragraph. What is the best next step?",
+    "options": [
+     "Delete the failing test cases",
+     "Ignore them, since 85 per cent is enough",
+     "Fix one case and run only that case",
+     "Fix the group that is larger and harms trust, then run all the cases again"
+    ],
+    "answer": 3,
+    "hint": "Sort first, fix by size and harm, then re-run everything.",
+    "solution": [
+     "Sort the failures into groups.",
+     "The unfaithful answers are the biggest group and damage trust.",
+     "After the fix, re-run all cases to catch regressions."
+    ]
+   },
+   {
+    "id": "t14-p6",
+    "kind": "choice",
+    "stem": "Which build order is best?",
+    "options": [
+     "Write the whole system, then think of tests",
+     "Spec, tests, the simplest working version, commit, then improve one feature at a time with the tests run after each change",
+     "Ask the AI to build everything and submit it",
+     "Start with the logo and the report"
+    ],
+    "answer": 1,
+    "hint": "Small steps, each tested and committed.",
+    "solution": [
+     "Small, tested, committed steps are easy to undo and to review.",
+     "That order is the best one."
+    ]
+   },
+   {
+    "id": "t14-p7",
+    "kind": "choice",
+    "stem": "Which AI-use statement is best?",
+    "options": [
+     "I used AI.",
+     "The AI did it all and it is correct.",
+     "The helper drafted the retrieval function, which I reviewed and changed; I wrote all 24 tests myself and checked every failing case by hand.",
+     "No AI was used, but the helper wrote the code."
+    ],
+    "answer": 2,
+    "hint": "Say what the helper did and what you did.",
+    "solution": [
+     "A good statement is specific about both.",
+     "It lists what was drafted, reviewed and tested by you."
+    ]
+   },
+   {
+    "id": "t14-p8",
+    "kind": "write",
+    "stem": "Write two acceptance criteria for your project. One should cover an ordinary case and one an error or edge case.",
+    "checklist": [
+     "It gives a concrete example input",
+     "It states the expected result",
+     "It can be marked pass or fail",
+     "One criterion covers an error or edge case"
+    ],
+    "model": "1. Given the question When does the library close, the tool returns the handbook sentence about library hours and its source. 2. Given a question the handbook does not cover, the tool says it cannot find an answer and does not invent one.",
+    "hint": "Input, expected result, pass or fail.",
+    "solution": [
+     "Each criterion has a concrete input.",
+     "Each states the expected result.",
+     "One is an error or edge case."
+    ],
+    "minWords": 25
+   },
+   {
+    "id": "t14-p9",
+    "kind": "write",
+    "stem": "Write a short risk assessment: three risks for your project and what you will do about each.",
+    "checklist": [
+     "It names at least three risks",
+     "Each risk has a mitigation",
+     "It says only fake data is used",
+     "It says who will check the work"
+    ],
+    "model": "Risk 1: a wrong answer shown confidently; mitigation: quote the source and say when nothing is found. Risk 2: a tool called with bad arguments; mitigation: validate arguments. Risk 3: private data typed in; mitigation: only fake data, and a parent reviews the project.",
+    "hint": "Risk, then what you do about it.",
+    "solution": [
+     "List three risks.",
+     "Give each a mitigation.",
+     "Mention fake data and a reviewer."
+    ],
+    "minWords": 25
+   }
+  ],
+  "check": [
+   {
+    "id": "t14-c1",
+    "kind": "choice",
+    "stem": "Which should exist before you write the main code?",
+    "options": [
+     "The AI-use statement only",
+     "A spec and a set of test cases with expected results",
+     "The final report",
+     "The presentation slides"
+    ],
+    "answer": 1,
+    "hint": "What tells you whether the code is right?",
+    "solution": [
+     "Tests need a spec to say what is right.",
+     "Both come before the code."
+    ]
+   },
+   {
+    "id": "t14-c2",
+    "kind": "number",
+    "stem": "A test set has 40 cases and 36 pass. What is the pass rate as a percentage?",
+    "answer": "90",
+    "hint": "Divide 36 by 40.",
+    "solution": [
+     "36 ÷ 40 = 0.9.",
+     "That is 90 per cent."
+    ],
+    "unit": "%",
+    "check": "36/40*100",
+    "value": "90"
+   },
+   {
+    "id": "t14-c3",
+    "kind": "choice",
+    "stem": "You fix a failing case. Why do you run all the cases again?",
+    "options": [
+     "To check the fix has not broken a case that used to pass",
+     "To make the report longer",
+     "Because one case is never enough to run",
+     "To change the expected answers"
+    ],
+    "answer": 0,
+    "hint": "A change can have side effects.",
+    "solution": [
+     "A fix can break something else.",
+     "Re-running everything is a regression test."
+    ]
+   },
+   {
+    "id": "t14-c4",
+    "kind": "choice",
+    "stem": "Your evaluation shows 3 failures. How should you report them?",
+    "options": [
+     "Leave them out, to look better",
+     "Say the tool is always right",
+     "Replace the test cases with easier ones",
+     "List them with causes and next steps"
+    ],
+    "answer": 3,
+    "hint": "Honest reports include the evidence against the project.",
+    "solution": [
+     "Readers trust a project that shows its failures.",
+     "Listing causes and next steps helps the next person."
+    ]
+   },
+   {
+    "id": "t14-c5",
+    "kind": "choice",
+    "stem": "A project passes 18 of 20 cases, 90 per cent, but the 2 failures are both safety cases. What should you do?",
+    "options": [
+     "Call it finished, because 90 per cent is high",
+     "Remove the safety cases from the test set",
+     "Fix the safety failures before calling it finished, and re-run all the cases",
+     "Tell users to avoid those questions"
+    ],
+    "answer": 2,
+    "hint": "Does a high overall rate make a safety failure acceptable?",
+    "solution": [
+     "Safety failures matter more than the average.",
+     "Fix them and re-run everything.",
+     "Never remove tests to raise the number."
+    ]
+   }
+  ],
+  "quest": "Ship It, Honestly",
+  "story": {
+   "hook": [
+    {
+     "who": "Mateo",
+     "text": "The board wants to see the handbook assistant on Monday: what it does, how well, and what it cannot do."
+    },
+    {
+     "who": "Noor",
+     "text": "We have a prototype and a feeling that it is good. How do we turn a feeling into evidence?"
+    }
+   ],
+   "ending": [
+    {
+     "who": "Noor",
+     "text": "Twenty cases, a pass rate of 95 per cent after the fix, the remaining failure listed, a README and an honest AI-use note."
+    },
+    {
+     "who": "Mateo",
+     "text": "The board asked hard questions and you had answers and evidence. Planning, testing and honesty made that possible."
+    }
+   ]
+  },
+  "facts": [
+   "A test set is only useful if it is kept separate from the examples used to improve the system, otherwise the score looks better than the real performance.",
+   "Many engineering teams keep a record of the decisions they made and why, so a new person can understand a project without asking the original authors."
+  ],
+  "episode": [
+   {
+    "who": "narrator",
+    "text": "Friday evening. The board meets on Monday.",
+    "mood": "calm"
+   },
+   {
+    "who": "Mateo",
+    "text": "How good is the handbook assistant?",
+    "mood": "curious"
+   },
+   {
+    "who": "Noor",
+    "text": "Very good. I tried it on a few questions and they all worked.",
+    "mood": "calm"
+   },
+   {
+    "who": "teacher",
+    "text": "How many is a few?",
+    "mood": "curious"
+   },
+   {
+    "who": "Noor",
+    "text": "Six, I think.",
+    "mood": "calm"
+   },
+   {
+    "who": "Mateo",
+    "text": "The board will ask for a number.",
+    "mood": "suspense"
+   },
+   {
+    "who": "teacher",
+    "text": "A number needs a test set. Ordinary questions, edge cases, safety cases and off-topic ones.",
+    "mood": "calm"
+   },
+   {
+    "who": "Noor",
+    "text": "And expected answers, written before we run it.",
+    "mood": "curious"
+   },
+   {
+    "who": "teacher",
+    "text": "Written from the spec, so that the tool cannot mark its own work.",
+    "mood": "calm"
+   },
+   {
+    "who": "Mateo",
+    "text": "What if some cases fail?",
+    "mood": "suspense"
+   },
+   {
+    "who": "teacher",
+    "text": "Then you sort them: retrieval misses, answers that say too much, tool errors. Fix the group that matters most, then re-run all.",
+    "mood": "calm"
+   },
+   {
+    "who": "Noor",
+    "text": "And report the failures too?",
+    "mood": "curious"
+   },
+   {
+    "who": "teacher",
+    "text": "Yes. I might be wrong about how much that helps, but a report that shows its failures is easier to trust.",
+    "mood": "calm"
+   },
+   {
+    "who": "Mateo",
+    "text": "We also need the README and a note on what the helper did.",
+    "mood": "calm"
+   },
+   {
+    "who": "Noor",
+    "text": "And a risk list. Fake data only.",
+    "mood": "calm"
+   },
+   {
+    "who": "teacher",
+    "text": "Then you have a weekend. Let us plan it step by step.",
+    "mood": "hype"
+   }
+  ],
+  "teach": [
+   {
+    "part": "Part 1: Spec and tests first"
+   },
+   {
+    "who": "teacher",
+    "text": "Choose a direction: a question and answer tool, or a small agent. Use fake data and fake tools only.",
+    "mood": "calm"
+   },
+   {
+    "who": "Noor",
+    "text": "Start with the spec: users, the task, testable acceptance criteria and a cannot-do list.",
+    "mood": "calm"
+   },
+   {
+    "who": "Mateo",
+    "ask": "Which criterion can you mark pass or fail?",
+    "options": [
+     "It works well",
+     "Given this question, it returns this sentence and its source",
+     "It feels friendly"
+    ],
+    "answer": 1,
+    "yes": "Yes. A concrete input and a concrete expected result.",
+    "no": "Which one gives an input and an expected output?"
+   },
+   {
+    "part": "Part 2: Build small, evaluate honestly and the honest report"
+   },
+   {
+    "who": "teacher",
+    "text": "Make a branch. Build the simplest version, commit, and add one feature at a time. Run every test after each change.",
+    "mood": "calm"
+   },
+   {
+    "who": "Noor",
+    "text": "With twenty cases and seventeen passing, the pass rate is eighty five per cent.",
+    "mood": "calm"
+   },
+   {
+    "who": "Mateo",
+    "ask": "You fix one failing case. What do you run next?",
+    "options": [
+     "Only that case",
+     "All the cases",
+     "Nothing, it is fixed"
+    ],
+    "answer": 1,
+    "yes": "Right. A fix can break something that worked.",
+    "no": "How would you notice a side effect?"
+   },
+   {
+    "who": "teacher",
+    "text": "Sort failures into groups and fix the group that is biggest or most harmful.",
+    "mood": "calm"
+   },
+   {
+    "who": "Noor",
+    "text": "README, limits, an AI-use statement that says what the helper did and what I did, and a risk assessment.",
+    "mood": "calm"
+   },
+   {
+    "who": "Noor",
+    "ask": "Eighteen of twenty pass, but both failures are safety cases. Is it finished?",
+    "options": [
+     "Yes, ninety per cent is high",
+     "No, fix the safety failures first",
+     "Yes, if you remove those tests"
+    ],
+    "answer": 1,
+    "yes": "Exactly. Safety failures matter more than the average.",
+    "no": "Does a high average excuse a safety failure?"
+   },
+   {
+    "who": "teacher",
+    "text": "Finally, show your work to a parent or teacher and answer their questions.",
+    "mood": "calm"
+   },
+   {
+    "who": "Mateo",
+    "text": "Monday is no longer frightening. We have evidence.",
+    "mood": "excited"
+   },
+   {
+    "who": "Mateo",
+    "text": "Evidence beats feelings: numbers, failures and a plain AI-use note.",
+    "mood": "calm"
+   },
+   {
+    "who": "teacher",
+    "text": "Back to the project plan. Good luck, engineers.",
+    "mood": "hype"
+   }
+  ],
+  "id": "t14"
+ },
+ "map": {
+  "icon": "🚀",
+  "label": "Project",
+  "labelTh": "โปรเจกต์",
+  "needs": [
+   "t13",
+   "t12"
+  ]
+ }
+}

@@ -1,0 +1,1935 @@
+{
+  "unit": "u1",
+  "topic": {
+    "id": "t02",
+    "title": "How a computer sees a picture: pixels to labels",
+    "goals": [
+      "Explain that a computer sees a picture as a grid of numbers, and work out how many numbers or bytes a small picture needs",
+      "Label a small pixel grid by counting the differences from stored templates",
+      "Put the steps from picture to label in order: pixels, features, model, label with confidence",
+      "Explain how light, angle, resolution and background can change the numbers and cause mistakes"
+    ],
+    "standard": "AI4K12 Big Idea 1 (Perception): computers perceive the world using sensors, and perception is limited; builds on KS3 Computing: how pictures are stored as pixels",
+    "lesson": [
+      {
+        "type": "text",
+        "text": "Remember from Computing: a picture on a screen is a grid of tiny squares called **pixels**, and every pixel is stored as a number in binary. A computer never sees a cat, a face or a sign. It only gets a long list of numbers. Today you will see how a program can turn that list of numbers into a label such as 'cat' or 'stop sign'."
+      },
+      {
+        "type": "terms",
+        "terms": [
+          {
+            "term": "pixel",
+            "meaning": "One tiny square of a picture. A pixel is stored as a number (or three numbers for colour)."
+          },
+          {
+            "term": "greyscale",
+            "meaning": "A picture with only shades of grey. Each pixel is one number from 0 (black) to 255 (white)."
+          },
+          {
+            "term": "template",
+            "meaning": "A stored example grid that a new picture is compared with."
+          },
+          {
+            "term": "classifier",
+            "meaning": "A program that gives a picture a label, such as T or L."
+          },
+          {
+            "term": "confidence",
+            "meaning": "How sure the program says it is, such as 90%. It is a guess, not a promise."
+          }
+        ]
+      },
+      {
+        "type": "text",
+        "text": "In a greyscale picture each pixel is one number from 0 to 255. One number from 0 to 255 fits in 8 bits, which is 1 byte. So a greyscale picture that is 8 pixels wide and 8 pixels tall holds 8 × 8 = 64 numbers, which is 64 bytes. A colour pixel is usually stored as three numbers, one each for red, green and blue, so a colour picture needs three times as many numbers: 8 × 8 × 3 = 192 bytes."
+      },
+      {
+        "type": "example",
+        "title": "Worked example: how many numbers?",
+        "steps": [
+          "A colour picture is 10 pixels wide and 6 pixels tall.",
+          "Pixels: 10 × 6 = 60.",
+          "Each colour pixel needs 3 numbers, so 60 × 3 = 180 numbers.",
+          "With one byte for each number, the picture needs 180 bytes."
+        ]
+      },
+      {
+        "type": "text",
+        "text": "Now we add the AI part. To decide what a picture shows, a classifier often follows the same steps: (1) turn the picture into numbers (the pixels); (2) pick out **features**, which can be raw pixel values or something worked out from them, like how many pixels are dark; (3) compare with what it learned, using a model; (4) output a label, often with a confidence. This is the nearest-neighbour idea again, only with pictures."
+      },
+      {
+        "type": "text",
+        "text": "Here is a toy classifier. A 5 by 5 black-and-white picture is a grid of 25 pixels, where 1 means dark and 0 means white. We keep three templates: the letters T and L and a plus sign. To label a new picture, count the pixels that are different from each template. The template with the fewest differences wins. A difference count is a distance, just like in the fruit program."
+      },
+      {
+        "type": "table",
+        "table": {
+          "header": [
+            "Template T",
+            "Template L",
+            "Template plus"
+          ],
+          "rows": [
+            [
+              "11111",
+              "10000",
+              "00100"
+            ],
+            [
+              "00100",
+              "10000",
+              "00100"
+            ],
+            [
+              "00100",
+              "10000",
+              "11111"
+            ],
+            [
+              "00100",
+              "10000",
+              "00100"
+            ],
+            [
+              "00100",
+              "11111",
+              "00100"
+            ]
+          ],
+          "caption": "Each row of five digits is one row of pixels. 1 is dark, 0 is white."
+        }
+      },
+      {
+        "type": "example",
+        "title": "Worked example: compare with the templates",
+        "steps": [
+          "A new picture has these rows: 11011, 00100, 00100, 00100, 00100. It has a white pixel in the top row, in column 3 (the third digit is 0).",
+          "Compare with T: only that one pixel is different, so the distance is 1.",
+          "Compare with L: it differs in many places. It is far away. Plus is far away too.",
+          "The smallest distance is 1, to T, so the label is T."
+        ]
+      },
+      {
+        "type": "text",
+        "text": "The program never understood the letter T. It counted differences between grids of numbers. This is why it can be fooled. If the light is dim, every pixel number gets smaller, so the picture can look very different to the numbers even though a person sees the same thing. If a picture is taken from a new angle, shrunk to few pixels (low resolution), or has a strange background, the numbers change a lot. A model that has only seen clean pictures in good light may make mistakes with them. More varied training pictures help, just as more varied fruit examples helped last time."
+      },
+      {
+        "type": "tip",
+        "text": "A label with a high confidence, such as 'T, 95% sure', is still only the model's best guess. Confidence is not the same as being right, and low-quality pictures can give wrong answers with high confidence."
+      },
+      {
+        "type": "think",
+        "text": "A phone camera shrinks a picture from a million pixels to a few thousand before the classifier looks at it. What detail might the classifier lose? What might still be easy for it to find?"
+      }
+    ],
+    "practice": [
+      {
+        "id": "t02-p1",
+        "kind": "word",
+        "stem": "A picture on a screen is made of tiny squares. What are these squares called?",
+        "answers": [
+          "pixel",
+          "pixels",
+          "a pixel"
+        ],
+        "hint": "They are the dots of the picture.",
+        "solution": [
+          "The tiny squares of a digital picture are pixels.",
+          "So the word is pixels."
+        ]
+      },
+      {
+        "id": "t02-p2",
+        "kind": "choice",
+        "stem": "In a greyscale picture, what does the computer store for each pixel?",
+        "options": [
+          "The name of the object in the picture",
+          "One number, from 0 for black up to 255 for white",
+          "A tiny photograph of the object",
+          "A word that describes the colour"
+        ],
+        "answer": 1,
+        "hint": "A computer stores numbers, not pictures.",
+        "solution": [
+          "Each pixel is stored as a number.",
+          "In greyscale it is one number from 0 (black) to 255 (white)."
+        ]
+      },
+      {
+        "id": "t02-p3",
+        "kind": "number",
+        "stem": "A greyscale picture is 6 pixels wide and 5 pixels tall. How many numbers (pixels) does it hold?",
+        "answer": "30",
+        "hint": "Multiply the width by the height.",
+        "solution": [
+          "6 × 5 = 30.",
+          "There are 30 numbers."
+        ]
+      },
+      {
+        "id": "t02-p4",
+        "kind": "number",
+        "stem": "A colour picture is 8 pixels wide and 8 pixels tall. Each colour pixel needs 3 numbers (red, green, blue). How many numbers does it hold altogether?",
+        "answer": "192",
+        "hint": "Count the pixels first, then multiply by 3.",
+        "solution": [
+          "Pixels: 8 × 8 = 64.",
+          "Numbers: 64 × 3 = 192."
+        ]
+      },
+      {
+        "id": "t02-p5",
+        "kind": "choice",
+        "stem": "In a greyscale picture, which pixel value shows the darkest pixel?",
+        "options": [
+          "0",
+          "128",
+          "255",
+          "1000"
+        ],
+        "answer": 0,
+        "hint": "Black is the smallest value.",
+        "solution": [
+          "0 is black, 255 is white, and 128 is mid-grey.",
+          "The darkest pixel is 0."
+        ]
+      },
+      {
+        "id": "t02-p6",
+        "kind": "number",
+        "stem": "Look at the grid. A 1 means a dark pixel and a 0 means a white pixel. The three templates are T, L and plus, all 5 by 5 pixels. How many pixels are different between the grid shown and template T (11111, 00100, 00100, 00100, 00100)?",
+        "answer": "3",
+        "hint": "Compare the grid with T row by row and count each mismatch.",
+        "solution": [
+          "Compare each row of the grid with the T template.",
+          "The grids are different in 3 pixels.",
+          "So the distance to T is 3."
+        ],
+        "table": {
+          "header": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rows": [
+            [
+              "0",
+              "1",
+              "1",
+              "1",
+              "1"
+            ],
+            [
+              "0",
+              "0",
+              "1",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "1",
+              "1",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "1",
+              "0",
+              "0"
+            ]
+          ]
+        }
+      },
+      {
+        "id": "t02-p7",
+        "kind": "choice",
+        "stem": "Look at the grid. A 1 means a dark pixel and a 0 means a white pixel. The three templates are T, L and plus, all 5 by 5 pixels. The grid shown is Nara's first test picture. Which template is closest, so which label does the toy classifier give?",
+        "options": [
+          "L",
+          "plus",
+          "It cannot decide",
+          "T"
+        ],
+        "answer": 3,
+        "hint": "Count the differences to each template and take the smallest.",
+        "solution": [
+          "Distances: {\"T\":3,\"L\":15,\"plus\":7}.",
+          "The smallest distance wins.",
+          "So the label is T."
+        ],
+        "table": {
+          "header": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rows": [
+            [
+              "0",
+              "1",
+              "1",
+              "1",
+              "1"
+            ],
+            [
+              "0",
+              "0",
+              "1",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "1",
+              "1",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "1",
+              "0",
+              "0"
+            ]
+          ]
+        }
+      },
+      {
+        "id": "t02-p8",
+        "kind": "choice",
+        "stem": "Which list shows the steps of a picture classifier in the right order?",
+        "options": [
+          "Give a label, compare with the model, pick features, picture to numbers",
+          "Compare with the model, picture to numbers, give a label, pick features",
+          "Picture to numbers, pick features, compare with the model, give a label",
+          "Pick features, give a label, picture to numbers, compare with the model"
+        ],
+        "answer": 2,
+        "hint": "The computer cannot label anything until it has numbers.",
+        "solution": [
+          "First the picture is turned into numbers.",
+          "Then features are picked and compared with the model.",
+          "Last comes the label."
+        ]
+      },
+      {
+        "id": "t02-p9",
+        "kind": "choice",
+        "stem": "A classifier is very good at pictures taken in bright daylight. Arjun tries it on a photo taken in a dim room, and it gets the label wrong. What is the best explanation?",
+        "options": [
+          "The program is angry",
+          "The pixel numbers in dim light are very different from the pictures it learned from",
+          "Pixels cannot be dark",
+          "The photo has too few colours to be a photo"
+        ],
+        "answer": 1,
+        "hint": "Think about what dim light does to the numbers.",
+        "solution": [
+          "Dim light makes every pixel number smaller.",
+          "The model compares numbers with what it has seen.",
+          "So a dim photo can look very different to the model."
+        ]
+      },
+      {
+        "id": "t02-p10",
+        "kind": "choice",
+        "stem": "A classifier says 'cat, 92% sure'. What does that tell us?",
+        "options": [
+          "It is the model's best guess, and it can still be wrong",
+          "The picture is certainly a cat",
+          "The picture is 92% cat and 8% dog",
+          "A person has checked the picture"
+        ],
+        "answer": 0,
+        "hint": "Confidence is not proof.",
+        "solution": [
+          "The model gives its best guess and how sure it is.",
+          "A high confidence can still be wrong.",
+          "So it is a guess, not a guarantee."
+        ]
+      }
+    ],
+    "check": [
+      {
+        "id": "t02-c1",
+        "kind": "number",
+        "stem": "A greyscale picture is 12 pixels wide and 10 pixels tall. Each pixel is stored in 1 byte. How many bytes does the picture need?",
+        "answer": "120",
+        "unit": "bytes",
+        "hint": "One byte per pixel, so count the pixels.",
+        "solution": [
+          "Pixels: 12 × 10 = 120.",
+          "One byte each, so 120 bytes."
+        ]
+      },
+      {
+        "id": "t02-c2",
+        "kind": "choice",
+        "stem": "Look at the grid. A 1 means a dark pixel and a 0 means a white pixel. The three templates are T, L and plus, all 5 by 5 pixels. This grid is a noisy picture of a letter. Which label does the toy classifier give it?",
+        "options": [
+          "T",
+          "plus",
+          "It is a tie",
+          "L"
+        ],
+        "answer": 3,
+        "hint": "Count the differences to each template.",
+        "solution": [
+          "Distances: {\"T\":11,\"L\":3,\"plus\":11}.",
+          "Take the smallest distance.",
+          "The label is L."
+        ],
+        "table": {
+          "header": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rows": [
+            [
+              "1",
+              "0",
+              "1",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "1",
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "1",
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "1",
+              "1",
+              "1",
+              "1",
+              "0"
+            ]
+          ]
+        }
+      },
+      {
+        "id": "t02-c3",
+        "kind": "number",
+        "stem": "Look at the grid. A 1 means a dark pixel and a 0 means a white pixel. The three templates are T, L and plus, all 5 by 5 pixels. For the grid shown, how many pixels differ from the closest template?",
+        "answer": "3",
+        "hint": "Find the closest template first, then count the differences.",
+        "solution": [
+          "Distances: {\"T\":11,\"L\":13,\"plus\":3}.",
+          "The smallest is 3."
+        ],
+        "table": {
+          "header": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e"
+          ],
+          "rows": [
+            [
+              "0",
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "1",
+              "0",
+              "1"
+            ],
+            [
+              "1",
+              "1",
+              "1",
+              "1",
+              "1"
+            ],
+            [
+              "1",
+              "0",
+              "1",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "1",
+              "0",
+              "0"
+            ]
+          ]
+        }
+      },
+      {
+        "id": "t02-c4",
+        "kind": "choice",
+        "stem": "A boat detector was trained only on photos of boats on calm blue water. It is shown a photo of a boat on a trailer in a car park and it says 'no boat'. Which sentence explains it best?",
+        "options": [
+          "Boats cannot be on land",
+          "The photo was too colourful",
+          "It never saw a boat in that setting, so the pixel patterns look unfamiliar",
+          "The program does not know the word boat"
+        ],
+        "answer": 2,
+        "hint": "What did the training pictures look like?",
+        "solution": [
+          "The model compares new numbers with what it has seen.",
+          "A boat on land gives pixel patterns it never saw.",
+          "More varied training photos would help."
+        ]
+      },
+      {
+        "id": "t02-c5",
+        "kind": "number",
+        "stem": "A colour picture is 100 pixels wide and 100 pixels tall. Each pixel needs 3 bytes. How many bytes does the picture need?",
+        "answer": "30000",
+        "unit": "bytes",
+        "hint": "Pixels first, then times 3.",
+        "solution": [
+          "Pixels: 100 × 100 = 10 000.",
+          "Bytes: 10 000 × 3 = 30 000."
+        ]
+      }
+    ],
+    "quest": "The Sign Reader That Slipped",
+    "story": {
+      "hook": [
+        {
+          "who": "Arjun",
+          "text": "The club robot reads the room signs in the morning. In the evening it reads every L as a T!"
+        },
+        {
+          "who": "Nara",
+          "text": "Humans can still read the signs fine. What is different for the robot?"
+        },
+        {
+          "who": "narrator",
+          "text": "Pixel stares at the camera. Is the sign really the same picture all day?"
+        }
+      ],
+      "ending": [
+        {
+          "who": "Nara",
+          "text": "The robot never saw letters. In the evening every pixel number was lower, so the grid was far from its templates."
+        },
+        {
+          "who": "Arjun",
+          "text": "We added evening pictures with the right labels, and a lamp. It reads every sign now."
+        },
+        {
+          "who": "teacher",
+          "text": "You looked at the numbers, found the cause, and fixed the data. That is real detective work."
+        }
+      ]
+    },
+    "facts": [
+      "A colour pixel on most screens is stored as three numbers, each from 0 to 255, so one pixel can show over sixteen million different colours.",
+      "When a photo is shrunk, it keeps fewer pixels, so tiny details can vanish."
+    ],
+    "episode": [
+      {
+        "who": "narrator",
+        "text": "Tech Club, early evening. The room signs on the wall are labelled T for Training and L for Lab.",
+        "mood": "calm"
+      },
+      {
+        "who": "Arjun",
+        "text": "Our robot has a little camera. In the morning it reads the signs perfectly.",
+        "mood": "excited"
+      },
+      {
+        "who": "Nara",
+        "text": "Robot, which room is this?",
+        "mood": "curious"
+      },
+      {
+        "who": "narrator",
+        "text": "The robot's screen glows: Room T. Nara frowns. They are standing at the Lab.",
+        "mood": "suspense"
+      },
+      {
+        "who": "Arjun",
+        "text": "Wrong! It was right this morning. Nothing on the sign has changed.",
+        "mood": "sad"
+      },
+      {
+        "who": "Nara",
+        "text": "Nothing has changed for us. But the light in the room has.",
+        "mood": "curious"
+      },
+      {
+        "who": "Arjun",
+        "text": "A robot cannot just see the letter L, can it? What does a camera really give it?",
+        "mood": "curious"
+      },
+      {
+        "who": "Pixel",
+        "text": "Meow.",
+        "mood": "calm"
+      },
+      {
+        "who": "narrator",
+        "text": "Pixel jumps on the lamp switch. The room goes dim. The robot's screen flickers.",
+        "mood": "suspense"
+      },
+      {
+        "who": "Nara",
+        "text": "Look! It changed its answer again when the light changed.",
+        "mood": "excited"
+      },
+      {
+        "who": "Arjun",
+        "text": "So the picture it gets is not the same picture, even though the sign is.",
+        "mood": "curious"
+      },
+      {
+        "who": "Nara",
+        "text": "But how does it turn a picture into a label? And why would dim light matter?",
+        "mood": "curious"
+      },
+      {
+        "who": "teacher",
+        "text": "I am Echo. I copy patterns very well, and I might be wrong, so let us check what the camera really sends.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "text": "A camera sends a grid of numbers. Let us open the numbers and look inside.",
+        "mood": "excited"
+      },
+      {
+        "who": "Arjun",
+        "text": "Then we can fix the robot ourselves!",
+        "mood": "hype"
+      }
+    ],
+    "teach": [
+      {
+        "part": "Part 1: A picture is a grid of numbers"
+      },
+      {
+        "who": "teacher",
+        "text": "A picture on a screen is a grid of tiny squares called pixels.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "text": "In a greyscale picture, each pixel is one number. Zero is black. Two hundred and fifty five is white.",
+        "mood": "calm",
+        "show": {
+          "type": "big",
+          "text": "0 = black   255 = white"
+        }
+      },
+      {
+        "who": "teacher",
+        "ask": "A greyscale picture is four pixels wide and three pixels tall. How many numbers does it hold?",
+        "options": [
+          "12",
+          "7",
+          "43"
+        ],
+        "answer": 0,
+        "yes": "Yes. Four times three is twelve.",
+        "no": "Multiply the width by the height.",
+        "show": {
+          "type": "big",
+          "text": "4 wide, 3 tall"
+        }
+      },
+      {
+        "who": "teacher",
+        "text": "A colour pixel is usually three numbers: red, green and blue. So colour pictures need three times as many.",
+        "mood": "calm"
+      },
+      {
+        "who": "Nara",
+        "text": "So the computer never sees the letter L. It sees a list of numbers.",
+        "mood": "curious"
+      },
+      {
+        "who": "teacher",
+        "text": "Exactly. That is why we need a way to turn the numbers into a label.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "ask": "Which comes first when a computer labels a picture?",
+        "options": [
+          "Turn the picture into numbers",
+          "Say the label",
+          "Check the confidence"
+        ],
+        "answer": 0,
+        "yes": "Yes. Everything starts with the numbers.",
+        "no": "A label cannot come before the computer has numbers to work with."
+      },
+      {
+        "part": "Part 2: Templates, labels and mistakes"
+      },
+      {
+        "who": "teacher",
+        "text": "A simple classifier keeps template grids, for example a T and an L made of dark and white pixels.",
+        "mood": "calm",
+        "show": {
+          "type": "table",
+          "table": {
+            "header": [
+              "T",
+              "L"
+            ],
+            "rows": [
+              [
+                "11111",
+                "10000"
+              ],
+              [
+                "00100",
+                "10000"
+              ],
+              [
+                "00100",
+                "10000"
+              ],
+              [
+                "00100",
+                "10000"
+              ],
+              [
+                "00100",
+                "11111"
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "who": "teacher",
+        "text": "For a new picture, it counts the pixels that are different from each template. The fewest differences wins.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "ask": "A new picture is two pixels different from T and nine pixels different from L. Which label does it get?",
+        "options": [
+          "T",
+          "L",
+          "Neither"
+        ],
+        "answer": 0,
+        "yes": "Yes. Two is the smallest distance, so it is a T.",
+        "no": "The smallest number of differences wins.",
+        "show": {
+          "type": "big",
+          "text": "T: 2    L: 9"
+        }
+      },
+      {
+        "who": "Arjun",
+        "text": "So why did our robot make mistakes in dim light?",
+        "mood": "curious"
+      },
+      {
+        "who": "teacher",
+        "text": "In dim light every pixel number gets smaller. The grid can end up far from every template, so the robot guesses badly.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "text": "Different angles, tiny low resolution pictures and strange backgrounds can do the same thing.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "ask": "What is a good fix for a classifier that fails in dim light?",
+        "options": [
+          "Train it with dim-light pictures that have correct labels",
+          "Tell it to try harder",
+          "Turn off the camera"
+        ],
+        "answer": 0,
+        "yes": "Yes. Better, more varied examples teach it more.",
+        "no": "A model only learns from what it has seen."
+      },
+      {
+        "who": "teacher",
+        "text": "Even when the classifier says it is ninety per cent sure, that is only a guess. Always check.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "text": "Now you can explain how a program goes from pixels to labels. Echo might be wrong, so keep checking!",
+        "mood": "excited"
+      }
+    ],
+    "watch": {
+      "mission": "Listen for what a computer really gets from a camera, and why changing the light can change the answer.",
+      "questions": [
+        {
+          "ask": "What does the computer get from a camera?",
+          "options": [
+            "A grid of numbers",
+            "The meaning of the picture",
+            "A word"
+          ],
+          "answer": 0,
+          "yes": "Yes. Pixels are numbers.",
+          "no": "Remember what a pixel is stored as."
+        },
+        {
+          "ask": "In greyscale, which number is black?",
+          "options": [
+            "0",
+            "255",
+            "100"
+          ],
+          "answer": 0,
+          "yes": "Yes. Zero is black and 255 is white.",
+          "no": "Black is the smallest number."
+        },
+        {
+          "ask": "What can make a picture classifier fail?",
+          "options": [
+            "Light, angle or background it never saw",
+            "Using a bigger screen",
+            "Saving the file twice"
+          ],
+          "answer": 0,
+          "yes": "Yes. Its pixel numbers look unfamiliar.",
+          "no": "Think about what it learned from."
+        }
+      ],
+      "move": "Robot moves! Make a pixel grid with your arms: arms up for dark, arms down for white, and go row by row."
+    },
+    "levels": [
+      {
+        "practice": [
+          {
+            "id": "t02-L2-p1",
+            "kind": "word",
+            "stem": "In a greyscale picture, each pixel is stored as one number from 0 to ___.",
+            "answers": [
+              "255"
+            ],
+            "hint": "It is the biggest number that fits in 8 bits.",
+            "solution": [
+              "8 bits can show 256 different values, 0 to 255.",
+              "The top value is 255."
+            ]
+          },
+          {
+            "id": "t02-L2-p2",
+            "kind": "choice",
+            "stem": "In greyscale, which pixel value shows white?",
+            "options": [
+              "0",
+              "255",
+              "1",
+              "100"
+            ],
+            "answer": 1,
+            "hint": "Black is 0, so white is at the other end.",
+            "solution": [
+              "0 is black.",
+              "255 is white."
+            ]
+          },
+          {
+            "id": "t02-L2-p3",
+            "kind": "number",
+            "stem": "A greyscale picture is 4 pixels wide and 4 pixels tall. How many numbers does it hold?",
+            "answer": "16",
+            "hint": "Width times height.",
+            "solution": [
+              "4 × 4 = 16."
+            ]
+          },
+          {
+            "id": "t02-L2-p4",
+            "kind": "number",
+            "stem": "A greyscale picture is 20 pixels wide and 15 pixels tall. How many pixels is that?",
+            "answer": "300",
+            "hint": "Width times height.",
+            "solution": [
+              "20 × 15 = 300."
+            ]
+          },
+          {
+            "id": "t02-L2-p5",
+            "kind": "number",
+            "stem": "A colour picture has 50 pixels. Each pixel needs 3 numbers. How many numbers is that?",
+            "answer": "150",
+            "hint": "Multiply by 3.",
+            "solution": [
+              "50 × 3 = 150."
+            ]
+          },
+          {
+            "id": "t02-L2-p6",
+            "kind": "choice",
+            "stem": "Why does a colour pixel need more numbers than a greyscale pixel?",
+            "options": [
+              "It stores red, green and blue amounts, three numbers instead of one",
+              "Colour pixels are bigger",
+              "Greyscale pixels have no number",
+              "Colour needs a word"
+            ],
+            "answer": 0,
+            "hint": "Think about how many amounts make up a colour.",
+            "solution": [
+              "Colour is made from red, green and blue.",
+              "Each of these needs a number, so there are three."
+            ]
+          },
+          {
+            "id": "t02-L2-p7",
+            "kind": "choice",
+            "stem": "What does a computer need to do before it can find a cat in a photo?",
+            "options": [
+              "Taste the photo",
+              "Print the photo",
+              "Rename the photo",
+              "Turn the photo into numbers"
+            ],
+            "answer": 3,
+            "hint": "Computers work with numbers.",
+            "solution": [
+              "A computer cannot work with the photo itself.",
+              "It turns the photo into pixel numbers first."
+            ]
+          },
+          {
+            "id": "t02-L2-p8",
+            "kind": "word",
+            "stem": "A stored example grid that a new picture is compared with is called a ___.",
+            "answers": [
+              "template",
+              "a template"
+            ],
+            "hint": "It is a pattern you copy or match.",
+            "solution": [
+              "A stored example is a template.",
+              "The word is template."
+            ]
+          },
+          {
+            "id": "t02-L2-p9",
+            "kind": "number",
+            "stem": "Look at the grid. A 1 means a dark pixel and a 0 means a white pixel. The three templates are T, L and plus, all 5 by 5 pixels. How many pixels differ between the shown grid and template L (10000, 10000, 10000, 10000, 11111)?",
+            "answer": "3",
+            "hint": "Compare row by row with L.",
+            "solution": [
+              "The grid differs from L in 3 pixels."
+            ],
+            "table": {
+              "header": [
+                "a",
+                "b",
+                "c",
+                "d",
+                "e"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "0",
+                  "0",
+                  "0",
+                  "0"
+                ],
+                [
+                  "1",
+                  "0",
+                  "0",
+                  "0",
+                  "0"
+                ],
+                [
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0"
+                ],
+                [
+                  "1",
+                  "1",
+                  "0",
+                  "0",
+                  "0"
+                ],
+                [
+                  "0",
+                  "1",
+                  "1",
+                  "1",
+                  "1"
+                ]
+              ]
+            }
+          },
+          {
+            "id": "t02-L2-p10",
+            "kind": "choice",
+            "stem": "Look at the grid. A 1 means a dark pixel and a 0 means a white pixel. The three templates are T, L and plus, all 5 by 5 pixels. This is Arjun's picture number two. Which template is closest?",
+            "options": [
+              "T",
+              "L",
+              "plus"
+            ],
+            "answer": 1,
+            "hint": "Count the differences to all three templates.",
+            "solution": [
+              "Distances: {\"T\":13,\"L\":3,\"plus\":15}.",
+              "The smallest is L."
+            ],
+            "table": {
+              "header": [
+                "a",
+                "b",
+                "c",
+                "d",
+                "e"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "0",
+                  "0",
+                  "0",
+                  "0"
+                ],
+                [
+                  "1",
+                  "0",
+                  "0",
+                  "0",
+                  "0"
+                ],
+                [
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0"
+                ],
+                [
+                  "1",
+                  "1",
+                  "0",
+                  "0",
+                  "0"
+                ],
+                [
+                  "0",
+                  "1",
+                  "1",
+                  "1",
+                  "1"
+                ]
+              ]
+            }
+          },
+          {
+            "id": "t02-L2-p11",
+            "kind": "choice",
+            "stem": "Look at the grid. A 1 means a dark pixel and a 0 means a white pixel. The three templates are T, L and plus, all 5 by 5 pixels. This is Pixel's paw-print picture. Which label does the classifier give?",
+            "options": [
+              "T",
+              "plus",
+              "L"
+            ],
+            "answer": 1,
+            "hint": "The smallest number of differences wins.",
+            "solution": [
+              "Distances: {\"T\":7,\"L\":15,\"plus\":3}.",
+              "The label is plus."
+            ],
+            "table": {
+              "header": [
+                "a",
+                "b",
+                "c",
+                "d",
+                "e"
+              ],
+              "rows": [
+                [
+                  "0",
+                  "0",
+                  "1",
+                  "0",
+                  "0"
+                ],
+                [
+                  "0",
+                  "0",
+                  "1",
+                  "0",
+                  "0"
+                ],
+                [
+                  "0",
+                  "1",
+                  "1",
+                  "1",
+                  "0"
+                ],
+                [
+                  "0",
+                  "0",
+                  "1",
+                  "0",
+                  "0"
+                ],
+                [
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0"
+                ]
+              ]
+            }
+          },
+          {
+            "id": "t02-L2-p12",
+            "kind": "choice",
+            "stem": "Which of these is a feature that could be worked out from a picture?",
+            "options": [
+              "The number of dark pixels",
+              "The name of the photographer",
+              "The cost of the camera",
+              "The weather forecast"
+            ],
+            "answer": 0,
+            "hint": "A feature is a number worked out from the picture.",
+            "solution": [
+              "Counting the dark pixels uses only the picture.",
+              "The other options are not in the pixels."
+            ]
+          },
+          {
+            "id": "t02-L2-p13",
+            "kind": "choice",
+            "stem": "A classifier says 'dog, 60% sure'. Which is the best response?",
+            "options": [
+              "Believe it completely",
+              "Delete the photo",
+              "Ignore the picture",
+              "Treat it as a guess and check with another source"
+            ],
+            "answer": 3,
+            "hint": "A low confidence says be careful.",
+            "solution": [
+              "60% is not very sure.",
+              "It is only a guess, so check it."
+            ]
+          },
+          {
+            "id": "t02-L2-p14",
+            "kind": "choice",
+            "stem": "Which picture is easier for a classifier trained on clear photos?",
+            "options": [
+              "A very dark and blurry photo",
+              "A tiny photo with 4 pixels",
+              "A clear, well-lit photo",
+              "A photo with a thick scribble over it"
+            ],
+            "answer": 2,
+            "hint": "It likes pictures like the ones it learned from.",
+            "solution": [
+              "It learned from clear pictures.",
+              "A clear, well-lit photo matches the training pictures best."
+            ]
+          },
+          {
+            "id": "t02-L2-p15",
+            "kind": "number",
+            "stem": "A greyscale picture is 10 pixels wide and 10 pixels tall with 1 byte per pixel. How many bytes is it?",
+            "answer": "100",
+            "unit": "bytes",
+            "hint": "Pixels times 1 byte.",
+            "solution": [
+              "10 × 10 = 100 pixels.",
+              "100 pixels at 1 byte each is 100 bytes."
+            ]
+          }
+        ]
+      },
+      {
+        "practice": [
+          {
+            "id": "t02-L3-p1",
+            "kind": "choice",
+            "stem": "Look at the grid. A 1 means a dark pixel and a 0 means a white pixel. The three templates are T, L and plus, all 5 by 5 pixels. This grid is Nara's picture number three. Which template is closest?",
+            "options": [
+              "L",
+              "T",
+              "plus"
+            ],
+            "answer": 1,
+            "hint": "Count the differences for each template.",
+            "solution": [
+              "Distances: {\"T\":4,\"L\":12,\"plus\":10}.",
+              "The smallest is T."
+            ],
+            "table": {
+              "header": [
+                "a",
+                "b",
+                "c",
+                "d",
+                "e"
+              ],
+              "rows": [
+                [
+                  "0",
+                  "1",
+                  "1",
+                  "1",
+                  "1"
+                ],
+                [
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0"
+                ],
+                [
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0"
+                ],
+                [
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0"
+                ],
+                [
+                  "0",
+                  "0",
+                  "1",
+                  "0",
+                  "0"
+                ]
+              ]
+            }
+          },
+          {
+            "id": "t02-L3-p2",
+            "kind": "number",
+            "stem": "Look at the grid. A 1 means a dark pixel and a 0 means a white pixel. The three templates are T, L and plus, all 5 by 5 pixels. This is the grid for the fourth picture. What is its smallest distance to any template?",
+            "answer": "3",
+            "hint": "Count differences for all three and take the smallest.",
+            "solution": [
+              "Distances: {\"T\":3,\"L\":15,\"plus\":9}.",
+              "The smallest is 3."
+            ],
+            "table": {
+              "header": [
+                "a",
+                "b",
+                "c",
+                "d",
+                "e"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "1",
+                  "1",
+                  "1",
+                  "0"
+                ],
+                [
+                  "0",
+                  "1",
+                  "1",
+                  "0",
+                  "0"
+                ],
+                [
+                  "0",
+                  "0",
+                  "1",
+                  "0",
+                  "0"
+                ],
+                [
+                  "0",
+                  "0",
+                  "1",
+                  "0",
+                  "0"
+                ],
+                [
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0"
+                ]
+              ]
+            }
+          },
+          {
+            "id": "t02-L3-p3",
+            "kind": "number",
+            "stem": "Look at the grid. A 1 means a dark pixel and a 0 means a white pixel. The three templates are T, L and plus, all 5 by 5 pixels. The grid shown is a smudged letter. What is its smallest distance to a template?",
+            "answer": "2",
+            "hint": "Check all three templates.",
+            "solution": [
+              "Distances: {\"T\":14,\"L\":2,\"plus\":12}.",
+              "The smallest is 2."
+            ],
+            "table": {
+              "header": [
+                "a",
+                "b",
+                "c",
+                "d",
+                "e"
+              ],
+              "rows": [
+                [
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0"
+                ],
+                [
+                  "1",
+                  "0",
+                  "0",
+                  "0",
+                  "0"
+                ],
+                [
+                  "1",
+                  "0",
+                  "0",
+                  "0",
+                  "0"
+                ],
+                [
+                  "1",
+                  "0",
+                  "0",
+                  "0",
+                  "0"
+                ],
+                [
+                  "1",
+                  "1",
+                  "1",
+                  "0",
+                  "1"
+                ]
+              ]
+            }
+          },
+          {
+            "id": "t02-L3-p4",
+            "kind": "choice",
+            "stem": "Look at the grid. A 1 means a dark pixel and a 0 means a white pixel. The three templates are T, L and plus, all 5 by 5 pixels. The grid shown has two pixels wrong. Which label does the classifier give?",
+            "options": [
+              "T",
+              "plus",
+              "L"
+            ],
+            "answer": 1,
+            "hint": "Find the template that differs least.",
+            "solution": [
+              "Distances: {\"T\":10,\"L\":12,\"plus\":2}.",
+              "So the label is plus."
+            ],
+            "table": {
+              "header": [
+                "a",
+                "b",
+                "c",
+                "d",
+                "e"
+              ],
+              "rows": [
+                [
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0"
+                ],
+                [
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0"
+                ],
+                [
+                  "1",
+                  "1",
+                  "1",
+                  "1",
+                  "1"
+                ],
+                [
+                  "0",
+                  "0",
+                  "1",
+                  "0",
+                  "0"
+                ],
+                [
+                  "0",
+                  "0",
+                  "1",
+                  "0",
+                  "0"
+                ]
+              ]
+            }
+          },
+          {
+            "id": "t02-L3-p5",
+            "kind": "number",
+            "stem": "Look at the grid. A 1 means a dark pixel and a 0 means a white pixel. The three templates are T, L and plus, all 5 by 5 pixels. How many pixels differ between the grid shown and template T?",
+            "answer": "2",
+            "hint": "Compare it with the T template only.",
+            "solution": [
+              "The grid differs from T in 2 pixels."
+            ],
+            "table": {
+              "header": [
+                "a",
+                "b",
+                "c",
+                "d",
+                "e"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "0",
+                  "1",
+                  "0",
+                  "1"
+                ],
+                [
+                  "0",
+                  "0",
+                  "1",
+                  "0",
+                  "0"
+                ],
+                [
+                  "0",
+                  "0",
+                  "1",
+                  "0",
+                  "0"
+                ],
+                [
+                  "0",
+                  "0",
+                  "1",
+                  "0",
+                  "0"
+                ],
+                [
+                  "0",
+                  "0",
+                  "1",
+                  "0",
+                  "0"
+                ]
+              ]
+            }
+          },
+          {
+            "id": "t02-L3-p6",
+            "kind": "number",
+            "stem": "A colour picture is 30 pixels wide and 20 pixels tall, with 3 bytes per pixel. How many bytes is it?",
+            "answer": "1800",
+            "unit": "bytes",
+            "hint": "Pixels, then times 3.",
+            "solution": [
+              "Pixels: 30 × 20 = 600.",
+              "Bytes: 600 × 3 = 1800."
+            ]
+          },
+          {
+            "id": "t02-L3-p7",
+            "kind": "number",
+            "stem": "A colour picture is 640 pixels wide and 480 pixels tall. How many pixels does it have?",
+            "answer": "307200",
+            "hint": "Width times height.",
+            "solution": [
+              "640 × 480 = 307 200 pixels."
+            ]
+          },
+          {
+            "id": "t02-L3-p8",
+            "kind": "number",
+            "stem": "A phone shrinks a greyscale picture from 200 by 200 pixels to 50 by 50 pixels. How many pixels are left?",
+            "answer": "2500",
+            "hint": "Work out the new size.",
+            "solution": [
+              "50 × 50 = 2500 pixels."
+            ]
+          },
+          {
+            "id": "t02-L3-p9",
+            "kind": "choice",
+            "stem": "A picture is shrunk from 200 by 200 pixels to 50 by 50 pixels. Which statement is true?",
+            "options": [
+              "It has more pixels, so more detail",
+              "Nothing changes",
+              "It turns into a colour picture",
+              "It has fewer pixels, so fine details can be lost"
+            ],
+            "answer": 3,
+            "hint": "Fewer pixels means less information.",
+            "solution": [
+              "The new picture has 2500 pixels instead of 40 000.",
+              "Small details can disappear."
+            ]
+          },
+          {
+            "id": "t02-L3-p10",
+            "kind": "choice",
+            "stem": "Which of these makes a classifier more likely to make a mistake?",
+            "options": [
+              "A picture that is similar to the training pictures",
+              "A picture with good light",
+              "A picture from a very different angle than the training pictures",
+              "A picture with the same background as the training pictures"
+            ],
+            "answer": 2,
+            "hint": "Think about what looks different to the numbers.",
+            "solution": [
+              "The classifier compares with what it learned.",
+              "A very different angle gives very different pixel numbers."
+            ]
+          },
+          {
+            "id": "t02-L3-p11",
+            "kind": "choice",
+            "stem": "Echo says: 'I might be wrong, how can we check?' A classifier says 'T, 96% sure'. What is the best check?",
+            "options": [
+              "Trust the 96% and move on",
+              "Look at the picture yourself and try other pictures too",
+              "Ask it again until the number is 100%",
+              "Cover the camera"
+            ],
+            "answer": 1,
+            "hint": "Do not just trust the number.",
+            "solution": [
+              "The confidence is only the model's own opinion.",
+              "A person can check the picture and try other pictures."
+            ]
+          },
+          {
+            "id": "t02-L3-p12",
+            "kind": "choice",
+            "stem": "Which is the best way to improve a classifier that mislabels dim photos?",
+            "options": [
+              "Add training pictures taken in dim light, with correct labels",
+              "Delete all bright pictures",
+              "Remove the labels",
+              "Make the photos smaller"
+            ],
+            "answer": 0,
+            "hint": "It needs to see that kind of picture.",
+            "solution": [
+              "The model learns from its examples.",
+              "Dim-light examples with correct labels teach it what dim photos look like."
+            ]
+          },
+          {
+            "id": "t02-L3-p13",
+            "kind": "word",
+            "stem": "When we count the differing pixels between two grids, we are measuring the ___ between them. (one word)",
+            "answers": [
+              "distance"
+            ],
+            "hint": "It is the same word as in the fruit program.",
+            "solution": [
+              "The number of differences acts as a distance.",
+              "The word is distance."
+            ]
+          },
+          {
+            "id": "t02-L3-p14",
+            "kind": "choice",
+            "stem": "A grid is the same distance, 3, from template T and from template L. Using the lesson's rule, what is the right thing to do?",
+            "options": [
+              "Always pick T",
+              "Pick the template with the longer name",
+              "Ignore the picture",
+              "Say it is a tie and look for more information"
+            ],
+            "answer": 3,
+            "hint": "The rule is fewest differences.",
+            "solution": [
+              "The rule picks the smallest distance.",
+              "Both are 3, so the rule gives no single winner.",
+              "A tie means more information is needed."
+            ]
+          },
+          {
+            "id": "t02-L3-p15",
+            "kind": "choice",
+            "stem": "A colour picture and a greyscale picture are the same size. Which needs more bytes?",
+            "options": [
+              "The greyscale picture",
+              "They need the same",
+              "The colour picture, because each pixel needs 3 numbers",
+              "It depends on the colour"
+            ],
+            "answer": 2,
+            "hint": "How many numbers per pixel?",
+            "solution": [
+              "Colour: 3 numbers each. Greyscale: 1 number each.",
+              "So colour needs three times more."
+            ]
+          }
+        ]
+      },
+      {
+        "practice": [
+          {
+            "id": "t02-L4-p1",
+            "kind": "number",
+            "stem": "A greyscale picture is 16 pixels wide. It holds 128 pixels altogether. How many pixels tall is it?",
+            "answer": "8",
+            "hint": "Divide the total by the width.",
+            "solution": [
+              "Pixels = width × height.",
+              "128 ÷ 16 = 8."
+            ]
+          },
+          {
+            "id": "t02-L4-p2",
+            "kind": "number",
+            "stem": "A colour picture holds 1200 bytes with 3 bytes per pixel. How many pixels does it have?",
+            "answer": "400",
+            "hint": "Divide the bytes by 3.",
+            "solution": [
+              "Pixels = bytes ÷ 3.",
+              "1200 ÷ 3 = 400."
+            ]
+          },
+          {
+            "id": "t02-L4-p3",
+            "kind": "choice",
+            "stem": "Find the mistake. Nara says: 'A 10 by 10 colour picture needs 100 bytes because it has 100 pixels.' What did she forget?",
+            "options": [
+              "Nothing, she is right",
+              "Each colour pixel needs 3 bytes, so it needs 300 bytes",
+              "Each pixel needs 8 bytes, so 800 bytes",
+              "The picture needs 10 bytes"
+            ],
+            "answer": 1,
+            "hint": "How many numbers does one colour pixel hold?",
+            "solution": [
+              "Pixels: 10 × 10 = 100.",
+              "Each colour pixel needs 3 bytes.",
+              "100 × 3 = 300 bytes."
+            ]
+          },
+          {
+            "id": "t02-L4-p4",
+            "kind": "choice",
+            "stem": "Look at the grid. A 1 means a dark pixel and a 0 means a white pixel. The three templates are T, L and plus, all 5 by 5 pixels. Pixel says the grid shown is a picture of the shape: plus. Is she right? Count the differences to find the closest template.",
+            "options": [
+              "No, a different template is closer",
+              "Yes, that template has the fewest differences",
+              "No, the picture is blank"
+            ],
+            "answer": 1,
+            "hint": "Count the differences to each template.",
+            "solution": [
+              "Distances: {\"T\":7,\"L\":15,\"plus\":3}.",
+              "The template with the fewest differences is plus, so she is right."
+            ],
+            "table": {
+              "header": [
+                "a",
+                "b",
+                "c",
+                "d",
+                "e"
+              ],
+              "rows": [
+                [
+                  "0",
+                  "0",
+                  "1",
+                  "0",
+                  "0"
+                ],
+                [
+                  "0",
+                  "0",
+                  "1",
+                  "0",
+                  "0"
+                ],
+                [
+                  "0",
+                  "1",
+                  "1",
+                  "1",
+                  "0"
+                ],
+                [
+                  "0",
+                  "0",
+                  "1",
+                  "0",
+                  "0"
+                ],
+                [
+                  "0",
+                  "0",
+                  "0",
+                  "0",
+                  "0"
+                ]
+              ]
+            }
+          },
+          {
+            "id": "t02-L4-p5",
+            "kind": "number",
+            "stem": "How many numbers does a 2 by 2 colour picture hold in total (3 numbers per pixel)?",
+            "answer": "12",
+            "hint": "Pixels first.",
+            "solution": [
+              "2 × 2 = 4 pixels.",
+              "4 × 3 = 12 numbers."
+            ]
+          },
+          {
+            "id": "t02-L4-p6",
+            "kind": "choice",
+            "stem": "A classifier trained on photos of cats with white backgrounds labels a photo of a cat on a green lawn 'not a cat'. What is the problem with its training data?",
+            "options": [
+              "Cats are too small",
+              "Green is not a colour",
+              "The camera was broken",
+              "The examples did not include different backgrounds"
+            ],
+            "answer": 3,
+            "hint": "What did the training photos all have in common?",
+            "solution": [
+              "All training photos had white backgrounds.",
+              "The model may have learned the background as part of 'cat'.",
+              "More varied backgrounds would help."
+            ]
+          },
+          {
+            "id": "t02-L4-p7",
+            "kind": "choice",
+            "stem": "Which statement about confidence is correct?",
+            "options": [
+              "A model with 99% confidence is never wrong",
+              "Confidence is the percentage of pixels that are dark",
+              "A model can be very sure and still wrong",
+              "Confidence only matters for colour photos"
+            ],
+            "answer": 2,
+            "hint": "Remember it is the model's own opinion.",
+            "solution": [
+              "Confidence is how sure the model says it is.",
+              "A model can be confidently wrong."
+            ]
+          },
+          {
+            "id": "t02-L4-p8",
+            "kind": "word",
+            "stem": "A picture with more pixels has higher ___. (one word, it means how much detail the grid holds)",
+            "answers": [
+              "resolution"
+            ],
+            "hint": "It is a word from the Computing unit about pictures.",
+            "solution": [
+              "The number of pixels in a picture is its resolution.",
+              "More pixels means higher resolution."
+            ]
+          },
+          {
+            "id": "t02-L4-p9",
+            "kind": "choice",
+            "stem": "A security camera classifier works well in the day and fails at night. Which two fixes are sensible?",
+            "options": [
+              "Delete the camera, and hide the problem",
+              "Add night pictures to the training data, and add a person to check important cases",
+              "Turn off the lights, and tell nobody",
+              "Make the pictures all black, and add more labels"
+            ],
+            "answer": 1,
+            "hint": "Fix the data, and do not rely on the machine alone.",
+            "solution": [
+              "The model needs night examples.",
+              "A person can check important cases.",
+              "Hiding the problem is not a fix."
+            ]
+          },
+          {
+            "id": "t02-L4-p10",
+            "kind": "number",
+            "stem": "A greyscale 5 by 5 template has 8 dark pixels. A new picture has 11 dark pixels, and 6 of them are in the same places as the template's dark pixels. How many pixels are different? (Count dark pixels in one but not the other.)",
+            "answer": "7",
+            "hint": "Dark pixels only in the template plus dark pixels only in the picture.",
+            "solution": [
+              "Template has 8 dark; 6 shared, so 2 are only in the template.",
+              "Picture has 11 dark; 6 shared, so 5 are only in the picture.",
+              "Different pixels: 2 + 5 = 7."
+            ]
+          },
+          {
+            "id": "t02-L4-p11",
+            "kind": "number",
+            "stem": "A greyscale picture holds 2500 pixels. It is made 4 times bigger in total pixel count. How many pixels does it hold now?",
+            "answer": "10000",
+            "hint": "Multiply by 4.",
+            "solution": [
+              "2500 × 4 = 10 000."
+            ]
+          },
+          {
+            "id": "t02-L4-p12",
+            "kind": "choice",
+            "stem": "Which is the best question to ask when a classifier gives a surprising label?",
+            "options": [
+              "What did it see, and what kind of pictures was it trained on?",
+              "Why is the computer lying?",
+              "Which pixel is its favourite?",
+              "How do I make it stop talking?"
+            ],
+            "answer": 0,
+            "hint": "Think about the data again.",
+            "solution": [
+              "A model's label depends on the numbers it saw and the pictures it learned from.",
+              "Asking about those helps find the cause."
+            ]
+          },
+          {
+            "id": "t02-L4-p13",
+            "kind": "choice",
+            "stem": "Nara wants a program to tell 'T' from 'L' using only one feature. Which single feature is best?",
+            "options": [
+              "How many pixels the picture has",
+              "The date the picture was made",
+              "The name of the file",
+              "Whether the bottom row is all dark"
+            ],
+            "answer": 3,
+            "hint": "L has a full bottom row, T does not.",
+            "solution": [
+              "The bottom row of L is 11111; of T it is 00100.",
+              "That feature separates them, and the others do not."
+            ]
+          },
+          {
+            "id": "t02-L4-p14",
+            "kind": "choice",
+            "stem": "Which of these are both features that could be worked out from a picture?",
+            "options": [
+              "The label and the confidence",
+              "The file name and the camera price",
+              "The average brightness and the number of dark pixels",
+              "The photographer and the date"
+            ],
+            "answer": 2,
+            "hint": "A feature is a number worked out from the pixels.",
+            "solution": [
+              "Average brightness and dark-pixel count come from the pixels.",
+              "The other pairs do not."
+            ]
+          },
+          {
+            "id": "t02-L4-p15",
+            "kind": "write",
+            "stem": "Write 2 or 3 sentences to explain to a younger pupil how a computer can recognise a letter in a picture, and why it can make mistakes. Use the words pixels and templates.",
+            "checklist": [
+              "I use the word pixels",
+              "I use the word templates",
+              "I say the computer compares numbers, not what a person sees",
+              "I give one reason it can make a mistake"
+            ],
+            "model": "A picture is a grid of pixels, which are numbers. The computer compares the grid with stored templates and picks the template with the fewest differences. It can make mistakes if the light or angle changes the numbers, so the picture looks unlike its templates.",
+            "minWords": 15,
+            "hint": "Start with what the computer really gets.",
+            "solution": [
+              "A good answer says the computer gets numbers, compares them with templates, and can be fooled when the numbers change."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "map": {
+    "icon": "🖼️",
+    "label": "Pixels to labels",
+    "labelTh": "จากพิกเซลสู่ป้ายชื่อ",
+    "needs": [
+      "t01"
+    ]
+  }
+}

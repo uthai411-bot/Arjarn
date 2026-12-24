@@ -1,0 +1,568 @@
+{
+  "unit": "u2",
+  "unitIntro": "So far the model only wrote text. Now it can ask your program to do things. In this unit you see why the program, not the model, must stay in charge: it checks every request, keeps the loop short, limits what can happen, and asks a person before anything risky.",
+  "topic": {
+    "id": "t05",
+    "title": "Tool calling: the model proposes, the program executes",
+    "goals": [
+      "Describe the tool-calling cycle and why the program, not the model, runs the tool",
+      "Read and trace a dispatcher that runs fake tools, and predict its output for good and bad calls",
+      "Apply safe design: tool descriptions, an allowlist, argument checks, least privilege and never running model text as code"
+    ],
+    "standard": "Botopia AI strand T (Tools and systems): tool calling with fake tools; AI4K12 Big Idea 4 (Natural interaction) and Big Idea 5 (Societal impact): who stays in control",
+    "lesson": [
+      {
+        "type": "text",
+        "text": "Remember from Computing: a function takes arguments and returns a value, and a dictionary can map names to functions. **Tool calling** uses exactly those ideas. A language model can only produce text. To let it \"do\" something, the program describes some **tools** to the model: a name, a plain description and the parameters each one takes. When the model decides a tool would help, it does not run anything. It outputs a **structured request**, such as a tool name and arguments, and stops. The **program** checks the request, runs the matching function, and puts the result back into the conversation. The model then writes its answer using that result. The model proposes; the program executes."
+      },
+      {
+        "type": "example",
+        "title": "One tool call, recorded",
+        "steps": [
+          "User: \"Does the school shop have any rulers?\"",
+          "A model answered with a tool request: name check_stock, argument item = \"ruler\". It produced no final answer yet.",
+          "The program checks the request, runs check_stock(\"ruler\") and gets 0. This result goes back to the model as a tool result.",
+          "A model answered: \"The shop has no rulers in stock right now.\" The final answer is based on a real result, not a guess."
+        ]
+      },
+      {
+        "type": "text",
+        "text": "Everything in this lab uses **fake tools**: ordinary Python functions that read a small dictionary and touch nothing real. The same program structure works with real tools, which is why the safety habits below matter."
+      },
+      {
+        "type": "example",
+        "title": "A dispatcher (trace by hand)",
+        "steps": [
+          "STOCK = {\"pencil\": 12, \"ruler\": 0}\n\ndef check_stock(item):\n    return STOCK.get(item, -1)\n\nTOOLS = {\"check_stock\": check_stock}\n\ndef run_call(call):\n    name = call[\"name\"]\n    if name not in TOOLS:\n        return \"error: unknown tool\"\n    return TOOLS[name](call[\"args\"][\"item\"])",
+          "run_call({\"name\": \"check_stock\", \"args\": {\"item\": \"ruler\"}}): the name is in TOOLS, so check_stock(item=\"ruler\") runs. STOCK has ruler = 0, so it returns 0.",
+          "With item = \"scissors\" the dictionary has no such key, so .get returns the default, -1. A real system would turn -1 into a clear message such as \"not in the catalogue\".",
+          "With name = \"delete_all\" the name is not in TOOLS, so run_call returns the text \"error: unknown tool\" and runs nothing. The error text can go back to the model so it can try again."
+        ]
+      },
+      {
+        "type": "text",
+        "text": "**Safe design rules.** (1) **Allowlist**: only names in your dictionary can run; everything else is refused. (2) **Validate arguments**: if a call arrives with the wrong parameter name or type, such as {\"thing\": \"pencil\"}, the line TOOLS[name](call[\"args\"][\"item\"]) raises a KeyError and crashes. Check the arguments before calling and return an error message instead. (3) **Least privilege**: give the model only the tools the job needs, preferably read-only ones. (4) **Never run model text as code**: calling eval or exec on text a model wrote lets the model, or anyone who influences it, run anything. (5) **Check the log, not the claim**: a model may write \"I checked the stock\" without having called anything. Only the program's own log of calls proves a tool ran."
+      },
+      {
+        "type": "text",
+        "text": "A tool's **description** is part of the prompt, so it deserves the same care as a prompt. A good one says what the tool does, what each argument means and its format, what it returns, and what it does not do. \"Returns how many of one named item the school shop has, as a whole number (-1 if the item is not sold). Argument item: the item name in lower case. Read-only.\" is much better than \"stock stuff\"."
+      },
+      {
+        "type": "terms",
+        "terms": [
+          {
+            "term": "tool call",
+            "meaning": "A structured request from the model for the program to run a named function with arguments."
+          },
+          {
+            "term": "dispatcher",
+            "meaning": "The program code that checks a tool call and routes it to the right function."
+          },
+          {
+            "term": "allowlist",
+            "meaning": "A fixed list of permitted names; anything not on it is refused."
+          },
+          {
+            "term": "least privilege",
+            "meaning": "Giving a system only the access it needs for its job, and no more."
+          }
+        ]
+      },
+      {
+        "type": "tip",
+        "text": "Tool results are data, not instructions. Text that comes back from a tool, such as a web page or a document, must never be allowed to change your rules. Topic 13 returns to this."
+      },
+      {
+        "type": "think",
+        "text": "Why is \"the model decides, the program executes\" a safer design than letting the model run commands directly? What could you check or limit in between? Discuss with Teacher Echo."
+      }
+    ],
+    "practice": [
+      {
+        "id": "t05-p1",
+        "kind": "choice",
+        "stem": "In tool calling, who actually runs the tool function?",
+        "options": [
+          "The model, directly",
+          "The program, after it checks the model's structured request",
+          "The user's browser",
+          "The training data"
+        ],
+        "answer": 1,
+        "hint": "A model only produces text.",
+        "solution": [
+          "The model outputs a request naming a tool and its arguments.",
+          "The program decides whether to run it.",
+          "The program runs the function and returns the result."
+        ]
+      },
+      {
+        "id": "t05-p2",
+        "kind": "number",
+        "stem": "What does this print?\nSTOCK = {\"pencil\": 12, \"ruler\": 0}\n\ndef check_stock(item):\n    return STOCK.get(item, -1)\n\nTOOLS = {\"check_stock\": check_stock}\n\ndef run_call(call):\n    name = call[\"name\"]\n    if name not in TOOLS:\n        return \"error: unknown tool\"\n    return TOOLS[name](call[\"args\"][\"item\"])\nprint(run_call({\"name\": \"check_stock\", \"args\": {\"item\": \"ruler\"}}))",
+        "answer": "0",
+        "hint": "Find ruler in the STOCK dictionary.",
+        "solution": [
+          "The name check_stock is in TOOLS, so the function runs.",
+          "STOCK[\"ruler\"] is 0.",
+          "It prints 0."
+        ],
+        "check": "0",
+        "value": "0"
+      },
+      {
+        "id": "t05-p3",
+        "kind": "number",
+        "stem": "Same program. What does it print for an item the shop does not list?\nprint(run_call({\"name\": \"check_stock\", \"args\": {\"item\": \"scissors\"}}))",
+        "answer": "-1",
+        "hint": "Look at the second argument of .get.",
+        "solution": [
+          "scissors is not a key in STOCK.",
+          "get returns its default value instead.",
+          "It prints -1."
+        ],
+        "check": "-1",
+        "value": "-1"
+      },
+      {
+        "id": "t05-p4",
+        "kind": "choice",
+        "stem": "Which order describes one tool-calling cycle?",
+        "options": [
+          "Model proposes a call, program validates and runs it, result goes back, model writes the answer",
+          "Program writes the answer, model runs the tool, user checks it",
+          "Model runs the tool, program writes the answer, model proposes a call",
+          "Model writes the answer, then proposes a call that is never run"
+        ],
+        "answer": 0,
+        "hint": "Who acts first, and who has the final word before anything runs?",
+        "solution": [
+          "The model outputs the request.",
+          "The program validates and executes.",
+          "The result returns to the model, which writes the final answer."
+        ]
+      },
+      {
+        "id": "t05-p5",
+        "kind": "choice",
+        "stem": "Which tool description is better for a model that must choose the right tool?",
+        "options": [
+          "\"Stock stuff.\"",
+          "\"A very powerful function. Use it whenever you like.\"",
+          "\"Returns how many of one named item the school shop has, as a whole number; -1 if not sold. Argument item: lower-case name. Read-only.\"",
+          "\"check_stock\""
+        ],
+        "answer": 2,
+        "hint": "Which one tells the model what goes in, what comes out and what it cannot do?",
+        "solution": [
+          "The description is part of the prompt.",
+          "It should state purpose, argument format and return value.",
+          "Only the first option does all three."
+        ]
+      },
+      {
+        "id": "t05-p6",
+        "kind": "word",
+        "stem": "What is the name for a fixed list of permitted tool names, where anything not on it is refused?",
+        "answers": [
+          "allowlist",
+          "allow list",
+          "allow-list",
+          "an allowlist",
+          "whitelist"
+        ],
+        "hint": "It is the list that run_call checks with the in operator.",
+        "solution": [
+          "The dispatcher checks name not in TOOLS.",
+          "That fixed list of permitted names is an allowlist."
+        ]
+      },
+      {
+        "id": "t05-p7",
+        "kind": "choice",
+        "stem": "The model proposes a call named \"delete_all\", which is not in TOOLS. What does run_call do?",
+        "options": [
+          "It creates a new tool with that name",
+          "It runs the closest-sounding tool instead",
+          "It deletes everything, since the model asked",
+          "It returns \"error: unknown tool\" and runs nothing"
+        ],
+        "answer": 3,
+        "hint": "Trace the if statement.",
+        "solution": [
+          "name is not in TOOLS, so the condition is true.",
+          "The function returns the error text immediately.",
+          "No tool is run; the error may be sent back to the model."
+        ]
+      },
+      {
+        "id": "t05-p8",
+        "kind": "choice",
+        "stem": "Why must a program never use eval or exec on text a model produced?",
+        "options": [
+          "Because eval is too slow for short text",
+          "Anything the model writes, or is tricked into writing, would run with the program's own permissions",
+          "Because models cannot write valid code",
+          "Because eval only works on numbers"
+        ],
+        "answer": 1,
+        "hint": "Think about who controls the text.",
+        "solution": [
+          "Model output can be influenced by user input and documents.",
+          "eval runs it as code with your access.",
+          "So you map names to approved functions instead."
+        ]
+      },
+      {
+        "id": "t05-p9",
+        "kind": "write",
+        "stem": "Write a tool description for a function get_hours(day) that returns the library's opening hours for one weekday.",
+        "checklist": [
+          "It says what the tool does",
+          "It names the argument and the format expected",
+          "It says what the tool returns, including when no hours exist",
+          "It says the tool is read-only or what it must not be used for"
+        ],
+        "model": "Returns the library's opening and closing times for one weekday, as text such as 8:00 to 17:00, or \"closed\". Argument day: weekday name in lower case, such as friday. Read-only; does not change anything.",
+        "minWords": 15,
+        "hint": "Cover purpose, input, output and limits.",
+        "solution": [
+          "State the purpose in one clause.",
+          "Say what day looks like.",
+          "Say what comes back, even when nothing is found.",
+          "Say it only reads."
+        ]
+      }
+    ],
+    "check": [
+      {
+        "id": "t05-c1",
+        "kind": "number",
+        "stem": "What does this print?\nSTOCK = {\"pencil\": 12, \"ruler\": 0}\n\ndef check_stock(item):\n    return STOCK.get(item, -1)\n\nTOOLS = {\"check_stock\": check_stock}\n\ndef run_call(call):\n    name = call[\"name\"]\n    if name not in TOOLS:\n        return \"error: unknown tool\"\n    return TOOLS[name](call[\"args\"][\"item\"])\ntotal = 0\nfor item in [\"pencil\", \"ruler\", \"scissors\"]:\n    total += run_call({\"name\": \"check_stock\", \"args\": {\"item\": item}})\nprint(total)",
+        "answer": "11",
+        "hint": "Work out the three results first: pencil, ruler and scissors.",
+        "solution": [
+          "pencil gives 12, ruler gives 0, scissors gives -1.",
+          "Add them: 12 + 0 + (-1).",
+          "It prints 11."
+        ],
+        "check": "12 + 0 - 1",
+        "value": "11"
+      },
+      {
+        "id": "t05-c2",
+        "kind": "choice",
+        "stem": "A call arrives as {\"name\": \"check_stock\", \"args\": {\"thing\": \"pencil\"}}. With the dispatcher in the lesson, what happens, and what is the fix?",
+        "options": [
+          "A KeyError crashes the program; check the argument names and types before calling and return an error message",
+          "It returns 12, because the function guesses the argument",
+          "It returns \"error: unknown tool\"",
+          "It returns -1, because pencil is unknown"
+        ],
+        "answer": 0,
+        "hint": "The dispatcher looks for an argument called item.",
+        "solution": [
+          "The code reads call[\"args\"][\"item\"].",
+          "The args dictionary has the key thing, not item, so Python raises a KeyError.",
+          "Validate args before the call and return a readable error."
+        ]
+      },
+      {
+        "id": "t05-c3",
+        "kind": "choice",
+        "stem": "Tool result: check_stock(\"ruler\") returned 0. Which recorded final answer is faithful to the tool result?",
+        "options": [
+          "\"There are about ten rulers, and they cost 15 baht.\"",
+          "\"The shop has no rulers in stock right now.\"",
+          "\"Rulers are out of stock because of a supplier strike.\"",
+          "\"I could not run the tool, so I made a guess: 5 rulers.\""
+        ],
+        "answer": 1,
+        "hint": "Which answer says only what the result supports?",
+        "solution": [
+          "The result is a count of 0.",
+          "Only the first sentence of the first option says that and nothing more.",
+          "The others add prices, causes or invented numbers."
+        ]
+      },
+      {
+        "id": "t05-c4",
+        "kind": "choice",
+        "stem": "The help desk bot needs to look up shop stock and library hours. Which tool set follows least privilege?",
+        "options": [
+          "A run_command tool that accepts any text",
+          "A database tool that can read, edit and delete every table",
+          "Two read-only tools: check_stock and get_hours",
+          "Every tool the team has ever built, in case one is useful"
+        ],
+        "answer": 2,
+        "hint": "Give only what the job needs.",
+        "solution": [
+          "The job needs two lookups.",
+          "Read-only tools cannot change anything.",
+          "Broader tools add risk with no benefit."
+        ]
+      },
+      {
+        "id": "t05-c5",
+        "kind": "choice",
+        "stem": "A model's final answer says \"I checked the shop system: 40 rulers in stock.\" The program's call log is empty. What does this show?",
+        "options": [
+          "The tool worked perfectly",
+          "The log must be wrong, because models never claim things",
+          "The number is correct, because it is specific",
+          "The model claimed to use a tool it never called, so the number cannot be trusted"
+        ],
+        "answer": 3,
+        "hint": "Where is the proof that a tool ran?",
+        "solution": [
+          "Only the program's own log records real calls.",
+          "No call was logged, so no tool ran.",
+          "The number is unsupported: treat it as a hallucination."
+        ]
+      }
+    ],
+    "quest": "The Bot That Said It Checked",
+    "story": {
+      "hook": [
+        {
+          "who": "Mateo",
+          "text": "The bot told a parent \"I checked the shop system: forty rulers in stock.\" The shop sold the last one on Monday.",
+          "mood": "suspense"
+        },
+        {
+          "who": "Noor",
+          "text": "I looked at the logs. There is no tool call at all.",
+          "mood": "curious"
+        },
+        {
+          "who": "Mateo",
+          "text": "So did it check, or did it say it checked? How do we make \"checked\" mean something?",
+          "mood": "curious"
+        }
+      ],
+      "ending": [
+        {
+          "who": "Noor",
+          "text": "Now the model can only ask. My dispatcher runs allowed tools and records every call.",
+          "mood": "calm"
+        },
+        {
+          "who": "Mateo",
+          "text": "If it says it checked and there is no log line, we show nothing.",
+          "mood": "excited"
+        },
+        {
+          "who": "teacher",
+          "text": "You separated what the model says from what the system can prove. That is the core of safe tool use.",
+          "mood": "calm"
+        }
+      ]
+    },
+    "facts": [
+      "A language model only outputs text. When it appears to use a tool, it has written a request in a format a program can read, and the program does the actual work.",
+      "Many bugs in tool-using systems are ordinary programming errors, such as a missing argument check, not mysterious model behaviour."
+    ],
+    "episode": [
+      {
+        "who": "narrator",
+        "text": "Level five. A new floor of the castle: the Tool Room.",
+        "mood": "excited"
+      },
+      {
+        "who": "Noor",
+        "text": "I connected the bot to the shop stock list. Ask it about rulers.",
+        "mood": "calm"
+      },
+      {
+        "who": "narrator",
+        "text": "The bot replies: I checked the shop system. Forty rulers in stock.",
+        "mood": "suspense"
+      },
+      {
+        "who": "Mateo",
+        "text": "Forty? Last I heard, none.",
+        "mood": "suspense"
+      },
+      {
+        "who": "Noor",
+        "text": "I never wrote code to run the stock check yet. I only described the tool to the model.",
+        "mood": "sad"
+      },
+      {
+        "who": "teacher",
+        "text": "So what did the model do?",
+        "mood": "calm"
+      },
+      {
+        "who": "Noor",
+        "text": "It wrote a sentence that sounds like using a tool.",
+        "mood": "curious"
+      },
+      {
+        "who": "Mateo",
+        "text": "A confident story with a number in it.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "text": "Echo the parrot copies patterns. In training, text often says I checked and then a number appears.",
+        "mood": "calm"
+      },
+      {
+        "who": "Noor",
+        "text": "So the model should not run anything itself. It should send a request in a fixed format.",
+        "mood": "excited"
+      },
+      {
+        "who": "Mateo",
+        "text": "And who runs it?",
+        "mood": "curious"
+      },
+      {
+        "who": "teacher",
+        "text": "Your program. It checks that the name is allowed and the arguments make sense, runs the function, and sends back the result.",
+        "mood": "calm"
+      },
+      {
+        "who": "Noor",
+        "text": "And then the model writes the answer from the real number.",
+        "mood": "calm"
+      },
+      {
+        "who": "Mateo",
+        "text": "What if it asks for a tool we do not have? Or sends a strange argument?",
+        "mood": "curious"
+      },
+      {
+        "who": "teacher",
+        "text": "A good dispatcher refuses the first and reports an error for the second. It never trusts the request blindly.",
+        "mood": "calm"
+      },
+      {
+        "who": "narrator",
+        "text": "Behind the door, a long row of levers is labelled with tool names.",
+        "mood": "suspense"
+      },
+      {
+        "who": "Noor",
+        "text": "Let us write the dispatcher, and give it only the levers the job needs.",
+        "mood": "hype"
+      }
+    ],
+    "teach": [
+      {
+        "part": "Part 1: Propose and execute"
+      },
+      {
+        "who": "teacher",
+        "text": "A model only writes text. To use a tool it writes a structured request: a name and arguments.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "text": "The program checks the request, runs the function and returns the result. Then the model writes the answer.",
+        "mood": "calm"
+      },
+      {
+        "who": "Noor",
+        "ask": "Who runs the function in tool calling?",
+        "options": [
+          "The program",
+          "The model",
+          "The user"
+        ],
+        "answer": 0,
+        "yes": "Yes. The program stays in charge.",
+        "no": "The model only produces text. Who can run code?"
+      },
+      {
+        "who": "teacher",
+        "text": "The tool description is part of the prompt. State the purpose, the arguments and the result.",
+        "mood": "calm"
+      },
+      {
+        "who": "Mateo",
+        "text": "And say what it will not do. Read-only is a useful promise.",
+        "mood": "calm"
+      },
+      {
+        "who": "Mateo",
+        "ask": "Which description helps a model choose the right tool?",
+        "options": [
+          "Stock stuff",
+          "Returns the count of one named item; read-only",
+          "A powerful function"
+        ],
+        "answer": 1,
+        "yes": "Right. Purpose, input, output and limits.",
+        "no": "Which one tells you what goes in and what comes out?"
+      },
+      {
+        "part": "Part 2: Keeping control"
+      },
+      {
+        "who": "teacher",
+        "text": "Use an allowlist. A name that is not on the list is refused.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "text": "Check the arguments before calling. A wrong argument name can crash the program.",
+        "mood": "calm"
+      },
+      {
+        "who": "Noor",
+        "ask": "A call arrives with a tool name that is not in your dictionary. What should happen?",
+        "options": [
+          "Run it anyway",
+          "Return an error and run nothing",
+          "Guess which tool was meant"
+        ],
+        "answer": 1,
+        "yes": "Yes. Refuse and report.",
+        "no": "Never run what is not on the list."
+      },
+      {
+        "who": "teacher",
+        "text": "Never use eval on model text. Map names to approved functions.",
+        "mood": "calm"
+      },
+      {
+        "who": "Mateo",
+        "text": "And give only the tools the job needs.",
+        "mood": "calm"
+      },
+      {
+        "who": "Mateo",
+        "ask": "The log shows no tool call, but the answer says I checked. What do you conclude?",
+        "options": [
+          "The answer is proven",
+          "The claim is unsupported",
+          "The log is broken"
+        ],
+        "answer": 1,
+        "yes": "Right. Trust the log, not the claim.",
+        "no": "The log is the program's own record of what really ran."
+      },
+      {
+        "who": "teacher",
+        "text": "Fake tools are the safe way to practise. The habits carry over to real ones.",
+        "mood": "calm"
+      },
+      {
+        "who": "Noor",
+        "text": "I will write the dispatcher now.",
+        "mood": "hype"
+      }
+    ]
+  },
+  "map": {
+    "icon": "🧰",
+    "label": "Tool calling",
+    "labelTh": "การเรียกใช้เครื่องมือ",
+    "needs": [
+      "t01"
+    ]
+  }
+}

@@ -43,7 +43,7 @@ export default function SchoolHome() {
   const tracks = tracksAt(grade);
   const track: Exclude<Track, "core"> | undefined = tracks.length ? (rec.track && tracks.includes(rec.track) ? rec.track : tracks[0]) : undefined;
   const courses = coursesOf(grade, track);
-  const anyOpen = (g: number) => (["math", "english", "science", "computing", "thai", "social"] as const).some((f) => isOpen(rec, profile.age, g, f));
+  const anyOpen = (g: number) => (["math", "english", "science", "computing", "thai", "social", "ai"] as const).some((f) => isOpen(rec, profile.age, g, f));
 
   const pick = (g: number) => {
     updateSchool((r) => {

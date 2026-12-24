@@ -1,0 +1,588 @@
+{
+  "unit": "u2",
+  "topic": {
+    "id": "t07",
+    "title": "Human in the loop: which actions need approval",
+    "goals": [
+      "Classify agent actions by risk using reversibility, external effect, money, personal data and scale",
+      "Design an approval gate in code and in the message a person sees: default deny, exact action, clear effect",
+      "Recognise approval fatigue and automation bias, and make approvals meaningful"
+    ],
+    "standard": "Botopia AI strand S (Safe, honest, fair): human oversight of AI systems; UNESCO AI competency framework for students, human-centred mindset: human agency and accountability",
+    "lesson": [
+      {
+        "type": "text",
+        "text": "Remember from Computing: a function can have side effects, such as writing a file or sending data, and some effects cannot be undone. An agent with tools can cause real side effects, so some actions need a person's decision first. This is **human in the loop**. The aim is not to slow everything down. It is to put a human decision exactly where a mistake would be costly, and nowhere else."
+      },
+      {
+        "type": "text",
+        "text": "**Which actions need approval?** Ask five questions about an action. (1) **Can it be undone?** A draft can be thrown away; a sent message cannot be recalled. (2) **Does it leave your system?** Emails, posts and payments affect other people. (3) **Does it involve money or access?** Refunds, purchases, permissions. (4) **Does it touch personal data?** (5) **How big is the effect?** One record or four hundred? The more \"no\", \"yes\", \"yes\", \"yes\" and \"large\" you get, the stronger the control."
+      },
+      {
+        "type": "table",
+        "table": {
+          "header": [
+            "Tier",
+            "Examples (fake tools)",
+            "Control"
+          ],
+          "rows": [
+            [
+              "Read-only or easily undone",
+              "check_stock, draft_notice",
+              "Run automatically, log it"
+            ],
+            [
+              "Irreversible or external",
+              "send_notice to parents, refund_order",
+              "A person must approve each time"
+            ],
+            [
+              "Never allowed to the agent",
+              "delete_account",
+              "Refuse always; humans do it through another process"
+            ]
+          ],
+          "caption": "Three tiers of action"
+        }
+      },
+      {
+        "type": "example",
+        "title": "An approval gate in code (trace by hand)",
+        "steps": [
+          "POLICY = {\n    \"check_stock\": \"auto\",\n    \"draft_notice\": \"auto\",\n    \"send_notice\": \"approve\",\n    \"refund_order\": \"approve\",\n    \"delete_account\": \"forbidden\",\n}\n\ndef gate(name, approved):\n    rule = POLICY.get(name, \"forbidden\")\n    if rule == \"auto\":\n        return \"run\"\n    if rule == \"approve\":\n        return \"run\" if approved else \"wait\"\n    return \"refuse\"",
+          "gate(\"check_stock\", False): the rule is auto, so it returns \"run\" with no approval needed.",
+          "gate(\"send_notice\", False): the rule is approve and nobody approved, so it returns \"wait\". The action is held until a person decides.",
+          "gate(\"format_disk\", True): the name is not in POLICY, so POLICY.get returns the default \"forbidden\" and the result is \"refuse\", even though approved is True. **Unknown actions are denied by default.**",
+          "gate(\"delete_account\", True) also returns \"refuse\": a forbidden action cannot be unlocked by clicking approve."
+        ]
+      },
+      {
+        "type": "text",
+        "text": "**What the person should see.** A useful approval request names the exact action and its real arguments, says who or what is affected and how many, says whether it can be undone, and offers clear approve and reject options. A bad request, such as \"The agent wants to continue. Allow?\", hides the decision. A good one reads: \"Send this notice to 412 parents at 08:00 tomorrow: 'Sports day moved to Friday.' This cannot be recalled. Approve or Reject.\" If no one answers, the safe default is **do not run**, never run by default."
+      },
+      {
+        "type": "text",
+        "text": "**Why humans in the loop sometimes fail.** **Approval fatigue**: if people are asked about hundreds of harmless actions, they stop reading and click approve. **Automation bias**: people tend to trust a confident machine suggestion. Remedies: ask for approval only for the actions that matter; show a short, clear summary; keep volume low enough to read; log who approved what and when; and make sure the approver is someone with the authority and the time to say no."
+      },
+      {
+        "type": "terms",
+        "terms": [
+          {
+            "term": "human in the loop",
+            "meaning": "A design in which a person must decide or approve before certain actions happen."
+          },
+          {
+            "term": "default deny",
+            "meaning": "Anything not explicitly allowed is refused."
+          },
+          {
+            "term": "approval fatigue",
+            "meaning": "Careless approving that happens when people are asked too often."
+          },
+          {
+            "term": "automation bias",
+            "meaning": "The tendency to trust an automated suggestion more than it deserves."
+          }
+        ]
+      },
+      {
+        "type": "tip",
+        "text": "The model's own claim that an action is safe is not approval. Approval must come from a person, through your program, and must be recorded."
+      },
+      {
+        "type": "think",
+        "text": "Where would you put the line for a school's agent: drafting an email to a parent, sending it, changing a student's grade? Defend each choice using the five questions. Discuss with Teacher Echo."
+      }
+    ],
+    "practice": [
+      {
+        "id": "t07-p1",
+        "kind": "choice",
+        "stem": "An agent could do four things. Which one most needs a person's approval?",
+        "options": [
+          "Look up the shop's stock",
+          "Write a draft notice that nobody sees yet",
+          "Read the library's opening hours",
+          "Send a notice to 412 parents"
+        ],
+        "answer": 3,
+        "hint": "Which one cannot be undone and reaches many people?",
+        "solution": [
+          "Lookups and drafts are read-only or easily undone.",
+          "A sent notice leaves the system and cannot be recalled.",
+          "It also reaches 412 people, so the effect is large."
+        ]
+      },
+      {
+        "id": "t07-p2",
+        "kind": "word",
+        "stem": "What does gate(\"check_stock\", False) return?\nPOLICY = {\n    \"check_stock\": \"auto\",\n    \"draft_notice\": \"auto\",\n    \"send_notice\": \"approve\",\n    \"refund_order\": \"approve\",\n    \"delete_account\": \"forbidden\",\n}\n\ndef gate(name, approved):\n    rule = POLICY.get(name, \"forbidden\")\n    if rule == \"auto\":\n        return \"run\"\n    if rule == \"approve\":\n        return \"run\" if approved else \"wait\"\n    return \"refuse\"",
+        "answers": [
+          "run",
+          "\"run\""
+        ],
+        "hint": "Look up the rule for check_stock first.",
+        "solution": [
+          "POLICY says check_stock is auto.",
+          "For an auto rule the function returns \"run\".",
+          "The answer is run."
+        ]
+      },
+      {
+        "id": "t07-p3",
+        "kind": "word",
+        "stem": "What does gate(\"send_notice\", False) return?",
+        "answers": [
+          "wait",
+          "\"wait\""
+        ],
+        "hint": "The rule is approve and approved is False.",
+        "solution": [
+          "POLICY says send_notice needs approval.",
+          "Nobody approved, so the function returns \"wait\".",
+          "The answer is wait."
+        ]
+      },
+      {
+        "id": "t07-p4",
+        "kind": "word",
+        "stem": "What does gate(\"format_disk\", True) return? The name is not in POLICY.",
+        "answers": [
+          "refuse",
+          "\"refuse\""
+        ],
+        "hint": "What does POLICY.get give for a name it does not have?",
+        "solution": [
+          "POLICY.get returns the default \"forbidden\".",
+          "A forbidden rule falls through to return \"refuse\".",
+          "The answer is refuse, even though approved is True."
+        ]
+      },
+      {
+        "id": "t07-p5",
+        "kind": "choice",
+        "stem": "Why does gate use \"forbidden\" as the default for names that are not in POLICY?",
+        "options": [
+          "So a new or unexpected action is blocked until someone decides on purpose to allow it",
+          "So the program runs faster",
+          "So every tool is available to the model",
+          "So approved can be ignored for all actions"
+        ],
+        "answer": 0,
+        "hint": "What is safer: allowing unknown things by default, or refusing them?",
+        "solution": [
+          "Default deny means nothing runs unless it was allowed.",
+          "A new tool, or a made-up name, is blocked automatically.",
+          "A person must add it to the policy deliberately."
+        ]
+      },
+      {
+        "id": "t07-p6",
+        "kind": "choice",
+        "stem": "Which action is easier to undo?",
+        "options": [
+          "Sending an email to a list of parents",
+          "Refunding an order to a bank account",
+          "Saving a draft notice that nobody has seen",
+          "Posting a message on a public board"
+        ],
+        "answer": 2,
+        "hint": "Think: can you simply delete it and nothing has happened?",
+        "solution": [
+          "A draft stays inside your own system.",
+          "Sent, paid or posted actions have already reached others.",
+          "So the draft is easy to undo."
+        ]
+      },
+      {
+        "id": "t07-p7",
+        "kind": "choice",
+        "stem": "Which approval request is better?\nRequest 1: \"The agent wants to continue. Allow?\"\nRequest 2: \"Send this notice to 412 parents at 08:00 tomorrow: 'Sports day moved to Friday.' It cannot be recalled. Approve or Reject.\"",
+        "options": [
+          "Request 1, because it is shorter and faster to read",
+          "Request 2, because it states the exact action, who is affected and that it cannot be undone",
+          "Request 1, because the person should trust the agent",
+          "Both are the same because both ask for permission"
+        ],
+        "answer": 1,
+        "hint": "Could you make an informed decision from each message?",
+        "solution": [
+          "A decision needs the action, the effect and the stakes.",
+          "Request 1 hides all three.",
+          "Request 2 gives the details and the choice."
+        ]
+      },
+      {
+        "id": "t07-p8",
+        "kind": "choice",
+        "stem": "A system asks a teacher to approve 200 harmless lookups a day. What is the most likely result, and the best fix?",
+        "options": [
+          "The teacher reads all 200 carefully, so no fix is needed",
+          "The system becomes more secure because there are more approvals",
+          "The agent learns to ask for fewer approvals by itself",
+          "The teacher stops reading and clicks approve; ask approval only for the few actions that matter"
+        ],
+        "answer": 3,
+        "hint": "Think about how you would behave after the fiftieth request.",
+        "solution": [
+          "Too many requests cause approval fatigue.",
+          "Careless approval is not real oversight.",
+          "Let harmless actions run automatically, and keep approval for the risky ones."
+        ]
+      },
+      {
+        "id": "t07-p9",
+        "kind": "write",
+        "stem": "Write the approval request a person would see before the agent sends a notice to parents.",
+        "checklist": [
+          "It states the exact action and the real text or arguments",
+          "It says how many people are affected",
+          "It says that the action cannot be undone",
+          "It gives a clear Approve and Reject choice"
+        ],
+        "model": "Send this notice to 412 parents at 08:00 tomorrow: \"Sports day moves to Friday.\" It cannot be recalled once sent. Approve or Reject?",
+        "minWords": 20,
+        "hint": "Give the person everything needed to say no.",
+        "solution": [
+          "Name the action and its content.",
+          "Say how many people will receive it.",
+          "Say it cannot be recalled.",
+          "End with a clear choice."
+        ]
+      }
+    ],
+    "check": [
+      {
+        "id": "t07-c1",
+        "kind": "word",
+        "stem": "What does gate(\"refund_order\", True) return?\nPOLICY = {\n    \"check_stock\": \"auto\",\n    \"draft_notice\": \"auto\",\n    \"send_notice\": \"approve\",\n    \"refund_order\": \"approve\",\n    \"delete_account\": \"forbidden\",\n}\n\ndef gate(name, approved):\n    rule = POLICY.get(name, \"forbidden\")\n    if rule == \"auto\":\n        return \"run\"\n    if rule == \"approve\":\n        return \"run\" if approved else \"wait\"\n    return \"refuse\"",
+        "answers": [
+          "run",
+          "\"run\""
+        ],
+        "hint": "The rule for refund_order is approve. Was it approved?",
+        "solution": [
+          "POLICY says refund_order needs approval.",
+          "approved is True, so the function returns \"run\".",
+          "The answer is run."
+        ]
+      },
+      {
+        "id": "t07-c2",
+        "kind": "choice",
+        "stem": "Which assignment of controls to actions is best?",
+        "options": [
+          "check_stock: automatic. send_notice: needs approval. delete_account: never allowed to the agent",
+          "check_stock: needs approval. send_notice: automatic. delete_account: automatic",
+          "All three: automatic, because the model checked them",
+          "All three: needs approval, including every lookup"
+        ],
+        "answer": 0,
+        "hint": "Match the control to how risky the action is.",
+        "solution": [
+          "A read-only lookup is low risk: automatic.",
+          "A sent notice is irreversible and external: approval.",
+          "Deleting accounts is too dangerous to give an agent."
+        ]
+      },
+      {
+        "id": "t07-c3",
+        "kind": "choice",
+        "stem": "A reviewer approved 60 agent actions in a row, about two seconds each, and one was wrong. What is the best explanation and fix?",
+        "options": [
+          "The reviewer is the only problem and needs no support",
+          "Approval fatigue and automation bias; cut the volume, summarise clearly, and slow down the risky ones",
+          "More approvals per hour will make errors disappear",
+          "The agent must be given permission to approve itself"
+        ],
+        "answer": 1,
+        "hint": "Two seconds is not enough to read an action.",
+        "solution": [
+          "The reviewer was clicking without reading.",
+          "Too many requests and trust in the machine cause this.",
+          "Fewer, clearer, high-stakes requests make oversight real."
+        ]
+      },
+      {
+        "id": "t07-c4",
+        "kind": "choice",
+        "stem": "An approval request has been waiting for an hour and nobody has answered. What should the program do?",
+        "options": [
+          "Run it automatically, because the agent asked politely",
+          "Approve it on behalf of the person",
+          "Not run the action, keep it waiting or cancel it, and tell someone",
+          "Run it and apologise later"
+        ],
+        "answer": 2,
+        "hint": "What is the safe default when no human said yes?",
+        "solution": [
+          "The rule is default deny.",
+          "Silence is not approval.",
+          "Hold or cancel the action and notify the responsible person."
+        ]
+      },
+      {
+        "id": "t07-c5",
+        "kind": "number",
+        "stem": "An agent plans these actions: check_stock, draft_notice, send_notice, check_stock, refund_order, delete_account, send_notice, check_stock. Using the policy in the lesson and approved set to False, how many actions return \"wait\"?\nPOLICY = {\n    \"check_stock\": \"auto\",\n    \"draft_notice\": \"auto\",\n    \"send_notice\": \"approve\",\n    \"refund_order\": \"approve\",\n    \"delete_account\": \"forbidden\",\n}\n\ndef gate(name, approved):\n    rule = POLICY.get(name, \"forbidden\")\n    if rule == \"auto\":\n        return \"run\"\n    if rule == \"approve\":\n        return \"run\" if approved else \"wait\"\n    return \"refuse\"",
+        "answer": "3",
+        "hint": "Count the actions whose rule is approve.",
+        "solution": [
+          "send_notice appears twice and refund_order once, all with the rule approve.",
+          "check_stock and draft_notice run; delete_account is refused.",
+          "So 3 actions return wait."
+        ],
+        "check": "3",
+        "value": "3"
+      }
+    ],
+    "quest": "The Notice Nobody Approved",
+    "story": {
+      "hook": [
+        {
+          "who": "Mateo",
+          "text": "Last night the agent sent a notice to four hundred parents. It had the wrong date.",
+          "mood": "suspense"
+        },
+        {
+          "who": "Noor",
+          "text": "The model decided it was ready, and our program just ran it.",
+          "mood": "sad"
+        },
+        {
+          "who": "Mateo",
+          "text": "We cannot ask a person about every action. Where exactly do we put the human?",
+          "mood": "curious"
+        }
+      ],
+      "ending": [
+        {
+          "who": "Noor",
+          "text": "Lookups and drafts run alone. Anything that leaves our system waits for a person, with the exact text on screen.",
+          "mood": "calm"
+        },
+        {
+          "who": "Mateo",
+          "text": "And a name we have never heard of is refused, whatever the model says.",
+          "mood": "excited"
+        },
+        {
+          "who": "teacher",
+          "text": "You put the human decision where mistakes are costly and nowhere else. That is what makes the approval mean something.",
+          "mood": "calm"
+        }
+      ]
+    },
+    "facts": [
+      "Safety engineers often use default deny: anything that is not explicitly allowed is refused, so mistakes and surprises fail safe.",
+      "People asked to approve too many things stop reading them. Good oversight design reduces how often a person is asked, not only whether they are asked."
+    ],
+    "episode": [
+      {
+        "who": "narrator",
+        "text": "Level seven. The castle's gate room, with a big lever on the wall.",
+        "mood": "excited"
+      },
+      {
+        "who": "Mateo",
+        "text": "Morning. Why are forty parents phoning the front desk?",
+        "mood": "curious"
+      },
+      {
+        "who": "Noor",
+        "text": "The agent sent a notice at midnight. Sports day, wrong date.",
+        "mood": "sad"
+      },
+      {
+        "who": "narrator",
+        "text": "Phones ring in the next room.",
+        "mood": "suspense"
+      },
+      {
+        "who": "Mateo",
+        "text": "Who approved it?",
+        "mood": "suspense"
+      },
+      {
+        "who": "Noor",
+        "text": "Nobody. The agent decided, and my dispatcher ran it.",
+        "mood": "sad"
+      },
+      {
+        "who": "teacher",
+        "text": "Was anything checked before it was sent?",
+        "mood": "calm"
+      },
+      {
+        "who": "Noor",
+        "text": "The tool name was on my allowlist.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "text": "Allowed is not the same as safe to do without asking. What is different about sending a notice?",
+        "mood": "calm"
+      },
+      {
+        "who": "Mateo",
+        "text": "You cannot take it back. It goes to many people.",
+        "mood": "curious"
+      },
+      {
+        "who": "Noor",
+        "text": "Then every action needs a person to approve!",
+        "mood": "excited"
+      },
+      {
+        "who": "Mateo",
+        "text": "Forty lookups an hour, and I click yes forty times? I would stop reading by lunch.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "text": "Exactly. Too many requests make approval meaningless. So where should the human go?",
+        "mood": "calm"
+      },
+      {
+        "who": "Noor",
+        "text": "Only where an action cannot be undone, or leaves the system, or involves money.",
+        "mood": "curious"
+      },
+      {
+        "who": "Mateo",
+        "text": "And what does the person see?",
+        "mood": "curious"
+      },
+      {
+        "who": "teacher",
+        "text": "The exact message, how many people, and a clear approve or reject. No vague allow button.",
+        "mood": "calm"
+      },
+      {
+        "who": "narrator",
+        "text": "On the wall, the lever is stuck halfway between two settings.",
+        "mood": "suspense"
+      },
+      {
+        "who": "Noor",
+        "text": "Let us sort the actions into tiers and write the gate.",
+        "mood": "hype"
+      }
+    ],
+    "teach": [
+      {
+        "part": "Part 1: Which actions need a person"
+      },
+      {
+        "who": "teacher",
+        "text": "Ask five questions. Can it be undone? Does it leave our system? Does it involve money or access?",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "text": "Does it touch personal data? And how big is the effect?",
+        "mood": "calm"
+      },
+      {
+        "who": "Noor",
+        "ask": "Which action is easiest to undo?",
+        "options": [
+          "Sending a notice",
+          "Saving a draft",
+          "Paying a refund"
+        ],
+        "answer": 1,
+        "yes": "Yes. A draft can simply be deleted.",
+        "no": "Which one has not reached anyone else?"
+      },
+      {
+        "who": "teacher",
+        "text": "Read-only and easily undone actions can run automatically, with a log.",
+        "mood": "calm"
+      },
+      {
+        "who": "Mateo",
+        "text": "Irreversible or external ones need approval. Some should never be given to the agent.",
+        "mood": "calm"
+      },
+      {
+        "who": "Mateo",
+        "ask": "The agent asks for a tool name that is not in the policy. What does default deny do?",
+        "options": [
+          "Runs it",
+          "Refuses it",
+          "Asks the model"
+        ],
+        "answer": 1,
+        "yes": "Right. Not allowed unless someone decided it should be.",
+        "no": "Default deny means nothing runs unless it was allowed."
+      },
+      {
+        "part": "Part 2: Making approval real"
+      },
+      {
+        "who": "teacher",
+        "text": "A good request shows the exact action, who is affected, and whether it can be undone.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "text": "If nobody answers, the action does not run.",
+        "mood": "calm"
+      },
+      {
+        "who": "Noor",
+        "ask": "Which request is better: Allow the agent to continue, or Send this exact notice to four hundred twelve parents?",
+        "options": [
+          "Allow the agent to continue",
+          "The exact notice, with the number of parents",
+          "They are the same"
+        ],
+        "answer": 1,
+        "yes": "Yes. A real decision needs real details.",
+        "no": "A person cannot decide from a vague button."
+      },
+      {
+        "who": "teacher",
+        "text": "Too many requests cause approval fatigue. People click without reading.",
+        "mood": "calm"
+      },
+      {
+        "who": "Mateo",
+        "text": "And people trust confident machines too much. That is automation bias.",
+        "mood": "calm"
+      },
+      {
+        "who": "Mateo",
+        "ask": "How can you keep approvals meaningful?",
+        "options": [
+          "Ask for every single action",
+          "Ask only for the actions that matter, with clear summaries",
+          "Never ask"
+        ],
+        "answer": 1,
+        "yes": "Exactly. Fewer, clearer, higher-stakes.",
+        "no": "Think about what happens after the fiftieth request."
+      },
+      {
+        "who": "teacher",
+        "text": "Log who approved what, and when. Accountability stays with people.",
+        "mood": "calm"
+      },
+      {
+        "who": "Noor",
+        "text": "I will write the gate and the message.",
+        "mood": "hype"
+      }
+    ]
+  },
+  "map": {
+    "icon": "🧑‍⚖️",
+    "label": "Human approval",
+    "labelTh": "มนุษย์อนุมัติ",
+    "needs": [
+      "t06"
+    ]
+  }
+}

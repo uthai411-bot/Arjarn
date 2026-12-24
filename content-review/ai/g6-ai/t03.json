@@ -1,0 +1,1365 @@
+{
+  "unit": "u1",
+  "topic": {
+    "id": "t03",
+    "title": "Bias in, bias out: run the experiment",
+    "goals": [
+      "Explain how unbalanced or incomplete training data can make a system work worse for some groups",
+      "Read a short Python program that counts right answers for each group, and work out each group's accuracy and the overall accuracy",
+      "Explain why a good overall accuracy can hide a poor result for a small group",
+      "Suggest fair fixes: more data from the missing group, a separate test for each group, and a person in charge"
+    ],
+    "standard": "AI4K12 Big Idea 5 (Societal impact): AI can affect different groups differently, and data matter; builds on KS3 Computing: machine learning, accuracy and bias",
+    "lesson": [
+      {
+        "type": "text",
+        "text": "Remember from Computing: a machine-learning model learns from examples, and its accuracy is the number it gets right divided by the number of tests, written as a percentage. Computing also said that data and design choices can make a system unfair. Today you run the experiment yourself, on a very small recorded dataset, and see exactly how that happens."
+      },
+      {
+        "type": "text",
+        "text": "The saying in computing is 'garbage in, garbage out'. For AI there is a sister saying: **bias in, bias out**. If the examples a model learns from leave out some people or things, or show an unfair pattern, the model will copy that pattern. Nobody has to want an unfair result. The model only repeats what its data showed it."
+      },
+      {
+        "type": "terms",
+        "terms": [
+          {
+            "term": "bias",
+            "meaning": "A pattern in data or a system that treats some groups worse than others."
+          },
+          {
+            "term": "training data",
+            "meaning": "The examples a model learns from."
+          },
+          {
+            "term": "test data",
+            "meaning": "New examples, not used for training, used to measure how well the model works."
+          },
+          {
+            "term": "group",
+            "meaning": "A set of cases that share something, such as children's voices or adults' voices."
+          },
+          {
+            "term": "balanced data",
+            "meaning": "Data with a fair amount of examples from each group."
+          }
+        ]
+      },
+      {
+        "type": "text",
+        "text": "The experiment. A voice helper for a school robot listens for four spoken commands: yes, no, stop and go. It was trained on 100 voice recordings, of which 95 were adults and only 5 were children. We tested it on 12 new recordings: 8 adults and 4 children. Each test row below holds the group, the word that was said, and the word the helper heard."
+      },
+      {
+        "type": "text",
+        "text": "tests = [\n    [\"adult\", \"yes\", \"yes\"],\n    [\"adult\", \"no\", \"no\"],\n    [\"adult\", \"stop\", \"stop\"],\n    [\"adult\", \"go\", \"go\"],\n    [\"adult\", \"yes\", \"yes\"],\n    [\"adult\", \"no\", \"no\"],\n    [\"adult\", \"stop\", \"stop\"],\n    [\"adult\", \"go\", \"go\"],\n    [\"child\", \"yes\", \"yes\"],\n    [\"child\", \"no\", \"go\"],\n    [\"child\", \"stop\", \"no\"],\n    [\"child\", \"go\", \"yes\"],\n]"
+      },
+      {
+        "type": "text",
+        "text": "Now we count the right answers separately for each group. Remember that a row is a list, so row[0] is the group, row[1] is the word said, and row[2] is the word the helper heard. An answer is right when the two words match."
+      },
+      {
+        "type": "text",
+        "text": "adult_total = 0\nadult_right = 0\nchild_total = 0\nchild_right = 0\nfor row in tests:\n    if row[0] == \"adult\":\n        adult_total = adult_total + 1\n        if row[1] == row[2]:\n            adult_right = adult_right + 1\n    else:\n        child_total = child_total + 1\n        if row[1] == row[2]:\n            child_right = child_right + 1\nprint(adult_right, \"out of\", adult_total)\nprint(child_right, \"out of\", child_total)"
+      },
+      {
+        "type": "example",
+        "title": "Tracing the program",
+        "steps": [
+          "The loop visits 12 rows. For the 8 adult rows, the word said always equals the word heard, so adult_total ends at 8 and adult_right ends at 8.",
+          "For the 4 child rows, the first matches (yes and yes), but no is heard as go, stop as no, and go as yes. So child_total is 4 and child_right is 1.",
+          "The program prints: 8 out of 8, then 1 out of 4.",
+          "Accuracy for adults is 8 ÷ 8 = 100%. Accuracy for children is 1 ÷ 4 = 25%."
+        ]
+      },
+      {
+        "type": "example",
+        "title": "Overall accuracy hides the problem",
+        "steps": [
+          "Total right: 8 + 1 = 9. Total tests: 8 + 4 = 12.",
+          "Overall accuracy is 9 ÷ 12 = 75%.",
+          "A report that says 'the helper is 75% accurate' sounds acceptable, but a child using it is right only 1 time in 4."
+        ]
+      },
+      {
+        "type": "table",
+        "table": {
+          "header": [
+            "Training mix",
+            "Adult accuracy",
+            "Child accuracy"
+          ],
+          "rows": [
+            [
+              "95 adults, 5 children",
+              "100%",
+              "25%"
+            ],
+            [
+              "50 adults, 50 children",
+              "96%",
+              "88%"
+            ]
+          ],
+          "caption": "A recorded second run: the same helper retrained with a balanced mix. (Toy numbers for the lesson.)"
+        }
+      },
+      {
+        "type": "text",
+        "text": "The second row shows what happened when the team recorded more children's voices and trained again. The child accuracy went up a lot, and the adult accuracy dropped only a little. This is a typical story: the group with few examples does worst, and giving it more good examples helps. It is not magic. We still must test each group separately to find out."
+      },
+      {
+        "type": "tip",
+        "text": "Always ask: who is in the data, and who is missing? And never trust one overall number. Work out the accuracy for each group."
+      },
+      {
+        "type": "text",
+        "text": "What can a team do? (1) Collect examples from the missing groups. (2) Test each group separately and report every number. (3) Ask whether the labels themselves are fair, because past human decisions can contain bias that the model learns. (4) Keep a person in charge of important decisions, and give people a way to say 'this was wrong'. Echo, who copies patterns, says: if the pattern in the data is unfair, I will copy the unfair pattern. Please check me."
+      },
+      {
+        "type": "think",
+        "text": "A school wants to use a program to choose pupils for a club, trained on who was chosen in past years. What could go wrong, and what would you check first?"
+      }
+    ],
+    "practice": [
+      {
+        "id": "t03-p1",
+        "kind": "word",
+        "stem": "Complete the saying about AI: bias in, bias ___.",
+        "answers": [
+          "out"
+        ],
+        "hint": "It is a sister to 'garbage in, garbage out'.",
+        "solution": [
+          "If the data have a bias, the model copies it.",
+          "So the saying is bias in, bias out."
+        ]
+      },
+      {
+        "id": "t03-p2",
+        "kind": "choice",
+        "stem": "A voice helper was trained on 95 adult recordings and 5 children's recordings. Why does it often fail for children?",
+        "options": [
+          "Children speak too quietly for any computer",
+          "It had very few children's voices to learn from",
+          "The helper dislikes children",
+          "Children use different words"
+        ],
+        "answer": 1,
+        "hint": "Think about which group had few examples.",
+        "solution": [
+          "A model learns from its examples.",
+          "Only 5 of 100 recordings were children, so it learned little about them.",
+          "So it fails more often for children."
+        ]
+      },
+      {
+        "id": "t03-p3",
+        "kind": "number",
+        "stem": "The helper got 9 of 12 test answers right. What is its overall accuracy as a percentage?",
+        "answer": "75",
+        "unit": "%",
+        "hint": "Divide right answers by the number of tests, then multiply by 100.",
+        "solution": [
+          "9 ÷ 12 = 0.75.",
+          "As a percentage that is 75."
+        ]
+      },
+      {
+        "id": "t03-p4",
+        "kind": "number",
+        "stem": "In the test, the child group had 4 tests and the helper got 1 right. What is the child accuracy as a percentage?",
+        "answer": "25",
+        "unit": "%",
+        "hint": "1 out of 4.",
+        "solution": [
+          "1 ÷ 4 = 0.25.",
+          "That is 25%."
+        ]
+      },
+      {
+        "id": "t03-p5",
+        "kind": "choice",
+        "stem": "What does the line print(adult_right, \"out of\", adult_total) show for the lesson's test data?",
+        "options": [
+          "8 out of 8",
+          "1 out of 4",
+          "9 out of 12",
+          "8 out of 12"
+        ],
+        "answer": 0,
+        "hint": "Count the adult rows where the word said equals the word heard.",
+        "solution": [
+          "There are 8 adult rows and all of them match.",
+          "So adult_right is 8 and adult_total is 8."
+        ]
+      },
+      {
+        "id": "t03-p6",
+        "kind": "number",
+        "stem": "The loop in the lesson program goes through the list tests, which has 12 rows. How many times does the loop body run?",
+        "answer": "12",
+        "hint": "One time for each row.",
+        "solution": [
+          "A for loop runs once for each item.",
+          "12 rows means 12 runs."
+        ]
+      },
+      {
+        "id": "t03-p7",
+        "kind": "word",
+        "stem": "Which variable in the program counts the right answers for children?",
+        "answers": [
+          "child_right"
+        ],
+        "hint": "Look for the name with child and right.",
+        "solution": [
+          "The program uses child_total for the number of tests and child_right for the number right.",
+          "The variable is child_right."
+        ]
+      },
+      {
+        "id": "t03-p8",
+        "kind": "choice",
+        "stem": "Why can an overall accuracy of 75% be misleading?",
+        "options": [
+          "Because 75% is always too low",
+          "Because percentages are not numbers",
+          "Because the data is always wrong",
+          "It can hide a much lower accuracy for a small group"
+        ],
+        "answer": 3,
+        "hint": "Remember adults 100%, children 25%.",
+        "solution": [
+          "The overall number mixes the groups.",
+          "A large group with high accuracy can hide a small group with low accuracy."
+        ]
+      },
+      {
+        "id": "t03-p9",
+        "kind": "choice",
+        "stem": "Which is the best first step to make the helper fairer for children?",
+        "options": [
+          "Remove all child voices from the tests",
+          "Report only the overall accuracy",
+          "Record more children's voices, retrain, and test each group separately",
+          "Tell children to speak like adults"
+        ],
+        "answer": 2,
+        "hint": "Fix the data and the testing.",
+        "solution": [
+          "The missing group needs more examples.",
+          "Testing each group separately shows if the fix works.",
+          "The other options hide or ignore the problem."
+        ]
+      },
+      {
+        "id": "t03-p10",
+        "kind": "choice",
+        "stem": "A club uses a program trained on last year's choices to pick helpers. Why should a person still check the results?",
+        "options": [
+          "Programs cannot count",
+          "The program may copy unfair patterns from past choices",
+          "Past choices are always perfect",
+          "People are slower than programs"
+        ],
+        "answer": 1,
+        "hint": "Think about what the model learns from.",
+        "solution": [
+          "The program learns from past decisions.",
+          "If those decisions were unfair, it copies them.",
+          "A person can notice and correct this."
+        ]
+      }
+    ],
+    "check": [
+      {
+        "id": "t03-c1",
+        "kind": "number",
+        "stem": "A pet-photo app was tested on 40 dog photos and 10 cat photos. It got 36 dog photos right and 4 cat photos right. What is its overall accuracy as a percentage?",
+        "answer": "80",
+        "unit": "%",
+        "hint": "Add up the right answers and the tests.",
+        "solution": [
+          "Right: 36 + 4 = 40.",
+          "Tests: 40 + 10 = 50.",
+          "40 ÷ 50 = 0.8, which is 80%."
+        ]
+      },
+      {
+        "id": "t03-c2",
+        "kind": "number",
+        "stem": "In the same test (40 dog photos with 36 right, 10 cat photos with 4 right), what is the accuracy for cat photos as a percentage?",
+        "answer": "40",
+        "unit": "%",
+        "hint": "4 right out of 10.",
+        "solution": [
+          "4 ÷ 10 = 0.4.",
+          "That is 40%."
+        ]
+      },
+      {
+        "id": "t03-c3",
+        "kind": "choice",
+        "stem": "The app's makers say: 'It is 80% accurate, so it works well for everyone.' What is wrong with this claim?",
+        "options": [
+          "The overall number hides that cat photos are right only 40% of the time",
+          "Nothing is wrong",
+          "80% is too high to be true",
+          "Cats do not count"
+        ],
+        "answer": 0,
+        "hint": "Compare 80% with the two group numbers.",
+        "solution": [
+          "Dogs were right 90% of the time and cats only 40%.",
+          "An overall score can hide a weak group.",
+          "So the claim is misleading."
+        ]
+      },
+      {
+        "id": "t03-c4",
+        "kind": "choice",
+        "stem": "Arjun changes both lines if row[1] == row[2]: to if row[1] != row[2]: in the lesson program. Now what does the last line, print(child_right, \"out of\", child_total), show?",
+        "options": [
+          "1 out of 4",
+          "4 out of 4",
+          "0 out of 4",
+          "3 out of 4"
+        ],
+        "answer": 3,
+        "hint": "With != the program counts the rows that do NOT match.",
+        "solution": [
+          "The 4 child rows contain 1 match and 3 mismatches.",
+          "With != the counter counts the 3 mismatches.",
+          "So it prints 3 out of 4."
+        ]
+      },
+      {
+        "id": "t03-c5",
+        "kind": "choice",
+        "stem": "Nara's team finds that their pet-photo app does badly on cat photos. Which plan is best?",
+        "options": [
+          "Remove the cat photos from the tests",
+          "Report only the dog accuracy",
+          "Collect more varied cat photos, retrain, and test dogs and cats separately",
+          "Ask the app to try harder"
+        ],
+        "answer": 2,
+        "hint": "Fix the data and the testing.",
+        "solution": [
+          "The cat group had too few examples.",
+          "More cat examples, then separate tests, show if it is better.",
+          "Hiding results does not fix the problem."
+        ]
+      }
+    ],
+    "quest": "The Interview That Came Out Wrong",
+    "story": {
+      "hook": [
+        {
+          "who": "Nara",
+          "text": "My newspaper's voice helper writes down interviews. It says it is 75% accurate, so I trusted it."
+        },
+        {
+          "who": "Arjun",
+          "text": "But the Year 3 interviews came out as nonsense. 'Stop' turned into 'no'!"
+        },
+        {
+          "who": "narrator",
+          "text": "If the helper is mostly right, why did it fail the youngest pupils so badly?"
+        }
+      ],
+      "ending": [
+        {
+          "who": "Nara",
+          "text": "We counted each group on its own. Adults 8 out of 8, children 1 out of 4. The 75% hid it."
+        },
+        {
+          "who": "Arjun",
+          "text": "So we recorded more children, retrained it, and tested every group again."
+        },
+        {
+          "who": "teacher",
+          "text": "You split the numbers by group and fixed the data. That is how fair engineers work."
+        }
+      ]
+    },
+    "facts": [
+      "Researchers who tested several face-analysis programs found that error rates were not the same for every group of people, which is why many teams now report results for each group separately.",
+      "In machine learning, a model that scores 99% overall can still fail badly for a group that makes up only 1% of the tests."
+    ],
+    "episode": [
+      {
+        "who": "narrator",
+        "text": "The school newspaper room. Nara is typing up interviews with a voice helper.",
+        "mood": "calm"
+      },
+      {
+        "who": "Nara",
+        "text": "This helper turns speech into text. The box says it is 75% accurate. That is good enough!",
+        "mood": "excited"
+      },
+      {
+        "who": "Arjun",
+        "text": "Let us try it on the teachers' interviews first.",
+        "mood": "curious"
+      },
+      {
+        "who": "narrator",
+        "text": "The helper types every teacher's words perfectly. Nara grins.",
+        "mood": "calm"
+      },
+      {
+        "who": "Nara",
+        "text": "Now the Year 3 pupils. They are the stars of this issue!",
+        "mood": "hype"
+      },
+      {
+        "who": "narrator",
+        "text": "The screen fills with nonsense. Stop becomes no. Go becomes yes.",
+        "mood": "suspense"
+      },
+      {
+        "who": "Arjun",
+        "text": "That is a mess. Is the helper really 75% accurate?",
+        "mood": "sad"
+      },
+      {
+        "who": "Nara",
+        "text": "Maybe it is. But then why did it fail the youngest pupils?",
+        "mood": "curious"
+      },
+      {
+        "who": "Pixel",
+        "text": "Meow.",
+        "mood": "calm"
+      },
+      {
+        "who": "Arjun",
+        "text": "Maybe the helper learned from lots of grown-up voices and hardly any children.",
+        "mood": "curious"
+      },
+      {
+        "who": "Nara",
+        "text": "But the number says 75. How can one number be fine and still be unfair?",
+        "mood": "curious"
+      },
+      {
+        "who": "narrator",
+        "text": "Pixel sits on the results file. A list of twelve tests slides into view.",
+        "mood": "suspense"
+      },
+      {
+        "who": "Arjun",
+        "text": "Let us read the code and count the right answers ourselves, group by group.",
+        "mood": "excited"
+      },
+      {
+        "who": "teacher",
+        "text": "I am Echo. I copy patterns, so I copy the patterns in my data. Shall we check them?",
+        "mood": "curious"
+      },
+      {
+        "who": "teacher",
+        "text": "Bias in, bias out. Let us run the experiment and see it happen.",
+        "mood": "excited"
+      }
+    ],
+    "teach": [
+      {
+        "part": "Part 1: Bias in, bias out"
+      },
+      {
+        "who": "teacher",
+        "text": "A model learns from examples. If the examples leave some people out, the model copies that.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "text": "Our voice helper learned from ninety five adult voices and only five children's voices.",
+        "mood": "calm",
+        "show": {
+          "type": "table",
+          "table": {
+            "header": [
+              "Group",
+              "Training recordings"
+            ],
+            "rows": [
+              [
+                "Adults",
+                "95"
+              ],
+              [
+                "Children",
+                "5"
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "who": "teacher",
+        "ask": "Which group will the helper probably find harder?",
+        "options": [
+          "Adults",
+          "Children",
+          "Both the same"
+        ],
+        "answer": 1,
+        "yes": "Yes. Children had very few examples.",
+        "no": "Think about which group had very few recordings.",
+        "show": {
+          "type": "table",
+          "table": {
+            "header": [
+              "Group",
+              "Recordings"
+            ],
+            "rows": [
+              [
+                "Adults",
+                "95"
+              ],
+              [
+                "Children",
+                "5"
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "who": "teacher",
+        "text": "We tested it on twelve new recordings. Adults got eight out of eight. Children got one out of four.",
+        "mood": "calm"
+      },
+      {
+        "who": "Nara",
+        "text": "Adults are one hundred per cent! Children are only twenty five per cent!",
+        "mood": "curious"
+      },
+      {
+        "who": "teacher",
+        "text": "Nine right out of twelve is seventy five per cent overall. That number hides the problem.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "ask": "Why is the overall number misleading?",
+        "options": [
+          "It mixes the groups, so a small group's failure is hidden",
+          "It is always too low",
+          "It uses the wrong colour"
+        ],
+        "answer": 0,
+        "yes": "Yes. Always work out the accuracy for each group.",
+        "no": "The overall number mixes the groups together.",
+        "show": {
+          "type": "big",
+          "text": "75% overall\nadults 100%, children 25%"
+        }
+      },
+      {
+        "part": "Part 2: Reading the test and fixing the problem"
+      },
+      {
+        "who": "teacher",
+        "text": "In the Python program, a for loop goes through every row of the tests list.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "text": "Each row has the group, the word said, and the word heard. If the two words match, the helper was right.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "text": "The program keeps four counters: a total and a right count for each group.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "ask": "A group has four tests and the helper got one right. What is the accuracy?",
+        "options": [
+          "25 per cent",
+          "75 per cent",
+          "4 per cent"
+        ],
+        "answer": 0,
+        "yes": "Yes. One out of four is twenty five per cent.",
+        "no": "Divide the right answers by the number of tests.",
+        "show": {
+          "type": "big",
+          "text": "1 out of 4"
+        }
+      },
+      {
+        "who": "Arjun",
+        "text": "How do we fix it?",
+        "mood": "curious"
+      },
+      {
+        "who": "teacher",
+        "text": "Collect more recordings from the missing group. Retrain. Then test every group again, on new recordings.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "text": "And keep a person in charge of important decisions, so someone can say this is wrong.",
+        "mood": "calm"
+      },
+      {
+        "who": "teacher",
+        "ask": "After retraining, which test shows if the helper really improved for children?",
+        "options": [
+          "New children's recordings it has not learned from",
+          "The same recordings it learned from",
+          "No test is needed"
+        ],
+        "answer": 0,
+        "yes": "Yes. A fair test uses new examples.",
+        "no": "A model is always good on the examples it learned from.",
+        "show": {
+          "type": "big",
+          "text": "Test on NEW recordings"
+        }
+      },
+      {
+        "who": "teacher",
+        "text": "Now you can explain bias in, bias out and run the check yourself. Echo might be wrong, so keep checking!",
+        "mood": "excited"
+      }
+    ],
+    "watch": {
+      "mission": "Listen for why one overall accuracy number can hide a group that does badly.",
+      "questions": [
+        {
+          "ask": "What does 'bias in, bias out' mean?",
+          "options": [
+            "Unfair data leads to unfair results",
+            "Always use more data",
+            "Programs are never wrong"
+          ],
+          "answer": 0,
+          "yes": "Yes. The model copies the pattern in its data.",
+          "no": "Think about what a model learns from."
+        },
+        {
+          "ask": "Why check each group separately?",
+          "options": [
+            "An overall number can hide a weak group",
+            "It makes the program faster",
+            "It is always shorter"
+          ],
+          "answer": 0,
+          "yes": "Yes. Separate numbers show every group.",
+          "no": "One number mixes the groups."
+        },
+        {
+          "ask": "A good fix for missing data is to",
+          "options": [
+            "collect examples from the missing group",
+            "delete the weak group's tests",
+            "report only the overall number"
+          ],
+          "answer": 0,
+          "yes": "Yes. Then retrain and test again.",
+          "no": "Hiding the problem does not fix it."
+        }
+      ],
+      "move": "Robot moves! Show a big group with a wide stance, a small group with a tiny step, and say: test them all."
+    },
+    "levels": [
+      {
+        "practice": [
+          {
+            "id": "t03-L2-p1",
+            "kind": "choice",
+            "stem": "What does 'bias' mean when we talk about AI data?",
+            "options": [
+              "A kind of sandwich",
+              "A pattern that treats some groups worse than others",
+              "A fast computer",
+              "A rule for spelling"
+            ],
+            "answer": 1,
+            "hint": "Think about fairness.",
+            "solution": [
+              "Bias is an unfair pattern in data or a system.",
+              "It makes some groups do worse."
+            ]
+          },
+          {
+            "id": "t03-L2-p2",
+            "kind": "choice",
+            "stem": "Which is an example of training data?",
+            "options": [
+              "Recordings with the correct words written next to them",
+              "The new recordings used for the final test",
+              "The name of the helper",
+              "A picture of the robot"
+            ],
+            "answer": 0,
+            "hint": "Training data is what a model learns from.",
+            "solution": [
+              "A model learns from examples with answers.",
+              "Recordings with the correct words are examples with answers."
+            ]
+          },
+          {
+            "id": "t03-L2-p3",
+            "kind": "choice",
+            "stem": "Which is test data?",
+            "options": [
+              "The recordings it learned from",
+              "The code of the program",
+              "The answers it gave last week",
+              "New recordings the model has never learned from"
+            ],
+            "answer": 3,
+            "hint": "Fair tests use new examples.",
+            "solution": [
+              "Test data is not used for training.",
+              "It measures how the model works on new cases."
+            ]
+          },
+          {
+            "id": "t03-L2-p4",
+            "kind": "number",
+            "stem": "A model gets 18 of 20 tests right. What is its accuracy as a percentage?",
+            "answer": "90",
+            "unit": "%",
+            "hint": "Divide, then multiply by 100.",
+            "solution": [
+              "18 ÷ 20 = 0.9.",
+              "That is 90%."
+            ]
+          },
+          {
+            "id": "t03-L2-p5",
+            "kind": "number",
+            "stem": "A model gets 3 of 5 tests right for group A. What is the accuracy for group A as a percentage?",
+            "answer": "60",
+            "unit": "%",
+            "hint": "3 ÷ 5.",
+            "solution": [
+              "3 ÷ 5 = 0.6.",
+              "That is 60%."
+            ]
+          },
+          {
+            "id": "t03-L2-p6",
+            "kind": "number",
+            "stem": "A model gets 12 of 16 tests right. What is its accuracy as a percentage?",
+            "answer": "75",
+            "unit": "%",
+            "hint": "Divide 12 by 16.",
+            "solution": [
+              "12 ÷ 16 = 0.75.",
+              "That is 75%."
+            ]
+          },
+          {
+            "id": "t03-L2-p7",
+            "kind": "choice",
+            "stem": "A helper is trained on 90 recordings of fast talkers and 10 of slow talkers. Which group will it probably find harder?",
+            "options": [
+              "Fast talkers",
+              "Both the same",
+              "Slow talkers, because there are few examples",
+              "Neither"
+            ],
+            "answer": 2,
+            "hint": "Which group has fewer examples?",
+            "solution": [
+              "The model learned mostly from fast talkers.",
+              "Slow talkers had few examples, so they are probably harder."
+            ]
+          },
+          {
+            "id": "t03-L2-p8",
+            "kind": "word",
+            "stem": "The examples used to measure how well a model works, which it has never learned from, are called ___ data.",
+            "answers": [
+              "test",
+              "testing"
+            ],
+            "hint": "It is not the training data.",
+            "solution": [
+              "Training data teaches, test data measures.",
+              "The word is test."
+            ]
+          },
+          {
+            "id": "t03-L2-p9",
+            "kind": "word",
+            "stem": "In the Python program, what do we call row[0] in the row [\"child\", \"no\", \"go\"]? Type the value that row[0] gives.",
+            "answers": [
+              "child",
+              "\"child\""
+            ],
+            "hint": "Python counts from 0.",
+            "solution": [
+              "row[0] is the first item in the row.",
+              "The first item is child."
+            ]
+          },
+          {
+            "id": "t03-L2-p10",
+            "kind": "choice",
+            "stem": "In the program, what does if row[1] == row[2]: check?",
+            "options": [
+              "Whether the group is child",
+              "Whether the word said and the word heard are the same",
+              "Whether the row is empty",
+              "Whether the helper is fair"
+            ],
+            "answer": 1,
+            "hint": "Look at what row[1] and row[2] hold.",
+            "solution": [
+              "row[1] is the word said and row[2] is the word heard.",
+              "The test asks if they match, which means the helper was right."
+            ]
+          },
+          {
+            "id": "t03-L2-p11",
+            "kind": "choice",
+            "stem": "Which data set is more balanced for a voice helper?",
+            "options": [
+              "50 adult and 50 child recordings",
+              "95 adult and 5 child recordings",
+              "100 adult and 0 child recordings",
+              "99 adult and 1 child recordings"
+            ],
+            "answer": 0,
+            "hint": "Balanced means a fair amount from each group.",
+            "solution": [
+              "Balanced data has similar amounts from each group.",
+              "50 and 50 is the most even."
+            ]
+          },
+          {
+            "id": "t03-L2-p12",
+            "kind": "choice",
+            "stem": "Which of these is a sensible way to find out if a model is fair to every group?",
+            "options": [
+              "Work out one overall accuracy only",
+              "Ask the model if it is fair",
+              "Pick the best test and ignore the rest",
+              "Work out the accuracy for each group"
+            ],
+            "answer": 3,
+            "hint": "Separate groups, separate numbers.",
+            "solution": [
+              "One overall number can hide a group that does badly.",
+              "Accuracy per group shows each group's result."
+            ]
+          },
+          {
+            "id": "t03-L2-p13",
+            "kind": "number",
+            "stem": "A plant app is tested on 10 sunny photos and 10 shady photos. It gets 9 sunny and 5 shady photos right. How many photos does it get right altogether?",
+            "answer": "14",
+            "hint": "Add the two right counts.",
+            "solution": [
+              "9 + 5 = 14."
+            ]
+          },
+          {
+            "id": "t03-L2-p14",
+            "kind": "number",
+            "stem": "A plant app got 9 of 10 sunny photos right and 5 of 10 shady photos right. What is the accuracy for the shady photos as a percentage?",
+            "answer": "50",
+            "unit": "%",
+            "hint": "5 out of 10.",
+            "solution": [
+              "5 ÷ 10 = 0.5.",
+              "That is 50%."
+            ]
+          },
+          {
+            "id": "t03-L2-p15",
+            "kind": "choice",
+            "stem": "A plant app is trained only on photos taken at noon in bright sun. What is the likely result?",
+            "options": [
+              "It does perfectly in all light",
+              "It refuses to open",
+              "It does worse on photos taken in the shade or at dusk",
+              "It gets better the darker it is"
+            ],
+            "answer": 2,
+            "hint": "The model learned only from one kind of photo.",
+            "solution": [
+              "It has never seen shady or dusk photos.",
+              "So it is likely to do worse on them."
+            ]
+          }
+        ]
+      },
+      {
+        "practice": [
+          {
+            "id": "t03-L3-p1",
+            "kind": "number",
+            "stem": "A reading app has two groups of testers. It is right for 45 of 50 Year 6 pupils and for 6 of 10 Year 3 pupils. What is the Year 3 accuracy as a percentage?",
+            "answer": "60",
+            "unit": "%",
+            "hint": "6 out of 10.",
+            "solution": [
+              "6 ÷ 10 = 0.6.",
+              "That is 60%."
+            ]
+          },
+          {
+            "id": "t03-L3-p2",
+            "kind": "number",
+            "stem": "The reading app was right for 45 of 50 Year 6 pupils and 6 of 10 Year 3 pupils. How many tests did it get right altogether?",
+            "answer": "51",
+            "hint": "Add 45 and 6.",
+            "solution": [
+              "45 + 6 = 51."
+            ]
+          },
+          {
+            "id": "t03-L3-p3",
+            "kind": "number",
+            "stem": "The reading app took 60 tests in total (50 Year 6 and 10 Year 3) and got 51 right. What is its overall accuracy as a percentage?",
+            "answer": "85",
+            "unit": "%",
+            "hint": "51 out of 60.",
+            "solution": [
+              "51 ÷ 60 = 0.85.",
+              "That is 85%."
+            ]
+          },
+          {
+            "id": "t03-L3-p4",
+            "kind": "choice",
+            "stem": "The reading app's overall accuracy is 85%, but its Year 3 accuracy is 60% and its Year 6 accuracy is 90%. Which sentence is best?",
+            "options": [
+              "The app is fair because 85% is high",
+              "The overall number hides that Year 3 pupils are served worse",
+              "Year 3 pupils do not matter",
+              "The app is broken for everyone"
+            ],
+            "answer": 1,
+            "hint": "Compare each group with the overall number.",
+            "solution": [
+              "The overall number sits close to the big group's number.",
+              "The smaller group does much worse.",
+              "So 85% hides an unfairness."
+            ]
+          },
+          {
+            "id": "t03-L3-p5",
+            "kind": "choice",
+            "stem": "A team collects more recordings of the group that did worst. After retraining, the overall accuracy falls from 85% to 83% but the weakest group rises from 60% to 80%. What should they decide?",
+            "options": [
+              "The change is probably good, because the weak group improved a lot and the overall drop is small",
+              "The change is bad, because the overall number fell",
+              "They should only look at the overall number",
+              "The result must be a mistake"
+            ],
+            "answer": 0,
+            "hint": "Look at all the numbers, not just one.",
+            "solution": [
+              "The weakest group gained 20 points.",
+              "The overall number fell by 2 points.",
+              "A fair system matters more than a slightly higher average."
+            ]
+          },
+          {
+            "id": "t03-L3-p6",
+            "kind": "choice",
+            "stem": "A bank program learns from old decisions on who got loans. In the past, one group was often refused for unfair reasons. What is likely?",
+            "options": [
+              "The program will fix the old unfairness by itself",
+              "The program ignores the old decisions",
+              "The program will give everyone a loan",
+              "The program may copy those unfair refusals"
+            ],
+            "answer": 3,
+            "hint": "The labels came from past human decisions.",
+            "solution": [
+              "The model learns from labelled past decisions.",
+              "If those decisions were unfair, it learns the unfair pattern."
+            ]
+          },
+          {
+            "id": "t03-L3-p7",
+            "kind": "choice",
+            "stem": "Which is the best question to ask before trusting an AI system that decides who gets a place on a school team?",
+            "options": [
+              "How fast does it run?",
+              "What colour is the screen?",
+              "Who was in the data, and was it tested for every group?",
+              "Who made the logo?"
+            ],
+            "answer": 2,
+            "hint": "Think about fairness.",
+            "solution": [
+              "Fairness depends on the data and on testing each group.",
+              "Speed and looks do not show fairness."
+            ]
+          },
+          {
+            "id": "t03-L3-p8",
+            "kind": "choice",
+            "stem": "A face-filter app works well for most users but not for users in dim rooms, because it was trained on bright photos. This is bias because",
+            "options": [
+              "the app is too bright",
+              "the system works worse for a group of users that the data left out",
+              "dim rooms are not allowed",
+              "it uses colours"
+            ],
+            "answer": 1,
+            "hint": "Who is missing from the training data?",
+            "solution": [
+              "Users in dim rooms are missing from the data.",
+              "They get worse results, which is a form of bias."
+            ]
+          },
+          {
+            "id": "t03-L3-p9",
+            "kind": "word",
+            "stem": "When a data set has a fair amount of examples from each group, we call it ___. (one word)",
+            "answers": [
+              "balanced"
+            ],
+            "hint": "It starts with b.",
+            "solution": [
+              "Data with fair amounts from each group is balanced."
+            ]
+          },
+          {
+            "id": "t03-L3-p10",
+            "kind": "number",
+            "stem": "A voice helper has 90 adult and 10 child recordings. What percentage of its recordings are children?",
+            "answer": "10",
+            "unit": "%",
+            "hint": "Divide 10 by the total.",
+            "solution": [
+              "The total is 100.",
+              "10 ÷ 100 = 0.1, which is 10%."
+            ]
+          },
+          {
+            "id": "t03-L3-p11",
+            "kind": "choice",
+            "stem": "Arjun changes his helper's training mix from 90 adults and 10 children to 70 adults and 30 children. What should he do after retraining?",
+            "options": [
+              "Test adults and children separately and compare the numbers",
+              "Do nothing, it must be fair now",
+              "Test only adults",
+              "Delete the test data"
+            ],
+            "answer": 0,
+            "hint": "Check, do not assume.",
+            "solution": [
+              "A change in data might help but we cannot be sure.",
+              "Separate tests show the effect on each group."
+            ]
+          },
+          {
+            "id": "t03-L3-p12",
+            "kind": "choice",
+            "stem": "Which is not a good way to deal with a bias problem?",
+            "options": [
+              "Collect more examples from the missing group",
+              "Test each group separately",
+              "Keep a person responsible for important decisions",
+              "Report only the best-looking number"
+            ],
+            "answer": 3,
+            "hint": "Choose the one that hides the problem.",
+            "solution": [
+              "Hiding results leaves the problem in place.",
+              "The other choices look for and fix it."
+            ]
+          },
+          {
+            "id": "t03-L3-p13",
+            "kind": "choice",
+            "stem": "In the lesson's program, what would happen if the line child_total = child_total + 1 were missing?",
+            "options": [
+              "Nothing, the program would work as before",
+              "The program would print the adult numbers twice",
+              "child_total would stay 0, so the printed total for children would be 0",
+              "child_right would stay 0"
+            ],
+            "answer": 2,
+            "hint": "That line is the one that counts child tests.",
+            "solution": [
+              "Without it, child_total never increases.",
+              "It stays at 0, so the printed total is 0."
+            ]
+          },
+          {
+            "id": "t03-L3-p14",
+            "kind": "number",
+            "stem": "A model is tested on 25 recordings from group A and 5 from group B and gets all of group A right and 3 of group B right. How many tests does it get wrong?",
+            "answer": "2",
+            "hint": "Group B has 5 tests and 3 right.",
+            "solution": [
+              "Group A: 0 wrong.",
+              "Group B: 5 - 3 = 2 wrong.",
+              "Total wrong: 2."
+            ]
+          },
+          {
+            "id": "t03-L3-p15",
+            "kind": "choice",
+            "stem": "Echo says: 'I copy patterns, so I copy unfair patterns too.' What should we do about this?",
+            "options": [
+              "Believe Echo without checking",
+              "Check the data and test each group, and keep people in charge",
+              "Switch off the tests",
+              "Teach Echo to ignore data"
+            ],
+            "answer": 1,
+            "hint": "Echo asks us to check.",
+            "solution": [
+              "A pattern-copying model needs careful data and testing.",
+              "People should keep checking and stay in charge."
+            ]
+          }
+        ]
+      },
+      {
+        "practice": [
+          {
+            "id": "t03-L4-p1",
+            "kind": "number",
+            "stem": "Look at the program. If tests had 15 rows, how many times would the loop body run?",
+            "answer": "15",
+            "hint": "One run for each row.",
+            "solution": [
+              "The loop goes through every row of tests.",
+              "15 rows means 15 runs."
+            ]
+          },
+          {
+            "id": "t03-L4-p2",
+            "kind": "choice",
+            "stem": "Find the mistake. Nara writes: 'Our helper got 7 of 8 tests right for group A and 1 of 2 right for group B, so it is fair because 8 of 10 is 80%.' What is wrong?",
+            "options": [
+              "The groups have different accuracies (87.5% and 50%), and a small group is easy to hide",
+              "Nothing is wrong",
+              "8 of 10 is not 80%",
+              "Group B should not be tested"
+            ],
+            "answer": 0,
+            "hint": "Work out each group's accuracy.",
+            "solution": [
+              "Group A: 7 ÷ 8 = 87.5%. Group B: 1 ÷ 2 = 50%.",
+              "Overall: 8 ÷ 10 = 80%.",
+              "The overall number hides the gap, and only 2 tests is very few."
+            ]
+          },
+          {
+            "id": "t03-L4-p3",
+            "kind": "number",
+            "stem": "Group A: 7 of 8 right. Group B: 1 of 2 right. How many tests are there in total?",
+            "answer": "10",
+            "hint": "Add the group sizes.",
+            "solution": [
+              "8 + 2 = 10."
+            ]
+          },
+          {
+            "id": "t03-L4-p4",
+            "kind": "choice",
+            "stem": "Pixel steps on the keyboard and the line if row[0] == \"adult\": becomes if row[0] == \"adlt\": (a spelling mistake). What happens to the adult rows?",
+            "options": [
+              "They are counted correctly",
+              "The program stops with an error",
+              "They are ignored",
+              "They all go into the else part and are counted as children"
+            ],
+            "answer": 3,
+            "hint": "The test says the group is the word adlt.",
+            "solution": [
+              "No row has the group adlt.",
+              "So every row takes the else branch.",
+              "All 12 rows are counted as children."
+            ]
+          },
+          {
+            "id": "t03-L4-p5",
+            "kind": "choice",
+            "stem": "With that spelling mistake (adlt), what does the last line, print(child_total), show for the 12-row test data?",
+            "options": [
+              "4",
+              "8",
+              "12",
+              "0"
+            ],
+            "answer": 2,
+            "hint": "Which branch counts child_total?",
+            "solution": [
+              "All 12 rows take the else branch.",
+              "Each one adds 1 to child_total.",
+              "child_total is 12."
+            ]
+          },
+          {
+            "id": "t03-L4-p6",
+            "kind": "choice",
+            "stem": "A team says their model is 'unbiased because we never put the word group in the data.' What is wrong with that?",
+            "options": [
+              "Nothing is wrong",
+              "Other features, such as voice pitch or area, can still stand in for the group",
+              "A model cannot use other features",
+              "Group is always the best feature"
+            ],
+            "answer": 1,
+            "hint": "Think about what else in the data might link to a group.",
+            "solution": [
+              "Features can be linked to a group even without its name.",
+              "The model can learn the same unfair pattern from those features."
+            ]
+          },
+          {
+            "id": "t03-L4-p7",
+            "kind": "choice",
+            "stem": "Which action best checks fairness after a model is built?",
+            "options": [
+              "Test it on separate groups and compare the accuracy for each",
+              "Test it on one group only",
+              "Ask it how it feels",
+              "Test it on its training data"
+            ],
+            "answer": 0,
+            "hint": "Use separate tests.",
+            "solution": [
+              "A fairness check compares groups.",
+              "Testing on training data proves little."
+            ]
+          },
+          {
+            "id": "t03-L4-p8",
+            "kind": "number",
+            "stem": "A balanced test has 20 adult and 20 child recordings. The helper hears 19 adult and 14 child recordings correctly. What is the child accuracy as a percentage?",
+            "answer": "70",
+            "unit": "%",
+            "hint": "14 out of 20.",
+            "solution": [
+              "14 ÷ 20 = 0.7.",
+              "That is 70%."
+            ]
+          },
+          {
+            "id": "t03-L4-p9",
+            "kind": "number",
+            "stem": "The helper heard 19 adult and 14 child recordings correctly out of 20 each. What is the overall accuracy as a percentage?",
+            "answer": "82.5",
+            "unit": "%",
+            "hint": "Add the right ones, divide by 40.",
+            "solution": [
+              "Right: 19 + 14 = 33.",
+              "33 ÷ 40 = 0.825, which is 82.5%."
+            ]
+          },
+          {
+            "id": "t03-L4-p10",
+            "kind": "choice",
+            "stem": "Which statement about balanced data is true?",
+            "options": [
+              "Balanced data guarantees fairness",
+              "Balanced data makes testing unnecessary",
+              "Balanced data means each pixel is equal",
+              "Balanced data helps, but we still have to test each group"
+            ],
+            "answer": 3,
+            "hint": "Helps is not the same as guarantees.",
+            "solution": [
+              "More even data usually helps.",
+              "It does not guarantee fairness, so we still test."
+            ]
+          },
+          {
+            "id": "t03-L4-p11",
+            "kind": "word",
+            "stem": "A person who checks an AI system's decisions and can correct them is called a human in the ___. Type the missing programming word (it is also what a for line makes).",
+            "answers": [
+              "loop"
+            ],
+            "hint": "A programming word for repeating.",
+            "solution": [
+              "The phrase is 'a human in the loop'.",
+              "The word is loop."
+            ]
+          },
+          {
+            "id": "t03-L4-p12",
+            "kind": "choice",
+            "stem": "A school plans to use an AI helper to decide who sits at the front of the class. What is the fairest approach?",
+            "options": [
+              "Let the helper decide alone",
+              "Hide the data from everyone",
+              "Use it only as one piece of advice, test it for each group, and let a teacher decide",
+              "Use it without testing"
+            ],
+            "answer": 2,
+            "hint": "People should stay in charge of choices that affect others.",
+            "solution": [
+              "The tool may be biased.",
+              "Testing for groups and a teacher's final decision reduce the risk."
+            ]
+          },
+          {
+            "id": "t03-L4-p13",
+            "kind": "number",
+            "stem": "A model's accuracy is 60% for group A and 90% for group B. By how many percentage points is group A behind group B?",
+            "answer": "30",
+            "hint": "Subtract.",
+            "solution": [
+              "90 - 60 = 30 percentage points."
+            ]
+          },
+          {
+            "id": "t03-L4-p14",
+            "kind": "choice",
+            "stem": "A model trained on adult voices is retrained after adding 30 children's recordings. Echo says: 'I might be wrong, how can we check?' What is the best check?",
+            "options": [
+              "Test with the same 30 recordings it just learned from",
+              "Run a new test with children's recordings that were not used in training",
+              "Ask the model if it is better",
+              "Compare the file sizes"
+            ],
+            "answer": 1,
+            "hint": "A fair test uses new examples.",
+            "solution": [
+              "Testing on training recordings is not fair.",
+              "New children's recordings show if the helper really improved."
+            ]
+          },
+          {
+            "id": "t03-L4-p15",
+            "kind": "write",
+            "stem": "Write a short plan, 2 or 3 sentences, to test a voice helper fairly for adults and children. Say what you will measure and what you will do if one group does worse.",
+            "checklist": [
+              "I say I will test adults and children separately",
+              "I say I will work out an accuracy for each group",
+              "I say what I will do if one group does worse",
+              "I do not use anyone's real name or details"
+            ],
+            "model": "I will test the helper on new recordings of adults and of children separately, and work out the accuracy for each group. If the children's accuracy is lower, I will collect more children's recordings, retrain, and test again, and a teacher will check the results before anyone relies on it.",
+            "minWords": 18,
+            "hint": "Name what you measure, then the fix.",
+            "solution": [
+              "A good plan tests the groups separately, compares the accuracy numbers, and fixes the weaker group with better data."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "map": {
+    "icon": "⚖️",
+    "label": "Bias in, bias out",
+    "labelTh": "ข้อมูลเอนเอียง",
+    "needs": [
+      "t01"
+    ]
+  }
+}

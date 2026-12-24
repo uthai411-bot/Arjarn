@@ -1,0 +1,1198 @@
+{
+  "unit": "u3",
+  "unitIntro": "Now AI meets real data and real risks. You will use AI to help with databases, then check whether the code it writes is safe to run, always keeping you in charge of the result.",
+  "topic": {
+    "id": "t08",
+    "title": "AI and SQL: write, run and check queries",
+    "goals": [
+      "Describe a database task so an AI helper can write the query: table, fields with types, the question and the expected result",
+      "Read an AI-written query and trace it on a sample table to predict what it returns",
+      "Find common errors in AI-written queries: invented fields, COUNT instead of SUM, AND instead of OR, missing quotes",
+      "Check a query on a tiny test table where you have worked out the answer by hand"
+    ],
+    "standard": "Botopia AI strand B (Build) and T (Tools): using an AI helper to write SQL, with Computing G9 Databases and SQL (SELECT, FROM, WHERE, ORDER BY, COUNT, SUM); AI4K12 Big Idea 5 (Societal Impact): human responsibility for checking AI output",
+    "lesson": [
+      {
+        "type": "text",
+        "text": "**Remember from Computing:** a table has records (rows) and fields (columns), and SQL uses SELECT, FROM, WHERE, ORDER BY, COUNT and SUM to ask questions. An AI helper can write those queries very fast. But it cannot see your table. It only knows what you put in the prompt, and where there is a gap it **guesses**, for example a field name that sounds right. So your job is not to type the query. Your job is to **describe** the task, **read** the answer and **test** it."
+      },
+      {
+        "type": "text",
+        "text": "Here is the sample table for this topic, a school tuck shop. SaleID is the primary key. Qty is how many items were sold in that sale."
+      },
+      {
+        "type": "table",
+        "table": {
+          "header": [
+            "SaleID",
+            "Item",
+            "Qty",
+            "PriceBaht",
+            "Day"
+          ],
+          "rows": [
+            [
+              "1",
+              "Fruit cup",
+              "3",
+              "20",
+              "Mon"
+            ],
+            [
+              "2",
+              "Noodles",
+              "2",
+              "35",
+              "Mon"
+            ],
+            [
+              "3",
+              "Fruit cup",
+              "5",
+              "20",
+              "Tue"
+            ],
+            [
+              "4",
+              "Juice",
+              "4",
+              "15",
+              "Tue"
+            ],
+            [
+              "5",
+              "Noodles",
+              "1",
+              "35",
+              "Wed"
+            ],
+            [
+              "6",
+              "Juice",
+              "6",
+              "15",
+              "Wed"
+            ]
+          ]
+        }
+      },
+      {
+        "type": "text",
+        "text": "A good request has four parts. (1) The table name, and every field with its data type. (2) The question in plain words. (3) If you can, one example of the result you expect. (4) The format: \"Reply with one SQL query only.\" With these four parts the model has much less to guess."
+      },
+      {
+        "type": "example",
+        "title": "Ask, read, trace",
+        "steps": [
+          "Prompt: \"Table SALES(SaleID integer key, Item text, Qty integer, PriceBaht integer, Day text). Question: how many juices were sold altogether? Reply with one SQL query only.\"",
+          "A model answered:\nSELECT SUM(Qty)\nFROM SALES\nWHERE Item = 'Juice';",
+          "Read it in words: add up Qty for the records whose Item is Juice. SUM is right, because \"how many juices altogether\" means a total of quantities, not a count of records.",
+          "Trace it on the table: the Juice records are SaleID 4 (Qty 4) and SaleID 6 (Qty 6). 4 + 6 = 10. The query returns 10."
+        ]
+      },
+      {
+        "type": "text",
+        "text": "When you read an AI query, hunt for five common mistakes. **An invented field**: a name that is not in the table header. **COUNT instead of SUM**: COUNT tells you how many records match, SUM adds up the values. **AND and OR mixed up**: AND needs both conditions, OR needs at least one. **Text without quotes**, or spelled differently from the stored value. **A missing WHERE**, so the query covers every record."
+      },
+      {
+        "type": "example",
+        "title": "The test-table trick",
+        "steps": [
+          "Before you trust a query on thousands of records, try it on a tiny table you can read yourself. Test table: (1, Juice, 2), (2, Juice, 3), (3, Noodles, 4), with fields SaleID, Item, Qty.",
+          "Question: how many juices altogether? By hand: 2 + 3 = 5. That is your expected result.",
+          "A model's query used COUNT(Qty) with WHERE Item = 'Juice'. On the test table it returns 2, because there are two Juice records. 2 is not 5, so the query is wrong.",
+          "Change COUNT to SUM and run it again. It returns 5, which matches. Also test a day with no matching records, to see what comes back."
+        ]
+      },
+      {
+        "type": "terms",
+        "terms": [
+          {
+            "term": "query",
+            "meaning": "A request, written in SQL, that asks a database a question."
+          },
+          {
+            "term": "invented field",
+            "meaning": "A field name in an AI query that does not exist in your table."
+          },
+          {
+            "term": "test table",
+            "meaning": "A tiny copy of the table where you can work out the right answer by hand."
+          },
+          {
+            "term": "expected result",
+            "meaning": "The answer you worked out yourself, before running the query."
+          }
+        ]
+      },
+      {
+        "type": "tip",
+        "text": "A query that runs without an error can still be wrong. \"No error\" does not mean \"right answer\". Only a result that you worked out yourself and then compared tells you whether to trust it."
+      },
+      {
+        "type": "think",
+        "text": "Your AI helper gives you a query and it returns no records at all. Think of three different places the problem could be: in the query, in the table, or in your question. How would you test each one?"
+      }
+    ],
+    "practice": [
+      {
+        "id": "t08-p1",
+        "kind": "choice",
+        "stem": "Why can an AI helper not write a correct query from only \"count the juices\"?",
+        "options": [
+          "It cannot see your table, so it has to guess the table and field names",
+          "SQL is too hard for AI to write at all",
+          "It only knows how to write pseudocode",
+          "It needs an internet connection to run COUNT"
+        ],
+        "answer": 0,
+        "hint": "What does the model know about your database, before you tell it?",
+        "solution": [
+          "The model has never seen your table.",
+          "Without table and field names it fills the gap with guesses.",
+          "So it must be told the table name and fields."
+        ]
+      },
+      {
+        "id": "t08-p2",
+        "kind": "choice",
+        "stem": "Which prompt gives an AI helper the most useful information for writing a query?",
+        "options": [
+          "Write SQL for my shop.",
+          "Make me a database.",
+          "Table SALES(SaleID integer key, Item text, Qty integer, PriceBaht integer, Day text). How many sales were on Tue? Reply with one SQL query only.",
+          "SELECT something FROM somewhere."
+        ],
+        "answer": 2,
+        "hint": "Look for the table name, the fields and the question.",
+        "solution": [
+          "Only one prompt names the table, lists the fields with data types and states the question.",
+          "It also asks for a single query only."
+        ]
+      },
+      {
+        "id": "t08-p3",
+        "kind": "number",
+        "stem": "A model answered: SELECT COUNT(SaleID) FROM SALES WHERE Day = 'Tue'; What number does it return?",
+        "table": {
+          "header": [
+            "SaleID",
+            "Item",
+            "Qty",
+            "PriceBaht",
+            "Day"
+          ],
+          "rows": [
+            [
+              "1",
+              "Fruit cup",
+              "3",
+              "20",
+              "Mon"
+            ],
+            [
+              "2",
+              "Noodles",
+              "2",
+              "35",
+              "Mon"
+            ],
+            [
+              "3",
+              "Fruit cup",
+              "5",
+              "20",
+              "Tue"
+            ],
+            [
+              "4",
+              "Juice",
+              "4",
+              "15",
+              "Tue"
+            ],
+            [
+              "5",
+              "Noodles",
+              "1",
+              "35",
+              "Wed"
+            ],
+            [
+              "6",
+              "Juice",
+              "6",
+              "15",
+              "Wed"
+            ]
+          ]
+        },
+        "answer": "2",
+        "hint": "COUNT counts records. Which records have Day Tue?",
+        "solution": [
+          "SaleID 3 and SaleID 4 are the Tue records.",
+          "COUNT gives 2."
+        ]
+      },
+      {
+        "id": "t08-p4",
+        "kind": "number",
+        "stem": "A model answered: SELECT SUM(Qty) FROM SALES WHERE Item = 'Fruit cup'; What number does it return?",
+        "table": {
+          "header": [
+            "SaleID",
+            "Item",
+            "Qty",
+            "PriceBaht",
+            "Day"
+          ],
+          "rows": [
+            [
+              "1",
+              "Fruit cup",
+              "3",
+              "20",
+              "Mon"
+            ],
+            [
+              "2",
+              "Noodles",
+              "2",
+              "35",
+              "Mon"
+            ],
+            [
+              "3",
+              "Fruit cup",
+              "5",
+              "20",
+              "Tue"
+            ],
+            [
+              "4",
+              "Juice",
+              "4",
+              "15",
+              "Tue"
+            ],
+            [
+              "5",
+              "Noodles",
+              "1",
+              "35",
+              "Wed"
+            ],
+            [
+              "6",
+              "Juice",
+              "6",
+              "15",
+              "Wed"
+            ]
+          ]
+        },
+        "answer": "8",
+        "hint": "SUM adds the Qty of every Fruit cup record.",
+        "solution": [
+          "The Fruit cup records are SaleID 1 (Qty 3) and SaleID 3 (Qty 5).",
+          "3 + 5 = 8."
+        ]
+      },
+      {
+        "id": "t08-p5",
+        "kind": "word",
+        "stem": "A model answered: SELECT SUM(Revenue) FROM SALES WHERE Day = 'Mon'; Which word in the query is not a field of the table?",
+        "table": {
+          "header": [
+            "SaleID",
+            "Item",
+            "Qty",
+            "PriceBaht",
+            "Day"
+          ],
+          "rows": [
+            [
+              "1",
+              "Fruit cup",
+              "3",
+              "20",
+              "Mon"
+            ],
+            [
+              "2",
+              "Noodles",
+              "2",
+              "35",
+              "Mon"
+            ],
+            [
+              "3",
+              "Fruit cup",
+              "5",
+              "20",
+              "Tue"
+            ],
+            [
+              "4",
+              "Juice",
+              "4",
+              "15",
+              "Tue"
+            ],
+            [
+              "5",
+              "Noodles",
+              "1",
+              "35",
+              "Wed"
+            ],
+            [
+              "6",
+              "Juice",
+              "6",
+              "15",
+              "Wed"
+            ]
+          ]
+        },
+        "answers": [
+          "Revenue",
+          "revenue"
+        ],
+        "hint": "Compare each name in the query with the table header.",
+        "solution": [
+          "The fields are SaleID, Item, Qty, PriceBaht and Day.",
+          "Revenue is not one of them. The model invented it."
+        ]
+      },
+      {
+        "id": "t08-p6",
+        "kind": "choice",
+        "stem": "Task: find the total number of items sold on Wed. A model answered: SELECT COUNT(Qty) FROM SALES WHERE Day = 'Wed'; What is wrong with it?",
+        "table": {
+          "header": [
+            "SaleID",
+            "Item",
+            "Qty",
+            "PriceBaht",
+            "Day"
+          ],
+          "rows": [
+            [
+              "1",
+              "Fruit cup",
+              "3",
+              "20",
+              "Mon"
+            ],
+            [
+              "2",
+              "Noodles",
+              "2",
+              "35",
+              "Mon"
+            ],
+            [
+              "3",
+              "Fruit cup",
+              "5",
+              "20",
+              "Tue"
+            ],
+            [
+              "4",
+              "Juice",
+              "4",
+              "15",
+              "Tue"
+            ],
+            [
+              "5",
+              "Noodles",
+              "1",
+              "35",
+              "Wed"
+            ],
+            [
+              "6",
+              "Juice",
+              "6",
+              "15",
+              "Wed"
+            ]
+          ]
+        },
+        "options": [
+          "COUNT counts records; the task needs SUM to add up the quantities",
+          "Day should not be in the WHERE clause",
+          "Qty is not a field of the table",
+          "WHERE must come before FROM"
+        ],
+        "answer": 0,
+        "hint": "Does the task ask how many records, or what the total quantity is?",
+        "solution": [
+          "The task wants a total of Qty, so it needs SUM(Qty).",
+          "COUNT only says how many records match, here 2."
+        ]
+      },
+      {
+        "id": "t08-p7",
+        "kind": "number",
+        "stem": "A model answered: SELECT SaleID FROM SALES WHERE Item = 'Juice' OR Day = 'Wed'; How many records does it return?",
+        "table": {
+          "header": [
+            "SaleID",
+            "Item",
+            "Qty",
+            "PriceBaht",
+            "Day"
+          ],
+          "rows": [
+            [
+              "1",
+              "Fruit cup",
+              "3",
+              "20",
+              "Mon"
+            ],
+            [
+              "2",
+              "Noodles",
+              "2",
+              "35",
+              "Mon"
+            ],
+            [
+              "3",
+              "Fruit cup",
+              "5",
+              "20",
+              "Tue"
+            ],
+            [
+              "4",
+              "Juice",
+              "4",
+              "15",
+              "Tue"
+            ],
+            [
+              "5",
+              "Noodles",
+              "1",
+              "35",
+              "Wed"
+            ],
+            [
+              "6",
+              "Juice",
+              "6",
+              "15",
+              "Wed"
+            ]
+          ]
+        },
+        "answer": "3",
+        "hint": "OR keeps a record if at least one condition is true. List each record that matches.",
+        "solution": [
+          "Juice records: SaleID 4 and 6. Wed records: SaleID 5 and 6.",
+          "Together (6 counted once) that is SaleID 4, 5 and 6.",
+          "It returns 3 records."
+        ]
+      },
+      {
+        "id": "t08-p8",
+        "kind": "choice",
+        "stem": "Task: list only the juice sales that happened on Wed. Which condition is correct?",
+        "table": {
+          "header": [
+            "SaleID",
+            "Item",
+            "Qty",
+            "PriceBaht",
+            "Day"
+          ],
+          "rows": [
+            [
+              "1",
+              "Fruit cup",
+              "3",
+              "20",
+              "Mon"
+            ],
+            [
+              "2",
+              "Noodles",
+              "2",
+              "35",
+              "Mon"
+            ],
+            [
+              "3",
+              "Fruit cup",
+              "5",
+              "20",
+              "Tue"
+            ],
+            [
+              "4",
+              "Juice",
+              "4",
+              "15",
+              "Tue"
+            ],
+            [
+              "5",
+              "Noodles",
+              "1",
+              "35",
+              "Wed"
+            ],
+            [
+              "6",
+              "Juice",
+              "6",
+              "15",
+              "Wed"
+            ]
+          ]
+        },
+        "options": [
+          "WHERE Item = 'Juice' OR Day = 'Wed'",
+          "WHERE Item = Juice AND Day = Wed",
+          "WHERE Item = 'Juice'",
+          "WHERE Item = 'Juice' AND Day = 'Wed'"
+        ],
+        "answer": 3,
+        "hint": "Both facts must be true at the same time, and text needs quotes.",
+        "solution": [
+          "AND needs both conditions to be true.",
+          "Text values go in quotes.",
+          "So WHERE Item = 'Juice' AND Day = 'Wed' is right."
+        ]
+      },
+      {
+        "id": "t08-p9",
+        "kind": "write",
+        "stem": "Write a prompt that asks an AI helper for one query. The query must list the SaleID and Item of every sale of more than 4 items, with the biggest Qty first. Use the SALES table above.",
+        "checklist": [
+          "It names the table and lists the fields with their data types",
+          "It states the question in plain words",
+          "It says what result I expect",
+          "It asks for one SQL query only"
+        ],
+        "model": "Table SALES(SaleID integer key, Item text, Qty integer, PriceBaht integer, Day text). List the SaleID and Item of every sale where Qty is more than 4, biggest Qty first. I expect SaleID 6 and then SaleID 3. Reply with one SQL query only.",
+        "minWords": 15,
+        "hint": "Cover all four parts of a good request.",
+        "solution": [
+          "Name the table and every field with its type.",
+          "Say the question, for example Qty more than 4, sorted from biggest.",
+          "Add the result you expect: SaleID 6, then SaleID 3.",
+          "Ask for one query only."
+        ]
+      },
+      {
+        "id": "t08-p10",
+        "kind": "choice",
+        "stem": "What is the best way to check an AI-written query?",
+        "options": [
+          "Trust it, because it ran without an error",
+          "Run it on a tiny table where you have worked out the answer by hand",
+          "Ask the AI if it is sure and accept its answer",
+          "Check that the query looks neat and uses capital letters"
+        ],
+        "answer": 1,
+        "hint": "You need an answer that does not come from the AI.",
+        "solution": [
+          "A query can run and still be wrong.",
+          "Asking the AI again only gives you more of its guesses.",
+          "A result you worked out yourself is independent evidence, so compare against that."
+        ]
+      },
+      {
+        "id": "t08-p11",
+        "kind": "number",
+        "stem": "A model answered: SELECT SaleID FROM SALES WHERE Qty > 2 AND PriceBaht < 30 ORDER BY SaleID DESC; Which SaleID comes first in the result?",
+        "table": {
+          "header": [
+            "SaleID",
+            "Item",
+            "Qty",
+            "PriceBaht",
+            "Day"
+          ],
+          "rows": [
+            [
+              "1",
+              "Fruit cup",
+              "3",
+              "20",
+              "Mon"
+            ],
+            [
+              "2",
+              "Noodles",
+              "2",
+              "35",
+              "Mon"
+            ],
+            [
+              "3",
+              "Fruit cup",
+              "5",
+              "20",
+              "Tue"
+            ],
+            [
+              "4",
+              "Juice",
+              "4",
+              "15",
+              "Tue"
+            ],
+            [
+              "5",
+              "Noodles",
+              "1",
+              "35",
+              "Wed"
+            ],
+            [
+              "6",
+              "Juice",
+              "6",
+              "15",
+              "Wed"
+            ]
+          ]
+        },
+        "answer": "6",
+        "hint": "Find the records that pass both tests, then sort from the biggest SaleID.",
+        "solution": [
+          "Qty more than 2: SaleID 1, 3, 4 and 6.",
+          "PriceBaht under 30: all four have 20 or 15, so all stay.",
+          "DESC puts the biggest SaleID first: 6."
+        ]
+      }
+    ],
+    "check": [
+      {
+        "id": "t08-c1",
+        "kind": "number",
+        "stem": "A model answered: SELECT SUM(Qty) FROM SALES WHERE Day = 'Tue' OR Day = 'Wed'; What number does it return?",
+        "table": {
+          "header": [
+            "SaleID",
+            "Item",
+            "Qty",
+            "PriceBaht",
+            "Day"
+          ],
+          "rows": [
+            [
+              "1",
+              "Fruit cup",
+              "3",
+              "20",
+              "Mon"
+            ],
+            [
+              "2",
+              "Noodles",
+              "2",
+              "35",
+              "Mon"
+            ],
+            [
+              "3",
+              "Fruit cup",
+              "5",
+              "20",
+              "Tue"
+            ],
+            [
+              "4",
+              "Juice",
+              "4",
+              "15",
+              "Tue"
+            ],
+            [
+              "5",
+              "Noodles",
+              "1",
+              "35",
+              "Wed"
+            ],
+            [
+              "6",
+              "Juice",
+              "6",
+              "15",
+              "Wed"
+            ]
+          ]
+        },
+        "answer": "16",
+        "hint": "Add the Qty of every record whose Day is Tue or Wed.",
+        "solution": [
+          "Tue: 5 + 4 = 9.",
+          "Wed: 1 + 6 = 7.",
+          "9 + 7 = 16."
+        ]
+      },
+      {
+        "id": "t08-c2",
+        "kind": "choice",
+        "stem": "Task: count the noodle sales. A model answered: SELECT COUNT(SaleID) FROM SALES WHERE Item = Noodles; What is the mistake?",
+        "table": {
+          "header": [
+            "SaleID",
+            "Item",
+            "Qty",
+            "PriceBaht",
+            "Day"
+          ],
+          "rows": [
+            [
+              "1",
+              "Fruit cup",
+              "3",
+              "20",
+              "Mon"
+            ],
+            [
+              "2",
+              "Noodles",
+              "2",
+              "35",
+              "Mon"
+            ],
+            [
+              "3",
+              "Fruit cup",
+              "5",
+              "20",
+              "Tue"
+            ],
+            [
+              "4",
+              "Juice",
+              "4",
+              "15",
+              "Tue"
+            ],
+            [
+              "5",
+              "Noodles",
+              "1",
+              "35",
+              "Wed"
+            ],
+            [
+              "6",
+              "Juice",
+              "6",
+              "15",
+              "Wed"
+            ]
+          ]
+        },
+        "options": [
+          "COUNT must be changed to SUM",
+          "SaleID is not a field of the table",
+          "The text value Noodles needs quotes",
+          "FROM must come first"
+        ],
+        "answer": 2,
+        "hint": "Look at how the text value is written.",
+        "solution": [
+          "Noodles is a text value, so it must be written 'Noodles' in quotes.",
+          "COUNT is right here, because the task asks how many sales."
+        ]
+      },
+      {
+        "id": "t08-c3",
+        "kind": "word",
+        "stem": "A model answered: SELECT Item, Cost FROM SALES WHERE Day = 'Mon'; Which field name was invented by the model?",
+        "table": {
+          "header": [
+            "SaleID",
+            "Item",
+            "Qty",
+            "PriceBaht",
+            "Day"
+          ],
+          "rows": [
+            [
+              "1",
+              "Fruit cup",
+              "3",
+              "20",
+              "Mon"
+            ],
+            [
+              "2",
+              "Noodles",
+              "2",
+              "35",
+              "Mon"
+            ],
+            [
+              "3",
+              "Fruit cup",
+              "5",
+              "20",
+              "Tue"
+            ],
+            [
+              "4",
+              "Juice",
+              "4",
+              "15",
+              "Tue"
+            ],
+            [
+              "5",
+              "Noodles",
+              "1",
+              "35",
+              "Wed"
+            ],
+            [
+              "6",
+              "Juice",
+              "6",
+              "15",
+              "Wed"
+            ]
+          ]
+        },
+        "answers": [
+          "Cost",
+          "cost"
+        ],
+        "hint": "Check every field name against the table header.",
+        "solution": [
+          "The table has SaleID, Item, Qty, PriceBaht and Day.",
+          "Cost is not in the table. The real field is PriceBaht."
+        ]
+      },
+      {
+        "id": "t08-c4",
+        "kind": "choice",
+        "stem": "You test a model's query on a tiny table of three Fruit cup sales with Qty 2, 3 and 4, and the question asks for the total number of Fruit cups. By hand the answer is 9, but the query returns 3. What does this tell you?",
+        "options": [
+          "The query is probably wrong, for example it uses COUNT instead of SUM",
+          "The query is right, because it ran without an error",
+          "The tiny table must be wrong, because AI is never wrong",
+          "The test proves nothing, so use the query anyway"
+        ],
+        "answer": 0,
+        "hint": "Compare the result you worked out with the result you got.",
+        "solution": [
+          "By hand 2 + 3 + 4 = 9.",
+          "The query returned 3, which is the number of records. That points to COUNT.",
+          "A mismatch means the query needs fixing."
+        ]
+      },
+      {
+        "id": "t08-c5",
+        "kind": "choice",
+        "stem": "A student asks an AI helper: \"How many snacks did we sell? The table is called SALES.\" Which missing part of the request is the most likely cause of a wrong query?",
+        "options": [
+          "The request did not say please",
+          "The request was too short to be polite",
+          "The request did not use the word SQL twice",
+          "The field names and data types were not given"
+        ],
+        "answer": 3,
+        "hint": "What would the model have to guess?",
+        "solution": [
+          "The model does not know that the quantity field is Qty.",
+          "It may invent a name, or count records instead of adding quantities.",
+          "Listing the fields and types removes that guess."
+        ]
+      }
+    ],
+    "quest": "The Juice Count Mystery",
+    "story": {
+      "hook": [
+        {
+          "who": "Sana",
+          "text": "I asked the AI helper how many juices the tuck shop sold. It wrote a query, I ran it, and it said 2."
+        },
+        {
+          "who": "Leo",
+          "text": "But the sales sheet is full of juice sales. That cannot be right.",
+          "mood": "curious"
+        },
+        {
+          "who": "Juno",
+          "text": "Same table, same question, two very different numbers. The query ran with no error at all. So how do we find out which one to trust?",
+          "mood": "suspense"
+        }
+      ],
+      "ending": [
+        {
+          "who": "Sana",
+          "text": "I made a tiny test table with three rows and worked out the total by hand. The query gave a different number."
+        },
+        {
+          "who": "Leo",
+          "text": "COUNT counts records, but we wanted a total of quantities. Switch it to SUM and the numbers match.",
+          "mood": "excited"
+        },
+        {
+          "who": "Juno",
+          "text": "Nice work. You did not argue with the AI. You built a test that did not depend on it.",
+          "mood": "calm"
+        },
+        {
+          "who": "teacher",
+          "text": "That is the habit: describe, read, test. The answer you worked out yourself is your evidence."
+        }
+      ]
+    },
+    "facts": [
+      "SQL was first made an official standard in 1986, so the basic SELECT, FROM and WHERE you learned still work in most databases today.",
+      "A model that writes SQL has never seen your table. If you leave out the field names, it can only guess them."
+    ],
+    "episode": [
+      {
+        "who": "narrator",
+        "text": "Friday afternoon. The school tuck shop wants a report before the weekend.",
+        "mood": "calm"
+      },
+      {
+        "who": "Sana",
+        "text": "The shop keeps its sales in a table. I asked our AI helper for a query, and it answered in two seconds.",
+        "mood": "excited"
+      },
+      {
+        "who": "Leo",
+        "text": "Two seconds? I need ten minutes just to remember the order of SELECT and FROM.",
+        "mood": "hype"
+      },
+      {
+        "who": "Juno",
+        "text": "Speed is the easy part. Checking is the hard part. Let us see the result.",
+        "mood": "calm"
+      },
+      {
+        "who": "narrator",
+        "text": "Sana runs the query on the sales table. One number appears on the screen: two.",
+        "mood": "suspense",
+        "show": {
+          "type": "big",
+          "text": "Juices sold: 2"
+        }
+      },
+      {
+        "who": "Leo",
+        "text": "Two juices? Look at the sales sheet. Juice is on almost every line.",
+        "mood": "curious"
+      },
+      {
+        "who": "Sana",
+        "text": "But there was no error message. The query ran perfectly.",
+        "mood": "curious"
+      },
+      {
+        "who": "Juno",
+        "text": "A query can run perfectly and still answer a different question from the one you asked.",
+        "mood": "suspense"
+      },
+      {
+        "who": "Leo",
+        "text": "Maybe the AI invented a field? Or maybe it counted the wrong thing?",
+        "mood": "curious"
+      },
+      {
+        "who": "Sana",
+        "text": "I told it only the table name. I never listed the fields. It had to guess.",
+        "mood": "sad"
+      },
+      {
+        "who": "narrator",
+        "text": "The tuck shop manager needs the real number before closing time.",
+        "mood": "suspense"
+      },
+      {
+        "who": "Leo",
+        "text": "So how do we check the query without trusting the AI to check itself?",
+        "mood": "curious"
+      },
+      {
+        "who": "Juno",
+        "text": "That is exactly the right question.",
+        "mood": "calm"
+      },
+      {
+        "who": "Sana",
+        "text": "Then I need a way to test it that does not depend on the AI at all.",
+        "mood": "curious"
+      },
+      {
+        "who": "teacher",
+        "text": "Today you learn to ask for a query properly, read it line by line, and test it on a table small enough to check by hand.",
+        "mood": "hype"
+      }
+    ],
+    "teach": [
+      {
+        "part": "Part 1 · Asking and reading"
+      },
+      {
+        "who": "teacher",
+        "text": "An AI helper cannot see your database. It only sees your prompt, and it guesses whatever you leave out."
+      },
+      {
+        "who": "teacher",
+        "text": "So a good request has four parts: table and fields with their types, the question in words, the result you expect, and the format."
+      },
+      {
+        "who": "Sana",
+        "ask": "Which part of a request stops the model inventing a field name?",
+        "options": [
+          "Listing the fields and their data types",
+          "Saying please",
+          "Asking for a long answer"
+        ],
+        "answer": 0,
+        "yes": "Yes. If the real names are in the prompt, it does not need to guess them.",
+        "no": "The model invents names when it does not know them. Which part tells it the real names?"
+      },
+      {
+        "who": "teacher",
+        "text": "Now reading. Take this query. SUM of Qty from SALES where Item is Juice. Say it in words before you run it."
+      },
+      {
+        "who": "Leo",
+        "text": "Add up the quantity of every juice record. So it is a total, and SUM is the right tool."
+      },
+      {
+        "who": "teacher",
+        "text": "Good. COUNT answers how many records. SUM answers what is the total. Mixing them up is the most common mistake.",
+        "show": {
+          "type": "table",
+          "table": {
+            "header": [
+              "Tool",
+              "Answers the question"
+            ],
+            "rows": [
+              [
+                "COUNT",
+                "How many records?"
+              ],
+              [
+                "SUM",
+                "What is the total?"
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "who": "Juno",
+        "ask": "A model wrote COUNT of Qty to find the total items sold. What does it really return?",
+        "options": [
+          "The total of all quantities",
+          "The number of matching records",
+          "The biggest quantity"
+        ],
+        "answer": 1,
+        "yes": "Right. It counts records, so the number is smaller than the real total.",
+        "no": "COUNT never adds values up. It only counts how many records match."
+      },
+      {
+        "who": "teacher",
+        "text": "Other mistakes to hunt: a field that is not in the table, AND where you needed OR, text without quotes, and a missing WHERE."
+      },
+      {
+        "part": "Part 2 · Testing"
+      },
+      {
+        "who": "teacher",
+        "text": "Reading is not enough. You also test. Build a tiny table of three records that you can add up in your head."
+      },
+      {
+        "who": "Sana",
+        "text": "Juice quantities two and three. By hand the total is five. That is my expected result.",
+        "show": {
+          "type": "table",
+          "table": {
+            "header": [
+              "SaleID",
+              "Item",
+              "Qty"
+            ],
+            "rows": [
+              [
+                "1",
+                "Juice",
+                "2"
+              ],
+              [
+                "2",
+                "Juice",
+                "3"
+              ],
+              [
+                "3",
+                "Noodles",
+                "4"
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "who": "teacher",
+        "text": "Run the query. If it returns two instead of five, you have found a bug in minutes, with no argument and no guessing."
+      },
+      {
+        "who": "Leo",
+        "ask": "The query gives 2 but your hand answer is 5. What do you do?",
+        "options": [
+          "Trust the query, because it did not show an error",
+          "Fix the query, then run the test again",
+          "Delete the test table"
+        ],
+        "answer": 1,
+        "yes": "Yes. The mismatch is the useful part. Fix, then test again.",
+        "no": "A mismatch is a signal. It means the query needs repairing, so fix it and retest."
+      },
+      {
+        "who": "teacher",
+        "text": "Also test an edge case, such as a day with no sales. Tests that only use easy cases miss bugs."
+      },
+      {
+        "who": "Juno",
+        "ask": "Which is the stronger evidence that a query is right?",
+        "options": [
+          "The AI says it is correct",
+          "The result matches an answer you worked out by hand",
+          "The query looks tidy"
+        ],
+        "answer": 1,
+        "yes": "Exactly. Evidence that does not come from the AI is the strongest.",
+        "no": "Only one of these is independent of the AI. Which one?"
+      },
+      {
+        "who": "teacher",
+        "text": "Describe, read, test. Three steps, and you stay the pilot. Back to the tuck shop!",
+        "mood": "excited"
+      }
+    ]
+  },
+  "map": {
+    "icon": "🗄️",
+    "label": "AI + SQL",
+    "labelTh": "AI กับ SQL",
+    "needs": [
+      "t02"
+    ]
+  }
+}

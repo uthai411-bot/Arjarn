@@ -3,7 +3,7 @@
 // scripts/verify-school.mjs checks every file against these rules; AUTHORING.md says how to write one.
 
 /** The six subject families. Every course belongs to one; a grade's check test in a family opens the next grade. */
-export type Family = "math" | "english" | "science" | "computing" | "thai" | "social";
+export type Family = "math" | "english" | "science" | "computing" | "thai" | "social" | "ai";
 
 /** Grades 10–12 follow one of four systems; grades 1–9 (and Thai + Social at 10–12) are shared. */
 export type Track = "core" | "uk" | "ib" | "us" | "th";

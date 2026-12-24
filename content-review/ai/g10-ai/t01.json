@@ -1,0 +1,644 @@
+{
+  "unit": "u1",
+  "unitIntro": "Every app built on a language model starts with choices: which model, how much it can remember, and how repeatable its answers are. In this unit you learn to make those choices with evidence, not hunches.",
+  "topic": {
+    "id": "t01",
+    "title": "Model sizes and trade-offs: quality, speed and cost",
+    "goals": [
+      "Explain what model size (parameters) means and how size affects quality, speed and cost",
+      "Estimate the cost and delay of a workload from token counts and prices",
+      "Choose the smallest model that meets a quality bar by testing on your own examples",
+      "Describe when routing between models, or a small on-device model, is a good design"
+    ],
+    "standard": "Botopia AI strand T (Tools and systems); AI4K12 Big Idea 3 (Learning): models differ in capability and cost; UNESCO AI competency framework: AI system design (Apply)",
+    "lesson": [
+      {
+        "type": "text",
+        "text": "A language model is a very large collection of numbers, called **parameters** (or weights), that training has adjusted until the model predicts text well. **Model size** usually means the number of parameters. Larger models can hold more patterns, so they tend to do better on hard, open tasks: long reasoning, careful writing, rare topics. But size is not the only thing that matters. The quality of the training data, the training method and any extra tuning for a job also count, so a smaller model that is well trained for a narrow task can beat a larger one at that task."
+      },
+      {
+        "type": "text",
+        "text": "Every choice of model is a trade-off between three things: **quality** (how often the answer is good enough), **speed** (how long the user waits, called **latency**) and **cost** (what you pay for each request). A larger model does more computation for every token it reads and writes, so it is usually slower and costs more. A smaller model is faster and cheaper, and a small one can even run on a phone or laptop, which keeps the data on the device and works offline, but it is usually less capable."
+      },
+      {
+        "type": "table",
+        "table": {
+          "header": [
+            "Feature",
+            "Smaller model",
+            "Larger model"
+          ],
+          "rows": [
+            [
+              "Quality on hard, open tasks",
+              "Often lower",
+              "Often higher"
+            ],
+            [
+              "Speed",
+              "Faster",
+              "Slower"
+            ],
+            [
+              "Cost per request",
+              "Lower",
+              "Higher"
+            ],
+            [
+              "Can run on your own device?",
+              "More likely",
+              "Rarely"
+            ],
+            [
+              "Good first choice for",
+              "Sorting, labelling, extracting, short rewrites",
+              "Long reasoning, tricky code, careful writing"
+            ]
+          ],
+          "caption": "Typical patterns, not laws. Always test on your own task."
+        }
+      },
+      {
+        "type": "text",
+        "text": "Most hosted models are priced per **token**. There is one price for **input tokens** (everything you send: instructions, history, documents) and often a higher price for **output tokens** (what the model writes). So: cost of a request = input tokens ÷ 1,000 × input price + output tokens ÷ 1,000 × output price. Latency has a similar shape: a short wait before the first token, then a fixed time for each token written, so a long answer takes longer than a short one. Asking for a brief answer makes an app both faster and cheaper."
+      },
+      {
+        "type": "example",
+        "title": "Estimating a school app's bill (prices invented)",
+        "steps": [
+          "The app handles 2,000 requests a day. Each sends 500 input tokens and gets 200 output tokens back.",
+          "Model Mini charges 0.10 baht per 1,000 input tokens and 0.30 baht per 1,000 output tokens. One request: 0.5 × 0.10 + 0.2 × 0.30 = 0.05 + 0.06 = 0.11 baht.",
+          "Per day: 2,000 × 0.11 = 220 baht.",
+          "Model Max charges 10 times as much, so the same traffic costs 2,200 baht a day. The question is whether the extra quality is worth it."
+        ]
+      },
+      {
+        "type": "text",
+        "text": "So how do you choose? Do not pick by reputation or by size alone. Write down the task and a **quality bar** (for example, 90% of 50 real examples judged correct). Test the **smallest** reasonable model first. If it meets the bar, use it. If it does not, improve the prompt and retest, then try the next size up. Many products also use **routing**: a small model answers the easy requests and only the hard ones go to a large model, so the average cost stays low while quality stays high where it matters."
+      },
+      {
+        "type": "example",
+        "title": "Choosing with evidence",
+        "steps": [
+          "Task: sort 600 student questions a day into homework, bug or idea. Bar: at least 45 of 50 test examples correct (90%).",
+          "Results: the small model gets 47 of 50 (94%). The large model gets 49 of 50 (98%).",
+          "Both pass the bar. The small one is faster and about ten times cheaper, so choose the small one.",
+          "Keep the large model in reserve for a different task, such as writing a long explanation, if the small one fails that test."
+        ]
+      },
+      {
+        "type": "terms",
+        "terms": [
+          {
+            "term": "parameter",
+            "meaning": "One of the numbers inside a model that training adjusts; model size is the count of them."
+          },
+          {
+            "term": "latency",
+            "meaning": "How long a user waits for a response."
+          },
+          {
+            "term": "token",
+            "meaning": "A small piece of text (a word or part of a word) that models read and write, and that prices count."
+          },
+          {
+            "term": "quality bar",
+            "meaning": "The pass mark you decide in advance, for example 90% of test examples correct."
+          },
+          {
+            "term": "routing",
+            "meaning": "Sending each request to the model that suits its difficulty."
+          }
+        ]
+      },
+      {
+        "type": "tip",
+        "text": "Two common mistakes: assuming the biggest model is always needed, and assuming the cheapest one is fine. Neither is evidence. Test on your own examples."
+      },
+      {
+        "type": "think",
+        "text": "Your phone keyboard suggests the next word instantly, with no internet. Which corner of the quality, speed, cost triangle did its designers choose, and what did they give up? Talk it over with Teacher Echo."
+      }
+    ],
+    "practice": [
+      {
+        "id": "t01-p1",
+        "kind": "choice",
+        "stem": "What does the **size** of a language model usually mean?",
+        "options": [
+          "How much memory the user's phone has",
+          "The number of words in the prompt",
+          "The number of parameters: adjustable numbers set during training",
+          "The number of people who use the model"
+        ],
+        "answer": 2,
+        "hint": "Think about what training changes inside the model.",
+        "solution": [
+          "During training, a model's internal numbers (its parameters, also called weights) are adjusted until it predicts text well.",
+          "Model size usually means how many parameters it has.",
+          "So the answer is: the number of parameters."
+        ]
+      },
+      {
+        "id": "t01-p2",
+        "kind": "choice",
+        "stem": "Which statement about a larger model compared with a smaller one from the same maker is **usually** true?",
+        "options": [
+          "It is often better at hard, open tasks, but slower and more expensive to run",
+          "It is faster and cheaper to run, and always more accurate",
+          "It needs fewer tokens to read the same prompt",
+          "It can never make mistakes"
+        ],
+        "answer": 0,
+        "hint": "Bigger means more computation for every token.",
+        "solution": [
+          "A larger model does more computation for each token, so it is usually slower and costs more per request.",
+          "In return it is often better at hard, open-ended tasks.",
+          "It still makes mistakes, and the token count of a prompt does not depend on model size."
+        ]
+      },
+      {
+        "id": "t01-p3",
+        "kind": "number",
+        "stem": "A model costs **0.10 baht per 1,000 input tokens** and **0.30 baht per 1,000 output tokens** (invented prices). One request sends 1,000 input tokens and gets 500 output tokens. What does it cost?",
+        "answer": "0.25",
+        "hint": "Work out input cost and output cost separately, then add.",
+        "solution": [
+          "Input: 1,000 tokens is 1 thousand, so 1 × 0.10 = 0.10 baht.",
+          "Output: 500 tokens is 0.5 thousand, so 0.5 × 0.30 = 0.15 baht.",
+          "Total = 0.10 + 0.15 = 0.25 baht."
+        ],
+        "unit": "baht",
+        "check": "1*0.10 + 0.5*0.30",
+        "value": "0.25"
+      },
+      {
+        "id": "t01-p4",
+        "kind": "choice",
+        "stem": "The same model writes a 40-token answer in 1 second and a 400-token answer in about 8 seconds. Why is the long answer slower?",
+        "options": [
+          "The model forgets the question when it writes more",
+          "Output is generated one token at a time, so more tokens means more steps",
+          "Long answers are sent over a slower network cable",
+          "The model needs a bigger window for long answers"
+        ],
+        "answer": 1,
+        "hint": "How does a model produce its answer: all at once, or piece by piece?",
+        "solution": [
+          "A language model writes its answer one token after another.",
+          "Each token takes a small amount of time, so ten times more tokens takes a lot longer.",
+          "Asking for a shorter answer therefore makes an app faster and cheaper."
+        ]
+      },
+      {
+        "id": "t01-p5",
+        "kind": "choice",
+        "stem": "A teammate says: \"Model Giant has the most parameters, so it is the best choice for our app.\" What is the best reply?",
+        "options": [
+          "Agreed: size always decides quality",
+          "Test it and a smaller model on our own examples, then compare quality, speed and cost",
+          "Choose the cheapest model, because price shows quality",
+          "Ask which model has the best-known name"
+        ],
+        "answer": 1,
+        "hint": "What kind of evidence would settle this argument?",
+        "solution": [
+          "Size is only one factor: training data and training method matter too, and a narrow task may need less than the biggest model.",
+          "The safe method is to run candidate models on examples from your own task and compare.",
+          "Price and fame are not evidence of quality for your task."
+        ]
+      },
+      {
+        "id": "t01-p6",
+        "kind": "number",
+        "stem": "A school app handles **2,000 requests a day**. Each request costs **0.25 baht**. What is the cost for a **30-day month**?",
+        "answer": "15000",
+        "hint": "Daily cost first, then multiply by the days.",
+        "solution": [
+          "Daily cost = 2,000 × 0.25 = 500 baht.",
+          "Monthly cost = 500 × 30 = 15,000 baht."
+        ],
+        "unit": "baht",
+        "check": "2000*0.25*30",
+        "value": "15000"
+      },
+      {
+        "id": "t01-p7",
+        "kind": "choice",
+        "stem": "Model S and Model L (invented) each answered the same 50 test questions. The team's quality bar is **90% correct**. Results: S got 46 right and costs 8 times less; L got 49 right. Which should the team choose?",
+        "options": [
+          "Model S, because it meets the bar and is much cheaper",
+          "Model L, because it scored higher",
+          "Neither, because no model reaches 100%",
+          "Model L, because 8 times cheaper means lower quality"
+        ],
+        "answer": 0,
+        "hint": "Turn each score into a percentage and compare it with the bar.",
+        "solution": [
+          "46 out of 50 is 92%, which is at least 90%. So Model S meets the bar.",
+          "49 out of 50 is 98%, but that extra quality is not needed to meet the bar.",
+          "Choose the cheaper model that passes: Model S."
+        ]
+      },
+      {
+        "id": "t01-p8",
+        "kind": "number",
+        "stem": "A model takes **0.5 seconds** to start answering, then writes **0.02 seconds per token**. About how many seconds does a **150-token** answer take?",
+        "answer": "3.5",
+        "hint": "Total time = start-up time + tokens × time per token.",
+        "solution": [
+          "Writing time = 150 × 0.02 = 3 seconds.",
+          "Add the start-up time: 3 + 0.5 = 3.5 seconds."
+        ],
+        "unit": "seconds",
+        "check": "0.5 + 150*0.02",
+        "value": "3.5"
+      },
+      {
+        "id": "t01-p9",
+        "kind": "write",
+        "stem": "Write a **2 to 3 sentence recommendation** to your head teacher: which size of model should the homework-sorting tool use, and why? (Use the idea of testing on your own examples.)",
+        "checklist": [
+          "It names a choice (small model, large model or both)",
+          "It refers to test results or a quality bar",
+          "It mentions cost or speed",
+          "It says what would make us change the choice"
+        ],
+        "model": "I recommend the smaller model for the homework-sorting tool. On our 50 test questions it reached the 90% quality bar, and it is faster and about eight times cheaper. If the pass rate drops below 90% when new topics are added, we will retest and move the hardest requests to the larger model.",
+        "minWords": 15,
+        "hint": "A recommendation gives a choice, a reason based on evidence, and a trigger for changing it.",
+        "solution": [
+          "Name the choice, for example the smaller model.",
+          "Give evidence: a test on your own examples against a quality bar.",
+          "Mention the benefit (cost or speed) and a condition for changing your mind."
+        ]
+      },
+      {
+        "id": "t01-p10",
+        "kind": "choice",
+        "stem": "A help desk gets 1,000 messages a day. About 900 are simple (\"how do I reset my password?\") and 100 are long and complicated. Which design is most sensible?",
+        "options": [
+          "Send everything to the largest model, to be safe",
+          "Route: the small model answers the simple ones, and hard ones go to the large model",
+          "Send everything to the smallest model and never check",
+          "Stop using models and answer 1,000 messages by hand"
+        ],
+        "answer": 1,
+        "hint": "Match the cost of the model to the difficulty of the request.",
+        "solution": [
+          "Most messages are easy, so a small, cheap, fast model can handle them.",
+          "Sending only the hard 10% to the large model keeps quality where it matters.",
+          "This design is called routing."
+        ]
+      }
+    ],
+    "check": [
+      {
+        "id": "t01-c1",
+        "kind": "choice",
+        "stem": "A note-taking app must work with no internet connection and keep the user's text on the phone. Which approach fits best?",
+        "options": [
+          "A very large model on a remote server",
+          "No model, because models always need the internet",
+          "A small model that runs on the phone itself",
+          "A large model, because quality is the only thing that matters"
+        ],
+        "answer": 2,
+        "hint": "Where does a model have to run if there is no connection?",
+        "solution": [
+          "A small model can run on the device itself, so the text stays on the phone and it works offline.",
+          "The price is lower ability than a large server model, but here that is the right trade.",
+          "Models do not always need the internet: it depends where they run."
+        ]
+      },
+      {
+        "id": "t01-c2",
+        "kind": "number",
+        "stem": "A model costs **0.20 baht per 1,000 input tokens** and **0.60 baht per 1,000 output tokens** (invented). A request has **800 input tokens** and **300 output tokens**. What is the cost?",
+        "answer": "0.34",
+        "hint": "800 tokens is 0.8 thousand, and 300 tokens is 0.3 thousand.",
+        "solution": [
+          "Input: 0.8 × 0.20 = 0.16 baht.",
+          "Output: 0.3 × 0.60 = 0.18 baht.",
+          "Total = 0.16 + 0.18 = 0.34 baht."
+        ],
+        "unit": "baht",
+        "check": "0.8*0.20 + 0.3*0.60",
+        "value": "0.34"
+      },
+      {
+        "id": "t01-c3",
+        "kind": "choice",
+        "stem": "On 50 test questions, Model S (8 times cheaper) got 38 right and Model L got 47 right. The quality bar is 90%. A teammate says: \"S is so cheap, let's use it.\" What is the best response?",
+        "options": [
+          "Use S: cost matters more than any bar",
+          "Use L for everything forever, whatever the price",
+          "Ignore the test, because 50 questions is not real",
+          "S is at 76%, below the bar, so improve its prompt and retest, or use L for this task"
+        ],
+        "answer": 3,
+        "hint": "Compare each score with the bar before looking at price.",
+        "solution": [
+          "38 out of 50 is 76%, which is below the 90% bar. 47 out of 50 is 94%, which meets it.",
+          "A cheap model that fails the bar does not solve the task.",
+          "Sensible next steps: improve the small model's prompt and retest, or use the larger model."
+        ]
+      },
+      {
+        "id": "t01-c4",
+        "kind": "number",
+        "stem": "A model takes **0.7 seconds** to start, then **0.03 seconds per token**. How many seconds does a **250-token** answer take?",
+        "answer": "8.2",
+        "hint": "Start-up time plus tokens times time per token.",
+        "solution": [
+          "Writing time = 250 × 0.03 = 7.5 seconds.",
+          "Total = 7.5 + 0.7 = 8.2 seconds."
+        ],
+        "unit": "seconds",
+        "check": "0.7 + 250*0.03",
+        "value": "8.2"
+      },
+      {
+        "id": "t01-c5",
+        "kind": "number",
+        "stem": "An app gets **10,000 requests a day**. With routing, **80%** go to Model S at **0.11 baht** each and **20%** go to Model L at **1.10 baht** each. What is the daily cost?",
+        "answer": "3080",
+        "hint": "Find how many requests go to each model first.",
+        "solution": [
+          "Model S gets 8,000 requests: 8,000 × 0.11 = 880 baht.",
+          "Model L gets 2,000 requests: 2,000 × 1.10 = 2,200 baht.",
+          "Total = 880 + 2,200 = 3,080 baht a day (against 11,000 baht if all went to Model L)."
+        ],
+        "unit": "baht",
+        "check": "8000*0.11 + 2000*1.10",
+        "value": "3080"
+      }
+    ],
+    "quest": "Pick the Right Size",
+    "story": {
+      "hook": [
+        {
+          "who": "Sana",
+          "text": "Study Sorter labels 600 student questions a day. The trial run on the biggest model cost a lot, and Mr Anan wants the bill cut."
+        },
+        {
+          "who": "Leo",
+          "text": "But will a cheaper model get the labels wrong? What could go wrong if we switch?",
+          "mood": "curious"
+        },
+        {
+          "who": "Juno",
+          "text": "We have fifty real questions and one afternoon. How do we decide without guessing?",
+          "mood": "suspense"
+        }
+      ],
+      "ending": [
+        {
+          "who": "Sana",
+          "text": "We ran both models on the fifty questions. The small one scored forty-seven and the large one forty-eight, and our bar was forty-five."
+        },
+        {
+          "who": "Leo",
+          "text": "So the small one passes and costs about a tenth. We still keep the large one for long explanations."
+        },
+        {
+          "who": "teacher",
+          "text": "You decided with your own test results, not with size or price alone. That is the engineer's habit."
+        }
+      ]
+    },
+    "facts": [
+      "Language models of the early 2010s had millions of parameters; many modern ones have billions or more.",
+      "Because text is produced one token at a time, an answer twice as long takes roughly twice as long to generate."
+    ],
+    "episode": [
+      {
+        "who": "narrator",
+        "text": "The school's app studio, after the last lesson. A screen shows a bill from the trial week.",
+        "mood": "calm"
+      },
+      {
+        "who": "Sana",
+        "text": "Study Sorter works. Students type a question and it files it as homework, bug or idea.",
+        "mood": "excited"
+      },
+      {
+        "who": "Juno",
+        "text": "Hoo. The bill for the trial week, however, is not so cheerful.",
+        "mood": "sad"
+      },
+      {
+        "who": "Leo",
+        "text": "How big is it?",
+        "mood": "curious"
+      },
+      {
+        "who": "Sana",
+        "text": "We used the largest model for every single question, even the one that says hello.",
+        "mood": "calm"
+      },
+      {
+        "who": "Leo",
+        "text": "Hm. Does sorting a sentence into three boxes really need the biggest model?",
+        "mood": "curious"
+      },
+      {
+        "who": "Sana",
+        "text": "That is what Mr Anan asked. Bigger models usually answer harder questions better.",
+        "mood": "calm"
+      },
+      {
+        "who": "Juno",
+        "text": "But bigger also means slower, and every token costs more. I wrote that in my notes.",
+        "mood": "calm"
+      },
+      {
+        "who": "Leo",
+        "text": "So there is a triangle. Quality, speed, cost. Push one up and another moves.",
+        "mood": "curious"
+      },
+      {
+        "who": "Sana",
+        "text": "And a small model might even run on a phone, with the text staying on the device.",
+        "mood": "excited"
+      },
+      {
+        "who": "Leo",
+        "text": "But what if the small one gets half the labels wrong? Then cheap is useless.",
+        "mood": "suspense"
+      },
+      {
+        "who": "Sana",
+        "text": "We cannot know from the size alone. A name on a box is not a test result.",
+        "mood": "calm"
+      },
+      {
+        "who": "narrator",
+        "text": "Sana pins fifty real student questions to the wall. Each has a correct label written on the back.",
+        "mood": "calm"
+      },
+      {
+        "who": "Juno",
+        "text": "Fifty examples, one bar, and a pass mark chosen before we look at results.",
+        "mood": "excited"
+      },
+      {
+        "who": "Leo",
+        "text": "Nobody peeks at the answers first. And what if both pass?",
+        "mood": "curious"
+      },
+      {
+        "who": "Sana",
+        "text": "Then we choose the faster, cheaper one. We pay for quality only when we need it.",
+        "mood": "calm"
+      },
+      {
+        "who": "Juno",
+        "text": "And hard requests, like long explanations, could go to the big model. That is called routing.",
+        "mood": "calm"
+      },
+      {
+        "who": "narrator",
+        "text": "Outside, the rain starts. The studio lights flicker. Only one afternoon is left before Mr Anan's meeting.",
+        "mood": "suspense"
+      },
+      {
+        "who": "Leo",
+        "text": "So, which model do we pick for Study Sorter?",
+        "mood": "suspense"
+      },
+      {
+        "who": "teacher",
+        "text": "I might be wrong about your numbers, so let us check them. First, what do these words really mean?",
+        "mood": "calm"
+      },
+      {
+        "who": "Sana",
+        "text": "Let us start with what size means.",
+        "mood": "hype"
+      }
+    ],
+    "teach": [
+      {
+        "part": "Part 1: What size means and Cost and speed"
+      },
+      {
+        "who": "teacher",
+        "text": "A model is a huge set of numbers called parameters. Training adjusts them until the model predicts text well."
+      },
+      {
+        "who": "teacher",
+        "text": "Model size usually means how many parameters there are. More parameters can store more patterns."
+      },
+      {
+        "who": "Juno",
+        "text": "So a bigger model is better at everything?",
+        "mood": "curious"
+      },
+      {
+        "who": "teacher",
+        "text": "Not everything. Data quality and training method matter too. A small model trained well can win on a narrow job."
+      },
+      {
+        "who": "Sana",
+        "ask": "Which is usually true of a larger model?",
+        "options": [
+          "Slower and costlier, but often stronger on hard tasks",
+          "Faster and cheaper, and never wrong",
+          "Needs no tokens at all"
+        ],
+        "answer": 0,
+        "yes": "Yes. More computation for every token means more time and money, in return for strength on hard tasks.",
+        "no": "Think about computation. A bigger model does more work for each token. What does that do to speed and cost?"
+      },
+      {
+        "who": "teacher",
+        "text": "Hosted models charge per token. Input tokens are what you send. Output tokens are what the model writes, and they often cost more."
+      },
+      {
+        "who": "teacher",
+        "text": "Cost of a request is input thousands times input price, plus output thousands times output price."
+      },
+      {
+        "who": "Leo",
+        "text": "And a longer answer takes longer to arrive?",
+        "mood": "curious"
+      },
+      {
+        "who": "teacher",
+        "text": "Yes. Tokens are written one at a time. So the wait is the start time plus tokens times time per token."
+      },
+      {
+        "who": "Leo",
+        "ask": "A request sends two thousand input tokens, at ten satang per thousand. What is the input cost?",
+        "options": [
+          "Ten satang",
+          "Twenty satang",
+          "Two baht"
+        ],
+        "answer": 1,
+        "yes": "Correct. Two thousand is two lots of one thousand, so twenty satang.",
+        "no": "Count lots of one thousand. Two thousand tokens is how many lots?"
+      },
+      {
+        "part": "Part 2: Choosing with evidence"
+      },
+      {
+        "who": "teacher",
+        "text": "Write the task. Write a quality bar before testing. Then test the smallest sensible model on your own examples."
+      },
+      {
+        "who": "teacher",
+        "text": "If it passes, use it. If not, improve the prompt, then try one size up."
+      },
+      {
+        "who": "Sana",
+        "text": "Fifty questions, a ninety percent bar. The small model got forty-seven. That passes.",
+        "mood": "excited"
+      },
+      {
+        "who": "Juno",
+        "ask": "The large model scored a little higher but costs ten times more. Both pass the bar. Which do you choose?",
+        "options": [
+          "The large one, always, because it scored higher",
+          "The small one, because it passes and is cheaper and faster",
+          "Neither"
+        ],
+        "answer": 1,
+        "yes": "Yes. Meeting the bar is the goal. Pay for extra quality only when the task needs it.",
+        "no": "Both meet the bar. Which one wins on cost and speed?"
+      },
+      {
+        "who": "teacher",
+        "text": "Routing helps when requests differ. A small model takes the easy ones, a large model takes the hard ones."
+      },
+      {
+        "who": "teacher",
+        "ask": "Which is a good reason for an on-device small model?",
+        "options": [
+          "It always beats large models",
+          "Text stays on the device and it works offline",
+          "It never needs testing"
+        ],
+        "answer": 1,
+        "yes": "Right. You trade some ability for privacy, speed and no connection needed.",
+        "no": "Think about where the text goes. Does it need to leave the phone?"
+      },
+      {
+        "who": "teacher",
+        "text": "Size trades quality against speed and cost. Estimate from tokens. Choose the smallest model that passes a bar you set, using your own examples."
+      },
+      {
+        "who": "Juno",
+        "text": "I wrote it down: test, do not guess.",
+        "mood": "excited"
+      }
+    ]
+  },
+  "map": {
+    "icon": "⚖️",
+    "label": "Model sizes",
+    "labelTh": "ขนาดโมเดล",
+    "needs": []
+  }
+}

@@ -89,6 +89,13 @@ export function speakable(s: string): string {
       const f = nice[`${n}/${d}`] ?? `${n} over ${d}`;
       return w ? `${w}and ${f}` : f;
     })
+    // clock times (09:40, 17:00, 3:30): spoken as "9 40", "17 hundred hours", "3 30" so a voice never reads a colon or a ratio
+    .replace(/(?<![\d:.])(\d{1,2}):([0-5]\d)(?![\d:])/g, (m, h: string, mi: string) => {
+      const hh = Number(h);
+      if (hh > 24) return m;
+      if (mi === "00") return h.length === 2 && (h[0] === "0" || hh > 12) ? `${hh} hundred hours` : `${hh} o'clock`;
+      return `${hh} ${mi[0] === "0" ? `oh ${mi[1]}` : mi}`;
+    })
     // blanks in fill-in questions, and unit symbols right after a number
     .replace(/_{3,}/g, " blank ")
     .replace(/(\d)\s?km\/h\b/g, "$1 kilometres per hour")

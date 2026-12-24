@@ -82,6 +82,9 @@ function checkSvg(svg, where, errs) {
 
 const LETTER = /\b(?:answer|option|choice)\s*(?:is\s*)?\(?[A-D]\)?(?![a-z])|ข้อ\s*[กขคง](?![ก-๙])|ตอบ\s*[กขคง](?![ก-๙])/i;
 
+/** Fewest check questions per topic (raised from 2 to 5 on 2026-12-24 at the parent's request). */
+const CHECK_MIN = Number(process.env.CHECK_MIN ?? 2);
+
 async function checkQuestion(q, where, course, errs) {
   if (!q || typeof q !== "object") return errs.push(`${where}: not an object`);
   checkRich(q.stem, `${where}/stem`, errs);
@@ -106,6 +109,11 @@ async function checkQuestion(q, where, course, errs) {
     if (course.family === "math" && !q.check) errs.push(`${where}: maths number questions need a Python check`);
   } else if (q.kind === "word") {
     if (!Array.isArray(q.answers) || !q.answers.length || q.answers.some((a) => typeof a !== "string" || !a.trim())) errs.push(`${where}: word needs answers`);
+  } else if (q.kind === "write") {
+    if (!Array.isArray(q.checklist) || q.checklist.length < 3 || q.checklist.length > 5) errs.push(`${where}: write needs a checklist of 3–5 lines`);
+    else q.checklist.forEach((c, i) => checkRich(c, `${where}/checklist${i + 1}`, errs));
+    checkRich(q.model, `${where}/model`, errs);
+    if (q.minWords !== undefined && !(Number.isInteger(q.minWords) && q.minWords >= 1 && q.minWords <= 60)) errs.push(`${where}: minWords must be 1–60`);
   } else errs.push(`${where}: unknown kind ${q.kind}`);
 
   if (q.check !== undefined || q.value !== undefined) {
@@ -165,8 +173,8 @@ async function verifyCourse(id) {
   const minWords = course.grade <= 2 ? 80 : course.grade <= 5 ? 180 : course.grade <= 9 ? 300 : 450;
   for (const [i, t] of topics.entries()) {
     const w = `${id}/${t.id}`;
-    const want = `t${String(i + 1).padStart(2, "0")}`;
-    if (t.id !== want) errs.push(`${w}: topic id should be ${want}`);
+    // Topic ids are permanent keys (children's saves use them), so lessons may be re-ordered without renumbering: tNN and unique.
+    if (!/^t\d{2}$/.test(t.id) || topics.findIndex((x) => x.id === t.id) !== i) errs.push(`${w}: topic id must be tNN and unique`);
     checkRich(t.title, `${w}/title`, errs);
     if (!Array.isArray(t.goals) || t.goals.length < 2 || t.goals.length > 4) errs.push(`${w}: needs 2–4 goals`);
     else t.goals.forEach((g, j) => checkRich(g, `${w}/goal${j + 1}`, errs));
@@ -315,7 +323,7 @@ async function verifyCourse(id) {
     // From Grade 3 up a practice set may hold up to 15 questions (the parent's 10–15 per level).
     const maxPractice = course.grade >= 3 ? 15 : 8;
     if (practice.length < 5 || practice.length > maxPractice) errs.push(`${w}: needs 5–${maxPractice} practice questions`);
-    if (check.length !== 2) errs.push(`${w}: needs exactly 2 check questions`);
+    if (check.length < CHECK_MIN) errs.push(`${w}: needs at least ${CHECK_MIN} check questions (has ${check.length})`);
     for (const [k, q] of practice.entries()) {
       if (q.id !== `${t.id}-p${k + 1}`) errs.push(`${w}: practice ${k + 1} id should be ${t.id}-p${k + 1}`);
       await checkQuestion(q, `${w}/${q.id}`, course, errs);

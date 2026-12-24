@@ -68,6 +68,12 @@ const norm = (s: string) =>
 
 export type Answer = number | string | null;
 
+/** A write answer is "<1/0 per checklist line>|<text>"; this splits it. */
+export function splitWrite(a: string): { ticks: string; text: string } {
+  const i = a.indexOf("|");
+  return i < 0 ? { ticks: "", text: a } : { ticks: a.slice(0, i), text: a.slice(i + 1) };
+}
+
 export function isCorrect(q: Question, a: Answer): boolean {
   if (a === null || a === "") return false;
   if (q.kind === "choice") return a === q.answer;
@@ -75,6 +81,12 @@ export function isCorrect(q: Question, a: Answer): boolean {
     const want = parseNumber(q.answer);
     const got = parseNumber(String(a));
     return want !== null && got !== null && Math.abs(want - got) <= 1e-9 * Math.max(1, Math.abs(want));
+  }
+  if (q.kind === "write") {
+    const { ticks, text } = splitWrite(String(a));
+    const words = text.trim().split(/\s+/).filter(Boolean).length;
+    const n = q.checklist.length;
+    return words >= (q.minWords ?? 6) && n > 0 && [...ticks].filter((c) => c === "1").length >= Math.ceil(0.8 * n);
   }
   const got = norm(String(a));
   return q.answers.some((w) => norm(w) === got);
@@ -84,5 +96,6 @@ export function isCorrect(q: Question, a: Answer): boolean {
 export function answerText(q: Question): string {
   if (q.kind === "choice") return q.options[q.answer];
   if (q.kind === "number") return q.answer + (q.unit ? ` ${q.unit}` : "");
+  if (q.kind === "write") return q.model;
   return q.answers[0];
 }

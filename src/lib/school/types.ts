@@ -74,7 +74,23 @@ export interface WordQuestion extends QuestionBase {
   answers: string[];
 }
 
-export type Question = ChoiceQuestion | NumberQuestion | WordQuestion;
+/**
+ * Open writing (a sentence, a paragraph, a reply): the child writes in a box and ticks a checklist of what a good answer
+ * contains; nothing is sent anywhere. The first try counts as right when the text has at least `minWords` words and at least
+ * 80% of the checklist is ticked; a model answer is shown afterwards (and as the worked solution).
+ * The answer value is "<ticks as 1/0 per checklist line>|<text>", e.g. "101|My dog is brown."
+ */
+export interface WriteQuestion extends QuestionBase {
+  kind: "write";
+  /** 3–5 things a good answer has, as "I ..." statements the child ticks. */
+  checklist: RichText[];
+  /** An example of a good answer, shown after the child has tried. */
+  model: RichText;
+  /** Fewest words that count as a real attempt (default 6). */
+  minWords?: number;
+}
+
+export type Question = ChoiceQuestion | NumberQuestion | WordQuestion | WriteQuestion;
 
 export interface Topic {
   /** "t01", "t02", ... unique within the course. */

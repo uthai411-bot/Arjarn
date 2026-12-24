@@ -1,14 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { type Answer, answerText, isCorrect } from "@/lib/school/content";
+import { type Answer, answerText, isCorrect, splitWrite } from "@/lib/school/content";
 import type { Question } from "@/lib/school/types";
 import { Rich } from "./shared";
 
 // Chrome strings, in the child's language (`ui`); question text keeps the course's `lang`.
 const L = {
-  en: { check: "Check", next: "Next", hint: "Hint", tryAgain: "Not quite. Read the hint and try once more.", right: "Correct! 🎉", answerWas: "The answer is", how: "How to solve it", type: "Type your answer", showSolution: "Show me how" },
-  th: { check: "ตรวจคำตอบ", next: "ข้อต่อไป", hint: "คำใบ้", tryAgain: "ยังไม่ใช่ อ่านคำใบ้แล้วลองอีกครั้งนะ", right: "ถูกต้อง! 🎉", answerWas: "คำตอบคือ", how: "วิธีคิด", type: "พิมพ์คำตอบ", showSolution: "ดูวิธีทำ" },
+  en: { check: "Check", next: "Next", hint: "Hint", tryAgain: "Not quite. Read the hint and try once more.", right: "Correct! 🎉", answerWas: "The answer is", how: "How to solve it", type: "Type your answer", showSolution: "Show me how", write: "Write your answer here", tick: "Tick what your writing has:", modelWas: "A good answer could look like this" },
+  th: { check: "ตรวจคำตอบ", next: "ข้อต่อไป", hint: "คำใบ้", tryAgain: "ยังไม่ใช่ อ่านคำใบ้แล้วลองอีกครั้งนะ", right: "ถูกต้อง! 🎉", answerWas: "คำตอบคือ", how: "วิธีคิด", type: "พิมพ์คำตอบ", showSolution: "ดูวิธีทำ", write: "เขียนคำตอบตรงนี้", tick: "ติ๊กสิ่งที่งานเขียนของเธอมี:", modelWas: "คำตอบที่ดีอาจเป็นแบบนี้" },
 };
 
 export function QuestionBody({ q, lang }: { q: Question; lang: "en" | "th" }) {
@@ -84,6 +84,44 @@ export function AnswerInput({ q, value, onChange, locked, lang, ui = lang, onEnt
         })}
       </div>
     );
+  if (q.kind === "write") {
+    const { ticks, text } = splitWrite(typeof value === "string" ? value : "");
+    const bits = q.checklist.map((_, i) => (ticks[i] === "1" ? "1" : "0")).join("");
+    const set = (nb: string, nt: string) => onChange(nb + "|" + nt);
+    return (
+      <div className="mt-4">
+        <textarea
+          value={text}
+          disabled={locked}
+          onChange={(e) => set(bits, e.target.value)}
+          rows={5}
+          placeholder={L[ui].write}
+          aria-label={L[ui].write}
+          className="w-full rounded-2xl border-2 border-[#e2e5ee] bg-white p-4 text-lg font-bold text-navy outline-none focus:border-purple"
+        />
+        <p className="mt-3 text-sm font-extrabold text-muted">{L[ui].tick}</p>
+        <div className="mt-1 grid gap-2">
+          {q.checklist.map((c, i) => {
+            const on = bits[i] === "1";
+            return (
+              <button
+                key={i}
+                type="button"
+                disabled={locked}
+                role="checkbox"
+                aria-checked={on}
+                onClick={() => set(bits.slice(0, i) + (on ? "0" : "1") + bits.slice(i + 1), text)}
+                className={`flex min-h-12 items-center gap-3 rounded-2xl border-2 px-4 py-2 text-left text-base font-bold ${on ? "border-purple bg-[#f0eeff] text-navy" : "border-[#e2e5ee] bg-white text-navy"}`}
+              >
+                <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-sm ${on ? "bg-purple text-white" : "bg-[#eef0f6] text-muted"}`}>{on ? "✓" : ""}</span>
+                <Rich text={c} lang={lang} />
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="mt-4 flex items-center gap-2">
       <input
@@ -107,7 +145,7 @@ export function Solution({ q, lang, ui = lang, showAnswer = true }: { q: Questio
     <div className="mt-4 rounded-2xl bg-[#f4f6fb] p-4">
       {showAnswer && (
         <p className="font-extrabold text-navy">
-          {L[ui].answerWas}: <Rich text={answerText(q)} lang={lang} />
+          {q.kind === "write" ? L[ui].modelWas : L[ui].answerWas}: <Rich text={answerText(q)} lang={lang} />
         </p>
       )}
       <p className="mt-2 text-sm font-extrabold text-muted">{L[ui].how}</p>
@@ -197,6 +235,7 @@ export function PracticeQuestion({ q, lang, ui = lang, onDone, onStuck, board }:
 export function answerOf(q: Question, value: Answer): string {
   if (value === null || value === "") return "";
   if (q.kind === "choice" && typeof value === "number") return `${String.fromCharCode(65 + value)}. ${q.options[value] ?? ""}`;
+  if (q.kind === "write") return splitWrite(String(value)).text;
   return String(value);
 }
 

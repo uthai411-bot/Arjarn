@@ -90,7 +90,7 @@ const coreLabelTh = (grade: number) => `หลักสูตรแกนกล�
 function core(grade: number): Course[] {
   const label = grade <= 8 ? `UK Year ${ukYear(grade)}` : "IGCSE year 1";
   // The AI subject starts in Grade 3 (Grades 10–12 use the shared course from sharedUpper).
-  return FAMILY_ORDER.filter((family) => family !== "ai" || grade >= 3).map((family) => ({
+  const list = FAMILY_ORDER.filter((family) => family !== "ai" || grade >= 3).map((family) => ({
     id: `g${grade}-${family}`,
     grade,
     family,
@@ -100,7 +100,13 @@ function core(grade: number): Course[] {
     label: family === "thai" || family === "social" ? coreLabelTh(grade) : family === "ai" ? "AI literacy and building" : label,
     labelEn: family === "thai" || family === "social" ? `Thai core curriculum · Grade ${grade}` : undefined,
     lang: family === "thai" ? "th" : "en",
-  }));
+  })) as Course[];
+  return grade >= 3 ? [...list, aiThai(grade)] : list;
+}
+
+/** The AI subject taught in Thai (the English one stays as it is; a child follows whichever suits them). */
+function aiThai(grade: number): Course {
+  return { id: `g${grade}-ai-th`, grade, family: "ai", track: "core", title: `ปัญญาประดิษฐ์ (AI) ${thaiGrade(grade)}`, titleEn: `AI in Thai · Grade ${grade}`, label: "AI ฉบับภาษาไทย", labelEn: "AI, Thai edition", lang: "th" };
 }
 
 function c(grade: number, track: Track, slug: string, family: Family, title: string, label?: string): Course {
@@ -119,6 +125,7 @@ function sharedUpper(grade: number): Course[] {
     { id: `g${grade}-thai`, grade, family: "thai", track: "core", title: thaiTitle(grade), titleEn: `Thai Language · Grade ${grade}`, label: "หลักสูตรแกนกลางฯ", labelEn: "Thai core curriculum", lang: "th" },
     { id: `g${grade}-social`, grade, family: "social", track: "core", title: `Social Studies · Grade ${grade}`, label: `Thai core curriculum · Grade ${grade}`, lang: "en" },
     { id: `g${grade}-ai`, grade, family: "ai", track: "core", title: `AI · Grade ${grade}`, label: "AI literacy and building", lang: "en" },
+    aiThai(grade),
   ];
 }
 

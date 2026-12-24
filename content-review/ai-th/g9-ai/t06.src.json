@@ -1,0 +1,1794 @@
+[
+ {
+  "p": "goals/0",
+  "s": "Plan a playtest that records numbers and notes from several testers on the same version"
+ },
+ {
+  "p": "goals/1",
+  "s": "Summarise playtest data (mean, median, range) and compare it with a target to decide what to change"
+ },
+ {
+  "p": "goals/2",
+  "s": "Write a change request that cites the data, changes one thing, and re-test afterwards to catch anything the change broke"
+ },
+ {
+  "p": "standard",
+  "s": "Botopia AI strand B (Build): iterate on a build with evidence; Computing: testing and data handling (mean and median in outline)"
+ },
+ {
+  "p": "lesson/0/text",
+  "s": "A game that runs is not yet a game that is **fun** or **fair**. You are the worst person to judge your own game: you know the rules, you have played it a hundred times, and you never press the wrong key. **Playtesting** means watching other people use it, recording what happens, and changing the game because of evidence. With an AI pair-programmer the loop is: observe, decide one change, prompt, read the change, re-test."
+ },
+ {
+  "p": "lesson/1/table/header/0",
+  "s": "Record"
+ },
+ {
+  "p": "lesson/1/table/header/1",
+  "s": "How"
+ },
+ {
+  "p": "lesson/1/table/header/2",
+  "s": "Example"
+ },
+ {
+  "p": "lesson/1/table/rows/0/0",
+  "s": "Time survived"
+ },
+ {
+  "p": "lesson/1/table/rows/0/1",
+  "s": "a number in seconds"
+ },
+ {
+  "p": "lesson/1/table/rows/1/0",
+  "s": "Score"
+ },
+ {
+  "p": "lesson/1/table/rows/1/1",
+  "s": "a number"
+ },
+ {
+  "p": "lesson/1/table/rows/2/0",
+  "s": "Cause of ending"
+ },
+ {
+  "p": "lesson/1/table/rows/2/1",
+  "s": "a short note"
+ },
+ {
+  "p": "lesson/1/table/rows/2/2",
+  "s": "lost all lives to fast stars"
+ },
+ {
+  "p": "lesson/1/table/rows/3/0",
+  "s": "Quit early?"
+ },
+ {
+  "p": "lesson/1/table/rows/3/1",
+  "s": "yes or no"
+ },
+ {
+  "p": "lesson/1/table/rows/3/2",
+  "s": "yes, after 10 seconds"
+ },
+ {
+  "p": "lesson/1/table/rows/4/0",
+  "s": "Comment"
+ },
+ {
+  "p": "lesson/1/table/rows/4/1",
+  "s": "the tester's own words, written down"
+ },
+ {
+  "p": "lesson/1/table/rows/4/2",
+  "s": "\"I could not tell where the basket was\""
+ },
+ {
+  "p": "lesson/2/text",
+  "s": "**How to run a playtest.** Use the same version for every tester. Use at least five people who did not build the game. Watch silently: do not explain the rules or defend the game, because a real player has no one to explain it to. Write down numbers and what they say. Never tune a game from one tester."
+ },
+ {
+  "p": "lesson/3/title",
+  "s": "Read the numbers"
+ },
+ {
+  "p": "lesson/3/steps/0",
+  "s": "Five testers' times survived, in seconds: 8, 10, 12, 14, 56. The design target is that a typical player survives 30 to 45 seconds."
+ },
+ {
+  "p": "lesson/3/steps/1",
+  "s": "Mean = (8 + 10 + 12 + 14 + 56) ÷ 5 = 100 ÷ 5 = 20 seconds. Median = the middle value when sorted = 12 seconds. Range = 56 − 8 = 48 seconds."
+ },
+ {
+  "p": "lesson/3/steps/2",
+  "s": "One player (an outlier, who had played similar games for years) pulls the mean up. The median, 12, describes the typical player better. The typical player survives 12 seconds, far below the target of 30 to 45, so the game is too hard."
+ },
+ {
+  "p": "lesson/3/steps/3",
+  "s": "Decide a change that moves the median up: slow the star, add lives or widen the basket. Pick one."
+ },
+ {
+  "p": "lesson/4/text",
+  "s": "Good code keeps the numbers you will tune in one place, as named constants at the top. Then a change request can say which one.\nconst STAR_SPEED = 4;\nconst LIVES_AT_START = 3;\nconst BASKET_WIDTH = 60;"
+ },
+ {
+  "p": "lesson/5/title",
+  "s": "Turn the observation into a prompt"
+ },
+ {
+  "p": "lesson/5/steps/0",
+  "s": "Weak prompt: \"Make it easier.\" The model may change many things, and you will not know which one mattered."
+ },
+ {
+  "p": "lesson/5/steps/1",
+  "s": "Better: \"Playtest: 5 testers, median survival 12 seconds, target 30 to 45. Change only STAR_SPEED from 4 to 3. Do not change anything else, and list every line you changed.\""
+ },
+ {
+  "p": "lesson/5/steps/2",
+  "s": "Read the reply. If it changed more than STAR_SPEED, reject it. Then run the playtest again with new testers. Suppose the new times are 24, 28, 30, 33 and 35. The median is 30, inside the target, so you stop tuning."
+ },
+ {
+  "p": "lesson/6/text",
+  "s": "**Regressions.** A change that fixes one thing can break another. After each change, re-run the acceptance tests you had before. If one that used to pass now fails, that is a **regression**. Slowing the star is safe, but a model that \"helpfully\" tidies the whole file might not be."
+ },
+ {
+  "p": "lesson/7/text",
+  "s": "A small program can do the sums. Read it and predict what it prints. It adds up the five times, then divides by how many there are:\nlet times = [12, 30, 18, 24, 6];\nlet total = 0;\nfor (let i = 0; i < times.length; i++) {\n    total = total + times[i];\n}\nconsole.log(total / times.length);"
+ },
+ {
+  "p": "lesson/8/text",
+  "s": "Common mistakes: changing three things at once, tuning to please one loud tester, quoting only the mean when one score is far from the rest, and changing the target after you see the data."
+ },
+ {
+  "p": "lesson/9/text",
+  "s": "Your game has a target of 30 to 45 seconds, but your friends keep saying it is boring, not hard. What would you record in the next playtest to find out why?"
+ },
+ {
+  "p": "practice/0/stem",
+  "s": "Why should you playtest with people who did not build the game?"
+ },
+ {
+  "p": "practice/0/options/0",
+  "s": "They are better at programming"
+ },
+ {
+  "p": "practice/0/options/1",
+  "s": "You already know the rules and cannot see what confuses a new player"
+ },
+ {
+  "p": "practice/0/options/2",
+  "s": "It makes the game run faster"
+ },
+ {
+  "p": "practice/0/options/3",
+  "s": "They will tell you the game is good"
+ },
+ {
+  "p": "practice/0/hint",
+  "s": "Think about what you know that a new player does not."
+ },
+ {
+  "p": "practice/0/solution/0",
+  "s": "The tester does not need to be a programmer."
+ },
+ {
+  "p": "practice/0/solution/1",
+  "s": "You, the builder, know the rules and never hit the confusing parts."
+ },
+ {
+  "p": "practice/0/solution/2",
+  "s": "A new person finds problems you cannot see."
+ },
+ {
+  "p": "practice/1/stem",
+  "s": "Five testers survived for 8, 10, 12, 14 and 56 seconds. What is the mean time, in seconds?"
+ },
+ {
+  "p": "practice/1/hint",
+  "s": "Add the five times, then divide by five."
+ },
+ {
+  "p": "practice/1/solution/2",
+  "s": "The mean is 20 seconds."
+ },
+ {
+  "p": "practice/2/stem",
+  "s": "Using the same five times, 8, 10, 12, 14 and 56 seconds, what is the median?"
+ },
+ {
+  "p": "practice/2/hint",
+  "s": "Put them in order and take the middle one."
+ },
+ {
+  "p": "practice/2/solution/0",
+  "s": "The times are already in order."
+ },
+ {
+  "p": "practice/2/solution/1",
+  "s": "With five values, the middle one is the third."
+ },
+ {
+  "p": "practice/2/solution/2",
+  "s": "The median is 12 seconds."
+ },
+ {
+  "p": "practice/3/stem",
+  "s": "For those five times, which number describes the typical player better, the mean (20) or the median (12)?"
+ },
+ {
+  "p": "practice/3/options/0",
+  "s": "The median, because the one very high score (56) pulls the mean upwards"
+ },
+ {
+  "p": "practice/3/options/1",
+  "s": "Neither can be used"
+ },
+ {
+  "p": "practice/3/options/2",
+  "s": "They are the same thing"
+ },
+ {
+  "p": "practice/3/options/3",
+  "s": "The mean, because it uses every number"
+ },
+ {
+  "p": "practice/3/hint",
+  "s": "Which one stays put when one score is very different from the rest?"
+ },
+ {
+  "p": "practice/3/solution/0",
+  "s": "The mean is dragged up by the 56."
+ },
+ {
+  "p": "practice/3/solution/1",
+  "s": "The median is the middle value, so one extreme score does not move it much."
+ },
+ {
+  "p": "practice/3/solution/2",
+  "s": "So the median, 12, is a better picture of a typical player."
+ },
+ {
+  "p": "practice/4/stem",
+  "s": "The target is that a typical player survives 30 to 45 seconds. The playtest median is 12 seconds. What is the right conclusion?"
+ },
+ {
+  "p": "practice/4/options/0",
+  "s": "The game is perfect"
+ },
+ {
+  "p": "practice/4/options/1",
+  "s": "The testers are the problem"
+ },
+ {
+  "p": "practice/4/options/2",
+  "s": "The game is too easy, so make it faster"
+ },
+ {
+  "p": "practice/4/options/3",
+  "s": "The game is too hard, so choose one change that makes it easier and re-test"
+ },
+ {
+  "p": "practice/4/hint",
+  "s": "Compare the typical result with the target range."
+ },
+ {
+  "p": "practice/4/solution/0",
+  "s": "12 is below 30, so players are losing much sooner than intended."
+ },
+ {
+  "p": "practice/4/solution/1",
+  "s": "So the game is too hard."
+ },
+ {
+  "p": "practice/4/solution/2",
+  "s": "Choose one change that makes it easier and test again."
+ },
+ {
+  "p": "practice/5/stem",
+  "s": "Which is the best change request after the playtest?"
+ },
+ {
+  "p": "practice/5/options/0",
+  "s": "Make the game easier"
+ },
+ {
+  "p": "practice/5/options/1",
+  "s": "Fix everything that testers disliked"
+ },
+ {
+  "p": "practice/5/options/2",
+  "s": "Playtest: median survival 12 seconds, target 30 to 45. Change only STAR_SPEED from 4 to 3, change nothing else and list every line you changed"
+ },
+ {
+  "p": "practice/5/options/3",
+  "s": "Rewrite the game so that it is more fun"
+ },
+ {
+  "p": "practice/5/hint",
+  "s": "A good request cites data, names the one thing to change and says how to check the result."
+ },
+ {
+  "p": "practice/5/solution/0",
+  "s": "The first, second and fourth requests are vague and may change many things."
+ },
+ {
+  "p": "practice/5/solution/1",
+  "s": "The third cites numbers, names one constant and asks for a list of changes."
+ },
+ {
+  "p": "practice/5/solution/2",
+  "s": "That is the one to use."
+ },
+ {
+  "p": "practice/6/stem",
+  "s": "You change the star speed, the number of lives and the basket width all at once, and the median survival rises from 12 to 40 seconds. What is the problem with doing it this way?"
+ },
+ {
+  "p": "practice/6/options/0",
+  "s": "There is no problem"
+ },
+ {
+  "p": "practice/6/options/1",
+  "s": "You cannot tell which change caused the improvement"
+ },
+ {
+  "p": "practice/6/options/2",
+  "s": "Three changes always make a game worse"
+ },
+ {
+  "p": "practice/6/options/3",
+  "s": "Changing numbers is not allowed"
+ },
+ {
+  "p": "practice/6/hint",
+  "s": "Think about how you would explain the result to a teammate."
+ },
+ {
+  "p": "practice/6/solution/0",
+  "s": "Three changes happened together."
+ },
+ {
+  "p": "practice/6/solution/1",
+  "s": "You cannot say which one did the work, or whether one of them made things worse."
+ },
+ {
+  "p": "practice/6/solution/2",
+  "s": "Change one thing at a time and re-test."
+ },
+ {
+  "p": "practice/7/stem",
+  "s": "let times = [12, 30, 18, 24, 6];\nlet total = 0;\nfor (let i = 0; i < times.length; i++) {\n    total = total + times[i];\n}\nconsole.log(total / times.length);\nWhat does this program print?"
+ },
+ {
+  "p": "practice/7/hint",
+  "s": "Add up all the times in the list, then divide by how many there are."
+ },
+ {
+  "p": "practice/7/solution/0",
+  "s": "The loop adds each time: 12 + 30 + 18 + 24 + 6 = 90."
+ },
+ {
+  "p": "practice/7/solution/1",
+  "s": "times.length is 5."
+ },
+ {
+  "p": "practice/7/solution/2",
+  "s": "90 ÷ 5 = 18, so it prints 18."
+ },
+ {
+  "p": "practice/8/stem",
+  "s": "Write a change request to an AI for a catching game. The playtest data: 5 testers, median survival 12 seconds, target 30 to 45 seconds."
+ },
+ {
+  "p": "practice/8/checklist/0",
+  "s": "It states the observation with the numbers"
+ },
+ {
+  "p": "practice/8/checklist/1",
+  "s": "It states the target"
+ },
+ {
+  "p": "practice/8/checklist/2",
+  "s": "It asks the model to change exactly one named thing (for example one constant)"
+ },
+ {
+  "p": "practice/8/checklist/3",
+  "s": "It asks the model to change nothing else and to list the lines it changed"
+ },
+ {
+  "p": "practice/8/checklist/4",
+  "s": "It says how you will re-test"
+ },
+ {
+  "p": "practice/8/model",
+  "s": "Playtest: 5 testers, median survival 12 seconds, target 30 to 45 seconds. Change only STAR_SPEED from 4 to 3. Do not change anything else and list each line you changed. I will re-test with five new players and compare the median."
+ },
+ {
+  "p": "practice/8/hint",
+  "s": "Use the weak-prompt-to-better-prompt example from the lesson."
+ },
+ {
+  "p": "practice/8/solution/0",
+  "s": "Start with the numbers and the target."
+ },
+ {
+  "p": "practice/8/solution/1",
+  "s": "Name one constant and say what must not change."
+ },
+ {
+  "p": "practice/8/solution/2",
+  "s": "End with how you will test again. A model prompt is shown after you write yours."
+ },
+ {
+  "p": "practice/9/stem",
+  "s": "After a change, an acceptance test that used to pass now fails. What is this kind of problem called? (one word)"
+ },
+ {
+  "p": "practice/9/answers/0",
+  "s": "regression"
+ },
+ {
+  "p": "practice/9/answers/1",
+  "s": "a regression"
+ },
+ {
+  "p": "practice/9/hint",
+  "s": "The game has gone backwards."
+ },
+ {
+  "p": "practice/9/solution/0",
+  "s": "A change fixed one thing but broke something that worked."
+ },
+ {
+  "p": "practice/9/solution/1",
+  "s": "This is called a regression."
+ },
+ {
+  "p": "check/0/stem",
+  "s": "Which is the best way to run a playtest?"
+ },
+ {
+  "p": "check/0/options/0",
+  "s": "Watch silently, use the same version for each tester, and write down numbers and comments"
+ },
+ {
+  "p": "check/0/options/1",
+  "s": "Ask only your best friend"
+ },
+ {
+  "p": "check/0/options/2",
+  "s": "Change the game between testers so each gets the newest version"
+ },
+ {
+  "p": "check/0/options/3",
+  "s": "Explain every rule first and stay beside the tester to help"
+ },
+ {
+  "p": "check/0/hint",
+  "s": "A real player will not have the builder beside them."
+ },
+ {
+  "p": "check/0/solution/0",
+  "s": "Explaining and helping hides the problems a new player would hit."
+ },
+ {
+  "p": "check/0/solution/1",
+  "s": "Changing the game between testers makes the data impossible to compare."
+ },
+ {
+  "p": "check/0/solution/2",
+  "s": "Silent watching, one version and written records give useful evidence."
+ },
+ {
+  "p": "check/1/stem",
+  "s": "Six testers survived 10, 16, 22, 28, 34 and 100 seconds. What is the median, in seconds? (With six values, take the mean of the two middle ones.)"
+ },
+ {
+  "p": "check/1/hint",
+  "s": "Find the third and fourth values, then find the number halfway between them."
+ },
+ {
+  "p": "check/1/solution/0",
+  "s": "The values are in order. The middle two are 22 and 28."
+ },
+ {
+  "p": "check/1/solution/2",
+  "s": "The median is 25 seconds."
+ },
+ {
+  "p": "check/2/stem",
+  "s": "After tuning, five new testers survive 24, 28, 30, 33 and 35 seconds. The target for a typical player is 30 to 45 seconds. What should you do?"
+ },
+ {
+  "p": "check/2/options/0",
+  "s": "Throw away the data"
+ },
+ {
+  "p": "check/2/options/1",
+  "s": "Make the game harder at once"
+ },
+ {
+  "p": "check/2/options/2",
+  "s": "Keep changing the game until every tester gets 45"
+ },
+ {
+  "p": "check/2/options/3",
+  "s": "Note that the median, 30, is in the target, accept this version, and record the numbers"
+ },
+ {
+  "p": "check/2/hint",
+  "s": "Find the median, then compare it with the target range."
+ },
+ {
+  "p": "check/2/solution/0",
+  "s": "Sorted, the middle value is 30."
+ },
+ {
+  "p": "check/2/solution/1",
+  "s": "30 is inside 30 to 45."
+ },
+ {
+  "p": "check/2/solution/2",
+  "s": "The version meets its target, so stop tuning and record the result."
+ },
+ {
+  "p": "check/3/stem",
+  "s": "Numbers you plan to tune, such as STAR_SPEED, are best kept in one place as named what? (one word)"
+ },
+ {
+  "p": "check/3/answers/0",
+  "s": "constants"
+ },
+ {
+  "p": "check/3/answers/1",
+  "s": "constant"
+ },
+ {
+  "p": "check/3/answers/2",
+  "s": "named constants"
+ },
+ {
+  "p": "check/3/answers/3",
+  "s": "named constant"
+ },
+ {
+  "p": "check/3/hint",
+  "s": "In the code they appear with the word const."
+ },
+ {
+  "p": "check/3/solution/0",
+  "s": "Keeping tunable numbers in one place makes them easy to find and name in a prompt."
+ },
+ {
+  "p": "check/3/solution/1",
+  "s": "They are called constants."
+ },
+ {
+  "p": "check/4/stem",
+  "s": "A playtest of your catching game gives a median survival of 55 seconds, but the target is 30 to 45 seconds, and three of five testers said it was boring. Which follow-up prompt is best?"
+ },
+ {
+  "p": "check/4/options/0",
+  "s": "Rewrite the whole game"
+ },
+ {
+  "p": "check/4/options/1",
+  "s": "Make it more exciting"
+ },
+ {
+  "p": "check/4/options/2",
+  "s": "Playtest median 55 seconds, target 30 to 45. Change only STAR_SPEED from 3 to 4 and nothing else, and list every line you changed"
+ },
+ {
+  "p": "check/4/options/3",
+  "s": "Change speed, lives, colours and music"
+ },
+ {
+  "p": "check/4/hint",
+  "s": "The game is too easy. Choose one change, cite the data and limit the scope."
+ },
+ {
+  "p": "check/4/solution/0",
+  "s": "The vague and multi-change prompts cannot be tested cleanly."
+ },
+ {
+  "p": "check/4/solution/1",
+  "s": "A faster star makes the game harder, which matches the data."
+ },
+ {
+  "p": "check/4/solution/2",
+  "s": "The third prompt cites the numbers, changes one constant and asks for a list of changes."
+ },
+ {
+  "p": "quest",
+  "s": "Five Players, One Star"
+ },
+ {
+  "p": "story/hook/0/text",
+  "s": "At the fair five students tried Star Catcher. Four of them lost all their lives in under fifteen seconds. One, Ploy's cousin who plays games all day, lasted nearly a minute."
+ },
+ {
+  "p": "story/hook/1/text",
+  "s": "Sana says the game is fine because she wins every time. Ploy says it is too hard. I say we have no idea."
+ },
+ {
+  "p": "story/hook/2/text",
+  "s": "I might be wrong, but when opinions clash, numbers can help. What would you record, and what would you change?"
+ },
+ {
+  "p": "story/ending/0/text",
+  "s": "We wrote down the times: 8, 10, 12, 14 and 56 seconds. The median was 12, far below our target of thirty to forty-five."
+ },
+ {
+  "p": "story/ending/1/text",
+  "s": "So I asked the AI to change only STAR_SPEED, from 4 to 3, and list every line it touched."
+ },
+ {
+  "p": "story/ending/2/text",
+  "s": "New testers, new numbers: median 30. Inside the target. No more arguing."
+ },
+ {
+  "p": "story/ending/3/text",
+  "s": "You used evidence, changed one thing and measured again. That is how designers settle an argument."
+ },
+ {
+  "p": "facts/0",
+  "s": "Game designers often playtest with people who did not make the game, because creators know the rules too well to see what confuses a new player."
+ },
+ {
+  "p": "facts/1",
+  "s": "The median is less affected by one extreme value than the mean is, which is why it describes a typical result better when one score is very different from the others."
+ },
+ {
+  "p": "episode/0/text",
+  "s": "Late afternoon at the fair. Star Catcher has had its first five players."
+ },
+ {
+  "p": "episode/1/text",
+  "s": "Everybody had fun! I think the game is perfect."
+ },
+ {
+  "p": "episode/2/text",
+  "s": "Did you see how fast they lost? Four of the five were done in about ten seconds."
+ },
+ {
+  "p": "episode/3/text",
+  "s": "That is only because they were not paying attention. I win every time."
+ },
+ {
+  "p": "episode/4/text",
+  "s": "Ploy says: It is too hard, Sana. The star comes too quickly for a beginner."
+ },
+ {
+  "p": "episode/5/text",
+  "s": "No it is not. I tested it myself fifty times."
+ },
+ {
+  "p": "episode/6/text",
+  "s": "Hoo. And that, Sana, is the problem. You have practised fifty times. They had one go."
+ },
+ {
+  "p": "episode/7/text",
+  "s": "Builders, opinions are loud and numbers are quiet. But numbers are fair. A playtest records what happens, not what we hope will happen."
+ },
+ {
+  "p": "episode/8/text",
+  "s": "What do we record?"
+ },
+ {
+  "p": "episode/9/text",
+  "s": "Time survived. Score. Why the game ended. And what the player says, in their own words."
+ },
+ {
+  "p": "episode/10/text",
+  "s": "And I should not explain the rules, even if they get stuck?"
+ },
+ {
+  "p": "episode/11/text",
+  "s": "Especially then. A real player will not have you standing next to them."
+ },
+ {
+  "p": "episode/12/text",
+  "s": "Leo writes the times on a card: eight, ten, twelve, fourteen, and fifty-six."
+ },
+ {
+  "p": "episode/13/text",
+  "s": "The average is twenty seconds. That does not look too bad."
+ },
+ {
+  "p": "episode/14/text",
+  "s": "Hoo. Look at the fifty-six. Who was that?"
+ },
+ {
+  "p": "episode/15/text",
+  "s": "Ploy says: My cousin. She plays this kind of game every day."
+ },
+ {
+  "p": "episode/16/text",
+  "s": "One extreme score pulls the average. The median, the middle value, says twelve seconds. Which one tells you about the typical player?"
+ },
+ {
+  "p": "episode/17/text",
+  "s": "And then what? I tell the AI to make it easier?"
+ },
+ {
+  "p": "episode/18/text",
+  "s": "Not yet. Power up on measuring and changing, then fix the game with evidence."
+ },
+ {
+  "p": "teach/0/part",
+  "s": "Power-up 1 · Run a playtest"
+ },
+ {
+  "p": "teach/1/text",
+  "s": "You are the worst person to judge your own game. You know the rules and you have practised a hundred times."
+ },
+ {
+  "p": "teach/2/text",
+  "s": "So watch new people play. Use the same version for each tester. Stay silent. Write down time survived, score, why the game ended, and what they say."
+ },
+ {
+  "p": "teach/3/ask",
+  "s": "A tester gets stuck. What do you do?"
+ },
+ {
+  "p": "teach/3/options/0",
+  "s": "Explain the rules at once"
+ },
+ {
+  "p": "teach/3/options/1",
+  "s": "Watch and write down where they got stuck"
+ },
+ {
+  "p": "teach/3/options/2",
+  "s": "Take the controls"
+ },
+ {
+  "p": "teach/3/yes",
+  "s": "Yes. A real player will not have you beside them, so the stuck moment is data."
+ },
+ {
+  "p": "teach/3/no",
+  "s": "A real player has no builder next to them. What does that tell you?"
+ },
+ {
+  "p": "teach/4/part",
+  "s": "Power-up 2 · Read the numbers and one change at a time"
+ },
+ {
+  "p": "teach/5/text",
+  "s": "Five times: eight, ten, twelve, fourteen and fifty-six seconds. The mean adds them up and divides by five, giving twenty."
+ },
+ {
+  "p": "teach/6/text",
+  "s": "The median is the middle value when they are in order. Here it is twelve. One extreme score drags the mean up, but not the median."
+ },
+ {
+  "p": "teach/7/ask",
+  "s": "The target is thirty to forty-five seconds. The median is twelve. What does that say?"
+ },
+ {
+  "p": "teach/7/options/0",
+  "s": "The game is too hard"
+ },
+ {
+  "p": "teach/7/options/1",
+  "s": "The game is too easy"
+ },
+ {
+  "p": "teach/7/options/2",
+  "s": "The game is perfect"
+ },
+ {
+  "p": "teach/7/yes",
+  "s": "Yes. Typical players last much less than the target."
+ },
+ {
+  "p": "teach/7/no",
+  "s": "Compare twelve with thirty. Is the typical player surviving longer or shorter than planned?"
+ },
+ {
+  "p": "teach/8/ask",
+  "s": "Which is the better picture of a typical player when one score is very high?"
+ },
+ {
+  "p": "teach/8/options/0",
+  "s": "The mean"
+ },
+ {
+  "p": "teach/8/options/1",
+  "s": "The median"
+ },
+ {
+  "p": "teach/8/options/2",
+  "s": "The range"
+ },
+ {
+  "p": "teach/8/yes",
+  "s": "Yes. The median is not pulled by the extreme score."
+ },
+ {
+  "p": "teach/8/no",
+  "s": "Which value does one extreme number not drag?"
+ },
+ {
+  "p": "teach/9/text",
+  "s": "Put the numbers you will tune at the top of the code as named constants, like star speed. Then your request can name one."
+ },
+ {
+  "p": "teach/10/text",
+  "s": "Weak prompt: make it easier. Better: median twelve seconds, target thirty to forty-five, change only star speed from four to three, change nothing else, and list every line changed."
+ },
+ {
+  "p": "teach/11/ask",
+  "s": "Why change only one thing?"
+ },
+ {
+  "p": "teach/11/options/0",
+  "s": "So you know what caused the result"
+ },
+ {
+  "p": "teach/11/options/1",
+  "s": "It is cheaper"
+ },
+ {
+  "p": "teach/11/options/2",
+  "s": "Models can only change one thing"
+ },
+ {
+  "p": "teach/11/yes",
+  "s": "Yes. Then the cause is clear."
+ },
+ {
+  "p": "teach/11/no",
+  "s": "If three things change, can you tell which one helped?"
+ },
+ {
+  "p": "teach/12/text",
+  "s": "After the change, test again with new testers, and re-run your old acceptance tests. If one that passed now fails, that is a regression."
+ },
+ {
+  "p": "teach/13/ask",
+  "s": "A test that used to pass now fails after a change. What is it called?"
+ },
+ {
+  "p": "teach/13/options/0",
+  "s": "A regression"
+ },
+ {
+  "p": "teach/13/options/1",
+  "s": "A playtest"
+ },
+ {
+  "p": "teach/13/options/2",
+  "s": "A target"
+ },
+ {
+  "p": "teach/13/yes",
+  "s": "Yes. The game went backwards on something that worked."
+ },
+ {
+  "p": "teach/13/no",
+  "s": "The name starts with re."
+ },
+ {
+  "p": "teach/14/text",
+  "s": "Measure, change one thing, measure again. Go and fix the star with evidence!"
+ },
+ {
+  "p": "lecture/0/part",
+  "s": "Part 1 · Planning a playtest"
+ },
+ {
+  "p": "lecture/1/text",
+  "s": "Your game runs. But does it work as a game? Today you learn to find out with evidence, and then change it with a precise prompt."
+ },
+ {
+  "p": "lecture/2/text",
+  "s": "You are the worst person to judge your own game. You know the rules, you have played it a hundred times, and you never press the wrong key."
+ },
+ {
+  "p": "lecture/3/text",
+  "s": "So we playtest: watch other people play, record what happens, and change the game because of evidence. The loop is observe, decide one change, prompt, read, test again."
+ },
+ {
+  "p": "lecture/4/text",
+  "s": "First, what do we record? Numbers, and the testers' own words. Here is a record sheet for Coin Collector."
+ },
+ {
+  "p": "lecture/4/show/table/header/0",
+  "s": "Record"
+ },
+ {
+  "p": "lecture/4/show/table/header/1",
+  "s": "How"
+ },
+ {
+  "p": "lecture/4/show/table/header/2",
+  "s": "Example"
+ },
+ {
+  "p": "lecture/4/show/table/rows/0/0",
+  "s": "Time survived"
+ },
+ {
+  "p": "lecture/4/show/table/rows/0/1",
+  "s": "a number in seconds"
+ },
+ {
+  "p": "lecture/4/show/table/rows/1/0",
+  "s": "Score"
+ },
+ {
+  "p": "lecture/4/show/table/rows/1/1",
+  "s": "a number"
+ },
+ {
+  "p": "lecture/4/show/table/rows/2/0",
+  "s": "Cause of ending"
+ },
+ {
+  "p": "lecture/4/show/table/rows/2/1",
+  "s": "a short note"
+ },
+ {
+  "p": "lecture/4/show/table/rows/2/2",
+  "s": "missed three fast coins"
+ },
+ {
+  "p": "lecture/4/show/table/rows/3/0",
+  "s": "Quit early?"
+ },
+ {
+  "p": "lecture/4/show/table/rows/3/1",
+  "s": "yes or no"
+ },
+ {
+  "p": "lecture/4/show/table/rows/3/2",
+  "s": "yes, after 10 seconds"
+ },
+ {
+  "p": "lecture/4/show/table/rows/4/0",
+  "s": "Comment"
+ },
+ {
+  "p": "lecture/4/show/table/rows/4/1",
+  "s": "the tester's own words"
+ },
+ {
+  "p": "lecture/4/show/table/rows/4/2",
+  "s": "\"I did not see where the player was\""
+ },
+ {
+  "p": "lecture/5/text",
+  "s": "Rules for running it: the same version for every tester, at least five people who did not build the game, and you watch silently without explaining."
+ },
+ {
+  "p": "lecture/6/text",
+  "s": "Why silent? A real player has no one next to them to explain the rules. If you explain, you hide the problems you most need to see."
+ },
+ {
+  "p": "lecture/7/ask",
+  "s": "Which playtest plan is best?"
+ },
+ {
+  "p": "lecture/7/options/0",
+  "s": "Five classmates who did not build the game play the same version, and you watch silently and write down numbers"
+ },
+ {
+  "p": "lecture/7/options/1",
+  "s": "You play ten times and record your best score"
+ },
+ {
+  "p": "lecture/7/options/2",
+  "s": "One friend plays, and you explain the rules as they go"
+ },
+ {
+  "p": "lecture/7/options/3",
+  "s": "Five testers each play a slightly different version"
+ },
+ {
+  "p": "lecture/7/yes",
+  "s": "Yes. Same version, several outside testers, silent watching and real records are what make the data trustworthy."
+ },
+ {
+  "p": "lecture/7/no",
+  "s": "Check: outsiders, the same version, several testers, and you stay quiet. Which plan has all four?"
+ },
+ {
+  "p": "lecture/8/ask",
+  "s": "A friend plays once and says the game is too easy. What should you do?"
+ },
+ {
+  "p": "lecture/8/options/0",
+  "s": "Make the game much harder at once"
+ },
+ {
+  "p": "lecture/8/options/1",
+  "s": "Collect more testers before changing anything"
+ },
+ {
+  "p": "lecture/8/options/2",
+  "s": "Ignore it, because it is only one person"
+ },
+ {
+  "p": "lecture/8/options/3",
+  "s": "Ask the friend to design the new levels"
+ },
+ {
+  "p": "lecture/8/yes",
+  "s": "Yes. One tester is not evidence. Never tune a game from one person alone."
+ },
+ {
+  "p": "lecture/8/no",
+  "s": "How many testers does one friend give you? Is that enough to decide?"
+ },
+ {
+  "p": "lecture/9/text",
+  "s": "Another habit: the testers' words matter as much as the numbers. A tester who says it is boring is telling you something the time survived cannot show."
+ },
+ {
+  "p": "lecture/10/ask",
+  "s": "Testers keep saying the game is boring, yet most survive for the target time. Which extra record helps most?"
+ },
+ {
+  "p": "lecture/10/options/0",
+  "s": "The colour of the testers' clothes"
+ },
+ {
+  "p": "lecture/10/options/1",
+  "s": "How many testers there are in the room"
+ },
+ {
+  "p": "lecture/10/options/2",
+  "s": "Whether they quit early, and their own words about when they lost interest"
+ },
+ {
+  "p": "lecture/10/options/3",
+  "s": "Only the final score"
+ },
+ {
+  "p": "lecture/10/yes",
+  "s": "Yes. Quitting early and comments show how it felt. A time in seconds cannot tell you that."
+ },
+ {
+  "p": "lecture/10/no",
+  "s": "The numbers say it is not too hard. What would tell you about boredom?"
+ },
+ {
+  "p": "lecture/11/part",
+  "s": "Part 2 · Summarising the data"
+ },
+ {
+  "p": "lecture/12/text",
+  "s": "Now you have numbers. Five testers' times survived, in seconds: 15, 18, 20, 22 and 75. The target is that a typical player survives 30 to 45 seconds."
+ },
+ {
+  "p": "lecture/12/show/table/header/0",
+  "s": "Tester"
+ },
+ {
+  "p": "lecture/12/show/table/header/1",
+  "s": "Time survived (s)"
+ },
+ {
+  "p": "lecture/13/text",
+  "s": "Three summaries. The mean is the total divided by how many. The median is the middle value when sorted. The range is the biggest minus the smallest."
+ },
+ {
+  "p": "lecture/14/text",
+  "s": "Mean first. 15 plus 18 plus 20 plus 22 plus 75 is 150. Divided by five, that is 30."
+ },
+ {
+  "p": "lecture/14/show/table/header/0",
+  "s": "Summary"
+ },
+ {
+  "p": "lecture/14/show/table/header/1",
+  "s": "Working"
+ },
+ {
+  "p": "lecture/14/show/table/header/2",
+  "s": "Result"
+ },
+ {
+  "p": "lecture/14/show/table/rows/0/0",
+  "s": "Mean"
+ },
+ {
+  "p": "lecture/14/show/table/rows/0/2",
+  "s": "30 seconds"
+ },
+ {
+  "p": "lecture/15/text",
+  "s": "The numbers are already in order, so the median is the middle one, the third: 20. The range is 75 minus 15, which is 60."
+ },
+ {
+  "p": "lecture/15/show/table/header/0",
+  "s": "Summary"
+ },
+ {
+  "p": "lecture/15/show/table/header/1",
+  "s": "Working"
+ },
+ {
+  "p": "lecture/15/show/table/header/2",
+  "s": "Result"
+ },
+ {
+  "p": "lecture/15/show/table/rows/0/0",
+  "s": "Median"
+ },
+ {
+  "p": "lecture/15/show/table/rows/0/1",
+  "s": "the middle of 15, 18, 20, 22, 75"
+ },
+ {
+  "p": "lecture/15/show/table/rows/0/2",
+  "s": "20 seconds"
+ },
+ {
+  "p": "lecture/15/show/table/rows/1/0",
+  "s": "Range"
+ },
+ {
+  "p": "lecture/15/show/table/rows/1/2",
+  "s": "60 seconds"
+ },
+ {
+  "p": "lecture/16/text",
+  "s": "Look at the mean. 30 seconds is inside the target, so the game looks fine. But four of the five players survived 22 seconds or less."
+ },
+ {
+  "p": "lecture/17/text",
+  "s": "One outlier, a tester with years of practice, pulled the mean up. The median, 20, describes the typical player better. It is below target, so the game is too hard."
+ },
+ {
+  "p": "lecture/18/ask",
+  "s": "A mean of 30 hides a problem here. What is the best explanation?"
+ },
+ {
+  "p": "lecture/18/options/0",
+  "s": "One very high time pulls the mean up, while the typical player is lower"
+ },
+ {
+  "p": "lecture/18/options/1",
+  "s": "The mean is always wrong"
+ },
+ {
+  "p": "lecture/18/options/2",
+  "s": "The median is always the lower number"
+ },
+ {
+  "p": "lecture/18/options/3",
+  "s": "Four testers must have cheated"
+ },
+ {
+  "p": "lecture/18/yes",
+  "s": "Yes. An outlier drags the mean towards itself. The median is not moved so much."
+ },
+ {
+  "p": "lecture/18/no",
+  "s": "Look at the five times. Is the mean close to most of them?"
+ },
+ {
+  "p": "lecture/19/text",
+  "s": "Your turn. Times survived by five other testers: 9, 40, 11, 13 and 12 seconds. Sort them first: 9, 11, 12, 13, 40."
+ },
+ {
+  "p": "lecture/19/show/table/header/0",
+  "s": "Sorted times"
+ },
+ {
+  "p": "lecture/19/show/table/rows/0/0",
+  "s": "Position"
+ },
+ {
+  "p": "lecture/19/show/table/rows/0/1",
+  "s": "1st"
+ },
+ {
+  "p": "lecture/19/show/table/rows/0/2",
+  "s": "2nd"
+ },
+ {
+  "p": "lecture/19/show/table/rows/0/3",
+  "s": "3rd"
+ },
+ {
+  "p": "lecture/19/show/table/rows/0/4",
+  "s": "4th"
+ },
+ {
+  "p": "lecture/19/show/table/rows/0/5",
+  "s": "5th"
+ },
+ {
+  "p": "lecture/20/ask",
+  "s": "What is the median of those five times?"
+ },
+ {
+  "p": "lecture/20/options/0",
+  "s": "12 seconds"
+ },
+ {
+  "p": "lecture/20/options/1",
+  "s": "13 seconds"
+ },
+ {
+  "p": "lecture/20/options/2",
+  "s": "17 seconds"
+ },
+ {
+  "p": "lecture/20/options/3",
+  "s": "40 seconds"
+ },
+ {
+  "p": "lecture/20/yes",
+  "s": "Yes. Sorted, the middle one, the third, is 12."
+ },
+ {
+  "p": "lecture/20/no",
+  "s": "Sort first, then take the middle value."
+ },
+ {
+  "p": "lecture/21/text",
+  "s": "With an even number of testers, sort them and take the mean of the two middle values. For 10, 20, 30 and 40, the median is 25."
+ },
+ {
+  "p": "lecture/21/show/table/header/0",
+  "s": "Sorted times"
+ },
+ {
+  "p": "lecture/21/show/table/rows/0/0",
+  "s": "Position"
+ },
+ {
+  "p": "lecture/21/show/table/rows/0/1",
+  "s": "1st"
+ },
+ {
+  "p": "lecture/21/show/table/rows/0/2",
+  "s": "2nd"
+ },
+ {
+  "p": "lecture/21/show/table/rows/0/3",
+  "s": "3rd"
+ },
+ {
+  "p": "lecture/21/show/table/rows/0/4",
+  "s": "4th"
+ },
+ {
+  "p": "lecture/21/show/table/caption",
+  "s": "Median = (20 + 30) ÷ 2 = 25"
+ },
+ {
+  "p": "lecture/22/ask",
+  "s": "Four testers survived 6, 14, 18 and 50 seconds. What is the median?"
+ },
+ {
+  "p": "lecture/22/options/0",
+  "s": "16 seconds"
+ },
+ {
+  "p": "lecture/22/options/1",
+  "s": "14 seconds"
+ },
+ {
+  "p": "lecture/22/options/2",
+  "s": "18 seconds"
+ },
+ {
+  "p": "lecture/22/options/3",
+  "s": "22 seconds"
+ },
+ {
+  "p": "lecture/22/yes",
+  "s": "Yes. The middle two are 14 and 18. Their mean is 16."
+ },
+ {
+  "p": "lecture/22/no",
+  "s": "Sort, find the two middle values, then take their mean."
+ },
+ {
+  "p": "lecture/22/show/table/header/0",
+  "s": "Sorted times"
+ },
+ {
+  "p": "lecture/22/show/table/rows/0/0",
+  "s": "Position"
+ },
+ {
+  "p": "lecture/22/show/table/rows/0/1",
+  "s": "1st"
+ },
+ {
+  "p": "lecture/22/show/table/rows/0/2",
+  "s": "2nd"
+ },
+ {
+  "p": "lecture/22/show/table/rows/0/3",
+  "s": "3rd"
+ },
+ {
+  "p": "lecture/22/show/table/rows/0/4",
+  "s": "4th"
+ },
+ {
+  "p": "lecture/23/ask",
+  "s": "Which number describes the typical player better here, the mean (17) or the median (12)?"
+ },
+ {
+  "p": "lecture/23/options/0",
+  "s": "The mean, because it uses every number"
+ },
+ {
+  "p": "lecture/23/options/1",
+  "s": "The median, because one high time of 40 lifts the mean"
+ },
+ {
+  "p": "lecture/23/options/2",
+  "s": "They are equally good, because they are both averages"
+ },
+ {
+  "p": "lecture/23/options/3",
+  "s": "Neither, because there are only five testers"
+ },
+ {
+  "p": "lecture/23/yes",
+  "s": "Yes. Most of the times are 13 or less. The median, 12, matches that. The 40 drags the mean up to 17."
+ },
+ {
+  "p": "lecture/23/no",
+  "s": "Most testers survived 13 seconds or less. Which summary is closer to that?"
+ },
+ {
+  "p": "lecture/24/ask",
+  "s": "What is the range of the times 4, 6, 8, 10 and 22?"
+ },
+ {
+  "p": "lecture/24/options/0",
+  "s": "22 seconds"
+ },
+ {
+  "p": "lecture/24/options/1",
+  "s": "8 seconds"
+ },
+ {
+  "p": "lecture/24/options/2",
+  "s": "18 seconds"
+ },
+ {
+  "p": "lecture/24/options/3",
+  "s": "10 seconds"
+ },
+ {
+  "p": "lecture/24/yes",
+  "s": "Yes. The biggest is 22 and the smallest is 4. 22 minus 4 is 18."
+ },
+ {
+  "p": "lecture/24/no",
+  "s": "Range means the biggest minus the smallest."
+ },
+ {
+  "p": "lecture/25/text",
+  "s": "Now decide. A median of 20 against a target of 30 to 45 means too hard. Move the median up with one change."
+ },
+ {
+  "p": "lecture/26/ask",
+  "s": "Which comparison tells you most about whether to change the game?"
+ },
+ {
+  "p": "lecture/26/options/0",
+  "s": "The highest time against the lowest"
+ },
+ {
+  "p": "lecture/26/options/1",
+  "s": "The mean time against the number of testers"
+ },
+ {
+  "p": "lecture/26/options/2",
+  "s": "One tester's opinion against the target"
+ },
+ {
+  "p": "lecture/26/options/3",
+  "s": "The median time against the target of 30 to 45 seconds"
+ },
+ {
+  "p": "lecture/26/yes",
+  "s": "Yes. The median shows the typical player, and the target is what you designed for."
+ },
+ {
+  "p": "lecture/26/no",
+  "s": "Which number shows the typical player, and what do you compare it with?"
+ },
+ {
+  "p": "lecture/27/part",
+  "s": "Part 3 · Change requests and regressions"
+ },
+ {
+  "p": "lecture/28/text",
+  "s": "Now, to the prompt. Do not write: make it easier. The model may change many things, and you will not know which one mattered."
+ },
+ {
+  "p": "lecture/29/text",
+  "s": "A good change request cites the data, changes one thing, and asks for a list of changes. Keep the numbers you tune in one place, as named constants."
+ },
+ {
+  "p": "lecture/29/show/table/header/0",
+  "s": "Line"
+ },
+ {
+  "p": "lecture/29/show/table/header/1",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/29/show/table/header/2",
+  "s": "What happens"
+ },
+ {
+  "p": "lecture/29/show/table/rows/0/1",
+  "s": "const COIN_SPEED = 5;"
+ },
+ {
+  "p": "lecture/29/show/table/rows/0/2",
+  "s": "how many pixels the coin falls each frame"
+ },
+ {
+  "p": "lecture/29/show/table/rows/1/1",
+  "s": "const LIVES_AT_START = 3;"
+ },
+ {
+  "p": "lecture/29/show/table/rows/2/1",
+  "s": "const PLAYER_WIDTH = 50;"
+ },
+ {
+  "p": "lecture/30/text",
+  "s": "Here is a change request. It cites the playtest, changes only COIN_SPEED from 5 to 4, and asks the model to list every line it changed."
+ },
+ {
+  "p": "lecture/30/show/table/header/0",
+  "s": "Version"
+ },
+ {
+  "p": "lecture/30/show/table/header/1",
+  "s": "Prompt"
+ },
+ {
+  "p": "lecture/30/show/table/header/2",
+  "s": "What is wrong or right"
+ },
+ {
+  "p": "lecture/30/show/table/rows/0/0",
+  "s": "Weak"
+ },
+ {
+  "p": "lecture/30/show/table/rows/0/1",
+  "s": "Make it easier"
+ },
+ {
+  "p": "lecture/30/show/table/rows/0/2",
+  "s": "The model may change many things"
+ },
+ {
+  "p": "lecture/30/show/table/rows/1/0",
+  "s": "Strong"
+ },
+ {
+  "p": "lecture/30/show/table/rows/1/1",
+  "s": "Playtest: 5 testers, median 20 s, target 30 to 45. Change only COIN_SPEED from 5 to 4. List every line changed"
+ },
+ {
+  "p": "lecture/30/show/table/rows/1/2",
+  "s": "Cites data, one change, a way to check"
+ },
+ {
+  "p": "lecture/31/ask",
+  "s": "Which change request is best?"
+ },
+ {
+  "p": "lecture/31/options/0",
+  "s": "Change COIN_SPEED, LIVES_AT_START and PLAYER_WIDTH to make it much easier"
+ },
+ {
+  "p": "lecture/31/options/1",
+  "s": "Playtest median 20 seconds against a target of 30 to 45. Change only LIVES_AT_START from 3 to 4, and list every changed line"
+ },
+ {
+  "p": "lecture/31/options/2",
+  "s": "Make the game fun"
+ },
+ {
+  "p": "lecture/31/options/3",
+  "s": "The game is too hard, so improve it however you like"
+ },
+ {
+  "p": "lecture/31/yes",
+  "s": "Yes. It cites the data, changes one value, and asks for a list of changes."
+ },
+ {
+  "p": "lecture/31/no",
+  "s": "One change, with the data, and a list to check against. Which prompt does that?"
+ },
+ {
+  "p": "lecture/32/text",
+  "s": "Then read the reply. If the model changed more than COIN_SPEED, reject it. After that, run the playtest again with new testers."
+ },
+ {
+  "p": "lecture/33/text",
+  "s": "Suppose the new times are 28, 32, 35, 36 and 44. The median is 35, which is inside the target, so you can stop tuning."
+ },
+ {
+  "p": "lecture/33/show/table/header/0",
+  "s": "Test"
+ },
+ {
+  "p": "lecture/33/show/table/header/1",
+  "s": "Times (s)"
+ },
+ {
+  "p": "lecture/33/show/table/header/2",
+  "s": "Median"
+ },
+ {
+  "p": "lecture/33/show/table/header/3",
+  "s": "Inside 30 to 45?"
+ },
+ {
+  "p": "lecture/33/show/table/rows/0/0",
+  "s": "Before"
+ },
+ {
+  "p": "lecture/33/show/table/rows/0/3",
+  "s": "No"
+ },
+ {
+  "p": "lecture/33/show/table/rows/1/0",
+  "s": "After"
+ },
+ {
+  "p": "lecture/33/show/table/rows/1/3",
+  "s": "Yes"
+ },
+ {
+  "p": "lecture/34/text",
+  "s": "There is one more danger. A change that fixes one thing can break another. When a test that used to pass now fails, that is a regression."
+ },
+ {
+  "p": "lecture/35/text",
+  "s": "Example. You widen the player from 50 to 70 to make it easier. Our old test said: with the player at x equals 100, a coin at 160 is missed."
+ },
+ {
+  "p": "lecture/35/show/table/header/0",
+  "s": "Player width"
+ },
+ {
+  "p": "lecture/35/show/table/header/1",
+  "s": "Player covers"
+ },
+ {
+  "p": "lecture/35/show/table/header/2",
+  "s": "Coin at 160"
+ },
+ {
+  "p": "lecture/35/show/table/header/3",
+  "s": "Old test: expected missed"
+ },
+ {
+  "p": "lecture/35/show/table/rows/0/1",
+  "s": "100 to 150"
+ },
+ {
+  "p": "lecture/35/show/table/rows/0/2",
+  "s": "missed"
+ },
+ {
+  "p": "lecture/35/show/table/rows/0/3",
+  "s": "passes"
+ },
+ {
+  "p": "lecture/35/show/table/rows/1/1",
+  "s": "100 to 170"
+ },
+ {
+  "p": "lecture/35/show/table/rows/1/2",
+  "s": "caught"
+ },
+ {
+  "p": "lecture/35/show/table/rows/1/3",
+  "s": "FAILS: a regression"
+ },
+ {
+  "p": "lecture/36/ask",
+  "s": "After widening the player to 70, the old test with a coin at 160 now fails. What is this called?"
+ },
+ {
+  "p": "lecture/36/options/0",
+  "s": "An outlier"
+ },
+ {
+  "p": "lecture/36/options/1",
+  "s": "A constraint"
+ },
+ {
+  "p": "lecture/36/options/2",
+  "s": "A regression"
+ },
+ {
+  "p": "lecture/36/options/3",
+  "s": "A boundary"
+ },
+ {
+  "p": "lecture/36/yes",
+  "s": "Yes. Something that used to pass now fails, because of a change. That is a regression."
+ },
+ {
+  "p": "lecture/36/no",
+  "s": "A test that passed before now fails after a change. What do we call that?"
+ },
+ {
+  "p": "lecture/37/ask",
+  "s": "What should you do after every change the model makes?"
+ },
+ {
+  "p": "lecture/37/options/0",
+  "s": "Playtest only, and skip the old tests"
+ },
+ {
+  "p": "lecture/37/options/1",
+  "s": "Run the old acceptance tests again, as well as playtesting"
+ },
+ {
+  "p": "lecture/37/options/2",
+  "s": "Trust the model, because it said nothing else changed"
+ },
+ {
+  "p": "lecture/37/options/3",
+  "s": "Delete the old tests so they stop failing"
+ },
+ {
+  "p": "lecture/37/yes",
+  "s": "Yes. Old tests catch regressions. If one now fails, either the change broke something, or the test needs a deliberate update."
+ },
+ {
+  "p": "lecture/37/no",
+  "s": "What can find out whether a change broke something that worked before?"
+ },
+ {
+  "p": "lecture/38/text",
+  "s": "Now a small program that does the sums. It adds up five times, then divides by how many there are. Read it, then predict the output."
+ },
+ {
+  "p": "lecture/38/show/table/header/0",
+  "s": "Line"
+ },
+ {
+  "p": "lecture/38/show/table/header/1",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/38/show/table/header/2",
+  "s": "What happens"
+ },
+ {
+  "p": "lecture/38/show/table/rows/0/1",
+  "s": "let times = [20, 35, 5, 25, 15];"
+ },
+ {
+  "p": "lecture/38/show/table/rows/1/1",
+  "s": "let total = 0;"
+ },
+ {
+  "p": "lecture/38/show/table/rows/1/2",
+  "s": "start at zero"
+ },
+ {
+  "p": "lecture/38/show/table/rows/2/1",
+  "s": "for (let i = 0; i < times.length; i++) {"
+ },
+ {
+  "p": "lecture/38/show/table/rows/2/2",
+  "s": "i goes from 0 to 4"
+ },
+ {
+  "p": "lecture/38/show/table/rows/3/1",
+  "s": "    total = total + times[i];"
+ },
+ {
+  "p": "lecture/38/show/table/rows/3/2",
+  "s": "add one time each pass"
+ },
+ {
+  "p": "lecture/38/show/table/rows/4/1",
+  "s": "}"
+ },
+ {
+  "p": "lecture/38/show/table/rows/5/1",
+  "s": "console.log(total / times.length);"
+ },
+ {
+  "p": "lecture/38/show/table/rows/5/2",
+  "s": "total divided by 5"
+ },
+ {
+  "p": "lecture/39/ask",
+  "s": "What does the program print?"
+ },
+ {
+  "p": "lecture/39/yes",
+  "s": "Yes. The total is 100, and 100 divided by 5 is 20. It prints the mean."
+ },
+ {
+  "p": "lecture/39/no",
+  "s": "Add up the five times first. Then divide by how many there are."
+ },
+ {
+  "p": "lecture/40/text",
+  "s": "Common mistakes: changing three things at once, tuning for one loud tester, quoting only the mean, and moving the target after seeing the data."
+ },
+ {
+  "p": "lecture/41/part",
+  "s": "Recap"
+ },
+ {
+  "p": "lecture/42/text",
+  "s": "The whole class on one board."
+ },
+ {
+  "p": "lecture/42/show/table/header/0",
+  "s": "Idea"
+ },
+ {
+  "p": "lecture/42/show/table/header/1",
+  "s": "Remember"
+ },
+ {
+  "p": "lecture/42/show/table/rows/0/0",
+  "s": "Playtest plan"
+ },
+ {
+  "p": "lecture/42/show/table/rows/0/1",
+  "s": "Same version, five or more outside testers, watch silently, record numbers and words"
+ },
+ {
+  "p": "lecture/42/show/table/rows/1/0",
+  "s": "Summaries"
+ },
+ {
+  "p": "lecture/42/show/table/rows/1/1",
+  "s": "Mean is total over count, median is the middle, range is biggest minus smallest"
+ },
+ {
+  "p": "lecture/42/show/table/rows/2/0",
+  "s": "Decide"
+ },
+ {
+  "p": "lecture/42/show/table/rows/2/1",
+  "s": "Compare the median with your target; outliers pull the mean"
+ },
+ {
+  "p": "lecture/42/show/table/rows/3/0",
+  "s": "Change request"
+ },
+ {
+  "p": "lecture/42/show/table/rows/3/1",
+  "s": "Cite the data, change one thing, ask for a list of changes"
+ },
+ {
+  "p": "lecture/42/show/table/rows/4/0",
+  "s": "After a change"
+ },
+ {
+  "p": "lecture/42/show/table/rows/4/1",
+  "s": "Re-run old tests to catch regressions, then playtest again"
+ },
+ {
+  "p": "lecture/42/show/table/caption",
+  "s": "Common mistakes: one tester, many changes at once, and a moved target."
+ },
+ {
+  "p": "lecture/43/text",
+  "s": "Observe, change one thing, test again. That is how real games get fair. You have done brilliantly!"
+ }
+]

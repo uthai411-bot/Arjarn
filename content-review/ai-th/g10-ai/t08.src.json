@@ -1,0 +1,1662 @@
+[
+ {
+  "p": "goals/0",
+  "s": "Explain why and when a workflow is better split into stages, and the costs of doing so (more calls, more time, compounding errors)"
+ },
+ {
+  "p": "goals/1",
+  "s": "Trace a chain in code: what each stage receives, what it returns and what a gate does"
+ },
+ {
+  "p": "goals/2",
+  "s": "Design a chain with one job per stage, a clear hand-off between stages and a gate that checks content, not only format"
+ },
+ {
+  "p": "standard",
+  "s": "Botopia AI strand P (Prompt craft), Grade 10 prompt method: system prompts, evals and chains; AI4K12 Big Idea 4 (Natural interaction) applied to building apps"
+ },
+ {
+  "p": "lesson/0/text",
+  "s": "Remember from t05: one call to a model takes a list of messages and returns text. A real task rarely fits in one call. A **prompt chain** runs several calls in order: the output of one **stage**, after a check, becomes part of the input of the next. The model does not remember earlier calls unless your code sends the earlier text again. Your code is the glue that joins the stages."
+ },
+ {
+  "p": "lesson/1/text",
+  "s": "Why split a workflow into stages? First, each stage has **one job**, so its prompt is short and easy to write and test. Second, you can log the **intermediate output** of every stage, so when the final result is wrong you can see which stage went wrong. Third, you can put a **gate** between stages: ordinary code that checks the output (does it parse, is it short enough, does every item have the fields we need?) before you spend another call. Fourth, different stages can use different settings: low temperature for exact extraction, a little more freedom for creative wording (see t03). Fifth, each stage can be sent only the data it needs, not the whole conversation."
+ },
+ {
+  "p": "lesson/2/table/header/0",
+  "s": "Stage"
+ },
+ {
+  "p": "lesson/2/table/header/1",
+  "s": "Job"
+ },
+ {
+  "p": "lesson/2/table/header/2",
+  "s": "Input"
+ },
+ {
+  "p": "lesson/2/table/header/3",
+  "s": "Output"
+ },
+ {
+  "p": "lesson/2/table/header/4",
+  "s": "Gate before the next stage"
+ },
+ {
+  "p": "lesson/2/table/rows/0/0",
+  "s": "1 Extract"
+ },
+ {
+  "p": "lesson/2/table/rows/0/1",
+  "s": "List the key facts"
+ },
+ {
+  "p": "lesson/2/table/rows/0/2",
+  "s": "The student's notes"
+ },
+ {
+  "p": "lesson/2/table/rows/0/3",
+  "s": "A list of facts"
+ },
+ {
+  "p": "lesson/2/table/rows/0/4",
+  "s": "At least 3 facts, each under 20 words"
+ },
+ {
+  "p": "lesson/2/table/rows/1/0",
+  "s": "2 Write"
+ },
+ {
+  "p": "lesson/2/table/rows/1/1",
+  "s": "One question card per fact"
+ },
+ {
+  "p": "lesson/2/table/rows/1/2",
+  "s": "One fact at a time"
+ },
+ {
+  "p": "lesson/2/table/rows/1/3",
+  "s": "A card with question and answer"
+ },
+ {
+  "p": "lesson/2/table/rows/1/4",
+  "s": "Every card has a question and an answer"
+ },
+ {
+  "p": "lesson/2/table/rows/2/0",
+  "s": "3 Check"
+ },
+ {
+  "p": "lesson/2/table/rows/2/1",
+  "s": "Is the answer really in the notes?"
+ },
+ {
+  "p": "lesson/2/table/rows/2/2",
+  "s": "The card and the notes"
+ },
+ {
+  "p": "lesson/2/table/rows/2/3",
+  "s": "Pass or fail for each card"
+ },
+ {
+  "p": "lesson/2/table/rows/2/4",
+  "s": "Drop failing cards, log the reason"
+ },
+ {
+  "p": "lesson/2/table/caption",
+  "s": "A three-stage chain for a revision-card maker. A gate is code, not another prompt, whenever code can do the check."
+ },
+ {
+  "p": "lesson/3/text",
+  "s": "Chains have costs. Every extra call adds **time** (stages that depend on each other run one after another, so their times add up) and **cost** (more tokens, see t07). Errors also **compound**: if three stages are each right 90% of the time and they fail independently, the whole chain is right only 0.9 × 0.9 × 0.9 ≈ 73% of the time. So do not split a job that one clear prompt already does well. Split when the task has different jobs, when you need to check something in the middle, or when a single prompt has grown long and confused. Stages that do not depend on each other can run at the same time."
+ },
+ {
+  "p": "lesson/4/title",
+  "s": "Tracing a three-stage chain (the mock functions stand in for model calls)"
+ },
+ {
+  "p": "lesson/4/steps/0",
+  "s": "def extract(notes):        # stage 1 (mock): keep long words as key terms\n    return [w for w in notes.split() if len(w) > 5]\n\ndef gate(terms):           # gate: stop early if stage 1 found too little\n    if len(terms) < 2:\n        raise ValueError(\"too few terms\")\n    return terms\n\ndef make_cards(terms):     # stage 2 (mock): one card per term\n    return [\"What is \" + t + \"?\" for t in terms]\n\nnotes = \"Chlorophyll absorbs light in the leaves\"\ncards = make_cards(gate(extract(notes)))"
+ },
+ {
+  "p": "lesson/4/steps/1",
+  "s": "Stage 1 splits the notes into six words and keeps those longer than 5 letters: [\"Chlorophyll\", \"absorbs\", \"leaves\"]."
+ },
+ {
+  "p": "lesson/4/steps/2",
+  "s": "The gate counts 3 terms. That is not fewer than 2, so it passes the list on unchanged."
+ },
+ {
+  "p": "lesson/4/steps/3",
+  "s": "Stage 2 makes one card per term, so cards is [\"What is Chlorophyll?\", \"What is absorbs?\", \"What is leaves?\"]. The chain ran, but the mock's cards are poor. The log of each hand-off shows exactly where the quality is lost: stage 1 chose \"absorbs\", which is not a term worth a card."
+ },
+ {
+  "p": "lesson/5/title",
+  "s": "Designing a chain for a real task"
+ },
+ {
+  "p": "lesson/5/steps/0",
+  "s": "Task: turn the messy minutes of a school club meeting into a list of action items, then a polite reminder for each person."
+ },
+ {
+  "p": "lesson/5/steps/1",
+  "s": "Stage 1 extracts the action items as JSON: task, owner, date. Gate: the text parses as JSON, and every item has an owner. If not, retry once, then stop and log the failure."
+ },
+ {
+  "p": "lesson/5/steps/2",
+  "s": "Stage 2 writes one reminder per item. It receives one item only, not the whole minutes, so it cannot mix up two people's tasks. Gate: under 40 words, contains the owner's first name, no phone numbers or addresses."
+ },
+ {
+  "p": "lesson/5/steps/3",
+  "s": "Log for every call: stage name, input, output, gate result, time. When a reminder is wrong, the log shows whether stage 1 extracted the wrong owner or stage 2 wrote the wrong text."
+ },
+ {
+  "p": "lesson/6/terms/0/term",
+  "s": "prompt chain"
+ },
+ {
+  "p": "lesson/6/terms/0/meaning",
+  "s": "A workflow of several model calls in a fixed order, where code passes the output of one stage into the next."
+ },
+ {
+  "p": "lesson/6/terms/1/term",
+  "s": "stage"
+ },
+ {
+  "p": "lesson/6/terms/1/meaning",
+  "s": "One step of a chain with a single job and its own short prompt."
+ },
+ {
+  "p": "lesson/6/terms/2/term",
+  "s": "gate"
+ },
+ {
+  "p": "lesson/6/terms/2/meaning",
+  "s": "A check between stages, written as ordinary code where possible, that stops, retries or filters bad output."
+ },
+ {
+  "p": "lesson/6/terms/3/term",
+  "s": "intermediate output"
+ },
+ {
+  "p": "lesson/6/terms/3/meaning",
+  "s": "What a stage returns before the final result. Logging it makes faults easy to locate."
+ },
+ {
+  "p": "lesson/7/text",
+  "s": "Common mistake: sending the whole text to every stage. Give each stage only what it needs, plus whatever a check needs for comparison (a grounding check needs the card and the original notes). Another common mistake: a gate that tests only the format. A card can have a question and an answer and still be about the wrong topic."
+ },
+ {
+  "p": "lesson/8/text",
+  "s": "Think of a task you do in several steps (a science report, a video edit). Which steps could be a stage, and which check between steps would catch a mistake early? Discuss with Teacher Echo. Echo might be wrong about which steps are worth splitting, so how could you test it?"
+ },
+ {
+  "p": "practice/0/stem",
+  "s": "In a prompt chain, what does the code between two stages usually do?"
+ },
+ {
+  "p": "practice/0/options/0",
+  "s": "It sends the prompts of all stages at the same moment"
+ },
+ {
+  "p": "practice/0/options/1",
+  "s": "It makes the model remember earlier calls by itself"
+ },
+ {
+  "p": "practice/0/options/2",
+  "s": "It checks the output of one stage and passes it into the prompt of the next"
+ },
+ {
+  "p": "practice/0/options/3",
+  "s": "It trains the model on the output of the first stage"
+ },
+ {
+  "p": "practice/0/hint",
+  "s": "Think about who joins the stages together: the model or your program?"
+ },
+ {
+  "p": "practice/0/solution/0",
+  "s": "A model call does not remember earlier calls unless your code sends the text again, and nothing here trains the model."
+ },
+ {
+  "p": "practice/0/solution/1",
+  "s": "The code between stages checks the output and builds the next prompt from it."
+ },
+ {
+  "p": "practice/0/solution/2",
+  "s": "So the code passes the checked output of one stage into the next stage's prompt."
+ },
+ {
+  "p": "practice/1/stem",
+  "s": "A single long prompt asks a model to extract facts, write 20 questions, translate them and check them. It sometimes skips the checking. What is the best change?"
+ },
+ {
+  "p": "practice/1/options/0",
+  "s": "Make the prompt longer with more reminders about checking"
+ },
+ {
+  "p": "practice/1/options/1",
+  "s": "Split it into stages with one job each, and check the output between them"
+ },
+ {
+  "p": "practice/1/options/2",
+  "s": "Write the whole prompt in capital letters"
+ },
+ {
+  "p": "practice/1/options/3",
+  "s": "Raise the temperature so the model tries harder"
+ },
+ {
+  "p": "practice/1/hint",
+  "s": "Which change lets you see and test each job separately?"
+ },
+ {
+  "p": "practice/1/solution/0",
+  "s": "Capital letters and a higher temperature do not give the model a reliable way to do every job."
+ },
+ {
+  "p": "practice/1/solution/1",
+  "s": "A longer prompt adds even more jobs for one call to juggle."
+ },
+ {
+  "p": "practice/1/solution/2",
+  "s": "Separate stages with gates give each job its own short prompt and its own check."
+ },
+ {
+  "p": "practice/2/stem",
+  "s": "The mock chain below stands in for model calls.\ndef extract(notes):\n    return [w for w in notes.split() if len(w) > 5]\n\ndef make_cards(terms):\n    return [\"What is \" + t + \"?\" for t in terms]\n\nnotes = \"Mitochondria release energy inside every cell\"\nprint(len(make_cards(extract(notes))))\nWhat number does it print?"
+ },
+ {
+  "p": "practice/2/hint",
+  "s": "Count how many words are longer than 5 letters. Each one makes one card."
+ },
+ {
+  "p": "practice/2/solution/0",
+  "s": "The words are Mitochondria (12 letters), release (7), energy (6), inside (6), every (5) and cell (4)."
+ },
+ {
+  "p": "practice/2/solution/1",
+  "s": "Longer than 5 letters: Mitochondria, release, energy, inside. That is 4 words."
+ },
+ {
+  "p": "practice/2/solution/2",
+  "s": "make_cards creates one card for each, so the length is 4."
+ },
+ {
+  "p": "practice/3/stem",
+  "s": "A chain processes 6 student notes. For every note it makes one stage 1 call and one stage 2 call. At the end it makes a single stage 3 call that builds a summary of all the cards. How many model calls does one run make?"
+ },
+ {
+  "p": "practice/3/hint",
+  "s": "Count the calls inside the loop first, then add the final call."
+ },
+ {
+  "p": "practice/3/solution/0",
+  "s": "Per note there are 2 calls, so 6 notes make 6 × 2 = 12 calls."
+ },
+ {
+  "p": "practice/3/solution/1",
+  "s": "Add the single summary call: 12 + 1 = 13."
+ },
+ {
+  "p": "practice/3/solution/2",
+  "s": "One run makes 13 calls."
+ },
+ {
+  "p": "practice/4/stem",
+  "s": "A chain has three stages. Each is right 90% of the time and they fail independently of each other. How often is the whole chain right? Give the percentage to one decimal place."
+ },
+ {
+  "p": "practice/4/hint",
+  "s": "Multiply the three chances together, as decimals."
+ },
+ {
+  "p": "practice/4/solution/0",
+  "s": "Each stage succeeds with chance 0.9."
+ },
+ {
+  "p": "practice/4/solution/1",
+  "s": "All three succeed with chance 0.9 × 0.9 × 0.9 = 0.729."
+ },
+ {
+  "p": "practice/4/solution/2",
+  "s": "As a percentage that is 72.9%."
+ },
+ {
+  "p": "practice/5/stem",
+  "s": "Which task is best done with one single prompt, not a chain?"
+ },
+ {
+  "p": "practice/5/options/0",
+  "s": "Read 30 pages, extract claims, check each against sources, then write a report"
+ },
+ {
+  "p": "practice/5/options/1",
+  "s": "Sort 200 customer emails by team, then draft a reply to each"
+ },
+ {
+  "p": "practice/5/options/2",
+  "s": "Translate one short sentence into Thai"
+ },
+ {
+  "p": "practice/5/options/3",
+  "s": "Turn notes into cards and verify every card against the notes"
+ },
+ {
+  "p": "practice/5/hint",
+  "s": "Which task has only one job and nothing to check in the middle?"
+ },
+ {
+  "p": "practice/5/solution/0",
+  "s": "The other three tasks each have several different jobs, and in each of them a check in the middle would be useful."
+ },
+ {
+  "p": "practice/5/solution/1",
+  "s": "Translating one short sentence is a single job with a short input."
+ },
+ {
+  "p": "practice/5/solution/2",
+  "s": "A chain would only add time, cost and extra places to fail, so one prompt is best."
+ },
+ {
+  "p": "practice/6/stem",
+  "s": "A student's code is shown below (ask stands for a model call).\nfacts = ask(\"List the key facts in: \" + notes)\ncards = ask(\"Write question cards from: \" + notes)\nWhat is wrong with this chain?"
+ },
+ {
+  "p": "practice/6/options/0",
+  "s": "The notes are too short to be sent to a model"
+ },
+ {
+  "p": "practice/6/options/1",
+  "s": "Stage 1 should be run after stage 2"
+ },
+ {
+  "p": "practice/6/options/2",
+  "s": "Each stage should be given a different temperature"
+ },
+ {
+  "p": "practice/6/options/3",
+  "s": "Stage 2 ignores facts, so the output of stage 1 is never used"
+ },
+ {
+  "p": "practice/6/hint",
+  "s": "Look at which variables appear in the second prompt."
+ },
+ {
+  "p": "practice/6/solution/0",
+  "s": "The second line builds its prompt from notes, not from facts."
+ },
+ {
+  "p": "practice/6/solution/1",
+  "s": "So stage 1 was wasted: the cards do not depend on the facts it found, and it is not really a chain."
+ },
+ {
+  "p": "practice/6/solution/2",
+  "s": "The fix is to build the stage 2 prompt from facts."
+ },
+ {
+  "p": "practice/7/stem",
+  "s": "Stage 1 of a chain must return a list of items as JSON. Which gate belongs straight after it?"
+ },
+ {
+  "p": "practice/7/options/0",
+  "s": "Increase the temperature of stage 1"
+ },
+ {
+  "p": "practice/7/options/1",
+  "s": "Print the output and carry on"
+ },
+ {
+  "p": "practice/7/options/2",
+  "s": "Try to parse the output as JSON, and retry or stop if that fails"
+ },
+ {
+  "p": "practice/7/options/3",
+  "s": "Tell stage 2 to ignore anything that looks wrong"
+ },
+ {
+  "p": "practice/7/hint",
+  "s": "A gate is a check that runs before the next call is spent."
+ },
+ {
+  "p": "practice/7/solution/0",
+  "s": "Telling stage 2 to cope, raising the temperature or only printing the output do not stop bad data from travelling on."
+ },
+ {
+  "p": "practice/7/solution/1",
+  "s": "A parse check is cheap, exact code. If it fails, the chain can retry stage 1 or stop and log the problem."
+ },
+ {
+  "p": "practice/8/stem",
+  "s": "Every model call takes 3 seconds. The chain runs stage 1, then stages 2a and 2b together (they do not depend on each other), then stage 3. Gates take almost no time. How many seconds does one run take?"
+ },
+ {
+  "p": "practice/8/hint",
+  "s": "Stages that run at the same time count once. Count the rounds of calls."
+ },
+ {
+  "p": "practice/8/solution/0",
+  "s": "There are three rounds: stage 1, then 2a and 2b together, then stage 3."
+ },
+ {
+  "p": "practice/8/solution/1",
+  "s": "3 rounds × 3 seconds = 9 seconds."
+ },
+ {
+  "p": "practice/9/stem",
+  "s": "A student wants a tool that turns a long lab report into a 5-question quiz. Write a plan for a chain: name the stages in order, say what is passed from each stage to the next, and describe one gate."
+ },
+ {
+  "p": "practice/9/checklist/0",
+  "s": "I named at least three stages in order"
+ },
+ {
+  "p": "practice/9/checklist/1",
+  "s": "Each stage has one job"
+ },
+ {
+  "p": "practice/9/checklist/2",
+  "s": "I said what is passed from one stage to the next"
+ },
+ {
+  "p": "practice/9/checklist/3",
+  "s": "I described a gate that checks something before the next stage"
+ },
+ {
+  "p": "practice/9/model",
+  "s": "Stage 1 picks the five most important results from the report and returns them as a list. Gate: code checks that there are exactly five. Stage 2 writes one question and answer for each result, one result at a time. Stage 3 checks that each answer appears in the report text. Cards that fail are dropped and logged."
+ },
+ {
+  "p": "practice/9/hint",
+  "s": "Start with what the quiz needs, then work backwards: what must be found first?"
+ },
+ {
+  "p": "practice/9/solution/0",
+  "s": "A good plan separates picking content, writing questions and checking answers."
+ },
+ {
+  "p": "practice/9/solution/1",
+  "s": "Each stage passes a small, named piece of data (a list of results, then one card at a time)."
+ },
+ {
+  "p": "practice/9/solution/2",
+  "s": "At least one gate is code, for example counting the items or checking the answer appears in the report."
+ },
+ {
+  "p": "check/0/stem",
+  "s": "The final flashcards from a chain contain a wrong fact. Which habit makes the fault easiest to locate?"
+ },
+ {
+  "p": "check/0/options/0",
+  "s": "Deleting the logs to save space"
+ },
+ {
+  "p": "check/0/options/1",
+  "s": "Logging the input and output of every stage"
+ },
+ {
+  "p": "check/0/options/2",
+  "s": "Re-running the whole chain at a higher temperature"
+ },
+ {
+  "p": "check/0/options/3",
+  "s": "Merging all stages into one prompt"
+ },
+ {
+  "p": "check/0/hint",
+  "s": "You want to see what each stage received and returned."
+ },
+ {
+  "p": "check/0/solution/0",
+  "s": "A higher temperature and a merged prompt make the process less visible, and deleting logs removes the evidence."
+ },
+ {
+  "p": "check/0/solution/1",
+  "s": "With every hand-off logged you can see the first stage whose output was already wrong."
+ },
+ {
+  "p": "check/1/stem",
+  "s": "Trace this mock chain.\ndef extract(notes):\n    return [w for w in notes.split() if len(w) > 6]\n\ndef gate(terms):\n    if len(terms) < 3:\n        return []\n    return terms\n\ndef make_cards(terms):\n    return [\"What is \" + t + \"?\" for t in terms]\n\nnotes = \"Neurons send signals along axons\"\nprint(len(make_cards(gate(extract(notes)))))\nWhat number does it print?"
+ },
+ {
+  "p": "check/1/hint",
+  "s": "Work out what extract returns, then see what the gate does with it."
+ },
+ {
+  "p": "check/1/solution/0",
+  "s": "Words longer than 6 letters: Neurons (7) and signals (7). send, along and axons are 6 letters or fewer."
+ },
+ {
+  "p": "check/1/solution/1",
+  "s": "extract returns 2 terms. The gate needs at least 3, so it returns an empty list."
+ },
+ {
+  "p": "check/1/solution/2",
+  "s": "make_cards of an empty list is an empty list, so the program prints 0."
+ },
+ {
+  "p": "check/2/stem",
+  "s": "You must turn a long article into a 5-question quiz whose answers are correct. Which chain is best?"
+ },
+ {
+  "p": "check/2/options/0",
+  "s": "Write the quiz, then summarise the article, then choose passages"
+ },
+ {
+  "p": "check/2/options/1",
+  "s": "Choose key passages, write questions with answers taken from them, then check in code that each answer text appears in its passage"
+ },
+ {
+  "p": "check/2/options/2",
+  "s": "Summarise the article, then ask the model to say whether the quiz is good"
+ },
+ {
+  "p": "check/2/options/3",
+  "s": "Write the quiz in one prompt and re-run it until it looks right"
+ },
+ {
+  "p": "check/2/hint",
+  "s": "Each stage should be able to use the output of the one before it, and the last gate should be an exact check."
+ },
+ {
+  "p": "check/2/solution/0",
+  "s": "Choosing passages after writing the quiz uses the stages in the wrong order."
+ },
+ {
+  "p": "check/2/solution/1",
+  "s": "Asking a model if the quiz is good, or re-running until it looks right, gives no exact check."
+ },
+ {
+  "p": "check/2/solution/2",
+  "s": "Passages, then questions built from them, then a code check that the answer text is in the passage gives each stage one job and an exact gate."
+ },
+ {
+  "p": "check/3/stem",
+  "s": "A two-stage chain has stage 1 right 95% of the time and stage 2 right 80% of the time, failing independently. What percentage of runs are right overall?"
+ },
+ {
+  "p": "check/3/hint",
+  "s": "Multiply the two chances as decimals."
+ },
+ {
+  "p": "check/3/solution/1",
+  "s": "So 76% of runs are right."
+ },
+ {
+  "p": "check/4/stem",
+  "s": "A recorded log of one run of a revision-card chain on a biology note about plants:\nStage 1 output: \"photosynthesis; chlorophyll; glucose\"\nStage 2 output: \"Q: What is the capital of France? A: Paris\"\nGate after stage 2: checks that the card has a Q and an A. Result: passed.\nWhich change would have caught the faulty card?"
+ },
+ {
+  "p": "check/4/options/0",
+  "s": "Make the gate after stage 2 check that the card is longer"
+ },
+ {
+  "p": "check/4/options/1",
+  "s": "Remove stage 1 so the notes go straight to stage 2"
+ },
+ {
+  "p": "check/4/options/2",
+  "s": "Ask stage 2 to be more careful"
+ },
+ {
+  "p": "check/4/options/3",
+  "s": "Add a gate that checks the answer text appears in the original notes"
+ },
+ {
+  "p": "check/4/hint",
+  "s": "The card had the right format but the wrong content. What can code compare it with?"
+ },
+ {
+  "p": "check/4/solution/0",
+  "s": "Stage 1 was fine, and stage 2 drifted off the topic. The gate only tested the format, so the card passed."
+ },
+ {
+  "p": "check/4/solution/1",
+  "s": "A length check or a polite request does not test content, and removing stage 1 would lose its useful facts."
+ },
+ {
+  "p": "check/4/solution/2",
+  "s": "A gate that compares the answer with the original notes would reject 'Paris', because it is not in a biology note."
+ },
+ {
+  "p": "quest",
+  "s": "Cut the Job in Pieces"
+ },
+ {
+  "p": "story/hook/0/text",
+  "s": "My card maker sent a question about the capital of France to a biology student. One prompt, four jobs, no log."
+ },
+ {
+  "p": "story/hook/1/text",
+  "s": "So where did it go wrong, and how would we ever find out?"
+ },
+ {
+  "p": "story/ending/0/text",
+  "s": "The log shows stage one's facts were fine. Stage two drifted off topic, and my gate only checked the format."
+ },
+ {
+  "p": "story/ending/1/text",
+  "s": "So the new gate compares each answer with the notes. The France card never gets through."
+ },
+ {
+  "p": "story/ending/2/text",
+  "s": "You split the job, logged each hand-off and put the check where the fault was. That is good engineering."
+ },
+ {
+  "p": "facts/0",
+  "s": "The Unix command line has let programmers chain small tools together, the output of one becoming the input of the next, since the 1970s, long before language models existed."
+ },
+ {
+  "p": "facts/1",
+  "s": "If three steps are each right nine times in ten and fail independently, the whole chain is right only about 73 times in 100."
+ },
+ {
+  "p": "episode/0/text",
+  "s": "Friday afternoon in the school computing studio. Sana's revision-card tool will be tested by Year 10 on Monday."
+ },
+ {
+  "p": "episode/1/text",
+  "s": "One prompt does everything. It reads the notes, picks the facts, writes the questions and checks the answers."
+ },
+ {
+  "p": "episode/2/text",
+  "s": "Does it always work?"
+ },
+ {
+  "p": "episode/3/text",
+  "s": "Mostly. Yesterday it gave a card about the capital of France to someone revising a biology note."
+ },
+ {
+  "p": "episode/4/text",
+  "s": "From biology? Where did that come from?"
+ },
+ {
+  "p": "episode/5/text",
+  "s": "Juno keeps the notes. And Juno noticed that nobody wrote down what happened in the middle."
+ },
+ {
+  "p": "episode/6/text",
+  "s": "In the middle? It is one prompt. There is no middle. There is only the answer."
+ },
+ {
+  "p": "episode/7/text",
+  "s": "The tool runs again. Forty cards appear on the screen. Three of them look strange."
+ },
+ {
+  "p": "episode/8/text",
+  "s": "Three wrong in forty. If you fix the prompt for those three, will the other thirty-seven stay right?"
+ },
+ {
+  "p": "episode/9/text",
+  "s": "I changed it last week. Then the card format broke for a whole day."
+ },
+ {
+  "p": "episode/10/text",
+  "s": "A prompt with four jobs is a recipe written as one long sentence."
+ },
+ {
+  "p": "episode/11/text",
+  "s": "And if the cake is wrong, you cannot tell whether it was the flour or the oven."
+ },
+ {
+  "p": "episode/12/text",
+  "s": "So I cut the job into pieces, and each piece can be checked on its own?"
+ },
+ {
+  "p": "episode/13/text",
+  "s": "Maybe. But every call takes time, and every stage can make its own mistakes."
+ },
+ {
+  "p": "episode/14/text",
+  "s": "So how many stages, what passes between them, and where do the checks go?"
+ },
+ {
+  "p": "episode/15/text",
+  "s": "We have until Monday. Let's plan the chain."
+ },
+ {
+  "p": "episode/16/text",
+  "s": "First a power-up on prompt chains. Then you design the revision tool."
+ },
+ {
+  "p": "teach/0/part",
+  "s": "Part 1 · Why a chain"
+ },
+ {
+  "p": "teach/1/text",
+  "s": "A prompt chain runs several model calls in order. The output of one call, after a check, feeds the next."
+ },
+ {
+  "p": "teach/2/text",
+  "s": "Your own code is the glue. The model does not remember earlier calls unless you send them again."
+ },
+ {
+  "p": "teach/3/text",
+  "s": "So each stage gets one clear job and a short prompt."
+ },
+ {
+  "p": "teach/4/ask",
+  "s": "One prompt does four jobs and one of them fails. What helps most?"
+ },
+ {
+  "p": "teach/4/options/0",
+  "s": "Log what each stage returns, so you see where it failed"
+ },
+ {
+  "p": "teach/4/options/1",
+  "s": "Write the prompt in capital letters"
+ },
+ {
+  "p": "teach/4/options/2",
+  "s": "Test on fewer examples"
+ },
+ {
+  "p": "teach/4/yes",
+  "s": "Yes. With a log of every stage you can find the first stage that went wrong."
+ },
+ {
+  "p": "teach/4/no",
+  "s": "Capital letters and fewer tests do not show you where the fault is. A log of each stage does."
+ },
+ {
+  "p": "teach/5/text",
+  "s": "Splitting has costs. More calls take more time and more tokens, and every stage can add its own error."
+ },
+ {
+  "p": "teach/6/ask",
+  "s": "Three stages are each right nine times in ten. About how often is the whole chain right, if they fail independently?"
+ },
+ {
+  "p": "teach/6/options/0",
+  "s": "About ninety percent"
+ },
+ {
+  "p": "teach/6/options/1",
+  "s": "About seventy three percent"
+ },
+ {
+  "p": "teach/6/options/2",
+  "s": "About twenty seven percent"
+ },
+ {
+  "p": "teach/6/yes",
+  "s": "Right. Nought point nine times three times gives about seventy three percent."
+ },
+ {
+  "p": "teach/6/no",
+  "s": "Multiply the chances: nought point nine times nought point nine times nought point nine."
+ },
+ {
+  "p": "teach/7/text",
+  "s": "Split when the jobs are different, when you need a check in the middle, or when one prompt is long and confused."
+ },
+ {
+  "p": "teach/8/text",
+  "s": "And to translate one short sentence? One prompt is enough."
+ },
+ {
+  "p": "teach/9/text",
+  "s": "Agreed. Do not build a chain for a job that one clear prompt already does well."
+ },
+ {
+  "p": "teach/10/part",
+  "s": "Part 2 · Gates and hand-offs"
+ },
+ {
+  "p": "teach/11/text",
+  "s": "A gate is ordinary code between two stages. It checks the output before you spend another call."
+ },
+ {
+  "p": "teach/12/text",
+  "s": "Good gates ask: does it parse as JSON, is it short enough, does every item have the fields we need?"
+ },
+ {
+  "p": "teach/13/ask",
+  "s": "Stage one must return a list. It returned a sentence. Where should the check be?"
+ },
+ {
+  "p": "teach/13/options/0",
+  "s": "Straight after stage one, before stage two"
+ },
+ {
+  "p": "teach/13/options/1",
+  "s": "After the final stage only"
+ },
+ {
+  "p": "teach/13/options/2",
+  "s": "Nowhere, stage two will cope"
+ },
+ {
+  "p": "teach/13/yes",
+  "s": "Yes. Catch the problem early, before you spend more calls on bad data."
+ },
+ {
+  "p": "teach/13/no",
+  "s": "Waiting until the end wastes calls, and stage two may not cope. Check straight after stage one."
+ },
+ {
+  "p": "teach/14/text",
+  "s": "Pass each stage only what it needs. Stage two sees one fact at a time, not the whole note."
+ },
+ {
+  "p": "teach/15/text",
+  "s": "Less input means less confusion, and less personal detail travelling around."
+ },
+ {
+  "p": "teach/16/ask",
+  "s": "To check that a card's answer appears in the notes, what must that gate receive?"
+ },
+ {
+  "p": "teach/16/options/0",
+  "s": "Only the card"
+ },
+ {
+  "p": "teach/16/options/1",
+  "s": "The card and the original notes"
+ },
+ {
+  "p": "teach/16/options/2",
+  "s": "Only the notes"
+ },
+ {
+  "p": "teach/16/yes",
+  "s": "Yes. You can only compare two things if you have both of them."
+ },
+ {
+  "p": "teach/16/no",
+  "s": "A comparison needs both sides. The gate needs the card and the original notes."
+ },
+ {
+  "p": "teach/17/text",
+  "s": "Log every hand-off: the stage name, the input, the output and whether the gate passed."
+ },
+ {
+  "p": "teach/18/text",
+  "s": "Then a wrong card can be traced back to the stage that made it."
+ },
+ {
+  "p": "teach/19/text",
+  "s": "Now plan the chain for the revision tool. Where will you put the gates?"
+ },
+ {
+  "p": "lecture/0/part",
+  "s": "Part 1 · Why and when to split into stages"
+ },
+ {
+  "p": "lecture/1/text",
+  "s": "Most real tasks do not fit in one call to a model. This class is about building a workflow out of several calls, and knowing when not to."
+ },
+ {
+  "p": "lecture/1/show/text",
+  "s": "One call, or a chain of calls?"
+ },
+ {
+  "p": "lecture/2/text",
+  "s": "Remember from the messages topic: one call takes a list of messages and returns text. That is all a single call does."
+ },
+ {
+  "p": "lecture/3/text",
+  "s": "A prompt chain runs several calls in a fixed order. Each call is a stage. The output of one stage, after a check, feeds the next."
+ },
+ {
+  "p": "lecture/4/text",
+  "s": "The model does not remember earlier calls. Your own code carries the text from stage to stage. Your code is the glue."
+ },
+ {
+  "p": "lecture/4/show/text",
+  "s": "Stage 1 → check → Stage 2 → check → Stage 3"
+ },
+ {
+  "p": "lecture/5/ask",
+  "s": "Stage two needs a fact that stage one found. What makes that fact available to stage two?"
+ },
+ {
+  "p": "lecture/5/options/0",
+  "s": "The model remembers it from the earlier call"
+ },
+ {
+  "p": "lecture/5/options/1",
+  "s": "The model reads it from the previous stage's temperature"
+ },
+ {
+  "p": "lecture/5/options/2",
+  "s": "Your code puts it into the stage two prompt"
+ },
+ {
+  "p": "lecture/5/options/3",
+  "s": "Nothing; stage two finds it again by luck"
+ },
+ {
+  "p": "lecture/5/yes",
+  "s": "Yes. Each call starts fresh, so the program must send the text again."
+ },
+ {
+  "p": "lecture/5/no",
+  "s": "A model call does not keep memory between calls. Who writes the next prompt?"
+ },
+ {
+  "p": "lecture/6/text",
+  "s": "Here is a job that one prompt does badly: read a club's meeting notes, list the action items, then write a polite reminder for each person."
+ },
+ {
+  "p": "lecture/6/show/table/header/0",
+  "s": "Approach"
+ },
+ {
+  "p": "lecture/6/show/table/header/1",
+  "s": "What happens when the result is wrong"
+ },
+ {
+  "p": "lecture/6/show/table/rows/0/0",
+  "s": "One long prompt, four jobs"
+ },
+ {
+  "p": "lecture/6/show/table/rows/0/1",
+  "s": "You see only the final text and cannot tell which job failed"
+ },
+ {
+  "p": "lecture/6/show/table/rows/1/0",
+  "s": "A chain of stages"
+ },
+ {
+  "p": "lecture/6/show/table/rows/1/1",
+  "s": "You read each stage's output and find the first one that went wrong"
+ },
+ {
+  "p": "lecture/7/text",
+  "s": "There are five reasons to split. Each stage has one job, so its prompt is short and easy to test."
+ },
+ {
+  "p": "lecture/8/text",
+  "s": "You can log the output of every stage. You can put a gate between stages. Stages can use different settings. And each stage gets only the data it needs."
+ },
+ {
+  "p": "lecture/9/text",
+  "s": "A gate is a check between stages. It is ordinary code wherever code can do the check, such as: does this parse, is it short enough, are the fields there."
+ },
+ {
+  "p": "lecture/10/ask",
+  "s": "A prompt does four jobs and the final answer is wrong. Which change helps you find the fault fastest?"
+ },
+ {
+  "p": "lecture/10/options/0",
+  "s": "Split into stages and log each stage's output"
+ },
+ {
+  "p": "lecture/10/options/1",
+  "s": "Write the prompt in capital letters"
+ },
+ {
+  "p": "lecture/10/options/2",
+  "s": "Lower the temperature and run it again"
+ },
+ {
+  "p": "lecture/10/options/3",
+  "s": "Shorten the notes you paste in"
+ },
+ {
+  "p": "lecture/10/yes",
+  "s": "Right. With a log of each stage you can find the first stage that went wrong."
+ },
+ {
+  "p": "lecture/10/no",
+  "s": "Which change shows you what happened in the middle, not only at the end?"
+ },
+ {
+  "p": "lecture/11/text",
+  "s": "Now the costs. Every extra call takes time, and dependent stages run one after another, so their times add up. Every call also uses tokens."
+ },
+ {
+  "p": "lecture/12/text",
+  "s": "Stages that do not depend on each other can run at the same time. Then the wait is the longest of them, not the sum. Dependent stages still add up."
+ },
+ {
+  "p": "lecture/12/show/table/header/0",
+  "s": "Plan"
+ },
+ {
+  "p": "lecture/12/show/table/header/1",
+  "s": "Time"
+ },
+ {
+  "p": "lecture/12/show/table/rows/0/0",
+  "s": "A, then B and C together, then D"
+ },
+ {
+  "p": "lecture/12/show/table/rows/0/1",
+  "s": "A + longest of B and C + D"
+ },
+ {
+  "p": "lecture/13/ask",
+  "s": "Stage A takes 2 seconds. Then B takes 4 seconds and C takes 3 seconds, running together. Then stage D takes 1 second. How long does one run take?"
+ },
+ {
+  "p": "lecture/13/options/0",
+  "s": "7 seconds"
+ },
+ {
+  "p": "lecture/13/options/1",
+  "s": "10 seconds"
+ },
+ {
+  "p": "lecture/13/options/2",
+  "s": "6 seconds"
+ },
+ {
+  "p": "lecture/13/options/3",
+  "s": "4 seconds"
+ },
+ {
+  "p": "lecture/13/yes",
+  "s": "Yes. Two, plus the longer of four and three, plus one, makes seven."
+ },
+ {
+  "p": "lecture/13/no",
+  "s": "B and C overlap, so count only the longer one."
+ },
+ {
+  "p": "lecture/13/show/table/header/0",
+  "s": "Stage"
+ },
+ {
+  "p": "lecture/13/show/table/header/1",
+  "s": "Seconds"
+ },
+ {
+  "p": "lecture/13/show/table/header/2",
+  "s": "Depends on"
+ },
+ {
+  "p": "lecture/13/show/table/rows/0/0",
+  "s": "A"
+ },
+ {
+  "p": "lecture/13/show/table/rows/0/2",
+  "s": "nothing"
+ },
+ {
+  "p": "lecture/13/show/table/rows/1/0",
+  "s": "B"
+ },
+ {
+  "p": "lecture/13/show/table/rows/1/2",
+  "s": "A"
+ },
+ {
+  "p": "lecture/13/show/table/rows/2/0",
+  "s": "C"
+ },
+ {
+  "p": "lecture/13/show/table/rows/2/2",
+  "s": "A"
+ },
+ {
+  "p": "lecture/13/show/table/rows/3/0",
+  "s": "D"
+ },
+ {
+  "p": "lecture/13/show/table/rows/3/2",
+  "s": "B and C"
+ },
+ {
+  "p": "lecture/14/text",
+  "s": "The third cost is the sneaky one. Errors compound. If stages fail independently, you multiply their success rates."
+ },
+ {
+  "p": "lecture/14/show/table/header/0",
+  "s": "Stages"
+ },
+ {
+  "p": "lecture/14/show/table/header/1",
+  "s": "Each right 95 times in 100"
+ },
+ {
+  "p": "lecture/14/show/table/header/2",
+  "s": "Whole chain right"
+ },
+ {
+  "p": "lecture/14/show/table/rows/0/2",
+  "s": "0.95, about 95 in 100"
+ },
+ {
+  "p": "lecture/14/show/table/rows/1/2",
+  "s": "about 90 in 100"
+ },
+ {
+  "p": "lecture/14/show/table/rows/2/2",
+  "s": "about 81 in 100"
+ },
+ {
+  "p": "lecture/15/ask",
+  "s": "Four stages are each right ninety five times in a hundred, and they fail independently. About how often is the whole chain right?"
+ },
+ {
+  "p": "lecture/15/options/0",
+  "s": "About ninety five in a hundred"
+ },
+ {
+  "p": "lecture/15/options/1",
+  "s": "About nineteen in a hundred"
+ },
+ {
+  "p": "lecture/15/options/2",
+  "s": "About seventy five in a hundred"
+ },
+ {
+  "p": "lecture/15/options/3",
+  "s": "About eighty one in a hundred"
+ },
+ {
+  "p": "lecture/15/yes",
+  "s": "Yes. Nought point nine five multiplied four times is about nought point eight one."
+ },
+ {
+  "p": "lecture/15/no",
+  "s": "Multiply, do not average. Nought point nine five times itself four times."
+ },
+ {
+  "p": "lecture/16/text",
+  "s": "So do not split everything. If one clear prompt already does the job well, such as translating one short sentence, keep it as one call."
+ },
+ {
+  "p": "lecture/17/ask",
+  "s": "Which task most deserves to be split into stages?"
+ },
+ {
+  "p": "lecture/17/options/0",
+  "s": "Translate one short sentence into Thai"
+ },
+ {
+  "p": "lecture/17/options/1",
+  "s": "Pull facts from long notes, check each fact against the notes, then write a card for each fact"
+ },
+ {
+  "p": "lecture/17/options/2",
+  "s": "Answer a yes or no question"
+ },
+ {
+  "p": "lecture/17/options/3",
+  "s": "Fix the spelling in one line"
+ },
+ {
+  "p": "lecture/17/yes",
+  "s": "Yes. It has different jobs and a check in the middle. The other three are single, simple jobs."
+ },
+ {
+  "p": "lecture/17/no",
+  "s": "Look for the task with different jobs and a place where a check would help."
+ },
+ {
+  "p": "lecture/18/part",
+  "s": "Part 2 · Tracing a chain in code"
+ },
+ {
+  "p": "lecture/19/text",
+  "s": "Now let us read a chain as code. A mock function stands in for each model call, so the answers are certain."
+ },
+ {
+  "p": "lecture/20/text",
+  "s": "First the program."
+ },
+ {
+  "p": "lecture/20/show/table/header/0",
+  "s": "Line"
+ },
+ {
+  "p": "lecture/20/show/table/header/1",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/20/show/table/header/2",
+  "s": "What it does"
+ },
+ {
+  "p": "lecture/20/show/table/rows/0/1",
+  "s": "def extract(notes):"
+ },
+ {
+  "p": "lecture/20/show/table/rows/0/2",
+  "s": "Stage 1: split the notes into sentences"
+ },
+ {
+  "p": "lecture/20/show/table/rows/1/1",
+  "s": "    return [s.strip() for s in notes.split(\".\") if s.strip()]"
+ },
+ {
+  "p": "lecture/20/show/table/rows/1/2",
+  "s": "Cut at each full stop, trim spaces, drop empty pieces"
+ },
+ {
+  "p": "lecture/20/show/table/rows/2/1",
+  "s": "def gate(sentences):"
+ },
+ {
+  "p": "lecture/20/show/table/rows/2/2",
+  "s": "The gate between stages"
+ },
+ {
+  "p": "lecture/20/show/table/rows/3/1",
+  "s": "    if len(sentences) < 2: raise ValueError(\"too few\")"
+ },
+ {
+  "p": "lecture/20/show/table/rows/3/2",
+  "s": "Stop the chain if fewer than two sentences"
+ },
+ {
+  "p": "lecture/20/show/table/rows/4/1",
+  "s": "    return sentences"
+ },
+ {
+  "p": "lecture/20/show/table/rows/4/2",
+  "s": "Otherwise pass the list on unchanged"
+ },
+ {
+  "p": "lecture/20/show/table/rows/5/1",
+  "s": "def make_cards(sentences):"
+ },
+ {
+  "p": "lecture/20/show/table/rows/5/2",
+  "s": "Stage 2: one card per sentence"
+ },
+ {
+  "p": "lecture/20/show/table/rows/6/1",
+  "s": "    return [\"Q: \" + s for s in sentences]"
+ },
+ {
+  "p": "lecture/20/show/table/rows/6/2",
+  "s": "Put Q and a colon before each sentence"
+ },
+ {
+  "p": "lecture/21/text",
+  "s": "Stage one takes the notes and returns a list of sentences. Stage two takes a list and returns cards. The gate sits between them."
+ },
+ {
+  "p": "lecture/22/text",
+  "s": "We run it on three short sentences about bees."
+ },
+ {
+  "p": "lecture/22/show/table/header/0",
+  "s": "Step"
+ },
+ {
+  "p": "lecture/22/show/table/header/1",
+  "s": "Value"
+ },
+ {
+  "p": "lecture/22/show/table/rows/0/0",
+  "s": "notes"
+ },
+ {
+  "p": "lecture/22/show/table/rows/0/1",
+  "s": "Bees make honey. Bees live in hives. Bees dance."
+ },
+ {
+  "p": "lecture/22/show/table/rows/1/0",
+  "s": "extract returns"
+ },
+ {
+  "p": "lecture/22/show/table/rows/1/1",
+  "s": "[\"Bees make honey\", \"Bees live in hives\", \"Bees dance\"]"
+ },
+ {
+  "p": "lecture/22/show/table/rows/2/0",
+  "s": "gate sees 3 sentences"
+ },
+ {
+  "p": "lecture/22/show/table/rows/2/1",
+  "s": "3 is not fewer than 2, so it passes the list on"
+ },
+ {
+  "p": "lecture/22/show/table/rows/3/0",
+  "s": "make_cards returns"
+ },
+ {
+  "p": "lecture/22/show/table/rows/3/1",
+  "s": "[\"Q: Bees make honey\", \"Q: Bees live in hives\", \"Q: Bees dance\"]"
+ },
+ {
+  "p": "lecture/23/text",
+  "s": "Notice what each stage receives and what it returns. Stage two never sees the raw notes. It sees only what the gate passed."
+ },
+ {
+  "p": "lecture/24/ask",
+  "s": "Now your turn. The notes are just: Bees make honey, with one full stop. What happens?"
+ },
+ {
+  "p": "lecture/24/options/0",
+  "s": "The gate raises an error, so make_cards never runs"
+ },
+ {
+  "p": "lecture/24/options/1",
+  "s": "It returns one card"
+ },
+ {
+  "p": "lecture/24/options/2",
+  "s": "It returns an empty list"
+ },
+ {
+  "p": "lecture/24/options/3",
+  "s": "make_cards runs and the error appears afterwards"
+ },
+ {
+  "p": "lecture/24/yes",
+  "s": "Yes. Extract returns one sentence, one is fewer than two, and the gate stops the chain."
+ },
+ {
+  "p": "lecture/24/no",
+  "s": "How many sentences does extract return here, and what does the gate do with fewer than two?"
+ },
+ {
+  "p": "lecture/24/show/text",
+  "s": "notes = \"Bees make honey.\""
+ },
+ {
+  "p": "lecture/25/ask",
+  "s": "The notes are A dot B dot C dot D dot, four short sentences. How many cards does the chain return?"
+ },
+ {
+  "p": "lecture/25/options/0",
+  "s": "Three"
+ },
+ {
+  "p": "lecture/25/options/1",
+  "s": "Zero"
+ },
+ {
+  "p": "lecture/25/options/2",
+  "s": "Four"
+ },
+ {
+  "p": "lecture/25/options/3",
+  "s": "Five"
+ },
+ {
+  "p": "lecture/25/yes",
+  "s": "Right. Four sentences pass the gate, and make_cards makes one card for each."
+ },
+ {
+  "p": "lecture/25/no",
+  "s": "Count the sentences extract finds. Each full stop ends one sentence."
+ },
+ {
+  "p": "lecture/25/show/text",
+  "s": "notes = \"A. B. C. D.\""
+ },
+ {
+  "p": "lecture/26/text",
+  "s": "Why does the gate matter? Without it, a bad stage one output flows into stage two, and you pay for more calls on bad data. Catch it at once."
+ },
+ {
+  "p": "lecture/27/ask",
+  "s": "Where should the check on stage one's output go?"
+ },
+ {
+  "p": "lecture/27/options/0",
+  "s": "After the last stage only"
+ },
+ {
+  "p": "lecture/27/options/1",
+  "s": "Straight after stage one, before stage two"
+ },
+ {
+  "p": "lecture/27/options/2",
+  "s": "Inside stage two's prompt, as a hope"
+ },
+ {
+  "p": "lecture/27/options/3",
+  "s": "Nowhere; stage two will cope"
+ },
+ {
+  "p": "lecture/27/yes",
+  "s": "Yes. Early checks save calls and show you the first stage that failed."
+ },
+ {
+  "p": "lecture/27/no",
+  "s": "When you check at the end, how many calls have already been wasted?"
+ },
+ {
+  "p": "lecture/28/text",
+  "s": "A common mistake is a gate that tests only the format. A card can have a question and an answer and still be about the wrong topic."
+ },
+ {
+  "p": "lecture/29/part",
+  "s": "Part 3 · Designing your own chain"
+ },
+ {
+  "p": "lecture/30/text",
+  "s": "Designing a chain has three habits. One job per stage. A clear hand-off between stages. And a gate that checks content, not only format."
+ },
+ {
+  "p": "lecture/31/text",
+  "s": "Here is a design for turning a messy school notice into reminders."
+ },
+ {
+  "p": "lecture/31/show/table/header/0",
+  "s": "Stage"
+ },
+ {
+  "p": "lecture/31/show/table/header/1",
+  "s": "Job"
+ },
+ {
+  "p": "lecture/31/show/table/header/2",
+  "s": "Hand-off"
+ },
+ {
+  "p": "lecture/31/show/table/header/3",
+  "s": "Gate"
+ },
+ {
+  "p": "lecture/31/show/table/rows/0/0",
+  "s": "1 Extract"
+ },
+ {
+  "p": "lecture/31/show/table/rows/0/1",
+  "s": "List events with date and place"
+ },
+ {
+  "p": "lecture/31/show/table/rows/0/2",
+  "s": "A list in a fixed format"
+ },
+ {
+  "p": "lecture/31/show/table/rows/0/3",
+  "s": "Parses; every item has a date"
+ },
+ {
+  "p": "lecture/31/show/table/rows/1/0",
+  "s": "2 Write"
+ },
+ {
+  "p": "lecture/31/show/table/rows/1/1",
+  "s": "One reminder per event"
+ },
+ {
+  "p": "lecture/31/show/table/rows/1/2",
+  "s": "One event at a time"
+ },
+ {
+  "p": "lecture/31/show/table/rows/1/3",
+  "s": "Under 30 words; date matches the event"
+ },
+ {
+  "p": "lecture/31/show/table/rows/2/0",
+  "s": "3 Check"
+ },
+ {
+  "p": "lecture/31/show/table/rows/2/1",
+  "s": "Is each reminder supported by the notice?"
+ },
+ {
+  "p": "lecture/31/show/table/rows/2/2",
+  "s": "Reminder plus the notice"
+ },
+ {
+  "p": "lecture/31/show/table/rows/2/3",
+  "s": "Drop failures and log why"
+ },
+ {
+  "p": "lecture/31/show/table/caption",
+  "s": "Each stage has one job and gets only the data it needs."
+ },
+ {
+  "p": "lecture/32/text",
+  "s": "Look at the second stage. It receives one event, not the whole notice. So it cannot mix up two events, and less personal detail travels around."
+ },
+ {
+  "p": "lecture/33/ask",
+  "s": "Which gate checks content, not only format?"
+ },
+ {
+  "p": "lecture/33/options/0",
+  "s": "The output parses as valid JSON"
+ },
+ {
+  "p": "lecture/33/options/1",
+  "s": "Each reminder is under thirty words"
+ },
+ {
+  "p": "lecture/33/options/2",
+  "s": "The output starts with a capital letter"
+ },
+ {
+  "p": "lecture/33/options/3",
+  "s": "The date in each reminder matches the date in the original notice"
+ },
+ {
+  "p": "lecture/33/yes",
+  "s": "Yes. It compares the content with the source. The others check shape only."
+ },
+ {
+  "p": "lecture/33/no",
+  "s": "Three of these look at the shape of the text. Which one looks at what it says?"
+ },
+ {
+  "p": "lecture/34/ask",
+  "s": "A stage needs to check that a reminder matches the notice. What must that stage receive?"
+ },
+ {
+  "p": "lecture/34/options/0",
+  "s": "Only the reminder"
+ },
+ {
+  "p": "lecture/34/options/1",
+  "s": "Only the notice"
+ },
+ {
+  "p": "lecture/34/options/2",
+  "s": "Neither; it can guess"
+ },
+ {
+  "p": "lecture/34/options/3",
+  "s": "The reminder and the original notice"
+ },
+ {
+  "p": "lecture/34/yes",
+  "s": "Right. You can only compare two things if you have both of them."
+ },
+ {
+  "p": "lecture/34/no",
+  "s": "A comparison has two sides. Which stage inputs does that need?"
+ },
+ {
+  "p": "lecture/35/ask",
+  "s": "A design sends the entire chat history to every stage. What is the problem?"
+ },
+ {
+  "p": "lecture/35/options/0",
+  "s": "Models cannot read long inputs"
+ },
+ {
+  "p": "lecture/35/options/1",
+  "s": "Each stage gets more than it needs, which adds tokens, confusion and exposure of details"
+ },
+ {
+  "p": "lecture/35/options/2",
+  "s": "It makes gates unnecessary"
+ },
+ {
+  "p": "lecture/35/options/3",
+  "s": "It lowers the number of calls"
+ },
+ {
+  "p": "lecture/35/yes",
+  "s": "Yes. Give each stage only what it needs, plus whatever its check needs to compare."
+ },
+ {
+  "p": "lecture/35/no",
+  "s": "Think about cost, confusion and private detail travelling around."
+ },
+ {
+  "p": "lecture/36/text",
+  "s": "One more habit: log every hand-off. Stage name, input, output, and whether the gate passed. When a final reminder is wrong, the log shows which stage made the fault."
+ },
+ {
+  "p": "lecture/37/text",
+  "s": "Be honest about uncertainty too. Even a good chain can fail. That is why we test it, which is the next topic."
+ },
+ {
+  "p": "lecture/38/part",
+  "s": "Recap"
+ },
+ {
+  "p": "lecture/39/text",
+  "s": "Here is the class in one table."
+ },
+ {
+  "p": "lecture/39/show/table/header/0",
+  "s": "Idea"
+ },
+ {
+  "p": "lecture/39/show/table/header/1",
+  "s": "Remember"
+ },
+ {
+  "p": "lecture/39/show/table/rows/0/0",
+  "s": "Chain"
+ },
+ {
+  "p": "lecture/39/show/table/rows/0/1",
+  "s": "Several calls in order; your code joins them; the model has no memory between calls"
+ },
+ {
+  "p": "lecture/39/show/table/rows/1/0",
+  "s": "When to split"
+ },
+ {
+  "p": "lecture/39/show/table/rows/1/1",
+  "s": "Different jobs, a check in the middle, or a prompt that has grown long"
+ },
+ {
+  "p": "lecture/39/show/table/rows/2/0",
+  "s": "Costs"
+ },
+ {
+  "p": "lecture/39/show/table/rows/2/1",
+  "s": "More time, more tokens, and errors that multiply"
+ },
+ {
+  "p": "lecture/39/show/table/rows/3/0",
+  "s": "Gate"
+ },
+ {
+  "p": "lecture/39/show/table/rows/3/1",
+  "s": "Code between stages that checks content as well as format"
+ },
+ {
+  "p": "lecture/39/show/table/rows/4/0",
+  "s": "Design"
+ },
+ {
+  "p": "lecture/39/show/table/rows/4/1",
+  "s": "One job per stage, give only what is needed, log every hand-off"
+ },
+ {
+  "p": "lecture/40/text",
+  "s": "Common mistakes: splitting a job that one prompt does well, sending everything to every stage, and gates that check only the format."
+ },
+ {
+  "p": "lecture/41/text",
+  "s": "Split with a reason, check between the stages, and read your logs. That is how a chain gets built well."
+ }
+]

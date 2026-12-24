@@ -1,0 +1,1734 @@
+[
+ {
+  "p": "goals/0",
+  "s": "Spot missing input validation in AI-written code and read the fix by tracing it"
+ },
+ {
+  "p": "goals/1",
+  "s": "Recognise a query built by joining user text, and explain why placeholders are safer"
+ },
+ {
+  "p": "goals/2",
+  "s": "Explain why secrets such as keys and passwords never belong in code or prompts, and what to do if one leaks"
+ },
+ {
+  "p": "goals/3",
+  "s": "Review AI-written code with a checklist: validation, injection, secrets and unknown packages"
+ },
+ {
+  "p": "standard",
+  "s": "Botopia AI strand S (Safe, honest, fair) and B (Build): reviewing AI-written code for security, with Computing G9 Cyber security and Validation; AI4K12 Big Idea 5 (Societal Impact): responsibility for what we build"
+ },
+ {
+  "p": "lesson/0/text",
+  "s": "**Remember from Computing:** validation checks (range, length, type, presence, format) stop impossible data from getting in, and good defences protect passwords and data. AI-written code needs the same care. A model writes code that looks like the code it has seen, and most example code is written for **normal input**. It does not know who will use your program or what they might type. So the code often works on the happy path and fails on everything else. You review it for three risks: weak validation, injection and secrets."
+ },
+ {
+  "p": "lesson/1/text",
+  "s": "**Validation.** Compare two versions of a function that reads a quantity typed by a user, between 1 and 20."
+ },
+ {
+  "p": "lesson/2/title",
+  "s": "Weak and checked validation"
+ },
+ {
+  "p": "lesson/2/steps/0",
+  "s": "Version 1, as an AI helper might write it:\ndef set_quantity(text):\n    qty = int(text)\n    return qty\nIt works for \"7\". The text \"abc\" makes int() crash, and \"-5\" is accepted, which is impossible for a quantity."
+ },
+ {
+  "p": "lesson/2/steps/1",
+  "s": "Version 2, with checks:\ndef set_quantity(text):\n    if not text.isdigit():\n        return None\n    qty = int(text)\n    if qty < 1 or qty > 20:\n        return None\n    return qty"
+ },
+ {
+  "p": "lesson/2/steps/2",
+  "s": "Trace \"25\": isdigit() is true, qty is 25, but 25 is above 20, so it returns None. Trace \"-3\": the minus sign is not a digit, so isdigit() is false and it returns None. Trace \"7\": it passes both checks and returns 7."
+ },
+ {
+  "p": "lesson/3/text",
+  "s": "**Injection.** Some programs build a command by joining text together. If part of that text comes from a user, the user's text can end up being read as part of the **command** instead of as plain **data**. This is called injection, and SQL injection has been among the most common web security problems for many years. You do not need an attack to see the weakness. A harmless surname is enough."
+ },
+ {
+  "p": "lesson/4/title",
+  "s": "Glue or placeholder"
+ },
+ {
+  "p": "lesson/4/steps/0",
+  "s": "Joined text, as an AI helper often writes it:\nquery = \"SELECT Grade FROM STUDENTS WHERE Name = '\" + name + \"'\""
+ },
+ {
+  "p": "lesson/4/steps/1",
+  "s": "With name \"Mali\" the query text is: SELECT Grade FROM STUDENTS WHERE Name = 'Mali'. This works."
+ },
+ {
+  "p": "lesson/4/steps/2",
+  "s": "With the surname O'Neil the text becomes ... Name = 'O'Neil'. The quote inside the name ends the text value early, so the rest is read as command. The program crashes, and the same weakness lets a stranger type commands instead of a name."
+ },
+ {
+  "p": "lesson/4/steps/3",
+  "s": "The fix is a placeholder (a parameter): execute(\"SELECT Grade FROM STUDENTS WHERE Name = ?\", (name,)). The command and the value travel separately, so the value is always treated as data."
+ },
+ {
+  "p": "lesson/5/text",
+  "s": "**Secrets.** A secret is something that gives access: a password, or an API key (a long code that lets a program use a service). Never write a real secret in your code, never paste it into a prompt, and never leave it in a screenshot or a shared file. Keep it outside the code, for example in a private settings file or an environment variable that is not shared. If one leaks, tell a trusted adult at once so it can be replaced. Deleting the file is not enough, because copies may already exist. In this course you only ever see fake keys."
+ },
+ {
+  "p": "lesson/6/table/header/0",
+  "s": "Risk"
+ },
+ {
+  "p": "lesson/6/table/header/1",
+  "s": "What to look for in AI code"
+ },
+ {
+  "p": "lesson/6/table/header/2",
+  "s": "What to do"
+ },
+ {
+  "p": "lesson/6/table/rows/0/0",
+  "s": "Weak validation"
+ },
+ {
+  "p": "lesson/6/table/rows/0/1",
+  "s": "Input used straight away, with no type or range check"
+ },
+ {
+  "p": "lesson/6/table/rows/0/2",
+  "s": "Add checks and test with bad input"
+ },
+ {
+  "p": "lesson/6/table/rows/1/0",
+  "s": "Injection"
+ },
+ {
+  "p": "lesson/6/table/rows/1/1",
+  "s": "A command built by joining user text with +"
+ },
+ {
+  "p": "lesson/6/table/rows/1/2",
+  "s": "Use placeholders (parameters)"
+ },
+ {
+  "p": "lesson/6/table/rows/2/0",
+  "s": "Secrets"
+ },
+ {
+  "p": "lesson/6/table/rows/2/1",
+  "s": "A key or password written in the code"
+ },
+ {
+  "p": "lesson/6/table/rows/2/2",
+  "s": "Move it out, then replace it"
+ },
+ {
+  "p": "lesson/6/table/rows/3/0",
+  "s": "Unknown package"
+ },
+ {
+  "p": "lesson/6/table/rows/3/1",
+  "s": "An import you do not recognise"
+ },
+ {
+  "p": "lesson/6/table/rows/3/2",
+  "s": "Check it is real and trusted, ask an adult before installing"
+ },
+ {
+  "p": "lesson/7/terms/0/term",
+  "s": "injection"
+ },
+ {
+  "p": "lesson/7/terms/0/meaning",
+  "s": "User text being read as part of a command instead of as plain data."
+ },
+ {
+  "p": "lesson/7/terms/1/term",
+  "s": "placeholder"
+ },
+ {
+  "p": "lesson/7/terms/1/meaning",
+  "s": "A marker such as ? in a command, where the value is supplied separately."
+ },
+ {
+  "p": "lesson/7/terms/2/term",
+  "s": "secret"
+ },
+ {
+  "p": "lesson/7/terms/2/meaning",
+  "s": "A password or key that gives access and must never be written in code or prompts."
+ },
+ {
+  "p": "lesson/7/terms/3/term",
+  "s": "least privilege"
+ },
+ {
+  "p": "lesson/7/terms/3/meaning",
+  "s": "Giving a program only the permissions it really needs, for example read-only access for a report."
+ },
+ {
+  "p": "lesson/8/text",
+  "s": "An AI helper saying \"this code is secure\" is not evidence. The model has no way to run your whole system. Security comes from your review and your tests, not from the model's confidence."
+ },
+ {
+  "p": "lesson/9/text",
+  "s": "A model invents the name of a code package that does not exist, and a stranger later publishes a harmful package with that name. How could a careful programmer avoid being caught out?"
+ },
+ {
+  "p": "practice/0/stem",
+  "s": "Why does AI-written code often skip safety checks?"
+ },
+ {
+  "p": "practice/0/options/0",
+  "s": "The model always wants to hide risks from the user"
+ },
+ {
+  "p": "practice/0/options/1",
+  "s": "Safety checks cannot be written in Python"
+ },
+ {
+  "p": "practice/0/options/2",
+  "s": "It copies common example code, which is mostly written for normal input"
+ },
+ {
+  "p": "practice/0/options/3",
+  "s": "The model refuses to write checks unless asked in capital letters"
+ },
+ {
+  "p": "practice/0/hint",
+  "s": "Think about the kind of code the model has seen most of."
+ },
+ {
+  "p": "practice/0/solution/0",
+  "s": "Models write code that looks like the examples they learned from."
+ },
+ {
+  "p": "practice/0/solution/1",
+  "s": "Most examples handle normal input and leave out the dangerous cases."
+ },
+ {
+  "p": "practice/0/solution/2",
+  "s": "So the reviewer must add or demand the checks."
+ },
+ {
+  "p": "practice/1/stem",
+  "s": "An AI helper wrote this function:\ndef set_quantity(text):\n    qty = int(text)\n    return qty\nWhat does print(set_quantity(\"-5\")) display?"
+ },
+ {
+  "p": "practice/1/hint",
+  "s": "int(\"-5\") works. Is there any check that stops it?"
+ },
+ {
+  "p": "practice/1/solution/0",
+  "s": "int(\"-5\") is the number -5."
+ },
+ {
+  "p": "practice/1/solution/1",
+  "s": "There is no range check, so it is returned."
+ },
+ {
+  "p": "practice/1/solution/2",
+  "s": "It prints -5, an impossible quantity."
+ },
+ {
+  "p": "practice/2/stem",
+  "s": "Here is the checked version:\ndef set_quantity(text):\n    if not text.isdigit():\n        return None\n    qty = int(text)\n    if qty < 1 or qty > 20:\n        return None\n    return qty\nWhat does print(set_quantity(\"25\")) display?"
+ },
+ {
+  "p": "practice/2/answers/0",
+  "s": "None"
+ },
+ {
+  "p": "practice/2/answers/1",
+  "s": "none"
+ },
+ {
+  "p": "practice/2/hint",
+  "s": "Which check does 25 fail?"
+ },
+ {
+  "p": "practice/2/solution/0",
+  "s": "\"25\" passes isdigit(), so qty becomes 25."
+ },
+ {
+  "p": "practice/2/solution/1",
+  "s": "25 is above 20, so the range check returns None."
+ },
+ {
+  "p": "practice/2/solution/2",
+  "s": "It prints None."
+ },
+ {
+  "p": "practice/3/stem",
+  "s": "Here is the checked version:\ndef set_quantity(text):\n    if not text.isdigit():\n        return None\n    qty = int(text)\n    if qty < 1 or qty > 20:\n        return None\n    return qty\nWhich input does it accept and return as a number?"
+ },
+ {
+  "p": "practice/3/hint",
+  "s": "Test each input against isdigit() and then against the range 1 to 20."
+ },
+ {
+  "p": "practice/3/solution/0",
+  "s": "\"0\" is a digit but is below 1."
+ },
+ {
+  "p": "practice/3/solution/1",
+  "s": "\"-3\" and \"3.5\" contain a symbol that is not a digit."
+ },
+ {
+  "p": "practice/3/solution/2",
+  "s": "Only \"12\" passes every check, so it returns 12."
+ },
+ {
+  "p": "practice/4/stem",
+  "s": "Which line is risky because it joins the user's text into the command text?"
+ },
+ {
+  "p": "practice/4/options/0",
+  "s": "name = input(\"Name: \")"
+ },
+ {
+  "p": "practice/4/options/1",
+  "s": "query = \"SELECT Grade FROM STUDENTS WHERE Name = '\" + name + \"'\""
+ },
+ {
+  "p": "practice/4/options/2",
+  "s": "cursor.execute(\"SELECT Grade FROM STUDENTS WHERE Name = ?\", (name,))"
+ },
+ {
+  "p": "practice/4/options/3",
+  "s": "print(\"Searching...\")"
+ },
+ {
+  "p": "practice/4/hint",
+  "s": "Look for the + that glues the variable inside the command."
+ },
+ {
+  "p": "practice/4/solution/0",
+  "s": "The line with + builds the command out of the user's text."
+ },
+ {
+  "p": "practice/4/solution/1",
+  "s": "The placeholder line keeps command and value apart, so it is the safer pattern."
+ },
+ {
+  "p": "practice/5/stem",
+  "s": "This code is run with name = \"Mali\":\nquery = \"SELECT Grade FROM STUDENTS WHERE Name = '\" + name + \"'\"\nWhat is the text of the query?"
+ },
+ {
+  "p": "practice/5/options/0",
+  "s": "SELECT Grade FROM STUDENTS WHERE Name = 'Mali'"
+ },
+ {
+  "p": "practice/5/options/1",
+  "s": "SELECT Grade FROM STUDENTS WHERE Name = Mali"
+ },
+ {
+  "p": "practice/5/options/2",
+  "s": "SELECT Grade FROM STUDENTS WHERE Name = 'name'"
+ },
+ {
+  "p": "practice/5/options/3",
+  "s": "SELECT Grade FROM STUDENTS WHERE Name"
+ },
+ {
+  "p": "practice/5/hint",
+  "s": "Replace name with its value and keep the quotes from the string."
+ },
+ {
+  "p": "practice/5/solution/0",
+  "s": "The string pieces are joined: the start, then Mali, then a closing quote."
+ },
+ {
+  "p": "practice/5/solution/1",
+  "s": "The result is SELECT Grade FROM STUDENTS WHERE Name = 'Mali'."
+ },
+ {
+  "p": "practice/6/stem",
+  "s": "Why is a placeholder (a ? with the value passed separately) safer than joining text?"
+ },
+ {
+  "p": "practice/6/options/0",
+  "s": "It makes the query run faster"
+ },
+ {
+  "p": "practice/6/options/1",
+  "s": "The command and the value are kept apart, so the value is only ever treated as data"
+ },
+ {
+  "p": "practice/6/options/2",
+  "s": "It encrypts the database file"
+ },
+ {
+  "p": "practice/6/options/3",
+  "s": "It stops the user from typing at all"
+ },
+ {
+  "p": "practice/6/hint",
+  "s": "What is mixed together in the unsafe version?"
+ },
+ {
+  "p": "practice/6/solution/0",
+  "s": "In the unsafe version, data and command are one piece of text."
+ },
+ {
+  "p": "practice/6/solution/1",
+  "s": "With a placeholder the database receives them separately."
+ },
+ {
+  "p": "practice/6/solution/2",
+  "s": "So the user's text cannot turn into a command."
+ },
+ {
+  "p": "practice/7/stem",
+  "s": "Where should a program's API key be kept?"
+ },
+ {
+  "p": "practice/7/options/0",
+  "s": "In a comment at the top of the file so it is easy to find"
+ },
+ {
+  "p": "practice/7/options/1",
+  "s": "In the prompt, so the AI can write code that uses it"
+ },
+ {
+  "p": "practice/7/options/2",
+  "s": "In the file name, so it is never forgotten"
+ },
+ {
+  "p": "practice/7/options/3",
+  "s": "Outside the code, in a private settings file or environment variable that is not shared"
+ },
+ {
+  "p": "practice/7/hint",
+  "s": "Think about who might see the code, a screenshot or a prompt."
+ },
+ {
+  "p": "practice/7/solution/0",
+  "s": "Code, prompts and screenshots get shared and copied."
+ },
+ {
+  "p": "practice/7/solution/1",
+  "s": "A key must live somewhere that is not shared with them."
+ },
+ {
+  "p": "practice/8/stem",
+  "s": "A student notices a key was written in code that was already shared with the class. What should they do first?"
+ },
+ {
+  "p": "practice/8/options/0",
+  "s": "Tell a teacher or parent so the key can be replaced, because deleting the file is not enough"
+ },
+ {
+  "p": "practice/8/options/1",
+  "s": "Delete the file and tell nobody"
+ },
+ {
+  "p": "practice/8/options/2",
+  "s": "Rename the variable that holds the key"
+ },
+ {
+  "p": "practice/8/options/3",
+  "s": "Wait and see if anyone notices"
+ },
+ {
+  "p": "practice/8/hint",
+  "s": "Copies of a shared file may already exist."
+ },
+ {
+  "p": "practice/8/solution/0",
+  "s": "Once shared, the key may already be copied."
+ },
+ {
+  "p": "practice/8/solution/1",
+  "s": "Only replacing the key makes the old one useless."
+ },
+ {
+  "p": "practice/8/solution/2",
+  "s": "A trusted adult must help, so tell them straight away."
+ },
+ {
+  "p": "practice/9/stem",
+  "s": "An AI helper wrote this code:\nAPI_KEY = \"EXAMPLE-KEY-123\"\ndef find_student(name):\n    query = \"SELECT * FROM STUDENTS WHERE Name = '\" + name + \"'\"\n    return run(query)\nWrite a short review note with two problems and how to fix each one."
+ },
+ {
+  "p": "practice/9/checklist/0",
+  "s": "It names the key written in the code as a problem"
+ },
+ {
+  "p": "practice/9/checklist/1",
+  "s": "It names the joined query text as a problem"
+ },
+ {
+  "p": "practice/9/checklist/2",
+  "s": "It gives a fix for each problem"
+ },
+ {
+  "p": "practice/9/checklist/3",
+  "s": "It does not copy any real secret"
+ },
+ {
+  "p": "practice/9/model",
+  "s": "Problem 1: the key is written in the code, so move it to a private settings file and replace it if it was shared. Problem 2: the query joins the name into the text, so use a placeholder so the name is only data."
+ },
+ {
+  "p": "practice/9/hint",
+  "s": "There is one secret problem and one injection problem."
+ },
+ {
+  "p": "practice/9/solution/0",
+  "s": "Problem 1: API_KEY is written in the code. Fix: keep it outside the code."
+ },
+ {
+  "p": "practice/9/solution/1",
+  "s": "Problem 2: the query is built with +. Fix: use a placeholder."
+ },
+ {
+  "p": "practice/10/stem",
+  "s": "An AI helper's code starts with: import superchart9000. You have never heard of that package. What is the best next step?"
+ },
+ {
+  "p": "practice/10/options/0",
+  "s": "Install it straight away, because the AI would not invent a name"
+ },
+ {
+  "p": "practice/10/options/1",
+  "s": "Delete the import line and hope the code still works"
+ },
+ {
+  "p": "practice/10/options/2",
+  "s": "Check that the package really exists and is trusted, and ask a teacher or parent before installing it"
+ },
+ {
+  "p": "practice/10/options/3",
+  "s": "Ask the AI to promise it is safe"
+ },
+ {
+  "p": "practice/10/hint",
+  "s": "Models can invent names that sound real."
+ },
+ {
+  "p": "practice/10/solution/0",
+  "s": "A model can invent a package name, and someone could publish harmful code under it."
+ },
+ {
+  "p": "practice/10/solution/1",
+  "s": "So verify first and ask an adult before installing anything."
+ },
+ {
+  "p": "check/0/stem",
+  "s": "def check_score(text):\n    if not text.isdigit():\n        return -1\n    score = int(text)\n    if score > 100:\n        return -1\n    return score\nprint(check_score(\"85\") + check_score(\"abc\") + check_score(\"130\"))\nWhat does the last line print?"
+ },
+ {
+  "p": "check/0/hint",
+  "s": "Work out each call on its own first."
+ },
+ {
+  "p": "check/0/solution/0",
+  "s": "check_score(\"85\") is 85."
+ },
+ {
+  "p": "check/0/solution/1",
+  "s": "\"abc\" is not digits, so it returns -1."
+ },
+ {
+  "p": "check/0/solution/2",
+  "s": "130 is above 100, so it returns -1."
+ },
+ {
+  "p": "check/1/stem",
+  "s": "An AI helper wrote qty = int(text) with no checks. Which typed input makes the program crash rather than quietly accept a wrong value?"
+ },
+ {
+  "p": "check/1/options/1",
+  "s": "forty"
+ },
+ {
+  "p": "check/1/hint",
+  "s": "int() can turn some text into a number and cannot turn other text into one."
+ },
+ {
+  "p": "check/1/solution/0",
+  "s": "\"40\", \"-40\" and \"0\" are all converted to numbers, so no crash (although -40 is a bad value)."
+ },
+ {
+  "p": "check/1/solution/1",
+  "s": "\"forty\" cannot be converted, so int() raises an error."
+ },
+ {
+  "p": "check/2/stem",
+  "s": "A search page joins the typed name into its query. A student with the surname O'Neil makes it crash. Why?"
+ },
+ {
+  "p": "check/2/options/0",
+  "s": "The database cannot store names with letters"
+ },
+ {
+  "p": "check/2/options/1",
+  "s": "The name is too short to search for"
+ },
+ {
+  "p": "check/2/options/2",
+  "s": "The query was written in capital letters"
+ },
+ {
+  "p": "check/2/options/3",
+  "s": "The quote mark inside the name ends the text value early, so part of the name is read as command"
+ },
+ {
+  "p": "check/2/hint",
+  "s": "Where does the text value end?"
+ },
+ {
+  "p": "check/2/solution/0",
+  "s": "The query uses a quote to end the name."
+ },
+ {
+  "p": "check/2/solution/1",
+  "s": "A quote inside the name ends it too soon."
+ },
+ {
+  "p": "check/2/solution/2",
+  "s": "The rest of the name is then read as command, which is why joined text is unsafe."
+ },
+ {
+  "p": "check/3/stem",
+  "s": "A student pastes a real password into a prompt, to help an AI fix the login code. How should the student treat that password now?"
+ },
+ {
+  "p": "check/3/options/0",
+  "s": "As exposed: it has left their control, so it should be replaced with help from an adult"
+ },
+ {
+  "p": "check/3/options/1",
+  "s": "As safe, because the chat is private"
+ },
+ {
+  "p": "check/3/options/2",
+  "s": "As safe, if they delete the message afterwards"
+ },
+ {
+  "p": "check/3/options/3",
+  "s": "As safe, if the AI promises to forget it"
+ },
+ {
+  "p": "check/3/hint",
+  "s": "Can the student know where a typed prompt is stored or who can read it?"
+ },
+ {
+  "p": "check/3/solution/0",
+  "s": "A prompt leaves your device and you do not control copies of it."
+ },
+ {
+  "p": "check/3/solution/1",
+  "s": "Deleting or promising does not undo that."
+ },
+ {
+  "p": "check/3/solution/2",
+  "s": "Treat the password as exposed and replace it, with an adult's help."
+ },
+ {
+  "p": "check/4/stem",
+  "s": "An AI helper wrote this code:\nimport fastgraphs9\nKEY = \"EXAMPLE-KEY-456\"\ndef lookup(id):\n    return run(\"SELECT * FROM ITEMS WHERE ID = \" + id)\nThe review checklist has four risks: an unknown package, a secret in the code, a query built by joining text, and input that is never checked. How many of the four risks does this code contain?"
+ },
+ {
+  "p": "check/4/hint",
+  "s": "Check the four risks one by one against the four lines."
+ },
+ {
+  "p": "check/4/solution/0",
+  "s": "fastgraphs9 is a package you do not recognise."
+ },
+ {
+  "p": "check/4/solution/1",
+  "s": "KEY is a secret written in the code."
+ },
+ {
+  "p": "check/4/solution/2",
+  "s": "The query joins id into the text with +."
+ },
+ {
+  "p": "check/4/solution/3",
+  "s": "id is used with no validation, so all 4 risks are present."
+ },
+ {
+  "p": "quest",
+  "s": "Review Before You Run"
+ },
+ {
+  "p": "story/hook/0/text",
+  "s": "My AI helper wrote the search page for the school app in one go. It works in every test I tried."
+ },
+ {
+  "p": "story/hook/1/text",
+  "s": "I typed my cousin's surname, O'Neil, and the whole app crashed with a database error."
+ },
+ {
+  "p": "story/hook/2/text",
+  "s": "No attacker, no clever trick, only a name. What does one crash on a harmless surname tell us about the code the AI wrote?"
+ },
+ {
+  "p": "story/ending/0/text",
+  "s": "The query was built by joining the typed name into the text. The quote in the name ended the value early."
+ },
+ {
+  "p": "story/ending/1/text",
+  "s": "And we found a key written in the file, and a package nobody recognised. Three problems in twenty lines."
+ },
+ {
+  "p": "story/ending/2/text",
+  "s": "You did not ask the AI whether it was safe. You read it with a checklist and tested bad input."
+ },
+ {
+  "p": "story/ending/3/text",
+  "s": "That is the right habit. The model writes the first draft, and you are responsible for the code you run."
+ },
+ {
+  "p": "facts/0",
+  "s": "In Python, the text \"-5\" fails isdigit(), because the minus sign is not a digit character."
+ },
+ {
+  "p": "facts/1",
+  "s": "Python's built-in sqlite3 module lets you put a question mark in a query and pass the value separately, which keeps data and command apart."
+ },
+ {
+  "p": "episode/0/text",
+  "s": "Monday morning. The school app has a new search page, written mostly by an AI helper."
+ },
+ {
+  "p": "episode/1/text",
+  "s": "I read the code and ran my tests. Everything passed. Time to show the class!"
+ },
+ {
+  "p": "episode/2/text",
+  "s": "Let me try one thing first. My cousin's surname, O, apostrophe, Neil."
+ },
+ {
+  "p": "episode/3/text",
+  "s": "Leo types the name and presses search. The screen turns white, then red."
+ },
+ {
+  "p": "episode/3/show/text",
+  "s": "Database error"
+ },
+ {
+  "p": "episode/4/text",
+  "s": "It crashed! But O'Neil is a perfectly normal name."
+ },
+ {
+  "p": "episode/5/text",
+  "s": "Your tests only used names like Mali and Ton. The code had never met a name with a quote mark."
+ },
+ {
+  "p": "episode/6/text",
+  "s": "So the AI wrote code for the happy path. It handled the input it expected."
+ },
+ {
+  "p": "episode/7/text",
+  "s": "I asked the AI if the code was secure. It said yes, very confidently."
+ },
+ {
+  "p": "episode/8/text",
+  "s": "A confident answer is not evidence. The model cannot run your system. Only you can test it."
+ },
+ {
+  "p": "episode/9/text",
+  "s": "Sana opens the file again. Near the top, a line she never read closely."
+ },
+ {
+  "p": "episode/10/text",
+  "s": "That looks like a key, written right in the code. And that import. Have you heard of that package?"
+ },
+ {
+  "p": "episode/11/text",
+  "s": "No. I never checked. I just trusted the code."
+ },
+ {
+  "p": "episode/12/text",
+  "s": "So what exactly went wrong, and how do we review code properly?"
+ },
+ {
+  "p": "episode/13/text",
+  "s": "Three small things, hiding in plain sight. Let us find them one at a time."
+ },
+ {
+  "p": "episode/14/text",
+  "s": "Today you learn a review checklist for AI-written code: validation, injection, secrets and unknown packages. Let us start."
+ },
+ {
+  "p": "teach/0/part",
+  "s": "Part 1 · Validation and injection"
+ },
+ {
+  "p": "teach/1/text",
+  "s": "AI helpers write code that looks like the code they have seen, and most examples only handle normal input."
+ },
+ {
+  "p": "teach/2/text",
+  "s": "So the first review question is: what happens with input nobody expected? Letters instead of numbers, a minus sign, an empty box."
+ },
+ {
+  "p": "teach/3/ask",
+  "s": "A function does int of the typed text and nothing else. What happens if someone types the word forty?"
+ },
+ {
+  "p": "teach/3/options/0",
+  "s": "It returns 40"
+ },
+ {
+  "p": "teach/3/options/1",
+  "s": "It crashes with an error"
+ },
+ {
+  "p": "teach/3/options/2",
+  "s": "It returns zero"
+ },
+ {
+  "p": "teach/3/yes",
+  "s": "Yes. int cannot turn that word into a number, so the program crashes unless you check first."
+ },
+ {
+  "p": "teach/3/no",
+  "s": "int only converts digits. The word forty is not digits, so what happens?"
+ },
+ {
+  "p": "teach/4/text",
+  "s": "You already know the fix from Computing: a type check, then a range check. Test with bad input, not only good input."
+ },
+ {
+  "p": "teach/5/text",
+  "s": "Second risk: injection. Some code builds a command by joining the user's text into it."
+ },
+ {
+  "p": "teach/6/text",
+  "s": "Like glueing the name into a query with a plus sign."
+ },
+ {
+  "p": "teach/6/show/text",
+  "s": "query = start + name + end"
+ },
+ {
+  "p": "teach/7/text",
+  "s": "Then the name is no longer just data. A quote mark inside it can end the value early, and the rest is read as command."
+ },
+ {
+  "p": "teach/8/ask",
+  "s": "What is the safer pattern?"
+ },
+ {
+  "p": "teach/8/options/0",
+  "s": "Glue the text in, but in capital letters"
+ },
+ {
+  "p": "teach/8/options/1",
+  "s": "Use a placeholder and pass the value separately"
+ },
+ {
+  "p": "teach/8/options/2",
+  "s": "Ask the user to be careful"
+ },
+ {
+  "p": "teach/8/yes",
+  "s": "Right. The database gets the command and the value separately, so the value stays data."
+ },
+ {
+  "p": "teach/8/no",
+  "s": "Hoping users behave is not a defence. Which option keeps command and data apart?"
+ },
+ {
+  "p": "teach/9/part",
+  "s": "Part 2 · Secrets and the review checklist"
+ },
+ {
+  "p": "teach/10/text",
+  "s": "Third risk: secrets. A key or password written in code gets copied with the code, into shared folders and screenshots."
+ },
+ {
+  "p": "teach/11/text",
+  "s": "And never paste a real secret into a prompt. Once it leaves your device, you do not control where it goes."
+ },
+ {
+  "p": "teach/12/ask",
+  "s": "A key was written in a file you already shared. What is the first step?"
+ },
+ {
+  "p": "teach/12/options/0",
+  "s": "Delete the file and tell nobody"
+ },
+ {
+  "p": "teach/12/options/1",
+  "s": "Tell a trusted adult so the key can be replaced"
+ },
+ {
+  "p": "teach/12/options/2",
+  "s": "Hope nobody noticed"
+ },
+ {
+  "p": "teach/12/yes",
+  "s": "Yes. Deleting does not undo copies. A replaced key makes the old one useless."
+ },
+ {
+  "p": "teach/12/no",
+  "s": "Copies may already exist. Which option actually makes the old key useless?"
+ },
+ {
+  "p": "teach/13/text",
+  "s": "Fourth: unknown packages. Models can invent a name that sounds real. Check that it exists and is trusted, and ask an adult before installing."
+ },
+ {
+  "p": "teach/14/text",
+  "s": "So the checklist is: validation, injection, secrets, packages. Plus least privilege, give the code only the permissions it needs."
+ },
+ {
+  "p": "teach/15/ask",
+  "s": "The AI says the code is secure. What does that prove?"
+ },
+ {
+  "p": "teach/15/options/0",
+  "s": "Nothing by itself; you still review and test"
+ },
+ {
+  "p": "teach/15/options/1",
+  "s": "That the code is safe to run"
+ },
+ {
+  "p": "teach/15/options/2",
+  "s": "That there are no secrets in it"
+ },
+ {
+  "p": "teach/15/yes",
+  "s": "Exactly. Confidence is not evidence. Your review and tests are the evidence."
+ },
+ {
+  "p": "teach/15/no",
+  "s": "The model cannot run your whole system. What does its confidence really prove?"
+ },
+ {
+  "p": "teach/16/text",
+  "s": "The AI writes the first draft. You read it, test it with bad input, and take responsibility for what you run."
+ },
+ {
+  "p": "lecture/0/part",
+  "s": "Part 1 · Weak and checked validation"
+ },
+ {
+  "p": "lecture/1/text",
+  "s": "An AI helper writes code that looks right."
+ },
+ {
+  "p": "lecture/1/show/text",
+  "s": "Validation · Injection · Secrets"
+ },
+ {
+  "p": "lecture/2/text",
+  "s": "Today we ask a harder question: is it safe? We review three risks: validation, injection and secrets."
+ },
+ {
+  "p": "lecture/3/text",
+  "s": "Remember from Computing: validation checks range, length, type, presence and format, so impossible data cannot get in."
+ },
+ {
+  "p": "lecture/4/text",
+  "s": "We use that now on code a model wrote."
+ },
+ {
+  "p": "lecture/5/text",
+  "s": "Why does model code skip safety checks? It copies the code it has seen, and most examples are written for normal input."
+ },
+ {
+  "p": "lecture/6/text",
+  "s": "The model does not know who will use your program."
+ },
+ {
+  "p": "lecture/7/text",
+  "s": "So the code often works on the happy path and fails on everything else. Your review job is to try the unhappy paths."
+ },
+ {
+  "p": "lecture/8/text",
+  "s": "Here is a function a helper might write. It reads a quantity typed by a user. The quantity must be between 1 and 20."
+ },
+ {
+  "p": "lecture/8/show/table/header/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/8/show/table/rows/0/0",
+  "s": "def set_quantity(text):"
+ },
+ {
+  "p": "lecture/8/show/table/rows/1/0",
+  "s": "    qty = int(text)"
+ },
+ {
+  "p": "lecture/8/show/table/rows/2/0",
+  "s": "    return qty"
+ },
+ {
+  "p": "lecture/8/show/table/caption",
+  "s": "Version 1"
+ },
+ {
+  "p": "lecture/9/text",
+  "s": "Say it in words: turn the text into a whole number, then give it back. That is all. There is no check."
+ },
+ {
+  "p": "lecture/10/text",
+  "s": "Try the text seven. It becomes the number 7. Fine. Now try the text abc. The conversion crashes the program with an error."
+ },
+ {
+  "p": "lecture/10/show/table/header/0",
+  "s": "Input text"
+ },
+ {
+  "p": "lecture/10/show/table/header/1",
+  "s": "Result of version 1"
+ },
+ {
+  "p": "lecture/10/show/table/rows/1/0",
+  "s": "abc"
+ },
+ {
+  "p": "lecture/10/show/table/rows/1/1",
+  "s": "crash: int() cannot convert it"
+ },
+ {
+  "p": "lecture/10/show/table/rows/2/1",
+  "s": "-5, accepted"
+ },
+ {
+  "p": "lecture/10/show/table/rows/3/1",
+  "s": "0, accepted"
+ },
+ {
+  "p": "lecture/11/ask",
+  "s": "Which input makes version 1 crash instead of returning a number?"
+ },
+ {
+  "p": "lecture/11/options/1",
+  "s": "abc"
+ },
+ {
+  "p": "lecture/11/yes",
+  "s": "Yes. The text abc cannot become a whole number, so the conversion fails. The numbers minus three and zero do not crash it, but they are impossible quantities that it accepts."
+ },
+ {
+  "p": "lecture/11/no",
+  "s": "Which input is not a number at all?"
+ },
+ {
+  "p": "lecture/12/text",
+  "s": "Now version 2. It checks the type first, with isdigit."
+ },
+ {
+  "p": "lecture/12/show/table/header/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/12/show/table/rows/0/0",
+  "s": "def set_quantity(text):"
+ },
+ {
+  "p": "lecture/12/show/table/rows/1/0",
+  "s": "    if not text.isdigit():"
+ },
+ {
+  "p": "lecture/12/show/table/rows/2/0",
+  "s": "        return None"
+ },
+ {
+  "p": "lecture/12/show/table/rows/3/0",
+  "s": "    qty = int(text)"
+ },
+ {
+  "p": "lecture/12/show/table/rows/4/0",
+  "s": "    if qty < 1 or qty > 20:"
+ },
+ {
+  "p": "lecture/12/show/table/rows/5/0",
+  "s": "        return None"
+ },
+ {
+  "p": "lecture/12/show/table/rows/6/0",
+  "s": "    return qty"
+ },
+ {
+  "p": "lecture/12/show/table/caption",
+  "s": "Version 2, with checks"
+ },
+ {
+  "p": "lecture/13/text",
+  "s": "Then it checks the range, one to twenty. Anything else returns None, which means no value."
+ },
+ {
+  "p": "lecture/14/text",
+  "s": "Trace the text minus three. The minus sign is not a digit, so isdigit is false and the function returns None."
+ },
+ {
+  "p": "lecture/14/show/table/header/0",
+  "s": "Input"
+ },
+ {
+  "p": "lecture/14/show/table/header/1",
+  "s": "isdigit?"
+ },
+ {
+  "p": "lecture/14/show/table/header/2",
+  "s": "Range check"
+ },
+ {
+  "p": "lecture/14/show/table/header/3",
+  "s": "Returns"
+ },
+ {
+  "p": "lecture/14/show/table/rows/0/1",
+  "s": "false"
+ },
+ {
+  "p": "lecture/14/show/table/rows/0/2",
+  "s": "not reached"
+ },
+ {
+  "p": "lecture/14/show/table/rows/0/3",
+  "s": "None"
+ },
+ {
+  "p": "lecture/14/show/table/rows/1/1",
+  "s": "true"
+ },
+ {
+  "p": "lecture/14/show/table/rows/1/2",
+  "s": "1 to 20: passes"
+ },
+ {
+  "p": "lecture/14/show/table/rows/2/1",
+  "s": "true"
+ },
+ {
+  "p": "lecture/14/show/table/rows/2/2",
+  "s": "below 1: fails"
+ },
+ {
+  "p": "lecture/14/show/table/rows/2/3",
+  "s": "None"
+ },
+ {
+  "p": "lecture/14/show/table/rows/3/1",
+  "s": "false (has a dot)"
+ },
+ {
+  "p": "lecture/14/show/table/rows/3/2",
+  "s": "not reached"
+ },
+ {
+  "p": "lecture/14/show/table/rows/3/3",
+  "s": "None"
+ },
+ {
+  "p": "lecture/15/text",
+  "s": "Trace the text seven. It passes both checks and returns 7."
+ },
+ {
+  "p": "lecture/16/ask",
+  "s": "Using version 2, what does set_quantity with the text 0 return?"
+ },
+ {
+  "p": "lecture/16/options/2",
+  "s": "None"
+ },
+ {
+  "p": "lecture/16/options/3",
+  "s": "It crashes"
+ },
+ {
+  "p": "lecture/16/yes",
+  "s": "Yes. The text 0 is all digits, so it passes the first check. But zero is below one, so the range check returns None."
+ },
+ {
+  "p": "lecture/16/no",
+  "s": "The text passes the digit check. Now ask: is zero inside the range one to twenty?"
+ },
+ {
+  "p": "lecture/16/show/table/header/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/16/show/table/rows/0/0",
+  "s": "def set_quantity(text):"
+ },
+ {
+  "p": "lecture/16/show/table/rows/1/0",
+  "s": "    if not text.isdigit():"
+ },
+ {
+  "p": "lecture/16/show/table/rows/2/0",
+  "s": "        return None"
+ },
+ {
+  "p": "lecture/16/show/table/rows/3/0",
+  "s": "    qty = int(text)"
+ },
+ {
+  "p": "lecture/16/show/table/rows/4/0",
+  "s": "    if qty < 1 or qty > 20:"
+ },
+ {
+  "p": "lecture/16/show/table/rows/5/0",
+  "s": "        return None"
+ },
+ {
+  "p": "lecture/16/show/table/rows/6/0",
+  "s": "    return qty"
+ },
+ {
+  "p": "lecture/16/show/table/caption",
+  "s": "Version 2, with checks"
+ },
+ {
+  "p": "lecture/17/ask",
+  "s": "Using version 2, what does set_quantity with the text 3.5 return?"
+ },
+ {
+  "p": "lecture/17/options/0",
+  "s": "None"
+ },
+ {
+  "p": "lecture/17/yes",
+  "s": "Yes. The dot is not a digit, so isdigit is false at once and the function returns None. It never reaches the number conversion."
+ },
+ {
+  "p": "lecture/17/no",
+  "s": "The dot is not a digit. Which check comes first?"
+ },
+ {
+  "p": "lecture/17/show/table/header/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/17/show/table/rows/0/0",
+  "s": "def set_quantity(text):"
+ },
+ {
+  "p": "lecture/17/show/table/rows/1/0",
+  "s": "    if not text.isdigit():"
+ },
+ {
+  "p": "lecture/17/show/table/rows/2/0",
+  "s": "        return None"
+ },
+ {
+  "p": "lecture/17/show/table/rows/3/0",
+  "s": "    qty = int(text)"
+ },
+ {
+  "p": "lecture/17/show/table/rows/4/0",
+  "s": "    if qty < 1 or qty > 20:"
+ },
+ {
+  "p": "lecture/17/show/table/rows/5/0",
+  "s": "        return None"
+ },
+ {
+  "p": "lecture/17/show/table/rows/6/0",
+  "s": "    return qty"
+ },
+ {
+  "p": "lecture/17/show/table/caption",
+  "s": "Version 2, with checks"
+ },
+ {
+  "p": "lecture/18/text",
+  "s": "The method is simple. Test with a normal input, an empty or odd input, and an out of range input."
+ },
+ {
+  "p": "lecture/19/text",
+  "s": "Then see what the code does with each."
+ },
+ {
+  "p": "lecture/20/part",
+  "s": "Part 2 · Injection and placeholders"
+ },
+ {
+  "p": "lecture/21/text",
+  "s": "Some programs build a command by joining pieces of text."
+ },
+ {
+  "p": "lecture/22/text",
+  "s": "If a piece comes from a user, it can be read as part of the command instead of as plain data. That is injection."
+ },
+ {
+  "p": "lecture/23/text",
+  "s": "We will not use any attack. A harmless surname is enough to see the weakness. Here is a query built by joining text."
+ },
+ {
+  "p": "lecture/23/show/table/header/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/23/show/table/rows/0/0",
+  "s": "query = \"SELECT Grade FROM STUDENTS WHERE Name = '\" + name + \"'\""
+ },
+ {
+  "p": "lecture/24/text",
+  "s": "With the name Mali, the finished text is a normal query, and it works. The name sits between the quotes."
+ },
+ {
+  "p": "lecture/24/show/table/header/0",
+  "s": "name"
+ },
+ {
+  "p": "lecture/24/show/table/header/1",
+  "s": "Finished query text"
+ },
+ {
+  "p": "lecture/24/show/table/rows/0/0",
+  "s": "Mali"
+ },
+ {
+  "p": "lecture/24/show/table/rows/0/1",
+  "s": "SELECT Grade FROM STUDENTS WHERE Name = 'Mali'"
+ },
+ {
+  "p": "lecture/24/show/table/rows/1/0",
+  "s": "O'Neil"
+ },
+ {
+  "p": "lecture/24/show/table/rows/1/1",
+  "s": "SELECT Grade FROM STUDENTS WHERE Name = 'O'Neil'"
+ },
+ {
+  "p": "lecture/25/text",
+  "s": "Now the surname O'Neil. The quote inside the name ends the text early, and the rest is read as command."
+ },
+ {
+  "p": "lecture/26/text",
+  "s": "The program crashes. The same flaw would let a stranger type commands instead of a name."
+ },
+ {
+  "p": "lecture/27/text",
+  "s": "The fix is a placeholder, also called a parameter. The command has a question mark where the value goes."
+ },
+ {
+  "p": "lecture/27/show/table/header/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/27/show/table/rows/0/0",
+  "s": "execute(\"SELECT Grade FROM STUDENTS WHERE Name = ?\", (name,))"
+ },
+ {
+  "p": "lecture/28/text",
+  "s": "The value is sent separately, so it is always treated as data."
+ },
+ {
+  "p": "lecture/29/ask",
+  "s": "Which statement best explains why a placeholder is safer than joining text?"
+ },
+ {
+  "p": "lecture/29/options/0",
+  "s": "It makes the query run faster"
+ },
+ {
+  "p": "lecture/29/options/1",
+  "s": "It encrypts the name"
+ },
+ {
+  "p": "lecture/29/options/2",
+  "s": "It checks that the name is a real person"
+ },
+ {
+  "p": "lecture/29/options/3",
+  "s": "The value travels separately from the command, so it is always read as data"
+ },
+ {
+  "p": "lecture/29/yes",
+  "s": "Yes. The command and the value are kept apart. Whatever the user types stays data and is never run as a command."
+ },
+ {
+  "p": "lecture/29/no",
+  "s": "Think about what a placeholder keeps apart."
+ },
+ {
+  "p": "lecture/30/ask",
+  "s": "Which of these builds the query in the unsafe way?"
+ },
+ {
+  "p": "lecture/30/options/0",
+  "s": "Using a question mark where the value goes"
+ },
+ {
+  "p": "lecture/30/options/1",
+  "s": "Sending the value as a parameter"
+ },
+ {
+  "p": "lecture/30/options/2",
+  "s": "Joining the user's text into the command with a plus sign"
+ },
+ {
+  "p": "lecture/30/options/3",
+  "s": "Keeping the command and the value separate"
+ },
+ {
+  "p": "lecture/30/yes",
+  "s": "Yes. Joining user text into the command is the warning sign. If you see it in AI code, ask for placeholders."
+ },
+ {
+  "p": "lecture/30/no",
+  "s": "One option glues user text straight into the command. Which one?"
+ },
+ {
+  "p": "lecture/31/text",
+  "s": "Important: a model saying this code is secure is not evidence. It cannot run your whole system."
+ },
+ {
+  "p": "lecture/32/text",
+  "s": "Your review and your tests are the evidence. Echo says: I might be wrong, so how can we check?"
+ },
+ {
+  "p": "lecture/33/part",
+  "s": "Part 3 · Secrets"
+ },
+ {
+  "p": "lecture/34/text",
+  "s": "A secret is something that gives access: a password, or an API key, which is a long code that lets a program use a service."
+ },
+ {
+  "p": "lecture/35/text",
+  "s": "Three rules. Never write a real secret in your code. Never paste it into a prompt."
+ },
+ {
+  "p": "lecture/35/show/table/header/0",
+  "s": "Do not"
+ },
+ {
+  "p": "lecture/35/show/table/header/1",
+  "s": "Do instead"
+ },
+ {
+  "p": "lecture/35/show/table/rows/0/0",
+  "s": "Write a key inside the code"
+ },
+ {
+  "p": "lecture/35/show/table/rows/0/1",
+  "s": "Keep it outside, in a private settings file or an environment variable that is not shared"
+ },
+ {
+  "p": "lecture/35/show/table/rows/1/0",
+  "s": "Paste a password into a prompt"
+ },
+ {
+  "p": "lecture/35/show/table/rows/1/1",
+  "s": "Describe the problem without the secret"
+ },
+ {
+  "p": "lecture/35/show/table/rows/2/0",
+  "s": "Share a screenshot showing a key"
+ },
+ {
+  "p": "lecture/35/show/table/rows/2/1",
+  "s": "Check the screenshot first, then crop or hide it"
+ },
+ {
+  "p": "lecture/36/text",
+  "s": "Never leave it in a screenshot or a shared file. In this course you only ever see fake keys."
+ },
+ {
+  "p": "lecture/37/text",
+  "s": "Here is a snippet with a fake key. A model wrote it. Look for what a careful reviewer would change first."
+ },
+ {
+  "p": "lecture/37/show/table/header/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/37/show/table/rows/0/0",
+  "s": "API_KEY = \"FAKE-KEY-0000\""
+ },
+ {
+  "p": "lecture/37/show/table/rows/1/0",
+  "s": "def get_data():"
+ },
+ {
+  "p": "lecture/37/show/table/rows/2/0",
+  "s": "    return call_service(API_KEY)"
+ },
+ {
+  "p": "lecture/38/ask",
+  "s": "What is the first thing a careful reviewer changes in that snippet?"
+ },
+ {
+  "p": "lecture/38/options/0",
+  "s": "Rename the function"
+ },
+ {
+  "p": "lecture/38/options/1",
+  "s": "Move the key out of the code into a private setting that is not shared"
+ },
+ {
+  "p": "lecture/38/options/2",
+  "s": "Add a comment about the key"
+ },
+ {
+  "p": "lecture/38/options/3",
+  "s": "Make the key longer"
+ },
+ {
+  "p": "lecture/38/yes",
+  "s": "Yes. A key written in code travels with the code. If the file is shared, the key goes with it. Keep secrets outside the code."
+ },
+ {
+  "p": "lecture/38/no",
+  "s": "Where would the key end up if you shared this file with a friend?"
+ },
+ {
+  "p": "lecture/39/ask",
+  "s": "A student realises they pasted a real password into a chat with an AI helper. What should they do?"
+ },
+ {
+  "p": "lecture/39/options/0",
+  "s": "Tell a trusted adult at once so the password can be changed"
+ },
+ {
+  "p": "lecture/39/options/1",
+  "s": "Say nothing, since nobody will notice"
+ },
+ {
+  "p": "lecture/39/options/2",
+  "s": "Delete the message and carry on, because that fixes it"
+ },
+ {
+  "p": "lecture/39/options/3",
+  "s": "Paste a new password to replace it"
+ },
+ {
+  "p": "lecture/39/yes",
+  "s": "Yes. Deleting is not enough, because copies may already exist. A trusted adult can help replace the password quickly. Telling is always right."
+ },
+ {
+  "p": "lecture/39/no",
+  "s": "Is deleting enough, if copies may already exist? Who can help change the password?"
+ },
+ {
+  "p": "lecture/40/part",
+  "s": "Part 4 · The review checklist"
+ },
+ {
+  "p": "lecture/41/text",
+  "s": "Now we put the three risks together, plus one more: unknown packages. This is your checklist for any AI-written code."
+ },
+ {
+  "p": "lecture/41/show/table/header/0",
+  "s": "Risk"
+ },
+ {
+  "p": "lecture/41/show/table/header/1",
+  "s": "What to look for in AI code"
+ },
+ {
+  "p": "lecture/41/show/table/header/2",
+  "s": "What to do"
+ },
+ {
+  "p": "lecture/41/show/table/rows/0/0",
+  "s": "Weak validation"
+ },
+ {
+  "p": "lecture/41/show/table/rows/0/1",
+  "s": "Input used straight away, no type or range check"
+ },
+ {
+  "p": "lecture/41/show/table/rows/0/2",
+  "s": "Add checks and test with bad input"
+ },
+ {
+  "p": "lecture/41/show/table/rows/1/0",
+  "s": "Injection"
+ },
+ {
+  "p": "lecture/41/show/table/rows/1/1",
+  "s": "A command built by joining user text with a plus sign"
+ },
+ {
+  "p": "lecture/41/show/table/rows/1/2",
+  "s": "Use placeholders"
+ },
+ {
+  "p": "lecture/41/show/table/rows/2/0",
+  "s": "Secrets"
+ },
+ {
+  "p": "lecture/41/show/table/rows/2/1",
+  "s": "A key or password written in the code"
+ },
+ {
+  "p": "lecture/41/show/table/rows/2/2",
+  "s": "Move it out, then replace it"
+ },
+ {
+  "p": "lecture/41/show/table/rows/3/0",
+  "s": "Unknown package"
+ },
+ {
+  "p": "lecture/41/show/table/rows/3/1",
+  "s": "An import you do not recognise"
+ },
+ {
+  "p": "lecture/41/show/table/rows/3/2",
+  "s": "Check it is real and trusted; ask an adult before installing"
+ },
+ {
+  "p": "lecture/42/text",
+  "s": "Unknown packages matter because a model can invent a package name that does not exist."
+ },
+ {
+  "p": "lecture/43/text",
+  "s": "A stranger could later publish something harmful under that name."
+ },
+ {
+  "p": "lecture/44/text",
+  "s": "Here is a recorded snippet from a helper. Run the checklist on it, one risk at a time."
+ },
+ {
+  "p": "lecture/44/show/table/header/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/44/show/table/rows/0/0",
+  "s": "import quickgraphz"
+ },
+ {
+  "p": "lecture/44/show/table/rows/1/0",
+  "s": "name = input(\"Name: \")"
+ },
+ {
+  "p": "lecture/44/show/table/rows/2/0",
+  "s": "query = \"SELECT * FROM PUPILS WHERE Name = '\" + name + \"'\""
+ },
+ {
+  "p": "lecture/45/ask",
+  "s": "Which line of that snippet would make a careful programmer stop and check before running anything?"
+ },
+ {
+  "p": "lecture/45/options/0",
+  "s": "The second line: asking for input"
+ },
+ {
+  "p": "lecture/45/options/1",
+  "s": "The third line: naming a variable query"
+ },
+ {
+  "p": "lecture/45/options/2",
+  "s": "None of them"
+ },
+ {
+  "p": "lecture/45/options/3",
+  "s": "The first line: a package they do not recognise"
+ },
+ {
+  "p": "lecture/45/yes",
+  "s": "Yes. First, check that quickgraphz is real and trusted, and ask an adult before installing. The third line also builds a query by joining text, so it needs a placeholder."
+ },
+ {
+  "p": "lecture/45/no",
+  "s": "Look at each line against the checklist. One line imports something unknown."
+ },
+ {
+  "p": "lecture/45/show/table/header/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/45/show/table/rows/0/0",
+  "s": "import quickgraphz"
+ },
+ {
+  "p": "lecture/45/show/table/rows/1/0",
+  "s": "name = input(\"Name: \")"
+ },
+ {
+  "p": "lecture/45/show/table/rows/2/0",
+  "s": "query = \"SELECT * FROM PUPILS WHERE Name = '\" + name + \"'\""
+ },
+ {
+  "p": "lecture/46/ask",
+  "s": "A model wrote some code, and you tested it only with the input 5, which worked. Is the code ready to use?"
+ },
+ {
+  "p": "lecture/46/options/0",
+  "s": "Yes, because it worked once"
+ },
+ {
+  "p": "lecture/46/options/1",
+  "s": "No. Test bad and odd inputs, and review for injection and secrets"
+ },
+ {
+  "p": "lecture/46/options/2",
+  "s": "Yes, if the model said it was secure"
+ },
+ {
+  "p": "lecture/46/options/3",
+  "s": "Yes, if it is short"
+ },
+ {
+  "p": "lecture/46/yes",
+  "s": "Yes. One good test proves very little. Review the unhappy paths and run the whole checklist."
+ },
+ {
+  "p": "lecture/46/no",
+  "s": "One happy input does not show what happens with bad input."
+ },
+ {
+  "p": "lecture/47/text",
+  "s": "Least privilege is one more good habit: give a program only the permissions it really needs."
+ },
+ {
+  "p": "lecture/48/text",
+  "s": "A report that only reads data needs read-only access."
+ },
+ {
+  "p": "lecture/49/part",
+  "s": "Recap"
+ },
+ {
+  "p": "lecture/50/text",
+  "s": "Your safety review on one board."
+ },
+ {
+  "p": "lecture/50/show/table/header/0",
+  "s": "Risk"
+ },
+ {
+  "p": "lecture/50/show/table/header/1",
+  "s": "Quick test or fix"
+ },
+ {
+  "p": "lecture/50/show/table/rows/0/0",
+  "s": "Validation"
+ },
+ {
+  "p": "lecture/50/show/table/rows/0/1",
+  "s": "Try wrong type, out of range and odd input"
+ },
+ {
+  "p": "lecture/50/show/table/rows/1/0",
+  "s": "Injection"
+ },
+ {
+  "p": "lecture/50/show/table/rows/1/1",
+  "s": "Placeholders, never joined user text"
+ },
+ {
+  "p": "lecture/50/show/table/rows/2/0",
+  "s": "Secrets"
+ },
+ {
+  "p": "lecture/50/show/table/rows/2/1",
+  "s": "Keep out of code and prompts; if leaked, tell a trusted adult"
+ },
+ {
+  "p": "lecture/50/show/table/rows/3/0",
+  "s": "Packages"
+ },
+ {
+  "p": "lecture/50/show/table/rows/3/1",
+  "s": "Know it is real before installing; ask an adult"
+ },
+ {
+  "p": "lecture/51/text",
+  "s": "Remember the usual mistake: trusting code because it ran once. You are the reviewer, so you stay in charge. Great work today."
+ }
+]

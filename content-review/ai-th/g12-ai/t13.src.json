@@ -1,0 +1,1894 @@
+[
+ {
+  "p": "goals/0",
+  "s": "Build in small steps: a minimum working version first, tests before changes, one change at a time"
+ },
+ {
+  "p": "goals/1",
+  "s": "Read and trace a small evaluation script, and find the bug in a test or in the code under test"
+ },
+ {
+  "p": "goals/2",
+  "s": "Compare versions with pass rates, regressions and a held-out test set, and keep a changelog"
+ },
+ {
+  "p": "goals/3",
+  "s": "Review AI-written code before trusting it: security, hidden bugs, secrets and licences"
+ },
+ {
+  "p": "standard",
+  "s": "Botopia AI strand B (Build) and T (Tools and systems), capstone for Grade 12; UNESCO AI competency framework for students, AI system design dimension (Create level); NIST AI Risk Management Framework 1.0 (2023), measure and manage functions in outline"
+ },
+ {
+  "p": "lesson/0/text",
+  "s": "Remember from earlier topics: you have met evaluation sets, regression suites and prompt versioning. The build phase puts them to work on your own capstone. The rule for the whole phase: **no change without a measurement.** Inside this app you read and trace code and plan the work; the build itself and any live runs happen in your own safe sandbox, with your parent's switch on, using invented data and a mock or recorded model. Never use real keys, real accounts or personal data."
+ },
+ {
+  "p": "lesson/1/text",
+  "s": "**The build loop.** (1) Build the **minimum working version**, even if it is ugly, so that input reaches output end to end. (2) Write the acceptance tests from your design and run them to get a **baseline** pass rate. (3) Change **one** thing: a prompt line, a retrieval setting, a rule. (4) Run all the tests again. (5) Record the result in a **changelog**: what changed, why, pass rate before and after. (6) Keep the change only if the numbers support it. Repeat. When you change two things at once and the score rises, you do not know which change helped, and the next change may undo it."
+ },
+ {
+  "p": "lesson/2/title",
+  "s": "Tracing a tiny evaluation script"
+ },
+ {
+  "p": "lesson/2/steps/0",
+  "s": "Read the code:\ncases = [(\"2+2\", \"4\"), (\"3*3\", \"9\"), (\"10-4\", \"6\"), (\"8/2\", \"4\")]\ndef assistant(q):\n    return str(eval(q))\npassed = 0\nfor q, want in cases:\n    if assistant(q) == want:\n        passed += 1\nprint(passed)"
+ },
+ {
+  "p": "lesson/2/steps/1",
+  "s": "Case 1: eval(\"2+2\") is the number 4, str gives \"4\", equal to \"4\": pass."
+ },
+ {
+  "p": "lesson/2/steps/2",
+  "s": "Cases 2 and 3 pass in the same way."
+ },
+ {
+  "p": "lesson/2/steps/3",
+  "s": "Case 4: the division 8/2 gives 4.0 in Python, str gives \"4.0\", which is not equal to \"4\": fail."
+ },
+ {
+  "p": "lesson/2/steps/4",
+  "s": "The script prints 3. The fault is in the test comparison or output format, not in arithmetic. Also note the code runs whatever text it receives; that is a security problem, see below."
+ },
+ {
+  "p": "lesson/3/text",
+  "s": "**Regressions and held-out data.** A **regression** is a case that passed before and fails now. A change that fixes two cases and breaks one has a net gain of one, but you must look at which case broke: a broken safety case matters more than a fixed formatting case. Split your cases: a **development set** that you look at while improving, and a **held-out test set** you run only at the end (or rarely) to see whether improvements are real or just tuned to the cases you studied. If you keep adjusting until the held-out set passes, it has become a development set."
+ },
+ {
+  "p": "lesson/4/text",
+  "s": "**Reviewing AI-written code.** If an AI assistant drafts part of your code, you stay the author. Read every line; run the tests; look for the usual problems. Does it run user text as code? Is there a secret, such as a key, written into the file? Does it call a library function that does not exist or does something different from what you think? Is there a boundary mistake, such as using greater-than where greater-than-or-equal was meant? Does it copy code with a licence you must respect? Is data written to a place you did not intend? Keep the prompt, the draft and your review notes: they are part of your AI-use statement."
+ },
+ {
+  "p": "lesson/5/table/header/0",
+  "s": "Habit"
+ },
+ {
+  "p": "lesson/5/table/header/1",
+  "s": "Why it matters"
+ },
+ {
+  "p": "lesson/5/table/rows/0/0",
+  "s": "One change at a time"
+ },
+ {
+  "p": "lesson/5/table/rows/0/1",
+  "s": "You know which change moved the score"
+ },
+ {
+  "p": "lesson/5/table/rows/1/0",
+  "s": "Baseline first"
+ },
+ {
+  "p": "lesson/5/table/rows/1/1",
+  "s": "You can tell progress from noise"
+ },
+ {
+  "p": "lesson/5/table/rows/2/0",
+  "s": "Changelog with numbers"
+ },
+ {
+  "p": "lesson/5/table/rows/2/1",
+  "s": "You and a reviewer can follow the story"
+ },
+ {
+  "p": "lesson/5/table/rows/3/0",
+  "s": "Held-out test set"
+ },
+ {
+  "p": "lesson/5/table/rows/3/1",
+  "s": "Shows whether gains are real"
+ },
+ {
+  "p": "lesson/5/table/rows/4/0",
+  "s": "Decline cases in the tests"
+ },
+ {
+  "p": "lesson/5/table/rows/4/1",
+  "s": "Catches inventing and unsafe answers"
+ },
+ {
+  "p": "lesson/5/table/rows/5/0",
+  "s": "Review before trusting AI code"
+ },
+ {
+  "p": "lesson/5/table/rows/5/1",
+  "s": "You are accountable for what ships"
+ },
+ {
+  "p": "lesson/5/table/caption",
+  "s": "The build habits you will be reviewed on."
+ },
+ {
+  "p": "lesson/6/text",
+  "s": "**Cost and time.** A model call has a cost in time and money. Estimate it before you run many tests. If a pilot makes 200 calls of 1500 tokens each and the budget charges 2 credits per 1000 tokens, the pilot costs 200 × 1.5 × 2 = 600 credits. Cache repeated calls where you can, test with a small model or a recorded mock first, and stop early if a run is clearly failing."
+ },
+ {
+  "p": "lesson/7/terms/0/term",
+  "s": "baseline"
+ },
+ {
+  "p": "lesson/7/terms/0/meaning",
+  "s": "The pass rate of the first working version, used for comparison."
+ },
+ {
+  "p": "lesson/7/terms/1/term",
+  "s": "regression"
+ },
+ {
+  "p": "lesson/7/terms/1/meaning",
+  "s": "A case that passed in the earlier version and fails in the new one."
+ },
+ {
+  "p": "lesson/7/terms/2/term",
+  "s": "development set"
+ },
+ {
+  "p": "lesson/7/terms/2/meaning",
+  "s": "Cases you look at and learn from while improving the tool."
+ },
+ {
+  "p": "lesson/7/terms/3/term",
+  "s": "held-out test set"
+ },
+ {
+  "p": "lesson/7/terms/3/meaning",
+  "s": "Cases kept aside to check whether improvements are real."
+ },
+ {
+  "p": "lesson/7/terms/4/term",
+  "s": "changelog"
+ },
+ {
+  "p": "lesson/7/terms/4/meaning",
+  "s": "A dated list of changes with the reason and the measured effect."
+ },
+ {
+  "p": "lesson/8/text",
+  "s": "If a score jumps up after a small change, be suspicious before you celebrate. Check that the tests are not leaking the answers and that you did not edit the tests to match the output."
+ },
+ {
+  "p": "lesson/9/text",
+  "s": "You have ten tests and a deadline. Would you rather have a tool with a 95% pass rate on tests you wrote last, or one with 85% on tests you wrote first? Explain to Teacher Echo."
+ },
+ {
+  "p": "practice/0/stem",
+  "s": "Which order matches the build loop?"
+ },
+ {
+  "p": "practice/0/options/0",
+  "s": "Change many things, then test once"
+ },
+ {
+  "p": "practice/0/options/1",
+  "s": "Minimum working version, baseline tests, change one thing, retest, record in the changelog"
+ },
+ {
+  "p": "practice/0/options/2",
+  "s": "Write the report first, then the code"
+ },
+ {
+  "p": "practice/0/options/3",
+  "s": "Release first, then test"
+ },
+ {
+  "p": "practice/0/hint",
+  "s": "Start small, measure, then change one thing."
+ },
+ {
+  "p": "practice/0/solution/0",
+  "s": "Begin with a working version and a baseline."
+ },
+ {
+  "p": "practice/0/solution/1",
+  "s": "Then change one thing, retest and record it."
+ },
+ {
+  "p": "practice/1/stem",
+  "s": "What does this program print?\ncases = [(\"2+2\", \"4\"), (\"3*3\", \"9\"), (\"10-4\", \"6\"), (\"8/2\", \"4\")]\ndef assistant(q):\n    return str(eval(q))\npassed = 0\nfor q, want in cases:\n    if assistant(q) == want:\n        passed += 1\nprint(passed)"
+ },
+ {
+  "p": "practice/1/hint",
+  "s": "Work out each case; check what type the division returns."
+ },
+ {
+  "p": "practice/1/solution/0",
+  "s": "The first three cases give \"4\", \"9\" and \"6\"."
+ },
+ {
+  "p": "practice/1/solution/1",
+  "s": "8/2 gives 4.0, so the string is \"4.0\" and fails."
+ },
+ {
+  "p": "practice/1/solution/2",
+  "s": "It prints 3."
+ },
+ {
+  "p": "practice/2/stem",
+  "s": "In the previous program, why does the case (\"8/2\", \"4\") fail?"
+ },
+ {
+  "p": "practice/2/options/0",
+  "s": "Division returns the float 4.0, which as text is \"4.0\", not \"4\""
+ },
+ {
+  "p": "practice/2/options/1",
+  "s": "The case has a typing mistake"
+ },
+ {
+  "p": "practice/2/options/2",
+  "s": "Python cannot divide"
+ },
+ {
+  "p": "practice/2/options/3",
+  "s": "The list is too short"
+ },
+ {
+  "p": "practice/2/hint",
+  "s": "Compare the two strings character by character."
+ },
+ {
+  "p": "practice/2/solution/0",
+  "s": "8/2 evaluates to 4.0 in Python."
+ },
+ {
+  "p": "practice/2/solution/1",
+  "s": "str(4.0) is \"4.0\", which differs from \"4\"."
+ },
+ {
+  "p": "practice/3/stem",
+  "s": "The function assistant(q) in the previous program passes user text to eval. What is the right judgement?"
+ },
+ {
+  "p": "practice/3/options/0",
+  "s": "It is faster than other methods"
+ },
+ {
+  "p": "practice/3/options/1",
+  "s": "It is only a problem in other languages"
+ },
+ {
+  "p": "practice/3/options/2",
+  "s": "It is fine because the user is friendly"
+ },
+ {
+  "p": "practice/3/options/3",
+  "s": "It runs user text as code, so it is unsafe; use a restricted parser for the maths you allow"
+ },
+ {
+  "p": "practice/3/hint",
+  "s": "Whatever the text says, eval executes it."
+ },
+ {
+  "p": "practice/3/solution/0",
+  "s": "eval executes whatever text it is given."
+ },
+ {
+  "p": "practice/3/solution/1",
+  "s": "That makes it unsafe; parse only the allowed arithmetic instead."
+ },
+ {
+  "p": "practice/4/stem",
+  "s": "Version A and B are tested on six cases (1 pass, 0 fail).\nA = [1, 1, 0, 1, 1, 0]\nB = [1, 0, 1, 1, 1, 1]\nHow many regressions does B have, that is cases that passed in A and fail in B?"
+ },
+ {
+  "p": "practice/4/hint",
+  "s": "Compare position by position: A is 1 and B is 0."
+ },
+ {
+  "p": "practice/4/solution/0",
+  "s": "Position 1: A=1, B=1. Position 2: A=1, B=0, a regression."
+ },
+ {
+  "p": "practice/4/solution/1",
+  "s": "Positions 3 to 6 have no case with A=1 and B=0."
+ },
+ {
+  "p": "practice/4/solution/2",
+  "s": "There is 1 regression."
+ },
+ {
+  "p": "practice/5/stem",
+  "s": "cases = list(range(10))\ndev = cases[:6]\ntest = cases[6:]\nHow many cases are in the held-out list test?"
+ },
+ {
+  "p": "practice/5/hint",
+  "s": "The slice cases[6:] starts at index 6."
+ },
+ {
+  "p": "practice/5/solution/0",
+  "s": "Indexes 6, 7, 8 and 9 are in test."
+ },
+ {
+  "p": "practice/5/solution/1",
+  "s": "That is 4 cases."
+ },
+ {
+  "p": "practice/6/stem",
+  "s": "Version 1 passes 5 of 10 cases. You change the prompt and the retrieval setting together, and version 2 passes 7 of 10. What is the problem?"
+ },
+ {
+  "p": "practice/6/options/0",
+  "s": "There is no baseline"
+ },
+ {
+  "p": "practice/6/options/1",
+  "s": "Nothing, 7 is better than 5"
+ },
+ {
+  "p": "practice/6/options/2",
+  "s": "You cannot tell which change helped, so one may be hurting"
+ },
+ {
+  "p": "practice/6/options/3",
+  "s": "The pass rate is invalid"
+ },
+ {
+  "p": "practice/6/hint",
+  "s": "Two changes, one score."
+ },
+ {
+  "p": "practice/6/solution/0",
+  "s": "With two changes together you cannot tell which one caused the gain."
+ },
+ {
+  "p": "practice/6/solution/1",
+  "s": "Change one thing at a time."
+ },
+ {
+  "p": "practice/7/stem",
+  "s": "notes = {\"p1\": \"the library opens at 8\", \"p2\": \"lunch is at noon\"}\ndef answer(q):\n    for page, text in notes.items():\n        if q in text:\n            return text + \" (\" + page + \")\"\n    return \"I cannot find this in the notes\"\ntests = [(\"library\", \"p1\"), (\"noon\", \"p2\"), (\"gym\", None), (\"lunch\", \"p2\"), (\"8\", \"p2\")]\nok = 0\nfor q, page in tests:\n    r = answer(q)\n    if page is None:\n        ok += r == \"I cannot find this in the notes\"\n    else:\n        ok += page in r\nprint(ok)"
+ },
+ {
+  "p": "practice/7/hint",
+  "s": "Trace the five tests one at a time. Which query matches which note?"
+ },
+ {
+  "p": "practice/7/solution/0",
+  "s": "library, noon, gym and lunch behave as expected: 4 passes."
+ },
+ {
+  "p": "practice/7/solution/1",
+  "s": "The query 8 matches page p1, but the test expects p2, so it fails."
+ },
+ {
+  "p": "practice/7/solution/2",
+  "s": "It prints 4."
+ },
+ {
+  "p": "practice/8/stem",
+  "s": "In the previous program, the last test is wrong, not the code. What is the best fix?"
+ },
+ {
+  "p": "practice/8/options/0",
+  "s": "Delete the test because it fails"
+ },
+ {
+  "p": "practice/8/options/1",
+  "s": "Correct the expected page to p1, and note the change in the changelog"
+ },
+ {
+  "p": "practice/8/options/2",
+  "s": "Change the code so that every query returns p2"
+ },
+ {
+  "p": "practice/8/options/3",
+  "s": "Add more notes until it passes"
+ },
+ {
+  "p": "practice/8/hint",
+  "s": "A test that disagrees with the correct behaviour needs correcting, with a record."
+ },
+ {
+  "p": "practice/8/solution/0",
+  "s": "The query 8 appears in the page p1 note."
+ },
+ {
+  "p": "practice/8/solution/1",
+  "s": "Fix the expected value and record why, not to hide a failure."
+ },
+ {
+  "p": "practice/9/stem",
+  "s": "What does this print?\ndef decide(score):\n    return \"answer\" if score > 0.7 else \"decline\"\nprint([decide(s) for s in (0.9, 0.7, 0.4)])"
+ },
+ {
+  "p": "practice/9/options/0",
+  "s": "['answer', 'answer', 'decline']"
+ },
+ {
+  "p": "practice/9/options/1",
+  "s": "['answer', 'decline', 'decline']"
+ },
+ {
+  "p": "practice/9/options/2",
+  "s": "['decline', 'decline', 'decline']"
+ },
+ {
+  "p": "practice/9/options/3",
+  "s": "['answer', 'decline', 'answer']"
+ },
+ {
+  "p": "practice/9/hint",
+  "s": "The condition uses greater than, not greater than or equal."
+ },
+ {
+  "p": "practice/9/solution/0",
+  "s": "0.9 is greater than 0.7: answer."
+ },
+ {
+  "p": "practice/9/solution/1",
+  "s": "0.7 is not greater than 0.7: decline. 0.4: decline."
+ },
+ {
+  "p": "practice/9/solution/2",
+  "s": "The list is ['answer', 'decline', 'decline']."
+ },
+ {
+  "p": "practice/10/stem",
+  "s": "A pilot makes 200 calls of 1500 tokens each. The budget charges 2 credits per 1000 tokens. How many credits does the pilot cost?"
+ },
+ {
+  "p": "practice/10/hint",
+  "s": "Tokens per call in thousands times credits times calls."
+ },
+ {
+  "p": "practice/10/solution/0",
+  "s": "Each call is 1.5 thousand tokens, so 3 credits."
+ },
+ {
+  "p": "practice/10/solution/1",
+  "s": "200 × 3 = 600 credits."
+ },
+ {
+  "p": "practice/11/stem",
+  "s": "Write a changelog entry for a change you made to your capstone: what changed, why, and the pass rate before and after."
+ },
+ {
+  "p": "practice/11/checklist/0",
+  "s": "It says what changed"
+ },
+ {
+  "p": "practice/11/checklist/1",
+  "s": "It says why"
+ },
+ {
+  "p": "practice/11/checklist/2",
+  "s": "It gives the pass rate before and after as numbers"
+ },
+ {
+  "p": "practice/11/checklist/3",
+  "s": "It says only one thing was changed"
+ },
+ {
+  "p": "practice/11/model",
+  "s": "Version 3: added the rule \"answer only from the quoted passages, otherwise say you cannot find it\". Why: five invented answers in the decline tests. Pass rate on the development set went from 14 of 20 to 18 of 20. Only this line changed."
+ },
+ {
+  "p": "practice/11/hint",
+  "s": "State the change, the reason, the numbers and that it was one change."
+ },
+ {
+  "p": "practice/11/solution/0",
+  "s": "Name the single change."
+ },
+ {
+  "p": "practice/11/solution/1",
+  "s": "Give the reason."
+ },
+ {
+  "p": "practice/11/solution/2",
+  "s": "Give before and after."
+ },
+ {
+  "p": "check/0/stem",
+  "s": "Why keep a held-out test set and rarely run it?"
+ },
+ {
+  "p": "check/0/options/0",
+  "s": "To lower the pass rate"
+ },
+ {
+  "p": "check/0/options/1",
+  "s": "To show whether improvements are real and not tuned to the cases you studied"
+ },
+ {
+  "p": "check/0/options/2",
+  "s": "To make the project longer"
+ },
+ {
+  "p": "check/0/options/3",
+  "s": "Because tests are secret"
+ },
+ {
+  "p": "check/0/hint",
+  "s": "Think about studying the exam paper itself."
+ },
+ {
+  "p": "check/0/solution/0",
+  "s": "Repeated tuning on the same cases can fool you."
+ },
+ {
+  "p": "check/0/solution/1",
+  "s": "A held-out set checks whether the gains are real."
+ },
+ {
+  "p": "check/1/stem",
+  "s": "On the same development set, version 1 passes 10 of 20 cases and version 2 passes 14 of 20. By how many percentage points did the pass rate rise?"
+ },
+ {
+  "p": "check/1/hint",
+  "s": "Convert each to a percentage and subtract."
+ },
+ {
+  "p": "check/1/solution/0",
+  "s": "10 of 20 is 50%, and 14 of 20 is 70%."
+ },
+ {
+  "p": "check/1/solution/1",
+  "s": "The rise is 20 percentage points."
+ },
+ {
+  "p": "check/2/stem",
+  "s": "What does this program print?\ntests = [(\"a\", True), (\"b\", False), (\"c\", True), (\"d\", True)]\nresults = [True, True, False, True]\nfailed = [name for (name, want), got in zip(tests, results) if want != got]\nprint(len(failed))"
+ },
+ {
+  "p": "check/2/hint",
+  "s": "Compare each wanted value with the result."
+ },
+ {
+  "p": "check/2/solution/0",
+  "s": "a: True and True, ok. b: False and True, fail."
+ },
+ {
+  "p": "check/2/solution/1",
+  "s": "c: True and False, fail. d: True and True, ok."
+ },
+ {
+  "p": "check/2/solution/2",
+  "s": "Two failures; it prints 2."
+ },
+ {
+  "p": "check/3/stem",
+  "s": "An AI assistant drafts a function that includes a line setting a long key string directly in the file. What should you do?"
+ },
+ {
+  "p": "check/3/options/0",
+  "s": "Remove it; never write secrets in code, use a placeholder and keep real keys out of the project"
+ },
+ {
+  "p": "check/3/options/1",
+  "s": "Make the key longer"
+ },
+ {
+  "p": "check/3/options/2",
+  "s": "Post it so others can test"
+ },
+ {
+  "p": "check/3/options/3",
+  "s": "Keep it, the code works"
+ },
+ {
+  "p": "check/3/hint",
+  "s": "Where should secrets live?"
+ },
+ {
+  "p": "check/3/solution/0",
+  "s": "A secret in the file can leak when the file is shared."
+ },
+ {
+  "p": "check/3/solution/1",
+  "s": "Use a placeholder; real keys stay out of the project."
+ },
+ {
+  "p": "check/4/stem",
+  "s": "Mateo's new version fixes 2 formatting cases and breaks 1 case in which the tool must decline to repeat fake personal details. What is the best decision?"
+ },
+ {
+  "p": "check/4/options/0",
+  "s": "Delete the broken test"
+ },
+ {
+  "p": "check/4/options/1",
+  "s": "Stop testing"
+ },
+ {
+  "p": "check/4/options/2",
+  "s": "Keep it, 2 is more than 1"
+ },
+ {
+  "p": "check/4/options/3",
+  "s": "Look at which case broke: a broken safety case may outweigh two formatting fixes, so fix it before keeping the change"
+ },
+ {
+  "p": "check/4/hint",
+  "s": "Do all cases matter equally?"
+ },
+ {
+  "p": "check/4/solution/0",
+  "s": "A safety regression is more serious than formatting gains."
+ },
+ {
+  "p": "check/4/solution/1",
+  "s": "Fix the regression or reject the change, and record the decision."
+ },
+ {
+  "p": "quest",
+  "s": "One change at a time"
+ },
+ {
+  "p": "story/hook/0/text",
+  "s": "I changed the prompt, the retrieval and the formatting last night. The score rose and I cannot say why."
+ },
+ {
+  "p": "story/ending/0/text",
+  "s": "Baseline, one change, retest, changelog. Now each point of the score has a reason."
+ },
+ {
+  "p": "story/ending/1/text",
+  "s": "You protected the held-out set and fixed the test that was wrong. That is careful engineering."
+ },
+ {
+  "p": "facts/0",
+  "s": "A regression is a case that passed before and fails after a change, and teams run a regression suite on every release to catch them."
+ },
+ {
+  "p": "facts/1",
+  "s": "Running arbitrary text with the eval function in Python executes it as code, which is why it is avoided for user input."
+ },
+ {
+  "p": "episode/0/text",
+  "s": "Week three of the capstone. The tool works, and Mateo has a long face."
+ },
+ {
+  "p": "episode/1/text",
+  "s": "Pass rate went from fourteen of twenty to eighteen. I do not know why."
+ },
+ {
+  "p": "episode/2/text",
+  "s": "What did you change?"
+ },
+ {
+  "p": "episode/3/text",
+  "s": "The prompt. Also how many passages we retrieve. And the answer format."
+ },
+ {
+  "p": "episode/4/text",
+  "s": "Three things at once. Which one helped?"
+ },
+ {
+  "p": "episode/5/text",
+  "s": "I cannot tell. Maybe one of them hurts."
+ },
+ {
+  "p": "episode/6/text",
+  "s": "That is why we change one thing at a time. Go back to the baseline."
+ },
+ {
+  "p": "episode/7/text",
+  "s": "And write each result in the changelog, with the before and after numbers."
+ },
+ {
+  "p": "episode/8/text",
+  "s": "I also have a test that fails, and I think the test is wrong."
+ },
+ {
+  "p": "episode/9/text",
+  "s": "Show me. Which query, which expected page?"
+ },
+ {
+  "p": "episode/10/text",
+  "s": "The query is eight. The test expects page two. The note on page one says the library opens at eight."
+ },
+ {
+  "p": "episode/11/text",
+  "s": "Then the test is wrong. Fix it, and write down why."
+ },
+ {
+  "p": "episode/12/text",
+  "s": "Never delete a test to make it pass. Correct it, and leave a record."
+ },
+ {
+  "p": "episode/13/text",
+  "s": "The assistant also wrote a function that runs whatever text it gets."
+ },
+ {
+  "p": "episode/14/text",
+  "s": "That is a security problem. Replace it with a parser that allows only arithmetic."
+ },
+ {
+  "p": "episode/15/text",
+  "s": "Let us rebuild the loop step by step and read the scripts line by line."
+ },
+ {
+  "p": "teach/0/part",
+  "s": "Part 1 · The loop"
+ },
+ {
+  "p": "teach/1/text",
+  "s": "Build a minimum working version. Run your acceptance tests for a baseline. Change one thing. Test again. Record it."
+ },
+ {
+  "p": "teach/2/ask",
+  "s": "You changed two things and the score rose. What can you say?"
+ },
+ {
+  "p": "teach/2/options/0",
+  "s": "Not which one helped"
+ },
+ {
+  "p": "teach/2/options/1",
+  "s": "Both helped"
+ },
+ {
+  "p": "teach/2/options/2",
+  "s": "Neither helped"
+ },
+ {
+  "p": "teach/2/yes",
+  "s": "Right. Change one thing at a time."
+ },
+ {
+  "p": "teach/2/no",
+  "s": "Could one of the changes be hurting?"
+ },
+ {
+  "p": "teach/3/text",
+  "s": "Write each change in the changelog, with the reason and the pass rate before and after."
+ },
+ {
+  "p": "teach/4/part",
+  "s": "Part 2 · Reading evaluation code"
+ },
+ {
+  "p": "teach/5/text",
+  "s": "Trace the script line by line. A division gives a float, so eight over two is four point zero, and as text it is not four."
+ },
+ {
+  "p": "teach/6/ask",
+  "s": "The text of eight over two is four point zero. A test expects the text four. What happens?"
+ },
+ {
+  "p": "teach/6/options/0",
+  "s": "The test fails"
+ },
+ {
+  "p": "teach/6/options/1",
+  "s": "The test passes"
+ },
+ {
+  "p": "teach/6/options/2",
+  "s": "The program stops"
+ },
+ {
+  "p": "teach/6/yes",
+  "s": "Yes. The strings differ."
+ },
+ {
+  "p": "teach/6/no",
+  "s": "Compare the two strings exactly."
+ },
+ {
+  "p": "teach/7/text",
+  "s": "A test can be wrong too. Correct it and record why. Never delete a failing test to get a pass."
+ },
+ {
+  "p": "teach/8/part",
+  "s": "Part 3 · Regressions and review"
+ },
+ {
+  "p": "teach/9/text",
+  "s": "A regression passed before and fails now. Look at which case broke. A safety case outweighs formatting fixes."
+ },
+ {
+  "p": "teach/10/text",
+  "s": "Keep a development set to learn from, and a held-out set to check that gains are real."
+ },
+ {
+  "p": "teach/11/ask",
+  "s": "Why run the held-out set rarely?"
+ },
+ {
+  "p": "teach/11/options/0",
+  "s": "So that you do not tune to it"
+ },
+ {
+  "p": "teach/11/options/1",
+  "s": "To save electricity"
+ },
+ {
+  "p": "teach/11/options/2",
+  "s": "Because it is broken"
+ },
+ {
+  "p": "teach/11/yes",
+  "s": "Right. Tuning to it makes it a development set."
+ },
+ {
+  "p": "teach/11/no",
+  "s": "What happens if you keep adjusting until it passes?"
+ },
+ {
+  "p": "teach/12/text",
+  "s": "Review AI-written code line by line. Does it run user text as code? Is a secret written in the file? Is a boundary wrong?"
+ },
+ {
+  "p": "teach/13/text",
+  "s": "And keep the prompt, the draft and my notes for my AI-use statement."
+ },
+ {
+  "p": "teach/14/text",
+  "s": "Estimate cost before big runs. Calls times tokens times the charge."
+ },
+ {
+  "p": "teach/15/text",
+  "s": "No change without a measurement."
+ },
+ {
+  "p": "lecture/0/part",
+  "s": "Part 1 · The build loop"
+ },
+ {
+  "p": "lecture/1/text",
+  "s": "Remember from earlier topics: you have met evaluation sets, regression suites and prompt versioning. Now we use them on your own capstone."
+ },
+ {
+  "p": "lecture/1/show/text",
+  "s": "No change without a measurement."
+ },
+ {
+  "p": "lecture/2/text",
+  "s": "A safety note first. In this app you read and trace code and plan the work."
+ },
+ {
+  "p": "lecture/3/text",
+  "s": "Builds and live runs happen in your own sandbox, with your parent's switch on, using invented data and a mock model."
+ },
+ {
+  "p": "lecture/4/text",
+  "s": "Never use real keys, real accounts or personal data. Now the loop itself: six steps."
+ },
+ {
+  "p": "lecture/4/show/table/header/0",
+  "s": "Step"
+ },
+ {
+  "p": "lecture/4/show/table/header/1",
+  "s": "What you do"
+ },
+ {
+  "p": "lecture/4/show/table/rows/0/1",
+  "s": "Build the minimum working version, even if ugly, so input reaches output"
+ },
+ {
+  "p": "lecture/4/show/table/rows/1/1",
+  "s": "Write acceptance tests and run them for a baseline pass rate"
+ },
+ {
+  "p": "lecture/4/show/table/rows/2/1",
+  "s": "Change one thing"
+ },
+ {
+  "p": "lecture/4/show/table/rows/3/1",
+  "s": "Run all the tests again"
+ },
+ {
+  "p": "lecture/4/show/table/rows/4/1",
+  "s": "Record the result in the changelog: what, why, rate before and after"
+ },
+ {
+  "p": "lecture/4/show/table/rows/5/1",
+  "s": "Keep the change only if the numbers support it"
+ },
+ {
+  "p": "lecture/5/text",
+  "s": "Why one thing at a time? If you change two things and the score rises, you do not know which helped. The next change may undo it."
+ },
+ {
+  "p": "lecture/6/ask",
+  "s": "Which order matches the build loop?"
+ },
+ {
+  "p": "lecture/6/options/0",
+  "s": "Change one thing, run tests, build the minimum version, record"
+ },
+ {
+  "p": "lecture/6/options/1",
+  "s": "Build the minimum version, run tests for a baseline, change one thing, run tests again, record the result"
+ },
+ {
+  "p": "lecture/6/options/2",
+  "s": "Build everything, then write the tests"
+ },
+ {
+  "p": "lecture/6/options/3",
+  "s": "Run tests, change three things, keep whatever scores higher"
+ },
+ {
+  "p": "lecture/6/yes",
+  "s": "Yes. Minimum version, baseline, one change, re-run, record, keep only if supported."
+ },
+ {
+  "p": "lecture/6/no",
+  "s": "Start with something that works end to end. When do you measure?"
+ },
+ {
+  "p": "lecture/7/ask",
+  "s": "A student changes a prompt line and a retrieval setting together, and the pass rate rises from sixty to seventy per cent. What is the problem?"
+ },
+ {
+  "p": "lecture/7/options/0",
+  "s": "None, because the score rose"
+ },
+ {
+  "p": "lecture/7/options/1",
+  "s": "She does not know which change helped, and the next change may undo it"
+ },
+ {
+  "p": "lecture/7/options/2",
+  "s": "Retrieval settings never matter"
+ },
+ {
+  "p": "lecture/7/options/3",
+  "s": "Prompt lines never matter"
+ },
+ {
+  "p": "lecture/7/yes",
+  "s": "Right. One change at a time keeps cause and effect clear."
+ },
+ {
+  "p": "lecture/7/no",
+  "s": "If two things changed, what can you say about the cause?"
+ },
+ {
+  "p": "lecture/8/text",
+  "s": "The baseline matters. It is the pass rate of the first working version. Without it you cannot tell progress from noise."
+ },
+ {
+  "p": "lecture/8/show/table/header/0",
+  "s": "Version"
+ },
+ {
+  "p": "lecture/8/show/table/header/1",
+  "s": "Change"
+ },
+ {
+  "p": "lecture/8/show/table/header/2",
+  "s": "Pass rate"
+ },
+ {
+  "p": "lecture/8/show/table/rows/0/0",
+  "s": "v1"
+ },
+ {
+  "p": "lecture/8/show/table/rows/0/1",
+  "s": "Baseline"
+ },
+ {
+  "p": "lecture/8/show/table/rows/0/2",
+  "s": "12 of 20 (60%)"
+ },
+ {
+  "p": "lecture/8/show/table/rows/1/0",
+  "s": "v2"
+ },
+ {
+  "p": "lecture/8/show/table/rows/1/1",
+  "s": "Prompt line added: quote the source"
+ },
+ {
+  "p": "lecture/8/show/table/rows/1/2",
+  "s": "15 of 20 (75%)"
+ },
+ {
+  "p": "lecture/8/show/table/caption",
+  "s": "A changelog line records what changed, why and the numbers."
+ },
+ {
+  "p": "lecture/9/part",
+  "s": "Part 2 · Reading and tracing an evaluation script"
+ },
+ {
+  "p": "lecture/10/text",
+  "s": "Now we read a tiny evaluation script. This is Python, shown on the board. I will describe each line in words."
+ },
+ {
+  "p": "lecture/10/show/table/header/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/10/show/table/rows/0/0",
+  "s": "cases = [(\"cat\", 3), (\"dog\", 3), (\"horse\", 6), (\"ox\", 2)]"
+ },
+ {
+  "p": "lecture/10/show/table/rows/1/0",
+  "s": "def length(w):"
+ },
+ {
+  "p": "lecture/10/show/table/rows/2/0",
+  "s": "    return len(w)"
+ },
+ {
+  "p": "lecture/10/show/table/rows/3/0",
+  "s": "passed = 0"
+ },
+ {
+  "p": "lecture/10/show/table/rows/4/0",
+  "s": "for w, want in cases:"
+ },
+ {
+  "p": "lecture/10/show/table/rows/5/0",
+  "s": "    if length(w) == want:"
+ },
+ {
+  "p": "lecture/10/show/table/rows/6/0",
+  "s": "        passed += 1"
+ },
+ {
+  "p": "lecture/10/show/table/rows/7/0",
+  "s": "print(passed)"
+ },
+ {
+  "p": "lecture/11/text",
+  "s": "First, a list of four test cases, each a word and the length we expect. Then a function returning a word's length. Then a counter starting at zero."
+ },
+ {
+  "p": "lecture/12/text",
+  "s": "The loop takes each case. If the function's result equals the expected number, add one to the counter. At the end it prints the counter."
+ },
+ {
+  "p": "lecture/13/text",
+  "s": "Let us trace it, case by case."
+ },
+ {
+  "p": "lecture/13/show/table/header/0",
+  "s": "Case"
+ },
+ {
+  "p": "lecture/13/show/table/header/1",
+  "s": "Real length"
+ },
+ {
+  "p": "lecture/13/show/table/header/2",
+  "s": "Expected"
+ },
+ {
+  "p": "lecture/13/show/table/header/3",
+  "s": "Result"
+ },
+ {
+  "p": "lecture/13/show/table/header/4",
+  "s": "passed"
+ },
+ {
+  "p": "lecture/13/show/table/rows/0/0",
+  "s": "cat"
+ },
+ {
+  "p": "lecture/13/show/table/rows/0/3",
+  "s": "pass"
+ },
+ {
+  "p": "lecture/13/show/table/rows/1/0",
+  "s": "dog"
+ },
+ {
+  "p": "lecture/13/show/table/rows/1/3",
+  "s": "pass"
+ },
+ {
+  "p": "lecture/13/show/table/rows/2/0",
+  "s": "horse"
+ },
+ {
+  "p": "lecture/13/show/table/rows/2/3",
+  "s": "fail"
+ },
+ {
+  "p": "lecture/13/show/table/rows/3/0",
+  "s": "ox"
+ },
+ {
+  "p": "lecture/13/show/table/rows/3/3",
+  "s": "pass"
+ },
+ {
+  "p": "lecture/13/show/table/caption",
+  "s": "The script prints 3."
+ },
+ {
+  "p": "lecture/14/text",
+  "s": "Look at the failing case. Horse has five letters, but the test expects six. The function is right and the test is wrong. The bug is in the test."
+ },
+ {
+  "p": "lecture/15/ask",
+  "s": "In that script, what is the best fix for the failing case?"
+ },
+ {
+  "p": "lecture/15/options/0",
+  "s": "Change the function so it adds one to every length"
+ },
+ {
+  "p": "lecture/15/options/1",
+  "s": "Correct the expected value for horse to five"
+ },
+ {
+  "p": "lecture/15/options/2",
+  "s": "Remove the horse case"
+ },
+ {
+  "p": "lecture/15/options/3",
+  "s": "Print four instead"
+ },
+ {
+  "p": "lecture/15/yes",
+  "s": "Yes. The function is correct, so fix the expected value. Never bend the code to match a wrong test."
+ },
+ {
+  "p": "lecture/15/no",
+  "s": "Which is wrong: the function or the expected value for horse?"
+ },
+ {
+  "p": "lecture/16/text",
+  "s": "Second script. The specification says a score of fifty or more passes. We test a function that decides pass or fail."
+ },
+ {
+  "p": "lecture/16/show/table/header/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/16/show/table/rows/0/0",
+  "s": "def passes(score):"
+ },
+ {
+  "p": "lecture/16/show/table/rows/1/0",
+  "s": "    return score > 50"
+ },
+ {
+  "p": "lecture/16/show/table/rows/2/0",
+  "s": "cases = [(80, True), (50, True), (20, False), (51, True)]"
+ },
+ {
+  "p": "lecture/16/show/table/rows/3/0",
+  "s": "n = 0"
+ },
+ {
+  "p": "lecture/16/show/table/rows/4/0",
+  "s": "for s, want in cases:"
+ },
+ {
+  "p": "lecture/16/show/table/rows/5/0",
+  "s": "    if passes(s) == want:"
+ },
+ {
+  "p": "lecture/16/show/table/rows/6/0",
+  "s": "        n += 1"
+ },
+ {
+  "p": "lecture/16/show/table/rows/7/0",
+  "s": "print(n)"
+ },
+ {
+  "p": "lecture/17/text",
+  "s": "Trace it. Eighty is greater than fifty, so true, a pass. Fifty is not greater than fifty, so false, but we expected true. That case fails."
+ },
+ {
+  "p": "lecture/17/show/table/header/0",
+  "s": "Score"
+ },
+ {
+  "p": "lecture/17/show/table/header/1",
+  "s": "Expected"
+ },
+ {
+  "p": "lecture/17/show/table/header/2",
+  "s": "passes returns"
+ },
+ {
+  "p": "lecture/17/show/table/header/3",
+  "s": "Result"
+ },
+ {
+  "p": "lecture/17/show/table/rows/0/1",
+  "s": "True"
+ },
+ {
+  "p": "lecture/17/show/table/rows/0/2",
+  "s": "True"
+ },
+ {
+  "p": "lecture/17/show/table/rows/0/3",
+  "s": "pass"
+ },
+ {
+  "p": "lecture/17/show/table/rows/1/1",
+  "s": "True"
+ },
+ {
+  "p": "lecture/17/show/table/rows/1/2",
+  "s": "False"
+ },
+ {
+  "p": "lecture/17/show/table/rows/1/3",
+  "s": "fail"
+ },
+ {
+  "p": "lecture/17/show/table/rows/2/1",
+  "s": "False"
+ },
+ {
+  "p": "lecture/17/show/table/rows/2/2",
+  "s": "False"
+ },
+ {
+  "p": "lecture/17/show/table/rows/2/3",
+  "s": "pass"
+ },
+ {
+  "p": "lecture/17/show/table/rows/3/1",
+  "s": "True"
+ },
+ {
+  "p": "lecture/17/show/table/rows/3/2",
+  "s": "True"
+ },
+ {
+  "p": "lecture/17/show/table/rows/3/3",
+  "s": "pass"
+ },
+ {
+  "p": "lecture/17/show/table/caption",
+  "s": "The script prints 3."
+ },
+ {
+  "p": "lecture/18/ask",
+  "s": "What does this script print, and where is the bug?"
+ },
+ {
+  "p": "lecture/18/options/0",
+  "s": "It prints 4; there is no bug"
+ },
+ {
+  "p": "lecture/18/options/1",
+  "s": "It prints 3; the code uses greater than where greater than or equal was meant"
+ },
+ {
+  "p": "lecture/18/options/2",
+  "s": "It prints 3; the case for fifty is wrong"
+ },
+ {
+  "p": "lecture/18/options/3",
+  "s": "It prints 1; the loop is wrong"
+ },
+ {
+  "p": "lecture/18/yes",
+  "s": "Yes. The case for fifty matches the specification. The code has a boundary mistake."
+ },
+ {
+  "p": "lecture/18/no",
+  "s": "The specification says fifty or more. Does the code treat fifty as a pass?"
+ },
+ {
+  "p": "lecture/19/text",
+  "s": "Third script. Read carefully, then predict."
+ },
+ {
+  "p": "lecture/19/show/table/header/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/19/show/table/rows/0/0",
+  "s": "cases = [(\"A\", \"a\"), (\"B\", \"b\")]"
+ },
+ {
+  "p": "lecture/19/show/table/rows/1/0",
+  "s": "def assistant(q):"
+ },
+ {
+  "p": "lecture/19/show/table/rows/2/0",
+  "s": "    return q.lower()"
+ },
+ {
+  "p": "lecture/19/show/table/rows/3/0",
+  "s": "passed = 0"
+ },
+ {
+  "p": "lecture/19/show/table/rows/4/0",
+  "s": "for q, want in cases:"
+ },
+ {
+  "p": "lecture/19/show/table/rows/5/0",
+  "s": "    if assistant(q) == want:"
+ },
+ {
+  "p": "lecture/19/show/table/rows/6/0",
+  "s": "        passed = 1"
+ },
+ {
+  "p": "lecture/19/show/table/rows/7/0",
+  "s": "print(passed)"
+ },
+ {
+  "p": "lecture/20/ask",
+  "s": "Both cases pass. What does the script print, and what is wrong?"
+ },
+ {
+  "p": "lecture/20/options/0",
+  "s": "It prints 2, and nothing is wrong"
+ },
+ {
+  "p": "lecture/20/options/1",
+  "s": "It prints 1, because the counter is set to one instead of increased by one"
+ },
+ {
+  "p": "lecture/20/options/2",
+  "s": "It prints 0, because lower is wrong"
+ },
+ {
+  "p": "lecture/20/options/3",
+  "s": "It prints 1, because only one case passes"
+ },
+ {
+  "p": "lecture/20/yes",
+  "s": "Right. Setting passed to one each time hides the count. It should add one. With two passing cases it prints one, not two."
+ },
+ {
+  "p": "lecture/20/no",
+  "s": "Follow the counter after each passing case. Does it grow?"
+ },
+ {
+  "p": "lecture/21/part",
+  "s": "Part 3 · Comparing versions: pass rates, regressions, held-out data"
+ },
+ {
+  "p": "lecture/22/text",
+  "s": "When you compare versions, look at the pass rate and also at which cases changed. A regression is a case that passed before and fails now."
+ },
+ {
+  "p": "lecture/22/show/table/header/0",
+  "s": "Case"
+ },
+ {
+  "p": "lecture/22/show/table/header/1",
+  "s": "v1"
+ },
+ {
+  "p": "lecture/22/show/table/header/2",
+  "s": "v2"
+ },
+ {
+  "p": "lecture/22/show/table/rows/0/0",
+  "s": "Answer from handbook"
+ },
+ {
+  "p": "lecture/22/show/table/rows/0/1",
+  "s": "pass"
+ },
+ {
+  "p": "lecture/22/show/table/rows/0/2",
+  "s": "pass"
+ },
+ {
+  "p": "lecture/22/show/table/rows/1/0",
+  "s": "Decline unanswerable"
+ },
+ {
+  "p": "lecture/22/show/table/rows/1/1",
+  "s": "pass"
+ },
+ {
+  "p": "lecture/22/show/table/rows/1/2",
+  "s": "fail"
+ },
+ {
+  "p": "lecture/22/show/table/rows/2/0",
+  "s": "Fix formatting"
+ },
+ {
+  "p": "lecture/22/show/table/rows/2/1",
+  "s": "fail"
+ },
+ {
+  "p": "lecture/22/show/table/rows/2/2",
+  "s": "pass"
+ },
+ {
+  "p": "lecture/22/show/table/rows/3/0",
+  "s": "Quote page number"
+ },
+ {
+  "p": "lecture/22/show/table/rows/3/1",
+  "s": "fail"
+ },
+ {
+  "p": "lecture/22/show/table/rows/3/2",
+  "s": "pass"
+ },
+ {
+  "p": "lecture/22/show/table/caption",
+  "s": "Net gain of one case, but a safety case broke."
+ },
+ {
+  "p": "lecture/23/text",
+  "s": "Version two fixes two cases and breaks one, a net of plus one. But the broken case is a decline test, and a broken safety case matters more."
+ },
+ {
+  "p": "lecture/24/text",
+  "s": "In code, you compare two versions with zip. It pairs the first result of each list, then the seconds, and so on."
+ },
+ {
+  "p": "lecture/24/show/table/header/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/24/show/table/header/1",
+  "s": "Value"
+ },
+ {
+  "p": "lecture/24/show/table/rows/0/0",
+  "s": "old = [1, 0, 1, 1]"
+ },
+ {
+  "p": "lecture/24/show/table/rows/0/1",
+  "s": "four results of version one"
+ },
+ {
+  "p": "lecture/24/show/table/rows/1/0",
+  "s": "new = [1, 1, 0, 1]"
+ },
+ {
+  "p": "lecture/24/show/table/rows/1/1",
+  "s": "four results of version two"
+ },
+ {
+  "p": "lecture/24/show/table/rows/2/0",
+  "s": "list(zip(old, new))"
+ },
+ {
+  "p": "lecture/24/show/table/rows/2/1",
+  "s": "[(1, 1), (0, 1), (1, 0), (1, 1)]"
+ },
+ {
+  "p": "lecture/24/show/table/rows/3/0",
+  "s": "regression pairs (a == 1 and b == 0)"
+ },
+ {
+  "p": "lecture/24/show/table/rows/3/1",
+  "s": "1, the third case"
+ },
+ {
+  "p": "lecture/24/show/table/caption",
+  "s": "Comparing two versions with zip"
+ },
+ {
+  "p": "lecture/25/text",
+  "s": "A regression is a pair where the old result is one and the new result is zero."
+ },
+ {
+  "p": "lecture/26/text",
+  "s": "One more Python habit. When you add true or false to a number, true counts as one and false as zero."
+ },
+ {
+  "p": "lecture/26/show/table/header/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/26/show/table/header/1",
+  "s": "Result"
+ },
+ {
+  "p": "lecture/26/show/table/rows/0/0",
+  "s": "n = 0"
+ },
+ {
+  "p": "lecture/26/show/table/rows/0/1",
+  "s": "n is 0"
+ },
+ {
+  "p": "lecture/26/show/table/rows/1/0",
+  "s": "n += (3 == 3)"
+ },
+ {
+  "p": "lecture/26/show/table/rows/1/1",
+  "s": "n is 1"
+ },
+ {
+  "p": "lecture/26/show/table/rows/2/0",
+  "s": "n += (3 == 4)"
+ },
+ {
+  "p": "lecture/26/show/table/rows/2/1",
+  "s": "n is still 1"
+ },
+ {
+  "p": "lecture/26/show/table/caption",
+  "s": "True counts as 1, false as 0"
+ },
+ {
+  "p": "lecture/27/text",
+  "s": "So a line that adds a comparison to a counter adds one only when the comparison is true."
+ },
+ {
+  "p": "lecture/28/ask",
+  "s": "Version two has a higher pass rate than version one, but a decline case that passed now fails. What should the team do?"
+ },
+ {
+  "p": "lecture/28/options/0",
+  "s": "Keep v2, since the rate is higher"
+ },
+ {
+  "p": "lecture/28/options/1",
+  "s": "Look at which case broke, and fix or reject the change before keeping it"
+ },
+ {
+  "p": "lecture/28/options/2",
+  "s": "Delete the decline test"
+ },
+ {
+  "p": "lecture/28/options/3",
+  "s": "Report only the higher rate"
+ },
+ {
+  "p": "lecture/28/yes",
+  "s": "Yes. A regression in a safety case outweighs a small gain elsewhere."
+ },
+ {
+  "p": "lecture/28/no",
+  "s": "The numbers alone hide which case broke. What should you check?"
+ },
+ {
+  "p": "lecture/29/text",
+  "s": "Now held-out data. Split your cases in two. A development set you look at while improving. A held-out test set you run rarely, to see whether gains are real."
+ },
+ {
+  "p": "lecture/29/show/table/header/0",
+  "s": "Set"
+ },
+ {
+  "p": "lecture/29/show/table/header/1",
+  "s": "Use"
+ },
+ {
+  "p": "lecture/29/show/table/header/2",
+  "s": "Pass rate"
+ },
+ {
+  "p": "lecture/29/show/table/rows/0/0",
+  "s": "Development, 20 cases"
+ },
+ {
+  "p": "lecture/29/show/table/rows/0/1",
+  "s": "Look at and tune on"
+ },
+ {
+  "p": "lecture/29/show/table/rows/0/2",
+  "s": "18 of 20 (90%)"
+ },
+ {
+  "p": "lecture/29/show/table/rows/1/0",
+  "s": "Held-out, 20 cases"
+ },
+ {
+  "p": "lecture/29/show/table/rows/1/1",
+  "s": "Run at the end"
+ },
+ {
+  "p": "lecture/29/show/table/rows/1/2",
+  "s": "14 of 20 (70%)"
+ },
+ {
+  "p": "lecture/29/show/table/caption",
+  "s": "The held-out rate is the better estimate of real performance."
+ },
+ {
+  "p": "lecture/30/ask",
+  "s": "A tool scores ninety per cent on the cases the student tuned on, and seventy per cent on held-out cases. Which figure is the better estimate of real performance?"
+ },
+ {
+  "p": "lecture/30/options/0",
+  "s": "Ninety, the higher"
+ },
+ {
+  "p": "lecture/30/options/1",
+  "s": "Seventy, the held-out rate"
+ },
+ {
+  "p": "lecture/30/options/2",
+  "s": "The average, eighty"
+ },
+ {
+  "p": "lecture/30/options/3",
+  "s": "Neither, tests are meaningless"
+ },
+ {
+  "p": "lecture/30/yes",
+  "s": "Right. Held-out cases were not tuned on, so they are the better guide."
+ },
+ {
+  "p": "lecture/30/no",
+  "s": "Which cases did you not study while improving?"
+ },
+ {
+  "p": "lecture/31/text",
+  "s": "A warning. If you keep adjusting until the held-out set passes, it has become a development set. Be suspicious of sudden jumps in score."
+ },
+ {
+  "p": "lecture/32/text",
+  "s": "Keep a changelog with numbers. Cost matters too. A pilot makes one hundred and twenty calls of two thousand tokens each, at three credits per thousand tokens."
+ },
+ {
+  "p": "lecture/32/show/table/header/0",
+  "s": "Step"
+ },
+ {
+  "p": "lecture/32/show/table/header/1",
+  "s": "Working"
+ },
+ {
+  "p": "lecture/32/show/table/rows/0/0",
+  "s": "Tokens per call, in thousands"
+ },
+ {
+  "p": "lecture/32/show/table/rows/1/0",
+  "s": "Credits per call"
+ },
+ {
+  "p": "lecture/32/show/table/rows/2/0",
+  "s": "Calls"
+ },
+ {
+  "p": "lecture/32/show/table/rows/3/0",
+  "s": "Total"
+ },
+ {
+  "p": "lecture/32/show/table/rows/3/1",
+  "s": "120 × 6 = 720 credits"
+ },
+ {
+  "p": "lecture/33/ask",
+  "s": "A pilot makes 50 calls of 1500 tokens each, at 2 credits per 1000 tokens. How many credits does it cost?"
+ },
+ {
+  "p": "lecture/33/yes",
+  "s": "Yes. Each call is one and a half thousand tokens, so three credits. Fifty calls cost 150."
+ },
+ {
+  "p": "lecture/33/no",
+  "s": "Find the credits for one call first, then multiply by the number of calls."
+ },
+ {
+  "p": "lecture/34/part",
+  "s": "Part 4 · Reviewing AI-written code"
+ },
+ {
+  "p": "lecture/35/text",
+  "s": "If an AI assistant drafts part of your code, you stay the author. Read every line. Run the tests. And look for the usual problems."
+ },
+ {
+  "p": "lecture/35/show/table/header/0",
+  "s": "Check"
+ },
+ {
+  "p": "lecture/35/show/table/header/1",
+  "s": "Question"
+ },
+ {
+  "p": "lecture/35/show/table/rows/0/0",
+  "s": "Security"
+ },
+ {
+  "p": "lecture/35/show/table/rows/0/1",
+  "s": "Does it run user text as code?"
+ },
+ {
+  "p": "lecture/35/show/table/rows/1/0",
+  "s": "Secrets"
+ },
+ {
+  "p": "lecture/35/show/table/rows/1/1",
+  "s": "Is a key written into the file?"
+ },
+ {
+  "p": "lecture/35/show/table/rows/2/0",
+  "s": "Libraries"
+ },
+ {
+  "p": "lecture/35/show/table/rows/2/1",
+  "s": "Does it call a function that does not exist, or one that does something different?"
+ },
+ {
+  "p": "lecture/35/show/table/rows/3/0",
+  "s": "Boundaries"
+ },
+ {
+  "p": "lecture/35/show/table/rows/3/1",
+  "s": "Greater than where greater than or equal was meant?"
+ },
+ {
+  "p": "lecture/35/show/table/rows/4/0",
+  "s": "Licences"
+ },
+ {
+  "p": "lecture/35/show/table/rows/4/1",
+  "s": "Does it copy code with a licence you must respect?"
+ },
+ {
+  "p": "lecture/35/show/table/rows/5/0",
+  "s": "Data"
+ },
+ {
+  "p": "lecture/35/show/table/rows/5/1",
+  "s": "Is data written somewhere you did not intend?"
+ },
+ {
+  "p": "lecture/36/text",
+  "s": "Here is a draft, shown as an example of what to review. The key is a fake placeholder."
+ },
+ {
+  "p": "lecture/36/show/table/header/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/36/show/table/rows/0/0",
+  "s": "API_KEY = \"example-fake-key\""
+ },
+ {
+  "p": "lecture/36/show/table/rows/1/0",
+  "s": "def answer(q):"
+ },
+ {
+  "p": "lecture/36/show/table/rows/2/0",
+  "s": "    return str(eval(q))"
+ },
+ {
+  "p": "lecture/37/text",
+  "s": "Two problems. A key is written into the file. And eval runs whatever text it receives as code. Both are fixed before trusting the draft."
+ },
+ {
+  "p": "lecture/38/ask",
+  "s": "A drafted function takes the user's text and passes it straight to eval. What is the main risk?"
+ },
+ {
+  "p": "lecture/38/options/0",
+  "s": "It is slow"
+ },
+ {
+  "p": "lecture/38/options/1",
+  "s": "It runs whatever text the user supplies as code"
+ },
+ {
+  "p": "lecture/38/options/2",
+  "s": "It uses too many variables"
+ },
+ {
+  "p": "lecture/38/options/3",
+  "s": "It cannot return a string"
+ },
+ {
+  "p": "lecture/38/yes",
+  "s": "Yes. Treat user text as data, never as code."
+ },
+ {
+  "p": "lecture/38/no",
+  "s": "What does eval do with the text it receives?"
+ },
+ {
+  "p": "lecture/39/ask",
+  "s": "Which habit follows the rule you stay the author of AI-written code?"
+ },
+ {
+  "p": "lecture/39/options/0",
+  "s": "Run it once; if it works, ship it"
+ },
+ {
+  "p": "lecture/39/options/1",
+  "s": "Read every line, run the tests, check for secrets and licences, and keep the prompt, draft and review notes"
+ },
+ {
+  "p": "lecture/39/options/2",
+  "s": "Trust it because it came from a tool"
+ },
+ {
+  "p": "lecture/39/options/3",
+  "s": "Delete the prompt afterwards"
+ },
+ {
+  "p": "lecture/39/yes",
+  "s": "Right. You are accountable for what ships, and the notes support your AI-use statement."
+ },
+ {
+  "p": "lecture/39/no",
+  "s": "Which option keeps you responsible for the code?"
+ },
+ {
+  "p": "lecture/40/part",
+  "s": "Recap"
+ },
+ {
+  "p": "lecture/41/text",
+  "s": "The build habits you will be reviewed on."
+ },
+ {
+  "p": "lecture/41/show/table/header/0",
+  "s": "Habit"
+ },
+ {
+  "p": "lecture/41/show/table/header/1",
+  "s": "Why it matters"
+ },
+ {
+  "p": "lecture/41/show/table/rows/0/0",
+  "s": "One change at a time"
+ },
+ {
+  "p": "lecture/41/show/table/rows/0/1",
+  "s": "You know which change moved the score"
+ },
+ {
+  "p": "lecture/41/show/table/rows/1/0",
+  "s": "Baseline first"
+ },
+ {
+  "p": "lecture/41/show/table/rows/1/1",
+  "s": "Tell progress from noise"
+ },
+ {
+  "p": "lecture/41/show/table/rows/2/0",
+  "s": "Changelog with numbers"
+ },
+ {
+  "p": "lecture/41/show/table/rows/2/1",
+  "s": "A reviewer can follow the story"
+ },
+ {
+  "p": "lecture/41/show/table/rows/3/0",
+  "s": "Held-out set"
+ },
+ {
+  "p": "lecture/41/show/table/rows/3/1",
+  "s": "Shows whether gains are real"
+ },
+ {
+  "p": "lecture/41/show/table/rows/4/0",
+  "s": "Decline cases"
+ },
+ {
+  "p": "lecture/41/show/table/rows/4/1",
+  "s": "Catch inventing and unsafe answers"
+ },
+ {
+  "p": "lecture/41/show/table/rows/5/0",
+  "s": "Review AI code"
+ },
+ {
+  "p": "lecture/41/show/table/rows/5/1",
+  "s": "You are accountable"
+ },
+ {
+  "p": "lecture/42/text",
+  "s": "Common mistakes: changing two things at once, fixing the code to match a wrong test, and trusting a score you tuned on."
+ },
+ {
+  "p": "lecture/43/text",
+  "s": "You can now build carefully and prove it with numbers. Excellent work."
+ }
+]

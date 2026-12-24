@@ -1,0 +1,1606 @@
+[
+ {
+  "p": "goals/0",
+  "s": "Name the parts of an AI product (front end, back end, model, storage, queue) and what each is for"
+ },
+ {
+  "p": "goals/1",
+  "s": "Trace a request through the parts and decide which part holds which data and which secret"
+ },
+ {
+  "p": "goals/2",
+  "s": "Decide when to use a queue, streaming or caching, and where validation, limits and filters belong"
+ },
+ {
+  "p": "standard",
+  "s": "Botopia AI strand T (Tools and systems), G12 system design; UNESCO AI competency framework for students (2024): AI system design, Create level"
+ },
+ {
+  "p": "lesson/0/text",
+  "s": "Remember from Computing: a browser or app (the client) talks to a server over a network, and a database stores data for the server. An AI product is ordinary software with a model added, and most failures happen in the software around the model, not in the model. Learn the parts and you can find where a problem lives."
+ },
+ {
+  "p": "lesson/1/table/header/0",
+  "s": "Part"
+ },
+ {
+  "p": "lesson/1/table/header/1",
+  "s": "Its job"
+ },
+ {
+  "p": "lesson/1/table/header/2",
+  "s": "Never put here"
+ },
+ {
+  "p": "lesson/1/table/rows/0/0",
+  "s": "Front end (runs on the user's device)"
+ },
+ {
+  "p": "lesson/1/table/rows/0/1",
+  "s": "Shows the screen, collects input, shows the answer as it arrives"
+ },
+ {
+  "p": "lesson/1/table/rows/0/2",
+  "s": "API keys, rules the user must not change, other people's data"
+ },
+ {
+  "p": "lesson/1/table/rows/1/0",
+  "s": "Back end (your server)"
+ },
+ {
+  "p": "lesson/1/table/rows/1/1",
+  "s": "Logs users in, checks input, builds the context, calls the model, checks the output, applies limits, writes logs"
+ },
+ {
+  "p": "lesson/1/table/rows/1/2",
+  "s": "Anything that needs to be trusted should not be left to the front end"
+ },
+ {
+  "p": "lesson/1/table/rows/2/0",
+  "s": "Model (reached through an API)"
+ },
+ {
+  "p": "lesson/1/table/rows/2/1",
+  "s": "Turns a context into output"
+ },
+ {
+  "p": "lesson/1/table/rows/2/2",
+  "s": "Decisions that need a guarantee: it can be wrong"
+ },
+ {
+  "p": "lesson/1/table/rows/3/0",
+  "s": "Storage"
+ },
+ {
+  "p": "lesson/1/table/rows/3/1",
+  "s": "A database for accounts and chats, a document store and search index for retrieval, logs, caches"
+ },
+ {
+  "p": "lesson/1/table/rows/3/2",
+  "s": "Personal data kept longer than needed"
+ },
+ {
+  "p": "lesson/1/table/rows/4/0",
+  "s": "Queue and workers"
+ },
+ {
+  "p": "lesson/1/table/rows/4/1",
+  "s": "A queue holds jobs waiting; workers take them one by one"
+ },
+ {
+  "p": "lesson/1/table/rows/4/2",
+  "s": "Work the user must see instantly"
+ },
+ {
+  "p": "lesson/1/table/caption",
+  "s": "The parts of an AI product"
+ },
+ {
+  "p": "lesson/2/title",
+  "s": "Trace one request through the library assistant (all data made up)"
+ },
+ {
+  "p": "lesson/2/steps/0",
+  "s": "1. A student types a question. The front end sends it to your back end, together with a login token, never straight to the model."
+ },
+ {
+  "p": "lesson/2/steps/1",
+  "s": "2. The back end checks the login, the rate limit and the size of the message."
+ },
+ {
+  "p": "lesson/2/steps/2",
+  "s": "3. It searches the index, but only among documents this student is allowed to see."
+ },
+ {
+  "p": "lesson/2/steps/3",
+  "s": "4. It builds the context (rules, passages, short history) and calls the model, using the API key stored on the server."
+ },
+ {
+  "p": "lesson/2/steps/4",
+  "s": "5. It checks the output (valid format, includes a source, nothing banned) and writes a short log with no personal data."
+ },
+ {
+  "p": "lesson/2/steps/5",
+  "s": "6. It streams the answer back, and the front end shows the words as they arrive."
+ },
+ {
+  "p": "lesson/3/text",
+  "s": "**Why a back end sits between the user and the model.** The code of a website or app is sent to the user's device, so anyone determined can read it, and a key hidden inside is not hidden. The back end holds secrets, applies limits and filters, controls cost, protects privacy, and lets you change the model without changing the app. Checks in the front end, such as a size limit, are only a courtesy to the user. They can be skipped, so every check that matters is repeated on the back end."
+ },
+ {
+  "p": "lesson/4/text",
+  "s": "**Permissions belong before retrieval.** If the search index holds every student's uploaded essays, the back end must filter by who is asking before it picks passages. Then another student's text can never enter the context. Fixing the answer afterwards is too late, because once text is in the context the model may repeat it."
+ },
+ {
+  "p": "lesson/5/text",
+  "s": "**Queues and workers.** Some jobs are slow (summarise a 300-page report), or may fail and need a retry, or arrive in a burst. Holding the user's connection open is fragile. Instead the back end puts the job in a **queue**, replies at once with a job id, and **workers** take jobs one at a time and store the result. The front end asks again later, or is told when it is ready. A queue lets the system accept work faster than it can process it and catch up afterwards."
+ },
+ {
+  "p": "lesson/6/title",
+  "s": "How long does a burst take to clear?"
+ },
+ {
+  "p": "lesson/6/steps/0",
+  "s": "600 jobs arrive within a minute. Each worker finishes 12 jobs per minute and 5 workers are running."
+ },
+ {
+  "p": "lesson/6/steps/1",
+  "s": "The workers handle 5 × 12 = 60 jobs per minute."
+ },
+ {
+  "p": "lesson/6/steps/2",
+  "s": "600 ÷ 60 = 10 minutes to clear the queue, if nothing else arrives."
+ },
+ {
+  "p": "lesson/6/steps/3",
+  "s": "To clear it in 4 minutes you need 600 ÷ 4 = 150 jobs per minute, so 150 ÷ 12 = 12.5, which means 13 workers."
+ },
+ {
+  "p": "lesson/7/text",
+  "s": "**Streaming and caching.** For chat, streaming sends the answer piece by piece so the first words appear at once. Use a queue for work the user does not need instantly. Use caches for stable, public results (see the previous topic) and never for private data under a shared key."
+ },
+ {
+  "p": "lesson/8/terms/0/term",
+  "s": "front end"
+ },
+ {
+  "p": "lesson/8/terms/0/meaning",
+  "s": "The part that runs on the user's device and shows the screen."
+ },
+ {
+  "p": "lesson/8/terms/1/term",
+  "s": "back end"
+ },
+ {
+  "p": "lesson/8/terms/1/meaning",
+  "s": "Your server code that holds secrets, applies rules and calls the model."
+ },
+ {
+  "p": "lesson/8/terms/2/term",
+  "s": "API key"
+ },
+ {
+  "p": "lesson/8/terms/2/meaning",
+  "s": "A secret that lets a program use a service and be billed for it."
+ },
+ {
+  "p": "lesson/8/terms/3/term",
+  "s": "queue"
+ },
+ {
+  "p": "lesson/8/terms/3/meaning",
+  "s": "A list of jobs waiting for a worker."
+ },
+ {
+  "p": "lesson/8/terms/4/term",
+  "s": "worker"
+ },
+ {
+  "p": "lesson/8/terms/4/meaning",
+  "s": "A program that takes jobs from a queue and does them."
+ },
+ {
+  "p": "lesson/8/terms/5/term",
+  "s": "streaming"
+ },
+ {
+  "p": "lesson/8/terms/5/meaning",
+  "s": "Sending a result in pieces as it is produced."
+ },
+ {
+  "p": "lesson/9/text",
+  "s": "\"We will move the key to the server later\" is how keys end up in public code. Keep secrets out of the front end from the first day."
+ },
+ {
+  "p": "lesson/10/text",
+  "s": "Draw the five parts for an app you use. Which part would you add or remove if there were ten times as many users? Discuss with Teacher Echo."
+ },
+ {
+  "p": "practice/0/stem",
+  "s": "Which part of an AI product runs on the user's own device?"
+ },
+ {
+  "p": "practice/0/answers/0",
+  "s": "front end"
+ },
+ {
+  "p": "practice/0/answers/1",
+  "s": "the front end"
+ },
+ {
+  "p": "practice/0/answers/2",
+  "s": "frontend"
+ },
+ {
+  "p": "practice/0/answers/3",
+  "s": "front-end"
+ },
+ {
+  "p": "practice/0/answers/4",
+  "s": "client"
+ },
+ {
+  "p": "practice/0/hint",
+  "s": "It is the part the user sees and touches."
+ },
+ {
+  "p": "practice/0/solution/0",
+  "s": "The screen and the app on the user's device are the front end."
+ },
+ {
+  "p": "practice/1/stem",
+  "s": "Where should the model provider's API key be stored?"
+ },
+ {
+  "p": "practice/1/options/0",
+  "s": "In the front end code, so it loads faster"
+ },
+ {
+  "p": "practice/1/options/1",
+  "s": "In the web page as a hidden field"
+ },
+ {
+  "p": "practice/1/options/2",
+  "s": "On the back end, as a secret that users cannot read"
+ },
+ {
+  "p": "practice/1/options/3",
+  "s": "In the chat history"
+ },
+ {
+  "p": "practice/1/hint",
+  "s": "Whatever is sent to a user's device can be read."
+ },
+ {
+  "p": "practice/1/solution/0",
+  "s": "Front-end code and pages are delivered to the user, so a key there can be copied."
+ },
+ {
+  "p": "practice/1/solution/1",
+  "s": "The back end keeps secrets on your own server."
+ },
+ {
+  "p": "practice/2/stem",
+  "s": "Which order matches a safe request path?"
+ },
+ {
+  "p": "practice/2/options/0",
+  "s": "Front end, model, back end, storage"
+ },
+ {
+  "p": "practice/2/options/1",
+  "s": "Front end, back end (login, limits, search, build context), model, back end (check output), front end"
+ },
+ {
+  "p": "practice/2/options/2",
+  "s": "Storage, front end, model, queue"
+ },
+ {
+  "p": "practice/2/options/3",
+  "s": "Model, front end, back end, storage"
+ },
+ {
+  "p": "practice/2/hint",
+  "s": "The back end sits between the user and the model in both directions."
+ },
+ {
+  "p": "practice/2/solution/0",
+  "s": "The back end must check the request before the model and the output after it."
+ },
+ {
+  "p": "practice/2/solution/1",
+  "s": "So the path goes front end, back end, model, back end, front end."
+ },
+ {
+  "p": "practice/3/stem",
+  "s": "600 jobs wait in a queue. Each worker finishes 12 jobs per minute and 5 workers are running. How many minutes does it take to clear the queue, if nothing else arrives?"
+ },
+ {
+  "p": "practice/3/hint",
+  "s": "First find how many jobs all workers finish in one minute."
+ },
+ {
+  "p": "practice/3/solution/0",
+  "s": "5 workers × 12 = 60 jobs per minute."
+ },
+ {
+  "p": "practice/3/solution/1",
+  "s": "600 ÷ 60 = 10 minutes."
+ },
+ {
+  "p": "practice/4/stem",
+  "s": "Which job most clearly belongs in a queue?"
+ },
+ {
+  "p": "practice/4/options/0",
+  "s": "Showing the greeting on the home screen"
+ },
+ {
+  "p": "practice/4/options/1",
+  "s": "Summarising a 300-page report and notifying the user when it is ready"
+ },
+ {
+  "p": "practice/4/options/2",
+  "s": "Checking whether a password box is empty"
+ },
+ {
+  "p": "practice/4/options/3",
+  "s": "Changing the colour of a button"
+ },
+ {
+  "p": "practice/4/hint",
+  "s": "Look for the slow job the user does not need to wait for."
+ },
+ {
+  "p": "practice/4/solution/0",
+  "s": "A long job would hold the connection open and may need a retry."
+ },
+ {
+  "p": "practice/4/solution/1",
+  "s": "A queue accepts it, a worker does it, and the user is told when it is done."
+ },
+ {
+  "p": "practice/5/stem",
+  "s": "A student's answer quotes a paragraph from another student's private essay. Which fault is the most likely?"
+ },
+ {
+  "p": "practice/5/options/0",
+  "s": "The front end used the wrong colour"
+ },
+ {
+  "p": "practice/5/options/1",
+  "s": "The search index was not filtered by who is asking before passages were chosen"
+ },
+ {
+  "p": "practice/5/options/2",
+  "s": "The queue had too many workers"
+ },
+ {
+  "p": "practice/5/options/3",
+  "s": "The user message was too short"
+ },
+ {
+  "p": "practice/5/hint",
+  "s": "Which part decides what text may enter the context?"
+ },
+ {
+  "p": "practice/5/solution/0",
+  "s": "Text that enters the context can be repeated."
+ },
+ {
+  "p": "practice/5/solution/1",
+  "s": "Permission filtering must happen before retrieval picks passages."
+ },
+ {
+  "p": "practice/6/stem",
+  "s": "The front end limits messages to 500 characters. Why must the back end check the size too?"
+ },
+ {
+  "p": "practice/6/options/0",
+  "s": "Because the front end is always slower"
+ },
+ {
+  "p": "practice/6/options/1",
+  "s": "Because a user can bypass the front end and send anything directly"
+ },
+ {
+  "p": "practice/6/options/2",
+  "s": "Because the model prefers long messages"
+ },
+ {
+  "p": "practice/6/options/3",
+  "s": "It does not need to"
+ },
+ {
+  "p": "practice/6/hint",
+  "s": "Who controls the front end code once it is on the device?"
+ },
+ {
+  "p": "practice/6/solution/0",
+  "s": "The front end runs on the user's device and can be bypassed."
+ },
+ {
+  "p": "practice/6/solution/1",
+  "s": "Only checks on the back end can be trusted."
+ },
+ {
+  "p": "practice/7/stem",
+  "s": "What is the name for sending the answer to the screen piece by piece as the model produces it?"
+ },
+ {
+  "p": "practice/7/answers/0",
+  "s": "streaming"
+ },
+ {
+  "p": "practice/7/answers/1",
+  "s": "stream"
+ },
+ {
+  "p": "practice/7/answers/2",
+  "s": "streamed"
+ },
+ {
+  "p": "practice/7/hint",
+  "s": "Think of a river, not a bucket."
+ },
+ {
+  "p": "practice/7/solution/0",
+  "s": "Sending an answer in pieces as it is produced is streaming."
+ },
+ {
+  "p": "practice/8/stem",
+  "s": "Explain to Mateo why the app should call the model from the back end and not from the front end."
+ },
+ {
+  "p": "practice/8/checklist/0",
+  "s": "It says the key or secret would be exposed to anyone who reads the app"
+ },
+ {
+  "p": "practice/8/checklist/1",
+  "s": "It mentions control such as limits, filters or logging"
+ },
+ {
+  "p": "practice/8/checklist/2",
+  "s": "It mentions cost or the freedom to change the model"
+ },
+ {
+  "p": "practice/8/checklist/3",
+  "s": "It contains no real key or personal details"
+ },
+ {
+  "p": "practice/8/model",
+  "s": "If the front end called the model, the API key would have to be in the app, where anyone could copy it and run up our bill. The back end can also apply rate limits, filters and logs, and it lets us switch to another model without updating every device."
+ },
+ {
+  "p": "practice/8/hint",
+  "s": "Start with the secret, then say what the back end can do that the front end cannot."
+ },
+ {
+  "p": "practice/8/solution/0",
+  "s": "The first reason is the key, which would be readable by anyone."
+ },
+ {
+  "p": "practice/8/solution/1",
+  "s": "The second is control: limits, filters, logs."
+ },
+ {
+  "p": "practice/8/solution/2",
+  "s": "The third is cost and the freedom to change the model."
+ },
+ {
+  "p": "practice/9/stem",
+  "s": "600 jobs must be cleared in 4 minutes. Each worker finishes 15 jobs per minute. How many workers are needed?"
+ },
+ {
+  "p": "practice/9/hint",
+  "s": "Find the jobs per minute you need, then divide by one worker's speed."
+ },
+ {
+  "p": "practice/9/solution/0",
+  "s": "600 ÷ 4 = 150 jobs per minute are needed."
+ },
+ {
+  "p": "practice/9/solution/1",
+  "s": "150 ÷ 15 = 10 workers."
+ },
+ {
+  "p": "check/0/stem",
+  "s": "Which part holds the search index of school documents?"
+ },
+ {
+  "p": "check/0/options/0",
+  "s": "The front end"
+ },
+ {
+  "p": "check/0/options/1",
+  "s": "Storage"
+ },
+ {
+  "p": "check/0/options/2",
+  "s": "The queue"
+ },
+ {
+  "p": "check/0/options/3",
+  "s": "The system prompt"
+ },
+ {
+  "p": "check/0/hint",
+  "s": "Which part keeps data for the server?"
+ },
+ {
+  "p": "check/0/solution/0",
+  "s": "The index, documents, accounts and logs are all kept in storage."
+ },
+ {
+  "p": "check/0/solution/1",
+  "s": "The back end reads from it when it builds a context."
+ },
+ {
+  "p": "check/1/stem",
+  "s": "Where should a filter that blocks banned content in model output normally run?"
+ },
+ {
+  "p": "check/1/options/0",
+  "s": "On the back end, between the model and the front end"
+ },
+ {
+  "p": "check/1/options/1",
+  "s": "Only in the front end"
+ },
+ {
+  "p": "check/1/options/2",
+  "s": "Inside the queue"
+ },
+ {
+  "p": "check/1/options/3",
+  "s": "In the user's browser extension"
+ },
+ {
+  "p": "check/1/hint",
+  "s": "It must sit where it cannot be bypassed and see the output before the user does."
+ },
+ {
+  "p": "check/1/solution/0",
+  "s": "The back end sees the output first and cannot be bypassed by the user."
+ },
+ {
+  "p": "check/1/solution/1",
+  "s": "A front end filter can be skipped."
+ },
+ {
+  "p": "check/2/stem",
+  "s": "450 jobs are waiting. Each worker finishes 10 jobs per minute and 9 workers are running. How many minutes to clear the queue?"
+ },
+ {
+  "p": "check/2/hint",
+  "s": "Find the combined speed of all workers."
+ },
+ {
+  "p": "check/2/solution/0",
+  "s": "9 × 10 = 90 jobs per minute."
+ },
+ {
+  "p": "check/2/solution/1",
+  "s": "450 ÷ 90 = 5 minutes."
+ },
+ {
+  "p": "check/3/stem",
+  "s": "A team puts the model call and the API key inside the mobile app \"to save running a server\". What is the most serious risk?"
+ },
+ {
+  "p": "check/3/options/0",
+  "s": "The app will look different on small screens"
+ },
+ {
+  "p": "check/3/options/1",
+  "s": "Someone can extract the key from the app and use it at the team's expense"
+ },
+ {
+  "p": "check/3/options/2",
+  "s": "The model will answer too quickly"
+ },
+ {
+  "p": "check/3/options/3",
+  "s": "The queue will be empty"
+ },
+ {
+  "p": "check/3/hint",
+  "s": "What can anyone do with a file that is on their own phone?"
+ },
+ {
+  "p": "check/3/solution/0",
+  "s": "Apps can be unpacked and read."
+ },
+ {
+  "p": "check/3/solution/1",
+  "s": "A key found inside can be copied and used, and the team pays the bill."
+ },
+ {
+  "p": "check/4/stem",
+  "s": "What is the name for the list that holds jobs waiting for a worker?"
+ },
+ {
+  "p": "check/4/answers/0",
+  "s": "queue"
+ },
+ {
+  "p": "check/4/answers/1",
+  "s": "a queue"
+ },
+ {
+  "p": "check/4/answers/2",
+  "s": "job queue"
+ },
+ {
+  "p": "check/4/answers/3",
+  "s": "the queue"
+ },
+ {
+  "p": "check/4/hint",
+  "s": "People form one in front of a shop counter."
+ },
+ {
+  "p": "check/4/solution/0",
+  "s": "A list of waiting jobs is a queue."
+ },
+ {
+  "p": "quest",
+  "s": "The Key In The Page"
+ },
+ {
+  "p": "story/hook/0/text",
+  "s": "Launch is Friday. The prototype calls the model straight from the web page."
+ },
+ {
+  "p": "story/hook/1/text",
+  "s": "I opened the browser's network tab and found our API key in plain sight. And a student's 200-page upload froze the whole screen. What is missing from this design?"
+ },
+ {
+  "p": "story/ending/0/text",
+  "s": "A back end holds the key, checks input and filters by permission. Big uploads go in a queue and the answer streams in."
+ },
+ {
+  "p": "story/ending/1/text",
+  "s": "The key is rotated and the page is clean."
+ },
+ {
+  "p": "story/ending/2/text",
+  "s": "You traced the whole path and put each check where it cannot be skipped. That is system thinking."
+ },
+ {
+  "p": "facts/0",
+  "s": "Web pages and apps send their code to the user's device, so anything inside it, including a hidden key, can be read by a determined user."
+ },
+ {
+  "p": "facts/1",
+  "s": "A queue lets a system accept work faster than it can process it, and catch up later."
+ },
+ {
+  "p": "episode/0/text",
+  "s": "Tuesday. The launch is in three days. Noor is testing the prototype."
+ },
+ {
+  "p": "episode/1/text",
+  "s": "It works. A student types a question and the answer appears."
+ },
+ {
+  "p": "episode/2/text",
+  "s": "How does the page reach the model?"
+ },
+ {
+  "p": "episode/3/text",
+  "s": "Directly. The page sends the question to the model service and shows the reply."
+ },
+ {
+  "p": "episode/4/text",
+  "s": "So the page has some kind of password for that service."
+ },
+ {
+  "p": "episode/5/text",
+  "s": "An API key. It is in the page code."
+ },
+ {
+  "p": "episode/6/text",
+  "s": "Open the developer tools. Look at the network tab."
+ },
+ {
+  "p": "episode/7/text",
+  "s": "Noor opens the tab. The key is right there, in the request headers."
+ },
+ {
+  "p": "episode/8/text",
+  "s": "Oh no. Anyone can copy it."
+ },
+ {
+  "p": "episode/9/text",
+  "s": "And use it, and we pay."
+ },
+ {
+  "p": "episode/10/text",
+  "s": "There is another problem. I uploaded a long report and the whole page froze."
+ },
+ {
+  "p": "episode/11/text",
+  "s": "How long did it take?"
+ },
+ {
+  "p": "episode/12/text",
+  "s": "About a minute. The page just waited."
+ },
+ {
+  "p": "episode/13/text",
+  "s": "And what stops a student from sending ten thousand questions in a minute?"
+ },
+ {
+  "p": "episode/14/text",
+  "s": "Nothing. And what stops them reading each other's essays through the search?"
+ },
+ {
+  "p": "episode/15/text",
+  "s": "A model is one box in a larger drawing. Which other boxes does this product need?"
+ },
+ {
+  "p": "episode/16/text",
+  "s": "And where does each check belong so that no user can skip it?"
+ },
+ {
+  "p": "teach/0/part",
+  "s": "Part 1: The five parts"
+ },
+ {
+  "p": "teach/1/text",
+  "s": "Front end, back end, model, storage, queue. The front end is the screen. The back end is your server. Storage keeps data. The queue holds slow jobs."
+ },
+ {
+  "p": "teach/2/text",
+  "s": "And the model is one box among them, reached through an API."
+ },
+ {
+  "p": "teach/3/ask",
+  "s": "Which part runs on the user's own device?"
+ },
+ {
+  "p": "teach/3/options/0",
+  "s": "The front end"
+ },
+ {
+  "p": "teach/3/options/1",
+  "s": "The back end"
+ },
+ {
+  "p": "teach/3/options/2",
+  "s": "The queue"
+ },
+ {
+  "p": "teach/3/yes",
+  "s": "Yes. So anything in it can be read by the user."
+ },
+ {
+  "p": "teach/3/no",
+  "s": "Which part is delivered to the user?"
+ },
+ {
+  "p": "teach/4/text",
+  "s": "That is why secrets live on the back end. Code sent to a device can be read, copied and changed."
+ },
+ {
+  "p": "teach/5/part",
+  "s": "Part 2: Following a request"
+ },
+ {
+  "p": "teach/6/text",
+  "s": "The front end sends the question and a login token to the back end. The back end checks login, limits and size, then searches, builds the context, and calls the model."
+ },
+ {
+  "p": "teach/7/text",
+  "s": "Then it checks the output, writes a small log with no personal data, and streams the reply."
+ },
+ {
+  "p": "teach/8/ask",
+  "s": "A student reads another student's essay in an answer. What went wrong?"
+ },
+ {
+  "p": "teach/8/options/0",
+  "s": "The search was not filtered by permission before retrieval"
+ },
+ {
+  "p": "teach/8/options/1",
+  "s": "The reply was streamed"
+ },
+ {
+  "p": "teach/8/options/2",
+  "s": "The queue was empty"
+ },
+ {
+  "p": "teach/8/yes",
+  "s": "Right. Permissions belong before retrieval."
+ },
+ {
+  "p": "teach/8/no",
+  "s": "Where is text chosen for the context?"
+ },
+ {
+  "p": "teach/9/text",
+  "s": "Checks that matter are repeated on the back end, because the front end can be skipped."
+ },
+ {
+  "p": "teach/10/part",
+  "s": "Part 3: Queues and speed"
+ },
+ {
+  "p": "teach/11/text",
+  "s": "A slow job goes in a queue. The back end answers at once with a job id. Workers do the job and store the result."
+ },
+ {
+  "p": "teach/12/text",
+  "s": "Six hundred jobs, five workers at twelve a minute each, so ten minutes."
+ },
+ {
+  "p": "teach/13/ask",
+  "s": "Which job belongs in a queue?"
+ },
+ {
+  "p": "teach/13/options/0",
+  "s": "Showing the greeting"
+ },
+ {
+  "p": "teach/13/options/1",
+  "s": "Summarising a three hundred page report"
+ },
+ {
+  "p": "teach/13/options/2",
+  "s": "Checking an empty box"
+ },
+ {
+  "p": "teach/13/yes",
+  "s": "Correct. It is slow, and the user can be told later."
+ },
+ {
+  "p": "teach/13/no",
+  "s": "Which job is slow and does not need an instant reply?"
+ },
+ {
+  "p": "teach/14/text",
+  "s": "For chat, stream the answer so the first words appear at once. Use caches only for public, stable results."
+ },
+ {
+  "p": "teach/15/part",
+  "s": "Recap"
+ },
+ {
+  "p": "teach/16/text",
+  "s": "Know the parts. Keep secrets on the back end. Filter by permission before retrieval. Queue the slow work. Repeat every important check on the back end."
+ },
+ {
+  "p": "teach/17/text",
+  "s": "I am rotating that key right now."
+ },
+ {
+  "p": "lecture/0/part",
+  "s": "Part 1 · The parts of an AI product"
+ },
+ {
+  "p": "lecture/1/text",
+  "s": "Remember from Computing: an app, the client, talks to a server over a network, and a database stores data for the server."
+ },
+ {
+  "p": "lecture/2/text",
+  "s": "An AI product is ordinary software with a model added. Most failures happen in the software around the model. Learn the parts and you can find the problem."
+ },
+ {
+  "p": "lecture/3/text",
+  "s": "Five parts. Front end, back end, model, storage, and queue with workers."
+ },
+ {
+  "p": "lecture/3/show/table/header/0",
+  "s": "Part"
+ },
+ {
+  "p": "lecture/3/show/table/header/1",
+  "s": "Its job"
+ },
+ {
+  "p": "lecture/3/show/table/header/2",
+  "s": "Never put here"
+ },
+ {
+  "p": "lecture/3/show/table/rows/0/0",
+  "s": "Front end (user's device)"
+ },
+ {
+  "p": "lecture/3/show/table/rows/0/1",
+  "s": "Shows the screen, collects input, shows the answer as it arrives"
+ },
+ {
+  "p": "lecture/3/show/table/rows/0/2",
+  "s": "API keys, rules the user must not change, other people's data"
+ },
+ {
+  "p": "lecture/3/show/table/rows/1/0",
+  "s": "Back end (your server)"
+ },
+ {
+  "p": "lecture/3/show/table/rows/1/1",
+  "s": "Logs users in, checks input, builds the context, calls the model, checks output, applies limits, writes logs"
+ },
+ {
+  "p": "lecture/3/show/table/rows/1/2",
+  "s": "Nothing that must be trusted should be left to the front end"
+ },
+ {
+  "p": "lecture/3/show/table/rows/2/0",
+  "s": "Model (through an API)"
+ },
+ {
+  "p": "lecture/3/show/table/rows/2/1",
+  "s": "Turns a context into output"
+ },
+ {
+  "p": "lecture/3/show/table/rows/2/2",
+  "s": "Decisions that need a guarantee: it can be wrong"
+ },
+ {
+  "p": "lecture/3/show/table/rows/3/0",
+  "s": "Storage"
+ },
+ {
+  "p": "lecture/3/show/table/rows/3/1",
+  "s": "Accounts, chats, documents and search index, logs, caches"
+ },
+ {
+  "p": "lecture/3/show/table/rows/3/2",
+  "s": "Personal data kept longer than needed"
+ },
+ {
+  "p": "lecture/3/show/table/rows/4/0",
+  "s": "Queue and workers"
+ },
+ {
+  "p": "lecture/3/show/table/rows/4/1",
+  "s": "A queue holds waiting jobs; workers take them one by one"
+ },
+ {
+  "p": "lecture/3/show/table/rows/4/2",
+  "s": "Work the user must see instantly"
+ },
+ {
+  "p": "lecture/3/show/table/caption",
+  "s": "The parts of an AI product"
+ },
+ {
+  "p": "lecture/4/ask",
+  "s": "Which part runs on the user's device and shows the screen?"
+ },
+ {
+  "p": "lecture/4/options/0",
+  "s": "The front end"
+ },
+ {
+  "p": "lecture/4/options/1",
+  "s": "The back end"
+ },
+ {
+  "p": "lecture/4/options/2",
+  "s": "The queue"
+ },
+ {
+  "p": "lecture/4/options/3",
+  "s": "The model"
+ },
+ {
+  "p": "lecture/4/yes",
+  "s": "Yes. The front end collects input and shows the answer. Everything it contains can be read by someone determined."
+ },
+ {
+  "p": "lecture/4/no",
+  "s": "Which part is sent to the user's phone or browser?"
+ },
+ {
+  "p": "lecture/5/ask",
+  "s": "A teammate says a message-size limit in the front end is enough to protect the service. What is wrong with that?"
+ },
+ {
+  "p": "lecture/5/options/0",
+  "s": "Front ends cannot check the size of a message"
+ },
+ {
+  "p": "lecture/5/options/1",
+  "s": "Size limits only apply to the model"
+ },
+ {
+  "p": "lecture/5/options/2",
+  "s": "Front-end checks can be skipped, so important checks must be repeated on the back end"
+ },
+ {
+  "p": "lecture/5/options/3",
+  "s": "A back end cannot check sizes"
+ },
+ {
+  "p": "lecture/5/yes",
+  "s": "Right. A front-end check is a courtesy to the user. The back end must enforce it."
+ },
+ {
+  "p": "lecture/5/no",
+  "s": "Who controls the front end: you, or the user who has the code on their own device?"
+ },
+ {
+  "p": "lecture/6/text",
+  "s": "Why does a back end sit between user and model? The code of an app is sent to the user's device, so a key hidden inside is not hidden."
+ },
+ {
+  "p": "lecture/7/text",
+  "s": "The back end holds secrets, applies limits and filters, controls cost, protects privacy, and lets you change the model without changing the app."
+ },
+ {
+  "p": "lecture/8/ask",
+  "s": "Where should the API key for the model be stored?"
+ },
+ {
+  "p": "lecture/8/options/0",
+  "s": "In the front end, hidden in the code"
+ },
+ {
+  "p": "lecture/8/options/1",
+  "s": "On the back end, where the user's device cannot read it"
+ },
+ {
+  "p": "lecture/8/options/2",
+  "s": "In the user's message"
+ },
+ {
+  "p": "lecture/8/options/3",
+  "s": "In the chat history"
+ },
+ {
+  "p": "lecture/8/yes",
+  "s": "Yes. A key is a secret that lets a program use, and be billed for, a service. Keep secrets off the device."
+ },
+ {
+  "p": "lecture/8/no",
+  "s": "Which part is never sent to the user's device?"
+ },
+ {
+  "p": "lecture/9/part",
+  "s": "Part 2 · Tracing a request, with its data and secrets"
+ },
+ {
+  "p": "lecture/10/text",
+  "s": "Follow one request through the library assistant. All data is made up. A student types a question."
+ },
+ {
+  "p": "lecture/10/show/table/header/0",
+  "s": "Step"
+ },
+ {
+  "p": "lecture/10/show/table/header/1",
+  "s": "Part"
+ },
+ {
+  "p": "lecture/10/show/table/header/2",
+  "s": "What happens"
+ },
+ {
+  "p": "lecture/10/show/table/header/3",
+  "s": "Data or secret involved"
+ },
+ {
+  "p": "lecture/10/show/table/rows/0/1",
+  "s": "Front end"
+ },
+ {
+  "p": "lecture/10/show/table/rows/0/2",
+  "s": "Sends the question to your back end with a login token, never straight to the model"
+ },
+ {
+  "p": "lecture/10/show/table/rows/0/3",
+  "s": "Login token"
+ },
+ {
+  "p": "lecture/10/show/table/rows/1/1",
+  "s": "Back end"
+ },
+ {
+  "p": "lecture/10/show/table/rows/1/2",
+  "s": "Checks login, rate limit and message size"
+ },
+ {
+  "p": "lecture/10/show/table/rows/1/3",
+  "s": "Account id"
+ },
+ {
+  "p": "lecture/10/show/table/rows/2/1",
+  "s": "Back end and storage"
+ },
+ {
+  "p": "lecture/10/show/table/rows/2/2",
+  "s": "Searches the index, only among documents this student may see"
+ },
+ {
+  "p": "lecture/10/show/table/rows/2/3",
+  "s": "Permission list"
+ },
+ {
+  "p": "lecture/10/show/table/rows/3/1",
+  "s": "Back end"
+ },
+ {
+  "p": "lecture/10/show/table/rows/3/2",
+  "s": "Builds the context and calls the model"
+ },
+ {
+  "p": "lecture/10/show/table/rows/3/3",
+  "s": "API key, on the server only"
+ },
+ {
+  "p": "lecture/10/show/table/rows/4/1",
+  "s": "Back end"
+ },
+ {
+  "p": "lecture/10/show/table/rows/4/2",
+  "s": "Checks the output: format, a source, nothing banned; writes a log without personal data"
+ },
+ {
+  "p": "lecture/10/show/table/rows/4/3",
+  "s": "Short log"
+ },
+ {
+  "p": "lecture/10/show/table/rows/5/1",
+  "s": "Back end and front end"
+ },
+ {
+  "p": "lecture/10/show/table/rows/5/2",
+  "s": "Streams the answer back, shown as it arrives"
+ },
+ {
+  "p": "lecture/10/show/table/rows/5/3",
+  "s": "Answer text"
+ },
+ {
+  "p": "lecture/10/show/table/caption",
+  "s": "One request, six steps"
+ },
+ {
+  "p": "lecture/11/text",
+  "s": "Look at step three. Permissions are applied before the passages are chosen, not after."
+ },
+ {
+  "p": "lecture/12/text",
+  "s": "Suppose the index holds every student's uploaded essay. If the search ran first, another student's essay might enter the context."
+ },
+ {
+  "p": "lecture/13/text",
+  "s": "Once text is in the context, the model may repeat it. Fixing the answer afterwards is too late. Filter first, then retrieve."
+ },
+ {
+  "p": "lecture/14/ask",
+  "s": "The search index holds every student's essays. Where must the permission filter run?"
+ },
+ {
+  "p": "lecture/14/options/0",
+  "s": "Before retrieval, so other students' text never enters the context"
+ },
+ {
+  "p": "lecture/14/options/1",
+  "s": "After the answer, by deleting names"
+ },
+ {
+  "p": "lecture/14/options/2",
+  "s": "In the front end, with a hidden field"
+ },
+ {
+  "p": "lecture/14/options/3",
+  "s": "Inside the model, by asking it to be careful"
+ },
+ {
+  "p": "lecture/14/yes",
+  "s": "Yes. If private text never reaches the context, it cannot appear in an answer."
+ },
+ {
+  "p": "lecture/14/no",
+  "s": "Once text is in the context, can you promise the model will not repeat it?"
+ },
+ {
+  "p": "lecture/15/ask",
+  "s": "Where should the per-user rate limit be applied?"
+ },
+ {
+  "p": "lecture/15/options/0",
+  "s": "In the model"
+ },
+ {
+  "p": "lecture/15/options/1",
+  "s": "In the front end, on the user's device"
+ },
+ {
+  "p": "lecture/15/options/2",
+  "s": "On the back end, which knows who is asking and how often"
+ },
+ {
+  "p": "lecture/15/options/3",
+  "s": "In the queue, after the job has run"
+ },
+ {
+  "p": "lecture/15/yes",
+  "s": "Right. Limits are rules that must be trusted, so they belong on the server."
+ },
+ {
+  "p": "lecture/15/no",
+  "s": "Which part is trusted, and also knows the user's account?"
+ },
+ {
+  "p": "lecture/16/text",
+  "s": "Step five has two details. The back end checks the output before it reaches the user. And the log carries no personal data: a short record is enough."
+ },
+ {
+  "p": "lecture/17/ask",
+  "s": "A developer wants to log every full question with the student's name, just in case. What is the better design?"
+ },
+ {
+  "p": "lecture/17/options/0",
+  "s": "Keep full logs for ever"
+ },
+ {
+  "p": "lecture/17/options/1",
+  "s": "A short log with an account id, and only the details needed for debugging"
+ },
+ {
+  "p": "lecture/17/options/2",
+  "s": "Put the logs in the front end"
+ },
+ {
+  "p": "lecture/17/options/3",
+  "s": "Skip logs completely"
+ },
+ {
+  "p": "lecture/17/yes",
+  "s": "Yes. Useful logs are short and free of names. Retention is set by need."
+ },
+ {
+  "p": "lecture/17/no",
+  "s": "Which choice keeps debugging possible without storing more personal data than needed?"
+ },
+ {
+  "p": "lecture/18/part",
+  "s": "Part 3 · Queues, streaming, caching and where checks live"
+ },
+ {
+  "p": "lecture/19/text",
+  "s": "Some jobs are slow, may fail and need a retry, or arrive in a burst. Think of summarising a three hundred page report."
+ },
+ {
+  "p": "lecture/20/text",
+  "s": "Holding the user's connection open is fragile. Instead the back end puts the job in a queue and replies at once with a job id."
+ },
+ {
+  "p": "lecture/21/text",
+  "s": "Workers take jobs one at a time and store the results. A queue lets the system accept work faster than it can process it, then catch up."
+ },
+ {
+  "p": "lecture/21/show/table/header/0",
+  "s": "Step"
+ },
+ {
+  "p": "lecture/21/show/table/header/1",
+  "s": "What happens"
+ },
+ {
+  "p": "lecture/21/show/table/rows/0/1",
+  "s": "Back end puts the job in the queue"
+ },
+ {
+  "p": "lecture/21/show/table/rows/1/1",
+  "s": "Back end replies at once with a job id"
+ },
+ {
+  "p": "lecture/21/show/table/rows/2/1",
+  "s": "A worker takes the job, does it, stores the result"
+ },
+ {
+  "p": "lecture/21/show/table/rows/3/1",
+  "s": "The front end asks for the result, or is told when it is ready"
+ },
+ {
+  "p": "lecture/21/show/table/caption",
+  "s": "A queue and workers"
+ },
+ {
+  "p": "lecture/22/text",
+  "s": "A burst. 900 jobs arrive within a minute. Each worker finishes 15 jobs a minute, and 6 workers are running."
+ },
+ {
+  "p": "lecture/23/text",
+  "s": "Six workers at fifteen each handle ninety jobs a minute. Nine hundred divided by ninety is ten minutes to clear the queue."
+ },
+ {
+  "p": "lecture/23/show/table/header/0",
+  "s": "Quantity"
+ },
+ {
+  "p": "lecture/23/show/table/header/1",
+  "s": "Working"
+ },
+ {
+  "p": "lecture/23/show/table/header/2",
+  "s": "Result"
+ },
+ {
+  "p": "lecture/23/show/table/rows/0/0",
+  "s": "Rate of the team"
+ },
+ {
+  "p": "lecture/23/show/table/rows/0/2",
+  "s": "90 jobs per minute"
+ },
+ {
+  "p": "lecture/23/show/table/rows/1/0",
+  "s": "Time to clear 900 jobs"
+ },
+ {
+  "p": "lecture/23/show/table/rows/1/2",
+  "s": "10 minutes"
+ },
+ {
+  "p": "lecture/23/show/table/rows/2/0",
+  "s": "Rate needed to clear in 5 minutes"
+ },
+ {
+  "p": "lecture/23/show/table/rows/2/2",
+  "s": "180 jobs per minute"
+ },
+ {
+  "p": "lecture/23/show/table/rows/3/0",
+  "s": "Workers needed"
+ },
+ {
+  "p": "lecture/23/show/table/rows/3/2",
+  "s": "12 workers"
+ },
+ {
+  "p": "lecture/23/show/table/caption",
+  "s": "Queue arithmetic"
+ },
+ {
+  "p": "lecture/24/ask",
+  "s": "The same 900 jobs arrive, each worker does 15 a minute, and there are 8 workers. How long to clear the queue?"
+ },
+ {
+  "p": "lecture/24/options/0",
+  "s": "7.5 minutes"
+ },
+ {
+  "p": "lecture/24/options/1",
+  "s": "6 minutes"
+ },
+ {
+  "p": "lecture/24/options/2",
+  "s": "10 minutes"
+ },
+ {
+  "p": "lecture/24/options/3",
+  "s": "12 minutes"
+ },
+ {
+  "p": "lecture/24/yes",
+  "s": "Yes. Eight times fifteen is 120 jobs a minute, and 900 divided by 120 is 7.5 minutes."
+ },
+ {
+  "p": "lecture/24/no",
+  "s": "Find the team's rate first, then divide the jobs by that rate."
+ },
+ {
+  "p": "lecture/25/ask",
+  "s": "A student is chatting and wants to see words as they appear. Which tool fits?"
+ },
+ {
+  "p": "lecture/25/options/0",
+  "s": "A queue with a job id, checked an hour later"
+ },
+ {
+  "p": "lecture/25/options/1",
+  "s": "A shared response cache"
+ },
+ {
+  "p": "lecture/25/options/2",
+  "s": "Streaming, so the first words appear at once"
+ },
+ {
+  "p": "lecture/25/options/3",
+  "s": "A longer system prompt"
+ },
+ {
+  "p": "lecture/25/yes",
+  "s": "Right. Streaming suits chat. A queue suits slow work the user does not need instantly."
+ },
+ {
+  "p": "lecture/25/no",
+  "s": "Does the user need to see something immediately, or can they come back later?"
+ },
+ {
+  "p": "lecture/26/ask",
+  "s": "Which job suits a queue best?"
+ },
+ {
+  "p": "lecture/26/options/0",
+  "s": "Answering a quick yes or no question in chat"
+ },
+ {
+  "p": "lecture/26/options/1",
+  "s": "Summarising a three hundred page report overnight"
+ },
+ {
+  "p": "lecture/26/options/2",
+  "s": "Showing a login screen"
+ },
+ {
+  "p": "lecture/26/options/3",
+  "s": "Checking the length of a message"
+ },
+ {
+  "p": "lecture/26/yes",
+  "s": "Yes. Slow, retryable work that nobody needs instantly is what queues and workers are for."
+ },
+ {
+  "p": "lecture/26/no",
+  "s": "Which task is slow enough that the user should not wait with an open connection?"
+ },
+ {
+  "p": "lecture/27/text",
+  "s": "Caches follow the rule from the previous topic. Stable, public results may be cached. Private data is never cached under a key other users share."
+ },
+ {
+  "p": "lecture/28/text",
+  "s": "Last, where do the checks live? Validation of input, limits, filters on output: all on the back end. The front end only helps the user."
+ },
+ {
+  "p": "lecture/28/show/table/header/0",
+  "s": "Check"
+ },
+ {
+  "p": "lecture/28/show/table/header/1",
+  "s": "Where it belongs"
+ },
+ {
+  "p": "lecture/28/show/table/rows/0/0",
+  "s": "Size and format of input"
+ },
+ {
+  "p": "lecture/28/show/table/rows/0/1",
+  "s": "Back end (front end copy is a courtesy)"
+ },
+ {
+  "p": "lecture/28/show/table/rows/1/0",
+  "s": "Rate limit per user"
+ },
+ {
+  "p": "lecture/28/show/table/rows/1/1",
+  "s": "Back end"
+ },
+ {
+  "p": "lecture/28/show/table/rows/2/0",
+  "s": "Permissions before retrieval"
+ },
+ {
+  "p": "lecture/28/show/table/rows/2/1",
+  "s": "Back end, before the search"
+ },
+ {
+  "p": "lecture/28/show/table/rows/3/0",
+  "s": "Output format and banned content"
+ },
+ {
+  "p": "lecture/28/show/table/rows/3/1",
+  "s": "Back end, before it reaches the user"
+ },
+ {
+  "p": "lecture/28/show/table/rows/4/0",
+  "s": "Showing errors nicely"
+ },
+ {
+  "p": "lecture/28/show/table/rows/4/1",
+  "s": "Front end"
+ },
+ {
+  "p": "lecture/28/show/table/caption",
+  "s": "Where checks live"
+ },
+ {
+  "p": "lecture/29/ask",
+  "s": "A message-length check exists only in the front end. A user sends a huge message straight to the server. What happens?"
+ },
+ {
+  "p": "lecture/29/options/0",
+  "s": "The front end blocks it anyway"
+ },
+ {
+  "p": "lecture/29/options/1",
+  "s": "The model refuses automatically"
+ },
+ {
+  "p": "lecture/29/options/2",
+  "s": "The check never runs, so the back end must have its own limit"
+ },
+ {
+  "p": "lecture/29/options/3",
+  "s": "The queue deletes it"
+ },
+ {
+  "p": "lecture/29/yes",
+  "s": "Yes. Requests can skip the front end entirely."
+ },
+ {
+  "p": "lecture/29/no",
+  "s": "Does a check in the app run if someone calls the server without the app?"
+ },
+ {
+  "p": "lecture/30/part",
+  "s": "Recap"
+ },
+ {
+  "p": "lecture/31/text",
+  "s": "Five parts. Trace a request. Keys and checks on the back end. Permissions before retrieval. Queue for slow jobs, streaming for chat."
+ },
+ {
+  "p": "lecture/31/show/table/header/0",
+  "s": "Idea"
+ },
+ {
+  "p": "lecture/31/show/table/header/1",
+  "s": "Remember"
+ },
+ {
+  "p": "lecture/31/show/table/rows/0/0",
+  "s": "Front end"
+ },
+ {
+  "p": "lecture/31/show/table/rows/0/1",
+  "s": "Screen and input; nothing secret or trusted"
+ },
+ {
+  "p": "lecture/31/show/table/rows/1/0",
+  "s": "Back end"
+ },
+ {
+  "p": "lecture/31/show/table/rows/1/1",
+  "s": "Secrets, limits, filters, context, logs"
+ },
+ {
+  "p": "lecture/31/show/table/rows/2/0",
+  "s": "Permissions"
+ },
+ {
+  "p": "lecture/31/show/table/rows/2/1",
+  "s": "Before retrieval"
+ },
+ {
+  "p": "lecture/31/show/table/rows/3/0",
+  "s": "Queue"
+ },
+ {
+  "p": "lecture/31/show/table/rows/3/1",
+  "s": "Slow or bursty jobs; time = jobs ÷ team rate"
+ },
+ {
+  "p": "lecture/31/show/table/rows/4/0",
+  "s": "Streaming"
+ },
+ {
+  "p": "lecture/31/show/table/rows/4/1",
+  "s": "Chat: first words at once"
+ },
+ {
+  "p": "lecture/31/show/table/rows/5/0",
+  "s": "Mistake"
+ },
+ {
+  "p": "lecture/31/show/table/rows/5/1",
+  "s": "We will move the key to the server later"
+ },
+ {
+  "p": "lecture/31/show/table/caption",
+  "s": "Recap"
+ },
+ {
+  "p": "lecture/32/text",
+  "s": "Put secrets and checks where you control them, from the first day. Most AI bugs live in the code around the model."
+ }
+]

@@ -1,0 +1,1578 @@
+[
+ {
+  "p": "goals/0",
+  "s": "Build a small evaluation set and compute hit rate at k and mean reciprocal rank for retrieval"
+ },
+ {
+  "p": "goals/1",
+  "s": "Separate retrieval failures from generation failures, and faithfulness from correctness"
+ },
+ {
+  "p": "goals/2",
+  "s": "Use evaluation results to choose a fix, and avoid fooling yourself with a test set you tuned on"
+ },
+ {
+  "p": "standard",
+  "s": "Botopia AI strand T (Tools and systems): evaluation sets; AI4K12 Big Idea 3 (Learning): testing data differs from training data"
+ },
+ {
+  "p": "lesson/0/text",
+  "s": "Remember from Computing: you test a program with inputs whose correct outputs you know in advance. A RAG system needs the same discipline, because it can fail quietly: a smooth, confident answer says nothing about whether the right passage was found. You evaluate two stages separately. **Retrieval:** did the expected passage come back? **Generation:** did the answer stay true to the passages it was given?"
+ },
+ {
+  "p": "lesson/1/text",
+  "s": "An **evaluation set** (eval set) is a list of realistic questions, each with the passage that should answer it and the key fact the answer must contain. Include some questions that **cannot** be answered from the documents; the right behaviour there is a refusal. Write the set before you tune the system, keep it small enough to read, and keep some questions aside that you never tune on."
+ },
+ {
+  "p": "lesson/2/title",
+  "s": "Hit rate at k (trace by hand)"
+ },
+ {
+  "p": "lesson/2/steps/0",
+  "s": "tests = [\n    (\"library friday\", \"hours\"),\n    (\"lost property\", \"lost\"),\n    (\"guest wifi\", \"guest\"),\n    (\"exam timetable\", \"exams\"),\n]\nresults = {\n    \"library friday\": [\"hours\", \"guest\", \"lost\"],\n    \"lost property\": [\"guest\", \"lost\", \"hours\"],\n    \"guest wifi\": [\"guest\", \"hours\", \"lost\"],\n    \"exam timetable\": [\"lost\", \"hours\", \"guest\"],\n}"
+ },
+ {
+  "p": "lesson/2/steps/1",
+  "s": "def hit_rate(k):\n    hits = 0\n    for q, expected in tests:\n        if expected in results[q][:k]:\n            hits += 1\n    return hits / len(tests)"
+ },
+ {
+  "p": "lesson/2/steps/2",
+  "s": "hit_rate(1): library friday finds hours first, a hit. lost property has guest first, a miss. guest wifi hits. exam timetable never retrieves exams, a miss. 2 hits out of 4 is 0.5."
+ },
+ {
+  "p": "lesson/2/steps/3",
+  "s": "hit_rate(2): lost property now hits because lost is second. That is 3 hits out of 4, so 0.75."
+ },
+ {
+  "p": "lesson/2/steps/4",
+  "s": "hit_rate(3) stays 0.75: the exams passage is never retrieved at any rank. Raising k cannot fix a passage the search never finds."
+ },
+ {
+  "p": "lesson/3/title",
+  "s": "Mean reciprocal rank (MRR)"
+ },
+ {
+  "p": "lesson/3/steps/0",
+  "s": "def mrr():\n    total = 0\n    for q, expected in tests:\n        r = results[q]\n        if expected in r:\n            total += 1 / (r.index(expected) + 1)\n    return total / len(tests)"
+ },
+ {
+  "p": "lesson/3/steps/1",
+  "s": "Hit rate says whether the passage was in the top k. Reciprocal rank also rewards putting it near the top: rank 1 scores 1, rank 2 scores 1/2, rank 3 scores 1/3, not found scores 0."
+ },
+ {
+  "p": "lesson/3/steps/2",
+  "s": "For the set above: 1 + 1/2 + 1 + 0 = 2.5, divided by 4 tests gives 0.625."
+ },
+ {
+  "p": "lesson/4/table/header/0",
+  "s": "Retrieved the right passage?"
+ },
+ {
+  "p": "lesson/4/table/header/1",
+  "s": "Answer faithful to the passages?"
+ },
+ {
+  "p": "lesson/4/table/header/2",
+  "s": "What it means"
+ },
+ {
+  "p": "lesson/4/table/rows/0/0",
+  "s": "Yes"
+ },
+ {
+  "p": "lesson/4/table/rows/0/1",
+  "s": "Yes"
+ },
+ {
+  "p": "lesson/4/table/rows/0/2",
+  "s": "Working as designed"
+ },
+ {
+  "p": "lesson/4/table/rows/1/0",
+  "s": "Yes"
+ },
+ {
+  "p": "lesson/4/table/rows/1/1",
+  "s": "No"
+ },
+ {
+  "p": "lesson/4/table/rows/1/2",
+  "s": "Generation failure: tighten the prompt, shorten the context, check the model's behaviour"
+ },
+ {
+  "p": "lesson/4/table/rows/2/0",
+  "s": "No"
+ },
+ {
+  "p": "lesson/4/table/rows/2/1",
+  "s": "Yes (to the wrong text)"
+ },
+ {
+  "p": "lesson/4/table/rows/2/2",
+  "s": "Retrieval failure: the answer is grounded but wrong. Fix chunking, scoring, embeddings or the documents"
+ },
+ {
+  "p": "lesson/4/table/rows/3/0",
+  "s": "No"
+ },
+ {
+  "p": "lesson/4/table/rows/3/1",
+  "s": "No"
+ },
+ {
+  "p": "lesson/4/table/rows/3/2",
+  "s": "Both stages failed: fix retrieval first"
+ },
+ {
+  "p": "lesson/4/table/caption",
+  "s": "Diagnosing a bad answer"
+ },
+ {
+  "p": "lesson/5/text",
+  "s": "**Faithful** means every claim in the answer is supported by the retrieved passages. **Correct** means it matches the truth. They are different. If the retrieved passage is out of date, a model can be perfectly faithful and still wrong. You check faithfulness by comparing each claim with the passage, one claim at a time. People can do this reliably on a small set. A second model can be used as a judge to scale the checking, but a judge can also be wrong or biased, so a sample of its verdicts should be read by a person."
+ },
+ {
+  "p": "lesson/6/text",
+  "s": "If you adjust chunk size, weights or prompts until all 20 test questions pass, those 20 no longer measure how the system treats new questions. This is overfitting to the test set. Keep a held-out set and score it only occasionally."
+ },
+ {
+  "p": "lesson/7/terms/0/term",
+  "s": "eval set"
+ },
+ {
+  "p": "lesson/7/terms/0/meaning",
+  "s": "Questions with known expected passages and facts, used to measure a system."
+ },
+ {
+  "p": "lesson/7/terms/1/term",
+  "s": "hit rate at k"
+ },
+ {
+  "p": "lesson/7/terms/1/meaning",
+  "s": "The share of test questions whose expected passage is among the top k results."
+ },
+ {
+  "p": "lesson/7/terms/2/term",
+  "s": "MRR"
+ },
+ {
+  "p": "lesson/7/terms/2/meaning",
+  "s": "The mean over questions of 1 divided by the rank of the expected passage (0 if missing)."
+ },
+ {
+  "p": "lesson/7/terms/3/term",
+  "s": "faithfulness"
+ },
+ {
+  "p": "lesson/7/terms/3/meaning",
+  "s": "Whether every claim in an answer is supported by the supplied passages."
+ },
+ {
+  "p": "lesson/8/text",
+  "s": "Your hit rate is 0.9 but users still complain about wrong answers. List two different places the problem could be, and the test you would add for each. Discuss with Teacher Echo."
+ },
+ {
+  "p": "practice/0/stem",
+  "s": "What does this print?\ntests = [\n    (\"library friday\", \"hours\"),\n    (\"lost property\", \"lost\"),\n    (\"guest wifi\", \"guest\"),\n    (\"exam timetable\", \"exams\"),\n]\nresults = {\n    \"library friday\": [\"hours\", \"guest\", \"lost\"],\n    \"lost property\": [\"guest\", \"lost\", \"hours\"],\n    \"guest wifi\": [\"guest\", \"hours\", \"lost\"],\n    \"exam timetable\": [\"lost\", \"hours\", \"guest\"],\n}\ndef hit_rate(k):\n    hits = 0\n    for q, expected in tests:\n        if expected in results[q][:k]:\n            hits += 1\n    return hits / len(tests)\nprint(hit_rate(1))"
+ },
+ {
+  "p": "practice/0/hint",
+  "s": "For each test, is the expected name the first item of its list?"
+ },
+ {
+  "p": "practice/0/solution/0",
+  "s": "library friday: hours is first, a hit."
+ },
+ {
+  "p": "practice/0/solution/1",
+  "s": "lost property: guest is first, a miss. guest wifi is a hit. exam timetable is a miss."
+ },
+ {
+  "p": "practice/0/solution/2",
+  "s": "2 hits out of 4 tests is 0.5."
+ },
+ {
+  "p": "practice/1/stem",
+  "s": "Using the same data and function, what does hit_rate(2) return?\ntests = [\n    (\"library friday\", \"hours\"),\n    (\"lost property\", \"lost\"),\n    (\"guest wifi\", \"guest\"),\n    (\"exam timetable\", \"exams\"),\n]\nresults = {\n    \"library friday\": [\"hours\", \"guest\", \"lost\"],\n    \"lost property\": [\"guest\", \"lost\", \"hours\"],\n    \"guest wifi\": [\"guest\", \"hours\", \"lost\"],\n    \"exam timetable\": [\"lost\", \"hours\", \"guest\"],\n}\ndef hit_rate(k):\n    hits = 0\n    for q, expected in tests:\n        if expected in results[q][:k]:\n            hits += 1\n    return hits / len(tests)"
+ },
+ {
+  "p": "practice/1/hint",
+  "s": "Look at the first two items of each list."
+ },
+ {
+  "p": "practice/1/solution/0",
+  "s": "lost property has lost as its second item, so it now hits."
+ },
+ {
+  "p": "practice/1/solution/1",
+  "s": "exam timetable still misses."
+ },
+ {
+  "p": "practice/1/solution/2",
+  "s": "3 hits out of 4 is 0.75."
+ },
+ {
+  "p": "practice/2/stem",
+  "s": "What does a hit rate at k of 0.8 tell you?"
+ },
+ {
+  "p": "practice/2/options/0",
+  "s": "The model's answers are 80 percent correct"
+ },
+ {
+  "p": "practice/2/options/1",
+  "s": "For 80 percent of the test questions the expected passage was among the top k results"
+ },
+ {
+  "p": "practice/2/options/2",
+  "s": "80 percent of the documents were deleted"
+ },
+ {
+  "p": "practice/2/options/3",
+  "s": "The expected passage was always ranked first"
+ },
+ {
+  "p": "practice/2/hint",
+  "s": "It is about retrieval, not the final answer."
+ },
+ {
+  "p": "practice/2/solution/0",
+  "s": "Hit rate at k looks only at the retrieved list."
+ },
+ {
+  "p": "practice/2/solution/1",
+  "s": "A question counts as a hit if its expected passage is in the first k."
+ },
+ {
+  "p": "practice/2/solution/2",
+  "s": "So 0.8 means 80 percent of questions were hits."
+ },
+ {
+  "p": "practice/3/stem",
+  "s": "The expected passage was ranked 1st, 2nd, 2nd and 1st for four test questions. What is the mean reciprocal rank?"
+ },
+ {
+  "p": "practice/3/hint",
+  "s": "Compute 1 divided by each rank, then average."
+ },
+ {
+  "p": "practice/3/solution/0",
+  "s": "Reciprocal ranks: 1, 1/2, 1/2, 1."
+ },
+ {
+  "p": "practice/3/solution/1",
+  "s": "Sum: 3."
+ },
+ {
+  "p": "practice/3/solution/2",
+  "s": "Mean: 3 divided by 4 is 0.75."
+ },
+ {
+  "p": "practice/4/stem",
+  "s": "Case: the expected passage was retrieved at rank 1 (it says lost property is kept 14 days). The model's answer says 30 days. Which stage failed and what is a sensible first fix?"
+ },
+ {
+  "p": "practice/4/options/0",
+  "s": "Generation failed: tighten the grounding instructions or shorten the context, then retest"
+ },
+ {
+  "p": "practice/4/options/1",
+  "s": "Retrieval failed: add more documents"
+ },
+ {
+  "p": "practice/4/options/2",
+  "s": "Nothing failed, because the passage was found"
+ },
+ {
+  "p": "practice/4/options/3",
+  "s": "The eval set failed: delete the question"
+ },
+ {
+  "p": "practice/4/hint",
+  "s": "Was the right evidence available to the model?"
+ },
+ {
+  "p": "practice/4/solution/0",
+  "s": "The right passage was in the prompt."
+ },
+ {
+  "p": "practice/4/solution/1",
+  "s": "The answer contradicts it, so the model did not stay faithful."
+ },
+ {
+  "p": "practice/4/solution/2",
+  "s": "Improve the prompt or context and rerun the eval set."
+ },
+ {
+  "p": "practice/5/stem",
+  "s": "An outdated handbook says lost property is kept 30 days; the new rule is 14 days. The system retrieves the old passage and answers \"30 days\". How should this answer be described?"
+ },
+ {
+  "p": "practice/5/options/0",
+  "s": "Unfaithful and incorrect"
+ },
+ {
+  "p": "practice/5/options/1",
+  "s": "Correct but unfaithful"
+ },
+ {
+  "p": "practice/5/options/2",
+  "s": "Faithful to its passage but not correct"
+ },
+ {
+  "p": "practice/5/options/3",
+  "s": "Both faithful and correct"
+ },
+ {
+  "p": "practice/5/hint",
+  "s": "Compare the answer with the passage, then with the truth."
+ },
+ {
+  "p": "practice/5/solution/0",
+  "s": "The answer matches the retrieved passage, so it is faithful."
+ },
+ {
+  "p": "practice/5/solution/1",
+  "s": "The passage is out of date, so the answer is wrong."
+ },
+ {
+  "p": "practice/5/solution/2",
+  "s": "Faithful and correct are different tests."
+ },
+ {
+  "p": "practice/6/stem",
+  "s": "Why should an eval set include some questions the documents cannot answer?"
+ },
+ {
+  "p": "practice/6/options/0",
+  "s": "To make the hit rate look higher"
+ },
+ {
+  "p": "practice/6/options/1",
+  "s": "Because every question must be unanswerable"
+ },
+ {
+  "p": "practice/6/options/2",
+  "s": "To test how fast the search is"
+ },
+ {
+  "p": "practice/6/options/3",
+  "s": "To check that the system says it does not know instead of inventing an answer"
+ },
+ {
+  "p": "practice/6/hint",
+  "s": "What should the system do when its sources are silent?"
+ },
+ {
+  "p": "practice/6/solution/0",
+  "s": "A good system refuses when evidence is missing."
+ },
+ {
+  "p": "practice/6/solution/1",
+  "s": "Only unanswerable questions can test that behaviour."
+ },
+ {
+  "p": "practice/6/solution/2",
+  "s": "Without them you would never see invented answers."
+ },
+ {
+  "p": "practice/7/stem",
+  "s": "Write one new test case for the help desk eval set: a realistic student question, the passage that should answer it, and the key fact the answer must contain."
+ },
+ {
+  "p": "practice/7/checklist/0",
+  "s": "It is a realistic question a student might ask"
+ },
+ {
+  "p": "practice/7/checklist/1",
+  "s": "It names the passage or document that holds the answer"
+ },
+ {
+  "p": "practice/7/checklist/2",
+  "s": "It states the key fact the answer must contain"
+ },
+ {
+  "p": "practice/7/checklist/3",
+  "s": "It contains no personal details"
+ },
+ {
+  "p": "practice/7/model",
+  "s": "Question: until what time can guests use the guest network on school days? Expected passage: guest. The answer must say 16:00."
+ },
+ {
+  "p": "practice/7/hint",
+  "s": "Use the three parts: question, expected passage, required fact."
+ },
+ {
+  "p": "practice/7/solution/0",
+  "s": "Choose a question the documents answer."
+ },
+ {
+  "p": "practice/7/solution/1",
+  "s": "Name the passage you expect retrieval to return."
+ },
+ {
+  "p": "practice/7/solution/2",
+  "s": "Say which fact must appear in a correct answer."
+ },
+ {
+  "p": "practice/7/solution/3",
+  "s": "The model answer shows one case."
+ },
+ {
+  "p": "check/0/stem",
+  "s": "In a five-question test the expected passage was found at these ranks: question 1 rank 1, question 2 rank 4, question 3 rank 2, question 4 not found, question 5 rank 1. What is the hit rate at k = 2?"
+ },
+ {
+  "p": "check/0/hint",
+  "s": "Count the questions whose rank is 2 or better."
+ },
+ {
+  "p": "check/0/solution/0",
+  "s": "Questions 1, 3 and 5 are within the top 2."
+ },
+ {
+  "p": "check/0/solution/1",
+  "s": "That is 3 hits out of 5."
+ },
+ {
+  "p": "check/0/solution/2",
+  "s": "3 divided by 5 is 0.6."
+ },
+ {
+  "p": "check/1/stem",
+  "s": "Using the same five results (ranks 1, 4, 2, not found, 1), what is the mean reciprocal rank?"
+ },
+ {
+  "p": "check/1/hint",
+  "s": "Use 0 for the question that was not found."
+ },
+ {
+  "p": "check/1/solution/0",
+  "s": "Reciprocal ranks: 1, 1/4, 1/2, 0, 1."
+ },
+ {
+  "p": "check/1/solution/1",
+  "s": "Sum: 2.75."
+ },
+ {
+  "p": "check/1/solution/2",
+  "s": "Divide by 5 questions: 0.55."
+ },
+ {
+  "p": "check/2/stem",
+  "s": "The expected passage is ranked 1st, yet the answer states a time that is not in it. What should the team do first?"
+ },
+ {
+  "p": "check/2/options/0",
+  "s": "Increase k so the passage is retrieved"
+ },
+ {
+  "p": "check/2/options/1",
+  "s": "Fix the generation stage, such as the grounding instruction, and rerun the eval set"
+ },
+ {
+  "p": "check/2/options/2",
+  "s": "Add more chunks to the document set"
+ },
+ {
+  "p": "check/2/options/3",
+  "s": "Stop evaluating, because retrieval is perfect"
+ },
+ {
+  "p": "check/2/hint",
+  "s": "Retrieval did its job. Where did the answer go wrong?"
+ },
+ {
+  "p": "check/2/solution/0",
+  "s": "The right evidence was in the prompt."
+ },
+ {
+  "p": "check/2/solution/1",
+  "s": "The answer ignored or contradicted it."
+ },
+ {
+  "p": "check/2/solution/2",
+  "s": "So the generation instruction or context is the problem."
+ },
+ {
+  "p": "check/3/stem",
+  "s": "A team adjusts chunk size and scoring weights until all 20 of its test questions pass, and then tells the school the system is 100 percent accurate. What is the main flaw?"
+ },
+ {
+  "p": "check/3/options/0",
+  "s": "The setting was tuned on those same 20 questions, so the result may not hold for new questions"
+ },
+ {
+  "p": "check/3/options/1",
+  "s": "Twenty is too many questions for any test"
+ },
+ {
+  "p": "check/3/options/2",
+  "s": "Chunk size cannot affect accuracy"
+ },
+ {
+  "p": "check/3/options/3",
+  "s": "Passing a test means the test was written wrongly"
+ },
+ {
+  "p": "check/3/hint",
+  "s": "Ask whether the system has ever seen a question it was not tuned for."
+ },
+ {
+  "p": "check/3/solution/0",
+  "s": "Tuning until the test passes fits the system to that test."
+ },
+ {
+  "p": "check/3/solution/1",
+  "s": "This is overfitting to the test set."
+ },
+ {
+  "p": "check/3/solution/2",
+  "s": "Keep a held-out set that is never used for tuning."
+ },
+ {
+  "p": "check/4/stem",
+  "s": "Retrieved: [lost-old] Lost property is kept 30 days. The newest handbook says 14 days. A model answered: \"30 days [lost-old]\". Which statement is true?"
+ },
+ {
+  "p": "check/4/options/0",
+  "s": "The answer is unfaithful, so retrain the model"
+ },
+ {
+  "p": "check/4/options/1",
+  "s": "The answer is correct, because it cites a source"
+ },
+ {
+  "p": "check/4/options/2",
+  "s": "The answer is faithful but wrong, so the fix is in the documents or retrieval, not the prompt"
+ },
+ {
+  "p": "check/4/options/3",
+  "s": "The answer is unfaithful, because 30 is larger than 14"
+ },
+ {
+  "p": "check/4/hint",
+  "s": "Is the claim supported by the passage? Is the passage right?"
+ },
+ {
+  "p": "check/4/solution/0",
+  "s": "The claim matches the retrieved passage: faithful."
+ },
+ {
+  "p": "check/4/solution/1",
+  "s": "The passage is out of date: incorrect."
+ },
+ {
+  "p": "check/4/solution/2",
+  "s": "Remove or update the old document and check retrieval prefers the current one."
+ },
+ {
+  "p": "quest",
+  "s": "The Ninety Percent That Was Not"
+ },
+ {
+  "p": "story/hook/0/text",
+  "s": "Our test run says the bot passes everything. Staff still found three wrong answers by lunchtime."
+ },
+ {
+  "p": "story/hook/1/text",
+  "s": "We tuned the settings on those same twenty questions all week."
+ },
+ {
+  "p": "story/hook/2/text",
+  "s": "If the test only measures what we tuned for, what is it actually telling us?"
+ },
+ {
+  "p": "story/ending/0/text",
+  "s": "We split the questions: some to tune on, some kept hidden. The hidden score was lower, and now it is honest."
+ },
+ {
+  "p": "story/ending/1/text",
+  "s": "And each failure says where to look: search, prompt or documents."
+ },
+ {
+  "p": "story/ending/2/text",
+  "s": "You treated a good score with suspicion and asked how it was produced. That habit is what separates a demo from a product."
+ },
+ {
+  "p": "facts/0",
+  "s": "A system can retrieve the perfect passage and still write a wrong answer, and it can write a faithful answer from the wrong passage. Measuring the two stages separately shows which one broke."
+ },
+ {
+  "p": "facts/1",
+  "s": "Reciprocal rank rewards high placement: finding the right passage at rank 1 scores 1, but at rank 10 it scores only one tenth."
+ },
+ {
+  "p": "episode/0/text",
+  "s": "Level four. The team meets to decide whether the bot can open to all students."
+ },
+ {
+  "p": "episode/1/text",
+  "s": "Give me one number. Is it good?"
+ },
+ {
+  "p": "episode/2/text",
+  "s": "Nineteen out of twenty test questions pass."
+ },
+ {
+  "p": "episode/3/text",
+  "s": "At the back of the room, a teacher raises a hand."
+ },
+ {
+  "p": "episode/4/text",
+  "s": "Yes? You have a wrong answer?"
+ },
+ {
+  "p": "episode/5/text",
+  "s": "The teacher says the bot told a student that lost property is kept for thirty days."
+ },
+ {
+  "p": "episode/6/text",
+  "s": "But that passed my test."
+ },
+ {
+  "p": "episode/7/text",
+  "s": "Noor, how did you choose the twenty questions?"
+ },
+ {
+  "p": "episode/8/text",
+  "s": "I wrote them while building the search. Then I adjusted until they all worked."
+ },
+ {
+  "p": "episode/9/text",
+  "s": "So the system learned to pass those twenty. New questions are a different test."
+ },
+ {
+  "p": "episode/10/text",
+  "s": "Also, why did it say thirty? Is the search broken or the model?"
+ },
+ {
+  "p": "episode/11/text",
+  "s": "I would have to look. If the old handbook was retrieved, the answer may be faithful to the wrong text."
+ },
+ {
+  "p": "episode/12/text",
+  "s": "Exactly. Faithful and correct are different. We need to measure the two stages separately."
+ },
+ {
+  "p": "episode/13/text",
+  "s": "How?"
+ },
+ {
+  "p": "episode/14/text",
+  "s": "Write the expected passage for each question. Check whether it came back, and at what rank. Then check each claim in the answer."
+ },
+ {
+  "p": "episode/15/text",
+  "s": "And hide some questions from myself."
+ },
+ {
+  "p": "episode/16/text",
+  "s": "The clock on the wall says the doors open to students in one hour."
+ },
+ {
+  "p": "episode/17/text",
+  "s": "Then let us build the evaluation properly."
+ },
+ {
+  "p": "teach/0/part",
+  "s": "Part 1: Measuring retrieval"
+ },
+ {
+  "p": "teach/1/text",
+  "s": "An eval set is a list of questions with the expected passage and the key fact for each."
+ },
+ {
+  "p": "teach/2/text",
+  "s": "Hit rate at k asks: is the expected passage in the top k results? Count the hits and divide by the number of questions."
+ },
+ {
+  "p": "teach/3/ask",
+  "s": "Ten questions. The expected passage is in the top three for seven of them. What is the hit rate at three?"
+ },
+ {
+  "p": "teach/3/yes",
+  "s": "Yes. Seven out of ten."
+ },
+ {
+  "p": "teach/3/no",
+  "s": "Divide the number of hits by the number of questions."
+ },
+ {
+  "p": "teach/4/text",
+  "s": "Mean reciprocal rank also rewards a high position. Rank one is worth one. Rank two is worth a half."
+ },
+ {
+  "p": "teach/5/text",
+  "s": "So if the right passage is always first, the score is one."
+ },
+ {
+  "p": "teach/6/ask",
+  "s": "The expected passage is never retrieved. What is its reciprocal rank?"
+ },
+ {
+  "p": "teach/6/options/0",
+  "s": "One"
+ },
+ {
+  "p": "teach/6/options/1",
+  "s": "Zero"
+ },
+ {
+  "p": "teach/6/options/2",
+  "s": "One half"
+ },
+ {
+  "p": "teach/6/yes",
+  "s": "Right. Not found scores zero."
+ },
+ {
+  "p": "teach/6/no",
+  "s": "If it is never found, there is no rank to divide by. What score does that earn?"
+ },
+ {
+  "p": "teach/7/part",
+  "s": "Part 2: Faithful is not the same as correct"
+ },
+ {
+  "p": "teach/8/text",
+  "s": "Faithful means every claim is supported by the retrieved text. Correct means it matches the truth."
+ },
+ {
+  "p": "teach/9/text",
+  "s": "If the retrieved passage is out of date, an answer can be faithful and wrong."
+ },
+ {
+  "p": "teach/10/ask",
+  "s": "The right passage was retrieved, but the answer says something not in it. Which stage failed?"
+ },
+ {
+  "p": "teach/10/options/0",
+  "s": "Retrieval"
+ },
+ {
+  "p": "teach/10/options/1",
+  "s": "Generation"
+ },
+ {
+  "p": "teach/10/options/2",
+  "s": "The eval set"
+ },
+ {
+  "p": "teach/10/yes",
+  "s": "Yes. The evidence was there."
+ },
+ {
+  "p": "teach/10/no",
+  "s": "Was the evidence in the prompt?"
+ },
+ {
+  "p": "teach/11/text",
+  "s": "If the right passage was never retrieved, fix chunking, search or the documents first."
+ },
+ {
+  "p": "teach/12/text",
+  "s": "And include questions with no answer, to test the refusal."
+ },
+ {
+  "p": "teach/13/ask",
+  "s": "You tuned on all your test questions and they pass. Should you trust the score for new questions?"
+ },
+ {
+  "p": "teach/13/options/0",
+  "s": "Yes, completely"
+ },
+ {
+  "p": "teach/13/options/1",
+  "s": "No, keep a held-out set"
+ },
+ {
+  "p": "teach/13/options/2",
+  "s": "Only on Fridays"
+ },
+ {
+  "p": "teach/13/yes",
+  "s": "Right. Tuning fits the system to the test."
+ },
+ {
+  "p": "teach/13/no",
+  "s": "A test you tuned on cannot tell you how new questions will go."
+ },
+ {
+  "p": "teach/14/text",
+  "s": "Models can be used as judges to speed things up, but read a sample yourself."
+ },
+ {
+  "p": "teach/15/text",
+  "s": "Good. A number I can trust is worth waiting for."
+ },
+ {
+  "p": "lecture/0/part",
+  "s": "Part 1 · Measuring retrieval"
+ },
+ {
+  "p": "lecture/1/text",
+  "s": "A RAG system can fail quietly. A smooth, confident answer says nothing about whether the right passage was found. So today we measure."
+ },
+ {
+  "p": "lecture/1/show/text",
+  "s": "Smooth is not the same as right"
+ },
+ {
+  "p": "lecture/2/text",
+  "s": "Remember from Computing: you test a program with inputs whose correct outputs you know in advance. A RAG system needs the same discipline."
+ },
+ {
+  "p": "lecture/3/text",
+  "s": "We evaluate two stages separately. Retrieval: did the expected passage come back? Generation: did the answer stay true to the passages it was given?"
+ },
+ {
+  "p": "lecture/4/text",
+  "s": "The tool is an evaluation set, or eval set: a list of realistic questions. Each has the passage that should answer it and the key fact the answer must contain."
+ },
+ {
+  "p": "lecture/5/text",
+  "s": "Include some questions the documents cannot answer. There, the right behaviour is a refusal. Write the set before you tune, and keep it small enough to read."
+ },
+ {
+  "p": "lecture/6/text",
+  "s": "Here is a tiny eval set for our swimming club. Each test is a question and the name of the passage that should be retrieved."
+ },
+ {
+  "p": "lecture/6/show/table/header/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/6/show/table/rows/0/0",
+  "s": "tests = ["
+ },
+ {
+  "p": "lecture/6/show/table/rows/1/0",
+  "s": "    (\"pool saturday\", \"pool\"),"
+ },
+ {
+  "p": "lecture/6/show/table/rows/2/0",
+  "s": "    (\"locker clear\", \"locker\"),"
+ },
+ {
+  "p": "lecture/6/show/table/rows/3/0",
+  "s": "    (\"trial lesson\", \"lessons\"),"
+ },
+ {
+  "p": "lecture/6/show/table/rows/4/0",
+  "s": "    (\"swim kit\", \"shop\"),"
+ },
+ {
+  "p": "lecture/6/show/table/rows/5/0",
+  "s": "    (\"coach email\", \"staff\"),"
+ },
+ {
+  "p": "lecture/6/show/table/rows/6/0",
+  "s": "]"
+ },
+ {
+  "p": "lecture/7/text",
+  "s": "Now we run the retriever on each question and record the passages it returned, best first."
+ },
+ {
+  "p": "lecture/7/show/table/header/0",
+  "s": "Question"
+ },
+ {
+  "p": "lecture/7/show/table/header/1",
+  "s": "Expected"
+ },
+ {
+  "p": "lecture/7/show/table/header/2",
+  "s": "Results, best first"
+ },
+ {
+  "p": "lecture/7/show/table/rows/0/0",
+  "s": "pool saturday"
+ },
+ {
+  "p": "lecture/7/show/table/rows/0/1",
+  "s": "pool"
+ },
+ {
+  "p": "lecture/7/show/table/rows/0/2",
+  "s": "pool, lessons, locker"
+ },
+ {
+  "p": "lecture/7/show/table/rows/1/0",
+  "s": "locker clear"
+ },
+ {
+  "p": "lecture/7/show/table/rows/1/1",
+  "s": "locker"
+ },
+ {
+  "p": "lecture/7/show/table/rows/1/2",
+  "s": "lessons, locker, pool"
+ },
+ {
+  "p": "lecture/7/show/table/rows/2/0",
+  "s": "trial lesson"
+ },
+ {
+  "p": "lecture/7/show/table/rows/2/1",
+  "s": "lessons"
+ },
+ {
+  "p": "lecture/7/show/table/rows/2/2",
+  "s": "lessons, pool, locker"
+ },
+ {
+  "p": "lecture/7/show/table/rows/3/0",
+  "s": "swim kit"
+ },
+ {
+  "p": "lecture/7/show/table/rows/3/1",
+  "s": "shop"
+ },
+ {
+  "p": "lecture/7/show/table/rows/3/2",
+  "s": "pool, locker, lessons"
+ },
+ {
+  "p": "lecture/7/show/table/rows/4/0",
+  "s": "coach email"
+ },
+ {
+  "p": "lecture/7/show/table/rows/4/1",
+  "s": "staff"
+ },
+ {
+  "p": "lecture/7/show/table/rows/4/2",
+  "s": "pool, locker, staff"
+ },
+ {
+  "p": "lecture/7/show/table/caption",
+  "s": "Retrieval results for five test questions"
+ },
+ {
+  "p": "lecture/8/text",
+  "s": "The first measure is hit rate at k. It is the share of test questions whose expected passage is among the top k results."
+ },
+ {
+  "p": "lecture/9/text",
+  "s": "Let me compute it at k equal to one. Look only at the first result for each question."
+ },
+ {
+  "p": "lecture/9/show/table/header/0",
+  "s": "Question"
+ },
+ {
+  "p": "lecture/9/show/table/header/1",
+  "s": "First result"
+ },
+ {
+  "p": "lecture/9/show/table/header/2",
+  "s": "Hit?"
+ },
+ {
+  "p": "lecture/9/show/table/rows/0/0",
+  "s": "pool saturday"
+ },
+ {
+  "p": "lecture/9/show/table/rows/0/1",
+  "s": "pool"
+ },
+ {
+  "p": "lecture/9/show/table/rows/0/2",
+  "s": "Hit"
+ },
+ {
+  "p": "lecture/9/show/table/rows/1/0",
+  "s": "locker clear"
+ },
+ {
+  "p": "lecture/9/show/table/rows/1/1",
+  "s": "lessons"
+ },
+ {
+  "p": "lecture/9/show/table/rows/1/2",
+  "s": "Miss"
+ },
+ {
+  "p": "lecture/9/show/table/rows/2/0",
+  "s": "trial lesson"
+ },
+ {
+  "p": "lecture/9/show/table/rows/2/1",
+  "s": "lessons"
+ },
+ {
+  "p": "lecture/9/show/table/rows/2/2",
+  "s": "Hit"
+ },
+ {
+  "p": "lecture/9/show/table/rows/3/0",
+  "s": "swim kit"
+ },
+ {
+  "p": "lecture/9/show/table/rows/3/1",
+  "s": "pool"
+ },
+ {
+  "p": "lecture/9/show/table/rows/3/2",
+  "s": "Miss"
+ },
+ {
+  "p": "lecture/9/show/table/rows/4/0",
+  "s": "coach email"
+ },
+ {
+  "p": "lecture/9/show/table/rows/4/1",
+  "s": "pool"
+ },
+ {
+  "p": "lecture/9/show/table/rows/4/2",
+  "s": "Miss"
+ },
+ {
+  "p": "lecture/9/show/table/caption",
+  "s": "k = 1: 2 hits out of 5, so 0.4"
+ },
+ {
+  "p": "lecture/10/text",
+  "s": "Two hits out of five. The hit rate at one is zero point four."
+ },
+ {
+  "p": "lecture/11/text",
+  "s": "At k equal to two, locker clear now hits, because locker is second. That is three hits out of five, which is zero point six."
+ },
+ {
+  "p": "lecture/12/ask",
+  "s": "At k equal to three, which questions are hits?"
+ },
+ {
+  "p": "lecture/12/options/0",
+  "s": "All five questions"
+ },
+ {
+  "p": "lecture/12/options/1",
+  "s": "Only the two that hit at k equal to one"
+ },
+ {
+  "p": "lecture/12/options/2",
+  "s": "Three of the five, the same as k equal to two"
+ },
+ {
+  "p": "lecture/12/options/3",
+  "s": "Four of the five: all except swim kit"
+ },
+ {
+  "p": "lecture/12/yes",
+  "s": "Yes. Coach email now hits, because staff is third. Swim kit never retrieves the shop passage at any rank."
+ },
+ {
+  "p": "lecture/12/no",
+  "s": "Look at the first three results of each question. Is the expected passage there? Check coach email and swim kit."
+ },
+ {
+  "p": "lecture/13/text",
+  "s": "Notice something important. Swim kit stays a miss, however large k gets. Raising k cannot fix a passage the search never finds."
+ },
+ {
+  "p": "lecture/14/text",
+  "s": "The second measure rewards putting the right passage near the top. Rank one scores one. Rank two scores a half. Rank three scores a third. Not found scores zero."
+ },
+ {
+  "p": "lecture/15/text",
+  "s": "That score is the reciprocal rank."
+ },
+ {
+  "p": "lecture/16/text",
+  "s": "The mean of these over all questions is the mean reciprocal rank, or MRR."
+ },
+ {
+  "p": "lecture/16/show/table/header/0",
+  "s": "Question"
+ },
+ {
+  "p": "lecture/16/show/table/header/1",
+  "s": "Rank"
+ },
+ {
+  "p": "lecture/16/show/table/header/2",
+  "s": "Reciprocal rank"
+ },
+ {
+  "p": "lecture/16/show/table/rows/0/0",
+  "s": "pool saturday"
+ },
+ {
+  "p": "lecture/16/show/table/rows/1/0",
+  "s": "locker clear"
+ },
+ {
+  "p": "lecture/16/show/table/rows/1/2",
+  "s": "[[1/2]]"
+ },
+ {
+  "p": "lecture/16/show/table/rows/2/0",
+  "s": "trial lesson"
+ },
+ {
+  "p": "lecture/16/show/table/rows/3/0",
+  "s": "swim kit"
+ },
+ {
+  "p": "lecture/16/show/table/rows/3/1",
+  "s": "not found"
+ },
+ {
+  "p": "lecture/16/show/table/rows/4/0",
+  "s": "coach email"
+ },
+ {
+  "p": "lecture/16/show/table/rows/4/2",
+  "s": "[[1/3]]"
+ },
+ {
+  "p": "lecture/16/show/table/caption",
+  "s": "Sum: 1 + 1/2 + 1 + 0 + 1/3 = 2.833. MRR = 2.833 divided by 5 = 0.567"
+ },
+ {
+  "p": "lecture/17/text",
+  "s": "So the MRR is about zero point five seven. Hit rate says whether the passage was in the top k. MRR also cares how high it sat."
+ },
+ {
+  "p": "lecture/18/ask",
+  "s": "A set of four questions has the expected passage at rank one, rank two, rank two, and not found. What is the MRR?"
+ },
+ {
+  "p": "lecture/18/yes",
+  "s": "Right. One plus a half plus a half plus zero is two. Two divided by four is zero point five."
+ },
+ {
+  "p": "lecture/18/no",
+  "s": "Add the reciprocal ranks: one, a half, a half and zero. Then divide by the number of questions."
+ },
+ {
+  "p": "lecture/19/ask",
+  "s": "A set of eight questions has the expected passage in the top three for six of them. What is the hit rate at three?"
+ },
+ {
+  "p": "lecture/19/yes",
+  "s": "Yes. Six hits divided by eight questions is zero point seven five."
+ },
+ {
+  "p": "lecture/19/no",
+  "s": "Hit rate is hits divided by the number of questions, not the number of misses."
+ },
+ {
+  "p": "lecture/20/part",
+  "s": "Part 2 · Retrieval failure or generation failure"
+ },
+ {
+  "p": "lecture/21/text",
+  "s": "Suppose a user gets a bad answer. Where did it go wrong? There are two stages, so there are four combinations."
+ },
+ {
+  "p": "lecture/21/show/table/header/0",
+  "s": "Right passage retrieved?"
+ },
+ {
+  "p": "lecture/21/show/table/header/1",
+  "s": "Answer faithful to the passages?"
+ },
+ {
+  "p": "lecture/21/show/table/header/2",
+  "s": "What it means"
+ },
+ {
+  "p": "lecture/21/show/table/rows/0/0",
+  "s": "Yes"
+ },
+ {
+  "p": "lecture/21/show/table/rows/0/1",
+  "s": "Yes"
+ },
+ {
+  "p": "lecture/21/show/table/rows/0/2",
+  "s": "Working as designed"
+ },
+ {
+  "p": "lecture/21/show/table/rows/1/0",
+  "s": "Yes"
+ },
+ {
+  "p": "lecture/21/show/table/rows/1/1",
+  "s": "No"
+ },
+ {
+  "p": "lecture/21/show/table/rows/1/2",
+  "s": "Generation failure: tighten the prompt, shorten the context, check the model's behaviour"
+ },
+ {
+  "p": "lecture/21/show/table/rows/2/0",
+  "s": "No"
+ },
+ {
+  "p": "lecture/21/show/table/rows/2/1",
+  "s": "Yes, to the wrong text"
+ },
+ {
+  "p": "lecture/21/show/table/rows/2/2",
+  "s": "Retrieval failure: grounded but wrong. Fix chunking, scoring, embeddings or documents"
+ },
+ {
+  "p": "lecture/21/show/table/rows/3/0",
+  "s": "No"
+ },
+ {
+  "p": "lecture/21/show/table/rows/3/1",
+  "s": "No"
+ },
+ {
+  "p": "lecture/21/show/table/rows/3/2",
+  "s": "Both failed: fix retrieval first"
+ },
+ {
+  "p": "lecture/21/show/table/caption",
+  "s": "Diagnosing a bad answer"
+ },
+ {
+  "p": "lecture/22/text",
+  "s": "Two new words. Faithful means every claim in the answer is supported by the retrieved passages. Correct means it matches the truth. They are different."
+ },
+ {
+  "p": "lecture/23/text",
+  "s": "Example one. The passage retrieved is: Pool open Saturday 8:00 to 18:00. A model answered: The pool opens at 8:00 on Saturday and closes at 20:00."
+ },
+ {
+  "p": "lecture/23/show/table/header/0",
+  "s": "Claim"
+ },
+ {
+  "p": "lecture/23/show/table/header/1",
+  "s": "In the passage?"
+ },
+ {
+  "p": "lecture/23/show/table/rows/0/0",
+  "s": "Opens at 8:00 on Saturday"
+ },
+ {
+  "p": "lecture/23/show/table/rows/0/1",
+  "s": "Yes"
+ },
+ {
+  "p": "lecture/23/show/table/rows/1/0",
+  "s": "Closes at 20:00"
+ },
+ {
+  "p": "lecture/23/show/table/rows/1/1",
+  "s": "No: the passage says 18:00"
+ },
+ {
+  "p": "lecture/23/show/table/caption",
+  "s": "Checking claims one at a time"
+ },
+ {
+  "p": "lecture/24/text",
+  "s": "The right passage came back, but the answer contradicts it. That is a generation failure. We find it by checking each claim against the passage."
+ },
+ {
+  "p": "lecture/25/ask",
+  "s": "The question is when the locker room is cleared. The retriever returned the lessons passage. A model answered: There is no information about lockers in the passages. Which statement is right?"
+ },
+ {
+  "p": "lecture/25/options/0",
+  "s": "A generation failure; the model invented a claim"
+ },
+ {
+  "p": "lecture/25/options/1",
+  "s": "Both stages worked perfectly"
+ },
+ {
+  "p": "lecture/25/options/2",
+  "s": "A retrieval failure; the answer is faithful to the wrong text"
+ },
+ {
+  "p": "lecture/25/options/3",
+  "s": "A generation failure; the model ignored the passage"
+ },
+ {
+  "p": "lecture/25/yes",
+  "s": "Yes. The right passage was not retrieved. The answer is honest about the text it had, so the fix belongs in the search."
+ },
+ {
+  "p": "lecture/25/no",
+  "s": "Was the locker passage returned? And did the answer claim anything that the lessons passage does not support?"
+ },
+ {
+  "p": "lecture/26/text",
+  "s": "Example two. The retrieved passage is an old timetable that says the pool closes at 16:00. The pool now closes at 18:00. A model answered: The pool closes at 16:00."
+ },
+ {
+  "p": "lecture/27/ask",
+  "s": "How should this answer be described?"
+ },
+ {
+  "p": "lecture/27/options/0",
+  "s": "Not faithful, because it contradicts the real hours"
+ },
+ {
+  "p": "lecture/27/options/1",
+  "s": "Faithful, but not correct, because the passage is out of date"
+ },
+ {
+  "p": "lecture/27/options/2",
+  "s": "Correct and faithful, because it matches the passage"
+ },
+ {
+  "p": "lecture/27/options/3",
+  "s": "A generation failure, because the model made a claim up"
+ },
+ {
+  "p": "lecture/27/yes",
+  "s": "Right. It matches the passage, so it is faithful. The passage is stale, so it is not correct. Fix the documents."
+ },
+ {
+  "p": "lecture/27/no",
+  "s": "Compare the answer with the passage for faithfulness, and with the truth for correctness. They can differ."
+ },
+ {
+  "p": "lecture/28/text",
+  "s": "You check faithfulness by comparing each claim with the passage. People can do this reliably on a small set."
+ },
+ {
+  "p": "lecture/29/text",
+  "s": "To check many answers, a second model can act as a judge. But a judge can be wrong or biased, so a person should read a sample of its verdicts."
+ },
+ {
+  "p": "lecture/30/ask",
+  "s": "A team uses a model as a judge to mark faithfulness on 2,000 answers. What is a sensible safeguard?"
+ },
+ {
+  "p": "lecture/30/options/0",
+  "s": "Trust the judge fully because it is a model"
+ },
+ {
+  "p": "lecture/30/options/1",
+  "s": "A person reads a sample of the verdicts to check the judge"
+ },
+ {
+  "p": "lecture/30/options/2",
+  "s": "Ask the judge to mark its own verdicts again"
+ },
+ {
+  "p": "lecture/30/options/3",
+  "s": "Remove the passages so the judge is not biased"
+ },
+ {
+  "p": "lecture/30/yes",
+  "s": "Yes. A judge can be wrong or biased. Sampling its verdicts with human reading tells you how much to trust it."
+ },
+ {
+  "p": "lecture/30/no",
+  "s": "Can a judge model make mistakes? How would you find out how often?"
+ },
+ {
+  "p": "lecture/31/part",
+  "s": "Part 3 · Using results, without fooling yourself"
+ },
+ {
+  "p": "lecture/32/text",
+  "s": "Evaluation is only useful if it drives a fix. Read our numbers: the hit rate rises from 0.4 to 0.8 as k grows, but swim kit never hits."
+ },
+ {
+  "p": "lecture/33/text",
+  "s": "The shop passage may be missing, badly chunked, or lack the word kit. So we fix it, instead of changing k. The numbers chose that retrieval fix."
+ },
+ {
+  "p": "lecture/34/text",
+  "s": "A different pattern: hit rate is high, but users complain about wrong answers. Retrieval is finding passages. Suspect generation, or out-of-date documents."
+ },
+ {
+  "p": "lecture/35/ask",
+  "s": "Your hit rate at three is 0.95, but users report wrong details in answers. Where should you look first?"
+ },
+ {
+  "p": "lecture/35/options/0",
+  "s": "At raising k from three to ten"
+ },
+ {
+  "p": "lecture/35/options/1",
+  "s": "At the chunk size only"
+ },
+ {
+  "p": "lecture/35/options/2",
+  "s": "At the generation stage and whether the answers are faithful to the passages"
+ },
+ {
+  "p": "lecture/35/options/3",
+  "s": "Nowhere; a high hit rate means no wrong answers"
+ },
+ {
+  "p": "lecture/35/yes",
+  "s": "Yes. Retrieval finds the passage nearly every time, so faithfulness and the documents themselves are the places to check."
+ },
+ {
+  "p": "lecture/35/no",
+  "s": "If the right passage comes back almost every time, which stage is left to examine?"
+ },
+ {
+  "p": "lecture/36/text",
+  "s": "Now a subtle danger. Suppose you adjust the chunk size, the weights and the prompt until all twenty test questions pass."
+ },
+ {
+  "p": "lecture/37/text",
+  "s": "Now those twenty questions no longer measure how the system treats new questions. You tuned to them. This is overfitting to the test set."
+ },
+ {
+  "p": "lecture/38/text",
+  "s": "The remedy: keep a held-out set that you never tune on, and score it only occasionally. If tuned results are great and held-out results are poor, you have fooled yourself."
+ },
+ {
+  "p": "lecture/38/show/table/header/0",
+  "s": "Set"
+ },
+ {
+  "p": "lecture/38/show/table/header/1",
+  "s": "Used for tuning?"
+ },
+ {
+  "p": "lecture/38/show/table/header/2",
+  "s": "Score"
+ },
+ {
+  "p": "lecture/38/show/table/rows/0/0",
+  "s": "Tuning set (20 questions)"
+ },
+ {
+  "p": "lecture/38/show/table/rows/0/1",
+  "s": "Yes"
+ },
+ {
+  "p": "lecture/38/show/table/rows/0/2",
+  "s": "20 / 20 correct"
+ },
+ {
+  "p": "lecture/38/show/table/rows/1/0",
+  "s": "Held-out set (20 questions)"
+ },
+ {
+  "p": "lecture/38/show/table/rows/1/1",
+  "s": "No"
+ },
+ {
+  "p": "lecture/38/show/table/rows/1/2",
+  "s": "13 / 20 correct"
+ },
+ {
+  "p": "lecture/38/show/table/caption",
+  "s": "A warning sign"
+ },
+ {
+  "p": "lecture/39/ask",
+  "s": "The tuning set scores 20 out of 20 and the held-out set scores 13 out of 20. What is the best conclusion?"
+ },
+ {
+  "p": "lecture/39/options/0",
+  "s": "The system is perfect on all new questions"
+ },
+ {
+  "p": "lecture/39/options/1",
+  "s": "The held-out set must contain mistakes"
+ },
+ {
+  "p": "lecture/39/options/2",
+  "s": "The two sets should be merged and scored again"
+ },
+ {
+  "p": "lecture/39/options/3",
+  "s": "The system was tuned to the tuning set, so 13 out of 20 is the honest estimate"
+ },
+ {
+  "p": "lecture/39/yes",
+  "s": "Right. The held-out set was never tuned on, so it is the better estimate of how the system treats new questions."
+ },
+ {
+  "p": "lecture/39/no",
+  "s": "Which set did you adjust the system to fit? Which set is a fair test?"
+ },
+ {
+  "p": "lecture/40/text",
+  "s": "Echo's phrase is the heart of evaluation: I might be wrong, how can we check? An eval set is the check. A held-out set keeps the check honest."
+ },
+ {
+  "p": "lecture/41/part",
+  "s": "Recap"
+ },
+ {
+  "p": "lecture/42/text",
+  "s": "Let us gather it up."
+ },
+ {
+  "p": "lecture/42/show/table/header/0",
+  "s": "Idea"
+ },
+ {
+  "p": "lecture/42/show/table/header/1",
+  "s": "Key point"
+ },
+ {
+  "p": "lecture/42/show/table/rows/0/0",
+  "s": "Eval set"
+ },
+ {
+  "p": "lecture/42/show/table/rows/0/1",
+  "s": "Questions with expected passages and facts, including unanswerable ones"
+ },
+ {
+  "p": "lecture/42/show/table/rows/1/0",
+  "s": "Hit rate at k"
+ },
+ {
+  "p": "lecture/42/show/table/rows/1/1",
+  "s": "Share of questions whose expected passage is in the top k"
+ },
+ {
+  "p": "lecture/42/show/table/rows/2/0",
+  "s": "MRR"
+ },
+ {
+  "p": "lecture/42/show/table/rows/2/1",
+  "s": "Mean of 1 divided by rank; 0 if missing"
+ },
+ {
+  "p": "lecture/42/show/table/rows/3/0",
+  "s": "Faithful vs correct"
+ },
+ {
+  "p": "lecture/42/show/table/rows/3/1",
+  "s": "Supported by the passages versus true"
+ },
+ {
+  "p": "lecture/42/show/table/rows/4/0",
+  "s": "Diagnosis"
+ },
+ {
+  "p": "lecture/42/show/table/rows/4/1",
+  "s": "Right passage and unfaithful answer means generation; wrong passage means retrieval"
+ },
+ {
+  "p": "lecture/42/show/table/rows/5/0",
+  "s": "Held-out set"
+ },
+ {
+  "p": "lecture/42/show/table/rows/5/1",
+  "s": "Never tuned on, scored occasionally"
+ },
+ {
+  "p": "lecture/42/show/table/caption",
+  "s": "Recap"
+ },
+ {
+  "p": "lecture/43/text",
+  "s": "Mistakes to avoid: raising k to fix a passage never found, calling a faithful answer correct, and tuning until the test set is perfect."
+ },
+ {
+  "p": "lecture/44/text",
+  "s": "You can now compute hit rate and MRR, diagnose a bad answer, and keep your evaluation honest. Next, we let the model call tools."
+ }
+]

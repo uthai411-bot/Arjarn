@@ -3,6 +3,7 @@
 // media lives in overlay files, public/school/media/<courseId>.json, keyed by topic id. A course
 // without an overlay simply shows no media. scripts/verify-media.mjs checks every overlay.
 import type { Profile } from "@/types";
+import { aiBase } from "./ai-base";
 import { getMode } from "@/lib/mode";
 import { loadProfiles, saveProfile } from "@/lib/storage";
 import { schedule as syncSoon } from "@/lib/account/sync";
@@ -69,7 +70,7 @@ const cache = new Map<string, Promise<CourseMedia>>();
 export function loadMedia(courseId: string): Promise<CourseMedia> {
   let p = cache.get(courseId);
   if (!p) {
-    p = fetch(`/school/media/${courseId}.json`)
+    p = fetch(`/school/media/${aiBase(courseId)}.json`)
       .then((r) => (r.ok ? (r.json() as Promise<CourseMedia>) : {}))
       .catch(() => ({}));
     cache.set(courseId, p);

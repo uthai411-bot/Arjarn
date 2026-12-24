@@ -1,0 +1,1570 @@
+[
+ {
+  "p": "goals/0",
+  "s": "Turn a written spec into example tests, including boundary and error cases"
+ },
+ {
+  "p": "goals/1",
+  "s": "Explain red, green, refactor and why tests written first protect you from AI mistakes"
+ },
+ {
+  "p": "goals/2",
+  "s": "Read a failing test and decide whether the code, the test or the spec is wrong"
+ },
+ {
+  "p": "goals/3",
+  "s": "Write a prompt that gives an AI helper the spec and the tests, and review what comes back"
+ },
+ {
+  "p": "standard",
+  "s": "Botopia AI strand B (Build): spec, tests, then code; the human owns the spec and the tests. Links to Computing testing and AI4K12 Big Idea 5"
+ },
+ {
+  "p": "lesson/0/text",
+  "s": "Remember from Computing: a test calls your code with chosen inputs and compares the result with the expected output. With an AI helper, tests matter even more. AI-written code usually looks right and often runs, so looking is not enough. **Test-driven development (TDD)** puts the tests first: write the spec, turn it into tests, then ask for code that makes the tests pass. You decide what \"correct\" means; the model only proposes code."
+ },
+ {
+  "p": "lesson/1/title",
+  "s": "From spec to tests"
+ },
+ {
+  "p": "lesson/1/steps/0",
+  "s": "Spec: shipping_fee(weight_kg) returns the fee in baht. Up to and including 1 kg costs 40. Each further kilogram, or part of one, adds 15. A weight of 0 or less, or more than 20 kg, raises ValueError."
+ },
+ {
+  "p": "lesson/1/steps/1",
+  "s": "Pick ordinary cases: 3 kg gives 70 (40 plus two extra kilograms at 15)."
+ },
+ {
+  "p": "lesson/1/steps/2",
+  "s": "Pick boundary cases, where the rule changes: 1 gives 40; 1.2 gives 55, because the part of a kilogram counts as a whole one; 20 gives 325."
+ },
+ {
+  "p": "lesson/1/steps/3",
+  "s": "Pick error cases: 0 raises ValueError; 20.5 raises ValueError."
+ },
+ {
+  "p": "lesson/1/steps/4",
+  "s": "def test_fee():\n    assert shipping_fee(0.5) == 40\n    assert shipping_fee(1) == 40\n    assert shipping_fee(1.2) == 55\n    assert shipping_fee(3) == 70\n    assert shipping_fee(20) == 325"
+ },
+ {
+  "p": "lesson/2/text",
+  "s": "TDD has a rhythm. **Red**: run the new test before the code exists or works, and watch it fail; this proves the test can fail. **Green**: write the smallest code that passes. **Refactor**: tidy the code while the tests stay green. With AI, you give the spec and the tests to the helper, run the tests on what comes back, and read the code before you trust it."
+ },
+ {
+  "p": "lesson/3/title",
+  "s": "A recorded AI draft that passes the easy tests"
+ },
+ {
+  "p": "lesson/3/steps/0",
+  "s": "def shipping_fee(weight_kg):\n    if weight_kg <= 0 or weight_kg > 20:\n        raise ValueError\n    extra = max(0, int(weight_kg) - 1)\n    return 40 + 15 * extra"
+ },
+ {
+  "p": "lesson/3/steps/1",
+  "s": "For 0.5, 1, 3 and 20 this draft gives 40, 40, 70 and 325. These all match, so a test list with only whole numbers would pass."
+ },
+ {
+  "p": "lesson/3/steps/2",
+  "s": "For 1.2 it computes int(1.2), which is 1, so extra is 0 and the fee is 40. The spec says 55. The boundary test fails and shows the bug: int drops the part of a kilogram."
+ },
+ {
+  "p": "lesson/3/steps/3",
+  "s": "The fix is to round up: math.ceil(weight_kg) - 1 extra kilograms. The tests turn green and stay as a safety net for later changes."
+ },
+ {
+  "p": "lesson/4/text",
+  "s": "When a test fails, ask three questions in order. Does the **spec** say what the test expects? If not, the test is wrong. Does the code follow the spec? If not, the code is wrong. Is the spec itself unclear or missing a case? Then fix the spec first. Never change a test only to make it pass."
+ },
+ {
+  "p": "lesson/5/text",
+  "s": "Do not ask the model to write the tests from its own code. Tests made from the code will confirm whatever the code already does, bugs included. The tests come from the spec, and you check them."
+ },
+ {
+  "p": "lesson/6/text",
+  "s": "Passing tests show that those cases work. They do not prove the code is correct everywhere, so choose cases that could expose a mistake: boundaries, empty or smallest input, and errors. A good prompt for the helper contains the spec, the tests, the rule \"do not change the tests\", and a request to explain how each edge case is handled so that you can review it."
+ },
+ {
+  "p": "lesson/7/terms/0/term",
+  "s": "test-driven development"
+ },
+ {
+  "p": "lesson/7/terms/0/meaning",
+  "s": "Writing the tests before the code, then writing code until they pass."
+ },
+ {
+  "p": "lesson/7/terms/1/term",
+  "s": "boundary case"
+ },
+ {
+  "p": "lesson/7/terms/1/meaning",
+  "s": "An input at the edge of a rule, such as exactly 1 kg or exactly 20 kg."
+ },
+ {
+  "p": "lesson/7/terms/2/term",
+  "s": "red, green, refactor"
+ },
+ {
+  "p": "lesson/7/terms/2/meaning",
+  "s": "Fail the test, make it pass with simple code, then tidy up."
+ },
+ {
+  "p": "lesson/7/terms/3/term",
+  "s": "regression"
+ },
+ {
+  "p": "lesson/7/terms/3/meaning",
+  "s": "A feature that worked before and breaks after a change."
+ },
+ {
+  "p": "lesson/8/text",
+  "s": "Why is a test list made only of whole numbers a weak safety net for the shipping function? Explain it to Teacher Echo in your own words."
+ },
+ {
+  "p": "practice/0/stem",
+  "s": "What is the order of work in test-driven development?"
+ },
+ {
+  "p": "practice/0/options/0",
+  "s": "Code first, then tests written from the code"
+ },
+ {
+  "p": "practice/0/options/1",
+  "s": "Ask the model, then run it once, then write the spec"
+ },
+ {
+  "p": "practice/0/options/2",
+  "s": "Spec, tests, then code that makes the tests pass"
+ },
+ {
+  "p": "practice/0/options/3",
+  "s": "Tests only after the product is released"
+ },
+ {
+  "p": "practice/0/hint",
+  "s": "The word first is in the name of the method."
+ },
+ {
+  "p": "practice/0/solution/0",
+  "s": "The human decides what correct means before any code exists."
+ },
+ {
+  "p": "practice/0/solution/1",
+  "s": "So the order is spec, tests, code."
+ },
+ {
+  "p": "practice/1/stem",
+  "s": "The spec says: up to and including 1 kg costs 40 baht, and each further kilogram, or part of one, adds 15 baht. What is the correct fee for a 2.5 kg parcel?"
+ },
+ {
+  "p": "practice/1/hint",
+  "s": "2.5 kg counts as 3 kilograms in total."
+ },
+ {
+  "p": "practice/1/solution/0",
+  "s": "Round up: 3 kilograms in all."
+ },
+ {
+  "p": "practice/1/solution/1",
+  "s": "The first kilogram is 40 baht and two more kilograms add 30."
+ },
+ {
+  "p": "practice/2/stem",
+  "s": "An AI draft computes the fee as 40 + 15 * max(0, int(weight) - 1). What does it return for 4.2 kg?"
+ },
+ {
+  "p": "practice/2/hint",
+  "s": "int(4.2) drops the decimal part."
+ },
+ {
+  "p": "practice/2/solution/0",
+  "s": "int(4.2) is 4."
+ },
+ {
+  "p": "practice/2/solution/1",
+  "s": "Extra kilograms: 4 - 1 = 3, so 15 × 3 = 45."
+ },
+ {
+  "p": "practice/2/solution/2",
+  "s": "40 + 45 = 85. The spec says 100, so this draft is wrong."
+ },
+ {
+  "p": "practice/3/stem",
+  "s": "The spec says weights above 20 kg raise ValueError. Which pair of test inputs best tests the boundary?"
+ },
+ {
+  "p": "practice/3/options/0",
+  "s": "20 and 20.1"
+ },
+ {
+  "p": "practice/3/options/1",
+  "s": "5 and 10"
+ },
+ {
+  "p": "practice/3/options/2",
+  "s": "1 and 2"
+ },
+ {
+  "p": "practice/3/options/3",
+  "s": "100 and 200"
+ },
+ {
+  "p": "practice/3/hint",
+  "s": "A boundary test sits on both sides of the edge."
+ },
+ {
+  "p": "practice/3/solution/0",
+  "s": "The edge is at 20."
+ },
+ {
+  "p": "practice/3/solution/1",
+  "s": "20 must be accepted and a value just above, such as 20.1, must be rejected."
+ },
+ {
+  "p": "practice/3/solution/2",
+  "s": "That pair tests the boundary."
+ },
+ {
+  "p": "practice/4/stem",
+  "s": "In red, green, refactor, which colour stands for the stage where the new test fails? Type the colour."
+ },
+ {
+  "p": "practice/4/answers/0",
+  "s": "red"
+ },
+ {
+  "p": "practice/4/hint",
+  "s": "It is the first word of the phrase."
+ },
+ {
+  "p": "practice/4/solution/0",
+  "s": "Red is the stage where you watch the new test fail."
+ },
+ {
+  "p": "practice/4/solution/1",
+  "s": "That shows the test can detect a problem."
+ },
+ {
+  "p": "practice/5/stem",
+  "s": "A test says shipping_fee(1) == 45, but the spec says up to and including 1 kg costs 40. The test fails. What is wrong?"
+ },
+ {
+  "p": "practice/5/options/0",
+  "s": "The code, because it returns 40"
+ },
+ {
+  "p": "practice/5/options/1",
+  "s": "The spec, because 45 looks nicer"
+ },
+ {
+  "p": "practice/5/options/2",
+  "s": "Nothing, tests cannot be wrong"
+ },
+ {
+  "p": "practice/5/options/3",
+  "s": "The test, because it disagrees with the spec"
+ },
+ {
+  "p": "practice/5/hint",
+  "s": "Decide first what the spec says."
+ },
+ {
+  "p": "practice/5/solution/0",
+  "s": "The spec is the authority: 1 kg costs 40."
+ },
+ {
+  "p": "practice/5/solution/1",
+  "s": "The test expects a value the spec does not give."
+ },
+ {
+  "p": "practice/5/solution/2",
+  "s": "So the test is wrong and must be fixed."
+ },
+ {
+  "p": "practice/6/stem",
+  "s": "Why is it a weak idea to ask the model to write the tests from the code it just wrote?"
+ },
+ {
+  "p": "practice/6/options/0",
+  "s": "Models cannot write tests"
+ },
+ {
+  "p": "practice/6/options/1",
+  "s": "The tests will tend to confirm what the code does, including its bugs"
+ },
+ {
+  "p": "practice/6/options/2",
+  "s": "Tests written by a model always fail"
+ },
+ {
+  "p": "practice/6/options/3",
+  "s": "It uses too many words"
+ },
+ {
+  "p": "practice/6/hint",
+  "s": "Where do the expected values come from?"
+ },
+ {
+  "p": "practice/6/solution/0",
+  "s": "Expected values should come from the spec."
+ },
+ {
+  "p": "practice/6/solution/1",
+  "s": "Tests built from the code copy the code's behaviour."
+ },
+ {
+  "p": "practice/6/solution/2",
+  "s": "So they confirm bugs instead of catching them."
+ },
+ {
+  "p": "practice/7/stem",
+  "s": "Write the prompt you would send to an AI helper to get the shipping_fee function, once you have the spec and the tests ready."
+ },
+ {
+  "p": "practice/7/checklist/0",
+  "s": "It includes the spec or says it is attached"
+ },
+ {
+  "p": "practice/7/checklist/1",
+  "s": "It includes the tests or says they are attached"
+ },
+ {
+  "p": "practice/7/checklist/2",
+  "s": "It says the tests must not be changed"
+ },
+ {
+  "p": "practice/7/checklist/3",
+  "s": "It asks the helper to explain how edge cases are handled"
+ },
+ {
+  "p": "practice/7/model",
+  "s": "Here is the spec and the tests for shipping_fee. Write the function so every test passes. Do not change the tests. Then explain in one sentence each how you handle weights of exactly 1 kg and above 20 kg."
+ },
+ {
+  "p": "practice/7/hint",
+  "s": "Give the helper what it needs, and say what it must not do."
+ },
+ {
+  "p": "practice/7/solution/0",
+  "s": "The helper needs the spec and the tests."
+ },
+ {
+  "p": "practice/7/solution/1",
+  "s": "State the rule: do not change the tests."
+ },
+ {
+  "p": "practice/7/solution/2",
+  "s": "Ask for an explanation so that you can review the edge cases."
+ },
+ {
+  "p": "practice/8/stem",
+  "s": "A function must accept a score from 0 to 100 inclusive. A careful tester writes boundary tests just outside and just inside each edge: -1, 0, 100 and 101. How many boundary tests is that?"
+ },
+ {
+  "p": "practice/8/hint",
+  "s": "Count the values listed."
+ },
+ {
+  "p": "practice/8/solution/0",
+  "s": "Two edges, with one value on each side of each edge."
+ },
+ {
+  "p": "practice/8/solution/1",
+  "s": "That makes 2 × 2 = 4 tests."
+ },
+ {
+  "p": "check/0/stem",
+  "s": "Using the spec (40 baht up to and including 1 kg, then 15 baht for each further kilogram or part of one), what is the correct fee for a 7.1 kg parcel?"
+ },
+ {
+  "p": "check/0/hint",
+  "s": "Round 7.1 up to whole kilograms first."
+ },
+ {
+  "p": "check/0/solution/0",
+  "s": "7.1 kg counts as 8 kilograms."
+ },
+ {
+  "p": "check/0/solution/1",
+  "s": "Seven extra kilograms at 15 baht is 105."
+ },
+ {
+  "p": "check/1/stem",
+  "s": "The AI helper's function passes all three tests you wrote: 1 kg, 3 kg and 20 kg. What can you conclude?"
+ },
+ {
+  "p": "check/1/options/0",
+  "s": "The function is correct for every weight"
+ },
+ {
+  "p": "check/1/options/1",
+  "s": "The spec was perfect"
+ },
+ {
+  "p": "check/1/options/2",
+  "s": "Only that those three cases work; other cases, such as 1.2 kg, still need tests"
+ },
+ {
+  "p": "check/1/options/3",
+  "s": "The tests were unnecessary"
+ },
+ {
+  "p": "check/1/hint",
+  "s": "How many weights have you actually tried?"
+ },
+ {
+  "p": "check/1/solution/0",
+  "s": "Passing tests proves only the cases tested."
+ },
+ {
+  "p": "check/1/solution/1",
+  "s": "Whole numbers can hide a rounding bug."
+ },
+ {
+  "p": "check/1/solution/2",
+  "s": "Add decimal and error cases before you trust it."
+ },
+ {
+  "p": "check/2/stem",
+  "s": "Why do you run a new test before the code works, and watch it fail?"
+ },
+ {
+  "p": "check/2/options/0",
+  "s": "To make the build slower"
+ },
+ {
+  "p": "check/2/options/1",
+  "s": "To prove the test can actually detect a problem"
+ },
+ {
+  "p": "check/2/options/2",
+  "s": "Because passing tests are not allowed"
+ },
+ {
+  "p": "check/2/options/3",
+  "s": "To train the model"
+ },
+ {
+  "p": "check/2/hint",
+  "s": "What would it mean if the test passed on code that does nothing?"
+ },
+ {
+  "p": "check/2/solution/0",
+  "s": "A test that cannot fail tells you nothing."
+ },
+ {
+  "p": "check/2/solution/1",
+  "s": "Seeing it fail first shows that it checks something real."
+ },
+ {
+  "p": "check/3/stem",
+  "s": "The spec says each further kilogram, or part of one, adds 15 baht. The test expects shipping_fee(1.2) == 55, and the code returns 40. Where is the mistake?"
+ },
+ {
+  "p": "check/3/options/0",
+  "s": "In the code, which drops the part of a kilogram"
+ },
+ {
+  "p": "check/3/options/1",
+  "s": "In the test, because 55 is too high"
+ },
+ {
+  "p": "check/3/options/2",
+  "s": "In the Python language"
+ },
+ {
+  "p": "check/3/options/3",
+  "s": "In the spec, which must be rewritten"
+ },
+ {
+  "p": "check/3/hint",
+  "s": "Work out the fee by hand from the spec."
+ },
+ {
+  "p": "check/3/solution/0",
+  "s": "By the spec, 1.2 kg counts as 2 kilograms: 40 + 15 = 55."
+ },
+ {
+  "p": "check/3/solution/1",
+  "s": "The test matches the spec, so the code is wrong."
+ },
+ {
+  "p": "check/3/solution/2",
+  "s": "The code must round up."
+ },
+ {
+  "p": "check/4/stem",
+  "s": "Which of these test inputs does the AI draft (40 + 15 * max(0, int(weight) - 1)) fail? Count them: 0.5, 1, 1.2, 3, 3.5, 20."
+ },
+ {
+  "p": "check/4/hint",
+  "s": "Compare the draft with the spec for each value."
+ },
+ {
+  "p": "check/4/solution/0",
+  "s": "The draft is right for 0.5, 1, 3 and 20."
+ },
+ {
+  "p": "check/4/solution/1",
+  "s": "It is wrong for 1.2, which gives 40 instead of 55, and for 3.5, which gives 70 instead of 85."
+ },
+ {
+  "p": "check/4/solution/2",
+  "s": "Two tests fail."
+ },
+ {
+  "p": "quest",
+  "s": "The Parcel That Cost Too Little"
+ },
+ {
+  "p": "story/hook/0/text",
+  "s": "The shop's new shipping calculator, written by an AI helper, passed every test we have. Customers with light parcels are being undercharged."
+ },
+ {
+  "p": "story/hook/1/text",
+  "s": "Which test could we have written to catch it?"
+ },
+ {
+  "p": "story/ending/0/text",
+  "s": "Our tests used only whole kilograms. A test for 1.2 kg would have failed in seconds."
+ },
+ {
+  "p": "story/ending/1/text",
+  "s": "You wrote the boundary cases from the spec and not from the code. That is the habit that protects us."
+ },
+ {
+  "p": "facts/0",
+  "s": "Kent Beck popularised test-driven development in the early 2000s through the Extreme Programming community."
+ },
+ {
+  "p": "facts/1",
+  "s": "A test suite can show that a bug exists, but it can never prove that no bugs exist."
+ },
+ {
+  "p": "episode/0/text",
+  "s": "Tuesday. The shop's shipping calculator has been live for two days."
+ },
+ {
+  "p": "episode/1/text",
+  "s": "Finance says the shipping income is lower than expected."
+ },
+ {
+  "p": "episode/2/text",
+  "s": "The AI helper wrote the function in one go. All our tests were green."
+ },
+ {
+  "p": "episode/3/text",
+  "s": "Show me the tests."
+ },
+ {
+  "p": "episode/4/text",
+  "s": "One kilogram, three kilograms, twenty kilograms."
+ },
+ {
+  "p": "episode/5/text",
+  "s": "All whole numbers. What does the spec say about a parcel of one point two kilograms?"
+ },
+ {
+  "p": "episode/6/text",
+  "s": "Each further kilogram, or part of one, adds fifteen baht. So it costs fifty five."
+ },
+ {
+  "p": "episode/7/text",
+  "s": "And what does the code return?"
+ },
+ {
+  "p": "episode/8/text",
+  "s": "Forty. It uses int, which throws away the decimals."
+ },
+ {
+  "p": "episode/9/text",
+  "s": "The code looked right and the tests agreed. Both the code and the tests missed the same case."
+ },
+ {
+  "p": "episode/10/text",
+  "s": "Could we have asked the model to write better tests?"
+ },
+ {
+  "p": "episode/11/text",
+  "s": "From the spec, yes. From its own code, it would only copy what the code does. I might be wrong, so check it."
+ },
+ {
+  "p": "episode/12/text",
+  "s": "So we write the boundary tests first, and watch them fail."
+ },
+ {
+  "p": "episode/13/text",
+  "s": "Why watch them fail?"
+ },
+ {
+  "p": "episode/14/text",
+  "s": "A test that has never failed might not be testing anything."
+ },
+ {
+  "p": "episode/15/text",
+  "s": "Then we give the helper the spec and the tests, and tell it not to change the tests."
+ },
+ {
+  "p": "episode/16/text",
+  "s": "Good plan. Let us do it properly: red, green, refactor."
+ },
+ {
+  "p": "teach/0/part",
+  "s": "Part 1: Spec, then tests"
+ },
+ {
+  "p": "teach/1/text",
+  "s": "In test-driven development the human decides what correct means. The spec comes first, then the tests, then the code."
+ },
+ {
+  "p": "teach/2/text",
+  "s": "Good tests include ordinary cases, boundary cases, and error cases."
+ },
+ {
+  "p": "teach/3/ask",
+  "s": "The spec says weights above twenty kilograms are rejected. Which input is the best boundary test?"
+ },
+ {
+  "p": "teach/3/options/0",
+  "s": "Five kilograms"
+ },
+ {
+  "p": "teach/3/options/1",
+  "s": "Twenty point one kilograms"
+ },
+ {
+  "p": "teach/3/options/2",
+  "s": "A thousand kilograms"
+ },
+ {
+  "p": "teach/3/yes",
+  "s": "Yes. Just over the edge, where the rule changes."
+ },
+ {
+  "p": "teach/3/no",
+  "s": "A boundary test sits right next to the edge of the rule."
+ },
+ {
+  "p": "teach/4/part",
+  "s": "Part 2: Red, green, refactor and when a test fails, and the prompt"
+ },
+ {
+  "p": "teach/5/text",
+  "s": "Red: run the new test and watch it fail. Green: write the smallest code that passes. Refactor: tidy up while the tests stay green."
+ },
+ {
+  "p": "teach/6/ask",
+  "s": "Why watch the test fail first?"
+ },
+ {
+  "p": "teach/6/options/0",
+  "s": "To prove the test can detect a problem"
+ },
+ {
+  "p": "teach/6/options/1",
+  "s": "To slow the team down"
+ },
+ {
+  "p": "teach/6/options/2",
+  "s": "Because the model asks for it"
+ },
+ {
+  "p": "teach/6/yes",
+  "s": "Right. A test that can never fail is worthless."
+ },
+ {
+  "p": "teach/6/no",
+  "s": "What would a passing test on empty code tell you?"
+ },
+ {
+  "p": "teach/7/text",
+  "s": "With an AI helper, we run the tests on what it writes, and we still read the code."
+ },
+ {
+  "p": "teach/8/text",
+  "s": "When a test fails, ask what the spec says. If the test disagrees, fix the test. If the code disagrees, fix the code."
+ },
+ {
+  "p": "teach/9/ask",
+  "s": "The spec says one point two kilograms costs fifty five. The test expects fifty five and the code returns forty. What is wrong?"
+ },
+ {
+  "p": "teach/9/options/0",
+  "s": "The code"
+ },
+ {
+  "p": "teach/9/options/1",
+  "s": "The test"
+ },
+ {
+  "p": "teach/9/options/2",
+  "s": "Python"
+ },
+ {
+  "p": "teach/9/yes",
+  "s": "Yes. The test matches the spec."
+ },
+ {
+  "p": "teach/9/no",
+  "s": "Work out the fee by hand from the spec first."
+ },
+ {
+  "p": "teach/10/text",
+  "s": "The prompt to the helper contains the spec, the tests, the rule do not change the tests, and a request to explain the edge cases."
+ },
+ {
+  "p": "teach/11/ask",
+  "s": "The AI's code passes all your tests. What can you say for certain?"
+ },
+ {
+  "p": "teach/11/options/0",
+  "s": "It is correct for every input"
+ },
+ {
+  "p": "teach/11/options/1",
+  "s": "Those cases work"
+ },
+ {
+  "p": "teach/11/options/2",
+  "s": "The spec was good"
+ },
+ {
+  "p": "teach/11/yes",
+  "s": "Exactly. Passing tests prove only the cases tested."
+ },
+ {
+  "p": "teach/11/no",
+  "s": "How many inputs did you actually try?"
+ },
+ {
+  "p": "teach/12/text",
+  "s": "That is why we choose cases that could expose a mistake."
+ },
+ {
+  "p": "teach/13/text",
+  "s": "The decimal test is red. Now we can fix it with a round up."
+ },
+ {
+  "p": "teach/14/text",
+  "s": "Back to the shipping calculator. Watch the tests turn green."
+ },
+ {
+  "p": "lecture/0/part",
+  "s": "Part 1 · From spec to tests"
+ },
+ {
+  "p": "lecture/1/text",
+  "s": "AI-written code usually looks right, and often runs. So looking is not enough. Today you put tests in charge."
+ },
+ {
+  "p": "lecture/2/text",
+  "s": "Remember from Computing: a test calls your code with chosen inputs and compares the result with the expected output. We write the tests before the code."
+ },
+ {
+  "p": "lecture/3/text",
+  "s": "This method is called test-driven development, or TDD. You decide what correct means. The model only proposes code."
+ },
+ {
+  "p": "lecture/4/text",
+  "s": "Here is our spec, a small one for a library."
+ },
+ {
+  "p": "lecture/4/show/text",
+  "s": "Spec: late_fine(days_late) returns the fine in baht for a library book. 0 days late costs 0. Each day late costs 5 baht, up to a maximum of 50 baht. A negative number of days raises ValueError."
+ },
+ {
+  "p": "lecture/5/text",
+  "s": "Step one: pick ordinary cases. One day late should cost 5. Four days late should cost 20. Check these by hand from the spec."
+ },
+ {
+  "p": "lecture/6/text",
+  "s": "Step two: pick boundary cases. A boundary is where the rule changes. Here that is zero days, and the cap at ten days and eleven days."
+ },
+ {
+  "p": "lecture/7/text",
+  "s": "Step three: pick error cases. A negative number of days must raise ValueError."
+ },
+ {
+  "p": "lecture/7/show/table/header/0",
+  "s": "Case"
+ },
+ {
+  "p": "lecture/7/show/table/header/1",
+  "s": "Input"
+ },
+ {
+  "p": "lecture/7/show/table/header/2",
+  "s": "Expected"
+ },
+ {
+  "p": "lecture/7/show/table/header/3",
+  "s": "Kind"
+ },
+ {
+  "p": "lecture/7/show/table/rows/0/3",
+  "s": "boundary: smallest valid"
+ },
+ {
+  "p": "lecture/7/show/table/rows/1/3",
+  "s": "ordinary"
+ },
+ {
+  "p": "lecture/7/show/table/rows/2/3",
+  "s": "ordinary"
+ },
+ {
+  "p": "lecture/7/show/table/rows/3/3",
+  "s": "boundary: just reaches the cap"
+ },
+ {
+  "p": "lecture/7/show/table/rows/4/3",
+  "s": "boundary: just past the cap"
+ },
+ {
+  "p": "lecture/7/show/table/rows/5/2",
+  "s": "ValueError"
+ },
+ {
+  "p": "lecture/7/show/table/rows/5/3",
+  "s": "error case"
+ },
+ {
+  "p": "lecture/7/show/table/caption",
+  "s": "Tests written from the spec"
+ },
+ {
+  "p": "lecture/8/ask",
+  "s": "In the spec, the fine is capped at 50 baht. Which pair of inputs best tests the cap boundary?"
+ },
+ {
+  "p": "lecture/8/options/0",
+  "s": "2 and 3"
+ },
+ {
+  "p": "lecture/8/options/1",
+  "s": "10 and 11"
+ },
+ {
+  "p": "lecture/8/options/2",
+  "s": "50 and 100"
+ },
+ {
+  "p": "lecture/8/options/3",
+  "s": "0 and 1"
+ },
+ {
+  "p": "lecture/8/yes",
+  "s": "Yes. At ten days the fine just reaches 50, and eleven days is the first day past the cap."
+ },
+ {
+  "p": "lecture/8/no",
+  "s": "The boundary is where the rule changes. Which day is that?"
+ },
+ {
+  "p": "lecture/9/ask",
+  "s": "By the spec, what should a book that is 7 days late cost?"
+ },
+ {
+  "p": "lecture/9/options/0",
+  "s": "50 baht"
+ },
+ {
+  "p": "lecture/9/options/1",
+  "s": "12 baht"
+ },
+ {
+  "p": "lecture/9/options/2",
+  "s": "7 baht"
+ },
+ {
+  "p": "lecture/9/options/3",
+  "s": "35 baht"
+ },
+ {
+  "p": "lecture/9/yes",
+  "s": "Right. Seven days at 5 baht each is 35 baht, below the cap of 50."
+ },
+ {
+  "p": "lecture/9/no",
+  "s": "Multiply the days by the daily fine, then compare with the cap."
+ },
+ {
+  "p": "lecture/10/ask",
+  "s": "Which test list is the weakest safety net for this spec?"
+ },
+ {
+  "p": "lecture/10/options/0",
+  "s": "Inputs 1, 2, 3 and 4 only"
+ },
+ {
+  "p": "lecture/10/options/1",
+  "s": "Inputs 0, 10, 11 and minus 1"
+ },
+ {
+  "p": "lecture/10/options/2",
+  "s": "Inputs 1, 10, 11 and minus 1"
+ },
+ {
+  "p": "lecture/10/options/3",
+  "s": "Inputs 0, 4, 11 and minus 1"
+ },
+ {
+  "p": "lecture/10/yes",
+  "s": "Yes. Small numbers never reach the cap or the error case, so a wrong cap would never be noticed."
+ },
+ {
+  "p": "lecture/10/no",
+  "s": "Which list never touches the cap or the error case?"
+ },
+ {
+  "p": "lecture/11/text",
+  "s": "A slip to avoid: testing only easy, ordinary inputs. Bugs live at the edges."
+ },
+ {
+  "p": "lecture/12/part",
+  "s": "Part 2 · Red, green, refactor"
+ },
+ {
+  "p": "lecture/13/text",
+  "s": "TDD has a rhythm with three colours. Red: run the new test and watch it fail. That proves the test can fail."
+ },
+ {
+  "p": "lecture/13/show/table/header/0",
+  "s": "Colour"
+ },
+ {
+  "p": "lecture/13/show/table/header/1",
+  "s": "What you do"
+ },
+ {
+  "p": "lecture/13/show/table/rows/0/0",
+  "s": "Red"
+ },
+ {
+  "p": "lecture/13/show/table/rows/0/1",
+  "s": "Write the test and run it; it fails"
+ },
+ {
+  "p": "lecture/13/show/table/rows/1/0",
+  "s": "Green"
+ },
+ {
+  "p": "lecture/13/show/table/rows/1/1",
+  "s": "Write the smallest code that passes"
+ },
+ {
+  "p": "lecture/13/show/table/rows/2/0",
+  "s": "Refactor"
+ },
+ {
+  "p": "lecture/13/show/table/rows/2/1",
+  "s": "Tidy the code; tests stay green"
+ },
+ {
+  "p": "lecture/14/text",
+  "s": "Green means the smallest code that passes. Not the cleverest. Then refactor: tidy up, and run the tests again after each change."
+ },
+ {
+  "p": "lecture/15/text",
+  "s": "Now a recorded AI draft. A model answered with this function. I wrote it as an example."
+ },
+ {
+  "p": "lecture/15/show/table/header/0",
+  "s": "Line"
+ },
+ {
+  "p": "lecture/15/show/table/header/1",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/15/show/table/rows/0/1",
+  "s": "def late_fine(days_late):"
+ },
+ {
+  "p": "lecture/15/show/table/rows/1/1",
+  "s": "    if days_late < 0:"
+ },
+ {
+  "p": "lecture/15/show/table/rows/2/1",
+  "s": "        raise ValueError"
+ },
+ {
+  "p": "lecture/15/show/table/rows/3/1",
+  "s": "    return 5 * days_late"
+ },
+ {
+  "p": "lecture/16/text",
+  "s": "Run our tests on it. Zero gives 0, one gives 5, four gives 20, ten gives 50. All four pass."
+ },
+ {
+  "p": "lecture/16/show/table/header/0",
+  "s": "Case"
+ },
+ {
+  "p": "lecture/16/show/table/header/1",
+  "s": "Input"
+ },
+ {
+  "p": "lecture/16/show/table/header/2",
+  "s": "Expected"
+ },
+ {
+  "p": "lecture/16/show/table/header/3",
+  "s": "The draft gives"
+ },
+ {
+  "p": "lecture/16/show/table/header/4",
+  "s": "Result"
+ },
+ {
+  "p": "lecture/16/show/table/rows/0/4",
+  "s": "pass"
+ },
+ {
+  "p": "lecture/16/show/table/rows/1/4",
+  "s": "pass"
+ },
+ {
+  "p": "lecture/16/show/table/rows/2/4",
+  "s": "pass"
+ },
+ {
+  "p": "lecture/16/show/table/rows/3/4",
+  "s": "pass"
+ },
+ {
+  "p": "lecture/16/show/table/rows/4/4",
+  "s": "FAIL"
+ },
+ {
+  "p": "lecture/16/show/table/rows/5/2",
+  "s": "ValueError"
+ },
+ {
+  "p": "lecture/16/show/table/rows/5/3",
+  "s": "ValueError"
+ },
+ {
+  "p": "lecture/16/show/table/rows/5/4",
+  "s": "pass"
+ },
+ {
+  "p": "lecture/17/text",
+  "s": "Eleven days gives 55, but the spec says the cap is 50. The draft forgot the cap. Only the boundary test caught it."
+ },
+ {
+  "p": "lecture/18/text",
+  "s": "The fix: take the smaller of the daily total and 50. In Python that is min. Now all six tests turn green, and they stay as a safety net."
+ },
+ {
+  "p": "lecture/18/show/table/header/0",
+  "s": "Line"
+ },
+ {
+  "p": "lecture/18/show/table/header/1",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/18/show/table/rows/0/1",
+  "s": "    return min(5 * days_late, 50)"
+ },
+ {
+  "p": "lecture/18/show/table/caption",
+  "s": "The fixed line"
+ },
+ {
+  "p": "lecture/19/ask",
+  "s": "Before any code exists, you run a new test and it already passes. What does that tell you?"
+ },
+ {
+  "p": "lecture/19/options/0",
+  "s": "The code is perfect"
+ },
+ {
+  "p": "lecture/19/options/1",
+  "s": "Red is not needed"
+ },
+ {
+  "p": "lecture/19/options/2",
+  "s": "The test may be too weak, because it never failed"
+ },
+ {
+  "p": "lecture/19/options/3",
+  "s": "The spec is wrong"
+ },
+ {
+  "p": "lecture/19/yes",
+  "s": "Yes. Red proves the test can fail. A test that cannot fail protects nothing."
+ },
+ {
+  "p": "lecture/19/no",
+  "s": "What is the point of seeing red first?"
+ },
+ {
+  "p": "lecture/20/ask",
+  "s": "The draft passes all tests. What is the refactor step?"
+ },
+ {
+  "p": "lecture/20/options/0",
+  "s": "Tidy the code, then run all the tests again"
+ },
+ {
+  "p": "lecture/20/options/1",
+  "s": "Delete the tests that passed"
+ },
+ {
+  "p": "lecture/20/options/2",
+  "s": "Add features without tests"
+ },
+ {
+  "p": "lecture/20/options/3",
+  "s": "Rewrite the tests to match the code"
+ },
+ {
+  "p": "lecture/20/yes",
+  "s": "Right. Refactor changes the shape of the code, never its behaviour, and the tests prove that."
+ },
+ {
+  "p": "lecture/20/no",
+  "s": "Refactor keeps the behaviour. How do you prove it?"
+ },
+ {
+  "p": "lecture/21/text",
+  "s": "Why tests first protect you from AI mistakes: the model can write confident code that is wrong. Your tests come from the spec, so they do not share its mistakes."
+ },
+ {
+  "p": "lecture/22/part",
+  "s": "Part 3 · A failing test: code, test or spec?"
+ },
+ {
+  "p": "lecture/23/text",
+  "s": "When a test fails, ask three questions in order. First: does the spec say what the test expects? If not, the test is wrong."
+ },
+ {
+  "p": "lecture/24/text",
+  "s": "Second: does the code follow the spec? If not, the code is wrong. Third: is the spec unclear or missing a case? Then fix the spec first."
+ },
+ {
+  "p": "lecture/24/show/table/header/0",
+  "s": "Question"
+ },
+ {
+  "p": "lecture/24/show/table/header/1",
+  "s": "If the answer is no"
+ },
+ {
+  "p": "lecture/24/show/table/rows/0/0",
+  "s": "1 Does the spec agree with the test?"
+ },
+ {
+  "p": "lecture/24/show/table/rows/0/1",
+  "s": "Fix the test"
+ },
+ {
+  "p": "lecture/24/show/table/rows/1/0",
+  "s": "2 Does the code follow the spec?"
+ },
+ {
+  "p": "lecture/24/show/table/rows/1/1",
+  "s": "Fix the code"
+ },
+ {
+  "p": "lecture/24/show/table/rows/2/0",
+  "s": "3 Is the spec clear and complete?"
+ },
+ {
+  "p": "lecture/24/show/table/rows/2/1",
+  "s": "Fix the spec, then the rest"
+ },
+ {
+  "p": "lecture/25/text",
+  "s": "Never change a test only to make it pass. Let me work one. A test says eleven days late should cost 50, and the code returns 55."
+ },
+ {
+  "p": "lecture/25/show/text",
+  "s": "Spec: late_fine(days_late) returns the fine in baht for a library book. 0 days late costs 0. Each day late costs 5 baht, up to a maximum of 50 baht. A negative number of days raises ValueError."
+ },
+ {
+  "p": "lecture/26/text",
+  "s": "The spec caps the fine at 50. So the test agrees with the spec. The code does not. So the code is wrong."
+ },
+ {
+  "p": "lecture/27/ask",
+  "s": "A test says that eleven days late should cost 55 baht. The spec says the fine is capped at 50. Which part is wrong?"
+ },
+ {
+  "p": "lecture/27/options/0",
+  "s": "The code"
+ },
+ {
+  "p": "lecture/27/options/1",
+  "s": "The test"
+ },
+ {
+  "p": "lecture/27/options/2",
+  "s": "The spec"
+ },
+ {
+  "p": "lecture/27/options/3",
+  "s": "None of them"
+ },
+ {
+  "p": "lecture/27/yes",
+  "s": "Yes. The spec caps the fine at 50, so a test that expects 55 disagrees with the spec."
+ },
+ {
+  "p": "lecture/27/no",
+  "s": "Compare the number in the test with what the spec says."
+ },
+ {
+  "p": "lecture/28/ask",
+  "s": "The code returns 5 for one day late. A test expects 5, and the spec says 5 baht a day. A teammate says to change the test to 6. What is right?"
+ },
+ {
+  "p": "lecture/28/options/0",
+  "s": "Change the test to match the teammate"
+ },
+ {
+  "p": "lecture/28/options/1",
+  "s": "Change the spec to 6"
+ },
+ {
+  "p": "lecture/28/options/2",
+  "s": "Leave the test; the code and the test both follow the spec"
+ },
+ {
+  "p": "lecture/28/options/3",
+  "s": "Delete the test"
+ },
+ {
+  "p": "lecture/28/yes",
+  "s": "Right. Everything agrees with the spec, so nothing needs fixing here."
+ },
+ {
+  "p": "lecture/28/no",
+  "s": "Do the test and the code both match the spec?"
+ },
+ {
+  "p": "lecture/29/ask",
+  "s": "A test asks for the fine for two and a half days late. The spec says nothing about part days. What should you do first?"
+ },
+ {
+  "p": "lecture/29/options/0",
+  "s": "Decide what the spec should say about part days, then fix whatever follows"
+ },
+ {
+  "p": "lecture/29/options/1",
+  "s": "Delete the test"
+ },
+ {
+  "p": "lecture/29/options/2",
+  "s": "Let the model decide"
+ },
+ {
+  "p": "lecture/29/options/3",
+  "s": "Assume it should round down"
+ },
+ {
+  "p": "lecture/29/yes",
+  "s": "Yes. The spec is missing a case, so you fix the spec first. The human owns the spec."
+ },
+ {
+  "p": "lecture/29/no",
+  "s": "Can you say which part is wrong if the spec is silent?"
+ },
+ {
+  "p": "lecture/30/text",
+  "s": "Part units are a classic trap. A rule says: each further hour, or part of an hour, counts as a whole hour. That means rounding up, never down."
+ },
+ {
+  "p": "lecture/30/show/text",
+  "s": "Rule: up to and including 1 hour costs 20 baht. Each further hour, or part of one, adds 10 baht."
+ },
+ {
+  "p": "lecture/31/text",
+  "s": "Take three hours twelve minutes, written as 3.2 hours. The first hour is covered by the 20 baht. That leaves 2.2 further hours."
+ },
+ {
+  "p": "lecture/31/show/table/header/0",
+  "s": "Step"
+ },
+ {
+  "p": "lecture/31/show/table/header/1",
+  "s": "Working"
+ },
+ {
+  "p": "lecture/31/show/table/header/2",
+  "s": "Result"
+ },
+ {
+  "p": "lecture/31/show/table/rows/0/0",
+  "s": "Base fee"
+ },
+ {
+  "p": "lecture/31/show/table/rows/0/1",
+  "s": "up to and including 1 hour"
+ },
+ {
+  "p": "lecture/31/show/table/rows/0/2",
+  "s": "20 baht"
+ },
+ {
+  "p": "lecture/31/show/table/rows/1/0",
+  "s": "Further time"
+ },
+ {
+  "p": "lecture/31/show/table/rows/1/1",
+  "s": "3.2 − 1 = 2.2 hours"
+ },
+ {
+  "p": "lecture/31/show/table/rows/1/2",
+  "s": "rounds up to 3"
+ },
+ {
+  "p": "lecture/31/show/table/rows/2/0",
+  "s": "Extra charge"
+ },
+ {
+  "p": "lecture/31/show/table/rows/2/1",
+  "s": "3 × 10 baht"
+ },
+ {
+  "p": "lecture/31/show/table/rows/2/2",
+  "s": "30 baht"
+ },
+ {
+  "p": "lecture/31/show/table/rows/3/0",
+  "s": "Total"
+ },
+ {
+  "p": "lecture/31/show/table/rows/3/2",
+  "s": "50 baht"
+ },
+ {
+  "p": "lecture/31/show/table/caption",
+  "s": "Worked example: 3.2 hours"
+ },
+ {
+  "p": "lecture/32/text",
+  "s": "Part of an hour counts as a whole one, so that is 3 further hours: 3 times 10 is 30, and the total is 50 baht."
+ },
+ {
+  "p": "lecture/33/text",
+  "s": "Now the AI trap. A draft that keeps only the whole-number part of 2.2 gets 2, rounding down. It charges 40 instead of 50."
+ },
+ {
+  "p": "lecture/34/text",
+  "s": "A test with a part-unit input such as 3.2 catches it at once."
+ },
+ {
+  "p": "lecture/35/text",
+  "s": "A tip: do not ask the model to write the tests from its own code. Tests made from the code confirm whatever the code does, bugs included."
+ },
+ {
+  "p": "lecture/36/part",
+  "s": "Part 4 · Prompting the helper, then reviewing"
+ },
+ {
+  "p": "lecture/37/text",
+  "s": "Now the prompt to an AI helper. Recorded examples again, written by me. Compare a weak prompt and a stronger one."
+ },
+ {
+  "p": "lecture/37/show/table/header/0",
+  "s": "Version"
+ },
+ {
+  "p": "lecture/37/show/table/header/1",
+  "s": "Prompt"
+ },
+ {
+  "p": "lecture/37/show/table/header/2",
+  "s": "What changes"
+ },
+ {
+  "p": "lecture/37/show/table/rows/0/0",
+  "s": "Weak"
+ },
+ {
+  "p": "lecture/37/show/table/rows/0/1",
+  "s": "Write a late fine function for my library."
+ },
+ {
+  "p": "lecture/37/show/table/rows/0/2",
+  "s": "No spec, no tests; the model guesses"
+ },
+ {
+  "p": "lecture/37/show/table/rows/1/0",
+  "s": "Stronger"
+ },
+ {
+  "p": "lecture/37/show/table/rows/1/1",
+  "s": "Here is the spec and six tests. Write late_fine so all tests pass. Do not change the tests. Explain how the cap and the negative case are handled."
+ },
+ {
+  "p": "lecture/37/show/table/rows/1/2",
+  "s": "Gives spec and tests, forbids editing the tests, asks for an explanation to review"
+ },
+ {
+  "p": "lecture/38/text",
+  "s": "A good prompt has four features. The spec, the tests, the rule do not change the tests, and a request to explain each edge case."
+ },
+ {
+  "p": "lecture/39/ask",
+  "s": "Look at the board. Which feature is missing from this prompt?"
+ },
+ {
+  "p": "lecture/39/options/0",
+  "s": "It names a function"
+ },
+ {
+  "p": "lecture/39/options/1",
+  "s": "It mentions the spec"
+ },
+ {
+  "p": "lecture/39/options/2",
+  "s": "It is too polite"
+ },
+ {
+  "p": "lecture/39/options/3",
+  "s": "It does not include the tests themselves or say not to change them"
+ },
+ {
+  "p": "lecture/39/yes",
+  "s": "Yes. Without the tests and a rule against editing them, the helper can quietly change the tests."
+ },
+ {
+  "p": "lecture/39/no",
+  "s": "What could the helper do to make tests pass without fixing the code?"
+ },
+ {
+  "p": "lecture/39/show/table/header/0",
+  "s": "Prompt"
+ },
+ {
+  "p": "lecture/39/show/table/rows/0/0",
+  "s": "Write late_fine from this spec, and make the tests pass."
+ },
+ {
+  "p": "lecture/40/text",
+  "s": "Then you review what comes back. Run the tests. Read the code. Check that the explanation matches what the code really does."
+ },
+ {
+  "p": "lecture/41/ask",
+  "s": "The helper returns code and says all tests pass, but you have not run them. What is the best next step?"
+ },
+ {
+  "p": "lecture/41/options/0",
+  "s": "Trust the message"
+ },
+ {
+  "p": "lecture/41/options/1",
+  "s": "Run the tests yourself and read the code"
+ },
+ {
+  "p": "lecture/41/options/2",
+  "s": "Ask it to say it again"
+ },
+ {
+  "p": "lecture/41/options/3",
+  "s": "Ship it, because the tests are written"
+ },
+ {
+  "p": "lecture/41/yes",
+  "s": "Right. A claim that tests pass is not a test run. You run them."
+ },
+ {
+  "p": "lecture/41/no",
+  "s": "Who should check that the tests really pass?"
+ },
+ {
+  "p": "lecture/42/ask",
+  "s": "The helper changed a failing test so it passes. What do you do?"
+ },
+ {
+  "p": "lecture/42/options/0",
+  "s": "Restore the original test and fix the code instead"
+ },
+ {
+  "p": "lecture/42/options/1",
+  "s": "Keep the new test"
+ },
+ {
+  "p": "lecture/42/options/2",
+  "s": "Ask for a longer function"
+ },
+ {
+  "p": "lecture/42/options/3",
+  "s": "Remove the whole test file"
+ },
+ {
+  "p": "lecture/42/yes",
+  "s": "Yes. The tests come from the spec. Changing a test to pass hides the bug."
+ },
+ {
+  "p": "lecture/42/no",
+  "s": "Which part came from the spec, the test or the code?"
+ },
+ {
+  "p": "lecture/43/part",
+  "s": "Recap"
+ },
+ {
+  "p": "lecture/44/text",
+  "s": "The topic on one board."
+ },
+ {
+  "p": "lecture/44/show/table/header/0",
+  "s": "Idea"
+ },
+ {
+  "p": "lecture/44/show/table/header/1",
+  "s": "Remember"
+ },
+ {
+  "p": "lecture/44/show/table/rows/0/0",
+  "s": "TDD"
+ },
+ {
+  "p": "lecture/44/show/table/rows/0/1",
+  "s": "Spec, then tests, then code"
+ },
+ {
+  "p": "lecture/44/show/table/rows/1/0",
+  "s": "Test types"
+ },
+ {
+  "p": "lecture/44/show/table/rows/1/1",
+  "s": "Ordinary, boundary, error"
+ },
+ {
+  "p": "lecture/44/show/table/rows/2/0",
+  "s": "Red, green, refactor"
+ },
+ {
+  "p": "lecture/44/show/table/rows/2/1",
+  "s": "Fail, smallest pass, tidy"
+ },
+ {
+  "p": "lecture/44/show/table/rows/3/0",
+  "s": "Failing test"
+ },
+ {
+  "p": "lecture/44/show/table/rows/3/1",
+  "s": "Check spec, then code, then spec gaps"
+ },
+ {
+  "p": "lecture/44/show/table/rows/4/0",
+  "s": "Prompt"
+ },
+ {
+  "p": "lecture/44/show/table/rows/4/1",
+  "s": "Spec and tests, do not change tests, explain edges"
+ },
+ {
+  "p": "lecture/45/text",
+  "s": "Common slips: only easy test inputs, changing a test to make it pass, and trusting the claim that tests pass instead of running them."
+ },
+ {
+  "p": "lecture/46/text",
+  "s": "You now know how to keep an AI helper honest with tests. Great work!"
+ }
+]

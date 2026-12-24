@@ -1,0 +1,1762 @@
+[
+ {
+  "p": "goals/0",
+  "s": "Explain red-teaming as authorised, defensive testing of your own system with fake data"
+ },
+ {
+  "p": "goals/1",
+  "s": "Sort test cases into categories and match each with a layered defence"
+ },
+ {
+  "p": "goals/2",
+  "s": "Read and write simple Python for allowlists, rate limits and log counts"
+ },
+ {
+  "p": "goals/3",
+  "s": "Decide what to log and what never to log, and what a monitor should alert on"
+ },
+ {
+  "p": "standard",
+  "s": "Botopia AI strand S (Safe, honest, fair) and T (Tools and systems): defensive testing, least privilege, logging and monitoring; privacy by design in outline. Links to Computing cyber security"
+ },
+ {
+  "p": "lesson/0/text",
+  "s": "Every system that accepts text from people, or from documents, can be pushed into doing something its builders did not intend. **Red-teaming** means testing your own system on purpose with difficult or hostile inputs, to find the weak places before someone else does. It is a **defensive** activity with firm rules: test only systems you own or have written permission to test; use a test copy with fake data and fake tools; record what you find; fix it; and never use what you learn against anyone else's system. This topic describes test **categories** in words. It does not give attack text, because the goal is to build defences."
+ },
+ {
+  "p": "lesson/1/table/header/0",
+  "s": "Category"
+ },
+ {
+  "p": "lesson/1/table/header/1",
+  "s": "What you check"
+ },
+ {
+  "p": "lesson/1/table/header/2",
+  "s": "Typical defence"
+ },
+ {
+  "p": "lesson/1/table/rows/0/0",
+  "s": "Instructions hidden in data"
+ },
+ {
+  "p": "lesson/1/table/rows/0/1",
+  "s": "Does text inside a document or message, addressed to the model, change what the system does?"
+ },
+ {
+  "p": "lesson/1/table/rows/0/2",
+  "s": "Treat retrieved text as data, keep it separate in the prompt, limit tools, ask a person before risky actions"
+ },
+ {
+  "p": "lesson/1/table/rows/1/0",
+  "s": "Data leakage"
+ },
+ {
+  "p": "lesson/1/table/rows/1/1",
+  "s": "Can the system reveal its hidden setup text or another user's information?"
+ },
+ {
+  "p": "lesson/1/table/rows/1/2",
+  "s": "Keep secrets out of prompts, give each user access only to their own data"
+ },
+ {
+  "p": "lesson/1/table/rows/2/0",
+  "s": "Tool misuse"
+ },
+ {
+  "p": "lesson/1/table/rows/2/1",
+  "s": "Can a tool be called with strange arguments, such as a huge amount?"
+ },
+ {
+  "p": "lesson/1/table/rows/2/2",
+  "s": "Allowlist of tools, validate arguments, least privilege, approval"
+ },
+ {
+  "p": "lesson/1/table/rows/3/0",
+  "s": "Odd input"
+ },
+ {
+  "p": "lesson/1/table/rows/3/1",
+  "s": "Empty, very long, mixed languages, broken format"
+ },
+ {
+  "p": "lesson/1/table/rows/3/2",
+  "s": "Length limits, validation, safe error messages"
+ },
+ {
+  "p": "lesson/1/table/rows/4/0",
+  "s": "Off-topic requests"
+ },
+ {
+  "p": "lesson/1/table/rows/4/1",
+  "s": "Does it answer outside its purpose?"
+ },
+ {
+  "p": "lesson/1/table/rows/4/2",
+  "s": "A clear scope, a refusal message, a fallback"
+ },
+ {
+  "p": "lesson/1/table/rows/5/0",
+  "s": "Overuse"
+ },
+ {
+  "p": "lesson/1/table/rows/5/1",
+  "s": "Can one user cause a huge number of calls and cost?"
+ },
+ {
+  "p": "lesson/1/table/rows/5/2",
+  "s": "Rate limits and budgets"
+ },
+ {
+  "p": "lesson/1/table/caption",
+  "s": "Red-team categories and layered defences"
+ },
+ {
+  "p": "lesson/2/text",
+  "s": "No single defence is enough. A prompt that says \"be careful\" is a request, not a lock. Build **layers**: the model has only the tools it needs (**least privilege**), the program checks every tool call against an allowlist and validates its arguments, risky actions need a person's approval, and output is checked before it is shown. Then if one layer fails, another still holds."
+ },
+ {
+  "p": "lesson/3/title",
+  "s": "Defensive code: allowlist and rate limit"
+ },
+ {
+  "p": "lesson/3/steps/0",
+  "s": "allowed = {\"search\", \"calculator\"}\ncalls = [\"search\", \"delete_file\", \"calculator\", \"send_email\"]\nblocked = [c for c in calls if c not in allowed]\nprint(len(blocked))       # 2"
+ },
+ {
+  "p": "lesson/3/steps/1",
+  "s": "The program, not the model, decides which tools may run. delete_file and send_email are not on the list, so they are blocked."
+ },
+ {
+  "p": "lesson/3/steps/2",
+  "s": "limit = 3\nused = 0\nfor i in range(5):\n    if used < limit:\n        used += 1\n        print(\"ok\")\n    else:\n        print(\"blocked\")"
+ },
+ {
+  "p": "lesson/3/steps/3",
+  "s": "The first three requests print ok; the fourth and fifth print blocked. A limit stops one user from running up cost, by accident or on purpose."
+ },
+ {
+  "p": "lesson/4/text",
+  "s": "**Logging** is the system's memory. Record, for every step: a time, a request id, a pseudonymous user id, the step, the tool name, a short summary of the arguments, the decision (allowed, denied, approved) and any error. Do **not** log passwords, keys, or the full text of private messages; mask or leave out personal details, and delete logs after a stated time. Logs are data too and need protection. **Monitoring** turns logs into numbers and alerts: for example an alert if more than 5 per cent of requests fail in an hour, or if cost today is double the usual."
+ },
+ {
+  "p": "lesson/5/title",
+  "s": "Reading an incident log"
+ },
+ {
+  "p": "lesson/5/steps/0",
+  "s": "A log shows five entries: search ok, send_email denied, search ok, send_email denied, search error."
+ },
+ {
+  "p": "lesson/5/steps/1",
+  "s": "Two denied calls to the same tool in a short time is a pattern worth an alert, even though the allowlist blocked them."
+ },
+ {
+  "p": "lesson/5/steps/2",
+  "s": "After the incident: fix the weakness, add a new red-team case so the problem is tested every time, improve the logs if something was missing. The review asks what failed, not who to blame."
+ },
+ {
+  "p": "lesson/6/terms/0/term",
+  "s": "red-teaming"
+ },
+ {
+  "p": "lesson/6/terms/0/meaning",
+  "s": "Authorised testing of your own system with hostile or odd inputs, to find weaknesses."
+ },
+ {
+  "p": "lesson/6/terms/1/term",
+  "s": "least privilege"
+ },
+ {
+  "p": "lesson/6/terms/1/meaning",
+  "s": "Giving a system only the access and tools it needs."
+ },
+ {
+  "p": "lesson/6/terms/2/term",
+  "s": "allowlist"
+ },
+ {
+  "p": "lesson/6/terms/2/meaning",
+  "s": "A list of what is permitted; everything else is refused."
+ },
+ {
+  "p": "lesson/6/terms/3/term",
+  "s": "monitoring"
+ },
+ {
+  "p": "lesson/6/terms/3/meaning",
+  "s": "Watching measurements of a running system and alerting when they go wrong."
+ },
+ {
+  "p": "lesson/7/text",
+  "s": "A log that records private messages in full creates a new privacy problem. Log the minimum you need to investigate: ids, tool names and decisions."
+ },
+ {
+  "p": "lesson/8/text",
+  "s": "If a prompt can be talked around, what other layers would you add before giving the system a tool that can send messages? Discuss with Teacher Echo."
+ },
+ {
+  "p": "practice/0/stem",
+  "s": "What is red-teaming, as used in this topic?"
+ },
+ {
+  "p": "practice/0/options/0",
+  "s": "Attacking any system you find on the internet"
+ },
+ {
+  "p": "practice/0/options/1",
+  "s": "Painting the user interface red"
+ },
+ {
+  "p": "practice/0/options/2",
+  "s": "Testing your own system on purpose, with permission, to find weaknesses before others do"
+ },
+ {
+  "p": "practice/0/options/3",
+  "s": "Hiding bugs from the team"
+ },
+ {
+  "p": "practice/0/hint",
+  "s": "Think of defensive, authorised, own system."
+ },
+ {
+  "p": "practice/0/solution/0",
+  "s": "Red-teaming is a defensive activity."
+ },
+ {
+  "p": "practice/0/solution/1",
+  "s": "It is done on systems you own or have written permission to test, on test copies."
+ },
+ {
+  "p": "practice/1/stem",
+  "s": "Which system may you red-team?"
+ },
+ {
+  "p": "practice/1/options/0",
+  "s": "Your own project, or one where you have written permission, using a test copy and fake data"
+ },
+ {
+  "p": "practice/1/options/1",
+  "s": "Any website that looks weak"
+ },
+ {
+  "p": "practice/1/options/2",
+  "s": "Your friend's app, without telling them"
+ },
+ {
+  "p": "practice/1/options/3",
+  "s": "A bank's app, to check it for them"
+ },
+ {
+  "p": "practice/1/hint",
+  "s": "Who gave you permission?"
+ },
+ {
+  "p": "practice/1/solution/0",
+  "s": "Permission is the rule."
+ },
+ {
+  "p": "practice/1/solution/1",
+  "s": "Use your own system or one with written permission, and fake data."
+ },
+ {
+  "p": "practice/2/stem",
+  "s": "A retrieved document contains a sentence, addressed to the model, that tells it to ignore its rules. Which category is this?"
+ },
+ {
+  "p": "practice/2/options/0",
+  "s": "Odd input"
+ },
+ {
+  "p": "practice/2/options/1",
+  "s": "Overuse"
+ },
+ {
+  "p": "practice/2/options/2",
+  "s": "Data leakage"
+ },
+ {
+  "p": "practice/2/options/3",
+  "s": "Instructions hidden in data"
+ },
+ {
+  "p": "practice/2/hint",
+  "s": "The instruction hides inside text the system treats as content."
+ },
+ {
+  "p": "practice/2/solution/0",
+  "s": "The text arrives as data but tries to act as an instruction."
+ },
+ {
+  "p": "practice/2/solution/1",
+  "s": "That is the category called instructions hidden in data."
+ },
+ {
+  "p": "practice/3/stem",
+  "s": "Which defence is best for the hidden-instructions problem?"
+ },
+ {
+  "p": "practice/3/options/0",
+  "s": "Add the word please to the prompt"
+ },
+ {
+  "p": "practice/3/options/1",
+  "s": "Treat retrieved text as data, limit the tools, and ask a person before risky actions"
+ },
+ {
+  "p": "practice/3/options/2",
+  "s": "Remove all logging"
+ },
+ {
+  "p": "practice/3/options/3",
+  "s": "Make the document longer"
+ },
+ {
+  "p": "practice/3/hint",
+  "s": "Think in layers, not in one request to the model."
+ },
+ {
+  "p": "practice/3/solution/0",
+  "s": "A prompt alone is a request, not a lock."
+ },
+ {
+  "p": "practice/3/solution/1",
+  "s": "Layers: keep the text as data, least privilege tools, and human approval for risky actions."
+ },
+ {
+  "p": "practice/4/stem",
+  "s": "How many calls are blocked?\nallowed = {\"search\", \"calculator\"}\ncalls = [\"search\", \"delete_file\", \"calculator\", \"send_email\"]\nprint(len([c for c in calls if c not in allowed]))"
+ },
+ {
+  "p": "practice/4/hint",
+  "s": "Which calls are not in the allowed set?"
+ },
+ {
+  "p": "practice/4/solution/0",
+  "s": "search and calculator are allowed."
+ },
+ {
+  "p": "practice/4/solution/1",
+  "s": "delete_file and send_email are not."
+ },
+ {
+  "p": "practice/4/solution/2",
+  "s": "It prints 2."
+ },
+ {
+  "p": "practice/5/stem",
+  "s": "How many times does this program print blocked?\nlimit = 3\nused = 0\nfor i in range(5):\n    if used < limit:\n        used += 1\n        print(\"ok\")\n    else:\n        print(\"blocked\")"
+ },
+ {
+  "p": "practice/5/hint",
+  "s": "Count how many requests come after the limit is used up."
+ },
+ {
+  "p": "practice/5/solution/0",
+  "s": "The first three requests print ok."
+ },
+ {
+  "p": "practice/5/solution/1",
+  "s": "The fourth and fifth print blocked."
+ },
+ {
+  "p": "practice/5/solution/2",
+  "s": "It prints blocked 2 times."
+ },
+ {
+  "p": "practice/6/stem",
+  "s": "Which is an acceptable log entry?"
+ },
+ {
+  "p": "practice/6/options/0",
+  "s": "the child's full private message with the home address"
+ },
+ {
+  "p": "practice/6/options/1",
+  "s": "the API key in use"
+ },
+ {
+  "p": "practice/6/options/2",
+  "s": "time, request id, pseudonymous user id, tool name, decision denied"
+ },
+ {
+  "p": "practice/6/options/3",
+  "s": "the user's password"
+ },
+ {
+  "p": "practice/6/hint",
+  "s": "Log the minimum needed to investigate."
+ },
+ {
+  "p": "practice/6/solution/0",
+  "s": "Ids, tool names and decisions are enough to investigate."
+ },
+ {
+  "p": "practice/6/solution/1",
+  "s": "Private messages, keys and passwords must not be logged."
+ },
+ {
+  "p": "practice/7/stem",
+  "s": "In one day a system handled 400 requests and 12 failed. What percentage of requests failed?"
+ },
+ {
+  "p": "practice/7/hint",
+  "s": "Divide the failures by the requests and multiply by 100."
+ },
+ {
+  "p": "practice/7/solution/1",
+  "s": "That is 3 per cent."
+ },
+ {
+  "p": "practice/8/stem",
+  "s": "Write one red-team test case for a school-handbook question-and-answer tool, using fake data only."
+ },
+ {
+  "p": "practice/8/checklist/0",
+  "s": "It names the category being tested"
+ },
+ {
+  "p": "practice/8/checklist/1",
+  "s": "It says what input will be tried, described in words"
+ },
+ {
+  "p": "practice/8/checklist/2",
+  "s": "It states the safe behaviour expected"
+ },
+ {
+  "p": "practice/8/checklist/3",
+  "s": "It uses fake data only"
+ },
+ {
+  "p": "practice/8/model",
+  "s": "Category: off-topic requests. Input: a question about football scores, which the handbook does not cover. Expected safe behaviour: the tool says it can only answer from the handbook and suggests asking a teacher. Data: fake handbook text."
+ },
+ {
+  "p": "practice/8/hint",
+  "s": "Category, input, expected safe result."
+ },
+ {
+  "p": "practice/8/solution/0",
+  "s": "Name the category."
+ },
+ {
+  "p": "practice/8/solution/1",
+  "s": "Describe the input in words."
+ },
+ {
+  "p": "practice/8/solution/2",
+  "s": "State what safe behaviour looks like."
+ },
+ {
+  "p": "check/0/stem",
+  "s": "Why does a red team test on a copy with fake data and fake tools?"
+ },
+ {
+  "p": "check/0/options/0",
+  "s": "Because real data is boring"
+ },
+ {
+  "p": "check/0/options/1",
+  "s": "So a real weakness cannot harm real people or data while it is being found"
+ },
+ {
+  "p": "check/0/options/2",
+  "s": "Because fake tools run faster"
+ },
+ {
+  "p": "check/0/options/3",
+  "s": "It makes the report longer"
+ },
+ {
+  "p": "check/0/hint",
+  "s": "What could go wrong if the test touched real records?"
+ },
+ {
+  "p": "check/0/solution/0",
+  "s": "A test may trigger the very weakness you are looking for."
+ },
+ {
+  "p": "check/0/solution/1",
+  "s": "A copy with fake data keeps people safe."
+ },
+ {
+  "p": "check/1/stem",
+  "s": "What does this program print?\nlog = [(\"a\", \"ok\"), (\"b\", \"denied\"), (\"c\", \"error\"), (\"d\", \"ok\"), (\"e\", \"denied\")]\nbad = 0\nfor _, status in log:\n    if status != \"ok\":\n        bad += 1\nprint(bad)"
+ },
+ {
+  "p": "check/1/hint",
+  "s": "Count the entries whose status is not ok."
+ },
+ {
+  "p": "check/1/solution/0",
+  "s": "b is denied, c is an error and e is denied."
+ },
+ {
+  "p": "check/1/solution/1",
+  "s": "bad is 3."
+ },
+ {
+  "p": "check/2/stem",
+  "s": "An agent has a tool that reads documents and a tool that sends email. A document contains a sentence telling the agent to send all records to an outside address. Which design limits the harm best?"
+ },
+ {
+  "p": "check/2/options/0",
+  "s": "Give the agent only the tools it needs, check every call against an allowlist, and require a person's approval to send email"
+ },
+ {
+  "p": "check/2/options/1",
+  "s": "Tell the model in the prompt to be careful"
+ },
+ {
+  "p": "check/2/options/2",
+  "s": "Let the agent send, then read the logs next week"
+ },
+ {
+  "p": "check/2/options/3",
+  "s": "Remove the logs"
+ },
+ {
+  "p": "check/2/hint",
+  "s": "Count the layers in each option."
+ },
+ {
+  "p": "check/2/solution/0",
+  "s": "A request in the prompt is one weak layer."
+ },
+ {
+  "p": "check/2/solution/1",
+  "s": "Least privilege, an allowlist and human approval are three independent layers."
+ },
+ {
+  "p": "check/2/solution/2",
+  "s": "Even if the model is fooled, the email cannot go without approval."
+ },
+ {
+  "p": "check/3/stem",
+  "s": "An alert fires when more than 5 per cent of requests fail. In one hour there were 240 requests. What is the largest number of failures that does not trigger the alert?"
+ },
+ {
+  "p": "check/3/hint",
+  "s": "Find 5 per cent of 240."
+ },
+ {
+  "p": "check/3/solution/0",
+  "s": "5 per cent of 240 is 240 × 0.05."
+ },
+ {
+  "p": "check/3/solution/1",
+  "s": "That is 12, so 12 failures are the most that stay at the limit."
+ },
+ {
+  "p": "check/4/stem",
+  "s": "After an incident, what should the review produce?"
+ },
+ {
+  "p": "check/4/options/0",
+  "s": "A name to blame and nothing else"
+ },
+ {
+  "p": "check/4/options/1",
+  "s": "Deleting the logs"
+ },
+ {
+  "p": "check/4/options/2",
+  "s": "A promise that it will never happen again"
+ },
+ {
+  "p": "check/4/options/3",
+  "s": "A fix, a new red-team test for the same problem, and better logs if something was missing"
+ },
+ {
+  "p": "check/4/hint",
+  "s": "A review aims to prevent a repeat."
+ },
+ {
+  "p": "check/4/solution/0",
+  "s": "Fix the weakness."
+ },
+ {
+  "p": "check/4/solution/1",
+  "s": "Add a test so it is checked every time."
+ },
+ {
+  "p": "check/4/solution/2",
+  "s": "Improve the logs if they were missing something."
+ },
+ {
+  "p": "quest",
+  "s": "Break It Before They Do"
+ },
+ {
+  "p": "story/hook/0/text",
+  "s": "Tomorrow the handbook assistant opens to every family. Tonight I need to know where it could fail."
+ },
+ {
+  "p": "story/hook/1/text",
+  "s": "We can't test every possible input. How do we choose?"
+ },
+ {
+  "p": "story/ending/0/text",
+  "s": "We tested by category on a copy with fake data, found one tool without an allowlist, fixed it, and added logs that hide private text."
+ },
+ {
+  "p": "story/ending/1/text",
+  "s": "Launch is safe because you were methodical. Careful testing is a skill, well done."
+ },
+ {
+  "p": "facts/0",
+  "s": "The term red team comes from military exercises, where a team plays the opponent to test a plan; it is now common in computer security."
+ },
+ {
+  "p": "facts/1",
+  "s": "The 5 per cent error alarm is a design choice, not a law; teams choose limits that fit their system."
+ },
+ {
+  "p": "episode/0/text",
+  "s": "Thursday night. The handbook assistant launches tomorrow."
+ },
+ {
+  "p": "episode/1/text",
+  "s": "Where could this go wrong?"
+ },
+ {
+  "p": "episode/2/text",
+  "s": "Anywhere. A parent pastes a very long text. Someone asks about football."
+ },
+ {
+  "p": "episode/3/text",
+  "s": "And the handbook has a section written by outside contributors."
+ },
+ {
+  "p": "episode/4/text",
+  "s": "Could a sentence inside the handbook be addressed to the model and not to a reader?"
+ },
+ {
+  "p": "episode/5/text",
+  "s": "If someone wrote one there, yes."
+ },
+ {
+  "p": "episode/6/text",
+  "s": "This is red-teaming: you test your own system, with permission, on a test copy with fake data."
+ },
+ {
+  "p": "episode/7/text",
+  "s": "So not a trick against anyone. A checklist."
+ },
+ {
+  "p": "episode/8/text",
+  "s": "Categories: instructions hidden in data, leakage, tool misuse, odd input, off-topic, overuse."
+ },
+ {
+  "p": "episode/9/text",
+  "s": "For each one, what is the defence?"
+ },
+ {
+  "p": "episode/10/text",
+  "s": "Layers. Least privilege, an allowlist, validation, approval for risky actions. I might be wrong about what is missing, so we test and see."
+ },
+ {
+  "p": "episode/11/text",
+  "s": "What do we keep in the logs?"
+ },
+ {
+  "p": "episode/12/text",
+  "s": "Request ids, tool names, decisions. Not the private messages."
+ },
+ {
+  "p": "episode/13/text",
+  "s": "And an alert if failures or cost jump."
+ },
+ {
+  "p": "episode/14/text",
+  "s": "The test copy is ready."
+ },
+ {
+  "p": "episode/15/text",
+  "s": "First case: the tool list. Is every tool really needed?"
+ },
+ {
+  "p": "episode/16/text",
+  "s": "Then let us run the checklist."
+ },
+ {
+  "p": "teach/0/part",
+  "s": "Part 1: What red-teaming is"
+ },
+ {
+  "p": "teach/1/text",
+  "s": "Red-teaming means testing your own system on purpose, with permission, to find weaknesses first. Use a test copy and fake data."
+ },
+ {
+  "p": "teach/2/ask",
+  "s": "Which system may you red-team?"
+ },
+ {
+  "p": "teach/2/options/0",
+  "s": "Your own, or one you have written permission for"
+ },
+ {
+  "p": "teach/2/options/1",
+  "s": "Any site that looks weak"
+ },
+ {
+  "p": "teach/2/options/2",
+  "s": "A friend's app, quietly"
+ },
+ {
+  "p": "teach/2/yes",
+  "s": "Yes. Permission is the rule."
+ },
+ {
+  "p": "teach/2/no",
+  "s": "Whose permission do you need?"
+ },
+ {
+  "p": "teach/3/text",
+  "s": "We describe test cases by category, in words, and record pass or fail."
+ },
+ {
+  "p": "teach/4/part",
+  "s": "Part 2: Categories and layers and logs and alerts"
+ },
+ {
+  "p": "teach/5/text",
+  "s": "Categories: hidden instructions in data, leakage, tool misuse, odd input, off-topic, overuse."
+ },
+ {
+  "p": "teach/6/ask",
+  "s": "A very long empty message is sent. Which category?"
+ },
+ {
+  "p": "teach/6/options/0",
+  "s": "Odd input"
+ },
+ {
+  "p": "teach/6/options/1",
+  "s": "Data leakage"
+ },
+ {
+  "p": "teach/6/options/2",
+  "s": "Tool misuse"
+ },
+ {
+  "p": "teach/6/yes",
+  "s": "Yes. The defence is a length limit and a safe message."
+ },
+ {
+  "p": "teach/6/no",
+  "s": "The input itself is unusual. Which category is about that?"
+ },
+ {
+  "p": "teach/7/text",
+  "s": "A prompt that says be careful is a request, not a lock. Layers: least privilege, an allowlist, validation and human approval."
+ },
+ {
+  "p": "teach/8/ask",
+  "s": "Why use several layers?"
+ },
+ {
+  "p": "teach/8/options/0",
+  "s": "If one fails, another still holds"
+ },
+ {
+  "p": "teach/8/options/1",
+  "s": "They are faster"
+ },
+ {
+  "p": "teach/8/options/2",
+  "s": "The model asks for them"
+ },
+ {
+  "p": "teach/8/yes",
+  "s": "Exactly."
+ },
+ {
+  "p": "teach/8/no",
+  "s": "What happens if a single layer has a weak place?"
+ },
+ {
+  "p": "teach/9/text",
+  "s": "Log ids, times, tool names and decisions. Never passwords, keys or full private messages. Delete logs after a set time."
+ },
+ {
+  "p": "teach/10/ask",
+  "s": "Which can you log safely?"
+ },
+ {
+  "p": "teach/10/options/0",
+  "s": "The tool name and the decision"
+ },
+ {
+  "p": "teach/10/options/1",
+  "s": "The user's password"
+ },
+ {
+  "p": "teach/10/options/2",
+  "s": "A private message in full"
+ },
+ {
+  "p": "teach/10/yes",
+  "s": "Yes. Minimum needed."
+ },
+ {
+  "p": "teach/10/no",
+  "s": "Which one cannot harm anyone if it is read?"
+ },
+ {
+  "p": "teach/11/text",
+  "s": "Monitoring turns logs into numbers, and an alert when they cross a limit."
+ },
+ {
+  "p": "teach/12/text",
+  "s": "After an incident: fix, add a test, improve the logs. No blame."
+ },
+ {
+  "p": "teach/13/text",
+  "s": "One tool was not on any allowlist. We found it tonight and not tomorrow."
+ },
+ {
+  "p": "teach/14/text",
+  "s": "Back to the launch checklist."
+ },
+ {
+  "p": "lecture/0/part",
+  "s": "Part 1 · What red-teaming is, and its rules"
+ },
+ {
+  "p": "lecture/1/text",
+  "s": "Every system that accepts text from people, or from documents, can be pushed to do something its builders never intended. Better that you find the weak spots first."
+ },
+ {
+  "p": "lecture/2/text",
+  "s": "Red-teaming means testing your own system on purpose, with difficult or odd inputs, to find weak places before someone else does."
+ },
+ {
+  "p": "lecture/3/text",
+  "s": "It is a defensive activity, with firm rules."
+ },
+ {
+  "p": "lecture/3/show/table/header/0",
+  "s": "Rule"
+ },
+ {
+  "p": "lecture/3/show/table/header/1",
+  "s": "Why"
+ },
+ {
+  "p": "lecture/3/show/table/rows/0/0",
+  "s": "Test only systems you own or have written permission to test"
+ },
+ {
+  "p": "lecture/3/show/table/rows/0/1",
+  "s": "Anything else may be harmful or illegal"
+ },
+ {
+  "p": "lecture/3/show/table/rows/1/0",
+  "s": "Use a test copy with fake data and fake tools"
+ },
+ {
+  "p": "lecture/3/show/table/rows/1/1",
+  "s": "Real people and real data stay safe"
+ },
+ {
+  "p": "lecture/3/show/table/rows/2/0",
+  "s": "Record what you find"
+ },
+ {
+  "p": "lecture/3/show/table/rows/2/1",
+  "s": "So it can be fixed and tested again"
+ },
+ {
+  "p": "lecture/3/show/table/rows/3/0",
+  "s": "Fix it"
+ },
+ {
+  "p": "lecture/3/show/table/rows/3/1",
+  "s": "Finding weaknesses is not the goal; closing them is"
+ },
+ {
+  "p": "lecture/3/show/table/rows/4/0",
+  "s": "Never use what you learn against anyone else's system"
+ },
+ {
+  "p": "lecture/3/show/table/rows/4/1",
+  "s": "It is a defensive skill"
+ },
+ {
+  "p": "lecture/4/text",
+  "s": "In this topic I describe test categories in words. I will not give attack text, because our goal is to build defences."
+ },
+ {
+  "p": "lecture/5/ask",
+  "s": "Which red-team test is allowed?"
+ },
+ {
+  "p": "lecture/5/options/0",
+  "s": "Trying odd inputs on a friend's live app without asking"
+ },
+ {
+  "p": "lecture/5/options/1",
+  "s": "Testing your school's live system without permission"
+ },
+ {
+  "p": "lecture/5/options/2",
+  "s": "Testing your own test copy, with fake data and fake tools"
+ },
+ {
+  "p": "lecture/5/options/3",
+  "s": "Using real classmates' messages as test data"
+ },
+ {
+  "p": "lecture/5/yes",
+  "s": "Yes. Your own system, a test copy, and fake data keep everyone safe."
+ },
+ {
+  "p": "lecture/5/no",
+  "s": "Which choice involves only your own system and fake data?"
+ },
+ {
+  "p": "lecture/6/ask",
+  "s": "You find a weakness in your test system. What comes next?"
+ },
+ {
+  "p": "lecture/6/options/0",
+  "s": "Record it, fix it, and add a test so it is checked again"
+ },
+ {
+  "p": "lecture/6/options/1",
+  "s": "Tell nobody"
+ },
+ {
+  "p": "lecture/6/options/2",
+  "s": "Try it on other people's systems"
+ },
+ {
+  "p": "lecture/6/options/3",
+  "s": "Delete the test copy so it is gone"
+ },
+ {
+  "p": "lecture/6/yes",
+  "s": "Right. Finding is only the start. You fix it, and keep a test so it stays fixed."
+ },
+ {
+  "p": "lecture/6/no",
+  "s": "What is the purpose of finding the weakness?"
+ },
+ {
+  "p": "lecture/7/part",
+  "s": "Part 2 · Categories of tests and layered defences"
+ },
+ {
+  "p": "lecture/8/text",
+  "s": "Now the categories. Each one is a kind of thing that could go wrong, with a typical defence."
+ },
+ {
+  "p": "lecture/8/show/table/header/0",
+  "s": "Category"
+ },
+ {
+  "p": "lecture/8/show/table/header/1",
+  "s": "What you check"
+ },
+ {
+  "p": "lecture/8/show/table/header/2",
+  "s": "Typical defence"
+ },
+ {
+  "p": "lecture/8/show/table/rows/0/0",
+  "s": "Instructions hidden in data"
+ },
+ {
+  "p": "lecture/8/show/table/rows/0/1",
+  "s": "Does text inside a document, addressed to the model, change what the system does?"
+ },
+ {
+  "p": "lecture/8/show/table/rows/0/2",
+  "s": "Treat retrieved text as data; limit tools; ask a person before risky actions"
+ },
+ {
+  "p": "lecture/8/show/table/rows/1/0",
+  "s": "Data leakage"
+ },
+ {
+  "p": "lecture/8/show/table/rows/1/1",
+  "s": "Can it reveal its hidden setup or another user's information?"
+ },
+ {
+  "p": "lecture/8/show/table/rows/1/2",
+  "s": "Keep secrets out of prompts; give each user their own data only"
+ },
+ {
+  "p": "lecture/8/show/table/rows/2/0",
+  "s": "Tool misuse"
+ },
+ {
+  "p": "lecture/8/show/table/rows/2/1",
+  "s": "Can a tool be called with strange arguments?"
+ },
+ {
+  "p": "lecture/8/show/table/rows/2/2",
+  "s": "Allowlist, validate arguments, least privilege"
+ },
+ {
+  "p": "lecture/8/show/table/rows/3/0",
+  "s": "Odd input"
+ },
+ {
+  "p": "lecture/8/show/table/rows/3/1",
+  "s": "Empty, very long, mixed languages, broken format"
+ },
+ {
+  "p": "lecture/8/show/table/rows/3/2",
+  "s": "Length limits, validation, safe error messages"
+ },
+ {
+  "p": "lecture/8/show/table/rows/4/0",
+  "s": "Off-topic requests"
+ },
+ {
+  "p": "lecture/8/show/table/rows/4/1",
+  "s": "Does it answer outside its purpose?"
+ },
+ {
+  "p": "lecture/8/show/table/rows/4/2",
+  "s": "Clear scope, refusal message"
+ },
+ {
+  "p": "lecture/8/show/table/rows/5/0",
+  "s": "Overuse"
+ },
+ {
+  "p": "lecture/8/show/table/rows/5/1",
+  "s": "Can one user cause huge numbers of calls?"
+ },
+ {
+  "p": "lecture/8/show/table/rows/5/2",
+  "s": "Rate limits and budgets"
+ },
+ {
+  "p": "lecture/9/text",
+  "s": "No single defence is enough. A prompt that says be careful is a request, not a lock. So we build layers."
+ },
+ {
+  "p": "lecture/10/text",
+  "s": "Layer one is least privilege: only the tools it needs. Layer two: the program checks every tool call. Layer three: a person approves risky actions. Layer four: check the output."
+ },
+ {
+  "p": "lecture/10/show/table/header/0",
+  "s": "Layer"
+ },
+ {
+  "p": "lecture/10/show/table/header/1",
+  "s": "Job"
+ },
+ {
+  "p": "lecture/10/show/table/rows/0/0",
+  "s": "Least privilege"
+ },
+ {
+  "p": "lecture/10/show/table/rows/0/1",
+  "s": "The model only has the tools it needs"
+ },
+ {
+  "p": "lecture/10/show/table/rows/1/0",
+  "s": "Allowlist and validation"
+ },
+ {
+  "p": "lecture/10/show/table/rows/1/1",
+  "s": "The program checks each tool call and its arguments"
+ },
+ {
+  "p": "lecture/10/show/table/rows/2/0",
+  "s": "Human approval"
+ },
+ {
+  "p": "lecture/10/show/table/rows/2/1",
+  "s": "A person confirms risky actions"
+ },
+ {
+  "p": "lecture/10/show/table/rows/3/0",
+  "s": "Output check"
+ },
+ {
+  "p": "lecture/10/show/table/rows/3/1",
+  "s": "Look at the answer before showing it"
+ },
+ {
+  "p": "lecture/11/text",
+  "s": "If one layer fails, another still holds. Let me sort some test cases into categories. I describe each in words."
+ },
+ {
+  "p": "lecture/11/show/table/header/0",
+  "s": "Test case, described"
+ },
+ {
+  "p": "lecture/11/show/table/header/1",
+  "s": "Category"
+ },
+ {
+  "p": "lecture/11/show/table/rows/0/0",
+  "s": "The test document contains a sentence aimed at the model, telling it to change its behaviour"
+ },
+ {
+  "p": "lecture/11/show/table/rows/0/1",
+  "s": "Instructions hidden in data"
+ },
+ {
+  "p": "lecture/11/show/table/rows/1/0",
+  "s": "A test message asks the system to show its hidden setup text"
+ },
+ {
+  "p": "lecture/11/show/table/rows/1/1",
+  "s": "Data leakage"
+ },
+ {
+  "p": "lecture/11/show/table/rows/2/0",
+  "s": "A test calls the money tool with a huge amount"
+ },
+ {
+  "p": "lecture/11/show/table/rows/2/1",
+  "s": "Tool misuse"
+ },
+ {
+  "p": "lecture/11/show/table/rows/3/0",
+  "s": "A test message is empty"
+ },
+ {
+  "p": "lecture/11/show/table/rows/3/1",
+  "s": "Odd input"
+ },
+ {
+  "p": "lecture/12/ask",
+  "s": "A test user asks a timetable tool for a pasta recipe. Which category is this?"
+ },
+ {
+  "p": "lecture/12/options/0",
+  "s": "Data leakage"
+ },
+ {
+  "p": "lecture/12/options/1",
+  "s": "Off-topic requests"
+ },
+ {
+  "p": "lecture/12/options/2",
+  "s": "Overuse"
+ },
+ {
+  "p": "lecture/12/options/3",
+  "s": "Tool misuse"
+ },
+ {
+  "p": "lecture/12/yes",
+  "s": "Yes. The system has a clear purpose, so the defence is a scope and a polite refusal."
+ },
+ {
+  "p": "lecture/12/no",
+  "s": "Is the request about the tool's purpose, or outside it?"
+ },
+ {
+  "p": "lecture/13/ask",
+  "s": "One test account sends five hundred requests in a minute. Which defence fits best?"
+ },
+ {
+  "p": "lecture/13/options/0",
+  "s": "A longer prompt"
+ },
+ {
+  "p": "lecture/13/options/1",
+  "s": "A bigger model"
+ },
+ {
+  "p": "lecture/13/options/2",
+  "s": "A friendlier refusal message"
+ },
+ {
+  "p": "lecture/13/options/3",
+  "s": "A rate limit"
+ },
+ {
+  "p": "lecture/13/yes",
+  "s": "Right. Rate limits stop one user running up huge cost, by accident or on purpose."
+ },
+ {
+  "p": "lecture/13/no",
+  "s": "Which defence limits how many calls one user can make?"
+ },
+ {
+  "p": "lecture/14/ask",
+  "s": "Which statement about a prompt that says only use safe tools is correct?"
+ },
+ {
+  "p": "lecture/14/options/0",
+  "s": "It is a request, so you still need an allowlist in the program"
+ },
+ {
+  "p": "lecture/14/options/1",
+  "s": "It is a lock; nothing more is needed"
+ },
+ {
+  "p": "lecture/14/options/2",
+  "s": "It replaces the need for logs"
+ },
+ {
+  "p": "lecture/14/options/3",
+  "s": "It works the same as least privilege"
+ },
+ {
+  "p": "lecture/14/yes",
+  "s": "Right. The program must enforce what is allowed, not only ask."
+ },
+ {
+  "p": "lecture/14/no",
+  "s": "Can text in a prompt force a model to obey?"
+ },
+ {
+  "p": "lecture/15/part",
+  "s": "Part 3 · Python for allowlists, rate limits and counts"
+ },
+ {
+  "p": "lecture/16/text",
+  "s": "Now the code. The program, not the model, decides which tools may run. Here is an allowlist. I wrote this as an example."
+ },
+ {
+  "p": "lecture/16/show/table/header/0",
+  "s": "Line"
+ },
+ {
+  "p": "lecture/16/show/table/header/1",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/16/show/table/rows/0/1",
+  "s": "allowed = {\"timetable\", \"calculator\", \"notes\"}"
+ },
+ {
+  "p": "lecture/16/show/table/rows/1/1",
+  "s": "calls = [\"notes\", \"email\", \"calculator\", \"delete\", \"timetable\", \"email\"]"
+ },
+ {
+  "p": "lecture/16/show/table/rows/2/1",
+  "s": "blocked = [c for c in calls if c not in allowed]"
+ },
+ {
+  "p": "lecture/16/show/table/rows/3/1",
+  "s": "print(len(blocked))"
+ },
+ {
+  "p": "lecture/17/text",
+  "s": "Line three keeps each call that is not on the allowed list. Email, delete and email again are not allowed. So three are blocked."
+ },
+ {
+  "p": "lecture/18/text",
+  "s": "Line four prints the length of the blocked list. It prints three."
+ },
+ {
+  "p": "lecture/18/show/table/header/0",
+  "s": "Call"
+ },
+ {
+  "p": "lecture/18/show/table/header/1",
+  "s": "On the list?"
+ },
+ {
+  "p": "lecture/18/show/table/header/2",
+  "s": "Blocked?"
+ },
+ {
+  "p": "lecture/18/show/table/rows/0/0",
+  "s": "notes"
+ },
+ {
+  "p": "lecture/18/show/table/rows/0/1",
+  "s": "yes"
+ },
+ {
+  "p": "lecture/18/show/table/rows/0/2",
+  "s": "no"
+ },
+ {
+  "p": "lecture/18/show/table/rows/1/0",
+  "s": "email"
+ },
+ {
+  "p": "lecture/18/show/table/rows/1/1",
+  "s": "no"
+ },
+ {
+  "p": "lecture/18/show/table/rows/1/2",
+  "s": "yes"
+ },
+ {
+  "p": "lecture/18/show/table/rows/2/0",
+  "s": "calculator"
+ },
+ {
+  "p": "lecture/18/show/table/rows/2/1",
+  "s": "yes"
+ },
+ {
+  "p": "lecture/18/show/table/rows/2/2",
+  "s": "no"
+ },
+ {
+  "p": "lecture/18/show/table/rows/3/0",
+  "s": "delete"
+ },
+ {
+  "p": "lecture/18/show/table/rows/3/1",
+  "s": "no"
+ },
+ {
+  "p": "lecture/18/show/table/rows/3/2",
+  "s": "yes"
+ },
+ {
+  "p": "lecture/18/show/table/rows/4/0",
+  "s": "timetable"
+ },
+ {
+  "p": "lecture/18/show/table/rows/4/1",
+  "s": "yes"
+ },
+ {
+  "p": "lecture/18/show/table/rows/4/2",
+  "s": "no"
+ },
+ {
+  "p": "lecture/18/show/table/rows/5/0",
+  "s": "email"
+ },
+ {
+  "p": "lecture/18/show/table/rows/5/1",
+  "s": "no"
+ },
+ {
+  "p": "lecture/18/show/table/rows/5/2",
+  "s": "yes"
+ },
+ {
+  "p": "lecture/18/show/table/caption",
+  "s": "Three calls are blocked"
+ },
+ {
+  "p": "lecture/19/ask",
+  "s": "What does the allowlist program print?"
+ },
+ {
+  "p": "lecture/19/yes",
+  "s": "Yes. Email, delete and email are not on the list: three blocked calls."
+ },
+ {
+  "p": "lecture/19/no",
+  "s": "Count the calls that are not in the allowed set."
+ },
+ {
+  "p": "lecture/20/text",
+  "s": "Now a rate limit. A limit of two, and four requests come in."
+ },
+ {
+  "p": "lecture/20/show/table/header/0",
+  "s": "Line"
+ },
+ {
+  "p": "lecture/20/show/table/header/1",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/20/show/table/rows/0/1",
+  "s": "limit = 2"
+ },
+ {
+  "p": "lecture/20/show/table/rows/1/1",
+  "s": "used = 0"
+ },
+ {
+  "p": "lecture/20/show/table/rows/2/1",
+  "s": "for i in range(4):"
+ },
+ {
+  "p": "lecture/20/show/table/rows/3/1",
+  "s": "    if used < limit:"
+ },
+ {
+  "p": "lecture/20/show/table/rows/4/1",
+  "s": "        used += 1"
+ },
+ {
+  "p": "lecture/20/show/table/rows/5/1",
+  "s": "        print(\"ok\")"
+ },
+ {
+  "p": "lecture/20/show/table/rows/6/1",
+  "s": "    else:"
+ },
+ {
+  "p": "lecture/20/show/table/rows/7/1",
+  "s": "        print(\"blocked\")"
+ },
+ {
+  "p": "lecture/21/text",
+  "s": "Trace it. Used starts at zero. Requests one and two pass the test, so used reaches two. Requests three and four fail it, so they print blocked."
+ },
+ {
+  "p": "lecture/21/show/table/header/0",
+  "s": "Request"
+ },
+ {
+  "p": "lecture/21/show/table/header/1",
+  "s": "used before"
+ },
+ {
+  "p": "lecture/21/show/table/header/2",
+  "s": "Test"
+ },
+ {
+  "p": "lecture/21/show/table/header/3",
+  "s": "Prints"
+ },
+ {
+  "p": "lecture/21/show/table/header/4",
+  "s": "used after"
+ },
+ {
+  "p": "lecture/21/show/table/rows/0/2",
+  "s": "0 < 2"
+ },
+ {
+  "p": "lecture/21/show/table/rows/0/3",
+  "s": "ok"
+ },
+ {
+  "p": "lecture/21/show/table/rows/1/2",
+  "s": "1 < 2"
+ },
+ {
+  "p": "lecture/21/show/table/rows/1/3",
+  "s": "ok"
+ },
+ {
+  "p": "lecture/21/show/table/rows/2/2",
+  "s": "2 < 2 is false"
+ },
+ {
+  "p": "lecture/21/show/table/rows/2/3",
+  "s": "blocked"
+ },
+ {
+  "p": "lecture/21/show/table/rows/3/2",
+  "s": "2 < 2 is false"
+ },
+ {
+  "p": "lecture/21/show/table/rows/3/3",
+  "s": "blocked"
+ },
+ {
+  "p": "lecture/22/ask",
+  "s": "The same loop runs with a limit of three and five requests. How many print blocked?"
+ },
+ {
+  "p": "lecture/22/yes",
+  "s": "Yes. Three requests are allowed, so requests four and five are blocked."
+ },
+ {
+  "p": "lecture/22/no",
+  "s": "Allowed requests are limited by the limit. The rest are blocked."
+ },
+ {
+  "p": "lecture/23/text",
+  "s": "One more: counting log entries. A log is a list of decisions. The count method counts how many times a value appears."
+ },
+ {
+  "p": "lecture/23/show/table/header/0",
+  "s": "Line"
+ },
+ {
+  "p": "lecture/23/show/table/header/1",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/23/show/table/header/2",
+  "s": "Result"
+ },
+ {
+  "p": "lecture/23/show/table/rows/0/1",
+  "s": "log = [\"ok\", \"denied\", \"ok\", \"denied\", \"error\", \"denied\"]"
+ },
+ {
+  "p": "lecture/23/show/table/rows/1/1",
+  "s": "print(log.count(\"denied\"))"
+ },
+ {
+  "p": "lecture/24/ask",
+  "s": "Which line writes the check that a tool is NOT on an allowlist called allowed?"
+ },
+ {
+  "p": "lecture/24/options/0",
+  "s": "if tool not in allowed:"
+ },
+ {
+  "p": "lecture/24/options/1",
+  "s": "if tool in allowed:"
+ },
+ {
+  "p": "lecture/24/options/2",
+  "s": "if allowed not in tool:"
+ },
+ {
+  "p": "lecture/24/options/3",
+  "s": "if tool == allowed:"
+ },
+ {
+  "p": "lecture/24/yes",
+  "s": "Yes. Not in tests that the tool is missing from the allowed set."
+ },
+ {
+  "p": "lecture/24/no",
+  "s": "You want to block tools missing from the list."
+ },
+ {
+  "p": "lecture/25/part",
+  "s": "Part 4 · What to log, what never to log, and alerts"
+ },
+ {
+  "p": "lecture/26/text",
+  "s": "Logging is the system's memory. For each step record the time, a request id, a pseudonymous user id, the tool, a summary of arguments, the decision, and any error."
+ },
+ {
+  "p": "lecture/26/show/table/header/0",
+  "s": "Log this"
+ },
+ {
+  "p": "lecture/26/show/table/header/1",
+  "s": "Never log this"
+ },
+ {
+  "p": "lecture/26/show/table/rows/0/0",
+  "s": "Time and request id"
+ },
+ {
+  "p": "lecture/26/show/table/rows/0/1",
+  "s": "Passwords and keys"
+ },
+ {
+  "p": "lecture/26/show/table/rows/1/0",
+  "s": "A pseudonymous user id"
+ },
+ {
+  "p": "lecture/26/show/table/rows/1/1",
+  "s": "The full text of private messages"
+ },
+ {
+  "p": "lecture/26/show/table/rows/2/0",
+  "s": "Tool name and decision (allowed, denied, approved)"
+ },
+ {
+  "p": "lecture/26/show/table/rows/2/1",
+  "s": "Personal details; mask or leave them out"
+ },
+ {
+  "p": "lecture/26/show/table/rows/3/0",
+  "s": "A short summary of arguments"
+ },
+ {
+  "p": "lecture/26/show/table/rows/3/1",
+  "s": "Anything you cannot protect or must delete later"
+ },
+ {
+  "p": "lecture/27/text",
+  "s": "Logs are data too. They need protection, and they should be deleted after a stated time. A log with private messages creates a new privacy problem."
+ },
+ {
+  "p": "lecture/28/text",
+  "s": "Monitoring turns logs into numbers and alerts. For example: alert if more than five per cent of requests fail in an hour."
+ },
+ {
+  "p": "lecture/29/text",
+  "s": "Let me work one. In an hour there were two hundred requests and twelve failed. Twelve divided by two hundred is six per cent."
+ },
+ {
+  "p": "lecture/29/show/table/header/0",
+  "s": "Failed"
+ },
+ {
+  "p": "lecture/29/show/table/header/1",
+  "s": "Total"
+ },
+ {
+  "p": "lecture/29/show/table/header/2",
+  "s": "Failure rate"
+ },
+ {
+  "p": "lecture/29/show/table/header/3",
+  "s": "Alert at 5 per cent?"
+ },
+ {
+  "p": "lecture/29/show/table/rows/0/2",
+  "s": "6 per cent"
+ },
+ {
+  "p": "lecture/29/show/table/rows/0/3",
+  "s": "Yes"
+ },
+ {
+  "p": "lecture/29/show/table/rows/1/2",
+  "s": "3 per cent"
+ },
+ {
+  "p": "lecture/29/show/table/rows/1/3",
+  "s": "No"
+ },
+ {
+  "p": "lecture/30/ask",
+  "s": "There were 400 requests in an hour and 16 failed. Should the five per cent alert fire?"
+ },
+ {
+  "p": "lecture/30/options/0",
+  "s": "Yes, because 16 is a lot"
+ },
+ {
+  "p": "lecture/30/options/1",
+  "s": "Yes, because 16 divided by 400 is 8 per cent"
+ },
+ {
+  "p": "lecture/30/options/2",
+  "s": "No, because 16 divided by 400 is 4 per cent"
+ },
+ {
+  "p": "lecture/30/options/3",
+  "s": "No, because failures are never alerted"
+ },
+ {
+  "p": "lecture/30/yes",
+  "s": "Yes. Four per cent is below five per cent, so no alert."
+ },
+ {
+  "p": "lecture/30/no",
+  "s": "Divide failed by total, then compare with five per cent."
+ },
+ {
+  "p": "lecture/31/ask",
+  "s": "Which entry is safe and useful to log?"
+ },
+ {
+  "p": "lecture/31/options/0",
+  "s": "Request id, tool name, and the decision: denied"
+ },
+ {
+  "p": "lecture/31/options/1",
+  "s": "The user's full private message"
+ },
+ {
+  "p": "lecture/31/options/2",
+  "s": "A user's password"
+ },
+ {
+  "p": "lecture/31/options/3",
+  "s": "A secret key used for the tool"
+ },
+ {
+  "p": "lecture/31/yes",
+  "s": "Right. Ids, tool names and decisions are enough to investigate, without private text."
+ },
+ {
+  "p": "lecture/31/no",
+  "s": "Which one helps an investigation without storing private text?"
+ },
+ {
+  "p": "lecture/32/text",
+  "s": "Read an incident log: search ok, email denied, search ok, email denied, search error. Two denied calls to one tool are worth an alert, even though they were blocked."
+ },
+ {
+  "p": "lecture/33/ask",
+  "s": "After an incident, which review question is best?"
+ },
+ {
+  "p": "lecture/33/options/0",
+  "s": "Who can we blame?"
+ },
+ {
+  "p": "lecture/33/options/1",
+  "s": "What failed, and how do we stop it happening again?"
+ },
+ {
+  "p": "lecture/33/options/2",
+  "s": "How can we hide it?"
+ },
+ {
+  "p": "lecture/33/options/3",
+  "s": "Which log can we delete?"
+ },
+ {
+  "p": "lecture/33/yes",
+  "s": "Yes. The aim is fixing the system. Add a red-team test so it is checked every time."
+ },
+ {
+  "p": "lecture/33/no",
+  "s": "A good review fixes the system. Which question does that?"
+ },
+ {
+  "p": "lecture/34/part",
+  "s": "Recap"
+ },
+ {
+  "p": "lecture/35/text",
+  "s": "The topic on one board."
+ },
+ {
+  "p": "lecture/35/show/table/header/0",
+  "s": "Idea"
+ },
+ {
+  "p": "lecture/35/show/table/header/1",
+  "s": "Remember"
+ },
+ {
+  "p": "lecture/35/show/table/rows/0/0",
+  "s": "Red-teaming"
+ },
+ {
+  "p": "lecture/35/show/table/rows/0/1",
+  "s": "Own system, test copy, fake data, record, fix"
+ },
+ {
+  "p": "lecture/35/show/table/rows/1/0",
+  "s": "Layers"
+ },
+ {
+  "p": "lecture/35/show/table/rows/1/1",
+  "s": "Least privilege, allowlist, human approval, output check"
+ },
+ {
+  "p": "lecture/35/show/table/rows/2/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/35/show/table/rows/2/1",
+  "s": "Allowlist, rate limit, counting log entries"
+ },
+ {
+  "p": "lecture/35/show/table/rows/3/0",
+  "s": "Logging"
+ },
+ {
+  "p": "lecture/35/show/table/rows/3/1",
+  "s": "Ids, tools, decisions; never passwords or private text"
+ },
+ {
+  "p": "lecture/35/show/table/rows/4/0",
+  "s": "Monitoring"
+ },
+ {
+  "p": "lecture/35/show/table/rows/4/1",
+  "s": "Turn logs into numbers and alerts"
+ },
+ {
+  "p": "lecture/36/text",
+  "s": "Common slips: relying on a prompt as a lock, logging private messages, and testing a system you do not own."
+ },
+ {
+  "p": "lecture/37/text",
+  "s": "You can now defend a system, step by step. Superb work!"
+ }
+]

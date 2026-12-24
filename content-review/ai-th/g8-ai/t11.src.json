@@ -1,0 +1,1834 @@
+[
+ {
+  "p": "goals/0",
+  "s": "Read a small CSV as rows and columns and say what line.split(\",\") and strip() give in Python"
+ },
+ {
+  "p": "goals/1",
+  "s": "Spot the problems that cleaning code must handle (missing values, extra spaces, different capital letters, numbers stored as text) and predict what the cleaning code produces"
+ },
+ {
+  "p": "goals/2",
+  "s": "Check an AI summary of a table by recomputing the numbers yourself, and find claims that are wrong or not in the data"
+ },
+ {
+  "p": "standard",
+  "s": "Botopia AI strand B (Build): use AI to write data-handling code and check its output; builds on Computing Grade 7 Python (lists, loops, validation)"
+ },
+ {
+  "p": "lesson/0/text",
+  "s": "Remember from Computing: Grade 7 Python gave you lists, loops and data validation. A **CSV** file (comma-separated values) is a plain text table: the first line holds the column names, and each later line is one **row** with its values separated by commas. AI is good at writing code that cleans such a file and summarises it, but it can also make a confident mistake. Your job is to give it safe data, read its code, and **recompute the answer yourself**."
+ },
+ {
+  "p": "lesson/1/text",
+  "s": "A small canteen file, shown as a Python list of lines:"
+ },
+ {
+  "p": "lesson/2/text",
+  "s": "lines = [\n    \"day,item,sold\",\n    \"Mon,rice,12\",\n    \"Mon,noodles, 8\",\n    \"Tue,rice,\",\n    \"Tue,Noodles,15\",\n    \"Wed,rice,10\",\n]"
+ },
+ {
+  "p": "lesson/3/text",
+  "s": "Three things in it are **dirty**. A value is missing (the Tuesday rice row has no number). There is an extra space in \" 8\". And one item is written \"Noodles\" with a capital N while the others are \"noodles\". Computers treat \"Noodles\" and \"noodles\" as different text."
+ },
+ {
+  "p": "lesson/4/terms/0/term",
+  "s": "CSV"
+ },
+ {
+  "p": "lesson/4/terms/0/meaning",
+  "s": "A text file where each line is a row and commas separate the columns."
+ },
+ {
+  "p": "lesson/4/terms/1/term",
+  "s": "split"
+ },
+ {
+  "p": "lesson/4/terms/1/meaning",
+  "s": "line.split(\",\") cuts a string at every comma and gives a list of parts."
+ },
+ {
+  "p": "lesson/4/terms/2/term",
+  "s": "strip and lower"
+ },
+ {
+  "p": "lesson/4/terms/2/meaning",
+  "s": "strip() removes spaces from both ends; lower() makes all letters small, so \"Noodles\" becomes \"noodles\"."
+ },
+ {
+  "p": "lesson/4/terms/3/term",
+  "s": "missing value"
+ },
+ {
+  "p": "lesson/4/terms/3/meaning",
+  "s": "A cell with nothing in it. It means unknown, which is not the same as zero."
+ },
+ {
+  "p": "lesson/5/title",
+  "s": "What the cleaning code does"
+ },
+ {
+  "p": "lesson/5/steps/0",
+  "s": "rows = []\nfor line in lines[1:]:\n    parts = line.split(\",\")\n    day = parts[0].strip()\n    item = parts[1].strip().lower()\n    sold = parts[2].strip()\n    if sold != \"\":\n        rows.append((day, item, int(sold)))"
+ },
+ {
+  "p": "lesson/5/steps/1",
+  "s": "lines[1:] skips the header line. For \"Mon,noodles, 8\", split gives [\"Mon\", \"noodles\", \" 8\"]."
+ },
+ {
+  "p": "lesson/5/steps/2",
+  "s": "strip() turns \" 8\" into \"8\", and int(\"8\") makes the number 8. lower() turns \"Noodles\" into \"noodles\"."
+ },
+ {
+  "p": "lesson/5/steps/3",
+  "s": "The Tuesday rice row has sold equal to \"\". int(\"\") would crash with a ValueError, so the if keeps only rows that have a value."
+ },
+ {
+  "p": "lesson/5/steps/4",
+  "s": "Result: rows = [(\"Mon\", \"rice\", 12), (\"Mon\", \"noodles\", 8), (\"Tue\", \"noodles\", 15), (\"Wed\", \"rice\", 10)]"
+ },
+ {
+  "p": "lesson/6/text",
+  "s": "**Missing is not zero.** If you quietly turn the empty cell into 0, the averages drop, and the report pretends that Tuesday's rice sold nothing. A careful helper drops the row or marks it, and says so in the summary: \"1 row had no value and was left out.\""
+ },
+ {
+  "p": "lesson/7/title",
+  "s": "Checking an AI summary"
+ },
+ {
+  "p": "lesson/7/steps/0",
+  "s": "A model answered: \"Rice sold more than noodles. Sales rose every day. The average was 11.\""
+ },
+ {
+  "p": "lesson/7/steps/1",
+  "s": "Recompute from the clean rows. Rice: 12 + 10 = 22. Noodles: 8 + 15 = 23. So noodles sold more, and the first claim is wrong."
+ },
+ {
+  "p": "lesson/7/steps/2",
+  "s": "Daily totals: Monday 20, Tuesday 15, Wednesday 10. Sales fell each day, so the second claim is wrong too."
+ },
+ {
+  "p": "lesson/7/steps/3",
+  "s": "Average per row: (12 + 8 + 15 + 10) / 4 = 11.25. \"About 11\" is fine, but the summary should also mention the dropped row."
+ },
+ {
+  "p": "lesson/7/steps/4",
+  "s": "The lesson: a summary is a claim. Check it against the data, and never pass it on unchecked."
+ },
+ {
+  "p": "lesson/8/text",
+  "s": "**Safe data only.** Before giving a file to an AI, remove or replace anything personal: names, phone numbers, addresses, ID numbers. Use made-up or already anonymous data. Ask for the **code** and an explanation, not only the answer, so you can run it and see the result yourself. A model answered noodles sold more because it counted every row. A model that skipped the capital N would have said rice. The same data can give two answers when the cleaning is wrong."
+ },
+ {
+  "p": "lesson/9/text",
+  "s": "Compare the AI's number with a tiny hand calculation on three or four rows. If they disagree, trust your calculation and find out why."
+ },
+ {
+  "p": "lesson/10/text",
+  "s": "Moss asks: if a row is missing a value, is it fairer to drop the row or fill in a guess? What does each choice do to the average?"
+ },
+ {
+  "p": "practice/0/stem",
+  "s": "What does this print?\nline = \"Mon,rice,12\"\nparts = line.split(\",\")\nprint(len(parts))"
+ },
+ {
+  "p": "practice/0/hint",
+  "s": "split cuts at every comma. How many pieces?"
+ },
+ {
+  "p": "practice/0/solution/0",
+  "s": "Two commas make three parts: \"Mon\", \"rice\", \"12\"."
+ },
+ {
+  "p": "practice/0/solution/1",
+  "s": "len(parts) is 3."
+ },
+ {
+  "p": "practice/1/stem",
+  "s": "What does this print?\nline = \"Mon,rice,12\"\nparts = line.split(\",\")\nprint(parts[1])"
+ },
+ {
+  "p": "practice/1/answers/0",
+  "s": "rice"
+ },
+ {
+  "p": "practice/1/answers/1",
+  "s": "\"rice\""
+ },
+ {
+  "p": "practice/1/answers/2",
+  "s": "'rice'"
+ },
+ {
+  "p": "practice/1/hint",
+  "s": "Indexes start at 0."
+ },
+ {
+  "p": "practice/1/solution/0",
+  "s": "parts is [\"Mon\", \"rice\", \"12\"]."
+ },
+ {
+  "p": "practice/1/solution/1",
+  "s": "parts[1] is the second part."
+ },
+ {
+  "p": "practice/1/solution/2",
+  "s": "It prints rice."
+ },
+ {
+  "p": "practice/2/stem",
+  "s": "Which value makes int(sold) crash with a ValueError?"
+ },
+ {
+  "p": "practice/2/options/0",
+  "s": "A string with a leading space, \" 8\""
+ },
+ {
+  "p": "practice/2/options/1",
+  "s": "The string \"12\""
+ },
+ {
+  "p": "practice/2/options/2",
+  "s": "The string \"0\""
+ },
+ {
+  "p": "practice/2/options/3",
+  "s": "An empty string, \"\""
+ },
+ {
+  "p": "practice/2/hint",
+  "s": "One of these cannot be read as a whole number at all."
+ },
+ {
+  "p": "practice/2/solution/0",
+  "s": "int(\" 8\") is 8, because Python ignores spaces around a number."
+ },
+ {
+  "p": "practice/2/solution/1",
+  "s": "int(\"12\") and int(\"0\") work."
+ },
+ {
+  "p": "practice/2/solution/2",
+  "s": "int(\"\") has nothing to read, so it raises ValueError."
+ },
+ {
+  "p": "practice/3/stem",
+  "s": "What does this give? (one word)\n\" Rice \".strip().lower()"
+ },
+ {
+  "p": "practice/3/answers/0",
+  "s": "rice"
+ },
+ {
+  "p": "practice/3/answers/1",
+  "s": "\"rice\""
+ },
+ {
+  "p": "practice/3/answers/2",
+  "s": "'rice'"
+ },
+ {
+  "p": "practice/3/hint",
+  "s": "strip removes the spaces; lower makes the letters small."
+ },
+ {
+  "p": "practice/3/solution/0",
+  "s": "strip() gives \"Rice\"."
+ },
+ {
+  "p": "practice/3/solution/1",
+  "s": "lower() gives \"rice\"."
+ },
+ {
+  "p": "practice/3/solution/2",
+  "s": "The result is rice."
+ },
+ {
+  "p": "practice/4/stem",
+  "s": "These are the clean rows. What does this print?\nrows = [(\"Mon\", \"rice\", 12), (\"Mon\", \"noodles\", 8), (\"Tue\", \"noodles\", 15), (\"Wed\", \"rice\", 10)]\nnoodles_total = 0\nfor row in rows:\n    if row[1] == \"noodles\":\n        noodles_total = noodles_total + row[2]\nprint(noodles_total)"
+ },
+ {
+  "p": "practice/4/hint",
+  "s": "row[1] is the item and row[2] is the number sold."
+ },
+ {
+  "p": "practice/4/solution/0",
+  "s": "The noodles rows are (\"Mon\", \"noodles\", 8) and (\"Tue\", \"noodles\", 15)."
+ },
+ {
+  "p": "practice/4/solution/2",
+  "s": "It prints 23."
+ },
+ {
+  "p": "practice/5/stem",
+  "s": "The Tuesday rice row has no number. Why is it a bad idea to fill the empty cell with 0 without saying so?"
+ },
+ {
+  "p": "practice/5/options/0",
+  "s": "Because 0 is not a number in Python"
+ },
+ {
+  "p": "practice/5/options/1",
+  "s": "Missing means unknown, and a 0 would claim that nothing was sold and pull the average down"
+ },
+ {
+  "p": "practice/5/options/2",
+  "s": "Because the file would get longer"
+ },
+ {
+  "p": "practice/5/options/3",
+  "s": "Because AI cannot read the number 0"
+ },
+ {
+  "p": "practice/5/hint",
+  "s": "Is an empty cell the same as \"none sold\"?"
+ },
+ {
+  "p": "practice/5/solution/0",
+  "s": "We do not know what Tuesday's rice sales were."
+ },
+ {
+  "p": "practice/5/solution/1",
+  "s": "Writing 0 states that none were sold, which may be false."
+ },
+ {
+  "p": "practice/5/solution/2",
+  "s": "It also lowers the average. Drop the row or mark it, and say so."
+ },
+ {
+  "p": "practice/6/stem",
+  "s": "The clean data gives rice 22, noodles 23 and daily totals Monday 20, Tuesday 15, Wednesday 10. A model answered: \"Noodles sold more than rice. Sales fell each day. Monday was the busiest day.\" Which claim is NOT supported by the data?"
+ },
+ {
+  "p": "practice/6/options/0",
+  "s": "Noodles sold more than rice"
+ },
+ {
+  "p": "practice/6/options/1",
+  "s": "None of the three: all three claims match the data"
+ },
+ {
+  "p": "practice/6/options/2",
+  "s": "Sales fell each day"
+ },
+ {
+  "p": "practice/6/options/3",
+  "s": "Monday was the busiest day"
+ },
+ {
+  "p": "practice/6/hint",
+  "s": "Check each claim against the numbers."
+ },
+ {
+  "p": "practice/6/solution/0",
+  "s": "Noodles 23 is more than rice 22."
+ },
+ {
+  "p": "practice/6/solution/1",
+  "s": "Daily totals fall: 20, 15, 10."
+ },
+ {
+  "p": "practice/6/solution/2",
+  "s": "Monday has the highest total, 20."
+ },
+ {
+  "p": "practice/6/solution/3",
+  "s": "All three claims are supported, so no claim is wrong."
+ },
+ {
+  "p": "practice/7/stem",
+  "s": "Which prompt is best for a data helper?"
+ },
+ {
+  "p": "practice/7/options/0",
+  "s": "Clean my data and tell me the answer."
+ },
+ {
+  "p": "practice/7/options/1",
+  "s": "Fix this file, you know what I mean."
+ },
+ {
+  "p": "practice/7/options/2",
+  "s": "Make my sales look good."
+ },
+ {
+  "p": "practice/7/options/3",
+  "s": "Here are the columns of a made-up canteen file: day, item, sold. Write Python that removes rows with no number, strips spaces, makes item names lower case, then totals sold per item. Explain each step and list which rows you removed."
+ },
+ {
+  "p": "practice/7/hint",
+  "s": "A good prompt names the columns, the cleaning rules and what to report."
+ },
+ {
+  "p": "practice/7/solution/0",
+  "s": "The vague prompts do not say what clean means."
+ },
+ {
+  "p": "practice/7/solution/1",
+  "s": "The prompt that names the columns, the rules and what to report, and uses made-up data."
+ },
+ {
+  "p": "practice/8/stem",
+  "s": "Write the prompt you would send an AI to clean a made-up file of quiz scores with the columns student_number, round and points. Some points cells are empty."
+ },
+ {
+  "p": "practice/8/checklist/0",
+  "s": "It says what the columns are"
+ },
+ {
+  "p": "practice/8/checklist/1",
+  "s": "It says what to do with empty values"
+ },
+ {
+  "p": "practice/8/checklist/2",
+  "s": "It asks for Python code and an explanation, not only a number"
+ },
+ {
+  "p": "practice/8/checklist/3",
+  "s": "It uses made-up data or contains no real personal details"
+ },
+ {
+  "p": "practice/8/model",
+  "s": "My made-up file has the columns student_number, round and points. Write Python that skips rows where points is empty, then totals points for each round. Explain each step and tell me how many rows you skipped."
+ },
+ {
+  "p": "practice/8/hint",
+  "s": "Cover columns, the empty-cell rule, code plus explanation and safe data."
+ },
+ {
+  "p": "practice/8/solution/0",
+  "s": "Say what the columns are."
+ },
+ {
+  "p": "practice/8/solution/1",
+  "s": "Say what to do with empty cells (skip them, and report how many)."
+ },
+ {
+  "p": "practice/8/solution/2",
+  "s": "Ask for the code and an explanation so you can check it."
+ },
+ {
+  "p": "practice/8/solution/3",
+  "s": "Model prompt: \"My made-up file has the columns student_number, round and points. Write Python that skips rows where points is empty, then totals points for each round. Explain each step and tell me how many rows you skipped.\""
+ },
+ {
+  "p": "practice/9/stem",
+  "s": "The clean rows have these sold values: 12, 8, 15 and 10. What is their average?"
+ },
+ {
+  "p": "practice/9/hint",
+  "s": "Add them up, then divide by how many rows there are."
+ },
+ {
+  "p": "practice/9/solution/1",
+  "s": "There are 4 rows."
+ },
+ {
+  "p": "check/0/stem",
+  "s": "What does this print?\nlines = [\"name,score\", \"ana,70\", \"ben,\", \"cho,90\"]\ngood = []\nfor line in lines[1:]:\n    parts = line.split(\",\")\n    if parts[1] != \"\":\n        good.append(int(parts[1]))\nprint(sum(good) / len(good))"
+ },
+ {
+  "p": "check/0/hint",
+  "s": "The row for ben has no score, so it is left out."
+ },
+ {
+  "p": "check/0/solution/0",
+  "s": "ben has an empty score, so only 70 and 90 are kept."
+ },
+ {
+  "p": "check/0/solution/1",
+  "s": "sum is 160 and len is 2."
+ },
+ {
+  "p": "check/0/solution/2",
+  "s": "160 / 2 = 80.0, so it prints 80.0, which is 80."
+ },
+ {
+  "p": "check/1/stem",
+  "s": "From the clean rows (rice 12 and 10, noodles 8 and 15) a model answered: \"The canteen sold 45 items in total. Rice sold 21 and noodles sold 24.\" Which statement is true?"
+ },
+ {
+  "p": "check/1/options/0",
+  "s": "The total is right, but the split is wrong: rice sold 22 and noodles sold 23"
+ },
+ {
+  "p": "check/1/options/1",
+  "s": "Everything is right"
+ },
+ {
+  "p": "check/1/options/2",
+  "s": "The total is wrong, because it should be 44"
+ },
+ {
+  "p": "check/1/options/3",
+  "s": "The split is right, because 24 is bigger than 23"
+ },
+ {
+  "p": "check/1/hint",
+  "s": "Recompute each number from the rows."
+ },
+ {
+  "p": "check/1/solution/0",
+  "s": "Rice: 12 + 10 = 22. Noodles: 8 + 15 = 23."
+ },
+ {
+  "p": "check/1/solution/1",
+  "s": "Total: 22 + 23 = 45, so the total is right."
+ },
+ {
+  "p": "check/1/solution/2",
+  "s": "The split 21 and 24 does not match the data."
+ },
+ {
+  "p": "check/2/stem",
+  "s": "Which cleaning step hides a problem instead of fixing it?"
+ },
+ {
+  "p": "check/2/options/0",
+  "s": "Listing the rows that were removed"
+ },
+ {
+  "p": "check/2/options/1",
+  "s": "Making all item names lower case before counting"
+ },
+ {
+  "p": "check/2/options/2",
+  "s": "Quietly replacing every missing value with 0 and never mentioning it"
+ },
+ {
+  "p": "check/2/options/3",
+  "s": "Stripping the spaces before turning the text into numbers"
+ },
+ {
+  "p": "check/2/hint",
+  "s": "Which step changes the data without telling anyone?"
+ },
+ {
+  "p": "check/2/solution/0",
+  "s": "Reporting removed rows and normalising text are good."
+ },
+ {
+  "p": "check/2/solution/1",
+  "s": "Replacing missing values with 0 silently claims that nothing was sold."
+ },
+ {
+  "p": "check/2/solution/2",
+  "s": "That hides the problem."
+ },
+ {
+  "p": "check/3/stem",
+  "s": "Before you give a CSV of school marks to an AI helper, what should you do?"
+ },
+ {
+  "p": "check/3/options/0",
+  "s": "Add the pupils' phone numbers so it can sort better"
+ },
+ {
+  "p": "check/3/options/1",
+  "s": "Nothing, because a CSV is only numbers"
+ },
+ {
+  "p": "check/3/options/2",
+  "s": "Rename the file to something short"
+ },
+ {
+  "p": "check/3/options/3",
+  "s": "Remove names and ID numbers or use made-up data"
+ },
+ {
+  "p": "check/3/hint",
+  "s": "Think about what is personal in a school file."
+ },
+ {
+  "p": "check/3/solution/0",
+  "s": "A school file can hold names and ID numbers, which are personal data."
+ },
+ {
+  "p": "check/3/solution/1",
+  "s": "Never give them to a tool you do not control."
+ },
+ {
+  "p": "check/3/solution/2",
+  "s": "Remove them or use made-up data."
+ },
+ {
+  "p": "check/4/stem",
+  "s": "An AI gave you a summary of a table. Describe three checks you would do before using it in a report."
+ },
+ {
+  "p": "check/4/checklist/0",
+  "s": "It includes recomputing at least one number by hand"
+ },
+ {
+  "p": "check/4/checklist/1",
+  "s": "It includes checking for rows that were removed or missing"
+ },
+ {
+  "p": "check/4/checklist/2",
+  "s": "It includes looking for claims that are not in the data"
+ },
+ {
+  "p": "check/4/checklist/3",
+  "s": "It says what to do if the check disagrees with the AI"
+ },
+ {
+  "p": "check/4/model",
+  "s": "I would recompute one total by hand from a few rows. I would check which rows were removed or missing and whether the summary mentions them. I would look for claims that are not in the data, such as a trend nobody can see. If my number disagrees, I trust my calculation and find out why."
+ },
+ {
+  "p": "check/4/hint",
+  "s": "Think: numbers, rows, claims, and what you do if they disagree."
+ },
+ {
+  "p": "check/4/solution/0",
+  "s": "Recompute a number from the data."
+ },
+ {
+  "p": "check/4/solution/1",
+  "s": "Check the missing or removed rows."
+ },
+ {
+  "p": "check/4/solution/2",
+  "s": "Look for claims the data does not show."
+ },
+ {
+  "p": "check/4/solution/3",
+  "s": "If it disagrees, trust the data and find the reason."
+ },
+ {
+  "p": "quest",
+  "s": "The Best Seller That Was Not"
+ },
+ {
+  "p": "story/hook/0/text",
+  "s": "The canteen's sales file had a blank, an extra space and a capital letter. The AI cleaned it and wrote: \"Rice was the best seller.\""
+ },
+ {
+  "p": "story/hook/1/text",
+  "s": "But when I added the numbers by hand, noodles are ahead."
+ },
+ {
+  "p": "story/hook/2/text",
+  "s": "Squeak! Who is right, the summary or the data?"
+ },
+ {
+  "p": "story/ending/0/text",
+  "s": "We read the cleaning code. It matched item names exactly, so \"Noodles\" with a capital N counted as a different item."
+ },
+ {
+  "p": "story/ending/1/text",
+  "s": "Only the small-letter noodles were counted. That is why noodles looked small and rice looked big."
+ },
+ {
+  "p": "story/ending/2/text",
+  "s": "With strip and lower, the noodles overtook the rice. The summary was wrong, and our hand check proved it."
+ },
+ {
+  "p": "story/ending/3/text",
+  "s": "You did not argue with the AI, you recomputed. You also reported the row with the missing number. That is careful data work."
+ },
+ {
+  "p": "facts/0",
+  "s": "CSV files are plain text, so you can open one in a basic text editor and read it, and many spreadsheet programs can import and export them."
+ },
+ {
+  "p": "facts/1",
+  "s": "In Python, int(\" 8\") works and gives 8, because int ignores spaces at the ends, but int(\"\") raises a ValueError."
+ },
+ {
+  "p": "episode/0/text",
+  "s": "Wednesday after school. The canteen manager has asked the robotics club for a favour."
+ },
+ {
+  "p": "episode/1/text",
+  "s": "She wants to know what sells best, so she can order the right amount of food."
+ },
+ {
+  "p": "episode/2/text",
+  "s": "She sent a small sales file. Let me show you."
+ },
+ {
+  "p": "episode/3/text",
+  "s": "The file shows three columns: day, item and sold."
+ },
+ {
+  "p": "episode/3/show/text",
+  "s": "day,item,sold\nMon,rice,12\nMon,noodles, 8\nTue,rice,\nTue,Noodles,15\nWed,rice,10"
+ },
+ {
+  "p": "episode/4/text",
+  "s": "Squeak! Moss spots something odd already."
+ },
+ {
+  "p": "episode/5/text",
+  "s": "Tuesday rice has no number at all. And one of the noodles has a space in front."
+ },
+ {
+  "p": "episode/6/text",
+  "s": "And one says Noodles with a capital N. Is that the same thing as noodles?"
+ },
+ {
+  "p": "episode/7/text",
+  "s": "To a person, yes. To a computer, a capital letter makes it different text."
+ },
+ {
+  "p": "episode/8/text",
+  "s": "No problem. I will ask the AI to clean the file and summarise it. Two minutes."
+ },
+ {
+  "p": "episode/9/text",
+  "s": "The AI sends back a short Python program and a summary."
+ },
+ {
+  "p": "episode/10/text",
+  "s": "Look: Rice was the best seller this week. Great, I will send that to the manager."
+ },
+ {
+  "p": "episode/11/text",
+  "s": "Wait. Let me add up the noodles by hand, and then the rice."
+ },
+ {
+  "p": "episode/12/text",
+  "s": "That is odd. By my sums the noodles are ahead, not the rice."
+ },
+ {
+  "p": "episode/13/text",
+  "s": "But the AI is a computer. Computers do not make adding mistakes."
+ },
+ {
+  "p": "episode/14/text",
+  "s": "Squeak. Moss wonders if the computer added the right numbers."
+ },
+ {
+  "p": "episode/15/text",
+  "s": "That is a sharp question. Computers add correctly. The question is what they were asked to add."
+ },
+ {
+  "p": "episode/16/text",
+  "s": "So the summary says one thing, my hand check says another. Which one do we send to the manager?"
+ },
+ {
+  "p": "episode/17/text",
+  "s": "Neither, until you know why they disagree. First learn how a program reads a file like this."
+ },
+ {
+  "p": "teach/0/part",
+  "s": "Part 1 · Reading a CSV in Python"
+ },
+ {
+  "p": "teach/1/text",
+  "s": "A CSV is plain text. Each line is a row, and commas separate the columns. The first line holds the column names."
+ },
+ {
+  "p": "teach/2/text",
+  "s": "Split cuts a line at every comma and gives you a list of parts."
+ },
+ {
+  "p": "teach/2/show/table/header/0",
+  "s": "Code"
+ },
+ {
+  "p": "teach/2/show/table/header/1",
+  "s": "Result"
+ },
+ {
+  "p": "teach/2/show/table/rows/0/0",
+  "s": "\"Mon,rice,12\".split(\",\")"
+ },
+ {
+  "p": "teach/2/show/table/rows/0/1",
+  "s": "[\"Mon\", \"rice\", \"12\"]"
+ },
+ {
+  "p": "teach/2/show/table/rows/1/0",
+  "s": "parts[1]"
+ },
+ {
+  "p": "teach/2/show/table/rows/1/1",
+  "s": "\"rice\""
+ },
+ {
+  "p": "teach/2/show/table/rows/2/0",
+  "s": "parts[2]"
+ },
+ {
+  "p": "teach/2/show/table/rows/2/1",
+  "s": "\"12\" (text, not a number)"
+ },
+ {
+  "p": "teach/3/ask",
+  "s": "What does parts at index 2 hold?"
+ },
+ {
+  "p": "teach/3/options/0",
+  "s": "The text 12"
+ },
+ {
+  "p": "teach/3/options/1",
+  "s": "The number 12"
+ },
+ {
+  "p": "teach/3/options/2",
+  "s": "The word rice"
+ },
+ {
+  "p": "teach/3/yes",
+  "s": "Yes, it is text. We need int to make it a number."
+ },
+ {
+  "p": "teach/3/no",
+  "s": "Everything read from a file starts as text."
+ },
+ {
+  "p": "teach/4/text",
+  "s": "Index 0 is the day, index 1 is the item, and index 2 is how many were sold."
+ },
+ {
+  "p": "teach/5/part",
+  "s": "Part 2 · Dirty data and cleaning"
+ },
+ {
+  "p": "teach/6/text",
+  "s": "Real files are dirty. You get missing values, extra spaces, and different capital letters."
+ },
+ {
+  "p": "teach/7/text",
+  "s": "Strip removes spaces at both ends. Lower makes every letter small. Then Noodles and noodles are the same text."
+ },
+ {
+  "p": "teach/7/show/table/header/0",
+  "s": "Dirty"
+ },
+ {
+  "p": "teach/7/show/table/header/1",
+  "s": "After strip and lower"
+ },
+ {
+  "p": "teach/7/show/table/rows/0/0",
+  "s": " Noodles "
+ },
+ {
+  "p": "teach/7/show/table/rows/0/1",
+  "s": "noodles"
+ },
+ {
+  "p": "teach/8/ask",
+  "s": "What does int of an empty string do?"
+ },
+ {
+  "p": "teach/8/options/0",
+  "s": "It crashes with a ValueError"
+ },
+ {
+  "p": "teach/8/options/1",
+  "s": "It gives 0"
+ },
+ {
+  "p": "teach/8/options/2",
+  "s": "It gives 1"
+ },
+ {
+  "p": "teach/8/yes",
+  "s": "Yes. An empty string has no number in it, so Python stops with an error."
+ },
+ {
+  "p": "teach/8/no",
+  "s": "Nothing to read as a number. What does Python do when it cannot?"
+ },
+ {
+  "p": "teach/9/text",
+  "s": "So we skip rows with no value. Or should we put zero?"
+ },
+ {
+  "p": "teach/10/text",
+  "s": "Missing means unknown. Zero means none sold. They are different, so skip the row or mark it, and say so in the report."
+ },
+ {
+  "p": "teach/11/ask",
+  "s": "If I fill the blank with zero and say nothing, what happens to the average?"
+ },
+ {
+  "p": "teach/11/options/0",
+  "s": "It goes down and hides the problem"
+ },
+ {
+  "p": "teach/11/options/1",
+  "s": "Nothing changes"
+ },
+ {
+  "p": "teach/11/options/2",
+  "s": "It becomes exact"
+ },
+ {
+  "p": "teach/11/yes",
+  "s": "Right. The average is pulled down, and nobody knows why."
+ },
+ {
+  "p": "teach/11/no",
+  "s": "A zero counts as a real sale of none. What does that do to an average?"
+ },
+ {
+  "p": "teach/12/part",
+  "s": "Part 3 · Checking the AI summary"
+ },
+ {
+  "p": "teach/13/text",
+  "s": "Now the important step. Recompute the numbers yourself from the clean rows."
+ },
+ {
+  "p": "teach/14/text",
+  "s": "Here are the clean rows and what we get when we add them."
+ },
+ {
+  "p": "teach/14/show/table/header/0",
+  "s": "Item"
+ },
+ {
+  "p": "teach/14/show/table/header/1",
+  "s": "Rows"
+ },
+ {
+  "p": "teach/14/show/table/header/2",
+  "s": "Total"
+ },
+ {
+  "p": "teach/14/show/table/rows/0/0",
+  "s": "rice"
+ },
+ {
+  "p": "teach/14/show/table/rows/1/0",
+  "s": "noodles"
+ },
+ {
+  "p": "teach/15/ask",
+  "s": "Which item sold more, rice or noodles?"
+ },
+ {
+  "p": "teach/15/options/0",
+  "s": "Noodles, 23 against 22"
+ },
+ {
+  "p": "teach/15/options/1",
+  "s": "Rice, 22 against 23"
+ },
+ {
+  "p": "teach/15/options/2",
+  "s": "They are equal"
+ },
+ {
+  "p": "teach/15/yes",
+  "s": "Yes. And that means the AI summary, which said rice, was wrong."
+ },
+ {
+  "p": "teach/15/no",
+  "s": "Add each item's rows: 8 plus 15, and 12 plus 10."
+ },
+ {
+  "p": "teach/16/text",
+  "s": "Now I know why. If the cleaning code did not lower the capital N, it missed the 15."
+ },
+ {
+  "p": "teach/17/text",
+  "s": "Exactly. When your hand check and the AI disagree, do not just pick one. Find out why. Often the cleaning code is the culprit."
+ },
+ {
+  "p": "teach/18/text",
+  "s": "And remember: only give AI data with no personal details, and ask for the code, so you can read it and run it yourself."
+ },
+ {
+  "p": "lecture/0/part",
+  "s": "Part 1 · Reading a CSV: rows, columns, split and strip"
+ },
+ {
+  "p": "lecture/1/text",
+  "s": "Today AI helps you clean and summarise a table of data. You will read its code, and then check the answer yourself, with your own sums."
+ },
+ {
+  "p": "lecture/1/show/text",
+  "s": "Safe data. Read the code. Recompute."
+ },
+ {
+  "p": "lecture/2/text",
+  "s": "Remember from Computing: Grade 7 Python gave you lists, loops and validation. Now we use them on a data file."
+ },
+ {
+  "p": "lecture/3/text",
+  "s": "A CSV file is a plain text table. The first line holds the column names. Each later line is one row, with commas between the columns."
+ },
+ {
+  "p": "lecture/3/show/table/header/0",
+  "s": "Line"
+ },
+ {
+  "p": "lecture/3/show/table/header/1",
+  "s": "What it is"
+ },
+ {
+  "p": "lecture/3/show/table/rows/0/0",
+  "s": "day,item,sold"
+ },
+ {
+  "p": "lecture/3/show/table/rows/0/1",
+  "s": "The header: three column names"
+ },
+ {
+  "p": "lecture/3/show/table/rows/1/0",
+  "s": "Mon,rice,12"
+ },
+ {
+  "p": "lecture/3/show/table/rows/1/1",
+  "s": "A row: day Mon, item rice, sold 12"
+ },
+ {
+  "p": "lecture/3/show/table/rows/2/0",
+  "s": "Mon,noodles, 8"
+ },
+ {
+  "p": "lecture/3/show/table/rows/2/1",
+  "s": "A row, with an extra space before 8"
+ },
+ {
+  "p": "lecture/3/show/table/caption",
+  "s": "A tiny canteen file."
+ },
+ {
+  "p": "lecture/4/text",
+  "s": "In Python we can hold the file as a list of lines. Here is our small canteen file as a list."
+ },
+ {
+  "p": "lecture/4/show/table/header/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/4/show/table/rows/0/0",
+  "s": "lines = ["
+ },
+ {
+  "p": "lecture/4/show/table/rows/1/0",
+  "s": "    \"day,item,sold\","
+ },
+ {
+  "p": "lecture/4/show/table/rows/2/0",
+  "s": "    \"Mon,rice,12\","
+ },
+ {
+  "p": "lecture/4/show/table/rows/3/0",
+  "s": "    \"Mon,noodles, 8\","
+ },
+ {
+  "p": "lecture/4/show/table/rows/4/0",
+  "s": "    \"Tue,rice,\","
+ },
+ {
+  "p": "lecture/4/show/table/rows/5/0",
+  "s": "    \"Tue,Noodles,15\","
+ },
+ {
+  "p": "lecture/4/show/table/rows/6/0",
+  "s": "    \"Wed,rice,10\","
+ },
+ {
+  "p": "lecture/4/show/table/rows/7/0",
+  "s": "]"
+ },
+ {
+  "p": "lecture/5/text",
+  "s": "The method split cuts a string at every comma and gives a list of parts. Two commas make three parts."
+ },
+ {
+  "p": "lecture/5/show/table/header/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/5/show/table/header/1",
+  "s": "Gives"
+ },
+ {
+  "p": "lecture/5/show/table/rows/0/0",
+  "s": "\"Mon,rice,12\".split(\",\")"
+ },
+ {
+  "p": "lecture/5/show/table/rows/0/1",
+  "s": "[\"Mon\", \"rice\", \"12\"]"
+ },
+ {
+  "p": "lecture/5/show/table/rows/1/0",
+  "s": "parts[0]"
+ },
+ {
+  "p": "lecture/5/show/table/rows/1/1",
+  "s": "\"Mon\""
+ },
+ {
+  "p": "lecture/5/show/table/rows/2/0",
+  "s": "parts[1]"
+ },
+ {
+  "p": "lecture/5/show/table/rows/2/1",
+  "s": "\"rice\""
+ },
+ {
+  "p": "lecture/5/show/table/rows/3/0",
+  "s": "len(parts)"
+ },
+ {
+  "p": "lecture/6/ask",
+  "s": "Here is a different line: Fri,juice,7 split at the commas. What is parts at position two?"
+ },
+ {
+  "p": "lecture/6/options/0",
+  "s": "\"7\""
+ },
+ {
+  "p": "lecture/6/options/1",
+  "s": "\"juice\""
+ },
+ {
+  "p": "lecture/6/options/2",
+  "s": "\"Fri\""
+ },
+ {
+  "p": "lecture/6/options/3",
+  "s": "The number 7 without quotes"
+ },
+ {
+  "p": "lecture/6/yes",
+  "s": "Yes. Counting starts at zero, so position two is the third part. It is still text, a string, even though it looks like a number."
+ },
+ {
+  "p": "lecture/6/no",
+  "s": "Counting starts at zero. Which part is position two? And is it text or a number?"
+ },
+ {
+  "p": "lecture/7/text",
+  "s": "Two more tools. strip removes spaces from both ends. lower makes every letter small, so Noodles with a capital becomes noodles."
+ },
+ {
+  "p": "lecture/7/show/table/header/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/7/show/table/header/1",
+  "s": "Gives"
+ },
+ {
+  "p": "lecture/7/show/table/rows/0/0",
+  "s": "\" 8\".strip()"
+ },
+ {
+  "p": "lecture/7/show/table/rows/0/1",
+  "s": "\"8\""
+ },
+ {
+  "p": "lecture/7/show/table/rows/1/0",
+  "s": "\"Noodles\".lower()"
+ },
+ {
+  "p": "lecture/7/show/table/rows/1/1",
+  "s": "\"noodles\""
+ },
+ {
+  "p": "lecture/7/show/table/rows/2/0",
+  "s": "\" Rice \".strip().lower()"
+ },
+ {
+  "p": "lecture/7/show/table/rows/2/1",
+  "s": "\"rice\""
+ },
+ {
+  "p": "lecture/8/ask",
+  "s": "What does \" Tea \".strip().lower() give?"
+ },
+ {
+  "p": "lecture/8/options/0",
+  "s": "\" tea \""
+ },
+ {
+  "p": "lecture/8/options/1",
+  "s": "\"Tea\""
+ },
+ {
+  "p": "lecture/8/options/2",
+  "s": "\"tea\""
+ },
+ {
+  "p": "lecture/8/options/3",
+  "s": "\"TEA\""
+ },
+ {
+  "p": "lecture/8/yes",
+  "s": "Yes. strip removes the spaces, then lower makes the letters small."
+ },
+ {
+  "p": "lecture/8/no",
+  "s": "Do the left tool first, then the next one. What does each do to the text?"
+ },
+ {
+  "p": "lecture/9/part",
+  "s": "Part 2 · Dirty data and what cleaning code makes"
+ },
+ {
+  "p": "lecture/10/text",
+  "s": "Three things in that file are dirty. A value is missing in the Tuesday rice row. There is an extra space before the eight. One Noodles has a capital N."
+ },
+ {
+  "p": "lecture/10/show/table/header/0",
+  "s": "Problem"
+ },
+ {
+  "p": "lecture/10/show/table/header/1",
+  "s": "Where"
+ },
+ {
+  "p": "lecture/10/show/table/header/2",
+  "s": "Why it matters"
+ },
+ {
+  "p": "lecture/10/show/table/rows/0/0",
+  "s": "Missing value"
+ },
+ {
+  "p": "lecture/10/show/table/rows/0/1",
+  "s": "Tue,rice,"
+ },
+ {
+  "p": "lecture/10/show/table/rows/0/2",
+  "s": "int(\"\") crashes with a ValueError"
+ },
+ {
+  "p": "lecture/10/show/table/rows/1/0",
+  "s": "Extra space"
+ },
+ {
+  "p": "lecture/10/show/table/rows/1/1",
+  "s": "\" 8\""
+ },
+ {
+  "p": "lecture/10/show/table/rows/1/2",
+  "s": "Messy text, needs strip"
+ },
+ {
+  "p": "lecture/10/show/table/rows/2/0",
+  "s": "Different capital"
+ },
+ {
+  "p": "lecture/10/show/table/rows/2/1",
+  "s": "Noodles and noodles"
+ },
+ {
+  "p": "lecture/10/show/table/rows/2/2",
+  "s": "The computer sees two different items"
+ },
+ {
+  "p": "lecture/10/show/table/rows/3/0",
+  "s": "Numbers stored as text"
+ },
+ {
+  "p": "lecture/10/show/table/rows/3/1",
+  "s": "\"12\", \"8\""
+ },
+ {
+  "p": "lecture/10/show/table/rows/3/2",
+  "s": "You cannot add text; you need int"
+ },
+ {
+  "p": "lecture/11/text",
+  "s": "Computers treat Noodles and noodles as different text. Without lower, noodles would be counted as two separate items."
+ },
+ {
+  "p": "lecture/12/text",
+  "s": "Here is the cleaning code the AI wrote. I will read it in words. Make an empty list called rows. Go through every line after the header."
+ },
+ {
+  "p": "lecture/12/show/table/header/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/12/show/table/rows/0/0",
+  "s": "rows = []"
+ },
+ {
+  "p": "lecture/12/show/table/rows/1/0",
+  "s": "for line in lines[1:]:"
+ },
+ {
+  "p": "lecture/12/show/table/rows/2/0",
+  "s": "    parts = line.split(\",\")"
+ },
+ {
+  "p": "lecture/12/show/table/rows/3/0",
+  "s": "    day = parts[0].strip()"
+ },
+ {
+  "p": "lecture/12/show/table/rows/4/0",
+  "s": "    item = parts[1].strip().lower()"
+ },
+ {
+  "p": "lecture/12/show/table/rows/5/0",
+  "s": "    sold = parts[2].strip()"
+ },
+ {
+  "p": "lecture/12/show/table/rows/6/0",
+  "s": "    if sold != \"\":"
+ },
+ {
+  "p": "lecture/12/show/table/rows/7/0",
+  "s": "        rows.append((day, item, int(sold)))"
+ },
+ {
+  "p": "lecture/13/text",
+  "s": "For each line: split at commas. Take the day and strip it. Take the item, strip it and make it lower case. Take the sold text and strip it."
+ },
+ {
+  "p": "lecture/14/text",
+  "s": "Then: if sold is not empty, add the day, the item and int of sold to rows. int makes the text into a number."
+ },
+ {
+  "p": "lecture/15/text",
+  "s": "Check the second row. Mon,noodles, 8 splits into Mon, noodles and a space and 8. Strip makes the 8 clean. int makes it a number."
+ },
+ {
+  "p": "lecture/15/show/table/header/0",
+  "s": "Line"
+ },
+ {
+  "p": "lecture/15/show/table/header/1",
+  "s": "sold after strip"
+ },
+ {
+  "p": "lecture/15/show/table/header/2",
+  "s": "Kept?"
+ },
+ {
+  "p": "lecture/15/show/table/header/3",
+  "s": "Row added"
+ },
+ {
+  "p": "lecture/15/show/table/rows/0/0",
+  "s": "Mon,rice,12"
+ },
+ {
+  "p": "lecture/15/show/table/rows/0/1",
+  "s": "\"12\""
+ },
+ {
+  "p": "lecture/15/show/table/rows/0/2",
+  "s": "yes"
+ },
+ {
+  "p": "lecture/15/show/table/rows/0/3",
+  "s": "(\"Mon\", \"rice\", 12)"
+ },
+ {
+  "p": "lecture/15/show/table/rows/1/0",
+  "s": "Mon,noodles, 8"
+ },
+ {
+  "p": "lecture/15/show/table/rows/1/1",
+  "s": "\"8\""
+ },
+ {
+  "p": "lecture/15/show/table/rows/1/2",
+  "s": "yes"
+ },
+ {
+  "p": "lecture/15/show/table/rows/1/3",
+  "s": "(\"Mon\", \"noodles\", 8)"
+ },
+ {
+  "p": "lecture/15/show/table/rows/2/0",
+  "s": "Tue,rice,"
+ },
+ {
+  "p": "lecture/15/show/table/rows/2/1",
+  "s": "\"\""
+ },
+ {
+  "p": "lecture/15/show/table/rows/2/2",
+  "s": "no"
+ },
+ {
+  "p": "lecture/15/show/table/rows/2/3",
+  "s": "nothing"
+ },
+ {
+  "p": "lecture/15/show/table/rows/3/0",
+  "s": "Tue,Noodles,15"
+ },
+ {
+  "p": "lecture/15/show/table/rows/3/1",
+  "s": "\"15\""
+ },
+ {
+  "p": "lecture/15/show/table/rows/3/2",
+  "s": "yes"
+ },
+ {
+  "p": "lecture/15/show/table/rows/3/3",
+  "s": "(\"Tue\", \"noodles\", 15)"
+ },
+ {
+  "p": "lecture/15/show/table/rows/4/0",
+  "s": "Wed,rice,10"
+ },
+ {
+  "p": "lecture/15/show/table/rows/4/1",
+  "s": "\"10\""
+ },
+ {
+  "p": "lecture/15/show/table/rows/4/2",
+  "s": "yes"
+ },
+ {
+  "p": "lecture/15/show/table/rows/4/3",
+  "s": "(\"Wed\", \"rice\", 10)"
+ },
+ {
+  "p": "lecture/15/show/table/caption",
+  "s": "Four rows are kept, one is dropped."
+ },
+ {
+  "p": "lecture/16/ask",
+  "s": "Why does the code ask if sold is not empty before calling int?"
+ },
+ {
+  "p": "lecture/16/options/0",
+  "s": "int cannot read the number ten"
+ },
+ {
+  "p": "lecture/16/options/1",
+  "s": "int of an empty string crashes with a ValueError"
+ },
+ {
+  "p": "lecture/16/options/2",
+  "s": "The header would be counted twice"
+ },
+ {
+  "p": "lecture/16/options/3",
+  "s": "Python cannot split a line with a space"
+ },
+ {
+  "p": "lecture/16/yes",
+  "s": "Yes. int needs something to read. The empty Tuesday cell has nothing, so the if keeps the crash away."
+ },
+ {
+  "p": "lecture/16/no",
+  "s": "What would int do with a string that has nothing in it?"
+ },
+ {
+  "p": "lecture/17/text",
+  "s": "Now a very important idea. Missing is not zero. If you quietly turn the empty cell into zero, the average drops."
+ },
+ {
+  "p": "lecture/18/text",
+  "s": "The report would pretend that Tuesday's rice sold nothing. A careful helper drops the row or marks it, and says so: one row had no value and was left out."
+ },
+ {
+  "p": "lecture/19/text",
+  "s": "Let me try a second file, and you predict. The header is day, drink, cups."
+ },
+ {
+  "p": "lecture/19/show/table/header/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/19/show/table/rows/0/0",
+  "s": "\"Mon,tea,3\""
+ },
+ {
+  "p": "lecture/19/show/table/rows/1/0",
+  "s": "\"Mon,tea, 2\""
+ },
+ {
+  "p": "lecture/19/show/table/rows/2/0",
+  "s": "\"Tue,milk,\""
+ },
+ {
+  "p": "lecture/19/show/table/rows/3/0",
+  "s": "\"Tue,Milk,4\""
+ },
+ {
+  "p": "lecture/19/show/table/rows/4/0",
+  "s": "\"Wed,Tea,6\""
+ },
+ {
+  "p": "lecture/20/ask",
+  "s": "Using the same cleaning code on that file, how many rows are kept?"
+ },
+ {
+  "p": "lecture/20/yes",
+  "s": "Yes. Five data rows, but the Tuesday milk row has no number and is dropped. Four are kept."
+ },
+ {
+  "p": "lecture/20/no",
+  "s": "Count the data rows. Then take away every row whose last part is empty."
+ },
+ {
+  "p": "lecture/21/ask",
+  "s": "After cleaning, what is the item in the last row?"
+ },
+ {
+  "p": "lecture/21/options/0",
+  "s": "\"tea\""
+ },
+ {
+  "p": "lecture/21/options/1",
+  "s": "\"Tea\""
+ },
+ {
+  "p": "lecture/21/options/2",
+  "s": "\"wed\""
+ },
+ {
+  "p": "lecture/21/options/3",
+  "s": "\"6\""
+ },
+ {
+  "p": "lecture/21/yes",
+  "s": "Yes. The item is the second part, Tea, and lower makes it tea."
+ },
+ {
+  "p": "lecture/21/no",
+  "s": "Which column is the item? What does lower do to a capital letter?"
+ },
+ {
+  "p": "lecture/22/ask",
+  "s": "A helper cleans the file by turning every empty cell into zero and keeping the row. What is the problem?"
+ },
+ {
+  "p": "lecture/22/options/0",
+  "s": "It pretends something sold zero, which lowers the average and hides that data was missing"
+ },
+ {
+  "p": "lecture/22/options/1",
+  "s": "Nothing, zero is always safe"
+ },
+ {
+  "p": "lecture/22/options/2",
+  "s": "Python cannot handle zero"
+ },
+ {
+  "p": "lecture/22/options/3",
+  "s": "The file becomes longer"
+ },
+ {
+  "p": "lecture/22/yes",
+  "s": "Right. Missing means unknown, which is not the same as zero. Say what you did with it."
+ },
+ {
+  "p": "lecture/22/no",
+  "s": "Does an empty cell mean nothing sold, or that we do not know?"
+ },
+ {
+  "p": "lecture/23/part",
+  "s": "Part 3 · Check the AI's summary by recomputing"
+ },
+ {
+  "p": "lecture/24/text",
+  "s": "AI is good at writing cleaning code, but it can also make a confident mistake. A summary is a claim. So we recompute it from the clean rows."
+ },
+ {
+  "p": "lecture/25/text",
+  "s": "A model answered: Rice sold more than noodles. Sales rose every day. The average was 11. Let us check each claim."
+ },
+ {
+  "p": "lecture/25/show/table/header/0",
+  "s": "Clean row"
+ },
+ {
+  "p": "lecture/25/show/table/header/1",
+  "s": "Day"
+ },
+ {
+  "p": "lecture/25/show/table/header/2",
+  "s": "Item"
+ },
+ {
+  "p": "lecture/25/show/table/header/3",
+  "s": "Sold"
+ },
+ {
+  "p": "lecture/25/show/table/rows/0/1",
+  "s": "Mon"
+ },
+ {
+  "p": "lecture/25/show/table/rows/0/2",
+  "s": "rice"
+ },
+ {
+  "p": "lecture/25/show/table/rows/1/1",
+  "s": "Mon"
+ },
+ {
+  "p": "lecture/25/show/table/rows/1/2",
+  "s": "noodles"
+ },
+ {
+  "p": "lecture/25/show/table/rows/2/1",
+  "s": "Tue"
+ },
+ {
+  "p": "lecture/25/show/table/rows/2/2",
+  "s": "noodles"
+ },
+ {
+  "p": "lecture/25/show/table/rows/3/1",
+  "s": "Wed"
+ },
+ {
+  "p": "lecture/25/show/table/rows/3/2",
+  "s": "rice"
+ },
+ {
+  "p": "lecture/25/show/table/caption",
+  "s": "The clean rows from the canteen file."
+ },
+ {
+  "p": "lecture/26/text",
+  "s": "Rice: twelve plus ten is twenty-two. Noodles: eight plus fifteen is twenty-three. So noodles sold more, and the first claim is wrong."
+ },
+ {
+  "p": "lecture/26/show/table/header/0",
+  "s": "Item"
+ },
+ {
+  "p": "lecture/26/show/table/header/1",
+  "s": "Sum"
+ },
+ {
+  "p": "lecture/26/show/table/header/2",
+  "s": "Total"
+ },
+ {
+  "p": "lecture/26/show/table/rows/0/0",
+  "s": "Rice"
+ },
+ {
+  "p": "lecture/26/show/table/rows/1/0",
+  "s": "Noodles"
+ },
+ {
+  "p": "lecture/27/text",
+  "s": "Daily totals: Monday twenty, Tuesday fifteen, Wednesday ten. Sales fell each day, so the second claim is wrong too."
+ },
+ {
+  "p": "lecture/27/show/table/header/0",
+  "s": "Day"
+ },
+ {
+  "p": "lecture/27/show/table/header/1",
+  "s": "Sum"
+ },
+ {
+  "p": "lecture/27/show/table/header/2",
+  "s": "Total"
+ },
+ {
+  "p": "lecture/27/show/table/rows/0/0",
+  "s": "Mon"
+ },
+ {
+  "p": "lecture/27/show/table/rows/1/0",
+  "s": "Tue"
+ },
+ {
+  "p": "lecture/27/show/table/rows/2/0",
+  "s": "Wed"
+ },
+ {
+  "p": "lecture/28/text",
+  "s": "Average per row: forty-five divided by four is eleven point two five. About eleven is fine, but the summary should also mention the dropped row."
+ },
+ {
+  "p": "lecture/29/text",
+  "s": "Now a new file's summary, with the clean rows from the drinks file: tea 3, tea 2, milk 4, tea 6."
+ },
+ {
+  "p": "lecture/29/show/table/header/0",
+  "s": "Item"
+ },
+ {
+  "p": "lecture/29/show/table/header/1",
+  "s": "Rows"
+ },
+ {
+  "p": "lecture/29/show/table/header/2",
+  "s": "Total"
+ },
+ {
+  "p": "lecture/29/show/table/rows/0/0",
+  "s": "tea"
+ },
+ {
+  "p": "lecture/29/show/table/rows/1/0",
+  "s": "milk"
+ },
+ {
+  "p": "lecture/29/show/table/caption",
+  "s": "Recomputed from the clean rows."
+ },
+ {
+  "p": "lecture/30/ask",
+  "s": "A model answered: Milk sold more than tea. Using the table, is that claim right?"
+ },
+ {
+  "p": "lecture/30/options/0",
+  "s": "Yes: milk has the biggest single row"
+ },
+ {
+  "p": "lecture/30/options/1",
+  "s": "No: tea sold 11 and milk sold 4"
+ },
+ {
+  "p": "lecture/30/options/2",
+  "s": "Yes: milk has more days"
+ },
+ {
+  "p": "lecture/30/options/3",
+  "s": "It cannot be checked"
+ },
+ {
+  "p": "lecture/30/yes",
+  "s": "Yes. Compare totals, not single rows. Tea 11 beats milk 4."
+ },
+ {
+  "p": "lecture/30/no",
+  "s": "Add up each item's sold column. Which total is bigger?"
+ },
+ {
+  "p": "lecture/31/ask",
+  "s": "A model answered: Tea sells best on hot days. Which statement about this claim is true?"
+ },
+ {
+  "p": "lecture/31/options/0",
+  "s": "It is right because tea is a hot drink"
+ },
+ {
+  "p": "lecture/31/options/1",
+  "s": "It is right because the AI sounded sure"
+ },
+ {
+  "p": "lecture/31/options/2",
+  "s": "It is not in the data, because the file has no weather column"
+ },
+ {
+  "p": "lecture/31/options/3",
+  "s": "It can be checked by counting the rows"
+ },
+ {
+  "p": "lecture/31/yes",
+  "s": "Right. A claim that goes beyond the columns you gave is a guess. The data has day, drink and cups, nothing about heat."
+ },
+ {
+  "p": "lecture/31/no",
+  "s": "Which columns does the file have? Does any of them mention weather?"
+ },
+ {
+  "p": "lecture/32/ask",
+  "s": "The AI says the average cups per row was about 3.75. You find 15 divided by 4 is 3.75. What should you do?"
+ },
+ {
+  "p": "lecture/32/options/0",
+  "s": "Accept the number, and still check the other claims"
+ },
+ {
+  "p": "lecture/32/options/1",
+  "s": "Reject it, because AI is never right"
+ },
+ {
+  "p": "lecture/32/options/2",
+  "s": "Round it to 5"
+ },
+ {
+  "p": "lecture/32/options/3",
+  "s": "Delete the data"
+ },
+ {
+  "p": "lecture/32/yes",
+  "s": "Yes. Trust your own calculation. Here it agrees, so that claim holds. Check the rest one by one."
+ },
+ {
+  "p": "lecture/32/no",
+  "s": "Your sum matches the AI's. What does that say about that one claim?"
+ },
+ {
+  "p": "lecture/33/text",
+  "s": "Last rule: safe data only. Before you give any file to an AI, remove names, phone numbers, addresses and ID numbers. Use made-up or already anonymous data."
+ },
+ {
+  "p": "lecture/34/text",
+  "s": "And ask for the code and an explanation, not only the answer. Then you can run it and see for yourself. I might be wrong, how can we check? Recompute."
+ },
+ {
+  "p": "lecture/35/part",
+  "s": "Recap"
+ },
+ {
+  "p": "lecture/36/text",
+  "s": "Here is the class in one table."
+ },
+ {
+  "p": "lecture/36/show/table/header/0",
+  "s": "Idea"
+ },
+ {
+  "p": "lecture/36/show/table/header/1",
+  "s": "Remember"
+ },
+ {
+  "p": "lecture/36/show/table/rows/0/0",
+  "s": "CSV"
+ },
+ {
+  "p": "lecture/36/show/table/rows/0/1",
+  "s": "Header line, then rows; commas separate columns"
+ },
+ {
+  "p": "lecture/36/show/table/rows/1/0",
+  "s": "split, strip, lower"
+ },
+ {
+  "p": "lecture/36/show/table/rows/1/1",
+  "s": "Cut at commas, trim spaces, small letters"
+ },
+ {
+  "p": "lecture/36/show/table/rows/2/0",
+  "s": "Dirty data"
+ },
+ {
+  "p": "lecture/36/show/table/rows/2/1",
+  "s": "Missing values, extra spaces, capitals, numbers as text"
+ },
+ {
+  "p": "lecture/36/show/table/rows/3/0",
+  "s": "Missing"
+ },
+ {
+  "p": "lecture/36/show/table/rows/3/1",
+  "s": "Is not zero: drop or mark it, and say so"
+ },
+ {
+  "p": "lecture/36/show/table/rows/4/0",
+  "s": "Check"
+ },
+ {
+  "p": "lecture/36/show/table/rows/4/1",
+  "s": "Recompute the totals from clean rows"
+ },
+ {
+  "p": "lecture/36/show/table/rows/5/0",
+  "s": "Safe data"
+ },
+ {
+  "p": "lecture/36/show/table/rows/5/1",
+  "s": "No personal details in any file you share"
+ },
+ {
+  "p": "lecture/37/text",
+  "s": "Mistakes to avoid: turning empty cells into zero, trusting a summary without recomputing, and sharing personal data."
+ },
+ {
+  "p": "lecture/38/text",
+  "s": "You can clean data and check what AI says about it. That is real data skill. Superb work!"
+ }
+]

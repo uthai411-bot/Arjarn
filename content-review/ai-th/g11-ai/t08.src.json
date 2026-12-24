@@ -1,0 +1,1810 @@
+[
+ {
+  "p": "goals/0",
+  "s": "Explain why a program must validate model output before using it"
+ },
+ {
+  "p": "goals/1",
+  "s": "Read and write Python checks for syntax, shape and allowed values"
+ },
+ {
+  "p": "goals/2",
+  "s": "Trace a retry loop that has a limit and a safe fallback"
+ },
+ {
+  "p": "goals/3",
+  "s": "Design a multi-step workflow in which every step is validated"
+ },
+ {
+  "p": "standard",
+  "s": "Botopia AI strand T (Tools and systems): treat model output as untrusted input; validate, retry within a budget, fall back. Links to AI4K12 Big Idea 5 (Societal impact) through safe design"
+ },
+ {
+  "p": "lesson/0/text",
+  "s": "A language model returns **text**. When you ask for JSON you are asking it to imitate JSON, and an imitation can be slightly wrong: extra words before the braces, a missing key, a number written as a word, a value your program has never heard of. A program that trusts this text will crash, or worse, carry on with a wrong value. So treat model output like input typed by a stranger: **untrusted until validated**. Remember from Computing: a dictionary stores key-value pairs, and try/except catches an error instead of crashing."
+ },
+ {
+  "p": "lesson/1/text",
+  "s": "Validation has three layers. **Syntax**: does the text parse at all? **Shape**: are the expected keys there, with the right types? **Meaning**: are the values allowed and sensible (a priority must be low, medium or high; a quantity must be a whole number above zero)? Each layer catches problems the earlier one cannot."
+ },
+ {
+  "p": "lesson/2/title",
+  "s": "A validator for a support-ticket record"
+ },
+ {
+  "p": "lesson/2/steps/0",
+  "s": "import json\n\ndef check_ticket(text):\n    try:\n        data = json.loads(text)\n    except json.JSONDecodeError:\n        return None            # syntax failed\n    if not isinstance(data, dict):\n        return None            # shape failed\n    if not isinstance(data.get(\"summary\"), str):\n        return None            # shape failed\n    if data.get(\"priority\") not in (\"low\", \"medium\", \"high\"):\n        return None            # meaning failed\n    return data"
+ },
+ {
+  "p": "lesson/2/steps/1",
+  "s": "json.loads raises JSONDecodeError for text such as: Sure! Here it is: {...}. The words before the brace make it invalid JSON."
+ },
+ {
+  "p": "lesson/2/steps/2",
+  "s": "data.get(\"summary\") gives None when the key is missing, so the type test fails safely instead of raising KeyError."
+ },
+ {
+  "p": "lesson/2/steps/3",
+  "s": "The function returns either a checked dictionary or None. The rest of the program only ever sees data that passed."
+ },
+ {
+  "p": "lesson/3/text",
+  "s": "Valid is not the same as true. A record can pass all three layers and still be wrong, for example a priority of high for a ticket about an empty paper tray. Checks catch broken output; they cannot catch a confident mistake. For that, compare with the source, test on known cases, or ask a person to review."
+ },
+ {
+  "p": "lesson/4/text",
+  "s": "When validation fails you have a choice. A **retry loop** sends the model a short message that names the problem (\"the field priority must be low, medium or high; return only JSON\") and tries again. Always set a **budget**, for example at most three attempts, because a model that failed twice may fail again and every call costs time and money. When the budget is spent, use a **fallback**: a safe default, an error message to the user, or a queue for a human. Never use the last bad output anyway."
+ },
+ {
+  "p": "lesson/5/title",
+  "s": "A retry loop with a budget"
+ },
+ {
+  "p": "lesson/5/steps/0",
+  "s": "def get_ticket(ask_model, max_attempts=3):\n    prompt = \"Return the ticket as JSON.\"\n    for attempt in range(max_attempts):\n        text = ask_model(prompt)\n        data = check_ticket(text)\n        if data is not None:\n            return data\n        prompt = \"Invalid. Return only JSON with summary and priority.\"\n    return None                # fallback: hand to a person"
+ },
+ {
+  "p": "lesson/5/steps/1",
+  "s": "ask_model is passed in as a parameter, so in tests you can give it a fake that returns recorded replies. No real model is needed to test the loop."
+ },
+ {
+  "p": "lesson/5/steps/2",
+  "s": "Each failed attempt changes the prompt to say what was wrong. The loop ends after three tries whatever happens."
+ },
+ {
+  "p": "lesson/5/steps/3",
+  "s": "Returning None tells the caller to use the fallback. The caller must handle it."
+ },
+ {
+  "p": "lesson/6/text",
+  "s": "Real tasks have several steps: extract the facts, classify the request, draft a reply, check the reply. A **workflow** chains small steps, each with one job and its own validation, and passes only checked output forward. Small steps are easier to test and show exactly where a failure happened. Log which step failed and stop there, rather than letting a bad value travel to the end."
+ },
+ {
+  "p": "lesson/7/title",
+  "s": "Why validating every step matters"
+ },
+ {
+  "p": "lesson/7/steps/0",
+  "s": "A workflow has three steps. Suppose each is right 90 per cent of the time and the steps fail independently."
+ },
+ {
+  "p": "lesson/7/steps/1",
+  "s": "All three are right with probability 0.9 × 0.9 × 0.9 = 0.729, so about 73 per cent."
+ },
+ {
+  "p": "lesson/7/steps/2",
+  "s": "Errors add up along a chain. Validation after each step catches many of them early, before they are built on."
+ },
+ {
+  "p": "lesson/7/steps/3",
+  "s": "Real steps are rarely fully independent, so treat the figure as a lesson about direction: longer chains are less reliable unless you check."
+ },
+ {
+  "p": "lesson/8/terms/0/term",
+  "s": "validation"
+ },
+ {
+  "p": "lesson/8/terms/0/meaning",
+  "s": "Checking that data has the right syntax, shape and values before it is used."
+ },
+ {
+  "p": "lesson/8/terms/1/term",
+  "s": "schema"
+ },
+ {
+  "p": "lesson/8/terms/1/meaning",
+  "s": "A description of the expected fields, their types and allowed values."
+ },
+ {
+  "p": "lesson/8/terms/2/term",
+  "s": "retry budget"
+ },
+ {
+  "p": "lesson/8/terms/2/meaning",
+  "s": "The most attempts the program may make before giving up."
+ },
+ {
+  "p": "lesson/8/terms/3/term",
+  "s": "fallback"
+ },
+ {
+  "p": "lesson/8/terms/3/meaning",
+  "s": "The safe action taken when all attempts fail."
+ },
+ {
+  "p": "lesson/8/terms/4/term",
+  "s": "workflow"
+ },
+ {
+  "p": "lesson/8/terms/4/meaning",
+  "s": "A chain of small steps, each with its own check."
+ },
+ {
+  "p": "lesson/9/text",
+  "s": "Your program must never crash because of a model. Which of the three validation layers would you write first, and why? Talk it through with Teacher Echo."
+ },
+ {
+  "p": "practice/0/stem",
+  "s": "A program reads a JSON reply from a language model and uses it straight away. What is the main risk?"
+ },
+ {
+  "p": "practice/0/options/0",
+  "s": "JSON can only be read by the model that wrote it"
+ },
+ {
+  "p": "practice/0/options/1",
+  "s": "The reply will always be too long to store"
+ },
+ {
+  "p": "practice/0/options/2",
+  "s": "The reply may be malformed or have wrong values, and the program will crash or continue with bad data"
+ },
+ {
+  "p": "practice/0/options/3",
+  "s": "The program will run more slowly the second time"
+ },
+ {
+  "p": "practice/0/hint",
+  "s": "Think about what the model is really doing when it \"writes JSON\"."
+ },
+ {
+  "p": "practice/0/solution/0",
+  "s": "The model imitates the format; it does not guarantee it."
+ },
+ {
+  "p": "practice/0/solution/1",
+  "s": "Missing keys, wrong types or extra words can break the program or slip through as wrong data."
+ },
+ {
+  "p": "practice/0/solution/2",
+  "s": "The risk is bad data used without a check."
+ },
+ {
+  "p": "practice/1/stem",
+  "s": "What does this program print?\nimport json\ntext = '{\"item\": \"pen\", \"qty\": 3}'\ndata = json.loads(text)\nprint(data[\"qty\"] * 2)"
+ },
+ {
+  "p": "practice/1/hint",
+  "s": "json.loads turns the text into a dictionary."
+ },
+ {
+  "p": "practice/1/solution/0",
+  "s": "data[\"qty\"] is the number 3."
+ },
+ {
+  "p": "practice/1/solution/2",
+  "s": "It prints 6."
+ },
+ {
+  "p": "practice/2/stem",
+  "s": "A model answered: Sure! Here is the record: {\"item\": \"pen\", \"qty\": 3}. What happens when json.loads receives this whole reply?"
+ },
+ {
+  "p": "practice/2/options/0",
+  "s": "It raises a JSONDecodeError, because of the words before the brace"
+ },
+ {
+  "p": "practice/2/options/1",
+  "s": "It returns the dictionary and ignores the words"
+ },
+ {
+  "p": "practice/2/options/2",
+  "s": "It returns an empty dictionary"
+ },
+ {
+  "p": "practice/2/options/3",
+  "s": "It prints the words and then the record"
+ },
+ {
+  "p": "practice/2/hint",
+  "s": "json.loads expects the entire text to be JSON."
+ },
+ {
+  "p": "practice/2/solution/0",
+  "s": "JSON text must begin with the JSON value itself."
+ },
+ {
+  "p": "practice/2/solution/1",
+  "s": "The words Sure and Here is the record are not valid JSON."
+ },
+ {
+  "p": "practice/2/solution/2",
+  "s": "json.loads raises JSONDecodeError."
+ },
+ {
+  "p": "practice/3/stem",
+  "s": "Which error type does json.loads raise when the text is not valid JSON? Type its name."
+ },
+ {
+  "p": "practice/3/answers/0",
+  "s": "JSONDecodeError"
+ },
+ {
+  "p": "practice/3/answers/1",
+  "s": "json.JSONDecodeError"
+ },
+ {
+  "p": "practice/3/answers/2",
+  "s": "json.decoder.JSONDecodeError"
+ },
+ {
+  "p": "practice/3/hint",
+  "s": "The name says what failed: decoding JSON."
+ },
+ {
+  "p": "practice/3/solution/0",
+  "s": "json.loads cannot decode bad text."
+ },
+ {
+  "p": "practice/3/solution/1",
+  "s": "It raises json.JSONDecodeError."
+ },
+ {
+  "p": "practice/4/stem",
+  "s": "How many attempts does this program make before it stops?\nimport json\nreplies = [\"Sure!\", '{\"qty\": \"three\"}', '{\"qty\": 3}']\nattempts = 0\nfor r in replies:\n    attempts += 1\n    try:\n        data = json.loads(r)\n    except json.JSONDecodeError:\n        continue\n    if isinstance(data.get(\"qty\"), int):\n        break\nprint(attempts)"
+ },
+ {
+  "p": "practice/4/hint",
+  "s": "Check each reply against both tests: does it parse, and is qty a whole number?"
+ },
+ {
+  "p": "practice/4/solution/0",
+  "s": "The first reply does not parse, so the loop continues."
+ },
+ {
+  "p": "practice/4/solution/1",
+  "s": "The second parses, but qty is the string three, not an int, so the loop continues."
+ },
+ {
+  "p": "practice/4/solution/2",
+  "s": "The third passes the test and breaks. Attempts is 3."
+ },
+ {
+  "p": "practice/5/stem",
+  "s": "A retry loop allows three attempts and all three replies fail validation. What should the program do next?"
+ },
+ {
+  "p": "practice/5/options/0",
+  "s": "Use the last reply anyway and hope"
+ },
+ {
+  "p": "practice/5/options/1",
+  "s": "Run the loop again without a limit"
+ },
+ {
+  "p": "practice/5/options/2",
+  "s": "Delete the validation so the next reply passes"
+ },
+ {
+  "p": "practice/5/options/3",
+  "s": "Use the fallback: show an error or send the case to a person"
+ },
+ {
+  "p": "practice/5/hint",
+  "s": "The budget has run out. What is the safe plan you prepared for this?"
+ },
+ {
+  "p": "practice/5/solution/0",
+  "s": "A model that failed three times may fail again."
+ },
+ {
+  "p": "practice/5/solution/1",
+  "s": "Using bad output or removing checks is unsafe."
+ },
+ {
+  "p": "practice/5/solution/2",
+  "s": "The program uses its fallback: an error message or a human queue."
+ },
+ {
+  "p": "practice/6/stem",
+  "s": "A workflow has three independent steps. Each step is right 90 per cent of the time. What percentage of runs have all three steps right?"
+ },
+ {
+  "p": "practice/6/hint",
+  "s": "Multiply the three probabilities."
+ },
+ {
+  "p": "practice/6/solution/1",
+  "s": "As a percentage that is 72.9."
+ },
+ {
+  "p": "practice/7/stem",
+  "s": "A workflow extracts facts from an email, then classifies it, then drafts a reply. Where should validation go?"
+ },
+ {
+  "p": "practice/7/options/0",
+  "s": "Only after the final reply"
+ },
+ {
+  "p": "practice/7/options/1",
+  "s": "After every step, before its output is passed on"
+ },
+ {
+  "p": "practice/7/options/2",
+  "s": "Only before the first step"
+ },
+ {
+  "p": "practice/7/options/3",
+  "s": "Nowhere, if the prompt is good enough"
+ },
+ {
+  "p": "practice/7/hint",
+  "s": "Where is a bad value cheapest to catch?"
+ },
+ {
+  "p": "practice/7/solution/0",
+  "s": "A bad value that travels is built on by later steps."
+ },
+ {
+  "p": "practice/7/solution/1",
+  "s": "Checking after each step finds the failure early and shows which step failed."
+ },
+ {
+  "p": "practice/7/solution/2",
+  "s": "So validate every step."
+ },
+ {
+  "p": "practice/8/stem",
+  "s": "Your program's check found that the model's reply has no priority field. Write the short message the program sends back to the model before the next attempt."
+ },
+ {
+  "p": "practice/8/checklist/0",
+  "s": "It says which field is missing or wrong"
+ },
+ {
+  "p": "practice/8/checklist/1",
+  "s": "It says to return only JSON"
+ },
+ {
+  "p": "practice/8/checklist/2",
+  "s": "It lists the allowed values for the field"
+ },
+ {
+  "p": "practice/8/checklist/3",
+  "s": "It contains no personal details"
+ },
+ {
+  "p": "practice/8/model",
+  "s": "The field priority is missing. Return only JSON with the fields summary and priority, where priority is low, medium or high."
+ },
+ {
+  "p": "practice/8/hint",
+  "s": "Name the problem, state the format, give the allowed values."
+ },
+ {
+  "p": "practice/8/solution/0",
+  "s": "A good retry message names the exact problem."
+ },
+ {
+  "p": "practice/8/solution/1",
+  "s": "It repeats the format: only JSON."
+ },
+ {
+  "p": "practice/8/solution/2",
+  "s": "It lists the allowed values, as in the model answer."
+ },
+ {
+  "p": "check/0/stem",
+  "s": "A model answered: {\"priority\": \"high\", \"summary\": \"Printer is on fire\"} for a ticket that says only: The paper tray is empty. The record passes syntax, shape and allowed-value checks. What does this show?"
+ },
+ {
+  "p": "check/0/options/0",
+  "s": "Passing the checks proves the summary is true"
+ },
+ {
+  "p": "check/0/options/1",
+  "s": "The checks are broken and should be removed"
+ },
+ {
+  "p": "check/0/options/2",
+  "s": "A record can be valid and still wrong, so important content needs a check against the source or a person"
+ },
+ {
+  "p": "check/0/options/3",
+  "s": "The JSON parser made the summary up"
+ },
+ {
+  "p": "check/0/hint",
+  "s": "Compare the summary with the ticket text."
+ },
+ {
+  "p": "check/0/solution/0",
+  "s": "The summary is not in the ticket."
+ },
+ {
+  "p": "check/0/solution/1",
+  "s": "Validation checks form, not truth."
+ },
+ {
+  "p": "check/0/solution/2",
+  "s": "Valid output can still be wrong, so compare with the source or review it."
+ },
+ {
+  "p": "check/1/stem",
+  "s": "How many of these replies are counted as good?\nimport json\nallowed = [\"low\", \"medium\", \"high\"]\nouts = ['{\"p\": \"high\"}', '{\"p\": \"urgent\"}', 'not json', '{\"p\": \"low\"}']\ngood = 0\nfor o in outs:\n    try:\n        d = json.loads(o)\n    except json.JSONDecodeError:\n        continue\n    if d.get(\"p\") in allowed:\n        good += 1\nprint(good)"
+ },
+ {
+  "p": "check/1/hint",
+  "s": "Go through the four replies one at a time."
+ },
+ {
+  "p": "check/1/solution/0",
+  "s": "high parses and is allowed: counted."
+ },
+ {
+  "p": "check/1/solution/1",
+  "s": "urgent parses but is not allowed. not json fails to parse."
+ },
+ {
+  "p": "check/1/solution/2",
+  "s": "low is allowed: counted."
+ },
+ {
+  "p": "check/1/solution/3",
+  "s": "good is 2."
+ },
+ {
+  "p": "check/2/stem",
+  "s": "Which retry design is the safest?"
+ },
+ {
+  "p": "check/2/options/0",
+  "s": "Repeat the same prompt forever until the reply parses"
+ },
+ {
+  "p": "check/2/options/1",
+  "s": "Try up to three times, tell the model what was wrong, then use a fallback"
+ },
+ {
+  "p": "check/2/options/2",
+  "s": "Try once and use the reply whether or not it passes"
+ },
+ {
+  "p": "check/2/options/3",
+  "s": "Try three times and use the third reply even if it failed"
+ },
+ {
+  "p": "check/2/hint",
+  "s": "Look for a limit, useful feedback and a plan for failure."
+ },
+ {
+  "p": "check/2/solution/0",
+  "s": "It needs a budget, so not forever."
+ },
+ {
+  "p": "check/2/solution/1",
+  "s": "It should name the problem each time and have a fallback."
+ },
+ {
+  "p": "check/2/solution/2",
+  "s": "Three attempts with feedback and then a fallback is the safe design."
+ },
+ {
+  "p": "check/3/stem",
+  "s": "A workflow has three independent steps that are right 95, 90 and 80 per cent of the time. What percentage of runs have all three right? Give the answer to one decimal place."
+ },
+ {
+  "p": "check/3/hint",
+  "s": "Multiply 0.95, 0.9 and 0.8."
+ },
+ {
+  "p": "check/3/solution/2",
+  "s": "That is 68.4 per cent."
+ },
+ {
+  "p": "check/4/stem",
+  "s": "A student writes:\ndata = json.loads(text)\ntotal = data[\"qty\"] * price\nif isinstance(data.get(\"qty\"), int):\n    print(total)\nWhat is wrong with the order?"
+ },
+ {
+  "p": "check/4/options/0",
+  "s": "The check happens after qty has already been used, so a bad value can crash or be used first"
+ },
+ {
+  "p": "check/4/options/1",
+  "s": "isinstance can only check strings"
+ },
+ {
+  "p": "check/4/options/2",
+  "s": "json.loads must come after the check"
+ },
+ {
+  "p": "check/4/options/3",
+  "s": "Nothing is wrong, the print is protected"
+ },
+ {
+  "p": "check/4/hint",
+  "s": "Which line uses qty first?"
+ },
+ {
+  "p": "check/4/solution/0",
+  "s": "The multiplication uses data[\"qty\"] before the type test."
+ },
+ {
+  "p": "check/4/solution/1",
+  "s": "If qty is missing or a string, the program fails or gives a wrong total before the check runs."
+ },
+ {
+  "p": "check/4/solution/2",
+  "s": "Validate first, then use."
+ },
+ {
+  "p": "quest",
+  "s": "Catch the Broken Record"
+ },
+ {
+  "p": "story/hook/0/text",
+  "s": "Our ticket tool crashed at 2 a.m. The model returned a reply that started with the word Sure."
+ },
+ {
+  "p": "story/hook/1/text",
+  "s": "Every night's data goes through it. How do we make sure one odd reply never stops the whole run?"
+ },
+ {
+  "p": "story/ending/0/text",
+  "s": "We check syntax, shape and meaning, retry three times with the exact problem named, and send the rest to a person."
+ },
+ {
+  "p": "story/ending/1/text",
+  "s": "The next odd reply went to the review queue and nothing crashed. Good engineering: you planned for failure."
+ },
+ {
+  "p": "facts/0",
+  "s": "JSON stands for JavaScript Object Notation, but it is used by almost every programming language, including Python."
+ },
+ {
+  "p": "facts/1",
+  "s": "A text field that looks like a number, such as \"3\", is a different type from the number 3, and many bugs come from mixing them up."
+ },
+ {
+  "p": "episode/0/text",
+  "s": "Monday, 8:40. The support dashboard shows no new tickets for six hours."
+ },
+ {
+  "p": "episode/1/text",
+  "s": "The nightly job stopped at ticket 112. Customers are waiting."
+ },
+ {
+  "p": "episode/2/text",
+  "s": "The log says JSONDecodeError. The model added a friendly sentence before the braces."
+ },
+ {
+  "p": "episode/3/text",
+  "s": "Then tell it never to do that."
+ },
+ {
+  "p": "episode/4/text",
+  "s": "I did, in the prompt. It does it perhaps one time in two hundred."
+ },
+ {
+  "p": "episode/5/text",
+  "s": "That is useful to know. A prompt makes a good reply likely. It does not make a bad reply impossible."
+ },
+ {
+  "p": "episode/6/text",
+  "s": "So we need the program to survive the bad one."
+ },
+ {
+  "p": "episode/7/text",
+  "s": "Wrap json.loads in try and except?"
+ },
+ {
+  "p": "episode/8/text",
+  "s": "A start. What if it parses, but the priority says urgent and the system only knows three levels?"
+ },
+ {
+  "p": "episode/9/text",
+  "s": "Then a later step breaks, far from the cause."
+ },
+ {
+  "p": "episode/10/text",
+  "s": "And if it retries forever, we pay for it all night."
+ },
+ {
+  "p": "episode/11/text",
+  "s": "I might be wrong, but you need three things: a check at each layer, a retry limit, and a plan for when it runs out."
+ },
+ {
+  "p": "episode/12/text",
+  "s": "What would the plan be?"
+ },
+ {
+  "p": "episode/13/text",
+  "s": "A person sees it in the morning. Better than a wrong answer sent to a customer."
+ },
+ {
+  "p": "episode/14/text",
+  "s": "And the ticket pipeline has three steps. How would you test the whole chain?"
+ },
+ {
+  "p": "episode/15/text",
+  "s": "One step at a time, with fake replies, so we know exactly where it fails."
+ },
+ {
+  "p": "episode/16/text",
+  "s": "Then let us build the checks properly."
+ },
+ {
+  "p": "teach/0/part",
+  "s": "Part 1: Never trust the reply"
+ },
+ {
+  "p": "teach/1/text",
+  "s": "A model returns text that imitates the format you asked for. Imitations can be wrong in small ways."
+ },
+ {
+  "p": "teach/2/text",
+  "s": "So the program treats the reply like input from a stranger."
+ },
+ {
+  "p": "teach/3/ask",
+  "s": "Which layer of validation catches a reply that begins with friendly words before the braces?"
+ },
+ {
+  "p": "teach/3/options/0",
+  "s": "Syntax: does it parse"
+ },
+ {
+  "p": "teach/3/options/1",
+  "s": "Meaning: is the value allowed"
+ },
+ {
+  "p": "teach/3/options/2",
+  "s": "Shape: are the keys there"
+ },
+ {
+  "p": "teach/3/yes",
+  "s": "Yes. It cannot even be parsed as JSON."
+ },
+ {
+  "p": "teach/3/no",
+  "s": "Which layer comes first, before you can look at keys or values?"
+ },
+ {
+  "p": "teach/4/text",
+  "s": "Next layer is shape: the keys and their types. Then meaning: the allowed values."
+ },
+ {
+  "p": "teach/5/part",
+  "s": "Part 2: Checks, retries and fallbacks and workflows of small steps"
+ },
+ {
+  "p": "teach/6/text",
+  "s": "In Python, data.get gives None for a missing key instead of crashing."
+ },
+ {
+  "p": "teach/7/ask",
+  "s": "A reply parses, but the priority is urgent and only low, medium and high exist. Which check fails?"
+ },
+ {
+  "p": "teach/7/options/0",
+  "s": "Syntax"
+ },
+ {
+  "p": "teach/7/options/1",
+  "s": "Meaning"
+ },
+ {
+  "p": "teach/7/options/2",
+  "s": "None, it parsed"
+ },
+ {
+  "p": "teach/7/yes",
+  "s": "Right. The value is not one the system allows."
+ },
+ {
+  "p": "teach/7/no",
+  "s": "The text parsed and the key exists. What is wrong with the value itself?"
+ },
+ {
+  "p": "teach/8/text",
+  "s": "When a check fails, retry with a message that names the problem. But set a budget, three tries for example."
+ },
+ {
+  "p": "teach/9/text",
+  "s": "And when the budget is spent we use the fallback: an error message or a person. Never the bad output."
+ },
+ {
+  "p": "teach/10/ask",
+  "s": "The third attempt also fails validation. What does the program do?"
+ },
+ {
+  "p": "teach/10/options/0",
+  "s": "Uses it anyway"
+ },
+ {
+  "p": "teach/10/options/1",
+  "s": "Takes the fallback"
+ },
+ {
+  "p": "teach/10/options/2",
+  "s": "Retries without a limit"
+ },
+ {
+  "p": "teach/10/yes",
+  "s": "Yes. A planned, safe failure."
+ },
+ {
+  "p": "teach/10/no",
+  "s": "Which choice protects the customer and the budget?"
+ },
+ {
+  "p": "teach/11/text",
+  "s": "A workflow chains small steps: extract, classify, draft, check. Each has one job and its own validation."
+ },
+ {
+  "p": "teach/12/text",
+  "s": "If each step is right nine times in ten, three steps in a row are right about seventy three times in a hundred, if the steps are independent."
+ },
+ {
+  "p": "teach/13/ask",
+  "s": "Why check after every step and not only at the end?"
+ },
+ {
+  "p": "teach/13/options/0",
+  "s": "It makes the prompt shorter"
+ },
+ {
+  "p": "teach/13/options/1",
+  "s": "A bad value is caught early and you know which step failed"
+ },
+ {
+  "p": "teach/13/options/2",
+  "s": "The model needs the practice"
+ },
+ {
+  "p": "teach/13/yes",
+  "s": "Exactly. Early checks stop errors from compounding."
+ },
+ {
+  "p": "teach/13/no",
+  "s": "Think of finding one broken part early versus after everything is built on it."
+ },
+ {
+  "p": "teach/14/text",
+  "s": "And remember: valid is not the same as true. Compare with the source when it matters. I might be wrong, so we test on known cases."
+ },
+ {
+  "p": "teach/15/text",
+  "s": "Tonight's run goes through. Slowly, but it goes through."
+ },
+ {
+  "p": "teach/16/text",
+  "s": "Back to the dashboard. Let us see the review queue."
+ },
+ {
+  "p": "lecture/0/part",
+  "s": "Part 1 · Why model output is untrusted"
+ },
+ {
+  "p": "lecture/1/text",
+  "s": "A program asks a language model for a support ticket as JSON. The reply comes back. Can the program simply use it?"
+ },
+ {
+  "p": "lecture/2/text",
+  "s": "A language model produces text. When you ask for JSON, it imitates JSON. An imitation can be nearly right and still wrong."
+ },
+ {
+  "p": "lecture/3/text",
+  "s": "Here are four recorded replies to the same request. A model answered each one. I wrote them as examples."
+ },
+ {
+  "p": "lecture/3/show/table/header/0",
+  "s": "Reply"
+ },
+ {
+  "p": "lecture/3/show/table/header/1",
+  "s": "A model answered"
+ },
+ {
+  "p": "lecture/3/show/table/rows/0/1",
+  "s": "{\"summary\": \"Printer jammed\", \"priority\": \"high\"}"
+ },
+ {
+  "p": "lecture/3/show/table/rows/1/1",
+  "s": "Sure! Here it is: {\"summary\": \"Printer jammed\", \"priority\": \"high\"}"
+ },
+ {
+  "p": "lecture/3/show/table/rows/2/1",
+  "s": "{\"priority\": \"low\"}"
+ },
+ {
+  "p": "lecture/3/show/table/rows/3/1",
+  "s": "{\"summary\": \"Printer jammed\", \"priority\": \"urgent\"}"
+ },
+ {
+  "p": "lecture/3/show/table/caption",
+  "s": "Four recorded replies"
+ },
+ {
+  "p": "lecture/4/text",
+  "s": "Reply two has friendly words before the brace. Reply three has no summary. Reply four uses a priority value our program has never heard of."
+ },
+ {
+  "p": "lecture/5/text",
+  "s": "So the rule is simple. Treat model output like input typed by a stranger. It is untrusted until validated."
+ },
+ {
+  "p": "lecture/5/show/text",
+  "s": "Untrusted until validated"
+ },
+ {
+  "p": "lecture/6/ask",
+  "s": "A program uses a model reply without checking it, and the reply has an extra sentence before the JSON. What is the most likely result?"
+ },
+ {
+  "p": "lecture/6/options/0",
+  "s": "The program raises an error when it tries to read the reply"
+ },
+ {
+  "p": "lecture/6/options/1",
+  "s": "The model repairs the text by itself"
+ },
+ {
+  "p": "lecture/6/options/2",
+  "s": "The program ignores the extra sentence and works"
+ },
+ {
+  "p": "lecture/6/options/3",
+  "s": "The reply is deleted and the program continues safely"
+ },
+ {
+  "p": "lecture/6/yes",
+  "s": "Yes. The parser expects the whole text to be JSON, so the extra words make it fail."
+ },
+ {
+  "p": "lecture/6/no",
+  "s": "Think about what a JSON reader does with words it does not recognise."
+ },
+ {
+  "p": "lecture/7/text",
+  "s": "There are three layers of checking. First syntax: does the text parse at all? Second shape: are the right keys there, with the right types?"
+ },
+ {
+  "p": "lecture/8/text",
+  "s": "Third meaning: are the values allowed and sensible? Each layer catches problems that the earlier layers cannot."
+ },
+ {
+  "p": "lecture/8/show/table/header/0",
+  "s": "Layer"
+ },
+ {
+  "p": "lecture/8/show/table/header/1",
+  "s": "Question"
+ },
+ {
+  "p": "lecture/8/show/table/header/2",
+  "s": "Failing example"
+ },
+ {
+  "p": "lecture/8/show/table/rows/0/0",
+  "s": "Syntax"
+ },
+ {
+  "p": "lecture/8/show/table/rows/0/1",
+  "s": "Does it parse?"
+ },
+ {
+  "p": "lecture/8/show/table/rows/0/2",
+  "s": "Words before the brace"
+ },
+ {
+  "p": "lecture/8/show/table/rows/1/0",
+  "s": "Shape"
+ },
+ {
+  "p": "lecture/8/show/table/rows/1/1",
+  "s": "Right keys and types?"
+ },
+ {
+  "p": "lecture/8/show/table/rows/1/2",
+  "s": "No summary key"
+ },
+ {
+  "p": "lecture/8/show/table/rows/2/0",
+  "s": "Meaning"
+ },
+ {
+  "p": "lecture/8/show/table/rows/2/1",
+  "s": "Allowed, sensible values?"
+ },
+ {
+  "p": "lecture/8/show/table/rows/2/2",
+  "s": "Priority urgent"
+ },
+ {
+  "p": "lecture/9/ask",
+  "s": "A reply parses fine and has both keys, but the priority is the word urgent, and only low, medium or high are allowed. Which layer failed?"
+ },
+ {
+  "p": "lecture/9/options/0",
+  "s": "Syntax"
+ },
+ {
+  "p": "lecture/9/options/1",
+  "s": "Shape"
+ },
+ {
+  "p": "lecture/9/options/2",
+  "s": "Meaning"
+ },
+ {
+  "p": "lecture/9/options/3",
+  "s": "None, because it parsed"
+ },
+ {
+  "p": "lecture/9/yes",
+  "s": "Right. It parsed and had the right keys, so only the meaning of the value is wrong."
+ },
+ {
+  "p": "lecture/9/no",
+  "s": "Did it parse? Were the keys there? Then what is left?"
+ },
+ {
+  "p": "lecture/10/ask",
+  "s": "A reply is a list of two numbers instead of a record with keys. Which layer fails first?"
+ },
+ {
+  "p": "lecture/10/options/0",
+  "s": "Shape"
+ },
+ {
+  "p": "lecture/10/options/1",
+  "s": "Meaning"
+ },
+ {
+  "p": "lecture/10/options/2",
+  "s": "Syntax"
+ },
+ {
+  "p": "lecture/10/options/3",
+  "s": "Neither, lists are fine"
+ },
+ {
+  "p": "lecture/10/yes",
+  "s": "Yes. A list of numbers is valid JSON, so it parses, but it does not have the expected shape."
+ },
+ {
+  "p": "lecture/10/no",
+  "s": "A list is valid JSON. So the first layer passes. What does the program expect to see?"
+ },
+ {
+  "p": "lecture/11/text",
+  "s": "One warning. Valid is not the same as true. A ticket can pass all three layers and still be wrong for the facts."
+ },
+ {
+  "p": "lecture/12/text",
+  "s": "Checks catch broken output, not confident mistakes. For those you compare with the source, test on known cases, or ask a person."
+ },
+ {
+  "p": "lecture/13/part",
+  "s": "Part 2 · Reading and writing the checks"
+ },
+ {
+  "p": "lecture/14/text",
+  "s": "Remember from Computing: try and except catch an error instead of crashing, and a dictionary stores key and value pairs. Now we use both."
+ },
+ {
+  "p": "lecture/14/show/table/header/0",
+  "s": "Line"
+ },
+ {
+  "p": "lecture/14/show/table/header/1",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/14/show/table/rows/0/1",
+  "s": "import json"
+ },
+ {
+  "p": "lecture/14/show/table/rows/1/1",
+  "s": "def check_ticket(text):"
+ },
+ {
+  "p": "lecture/14/show/table/rows/2/1",
+  "s": "    try:"
+ },
+ {
+  "p": "lecture/14/show/table/rows/3/1",
+  "s": "        data = json.loads(text)"
+ },
+ {
+  "p": "lecture/14/show/table/rows/4/1",
+  "s": "    except json.JSONDecodeError:"
+ },
+ {
+  "p": "lecture/14/show/table/rows/5/1",
+  "s": "        return None"
+ },
+ {
+  "p": "lecture/14/show/table/rows/6/1",
+  "s": "    if not isinstance(data, dict):"
+ },
+ {
+  "p": "lecture/14/show/table/rows/7/1",
+  "s": "        return None"
+ },
+ {
+  "p": "lecture/14/show/table/rows/8/1",
+  "s": "    if not isinstance(data.get(\"summary\"), str):"
+ },
+ {
+  "p": "lecture/14/show/table/rows/9/1",
+  "s": "        return None"
+ },
+ {
+  "p": "lecture/14/show/table/rows/10/1",
+  "s": "    if data.get(\"priority\") not in (\"low\", \"medium\", \"high\"):"
+ },
+ {
+  "p": "lecture/14/show/table/rows/11/1",
+  "s": "        return None"
+ },
+ {
+  "p": "lecture/14/show/table/rows/12/1",
+  "s": "    return data"
+ },
+ {
+  "p": "lecture/14/show/table/caption",
+  "s": "A validator for a support-ticket record"
+ },
+ {
+  "p": "lecture/15/text",
+  "s": "Lines three to six handle syntax. The program tries to parse the text. If parsing fails, it returns None, which means nothing, and stops."
+ },
+ {
+  "p": "lecture/16/text",
+  "s": "Lines seven and eight check shape. The parsed data must be a dictionary. Lines nine and ten check that summary is a string."
+ },
+ {
+  "p": "lecture/17/text",
+  "s": "Notice the word get. Asking get for a missing key gives None. It does not crash the way a direct lookup of a missing key would."
+ },
+ {
+  "p": "lecture/18/text",
+  "s": "Lines eleven and twelve check meaning. The priority must be one of three allowed words. Line thirteen returns data only if every check passed."
+ },
+ {
+  "p": "lecture/19/text",
+  "s": "Let me run the function on the four recorded replies, as a table of results."
+ },
+ {
+  "p": "lecture/19/show/table/header/0",
+  "s": "Reply"
+ },
+ {
+  "p": "lecture/19/show/table/header/1",
+  "s": "Result"
+ },
+ {
+  "p": "lecture/19/show/table/header/2",
+  "s": "Which check stopped it"
+ },
+ {
+  "p": "lecture/19/show/table/rows/0/0",
+  "s": "1 valid record"
+ },
+ {
+  "p": "lecture/19/show/table/rows/0/1",
+  "s": "the dictionary"
+ },
+ {
+  "p": "lecture/19/show/table/rows/0/2",
+  "s": "none, all passed"
+ },
+ {
+  "p": "lecture/19/show/table/rows/1/0",
+  "s": "2 words before brace"
+ },
+ {
+  "p": "lecture/19/show/table/rows/1/1",
+  "s": "None"
+ },
+ {
+  "p": "lecture/19/show/table/rows/1/2",
+  "s": "line 5, syntax"
+ },
+ {
+  "p": "lecture/19/show/table/rows/2/0",
+  "s": "3 priority only"
+ },
+ {
+  "p": "lecture/19/show/table/rows/2/1",
+  "s": "None"
+ },
+ {
+  "p": "lecture/19/show/table/rows/2/2",
+  "s": "line 9, shape"
+ },
+ {
+  "p": "lecture/19/show/table/rows/3/0",
+  "s": "4 priority urgent"
+ },
+ {
+  "p": "lecture/19/show/table/rows/3/1",
+  "s": "None"
+ },
+ {
+  "p": "lecture/19/show/table/rows/3/2",
+  "s": "line 11, meaning"
+ },
+ {
+  "p": "lecture/20/ask",
+  "s": "The function receives the text [1, 2]. What does it return, and why?"
+ },
+ {
+  "p": "lecture/20/options/0",
+  "s": "The list, because it parsed"
+ },
+ {
+  "p": "lecture/20/options/1",
+  "s": "None, because the parsed value is not a dictionary"
+ },
+ {
+  "p": "lecture/20/options/2",
+  "s": "An error that crashes the program"
+ },
+ {
+  "p": "lecture/20/options/3",
+  "s": "None, because the priority is wrong"
+ },
+ {
+  "p": "lecture/20/yes",
+  "s": "Right. It parses, so line seven catches it: not a dictionary, so None."
+ },
+ {
+  "p": "lecture/20/no",
+  "s": "Does the text parse? Then which check comes next?"
+ },
+ {
+  "p": "lecture/21/ask",
+  "s": "The function receives a record whose summary is the number 5, and a priority of low. Which line stops it?"
+ },
+ {
+  "p": "lecture/21/options/0",
+  "s": "Line 5, the syntax check"
+ },
+ {
+  "p": "lecture/21/options/1",
+  "s": "Line 11, the priority check"
+ },
+ {
+  "p": "lecture/21/options/2",
+  "s": "Line 9, the check that summary is a string"
+ },
+ {
+  "p": "lecture/21/options/3",
+  "s": "Nothing stops it"
+ },
+ {
+  "p": "lecture/21/yes",
+  "s": "Yes. Five is a number, not a string, so the shape check on line nine returns None."
+ },
+ {
+  "p": "lecture/21/no",
+  "s": "Look at the type of the summary value first."
+ },
+ {
+  "p": "lecture/22/text",
+  "s": "Now you write one. A new rule says a record has a key called quantity, which must be a whole number above zero. Meaning layer first: which test?"
+ },
+ {
+  "p": "lecture/22/show/table/header/0",
+  "s": "Idea"
+ },
+ {
+  "p": "lecture/22/show/table/header/1",
+  "s": "In Python"
+ },
+ {
+  "p": "lecture/22/show/table/rows/0/0",
+  "s": "Is it a whole number?"
+ },
+ {
+  "p": "lecture/22/show/table/rows/0/1",
+  "s": "isinstance(q, int)"
+ },
+ {
+  "p": "lecture/22/show/table/rows/1/0",
+  "s": "Is it above zero?"
+ },
+ {
+  "p": "lecture/22/show/table/rows/1/1",
+  "s": "q > 0"
+ },
+ {
+  "p": "lecture/23/ask",
+  "s": "Which condition lets only valid quantities through?"
+ },
+ {
+  "p": "lecture/23/options/0",
+  "s": "isinstance(q, int) or q > 0"
+ },
+ {
+  "p": "lecture/23/options/1",
+  "s": "q > 0 only"
+ },
+ {
+  "p": "lecture/23/options/2",
+  "s": "isinstance(q, str) and q > 0"
+ },
+ {
+  "p": "lecture/23/options/3",
+  "s": "isinstance(q, int) and q > 0"
+ },
+ {
+  "p": "lecture/23/yes",
+  "s": "Yes. Both tests must be true together, so we need and."
+ },
+ {
+  "p": "lecture/23/no",
+  "s": "Both rules must hold at once. Which joining word does that?"
+ },
+ {
+  "p": "lecture/24/text",
+  "s": "A common slip: checking only that the key exists. A key with a silly value still breaks your program later."
+ },
+ {
+  "p": "lecture/25/text",
+  "s": "And check before you use. Do any arithmetic with a value only after every check has passed."
+ },
+ {
+  "p": "lecture/26/part",
+  "s": "Part 3 · Retry with a budget and a fallback"
+ },
+ {
+  "p": "lecture/27/text",
+  "s": "When validation fails, the program has choices. One is a retry: send the model a short message that names the problem, and ask again."
+ },
+ {
+  "p": "lecture/28/text",
+  "s": "But a model that failed twice may fail again, and every call costs time and money. So a retry always needs a budget, a maximum number of attempts."
+ },
+ {
+  "p": "lecture/29/text",
+  "s": "When the budget is spent, use a fallback: a safe default, a message to the user, or a queue for a person. Never use the last bad output."
+ },
+ {
+  "p": "lecture/30/text",
+  "s": "Here is the loop. The model is passed in as a parameter, so in a test we can give it a fake that returns recorded replies."
+ },
+ {
+  "p": "lecture/30/show/table/header/0",
+  "s": "Line"
+ },
+ {
+  "p": "lecture/30/show/table/header/1",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/30/show/table/rows/0/1",
+  "s": "def get_ticket(ask_model, max_attempts=3):"
+ },
+ {
+  "p": "lecture/30/show/table/rows/1/1",
+  "s": "    prompt = \"Return the ticket as JSON.\""
+ },
+ {
+  "p": "lecture/30/show/table/rows/2/1",
+  "s": "    for attempt in range(max_attempts):"
+ },
+ {
+  "p": "lecture/30/show/table/rows/3/1",
+  "s": "        text = ask_model(prompt)"
+ },
+ {
+  "p": "lecture/30/show/table/rows/4/1",
+  "s": "        data = check_ticket(text)"
+ },
+ {
+  "p": "lecture/30/show/table/rows/5/1",
+  "s": "        if data is not None:"
+ },
+ {
+  "p": "lecture/30/show/table/rows/6/1",
+  "s": "            return data"
+ },
+ {
+  "p": "lecture/30/show/table/rows/7/1",
+  "s": "        prompt = \"Invalid. Return only JSON with summary and priority.\""
+ },
+ {
+  "p": "lecture/30/show/table/rows/8/1",
+  "s": "    return None"
+ },
+ {
+  "p": "lecture/31/text",
+  "s": "Let me trace it. The fake model's recorded replies are: words before the brace, then priority urgent, then a valid record."
+ },
+ {
+  "p": "lecture/31/show/table/header/0",
+  "s": "Attempt"
+ },
+ {
+  "p": "lecture/31/show/table/header/1",
+  "s": "Reply"
+ },
+ {
+  "p": "lecture/31/show/table/header/2",
+  "s": "check_ticket gives"
+ },
+ {
+  "p": "lecture/31/show/table/header/3",
+  "s": "What happens"
+ },
+ {
+  "p": "lecture/31/show/table/rows/0/1",
+  "s": "words before brace"
+ },
+ {
+  "p": "lecture/31/show/table/rows/0/2",
+  "s": "None"
+ },
+ {
+  "p": "lecture/31/show/table/rows/0/3",
+  "s": "prompt changes, loop goes on"
+ },
+ {
+  "p": "lecture/31/show/table/rows/1/1",
+  "s": "priority urgent"
+ },
+ {
+  "p": "lecture/31/show/table/rows/1/2",
+  "s": "None"
+ },
+ {
+  "p": "lecture/31/show/table/rows/1/3",
+  "s": "prompt changes, loop goes on"
+ },
+ {
+  "p": "lecture/31/show/table/rows/2/1",
+  "s": "valid record"
+ },
+ {
+  "p": "lecture/31/show/table/rows/2/2",
+  "s": "the dictionary"
+ },
+ {
+  "p": "lecture/31/show/table/rows/2/3",
+  "s": "return data, loop ends"
+ },
+ {
+  "p": "lecture/31/show/table/caption",
+  "s": "Result: the dictionary, after 3 calls"
+ },
+ {
+  "p": "lecture/32/text",
+  "s": "Now a worse day. The fake model gives bad text every time. The loop runs three times, then line nine returns None."
+ },
+ {
+  "p": "lecture/32/show/table/header/0",
+  "s": "Attempt"
+ },
+ {
+  "p": "lecture/32/show/table/header/1",
+  "s": "check_ticket gives"
+ },
+ {
+  "p": "lecture/32/show/table/header/2",
+  "s": "Next"
+ },
+ {
+  "p": "lecture/32/show/table/rows/0/1",
+  "s": "None"
+ },
+ {
+  "p": "lecture/32/show/table/rows/0/2",
+  "s": "retry"
+ },
+ {
+  "p": "lecture/32/show/table/rows/1/1",
+  "s": "None"
+ },
+ {
+  "p": "lecture/32/show/table/rows/1/2",
+  "s": "retry"
+ },
+ {
+  "p": "lecture/32/show/table/rows/2/1",
+  "s": "None"
+ },
+ {
+  "p": "lecture/32/show/table/rows/2/2",
+  "s": "budget spent"
+ },
+ {
+  "p": "lecture/32/show/table/caption",
+  "s": "Result: None after 3 calls. Caller uses the fallback"
+ },
+ {
+  "p": "lecture/33/ask",
+  "s": "The fake model returns a valid record at the first attempt. How many times is the model called, and what comes back?"
+ },
+ {
+  "p": "lecture/33/options/0",
+  "s": "Once, and the checked dictionary"
+ },
+ {
+  "p": "lecture/33/options/1",
+  "s": "Three times, and None"
+ },
+ {
+  "p": "lecture/33/options/2",
+  "s": "Once, and None"
+ },
+ {
+  "p": "lecture/33/options/3",
+  "s": "Three times, and the dictionary"
+ },
+ {
+  "p": "lecture/33/yes",
+  "s": "Yes. Line seven returns straight away, so the loop never reaches a second attempt."
+ },
+ {
+  "p": "lecture/33/no",
+  "s": "When does the return on line seven run?"
+ },
+ {
+  "p": "lecture/34/ask",
+  "s": "The budget is three attempts and every reply is bad. What should the caller do with the result?"
+ },
+ {
+  "p": "lecture/34/options/0",
+  "s": "Use the last reply anyway"
+ },
+ {
+  "p": "lecture/34/options/1",
+  "s": "Raise the budget until it works"
+ },
+ {
+  "p": "lecture/34/options/2",
+  "s": "Notice that it is None and use the fallback"
+ },
+ {
+  "p": "lecture/34/options/3",
+  "s": "Treat None as a valid ticket"
+ },
+ {
+  "p": "lecture/34/yes",
+  "s": "Right. None means all attempts failed. The caller must handle it with a safe fallback."
+ },
+ {
+  "p": "lecture/34/no",
+  "s": "Which choice protects the rest of the program from bad data?"
+ },
+ {
+  "p": "lecture/35/ask",
+  "s": "Why does the loop have a limit at all?"
+ },
+ {
+  "p": "lecture/35/options/0",
+  "s": "Python loops cannot run more than three times"
+ },
+ {
+  "p": "lecture/35/options/1",
+  "s": "A failing model may keep failing, and every call costs time and money"
+ },
+ {
+  "p": "lecture/35/options/2",
+  "s": "The model gets tired after three tries"
+ },
+ {
+  "p": "lecture/35/options/3",
+  "s": "The limit makes the model more accurate"
+ },
+ {
+  "p": "lecture/35/yes",
+  "s": "Yes. Without a limit, a stuck system could loop for ever and run up cost."
+ },
+ {
+  "p": "lecture/35/no",
+  "s": "Think about what happens if the model never gives a valid reply."
+ },
+ {
+  "p": "lecture/36/text",
+  "s": "Another slip: a retry message that only says try again. Name the problem, for example: the priority must be low, medium or high. Then the model has something to fix."
+ },
+ {
+  "p": "lecture/37/part",
+  "s": "Part 4 · A workflow where every step is checked"
+ },
+ {
+  "p": "lecture/38/text",
+  "s": "Real tasks have several steps. Extract the facts, classify the request, draft a reply, check the reply. A workflow chains small steps."
+ },
+ {
+  "p": "lecture/39/text",
+  "s": "Each step has one job and its own validation. Only checked output moves forward."
+ },
+ {
+  "p": "lecture/39/show/table/header/0",
+  "s": "Step"
+ },
+ {
+  "p": "lecture/39/show/table/header/1",
+  "s": "Job"
+ },
+ {
+  "p": "lecture/39/show/table/header/2",
+  "s": "Check before moving on"
+ },
+ {
+  "p": "lecture/39/show/table/rows/0/0",
+  "s": "1 Extract"
+ },
+ {
+  "p": "lecture/39/show/table/rows/0/1",
+  "s": "Pull out order number and item"
+ },
+ {
+  "p": "lecture/39/show/table/rows/0/2",
+  "s": "Right keys and types"
+ },
+ {
+  "p": "lecture/39/show/table/rows/1/0",
+  "s": "2 Classify"
+ },
+ {
+  "p": "lecture/39/show/table/rows/1/1",
+  "s": "Choose the type of request"
+ },
+ {
+  "p": "lecture/39/show/table/rows/1/2",
+  "s": "One of the allowed types"
+ },
+ {
+  "p": "lecture/39/show/table/rows/2/0",
+  "s": "3 Draft"
+ },
+ {
+  "p": "lecture/39/show/table/rows/2/1",
+  "s": "Write a reply"
+ },
+ {
+  "p": "lecture/39/show/table/rows/2/2",
+  "s": "Not empty, length limit"
+ },
+ {
+  "p": "lecture/39/show/table/rows/3/0",
+  "s": "4 Review"
+ },
+ {
+  "p": "lecture/39/show/table/rows/3/1",
+  "s": "Check facts against the order"
+ },
+ {
+  "p": "lecture/39/show/table/rows/3/2",
+  "s": "Matches the source record"
+ },
+ {
+  "p": "lecture/40/text",
+  "s": "Why small steps? They are easier to test, and when something fails you know exactly where. Log which step failed and stop there."
+ },
+ {
+  "p": "lecture/41/text",
+  "s": "Chains are less reliable than single steps, and there is a rule for how much. When steps are independent, one failing does not change the chance of the other."
+ },
+ {
+  "p": "lecture/41/show/table/header/0",
+  "s": "Steps"
+ },
+ {
+  "p": "lecture/41/show/table/header/1",
+  "s": "Each right"
+ },
+ {
+  "p": "lecture/41/show/table/header/2",
+  "s": "All right (multiply)"
+ },
+ {
+  "p": "lecture/41/show/table/rows/0/0",
+  "s": "Two"
+ },
+ {
+  "p": "lecture/41/show/table/rows/0/1",
+  "s": "0.9 and 0.9"
+ },
+ {
+  "p": "lecture/41/show/table/rows/0/2",
+  "s": "0.9 × 0.9 = 0.81, so 81 per cent"
+ },
+ {
+  "p": "lecture/41/show/table/rows/1/0",
+  "s": "Three, mixed"
+ },
+ {
+  "p": "lecture/41/show/table/rows/1/1",
+  "s": "0.9, 0.5 and 0.8"
+ },
+ {
+  "p": "lecture/41/show/table/rows/1/2",
+  "s": "0.9 × 0.5 × 0.8 = 0.36, so 36 per cent"
+ },
+ {
+  "p": "lecture/41/show/table/caption",
+  "s": "A chain of independent steps: multiply the chances"
+ },
+ {
+  "p": "lecture/42/text",
+  "s": "Then you multiply the chances, as decimals. Two steps, each right nine times in ten: nought point nine times nought point nine is nought point eight one."
+ },
+ {
+  "p": "lecture/43/text",
+  "s": "That is eighty one per cent."
+ },
+ {
+  "p": "lecture/44/text",
+  "s": "Now a number. Suppose each step is right 80 per cent of the time, and the steps fail independently. Two steps in a row: how often are both right?"
+ },
+ {
+  "p": "lecture/45/ask",
+  "s": "Two steps are each right 80 per cent of the time, independently. How often are both right?"
+ },
+ {
+  "p": "lecture/45/options/0",
+  "s": "80 per cent"
+ },
+ {
+  "p": "lecture/45/options/1",
+  "s": "64 per cent"
+ },
+ {
+  "p": "lecture/45/options/2",
+  "s": "160 per cent"
+ },
+ {
+  "p": "lecture/45/options/3",
+  "s": "100 per cent"
+ },
+ {
+  "p": "lecture/45/yes",
+  "s": "Yes. Zero point eight times zero point eight is zero point six four. Errors add up along a chain."
+ },
+ {
+  "p": "lecture/45/no",
+  "s": "Multiply the two chances, do not add them."
+ },
+ {
+  "p": "lecture/46/text",
+  "s": "Real steps are rarely fully independent, so treat that figure as a lesson about direction. Longer chains are less reliable unless you check each step."
+ },
+ {
+  "p": "lecture/47/ask",
+  "s": "Step two of a workflow fails its validation. What is the best design?"
+ },
+ {
+  "p": "lecture/47/options/0",
+  "s": "Pass the value on and hope step three fixes it"
+ },
+ {
+  "p": "lecture/47/options/1",
+  "s": "Skip step two and use the original input"
+ },
+ {
+  "p": "lecture/47/options/2",
+  "s": "Log that step two failed, stop or retry there, and do not pass the bad value on"
+ },
+ {
+  "p": "lecture/47/options/3",
+  "s": "Restart the whole workflow without logging anything"
+ },
+ {
+  "p": "lecture/47/yes",
+  "s": "Right. Stopping at the failed step keeps the bad value from travelling and shows where the problem is."
+ },
+ {
+  "p": "lecture/47/no",
+  "s": "What does a bad value do if it keeps travelling down the chain?"
+ },
+ {
+  "p": "lecture/48/ask",
+  "s": "A workflow checks the first step only, at the very start. Why is that risky?"
+ },
+ {
+  "p": "lecture/48/options/0",
+  "s": "A bad value from a later step can reach the end unchecked"
+ },
+ {
+  "p": "lecture/48/options/1",
+  "s": "It makes the first step slower"
+ },
+ {
+  "p": "lecture/48/options/2",
+  "s": "Later steps never run"
+ },
+ {
+  "p": "lecture/48/options/3",
+  "s": "It hides the model's name"
+ },
+ {
+  "p": "lecture/48/yes",
+  "s": "Yes. Every step can produce bad output, so every step needs its own check."
+ },
+ {
+  "p": "lecture/48/no",
+  "s": "Which steps are left without a check?"
+ },
+ {
+  "p": "lecture/49/part",
+  "s": "Recap"
+ },
+ {
+  "p": "lecture/50/text",
+  "s": "The topic on one board. Keep the three layers in order."
+ },
+ {
+  "p": "lecture/50/show/table/header/0",
+  "s": "Idea"
+ },
+ {
+  "p": "lecture/50/show/table/header/1",
+  "s": "Remember"
+ },
+ {
+  "p": "lecture/50/show/table/rows/0/0",
+  "s": "Model output"
+ },
+ {
+  "p": "lecture/50/show/table/rows/0/1",
+  "s": "Untrusted until validated"
+ },
+ {
+  "p": "lecture/50/show/table/rows/1/0",
+  "s": "Three layers"
+ },
+ {
+  "p": "lecture/50/show/table/rows/1/1",
+  "s": "Syntax, shape, meaning"
+ },
+ {
+  "p": "lecture/50/show/table/rows/2/0",
+  "s": "Retry"
+ },
+ {
+  "p": "lecture/50/show/table/rows/2/1",
+  "s": "Name the problem, set a budget"
+ },
+ {
+  "p": "lecture/50/show/table/rows/3/0",
+  "s": "Fallback"
+ },
+ {
+  "p": "lecture/50/show/table/rows/3/1",
+  "s": "Safe action when the budget is spent"
+ },
+ {
+  "p": "lecture/50/show/table/rows/4/0",
+  "s": "Workflow"
+ },
+ {
+  "p": "lecture/50/show/table/rows/4/1",
+  "s": "Small steps, each one checked"
+ },
+ {
+  "p": "lecture/51/text",
+  "s": "Common slips: checking only that a key exists, retrying with no limit, and using the last bad output anyway. Also remember that valid does not mean true."
+ },
+ {
+  "p": "lecture/52/text",
+  "s": "You can now make a program that never trusts a model blindly. Excellent work!"
+ }
+]

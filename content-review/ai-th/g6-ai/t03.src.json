@@ -1,0 +1,3366 @@
+[
+ {
+  "p": "goals/0",
+  "s": "Explain how unbalanced or incomplete training data can make a system work worse for some groups"
+ },
+ {
+  "p": "goals/1",
+  "s": "Read a short Python program that counts right answers for each group, and work out each group's accuracy and the overall accuracy"
+ },
+ {
+  "p": "goals/2",
+  "s": "Explain why a good overall accuracy can hide a poor result for a small group"
+ },
+ {
+  "p": "goals/3",
+  "s": "Suggest fair fixes: more data from the missing group, a separate test for each group, and a person in charge"
+ },
+ {
+  "p": "standard",
+  "s": "AI4K12 Big Idea 5 (Societal impact): AI can affect different groups differently, and data matter; builds on KS3 Computing: machine learning, accuracy and bias"
+ },
+ {
+  "p": "lesson/0/text",
+  "s": "Remember from Computing: a machine-learning model learns from examples, and its accuracy is the number it gets right divided by the number of tests, written as a percentage. Computing also said that data and design choices can make a system unfair. Today you run the experiment yourself, on a very small recorded dataset, and see exactly how that happens."
+ },
+ {
+  "p": "lesson/1/text",
+  "s": "The saying in computing is 'garbage in, garbage out'. For AI there is a sister saying: **bias in, bias out**. If the examples a model learns from leave out some people or things, or show an unfair pattern, the model will copy that pattern. Nobody has to want an unfair result. The model only repeats what its data showed it."
+ },
+ {
+  "p": "lesson/2/terms/0/term",
+  "s": "bias"
+ },
+ {
+  "p": "lesson/2/terms/0/meaning",
+  "s": "A pattern in data or a system that treats some groups worse than others."
+ },
+ {
+  "p": "lesson/2/terms/1/term",
+  "s": "training data"
+ },
+ {
+  "p": "lesson/2/terms/1/meaning",
+  "s": "The examples a model learns from."
+ },
+ {
+  "p": "lesson/2/terms/2/term",
+  "s": "test data"
+ },
+ {
+  "p": "lesson/2/terms/2/meaning",
+  "s": "New examples, not used for training, used to measure how well the model works."
+ },
+ {
+  "p": "lesson/2/terms/3/term",
+  "s": "group"
+ },
+ {
+  "p": "lesson/2/terms/3/meaning",
+  "s": "A set of cases that share something, such as children's voices or adults' voices."
+ },
+ {
+  "p": "lesson/2/terms/4/term",
+  "s": "balanced data"
+ },
+ {
+  "p": "lesson/2/terms/4/meaning",
+  "s": "Data with a fair amount of examples from each group."
+ },
+ {
+  "p": "lesson/3/text",
+  "s": "The experiment. A voice helper for a school robot listens for four spoken commands: yes, no, stop and go. It was trained on 100 voice recordings, of which 95 were adults and only 5 were children. We tested it on 12 new recordings: 8 adults and 4 children. Each test row below holds the group, the word that was said, and the word the helper heard."
+ },
+ {
+  "p": "lesson/4/text",
+  "s": "tests = [\n    [\"adult\", \"yes\", \"yes\"],\n    [\"adult\", \"no\", \"no\"],\n    [\"adult\", \"stop\", \"stop\"],\n    [\"adult\", \"go\", \"go\"],\n    [\"adult\", \"yes\", \"yes\"],\n    [\"adult\", \"no\", \"no\"],\n    [\"adult\", \"stop\", \"stop\"],\n    [\"adult\", \"go\", \"go\"],\n    [\"child\", \"yes\", \"yes\"],\n    [\"child\", \"no\", \"go\"],\n    [\"child\", \"stop\", \"no\"],\n    [\"child\", \"go\", \"yes\"],\n]"
+ },
+ {
+  "p": "lesson/5/text",
+  "s": "Now we count the right answers separately for each group. Remember that a row is a list, so row[0] is the group, row[1] is the word said, and row[2] is the word the helper heard. An answer is right when the two words match."
+ },
+ {
+  "p": "lesson/6/text",
+  "s": "adult_total = 0\nadult_right = 0\nchild_total = 0\nchild_right = 0\nfor row in tests:\n    if row[0] == \"adult\":\n        adult_total = adult_total + 1\n        if row[1] == row[2]:\n            adult_right = adult_right + 1\n    else:\n        child_total = child_total + 1\n        if row[1] == row[2]:\n            child_right = child_right + 1\nprint(adult_right, \"out of\", adult_total)\nprint(child_right, \"out of\", child_total)"
+ },
+ {
+  "p": "lesson/7/title",
+  "s": "Tracing the program"
+ },
+ {
+  "p": "lesson/7/steps/0",
+  "s": "The loop visits 12 rows. For the 8 adult rows, the word said always equals the word heard, so adult_total ends at 8 and adult_right ends at 8."
+ },
+ {
+  "p": "lesson/7/steps/1",
+  "s": "For the 4 child rows, the first matches (yes and yes), but no is heard as go, stop as no, and go as yes. So child_total is 4 and child_right is 1."
+ },
+ {
+  "p": "lesson/7/steps/2",
+  "s": "The program prints: 8 out of 8, then 1 out of 4."
+ },
+ {
+  "p": "lesson/7/steps/3",
+  "s": "Accuracy for adults is 8 ÷ 8 = 100%. Accuracy for children is 1 ÷ 4 = 25%."
+ },
+ {
+  "p": "lesson/8/title",
+  "s": "Overall accuracy hides the problem"
+ },
+ {
+  "p": "lesson/8/steps/0",
+  "s": "Total right: 8 + 1 = 9. Total tests: 8 + 4 = 12."
+ },
+ {
+  "p": "lesson/8/steps/1",
+  "s": "Overall accuracy is 9 ÷ 12 = 75%."
+ },
+ {
+  "p": "lesson/8/steps/2",
+  "s": "A report that says 'the helper is 75% accurate' sounds acceptable, but a child using it is right only 1 time in 4."
+ },
+ {
+  "p": "lesson/9/table/header/0",
+  "s": "Training mix"
+ },
+ {
+  "p": "lesson/9/table/header/1",
+  "s": "Adult accuracy"
+ },
+ {
+  "p": "lesson/9/table/header/2",
+  "s": "Child accuracy"
+ },
+ {
+  "p": "lesson/9/table/rows/0/0",
+  "s": "95 adults, 5 children"
+ },
+ {
+  "p": "lesson/9/table/rows/1/0",
+  "s": "50 adults, 50 children"
+ },
+ {
+  "p": "lesson/9/table/caption",
+  "s": "A recorded second run: the same helper retrained with a balanced mix. (Toy numbers for the lesson.)"
+ },
+ {
+  "p": "lesson/10/text",
+  "s": "The second row shows what happened when the team recorded more children's voices and trained again. The child accuracy went up a lot, and the adult accuracy dropped only a little. This is a typical story: the group with few examples does worst, and giving it more good examples helps. It is not magic. We still must test each group separately to find out."
+ },
+ {
+  "p": "lesson/11/text",
+  "s": "Always ask: who is in the data, and who is missing? And never trust one overall number. Work out the accuracy for each group."
+ },
+ {
+  "p": "lesson/12/text",
+  "s": "What can a team do? (1) Collect examples from the missing groups. (2) Test each group separately and report every number. (3) Ask whether the labels themselves are fair, because past human decisions can contain bias that the model learns. (4) Keep a person in charge of important decisions, and give people a way to say 'this was wrong'. Echo, who copies patterns, says: if the pattern in the data is unfair, I will copy the unfair pattern. Please check me."
+ },
+ {
+  "p": "lesson/13/text",
+  "s": "A school wants to use a program to choose pupils for a club, trained on who was chosen in past years. What could go wrong, and what would you check first?"
+ },
+ {
+  "p": "practice/0/stem",
+  "s": "Complete the saying about AI: bias in, bias ___."
+ },
+ {
+  "p": "practice/0/answers/0",
+  "s": "out"
+ },
+ {
+  "p": "practice/0/hint",
+  "s": "It is a sister to 'garbage in, garbage out'."
+ },
+ {
+  "p": "practice/0/solution/0",
+  "s": "If the data have a bias, the model copies it."
+ },
+ {
+  "p": "practice/0/solution/1",
+  "s": "So the saying is bias in, bias out."
+ },
+ {
+  "p": "practice/1/stem",
+  "s": "A voice helper was trained on 95 adult recordings and 5 children's recordings. Why does it often fail for children?"
+ },
+ {
+  "p": "practice/1/options/0",
+  "s": "Children speak too quietly for any computer"
+ },
+ {
+  "p": "practice/1/options/1",
+  "s": "It had very few children's voices to learn from"
+ },
+ {
+  "p": "practice/1/options/2",
+  "s": "The helper dislikes children"
+ },
+ {
+  "p": "practice/1/options/3",
+  "s": "Children use different words"
+ },
+ {
+  "p": "practice/1/hint",
+  "s": "Think about which group had few examples."
+ },
+ {
+  "p": "practice/1/solution/0",
+  "s": "A model learns from its examples."
+ },
+ {
+  "p": "practice/1/solution/1",
+  "s": "Only 5 of 100 recordings were children, so it learned little about them."
+ },
+ {
+  "p": "practice/1/solution/2",
+  "s": "So it fails more often for children."
+ },
+ {
+  "p": "practice/2/stem",
+  "s": "The helper got 9 of 12 test answers right. What is its overall accuracy as a percentage?"
+ },
+ {
+  "p": "practice/2/hint",
+  "s": "Divide right answers by the number of tests, then multiply by 100."
+ },
+ {
+  "p": "practice/2/solution/1",
+  "s": "As a percentage that is 75."
+ },
+ {
+  "p": "practice/3/stem",
+  "s": "In the test, the child group had 4 tests and the helper got 1 right. What is the child accuracy as a percentage?"
+ },
+ {
+  "p": "practice/3/hint",
+  "s": "1 out of 4."
+ },
+ {
+  "p": "practice/3/solution/1",
+  "s": "That is 25%."
+ },
+ {
+  "p": "practice/4/stem",
+  "s": "What does the line print(adult_right, \"out of\", adult_total) show for the lesson's test data?"
+ },
+ {
+  "p": "practice/4/options/0",
+  "s": "8 out of 8"
+ },
+ {
+  "p": "practice/4/options/1",
+  "s": "1 out of 4"
+ },
+ {
+  "p": "practice/4/options/2",
+  "s": "9 out of 12"
+ },
+ {
+  "p": "practice/4/options/3",
+  "s": "8 out of 12"
+ },
+ {
+  "p": "practice/4/hint",
+  "s": "Count the adult rows where the word said equals the word heard."
+ },
+ {
+  "p": "practice/4/solution/0",
+  "s": "There are 8 adult rows and all of them match."
+ },
+ {
+  "p": "practice/4/solution/1",
+  "s": "So adult_right is 8 and adult_total is 8."
+ },
+ {
+  "p": "practice/5/stem",
+  "s": "The loop in the lesson program goes through the list tests, which has 12 rows. How many times does the loop body run?"
+ },
+ {
+  "p": "practice/5/hint",
+  "s": "One time for each row."
+ },
+ {
+  "p": "practice/5/solution/0",
+  "s": "A for loop runs once for each item."
+ },
+ {
+  "p": "practice/5/solution/1",
+  "s": "12 rows means 12 runs."
+ },
+ {
+  "p": "practice/6/stem",
+  "s": "Which variable in the program counts the right answers for children?"
+ },
+ {
+  "p": "practice/6/answers/0",
+  "s": "child_right"
+ },
+ {
+  "p": "practice/6/hint",
+  "s": "Look for the name with child and right."
+ },
+ {
+  "p": "practice/6/solution/0",
+  "s": "The program uses child_total for the number of tests and child_right for the number right."
+ },
+ {
+  "p": "practice/6/solution/1",
+  "s": "The variable is child_right."
+ },
+ {
+  "p": "practice/7/stem",
+  "s": "Why can an overall accuracy of 75% be misleading?"
+ },
+ {
+  "p": "practice/7/options/0",
+  "s": "Because 75% is always too low"
+ },
+ {
+  "p": "practice/7/options/1",
+  "s": "Because percentages are not numbers"
+ },
+ {
+  "p": "practice/7/options/2",
+  "s": "Because the data is always wrong"
+ },
+ {
+  "p": "practice/7/options/3",
+  "s": "It can hide a much lower accuracy for a small group"
+ },
+ {
+  "p": "practice/7/hint",
+  "s": "Remember adults 100%, children 25%."
+ },
+ {
+  "p": "practice/7/solution/0",
+  "s": "The overall number mixes the groups."
+ },
+ {
+  "p": "practice/7/solution/1",
+  "s": "A large group with high accuracy can hide a small group with low accuracy."
+ },
+ {
+  "p": "practice/8/stem",
+  "s": "Which is the best first step to make the helper fairer for children?"
+ },
+ {
+  "p": "practice/8/options/0",
+  "s": "Remove all child voices from the tests"
+ },
+ {
+  "p": "practice/8/options/1",
+  "s": "Report only the overall accuracy"
+ },
+ {
+  "p": "practice/8/options/2",
+  "s": "Record more children's voices, retrain, and test each group separately"
+ },
+ {
+  "p": "practice/8/options/3",
+  "s": "Tell children to speak like adults"
+ },
+ {
+  "p": "practice/8/hint",
+  "s": "Fix the data and the testing."
+ },
+ {
+  "p": "practice/8/solution/0",
+  "s": "The missing group needs more examples."
+ },
+ {
+  "p": "practice/8/solution/1",
+  "s": "Testing each group separately shows if the fix works."
+ },
+ {
+  "p": "practice/8/solution/2",
+  "s": "The other options hide or ignore the problem."
+ },
+ {
+  "p": "practice/9/stem",
+  "s": "A club uses a program trained on last year's choices to pick helpers. Why should a person still check the results?"
+ },
+ {
+  "p": "practice/9/options/0",
+  "s": "Programs cannot count"
+ },
+ {
+  "p": "practice/9/options/1",
+  "s": "The program may copy unfair patterns from past choices"
+ },
+ {
+  "p": "practice/9/options/2",
+  "s": "Past choices are always perfect"
+ },
+ {
+  "p": "practice/9/options/3",
+  "s": "People are slower than programs"
+ },
+ {
+  "p": "practice/9/hint",
+  "s": "Think about what the model learns from."
+ },
+ {
+  "p": "practice/9/solution/0",
+  "s": "The program learns from past decisions."
+ },
+ {
+  "p": "practice/9/solution/1",
+  "s": "If those decisions were unfair, it copies them."
+ },
+ {
+  "p": "practice/9/solution/2",
+  "s": "A person can notice and correct this."
+ },
+ {
+  "p": "check/0/stem",
+  "s": "A pet-photo app was tested on 40 dog photos and 10 cat photos. It got 36 dog photos right and 4 cat photos right. What is its overall accuracy as a percentage?"
+ },
+ {
+  "p": "check/0/hint",
+  "s": "Add up the right answers and the tests."
+ },
+ {
+  "p": "check/0/solution/0",
+  "s": "Right: 36 + 4 = 40."
+ },
+ {
+  "p": "check/0/solution/1",
+  "s": "Tests: 40 + 10 = 50."
+ },
+ {
+  "p": "check/0/solution/2",
+  "s": "40 ÷ 50 = 0.8, which is 80%."
+ },
+ {
+  "p": "check/1/stem",
+  "s": "In the same test (40 dog photos with 36 right, 10 cat photos with 4 right), what is the accuracy for cat photos as a percentage?"
+ },
+ {
+  "p": "check/1/hint",
+  "s": "4 right out of 10."
+ },
+ {
+  "p": "check/1/solution/1",
+  "s": "That is 40%."
+ },
+ {
+  "p": "check/2/stem",
+  "s": "The app's makers say: 'It is 80% accurate, so it works well for everyone.' What is wrong with this claim?"
+ },
+ {
+  "p": "check/2/options/0",
+  "s": "The overall number hides that cat photos are right only 40% of the time"
+ },
+ {
+  "p": "check/2/options/1",
+  "s": "Nothing is wrong"
+ },
+ {
+  "p": "check/2/options/2",
+  "s": "80% is too high to be true"
+ },
+ {
+  "p": "check/2/options/3",
+  "s": "Cats do not count"
+ },
+ {
+  "p": "check/2/hint",
+  "s": "Compare 80% with the two group numbers."
+ },
+ {
+  "p": "check/2/solution/0",
+  "s": "Dogs were right 90% of the time and cats only 40%."
+ },
+ {
+  "p": "check/2/solution/1",
+  "s": "An overall score can hide a weak group."
+ },
+ {
+  "p": "check/2/solution/2",
+  "s": "So the claim is misleading."
+ },
+ {
+  "p": "check/3/stem",
+  "s": "Arjun changes both lines if row[1] == row[2]: to if row[1] != row[2]: in the lesson program. Now what does the last line, print(child_right, \"out of\", child_total), show?"
+ },
+ {
+  "p": "check/3/options/0",
+  "s": "1 out of 4"
+ },
+ {
+  "p": "check/3/options/1",
+  "s": "4 out of 4"
+ },
+ {
+  "p": "check/3/options/2",
+  "s": "0 out of 4"
+ },
+ {
+  "p": "check/3/options/3",
+  "s": "3 out of 4"
+ },
+ {
+  "p": "check/3/hint",
+  "s": "With != the program counts the rows that do NOT match."
+ },
+ {
+  "p": "check/3/solution/0",
+  "s": "The 4 child rows contain 1 match and 3 mismatches."
+ },
+ {
+  "p": "check/3/solution/1",
+  "s": "With != the counter counts the 3 mismatches."
+ },
+ {
+  "p": "check/3/solution/2",
+  "s": "So it prints 3 out of 4."
+ },
+ {
+  "p": "check/4/stem",
+  "s": "Nara's team finds that their pet-photo app does badly on cat photos. Which plan is best?"
+ },
+ {
+  "p": "check/4/options/0",
+  "s": "Remove the cat photos from the tests"
+ },
+ {
+  "p": "check/4/options/1",
+  "s": "Report only the dog accuracy"
+ },
+ {
+  "p": "check/4/options/2",
+  "s": "Collect more varied cat photos, retrain, and test dogs and cats separately"
+ },
+ {
+  "p": "check/4/options/3",
+  "s": "Ask the app to try harder"
+ },
+ {
+  "p": "check/4/hint",
+  "s": "Fix the data and the testing."
+ },
+ {
+  "p": "check/4/solution/0",
+  "s": "The cat group had too few examples."
+ },
+ {
+  "p": "check/4/solution/1",
+  "s": "More cat examples, then separate tests, show if it is better."
+ },
+ {
+  "p": "check/4/solution/2",
+  "s": "Hiding results does not fix the problem."
+ },
+ {
+  "p": "quest",
+  "s": "The Interview That Came Out Wrong"
+ },
+ {
+  "p": "story/hook/0/text",
+  "s": "My newspaper's voice helper writes down interviews. It says it is 75% accurate, so I trusted it."
+ },
+ {
+  "p": "story/hook/1/text",
+  "s": "But the Year 3 interviews came out as nonsense. 'Stop' turned into 'no'!"
+ },
+ {
+  "p": "story/hook/2/text",
+  "s": "If the helper is mostly right, why did it fail the youngest pupils so badly?"
+ },
+ {
+  "p": "story/ending/0/text",
+  "s": "We counted each group on its own. Adults 8 out of 8, children 1 out of 4. The 75% hid it."
+ },
+ {
+  "p": "story/ending/1/text",
+  "s": "So we recorded more children, retrained it, and tested every group again."
+ },
+ {
+  "p": "story/ending/2/text",
+  "s": "You split the numbers by group and fixed the data. That is how fair engineers work."
+ },
+ {
+  "p": "facts/0",
+  "s": "Researchers who tested several face-analysis programs found that error rates were not the same for every group of people, which is why many teams now report results for each group separately."
+ },
+ {
+  "p": "facts/1",
+  "s": "In machine learning, a model that scores 99% overall can still fail badly for a group that makes up only 1% of the tests."
+ },
+ {
+  "p": "episode/0/text",
+  "s": "The school newspaper room. Nara is typing up interviews with a voice helper."
+ },
+ {
+  "p": "episode/1/text",
+  "s": "This helper turns speech into text. The box says it is 75% accurate. That is good enough!"
+ },
+ {
+  "p": "episode/2/text",
+  "s": "Let us try it on the teachers' interviews first."
+ },
+ {
+  "p": "episode/3/text",
+  "s": "The helper types every teacher's words perfectly. Nara grins."
+ },
+ {
+  "p": "episode/4/text",
+  "s": "Now the Year 3 pupils. They are the stars of this issue!"
+ },
+ {
+  "p": "episode/5/text",
+  "s": "The screen fills with nonsense. Stop becomes no. Go becomes yes."
+ },
+ {
+  "p": "episode/6/text",
+  "s": "That is a mess. Is the helper really 75% accurate?"
+ },
+ {
+  "p": "episode/7/text",
+  "s": "Maybe it is. But then why did it fail the youngest pupils?"
+ },
+ {
+  "p": "episode/8/text",
+  "s": "Meow."
+ },
+ {
+  "p": "episode/9/text",
+  "s": "Maybe the helper learned from lots of grown-up voices and hardly any children."
+ },
+ {
+  "p": "episode/10/text",
+  "s": "But the number says 75. How can one number be fine and still be unfair?"
+ },
+ {
+  "p": "episode/11/text",
+  "s": "Pixel sits on the results file. A list of twelve tests slides into view."
+ },
+ {
+  "p": "episode/12/text",
+  "s": "Let us read the code and count the right answers ourselves, group by group."
+ },
+ {
+  "p": "episode/13/text",
+  "s": "I am Echo. I copy patterns, so I copy the patterns in my data. Shall we check them?"
+ },
+ {
+  "p": "episode/14/text",
+  "s": "Bias in, bias out. Let us run the experiment and see it happen."
+ },
+ {
+  "p": "teach/0/part",
+  "s": "Part 1: Bias in, bias out"
+ },
+ {
+  "p": "teach/1/text",
+  "s": "A model learns from examples. If the examples leave some people out, the model copies that."
+ },
+ {
+  "p": "teach/2/text",
+  "s": "Our voice helper learned from ninety five adult voices and only five children's voices."
+ },
+ {
+  "p": "teach/2/show/table/header/0",
+  "s": "Group"
+ },
+ {
+  "p": "teach/2/show/table/header/1",
+  "s": "Training recordings"
+ },
+ {
+  "p": "teach/2/show/table/rows/0/0",
+  "s": "Adults"
+ },
+ {
+  "p": "teach/2/show/table/rows/1/0",
+  "s": "Children"
+ },
+ {
+  "p": "teach/3/ask",
+  "s": "Which group will the helper probably find harder?"
+ },
+ {
+  "p": "teach/3/options/0",
+  "s": "Adults"
+ },
+ {
+  "p": "teach/3/options/1",
+  "s": "Children"
+ },
+ {
+  "p": "teach/3/options/2",
+  "s": "Both the same"
+ },
+ {
+  "p": "teach/3/yes",
+  "s": "Yes. Children had very few examples."
+ },
+ {
+  "p": "teach/3/no",
+  "s": "Think about which group had very few recordings."
+ },
+ {
+  "p": "teach/3/show/table/header/0",
+  "s": "Group"
+ },
+ {
+  "p": "teach/3/show/table/header/1",
+  "s": "Recordings"
+ },
+ {
+  "p": "teach/3/show/table/rows/0/0",
+  "s": "Adults"
+ },
+ {
+  "p": "teach/3/show/table/rows/1/0",
+  "s": "Children"
+ },
+ {
+  "p": "teach/4/text",
+  "s": "We tested it on twelve new recordings. Adults got eight out of eight. Children got one out of four."
+ },
+ {
+  "p": "teach/5/text",
+  "s": "Adults are one hundred per cent! Children are only twenty five per cent!"
+ },
+ {
+  "p": "teach/6/text",
+  "s": "Nine right out of twelve is seventy five per cent overall. That number hides the problem."
+ },
+ {
+  "p": "teach/7/ask",
+  "s": "Why is the overall number misleading?"
+ },
+ {
+  "p": "teach/7/options/0",
+  "s": "It mixes the groups, so a small group's failure is hidden"
+ },
+ {
+  "p": "teach/7/options/1",
+  "s": "It is always too low"
+ },
+ {
+  "p": "teach/7/options/2",
+  "s": "It uses the wrong colour"
+ },
+ {
+  "p": "teach/7/yes",
+  "s": "Yes. Always work out the accuracy for each group."
+ },
+ {
+  "p": "teach/7/no",
+  "s": "The overall number mixes the groups together."
+ },
+ {
+  "p": "teach/7/show/text",
+  "s": "75% overall\nadults 100%, children 25%"
+ },
+ {
+  "p": "teach/8/part",
+  "s": "Part 2: Reading the test and fixing the problem"
+ },
+ {
+  "p": "teach/9/text",
+  "s": "In the Python program, a for loop goes through every row of the tests list."
+ },
+ {
+  "p": "teach/10/text",
+  "s": "Each row has the group, the word said, and the word heard. If the two words match, the helper was right."
+ },
+ {
+  "p": "teach/11/text",
+  "s": "The program keeps four counters: a total and a right count for each group."
+ },
+ {
+  "p": "teach/12/ask",
+  "s": "A group has four tests and the helper got one right. What is the accuracy?"
+ },
+ {
+  "p": "teach/12/options/0",
+  "s": "25 per cent"
+ },
+ {
+  "p": "teach/12/options/1",
+  "s": "75 per cent"
+ },
+ {
+  "p": "teach/12/options/2",
+  "s": "4 per cent"
+ },
+ {
+  "p": "teach/12/yes",
+  "s": "Yes. One out of four is twenty five per cent."
+ },
+ {
+  "p": "teach/12/no",
+  "s": "Divide the right answers by the number of tests."
+ },
+ {
+  "p": "teach/12/show/text",
+  "s": "1 out of 4"
+ },
+ {
+  "p": "teach/13/text",
+  "s": "How do we fix it?"
+ },
+ {
+  "p": "teach/14/text",
+  "s": "Collect more recordings from the missing group. Retrain. Then test every group again, on new recordings."
+ },
+ {
+  "p": "teach/15/text",
+  "s": "And keep a person in charge of important decisions, so someone can say this is wrong."
+ },
+ {
+  "p": "teach/16/ask",
+  "s": "After retraining, which test shows if the helper really improved for children?"
+ },
+ {
+  "p": "teach/16/options/0",
+  "s": "New children's recordings it has not learned from"
+ },
+ {
+  "p": "teach/16/options/1",
+  "s": "The same recordings it learned from"
+ },
+ {
+  "p": "teach/16/options/2",
+  "s": "No test is needed"
+ },
+ {
+  "p": "teach/16/yes",
+  "s": "Yes. A fair test uses new examples."
+ },
+ {
+  "p": "teach/16/no",
+  "s": "A model is always good on the examples it learned from."
+ },
+ {
+  "p": "teach/16/show/text",
+  "s": "Test on NEW recordings"
+ },
+ {
+  "p": "teach/17/text",
+  "s": "Now you can explain bias in, bias out and run the check yourself. Echo might be wrong, so keep checking!"
+ },
+ {
+  "p": "watch/mission",
+  "s": "Listen for why one overall accuracy number can hide a group that does badly."
+ },
+ {
+  "p": "watch/questions/0/ask",
+  "s": "What does 'bias in, bias out' mean?"
+ },
+ {
+  "p": "watch/questions/0/options/0",
+  "s": "Unfair data leads to unfair results"
+ },
+ {
+  "p": "watch/questions/0/options/1",
+  "s": "Always use more data"
+ },
+ {
+  "p": "watch/questions/0/options/2",
+  "s": "Programs are never wrong"
+ },
+ {
+  "p": "watch/questions/0/yes",
+  "s": "Yes. The model copies the pattern in its data."
+ },
+ {
+  "p": "watch/questions/0/no",
+  "s": "Think about what a model learns from."
+ },
+ {
+  "p": "watch/questions/1/ask",
+  "s": "Why check each group separately?"
+ },
+ {
+  "p": "watch/questions/1/options/0",
+  "s": "An overall number can hide a weak group"
+ },
+ {
+  "p": "watch/questions/1/options/1",
+  "s": "It makes the program faster"
+ },
+ {
+  "p": "watch/questions/1/options/2",
+  "s": "It is always shorter"
+ },
+ {
+  "p": "watch/questions/1/yes",
+  "s": "Yes. Separate numbers show every group."
+ },
+ {
+  "p": "watch/questions/1/no",
+  "s": "One number mixes the groups."
+ },
+ {
+  "p": "watch/questions/2/ask",
+  "s": "A good fix for missing data is to"
+ },
+ {
+  "p": "watch/questions/2/options/0",
+  "s": "collect examples from the missing group"
+ },
+ {
+  "p": "watch/questions/2/options/1",
+  "s": "delete the weak group's tests"
+ },
+ {
+  "p": "watch/questions/2/options/2",
+  "s": "report only the overall number"
+ },
+ {
+  "p": "watch/questions/2/yes",
+  "s": "Yes. Then retrain and test again."
+ },
+ {
+  "p": "watch/questions/2/no",
+  "s": "Hiding the problem does not fix it."
+ },
+ {
+  "p": "watch/move",
+  "s": "Robot moves! Show a big group with a wide stance, a small group with a tiny step, and say: test them all."
+ },
+ {
+  "p": "levels/0/practice/0/stem",
+  "s": "What does 'bias' mean when we talk about AI data?"
+ },
+ {
+  "p": "levels/0/practice/0/options/0",
+  "s": "A kind of sandwich"
+ },
+ {
+  "p": "levels/0/practice/0/options/1",
+  "s": "A pattern that treats some groups worse than others"
+ },
+ {
+  "p": "levels/0/practice/0/options/2",
+  "s": "A fast computer"
+ },
+ {
+  "p": "levels/0/practice/0/options/3",
+  "s": "A rule for spelling"
+ },
+ {
+  "p": "levels/0/practice/0/hint",
+  "s": "Think about fairness."
+ },
+ {
+  "p": "levels/0/practice/0/solution/0",
+  "s": "Bias is an unfair pattern in data or a system."
+ },
+ {
+  "p": "levels/0/practice/0/solution/1",
+  "s": "It makes some groups do worse."
+ },
+ {
+  "p": "levels/0/practice/1/stem",
+  "s": "Which is an example of training data?"
+ },
+ {
+  "p": "levels/0/practice/1/options/0",
+  "s": "Recordings with the correct words written next to them"
+ },
+ {
+  "p": "levels/0/practice/1/options/1",
+  "s": "The new recordings used for the final test"
+ },
+ {
+  "p": "levels/0/practice/1/options/2",
+  "s": "The name of the helper"
+ },
+ {
+  "p": "levels/0/practice/1/options/3",
+  "s": "A picture of the robot"
+ },
+ {
+  "p": "levels/0/practice/1/hint",
+  "s": "Training data is what a model learns from."
+ },
+ {
+  "p": "levels/0/practice/1/solution/0",
+  "s": "A model learns from examples with answers."
+ },
+ {
+  "p": "levels/0/practice/1/solution/1",
+  "s": "Recordings with the correct words are examples with answers."
+ },
+ {
+  "p": "levels/0/practice/2/stem",
+  "s": "Which is test data?"
+ },
+ {
+  "p": "levels/0/practice/2/options/0",
+  "s": "The recordings it learned from"
+ },
+ {
+  "p": "levels/0/practice/2/options/1",
+  "s": "The code of the program"
+ },
+ {
+  "p": "levels/0/practice/2/options/2",
+  "s": "The answers it gave last week"
+ },
+ {
+  "p": "levels/0/practice/2/options/3",
+  "s": "New recordings the model has never learned from"
+ },
+ {
+  "p": "levels/0/practice/2/hint",
+  "s": "Fair tests use new examples."
+ },
+ {
+  "p": "levels/0/practice/2/solution/0",
+  "s": "Test data is not used for training."
+ },
+ {
+  "p": "levels/0/practice/2/solution/1",
+  "s": "It measures how the model works on new cases."
+ },
+ {
+  "p": "levels/0/practice/3/stem",
+  "s": "A model gets 18 of 20 tests right. What is its accuracy as a percentage?"
+ },
+ {
+  "p": "levels/0/practice/3/hint",
+  "s": "Divide, then multiply by 100."
+ },
+ {
+  "p": "levels/0/practice/3/solution/1",
+  "s": "That is 90%."
+ },
+ {
+  "p": "levels/0/practice/4/stem",
+  "s": "A model gets 3 of 5 tests right for group A. What is the accuracy for group A as a percentage?"
+ },
+ {
+  "p": "levels/0/practice/4/solution/1",
+  "s": "That is 60%."
+ },
+ {
+  "p": "levels/0/practice/5/stem",
+  "s": "A model gets 12 of 16 tests right. What is its accuracy as a percentage?"
+ },
+ {
+  "p": "levels/0/practice/5/hint",
+  "s": "Divide 12 by 16."
+ },
+ {
+  "p": "levels/0/practice/5/solution/1",
+  "s": "That is 75%."
+ },
+ {
+  "p": "levels/0/practice/6/stem",
+  "s": "A helper is trained on 90 recordings of fast talkers and 10 of slow talkers. Which group will it probably find harder?"
+ },
+ {
+  "p": "levels/0/practice/6/options/0",
+  "s": "Fast talkers"
+ },
+ {
+  "p": "levels/0/practice/6/options/1",
+  "s": "Both the same"
+ },
+ {
+  "p": "levels/0/practice/6/options/2",
+  "s": "Slow talkers, because there are few examples"
+ },
+ {
+  "p": "levels/0/practice/6/options/3",
+  "s": "Neither"
+ },
+ {
+  "p": "levels/0/practice/6/hint",
+  "s": "Which group has fewer examples?"
+ },
+ {
+  "p": "levels/0/practice/6/solution/0",
+  "s": "The model learned mostly from fast talkers."
+ },
+ {
+  "p": "levels/0/practice/6/solution/1",
+  "s": "Slow talkers had few examples, so they are probably harder."
+ },
+ {
+  "p": "levels/0/practice/7/stem",
+  "s": "The examples used to measure how well a model works, which it has never learned from, are called ___ data."
+ },
+ {
+  "p": "levels/0/practice/7/answers/0",
+  "s": "test"
+ },
+ {
+  "p": "levels/0/practice/7/answers/1",
+  "s": "testing"
+ },
+ {
+  "p": "levels/0/practice/7/hint",
+  "s": "It is not the training data."
+ },
+ {
+  "p": "levels/0/practice/7/solution/0",
+  "s": "Training data teaches, test data measures."
+ },
+ {
+  "p": "levels/0/practice/7/solution/1",
+  "s": "The word is test."
+ },
+ {
+  "p": "levels/0/practice/8/stem",
+  "s": "In the Python program, what do we call row[0] in the row [\"child\", \"no\", \"go\"]? Type the value that row[0] gives."
+ },
+ {
+  "p": "levels/0/practice/8/answers/0",
+  "s": "child"
+ },
+ {
+  "p": "levels/0/practice/8/answers/1",
+  "s": "\"child\""
+ },
+ {
+  "p": "levels/0/practice/8/hint",
+  "s": "Python counts from 0."
+ },
+ {
+  "p": "levels/0/practice/8/solution/0",
+  "s": "row[0] is the first item in the row."
+ },
+ {
+  "p": "levels/0/practice/8/solution/1",
+  "s": "The first item is child."
+ },
+ {
+  "p": "levels/0/practice/9/stem",
+  "s": "In the program, what does if row[1] == row[2]: check?"
+ },
+ {
+  "p": "levels/0/practice/9/options/0",
+  "s": "Whether the group is child"
+ },
+ {
+  "p": "levels/0/practice/9/options/1",
+  "s": "Whether the word said and the word heard are the same"
+ },
+ {
+  "p": "levels/0/practice/9/options/2",
+  "s": "Whether the row is empty"
+ },
+ {
+  "p": "levels/0/practice/9/options/3",
+  "s": "Whether the helper is fair"
+ },
+ {
+  "p": "levels/0/practice/9/hint",
+  "s": "Look at what row[1] and row[2] hold."
+ },
+ {
+  "p": "levels/0/practice/9/solution/0",
+  "s": "row[1] is the word said and row[2] is the word heard."
+ },
+ {
+  "p": "levels/0/practice/9/solution/1",
+  "s": "The test asks if they match, which means the helper was right."
+ },
+ {
+  "p": "levels/0/practice/10/stem",
+  "s": "Which data set is more balanced for a voice helper?"
+ },
+ {
+  "p": "levels/0/practice/10/options/0",
+  "s": "50 adult and 50 child recordings"
+ },
+ {
+  "p": "levels/0/practice/10/options/1",
+  "s": "95 adult and 5 child recordings"
+ },
+ {
+  "p": "levels/0/practice/10/options/2",
+  "s": "100 adult and 0 child recordings"
+ },
+ {
+  "p": "levels/0/practice/10/options/3",
+  "s": "99 adult and 1 child recordings"
+ },
+ {
+  "p": "levels/0/practice/10/hint",
+  "s": "Balanced means a fair amount from each group."
+ },
+ {
+  "p": "levels/0/practice/10/solution/0",
+  "s": "Balanced data has similar amounts from each group."
+ },
+ {
+  "p": "levels/0/practice/10/solution/1",
+  "s": "50 and 50 is the most even."
+ },
+ {
+  "p": "levels/0/practice/11/stem",
+  "s": "Which of these is a sensible way to find out if a model is fair to every group?"
+ },
+ {
+  "p": "levels/0/practice/11/options/0",
+  "s": "Work out one overall accuracy only"
+ },
+ {
+  "p": "levels/0/practice/11/options/1",
+  "s": "Ask the model if it is fair"
+ },
+ {
+  "p": "levels/0/practice/11/options/2",
+  "s": "Pick the best test and ignore the rest"
+ },
+ {
+  "p": "levels/0/practice/11/options/3",
+  "s": "Work out the accuracy for each group"
+ },
+ {
+  "p": "levels/0/practice/11/hint",
+  "s": "Separate groups, separate numbers."
+ },
+ {
+  "p": "levels/0/practice/11/solution/0",
+  "s": "One overall number can hide a group that does badly."
+ },
+ {
+  "p": "levels/0/practice/11/solution/1",
+  "s": "Accuracy per group shows each group's result."
+ },
+ {
+  "p": "levels/0/practice/12/stem",
+  "s": "A plant app is tested on 10 sunny photos and 10 shady photos. It gets 9 sunny and 5 shady photos right. How many photos does it get right altogether?"
+ },
+ {
+  "p": "levels/0/practice/12/hint",
+  "s": "Add the two right counts."
+ },
+ {
+  "p": "levels/0/practice/13/stem",
+  "s": "A plant app got 9 of 10 sunny photos right and 5 of 10 shady photos right. What is the accuracy for the shady photos as a percentage?"
+ },
+ {
+  "p": "levels/0/practice/13/hint",
+  "s": "5 out of 10."
+ },
+ {
+  "p": "levels/0/practice/13/solution/1",
+  "s": "That is 50%."
+ },
+ {
+  "p": "levels/0/practice/14/stem",
+  "s": "A plant app is trained only on photos taken at noon in bright sun. What is the likely result?"
+ },
+ {
+  "p": "levels/0/practice/14/options/0",
+  "s": "It does perfectly in all light"
+ },
+ {
+  "p": "levels/0/practice/14/options/1",
+  "s": "It refuses to open"
+ },
+ {
+  "p": "levels/0/practice/14/options/2",
+  "s": "It does worse on photos taken in the shade or at dusk"
+ },
+ {
+  "p": "levels/0/practice/14/options/3",
+  "s": "It gets better the darker it is"
+ },
+ {
+  "p": "levels/0/practice/14/hint",
+  "s": "The model learned only from one kind of photo."
+ },
+ {
+  "p": "levels/0/practice/14/solution/0",
+  "s": "It has never seen shady or dusk photos."
+ },
+ {
+  "p": "levels/0/practice/14/solution/1",
+  "s": "So it is likely to do worse on them."
+ },
+ {
+  "p": "levels/1/practice/0/stem",
+  "s": "A reading app has two groups of testers. It is right for 45 of 50 Year 6 pupils and for 6 of 10 Year 3 pupils. What is the Year 3 accuracy as a percentage?"
+ },
+ {
+  "p": "levels/1/practice/0/hint",
+  "s": "6 out of 10."
+ },
+ {
+  "p": "levels/1/practice/0/solution/1",
+  "s": "That is 60%."
+ },
+ {
+  "p": "levels/1/practice/1/stem",
+  "s": "The reading app was right for 45 of 50 Year 6 pupils and 6 of 10 Year 3 pupils. How many tests did it get right altogether?"
+ },
+ {
+  "p": "levels/1/practice/1/hint",
+  "s": "Add 45 and 6."
+ },
+ {
+  "p": "levels/1/practice/2/stem",
+  "s": "The reading app took 60 tests in total (50 Year 6 and 10 Year 3) and got 51 right. What is its overall accuracy as a percentage?"
+ },
+ {
+  "p": "levels/1/practice/2/hint",
+  "s": "51 out of 60."
+ },
+ {
+  "p": "levels/1/practice/2/solution/1",
+  "s": "That is 85%."
+ },
+ {
+  "p": "levels/1/practice/3/stem",
+  "s": "The reading app's overall accuracy is 85%, but its Year 3 accuracy is 60% and its Year 6 accuracy is 90%. Which sentence is best?"
+ },
+ {
+  "p": "levels/1/practice/3/options/0",
+  "s": "The app is fair because 85% is high"
+ },
+ {
+  "p": "levels/1/practice/3/options/1",
+  "s": "The overall number hides that Year 3 pupils are served worse"
+ },
+ {
+  "p": "levels/1/practice/3/options/2",
+  "s": "Year 3 pupils do not matter"
+ },
+ {
+  "p": "levels/1/practice/3/options/3",
+  "s": "The app is broken for everyone"
+ },
+ {
+  "p": "levels/1/practice/3/hint",
+  "s": "Compare each group with the overall number."
+ },
+ {
+  "p": "levels/1/practice/3/solution/0",
+  "s": "The overall number sits close to the big group's number."
+ },
+ {
+  "p": "levels/1/practice/3/solution/1",
+  "s": "The smaller group does much worse."
+ },
+ {
+  "p": "levels/1/practice/3/solution/2",
+  "s": "So 85% hides an unfairness."
+ },
+ {
+  "p": "levels/1/practice/4/stem",
+  "s": "A team collects more recordings of the group that did worst. After retraining, the overall accuracy falls from 85% to 83% but the weakest group rises from 60% to 80%. What should they decide?"
+ },
+ {
+  "p": "levels/1/practice/4/options/0",
+  "s": "The change is probably good, because the weak group improved a lot and the overall drop is small"
+ },
+ {
+  "p": "levels/1/practice/4/options/1",
+  "s": "The change is bad, because the overall number fell"
+ },
+ {
+  "p": "levels/1/practice/4/options/2",
+  "s": "They should only look at the overall number"
+ },
+ {
+  "p": "levels/1/practice/4/options/3",
+  "s": "The result must be a mistake"
+ },
+ {
+  "p": "levels/1/practice/4/hint",
+  "s": "Look at all the numbers, not just one."
+ },
+ {
+  "p": "levels/1/practice/4/solution/0",
+  "s": "The weakest group gained 20 points."
+ },
+ {
+  "p": "levels/1/practice/4/solution/1",
+  "s": "The overall number fell by 2 points."
+ },
+ {
+  "p": "levels/1/practice/4/solution/2",
+  "s": "A fair system matters more than a slightly higher average."
+ },
+ {
+  "p": "levels/1/practice/5/stem",
+  "s": "A bank program learns from old decisions on who got loans. In the past, one group was often refused for unfair reasons. What is likely?"
+ },
+ {
+  "p": "levels/1/practice/5/options/0",
+  "s": "The program will fix the old unfairness by itself"
+ },
+ {
+  "p": "levels/1/practice/5/options/1",
+  "s": "The program ignores the old decisions"
+ },
+ {
+  "p": "levels/1/practice/5/options/2",
+  "s": "The program will give everyone a loan"
+ },
+ {
+  "p": "levels/1/practice/5/options/3",
+  "s": "The program may copy those unfair refusals"
+ },
+ {
+  "p": "levels/1/practice/5/hint",
+  "s": "The labels came from past human decisions."
+ },
+ {
+  "p": "levels/1/practice/5/solution/0",
+  "s": "The model learns from labelled past decisions."
+ },
+ {
+  "p": "levels/1/practice/5/solution/1",
+  "s": "If those decisions were unfair, it learns the unfair pattern."
+ },
+ {
+  "p": "levels/1/practice/6/stem",
+  "s": "Which is the best question to ask before trusting an AI system that decides who gets a place on a school team?"
+ },
+ {
+  "p": "levels/1/practice/6/options/0",
+  "s": "How fast does it run?"
+ },
+ {
+  "p": "levels/1/practice/6/options/1",
+  "s": "What colour is the screen?"
+ },
+ {
+  "p": "levels/1/practice/6/options/2",
+  "s": "Who was in the data, and was it tested for every group?"
+ },
+ {
+  "p": "levels/1/practice/6/options/3",
+  "s": "Who made the logo?"
+ },
+ {
+  "p": "levels/1/practice/6/hint",
+  "s": "Think about fairness."
+ },
+ {
+  "p": "levels/1/practice/6/solution/0",
+  "s": "Fairness depends on the data and on testing each group."
+ },
+ {
+  "p": "levels/1/practice/6/solution/1",
+  "s": "Speed and looks do not show fairness."
+ },
+ {
+  "p": "levels/1/practice/7/stem",
+  "s": "A face-filter app works well for most users but not for users in dim rooms, because it was trained on bright photos. This is bias because"
+ },
+ {
+  "p": "levels/1/practice/7/options/0",
+  "s": "the app is too bright"
+ },
+ {
+  "p": "levels/1/practice/7/options/1",
+  "s": "the system works worse for a group of users that the data left out"
+ },
+ {
+  "p": "levels/1/practice/7/options/2",
+  "s": "dim rooms are not allowed"
+ },
+ {
+  "p": "levels/1/practice/7/options/3",
+  "s": "it uses colours"
+ },
+ {
+  "p": "levels/1/practice/7/hint",
+  "s": "Who is missing from the training data?"
+ },
+ {
+  "p": "levels/1/practice/7/solution/0",
+  "s": "Users in dim rooms are missing from the data."
+ },
+ {
+  "p": "levels/1/practice/7/solution/1",
+  "s": "They get worse results, which is a form of bias."
+ },
+ {
+  "p": "levels/1/practice/8/stem",
+  "s": "When a data set has a fair amount of examples from each group, we call it ___. (one word)"
+ },
+ {
+  "p": "levels/1/practice/8/answers/0",
+  "s": "balanced"
+ },
+ {
+  "p": "levels/1/practice/8/hint",
+  "s": "It starts with b."
+ },
+ {
+  "p": "levels/1/practice/8/solution/0",
+  "s": "Data with fair amounts from each group is balanced."
+ },
+ {
+  "p": "levels/1/practice/9/stem",
+  "s": "A voice helper has 90 adult and 10 child recordings. What percentage of its recordings are children?"
+ },
+ {
+  "p": "levels/1/practice/9/hint",
+  "s": "Divide 10 by the total."
+ },
+ {
+  "p": "levels/1/practice/9/solution/0",
+  "s": "The total is 100."
+ },
+ {
+  "p": "levels/1/practice/9/solution/1",
+  "s": "10 ÷ 100 = 0.1, which is 10%."
+ },
+ {
+  "p": "levels/1/practice/10/stem",
+  "s": "Arjun changes his helper's training mix from 90 adults and 10 children to 70 adults and 30 children. What should he do after retraining?"
+ },
+ {
+  "p": "levels/1/practice/10/options/0",
+  "s": "Test adults and children separately and compare the numbers"
+ },
+ {
+  "p": "levels/1/practice/10/options/1",
+  "s": "Do nothing, it must be fair now"
+ },
+ {
+  "p": "levels/1/practice/10/options/2",
+  "s": "Test only adults"
+ },
+ {
+  "p": "levels/1/practice/10/options/3",
+  "s": "Delete the test data"
+ },
+ {
+  "p": "levels/1/practice/10/hint",
+  "s": "Check, do not assume."
+ },
+ {
+  "p": "levels/1/practice/10/solution/0",
+  "s": "A change in data might help but we cannot be sure."
+ },
+ {
+  "p": "levels/1/practice/10/solution/1",
+  "s": "Separate tests show the effect on each group."
+ },
+ {
+  "p": "levels/1/practice/11/stem",
+  "s": "Which is not a good way to deal with a bias problem?"
+ },
+ {
+  "p": "levels/1/practice/11/options/0",
+  "s": "Collect more examples from the missing group"
+ },
+ {
+  "p": "levels/1/practice/11/options/1",
+  "s": "Test each group separately"
+ },
+ {
+  "p": "levels/1/practice/11/options/2",
+  "s": "Keep a person responsible for important decisions"
+ },
+ {
+  "p": "levels/1/practice/11/options/3",
+  "s": "Report only the best-looking number"
+ },
+ {
+  "p": "levels/1/practice/11/hint",
+  "s": "Choose the one that hides the problem."
+ },
+ {
+  "p": "levels/1/practice/11/solution/0",
+  "s": "Hiding results leaves the problem in place."
+ },
+ {
+  "p": "levels/1/practice/11/solution/1",
+  "s": "The other choices look for and fix it."
+ },
+ {
+  "p": "levels/1/practice/12/stem",
+  "s": "In the lesson's program, what would happen if the line child_total = child_total + 1 were missing?"
+ },
+ {
+  "p": "levels/1/practice/12/options/0",
+  "s": "Nothing, the program would work as before"
+ },
+ {
+  "p": "levels/1/practice/12/options/1",
+  "s": "The program would print the adult numbers twice"
+ },
+ {
+  "p": "levels/1/practice/12/options/2",
+  "s": "child_total would stay 0, so the printed total for children would be 0"
+ },
+ {
+  "p": "levels/1/practice/12/options/3",
+  "s": "child_right would stay 0"
+ },
+ {
+  "p": "levels/1/practice/12/hint",
+  "s": "That line is the one that counts child tests."
+ },
+ {
+  "p": "levels/1/practice/12/solution/0",
+  "s": "Without it, child_total never increases."
+ },
+ {
+  "p": "levels/1/practice/12/solution/1",
+  "s": "It stays at 0, so the printed total is 0."
+ },
+ {
+  "p": "levels/1/practice/13/stem",
+  "s": "A model is tested on 25 recordings from group A and 5 from group B and gets all of group A right and 3 of group B right. How many tests does it get wrong?"
+ },
+ {
+  "p": "levels/1/practice/13/hint",
+  "s": "Group B has 5 tests and 3 right."
+ },
+ {
+  "p": "levels/1/practice/13/solution/0",
+  "s": "Group A: 0 wrong."
+ },
+ {
+  "p": "levels/1/practice/13/solution/1",
+  "s": "Group B: 5 - 3 = 2 wrong."
+ },
+ {
+  "p": "levels/1/practice/13/solution/2",
+  "s": "Total wrong: 2."
+ },
+ {
+  "p": "levels/1/practice/14/stem",
+  "s": "Echo says: 'I copy patterns, so I copy unfair patterns too.' What should we do about this?"
+ },
+ {
+  "p": "levels/1/practice/14/options/0",
+  "s": "Believe Echo without checking"
+ },
+ {
+  "p": "levels/1/practice/14/options/1",
+  "s": "Check the data and test each group, and keep people in charge"
+ },
+ {
+  "p": "levels/1/practice/14/options/2",
+  "s": "Switch off the tests"
+ },
+ {
+  "p": "levels/1/practice/14/options/3",
+  "s": "Teach Echo to ignore data"
+ },
+ {
+  "p": "levels/1/practice/14/hint",
+  "s": "Echo asks us to check."
+ },
+ {
+  "p": "levels/1/practice/14/solution/0",
+  "s": "A pattern-copying model needs careful data and testing."
+ },
+ {
+  "p": "levels/1/practice/14/solution/1",
+  "s": "People should keep checking and stay in charge."
+ },
+ {
+  "p": "levels/2/practice/0/stem",
+  "s": "Look at the program. If tests had 15 rows, how many times would the loop body run?"
+ },
+ {
+  "p": "levels/2/practice/0/hint",
+  "s": "One run for each row."
+ },
+ {
+  "p": "levels/2/practice/0/solution/0",
+  "s": "The loop goes through every row of tests."
+ },
+ {
+  "p": "levels/2/practice/0/solution/1",
+  "s": "15 rows means 15 runs."
+ },
+ {
+  "p": "levels/2/practice/1/stem",
+  "s": "Find the mistake. Nara writes: 'Our helper got 7 of 8 tests right for group A and 1 of 2 right for group B, so it is fair because 8 of 10 is 80%.' What is wrong?"
+ },
+ {
+  "p": "levels/2/practice/1/options/0",
+  "s": "The groups have different accuracies (87.5% and 50%), and a small group is easy to hide"
+ },
+ {
+  "p": "levels/2/practice/1/options/1",
+  "s": "Nothing is wrong"
+ },
+ {
+  "p": "levels/2/practice/1/options/2",
+  "s": "8 of 10 is not 80%"
+ },
+ {
+  "p": "levels/2/practice/1/options/3",
+  "s": "Group B should not be tested"
+ },
+ {
+  "p": "levels/2/practice/1/hint",
+  "s": "Work out each group's accuracy."
+ },
+ {
+  "p": "levels/2/practice/1/solution/0",
+  "s": "Group A: 7 ÷ 8 = 87.5%. Group B: 1 ÷ 2 = 50%."
+ },
+ {
+  "p": "levels/2/practice/1/solution/1",
+  "s": "Overall: 8 ÷ 10 = 80%."
+ },
+ {
+  "p": "levels/2/practice/1/solution/2",
+  "s": "The overall number hides the gap, and only 2 tests is very few."
+ },
+ {
+  "p": "levels/2/practice/2/stem",
+  "s": "Group A: 7 of 8 right. Group B: 1 of 2 right. How many tests are there in total?"
+ },
+ {
+  "p": "levels/2/practice/2/hint",
+  "s": "Add the group sizes."
+ },
+ {
+  "p": "levels/2/practice/3/stem",
+  "s": "Pixel steps on the keyboard and the line if row[0] == \"adult\": becomes if row[0] == \"adlt\": (a spelling mistake). What happens to the adult rows?"
+ },
+ {
+  "p": "levels/2/practice/3/options/0",
+  "s": "They are counted correctly"
+ },
+ {
+  "p": "levels/2/practice/3/options/1",
+  "s": "The program stops with an error"
+ },
+ {
+  "p": "levels/2/practice/3/options/2",
+  "s": "They are ignored"
+ },
+ {
+  "p": "levels/2/practice/3/options/3",
+  "s": "They all go into the else part and are counted as children"
+ },
+ {
+  "p": "levels/2/practice/3/hint",
+  "s": "The test says the group is the word adlt."
+ },
+ {
+  "p": "levels/2/practice/3/solution/0",
+  "s": "No row has the group adlt."
+ },
+ {
+  "p": "levels/2/practice/3/solution/1",
+  "s": "So every row takes the else branch."
+ },
+ {
+  "p": "levels/2/practice/3/solution/2",
+  "s": "All 12 rows are counted as children."
+ },
+ {
+  "p": "levels/2/practice/4/stem",
+  "s": "With that spelling mistake (adlt), what does the last line, print(child_total), show for the 12-row test data?"
+ },
+ {
+  "p": "levels/2/practice/4/hint",
+  "s": "Which branch counts child_total?"
+ },
+ {
+  "p": "levels/2/practice/4/solution/0",
+  "s": "All 12 rows take the else branch."
+ },
+ {
+  "p": "levels/2/practice/4/solution/1",
+  "s": "Each one adds 1 to child_total."
+ },
+ {
+  "p": "levels/2/practice/4/solution/2",
+  "s": "child_total is 12."
+ },
+ {
+  "p": "levels/2/practice/5/stem",
+  "s": "A team says their model is 'unbiased because we never put the word group in the data.' What is wrong with that?"
+ },
+ {
+  "p": "levels/2/practice/5/options/0",
+  "s": "Nothing is wrong"
+ },
+ {
+  "p": "levels/2/practice/5/options/1",
+  "s": "Other features, such as voice pitch or area, can still stand in for the group"
+ },
+ {
+  "p": "levels/2/practice/5/options/2",
+  "s": "A model cannot use other features"
+ },
+ {
+  "p": "levels/2/practice/5/options/3",
+  "s": "Group is always the best feature"
+ },
+ {
+  "p": "levels/2/practice/5/hint",
+  "s": "Think about what else in the data might link to a group."
+ },
+ {
+  "p": "levels/2/practice/5/solution/0",
+  "s": "Features can be linked to a group even without its name."
+ },
+ {
+  "p": "levels/2/practice/5/solution/1",
+  "s": "The model can learn the same unfair pattern from those features."
+ },
+ {
+  "p": "levels/2/practice/6/stem",
+  "s": "Which action best checks fairness after a model is built?"
+ },
+ {
+  "p": "levels/2/practice/6/options/0",
+  "s": "Test it on separate groups and compare the accuracy for each"
+ },
+ {
+  "p": "levels/2/practice/6/options/1",
+  "s": "Test it on one group only"
+ },
+ {
+  "p": "levels/2/practice/6/options/2",
+  "s": "Ask it how it feels"
+ },
+ {
+  "p": "levels/2/practice/6/options/3",
+  "s": "Test it on its training data"
+ },
+ {
+  "p": "levels/2/practice/6/hint",
+  "s": "Use separate tests."
+ },
+ {
+  "p": "levels/2/practice/6/solution/0",
+  "s": "A fairness check compares groups."
+ },
+ {
+  "p": "levels/2/practice/6/solution/1",
+  "s": "Testing on training data proves little."
+ },
+ {
+  "p": "levels/2/practice/7/stem",
+  "s": "A balanced test has 20 adult and 20 child recordings. The helper hears 19 adult and 14 child recordings correctly. What is the child accuracy as a percentage?"
+ },
+ {
+  "p": "levels/2/practice/7/hint",
+  "s": "14 out of 20."
+ },
+ {
+  "p": "levels/2/practice/7/solution/1",
+  "s": "That is 70%."
+ },
+ {
+  "p": "levels/2/practice/8/stem",
+  "s": "The helper heard 19 adult and 14 child recordings correctly out of 20 each. What is the overall accuracy as a percentage?"
+ },
+ {
+  "p": "levels/2/practice/8/hint",
+  "s": "Add the right ones, divide by 40."
+ },
+ {
+  "p": "levels/2/practice/8/solution/0",
+  "s": "Right: 19 + 14 = 33."
+ },
+ {
+  "p": "levels/2/practice/8/solution/1",
+  "s": "33 ÷ 40 = 0.825, which is 82.5%."
+ },
+ {
+  "p": "levels/2/practice/9/stem",
+  "s": "Which statement about balanced data is true?"
+ },
+ {
+  "p": "levels/2/practice/9/options/0",
+  "s": "Balanced data guarantees fairness"
+ },
+ {
+  "p": "levels/2/practice/9/options/1",
+  "s": "Balanced data makes testing unnecessary"
+ },
+ {
+  "p": "levels/2/practice/9/options/2",
+  "s": "Balanced data means each pixel is equal"
+ },
+ {
+  "p": "levels/2/practice/9/options/3",
+  "s": "Balanced data helps, but we still have to test each group"
+ },
+ {
+  "p": "levels/2/practice/9/hint",
+  "s": "Helps is not the same as guarantees."
+ },
+ {
+  "p": "levels/2/practice/9/solution/0",
+  "s": "More even data usually helps."
+ },
+ {
+  "p": "levels/2/practice/9/solution/1",
+  "s": "It does not guarantee fairness, so we still test."
+ },
+ {
+  "p": "levels/2/practice/10/stem",
+  "s": "A person who checks an AI system's decisions and can correct them is called a human in the ___. Type the missing programming word (it is also what a for line makes)."
+ },
+ {
+  "p": "levels/2/practice/10/answers/0",
+  "s": "loop"
+ },
+ {
+  "p": "levels/2/practice/10/hint",
+  "s": "A programming word for repeating."
+ },
+ {
+  "p": "levels/2/practice/10/solution/0",
+  "s": "The phrase is 'a human in the loop'."
+ },
+ {
+  "p": "levels/2/practice/10/solution/1",
+  "s": "The word is loop."
+ },
+ {
+  "p": "levels/2/practice/11/stem",
+  "s": "A school plans to use an AI helper to decide who sits at the front of the class. What is the fairest approach?"
+ },
+ {
+  "p": "levels/2/practice/11/options/0",
+  "s": "Let the helper decide alone"
+ },
+ {
+  "p": "levels/2/practice/11/options/1",
+  "s": "Hide the data from everyone"
+ },
+ {
+  "p": "levels/2/practice/11/options/2",
+  "s": "Use it only as one piece of advice, test it for each group, and let a teacher decide"
+ },
+ {
+  "p": "levels/2/practice/11/options/3",
+  "s": "Use it without testing"
+ },
+ {
+  "p": "levels/2/practice/11/hint",
+  "s": "People should stay in charge of choices that affect others."
+ },
+ {
+  "p": "levels/2/practice/11/solution/0",
+  "s": "The tool may be biased."
+ },
+ {
+  "p": "levels/2/practice/11/solution/1",
+  "s": "Testing for groups and a teacher's final decision reduce the risk."
+ },
+ {
+  "p": "levels/2/practice/12/stem",
+  "s": "A model's accuracy is 60% for group A and 90% for group B. By how many percentage points is group A behind group B?"
+ },
+ {
+  "p": "levels/2/practice/12/hint",
+  "s": "Subtract."
+ },
+ {
+  "p": "levels/2/practice/12/solution/0",
+  "s": "90 - 60 = 30 percentage points."
+ },
+ {
+  "p": "levels/2/practice/13/stem",
+  "s": "A model trained on adult voices is retrained after adding 30 children's recordings. Echo says: 'I might be wrong, how can we check?' What is the best check?"
+ },
+ {
+  "p": "levels/2/practice/13/options/0",
+  "s": "Test with the same 30 recordings it just learned from"
+ },
+ {
+  "p": "levels/2/practice/13/options/1",
+  "s": "Run a new test with children's recordings that were not used in training"
+ },
+ {
+  "p": "levels/2/practice/13/options/2",
+  "s": "Ask the model if it is better"
+ },
+ {
+  "p": "levels/2/practice/13/options/3",
+  "s": "Compare the file sizes"
+ },
+ {
+  "p": "levels/2/practice/13/hint",
+  "s": "A fair test uses new examples."
+ },
+ {
+  "p": "levels/2/practice/13/solution/0",
+  "s": "Testing on training recordings is not fair."
+ },
+ {
+  "p": "levels/2/practice/13/solution/1",
+  "s": "New children's recordings show if the helper really improved."
+ },
+ {
+  "p": "levels/2/practice/14/stem",
+  "s": "Write a short plan, 2 or 3 sentences, to test a voice helper fairly for adults and children. Say what you will measure and what you will do if one group does worse."
+ },
+ {
+  "p": "levels/2/practice/14/checklist/0",
+  "s": "I say I will test adults and children separately"
+ },
+ {
+  "p": "levels/2/practice/14/checklist/1",
+  "s": "I say I will work out an accuracy for each group"
+ },
+ {
+  "p": "levels/2/practice/14/checklist/2",
+  "s": "I say what I will do if one group does worse"
+ },
+ {
+  "p": "levels/2/practice/14/checklist/3",
+  "s": "I do not use anyone's real name or details"
+ },
+ {
+  "p": "levels/2/practice/14/model",
+  "s": "I will test the helper on new recordings of adults and of children separately, and work out the accuracy for each group. If the children's accuracy is lower, I will collect more children's recordings, retrain, and test again, and a teacher will check the results before anyone relies on it."
+ },
+ {
+  "p": "levels/2/practice/14/hint",
+  "s": "Name what you measure, then the fix."
+ },
+ {
+  "p": "levels/2/practice/14/solution/0",
+  "s": "A good plan tests the groups separately, compares the accuracy numbers, and fixes the weaker group with better data."
+ },
+ {
+  "p": "lecture/0/part",
+  "s": "Part 1 · Bias in, bias out"
+ },
+ {
+  "p": "lecture/1/text",
+  "s": "Hello, I am Teacher Echo. I copy patterns very well."
+ },
+ {
+  "p": "lecture/1/show/text",
+  "s": "Bias in, bias out"
+ },
+ {
+  "p": "lecture/2/text",
+  "s": "That means if the pattern in my examples is unfair, I copy the unfair pattern. Today we run the experiment."
+ },
+ {
+  "p": "lecture/2/show/text",
+  "s": "Bias in, bias out"
+ },
+ {
+  "p": "lecture/3/text",
+  "s": "Remember from Computing: a model learns from examples, and accuracy is the number right divided by the number of tests, written as a percentage."
+ },
+ {
+  "p": "lecture/4/text",
+  "s": "You know garbage in, garbage out. Its sister saying is: bias in, bias out. Bias is a pattern that treats some groups worse than others."
+ },
+ {
+  "p": "lecture/5/text",
+  "s": "Nobody has to want an unfair result. If the training data leaves some people or things out, the model only repeats what its data showed it."
+ },
+ {
+  "p": "lecture/6/text",
+  "s": "Our experiment. A voice helper for a school robot hears four words: yes, no, stop and go."
+ },
+ {
+  "p": "lecture/6/show/table/header/0",
+  "s": "Group"
+ },
+ {
+  "p": "lecture/6/show/table/header/1",
+  "s": "Training recordings"
+ },
+ {
+  "p": "lecture/6/show/table/rows/0/0",
+  "s": "Adults"
+ },
+ {
+  "p": "lecture/6/show/table/rows/1/0",
+  "s": "Children"
+ },
+ {
+  "p": "lecture/7/text",
+  "s": "It was trained on 100 recordings: 95 adults and only 5 children."
+ },
+ {
+  "p": "lecture/7/show/table/header/0",
+  "s": "Group"
+ },
+ {
+  "p": "lecture/7/show/table/header/1",
+  "s": "Training recordings"
+ },
+ {
+  "p": "lecture/7/show/table/rows/0/0",
+  "s": "Adults"
+ },
+ {
+  "p": "lecture/7/show/table/rows/1/0",
+  "s": "Children"
+ },
+ {
+  "p": "lecture/8/ask",
+  "s": "What is the most likely effect of that training mix?"
+ },
+ {
+  "p": "lecture/8/options/0",
+  "s": "It will work worst for children"
+ },
+ {
+  "p": "lecture/8/options/1",
+  "s": "It will work worst for adults"
+ },
+ {
+  "p": "lecture/8/options/2",
+  "s": "It will work equally for both groups"
+ },
+ {
+  "p": "lecture/8/yes",
+  "s": "Yes. The group with very few examples is the group the model knows least about."
+ },
+ {
+  "p": "lecture/8/no",
+  "s": "Which group had only a few examples to learn from?"
+ },
+ {
+  "p": "lecture/9/ask",
+  "s": "A plant-photo app learned from 200 sunny photos and 10 photos taken in the shade. Which photos will it probably get wrong more often?"
+ },
+ {
+  "p": "lecture/9/options/0",
+  "s": "Sunny photos"
+ },
+ {
+  "p": "lecture/9/options/1",
+  "s": "Shade photos"
+ },
+ {
+  "p": "lecture/9/options/2",
+  "s": "None, because photos are all the same"
+ },
+ {
+  "p": "lecture/9/yes",
+  "s": "Yes. The model saw far fewer shade photos, so it knows less about them."
+ },
+ {
+  "p": "lecture/9/no",
+  "s": "Count the examples in each group. Which group is small?"
+ },
+ {
+  "p": "lecture/9/show/table/header/0",
+  "s": "Group"
+ },
+ {
+  "p": "lecture/9/show/table/header/1",
+  "s": "Training photos"
+ },
+ {
+  "p": "lecture/9/show/table/rows/0/0",
+  "s": "Sunny"
+ },
+ {
+  "p": "lecture/9/show/table/rows/1/0",
+  "s": "Shade"
+ },
+ {
+  "p": "lecture/10/text",
+  "s": "After training, we need test data. Test data are new recordings, not used in training. We test each group separately, so no group hides."
+ },
+ {
+  "p": "lecture/10/show/table/header/0",
+  "s": "Word"
+ },
+ {
+  "p": "lecture/10/show/table/header/1",
+  "s": "Meaning"
+ },
+ {
+  "p": "lecture/10/show/table/rows/0/0",
+  "s": "Training data"
+ },
+ {
+  "p": "lecture/10/show/table/rows/0/1",
+  "s": "Examples the model learns from"
+ },
+ {
+  "p": "lecture/10/show/table/rows/1/0",
+  "s": "Test data"
+ },
+ {
+  "p": "lecture/10/show/table/rows/1/1",
+  "s": "New examples used to measure the model"
+ },
+ {
+  "p": "lecture/10/show/table/rows/2/0",
+  "s": "Group"
+ },
+ {
+  "p": "lecture/10/show/table/rows/2/1",
+  "s": "Cases that share something, such as children or adults"
+ },
+ {
+  "p": "lecture/11/part",
+  "s": "Part 2 · Reading the program"
+ },
+ {
+  "p": "lecture/12/text",
+  "s": "We tested on 12 new recordings: 8 adults and 4 children. Each test is a row."
+ },
+ {
+  "p": "lecture/12/show/table/header/0",
+  "s": "Group"
+ },
+ {
+  "p": "lecture/12/show/table/header/1",
+  "s": "Word said"
+ },
+ {
+  "p": "lecture/12/show/table/header/2",
+  "s": "Word heard"
+ },
+ {
+  "p": "lecture/12/show/table/rows/0/0",
+  "s": "adult"
+ },
+ {
+  "p": "lecture/12/show/table/rows/0/1",
+  "s": "yes"
+ },
+ {
+  "p": "lecture/12/show/table/rows/0/2",
+  "s": "yes"
+ },
+ {
+  "p": "lecture/12/show/table/rows/1/0",
+  "s": "adult"
+ },
+ {
+  "p": "lecture/12/show/table/rows/1/1",
+  "s": "no"
+ },
+ {
+  "p": "lecture/12/show/table/rows/1/2",
+  "s": "no"
+ },
+ {
+  "p": "lecture/12/show/table/rows/2/0",
+  "s": "adult"
+ },
+ {
+  "p": "lecture/12/show/table/rows/2/1",
+  "s": "stop"
+ },
+ {
+  "p": "lecture/12/show/table/rows/2/2",
+  "s": "stop"
+ },
+ {
+  "p": "lecture/12/show/table/rows/3/0",
+  "s": "adult"
+ },
+ {
+  "p": "lecture/12/show/table/rows/3/1",
+  "s": "go"
+ },
+ {
+  "p": "lecture/12/show/table/rows/3/2",
+  "s": "go"
+ },
+ {
+  "p": "lecture/12/show/table/rows/4/0",
+  "s": "adult"
+ },
+ {
+  "p": "lecture/12/show/table/rows/4/1",
+  "s": "yes"
+ },
+ {
+  "p": "lecture/12/show/table/rows/4/2",
+  "s": "yes"
+ },
+ {
+  "p": "lecture/12/show/table/rows/5/0",
+  "s": "adult"
+ },
+ {
+  "p": "lecture/12/show/table/rows/5/1",
+  "s": "no"
+ },
+ {
+  "p": "lecture/12/show/table/rows/5/2",
+  "s": "no"
+ },
+ {
+  "p": "lecture/12/show/table/rows/6/0",
+  "s": "adult"
+ },
+ {
+  "p": "lecture/12/show/table/rows/6/1",
+  "s": "stop"
+ },
+ {
+  "p": "lecture/12/show/table/rows/6/2",
+  "s": "stop"
+ },
+ {
+  "p": "lecture/12/show/table/rows/7/0",
+  "s": "adult"
+ },
+ {
+  "p": "lecture/12/show/table/rows/7/1",
+  "s": "go"
+ },
+ {
+  "p": "lecture/12/show/table/rows/7/2",
+  "s": "go"
+ },
+ {
+  "p": "lecture/12/show/table/rows/8/0",
+  "s": "child"
+ },
+ {
+  "p": "lecture/12/show/table/rows/8/1",
+  "s": "yes"
+ },
+ {
+  "p": "lecture/12/show/table/rows/8/2",
+  "s": "yes"
+ },
+ {
+  "p": "lecture/12/show/table/rows/9/0",
+  "s": "child"
+ },
+ {
+  "p": "lecture/12/show/table/rows/9/1",
+  "s": "no"
+ },
+ {
+  "p": "lecture/12/show/table/rows/9/2",
+  "s": "go"
+ },
+ {
+  "p": "lecture/12/show/table/rows/10/0",
+  "s": "child"
+ },
+ {
+  "p": "lecture/12/show/table/rows/10/1",
+  "s": "stop"
+ },
+ {
+  "p": "lecture/12/show/table/rows/10/2",
+  "s": "no"
+ },
+ {
+  "p": "lecture/12/show/table/rows/11/0",
+  "s": "child"
+ },
+ {
+  "p": "lecture/12/show/table/rows/11/1",
+  "s": "go"
+ },
+ {
+  "p": "lecture/12/show/table/rows/11/2",
+  "s": "yes"
+ },
+ {
+  "p": "lecture/12/show/table/caption",
+  "s": "Test results (recorded)"
+ },
+ {
+  "p": "lecture/13/text",
+  "s": "It holds the group, the word said, and the word the helper heard."
+ },
+ {
+  "p": "lecture/13/show/table/header/0",
+  "s": "Group"
+ },
+ {
+  "p": "lecture/13/show/table/header/1",
+  "s": "Word said"
+ },
+ {
+  "p": "lecture/13/show/table/header/2",
+  "s": "Word heard"
+ },
+ {
+  "p": "lecture/13/show/table/rows/0/0",
+  "s": "adult"
+ },
+ {
+  "p": "lecture/13/show/table/rows/0/1",
+  "s": "yes"
+ },
+ {
+  "p": "lecture/13/show/table/rows/0/2",
+  "s": "yes"
+ },
+ {
+  "p": "lecture/13/show/table/rows/1/0",
+  "s": "adult"
+ },
+ {
+  "p": "lecture/13/show/table/rows/1/1",
+  "s": "no"
+ },
+ {
+  "p": "lecture/13/show/table/rows/1/2",
+  "s": "no"
+ },
+ {
+  "p": "lecture/13/show/table/rows/2/0",
+  "s": "adult"
+ },
+ {
+  "p": "lecture/13/show/table/rows/2/1",
+  "s": "stop"
+ },
+ {
+  "p": "lecture/13/show/table/rows/2/2",
+  "s": "stop"
+ },
+ {
+  "p": "lecture/13/show/table/rows/3/0",
+  "s": "adult"
+ },
+ {
+  "p": "lecture/13/show/table/rows/3/1",
+  "s": "go"
+ },
+ {
+  "p": "lecture/13/show/table/rows/3/2",
+  "s": "go"
+ },
+ {
+  "p": "lecture/13/show/table/rows/4/0",
+  "s": "adult"
+ },
+ {
+  "p": "lecture/13/show/table/rows/4/1",
+  "s": "yes"
+ },
+ {
+  "p": "lecture/13/show/table/rows/4/2",
+  "s": "yes"
+ },
+ {
+  "p": "lecture/13/show/table/rows/5/0",
+  "s": "adult"
+ },
+ {
+  "p": "lecture/13/show/table/rows/5/1",
+  "s": "no"
+ },
+ {
+  "p": "lecture/13/show/table/rows/5/2",
+  "s": "no"
+ },
+ {
+  "p": "lecture/13/show/table/rows/6/0",
+  "s": "adult"
+ },
+ {
+  "p": "lecture/13/show/table/rows/6/1",
+  "s": "stop"
+ },
+ {
+  "p": "lecture/13/show/table/rows/6/2",
+  "s": "stop"
+ },
+ {
+  "p": "lecture/13/show/table/rows/7/0",
+  "s": "adult"
+ },
+ {
+  "p": "lecture/13/show/table/rows/7/1",
+  "s": "go"
+ },
+ {
+  "p": "lecture/13/show/table/rows/7/2",
+  "s": "go"
+ },
+ {
+  "p": "lecture/13/show/table/rows/8/0",
+  "s": "child"
+ },
+ {
+  "p": "lecture/13/show/table/rows/8/1",
+  "s": "yes"
+ },
+ {
+  "p": "lecture/13/show/table/rows/8/2",
+  "s": "yes"
+ },
+ {
+  "p": "lecture/13/show/table/rows/9/0",
+  "s": "child"
+ },
+ {
+  "p": "lecture/13/show/table/rows/9/1",
+  "s": "no"
+ },
+ {
+  "p": "lecture/13/show/table/rows/9/2",
+  "s": "go"
+ },
+ {
+  "p": "lecture/13/show/table/rows/10/0",
+  "s": "child"
+ },
+ {
+  "p": "lecture/13/show/table/rows/10/1",
+  "s": "stop"
+ },
+ {
+  "p": "lecture/13/show/table/rows/10/2",
+  "s": "no"
+ },
+ {
+  "p": "lecture/13/show/table/rows/11/0",
+  "s": "child"
+ },
+ {
+  "p": "lecture/13/show/table/rows/11/1",
+  "s": "go"
+ },
+ {
+  "p": "lecture/13/show/table/rows/11/2",
+  "s": "yes"
+ },
+ {
+  "p": "lecture/13/show/table/caption",
+  "s": "Test results (recorded)"
+ },
+ {
+  "p": "lecture/14/text",
+  "s": "An answer is right when the word said matches the word heard. Look at the four child rows. How many match? We will let a program count them."
+ },
+ {
+  "p": "lecture/15/text",
+  "s": "The program uses four counters. Each one starts at zero. A total counts the tests of a group. A right counts the correct ones."
+ },
+ {
+  "p": "lecture/15/show/table/header/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/15/show/table/rows/0/0",
+  "s": "adult_total = 0"
+ },
+ {
+  "p": "lecture/15/show/table/rows/1/0",
+  "s": "adult_right = 0"
+ },
+ {
+  "p": "lecture/15/show/table/rows/2/0",
+  "s": "child_total = 0"
+ },
+ {
+  "p": "lecture/15/show/table/rows/3/0",
+  "s": "child_right = 0"
+ },
+ {
+  "p": "lecture/16/text",
+  "s": "Then a loop visits every row. In a row, position zero is the group, one is the word said, and two is the word heard."
+ },
+ {
+  "p": "lecture/16/show/table/header/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/16/show/table/rows/0/0",
+  "s": "for row in tests:"
+ },
+ {
+  "p": "lecture/16/show/table/rows/1/0",
+  "s": "    if row[0] == \"adult\":"
+ },
+ {
+  "p": "lecture/16/show/table/rows/2/0",
+  "s": "        adult_total = adult_total + 1"
+ },
+ {
+  "p": "lecture/16/show/table/rows/3/0",
+  "s": "        if row[1] == row[2]:"
+ },
+ {
+  "p": "lecture/16/show/table/rows/4/0",
+  "s": "            adult_right = adult_right + 1"
+ },
+ {
+  "p": "lecture/16/show/table/rows/5/0",
+  "s": "    else:"
+ },
+ {
+  "p": "lecture/16/show/table/rows/6/0",
+  "s": "        child_total = child_total + 1"
+ },
+ {
+  "p": "lecture/16/show/table/rows/7/0",
+  "s": "        if row[1] == row[2]:"
+ },
+ {
+  "p": "lecture/16/show/table/rows/8/0",
+  "s": "            child_right = child_right + 1"
+ },
+ {
+  "p": "lecture/17/ask",
+  "s": "The loop reads the list tests, which has 12 rows. For the row adult, yes, yes, which counters go up?"
+ },
+ {
+  "p": "lecture/17/options/0",
+  "s": "Only adult total"
+ },
+ {
+  "p": "lecture/17/options/1",
+  "s": "Adult total and adult right"
+ },
+ {
+  "p": "lecture/17/options/2",
+  "s": "Child total and child right"
+ },
+ {
+  "p": "lecture/17/yes",
+  "s": "Yes. The group is adult, so adult total goes up, and the words match, so adult right goes up too."
+ },
+ {
+  "p": "lecture/17/no",
+  "s": "Check the group first. Then check whether the two words match."
+ },
+ {
+  "p": "lecture/17/show/table/header/0",
+  "s": "row[0]"
+ },
+ {
+  "p": "lecture/17/show/table/header/1",
+  "s": "row[1]"
+ },
+ {
+  "p": "lecture/17/show/table/header/2",
+  "s": "row[2]"
+ },
+ {
+  "p": "lecture/17/show/table/rows/0/0",
+  "s": "adult"
+ },
+ {
+  "p": "lecture/17/show/table/rows/0/1",
+  "s": "yes"
+ },
+ {
+  "p": "lecture/17/show/table/rows/0/2",
+  "s": "yes"
+ },
+ {
+  "p": "lecture/18/ask",
+  "s": "Now the row child, go, yes. Which counters go up?"
+ },
+ {
+  "p": "lecture/18/options/0",
+  "s": "Child total only"
+ },
+ {
+  "p": "lecture/18/options/1",
+  "s": "Child total and child right"
+ },
+ {
+  "p": "lecture/18/options/2",
+  "s": "Adult total only"
+ },
+ {
+  "p": "lecture/18/yes",
+  "s": "Yes. It is a child row, so child total goes up. But go and yes do not match, so child right stays the same."
+ },
+ {
+  "p": "lecture/18/no",
+  "s": "The words do not match. Does that count as right?"
+ },
+ {
+  "p": "lecture/18/show/table/header/0",
+  "s": "row[0]"
+ },
+ {
+  "p": "lecture/18/show/table/header/1",
+  "s": "row[1]"
+ },
+ {
+  "p": "lecture/18/show/table/header/2",
+  "s": "row[2]"
+ },
+ {
+  "p": "lecture/18/show/table/rows/0/0",
+  "s": "child"
+ },
+ {
+  "p": "lecture/18/show/table/rows/0/1",
+  "s": "go"
+ },
+ {
+  "p": "lecture/18/show/table/rows/0/2",
+  "s": "yes"
+ },
+ {
+  "p": "lecture/19/text",
+  "s": "Let me trace the whole run. All 8 adult rows match. So adult total is 8 and adult right is 8."
+ },
+ {
+  "p": "lecture/19/show/table/header/0",
+  "s": "Counter"
+ },
+ {
+  "p": "lecture/19/show/table/header/1",
+  "s": "Final value"
+ },
+ {
+  "p": "lecture/19/show/table/rows/0/0",
+  "s": "adult_total"
+ },
+ {
+  "p": "lecture/19/show/table/rows/1/0",
+  "s": "adult_right"
+ },
+ {
+  "p": "lecture/19/show/table/rows/2/0",
+  "s": "child_total"
+ },
+ {
+  "p": "lecture/19/show/table/rows/2/1",
+  "s": "?"
+ },
+ {
+  "p": "lecture/19/show/table/rows/3/0",
+  "s": "child_right"
+ },
+ {
+  "p": "lecture/19/show/table/rows/3/1",
+  "s": "?"
+ },
+ {
+  "p": "lecture/20/text",
+  "s": "For the 4 child rows: yes matches. No was heard as go, stop as no, and go as yes."
+ },
+ {
+  "p": "lecture/20/show/table/header/0",
+  "s": "Counter"
+ },
+ {
+  "p": "lecture/20/show/table/header/1",
+  "s": "Final value"
+ },
+ {
+  "p": "lecture/20/show/table/rows/0/0",
+  "s": "adult_total"
+ },
+ {
+  "p": "lecture/20/show/table/rows/1/0",
+  "s": "adult_right"
+ },
+ {
+  "p": "lecture/20/show/table/rows/2/0",
+  "s": "child_total"
+ },
+ {
+  "p": "lecture/20/show/table/rows/3/0",
+  "s": "child_right"
+ },
+ {
+  "p": "lecture/21/text",
+  "s": "So child total is 4 and child right is 1."
+ },
+ {
+  "p": "lecture/21/show/table/header/0",
+  "s": "Counter"
+ },
+ {
+  "p": "lecture/21/show/table/header/1",
+  "s": "Final value"
+ },
+ {
+  "p": "lecture/21/show/table/rows/0/0",
+  "s": "adult_total"
+ },
+ {
+  "p": "lecture/21/show/table/rows/1/0",
+  "s": "adult_right"
+ },
+ {
+  "p": "lecture/21/show/table/rows/2/0",
+  "s": "child_total"
+ },
+ {
+  "p": "lecture/21/show/table/rows/3/0",
+  "s": "child_right"
+ },
+ {
+  "p": "lecture/22/text",
+  "s": "The last two lines print each group's result."
+ },
+ {
+  "p": "lecture/22/show/table/header/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/22/show/table/rows/0/0",
+  "s": "print(adult_right, \"out of\", adult_total)"
+ },
+ {
+  "p": "lecture/22/show/table/rows/1/0",
+  "s": "print(child_right, \"out of\", child_total)"
+ },
+ {
+  "p": "lecture/23/ask",
+  "s": "What does the program print?"
+ },
+ {
+  "p": "lecture/23/options/0",
+  "s": "8 out of 8, then 1 out of 4"
+ },
+ {
+  "p": "lecture/23/options/1",
+  "s": "9 out of 12, then 1 out of 4"
+ },
+ {
+  "p": "lecture/23/options/2",
+  "s": "8 out of 12, then 4 out of 4"
+ },
+ {
+  "p": "lecture/23/yes",
+  "s": "Yes. Eight out of eight for adults, then one out of four for children."
+ },
+ {
+  "p": "lecture/23/no",
+  "s": "Use the final counter values: adult 8 and 8, child 1 and 4."
+ },
+ {
+  "p": "lecture/24/text",
+  "s": "Accuracy for a group is right divided by total. Adults: 8 divided by 8 is 100 per cent. Children: 1 divided by 4 is 25 per cent."
+ },
+ {
+  "p": "lecture/24/show/table/header/0",
+  "s": "Group"
+ },
+ {
+  "p": "lecture/24/show/table/header/1",
+  "s": "Right"
+ },
+ {
+  "p": "lecture/24/show/table/header/2",
+  "s": "Total"
+ },
+ {
+  "p": "lecture/24/show/table/header/3",
+  "s": "Accuracy"
+ },
+ {
+  "p": "lecture/24/show/table/rows/0/0",
+  "s": "Adults"
+ },
+ {
+  "p": "lecture/24/show/table/rows/1/0",
+  "s": "Children"
+ },
+ {
+  "p": "lecture/25/part",
+  "s": "Part 3 · A good average can hide a problem"
+ },
+ {
+  "p": "lecture/26/text",
+  "s": "Now the overall accuracy. Total right is 8 plus 1, which is 9. Total tests are 12. So 9 divided by 12 is 75 per cent."
+ },
+ {
+  "p": "lecture/26/show/table/header/1",
+  "s": "Right"
+ },
+ {
+  "p": "lecture/26/show/table/header/2",
+  "s": "Tests"
+ },
+ {
+  "p": "lecture/26/show/table/header/3",
+  "s": "Accuracy"
+ },
+ {
+  "p": "lecture/26/show/table/rows/0/0",
+  "s": "Adults"
+ },
+ {
+  "p": "lecture/26/show/table/rows/1/0",
+  "s": "Children"
+ },
+ {
+  "p": "lecture/26/show/table/rows/2/0",
+  "s": "Everyone"
+ },
+ {
+  "p": "lecture/27/text",
+  "s": "A report that says the helper is 75 per cent accurate sounds fine. But a child using it is right only one time in four."
+ },
+ {
+  "p": "lecture/28/text",
+  "s": "Let me show a different recorded test. A pet-photo app was tested on 10 photos: 8 taken by day and 2 at night."
+ },
+ {
+  "p": "lecture/28/show/table/header/0",
+  "s": "Group"
+ },
+ {
+  "p": "lecture/28/show/table/header/1",
+  "s": "Right"
+ },
+ {
+  "p": "lecture/28/show/table/header/2",
+  "s": "Tests"
+ },
+ {
+  "p": "lecture/28/show/table/header/3",
+  "s": "Accuracy"
+ },
+ {
+  "p": "lecture/28/show/table/rows/0/0",
+  "s": "Day"
+ },
+ {
+  "p": "lecture/28/show/table/rows/0/3",
+  "s": "?"
+ },
+ {
+  "p": "lecture/28/show/table/rows/1/0",
+  "s": "Night"
+ },
+ {
+  "p": "lecture/28/show/table/rows/1/3",
+  "s": "?"
+ },
+ {
+  "p": "lecture/28/show/table/rows/2/0",
+  "s": "Everyone"
+ },
+ {
+  "p": "lecture/28/show/table/rows/2/3",
+  "s": "?"
+ },
+ {
+  "p": "lecture/29/text",
+  "s": "It got all 8 day photos right, and 1 of the 2 night photos."
+ },
+ {
+  "p": "lecture/29/show/table/header/0",
+  "s": "Group"
+ },
+ {
+  "p": "lecture/29/show/table/header/1",
+  "s": "Right"
+ },
+ {
+  "p": "lecture/29/show/table/header/2",
+  "s": "Tests"
+ },
+ {
+  "p": "lecture/29/show/table/header/3",
+  "s": "Accuracy"
+ },
+ {
+  "p": "lecture/29/show/table/rows/0/0",
+  "s": "Day"
+ },
+ {
+  "p": "lecture/29/show/table/rows/0/3",
+  "s": "?"
+ },
+ {
+  "p": "lecture/29/show/table/rows/1/0",
+  "s": "Night"
+ },
+ {
+  "p": "lecture/29/show/table/rows/1/3",
+  "s": "?"
+ },
+ {
+  "p": "lecture/29/show/table/rows/2/0",
+  "s": "Everyone"
+ },
+ {
+  "p": "lecture/29/show/table/rows/2/3",
+  "s": "?"
+ },
+ {
+  "p": "lecture/30/ask",
+  "s": "What is the overall accuracy of the pet-photo app?"
+ },
+ {
+  "p": "lecture/30/yes",
+  "s": "Yes. Nine right out of ten tests is ninety per cent."
+ },
+ {
+  "p": "lecture/30/no",
+  "s": "Add the right answers from both groups, then divide by all the tests."
+ },
+ {
+  "p": "lecture/30/show/table/header/0",
+  "s": "Right (all)"
+ },
+ {
+  "p": "lecture/30/show/table/header/1",
+  "s": "Tests (all)"
+ },
+ {
+  "p": "lecture/31/ask",
+  "s": "Which statement about the pet-photo app is true?"
+ },
+ {
+  "p": "lecture/31/options/0",
+  "s": "Ninety per cent overall means it works well for night photos"
+ },
+ {
+  "p": "lecture/31/options/1",
+  "s": "It works much worse for night photos than for day photos"
+ },
+ {
+  "p": "lecture/31/options/2",
+  "s": "Day and night accuracy must be equal"
+ },
+ {
+  "p": "lecture/31/yes",
+  "s": "Yes. Night accuracy is fifty per cent, and day accuracy is one hundred per cent. The overall number hid that."
+ },
+ {
+  "p": "lecture/31/no",
+  "s": "Work out each group on its own, not only the overall number."
+ },
+ {
+  "p": "lecture/31/show/table/header/0",
+  "s": "Group"
+ },
+ {
+  "p": "lecture/31/show/table/header/1",
+  "s": "Accuracy"
+ },
+ {
+  "p": "lecture/31/show/table/rows/0/0",
+  "s": "Day"
+ },
+ {
+  "p": "lecture/31/show/table/rows/1/0",
+  "s": "Night"
+ },
+ {
+  "p": "lecture/31/show/table/rows/2/0",
+  "s": "Everyone"
+ },
+ {
+  "p": "lecture/32/ask",
+  "s": "A short program counts tests. What will its second print line show?"
+ },
+ {
+  "p": "lecture/32/options/0",
+  "s": "2 out of 2"
+ },
+ {
+  "p": "lecture/32/options/1",
+  "s": "1 out of 2"
+ },
+ {
+  "p": "lecture/32/options/2",
+  "s": "3 out of 4"
+ },
+ {
+  "p": "lecture/32/yes",
+  "s": "Yes. The night rows are the last two. Cat heard as dog is wrong, dog heard as dog is right, so one out of two."
+ },
+ {
+  "p": "lecture/32/no",
+  "s": "Trace the night rows only. Match said with heard."
+ },
+ {
+  "p": "lecture/32/show/table/header/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/32/show/table/rows/0/0",
+  "s": "tests = [[\"day\",\"cat\",\"cat\"], [\"day\",\"dog\",\"dog\"],"
+ },
+ {
+  "p": "lecture/32/show/table/rows/1/0",
+  "s": "         [\"night\",\"cat\",\"dog\"], [\"night\",\"dog\",\"dog\"]]"
+ },
+ {
+  "p": "lecture/32/show/table/rows/2/0",
+  "s": "# the loop counts right answers for each group"
+ },
+ {
+  "p": "lecture/32/show/table/rows/3/0",
+  "s": "print(day_right, \"out of\", day_total)"
+ },
+ {
+  "p": "lecture/32/show/table/rows/4/0",
+  "s": "print(night_right, \"out of\", night_total)"
+ },
+ {
+  "p": "lecture/33/text",
+  "s": "So the rule is clear. Never trust one overall number. Work out the accuracy for each group."
+ },
+ {
+  "p": "lecture/33/show/text",
+  "s": "Check every group, not only the average"
+ },
+ {
+  "p": "lecture/34/part",
+  "s": "Part 4 · Fair fixes"
+ },
+ {
+  "p": "lecture/35/text",
+  "s": "So what can a team do? Our table shows a recorded second run. The same helper was trained again with a balanced mix: 50 adults and 50 children."
+ },
+ {
+  "p": "lecture/35/show/table/header/0",
+  "s": "Training mix"
+ },
+ {
+  "p": "lecture/35/show/table/header/1",
+  "s": "Adult accuracy"
+ },
+ {
+  "p": "lecture/35/show/table/header/2",
+  "s": "Child accuracy"
+ },
+ {
+  "p": "lecture/35/show/table/rows/0/0",
+  "s": "95 adults, 5 children"
+ },
+ {
+  "p": "lecture/35/show/table/rows/1/0",
+  "s": "50 adults, 50 children"
+ },
+ {
+  "p": "lecture/35/show/table/caption",
+  "s": "Toy numbers for the lesson"
+ },
+ {
+  "p": "lecture/36/text",
+  "s": "Child accuracy went up a lot. Adult accuracy dropped only a little. This is typical, but it is not magic. We still test each group to find out."
+ },
+ {
+  "p": "lecture/37/ask",
+  "s": "A team finds its helper fails for a small group. What is the first sensible fix?"
+ },
+ {
+  "p": "lecture/37/options/0",
+  "s": "Collect more good examples from that group"
+ },
+ {
+  "p": "lecture/37/options/1",
+  "s": "Stop testing that group"
+ },
+ {
+  "p": "lecture/37/options/2",
+  "s": "Report only the overall accuracy"
+ },
+ {
+  "p": "lecture/37/yes",
+  "s": "Yes. More examples from the missing group give the model something to learn from."
+ },
+ {
+  "p": "lecture/37/no",
+  "s": "Which fix gives the model more experience with the group that fails?"
+ },
+ {
+  "p": "lecture/38/text",
+  "s": "Fix two: test each group separately and report every number. Fix three: ask whether the labels themselves are fair, because past human decisions can hide bias."
+ },
+ {
+  "p": "lecture/39/text",
+  "s": "Fix four: keep a person in charge of important decisions, and give people a way to say, this was wrong."
+ },
+ {
+  "p": "lecture/39/show/table/header/0",
+  "s": "Fix"
+ },
+ {
+  "p": "lecture/39/show/table/header/1",
+  "s": "What it does"
+ },
+ {
+  "p": "lecture/39/show/table/rows/0/0",
+  "s": "More data from missing groups"
+ },
+ {
+  "p": "lecture/39/show/table/rows/0/1",
+  "s": "Gives the model examples to learn from"
+ },
+ {
+  "p": "lecture/39/show/table/rows/1/0",
+  "s": "Test each group"
+ },
+ {
+  "p": "lecture/39/show/table/rows/1/1",
+  "s": "Finds hidden problems"
+ },
+ {
+  "p": "lecture/39/show/table/rows/2/0",
+  "s": "Check the labels"
+ },
+ {
+  "p": "lecture/39/show/table/rows/2/1",
+  "s": "Past unfair choices can be copied"
+ },
+ {
+  "p": "lecture/39/show/table/rows/3/0",
+  "s": "A person in charge"
+ },
+ {
+  "p": "lecture/39/show/table/rows/3/1",
+  "s": "Someone can correct mistakes"
+ },
+ {
+  "p": "lecture/40/text",
+  "s": "If a program treats you unfairly, tell a trusted adult."
+ },
+ {
+  "p": "lecture/40/show/table/header/0",
+  "s": "Fix"
+ },
+ {
+  "p": "lecture/40/show/table/header/1",
+  "s": "What it does"
+ },
+ {
+  "p": "lecture/40/show/table/rows/0/0",
+  "s": "More data from missing groups"
+ },
+ {
+  "p": "lecture/40/show/table/rows/0/1",
+  "s": "Gives the model examples to learn from"
+ },
+ {
+  "p": "lecture/40/show/table/rows/1/0",
+  "s": "Test each group"
+ },
+ {
+  "p": "lecture/40/show/table/rows/1/1",
+  "s": "Finds hidden problems"
+ },
+ {
+  "p": "lecture/40/show/table/rows/2/0",
+  "s": "Check the labels"
+ },
+ {
+  "p": "lecture/40/show/table/rows/2/1",
+  "s": "Past unfair choices can be copied"
+ },
+ {
+  "p": "lecture/40/show/table/rows/3/0",
+  "s": "A person in charge"
+ },
+ {
+  "p": "lecture/40/show/table/rows/3/1",
+  "s": "Someone can correct mistakes"
+ },
+ {
+  "p": "lecture/41/ask",
+  "s": "A school trains a program on who was chosen for a club in past years, and past choices were unfair. What is the risk?"
+ },
+ {
+  "p": "lecture/41/options/0",
+  "s": "The program may copy the unfair pattern"
+ },
+ {
+  "p": "lecture/41/options/1",
+  "s": "The program will fix the unfairness by itself"
+ },
+ {
+  "p": "lecture/41/options/2",
+  "s": "Nothing, because computers are neutral"
+ },
+ {
+  "p": "lecture/41/yes",
+  "s": "Yes. The labels came from past human choices, so the model can copy that pattern."
+ },
+ {
+  "p": "lecture/41/no",
+  "s": "What does a model learn from? And what pattern is in that data?"
+ },
+ {
+  "p": "lecture/42/ask",
+  "s": "Which report is the fairest way to describe a voice helper?"
+ },
+ {
+  "p": "lecture/42/options/0",
+  "s": "It is 90 per cent accurate overall"
+ },
+ {
+  "p": "lecture/42/options/1",
+  "s": "Adults 98 per cent, children 40 per cent, with a plan to improve"
+ },
+ {
+  "p": "lecture/42/options/2",
+  "s": "It works for everybody"
+ },
+ {
+  "p": "lecture/42/yes",
+  "s": "Yes. Separate numbers for each group show the real picture, and the plan shows what happens next."
+ },
+ {
+  "p": "lecture/42/no",
+  "s": "Which report shows the result for each group?"
+ },
+ {
+  "p": "lecture/43/text",
+  "s": "I might be wrong, how can we check? We test each group, and we ask who is in the data and who is missing."
+ },
+ {
+  "p": "lecture/44/part",
+  "s": "Recap"
+ },
+ {
+  "p": "lecture/45/text",
+  "s": "The key ideas."
+ },
+ {
+  "p": "lecture/45/show/table/header/0",
+  "s": "Idea"
+ },
+ {
+  "p": "lecture/45/show/table/header/1",
+  "s": "Key point"
+ },
+ {
+  "p": "lecture/45/show/table/rows/0/0",
+  "s": "Bias in, bias out"
+ },
+ {
+  "p": "lecture/45/show/table/rows/0/1",
+  "s": "A model copies the pattern in its data"
+ },
+ {
+  "p": "lecture/45/show/table/rows/1/0",
+  "s": "Per-group accuracy"
+ },
+ {
+  "p": "lecture/45/show/table/rows/1/1",
+  "s": "right ÷ tests for each group"
+ },
+ {
+  "p": "lecture/45/show/table/rows/2/0",
+  "s": "Overall can hide"
+ },
+ {
+  "p": "lecture/45/show/table/rows/2/1",
+  "s": "90% overall, but night photos 50%"
+ },
+ {
+  "p": "lecture/45/show/table/rows/3/0",
+  "s": "Fixes"
+ },
+ {
+  "p": "lecture/45/show/table/rows/3/1",
+  "s": "More data, test every group, check labels, a person in charge"
+ },
+ {
+  "p": "lecture/46/text",
+  "s": "Common mistakes: trusting one overall number, and thinking a computer cannot be unfair."
+ },
+ {
+  "p": "lecture/47/text",
+  "s": "You ran the experiment and found the hidden group. Excellent work, fair-minded scientist!"
+ }
+]

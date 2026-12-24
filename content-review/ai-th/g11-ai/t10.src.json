@@ -1,0 +1,1626 @@
+[
+ {
+  "p": "goals/0",
+  "s": "Apply a review checklist to code you did not write: run, read, edge cases, safety, origin"
+ },
+ {
+  "p": "goals/1",
+  "s": "Spot common security flaws: string-built SQL, secrets in code, eval on input, unchecked input"
+ },
+ {
+  "p": "goals/2",
+  "s": "Find hidden bugs: shared default values, off-by-one loops, invented functions and packages"
+ },
+ {
+  "p": "goals/3",
+  "s": "Explain licence and origin questions and what to record when AI helped"
+ },
+ {
+  "p": "standard",
+  "s": "Botopia AI strand S (Safe, honest, fair) and B (Build): code review of AI output; secure coding basics; open-source licences in outline. Links to Computing cyber security"
+ },
+ {
+  "p": "lesson/0/text",
+  "s": "AI-written code is a draft from a fast helper that has never run your program and cannot see your data. It often works on the first try, and that is exactly why people stop looking. A reviewer's job is to find what the tests did not. Remember from Computing: input validation, and passwords and keys must be kept secret. This topic applies them to code you did not write."
+ },
+ {
+  "p": "lesson/1/text",
+  "s": "A simple checklist: **Run** it on normal input. **Read** every line until you can explain it. Try **edge cases**: empty, smallest, largest, wrong type. Look for **safety** problems: secrets, unsafe queries, unchecked input. Check the **origin**: where do the libraries and the ideas come from, and what are the licences? If you cannot explain a line, do not ship it."
+ },
+ {
+  "p": "lesson/2/title",
+  "s": "Security flaws in a recorded AI draft"
+ },
+ {
+  "p": "lesson/2/steps/0",
+  "s": "API_KEY = \"PLACEHOLDER-KEY-123\"\n\ndef find_pupil(cur, name):\n    cur.execute(\"SELECT * FROM pupils WHERE name = '\" + name + \"'\")\n    return cur.fetchall()"
+ },
+ {
+  "p": "lesson/2/steps/1",
+  "s": "Flaw 1: a secret written in the code. Anyone who can read the file, or its history, can read the key. Keep keys in the environment, for example os.environ[\"API_KEY\"], and never commit them. A key that was committed must be replaced."
+ },
+ {
+  "p": "lesson/2/steps/2",
+  "s": "Flaw 2: the query is built by joining strings. Text typed by a user becomes part of the SQL command, so it can change what the query does. This is called SQL injection. The safe way uses a placeholder and passes the value separately: cur.execute(\"SELECT * FROM pupils WHERE name = ?\", (name,))."
+ },
+ {
+  "p": "lesson/2/steps/3",
+  "s": "Related flaws: eval(input()) runs whatever text is typed, so use int(input()) or another parser; and never trust input without checking it."
+ },
+ {
+  "p": "lesson/3/text",
+  "s": "Hidden bugs hide in code that looks neat. A **shared default value**: in Python, a default such as bag=[] is created once and reused by every call. An **off-by-one** error: range(1, len(x)) skips the first item. An **invented function**: models sometimes call methods that do not exist, such as nums.add(5) on a list (the real method is append), because the name looks plausible. Models can also suggest a package that does not exist. Check that a package really exists and is the well-known one before installing it, because a made-up name could be registered by someone else."
+ },
+ {
+  "p": "lesson/4/title",
+  "s": "Tracing a shared default"
+ },
+ {
+  "p": "lesson/4/steps/0",
+  "s": "def add(item, bag=[]):\n    bag.append(item)\n    return bag\n\nadd(\"a\")\nadd(\"b\")\nprint(add(\"c\"))"
+ },
+ {
+  "p": "lesson/4/steps/1",
+  "s": "The list bag is created once, when the function is defined, not on each call."
+ },
+ {
+  "p": "lesson/4/steps/2",
+  "s": "Every call that omits bag uses the same list: after the three calls it holds a, b and c."
+ },
+ {
+  "p": "lesson/4/steps/3",
+  "s": "It prints ['a', 'b', 'c'], not ['c']. The fix is bag=None, then create a new list inside the function when bag is None."
+ },
+ {
+  "p": "lesson/5/text",
+  "s": "**Origin and licences.** Code is usually owned by someone. An open-source licence says what you may do with it, and conditions often apply, such as keeping the copyright notice. If a project has no licence, you cannot assume you have permission. A model's output can sometimes closely resemble existing code, so for anything long or distinctive, look for the original and its licence, or write your own version. Record what AI helped with in your notes and your README. Being open about it is part of professional practice."
+ },
+ {
+  "p": "lesson/6/terms/0/term",
+  "s": "SQL injection"
+ },
+ {
+  "p": "lesson/6/terms/0/meaning",
+  "s": "A flaw in which user text becomes part of a database command because the query was built by joining strings."
+ },
+ {
+  "p": "lesson/6/terms/1/term",
+  "s": "parameterised query"
+ },
+ {
+  "p": "lesson/6/terms/1/meaning",
+  "s": "A query with placeholders; the values are passed separately and are never treated as commands."
+ },
+ {
+  "p": "lesson/6/terms/2/term",
+  "s": "hard-coded secret"
+ },
+ {
+  "p": "lesson/6/terms/2/meaning",
+  "s": "A password or key written directly in the source code."
+ },
+ {
+  "p": "lesson/6/terms/3/term",
+  "s": "licence"
+ },
+ {
+  "p": "lesson/6/terms/3/meaning",
+  "s": "The written terms under which you may use, copy or change someone's code."
+ },
+ {
+  "p": "lesson/7/text",
+  "s": "\"It runs\" and \"the tests pass\" are not the end of a review. Tests only cover the cases someone thought of. Reading finds flaws that no test was written for."
+ },
+ {
+  "p": "lesson/8/text",
+  "s": "If you cannot explain a line of AI-written code, what could go wrong if you ship it? Discuss with Teacher Echo."
+ },
+ {
+  "p": "practice/0/stem",
+  "s": "An AI helper's code runs and all your tests pass. Which attitude is safest?"
+ },
+ {
+  "p": "practice/0/options/0",
+  "s": "It is finished, ship it"
+ },
+ {
+  "p": "practice/0/options/1",
+  "s": "The model reviewed itself, so no review is needed"
+ },
+ {
+  "p": "practice/0/options/2",
+  "s": "Passing tests are a start; read the code, try edge cases and check safety and origin"
+ },
+ {
+  "p": "practice/0/options/3",
+  "s": "Only review code that fails"
+ },
+ {
+  "p": "practice/0/hint",
+  "s": "What can tests not see?"
+ },
+ {
+  "p": "practice/0/solution/0",
+  "s": "Tests cover only the cases someone thought of."
+ },
+ {
+  "p": "practice/0/solution/1",
+  "s": "A review reads for security, hidden bugs and origin as well."
+ },
+ {
+  "p": "practice/0/solution/2",
+  "s": "So read and check even when the tests pass."
+ },
+ {
+  "p": "practice/1/stem",
+  "s": "Which line builds a database query safely?"
+ },
+ {
+  "p": "practice/1/options/0",
+  "s": "cur.execute(\"SELECT * FROM pupils WHERE name = ?\", (name,))"
+ },
+ {
+  "p": "practice/1/options/1",
+  "s": "cur.execute(\"SELECT * FROM pupils WHERE name = '\" + name + \"'\")"
+ },
+ {
+  "p": "practice/1/options/2",
+  "s": "cur.execute(f\"SELECT * FROM pupils WHERE name = '{name}'\")"
+ },
+ {
+  "p": "practice/1/options/3",
+  "s": "cur.execute(eval(name))"
+ },
+ {
+  "p": "practice/1/hint",
+  "s": "Look for a placeholder, with the value passed separately."
+ },
+ {
+  "p": "practice/1/solution/0",
+  "s": "Joining text into the command string, with plus or with an f-string, lets user text change the command."
+ },
+ {
+  "p": "practice/1/solution/1",
+  "s": "The placeholder version sends the value separately, so it cannot change the command."
+ },
+ {
+  "p": "practice/1/solution/2",
+  "s": "The version with the placeholder is the safe one."
+ },
+ {
+  "p": "practice/2/stem",
+  "s": "A recorded AI draft contains the line API_KEY = \"PLACEHOLDER-KEY-123\" in the source file. What is the right review comment?"
+ },
+ {
+  "p": "practice/2/options/0",
+  "s": "Fine, it is easier to find there"
+ },
+ {
+  "p": "practice/2/options/1",
+  "s": "Make the key longer"
+ },
+ {
+  "p": "practice/2/options/2",
+  "s": "Rename the variable to key"
+ },
+ {
+  "p": "practice/2/options/3",
+  "s": "Move the key to an environment variable and keep it out of the code and the repository"
+ },
+ {
+  "p": "practice/2/hint",
+  "s": "Who can read a source file?"
+ },
+ {
+  "p": "practice/2/solution/0",
+  "s": "Anyone with the file or its history can read the key."
+ },
+ {
+  "p": "practice/2/solution/1",
+  "s": "Secrets belong in the environment, not in the code."
+ },
+ {
+  "p": "practice/2/solution/2",
+  "s": "Move it out and replace the key if it was ever committed."
+ },
+ {
+  "p": "practice/3/stem",
+  "s": "What does this program print?\ndef add(item, bag=[]):\n    bag.append(item)\n    return bag\nadd(\"a\")\nadd(\"b\")\nprint(len(add(\"c\")))"
+ },
+ {
+  "p": "practice/3/hint",
+  "s": "The default list is created only once."
+ },
+ {
+  "p": "practice/3/solution/0",
+  "s": "All three calls share the same list."
+ },
+ {
+  "p": "practice/3/solution/1",
+  "s": "After the three calls it holds a, b and c."
+ },
+ {
+  "p": "practice/3/solution/2",
+  "s": "len is 3."
+ },
+ {
+  "p": "practice/4/stem",
+  "s": "What does this program print?\nscores = [4, 8, 6, 2]\ntotal = 0\nfor i in range(1, len(scores)):\n    total += scores[i]\nprint(total)"
+ },
+ {
+  "p": "practice/4/hint",
+  "s": "Which index does range(1, ...) start from?"
+ },
+ {
+  "p": "practice/4/solution/0",
+  "s": "range(1, 4) gives the indexes 1, 2 and 3."
+ },
+ {
+  "p": "practice/4/solution/1",
+  "s": "The first score, 4, is skipped."
+ },
+ {
+  "p": "practice/4/solution/2",
+  "s": "8 + 6 + 2 = 16. The intended total was 20, so this is an off-by-one bug."
+ },
+ {
+  "p": "practice/5/stem",
+  "s": "A model answered: nums.add(5), where nums is an ordinary Python list. Python raises an error. Which error type? Type its name."
+ },
+ {
+  "p": "practice/5/answers/0",
+  "s": "AttributeError"
+ },
+ {
+  "p": "practice/5/answers/1",
+  "s": "attribute error"
+ },
+ {
+  "p": "practice/5/hint",
+  "s": "Lists have no method called add."
+ },
+ {
+  "p": "practice/5/solution/0",
+  "s": "add is not a method of a list; append is."
+ },
+ {
+  "p": "practice/5/solution/1",
+  "s": "Python reports an AttributeError."
+ },
+ {
+  "p": "practice/6/stem",
+  "s": "An AI helper wrote a long, distinctive function that looks very like a known library. What is the best review step?"
+ },
+ {
+  "p": "practice/6/options/0",
+  "s": "Use it as it is, because AI wrote it"
+ },
+ {
+  "p": "practice/6/options/1",
+  "s": "Look for the original and its licence, and follow its conditions or write your own version"
+ },
+ {
+  "p": "practice/6/options/2",
+  "s": "Delete the comments so nobody notices"
+ },
+ {
+  "p": "practice/6/options/3",
+  "s": "Ask the model to promise it is original"
+ },
+ {
+  "p": "practice/6/hint",
+  "s": "Who might own the original?"
+ },
+ {
+  "p": "practice/6/solution/0",
+  "s": "Output can sometimes closely resemble existing code."
+ },
+ {
+  "p": "practice/6/solution/1",
+  "s": "A licence has conditions you must follow."
+ },
+ {
+  "p": "practice/6/solution/2",
+  "s": "Check the origin and the licence, or write your own version."
+ },
+ {
+  "p": "practice/7/stem",
+  "s": "The AI helper tells you to install a package with an unfamiliar name. What do you do first?"
+ },
+ {
+  "p": "practice/7/options/0",
+  "s": "Install it right away"
+ },
+ {
+  "p": "practice/7/options/1",
+  "s": "Install it with extra permissions"
+ },
+ {
+  "p": "practice/7/options/2",
+  "s": "Check that the package exists, is the well-known one and has a trusted source and licence"
+ },
+ {
+  "p": "practice/7/options/3",
+  "s": "Skip the review because the model suggested it"
+ },
+ {
+  "p": "practice/7/hint",
+  "s": "A name that looks plausible might not be real, or might belong to someone else."
+ },
+ {
+  "p": "practice/7/solution/0",
+  "s": "Models sometimes suggest packages that do not exist."
+ },
+ {
+  "p": "practice/7/solution/1",
+  "s": "Someone could register a made-up name."
+ },
+ {
+  "p": "practice/7/solution/2",
+  "s": "Verify the package and its source before installing."
+ },
+ {
+  "p": "practice/8/stem",
+  "s": "A recorded AI draft builds its SQL by joining strings with the user's name. Write a short, polite review comment for the author."
+ },
+ {
+  "p": "practice/8/checklist/0",
+  "s": "It names the problem"
+ },
+ {
+  "p": "practice/8/checklist/1",
+  "s": "It says what to do instead, such as a placeholder or parameter"
+ },
+ {
+  "p": "practice/8/checklist/2",
+  "s": "It explains why it matters"
+ },
+ {
+  "p": "practice/8/checklist/3",
+  "s": "It is specific and polite, with no insults"
+ },
+ {
+  "p": "practice/8/model",
+  "s": "This query joins the user's text into the SQL string, which lets the input change the command. Please use a placeholder and pass the name as a parameter so that it is always treated as data."
+ },
+ {
+  "p": "practice/8/hint",
+  "s": "Say what, what instead, and why."
+ },
+ {
+  "p": "practice/8/solution/0",
+  "s": "A good comment names the exact line or pattern."
+ },
+ {
+  "p": "practice/8/solution/1",
+  "s": "It proposes the fix: a placeholder and a parameter."
+ },
+ {
+  "p": "practice/8/solution/2",
+  "s": "It gives the reason: input must stay data."
+ },
+ {
+  "p": "check/0/stem",
+  "s": "A model wrote age = eval(input()) to read a number. What is the problem?"
+ },
+ {
+  "p": "check/0/options/0",
+  "s": "eval is too slow for numbers"
+ },
+ {
+  "p": "check/0/options/1",
+  "s": "eval runs whatever text is typed, so use int(input()) and handle errors"
+ },
+ {
+  "p": "check/0/options/2",
+  "s": "input cannot return text"
+ },
+ {
+  "p": "check/0/options/3",
+  "s": "There is no problem if the user is polite"
+ },
+ {
+  "p": "check/0/hint",
+  "s": "What does eval do with the text it receives?"
+ },
+ {
+  "p": "check/0/solution/0",
+  "s": "eval treats the text as code and runs it."
+ },
+ {
+  "p": "check/0/solution/1",
+  "s": "A parser such as int only reads a number."
+ },
+ {
+  "p": "check/0/solution/2",
+  "s": "Replace it with int(input()) and handle a bad value."
+ },
+ {
+  "p": "check/1/stem",
+  "s": "How many lines does this loop print?\nitems = [\"pen\", \"ink\", \"pad\", \"cap\", \"bag\"]\nfor i in range(len(items) - 1):\n    print(items[i])"
+ },
+ {
+  "p": "check/1/hint",
+  "s": "Count the values of i."
+ },
+ {
+  "p": "check/1/solution/0",
+  "s": "len(items) is 5, so range(4) is used."
+ },
+ {
+  "p": "check/1/solution/1",
+  "s": "i takes the values 0 to 3."
+ },
+ {
+  "p": "check/1/solution/2",
+  "s": "It prints 4 lines and misses the last item, an off-by-one bug."
+ },
+ {
+  "p": "check/2/stem",
+  "s": "A helper writes code that stores pupil records. Which review covers the checklist best?"
+ },
+ {
+  "p": "check/2/options/0",
+  "s": "Run it, read every line, try empty and odd inputs, look for secrets and unsafe queries, check the licences of what it uses"
+ },
+ {
+  "p": "check/2/options/1",
+  "s": "Run once on normal data"
+ },
+ {
+  "p": "check/2/options/2",
+  "s": "Ask the model if the code is good"
+ },
+ {
+  "p": "check/2/options/3",
+  "s": "Check only the formatting"
+ },
+ {
+  "p": "check/2/hint",
+  "s": "A checklist covers more than one thing."
+ },
+ {
+  "p": "check/2/solution/0",
+  "s": "The checklist is: run, read, edge cases, safety, origin."
+ },
+ {
+  "p": "check/2/solution/1",
+  "s": "Only the complete review matches it."
+ },
+ {
+  "p": "check/3/stem",
+  "s": "You find a useful project on the internet with no licence file, and an AI helper has copied a large part of it into your code. What should you assume?"
+ },
+ {
+  "p": "check/3/options/0",
+  "s": "It is free for anything"
+ },
+ {
+  "p": "check/3/options/1",
+  "s": "It is yours because the model typed it"
+ },
+ {
+  "p": "check/3/options/2",
+  "s": "A licence is only needed for books"
+ },
+ {
+  "p": "check/3/options/3",
+  "s": "You do not have permission unless the owner says so; ask or choose something with a clear licence"
+ },
+ {
+  "p": "check/3/hint",
+  "s": "Silence is not permission."
+ },
+ {
+  "p": "check/3/solution/0",
+  "s": "With no licence, the default is that you may not copy or reuse it."
+ },
+ {
+  "p": "check/3/solution/1",
+  "s": "Ask the owner or use code with a clear licence."
+ },
+ {
+  "p": "check/4/stem",
+  "s": "Count the problems from the lesson (shared defaults, secrets in code, string-built queries, invented methods, eval) in this code.\ndef find_pupil(name, log=[]):\n    key = \"PLACEHOLDER-KEY-123\"\n    log.append(name)\n    query = \"SELECT * FROM pupils WHERE name = '\" + name + \"'\"\n    return run(query, key)\nHow many problems does the code have?"
+ },
+ {
+  "p": "check/4/hint",
+  "s": "Check the default, the key and the query separately; the last item is not a problem."
+ },
+ {
+  "p": "check/4/solution/0",
+  "s": "log=[] is a shared default."
+ },
+ {
+  "p": "check/4/solution/1",
+  "s": "The key is hard-coded."
+ },
+ {
+  "p": "check/4/solution/2",
+  "s": "The query is built by joining strings."
+ },
+ {
+  "p": "check/4/solution/3",
+  "s": "log.append is a real method, so that is not a problem. Three problems."
+ },
+ {
+  "p": "quest",
+  "s": "The Helper's First Draft"
+ },
+ {
+  "p": "story/hook/0/text",
+  "s": "An intern pasted an AI-written function into the pupil database tool and the demo went perfectly."
+ },
+ {
+  "p": "story/hook/1/text",
+  "s": "It ran. It passed the tests. Is there any reason not to ship it today?"
+ },
+ {
+  "p": "story/ending/0/text",
+  "s": "We found a key in the source, a query built from joined strings and a list shared between calls. None of that showed in the demo."
+ },
+ {
+  "p": "story/ending/1/text",
+  "s": "A careful review costs an hour. Skipping it can cost months. You asked the right questions."
+ },
+ {
+  "p": "facts/0",
+  "s": "In Python, a default value such as an empty list is created once, when the function is defined, which surprises many programmers."
+ },
+ {
+  "p": "facts/1",
+  "s": "Many open-source licences allow free reuse but require you to keep the copyright notice with the code."
+ },
+ {
+  "p": "episode/0/text",
+  "s": "Thursday afternoon. Noor shares her screen with the team."
+ },
+ {
+  "p": "episode/1/text",
+  "s": "The helper wrote the pupil search in thirty seconds. Look, it runs."
+ },
+ {
+  "p": "episode/2/text",
+  "s": "Tests?"
+ },
+ {
+  "p": "episode/3/text",
+  "s": "All green."
+ },
+ {
+  "p": "episode/4/text",
+  "s": "Before we ship, let us read it together. Start at the top."
+ },
+ {
+  "p": "episode/5/text",
+  "s": "There is a key here, written straight into the file."
+ },
+ {
+  "p": "episode/6/text",
+  "s": "Who can read that file?"
+ },
+ {
+  "p": "episode/7/text",
+  "s": "Everyone with access to the repository, and its history."
+ },
+ {
+  "p": "episode/8/text",
+  "s": "So the key goes into the environment, and the old one gets replaced."
+ },
+ {
+  "p": "episode/9/text",
+  "s": "And this query is built by adding the name to the end of a string."
+ },
+ {
+  "p": "episode/10/text",
+  "s": "So whatever a user types becomes part of the command?"
+ },
+ {
+  "p": "episode/11/text",
+  "s": "Yes. A placeholder keeps the value as data."
+ },
+ {
+  "p": "episode/12/text",
+  "s": "There is also a list as a default argument. It remembers earlier searches."
+ },
+ {
+  "p": "episode/13/text",
+  "s": "Whose searches?"
+ },
+ {
+  "p": "episode/14/text",
+  "s": "Everyone's, shared between calls. I might be wrong about what else is hiding, so let us make a checklist."
+ },
+ {
+  "p": "episode/15/text",
+  "s": "Run, read, edge cases, safety, origin."
+ },
+ {
+  "p": "episode/16/text",
+  "s": "And where did the helper find the idea? Let us find out before we ship."
+ },
+ {
+  "p": "teach/0/part",
+  "s": "Part 1: The review checklist"
+ },
+ {
+  "p": "teach/1/text",
+  "s": "Run it, read it, try edge cases, check safety, check the origin. Tests are a start, not the end."
+ },
+ {
+  "p": "teach/2/ask",
+  "s": "The code runs and the tests pass. What next?"
+ },
+ {
+  "p": "teach/2/options/0",
+  "s": "Ship it"
+ },
+ {
+  "p": "teach/2/options/1",
+  "s": "Read it line by line and check safety and edge cases"
+ },
+ {
+  "p": "teach/2/options/2",
+  "s": "Ask the helper to approve it"
+ },
+ {
+  "p": "teach/2/yes",
+  "s": "Right. Tests cover only the cases someone thought of."
+ },
+ {
+  "p": "teach/2/no",
+  "s": "What can tests not see?"
+ },
+ {
+  "p": "teach/3/part",
+  "s": "Part 2: Security flaws and hidden bugs and origin and licences"
+ },
+ {
+  "p": "teach/4/text",
+  "s": "Keys never go in code. Queries use placeholders. Input is never run as code."
+ },
+ {
+  "p": "teach/5/ask",
+  "s": "Which is the safe way to put a name into a database query?"
+ },
+ {
+  "p": "teach/5/options/0",
+  "s": "Join it into the string"
+ },
+ {
+  "p": "teach/5/options/1",
+  "s": "Use a placeholder and pass the value separately"
+ },
+ {
+  "p": "teach/5/options/2",
+  "s": "Use eval"
+ },
+ {
+  "p": "teach/5/yes",
+  "s": "Yes. The value stays data."
+ },
+ {
+  "p": "teach/5/no",
+  "s": "Which option keeps the user's text from becoming part of the command?"
+ },
+ {
+  "p": "teach/6/text",
+  "s": "Hidden bugs: a list as a default is shared by every call. A loop from index one skips the first item. A method name that looks plausible may not exist."
+ },
+ {
+  "p": "teach/7/ask",
+  "s": "A function has bag equals an empty list as a default. What happens across several calls?"
+ },
+ {
+  "p": "teach/7/options/0",
+  "s": "Each call gets a fresh list"
+ },
+ {
+  "p": "teach/7/options/1",
+  "s": "The calls share one list"
+ },
+ {
+  "p": "teach/7/options/2",
+  "s": "Python refuses to run it"
+ },
+ {
+  "p": "teach/7/yes",
+  "s": "Right. It is created once."
+ },
+ {
+  "p": "teach/7/no",
+  "s": "When is the default value created, at each call or at definition?"
+ },
+ {
+  "p": "teach/8/text",
+  "s": "Packages too. A model may suggest one that does not exist. Check before installing."
+ },
+ {
+  "p": "teach/9/text",
+  "s": "Code has owners. A licence tells you what you may do, and often asks you to keep the notice. No licence means no assumed permission."
+ },
+ {
+  "p": "teach/10/ask",
+  "s": "You find code with no licence. What do you assume?"
+ },
+ {
+  "p": "teach/10/options/0",
+  "s": "Anyone may use it freely"
+ },
+ {
+  "p": "teach/10/options/1",
+  "s": "You do not have permission until the owner says so"
+ },
+ {
+  "p": "teach/10/options/2",
+  "s": "It belongs to whoever copies it first"
+ },
+ {
+  "p": "teach/10/yes",
+  "s": "Yes. Ask, or choose code with a clear licence."
+ },
+ {
+  "p": "teach/10/no",
+  "s": "Is silence the same as permission?"
+ },
+ {
+  "p": "teach/11/text",
+  "s": "Note in your README what the helper did. Being open about it is professional."
+ },
+ {
+  "p": "teach/12/text",
+  "s": "We found three problems before they reached any pupil."
+ },
+ {
+  "p": "teach/13/text",
+  "s": "Remember the checklist: run it, read it, edge cases, safety, origin."
+ },
+ {
+  "p": "teach/14/text",
+  "s": "Back to the pupil search. Let us fix the draft together."
+ },
+ {
+  "p": "lecture/0/part",
+  "s": "Part 1 · A checklist for code you did not write"
+ },
+ {
+  "p": "lecture/1/text",
+  "s": "An AI helper gives you forty lines of code. It runs on the first try. Do you ship it? Today you learn why that is the moment to slow down."
+ },
+ {
+  "p": "lecture/2/text",
+  "s": "AI-written code is a draft from a fast helper that has never run your program and cannot see your data. It often works, and that is why people stop looking."
+ },
+ {
+  "p": "lecture/3/text",
+  "s": "A reviewer's job is to find what the tests did not. Use a checklist of five steps. Run, read, edge cases, safety, origin."
+ },
+ {
+  "p": "lecture/3/show/table/header/0",
+  "s": "Step"
+ },
+ {
+  "p": "lecture/3/show/table/header/1",
+  "s": "Question to ask"
+ },
+ {
+  "p": "lecture/3/show/table/rows/0/0",
+  "s": "Run"
+ },
+ {
+  "p": "lecture/3/show/table/rows/0/1",
+  "s": "Does it work on normal input?"
+ },
+ {
+  "p": "lecture/3/show/table/rows/1/0",
+  "s": "Read"
+ },
+ {
+  "p": "lecture/3/show/table/rows/1/1",
+  "s": "Can I explain every line?"
+ },
+ {
+  "p": "lecture/3/show/table/rows/2/0",
+  "s": "Edge cases"
+ },
+ {
+  "p": "lecture/3/show/table/rows/2/1",
+  "s": "What about empty, smallest, largest, wrong type?"
+ },
+ {
+  "p": "lecture/3/show/table/rows/3/0",
+  "s": "Safety"
+ },
+ {
+  "p": "lecture/3/show/table/rows/3/1",
+  "s": "Secrets, unsafe queries, unchecked input?"
+ },
+ {
+  "p": "lecture/3/show/table/rows/4/0",
+  "s": "Origin"
+ },
+ {
+  "p": "lecture/3/show/table/rows/4/1",
+  "s": "Where do the libraries and ideas come from, and under which licences?"
+ },
+ {
+  "p": "lecture/4/text",
+  "s": "Let me review a small recorded draft. A model answered with this function. I wrote it as an example."
+ },
+ {
+  "p": "lecture/4/show/table/header/0",
+  "s": "Line"
+ },
+ {
+  "p": "lecture/4/show/table/header/1",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/4/show/table/rows/0/1",
+  "s": "def average(nums):"
+ },
+ {
+  "p": "lecture/4/show/table/rows/1/1",
+  "s": "    return sum(nums) / len(nums)"
+ },
+ {
+  "p": "lecture/5/text",
+  "s": "Run: for four, six and eight it gives six. Good. Read: add them up, divide by how many. I can explain both lines. Now the edge cases."
+ },
+ {
+  "p": "lecture/6/text",
+  "s": "What about an empty list? The sum is zero, but the length is also zero. Dividing by zero raises ZeroDivisionError and the program stops."
+ },
+ {
+  "p": "lecture/6/show/table/header/0",
+  "s": "Input"
+ },
+ {
+  "p": "lecture/6/show/table/header/1",
+  "s": "Result"
+ },
+ {
+  "p": "lecture/6/show/table/rows/0/0",
+  "s": "[4, 6, 8]"
+ },
+ {
+  "p": "lecture/6/show/table/rows/1/0",
+  "s": "[]"
+ },
+ {
+  "p": "lecture/6/show/table/rows/1/1",
+  "s": "ZeroDivisionError"
+ },
+ {
+  "p": "lecture/6/show/table/caption",
+  "s": "Running the draft on a normal input and on an edge case"
+ },
+ {
+  "p": "lecture/7/ask",
+  "s": "The draft passed on three normal inputs, and the reviewer shipped it. Which checklist step was skipped?"
+ },
+ {
+  "p": "lecture/7/options/0",
+  "s": "Run"
+ },
+ {
+  "p": "lecture/7/options/1",
+  "s": "Edge cases"
+ },
+ {
+  "p": "lecture/7/options/2",
+  "s": "Read"
+ },
+ {
+  "p": "lecture/7/options/3",
+  "s": "Origin"
+ },
+ {
+  "p": "lecture/7/yes",
+  "s": "Yes. An empty list is exactly the kind of input an edge-case check would try."
+ },
+ {
+  "p": "lecture/7/no",
+  "s": "Which step asks what happens with empty or odd input?"
+ },
+ {
+  "p": "lecture/8/ask",
+  "s": "Which input is the best edge case for a function that finds the longest word in a list of words?"
+ },
+ {
+  "p": "lecture/8/options/0",
+  "s": "An empty list"
+ },
+ {
+  "p": "lecture/8/options/1",
+  "s": "A list of three ordinary words"
+ },
+ {
+  "p": "lecture/8/options/2",
+  "s": "A list with the word apple twice"
+ },
+ {
+  "p": "lecture/8/options/3",
+  "s": "A list of five common words"
+ },
+ {
+  "p": "lecture/8/yes",
+  "s": "Right. An empty list has no longest word, so the function must decide what to do."
+ },
+ {
+  "p": "lecture/8/no",
+  "s": "An edge case is at the extreme. Which input is smallest?"
+ },
+ {
+  "p": "lecture/9/text",
+  "s": "Remember the rule. If you cannot explain a line, do not ship it. Tests only cover the cases someone thought of. Reading finds the rest."
+ },
+ {
+  "p": "lecture/10/part",
+  "s": "Part 2 · Security flaws"
+ },
+ {
+  "p": "lecture/11/text",
+  "s": "Remember from Computing: input validation, and keys and passwords must stay secret. Now look for these flaws in code you did not write."
+ },
+ {
+  "p": "lecture/12/text",
+  "s": "Here is a recorded AI draft with two flaws. The key is a placeholder, not a real one."
+ },
+ {
+  "p": "lecture/12/show/table/header/0",
+  "s": "Line"
+ },
+ {
+  "p": "lecture/12/show/table/header/1",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/12/show/table/rows/0/1",
+  "s": "DB_PASSWORD = \"PLACEHOLDER-123\""
+ },
+ {
+  "p": "lecture/12/show/table/rows/2/1",
+  "s": "def find_book(cur, title):"
+ },
+ {
+  "p": "lecture/12/show/table/rows/3/1",
+  "s": "    cur.execute(\"SELECT * FROM books WHERE title = '\" + title + \"'\")"
+ },
+ {
+  "p": "lecture/12/show/table/rows/4/1",
+  "s": "    return cur.fetchall()"
+ },
+ {
+  "p": "lecture/13/text",
+  "s": "Flaw one is on line one. A secret is written in the code. Anyone who can read the file, or its history, can read the password."
+ },
+ {
+  "p": "lecture/14/text",
+  "s": "The fix: keep secrets in the environment, never commit them. And if a secret was ever committed, replace it. Deleting it later is not enough."
+ },
+ {
+  "p": "lecture/15/text",
+  "s": "Flaw two is on line four. The query is built by joining strings. So text typed by a user becomes part of the database command."
+ },
+ {
+  "p": "lecture/16/text",
+  "s": "That can change what the query does. This is called SQL injection. I will only describe it. Our goal is defence."
+ },
+ {
+  "p": "lecture/16/show/table/header/0",
+  "s": "Version"
+ },
+ {
+  "p": "lecture/16/show/table/header/1",
+  "s": "How the query is built"
+ },
+ {
+  "p": "lecture/16/show/table/header/2",
+  "s": "Safe?"
+ },
+ {
+  "p": "lecture/16/show/table/rows/0/0",
+  "s": "Joined strings"
+ },
+ {
+  "p": "lecture/16/show/table/rows/0/1",
+  "s": "text pasted into the command"
+ },
+ {
+  "p": "lecture/16/show/table/rows/0/2",
+  "s": "No"
+ },
+ {
+  "p": "lecture/16/show/table/rows/1/0",
+  "s": "Parameterised query"
+ },
+ {
+  "p": "lecture/16/show/table/rows/1/1",
+  "s": "placeholder in the command, value passed separately"
+ },
+ {
+  "p": "lecture/16/show/table/rows/1/2",
+  "s": "Yes"
+ },
+ {
+  "p": "lecture/17/text",
+  "s": "The safe form uses a placeholder, and passes the value separately, so the database never treats the value as a command."
+ },
+ {
+  "p": "lecture/17/show/text",
+  "s": "cur.execute(\"SELECT * FROM books WHERE title = ?\", (title,))"
+ },
+ {
+  "p": "lecture/18/ask",
+  "s": "Which line of the draft is a hard-coded secret?"
+ },
+ {
+  "p": "lecture/18/options/0",
+  "s": "Line 3, the function name"
+ },
+ {
+  "p": "lecture/18/options/1",
+  "s": "Line 4, the query"
+ },
+ {
+  "p": "lecture/18/options/2",
+  "s": "Line 1, the password written in the code"
+ },
+ {
+  "p": "lecture/18/options/3",
+  "s": "Line 5, the return"
+ },
+ {
+  "p": "lecture/18/yes",
+  "s": "Yes. A password written in the file is a hard-coded secret."
+ },
+ {
+  "p": "lecture/18/no",
+  "s": "Which line contains something that should have been kept private?"
+ },
+ {
+  "p": "lecture/19/ask",
+  "s": "Which change makes the book search safe from SQL injection?"
+ },
+ {
+  "p": "lecture/19/options/0",
+  "s": "Use a placeholder and pass the title as a separate value"
+ },
+ {
+  "p": "lecture/19/options/1",
+  "s": "Make the title lowercase"
+ },
+ {
+  "p": "lecture/19/options/2",
+  "s": "Add a comment above the query"
+ },
+ {
+  "p": "lecture/19/options/3",
+  "s": "Print the title before the query"
+ },
+ {
+  "p": "lecture/19/yes",
+  "s": "Right. The placeholder keeps the user's text as data, never part of the command."
+ },
+ {
+  "p": "lecture/19/no",
+  "s": "The problem is joining text into the command. What stops that?"
+ },
+ {
+  "p": "lecture/20/text",
+  "s": "Two related flaws. The function eval, given typed text, runs whatever the text says. To read a number, use int instead. And never trust input without checking it."
+ },
+ {
+  "p": "lecture/21/ask",
+  "s": "A draft reads a pupil's age with eval of the typed text. What is the problem, and the fix?"
+ },
+ {
+  "p": "lecture/21/options/0",
+  "s": "Nothing, eval only reads numbers"
+ },
+ {
+  "p": "lecture/21/options/1",
+  "s": "Typed text can run as code, so use int to read a number instead"
+ },
+ {
+  "p": "lecture/21/options/2",
+  "s": "It is too slow, so use eval twice"
+ },
+ {
+  "p": "lecture/21/options/3",
+  "s": "It needs a longer variable name"
+ },
+ {
+  "p": "lecture/21/yes",
+  "s": "Yes. Eval runs the text as code, so a number reader such as int is the safe tool."
+ },
+ {
+  "p": "lecture/21/no",
+  "s": "What does eval do with the text it is given?"
+ },
+ {
+  "p": "lecture/22/text",
+  "s": "A key was committed by mistake. What now? Replace the key. Removing the line later does not remove it from history."
+ },
+ {
+  "p": "lecture/23/part",
+  "s": "Part 3 · Hidden bugs in neat code"
+ },
+ {
+  "p": "lecture/24/text",
+  "s": "Hidden bugs live in code that looks tidy. Three families: shared default values, off-by-one loops, and invented functions."
+ },
+ {
+  "p": "lecture/25/text",
+  "s": "First, the shared default. In Python, a default like an empty list is made once, when the function is defined. Every call reuses the same list."
+ },
+ {
+  "p": "lecture/25/show/table/header/0",
+  "s": "Line"
+ },
+ {
+  "p": "lecture/25/show/table/header/1",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/25/show/table/rows/0/1",
+  "s": "def add_tag(tag, tags=[]):"
+ },
+ {
+  "p": "lecture/25/show/table/rows/1/1",
+  "s": "    tags.append(tag)"
+ },
+ {
+  "p": "lecture/25/show/table/rows/2/1",
+  "s": "    return tags"
+ },
+ {
+  "p": "lecture/25/show/table/rows/4/1",
+  "s": "add_tag(\"red\")"
+ },
+ {
+  "p": "lecture/25/show/table/rows/5/1",
+  "s": "add_tag(\"blue\")"
+ },
+ {
+  "p": "lecture/25/show/table/rows/6/1",
+  "s": "print(add_tag(\"green\"))"
+ },
+ {
+  "p": "lecture/26/text",
+  "s": "Trace it. The list starts empty. Red goes in, then blue, then green, always into the same list."
+ },
+ {
+  "p": "lecture/26/show/table/header/0",
+  "s": "Call"
+ },
+ {
+  "p": "lecture/26/show/table/header/1",
+  "s": "The list afterwards"
+ },
+ {
+  "p": "lecture/26/show/table/rows/0/0",
+  "s": "add_tag red"
+ },
+ {
+  "p": "lecture/26/show/table/rows/0/1",
+  "s": "[red]"
+ },
+ {
+  "p": "lecture/26/show/table/rows/1/0",
+  "s": "add_tag blue"
+ },
+ {
+  "p": "lecture/26/show/table/rows/1/1",
+  "s": "[red, blue]"
+ },
+ {
+  "p": "lecture/26/show/table/rows/2/0",
+  "s": "add_tag green"
+ },
+ {
+  "p": "lecture/26/show/table/rows/2/1",
+  "s": "[red, blue, green]"
+ },
+ {
+  "p": "lecture/26/show/table/caption",
+  "s": "It prints ['red', 'blue', 'green'], not ['green']"
+ },
+ {
+  "p": "lecture/27/text",
+  "s": "The fix: use None as the default, and make a new list inside the function when it is None."
+ },
+ {
+  "p": "lecture/28/ask",
+  "s": "The same function is called once with the tag a and once, later, with the tag b, with no list given. What does the second call return?"
+ },
+ {
+  "p": "lecture/28/options/0",
+  "s": "A list holding only b"
+ },
+ {
+  "p": "lecture/28/options/1",
+  "s": "An empty list"
+ },
+ {
+  "p": "lecture/28/options/2",
+  "s": "An error"
+ },
+ {
+  "p": "lecture/28/options/3",
+  "s": "A list holding a and b"
+ },
+ {
+  "p": "lecture/28/yes",
+  "s": "Yes. The default list is shared, so the second call sees the first call's item."
+ },
+ {
+  "p": "lecture/28/no",
+  "s": "Is the default list created fresh on every call?"
+ },
+ {
+  "p": "lecture/29/text",
+  "s": "Second, off-by-one. Look at this loop. The names are Ann, Bo and Cy."
+ },
+ {
+  "p": "lecture/29/show/table/header/0",
+  "s": "Line"
+ },
+ {
+  "p": "lecture/29/show/table/header/1",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/29/show/table/rows/0/1",
+  "s": "names = [\"Ann\", \"Bo\", \"Cy\"]"
+ },
+ {
+  "p": "lecture/29/show/table/rows/1/1",
+  "s": "for i in range(1, len(names)):"
+ },
+ {
+  "p": "lecture/29/show/table/rows/2/1",
+  "s": "    print(names[i])"
+ },
+ {
+  "p": "lecture/30/text",
+  "s": "The positions in a list start at zero. This loop starts at one, so it skips Ann. It prints Bo and Cy only."
+ },
+ {
+  "p": "lecture/31/ask",
+  "s": "A draft wants to print every name, but uses range starting at one. What is missing from the output?"
+ },
+ {
+  "p": "lecture/31/options/0",
+  "s": "The last item"
+ },
+ {
+  "p": "lecture/31/options/1",
+  "s": "The middle item"
+ },
+ {
+  "p": "lecture/31/options/2",
+  "s": "The first item"
+ },
+ {
+  "p": "lecture/31/options/3",
+  "s": "Nothing is missing"
+ },
+ {
+  "p": "lecture/31/yes",
+  "s": "Right. List positions start at zero, so starting at one skips the first item."
+ },
+ {
+  "p": "lecture/31/no",
+  "s": "Which position does a list start at?"
+ },
+ {
+  "p": "lecture/32/text",
+  "s": "The same slip happens at the other end. A loop over range of the length minus one stops early and skips the last item."
+ },
+ {
+  "p": "lecture/32/show/table/header/0",
+  "s": "Loop"
+ },
+ {
+  "p": "lecture/32/show/table/header/1",
+  "s": "Positions visited"
+ },
+ {
+  "p": "lecture/32/show/table/header/2",
+  "s": "Skips"
+ },
+ {
+  "p": "lecture/32/show/table/rows/0/0",
+  "s": "range(len(names))"
+ },
+ {
+  "p": "lecture/32/show/table/rows/0/2",
+  "s": "nothing"
+ },
+ {
+  "p": "lecture/32/show/table/rows/1/0",
+  "s": "range(1, len(names))"
+ },
+ {
+  "p": "lecture/32/show/table/rows/1/2",
+  "s": "the first item"
+ },
+ {
+  "p": "lecture/32/show/table/rows/2/0",
+  "s": "range(len(names) - 1)"
+ },
+ {
+  "p": "lecture/32/show/table/rows/2/2",
+  "s": "the last item"
+ },
+ {
+  "p": "lecture/32/show/table/caption",
+  "s": "Three names: Ann, Bo, Cy"
+ },
+ {
+  "p": "lecture/33/text",
+  "s": "With five items that loop runs four times. The table shows all three loops on three names."
+ },
+ {
+  "p": "lecture/34/text",
+  "s": "Third, invented functions. A model may call a method that does not exist, because the name looks plausible. Example: add on a list."
+ },
+ {
+  "p": "lecture/35/text",
+  "s": "A list has append, not add. Running the call raises an AttributeError. Models can also suggest packages that do not exist."
+ },
+ {
+  "p": "lecture/35/show/table/header/0",
+  "s": "Draft says"
+ },
+ {
+  "p": "lecture/35/show/table/header/1",
+  "s": "Reality"
+ },
+ {
+  "p": "lecture/35/show/table/rows/0/0",
+  "s": "scores.add(9)"
+ },
+ {
+  "p": "lecture/35/show/table/rows/0/1",
+  "s": "a list has append, so error"
+ },
+ {
+  "p": "lecture/35/show/table/rows/1/0",
+  "s": "install a package with a plausible name"
+ },
+ {
+  "p": "lecture/35/show/table/rows/1/1",
+  "s": "check it exists and is the well-known one first"
+ },
+ {
+  "p": "lecture/36/ask",
+  "s": "Why check a suggested package before installing it?"
+ },
+ {
+  "p": "lecture/36/options/0",
+  "s": "The name may not exist, and someone else could register a made-up name"
+ },
+ {
+  "p": "lecture/36/options/1",
+  "s": "Packages never have names"
+ },
+ {
+  "p": "lecture/36/options/2",
+  "s": "Installing is always safe if the name sounds right"
+ },
+ {
+  "p": "lecture/36/options/3",
+  "s": "Models always suggest real packages"
+ },
+ {
+  "p": "lecture/36/yes",
+  "s": "Yes. A made-up name could be registered by someone else, so check it is real and well known."
+ },
+ {
+  "p": "lecture/36/no",
+  "s": "Does a plausible name prove the package exists?"
+ },
+ {
+  "p": "lecture/37/part",
+  "s": "Part 4 · Origin, licences and being open about AI"
+ },
+ {
+  "p": "lecture/38/text",
+  "s": "Now origin. Code usually has an owner. An open-source licence says what you may do with it. Conditions often apply, like keeping the copyright notice."
+ },
+ {
+  "p": "lecture/39/text",
+  "s": "If a project has no licence, you cannot assume you have permission. A model's output can also closely resemble existing code."
+ },
+ {
+  "p": "lecture/39/show/table/header/0",
+  "s": "Situation"
+ },
+ {
+  "p": "lecture/39/show/table/header/1",
+  "s": "What to do"
+ },
+ {
+  "p": "lecture/39/show/table/rows/0/0",
+  "s": "Library with a licence"
+ },
+ {
+  "p": "lecture/39/show/table/rows/0/1",
+  "s": "Read the licence; follow its conditions"
+ },
+ {
+  "p": "lecture/39/show/table/rows/1/0",
+  "s": "Library with no licence"
+ },
+ {
+  "p": "lecture/39/show/table/rows/1/1",
+  "s": "Do not assume permission; ask or choose another"
+ },
+ {
+  "p": "lecture/39/show/table/rows/2/0",
+  "s": "Long or distinctive code from a model"
+ },
+ {
+  "p": "lecture/39/show/table/rows/2/1",
+  "s": "Look for the original and its licence, or write your own"
+ },
+ {
+  "p": "lecture/39/show/table/rows/3/0",
+  "s": "AI helped you"
+ },
+ {
+  "p": "lecture/39/show/table/rows/3/1",
+  "s": "Record it in your notes and README"
+ },
+ {
+  "p": "lecture/40/ask",
+  "s": "You find a useful project with no licence file. What is the sensible assumption?"
+ },
+ {
+  "p": "lecture/40/options/0",
+  "s": "You may reuse it freely"
+ },
+ {
+  "p": "lecture/40/options/1",
+  "s": "You do not have permission to reuse it"
+ },
+ {
+  "p": "lecture/40/options/2",
+  "s": "You may copy it if you rename it"
+ },
+ {
+  "p": "lecture/40/options/3",
+  "s": "Licences only matter for money"
+ },
+ {
+  "p": "lecture/40/yes",
+  "s": "Yes. Without a licence you cannot assume permission, so ask the owner or use something else."
+ },
+ {
+  "p": "lecture/40/no",
+  "s": "Does silence from the owner mean permission?"
+ },
+ {
+  "p": "lecture/41/ask",
+  "s": "A model gives you a long, very distinctive function. What is the best habit?"
+ },
+ {
+  "p": "lecture/41/options/0",
+  "s": "Look for the original and its licence, or write your own version"
+ },
+ {
+  "p": "lecture/41/options/1",
+  "s": "Paste it in without a note"
+ },
+ {
+  "p": "lecture/41/options/2",
+  "s": "Remove all comments so nobody sees"
+ },
+ {
+  "p": "lecture/41/options/3",
+  "s": "Claim you wrote it by hand"
+ },
+ {
+  "p": "lecture/41/yes",
+  "s": "Right. Long distinctive code may come from somewhere with conditions, so check, or write your own."
+ },
+ {
+  "p": "lecture/41/no",
+  "s": "What if someone else owns what the model resembles?"
+ },
+ {
+  "p": "lecture/42/ask",
+  "s": "Which README note about AI help is the most honest?"
+ },
+ {
+  "p": "lecture/42/options/0",
+  "s": "The helper is not mentioned"
+ },
+ {
+  "p": "lecture/42/options/1",
+  "s": "Everything was written by me alone"
+ },
+ {
+  "p": "lecture/42/options/2",
+  "s": "The helper drafted the search function, and I reviewed and tested it"
+ },
+ {
+  "p": "lecture/42/options/3",
+  "s": "The helper wrote it, so it must be correct"
+ },
+ {
+  "p": "lecture/42/yes",
+  "s": "Yes. A clear note says what the helper did and what you checked. Being open is professional."
+ },
+ {
+  "p": "lecture/42/no",
+  "s": "Which note says exactly what happened?"
+ },
+ {
+  "p": "lecture/43/part",
+  "s": "Recap"
+ },
+ {
+  "p": "lecture/44/text",
+  "s": "The review on one board."
+ },
+ {
+  "p": "lecture/44/show/table/header/0",
+  "s": "Check"
+ },
+ {
+  "p": "lecture/44/show/table/header/1",
+  "s": "Look for"
+ },
+ {
+  "p": "lecture/44/show/table/rows/0/0",
+  "s": "Run and read"
+ },
+ {
+  "p": "lecture/44/show/table/rows/0/1",
+  "s": "Works on normal input; I can explain every line"
+ },
+ {
+  "p": "lecture/44/show/table/rows/1/0",
+  "s": "Edge cases"
+ },
+ {
+  "p": "lecture/44/show/table/rows/1/1",
+  "s": "Empty, smallest, largest, wrong type"
+ },
+ {
+  "p": "lecture/44/show/table/rows/2/0",
+  "s": "Security"
+ },
+ {
+  "p": "lecture/44/show/table/rows/2/1",
+  "s": "Secrets in code, joined-string queries, eval, unchecked input"
+ },
+ {
+  "p": "lecture/44/show/table/rows/3/0",
+  "s": "Hidden bugs"
+ },
+ {
+  "p": "lecture/44/show/table/rows/3/1",
+  "s": "Shared defaults, off-by-one, invented functions and packages"
+ },
+ {
+  "p": "lecture/44/show/table/rows/4/0",
+  "s": "Origin"
+ },
+ {
+  "p": "lecture/44/show/table/rows/4/1",
+  "s": "Licences; record what AI helped with"
+ },
+ {
+  "p": "lecture/45/text",
+  "s": "Common slips: stopping when it runs, trusting a plausible package name, and assuming no licence means free to use."
+ },
+ {
+  "p": "lecture/46/text",
+  "s": "You can now review code like a careful engineer. Brilliant work!"
+ }
+]

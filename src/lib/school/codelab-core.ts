@@ -3,6 +3,7 @@
 // harness as the code levels of the Botopia game. Pure data: scripts/verify-codelab.mjs runs every lab's
 // worked solution (must pass all tests) and starter (must not).
 import type { CodeTest } from "../game/codeLevels";
+import { aiBase } from "./ai-base.ts";
 
 export interface CodeLabDef {
   /** "js" runs JavaScript (public/js-worker.mjs); missing = Python. */
@@ -380,5 +381,5 @@ CODE_LABS["g9-ai/t05"] = {
 `,
 };
 
-export const codeLabFor = (courseId: string, topicId: string): CodeLabDef | undefined => CODE_LABS[`${courseId}/${topicId}`];
+export const codeLabFor = (courseId: string, topicId: string): CodeLabDef | undefined => CODE_LABS[`${aiBase(courseId)}/${topicId}`];
 export const CODE_LAB_MAX_CHARS = 4000;

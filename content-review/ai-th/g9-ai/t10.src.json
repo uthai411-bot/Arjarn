@@ -1,0 +1,1658 @@
+[
+ {
+  "p": "goals/0",
+  "s": "Write rubric checks that are yes/no and can be applied the same way every time"
+ },
+ {
+  "p": "goals/1",
+  "s": "Use golden examples as a test set and score recorded outputs against them, by hand and with a short Python script"
+ },
+ {
+  "p": "goals/2",
+  "s": "Calculate a pass rate and compare two prompt versions fairly on the same test set"
+ },
+ {
+  "p": "goals/3",
+  "s": "Explain the limits of testing: a single good answer, variation between runs, tuning to the test set and small test sets"
+ },
+ {
+  "p": "standard",
+  "s": "Botopia AI strand B (Build) and T (Tools): evaluation of model output with rubrics and test sets; AI4K12 Big Idea 3 (Learning): testing on data a system has not seen; Anthropic-style practice of writing evaluations before iterating on prompts"
+ },
+ {
+  "p": "lesson/0/text",
+  "s": "Last topic you tested one query. Real AI tools run again and again, on many different inputs, so you need a repeatable way to judge them. A model may give a good answer once and a poor one the next time, and a prompt that works on the example you wrote it for may fail on others. **Evaluation** replaces \"it seemed fine\" with evidence. It has three parts: a **rubric** (the checks), a **test set** (the inputs) and a **pass rate** (the score)."
+ },
+ {
+  "p": "lesson/1/text",
+  "s": "A **rubric** is a list of yes/no checks that any two people would apply in the same way. \"Is the summary good?\" is not a check, because people disagree. \"Is the summary 25 words or fewer?\", \"Does it name the date?\" and \"Does it contain a fact that is not in the notice?\" are checks. Take them from your spec: each requirement becomes at least one check."
+ },
+ {
+  "p": "lesson/2/text",
+  "s": "A **golden example** is an input paired with the correct output, decided by a person before the test. Together they form the test set. Suppose a prompt must return the first date in a message, or the word NONE if there is no date."
+ },
+ {
+  "p": "lesson/3/table/header/0",
+  "s": "Input message"
+ },
+ {
+  "p": "lesson/3/table/header/1",
+  "s": "Golden output"
+ },
+ {
+  "p": "lesson/3/table/rows/0/0",
+  "s": "See you on 14 March at the library"
+ },
+ {
+  "p": "lesson/3/table/rows/0/1",
+  "s": "14 March"
+ },
+ {
+  "p": "lesson/3/table/rows/1/0",
+  "s": "Sports day moved to 2 July"
+ },
+ {
+  "p": "lesson/3/table/rows/1/1",
+  "s": "2 July"
+ },
+ {
+  "p": "lesson/3/table/rows/2/0",
+  "s": "No date has been set yet"
+ },
+ {
+  "p": "lesson/3/table/rows/2/1",
+  "s": "NONE"
+ },
+ {
+  "p": "lesson/3/table/rows/3/0",
+  "s": "Homework due 9 May, test on 12 May"
+ },
+ {
+  "p": "lesson/3/table/rows/3/1",
+  "s": "9 May"
+ },
+ {
+  "p": "lesson/3/table/rows/4/0",
+  "s": "Concert on 30 April at 6 pm"
+ },
+ {
+  "p": "lesson/3/table/rows/4/1",
+  "s": "30 April"
+ },
+ {
+  "p": "lesson/4/title",
+  "s": "Score a prompt with code"
+ },
+ {
+  "p": "lesson/4/steps/0",
+  "s": "A model answered the five messages with: 14 March, 2 July, 1 June, 9 may, 30 April. Score them with a short Python script:\nexpected = [\"14 March\", \"2 July\", \"NONE\", \"9 May\", \"30 April\"]\ngot = [\"14 March\", \"2 July\", \"1 June\", \"9 may\", \"30 April\"]\npassed = 0\nfor i in range(len(expected)):\n    if got[i].strip().lower() == expected[i].strip().lower():\n        passed = passed + 1\nprint(passed, \"of\", len(expected))\nprint(passed / len(expected) * 100)"
+ },
+ {
+  "p": "lesson/4/steps/1",
+  "s": "The script cleans each answer with strip() (removes spaces at the ends) and lower() (ignores capital letters), so \"9 may\" matches \"9 May\"."
+ },
+ {
+  "p": "lesson/4/steps/2",
+  "s": "\"1 June\" does not match NONE: the model made up a date for the message that had none. The other four match."
+ },
+ {
+  "p": "lesson/4/steps/3",
+  "s": "It prints 4 of 5, then 80.0. The pass rate is 4 out of 5, which is 80%."
+ },
+ {
+  "p": "lesson/5/title",
+  "s": "Compare two prompts fairly"
+ },
+ {
+  "p": "lesson/5/steps/0",
+  "s": "Prompt version 1 passes 12 of 20 test messages: 12 ÷ 20 × 100 = 60%."
+ },
+ {
+  "p": "lesson/5/steps/1",
+  "s": "Prompt version 2 adds the rule \"reply NONE if there is no date\". It passes 16 of 20: 80%."
+ },
+ {
+  "p": "lesson/5/steps/2",
+  "s": "The comparison is fair because both versions ran on the same 20 messages and only one thing changed."
+ },
+ {
+  "p": "lesson/5/steps/3",
+  "s": "Now set aside some messages the prompt has never been tuned on and test those too. If the score drops a lot there, the prompt was tuned only to the first set."
+ },
+ {
+  "p": "lesson/6/text",
+  "s": "Know the limits. Five cases tell you little: three right answers in a row happens by luck quite often. Model output can differ between runs, so repeat tests that matter. Do not judge on the examples you used to write the prompt, and never ask the same model to mark its own answer, because that is not independent evidence. A pass rate shows how a prompt behaved on **this** test set. It is not a guarantee for every input."
+ },
+ {
+  "p": "lesson/7/terms/0/term",
+  "s": "rubric"
+ },
+ {
+  "p": "lesson/7/terms/0/meaning",
+  "s": "A list of yes/no checks used to judge an output in the same way every time."
+ },
+ {
+  "p": "lesson/7/terms/1/term",
+  "s": "golden example"
+ },
+ {
+  "p": "lesson/7/terms/1/meaning",
+  "s": "An input paired with the correct output, decided by a person before testing."
+ },
+ {
+  "p": "lesson/7/terms/2/term",
+  "s": "pass rate"
+ },
+ {
+  "p": "lesson/7/terms/2/meaning",
+  "s": "The number of tests passed divided by the number run, usually written as a percentage."
+ },
+ {
+  "p": "lesson/7/terms/3/term",
+  "s": "hold-out set"
+ },
+ {
+  "p": "lesson/7/terms/3/meaning",
+  "s": "Test cases kept back and not used while improving the prompt, to see if it works on new inputs."
+ },
+ {
+  "p": "lesson/8/text",
+  "s": "If you keep editing a prompt until every test passes, you may only be fitting it to those tests. Keep a few unseen cases for the end."
+ },
+ {
+  "p": "lesson/9/text",
+  "s": "A chatbot passes 19 of 20 tests, but the one failure is a message about medicine. Does the 95% pass rate tell you enough to decide? What else would you want to know?"
+ },
+ {
+  "p": "practice/0/stem",
+  "s": "Which of these is a checkable rubric item for a summary?"
+ },
+ {
+  "p": "practice/0/options/0",
+  "s": "The summary is good"
+ },
+ {
+  "p": "practice/0/options/1",
+  "s": "The summary is 30 words or fewer"
+ },
+ {
+  "p": "practice/0/options/2",
+  "s": "The summary feels friendly"
+ },
+ {
+  "p": "practice/0/options/3",
+  "s": "The summary is impressive"
+ },
+ {
+  "p": "practice/0/hint",
+  "s": "Could two different people answer it the same way?"
+ },
+ {
+  "p": "practice/0/solution/0",
+  "s": "Only the word count can be counted by anyone."
+ },
+ {
+  "p": "practice/0/solution/1",
+  "s": "The others depend on opinion."
+ },
+ {
+  "p": "practice/0/solution/2",
+  "s": "So the check is: 30 words or fewer."
+ },
+ {
+  "p": "practice/1/stem",
+  "s": "A prompt gave a correct answer on the first try. Why is that not enough to say the prompt works?"
+ },
+ {
+  "p": "practice/1/options/0",
+  "s": "It may fail on other inputs, and the model's answers can differ from run to run"
+ },
+ {
+  "p": "practice/1/options/1",
+  "s": "The first answer from a model is always wrong"
+ },
+ {
+  "p": "practice/1/options/2",
+  "s": "A prompt can only be tested after it has been printed"
+ },
+ {
+  "p": "practice/1/options/3",
+  "s": "One answer is enough if the model sounds confident"
+ },
+ {
+  "p": "practice/1/hint",
+  "s": "Think about different inputs and different runs."
+ },
+ {
+  "p": "practice/1/solution/0",
+  "s": "One success shows little."
+ },
+ {
+  "p": "practice/1/solution/1",
+  "s": "Other inputs may behave differently, and the same input can give different answers on another run."
+ },
+ {
+  "p": "practice/1/solution/2",
+  "s": "More cases give better evidence."
+ },
+ {
+  "p": "practice/2/stem",
+  "s": "A prompt passes 18 of 20 test cases. What is its pass rate, as a percentage?"
+ },
+ {
+  "p": "practice/2/hint",
+  "s": "Divide passes by the number of tests, then multiply by 100."
+ },
+ {
+  "p": "practice/3/stem",
+  "s": "Prompt version 1 passes 9 of 12 test cases. What is its pass rate, as a percentage?"
+ },
+ {
+  "p": "practice/3/hint",
+  "s": "Passes divided by tests, times 100."
+ },
+ {
+  "p": "practice/4/stem",
+  "s": "In a test set, each input comes with an output that a person has decided is correct before testing. What is such a pair called?"
+ },
+ {
+  "p": "practice/4/answers/0",
+  "s": "golden example"
+ },
+ {
+  "p": "practice/4/answers/1",
+  "s": "golden examples"
+ },
+ {
+  "p": "practice/4/answers/2",
+  "s": "golden"
+ },
+ {
+  "p": "practice/4/hint",
+  "s": "It is named after the colour of a prize."
+ },
+ {
+  "p": "practice/4/solution/0",
+  "s": "An input paired with the correct output is a golden example."
+ },
+ {
+  "p": "practice/4/solution/1",
+  "s": "A set of them is the test set."
+ },
+ {
+  "p": "practice/5/stem",
+  "s": "What does this Python print?\nexpected = [\"red\", \"blue\", \"green\", \"blue\"]\ngot = [\"Red\", \"blue \", \"yellow\", \"Blue\"]\npassed = 0\nfor i in range(len(expected)):\n    if got[i].strip().lower() == expected[i]:\n        passed = passed + 1\nprint(passed)"
+ },
+ {
+  "p": "practice/5/hint",
+  "s": "Clean each answer with strip() and lower(), then compare it with expected."
+ },
+ {
+  "p": "practice/5/solution/0",
+  "s": "Red becomes red: match."
+ },
+ {
+  "p": "practice/5/solution/1",
+  "s": "\"blue \" becomes blue: match."
+ },
+ {
+  "p": "practice/5/solution/2",
+  "s": "yellow is not green: no match."
+ },
+ {
+  "p": "practice/5/solution/3",
+  "s": "Blue becomes blue: match."
+ },
+ {
+  "p": "practice/5/solution/4",
+  "s": "It prints 3."
+ },
+ {
+  "p": "practice/6/stem",
+  "s": "Prompt version 1 passes 12 of 20 cases. Prompt version 2 passes 15 of 20 cases, but they are 20 different, easier cases. What can you say?"
+ },
+ {
+  "p": "practice/6/options/0",
+  "s": "Version 2 is better, because 15 is more than 12"
+ },
+ {
+  "p": "practice/6/options/1",
+  "s": "Version 1 is better, because it was tested first"
+ },
+ {
+  "p": "practice/6/options/2",
+  "s": "You cannot tell which is better, because they were tested on different cases"
+ },
+ {
+  "p": "practice/6/options/3",
+  "s": "Both are equal, because both had 20 cases"
+ },
+ {
+  "p": "practice/6/hint",
+  "s": "For a fair comparison, what should stay the same?"
+ },
+ {
+  "p": "practice/6/solution/0",
+  "s": "The two versions faced different tests."
+ },
+ {
+  "p": "practice/6/solution/1",
+  "s": "Easier cases could raise a score on their own."
+ },
+ {
+  "p": "practice/6/solution/2",
+  "s": "Run both on the same set to compare fairly."
+ },
+ {
+  "p": "practice/7/stem",
+  "s": "A student edits a prompt until all 10 test cases pass. A week later it fails on new messages. What most likely went wrong?"
+ },
+ {
+  "p": "practice/7/options/0",
+  "s": "The model forgot the prompt"
+ },
+ {
+  "p": "practice/7/options/1",
+  "s": "The prompt was tuned to those 10 cases, and no unseen cases were kept for the final test"
+ },
+ {
+  "p": "practice/7/options/2",
+  "s": "Passing all 10 tests means it must work everywhere"
+ },
+ {
+  "p": "practice/7/options/3",
+  "s": "The new messages were too long to count"
+ },
+ {
+  "p": "practice/7/hint",
+  "s": "What did the student use to improve the prompt and to judge it?"
+ },
+ {
+  "p": "practice/7/solution/0",
+  "s": "The same 10 cases were used to tune and to judge."
+ },
+ {
+  "p": "practice/7/solution/1",
+  "s": "That can hide a prompt that only fits those cases."
+ },
+ {
+  "p": "practice/7/solution/2",
+  "s": "Keep a hold-out set of unseen cases for the final check."
+ },
+ {
+  "p": "practice/8/stem",
+  "s": "A prompt must summarise a school notice in one sentence for parents. Write three yes/no checks for its rubric."
+ },
+ {
+  "p": "practice/8/checklist/0",
+  "s": "Each check is a yes/no question"
+ },
+ {
+  "p": "practice/8/checklist/1",
+  "s": "At least one check uses a number, such as a word limit"
+ },
+ {
+  "p": "practice/8/checklist/2",
+  "s": "At least one check is about not adding facts that are not in the notice"
+ },
+ {
+  "p": "practice/8/checklist/3",
+  "s": "No check uses a vague word such as good or nice"
+ },
+ {
+  "p": "practice/8/model",
+  "s": "1. Is the summary exactly one sentence? 2. Is it 25 words or fewer? 3. Does it avoid any fact that is not in the notice?"
+ },
+ {
+  "p": "practice/8/hint",
+  "s": "Make each check something two people would judge the same way."
+ },
+ {
+  "p": "practice/8/solution/0",
+  "s": "Write yes/no questions, not opinions."
+ },
+ {
+  "p": "practice/8/solution/1",
+  "s": "Use a count (one sentence, 25 words)."
+ },
+ {
+  "p": "practice/8/solution/2",
+  "s": "Add a check against invented facts."
+ },
+ {
+  "p": "practice/8/solution/3",
+  "s": "Avoid vague words."
+ },
+ {
+  "p": "practice/9/stem",
+  "s": "The notice says: \"Sports day will be held on 2 July at the school field.\" A model answered: \"Sports day is on 2 July at the school field. Bring a water bottle!\" The rubric has four checks: (1) exactly one sentence, (2) 25 words or fewer, (3) names the date, (4) adds no fact that is not in the notice. How many checks does the answer pass?"
+ },
+ {
+  "p": "practice/9/hint",
+  "s": "Mark each check yes or no. Count the sentences and look for anything extra."
+ },
+ {
+  "p": "practice/9/solution/0",
+  "s": "(1) No: there are two sentences."
+ },
+ {
+  "p": "practice/9/solution/1",
+  "s": "(2) Yes: it has 14 words."
+ },
+ {
+  "p": "practice/9/solution/2",
+  "s": "(3) Yes: it names 2 July."
+ },
+ {
+  "p": "practice/9/solution/3",
+  "s": "(4) No: the water bottle is not in the notice."
+ },
+ {
+  "p": "practice/9/solution/4",
+  "s": "It passes 2 of 4."
+ },
+ {
+  "p": "practice/10/stem",
+  "s": "Why should an important test be run more than once on the same prompt?"
+ },
+ {
+  "p": "practice/10/options/0",
+  "s": "The pass rate always doubles on the second run"
+ },
+ {
+  "p": "practice/10/options/1",
+  "s": "The golden examples change each time"
+ },
+ {
+  "p": "practice/10/options/2",
+  "s": "Prompts stop working after one run"
+ },
+ {
+  "p": "practice/10/options/3",
+  "s": "The model's output can differ between runs, so one run may be lucky or unlucky"
+ },
+ {
+  "p": "practice/10/hint",
+  "s": "Is a model's answer exactly the same every time?"
+ },
+ {
+  "p": "practice/10/solution/0",
+  "s": "Output can vary between runs."
+ },
+ {
+  "p": "practice/10/solution/1",
+  "s": "A single run can look better or worse than usual."
+ },
+ {
+  "p": "practice/10/solution/2",
+  "s": "Repeating shows how reliable the prompt is."
+ },
+ {
+  "p": "check/0/stem",
+  "s": "A prompt passes 7 of 8 test cases. What is its pass rate, as a percentage?"
+ },
+ {
+  "p": "check/0/hint",
+  "s": "Divide 7 by 8, then multiply by 100."
+ },
+ {
+  "p": "check/1/stem",
+  "s": "Which rubric check can two different people apply in the same way?"
+ },
+ {
+  "p": "check/1/options/0",
+  "s": "Does the reply contain the order number?"
+ },
+ {
+  "p": "check/1/options/1",
+  "s": "Is the reply helpful?"
+ },
+ {
+  "p": "check/1/options/2",
+  "s": "Is the reply pleasant to read?"
+ },
+ {
+  "p": "check/1/options/3",
+  "s": "Is the reply clever?"
+ },
+ {
+  "p": "check/1/hint",
+  "s": "Pick the check with a clear yes or no."
+ },
+ {
+  "p": "check/1/solution/0",
+  "s": "You can look for the order number and see it is there or not."
+ },
+ {
+  "p": "check/1/solution/1",
+  "s": "Helpful, pleasant and clever depend on opinion."
+ },
+ {
+  "p": "check/2/stem",
+  "s": "What does this Python print?\ncases = [\"ok\", \"OK \", \"no\", \"Ok\", \"yes\"]\npassed = 0\nfor c in cases:\n    if c.strip().lower() == \"ok\":\n        passed = passed + 1\nprint(passed)"
+ },
+ {
+  "p": "check/2/hint",
+  "s": "Clean each case with strip() and lower() before comparing."
+ },
+ {
+  "p": "check/2/solution/0",
+  "s": "\"ok\" matches."
+ },
+ {
+  "p": "check/2/solution/1",
+  "s": "\"OK \" becomes ok: it matches."
+ },
+ {
+  "p": "check/2/solution/2",
+  "s": "\"no\" does not match."
+ },
+ {
+  "p": "check/2/solution/3",
+  "s": "\"Ok\" becomes ok: it matches."
+ },
+ {
+  "p": "check/2/solution/4",
+  "s": "\"yes\" does not match, so it prints 3."
+ },
+ {
+  "p": "check/3/stem",
+  "s": "You have two versions of a prompt and want to know which is better. What is the fairest test?"
+ },
+ {
+  "p": "check/3/options/0",
+  "s": "Run each on a different set and compare how they feel"
+ },
+ {
+  "p": "check/3/options/1",
+  "s": "Ask the model which version it prefers"
+ },
+ {
+  "p": "check/3/options/2",
+  "s": "Run both versions on the same set of golden examples and compare the pass rates"
+ },
+ {
+  "p": "check/3/options/3",
+  "s": "Pick the one that was written last"
+ },
+ {
+  "p": "check/3/hint",
+  "s": "What should be identical for both versions?"
+ },
+ {
+  "p": "check/3/solution/0",
+  "s": "A fair test changes one thing, the prompt, and keeps the test set the same."
+ },
+ {
+  "p": "check/3/solution/1",
+  "s": "Then the pass rates can be compared."
+ },
+ {
+  "p": "check/4/stem",
+  "s": "A prompt version passes 17 of 20 cases it was tuned on. On 10 new, unseen cases it passes 6. What does this suggest?"
+ },
+ {
+  "p": "check/4/options/0",
+  "s": "The prompt is perfect, because 17 of 20 is high"
+ },
+ {
+  "p": "check/4/options/1",
+  "s": "The prompt may be tuned to the first cases, so the first score overstates how well it works"
+ },
+ {
+  "p": "check/4/options/2",
+  "s": "The new cases must be wrong"
+ },
+ {
+  "p": "check/4/options/3",
+  "s": "Unseen cases do not matter"
+ },
+ {
+  "p": "check/4/hint",
+  "s": "Compare the pass rate on the tuned set with the pass rate on the new set."
+ },
+ {
+  "p": "check/4/solution/0",
+  "s": "On the tuned cases: 85%. On the new cases: 60%."
+ },
+ {
+  "p": "check/4/solution/1",
+  "s": "A big drop on unseen cases is a warning sign of over-tuning."
+ },
+ {
+  "p": "check/4/solution/2",
+  "s": "The honest result is somewhere between, and needs more testing."
+ },
+ {
+  "p": "quest",
+  "s": "The Three-Message Test"
+ },
+ {
+  "p": "story/hook/0/text",
+  "s": "My date-finder prompt got the first three messages right. Three out of three. I say we ship it to the whole class."
+ },
+ {
+  "p": "story/hook/1/text",
+  "s": "I just ran it on twenty messages from the club inbox, and a few of them looked odd."
+ },
+ {
+  "p": "story/hook/2/text",
+  "s": "Three out of three sounds perfect. But is three enough to decide?"
+ },
+ {
+  "p": "story/hook/3/text",
+  "s": "And if twenty is better, how do we turn twenty answers into one number we can trust?"
+ },
+ {
+  "p": "story/ending/0/text",
+  "s": "We wrote the right answer for each of the twenty messages first. Then we scored the model's answers against them."
+ },
+ {
+  "p": "story/ending/1/text",
+  "s": "The score was lower than I hoped. It invented a date when a message had none. So I added one rule to the prompt."
+ },
+ {
+  "p": "story/ending/2/text",
+  "s": "And you tested the new version on the same twenty, plus new messages it had never seen."
+ },
+ {
+  "p": "story/ending/3/text",
+  "s": "You trusted evidence, not a lucky start. Test sets and pass rates turn a feeling into something you can check."
+ },
+ {
+  "p": "facts/0",
+  "s": "If you flip a fair coin three times, you get three heads about one time in eight, so three lucky results in a row prove very little."
+ },
+ {
+  "p": "facts/1",
+  "s": "Software teams re-run their old tests after every change, to catch something that used to work and now breaks. This is called regression testing."
+ },
+ {
+  "p": "episode/0/text",
+  "s": "Club night. Leo has built a prompt that finds the date in a message."
+ },
+ {
+  "p": "episode/1/text",
+  "s": "Look at this. I tried it on three messages and it got all three right. Perfect score!"
+ },
+ {
+  "p": "episode/2/text",
+  "s": "Nice. Where did the three messages come from?"
+ },
+ {
+  "p": "episode/3/text",
+  "s": "I wrote them while I was writing the prompt. They were the examples I had in my head."
+ },
+ {
+  "p": "episode/4/text",
+  "s": "So the prompt was built around those three, and then tested on those three."
+ },
+ {
+  "p": "episode/5/text",
+  "s": "Well, yes. But it worked every time I ran it."
+ },
+ {
+  "p": "episode/6/text",
+  "s": "Sana opens the club inbox and pastes in twenty real messages. Dates, no dates, two dates, odd spellings."
+ },
+ {
+  "p": "episode/6/show/text",
+  "s": "20 messages"
+ },
+ {
+  "p": "episode/7/text",
+  "s": "Let us see how your prompt handles the messy ones."
+ },
+ {
+  "p": "episode/8/text",
+  "s": "The answers scroll past. Some look right. Some look strange."
+ },
+ {
+  "p": "episode/9/text",
+  "s": "That one is fine. That one is fine. Wait. That message has no date at all, and the model gave a date."
+ },
+ {
+  "p": "episode/10/text",
+  "s": "I count about fourteen that look right. But I am not sure about three of them."
+ },
+ {
+  "p": "episode/11/text",
+  "s": "Looks right to you, or matches the right answer? Those are not the same thing."
+ },
+ {
+  "p": "episode/12/text",
+  "s": "So how do we decide, without just arguing about it?"
+ },
+ {
+  "p": "episode/13/text",
+  "s": "We need the right answers written down first, and a way to turn the results into one number."
+ },
+ {
+  "p": "episode/14/text",
+  "s": "That is today's lesson. Rubrics, golden examples and pass rates: how to judge AI output with evidence."
+ },
+ {
+  "p": "teach/0/part",
+  "s": "Part 1 · Rubrics and golden examples"
+ },
+ {
+  "p": "teach/1/text",
+  "s": "One good answer is a story. A hundred checked answers is evidence. So we build a small test."
+ },
+ {
+  "p": "teach/2/text",
+  "s": "First, a rubric: a list of yes or no checks that any two people would answer the same way."
+ },
+ {
+  "p": "teach/3/ask",
+  "s": "Which is a better rubric check: is the summary good, or is the summary under twenty five words?"
+ },
+ {
+  "p": "teach/3/options/0",
+  "s": "Is the summary good"
+ },
+ {
+  "p": "teach/3/options/1",
+  "s": "Is it under twenty five words"
+ },
+ {
+  "p": "teach/3/yes",
+  "s": "Yes. You can count words. Two people will agree."
+ },
+ {
+  "p": "teach/3/no",
+  "s": "Good is an opinion. Which check could two people answer identically?"
+ },
+ {
+  "p": "teach/4/text",
+  "s": "Second, golden examples. An input and the right output, decided by a person before the test starts."
+ },
+ {
+  "p": "teach/4/show/table/header/0",
+  "s": "Input"
+ },
+ {
+  "p": "teach/4/show/table/header/1",
+  "s": "Golden output"
+ },
+ {
+  "p": "teach/4/show/table/rows/0/0",
+  "s": "Sports day moved to 2 July"
+ },
+ {
+  "p": "teach/4/show/table/rows/0/1",
+  "s": "2 July"
+ },
+ {
+  "p": "teach/4/show/table/rows/1/0",
+  "s": "No date has been set yet"
+ },
+ {
+  "p": "teach/4/show/table/rows/1/1",
+  "s": "NONE"
+ },
+ {
+  "p": "teach/5/text",
+  "s": "So the right answers come first, and then we compare. Nobody is allowed to change them after seeing the result."
+ },
+ {
+  "p": "teach/6/text",
+  "s": "Exactly. Otherwise you could just move the goalposts. And a short script can compare answers for you, after cleaning spaces and capital letters."
+ },
+ {
+  "p": "teach/7/ask",
+  "s": "A model says 9 may. The golden answer is 9 May. After lower casing both, do they match?"
+ },
+ {
+  "p": "teach/7/options/0",
+  "s": "Yes, they match"
+ },
+ {
+  "p": "teach/7/options/1",
+  "s": "No, they differ"
+ },
+ {
+  "p": "teach/7/yes",
+  "s": "Yes. Lower casing removes the difference in capital letters."
+ },
+ {
+  "p": "teach/7/no",
+  "s": "Once both are lower case they read nine may, nine may. Do they match?"
+ },
+ {
+  "p": "teach/8/part",
+  "s": "Part 2 · Pass rates and fair comparison"
+ },
+ {
+  "p": "teach/9/text",
+  "s": "A pass rate is passes divided by tests, written as a percentage. Four passes out of five is eighty percent."
+ },
+ {
+  "p": "teach/10/ask",
+  "s": "A prompt passes 15 of 20 tests. What is the pass rate?"
+ },
+ {
+  "p": "teach/10/options/0",
+  "s": "65 percent"
+ },
+ {
+  "p": "teach/10/options/1",
+  "s": "75 percent"
+ },
+ {
+  "p": "teach/10/options/2",
+  "s": "85 percent"
+ },
+ {
+  "p": "teach/10/yes",
+  "s": "Yes. Fifteen divided by twenty is zero point seven five, so seventy five percent."
+ },
+ {
+  "p": "teach/10/no",
+  "s": "Divide fifteen by twenty, then multiply by one hundred."
+ },
+ {
+  "p": "teach/11/text",
+  "s": "To compare two prompts, run both on the same test set and change only one thing."
+ },
+ {
+  "p": "teach/12/text",
+  "s": "If I used easier messages for version two, the score would go up for no good reason."
+ },
+ {
+  "p": "teach/13/text",
+  "s": "Right. And keep a few unseen cases back. If you tune a prompt until every test passes, you may have fitted it to those tests only."
+ },
+ {
+  "p": "teach/14/ask",
+  "s": "A prompt gets ninety percent on the cases it was tuned on and sixty percent on new ones. What does that suggest?"
+ },
+ {
+  "p": "teach/14/options/0",
+  "s": "The first score overstates how well it works"
+ },
+ {
+  "p": "teach/14/options/1",
+  "s": "The new cases are unfair"
+ },
+ {
+  "p": "teach/14/options/2",
+  "s": "The prompt is finished"
+ },
+ {
+  "p": "teach/14/yes",
+  "s": "Yes. A big drop on unseen cases is the warning sign."
+ },
+ {
+  "p": "teach/14/no",
+  "s": "Which score is the better guide to how the prompt behaves on new input?"
+ },
+ {
+  "p": "teach/15/text",
+  "s": "And remember the limits. A pass rate is evidence about this test set, not a guarantee for every input."
+ },
+ {
+  "p": "lecture/0/part",
+  "s": "Part 1 · Rubrics: yes or no checks"
+ },
+ {
+  "p": "lecture/1/text",
+  "s": "Last topic you tested one query."
+ },
+ {
+  "p": "lecture/1/show/text",
+  "s": "Rubric · Test set · Pass rate"
+ },
+ {
+  "p": "lecture/2/text",
+  "s": "Real AI tools run again and again on many inputs, so we need a repeatable way to judge them. Today you learn evaluation."
+ },
+ {
+  "p": "lecture/3/text",
+  "s": "A model can give a good answer once and a poor one next time."
+ },
+ {
+  "p": "lecture/4/text",
+  "s": "A prompt that works on the example you wrote it for can fail on others. Evaluation replaces it seemed fine with evidence."
+ },
+ {
+  "p": "lecture/5/text",
+  "s": "Evaluation has three parts. A rubric, which is the checks."
+ },
+ {
+  "p": "lecture/5/show/table/header/0",
+  "s": "Part"
+ },
+ {
+  "p": "lecture/5/show/table/header/1",
+  "s": "What it is"
+ },
+ {
+  "p": "lecture/5/show/table/rows/0/0",
+  "s": "Rubric"
+ },
+ {
+  "p": "lecture/5/show/table/rows/0/1",
+  "s": "Yes or no checks"
+ },
+ {
+  "p": "lecture/5/show/table/rows/1/0",
+  "s": "Test set"
+ },
+ {
+  "p": "lecture/5/show/table/rows/1/1",
+  "s": "Inputs with the correct outputs"
+ },
+ {
+  "p": "lecture/5/show/table/rows/2/0",
+  "s": "Pass rate"
+ },
+ {
+  "p": "lecture/5/show/table/rows/2/1",
+  "s": "Passed divided by run"
+ },
+ {
+  "p": "lecture/6/text",
+  "s": "A test set, which is the inputs. And a pass rate, which is the score."
+ },
+ {
+  "p": "lecture/7/text",
+  "s": "A rubric is a list of yes or no checks that any two people would apply in the same way."
+ },
+ {
+  "p": "lecture/8/text",
+  "s": "Is the summary good? is not a check, because people disagree."
+ },
+ {
+  "p": "lecture/9/text",
+  "s": "Compare. The weak item can be argued about. The strong items have one clear answer each."
+ },
+ {
+  "p": "lecture/9/show/table/header/0",
+  "s": "Weak check"
+ },
+ {
+  "p": "lecture/9/show/table/header/1",
+  "s": "Strong checks"
+ },
+ {
+  "p": "lecture/9/show/table/rows/0/0",
+  "s": "Is the summary good?"
+ },
+ {
+  "p": "lecture/9/show/table/rows/0/1",
+  "s": "Is it 25 words or fewer?"
+ },
+ {
+  "p": "lecture/9/show/table/rows/1/0",
+  "s": "Is it helpful?"
+ },
+ {
+  "p": "lecture/9/show/table/rows/1/1",
+  "s": "Does it name the date?"
+ },
+ {
+  "p": "lecture/9/show/table/rows/2/0",
+  "s": "Is it nice to read?"
+ },
+ {
+  "p": "lecture/9/show/table/rows/2/1",
+  "s": "Does it contain a fact that is not in the notice?"
+ },
+ {
+  "p": "lecture/10/ask",
+  "s": "Which of these is a good rubric check for a short poster text?"
+ },
+ {
+  "p": "lecture/10/options/0",
+  "s": "Is it exciting?"
+ },
+ {
+  "p": "lecture/10/options/1",
+  "s": "Is it 20 words or fewer?"
+ },
+ {
+  "p": "lecture/10/options/2",
+  "s": "Would you like it?"
+ },
+ {
+  "p": "lecture/10/options/3",
+  "s": "Is it well written?"
+ },
+ {
+  "p": "lecture/10/yes",
+  "s": "Yes. Anyone can count the words and answer yes or no. The other checks depend on opinion, so two people might disagree."
+ },
+ {
+  "p": "lecture/10/no",
+  "s": "A good check can be answered yes or no, the same way, by any two people."
+ },
+ {
+  "p": "lecture/11/text",
+  "s": "Where do the checks come from? From your spec. Each requirement becomes at least one check."
+ },
+ {
+  "p": "lecture/11/show/table/header/0",
+  "s": "Requirement in the spec"
+ },
+ {
+  "p": "lecture/11/show/table/header/1",
+  "s": "Rubric check"
+ },
+ {
+  "p": "lecture/11/show/table/rows/0/0",
+  "s": "Reply with the price only"
+ },
+ {
+  "p": "lecture/11/show/table/rows/0/1",
+  "s": "Does the reply contain only the price and the word baht?"
+ },
+ {
+  "p": "lecture/11/show/table/rows/1/0",
+  "s": "Reply NONE if there is no price"
+ },
+ {
+  "p": "lecture/11/show/table/rows/1/1",
+  "s": "If the message has no price, is the reply exactly NONE?"
+ },
+ {
+  "p": "lecture/12/ask",
+  "s": "A spec says: the reply must name the day of the week. Which rubric check follows from it?"
+ },
+ {
+  "p": "lecture/12/options/0",
+  "s": "Is the reply interesting?"
+ },
+ {
+  "p": "lecture/12/options/1",
+  "s": "Is the reply the best possible?"
+ },
+ {
+  "p": "lecture/12/options/2",
+  "s": "Does the reply contain a day of the week?"
+ },
+ {
+  "p": "lecture/12/options/3",
+  "s": "Does the model seem confident?"
+ },
+ {
+  "p": "lecture/12/yes",
+  "s": "Yes. It turns the requirement into a yes or no question that anyone can answer by looking."
+ },
+ {
+  "p": "lecture/12/no",
+  "s": "Turn the requirement into a question with one clear yes or no answer."
+ },
+ {
+  "p": "lecture/13/part",
+  "s": "Part 2 · Golden examples and the test set"
+ },
+ {
+  "p": "lecture/14/text",
+  "s": "A golden example is an input paired with the correct output, decided by a person before the test."
+ },
+ {
+  "p": "lecture/15/text",
+  "s": "Together, the golden examples form the test set."
+ },
+ {
+  "p": "lecture/16/text",
+  "s": "Our prompt must reply with the first price in a message, or NONE if there is no price. Here are five golden examples."
+ },
+ {
+  "p": "lecture/16/show/table/header/0",
+  "s": "No."
+ },
+ {
+  "p": "lecture/16/show/table/header/1",
+  "s": "Input message"
+ },
+ {
+  "p": "lecture/16/show/table/header/2",
+  "s": "Golden output"
+ },
+ {
+  "p": "lecture/16/show/table/rows/0/1",
+  "s": "The ticket costs 50 baht"
+ },
+ {
+  "p": "lecture/16/show/table/rows/0/2",
+  "s": "50 baht"
+ },
+ {
+  "p": "lecture/16/show/table/rows/1/1",
+  "s": "Free entry for all"
+ },
+ {
+  "p": "lecture/16/show/table/rows/1/2",
+  "s": "NONE"
+ },
+ {
+  "p": "lecture/16/show/table/rows/2/1",
+  "s": "Pay 120 baht today or 150 baht tomorrow"
+ },
+ {
+  "p": "lecture/16/show/table/rows/2/2",
+  "s": "120 baht"
+ },
+ {
+  "p": "lecture/16/show/table/rows/3/1",
+  "s": "Bus fare is 15 baht"
+ },
+ {
+  "p": "lecture/16/show/table/rows/3/2",
+  "s": "15 baht"
+ },
+ {
+  "p": "lecture/16/show/table/rows/4/1",
+  "s": "Bring your own lunch"
+ },
+ {
+  "p": "lecture/16/show/table/rows/4/2",
+  "s": "NONE"
+ },
+ {
+  "p": "lecture/16/show/table/caption",
+  "s": "Task: reply with the first price in the message, or NONE"
+ },
+ {
+  "p": "lecture/17/text",
+  "s": "A model answered all five messages."
+ },
+ {
+  "p": "lecture/17/show/table/header/0",
+  "s": "No."
+ },
+ {
+  "p": "lecture/17/show/table/header/1",
+  "s": "Golden"
+ },
+ {
+  "p": "lecture/17/show/table/header/2",
+  "s": "Model answered"
+ },
+ {
+  "p": "lecture/17/show/table/rows/0/1",
+  "s": "50 baht"
+ },
+ {
+  "p": "lecture/17/show/table/rows/0/2",
+  "s": "50 baht"
+ },
+ {
+  "p": "lecture/17/show/table/rows/1/1",
+  "s": "NONE"
+ },
+ {
+  "p": "lecture/17/show/table/rows/1/2",
+  "s": "NONE"
+ },
+ {
+  "p": "lecture/17/show/table/rows/2/1",
+  "s": "120 baht"
+ },
+ {
+  "p": "lecture/17/show/table/rows/2/2",
+  "s": "150 baht"
+ },
+ {
+  "p": "lecture/17/show/table/rows/3/1",
+  "s": "15 baht"
+ },
+ {
+  "p": "lecture/17/show/table/rows/3/2",
+  "s": "15 baht"
+ },
+ {
+  "p": "lecture/17/show/table/rows/4/1",
+  "s": "NONE"
+ },
+ {
+  "p": "lecture/17/show/table/rows/4/2",
+  "s": "300 baht"
+ },
+ {
+  "p": "lecture/18/text",
+  "s": "We saw these recorded answers: 50 baht, NONE, 150 baht, 15 baht, and 300 baht. Score them against the gold."
+ },
+ {
+  "p": "lecture/19/text",
+  "s": "Message five has no price, but the model invented one. That is the same made-up habit as a hallucination."
+ },
+ {
+  "p": "lecture/20/ask",
+  "s": "Looking at that table, how many of the five answers match the golden outputs?"
+ },
+ {
+  "p": "lecture/20/yes",
+  "s": "Yes. Rows one, two and four match. Rows three and five do not. So 3 passed."
+ },
+ {
+  "p": "lecture/20/no",
+  "s": "Count only the rows where the answer equals the golden output."
+ },
+ {
+  "p": "lecture/21/text",
+  "s": "By hand it is fine for five. For fifty you want a script. Here is a short Python script that scores the answers."
+ },
+ {
+  "p": "lecture/21/show/table/header/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/21/show/table/rows/0/0",
+  "s": "expected = [\"50 baht\", \"NONE\", \"120 baht\", \"15 baht\", \"NONE\"]"
+ },
+ {
+  "p": "lecture/21/show/table/rows/1/0",
+  "s": "got = [\"50 baht\", \"NONE\", \"150 baht\", \"15 baht\", \"300 baht\"]"
+ },
+ {
+  "p": "lecture/21/show/table/rows/2/0",
+  "s": "passed = 0"
+ },
+ {
+  "p": "lecture/21/show/table/rows/3/0",
+  "s": "for i in range(len(expected)):"
+ },
+ {
+  "p": "lecture/21/show/table/rows/4/0",
+  "s": "    if got[i].strip().lower() == expected[i].strip().lower():"
+ },
+ {
+  "p": "lecture/21/show/table/rows/5/0",
+  "s": "        passed = passed + 1"
+ },
+ {
+  "p": "lecture/21/show/table/rows/6/0",
+  "s": "print(passed, \"of\", len(expected))"
+ },
+ {
+  "p": "lecture/21/show/table/rows/7/0",
+  "s": "print(passed / len(expected) * 100)"
+ },
+ {
+  "p": "lecture/22/text",
+  "s": "Say it in words. Set passed to zero. For each position, clean both answers and compare them. If they match, add one to passed."
+ },
+ {
+  "p": "lecture/23/text",
+  "s": "The clean step uses strip, which removes spaces at the ends, and lower, which ignores capital letters. So Nine May and nine may match."
+ },
+ {
+  "p": "lecture/24/text",
+  "s": "The script prints 3 of 5, then 60.0. The pass rate is 3 out of 5, which is 60 per cent."
+ },
+ {
+  "p": "lecture/24/show/table/header/0",
+  "s": "Output line"
+ },
+ {
+  "p": "lecture/24/show/table/header/1",
+  "s": "Meaning"
+ },
+ {
+  "p": "lecture/24/show/table/rows/0/0",
+  "s": "3 of 5"
+ },
+ {
+  "p": "lecture/24/show/table/rows/0/1",
+  "s": "3 passed out of 5 tests"
+ },
+ {
+  "p": "lecture/24/show/table/rows/1/1",
+  "s": "pass rate in per cent"
+ },
+ {
+  "p": "lecture/25/ask",
+  "s": "The script below cleans with strip and lower, then compares. What does it print on its first line?"
+ },
+ {
+  "p": "lecture/25/options/0",
+  "s": "4 of 4"
+ },
+ {
+  "p": "lecture/25/options/1",
+  "s": "2 of 4"
+ },
+ {
+  "p": "lecture/25/options/2",
+  "s": "1 of 4"
+ },
+ {
+  "p": "lecture/25/options/3",
+  "s": "3 of 4"
+ },
+ {
+  "p": "lecture/25/yes",
+  "s": "Yes. Lower case a matches A after cleaning, and B and C match. D and E differ. That gives 3 of 4."
+ },
+ {
+  "p": "lecture/25/no",
+  "s": "Clean first, so capital letters no longer matter. Then compare each pair."
+ },
+ {
+  "p": "lecture/25/show/table/header/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/25/show/table/rows/0/0",
+  "s": "expected = [\"A\", \"B\", \"C\", \"D\"]"
+ },
+ {
+  "p": "lecture/25/show/table/rows/1/0",
+  "s": "got = [\"a\", \"B\", \"C\", \"E\"]"
+ },
+ {
+  "p": "lecture/25/show/table/rows/2/0",
+  "s": "(same loop as before, then print passed of 4)"
+ },
+ {
+  "p": "lecture/26/ask",
+  "s": "In the same script, which line of code makes the capital letter A match the small letter a?"
+ },
+ {
+  "p": "lecture/26/options/0",
+  "s": "The print line"
+ },
+ {
+  "p": "lecture/26/options/1",
+  "s": "The for line"
+ },
+ {
+  "p": "lecture/26/options/2",
+  "s": "The lower call on both answers"
+ },
+ {
+  "p": "lecture/26/options/3",
+  "s": "The line setting passed to zero"
+ },
+ {
+  "p": "lecture/26/yes",
+  "s": "Yes. lower turns every letter into a small letter, so the two sides become equal."
+ },
+ {
+  "p": "lecture/26/no",
+  "s": "Which step changes capital letters?"
+ },
+ {
+  "p": "lecture/27/part",
+  "s": "Part 3 · Pass rate and fair comparison"
+ },
+ {
+  "p": "lecture/28/text",
+  "s": "The pass rate is the number passed divided by the number run, written as a percentage."
+ },
+ {
+  "p": "lecture/28/show/text",
+  "s": "pass rate = passed ÷ run × 100"
+ },
+ {
+  "p": "lecture/29/text",
+  "s": "15 passes out of 20 is 15 divided by 20, which is 75 per cent."
+ },
+ {
+  "p": "lecture/30/text",
+  "s": "Now compare two prompt versions. Version 1 passes 14 of 20 messages, so 70 per cent."
+ },
+ {
+  "p": "lecture/30/show/table/header/0",
+  "s": "Version"
+ },
+ {
+  "p": "lecture/30/show/table/header/1",
+  "s": "Change"
+ },
+ {
+  "p": "lecture/30/show/table/header/2",
+  "s": "Passed"
+ },
+ {
+  "p": "lecture/30/show/table/header/3",
+  "s": "Pass rate"
+ },
+ {
+  "p": "lecture/30/show/table/rows/0/1",
+  "s": "Original prompt"
+ },
+ {
+  "p": "lecture/30/show/table/rows/0/2",
+  "s": "14 of 20"
+ },
+ {
+  "p": "lecture/30/show/table/rows/1/1",
+  "s": "Adds the rule: reply NONE if no price"
+ },
+ {
+  "p": "lecture/30/show/table/rows/1/2",
+  "s": "17 of 20"
+ },
+ {
+  "p": "lecture/31/text",
+  "s": "Version 2 passes 17 of 20, so 85 per cent."
+ },
+ {
+  "p": "lecture/32/text",
+  "s": "The comparison is fair, because both versions ran on the same 20 messages, and only one thing changed."
+ },
+ {
+  "p": "lecture/33/ask",
+  "s": "A pupil tests version 1 on 20 messages and version 2 on a different, easier set of 10 messages. Why is it not a fair comparison?"
+ },
+ {
+  "p": "lecture/33/options/0",
+  "s": "Version 2 has too few words"
+ },
+ {
+  "p": "lecture/33/options/1",
+  "s": "The two versions did not run on the same test set"
+ },
+ {
+  "p": "lecture/33/options/2",
+  "s": "Percentages cannot be compared"
+ },
+ {
+  "p": "lecture/33/options/3",
+  "s": "Ten is a better number than twenty"
+ },
+ {
+  "p": "lecture/33/yes",
+  "s": "Yes. A fair comparison uses the same test set and changes one thing. Otherwise a gap may come from the messages, not the prompt."
+ },
+ {
+  "p": "lecture/33/no",
+  "s": "What must be the same for both versions?"
+ },
+ {
+  "p": "lecture/34/ask",
+  "s": "A prompt passes 12 of 16 tests. What is its pass rate?"
+ },
+ {
+  "p": "lecture/34/yes",
+  "s": "Yes. 12 divided by 16 is 0.75, which is 75 per cent."
+ },
+ {
+  "p": "lecture/34/no",
+  "s": "Divide passed by run, then multiply by one hundred."
+ },
+ {
+  "p": "lecture/35/part",
+  "s": "Part 4 · Limits of testing"
+ },
+ {
+  "p": "lecture/36/text",
+  "s": "Now the honest part. A pass rate shows how a prompt behaved on this test set."
+ },
+ {
+  "p": "lecture/36/show/table/header/0",
+  "s": "Limit"
+ },
+ {
+  "p": "lecture/36/show/table/header/1",
+  "s": "What it means"
+ },
+ {
+  "p": "lecture/36/show/table/rows/0/0",
+  "s": "One good answer"
+ },
+ {
+  "p": "lecture/36/show/table/rows/0/1",
+  "s": "Output can differ between runs, so repeat tests that matter"
+ },
+ {
+  "p": "lecture/36/show/table/rows/1/0",
+  "s": "Tuning to the tests"
+ },
+ {
+  "p": "lecture/36/show/table/rows/1/1",
+  "s": "If you edit until every test passes, you may only fit those tests"
+ },
+ {
+  "p": "lecture/36/show/table/rows/2/0",
+  "s": "Small test sets"
+ },
+ {
+  "p": "lecture/36/show/table/rows/2/1",
+  "s": "Three right in a row can happen by luck"
+ },
+ {
+  "p": "lecture/36/show/table/rows/3/0",
+  "s": "Self-marking"
+ },
+ {
+  "p": "lecture/36/show/table/rows/3/1",
+  "s": "Never ask the same model to mark its own answers"
+ },
+ {
+  "p": "lecture/37/text",
+  "s": "It is not a guarantee for every input. Here are four limits."
+ },
+ {
+  "p": "lecture/38/text",
+  "s": "The cure for tuning is a hold-out set."
+ },
+ {
+  "p": "lecture/39/text",
+  "s": "Keep some cases back and do not use them while improving the prompt. Test them at the end."
+ },
+ {
+  "p": "lecture/40/ask",
+  "s": "A prompt scores 95 per cent on the cases the pupil used while editing it, and 60 per cent on new hold-out cases. What does that suggest?"
+ },
+ {
+  "p": "lecture/40/options/0",
+  "s": "The hold-out cases are wrong"
+ },
+ {
+  "p": "lecture/40/options/1",
+  "s": "The prompt is perfect"
+ },
+ {
+  "p": "lecture/40/options/2",
+  "s": "Percentages are meaningless"
+ },
+ {
+  "p": "lecture/40/options/3",
+  "s": "The prompt may have been fitted to the first cases"
+ },
+ {
+  "p": "lecture/40/yes",
+  "s": "Yes. A big drop on unseen cases suggests tuning to the first set. Hold-out cases protect you from fooling yourself."
+ },
+ {
+  "p": "lecture/40/no",
+  "s": "One set was used while editing, and one was not. Compare the scores."
+ },
+ {
+  "p": "lecture/41/ask",
+  "s": "A prompt got 3 right out of 3 tests. A pupil says it is proven. What is the best reply?"
+ },
+ {
+  "p": "lecture/41/options/0",
+  "s": "Yes, 100 per cent means it is perfect"
+ },
+ {
+  "p": "lecture/41/options/1",
+  "s": "Three is too few. Try many more varied cases, and repeat"
+ },
+ {
+  "p": "lecture/41/options/2",
+  "s": "Yes, but only if the model agrees"
+ },
+ {
+  "p": "lecture/41/options/3",
+  "s": "Ask the model to mark itself"
+ },
+ {
+  "p": "lecture/41/yes",
+  "s": "Yes. A tiny test set can pass by luck. More varied cases give real evidence."
+ },
+ {
+  "p": "lecture/41/no",
+  "s": "How much evidence is three cases?"
+ },
+ {
+  "p": "lecture/42/text",
+  "s": "Echo says: I might be wrong, how can we check? Evaluation is how you check, with numbers instead of feelings."
+ },
+ {
+  "p": "lecture/43/part",
+  "s": "Recap"
+ },
+ {
+  "p": "lecture/44/text",
+  "s": "The key ideas."
+ },
+ {
+  "p": "lecture/44/show/table/header/0",
+  "s": "Idea"
+ },
+ {
+  "p": "lecture/44/show/table/header/1",
+  "s": "Remember"
+ },
+ {
+  "p": "lecture/44/show/table/rows/0/0",
+  "s": "Rubric"
+ },
+ {
+  "p": "lecture/44/show/table/rows/0/1",
+  "s": "Yes or no checks any two people apply the same way"
+ },
+ {
+  "p": "lecture/44/show/table/rows/1/0",
+  "s": "Golden example"
+ },
+ {
+  "p": "lecture/44/show/table/rows/1/1",
+  "s": "Input plus correct output, decided before testing"
+ },
+ {
+  "p": "lecture/44/show/table/rows/2/0",
+  "s": "Pass rate"
+ },
+ {
+  "p": "lecture/44/show/table/rows/2/1",
+  "s": "Passed divided by run, as a percentage"
+ },
+ {
+  "p": "lecture/44/show/table/rows/3/0",
+  "s": "Fair comparison"
+ },
+ {
+  "p": "lecture/44/show/table/rows/3/1",
+  "s": "Same test set, change one thing"
+ },
+ {
+  "p": "lecture/44/show/table/rows/4/0",
+  "s": "Limits"
+ },
+ {
+  "p": "lecture/44/show/table/rows/4/1",
+  "s": "Small sets, tuning, run-to-run changes, no self-marking"
+ },
+ {
+  "p": "lecture/45/text",
+  "s": "Usual mistake: judging on the examples you used to write the prompt. Keep some cases back. You can now test like an engineer. Brilliant."
+ }
+]

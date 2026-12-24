@@ -1,0 +1,1526 @@
+[
+ {
+  "p": "goals/0",
+  "s": "Decide from the status code whether an error should be retried"
+ },
+ {
+  "p": "goals/1",
+  "s": "Trace and design a retry loop with growing waits and a limit"
+ },
+ {
+  "p": "goals/2",
+  "s": "Explain rate limits and how to stay under them"
+ },
+ {
+  "p": "goals/3",
+  "s": "Estimate and cap cost, including retries, and plan a fallback and a log without secrets"
+ },
+ {
+  "p": "standard",
+  "s": "Botopia AI strand T (Tools and systems) and B (Build); UNESCO AI competency framework: AI system design (Apply); links to Computing: loops and try/except"
+ },
+ {
+  "p": "lesson/0/text",
+  "s": "Calls to an API fail in everyday ways: the network drops, the server is busy, you send too many requests, your request is wrong, or a reply arrives with broken JSON. A good program expects failures. Remember from Computing: try and except catch an error so the program can react instead of crashing. Here the question is what the reaction should be, and the **status code** is the first clue."
+ },
+ {
+  "p": "lesson/1/table/header/0",
+  "s": "Status"
+ },
+ {
+  "p": "lesson/1/table/header/1",
+  "s": "Meaning"
+ },
+ {
+  "p": "lesson/1/table/header/2",
+  "s": "Retry?"
+ },
+ {
+  "p": "lesson/1/table/rows/0/1",
+  "s": "Your request or address is wrong"
+ },
+ {
+  "p": "lesson/1/table/rows/0/2",
+  "s": "No: fix it"
+ },
+ {
+  "p": "lesson/1/table/rows/1/1",
+  "s": "Key missing, wrong or not allowed"
+ },
+ {
+  "p": "lesson/1/table/rows/1/2",
+  "s": "No: check the key and permissions"
+ },
+ {
+  "p": "lesson/1/table/rows/2/1",
+  "s": "Too many requests (rate limit)"
+ },
+ {
+  "p": "lesson/1/table/rows/2/2",
+  "s": "Yes, after waiting"
+ },
+ {
+  "p": "lesson/1/table/rows/3/1",
+  "s": "Server problem or overloaded"
+ },
+ {
+  "p": "lesson/1/table/rows/3/2",
+  "s": "Yes, with a growing wait"
+ },
+ {
+  "p": "lesson/1/table/rows/4/0",
+  "s": "Timeout"
+ },
+ {
+  "p": "lesson/1/table/rows/4/1",
+  "s": "No reply in time"
+ },
+ {
+  "p": "lesson/1/table/rows/4/2",
+  "s": "Yes, a limited number of times"
+ },
+ {
+  "p": "lesson/1/table/caption",
+  "s": "Retry only errors that may go away by themselves."
+ },
+ {
+  "p": "lesson/2/text",
+  "s": "A **rate limit** is a cap on how much you may send in a period, for example 60 requests a minute or a number of tokens a minute. Go over it and you get 429. Stay under it by **queuing** requests and spacing them out, by sending fewer or smaller requests, and by obeying any wait time the service gives. If you must send 150 requests at 60 a minute, plan for at least 150 ÷ 60 = 2.5 minutes."
+ },
+ {
+  "p": "lesson/3/text",
+  "s": "To retry well use **exponential backoff**: wait a little, and double the wait after each failure (1 s, 2 s, 4 s, 8 s). Add **jitter**, a small random extra, so that many clients do not all retry at the same moment. Always set a **maximum number of attempts** and often a **maximum wait**, so that a permanent problem does not loop for ever and cost money."
+ },
+ {
+  "p": "lesson/4/title",
+  "s": "Tracing a retry loop"
+ },
+ {
+  "p": "lesson/4/steps/0",
+  "s": "statuses = [500, 500, 200]\nwait = 1\ntotal_wait = 0\nfor status in statuses:\n    if status == 200:\n        print(\"success\")\n        break\n    total_wait = total_wait + wait\n    wait = wait * 2\nprint(total_wait)"
+ },
+ {
+  "p": "lesson/4/steps/1",
+  "s": "First 500: total_wait is 1 and wait becomes 2."
+ },
+ {
+  "p": "lesson/4/steps/2",
+  "s": "Second 500: total_wait is 3 and wait becomes 4."
+ },
+ {
+  "p": "lesson/4/steps/3",
+  "s": "Then 200: it prints success and breaks. The last line prints 3."
+ },
+ {
+  "p": "lesson/5/text",
+  "s": "**Be careful what you retry.** Reading data is safe to repeat. But if the first attempt worked and only the reply was lost, retrying a payment or an email does it twice. For such actions use an **idempotency key** (a unique id that tells the server to ignore a duplicate) or ask a person. After the last attempt, use a **fallback**: a clear message to the user, a saved answer, or a simpler path. **Log** the time, status and a request id, but never keys or the user's private text."
+ },
+ {
+  "p": "lesson/6/title",
+  "s": "Cost with retries (prices invented)"
+ },
+ {
+  "p": "lesson/6/steps/0",
+  "s": "An app makes 1,000 requests at 0.11 baht each."
+ },
+ {
+  "p": "lesson/6/steps/1",
+  "s": "5% of them need one retry, and each retry is charged like a new request."
+ },
+ {
+  "p": "lesson/6/steps/2",
+  "s": "Calls = 1,000 + 50 = 1,050. Cost = 1,050 × 0.11 = 115.5 baht."
+ },
+ {
+  "p": "lesson/6/steps/3",
+  "s": "Set a daily cap. With a cap of 200 baht and 0.25 baht per request, at most 200 ÷ 0.25 = 800 requests a day are allowed; after that the app stops and alerts a person."
+ },
+ {
+  "p": "lesson/7/terms/0/term",
+  "s": "rate limit"
+ },
+ {
+  "p": "lesson/7/terms/0/meaning",
+  "s": "A cap on how many requests or tokens you may send in a period."
+ },
+ {
+  "p": "lesson/7/terms/1/term",
+  "s": "exponential backoff"
+ },
+ {
+  "p": "lesson/7/terms/1/meaning",
+  "s": "Waiting longer after each failure, usually doubling the wait."
+ },
+ {
+  "p": "lesson/7/terms/2/term",
+  "s": "jitter"
+ },
+ {
+  "p": "lesson/7/terms/2/meaning",
+  "s": "A small random addition to a wait so that clients do not retry in step."
+ },
+ {
+  "p": "lesson/7/terms/3/term",
+  "s": "idempotency key"
+ },
+ {
+  "p": "lesson/7/terms/3/meaning",
+  "s": "A unique id that lets a server ignore a repeated request."
+ },
+ {
+  "p": "lesson/7/terms/4/term",
+  "s": "fallback"
+ },
+ {
+  "p": "lesson/7/terms/4/meaning",
+  "s": "What the app does when all attempts fail."
+ },
+ {
+  "p": "lesson/8/text",
+  "s": "Retries cost money and time. Count them in your estimate, and always set a maximum number of attempts."
+ },
+ {
+  "p": "lesson/9/text",
+  "s": "Where should a retry loop stop and hand over to a person? Think of an app that sends reminders to parents. Discuss with Teacher Echo."
+ },
+ {
+  "p": "practice/0/stem",
+  "s": "A request comes back with status **400** (bad request) because the JSON body was malformed. What is the right reaction?"
+ },
+ {
+  "p": "practice/0/options/0",
+  "s": "Retry the same request ten times"
+ },
+ {
+  "p": "practice/0/options/1",
+  "s": "Fix the request; retrying the same bad request will fail again"
+ },
+ {
+  "p": "practice/0/options/2",
+  "s": "Wait an hour and retry"
+ },
+ {
+  "p": "practice/0/options/3",
+  "s": "Switch to a bigger model"
+ },
+ {
+  "p": "practice/0/hint",
+  "s": "Would the same malformed request work a second time?"
+ },
+ {
+  "p": "practice/0/solution/0",
+  "s": "A 4xx code such as 400 means the request itself is wrong."
+ },
+ {
+  "p": "practice/0/solution/1",
+  "s": "Sending the same request again gets the same error."
+ },
+ {
+  "p": "practice/0/solution/2",
+  "s": "Fix the request instead."
+ },
+ {
+  "p": "practice/1/stem",
+  "s": "A request comes back with status **429**. What does that mean, and what should you do?"
+ },
+ {
+  "p": "practice/1/options/0",
+  "s": "Server crash: give up for ever"
+ },
+ {
+  "p": "practice/1/options/1",
+  "s": "The key is wrong: make a new key"
+ },
+ {
+  "p": "practice/1/options/2",
+  "s": "Not found: change the address"
+ },
+ {
+  "p": "practice/1/options/3",
+  "s": "Too many requests: slow down, wait, and then retry"
+ },
+ {
+  "p": "practice/1/hint",
+  "s": "429 is the rate-limit code."
+ },
+ {
+  "p": "practice/1/solution/0",
+  "s": "429 means you have sent more requests than the service allows in a period."
+ },
+ {
+  "p": "practice/1/solution/1",
+  "s": "The right reaction is to wait (some services say how long) and then retry more slowly."
+ },
+ {
+  "p": "practice/2/stem",
+  "s": "A retry loop waits **1 second** after the first failure and **doubles** the wait after each further failure. It fails 4 times in a row. What is the **total** waiting time in seconds?"
+ },
+ {
+  "p": "practice/2/hint",
+  "s": "The waits are 1, 2, 4 and so on."
+ },
+ {
+  "p": "practice/2/solution/0",
+  "s": "The four waits are 1, 2, 4 and 8 seconds."
+ },
+ {
+  "p": "practice/2/solution/1",
+  "s": "1 + 2 + 4 + 8 = 15 seconds."
+ },
+ {
+  "p": "practice/3/stem",
+  "s": "What is the **last number** this program prints?\nstatuses = [500, 500, 200]\nwait = 1\ntotal_wait = 0\nfor status in statuses:\n    if status == 200:\n        print(\"success\")\n        break\n    total_wait = total_wait + wait\n    wait = wait * 2\nprint(total_wait)"
+ },
+ {
+  "p": "practice/3/hint",
+  "s": "The loop stops at the first 200. Add up the waits before it."
+ },
+ {
+  "p": "practice/3/solution/0",
+  "s": "Status 500: total_wait = 0 + 1 = 1, wait becomes 2."
+ },
+ {
+  "p": "practice/3/solution/1",
+  "s": "Status 500 again: total_wait = 1 + 2 = 3, wait becomes 4."
+ },
+ {
+  "p": "practice/3/solution/2",
+  "s": "Status 200: it prints success and breaks."
+ },
+ {
+  "p": "practice/3/solution/3",
+  "s": "The last line prints 3."
+ },
+ {
+  "p": "practice/4/stem",
+  "s": "Look at this function:\ndef call_with_retry(statuses, max_attempts=3):\n    for attempt in range(1, max_attempts + 1):\n        status = statuses[attempt - 1]\n        if status == 200:\n            return \"ok\", attempt\n        if status in (400, 401, 403, 404):\n            return \"no retry\", attempt\n    return \"gave up\", max_attempts\nWhat does call_with_retry([500, 200, 200]) return?"
+ },
+ {
+  "p": "practice/4/options/0",
+  "s": "(\"gave up\", 3)"
+ },
+ {
+  "p": "practice/4/options/1",
+  "s": "(\"ok\", 1)"
+ },
+ {
+  "p": "practice/4/options/2",
+  "s": "(\"no retry\", 1)"
+ },
+ {
+  "p": "practice/4/options/3",
+  "s": "(\"ok\", 2)"
+ },
+ {
+  "p": "practice/4/hint",
+  "s": "Follow attempt 1, then attempt 2."
+ },
+ {
+  "p": "practice/4/solution/0",
+  "s": "Attempt 1: status 500 is not 200 and is not in the no-retry list, so the loop goes round again."
+ },
+ {
+  "p": "practice/4/solution/1",
+  "s": "Attempt 2: status 200, so it returns (\"ok\", 2)."
+ },
+ {
+  "p": "practice/5/stem",
+  "s": "Many apps add a small **random extra wait** (jitter) to their backoff. Why?"
+ },
+ {
+  "p": "practice/5/options/0",
+  "s": "To make the program slower on purpose"
+ },
+ {
+  "p": "practice/5/options/1",
+  "s": "So that many clients do not all retry at exactly the same moment"
+ },
+ {
+  "p": "practice/5/options/2",
+  "s": "To hide the status code"
+ },
+ {
+  "p": "practice/5/options/3",
+  "s": "Because models need randomness to read"
+ },
+ {
+  "p": "practice/5/hint",
+  "s": "Imagine a thousand clients that all failed at the same second."
+ },
+ {
+  "p": "practice/5/solution/0",
+  "s": "Without jitter, all clients fail together and retry together, which overloads the server again."
+ },
+ {
+  "p": "practice/5/solution/1",
+  "s": "A little randomness spreads the retries out."
+ },
+ {
+  "p": "practice/6/stem",
+  "s": "Which request is the most **risky** to retry automatically without any extra protection?"
+ },
+ {
+  "p": "practice/6/options/0",
+  "s": "Sending a payment or an email"
+ },
+ {
+  "p": "practice/6/options/1",
+  "s": "Asking for tomorrow's weather"
+ },
+ {
+  "p": "practice/6/options/2",
+  "s": "Asking a model to summarise a note"
+ },
+ {
+  "p": "practice/6/options/3",
+  "s": "Reading a public web page"
+ },
+ {
+  "p": "practice/6/hint",
+  "s": "What if the first attempt actually worked but the reply was lost?"
+ },
+ {
+  "p": "practice/6/solution/0",
+  "s": "If the first attempt worked but the response never arrived, a retry does the action twice."
+ },
+ {
+  "p": "practice/6/solution/1",
+  "s": "Reading and summarising are safe to repeat. Payments and messages need a unique request id (an idempotency key) or a human check."
+ },
+ {
+  "p": "practice/7/stem",
+  "s": "A service allows **60 requests per minute**. A script has **150 requests** to send. At the very least, how many **minutes** will it take if it stays within the limit?"
+ },
+ {
+  "p": "practice/7/hint",
+  "s": "Divide the number of requests by the allowed rate."
+ },
+ {
+  "p": "practice/7/solution/1",
+  "s": "So it needs at least 2.5 minutes, and should spread the requests out instead of sending them all at once."
+ },
+ {
+  "p": "practice/8/stem",
+  "s": "An app makes **1,000 requests** at **0.11 baht** each (invented price). **5%** of requests need **one retry**, and each retry is processed and charged like a new request. What is the total cost?"
+ },
+ {
+  "p": "practice/8/hint",
+  "s": "Find the total number of calls first."
+ },
+ {
+  "p": "practice/8/solution/0",
+  "s": "Retries: 5% of 1,000 = 50, so there are 1,050 calls."
+ },
+ {
+  "p": "practice/8/solution/1",
+  "s": "Cost = 1,050 × 0.11 = 115.5 baht."
+ },
+ {
+  "p": "practice/9/stem",
+  "s": "Your app's call fails 3 times in a row. Write **2 to 3 sentences** describing what the app shows the user and what it records."
+ },
+ {
+  "p": "practice/9/checklist/0",
+  "s": "It shows a friendly, honest message (not a raw error dump)"
+ },
+ {
+  "p": "practice/9/checklist/1",
+  "s": "It offers something useful (try again later, a saved answer, or a simpler option)"
+ },
+ {
+  "p": "practice/9/checklist/2",
+  "s": "It records the failure in a log without secrets or personal details"
+ },
+ {
+  "p": "practice/9/checklist/3",
+  "s": "It does not keep retrying for ever"
+ },
+ {
+  "p": "practice/9/model",
+  "s": "After three failed attempts the app stops retrying and tells the user: \"Sorry, I could not get an answer just now. Please try again in a few minutes.\" It shows the last saved answer if there is one. The failure is logged with the time and the status code, but never with the key or the user's text."
+ },
+ {
+  "p": "practice/9/hint",
+  "s": "Think of the user first, then the developer."
+ },
+ {
+  "p": "practice/9/solution/0",
+  "s": "Tell the user plainly what happened and what to do next."
+ },
+ {
+  "p": "practice/9/solution/1",
+  "s": "Offer a fallback if you have one."
+ },
+ {
+  "p": "practice/9/solution/2",
+  "s": "Log the time and status, never the key or private text, and stop retrying."
+ },
+ {
+  "p": "check/0/stem",
+  "s": "Every attempt returns status **401**. What should the program do?"
+ },
+ {
+  "p": "check/0/options/0",
+  "s": "Stop retrying and check the API key"
+ },
+ {
+  "p": "check/0/options/1",
+  "s": "Retry with a longer wait each time"
+ },
+ {
+  "p": "check/0/options/2",
+  "s": "Lower the temperature"
+ },
+ {
+  "p": "check/0/options/3",
+  "s": "Increase max_tokens"
+ },
+ {
+  "p": "check/0/hint",
+  "s": "401 means not authorised."
+ },
+ {
+  "p": "check/0/solution/0",
+  "s": "401 means the key is missing, wrong or expired."
+ },
+ {
+  "p": "check/0/solution/1",
+  "s": "Retrying cannot fix that. Stop, report clearly and check the key (kept in an environment variable)."
+ },
+ {
+  "p": "check/1/stem",
+  "s": "What is the **last number** this program prints?\nstatuses = [429, 503, 200]\nwait = 2\ntotal_wait = 0\nfor status in statuses:\n    if status == 200:\n        print(\"success\")\n        break\n    total_wait = total_wait + wait\n    wait = wait * 2\nprint(total_wait)"
+ },
+ {
+  "p": "check/1/hint",
+  "s": "Here the first wait is 2 seconds, and it doubles each failure."
+ },
+ {
+  "p": "check/1/solution/0",
+  "s": "Status 429: total_wait = 2, wait becomes 4."
+ },
+ {
+  "p": "check/1/solution/1",
+  "s": "Status 503: total_wait = 2 + 4 = 6, wait becomes 8."
+ },
+ {
+  "p": "check/1/solution/2",
+  "s": "Status 200: it prints success."
+ },
+ {
+  "p": "check/1/solution/3",
+  "s": "The last line prints 6."
+ },
+ {
+  "p": "check/2/stem",
+  "s": "Using this function:\ndef call_with_retry(statuses, max_attempts=3):\n    for attempt in range(1, max_attempts + 1):\n        status = statuses[attempt - 1]\n        if status == 200:\n            return \"ok\", attempt\n        if status in (400, 401, 403, 404):\n            return \"no retry\", attempt\n    return \"gave up\", max_attempts\nHow many **attempts** are made in the call call_with_retry([404, 200, 200])? (The second number it returns.)"
+ },
+ {
+  "p": "check/2/hint",
+  "s": "Is 404 in the list of codes that are not retried?"
+ },
+ {
+  "p": "check/2/solution/0",
+  "s": "Attempt 1: status 404 is in the no-retry list."
+ },
+ {
+  "p": "check/2/solution/1",
+  "s": "The function returns (\"no retry\", 1) straight away."
+ },
+ {
+  "p": "check/2/solution/2",
+  "s": "So only 1 attempt is made."
+ },
+ {
+  "p": "check/3/stem",
+  "s": "A team sets a **daily budget cap of 200 baht**. Each request costs **0.25 baht** (invented). What is the **largest number of requests** per day that stays within the cap?"
+ },
+ {
+  "p": "check/3/hint",
+  "s": "Divide the budget by the cost of one request."
+ },
+ {
+  "p": "check/3/solution/1",
+  "s": "The app should stop (or warn a person) when it reaches 800 requests, even if retries are involved."
+ },
+ {
+  "p": "check/4/stem",
+  "s": "A student's code is:\nwhile True:\n    reply = call_api()\n    if reply[\"status\"] == 200:\n        break\n    time.sleep(1)\nWhat is the main problem?"
+ },
+ {
+  "p": "check/4/options/0",
+  "s": "It retries for ever, even on errors that retrying cannot fix, and always waits the same time"
+ },
+ {
+  "p": "check/4/options/1",
+  "s": "It uses a loop"
+ },
+ {
+  "p": "check/4/options/2",
+  "s": "It sleeps, and sleeping is not allowed"
+ },
+ {
+  "p": "check/4/options/3",
+  "s": "It checks for status 200"
+ },
+ {
+  "p": "check/4/hint",
+  "s": "What happens if the server returns 401 every time?"
+ },
+ {
+  "p": "check/4/solution/0",
+  "s": "There is no limit on attempts, so a permanent error loops for ever and keeps costing money."
+ },
+ {
+  "p": "check/4/solution/1",
+  "s": "There is also no backoff: it waits 1 second every time instead of waiting longer."
+ },
+ {
+  "p": "check/4/solution/2",
+  "s": "Fix: a maximum number of attempts, no retry on 4xx errors (except 429), and a growing wait."
+ },
+ {
+  "p": "quest",
+  "s": "The Midnight Storm of Retries"
+ },
+ {
+  "p": "story/hook/0/text",
+  "s": "At midnight the study app's bill jumped. The model service had a short outage, and our script retried every second for six hours."
+ },
+ {
+  "p": "story/hook/1/text",
+  "s": "No limit on attempts, no growing wait, and it retried errors that never go away. How do we stop that happening?"
+ },
+ {
+  "p": "story/ending/0/text",
+  "s": "We now stop after five attempts, double the wait each time with a little random extra, and never retry a wrong key."
+ },
+ {
+  "p": "story/ending/1/text",
+  "s": "And a daily cap pauses the app and alerts us, with a polite message for students meanwhile."
+ },
+ {
+  "p": "story/ending/2/text",
+  "s": "You designed for failure and for cost. That is mature engineering, not pessimism."
+ },
+ {
+  "p": "facts/0",
+  "s": "Many web services answer HTTP status 429, defined as Too Many Requests, when a client sends requests faster than allowed."
+ },
+ {
+  "p": "facts/1",
+  "s": "Exponential backoff doubles the wait after each failure, so five failed attempts with a one-second start wait 1, 2, 4, 8 and 16 seconds."
+ },
+ {
+  "p": "episode/0/text",
+  "s": "Morning in the app studio. Mr Anan holds a printout of last night's usage chart."
+ },
+ {
+  "p": "episode/1/text",
+  "s": "The line goes straight up at midnight. Like a rocket."
+ },
+ {
+  "p": "episode/2/text",
+  "s": "The model service had a short outage last night. Maybe ten minutes."
+ },
+ {
+  "p": "episode/3/text",
+  "s": "And our script, hoo, kept asking again and again. For six hours."
+ },
+ {
+  "p": "episode/4/text",
+  "s": "Why would it do that?"
+ },
+ {
+  "p": "episode/5/text",
+  "s": "I wrote a while true loop. If the status is not two hundred, wait a second and try again."
+ },
+ {
+  "p": "episode/6/text",
+  "s": "No limit on attempts. And always the same wait."
+ },
+ {
+  "p": "episode/7/text",
+  "s": "And, Sana, our key was also wrong for an hour after we rotated it. What status is that?"
+ },
+ {
+  "p": "episode/8/text",
+  "s": "Four oh one. Retrying will never fix that. We just kept paying for failed attempts."
+ },
+ {
+  "p": "episode/9/text",
+  "s": "So some errors are worth retrying, and some are not."
+ },
+ {
+  "p": "episode/10/text",
+  "s": "Server busy, five hundred codes, and too many requests, four twenty-nine, are worth retrying. Wrong request or wrong key, no."
+ },
+ {
+  "p": "episode/11/text",
+  "s": "And we should wait longer each time. One second, then two, then four."
+ },
+ {
+  "p": "episode/12/text",
+  "s": "And add a little randomness, so a thousand apps do not all retry together."
+ },
+ {
+  "p": "episode/13/text",
+  "s": "On the whiteboard Sana draws a ladder of waits, and a big red stop sign at the top."
+ },
+ {
+  "p": "episode/14/text",
+  "s": "Hoo. The sign says: maximum attempts."
+ },
+ {
+  "p": "episode/15/text",
+  "s": "But what do students see when it finally gives up? And what will the bill be next month?"
+ },
+ {
+  "p": "episode/16/text",
+  "s": "I might be wrong about your numbers, so let us estimate carefully, with the retries counted."
+ },
+ {
+  "p": "episode/17/text",
+  "s": "First, which errors to retry."
+ },
+ {
+  "p": "teach/0/part",
+  "s": "Part 1: Which errors to retry, and how"
+ },
+ {
+  "p": "teach/1/text",
+  "s": "Look at the status code. Four hundred, four oh four, four oh one and four oh three mean your request or key is wrong. Do not retry."
+ },
+ {
+  "p": "teach/2/text",
+  "s": "Four twenty-nine means too many requests. Five hundred codes and timeouts mean the server is busy. Wait and retry."
+ },
+ {
+  "p": "teach/3/ask",
+  "s": "Status four hundred and one on every attempt. What should you do?"
+ },
+ {
+  "p": "teach/3/options/0",
+  "s": "Retry faster"
+ },
+ {
+  "p": "teach/3/options/1",
+  "s": "Stop and check the key"
+ },
+ {
+  "p": "teach/3/options/2",
+  "s": "Retry for six hours"
+ },
+ {
+  "p": "teach/3/yes",
+  "s": "Yes. Retrying cannot fix a wrong key."
+ },
+ {
+  "p": "teach/3/no",
+  "s": "Is it a problem that may go away by itself, or a problem with your request?"
+ },
+ {
+  "p": "teach/4/text",
+  "s": "Exponential backoff doubles the wait after each failure. One second, two, four, eight. Jitter adds a small random extra."
+ },
+ {
+  "p": "teach/5/text",
+  "s": "Always set a maximum number of attempts. Otherwise a permanent problem loops for ever and costs money."
+ },
+ {
+  "p": "teach/6/ask",
+  "s": "Waits of one, two and four seconds happen before success. What is the total wait?"
+ },
+ {
+  "p": "teach/6/options/0",
+  "s": "Five seconds"
+ },
+ {
+  "p": "teach/6/options/1",
+  "s": "Seven seconds"
+ },
+ {
+  "p": "teach/6/options/2",
+  "s": "Eight seconds"
+ },
+ {
+  "p": "teach/6/yes",
+  "s": "Right. One plus two plus four is seven."
+ },
+ {
+  "p": "teach/6/no",
+  "s": "Add up all three waits."
+ },
+ {
+  "p": "teach/7/text",
+  "s": "A rate limit is a cap per minute. At sixty requests a minute, a hundred and fifty requests need at least two and a half minutes."
+ },
+ {
+  "p": "teach/8/part",
+  "s": "Part 2: Safety nets and money"
+ },
+ {
+  "p": "teach/9/text",
+  "s": "Retrying is safe for reading. Retrying a payment or an email can do it twice. Use a unique request id, or ask a person."
+ },
+ {
+  "p": "teach/10/text",
+  "s": "When all attempts fail, use a fallback: a clear message, a saved answer, or a simpler path. Log the time and status, never keys or private text."
+ },
+ {
+  "p": "teach/11/ask",
+  "s": "What should a log entry never contain?"
+ },
+ {
+  "p": "teach/11/options/0",
+  "s": "The status code"
+ },
+ {
+  "p": "teach/11/options/1",
+  "s": "The time"
+ },
+ {
+  "p": "teach/11/options/2",
+  "s": "The API key"
+ },
+ {
+  "p": "teach/11/yes",
+  "s": "Right. Keys and private text never go in logs."
+ },
+ {
+  "p": "teach/11/no",
+  "s": "Which one is secret?"
+ },
+ {
+  "p": "teach/12/text",
+  "s": "Estimate cost with retries counted. A thousand requests with five percent retried is one thousand and fifty calls."
+ },
+ {
+  "p": "teach/13/ask",
+  "s": "Daily cap two hundred baht, each call twenty-five satang. How many calls are allowed?"
+ },
+ {
+  "p": "teach/13/options/0",
+  "s": "Eight hundred"
+ },
+ {
+  "p": "teach/13/options/1",
+  "s": "Eighty"
+ },
+ {
+  "p": "teach/13/options/2",
+  "s": "Two thousand"
+ },
+ {
+  "p": "teach/13/yes",
+  "s": "Correct. Two hundred divided by point two five is eight hundred."
+ },
+ {
+  "p": "teach/13/no",
+  "s": "Divide the cap by the price of one call. Twenty-five satang is a quarter of a baht."
+ },
+ {
+  "p": "teach/14/text",
+  "s": "Noted: retry the right errors, back off, cap attempts, cap money."
+ },
+ {
+  "p": "lecture/0/part",
+  "s": "Part 1 · Which errors to retry"
+ },
+ {
+  "p": "lecture/1/text",
+  "s": "Calls to an API fail in everyday ways. The network drops, the server is busy, you send too many requests, or your request is wrong. A good program expects failures."
+ },
+ {
+  "p": "lecture/2/text",
+  "s": "Remember from Computing: try and except catch an error so the program can react. What should the reaction be? The status code is the first clue."
+ },
+ {
+  "p": "lecture/2/show/table/header/0",
+  "s": "Status"
+ },
+ {
+  "p": "lecture/2/show/table/header/1",
+  "s": "Meaning"
+ },
+ {
+  "p": "lecture/2/show/table/header/2",
+  "s": "Retry?"
+ },
+ {
+  "p": "lecture/2/show/table/rows/0/1",
+  "s": "Your request or address is wrong"
+ },
+ {
+  "p": "lecture/2/show/table/rows/0/2",
+  "s": "No: fix it"
+ },
+ {
+  "p": "lecture/2/show/table/rows/1/1",
+  "s": "Key missing, wrong or not allowed"
+ },
+ {
+  "p": "lecture/2/show/table/rows/1/2",
+  "s": "No: check key and permissions"
+ },
+ {
+  "p": "lecture/2/show/table/rows/2/1",
+  "s": "Too many requests"
+ },
+ {
+  "p": "lecture/2/show/table/rows/2/2",
+  "s": "Yes, after waiting"
+ },
+ {
+  "p": "lecture/2/show/table/rows/3/1",
+  "s": "Server problem or overloaded"
+ },
+ {
+  "p": "lecture/2/show/table/rows/3/2",
+  "s": "Yes, with a growing wait"
+ },
+ {
+  "p": "lecture/2/show/table/rows/4/0",
+  "s": "Timeout"
+ },
+ {
+  "p": "lecture/2/show/table/rows/4/1",
+  "s": "No reply in time"
+ },
+ {
+  "p": "lecture/2/show/table/rows/4/2",
+  "s": "Yes, a limited number of times"
+ },
+ {
+  "p": "lecture/2/show/table/caption",
+  "s": "Retry only errors that may go away by themselves"
+ },
+ {
+  "p": "lecture/3/text",
+  "s": "The rule: retry only errors that may go away on their own. If your request is wrong, sending the same request again will fail the same way."
+ },
+ {
+  "p": "lecture/4/ask",
+  "s": "A call returns 403, meaning not allowed. What is the right reaction?"
+ },
+ {
+  "p": "lecture/4/options/0",
+  "s": "Do not retry; check the key and its permissions"
+ },
+ {
+  "p": "lecture/4/options/1",
+  "s": "Retry immediately ten times"
+ },
+ {
+  "p": "lecture/4/options/2",
+  "s": "Wait and retry with a growing delay"
+ },
+ {
+  "p": "lecture/4/options/3",
+  "s": "Treat it as a server fault"
+ },
+ {
+  "p": "lecture/4/yes",
+  "s": "Yes. A 403 is about permissions, which will not fix themselves."
+ },
+ {
+  "p": "lecture/4/no",
+  "s": "Will waiting change whether the key is allowed?"
+ },
+ {
+  "p": "lecture/5/ask",
+  "s": "A call returns 503 and the request was correct. What is the right reaction?"
+ },
+ {
+  "p": "lecture/5/options/0",
+  "s": "Fix the key and never retry"
+ },
+ {
+  "p": "lecture/5/options/1",
+  "s": "Retry, waiting longer each time"
+ },
+ {
+  "p": "lecture/5/options/2",
+  "s": "Change the address"
+ },
+ {
+  "p": "lecture/5/options/3",
+  "s": "Retry at once, as fast as possible"
+ },
+ {
+  "p": "lecture/5/yes",
+  "s": "Right. A server fault may pass, and a growing wait gives it time."
+ },
+ {
+  "p": "lecture/5/no",
+  "s": "Does the first digit point at your request or at the server?"
+ },
+ {
+  "p": "lecture/6/ask",
+  "s": "A call returns 404. What does it tell you?"
+ },
+ {
+  "p": "lecture/6/options/0",
+  "s": "The server is overloaded, so retry"
+ },
+ {
+  "p": "lecture/6/options/1",
+  "s": "You sent too many requests"
+ },
+ {
+  "p": "lecture/6/options/2",
+  "s": "The address or id is wrong, so fix it instead of retrying"
+ },
+ {
+  "p": "lecture/6/options/3",
+  "s": "The key has expired"
+ },
+ {
+  "p": "lecture/6/yes",
+  "s": "Yes. Not found means the thing you asked for is not at that address."
+ },
+ {
+  "p": "lecture/6/no",
+  "s": "Is that a problem on your side or the server's?"
+ },
+ {
+  "p": "lecture/7/part",
+  "s": "Part 2 · Retry loops with growing waits"
+ },
+ {
+  "p": "lecture/8/text",
+  "s": "To retry well, use exponential backoff. Wait a little, then double the wait after each failure: 1 second, 2, 4, 8."
+ },
+ {
+  "p": "lecture/9/text",
+  "s": "Add jitter, a small random extra, so many clients do not all retry at the same moment. Always set a maximum number of attempts, and often a maximum wait."
+ },
+ {
+  "p": "lecture/9/show/table/header/0",
+  "s": "Habit"
+ },
+ {
+  "p": "lecture/9/show/table/header/1",
+  "s": "Why"
+ },
+ {
+  "p": "lecture/9/show/table/rows/0/0",
+  "s": "Doubling waits"
+ },
+ {
+  "p": "lecture/9/show/table/rows/0/1",
+  "s": "Gives a busy server time to recover"
+ },
+ {
+  "p": "lecture/9/show/table/rows/1/0",
+  "s": "Jitter"
+ },
+ {
+  "p": "lecture/9/show/table/rows/1/1",
+  "s": "Stops clients retrying in step"
+ },
+ {
+  "p": "lecture/9/show/table/rows/2/0",
+  "s": "Maximum attempts"
+ },
+ {
+  "p": "lecture/9/show/table/rows/2/1",
+  "s": "A permanent fault must not loop for ever"
+ },
+ {
+  "p": "lecture/9/show/table/rows/3/0",
+  "s": "Maximum wait"
+ },
+ {
+  "p": "lecture/9/show/table/rows/3/1",
+  "s": "A wait must not grow without limit"
+ },
+ {
+  "p": "lecture/10/text",
+  "s": "Now trace a loop. The statuses are 429, then 503, then 500, then 200. The wait starts at 2."
+ },
+ {
+  "p": "lecture/10/show/table/header/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/10/show/table/rows/0/0",
+  "s": "statuses = [429, 503, 500, 200]"
+ },
+ {
+  "p": "lecture/10/show/table/rows/1/0",
+  "s": "wait = 2"
+ },
+ {
+  "p": "lecture/10/show/table/rows/2/0",
+  "s": "total_wait = 0"
+ },
+ {
+  "p": "lecture/10/show/table/rows/3/0",
+  "s": "for status in statuses:"
+ },
+ {
+  "p": "lecture/10/show/table/rows/4/0",
+  "s": "    if status == 200:"
+ },
+ {
+  "p": "lecture/10/show/table/rows/5/0",
+  "s": "        print(\"success\")"
+ },
+ {
+  "p": "lecture/10/show/table/rows/6/0",
+  "s": "        break"
+ },
+ {
+  "p": "lecture/10/show/table/rows/7/0",
+  "s": "    total_wait = total_wait + wait"
+ },
+ {
+  "p": "lecture/10/show/table/rows/8/0",
+  "s": "    wait = wait * 2"
+ },
+ {
+  "p": "lecture/10/show/table/rows/9/0",
+  "s": "print(total_wait)"
+ },
+ {
+  "p": "lecture/11/text",
+  "s": "First failure, 429. The total wait becomes 2, and the wait doubles to 4. Second, 503. The total becomes 6 and the wait becomes 8."
+ },
+ {
+  "p": "lecture/12/text",
+  "s": "Third, 500. The total becomes 14 and the wait becomes 16. Then 200 arrives. It prints success and breaks, and the last line prints 14."
+ },
+ {
+  "p": "lecture/13/ask",
+  "s": "A loop gives up after three failed attempts. The statuses are 500, 500, 500, 500. What does it print in total, in order?"
+ },
+ {
+  "p": "lecture/13/options/0",
+  "s": "give up, then 3"
+ },
+ {
+  "p": "lecture/13/options/1",
+  "s": "success, then 4"
+ },
+ {
+  "p": "lecture/13/options/2",
+  "s": "give up, then 4"
+ },
+ {
+  "p": "lecture/13/options/3",
+  "s": "3 only"
+ },
+ {
+  "p": "lecture/13/yes",
+  "s": "Yes. After the third failure the attempts counter is 3, so it prints give up, and then 3."
+ },
+ {
+  "p": "lecture/13/no",
+  "s": "Count the attempts and notice when the break runs."
+ },
+ {
+  "p": "lecture/13/show/table/header/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/13/show/table/rows/0/0",
+  "s": "statuses = [500, 500, 500, 500]"
+ },
+ {
+  "p": "lecture/13/show/table/rows/1/0",
+  "s": "attempts = 0"
+ },
+ {
+  "p": "lecture/13/show/table/rows/2/0",
+  "s": "for status in statuses:"
+ },
+ {
+  "p": "lecture/13/show/table/rows/3/0",
+  "s": "    if status == 200:"
+ },
+ {
+  "p": "lecture/13/show/table/rows/4/0",
+  "s": "        break"
+ },
+ {
+  "p": "lecture/13/show/table/rows/5/0",
+  "s": "    attempts = attempts + 1"
+ },
+ {
+  "p": "lecture/13/show/table/rows/6/0",
+  "s": "    if attempts == 3:"
+ },
+ {
+  "p": "lecture/13/show/table/rows/7/0",
+  "s": "        print(\"give up\")"
+ },
+ {
+  "p": "lecture/13/show/table/rows/8/0",
+  "s": "        break"
+ },
+ {
+  "p": "lecture/13/show/table/rows/9/0",
+  "s": "print(attempts)"
+ },
+ {
+  "p": "lecture/14/ask",
+  "s": "The wait starts at 1 second and doubles after each failure, but never goes above 5 seconds. What is the total wait after 4 failures?"
+ },
+ {
+  "p": "lecture/14/options/0",
+  "s": "15 seconds"
+ },
+ {
+  "p": "lecture/14/options/1",
+  "s": "12 seconds"
+ },
+ {
+  "p": "lecture/14/options/2",
+  "s": "10 seconds"
+ },
+ {
+  "p": "lecture/14/options/3",
+  "s": "8 seconds"
+ },
+ {
+  "p": "lecture/14/yes",
+  "s": "Right. The waits are 1, 2, 4 and 5, which add up to 12."
+ },
+ {
+  "p": "lecture/14/no",
+  "s": "The fourth wait would be 8, but the maximum wait caps it. List each wait."
+ },
+ {
+  "p": "lecture/15/ask",
+  "s": "Why add jitter to the waits?"
+ },
+ {
+  "p": "lecture/15/options/0",
+  "s": "So that the wait is always exactly equal"
+ },
+ {
+  "p": "lecture/15/options/1",
+  "s": "So that the request is cheaper"
+ },
+ {
+  "p": "lecture/15/options/2",
+  "s": "So that many clients do not all retry at the same moment"
+ },
+ {
+  "p": "lecture/15/options/3",
+  "s": "So that the status code changes"
+ },
+ {
+  "p": "lecture/15/yes",
+  "s": "Yes. A little randomness spreads the retries out."
+ },
+ {
+  "p": "lecture/15/no",
+  "s": "What happens if a thousand clients all wait exactly four seconds?"
+ },
+ {
+  "p": "lecture/16/part",
+  "s": "Part 3 · Rate limits"
+ },
+ {
+  "p": "lecture/17/text",
+  "s": "A rate limit caps how much you may send in a period, such as 60 requests a minute. Go over it and you get a 429."
+ },
+ {
+  "p": "lecture/18/text",
+  "s": "Stay under it. Queue requests and space them out. Send fewer or smaller requests. And obey any wait time the service gives you."
+ },
+ {
+  "p": "lecture/19/text",
+  "s": "Planning example. 150 requests at a limit of 60 a minute need at least 150 over 60, which is 2.5 minutes."
+ },
+ {
+  "p": "lecture/19/show/text",
+  "s": "150 ÷ 60 = 2.5 minutes at least"
+ },
+ {
+  "p": "lecture/20/ask",
+  "s": "You must send 200 requests and the limit is 80 a minute. What is the least time the run needs?"
+ },
+ {
+  "p": "lecture/20/options/0",
+  "s": "2.5 minutes"
+ },
+ {
+  "p": "lecture/20/options/1",
+  "s": "0.4 minutes"
+ },
+ {
+  "p": "lecture/20/options/2",
+  "s": "2 minutes"
+ },
+ {
+  "p": "lecture/20/options/3",
+  "s": "280 minutes"
+ },
+ {
+  "p": "lecture/20/yes",
+  "s": "Yes. 200 divided by 80 is 2.5, and you cannot go faster without breaking the limit."
+ },
+ {
+  "p": "lecture/20/no",
+  "s": "Divide the number of requests by the number allowed per minute."
+ },
+ {
+  "p": "lecture/21/ask",
+  "s": "Which plan best stays under a rate limit?"
+ },
+ {
+  "p": "lecture/21/options/0",
+  "s": "Send them all at once and retry the 429s"
+ },
+ {
+  "p": "lecture/21/options/1",
+  "s": "Queue the requests and send them at a steady pace"
+ },
+ {
+  "p": "lecture/21/options/2",
+  "s": "Make each request twice, to be safe"
+ },
+ {
+  "p": "lecture/21/options/3",
+  "s": "Switch off the status codes"
+ },
+ {
+  "p": "lecture/21/yes",
+  "s": "Right. Spacing requests avoids the 429 in the first place."
+ },
+ {
+  "p": "lecture/21/no",
+  "s": "Which plan prevents too many requests instead of reacting to them?"
+ },
+ {
+  "p": "lecture/22/text",
+  "s": "Be careful what you retry. Reading is safe to repeat. But if an attempt worked and only the reply was lost, retrying a message or payment does it twice."
+ },
+ {
+  "p": "lecture/23/text",
+  "s": "For such actions use an idempotency key, a unique id that tells the server to ignore a duplicate. Or ask a person."
+ },
+ {
+  "p": "lecture/24/ask",
+  "s": "Which request is the most dangerous to retry blindly?"
+ },
+ {
+  "p": "lecture/24/options/0",
+  "s": "Sending a reminder message to a parent"
+ },
+ {
+  "p": "lecture/24/options/1",
+  "s": "Reading a timetable"
+ },
+ {
+  "p": "lecture/24/options/2",
+  "s": "Checking whether a job has finished"
+ },
+ {
+  "p": "lecture/24/options/3",
+  "s": "Fetching a list of books"
+ },
+ {
+  "p": "lecture/24/yes",
+  "s": "Yes. If the first message did go through, a retry sends it twice."
+ },
+ {
+  "p": "lecture/24/no",
+  "s": "Which request changes something in the world, rather than only reading?"
+ },
+ {
+  "p": "lecture/25/part",
+  "s": "Part 4 · Cost, caps, fallback and logs"
+ },
+ {
+  "p": "lecture/26/text",
+  "s": "Retries cost money. A retry is charged like a new request, so it belongs in the estimate."
+ },
+ {
+  "p": "lecture/27/text",
+  "s": "Example. 800 requests at 0.15 baht each. 5 per cent of them need one retry. That is 40 extra calls, so 840 calls and 126 baht."
+ },
+ {
+  "p": "lecture/27/show/text",
+  "s": "800 + 40 = 840 calls → 840 × 0.15 = 126 baht"
+ },
+ {
+  "p": "lecture/28/ask",
+  "s": "2,000 requests at 0.08 baht each. 10 per cent need one retry, charged like a new request. What is the total cost?"
+ },
+ {
+  "p": "lecture/28/options/0",
+  "s": "160 baht"
+ },
+ {
+  "p": "lecture/28/options/1",
+  "s": "16 baht"
+ },
+ {
+  "p": "lecture/28/options/2",
+  "s": "176 baht"
+ },
+ {
+  "p": "lecture/28/options/3",
+  "s": "1,760 baht"
+ },
+ {
+  "p": "lecture/28/yes",
+  "s": "Right. 200 retries make 2,200 calls, and 2,200 times 0.08 is 176 baht."
+ },
+ {
+  "p": "lecture/28/no",
+  "s": "Add the retries to the number of calls before you multiply by the price."
+ },
+ {
+  "p": "lecture/29/text",
+  "s": "Set a daily cap. With a cap of 150 baht and 0.25 baht a request, at most 600 requests are allowed. Then the app stops and tells a person."
+ },
+ {
+  "p": "lecture/30/ask",
+  "s": "A cap of 120 baht a day, and each request costs 0.40 baht. How many requests are allowed before the app stops?"
+ },
+ {
+  "p": "lecture/30/yes",
+  "s": "Yes. 120 divided by 0.40 is 300."
+ },
+ {
+  "p": "lecture/30/no",
+  "s": "Divide the cap by the price of one request."
+ },
+ {
+  "p": "lecture/31/text",
+  "s": "After the last attempt, use a fallback. A clear message to the user, a saved answer, or a simpler path."
+ },
+ {
+  "p": "lecture/32/ask",
+  "s": "All three attempts failed. Which fallback is best?"
+ },
+ {
+  "p": "lecture/32/options/0",
+  "s": "Keep retrying for ever"
+ },
+ {
+  "p": "lecture/32/options/1",
+  "s": "Show a clear message and offer a saved answer or a later retry"
+ },
+ {
+  "p": "lecture/32/options/2",
+  "s": "Show a blank page"
+ },
+ {
+  "p": "lecture/32/options/3",
+  "s": "Make up an answer and present it as real"
+ },
+ {
+  "p": "lecture/32/yes",
+  "s": "Right. The user is told the truth and can still carry on."
+ },
+ {
+  "p": "lecture/32/no",
+  "s": "Which option is honest and also stops costing money?"
+ },
+ {
+  "p": "lecture/33/text",
+  "s": "Log the time, the status and a request id. Never log keys or the user's private text."
+ },
+ {
+  "p": "lecture/34/ask",
+  "s": "Which log line is acceptable?"
+ },
+ {
+  "p": "lecture/34/options/0",
+  "s": "10:42, status 503, key FAKE-key-12"
+ },
+ {
+  "p": "lecture/34/options/1",
+  "s": "10:42, status 503, the student's whole message"
+ },
+ {
+  "p": "lecture/34/options/2",
+  "s": "10:42, status 503, request id r-4417"
+ },
+ {
+  "p": "lecture/34/options/3",
+  "s": "10:42, status 503, the student's full name and class"
+ },
+ {
+  "p": "lecture/34/yes",
+  "s": "Yes. Time, status and id help debugging without exposing secrets or private text."
+ },
+ {
+  "p": "lecture/34/no",
+  "s": "Which line contains nothing secret and nothing private?"
+ },
+ {
+  "p": "lecture/35/part",
+  "s": "Recap"
+ },
+ {
+  "p": "lecture/36/text",
+  "s": "Recap."
+ },
+ {
+  "p": "lecture/36/show/table/header/0",
+  "s": "Idea"
+ },
+ {
+  "p": "lecture/36/show/table/header/1",
+  "s": "Key point"
+ },
+ {
+  "p": "lecture/36/show/table/rows/0/0",
+  "s": "Retry or not"
+ },
+ {
+  "p": "lecture/36/show/table/rows/0/1",
+  "s": "400, 401, 403, 404: fix it. 429, 5xx, timeout: retry"
+ },
+ {
+  "p": "lecture/36/show/table/rows/1/0",
+  "s": "Backoff"
+ },
+ {
+  "p": "lecture/36/show/table/rows/1/1",
+  "s": "Double the waits, add jitter, set maximum attempts and wait"
+ },
+ {
+  "p": "lecture/36/show/table/rows/2/0",
+  "s": "Rate limits"
+ },
+ {
+  "p": "lecture/36/show/table/rows/2/1",
+  "s": "Queue and space requests; requests divided by limit gives minutes"
+ },
+ {
+  "p": "lecture/36/show/table/rows/3/0",
+  "s": "Careful retries"
+ },
+ {
+  "p": "lecture/36/show/table/rows/3/1",
+  "s": "Idempotency key, or a person, for messages and payments"
+ },
+ {
+  "p": "lecture/36/show/table/rows/4/0",
+  "s": "Cost"
+ },
+ {
+  "p": "lecture/36/show/table/rows/4/1",
+  "s": "Count retries as calls; set a daily cap"
+ },
+ {
+  "p": "lecture/36/show/table/rows/5/0",
+  "s": "Ending"
+ },
+ {
+  "p": "lecture/36/show/table/rows/5/1",
+  "s": "Fallback message; log time, status and id, never keys or private text"
+ },
+ {
+  "p": "lecture/37/text",
+  "s": "Plan for failure, count the cost, and stop at a limit. That is how robust apps are built. Well done."
+ }
+]

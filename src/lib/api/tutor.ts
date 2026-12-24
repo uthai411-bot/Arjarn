@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { getCareer } from "@/lib/careers";
+import { aiBase } from "@/lib/school/ai-base";
 import { buildTutorSystemPrompt, TutorContext, TutorProfileInfo } from "@/lib/tutor-prompt";
 import { CareerId } from "@/types";
 import { type OnUsage, costUsd } from "./usage";
@@ -98,7 +99,7 @@ export async function handleTutor(
 /** Prompt Lab: only levels listed in lab.ts, one prompt of at most labMaxChars(), no history, a short locked reply. */
 async function handleLab(body: TutorRequestBody, apiKey: string, onUsage: OnUsage | undefined): Promise<Response> {
   const lab = body.lab as { courseId?: unknown; topicId?: unknown; prompt?: unknown } | null;
-  if (!lab || typeof lab !== "object" || typeof lab.courseId !== "string" || typeof lab.topicId !== "string" || !LABS[`${lab.courseId}/${lab.topicId}`]) {
+  if (!lab || typeof lab !== "object" || typeof lab.courseId !== "string" || typeof lab.topicId !== "string" || !LABS[`${aiBase(lab.courseId)}/${lab.topicId}`]) {
     return Response.json({ error: "unknown_lab" }, { status: 400 });
   }
   const prompt = typeof lab.prompt === "string" ? lab.prompt.trim() : "";

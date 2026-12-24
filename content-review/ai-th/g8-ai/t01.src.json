@@ -1,0 +1,1602 @@
+[
+ {
+  "p": "goals/0",
+  "s": "Explain what the training, validation and test sets are for"
+ },
+ {
+  "p": "goals/1",
+  "s": "Read Python that measures a model's accuracy on a data set"
+ },
+ {
+  "p": "goals/2",
+  "s": "Recognise overfitting from the gap between training and validation scores, and name ways to reduce it"
+ },
+ {
+  "p": "goals/3",
+  "s": "Choose between models by their validation score, keeping the test set for the very end"
+ },
+ {
+  "p": "standard",
+  "s": "AI4K12 Big Idea 3 (Learning): computers can learn from data; Botopia AI strand U (Understand): training, validation and test data, overfitting"
+ },
+ {
+  "p": "lesson/0/text",
+  "s": "Remember from Computing: a machine learning system learns patterns from **training data** and is then used on data it has never seen. This topic asks the next question: how do we know it really learned a pattern, rather than just memorising the examples?"
+ },
+ {
+  "p": "lesson/1/text",
+  "s": "The answer is to split the labelled examples before training. The **training set** is the part the model learns from. The **validation set** is held back while we build: we use it to compare models and settings and to decide when to stop. The **test set** is locked away until the very end and used once, to report an honest final score. A common split is about 70% training, 15% validation and 15% test, but the exact numbers are a choice, not a law."
+ },
+ {
+  "p": "lesson/2/text",
+  "s": "The score we usually report is **accuracy**: the number of correct predictions divided by the number of examples. If a model gets 36 of 40 validation examples right, its validation accuracy is 36 / 40 = 0.9, or 90%. Accuracy on the training set tells you how well the model fits what it has seen. Accuracy on the validation set tells you how well it copes with something new, and that is what we care about."
+ },
+ {
+  "p": "lesson/3/title",
+  "s": "A memoriser against a simple rule"
+ },
+ {
+  "p": "lesson/3/steps/0",
+  "s": "Lin trains a sorter to label fruit \"sweet\" or \"sour\" from a sugar reading from 1 to 10. Each example is a pair: (reading, label). One training example, (7, \"sour\"), is odd: it is a rare sour fruit with a high reading.\ntrain = [(2, \"sour\"), (3, \"sour\"), (4, \"sour\"), (6, \"sweet\"), (7, \"sour\"), (9, \"sweet\")]\nval = [(1, \"sour\"), (4, \"sour\"), (7, \"sweet\"), (8, \"sweet\"), (10, \"sweet\")]\n\ndef memoriser(x):\n    for value, label in train:\n        if value == x:\n            return label\n    return \"sour\"\n\ndef threshold(x):\n    if x >= 5:\n        return \"sweet\"\n    return \"sour\""
+ },
+ {
+  "p": "lesson/3/steps/1",
+  "s": "memoriser copies the training list. If it has seen the reading before, it repeats that label; otherwise it guesses \"sour\". threshold says \"sweet\" for readings of 5 or more. Accuracy is measured by this function:\ndef accuracy(model, data):\n    right = 0\n    for x, label in data:\n        if model(x) == label:\n            right += 1\n    return right / len(data)"
+ },
+ {
+  "p": "lesson/3/steps/2",
+  "s": "Training accuracy: memoriser gets all 6 right (1.0). threshold gets 5 of 6 right (0.83), because it disagrees with the odd (7, \"sour\") example."
+ },
+ {
+  "p": "lesson/3/steps/3",
+  "s": "Validation accuracy: memoriser gets only 2 of 5 right (0.4). It repeats the odd label for 7 and guesses \"sour\" for 8 and 10, which it never saw. threshold gets all 5 right (1.0)."
+ },
+ {
+  "p": "lesson/3/steps/4",
+  "s": "The model with the best training score is the worst on new data. It memorised the training set, odd example included. That is overfitting."
+ },
+ {
+  "p": "lesson/4/text",
+  "s": "**Overfitting** means a model has fitted the training examples, including their noise and accidents, so closely that it does badly on new data. The warning sign is a large gap: high training accuracy, much lower validation accuracy. Models that are too flexible, trained for too long, or trained on too few or too similar examples overfit more easily. A model that is too simple to find the pattern at all has the opposite problem, called underfitting: it scores badly on both sets."
+ },
+ {
+  "p": "lesson/5/table/header/0",
+  "s": "Training round"
+ },
+ {
+  "p": "lesson/5/table/header/1",
+  "s": "Training accuracy"
+ },
+ {
+  "p": "lesson/5/table/header/2",
+  "s": "Validation accuracy"
+ },
+ {
+  "p": "lesson/5/table/caption",
+  "s": "Toy numbers for one model trained for six rounds. Training accuracy keeps rising; validation accuracy peaks and then falls."
+ },
+ {
+  "p": "lesson/6/text",
+  "s": "Ways to reduce overfitting: collect more and more varied training examples; use a simpler model; stop training at the round where validation accuracy is best (round 4 in the table); and remove noisy or wrongly labelled examples. In every case you check the effect on the validation set, never on the training set."
+ },
+ {
+  "p": "lesson/7/terms/0/term",
+  "s": "training set"
+ },
+ {
+  "p": "lesson/7/terms/0/meaning",
+  "s": "The labelled examples a model learns from."
+ },
+ {
+  "p": "lesson/7/terms/1/term",
+  "s": "validation set"
+ },
+ {
+  "p": "lesson/7/terms/1/meaning",
+  "s": "Held-back examples used while building, to compare models and choose settings."
+ },
+ {
+  "p": "lesson/7/terms/2/term",
+  "s": "test set"
+ },
+ {
+  "p": "lesson/7/terms/2/meaning",
+  "s": "Examples kept locked away and used once at the end for the final, honest score."
+ },
+ {
+  "p": "lesson/7/terms/3/term",
+  "s": "accuracy"
+ },
+ {
+  "p": "lesson/7/terms/3/meaning",
+  "s": "Correct predictions divided by the number of examples."
+ },
+ {
+  "p": "lesson/7/terms/4/term",
+  "s": "overfitting"
+ },
+ {
+  "p": "lesson/7/terms/4/meaning",
+  "s": "Fitting the training data so closely, noise included, that new data is handled badly."
+ },
+ {
+  "p": "lesson/8/text",
+  "s": "Two traps. First, never choose a model by its training score: a memoriser always wins that. Second, never let the same example sit in two sets (a data leak): the score then looks great and means nothing. And if you tune the model against the test set, it stops being a fair final exam."
+ },
+ {
+  "p": "lesson/9/text",
+  "s": "Teacher Echo copies patterns very well. If a pattern-copier scores perfectly on examples it has already seen, what extra evidence would you ask for before trusting it?"
+ },
+ {
+  "p": "practice/0/stem",
+  "s": "A model is shown 700 labelled photos so that it can find patterns. What are these photos called?"
+ },
+ {
+  "p": "practice/0/options/0",
+  "s": "Training data"
+ },
+ {
+  "p": "practice/0/options/1",
+  "s": "Validation data"
+ },
+ {
+  "p": "practice/0/options/2",
+  "s": "Test data"
+ },
+ {
+  "p": "practice/0/hint",
+  "s": "Which set is the model actually shown while it learns?"
+ },
+ {
+  "p": "practice/0/solution/0",
+  "s": "The training set is the part of the labelled data the model learns from."
+ },
+ {
+  "p": "practice/0/solution/1",
+  "s": "Validation and test examples are held back, so the model does not learn from them."
+ },
+ {
+  "p": "practice/0/solution/2",
+  "s": "These photos are the training data."
+ },
+ {
+  "p": "practice/1/stem",
+  "s": "The set that is kept locked away and used only once, at the very end, to report an honest final score is called the ___ set."
+ },
+ {
+  "p": "practice/1/answers/0",
+  "s": "test"
+ },
+ {
+  "p": "practice/1/answers/1",
+  "s": "test set"
+ },
+ {
+  "p": "practice/1/answers/2",
+  "s": "test data"
+ },
+ {
+  "p": "practice/1/answers/3",
+  "s": "the test set"
+ },
+ {
+  "p": "practice/1/hint",
+  "s": "It is the final exam of the model."
+ },
+ {
+  "p": "practice/1/solution/0",
+  "s": "The test set is used once, at the end."
+ },
+ {
+  "p": "practice/1/solution/1",
+  "s": "It is not used to choose between models, because then it would no longer be fair."
+ },
+ {
+  "p": "practice/1/solution/2",
+  "s": "The answer is test."
+ },
+ {
+  "p": "practice/2/stem",
+  "s": "Omar has 200 labelled examples. He puts 70% in the training set and 15% in the validation set, and the rest in the test set. How many examples are in the test set?"
+ },
+ {
+  "p": "practice/2/hint",
+  "s": "Work out the training and validation counts first, then subtract from 200."
+ },
+ {
+  "p": "practice/2/solution/0",
+  "s": "70% of 200 is 140 and 15% of 200 is 30."
+ },
+ {
+  "p": "practice/2/solution/1",
+  "s": "140 + 30 = 170 examples are used for training and validation."
+ },
+ {
+  "p": "practice/2/solution/2",
+  "s": "200 - 170 = 30 examples are left for the test set."
+ },
+ {
+  "p": "practice/3/stem",
+  "s": "A model gets 36 of the 40 validation examples right. What is its accuracy as a percentage?"
+ },
+ {
+  "p": "practice/3/hint",
+  "s": "Accuracy is the number right divided by the number of examples."
+ },
+ {
+  "p": "practice/3/solution/0",
+  "s": "Accuracy = right / total = 36 / 40."
+ },
+ {
+  "p": "practice/3/solution/2",
+  "s": "As a percentage that is 90%."
+ },
+ {
+  "p": "practice/4/stem",
+  "s": "What number does this Python print?\ndef accuracy(model, data):\n    right = 0\n    for x, label in data:\n        if model(x) == label:\n            right += 1\n    return right / len(data)\n\ndata = [(1, \"low\"), (2, \"low\"), (6, \"high\"), (4, \"high\"), (7, \"low\")]\n\ndef g(x):\n    if x >= 5:\n        return \"high\"\n    return \"low\"\n\nprint(accuracy(g, data))"
+ },
+ {
+  "p": "practice/4/hint",
+  "s": "Run g on each pair and count the matches. There are 5 pairs."
+ },
+ {
+  "p": "practice/4/solution/0",
+  "s": "1 gives low (right), 2 gives low (right), 6 gives high (right)."
+ },
+ {
+  "p": "practice/4/solution/1",
+  "s": "4 gives low but the label is high (wrong). 7 gives high but the label is low (wrong)."
+ },
+ {
+  "p": "practice/4/solution/2",
+  "s": "3 right out of 5: 3 / 5 = 0.6."
+ },
+ {
+  "p": "practice/4/solution/3",
+  "s": "It prints 0.6."
+ },
+ {
+  "p": "practice/5/stem",
+  "s": "Lin's model scores 100% on its training set but 55% on its validation set. What is the best description?"
+ },
+ {
+  "p": "practice/5/options/0",
+  "s": "It is excellent, because 100% is the score that counts"
+ },
+ {
+  "p": "practice/5/options/1",
+  "s": "It has overfit: it memorised the training examples instead of finding the pattern"
+ },
+ {
+  "p": "practice/5/options/2",
+  "s": "The validation set must be wrong, because a good model scores the same on both sets"
+ },
+ {
+  "p": "practice/5/options/3",
+  "s": "It has underfit: it is too simple to learn anything"
+ },
+ {
+  "p": "practice/5/hint",
+  "s": "Compare the two scores. Which one tells you about new data?"
+ },
+ {
+  "p": "practice/5/solution/0",
+  "s": "The training score only shows how well the model fits what it has seen."
+ },
+ {
+  "p": "practice/5/solution/1",
+  "s": "A very large gap to the validation score is the sign of overfitting."
+ },
+ {
+  "p": "practice/5/solution/2",
+  "s": "Underfitting would give low scores on both sets."
+ },
+ {
+  "p": "practice/6/stem",
+  "s": "Three models are scored. A: training 99%, validation 62%. B: training 90%, validation 88%. C: training 70%, validation 69%. Which should Omar choose?"
+ },
+ {
+  "p": "practice/6/options/0",
+  "s": "A"
+ },
+ {
+  "p": "practice/6/options/1",
+  "s": "B"
+ },
+ {
+  "p": "practice/6/options/2",
+  "s": "C"
+ },
+ {
+  "p": "practice/6/hint",
+  "s": "Choose by the score on data the model has not learned from."
+ },
+ {
+  "p": "practice/6/solution/0",
+  "s": "The validation score is what predicts performance on new data."
+ },
+ {
+  "p": "practice/6/solution/1",
+  "s": "B has the highest validation score, 88%, and a small gap."
+ },
+ {
+  "p": "practice/6/solution/2",
+  "s": "A is overfit and C is too weak. Choose B."
+ },
+ {
+  "p": "practice/7/stem",
+  "s": "Toy numbers for one model trained over six rounds. Validation accuracy: round 1 is 58%, round 2 is 70%, round 3 is 78%, round 4 is 80%, round 5 is 74%, round 6 is 66%. At the end of which round should training stop?"
+ },
+ {
+  "p": "practice/7/hint",
+  "s": "Find the highest validation score and read off its round."
+ },
+ {
+  "p": "practice/7/solution/0",
+  "s": "Validation accuracy rises up to 80% and then falls."
+ },
+ {
+  "p": "practice/7/solution/1",
+  "s": "The best value, 80%, is in round 4."
+ },
+ {
+  "p": "practice/7/solution/2",
+  "s": "Stop after round 4."
+ },
+ {
+  "p": "practice/8/stem",
+  "s": "Which change is most likely to reduce overfitting?"
+ },
+ {
+  "p": "practice/8/options/0",
+  "s": "Train for many more rounds on the same examples"
+ },
+ {
+  "p": "practice/8/options/1",
+  "s": "Copy the validation examples into the training set"
+ },
+ {
+  "p": "practice/8/options/2",
+  "s": "Throw away the test set"
+ },
+ {
+  "p": "practice/8/options/3",
+  "s": "Collect more varied training examples"
+ },
+ {
+  "p": "practice/8/hint",
+  "s": "Think about what the model is memorising and how to make that harder."
+ },
+ {
+  "p": "practice/8/solution/0",
+  "s": "More varied examples make it harder to memorise accidents and easier to find the real pattern."
+ },
+ {
+  "p": "practice/8/solution/1",
+  "s": "Training longer on the same data usually increases overfitting."
+ },
+ {
+  "p": "practice/8/solution/2",
+  "s": "Mixing validation into training removes your honest check, so it is a data leak."
+ },
+ {
+  "p": "practice/9/stem",
+  "s": "Omar writes: train = examples and val = examples, using the same list for both. His model scores 100% on val. What is wrong?"
+ },
+ {
+  "p": "practice/9/options/0",
+  "s": "Nothing is wrong, because 100% means the model is perfect"
+ },
+ {
+  "p": "practice/9/options/1",
+  "s": "The validation examples are also in the training set, so the score is too good to mean anything"
+ },
+ {
+  "p": "practice/9/options/2",
+  "s": "The model needs more training rounds"
+ },
+ {
+  "p": "practice/9/options/3",
+  "s": "The accuracy function must be broken"
+ },
+ {
+  "p": "practice/9/hint",
+  "s": "Where did the model see those validation examples before?"
+ },
+ {
+  "p": "practice/9/solution/0",
+  "s": "The same examples are used for learning and for scoring, so the model has already seen them."
+ },
+ {
+  "p": "practice/9/solution/1",
+  "s": "That is a data leak: the score no longer shows how it handles new data."
+ },
+ {
+  "p": "practice/9/solution/2",
+  "s": "Split the examples into separate lists first."
+ },
+ {
+  "p": "check/0/stem",
+  "s": "Why does a team keep a validation set apart from the training set?"
+ },
+ {
+  "p": "check/0/options/0",
+  "s": "To make the training set bigger"
+ },
+ {
+  "p": "check/0/options/1",
+  "s": "To make the model's training accuracy higher"
+ },
+ {
+  "p": "check/0/options/2",
+  "s": "To get an honest score on examples the model did not learn from"
+ },
+ {
+  "p": "check/0/options/3",
+  "s": "Because the model cannot read more than one list"
+ },
+ {
+  "p": "check/0/hint",
+  "s": "Think about which score tells you how the model will cope with something new."
+ },
+ {
+  "p": "check/0/solution/0",
+  "s": "Held-back examples cannot have been memorised."
+ },
+ {
+  "p": "check/0/solution/1",
+  "s": "Scoring on them shows how the model copes with new data."
+ },
+ {
+  "p": "check/0/solution/2",
+  "s": "That is why the validation set is kept apart."
+ },
+ {
+  "p": "check/1/stem",
+  "s": "A team has 500 labelled examples and splits them 60% training, 20% validation and 20% test. How many examples are in the training set?"
+ },
+ {
+  "p": "check/1/hint",
+  "s": "Find 60% of 500."
+ },
+ {
+  "p": "check/1/solution/0",
+  "s": "60% means 60 out of every 100."
+ },
+ {
+  "p": "check/1/solution/1",
+  "s": "500 / 100 = 5, and 5 * 60 = 300."
+ },
+ {
+  "p": "check/1/solution/2",
+  "s": "The training set has 300 examples."
+ },
+ {
+  "p": "check/2/stem",
+  "s": "A model scores 98% on its training set and 71% on its validation set. By how many percentage points is the training score higher?"
+ },
+ {
+  "p": "check/2/hint",
+  "s": "Subtract the smaller score from the larger."
+ },
+ {
+  "p": "check/2/solution/0",
+  "s": "Gap = training score minus validation score."
+ },
+ {
+  "p": "check/2/solution/2",
+  "s": "The gap is 27 percentage points, a big gap that suggests overfitting."
+ },
+ {
+  "p": "check/3/stem",
+  "s": "When a model does very well on its training data but badly on new data, which one word names the problem?"
+ },
+ {
+  "p": "check/3/answers/0",
+  "s": "overfitting"
+ },
+ {
+  "p": "check/3/answers/1",
+  "s": "overfit"
+ },
+ {
+  "p": "check/3/answers/2",
+  "s": "overfitted"
+ },
+ {
+  "p": "check/3/answers/3",
+  "s": "over-fitting"
+ },
+ {
+  "p": "check/3/answers/4",
+  "s": "over fitting"
+ },
+ {
+  "p": "check/3/hint",
+  "s": "The name starts with the idea of fitting too closely."
+ },
+ {
+  "p": "check/3/solution/0",
+  "s": "Fitting the training data too closely, noise included, is the problem."
+ },
+ {
+  "p": "check/3/solution/1",
+  "s": "It is called overfitting."
+ },
+ {
+  "p": "check/3/solution/2",
+  "s": "The word is overfitting (the model has overfit)."
+ },
+ {
+  "p": "check/4/stem",
+  "s": "Omar tries three settings of his model. He scores each one on the test set, keeps the best, and reports that test score as the final result. What is the problem?"
+ },
+ {
+  "p": "check/4/options/0",
+  "s": "He used the test set to choose, so the reported score is probably too hopeful: choosing should use the validation set and the test set should be used once"
+ },
+ {
+  "p": "check/4/options/1",
+  "s": "There is no problem: the test set is meant to be used again and again"
+ },
+ {
+  "p": "check/4/options/2",
+  "s": "He should have chosen the setting with the best training score"
+ },
+ {
+  "p": "check/4/options/3",
+  "s": "He should have trained on the test set as well"
+ },
+ {
+  "p": "check/4/hint",
+  "s": "Ask which set he used to make a decision, and which set should be used for that."
+ },
+ {
+  "p": "check/4/solution/0",
+  "s": "Choosing between settings is a job for the validation set."
+ },
+ {
+  "p": "check/4/solution/1",
+  "s": "Once the test set has influenced a decision, it is no longer a fair final exam."
+ },
+ {
+  "p": "check/4/solution/2",
+  "s": "He should choose with the validation score and report the test score once."
+ },
+ {
+  "p": "quest",
+  "s": "The Perfect Score Trap"
+ },
+ {
+  "p": "story/hook/0/text",
+  "s": "My fruit sorter scored 100% on the club's practice fruit. Perfect! I told everyone it was ready for the school fair."
+ },
+ {
+  "p": "story/hook/1/text",
+  "s": "I took it to the market stall this morning. It called half the ripe mangoes sour and one green one sweet."
+ },
+ {
+  "p": "story/hook/2/text",
+  "s": "Same robot, same code. How can a perfect score turn into so many mistakes?"
+ },
+ {
+  "p": "story/ending/0/text",
+  "s": "I only ever tested it on the fruit it had already learned from. A memoriser gets 100% on that."
+ },
+ {
+  "p": "story/ending/1/text",
+  "s": "So we held back fruit it had never seen, and the honest score was much lower. Then we simplified the rule and it improved."
+ },
+ {
+  "p": "story/ending/2/text",
+  "s": "You asked what the score was measured on, and you fixed the model by its validation score. That is the habit of a good engineer."
+ },
+ {
+  "p": "facts/0",
+  "s": "A model's score on the examples it was trained on is usually higher than its score on new examples, which is why engineers always keep some data back."
+ },
+ {
+  "p": "facts/1",
+  "s": "Overfitting is not only a machine-learning word: statisticians also warn that a curve passing through every dot can be a poor guide to the next dot."
+ },
+ {
+  "p": "episode/0/text",
+  "s": "Saturday, robotics club. Lin's fruit sorter sits on the workbench, and a green light blinks: Score 100%."
+ },
+ {
+  "p": "episode/1/text",
+  "s": "One hundred percent! It has learned the difference between sweet and sour fruit!"
+ },
+ {
+  "p": "episode/2/text",
+  "s": "Squeak! Moss has never seen a perfect score before. Moss is checking for glitter."
+ },
+ {
+  "p": "episode/3/text",
+  "s": "Lin, what fruit did you test it on?"
+ },
+ {
+  "p": "episode/4/text",
+  "s": "The fruit I trained it on, of course. Every one of the six examples."
+ },
+ {
+  "p": "episode/5/text",
+  "s": "Omar runs a new batch of fruit through the sorter, fruit it has never seen."
+ },
+ {
+  "p": "episode/6/text",
+  "s": "The light blinks again: Score 40%."
+ },
+ {
+  "p": "episode/7/text",
+  "s": "Forty? But it is the same robot! Did somebody break it?"
+ },
+ {
+  "p": "episode/8/text",
+  "s": "Nobody broke it. Let me print what it actually learned."
+ },
+ {
+  "p": "episode/9/text",
+  "s": "The screen shows a lookup list: reading 2, sour. Reading 3, sour. Reading 7, sour. And so on."
+ },
+ {
+  "p": "episode/10/text",
+  "s": "That is not a rule. That is a list of answers to last year's exam."
+ },
+ {
+  "p": "episode/11/text",
+  "s": "Exactly the right worry, Moss. A model can score perfectly by copying its training examples. I might be wrong about this robot, so how can we check?"
+ },
+ {
+  "p": "episode/12/text",
+  "s": "We ask how it does on examples it has not seen. A fair test needs fresh data."
+ },
+ {
+  "p": "episode/13/text",
+  "s": "But if I keep fixing it until the fresh fruit scores well, then the fresh fruit stops being fresh."
+ },
+ {
+  "p": "episode/14/text",
+  "s": "You have just found why there are three sets, not two. Hold on to that thought."
+ },
+ {
+  "p": "episode/15/text",
+  "s": "The club bell rings. The school fair is on Friday, and the sorter has to work on fruit nobody has picked yet."
+ },
+ {
+  "p": "episode/16/text",
+  "s": "So which score do we trust, and when do we stop training?"
+ },
+ {
+  "p": "episode/17/text",
+  "s": "Time to meet training, validation and test data, and then read the code that measures them."
+ },
+ {
+  "p": "teach/0/part",
+  "s": "Part 1 · Three sets, three jobs"
+ },
+ {
+  "p": "teach/1/text",
+  "s": "Before training, split your labelled examples. The training set is what the model learns from."
+ },
+ {
+  "p": "teach/2/text",
+  "s": "The validation set is held back while you build. You use it to compare models and to choose settings."
+ },
+ {
+  "p": "teach/3/text",
+  "s": "The test set is locked away. You use it once, at the very end, for an honest final score."
+ },
+ {
+  "p": "teach/4/ask",
+  "s": "Which set should Lin use to choose between two versions of her sorter?"
+ },
+ {
+  "p": "teach/4/options/0",
+  "s": "The training set"
+ },
+ {
+  "p": "teach/4/options/1",
+  "s": "The test set"
+ },
+ {
+  "p": "teach/4/options/2",
+  "s": "The validation set"
+ },
+ {
+  "p": "teach/4/yes",
+  "s": "Yes. Comparing versions is the validation set's job. The test set stays locked away until the end."
+ },
+ {
+  "p": "teach/4/no",
+  "s": "Choosing between versions happens while building. Which set is held back for exactly that?"
+ },
+ {
+  "p": "teach/5/part",
+  "s": "Part 2 · Reading the code"
+ },
+ {
+  "p": "teach/6/text",
+  "s": "Accuracy is correct answers divided by the number of examples. The function loops through the data and counts."
+ },
+ {
+  "p": "teach/7/text",
+  "s": "The line model(x) == label compares the model's guess with the true label."
+ },
+ {
+  "p": "teach/8/ask",
+  "s": "A model gets 18 of 24 right. What is its accuracy?"
+ },
+ {
+  "p": "teach/8/yes",
+  "s": "Right. 18 divided by 24 is 0.75, or 75%."
+ },
+ {
+  "p": "teach/8/no",
+  "s": "Divide the number right by the number of examples: 18 divided by 24."
+ },
+ {
+  "p": "teach/9/text",
+  "s": "In my sorter, memoriser scored 1.0 on the training list but only 0.4 on the validation list."
+ },
+ {
+  "p": "teach/10/part",
+  "s": "Part 3 · Overfitting"
+ },
+ {
+  "p": "teach/11/text",
+  "s": "A big gap between training and validation scores is the warning sign. The model fitted the training set, noise and all."
+ },
+ {
+  "p": "teach/12/text",
+  "s": "Like a student who memorised last year's answers and fails this year's exam."
+ },
+ {
+  "p": "teach/13/ask",
+  "s": "A model scores 99% on training and 61% on validation. What is the likely problem?"
+ },
+ {
+  "p": "teach/13/options/0",
+  "s": "The validation set is too small to matter"
+ },
+ {
+  "p": "teach/13/options/1",
+  "s": "The model is perfect"
+ },
+ {
+  "p": "teach/13/options/2",
+  "s": "Overfitting"
+ },
+ {
+  "p": "teach/13/yes",
+  "s": "Yes. A big gap means it memorised the training set instead of finding the pattern."
+ },
+ {
+  "p": "teach/13/no",
+  "s": "Look at the gap between the two scores. What does a model that is great on seen data and poor on new data do?"
+ },
+ {
+  "p": "teach/14/text",
+  "s": "Fixes: more varied training examples, a simpler model, or stopping at the round where validation accuracy is best."
+ },
+ {
+  "p": "teach/15/ask",
+  "s": "A table shows validation accuracy 70, 78, 80, 74 over four rounds. Where do we stop?"
+ },
+ {
+  "p": "teach/15/options/0",
+  "s": "Round 2"
+ },
+ {
+  "p": "teach/15/options/1",
+  "s": "Round 3"
+ },
+ {
+  "p": "teach/15/options/2",
+  "s": "Round 4"
+ },
+ {
+  "p": "teach/15/yes",
+  "s": "Yes. Round 3 has the best validation score, 80. After that the model starts to overfit."
+ },
+ {
+  "p": "teach/15/no",
+  "s": "Find the highest validation number, then see which round it belongs to."
+ },
+ {
+  "p": "teach/16/part",
+  "s": "Part 4 · Keeping the test honest"
+ },
+ {
+  "p": "teach/17/text",
+  "s": "Never tune against the test set. If you do, it becomes a second validation set, and you no longer have a fair final exam."
+ },
+ {
+  "p": "teach/18/text",
+  "s": "Pick by validation score, then report the test score once. Remember the habit: train, validate, then test."
+ },
+ {
+  "p": "teach/19/text",
+  "s": "And a model that is only perfect on its own training examples has not proved anything yet."
+ },
+ {
+  "p": "lecture/0/part",
+  "s": "Part 1 · Three sets, three jobs"
+ },
+ {
+  "p": "lecture/1/text",
+  "s": "Welcome. I am Teacher Echo, a parrot that copies patterns very well. Today's question: how do we know a model really learned, and did not just memorise?"
+ },
+ {
+  "p": "lecture/1/show/text",
+  "s": "learned a pattern  or  memorised?"
+ },
+ {
+  "p": "lecture/2/text",
+  "s": "Remember from Computing: a model learns patterns from training data, then meets data it has never seen. Today we test whether it copes with that."
+ },
+ {
+  "p": "lecture/3/text",
+  "s": "Picture a student who memorises last year's exam answers. Perfect on last year's paper. Useless on a new one. A model can do exactly the same."
+ },
+ {
+  "p": "lecture/4/text",
+  "s": "So before training, we split the labelled examples into three sets. Each set has one job."
+ },
+ {
+  "p": "lecture/4/show/table/header/0",
+  "s": "Set"
+ },
+ {
+  "p": "lecture/4/show/table/header/1",
+  "s": "The model sees it?"
+ },
+ {
+  "p": "lecture/4/show/table/header/2",
+  "s": "Its job"
+ },
+ {
+  "p": "lecture/4/show/table/rows/0/0",
+  "s": "Training"
+ },
+ {
+  "p": "lecture/4/show/table/rows/0/1",
+  "s": "Yes, it learns from it"
+ },
+ {
+  "p": "lecture/4/show/table/rows/0/2",
+  "s": "Teach the model"
+ },
+ {
+  "p": "lecture/4/show/table/rows/1/0",
+  "s": "Validation"
+ },
+ {
+  "p": "lecture/4/show/table/rows/1/1",
+  "s": "No, held back"
+ },
+ {
+  "p": "lecture/4/show/table/rows/1/2",
+  "s": "Compare models and settings while we build"
+ },
+ {
+  "p": "lecture/4/show/table/rows/2/0",
+  "s": "Test"
+ },
+ {
+  "p": "lecture/4/show/table/rows/2/1",
+  "s": "No, locked away"
+ },
+ {
+  "p": "lecture/4/show/table/rows/2/2",
+  "s": "One honest final score, at the very end"
+ },
+ {
+  "p": "lecture/4/show/table/caption",
+  "s": "Three sets, three jobs."
+ },
+ {
+  "p": "lecture/5/text",
+  "s": "A common split is about 70 per cent training, 15 per cent validation and 15 per cent test. Those numbers are a choice, not a law."
+ },
+ {
+  "p": "lecture/6/text",
+  "s": "Let us split a pile. Nok has 120 labelled photos. Seventy per cent for training is 84 photos. Fifteen per cent is 18 photos for validation, and 18 for test."
+ },
+ {
+  "p": "lecture/6/show/table/header/0",
+  "s": "Set"
+ },
+ {
+  "p": "lecture/6/show/table/header/1",
+  "s": "Share"
+ },
+ {
+  "p": "lecture/6/show/table/header/2",
+  "s": "Photos"
+ },
+ {
+  "p": "lecture/6/show/table/rows/0/0",
+  "s": "Training"
+ },
+ {
+  "p": "lecture/6/show/table/rows/1/0",
+  "s": "Validation"
+ },
+ {
+  "p": "lecture/6/show/table/rows/2/0",
+  "s": "Test"
+ },
+ {
+  "p": "lecture/6/show/table/rows/3/0",
+  "s": "Total"
+ },
+ {
+  "p": "lecture/7/ask",
+  "s": "Mali tries three different settings and wants to know which setting is best. Which set should she use to compare them?"
+ },
+ {
+  "p": "lecture/7/options/0",
+  "s": "Training set"
+ },
+ {
+  "p": "lecture/7/options/1",
+  "s": "Validation set"
+ },
+ {
+  "p": "lecture/7/options/2",
+  "s": "Test set"
+ },
+ {
+  "p": "lecture/7/options/3",
+  "s": "All three mixed together"
+ },
+ {
+  "p": "lecture/7/yes",
+  "s": "Yes. The validation set is for comparing models and settings while we build. It is data the model did not learn from."
+ },
+ {
+  "p": "lecture/7/no",
+  "s": "Which set is held back during building, but is not the locked final exam?"
+ },
+ {
+  "p": "lecture/8/ask",
+  "s": "Ton is finished building. He wants one honest final score to report. Which set does he use, and how often?"
+ },
+ {
+  "p": "lecture/8/options/0",
+  "s": "The training set, as often as he likes"
+ },
+ {
+  "p": "lecture/8/options/1",
+  "s": "The validation set, until the score is high"
+ },
+ {
+  "p": "lecture/8/options/2",
+  "s": "The test set, again and again until it looks good"
+ },
+ {
+  "p": "lecture/8/options/3",
+  "s": "The test set, once"
+ },
+ {
+  "p": "lecture/8/yes",
+  "s": "Yes. The test set is the final exam. If you keep peeking and adjusting, it stops being fair."
+ },
+ {
+  "p": "lecture/8/no",
+  "s": "The final exam should be taken once. Which set is locked away until the end?"
+ },
+ {
+  "p": "lecture/9/ask",
+  "s": "A class has 240 labelled examples and splits them 70, 15 and 15 per cent. How many go in the validation set?"
+ },
+ {
+  "p": "lecture/9/yes",
+  "s": "Yes. Fifteen per cent of 240 is 36. The training set gets 168 and the test set also gets 36."
+ },
+ {
+  "p": "lecture/9/no",
+  "s": "Fifteen per cent is 15 out of every 100. Try 10 per cent first, then add half of that."
+ },
+ {
+  "p": "lecture/10/part",
+  "s": "Part 2 · Reading accuracy in Python"
+ },
+ {
+  "p": "lecture/11/text",
+  "s": "To compare models we need a score. The usual one is accuracy: correct predictions divided by the number of examples."
+ },
+ {
+  "p": "lecture/12/text",
+  "s": "Here is a tiny Python function that measures it. We will read it line by line. It is on the board, and I will say it in words."
+ },
+ {
+  "p": "lecture/12/show/table/header/0",
+  "s": "Line"
+ },
+ {
+  "p": "lecture/12/show/table/header/1",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/12/show/table/rows/0/1",
+  "s": "def accuracy(model, data):"
+ },
+ {
+  "p": "lecture/12/show/table/rows/1/1",
+  "s": "    right = 0"
+ },
+ {
+  "p": "lecture/12/show/table/rows/2/1",
+  "s": "    for x, label in data:"
+ },
+ {
+  "p": "lecture/12/show/table/rows/3/1",
+  "s": "        if model(x) == label:"
+ },
+ {
+  "p": "lecture/12/show/table/rows/4/1",
+  "s": "            right += 1"
+ },
+ {
+  "p": "lecture/12/show/table/rows/5/1",
+  "s": "    return right / len(data)"
+ },
+ {
+  "p": "lecture/12/show/table/caption",
+  "s": "Counting how many predictions are right."
+ },
+ {
+  "p": "lecture/13/text",
+  "s": "In words: set right to zero. Go through every example, which is an input x with its true label. If the model's prediction equals the label, add one to right."
+ },
+ {
+  "p": "lecture/14/text",
+  "s": "At the end, return right divided by the number of examples. That is all accuracy is: a count of the right ones, divided by the total."
+ },
+ {
+  "p": "lecture/15/text",
+  "s": "A real run. Nok sorts mangoes as ripe or green from a softness reading, 1 to 10. Her model says ripe at 6 or more. Five validation mangoes."
+ },
+ {
+  "p": "lecture/15/show/table/header/0",
+  "s": "Softness x"
+ },
+ {
+  "p": "lecture/15/show/table/header/1",
+  "s": "True label"
+ },
+ {
+  "p": "lecture/15/show/table/header/2",
+  "s": "Model says"
+ },
+ {
+  "p": "lecture/15/show/table/header/3",
+  "s": "Right?"
+ },
+ {
+  "p": "lecture/15/show/table/header/4",
+  "s": "right so far"
+ },
+ {
+  "p": "lecture/15/show/table/rows/0/1",
+  "s": "green"
+ },
+ {
+  "p": "lecture/15/show/table/rows/0/2",
+  "s": "green"
+ },
+ {
+  "p": "lecture/15/show/table/rows/0/3",
+  "s": "yes"
+ },
+ {
+  "p": "lecture/15/show/table/rows/1/1",
+  "s": "green"
+ },
+ {
+  "p": "lecture/15/show/table/rows/1/2",
+  "s": "green"
+ },
+ {
+  "p": "lecture/15/show/table/rows/1/3",
+  "s": "yes"
+ },
+ {
+  "p": "lecture/15/show/table/rows/2/1",
+  "s": "ripe"
+ },
+ {
+  "p": "lecture/15/show/table/rows/2/2",
+  "s": "ripe"
+ },
+ {
+  "p": "lecture/15/show/table/rows/2/3",
+  "s": "yes"
+ },
+ {
+  "p": "lecture/15/show/table/rows/3/1",
+  "s": "ripe"
+ },
+ {
+  "p": "lecture/15/show/table/rows/3/2",
+  "s": "ripe"
+ },
+ {
+  "p": "lecture/15/show/table/rows/3/3",
+  "s": "yes"
+ },
+ {
+  "p": "lecture/15/show/table/rows/4/1",
+  "s": "ripe"
+ },
+ {
+  "p": "lecture/15/show/table/rows/4/2",
+  "s": "green"
+ },
+ {
+  "p": "lecture/15/show/table/rows/4/3",
+  "s": "no"
+ },
+ {
+  "p": "lecture/15/show/table/caption",
+  "s": "Tracing accuracy on five validation mangoes."
+ },
+ {
+  "p": "lecture/16/text",
+  "s": "Four of five are right, so accuracy is 4 divided by 5, which is 0.8, or 80 per cent. The mango with softness 5 was the miss."
+ },
+ {
+  "p": "lecture/16/show/text",
+  "s": "4 / 5 = 0.8  →  80%"
+ },
+ {
+  "p": "lecture/17/ask",
+  "s": "A model is tested on 24 validation examples and gets 18 right. What does the function return?"
+ },
+ {
+  "p": "lecture/17/yes",
+  "s": "Yes. Eighteen divided by 24 is 0.75. The function returns a fraction between 0 and 1, not a count."
+ },
+ {
+  "p": "lecture/17/no",
+  "s": "The function returns right divided by the number of examples. Which number goes on top?"
+ },
+ {
+  "p": "lecture/18/ask",
+  "s": "In the function, when does right go up by one?"
+ },
+ {
+  "p": "lecture/18/options/0",
+  "s": "Every time the loop runs"
+ },
+ {
+  "p": "lecture/18/options/1",
+  "s": "When the model's prediction is wrong"
+ },
+ {
+  "p": "lecture/18/options/2",
+  "s": "When the model's prediction equals the true label"
+ },
+ {
+  "p": "lecture/18/options/3",
+  "s": "Only for the first example"
+ },
+ {
+  "p": "lecture/18/yes",
+  "s": "Yes. The if line checks model(x) against label, and only a match adds one."
+ },
+ {
+  "p": "lecture/18/no",
+  "s": "Read line 4 aloud. What is being compared?"
+ },
+ {
+  "p": "lecture/19/ask",
+  "s": "The same function runs on a data set of 8 examples and the model gets every one right. What is returned?"
+ },
+ {
+  "p": "lecture/19/yes",
+  "s": "Yes. Eight divided by eight is 1.0, which is 100 per cent."
+ },
+ {
+  "p": "lecture/19/no",
+  "s": "If right equals the number of examples, what is a number divided by itself?"
+ },
+ {
+  "p": "lecture/20/part",
+  "s": "Part 3 · Spotting overfitting"
+ },
+ {
+  "p": "lecture/21/text",
+  "s": "Now the big warning. Training accuracy shows how well the model fits what it has seen. Validation accuracy shows how it copes with new data."
+ },
+ {
+  "p": "lecture/22/text",
+  "s": "Overfitting means the model fitted the training examples so closely, accidents and noise included, that it does badly on new data. The warning sign is a gap."
+ },
+ {
+  "p": "lecture/22/show/text",
+  "s": "high training score  +  much lower validation score  =  overfitting"
+ },
+ {
+  "p": "lecture/23/text",
+  "s": "Ton trains one model for five rounds and writes down both scores after every round. Watch the two columns."
+ },
+ {
+  "p": "lecture/23/show/table/header/0",
+  "s": "Round"
+ },
+ {
+  "p": "lecture/23/show/table/header/1",
+  "s": "Training accuracy"
+ },
+ {
+  "p": "lecture/23/show/table/header/2",
+  "s": "Validation accuracy"
+ },
+ {
+  "p": "lecture/23/show/table/header/3",
+  "s": "Gap"
+ },
+ {
+  "p": "lecture/23/show/table/caption",
+  "s": "Toy numbers: training keeps rising, validation peaks then falls."
+ },
+ {
+  "p": "lecture/24/text",
+  "s": "Training accuracy only goes up. Validation rises, peaks at round 3, then drops. By round 5 the gap is 38 points. The model is memorising."
+ },
+ {
+  "p": "lecture/25/ask",
+  "s": "Look at the table. After which round was the model best on new data, and so the best place to stop?"
+ },
+ {
+  "p": "lecture/25/options/0",
+  "s": "Round 5"
+ },
+ {
+  "p": "lecture/25/options/1",
+  "s": "Round 3"
+ },
+ {
+  "p": "lecture/25/options/2",
+  "s": "Round 1"
+ },
+ {
+  "p": "lecture/25/options/3",
+  "s": "Round 4"
+ },
+ {
+  "p": "lecture/25/yes",
+  "s": "Yes. Validation accuracy peaked at 74 per cent in round 3, before the gap opened up."
+ },
+ {
+  "p": "lecture/25/no",
+  "s": "Which round has the highest validation score, not training score?"
+ },
+ {
+  "p": "lecture/26/ask",
+  "s": "A model scores 97 per cent on training and 64 per cent on validation. What is the most likely problem?"
+ },
+ {
+  "p": "lecture/26/options/0",
+  "s": "Underfitting"
+ },
+ {
+  "p": "lecture/26/options/1",
+  "s": "The test set is too large"
+ },
+ {
+  "p": "lecture/26/options/2",
+  "s": "The model is perfect"
+ },
+ {
+  "p": "lecture/26/options/3",
+  "s": "Overfitting"
+ },
+ {
+  "p": "lecture/26/yes",
+  "s": "Yes. A big gap between a high training score and a low validation score is the sign of overfitting."
+ },
+ {
+  "p": "lecture/26/no",
+  "s": "Is the gap large or small? And which score is high?"
+ },
+ {
+  "p": "lecture/27/ask",
+  "s": "Another model scores 51 per cent on training and 49 per cent on validation, on a two-label problem. What is the best description?"
+ },
+ {
+  "p": "lecture/27/options/0",
+  "s": "Overfitting: the gap is too small"
+ },
+ {
+  "p": "lecture/27/options/1",
+  "s": "Underfitting: it is too simple to find the pattern"
+ },
+ {
+  "p": "lecture/27/options/2",
+  "s": "Excellent: the scores are close"
+ },
+ {
+  "p": "lecture/27/options/3",
+  "s": "Data leak: the sets overlap"
+ },
+ {
+  "p": "lecture/27/yes",
+  "s": "Yes. Both scores are poor, so it has not found the pattern. Close scores alone do not mean good."
+ },
+ {
+  "p": "lecture/27/no",
+  "s": "Look at both numbers, not only the gap. Is either one good?"
+ },
+ {
+  "p": "lecture/28/text",
+  "s": "How do we reduce overfitting? Collect more and more varied examples. Use a simpler model. Stop training at the best validation round. Remove wrongly labelled examples."
+ },
+ {
+  "p": "lecture/28/show/table/header/0",
+  "s": "Fix"
+ },
+ {
+  "p": "lecture/28/show/table/header/1",
+  "s": "Why it helps"
+ },
+ {
+  "p": "lecture/28/show/table/rows/0/0",
+  "s": "More, varied examples"
+ },
+ {
+  "p": "lecture/28/show/table/rows/0/1",
+  "s": "Harder to memorise, easier to find the real pattern"
+ },
+ {
+  "p": "lecture/28/show/table/rows/1/0",
+  "s": "Simpler model"
+ },
+ {
+  "p": "lecture/28/show/table/rows/1/1",
+  "s": "Less room to copy accidents"
+ },
+ {
+  "p": "lecture/28/show/table/rows/2/0",
+  "s": "Stop early"
+ },
+ {
+  "p": "lecture/28/show/table/rows/2/1",
+  "s": "Stop at the best validation round"
+ },
+ {
+  "p": "lecture/28/show/table/rows/3/0",
+  "s": "Clean the labels"
+ },
+ {
+  "p": "lecture/28/show/table/rows/3/1",
+  "s": "Wrong labels are patterns to copy"
+ },
+ {
+  "p": "lecture/28/show/table/caption",
+  "s": "Always check the effect on validation, never on training."
+ },
+ {
+  "p": "lecture/29/ask",
+  "s": "Which action would NOT help against overfitting?"
+ },
+ {
+  "p": "lecture/29/options/0",
+  "s": "Adding more varied examples"
+ },
+ {
+  "p": "lecture/29/options/1",
+  "s": "Stopping at the best validation round"
+ },
+ {
+  "p": "lecture/29/options/2",
+  "s": "Removing wrongly labelled examples"
+ },
+ {
+  "p": "lecture/29/options/3",
+  "s": "Training much longer while only watching the training score"
+ },
+ {
+  "p": "lecture/29/yes",
+  "s": "Yes. Training longer can raise the training score while validation falls. That is how overfitting grows."
+ },
+ {
+  "p": "lecture/29/no",
+  "s": "Which action only makes the model memorise more?"
+ },
+ {
+  "p": "lecture/30/part",
+  "s": "Part 4 · Choosing a model, keeping the test"
+ },
+ {
+  "p": "lecture/31/text",
+  "s": "Now we choose between models. The rule: choose by validation score. Never choose by training score, because a memoriser always wins that."
+ },
+ {
+  "p": "lecture/32/text",
+  "s": "Fah builds three sorters for the same task. Which one should she pick?"
+ },
+ {
+  "p": "lecture/32/show/table/header/0",
+  "s": "Model"
+ },
+ {
+  "p": "lecture/32/show/table/header/1",
+  "s": "Training"
+ },
+ {
+  "p": "lecture/32/show/table/header/2",
+  "s": "Validation"
+ },
+ {
+  "p": "lecture/32/show/table/rows/0/0",
+  "s": "A"
+ },
+ {
+  "p": "lecture/32/show/table/rows/1/0",
+  "s": "B"
+ },
+ {
+  "p": "lecture/32/show/table/rows/2/0",
+  "s": "C"
+ },
+ {
+  "p": "lecture/32/show/table/caption",
+  "s": "Pick by the validation column."
+ },
+ {
+  "p": "lecture/33/text",
+  "s": "Model A looks best on training, but has a 28 point gap. Model C is steady but weak. Model B has the best validation score, 84 per cent. Fah picks B."
+ },
+ {
+  "p": "lecture/34/ask",
+  "s": "Fah picks model B. Which score should she report to her teacher as the honest final result?"
+ },
+ {
+  "p": "lecture/34/options/0",
+  "s": "The score from running B once on the test set"
+ },
+ {
+  "p": "lecture/34/options/1",
+  "s": "B's training score, 86%"
+ },
+ {
+  "p": "lecture/34/options/2",
+  "s": "The best score she saw on any set"
+ },
+ {
+  "p": "lecture/34/options/3",
+  "s": "B's validation score, because she used it to pick B"
+ },
+ {
+  "p": "lecture/34/yes",
+  "s": "Yes. The validation set helped choose B, so it is no longer a fresh exam. The test set is the one that has never been used."
+ },
+ {
+  "p": "lecture/34/no",
+  "s": "Which set has she not touched yet?"
+ },
+ {
+  "p": "lecture/35/ask",
+  "s": "Ton checks the test score, dislikes it, changes his settings and tests again. What has gone wrong?"
+ },
+ {
+  "p": "lecture/35/options/0",
+  "s": "Nothing, the test set is meant for tuning"
+ },
+ {
+  "p": "lecture/35/options/1",
+  "s": "He should have used the training set instead"
+ },
+ {
+  "p": "lecture/35/options/2",
+  "s": "He is tuning on the test set, so it is no longer a fair final exam"
+ },
+ {
+  "p": "lecture/35/options/3",
+  "s": "He should have used a smaller model"
+ },
+ {
+  "p": "lecture/35/yes",
+  "s": "Yes. Once you adjust until the test looks good, it acts like validation data. Settings belong on the validation set."
+ },
+ {
+  "p": "lecture/35/no",
+  "s": "What was the test set supposed to stay for?"
+ },
+ {
+  "p": "lecture/36/ask",
+  "s": "By mistake, the same 10 photos are in both the training set and the validation set. What happens to the validation score?"
+ },
+ {
+  "p": "lecture/36/options/0",
+  "s": "It becomes lower than the truth"
+ },
+ {
+  "p": "lecture/36/options/1",
+  "s": "It stays honest"
+ },
+ {
+  "p": "lecture/36/options/2",
+  "s": "It looks better than it should, and means little"
+ },
+ {
+  "p": "lecture/36/options/3",
+  "s": "It becomes exactly zero"
+ },
+ {
+  "p": "lecture/36/yes",
+  "s": "Yes. This is a data leak. The model has seen those photos, so the check is not new data. Never let an example sit in two sets."
+ },
+ {
+  "p": "lecture/36/no",
+  "s": "Would the model find photos it has already learned easier or harder?"
+ },
+ {
+  "p": "lecture/37/part",
+  "s": "Recap"
+ },
+ {
+  "p": "lecture/38/text",
+  "s": "The key ideas on one board."
+ },
+ {
+  "p": "lecture/38/show/table/header/0",
+  "s": "Idea"
+ },
+ {
+  "p": "lecture/38/show/table/header/1",
+  "s": "Remember"
+ },
+ {
+  "p": "lecture/38/show/table/rows/0/0",
+  "s": "Three sets"
+ },
+ {
+  "p": "lecture/38/show/table/rows/0/1",
+  "s": "Training learns, validation compares, test gives the final honest score once"
+ },
+ {
+  "p": "lecture/38/show/table/rows/1/0",
+  "s": "Accuracy"
+ },
+ {
+  "p": "lecture/38/show/table/rows/1/1",
+  "s": "right divided by the number of examples"
+ },
+ {
+  "p": "lecture/38/show/table/rows/2/0",
+  "s": "Overfitting"
+ },
+ {
+  "p": "lecture/38/show/table/rows/2/1",
+  "s": "High training score, much lower validation score"
+ },
+ {
+  "p": "lecture/38/show/table/rows/3/0",
+  "s": "Fixes"
+ },
+ {
+  "p": "lecture/38/show/table/rows/3/1",
+  "s": "More varied data, simpler model, stop early, clean labels"
+ },
+ {
+  "p": "lecture/38/show/table/rows/4/0",
+  "s": "Choosing"
+ },
+ {
+  "p": "lecture/38/show/table/rows/4/1",
+  "s": "Pick by validation, report from the test set at the end"
+ },
+ {
+  "p": "lecture/38/show/table/caption",
+  "s": "Common mistakes: choosing by training score, tuning on the test set, and letting one example sit in two sets."
+ },
+ {
+  "p": "lecture/39/text",
+  "s": "Good habit: I might be wrong, so how can we check? A held-back set is how a model checks itself. You can now tell memorising from learning. Brilliant work!"
+ }
+]

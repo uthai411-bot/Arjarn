@@ -1,0 +1,1590 @@
+[
+ {
+  "p": "goals/0",
+  "s": "Read a Python error message: the error type, the message and the line number"
+ },
+ {
+  "p": "goals/1",
+  "s": "Write a debugging request with four parts: the code, the exact error, what you expected and what you already tried, with no personal data"
+ },
+ {
+  "p": "goals/2",
+  "s": "Check an AI fix before trusting it: understand it, change one thing at a time and rerun the tests"
+ },
+ {
+  "p": "standard",
+  "s": "Botopia AI strand B (Build): debugging with a model; give code, error and expected result; builds on Computing KS3 debugging and trace tables"
+ },
+ {
+  "p": "lesson/0/text",
+  "s": "Remember from Computing: you found bugs by tracing and testing, and you know the three kinds of error: syntax, runtime and logic. When Python crashes it leaves you a clue called a **traceback**. A model can help you debug, but only if you give it the right ingredients. Without them it can only guess, and a guess can look very convincing."
+ },
+ {
+  "p": "lesson/1/text",
+  "s": "**Read a traceback from the bottom.** The last line names the **error type** and gives a message. The lines above show where it happened: each File line has a line number, and the line of code underneath is the one that was running. The first file line is the place where the call started, and the last one is where the crash happened."
+ },
+ {
+  "p": "lesson/2/title",
+  "s": "Reading a traceback"
+ },
+ {
+  "p": "lesson/2/steps/0",
+  "s": "Traceback (most recent call last):\n  File \"main.py\", line 5\n    print(average([]))\n  File \"main.py\", line 3\n    return sum(marks) / len(marks)\nZeroDivisionError: division by zero"
+ },
+ {
+  "p": "lesson/2/steps/1",
+  "s": "Last line: ZeroDivisionError, with the message division by zero. The program tried to divide by 0."
+ },
+ {
+  "p": "lesson/2/steps/2",
+  "s": "The line above it: the crash happened on line 3, in the code sum(marks) / len(marks). (Real tracebacks add a few more words after the line number, which we leave out here.)"
+ },
+ {
+  "p": "lesson/2/steps/3",
+  "s": "The first File line: the call that started it all is on line 5, print(average([])). Line 3 is inside the function average, which that call ran."
+ },
+ {
+  "p": "lesson/2/steps/4",
+  "s": "Putting it together: average was given an empty list, so len(marks) is 0, and dividing by 0 is not allowed. Python (3.11 and later) may also draw small ~~^^ marks under the part that failed."
+ },
+ {
+  "p": "lesson/3/table/header/0",
+  "s": "Error type"
+ },
+ {
+  "p": "lesson/3/table/header/1",
+  "s": "What it usually means"
+ },
+ {
+  "p": "lesson/3/table/header/2",
+  "s": "Example cause"
+ },
+ {
+  "p": "lesson/3/table/rows/0/0",
+  "s": "NameError"
+ },
+ {
+  "p": "lesson/3/table/rows/0/1",
+  "s": "A name was used that does not exist"
+ },
+ {
+  "p": "lesson/3/table/rows/0/2",
+  "s": "Typing scor when the variable is score"
+ },
+ {
+  "p": "lesson/3/table/rows/1/0",
+  "s": "TypeError"
+ },
+ {
+  "p": "lesson/3/table/rows/1/1",
+  "s": "A value of the wrong kind was used"
+ },
+ {
+  "p": "lesson/3/table/rows/1/2",
+  "s": "Adding text and a number: \"Total: \" + 120"
+ },
+ {
+  "p": "lesson/3/table/rows/2/0",
+  "s": "IndexError"
+ },
+ {
+  "p": "lesson/3/table/rows/2/1",
+  "s": "A list position that does not exist"
+ },
+ {
+  "p": "lesson/3/table/rows/2/2",
+  "s": "names[2] in a list of two names"
+ },
+ {
+  "p": "lesson/3/table/rows/3/0",
+  "s": "ValueError"
+ },
+ {
+  "p": "lesson/3/table/rows/3/1",
+  "s": "The right kind of value, but not an acceptable one"
+ },
+ {
+  "p": "lesson/3/table/rows/3/2",
+  "s": "int(\"ten\")"
+ },
+ {
+  "p": "lesson/3/table/rows/4/0",
+  "s": "ZeroDivisionError"
+ },
+ {
+  "p": "lesson/3/table/rows/4/1",
+  "s": "Dividing by zero"
+ },
+ {
+  "p": "lesson/3/table/rows/4/2",
+  "s": "sum(marks) / len(marks) with an empty list"
+ },
+ {
+  "p": "lesson/3/table/rows/5/0",
+  "s": "SyntaxError"
+ },
+ {
+  "p": "lesson/3/table/rows/5/1",
+  "s": "The code is not written in valid Python"
+ },
+ {
+  "p": "lesson/3/table/rows/5/2",
+  "s": "A missing colon after if"
+ },
+ {
+  "p": "lesson/3/table/caption",
+  "s": "Six errors you will meet often"
+ },
+ {
+  "p": "lesson/4/text",
+  "s": "Now the request. A message such as it does not work, fix it gives the model almost nothing. A strong debugging request has four parts: **1. the code** (only the smallest piece that fails, not the whole project), **2. the exact error** (copy the last lines of the traceback), **3. what you expected** (the result the spec promised), and **4. what you already tried**. Add one more rule: **no personal data**. Take out real names, passwords, keys and addresses, and use made-up values."
+ },
+ {
+  "p": "lesson/5/title",
+  "s": "A good debugging request"
+ },
+ {
+  "p": "lesson/5/steps/0",
+  "s": "My Python function should return the average of a list of marks."
+ },
+ {
+  "p": "lesson/5/steps/1",
+  "s": "Code:\ndef average(marks):\n    # add up and divide\n    return sum(marks) / len(marks)"
+ },
+ {
+  "p": "lesson/5/steps/2",
+  "s": "Error: ZeroDivisionError: division by zero, on line 3, when I call average([])."
+ },
+ {
+  "p": "lesson/5/steps/3",
+  "s": "Expected: average([]) should return 0. average([4, 6, 8]) already works and gives 6.0."
+ },
+ {
+  "p": "lesson/5/steps/4",
+  "s": "Tried: I checked that the list really is empty. Please explain the cause in two sentences and show the smallest change."
+ },
+ {
+  "p": "lesson/5/steps/5",
+  "s": "A model answered: The list is empty, so len(marks) is 0 and Python cannot divide by 0. Add a check at the start: if len(marks) == 0, return 0."
+ },
+ {
+  "p": "lesson/6/text",
+  "s": "**Check the fix before you trust it.** First, does the explanation match the error? Here it does: empty list, length 0, division by zero. Second, make **one change at a time**, so you know which change helped. Third, rerun the failing case and also your earlier tests, because a fix can break something that used to work. If the model suggests rewriting the whole program, ask for the smallest change instead, so you can see what changed. And if the fix does not work, go back with the new error message. Teacher Echo says: the model might be wrong, so rerun and see."
+ },
+ {
+  "p": "lesson/7/terms/0/term",
+  "s": "traceback"
+ },
+ {
+  "p": "lesson/7/terms/0/meaning",
+  "s": "The report Python prints when a program crashes, listing where it happened and the error."
+ },
+ {
+  "p": "lesson/7/terms/1/term",
+  "s": "error type"
+ },
+ {
+  "p": "lesson/7/terms/1/meaning",
+  "s": "The name on the last line of a traceback, such as IndexError, that says what kind of problem it was."
+ },
+ {
+  "p": "lesson/7/terms/2/term",
+  "s": "expected and actual"
+ },
+ {
+  "p": "lesson/7/terms/2/meaning",
+  "s": "What you wanted the code to do, and what it really did."
+ },
+ {
+  "p": "lesson/7/terms/3/term",
+  "s": "smallest example"
+ },
+ {
+  "p": "lesson/7/terms/3/meaning",
+  "s": "The shortest piece of code that still shows the bug."
+ },
+ {
+  "p": "lesson/8/text",
+  "s": "Never paste a password, a key or any private detail into a help request. If a line of code holds a secret, replace it with a made-up value first. And ask a trusted adult for help if something worries you."
+ },
+ {
+  "p": "lesson/9/text",
+  "s": "A model fixes your bug, but now an older test fails. What does that tell you about trusting a fix, and what will you do next?"
+ },
+ {
+  "p": "practice/0/stem",
+  "s": "Which line of a traceback do you read first?"
+ },
+ {
+  "p": "practice/0/options/0",
+  "s": "The first line, which says Traceback"
+ },
+ {
+  "p": "practice/0/options/1",
+  "s": "The last line, which names the error type and message"
+ },
+ {
+  "p": "practice/0/options/2",
+  "s": "The middle line, which is the longest"
+ },
+ {
+  "p": "practice/0/hint",
+  "s": "The bottom of a traceback has the summary."
+ },
+ {
+  "p": "practice/0/solution/0",
+  "s": "The first line only says that a traceback follows."
+ },
+ {
+  "p": "practice/0/solution/1",
+  "s": "The last line gives the error type and message, so start there."
+ },
+ {
+  "p": "practice/1/stem",
+  "s": "A program has names = [\"Lin\", \"Omar\"] and then print(names[2]). What is the name of the error?"
+ },
+ {
+  "p": "practice/1/answers/0",
+  "s": "IndexError"
+ },
+ {
+  "p": "practice/1/answers/1",
+  "s": "index error"
+ },
+ {
+  "p": "practice/1/hint",
+  "s": "A list of two names has positions 0 and 1."
+ },
+ {
+  "p": "practice/1/solution/0",
+  "s": "The positions are 0 and 1, so position 2 does not exist."
+ },
+ {
+  "p": "practice/1/solution/1",
+  "s": "Python reports an IndexError."
+ },
+ {
+  "p": "practice/2/stem",
+  "s": "A traceback says:\nTraceback (most recent call last):\n  File \"quiz.py\", line 12\n    print(total + 1)\nNameError: name 'total' is not defined\nOn which line of quiz.py did the error happen?"
+ },
+ {
+  "p": "practice/2/hint",
+  "s": "Look at the File line."
+ },
+ {
+  "p": "practice/2/solution/0",
+  "s": "The File line says line 12."
+ },
+ {
+  "p": "practice/2/solution/1",
+  "s": "The error happened on line 12."
+ },
+ {
+  "p": "practice/3/stem",
+  "s": "print(\"Score: \" + 5) stops with: TypeError: can only concatenate str (not \"int\") to str. What is the fix?"
+ },
+ {
+  "p": "practice/3/options/0",
+  "s": "Turn the number into text with str(5)"
+ },
+ {
+  "p": "practice/3/options/1",
+  "s": "Put quotes around the whole line"
+ },
+ {
+  "p": "practice/3/options/2",
+  "s": "Use a bigger number"
+ },
+ {
+  "p": "practice/3/hint",
+  "s": "Text and numbers cannot be joined with + unless they are both text."
+ },
+ {
+  "p": "practice/3/solution/0",
+  "s": "The + sign cannot join text and a whole number."
+ },
+ {
+  "p": "practice/3/solution/1",
+  "s": "str(5) makes the number into text, so \"Score: \" + str(5) works."
+ },
+ {
+  "p": "practice/4/stem",
+  "s": "Which request is most likely to get useful help from a model?"
+ },
+ {
+  "p": "practice/4/options/0",
+  "s": "Fix my code!!"
+ },
+ {
+  "p": "practice/4/options/1",
+  "s": "Python is broken, why?"
+ },
+ {
+  "p": "practice/4/options/2",
+  "s": "Here is the failing function, the last lines of the error, what I expected it to return, and what I already tried"
+ },
+ {
+  "p": "practice/4/hint",
+  "s": "Look for the four ingredients of a good request."
+ },
+ {
+  "p": "practice/4/solution/0",
+  "s": "\"Fix my code\" and \"Python is broken\" contain no code, error or expectation."
+ },
+ {
+  "p": "practice/4/solution/1",
+  "s": "The long request has the code, the error, the expected result and what was tried."
+ },
+ {
+  "p": "practice/5/stem",
+  "s": "A help request has four lines: Code, Error: ZeroDivisionError, Expected: average([]) returns 0, Tried: I checked the list is empty. Which line tells the helper what the code SHOULD do?"
+ },
+ {
+  "p": "practice/5/options/0",
+  "s": "Error: ZeroDivisionError"
+ },
+ {
+  "p": "practice/5/options/1",
+  "s": "Expected: average([]) returns 0"
+ },
+ {
+  "p": "practice/5/options/2",
+  "s": "Tried: I checked the list is empty"
+ },
+ {
+  "p": "practice/5/hint",
+  "s": "Which line describes what you wanted?"
+ },
+ {
+  "p": "practice/5/solution/0",
+  "s": "The error line says what went wrong, and the tried line says what you did."
+ },
+ {
+  "p": "practice/5/solution/1",
+  "s": "The expected line says what the code should do."
+ },
+ {
+  "p": "practice/6/stem",
+  "s": "Which of these must you take out before you paste code into a help request?"
+ },
+ {
+  "p": "practice/6/options/0",
+  "s": "A line holding a real password or private address"
+ },
+ {
+  "p": "practice/6/options/1",
+  "s": "A comment that explains a loop"
+ },
+ {
+  "p": "practice/6/options/2",
+  "s": "A made-up name such as Player One"
+ },
+ {
+  "p": "practice/6/hint",
+  "s": "Which one could hurt you if other people read it?"
+ },
+ {
+  "p": "practice/6/solution/0",
+  "s": "Comments and made-up names are safe."
+ },
+ {
+  "p": "practice/6/solution/1",
+  "s": "Real passwords, keys and addresses are private: replace them with made-up values or remove them."
+ },
+ {
+  "p": "practice/7/stem",
+  "s": "A model suggests a fix for your failing test. What is the best next step?"
+ },
+ {
+  "p": "practice/7/options/0",
+  "s": "Paste the new code into your project and move on"
+ },
+ {
+  "p": "practice/7/options/1",
+  "s": "Ask for the whole program to be rewritten, then run it"
+ },
+ {
+  "p": "practice/7/options/2",
+  "s": "Apply one change, then rerun the failing case and your earlier tests"
+ },
+ {
+  "p": "practice/7/hint",
+  "s": "A fix can break something else."
+ },
+ {
+  "p": "practice/7/solution/0",
+  "s": "Moving on without testing might hide a new bug."
+ },
+ {
+  "p": "practice/7/solution/1",
+  "s": "A whole rewrite makes it hard to see what changed."
+ },
+ {
+  "p": "practice/7/solution/2",
+  "s": "One change, then rerun everything."
+ },
+ {
+  "p": "practice/8/stem",
+  "s": "After the fix, the function is:\ndef average(marks):\n    if len(marks) == 0:\n        return 0\n    return sum(marks) / len(marks)\nWhat does average([]) return?"
+ },
+ {
+  "p": "practice/8/hint",
+  "s": "Which branch runs for an empty list?"
+ },
+ {
+  "p": "practice/8/solution/0",
+  "s": "len([]) is 0, so the if branch runs."
+ },
+ {
+  "p": "practice/8/solution/1",
+  "s": "The function returns 0, as the spec expected."
+ },
+ {
+  "p": "practice/9/stem",
+  "s": "Your code is total = 120 and then print(\"Total: \" + total). It stops with TypeError: can only concatenate str (not \"int\") to str. Write your help request to a model."
+ },
+ {
+  "p": "practice/9/hint",
+  "s": "Use the four parts: code, error, expected, tried."
+ },
+ {
+  "p": "practice/9/solution/0",
+  "s": "A model answer is shown after you try."
+ },
+ {
+  "p": "practice/9/solution/1",
+  "s": "Copy the error exactly, and say what you expected to see."
+ },
+ {
+  "p": "practice/9/checklist/0",
+  "s": "I included the code (a line or two)"
+ },
+ {
+  "p": "practice/9/checklist/1",
+  "s": "I included the exact error message"
+ },
+ {
+  "p": "practice/9/checklist/2",
+  "s": "I said what I expected to happen"
+ },
+ {
+  "p": "practice/9/checklist/3",
+  "s": "My request has no personal data"
+ },
+ {
+  "p": "practice/9/model",
+  "s": "My Python code is total = 120 and then print(\"Total: \" + total). It stops with TypeError: can only concatenate str (not \"int\") to str. I expected it to print Total: 120. Please explain the cause in two sentences and show the smallest change."
+ },
+ {
+  "p": "check/0/stem",
+  "s": "A traceback ends with: ValueError: invalid literal for int() with base 10: 'ten'. The line was age = int(input()). What does it tell you?"
+ },
+ {
+  "p": "check/0/options/0",
+  "s": "The file could not be found"
+ },
+ {
+  "p": "check/0/options/1",
+  "s": "The text ten cannot be turned into a whole number"
+ },
+ {
+  "p": "check/0/options/2",
+  "s": "The list is too short"
+ },
+ {
+  "p": "check/0/hint",
+  "s": "Read the message, not just the error type."
+ },
+ {
+  "p": "check/0/solution/0",
+  "s": "Nothing here is about files or lists."
+ },
+ {
+  "p": "check/0/solution/1",
+  "s": "int() was given the text ten, which is not made of digits, so the conversion failed."
+ },
+ {
+  "p": "check/1/stem",
+  "s": "A traceback shows:\nTraceback (most recent call last):\n  File \"game.py\", line 9\n    print(scores[5])\nIndexError: list index out of range\nWhich line number of game.py crashed?"
+ },
+ {
+  "p": "check/1/hint",
+  "s": "Read the File line."
+ },
+ {
+  "p": "check/1/solution/0",
+  "s": "The File line says line 9."
+ },
+ {
+  "p": "check/1/solution/1",
+  "s": "The crash was on line 9."
+ },
+ {
+  "p": "check/2/stem",
+  "s": "A help request says: Here is my code. It gives ZeroDivisionError. Please fix it. Which important part is missing?"
+ },
+ {
+  "p": "check/2/options/0",
+  "s": "What I expected the code to do"
+ },
+ {
+  "p": "check/2/options/1",
+  "s": "The name of the error"
+ },
+ {
+  "p": "check/2/options/2",
+  "s": "The code itself"
+ },
+ {
+  "p": "check/2/hint",
+  "s": "Check the four parts against what was written."
+ },
+ {
+  "p": "check/2/solution/0",
+  "s": "The code and the error name are both there."
+ },
+ {
+  "p": "check/2/solution/1",
+  "s": "The request does not say what result was expected or what was tried."
+ },
+ {
+  "p": "check/2/solution/2",
+  "s": "The expected result is the most important missing part."
+ },
+ {
+  "p": "check/3/stem",
+  "s": "A model says: change < to <=. You change it. The failing test now passes but two older tests fail. What does this show?"
+ },
+ {
+  "p": "check/3/options/0",
+  "s": "The older tests must be wrong"
+ },
+ {
+  "p": "check/3/options/1",
+  "s": "The model is always right on the first try"
+ },
+ {
+  "p": "check/3/options/2",
+  "s": "The fix solved one problem but caused another, so rerun all the tests before trusting a fix"
+ },
+ {
+  "p": "check/3/hint",
+  "s": "Think about why you keep your earlier tests."
+ },
+ {
+  "p": "check/3/solution/0",
+  "s": "Older tests that now fail mean the change broke something that used to work."
+ },
+ {
+  "p": "check/3/solution/1",
+  "s": "Never assume a fix is right without rerunning everything."
+ },
+ {
+  "p": "check/4/stem",
+  "s": "A program has score = 10 and later print(scor). What is the name of the error?"
+ },
+ {
+  "p": "check/4/answers/0",
+  "s": "NameError"
+ },
+ {
+  "p": "check/4/answers/1",
+  "s": "name error"
+ },
+ {
+  "p": "check/4/hint",
+  "s": "scor does not exist."
+ },
+ {
+  "p": "check/4/solution/0",
+  "s": "The name scor was never created, because the variable is called score."
+ },
+ {
+  "p": "check/4/solution/1",
+  "s": "Python reports a NameError."
+ },
+ {
+  "p": "quest",
+  "s": "The Bug Report That Worked"
+ },
+ {
+  "p": "story/hook/0/text",
+  "s": "My quiz crashed with red text. I told the model: \"it doesn't work, fix it.\" It rewrote everything and now it crashes somewhere new."
+ },
+ {
+  "p": "story/hook/1/text",
+  "s": "Show me the red text. There's an error name at the very bottom, and a line number. Did you send those?"
+ },
+ {
+  "p": "story/hook/2/text",
+  "s": "Squeak! What should a bug report say so the helper does not have to guess?"
+ },
+ {
+  "p": "story/ending/0/text",
+  "s": "Now I send four things: the code, the exact error, what I expected, and what I tried."
+ },
+ {
+  "p": "story/ending/1/text",
+  "s": "The model said the list was empty and gave a one-line fix. I changed just that, then reran all the tests."
+ },
+ {
+  "p": "story/ending/2/text",
+  "s": "Squeak! It passed, and nothing older broke."
+ },
+ {
+  "p": "story/ending/3/text",
+  "s": "You read the clue, asked a precise question, and checked the answer. That is how engineers debug."
+ },
+ {
+  "p": "facts/0",
+  "s": "The word bug for a computer fault is often linked to a moth found in a relay of an early computer in 1947, though engineers had used the word for technical faults even earlier."
+ },
+ {
+  "p": "facts/1",
+  "s": "Since Python 3.11 a traceback can also underline the exact part of the line that failed, using small marks such as ~~^^."
+ },
+ {
+  "p": "episode/0/text",
+  "s": "The robotics club quiz is almost done. Then the screen turns red."
+ },
+ {
+  "p": "episode/1/text",
+  "s": "It crashed! There's a whole wall of text. I'll just tell the model: it doesn't work, fix it."
+ },
+ {
+  "p": "episode/2/text",
+  "s": "The model rewrites the whole program. Sixty new lines appear. It crashes again, somewhere else."
+ },
+ {
+  "p": "episode/3/text",
+  "s": "Lin, what did you send?"
+ },
+ {
+  "p": "episode/4/text",
+  "s": "Just those five words. It doesn't work, fix it."
+ },
+ {
+  "p": "episode/5/text",
+  "s": "Squeak! Then the model had nothing to go on. It was guessing in the dark."
+ },
+ {
+  "p": "episode/6/text",
+  "s": "Echo here. Let us read the red text first. Start at the bottom, because the last line names the error."
+ },
+ {
+  "p": "episode/7/text",
+  "s": "ZeroDivisionError, division by zero. Line three, inside average."
+ },
+ {
+  "p": "episode/8/text",
+  "s": "Line three is the return line. It divides by the length of the list."
+ },
+ {
+  "p": "episode/9/text",
+  "s": "And the call on line five is average with an empty list. Length zero. Divide by zero. Ha!"
+ },
+ {
+  "p": "episode/10/text",
+  "s": "Now write the report with four parts. The code, the exact error, what you expected, and what you tried. Take out anything private."
+ },
+ {
+  "p": "episode/11/text",
+  "s": "Expected: an empty list returns zero. Tried: I checked that the list really is empty."
+ },
+ {
+  "p": "episode/12/text",
+  "s": "This time the model's answer is two sentences and one line of code."
+ },
+ {
+  "p": "episode/13/text",
+  "s": "Add a check at the start. If the length is zero, return zero. Apply one change, then rerun everything."
+ },
+ {
+  "p": "episode/14/text",
+  "s": "The empty list passes. The old tests pass too. It works!"
+ },
+ {
+  "p": "episode/15/text",
+  "s": "You did not trust the fix. You tested it. That is the difference."
+ },
+ {
+  "p": "teach/0/part",
+  "s": "Power-up 1 · Read the red text"
+ },
+ {
+  "p": "teach/1/text",
+  "s": "When Python crashes, it prints a **traceback**. Read it from the bottom."
+ },
+ {
+  "p": "teach/2/text",
+  "s": "The last line is the error type and the message. The line above shows where it happened."
+ },
+ {
+  "p": "teach/2/show/text",
+  "s": "File \"main.py\", line 3\nreturn sum(marks) / len(marks)\nZeroDivisionError: division by zero"
+ },
+ {
+  "p": "teach/3/ask",
+  "s": "What kind of error is this, and on which line?"
+ },
+ {
+  "p": "teach/3/options/0",
+  "s": "NameError on line 1"
+ },
+ {
+  "p": "teach/3/options/1",
+  "s": "ZeroDivisionError on line 3"
+ },
+ {
+  "p": "teach/3/options/2",
+  "s": "IndexError on line 5"
+ },
+ {
+  "p": "teach/3/yes",
+  "s": "Yes. The last line names the type, and the File line gives the number."
+ },
+ {
+  "p": "teach/3/no",
+  "s": "Read the last line for the type, and the File line for the number."
+ },
+ {
+  "p": "teach/4/text",
+  "s": "A few errors turn up all the time: NameError for a missing name, TypeError for mixing kinds of value, IndexError for a missing list position."
+ },
+ {
+  "p": "teach/5/ask",
+  "s": "A list has two items and the code asks for names[2]. Which error?"
+ },
+ {
+  "p": "teach/5/options/0",
+  "s": "NameError"
+ },
+ {
+  "p": "teach/5/options/1",
+  "s": "IndexError"
+ },
+ {
+  "p": "teach/5/options/2",
+  "s": "ValueError"
+ },
+ {
+  "p": "teach/5/yes",
+  "s": "Right. Positions go 0 and 1, so 2 does not exist."
+ },
+ {
+  "p": "teach/5/no",
+  "s": "Think about list positions."
+ },
+ {
+  "p": "teach/6/text",
+  "s": "Squeak! And the message is the part that explains it in words."
+ },
+ {
+  "p": "teach/7/part",
+  "s": "Power-up 2 · Ask well, check the fix"
+ },
+ {
+  "p": "teach/8/text",
+  "s": "A good request has four parts. The code, the exact error, what you expected, and what you tried."
+ },
+ {
+  "p": "teach/9/text",
+  "s": "Also keep it small: paste the shortest code that still fails. And never paste passwords or private details."
+ },
+ {
+  "p": "teach/10/ask",
+  "s": "Which request is best?"
+ },
+ {
+  "p": "teach/10/options/0",
+  "s": "Fix my code!"
+ },
+ {
+  "p": "teach/10/options/1",
+  "s": "Code, exact error, expected result, what I tried"
+ },
+ {
+  "p": "teach/10/options/2",
+  "s": "Python is broken"
+ },
+ {
+  "p": "teach/10/yes",
+  "s": "Yes. Four ingredients make a request the model can use."
+ },
+ {
+  "p": "teach/10/no",
+  "s": "Which one contains the code and the error?"
+ },
+ {
+  "p": "teach/11/text",
+  "s": "When a model suggests a fix, do not just paste it. Make one change at a time."
+ },
+ {
+  "p": "teach/12/ask",
+  "s": "After a fix, the old tests fail. What does that mean?"
+ },
+ {
+  "p": "teach/12/options/0",
+  "s": "The fix broke something that worked"
+ },
+ {
+  "p": "teach/12/options/1",
+  "s": "The old tests are wrong"
+ },
+ {
+  "p": "teach/12/options/2",
+  "s": "Nothing, ignore it"
+ },
+ {
+  "p": "teach/12/yes",
+  "s": "Right. That is why we rerun the old tests as well as the new one."
+ },
+ {
+  "p": "teach/12/no",
+  "s": "What might a change do to code that used to work?"
+ },
+ {
+  "p": "teach/13/text",
+  "s": "So read the error, ask clearly, change one thing, rerun everything."
+ },
+ {
+  "p": "teach/14/text",
+  "s": "That is the loop. Echo might be wrong sometimes. The tests will say."
+ },
+ {
+  "p": "lecture/0/part",
+  "s": "Part 1 · Read the traceback"
+ },
+ {
+  "p": "lecture/1/text",
+  "s": "Your program crashes. Red text appears. Do not panic: that text is a clue, and today you learn to read it."
+ },
+ {
+  "p": "lecture/2/text",
+  "s": "It is called a traceback. Python prints it when a program crashes. It tells you the kind of error, the message, and the line numbers."
+ },
+ {
+  "p": "lecture/3/text",
+  "s": "The rule: read it from the bottom. The last line names the error type and gives a message. Here is a program, and its crash."
+ },
+ {
+  "p": "lecture/3/show/table/header/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/3/show/table/rows/0/0",
+  "s": "def last_item(items):"
+ },
+ {
+  "p": "lecture/3/show/table/rows/1/0",
+  "s": "    return items[len(items)]"
+ },
+ {
+  "p": "lecture/3/show/table/rows/3/0",
+  "s": "print(last_item([4, 7, 9]))"
+ },
+ {
+  "p": "lecture/3/show/table/caption",
+  "s": "The program"
+ },
+ {
+  "p": "lecture/4/text",
+  "s": "This is what Python prints."
+ },
+ {
+  "p": "lecture/4/show/table/header/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/4/show/table/rows/0/0",
+  "s": "Traceback (most recent call last):"
+ },
+ {
+  "p": "lecture/4/show/table/rows/1/0",
+  "s": "  File \"main.py\", line 4"
+ },
+ {
+  "p": "lecture/4/show/table/rows/2/0",
+  "s": "    print(last_item([4, 7, 9]))"
+ },
+ {
+  "p": "lecture/4/show/table/rows/3/0",
+  "s": "  File \"main.py\", line 2"
+ },
+ {
+  "p": "lecture/4/show/table/rows/4/0",
+  "s": "    return items[len(items)]"
+ },
+ {
+  "p": "lecture/4/show/table/rows/5/0",
+  "s": "IndexError: list index out of range"
+ },
+ {
+  "p": "lecture/4/show/table/caption",
+  "s": "The traceback"
+ },
+ {
+  "p": "lecture/5/text",
+  "s": "The last line says IndexError, list index out of range. The type is IndexError, and the message says we asked for a position that does not exist."
+ },
+ {
+  "p": "lecture/6/text",
+  "s": "The lines above show where. Each File line has a line number, and the code under it. The last File line is where the crash happened: line two."
+ },
+ {
+  "p": "lecture/7/text",
+  "s": "The first File line, line four, is the call that started it. That call ran the function, and the crash happened inside it."
+ },
+ {
+  "p": "lecture/8/ask",
+  "s": "In the traceback on the board, on which line of the program did the crash happen?"
+ },
+ {
+  "p": "lecture/8/options/0",
+  "s": "Line 4"
+ },
+ {
+  "p": "lecture/8/options/1",
+  "s": "Line 2"
+ },
+ {
+  "p": "lecture/8/options/2",
+  "s": "Line 3"
+ },
+ {
+  "p": "lecture/8/options/3",
+  "s": "Line 8"
+ },
+ {
+  "p": "lecture/8/yes",
+  "s": "Yes. The last File line shows where it crashed, inside the function. Line 4 is only the call that started it."
+ },
+ {
+  "p": "lecture/8/no",
+  "s": "Look at the last File line, the one closest to the error type at the bottom."
+ },
+ {
+  "p": "lecture/8/show/table/header/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/8/show/table/rows/0/0",
+  "s": "Traceback (most recent call last):"
+ },
+ {
+  "p": "lecture/8/show/table/rows/1/0",
+  "s": "  File \"main.py\", line 4"
+ },
+ {
+  "p": "lecture/8/show/table/rows/2/0",
+  "s": "    print(last_item([4, 7, 9]))"
+ },
+ {
+  "p": "lecture/8/show/table/rows/3/0",
+  "s": "  File \"main.py\", line 2"
+ },
+ {
+  "p": "lecture/8/show/table/rows/4/0",
+  "s": "    return items[len(items)]"
+ },
+ {
+  "p": "lecture/8/show/table/rows/5/0",
+  "s": "IndexError: list index out of range"
+ },
+ {
+  "p": "lecture/9/text",
+  "s": "Now put it together. The list has three items, so the positions are zero, one and two. Asking for position three, the length, does not exist. That is the bug."
+ },
+ {
+  "p": "lecture/10/text",
+  "s": "Here is a table of common error types. Learn the clue each one gives."
+ },
+ {
+  "p": "lecture/10/show/table/header/0",
+  "s": "Error type"
+ },
+ {
+  "p": "lecture/10/show/table/header/1",
+  "s": "What it usually means"
+ },
+ {
+  "p": "lecture/10/show/table/header/2",
+  "s": "Example cause"
+ },
+ {
+  "p": "lecture/10/show/table/rows/0/0",
+  "s": "NameError"
+ },
+ {
+  "p": "lecture/10/show/table/rows/0/1",
+  "s": "A name that does not exist"
+ },
+ {
+  "p": "lecture/10/show/table/rows/0/2",
+  "s": "Typing scor, not score"
+ },
+ {
+  "p": "lecture/10/show/table/rows/1/0",
+  "s": "TypeError"
+ },
+ {
+  "p": "lecture/10/show/table/rows/1/1",
+  "s": "A value of the wrong kind"
+ },
+ {
+  "p": "lecture/10/show/table/rows/1/2",
+  "s": "Adding text and a number"
+ },
+ {
+  "p": "lecture/10/show/table/rows/2/0",
+  "s": "IndexError"
+ },
+ {
+  "p": "lecture/10/show/table/rows/2/1",
+  "s": "A list position that does not exist"
+ },
+ {
+  "p": "lecture/10/show/table/rows/2/2",
+  "s": "names[2] in a list of two"
+ },
+ {
+  "p": "lecture/10/show/table/rows/3/0",
+  "s": "ValueError"
+ },
+ {
+  "p": "lecture/10/show/table/rows/3/1",
+  "s": "Right kind of value, but not acceptable"
+ },
+ {
+  "p": "lecture/10/show/table/rows/3/2",
+  "s": "int of the text ten"
+ },
+ {
+  "p": "lecture/10/show/table/rows/4/0",
+  "s": "ZeroDivisionError"
+ },
+ {
+  "p": "lecture/10/show/table/rows/4/1",
+  "s": "Dividing by zero"
+ },
+ {
+  "p": "lecture/10/show/table/rows/4/2",
+  "s": "An empty list's length"
+ },
+ {
+  "p": "lecture/10/show/table/rows/5/0",
+  "s": "SyntaxError"
+ },
+ {
+  "p": "lecture/10/show/table/rows/5/1",
+  "s": "Not valid Python"
+ },
+ {
+  "p": "lecture/10/show/table/rows/5/2",
+  "s": "A missing colon"
+ },
+ {
+  "p": "lecture/11/ask",
+  "s": "Python says: ValueError. Which line most likely caused it?"
+ },
+ {
+  "p": "lecture/11/options/0",
+  "s": "print(scor)"
+ },
+ {
+  "p": "lecture/11/options/1",
+  "s": "\"Total: \" + 120"
+ },
+ {
+  "p": "lecture/11/options/2",
+  "s": "names[5] in a list of two"
+ },
+ {
+  "p": "lecture/11/options/3",
+  "s": "int(\"ten\")"
+ },
+ {
+  "p": "lecture/11/yes",
+  "s": "Yes. The text is a string, but it is not a number, so int cannot turn it into one."
+ },
+ {
+  "p": "lecture/11/no",
+  "s": "ValueError means the right kind of value but not an acceptable one. Which line passes the wrong text to a number function?"
+ },
+ {
+  "p": "lecture/12/ask",
+  "s": "Here is a different crash. What do the last line and the last File line tell you?"
+ },
+ {
+  "p": "lecture/12/options/0",
+  "s": "A list position does not exist, at line 8"
+ },
+ {
+  "p": "lecture/12/options/1",
+  "s": "A name was spelled wrongly, on line 8"
+ },
+ {
+  "p": "lecture/12/options/2",
+  "s": "Text and a number were added together, on line 3"
+ },
+ {
+  "p": "lecture/12/options/3",
+  "s": "Dividing by zero happened on line 3"
+ },
+ {
+  "p": "lecture/12/yes",
+  "s": "Yes. TypeError says the kinds do not mix, and the last File line is line 3, where the text meets the number."
+ },
+ {
+  "p": "lecture/12/no",
+  "s": "Read the bottom line for the type, then the last File line for the place."
+ },
+ {
+  "p": "lecture/12/show/table/header/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/12/show/table/rows/0/0",
+  "s": "Traceback (most recent call last):"
+ },
+ {
+  "p": "lecture/12/show/table/rows/1/0",
+  "s": "  File \"main.py\", line 8"
+ },
+ {
+  "p": "lecture/12/show/table/rows/2/0",
+  "s": "    print(show_total(120))"
+ },
+ {
+  "p": "lecture/12/show/table/rows/3/0",
+  "s": "  File \"main.py\", line 3"
+ },
+ {
+  "p": "lecture/12/show/table/rows/4/0",
+  "s": "    return \"Total: \" + total"
+ },
+ {
+  "p": "lecture/12/show/table/rows/5/0",
+  "s": "TypeError: can only concatenate str (not \"int\") to str"
+ },
+ {
+  "p": "lecture/13/text",
+  "s": "The usual mistake is looking at the top of the red text first. Start at the bottom."
+ },
+ {
+  "p": "lecture/14/part",
+  "s": "Part 2 · A debugging request with four parts"
+ },
+ {
+  "p": "lecture/15/text",
+  "s": "A model can help you debug, but only if you give it the right ingredients. Without them it can only guess, and a guess can sound very convincing."
+ },
+ {
+  "p": "lecture/16/text",
+  "s": "A message such as it does not work, fix it gives the model almost nothing. Echo copies patterns, and with no clues the pattern is a guess."
+ },
+ {
+  "p": "lecture/17/text",
+  "s": "A strong request has four parts, and I will name them as I fill them in."
+ },
+ {
+  "p": "lecture/17/show/table/header/0",
+  "s": "Part"
+ },
+ {
+  "p": "lecture/17/show/table/header/1",
+  "s": "What you give"
+ },
+ {
+  "p": "lecture/17/show/table/rows/0/0",
+  "s": "1 The code"
+ },
+ {
+  "p": "lecture/17/show/table/rows/0/1",
+  "s": "Only the smallest piece that fails"
+ },
+ {
+  "p": "lecture/17/show/table/rows/1/0",
+  "s": "2 The exact error"
+ },
+ {
+  "p": "lecture/17/show/table/rows/1/1",
+  "s": "Copy the last lines of the traceback"
+ },
+ {
+  "p": "lecture/17/show/table/rows/2/0",
+  "s": "3 What you expected"
+ },
+ {
+  "p": "lecture/17/show/table/rows/2/1",
+  "s": "The result the spec promised"
+ },
+ {
+  "p": "lecture/17/show/table/rows/3/0",
+  "s": "4 What you already tried"
+ },
+ {
+  "p": "lecture/17/show/table/rows/3/1",
+  "s": "So the model does not repeat it"
+ },
+ {
+  "p": "lecture/18/text",
+  "s": "Here is a request I wrote as an example. It is not for any real tool. Spec: last item returns the last item of a list."
+ },
+ {
+  "p": "lecture/18/show/table/header/0",
+  "s": "Part"
+ },
+ {
+  "p": "lecture/18/show/table/header/1",
+  "s": "Text"
+ },
+ {
+  "p": "lecture/18/show/table/rows/0/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/18/show/table/rows/0/1",
+  "s": "def last_item(items): return items[len(items)]"
+ },
+ {
+  "p": "lecture/18/show/table/rows/1/0",
+  "s": "Error"
+ },
+ {
+  "p": "lecture/18/show/table/rows/1/1",
+  "s": "IndexError: list index out of range, line 2, from last_item([4, 7, 9])"
+ },
+ {
+  "p": "lecture/18/show/table/rows/2/0",
+  "s": "Expected"
+ },
+ {
+  "p": "lecture/18/show/table/rows/2/1",
+  "s": "last_item([4, 7, 9]) should return 9"
+ },
+ {
+  "p": "lecture/18/show/table/rows/3/0",
+  "s": "Tried"
+ },
+ {
+  "p": "lecture/18/show/table/rows/3/1",
+  "s": "I checked the list has three items. Please explain in two sentences and show the smallest change."
+ },
+ {
+  "p": "lecture/19/text",
+  "s": "See how it asks for a small change and a short explanation. It also uses made-up numbers and no personal data."
+ },
+ {
+  "p": "lecture/20/ask",
+  "s": "A request has the code and the exact error, but it does not say what the program should do. Which part is missing?"
+ },
+ {
+  "p": "lecture/20/options/0",
+  "s": "What you expected"
+ },
+ {
+  "p": "lecture/20/options/1",
+  "s": "The code"
+ },
+ {
+  "p": "lecture/20/options/2",
+  "s": "The exact error"
+ },
+ {
+  "p": "lecture/20/options/3",
+  "s": "A thank you"
+ },
+ {
+  "p": "lecture/20/yes",
+  "s": "Yes. Without the expected result, the model cannot tell what the right behaviour is."
+ },
+ {
+  "p": "lecture/20/no",
+  "s": "Compare with the four parts. Which of them is not in this request?"
+ },
+ {
+  "p": "lecture/20/show/table/header/0",
+  "s": "Part"
+ },
+ {
+  "p": "lecture/20/show/table/header/1",
+  "s": "Text"
+ },
+ {
+  "p": "lecture/20/show/table/rows/0/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/20/show/table/rows/0/1",
+  "s": "def average(marks): return sum(marks) / len(marks)"
+ },
+ {
+  "p": "lecture/20/show/table/rows/1/0",
+  "s": "Error"
+ },
+ {
+  "p": "lecture/20/show/table/rows/1/1",
+  "s": "ZeroDivisionError: division by zero"
+ },
+ {
+  "p": "lecture/20/show/table/rows/2/0",
+  "s": "Tried"
+ },
+ {
+  "p": "lecture/20/show/table/rows/2/1",
+  "s": "I printed the list"
+ },
+ {
+  "p": "lecture/21/ask",
+  "s": "Which is the best debugging request?"
+ },
+ {
+  "p": "lecture/21/options/0",
+  "s": "It does not work, please fix"
+ },
+ {
+  "p": "lecture/21/options/1",
+  "s": "My code is broken, here is the project and my school login"
+ },
+ {
+  "p": "lecture/21/options/2",
+  "s": "Fix my whole program and make it nicer"
+ },
+ {
+  "p": "lecture/21/options/3",
+  "s": "Here is the smallest code that fails, the exact error, what I expected and what I tried"
+ },
+ {
+  "p": "lecture/21/yes",
+  "s": "Yes. It has all four parts, and the code is small enough to read."
+ },
+ {
+  "p": "lecture/21/no",
+  "s": "Which request has the code, the error, the expected result and what you tried?"
+ },
+ {
+  "p": "lecture/22/text",
+  "s": "A safety rule goes with it. Never paste a password, a key or any private detail. Replace it with a made-up value first."
+ },
+ {
+  "p": "lecture/23/ask",
+  "s": "Your code has a line with a password in it. You want to ask a model for help. What do you do first?"
+ },
+ {
+  "p": "lecture/23/options/0",
+  "s": "Paste it, the model needs the whole file"
+ },
+ {
+  "p": "lecture/23/options/1",
+  "s": "Ask a friend to copy it"
+ },
+ {
+  "p": "lecture/23/options/2",
+  "s": "Replace the password with a made-up value"
+ },
+ {
+  "p": "lecture/23/options/3",
+  "s": "Post the code in a public place"
+ },
+ {
+  "p": "lecture/23/yes",
+  "s": "Yes. Remove or replace every secret before sharing code, even to ask for help."
+ },
+ {
+  "p": "lecture/23/no",
+  "s": "Is a real password ever needed to find a bug? What should the request contain instead?"
+ },
+ {
+  "p": "lecture/24/part",
+  "s": "Part 3 · Check the fix before you trust it"
+ },
+ {
+  "p": "lecture/25/text",
+  "s": "The model sends a fix. Now comes the most important part: do not trust it yet. Echo says: the model might be wrong, so rerun and see."
+ },
+ {
+  "p": "lecture/26/text",
+  "s": "Check one: does the explanation match the error? For our crash, it should say a list position does not exist."
+ },
+ {
+  "p": "lecture/27/ask",
+  "s": "The error was IndexError on last item. A model's explanation says the text is not a number. What do you do?"
+ },
+ {
+  "p": "lecture/27/options/0",
+  "s": "Apply the fix, it sounds sure"
+ },
+ {
+  "p": "lecture/27/options/1",
+  "s": "Notice the explanation does not match, so ask again with the exact error"
+ },
+ {
+  "p": "lecture/27/options/2",
+  "s": "Ignore the error and rerun"
+ },
+ {
+  "p": "lecture/27/options/3",
+  "s": "Rewrite the program in a different language"
+ },
+ {
+  "p": "lecture/27/yes",
+  "s": "Yes. The explanation has to fit the error. If it does not fit, the model guessed."
+ },
+ {
+  "p": "lecture/27/no",
+  "s": "Does talking about text and numbers fit an IndexError about a list position?"
+ },
+ {
+  "p": "lecture/28/text",
+  "s": "Check two: make one change at a time. That way you know which change helped."
+ },
+ {
+  "p": "lecture/29/text",
+  "s": "Here is a fix. The model suggests the position length minus one. The last position is always one less than the length."
+ },
+ {
+  "p": "lecture/29/show/table/header/0",
+  "s": "Version"
+ },
+ {
+  "p": "lecture/29/show/table/header/1",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/29/show/table/header/2",
+  "s": "last_item([4, 7, 9])"
+ },
+ {
+  "p": "lecture/29/show/table/rows/0/0",
+  "s": "Before"
+ },
+ {
+  "p": "lecture/29/show/table/rows/0/1",
+  "s": "items[len(items)]"
+ },
+ {
+  "p": "lecture/29/show/table/rows/0/2",
+  "s": "IndexError"
+ },
+ {
+  "p": "lecture/29/show/table/rows/1/0",
+  "s": "After"
+ },
+ {
+  "p": "lecture/29/show/table/rows/1/1",
+  "s": "items[len(items) - 1]"
+ },
+ {
+  "p": "lecture/30/text",
+  "s": "Check three: rerun the failing case, and also your earlier tests. A fix can break something that used to work."
+ },
+ {
+  "p": "lecture/31/ask",
+  "s": "A model suggests rewriting your whole program to fix one bug. What is the best reply?"
+ },
+ {
+  "p": "lecture/31/options/0",
+  "s": "Ask for the smallest change, so you can see what changed"
+ },
+ {
+  "p": "lecture/31/options/1",
+  "s": "Accept it, it is the newest"
+ },
+ {
+  "p": "lecture/31/options/2",
+  "s": "Run it without reading"
+ },
+ {
+  "p": "lecture/31/options/3",
+  "s": "Delete your old tests"
+ },
+ {
+  "p": "lecture/31/yes",
+  "s": "Yes. A small change can be read and checked. A whole rewrite hides new bugs."
+ },
+ {
+  "p": "lecture/31/no",
+  "s": "How will you know what changed and why if everything is new?"
+ },
+ {
+  "p": "lecture/32/ask",
+  "s": "After a fix, the failing case works but an older test now fails. What does that tell you?"
+ },
+ {
+  "p": "lecture/32/options/0",
+  "s": "The old test must be wrong"
+ },
+ {
+  "p": "lecture/32/options/1",
+  "s": "The fix is fine, ignore the old test"
+ },
+ {
+  "p": "lecture/32/options/2",
+  "s": "The fix broke something, so look at it again and change one thing at a time"
+ },
+ {
+  "p": "lecture/32/options/3",
+  "s": "Python is broken"
+ },
+ {
+  "p": "lecture/32/yes",
+  "s": "Yes. A fix can break things that used to work. That is why you rerun all your tests."
+ },
+ {
+  "p": "lecture/32/no",
+  "s": "Which is more likely: that an old test that used to pass is wrong, or that the fix caused a problem?"
+ },
+ {
+  "p": "lecture/33/text",
+  "s": "If the fix does not work, go back with the new error message. You can keep going. If something worries you, ask a trusted adult."
+ },
+ {
+  "p": "lecture/34/part",
+  "s": "Recap"
+ },
+ {
+  "p": "lecture/35/text",
+  "s": "Here is the debugging routine."
+ },
+ {
+  "p": "lecture/35/show/table/header/0",
+  "s": "Step"
+ },
+ {
+  "p": "lecture/35/show/table/header/1",
+  "s": "Remember"
+ },
+ {
+  "p": "lecture/35/show/table/rows/0/0",
+  "s": "Read the traceback"
+ },
+ {
+  "p": "lecture/35/show/table/rows/0/1",
+  "s": "From the bottom: error type, message, then the line number"
+ },
+ {
+  "p": "lecture/35/show/table/rows/1/0",
+  "s": "Write the request"
+ },
+ {
+  "p": "lecture/35/show/table/rows/1/1",
+  "s": "Code, exact error, what you expected, what you tried, no personal data"
+ },
+ {
+  "p": "lecture/35/show/table/rows/2/0",
+  "s": "Check the fix"
+ },
+ {
+  "p": "lecture/35/show/table/rows/2/1",
+  "s": "Does the explanation match? One change at a time? Rerun all tests"
+ },
+ {
+  "p": "lecture/36/text",
+  "s": "Common mistakes: asking it does not work, pasting secrets, trusting a fix because it sounds sure, and changing five things at once."
+ },
+ {
+  "p": "lecture/37/text",
+  "s": "You can now debug like a detective with a model as your assistant. Wonderful work!"
+ }
+]

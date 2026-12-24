@@ -1,0 +1,1718 @@
+[
+ {
+  "p": "goals/0",
+  "s": "Turn a game idea into a spec with objects, controls, rules and numbers that can be tested"
+ },
+ {
+  "p": "goals/1",
+  "s": "Read AI-written JavaScript for a canvas game (state variables, an update step, drawing, key input) and trace its values"
+ },
+ {
+  "p": "goals/2",
+  "s": "Find typical bugs in generated game code (boundaries, a missing reset, = instead of ===) and describe each fix precisely"
+ },
+ {
+  "p": "standard",
+  "s": "Botopia AI strand B (Build): a browser game from a spec with an AI pair-programmer; Computing G8: JavaScript variables, selection, loops, functions"
+ },
+ {
+  "p": "lesson/0/text",
+  "s": "Remember from Computing: you already know JavaScript variables, if statements, functions and arrays. A game adds one new idea, the **game loop**: a function that runs again and again, many times a second. Each run (a **frame**) first **updates** the numbers that describe the game, then **draws** them on a **canvas**. An AI can write the whole thing, but if you cannot read the loop, you cannot test it or fix it. So you start with a spec, then you read the code against the spec."
+ },
+ {
+  "p": "lesson/1/table/header/0",
+  "s": "Idea"
+ },
+ {
+  "p": "lesson/1/table/header/1",
+  "s": "What it means"
+ },
+ {
+  "p": "lesson/1/table/header/2",
+  "s": "Example"
+ },
+ {
+  "p": "lesson/1/table/rows/0/0",
+  "s": "canvas"
+ },
+ {
+  "p": "lesson/1/table/rows/0/1",
+  "s": "a rectangle of pixels the page lets code draw on"
+ },
+ {
+  "p": "lesson/1/table/rows/0/2",
+  "s": "300 pixels wide and 300 high"
+ },
+ {
+  "p": "lesson/1/table/rows/1/0",
+  "s": "coordinates"
+ },
+ {
+  "p": "lesson/1/table/rows/1/1",
+  "s": "x counts from the left edge, y counts down from the top edge"
+ },
+ {
+  "p": "lesson/1/table/rows/1/2",
+  "s": "y = 0 is the top; larger y is lower on the screen"
+ },
+ {
+  "p": "lesson/1/table/rows/2/0",
+  "s": "state"
+ },
+ {
+  "p": "lesson/1/table/rows/2/1",
+  "s": "variables that describe the game right now"
+ },
+ {
+  "p": "lesson/1/table/rows/2/2",
+  "s": "basketX, starX, starY, score, lives"
+ },
+ {
+  "p": "lesson/1/table/rows/3/0",
+  "s": "update"
+ },
+ {
+  "p": "lesson/1/table/rows/3/1",
+  "s": "changes the state by one frame"
+ },
+ {
+  "p": "lesson/1/table/rows/3/2",
+  "s": "starY = starY + 4"
+ },
+ {
+  "p": "lesson/1/table/rows/4/0",
+  "s": "draw"
+ },
+ {
+  "p": "lesson/1/table/rows/4/1",
+  "s": "paints the state on the canvas, for example with fillRect(x, y, width, height)"
+ },
+ {
+  "p": "lesson/1/table/rows/4/2",
+  "s": "a 60 by 10 basket at basketX"
+ },
+ {
+  "p": "lesson/1/table/rows/5/0",
+  "s": "game loop"
+ },
+ {
+  "p": "lesson/1/table/rows/5/1",
+  "s": "update and draw, then ask the browser for the next frame with requestAnimationFrame"
+ },
+ {
+  "p": "lesson/1/table/rows/5/2",
+  "s": "usually about 60 frames a second"
+ },
+ {
+  "p": "lesson/2/title",
+  "s": "A spec for Star Catcher"
+ },
+ {
+  "p": "lesson/2/steps/0",
+  "s": "Objects: a basket (60 pixels wide, at the bottom of a 300 by 300 canvas) and a star that falls."
+ },
+ {
+  "p": "lesson/2/steps/1",
+  "s": "Controls: the Left and Right arrow keys move the basket 10 pixels. It must stay inside the canvas."
+ },
+ {
+  "p": "lesson/2/steps/2",
+  "s": "Rules: the star falls 4 pixels a frame. When it reaches y = 280, if its x is inside the basket's width the score goes up by 1, otherwise lives go down by 1. Then a new star appears at the top at a random x. The game ends when lives reach 0."
+ },
+ {
+  "p": "lesson/2/steps/3",
+  "s": "Acceptance test: with the basket at x = 120, a star at x = 150 is caught; a star at x = 200 is not. Starting with 3 lives, three misses in a row ends the game."
+ },
+ {
+  "p": "lesson/3/text",
+  "s": "Here is the update step an AI wrote for that spec. Read it against the rules: every spec line should be visible in the code.\nlet basketX = 120;\nlet starX = 150;\nlet starY = 0;\nlet score = 0;\nlet lives = 3;\n\nfunction update() {\n    starY = starY + 4;\n    if (starY >= 280) {\n        if (starX >= basketX && starX <= basketX + 60) {\n            score = score + 1;\n        } else {\n            lives = lives - 1;\n        }\n        starY = 0;\n        starX = Math.floor(Math.random() * 300);\n    }\n}"
+ },
+ {
+  "p": "lesson/4/title",
+  "s": "Trace the code"
+ },
+ {
+  "p": "lesson/4/steps/0",
+  "s": "The star starts at starY = 0 and moves 4 pixels a frame. The test is starY >= 280, and 280 ÷ 4 = 70, so it arrives on frame 70. At about 60 frames a second, that is a little over a second."
+ },
+ {
+  "p": "lesson/4/steps/1",
+  "s": "With basketX = 120 the basket covers x from 120 to 120 + 60 = 180. starX = 150 is inside, so score becomes 1. starX = 200 is outside, so lives becomes 2."
+ },
+ {
+  "p": "lesson/4/steps/2",
+  "s": "After either result, starY = 0 puts a new star at the top. Without that line the star would stay below 280 and count a new miss in every frame."
+ },
+ {
+  "p": "lesson/5/text",
+  "s": "Key handling comes in a separate piece of code:\ndocument.addEventListener(\"keydown\", function (e) {\n    if (e.key === \"ArrowLeft\") { basketX = basketX - 10; }\n    if (e.key === \"ArrowRight\") { basketX = basketX + 10; }\n});\nThis follows the spec's controls, but not the rule \"must stay inside the canvas\": nothing stops basketX going below 0 or above 240. A good report to the AI says so, with the numbers."
+ },
+ {
+  "p": "lesson/6/text",
+  "s": "Common bugs in generated game code: a boundary written with the wrong comparison (> instead of >=), a reset line that is missing, no limit on movement, and = (assign) written where === (compare) was meant. For example if (lives = 0) sets lives to 0 and the condition is false, so the game over code never runs. Run AI-made code only in a sandbox, a restricted page with no network and no access to your files, and read it first."
+ },
+ {
+  "p": "lesson/7/text",
+  "s": "Which single line of the update step would you change to make the star fall twice as fast, and what would you need to re-check afterwards?"
+ },
+ {
+  "p": "practice/0/stem",
+  "s": "Which game spec line can be tested with a clear pass or fail?"
+ },
+ {
+  "p": "practice/0/options/0",
+  "s": "The star falls fast"
+ },
+ {
+  "p": "practice/0/options/1",
+  "s": "The star falls 4 pixels every frame"
+ },
+ {
+  "p": "practice/0/options/2",
+  "s": "The game feels exciting"
+ },
+ {
+  "p": "practice/0/options/3",
+  "s": "The basket moves smoothly"
+ },
+ {
+  "p": "practice/0/hint",
+  "s": "Choose the line with a number you can measure."
+ },
+ {
+  "p": "practice/0/solution/0",
+  "s": "\"Fast\", \"exciting\" and \"smoothly\" are opinions."
+ },
+ {
+  "p": "practice/0/solution/1",
+  "s": "\"4 pixels every frame\" can be checked by printing starY each frame."
+ },
+ {
+  "p": "practice/0/solution/2",
+  "s": "So the second line is testable."
+ },
+ {
+  "p": "practice/1/stem",
+  "s": "On a canvas, what happens to an object's position when its y value increases?"
+ },
+ {
+  "p": "practice/1/options/0",
+  "s": "It moves down the screen"
+ },
+ {
+  "p": "practice/1/options/1",
+  "s": "It moves to the right"
+ },
+ {
+  "p": "practice/1/options/2",
+  "s": "It does not move"
+ },
+ {
+  "p": "practice/1/options/3",
+  "s": "It moves up the screen"
+ },
+ {
+  "p": "practice/1/hint",
+  "s": "On a canvas, y = 0 is the top edge."
+ },
+ {
+  "p": "practice/1/solution/0",
+  "s": "x counts from the left edge, and y counts from the top edge."
+ },
+ {
+  "p": "practice/1/solution/1",
+  "s": "A larger y is further from the top."
+ },
+ {
+  "p": "practice/1/solution/2",
+  "s": "So increasing y moves the object down."
+ },
+ {
+  "p": "practice/2/stem",
+  "s": "In the Star Catcher code, the star starts at starY = 0 and moves 4 pixels each frame. The check is starY >= 280. On which frame does the star first reach the check?"
+ },
+ {
+  "p": "practice/2/hint",
+  "s": "Divide the distance by the distance moved each frame."
+ },
+ {
+  "p": "practice/2/solution/0",
+  "s": "The star must travel 280 pixels."
+ },
+ {
+  "p": "practice/2/solution/1",
+  "s": "It moves 4 pixels each frame."
+ },
+ {
+  "p": "practice/2/solution/2",
+  "s": "280 ÷ 4 = 70, so frame 70."
+ },
+ {
+  "p": "practice/3/stem",
+  "s": "The star's speed is changed to 5 pixels per frame. The check is still starY >= 280. On which frame does the star first reach the check?"
+ },
+ {
+  "p": "practice/3/hint",
+  "s": "Same calculation, new speed."
+ },
+ {
+  "p": "practice/3/solution/0",
+  "s": "The star must travel 280 pixels, now at 5 per frame."
+ },
+ {
+  "p": "practice/3/solution/2",
+  "s": "It reaches the check on frame 56."
+ },
+ {
+  "p": "practice/4/stem",
+  "s": "The basket is at basketX = 120 and is 60 pixels wide. The code catches a star when starX >= basketX && starX <= basketX + 60. How many whole-number starX values (counting both ends) are caught?"
+ },
+ {
+  "p": "practice/4/hint",
+  "s": "List the end values, then count both ends."
+ },
+ {
+  "p": "practice/4/solution/0",
+  "s": "The smallest caught value is 120 and the largest is 120 + 60 = 180."
+ },
+ {
+  "p": "practice/4/solution/1",
+  "s": "Counting both ends: 180 − 120 + 1 = 61."
+ },
+ {
+  "p": "practice/4/solution/2",
+  "s": "So 61 whole-number positions are caught."
+ },
+ {
+  "p": "practice/5/stem",
+  "s": "basketX starts at 120. The key code subtracts 10 for each Left press and adds 10 for each Right press. The player presses Left 3 times and Right once. What is basketX?"
+ },
+ {
+  "p": "practice/5/hint",
+  "s": "Work out the net movement first."
+ },
+ {
+  "p": "practice/5/solution/0",
+  "s": "Left 3 times: 3 × 10 = 30 to the left."
+ },
+ {
+  "p": "practice/5/solution/1",
+  "s": "Right once: 10 to the right."
+ },
+ {
+  "p": "practice/6/stem",
+  "s": "A model wrote: if (lives = 0) { gameOver(); }. What actually happens?"
+ },
+ {
+  "p": "practice/6/options/0",
+  "s": "It reports a syntax error and nothing runs"
+ },
+ {
+  "p": "practice/6/options/1",
+  "s": "It checks whether lives is 3"
+ },
+ {
+  "p": "practice/6/options/2",
+  "s": "gameOver() runs whenever lives is 0"
+ },
+ {
+  "p": "practice/6/options/3",
+  "s": "It sets lives to 0, the condition counts as false, and gameOver() never runs"
+ },
+ {
+  "p": "practice/6/hint",
+  "s": "A single = assigns a value. Think about what 0 counts as in a condition."
+ },
+ {
+  "p": "practice/6/solution/0",
+  "s": "A single = is assignment, not comparison."
+ },
+ {
+  "p": "practice/6/solution/1",
+  "s": "The assignment sets lives to 0, and the value 0 counts as false."
+ },
+ {
+  "p": "practice/6/solution/2",
+  "s": "So gameOver() never runs. The fix is lives === 0 (or lives <= 0)."
+ },
+ {
+  "p": "practice/7/stem",
+  "s": "In another version, the model left out the line starY = 0 after the star reached the bottom. What will the player see?"
+ },
+ {
+  "p": "practice/7/options/0",
+  "s": "The score doubles"
+ },
+ {
+  "p": "practice/7/options/1",
+  "s": "Nothing unusual"
+ },
+ {
+  "p": "practice/7/options/2",
+  "s": "The star stays at the bottom and every frame counts as a new miss, so lives run out almost at once"
+ },
+ {
+  "p": "practice/7/options/3",
+  "s": "The star goes back up by itself"
+ },
+ {
+  "p": "practice/7/hint",
+  "s": "Trace two or three frames after starY reaches 280."
+ },
+ {
+  "p": "practice/7/solution/0",
+  "s": "Without the reset, starY keeps increasing past 280."
+ },
+ {
+  "p": "practice/7/solution/1",
+  "s": "The test starY >= 280 is true in every frame, so each frame loses a life."
+ },
+ {
+  "p": "practice/7/solution/2",
+  "s": "Three lives are gone in about three frames."
+ },
+ {
+  "p": "practice/8/stem",
+  "s": "Write a short spec for a small browser game you would ask an AI to build, such as a dodge or catch game."
+ },
+ {
+  "p": "practice/8/checklist/0",
+  "s": "It names the objects (for example the player and the thing that moves)"
+ },
+ {
+  "p": "practice/8/checklist/1",
+  "s": "It says how the player controls the game"
+ },
+ {
+  "p": "practice/8/checklist/2",
+  "s": "It states the rules, including how the player scores and how the game ends"
+ },
+ {
+  "p": "practice/8/checklist/3",
+  "s": "It includes numbers, such as speed, size or lives"
+ },
+ {
+  "p": "practice/8/checklist/4",
+  "s": "It includes one acceptance test with a start value and an expected result"
+ },
+ {
+  "p": "practice/8/model",
+  "s": "Dodge game on a 300 by 300 canvas. Objects: a player square (30 by 30) and rocks. Controls: Left and Right arrow keys move the player 8 pixels and it stays inside the canvas. Rules: rocks fall 3 pixels a frame; touching a rock loses 1 of 3 lives; the score goes up by 1 for each rock that reaches the bottom; the game ends at 0 lives. Test: with 3 lives, three touches end the game."
+ },
+ {
+  "p": "practice/8/hint",
+  "s": "Use the Star Catcher spec as a model: objects, controls, rules, test."
+ },
+ {
+  "p": "practice/8/solution/0",
+  "s": "List the objects and the controls."
+ },
+ {
+  "p": "practice/8/solution/1",
+  "s": "Write the rules with numbers."
+ },
+ {
+  "p": "practice/8/solution/2",
+  "s": "End with one test that has a start value and an expected result."
+ },
+ {
+  "p": "practice/9/stem",
+  "s": "You have an AI-written game page you did not write. What is the best way to try it first?"
+ },
+ {
+  "p": "practice/9/options/0",
+  "s": "Run it straight away in a page where you are signed in to your accounts"
+ },
+ {
+  "p": "practice/9/options/1",
+  "s": "Read the code, then run it in a sandbox: a restricted page with no network or file access"
+ },
+ {
+  "p": "practice/9/options/2",
+  "s": "Send it to all your friends before testing"
+ },
+ {
+  "p": "practice/9/options/3",
+  "s": "Only look at the screenshot the AI describes"
+ },
+ {
+  "p": "practice/9/hint",
+  "s": "Code you did not write should be read before it is trusted, and run somewhere it cannot do harm."
+ },
+ {
+  "p": "practice/9/solution/0",
+  "s": "Unread code could do things you did not ask for."
+ },
+ {
+  "p": "practice/9/solution/1",
+  "s": "A sandbox limits what a page can reach."
+ },
+ {
+  "p": "practice/9/solution/2",
+  "s": "So read it first and run it in a sandbox."
+ },
+ {
+  "p": "check/0/stem",
+  "s": "Which line is the best spec for the basket's movement?"
+ },
+ {
+  "p": "check/0/options/0",
+  "s": "The basket moves 10 pixels left or right per arrow key press and stays between x = 0 and x = 240"
+ },
+ {
+  "p": "check/0/options/1",
+  "s": "The basket is controlled by the player"
+ },
+ {
+  "p": "check/0/options/2",
+  "s": "The basket moves like in other games"
+ },
+ {
+  "p": "check/0/options/3",
+  "s": "The basket should move nicely"
+ },
+ {
+  "p": "check/0/hint",
+  "s": "Look for a line with numbers and a limit that can be tested."
+ },
+ {
+  "p": "check/0/solution/0",
+  "s": "The other lines are vague."
+ },
+ {
+  "p": "check/0/solution/1",
+  "s": "The first line gives the step size and the allowed range."
+ },
+ {
+  "p": "check/0/solution/2",
+  "s": "You can test it by pressing keys and printing basketX."
+ },
+ {
+  "p": "check/1/stem",
+  "s": "The star speed is now 8 pixels per frame, and the check is starY >= 280. On which frame does it first reach the check?"
+ },
+ {
+  "p": "check/1/hint",
+  "s": "Divide 280 by the speed."
+ },
+ {
+  "p": "check/1/solution/1",
+  "s": "The star reaches the check on frame 35."
+ },
+ {
+  "p": "check/2/stem",
+  "s": "A model wrote the catch test as starX > basketX && starX < basketX + 60. With basketX = 120, which stars miss, although the spec says the basket covers x from 120 to 180?"
+ },
+ {
+  "p": "check/2/options/0",
+  "s": "Stars at x = 150"
+ },
+ {
+  "p": "check/2/options/1",
+  "s": "All stars"
+ },
+ {
+  "p": "check/2/options/2",
+  "s": "No stars"
+ },
+ {
+  "p": "check/2/options/3",
+  "s": "Stars at exactly x = 120 and x = 180"
+ },
+ {
+  "p": "check/2/hint",
+  "s": "Compare > and < with >= and <= at the two end values."
+ },
+ {
+  "p": "check/2/solution/0",
+  "s": "Stars at x = 150 are inside either way."
+ },
+ {
+  "p": "check/2/solution/1",
+  "s": "At x = 120, the test 120 > 120 is false, and at x = 180, 180 < 180 is false."
+ },
+ {
+  "p": "check/2/solution/2",
+  "s": "So the stars at the two edges miss, which is a boundary bug."
+ },
+ {
+  "p": "check/3/stem",
+  "s": "Which browser function schedules the next run of the game loop just before the next screen redraw? (one word)"
+ },
+ {
+  "p": "check/3/answers/0",
+  "s": "requestAnimationFrame"
+ },
+ {
+  "p": "check/3/answers/1",
+  "s": "requestanimationframe"
+ },
+ {
+  "p": "check/3/answers/2",
+  "s": "requestAnimationFrame()"
+ },
+ {
+  "p": "check/3/hint",
+  "s": "It begins with request and ends with Frame."
+ },
+ {
+  "p": "check/3/solution/0",
+  "s": "The loop must ask the browser to call it again."
+ },
+ {
+  "p": "check/3/solution/1",
+  "s": "That function is requestAnimationFrame."
+ },
+ {
+  "p": "check/4/stem",
+  "s": "While testing, you hold the Right arrow and the basket slides off the right edge of the canvas. Which follow-up prompt is best?"
+ },
+ {
+  "p": "check/4/options/0",
+  "s": "The game is broken"
+ },
+ {
+  "p": "check/4/options/1",
+  "s": "Make the basket better"
+ },
+ {
+  "p": "check/4/options/2",
+  "s": "The spec says the basket stays between x = 0 and x = 240, but it leaves the canvas when Right is held. Change only the key handler so basketX is limited to that range"
+ },
+ {
+  "p": "check/4/options/3",
+  "s": "Rewrite the whole game"
+ },
+ {
+  "p": "check/4/hint",
+  "s": "A good report names the symptom, the spec line it breaks and the scope of the change."
+ },
+ {
+  "p": "check/4/solution/0",
+  "s": "The first two replies do not say what is wrong."
+ },
+ {
+  "p": "check/4/solution/1",
+  "s": "Rewriting risks the parts that work."
+ },
+ {
+  "p": "check/4/solution/2",
+  "s": "The best prompt gives the symptom, the rule and the limit on what to change."
+ },
+ {
+  "p": "quest",
+  "s": "The Star That Fell Through"
+ },
+ {
+  "p": "story/hook/0/text",
+  "s": "For the school fair I asked the AI for a catching game: a basket, a falling star, three lives. It ran first time and everyone loved it."
+ },
+ {
+  "p": "story/hook/1/text",
+  "s": "Until Ploy held the Right arrow too long. The basket slid off the screen, the stars all missed, and the lives ran out. She called the game unfair."
+ },
+ {
+  "p": "story/hook/2/text",
+  "s": "It is sixty lines of code I did not write. Where do I even look?"
+ },
+ {
+  "p": "story/ending/0/text",
+  "s": "I wrote the spec lines next to the code. One line said the basket stays inside the canvas, and the key handler had nothing to enforce it."
+ },
+ {
+  "p": "story/ending/1/text",
+  "s": "So your prompt named the symptom, the spec line, and told it to change only the key handler."
+ },
+ {
+  "p": "story/ending/2/text",
+  "s": "One fix, and the star game is fair again."
+ },
+ {
+  "p": "story/ending/3/text",
+  "s": "You read the code against the spec instead of guessing. That is how you debug a program you did not write."
+ },
+ {
+  "p": "facts/0",
+  "s": "On a canvas the origin, x = 0 and y = 0, is the top-left corner, and y grows downwards. This is different from most graphs in maths."
+ },
+ {
+  "p": "facts/1",
+  "s": "The requestAnimationFrame function usually runs your loop about 60 times a second on a typical screen, and faster on screens that refresh faster."
+ },
+ {
+  "p": "episode/0/text",
+  "s": "School fair morning. The game table has a big screen and a queue of students."
+ },
+ {
+  "p": "episode/1/text",
+  "s": "Star Catcher is ready! A basket, a falling star, three lives. The AI wrote it from my one-page spec."
+ },
+ {
+  "p": "episode/2/text",
+  "s": "Impressive. Did you read the code?"
+ },
+ {
+  "p": "episode/3/text",
+  "s": "It works. Why would I read sixty lines I did not write?"
+ },
+ {
+  "p": "episode/4/text",
+  "s": "Ploy starts to play. The stars drop one after another. She holds the Right arrow..."
+ },
+ {
+  "p": "episode/5/text",
+  "s": "Ploy says: Wait. Where is my basket? It left the screen!"
+ },
+ {
+  "p": "episode/6/text",
+  "s": "A star falls through the empty bottom of the canvas. Lives: two. Then one. Then zero."
+ },
+ {
+  "p": "episode/7/text",
+  "s": "Ploy says: This game is not fair! I could not even get back!"
+ },
+ {
+  "p": "episode/8/text",
+  "s": "I told you something could go wrong."
+ },
+ {
+  "p": "episode/9/text",
+  "s": "Hoo. Do not panic. A game is just numbers that change. Which numbers move the basket?"
+ },
+ {
+  "p": "episode/10/text",
+  "s": "basketX. And the arrow keys change it by ten each press."
+ },
+ {
+  "p": "episode/11/text",
+  "s": "And what stops it from becoming a number like four hundred?"
+ },
+ {
+  "p": "episode/12/text",
+  "s": "...Nothing. I never asked for that. Or did I? I do not remember."
+ },
+ {
+  "p": "episode/13/text",
+  "s": "That is why the spec comes first. Each line of the spec should show up in the code, and each should be testable."
+ },
+ {
+  "p": "episode/14/text",
+  "s": "And the loop? How does it make anything move?"
+ },
+ {
+  "p": "episode/15/text",
+  "s": "Every frame it updates the numbers, draws them, and asks the browser to run it again. About sixty frames a second."
+ },
+ {
+  "p": "episode/16/text",
+  "s": "So I can work out when the star arrives. Distance divided by speed. And I can trace the code by hand."
+ },
+ {
+  "p": "episode/17/text",
+  "s": "Power up on the game loop and its classic bugs. Then fix Star Catcher before the next player arrives."
+ },
+ {
+  "p": "teach/0/part",
+  "s": "Power-up 1 · The game loop"
+ },
+ {
+  "p": "teach/1/text",
+  "s": "Remember from Computing: you know variables, if statements and functions in JavaScript. A game adds a loop that runs every frame."
+ },
+ {
+  "p": "teach/2/text",
+  "s": "Each frame has two jobs. Update changes the numbers, like the star's y. Draw paints them on the canvas. Then the browser is asked for the next frame."
+ },
+ {
+  "p": "teach/3/text",
+  "s": "On a canvas, x counts from the left and y counts down from the top. So a bigger y means lower on the screen."
+ },
+ {
+  "p": "teach/4/ask",
+  "s": "A star falls four pixels each frame, from y of zero to y of two hundred eighty. How many frames does it take?"
+ },
+ {
+  "p": "teach/4/options/0",
+  "s": "Seventy"
+ },
+ {
+  "p": "teach/4/options/1",
+  "s": "Sixty"
+ },
+ {
+  "p": "teach/4/options/2",
+  "s": "Two hundred eighty"
+ },
+ {
+  "p": "teach/4/yes",
+  "s": "Yes. Two hundred eighty divided by four is seventy."
+ },
+ {
+  "p": "teach/4/no",
+  "s": "Divide the distance by the distance moved each frame."
+ },
+ {
+  "p": "teach/5/part",
+  "s": "Power-up 2 · Read it against the spec and classic bugs"
+ },
+ {
+  "p": "teach/6/text",
+  "s": "A spec has objects, controls, rules and numbers. Each line should be visible in the code, and testable."
+ },
+ {
+  "p": "teach/7/text",
+  "s": "The catch rule says the star's x must be between the basket's left edge and its left edge plus sixty. Written as code, that is greater than or equal, and less than or equal."
+ },
+ {
+  "p": "teach/8/ask",
+  "s": "The basket's left edge is one hundred twenty and it is sixty wide. Which star x values are caught, counting both ends?"
+ },
+ {
+  "p": "teach/8/options/0",
+  "s": "One hundred twenty to one hundred eighty"
+ },
+ {
+  "p": "teach/8/options/1",
+  "s": "One hundred twenty to one hundred sixty"
+ },
+ {
+  "p": "teach/8/options/2",
+  "s": "One hundred twenty one to one hundred seventy nine"
+ },
+ {
+  "p": "teach/8/yes",
+  "s": "Yes. Both ends count when the code uses greater than or equal, and less than or equal."
+ },
+ {
+  "p": "teach/8/no",
+  "s": "Add the width to the left edge to get the right edge."
+ },
+ {
+  "p": "teach/9/text",
+  "s": "Hoo. If the code used plain greater than and less than, the two edge values would miss. Always test the edges."
+ },
+ {
+  "p": "teach/10/text",
+  "s": "Missing reset: if the star's y is not set back to zero, it stays below the line and every frame counts as a miss."
+ },
+ {
+  "p": "teach/11/text",
+  "s": "No limit on movement: nothing stops the basket leaving the canvas unless you ask for it."
+ },
+ {
+  "p": "teach/12/text",
+  "s": "And one equals sign assigns a value, while three equals signs compare. If lives equals zero with one sign, the game over code never runs."
+ },
+ {
+  "p": "teach/13/ask",
+  "s": "Why does the one sign version never end the game?"
+ },
+ {
+  "p": "teach/13/options/0",
+  "s": "It sets lives to zero and the condition counts as false"
+ },
+ {
+  "p": "teach/13/options/1",
+  "s": "It compares lives with three"
+ },
+ {
+  "p": "teach/13/options/2",
+  "s": "It makes lives bigger"
+ },
+ {
+  "p": "teach/13/yes",
+  "s": "Yes. Assignment gives zero, and zero counts as false."
+ },
+ {
+  "p": "teach/13/no",
+  "s": "One equals sign is assignment, not a comparison."
+ },
+ {
+  "p": "teach/14/ask",
+  "s": "What is the best report for the basket leaving the screen?"
+ },
+ {
+  "p": "teach/14/options/0",
+  "s": "The game is broken"
+ },
+ {
+  "p": "teach/14/options/1",
+  "s": "The basket must stay between zero and two hundred forty. It leaves when Right is held. Change only the key handler"
+ },
+ {
+  "p": "teach/14/options/2",
+  "s": "Rewrite everything"
+ },
+ {
+  "p": "teach/14/yes",
+  "s": "Yes. Symptom, rule and scope."
+ },
+ {
+  "p": "teach/14/no",
+  "s": "A precise report names the symptom, the spec rule and the scope."
+ },
+ {
+  "p": "teach/15/text",
+  "s": "Read it against the spec, trace it with numbers, run it in a sandbox. Now go and save the star!"
+ },
+ {
+  "p": "lecture/0/part",
+  "s": "Part 1 · From an idea to a spec"
+ },
+ {
+  "p": "lecture/1/text",
+  "s": "Today you build a game with an AI, but the order is spec first, code second. You will be able to read the code, test it, and fix it."
+ },
+ {
+  "p": "lecture/2/text",
+  "s": "Our game is Coin Collector. A coin falls, and a player at the bottom moves left and right to catch it. Here is the idea, and its problem."
+ },
+ {
+  "p": "lecture/2/show/text",
+  "s": "\"A game where you catch coins.\""
+ },
+ {
+  "p": "lecture/3/text",
+  "s": "That idea cannot be tested. How wide is the player? How fast does the coin fall? What counts as caught? A spec answers those with objects, controls, rules and numbers."
+ },
+ {
+  "p": "lecture/4/text",
+  "s": "Objects: a player, 50 pixels wide, at the bottom of a 300 by 300 canvas, and a falling coin. Controls: arrow keys move the player 10 pixels, inside the canvas."
+ },
+ {
+  "p": "lecture/4/show/table/header/0",
+  "s": "Part of the spec"
+ },
+ {
+  "p": "lecture/4/show/table/header/1",
+  "s": "Coin Collector"
+ },
+ {
+  "p": "lecture/4/show/table/rows/0/0",
+  "s": "Objects"
+ },
+ {
+  "p": "lecture/4/show/table/rows/0/1",
+  "s": "player 50 pixels wide at the bottom; a falling coin"
+ },
+ {
+  "p": "lecture/4/show/table/rows/1/0",
+  "s": "Controls"
+ },
+ {
+  "p": "lecture/4/show/table/rows/1/1",
+  "s": "Left and Right arrows move the player 10 pixels; stay inside the canvas"
+ },
+ {
+  "p": "lecture/5/text",
+  "s": "Rules: the coin falls 5 pixels a frame. At y equals 270, inside the player's width means score plus one. Otherwise lives go down by one."
+ },
+ {
+  "p": "lecture/5/show/table/header/0",
+  "s": "Part of the spec"
+ },
+ {
+  "p": "lecture/5/show/table/header/1",
+  "s": "Coin Collector"
+ },
+ {
+  "p": "lecture/5/show/table/rows/0/0",
+  "s": "Rules"
+ },
+ {
+  "p": "lecture/5/show/table/rows/0/1",
+  "s": "falls 5 pixels a frame; at y 270 caught means score plus 1, missed means lives minus 1; then a new coin; game over at 0 lives"
+ },
+ {
+  "p": "lecture/5/show/table/rows/1/0",
+  "s": "Numbers"
+ },
+ {
+  "p": "lecture/5/show/table/rows/1/1",
+  "s": "3 lives to start"
+ },
+ {
+  "p": "lecture/6/text",
+  "s": "Last, an acceptance test with real numbers. A player at x equals 100 covers 100 to 150. A coin at 130 is caught. A coin at 160 is missed."
+ },
+ {
+  "p": "lecture/6/show/table/header/0",
+  "s": "Player x"
+ },
+ {
+  "p": "lecture/6/show/table/header/1",
+  "s": "Covers"
+ },
+ {
+  "p": "lecture/6/show/table/header/2",
+  "s": "Coin x"
+ },
+ {
+  "p": "lecture/6/show/table/header/3",
+  "s": "Expected"
+ },
+ {
+  "p": "lecture/6/show/table/rows/0/1",
+  "s": "100 to 150"
+ },
+ {
+  "p": "lecture/6/show/table/rows/0/3",
+  "s": "caught"
+ },
+ {
+  "p": "lecture/6/show/table/rows/1/1",
+  "s": "100 to 150"
+ },
+ {
+  "p": "lecture/6/show/table/rows/1/3",
+  "s": "missed"
+ },
+ {
+  "p": "lecture/7/ask",
+  "s": "A spec says: the player moves quickly and the game is fun. Which addition makes it testable?"
+ },
+ {
+  "p": "lecture/7/options/0",
+  "s": "The game should feel exciting to play"
+ },
+ {
+  "p": "lecture/7/options/1",
+  "s": "With the player at x equals 100, pressing Right once moves it to x equals 110"
+ },
+ {
+  "p": "lecture/7/options/2",
+  "s": "The player should move at a fair speed"
+ },
+ {
+  "p": "lecture/7/options/3",
+  "s": "It should be easy for everyone"
+ },
+ {
+  "p": "lecture/7/yes",
+  "s": "Yes. There is a start state, an action and an exact result, so a stranger can mark pass or fail."
+ },
+ {
+  "p": "lecture/7/no",
+  "s": "Look for the line with a number, an action and an exact result."
+ },
+ {
+  "p": "lecture/8/text",
+  "s": "Coordinates: x counts from the left edge, and y counts down from the top. So y zero is the top, and a bigger y is lower down."
+ },
+ {
+  "p": "lecture/9/ask",
+  "s": "On a 300 by 300 canvas, where is the point with x equals 290 and y equals 10?"
+ },
+ {
+  "p": "lecture/9/options/0",
+  "s": "Near the top right corner"
+ },
+ {
+  "p": "lecture/9/options/1",
+  "s": "Near the top left corner"
+ },
+ {
+  "p": "lecture/9/options/2",
+  "s": "Near the bottom right corner"
+ },
+ {
+  "p": "lecture/9/options/3",
+  "s": "Near the bottom left corner"
+ },
+ {
+  "p": "lecture/9/yes",
+  "s": "Yes. A large x is far to the right. A small y is near the top."
+ },
+ {
+  "p": "lecture/9/no",
+  "s": "x counts from the left. y counts down from the top. Which corner is that?"
+ },
+ {
+  "p": "lecture/10/ask",
+  "s": "A coin is at y equals 40 in one frame and y equals 45 in the next. Which way did it move?"
+ },
+ {
+  "p": "lecture/10/options/0",
+  "s": "Up the screen, by 5 pixels"
+ },
+ {
+  "p": "lecture/10/options/1",
+  "s": "Right, by 5 pixels"
+ },
+ {
+  "p": "lecture/10/options/2",
+  "s": "Down the screen, by 5 pixels"
+ },
+ {
+  "p": "lecture/10/options/3",
+  "s": "Left, by 5 pixels"
+ },
+ {
+  "p": "lecture/10/yes",
+  "s": "Yes. Y grows downwards on a canvas, and the change is 5."
+ },
+ {
+  "p": "lecture/10/no",
+  "s": "Which axis changed, and which way does y count?"
+ },
+ {
+  "p": "lecture/11/part",
+  "s": "Part 2 · Reading the update step"
+ },
+ {
+  "p": "lecture/12/text",
+  "s": "Now an AI wrote the code for the spec. Remember from Computing: variables, if statements and functions. A game adds one idea, the game loop."
+ },
+ {
+  "p": "lecture/13/text",
+  "s": "The game loop is a function that runs again and again, about sixty times a second. Each run is a frame: update the state, then draw it."
+ },
+ {
+  "p": "lecture/14/text",
+  "s": "State means the variables that describe the game right now: playerX, coinX, coinY, score and lives. Here is the update step, so read it against the spec."
+ },
+ {
+  "p": "lecture/14/show/table/header/0",
+  "s": "Line"
+ },
+ {
+  "p": "lecture/14/show/table/header/1",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/14/show/table/header/2",
+  "s": "What happens"
+ },
+ {
+  "p": "lecture/14/show/table/rows/0/1",
+  "s": "let playerX = 100;"
+ },
+ {
+  "p": "lecture/14/show/table/rows/0/2",
+  "s": "the player's left edge"
+ },
+ {
+  "p": "lecture/14/show/table/rows/1/1",
+  "s": "let coinX = 130;"
+ },
+ {
+  "p": "lecture/14/show/table/rows/1/2",
+  "s": "the coin's x position"
+ },
+ {
+  "p": "lecture/14/show/table/rows/2/1",
+  "s": "let coinY = 0;"
+ },
+ {
+  "p": "lecture/14/show/table/rows/2/2",
+  "s": "the coin starts at the top"
+ },
+ {
+  "p": "lecture/14/show/table/rows/3/1",
+  "s": "let score = 0;"
+ },
+ {
+  "p": "lecture/14/show/table/rows/4/1",
+  "s": "let lives = 3;"
+ },
+ {
+  "p": "lecture/14/show/table/rows/5/1",
+  "s": "function update() {"
+ },
+ {
+  "p": "lecture/14/show/table/rows/6/1",
+  "s": "    coinY = coinY + 5;"
+ },
+ {
+  "p": "lecture/14/show/table/rows/6/2",
+  "s": "fall 5 pixels a frame"
+ },
+ {
+  "p": "lecture/14/show/table/rows/7/1",
+  "s": "    if (coinY >= 270) {"
+ },
+ {
+  "p": "lecture/14/show/table/rows/7/2",
+  "s": "the coin has reached the player's row"
+ },
+ {
+  "p": "lecture/14/show/table/rows/8/1",
+  "s": "        if (coinX >= playerX && coinX <= playerX + 50) {"
+ },
+ {
+  "p": "lecture/14/show/table/rows/8/2",
+  "s": "inside the player's width?"
+ },
+ {
+  "p": "lecture/14/show/table/rows/9/1",
+  "s": "            score = score + 1;"
+ },
+ {
+  "p": "lecture/14/show/table/rows/9/2",
+  "s": "caught"
+ },
+ {
+  "p": "lecture/14/show/table/rows/10/1",
+  "s": "        } else {"
+ },
+ {
+  "p": "lecture/14/show/table/rows/11/1",
+  "s": "            lives = lives - 1;"
+ },
+ {
+  "p": "lecture/14/show/table/rows/11/2",
+  "s": "missed"
+ },
+ {
+  "p": "lecture/14/show/table/rows/12/1",
+  "s": "        }"
+ },
+ {
+  "p": "lecture/14/show/table/rows/13/1",
+  "s": "        coinY = 0;"
+ },
+ {
+  "p": "lecture/14/show/table/rows/13/2",
+  "s": "new coin at the top"
+ },
+ {
+  "p": "lecture/14/show/table/rows/14/1",
+  "s": "        coinX = Math.floor(Math.random() * 300);"
+ },
+ {
+  "p": "lecture/14/show/table/rows/14/2",
+  "s": "at a random x"
+ },
+ {
+  "p": "lecture/14/show/table/rows/15/1",
+  "s": "    }"
+ },
+ {
+  "p": "lecture/14/show/table/rows/16/1",
+  "s": "}"
+ },
+ {
+  "p": "lecture/15/text",
+  "s": "Match spec to code. Falling is line seven. The check at 270 is line eight, and the width test is line nine. A new coin is lines fourteen and fifteen."
+ },
+ {
+  "p": "lecture/16/text",
+  "s": "Update changes the numbers. Draw paints them, with fill rect: x, y, width and height. The player is a fifty by ten rectangle at playerX."
+ },
+ {
+  "p": "lecture/16/show/table/header/0",
+  "s": "Line"
+ },
+ {
+  "p": "lecture/16/show/table/header/1",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/16/show/table/header/2",
+  "s": "What happens"
+ },
+ {
+  "p": "lecture/16/show/table/rows/0/1",
+  "s": "ctx.fillRect(playerX, 280, 50, 10);"
+ },
+ {
+  "p": "lecture/16/show/table/rows/0/2",
+  "s": "paints the player: x is playerX, y is 280, 50 wide, 10 high"
+ },
+ {
+  "p": "lecture/16/show/table/rows/1/1",
+  "s": "ctx.fillRect(coinX, coinY, 10, 10);"
+ },
+ {
+  "p": "lecture/16/show/table/rows/1/2",
+  "s": "paints the coin where the state says it is"
+ },
+ {
+  "p": "lecture/17/text",
+  "s": "After drawing, the loop calls requestAnimationFrame. It asks the browser to run the loop again just before the next redraw. That is how frames keep coming."
+ },
+ {
+  "p": "lecture/18/ask",
+  "s": "Which call asks the browser to run the game loop again before the next screen redraw?"
+ },
+ {
+  "p": "lecture/18/options/0",
+  "s": "requestAnimationFrame"
+ },
+ {
+  "p": "lecture/18/options/1",
+  "s": "fillRect"
+ },
+ {
+  "p": "lecture/18/options/2",
+  "s": "addEventListener"
+ },
+ {
+  "p": "lecture/18/options/3",
+  "s": "Math.floor"
+ },
+ {
+  "p": "lecture/18/yes",
+  "s": "Yes. Fill rect only paints, and add event listener waits for keys. Request animation frame schedules the next frame."
+ },
+ {
+  "p": "lecture/18/no",
+  "s": "Which name asks for the next frame, and not for painting or for key input?"
+ },
+ {
+  "p": "lecture/19/text",
+  "s": "Trace it. The coin starts at y zero and moves 5 a frame. Five times the frame number equals 270 when the frame number is 54."
+ },
+ {
+  "p": "lecture/19/show/table/header/0",
+  "s": "Frame"
+ },
+ {
+  "p": "lecture/19/show/table/header/1",
+  "s": "coinY after the move"
+ },
+ {
+  "p": "lecture/19/show/table/header/2",
+  "s": "Check coinY >= 270"
+ },
+ {
+  "p": "lecture/19/show/table/rows/0/2",
+  "s": "no"
+ },
+ {
+  "p": "lecture/19/show/table/rows/1/2",
+  "s": "no"
+ },
+ {
+  "p": "lecture/19/show/table/rows/2/2",
+  "s": "no"
+ },
+ {
+  "p": "lecture/19/show/table/rows/3/2",
+  "s": "yes"
+ },
+ {
+  "p": "lecture/20/ask",
+  "s": "With a speed of 6 instead of 5, on which frame does coinY first reach 270?"
+ },
+ {
+  "p": "lecture/20/options/0",
+  "s": "Frame 45"
+ },
+ {
+  "p": "lecture/20/options/1",
+  "s": "Frame 54"
+ },
+ {
+  "p": "lecture/20/options/2",
+  "s": "Frame 44"
+ },
+ {
+  "p": "lecture/20/options/3",
+  "s": "Frame 270"
+ },
+ {
+  "p": "lecture/20/yes",
+  "s": "Yes. 270 divided by 6 is 45, and 6 times 45 is exactly 270."
+ },
+ {
+  "p": "lecture/20/no",
+  "s": "How many steps of 6 make 270?"
+ },
+ {
+  "p": "lecture/21/text",
+  "s": "Now the catch test. The player covers 100 to 150. A coin at x equals 130 is inside, so score becomes 1 and lives stay at 3."
+ },
+ {
+  "p": "lecture/21/show/table/header/0",
+  "s": "coinX"
+ },
+ {
+  "p": "lecture/21/show/table/header/1",
+  "s": "Inside 100 to 150?"
+ },
+ {
+  "p": "lecture/21/show/table/header/2",
+  "s": "score"
+ },
+ {
+  "p": "lecture/21/show/table/header/3",
+  "s": "lives"
+ },
+ {
+  "p": "lecture/21/show/table/rows/0/1",
+  "s": "yes"
+ },
+ {
+  "p": "lecture/21/show/table/rows/1/1",
+  "s": "no"
+ },
+ {
+  "p": "lecture/22/ask",
+  "s": "playerX is 100 and the coin falls at x equals 160. What are score and lives after the check?"
+ },
+ {
+  "p": "lecture/22/options/0",
+  "s": "score 1, lives 3"
+ },
+ {
+  "p": "lecture/22/options/1",
+  "s": "score 0, lives 2"
+ },
+ {
+  "p": "lecture/22/options/2",
+  "s": "score 0, lives 3"
+ },
+ {
+  "p": "lecture/22/options/3",
+  "s": "score 1, lives 2"
+ },
+ {
+  "p": "lecture/22/yes",
+  "s": "Yes. 160 is outside 100 to 150, so it is a miss and lives go from 3 to 2."
+ },
+ {
+  "p": "lecture/22/no",
+  "s": "Is 160 between 100 and 150? What does the else branch do?"
+ },
+ {
+  "p": "lecture/23/text",
+  "s": "Next, key input, in a separate piece of code. When a key goes down, the program checks which key and moves the player 10 pixels."
+ },
+ {
+  "p": "lecture/23/show/table/header/0",
+  "s": "Line"
+ },
+ {
+  "p": "lecture/23/show/table/header/1",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/23/show/table/header/2",
+  "s": "What happens"
+ },
+ {
+  "p": "lecture/23/show/table/rows/0/1",
+  "s": "document.addEventListener(\"keydown\", function (e) {"
+ },
+ {
+  "p": "lecture/23/show/table/rows/0/2",
+  "s": "runs when a key is pressed"
+ },
+ {
+  "p": "lecture/23/show/table/rows/1/1",
+  "s": "    if (e.key === \"ArrowLeft\") { playerX = playerX - 10; }"
+ },
+ {
+  "p": "lecture/23/show/table/rows/1/2",
+  "s": "move left"
+ },
+ {
+  "p": "lecture/23/show/table/rows/2/1",
+  "s": "    if (e.key === \"ArrowRight\") { playerX = playerX + 10; }"
+ },
+ {
+  "p": "lecture/23/show/table/rows/2/2",
+  "s": "move right"
+ },
+ {
+  "p": "lecture/23/show/table/rows/3/1",
+  "s": "});"
+ },
+ {
+  "p": "lecture/24/ask",
+  "s": "playerX is 0 and the Left arrow is pressed once. What is playerX?"
+ },
+ {
+  "p": "lecture/24/options/0",
+  "s": "0, because the canvas stops it"
+ },
+ {
+  "p": "lecture/24/options/3",
+  "s": "-10, because nothing stops it"
+ },
+ {
+  "p": "lecture/24/yes",
+  "s": "Yes. The code subtracts 10 and has no limit, so the player slides off the canvas. The spec says it must stay inside."
+ },
+ {
+  "p": "lecture/24/no",
+  "s": "Read the key code line by line. Is there anything that stops playerX going below zero?"
+ },
+ {
+  "p": "lecture/25/part",
+  "s": "Part 3 · Finding typical bugs"
+ },
+ {
+  "p": "lecture/26/text",
+  "s": "Generated code is usually close, not perfect. The same few bugs appear again and again. Let us meet them, and learn to describe each fix precisely."
+ },
+ {
+  "p": "lecture/27/text",
+  "s": "Bug one: a boundary written the wrong way. The spec says at y equals 270. Suppose the code says coinY greater than 270, not greater than or equal."
+ },
+ {
+  "p": "lecture/27/show/table/header/0",
+  "s": "Test"
+ },
+ {
+  "p": "lecture/27/show/table/header/1",
+  "s": "Frame it triggers"
+ },
+ {
+  "p": "lecture/27/show/table/header/2",
+  "s": "coinY then"
+ },
+ {
+  "p": "lecture/27/show/table/rows/0/0",
+  "s": "coinY >= 270 (spec)"
+ },
+ {
+  "p": "lecture/27/show/table/rows/1/0",
+  "s": "coinY > 270 (bug)"
+ },
+ {
+  "p": "lecture/28/ask",
+  "s": "The check says coinY must be greater than 270, and the coin falls 5 pixels a frame. On which frame does the check first fire?"
+ },
+ {
+  "p": "lecture/28/options/0",
+  "s": "Frame 55"
+ },
+ {
+  "p": "lecture/28/options/1",
+  "s": "Frame 54"
+ },
+ {
+  "p": "lecture/28/options/2",
+  "s": "Frame 56"
+ },
+ {
+  "p": "lecture/28/options/3",
+  "s": "Frame 270"
+ },
+ {
+  "p": "lecture/28/yes",
+  "s": "Yes. At frame 54 coinY is exactly 270, which is not greater than 270. It fires one frame later, at 275."
+ },
+ {
+  "p": "lecture/28/no",
+  "s": "Does 270 count as greater than 270?"
+ },
+ {
+  "p": "lecture/29/text",
+  "s": "A tester would notice that coins land a little late. A precise report: the check should use greater than or equal to 270, to match the spec."
+ },
+ {
+  "p": "lecture/30/text",
+  "s": "Bug two: a missing reset. Suppose the line that puts coinY back to 0 is deleted. After the first miss, coinY stays above 270."
+ },
+ {
+  "p": "lecture/30/show/table/header/0",
+  "s": "Frame"
+ },
+ {
+  "p": "lecture/30/show/table/header/1",
+  "s": "coinY"
+ },
+ {
+  "p": "lecture/30/show/table/header/2",
+  "s": "lives (after check)"
+ },
+ {
+  "p": "lecture/30/show/table/caption",
+  "s": "With the reset line missing, a miss is counted every frame."
+ },
+ {
+  "p": "lecture/31/ask",
+  "s": "The reset line is missing and the first coin is missed. What happens next?"
+ },
+ {
+  "p": "lecture/31/options/0",
+  "s": "Lives drop once and the next coin falls normally"
+ },
+ {
+  "p": "lecture/31/options/1",
+  "s": "Nothing: the score goes up instead"
+ },
+ {
+  "p": "lecture/31/options/2",
+  "s": "Lives drop every frame until the game ends"
+ },
+ {
+  "p": "lecture/31/options/3",
+  "s": "The program stops with an error at once"
+ },
+ {
+  "p": "lecture/31/yes",
+  "s": "Yes. coinY never goes back to 0, so the check is true on every frame and each frame counts a new miss."
+ },
+ {
+  "p": "lecture/31/no",
+  "s": "If coinY is never reset, is the check still true on the next frame?"
+ },
+ {
+  "p": "lecture/32/text",
+  "s": "Bug three: assign, not compare. A single equals sets a value. Three equals compare two values. Mixing them up is a classic."
+ },
+ {
+  "p": "lecture/32/show/table/header/0",
+  "s": "Line"
+ },
+ {
+  "p": "lecture/32/show/table/header/1",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/32/show/table/header/2",
+  "s": "What happens"
+ },
+ {
+  "p": "lecture/32/show/table/rows/0/1",
+  "s": "if (e.key = \"ArrowLeft\") {"
+ },
+ {
+  "p": "lecture/32/show/table/rows/0/2",
+  "s": "BUG: assigns, so the condition is always true"
+ },
+ {
+  "p": "lecture/32/show/table/rows/1/1",
+  "s": "    playerX = playerX - 10;"
+ },
+ {
+  "p": "lecture/32/show/table/rows/1/2",
+  "s": "runs on every key"
+ },
+ {
+  "p": "lecture/32/show/table/rows/2/1",
+  "s": "}"
+ },
+ {
+  "p": "lecture/33/ask",
+  "s": "The key check uses a single equals sign, not three. A player presses the Right arrow. What happens?"
+ },
+ {
+  "p": "lecture/33/options/0",
+  "s": "The player moves right"
+ },
+ {
+  "p": "lecture/33/options/1",
+  "s": "The player moves left, because the condition is always true"
+ },
+ {
+  "p": "lecture/33/options/2",
+  "s": "Nothing happens"
+ },
+ {
+  "p": "lecture/33/options/3",
+  "s": "The program shows an error at the line"
+ },
+ {
+  "p": "lecture/33/yes",
+  "s": "Yes. A single equals assigns the text, and the condition is then true for every key."
+ },
+ {
+  "p": "lecture/33/no",
+  "s": "What does a single equals do? What value does the condition then have?"
+ },
+ {
+  "p": "lecture/34/text",
+  "s": "A good report names the line, the symptom and the fix. For example: the key check uses one equals sign. It needs three."
+ },
+ {
+  "p": "lecture/35/ask",
+  "s": "Which report to the AI is best for the player sliding off the canvas?"
+ },
+ {
+  "p": "lecture/35/options/0",
+  "s": "The player moves wrongly sometimes"
+ },
+ {
+  "p": "lecture/35/options/1",
+  "s": "Fix the controls, please"
+ },
+ {
+  "p": "lecture/35/options/2",
+  "s": "Rewrite the whole game so nothing can go wrong"
+ },
+ {
+  "p": "lecture/35/options/3",
+  "s": "playerX can go below 0 or above 250. Add limits so it stays between 0 and 250"
+ },
+ {
+  "p": "lecture/35/yes",
+  "s": "Yes. It names the variable, the symptom with numbers, and the fix. Canvas width 300 minus player width 50 gives 250."
+ },
+ {
+  "p": "lecture/35/no",
+  "s": "A good report names what is wrong, with numbers, and what you expect."
+ },
+ {
+  "p": "lecture/36/text",
+  "s": "Read AI game code before you run it, and run it only in a sandbox: a restricted page with no network and no access to your files."
+ },
+ {
+  "p": "lecture/37/part",
+  "s": "Recap"
+ },
+ {
+  "p": "lecture/38/text",
+  "s": "The whole class on one board."
+ },
+ {
+  "p": "lecture/38/show/table/header/0",
+  "s": "Idea"
+ },
+ {
+  "p": "lecture/38/show/table/header/1",
+  "s": "Remember"
+ },
+ {
+  "p": "lecture/38/show/table/rows/0/0",
+  "s": "Spec"
+ },
+ {
+  "p": "lecture/38/show/table/rows/0/1",
+  "s": "Objects, controls, rules and numbers that can be tested"
+ },
+ {
+  "p": "lecture/38/show/table/rows/1/0",
+  "s": "Game loop"
+ },
+ {
+  "p": "lecture/38/show/table/rows/1/1",
+  "s": "Each frame: update the state, then draw it"
+ },
+ {
+  "p": "lecture/38/show/table/rows/2/0",
+  "s": "Canvas"
+ },
+ {
+  "p": "lecture/38/show/table/rows/2/1",
+  "s": "x from the left, y down from the top"
+ },
+ {
+  "p": "lecture/38/show/table/rows/3/0",
+  "s": "Trace"
+ },
+ {
+  "p": "lecture/38/show/table/rows/3/1",
+  "s": "Frames equals distance divided by speed; check the boundary"
+ },
+ {
+  "p": "lecture/38/show/table/rows/4/0",
+  "s": "Typical bugs"
+ },
+ {
+  "p": "lecture/38/show/table/rows/4/1",
+  "s": "Wrong comparison, missing reset, no limit on movement, one equals for three"
+ },
+ {
+  "p": "lecture/38/show/table/caption",
+  "s": "Common mistakes: running code without reading it, and reporting it is broken with no detail."
+ },
+ {
+  "p": "lecture/39/text",
+  "s": "Spec first, read the code, test, and report precisely. That is real game development. You did really well!"
+ }
+]

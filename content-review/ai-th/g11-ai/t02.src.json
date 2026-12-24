@@ -1,0 +1,1590 @@
+[
+ {
+  "p": "goals/0",
+  "s": "Split a document into chunks and trace how chunk size and overlap change the result"
+ },
+ {
+  "p": "goals/1",
+  "s": "Score chunks against a query with word counts and rarity weights, as in TF-IDF and BM25"
+ },
+ {
+  "p": "goals/2",
+  "s": "Explain by intuition how embeddings find passages by meaning, and when keywords or embeddings fail"
+ },
+ {
+  "p": "standard",
+  "s": "Botopia AI strand T (Tools and systems): retrieval; AI4K12 Big Idea 3 (Learning): representing text as numbers. Embeddings by intuition only"
+ },
+ {
+  "p": "lesson/0/text",
+  "s": "Remember from Computing: you can read, loop over and slice lists and strings in Python. Retrieval is built from exactly those tools. Before any search, the documents are cut into **chunks**, short passages that can be scored one by one and pasted into a prompt. Searching a whole 600-page handbook as one piece would return the whole handbook."
+ },
+ {
+  "p": "lesson/1/title",
+  "s": "Chunking with overlap (trace by hand)"
+ },
+ {
+  "p": "lesson/1/steps/0",
+  "s": "def chunk(words, size, overlap):\n    step = size - overlap\n    out = []\n    for i in range(0, len(words), step):\n        out.append(words[i:i + size])\n    return out"
+ },
+ {
+  "p": "lesson/1/steps/1",
+  "s": "Call chunk on the ten words a b c d e f g h i j with size 4 and overlap 1. The step is 4 − 1 = 3, so i takes the values 0, 3, 6, 9."
+ },
+ {
+  "p": "lesson/1/steps/2",
+  "s": "The slices are a b c d, then d e f g, then g h i j, then j alone. That is 4 chunks."
+ },
+ {
+  "p": "lesson/1/steps/3",
+  "s": "Each chunk repeats one word of the one before it. The overlap protects a sentence that would otherwise be cut exactly at a boundary."
+ },
+ {
+  "p": "lesson/2/text",
+  "s": "**Chunk size is a trade-off.** Small chunks are precise, but a fact may be separated from the words that explain it. Large chunks keep context, but they carry a lot of irrelevant text into the prompt and use up the context window. Many systems cut on natural boundaries such as paragraphs or headings, and add a title to each chunk so it makes sense on its own."
+ },
+ {
+  "p": "lesson/3/text",
+  "s": "**Keyword scoring.** The simplest score counts how often the query's words appear in a chunk. This is the idea of **term frequency**. Count alone has a flaw: words like \"the\" and \"at\" appear everywhere, so they say nothing about which chunk is relevant. **Inverse document frequency (idf)** fixes this by giving a **rare** word more weight than a common one. The product of the two is **TF-IDF**. **BM25** is a widely used improved version of the same idea: it still rewards rare words, but extra repeats of a word add less and less (saturation), and it adjusts for chunk length so that long chunks do not win just by containing more words."
+ },
+ {
+  "p": "lesson/4/title",
+  "s": "Counting, then weighting (trace by hand)"
+ },
+ {
+  "p": "lesson/4/steps/0",
+  "s": "chunks = [\n    \"library hours monday to thursday 8 to 17\",\n    \"library closes friday at 15:30\",\n    \"canteen opens at 7 and closes at 15\",\n]"
+ },
+ {
+  "p": "lesson/4/steps/1",
+  "s": "def score(query, chunk):\n    words = chunk.split()\n    total = 0\n    for q in query.split():\n        total += words.count(q)\n    return total"
+ },
+ {
+  "p": "lesson/4/steps/2",
+  "s": "score(\"library closes friday\", chunks[1]) adds library 1, closes 1, friday 1, giving 3. The other two chunks give 1 each, so chunk 1 wins."
+ },
+ {
+  "p": "lesson/4/steps/3",
+  "s": "def weight(word):\n    n = sum(1 for c in chunks if word in c.split())\n    return 0 if n == 0 else 1 / n\n\ndef wscore(query, chunk):\n    return sum(weight(q) * chunk.split().count(q) for q in query.split())"
+ },
+ {
+  "p": "lesson/4/steps/4",
+  "s": "Here weight is 1 divided by the number of chunks containing the word: library 0.5, closes 0.5, friday 1."
+ },
+ {
+  "p": "lesson/4/steps/5",
+  "s": "wscore(\"library closes friday\", chunks[1]) = 0.5 + 0.5 + 1 = 2.0. Chunks 0 and 2 get 0.5 each."
+ },
+ {
+  "p": "lesson/4/steps/6",
+  "s": "This is a simplified idf for teaching. Real BM25 uses a logarithm and two tuning constants, but the idea is the same: rare words count for more."
+ },
+ {
+  "p": "lesson/5/text",
+  "s": "Keyword search compares exact tokens. The text 15:30 is not the word 15, and \"closes\" does not match \"closing\" unless you clean the text first (lower-case it, strip punctuation, or reduce words to a stem)."
+ },
+ {
+  "p": "lesson/6/text",
+  "s": "**Embeddings, by intuition.** A keyword search fails when the question and the passage use different words: \"How do I get my money back?\" versus \"Refund policy\". An **embedding** model turns a piece of text into a list of numbers (a **vector**) so that texts with similar meaning get vectors that are close together. To search, the program embeds the query, embeds each chunk once in advance, and returns the chunks whose vectors are nearest to the query. You do not need the maths: think of a map where similar meanings sit near each other."
+ },
+ {
+  "p": "lesson/7/table/header/0",
+  "s": "Method"
+ },
+ {
+  "p": "lesson/7/table/header/1",
+  "s": "Good at"
+ },
+ {
+  "p": "lesson/7/table/header/2",
+  "s": "Weak at"
+ },
+ {
+  "p": "lesson/7/table/rows/0/0",
+  "s": "Keyword (TF-IDF, BM25)"
+ },
+ {
+  "p": "lesson/7/table/rows/0/1",
+  "s": "Exact names, codes, numbers; fast; easy to explain"
+ },
+ {
+  "p": "lesson/7/table/rows/0/2",
+  "s": "Different words for the same idea"
+ },
+ {
+  "p": "lesson/7/table/rows/1/0",
+  "s": "Embeddings"
+ },
+ {
+  "p": "lesson/7/table/rows/1/1",
+  "s": "Same meaning in different words"
+ },
+ {
+  "p": "lesson/7/table/rows/1/2",
+  "s": "Exact codes and rare names can blur; harder to explain why a chunk matched"
+ },
+ {
+  "p": "lesson/7/table/rows/2/0",
+  "s": "Both together (hybrid)"
+ },
+ {
+  "p": "lesson/7/table/rows/2/1",
+  "s": "Covers both kinds of query"
+ },
+ {
+  "p": "lesson/7/table/rows/2/2",
+  "s": "More parts to build and test"
+ },
+ {
+  "p": "lesson/7/table/caption",
+  "s": "Choosing a search method"
+ },
+ {
+  "p": "lesson/8/terms/0/term",
+  "s": "chunk"
+ },
+ {
+  "p": "lesson/8/terms/0/meaning",
+  "s": "A short passage cut from a document so it can be scored and placed in a prompt."
+ },
+ {
+  "p": "lesson/8/terms/1/term",
+  "s": "overlap"
+ },
+ {
+  "p": "lesson/8/terms/1/meaning",
+  "s": "Words shared by neighbouring chunks so that a cut does not split an idea."
+ },
+ {
+  "p": "lesson/8/terms/2/term",
+  "s": "idf"
+ },
+ {
+  "p": "lesson/8/terms/2/meaning",
+  "s": "A weight that is larger for words that appear in few chunks."
+ },
+ {
+  "p": "lesson/8/terms/3/term",
+  "s": "embedding"
+ },
+ {
+  "p": "lesson/8/terms/3/meaning",
+  "s": "A vector of numbers that places a text so that similar meanings are close together."
+ },
+ {
+  "p": "lesson/9/text",
+  "s": "Your help desk gets the query \"room 7B key\" and later \"where do I collect something I left behind?\". Which search method suits each, and why might you use both? Discuss with Teacher Echo."
+ },
+ {
+  "p": "practice/0/stem",
+  "s": "What does this code return for the length of the result?\ndef chunk(words, size, overlap):\n    step = size - overlap\n    out = []\n    for i in range(0, len(words), step):\n        out.append(words[i:i + size])\n    return out\nwords = \"a b c d e f g h i j\".split()\nprint(len(chunk(words, 4, 1)))"
+ },
+ {
+  "p": "practice/0/hint",
+  "s": "The step is size minus overlap. List the starting positions of i."
+ },
+ {
+  "p": "practice/0/solution/0",
+  "s": "step = 4 − 1 = 3, so i is 0, 3, 6, 9."
+ },
+ {
+  "p": "practice/0/solution/1",
+  "s": "That gives four slices, the last one holding only j."
+ },
+ {
+  "p": "practice/0/solution/2",
+  "s": "It prints 4."
+ },
+ {
+  "p": "practice/1/stem",
+  "s": "Why do chunking programs usually add an overlap between neighbouring chunks?"
+ },
+ {
+  "p": "practice/1/options/0",
+  "s": "So that the model is retrained on repeated text"
+ },
+ {
+  "p": "practice/1/options/1",
+  "s": "So that every chunk has exactly the same length"
+ },
+ {
+  "p": "practice/1/options/2",
+  "s": "So that a sentence cut at a boundary still appears whole in at least one chunk"
+ },
+ {
+  "p": "practice/1/options/3",
+  "s": "So that searching becomes slower and safer"
+ },
+ {
+  "p": "practice/1/hint",
+  "s": "Think about a sentence that falls exactly where a cut is made."
+ },
+ {
+  "p": "practice/1/solution/0",
+  "s": "Without overlap a cut can split one idea into two halves."
+ },
+ {
+  "p": "practice/1/solution/1",
+  "s": "Neither half then contains the whole fact."
+ },
+ {
+  "p": "practice/1/solution/2",
+  "s": "Overlap repeats a few words so one chunk keeps the idea together."
+ },
+ {
+  "p": "practice/2/stem",
+  "s": "Trace this code. What does the last line print?\nchunks = [\n    \"library hours monday to thursday 8 to 17\",\n    \"library closes friday at 15:30\",\n    \"canteen opens at 7 and closes at 15\",\n]\ndef score(query, chunk):\n    words = chunk.split()\n    total = 0\n    for q in query.split():\n        total += words.count(q)\n    return total\nprint(score(\"library closes friday\", chunks[1]))"
+ },
+ {
+  "p": "practice/2/hint",
+  "s": "Count each query word in chunks[1], which is the second chunk."
+ },
+ {
+  "p": "practice/2/solution/0",
+  "s": "chunks[1] is \"library closes friday at 15:30\"."
+ },
+ {
+  "p": "practice/2/solution/1",
+  "s": "library appears once, closes once, friday once."
+ },
+ {
+  "p": "practice/3/stem",
+  "s": "In plain counting, why do words like \"the\" and \"at\" make poor search clues?"
+ },
+ {
+  "p": "practice/3/options/0",
+  "s": "They appear in almost every chunk, so they do not separate relevant chunks from irrelevant ones"
+ },
+ {
+  "p": "practice/3/options/1",
+  "s": "They are too short for a computer to read"
+ },
+ {
+  "p": "practice/3/options/2",
+  "s": "They never appear in any document"
+ },
+ {
+  "p": "practice/3/options/3",
+  "s": "They are always the first word of a chunk"
+ },
+ {
+  "p": "practice/3/hint",
+  "s": "What would a word that is in every chunk tell you about any one chunk?"
+ },
+ {
+  "p": "practice/3/solution/0",
+  "s": "A clue is useful when it differs between chunks."
+ },
+ {
+  "p": "practice/3/solution/1",
+  "s": "Very common words appear in nearly all of them."
+ },
+ {
+  "p": "practice/3/solution/2",
+  "s": "Idf lowers their weight and raises the weight of rare words."
+ },
+ {
+  "p": "practice/4/stem",
+  "s": "Using these chunks and functions, what does wscore(\"library closes friday\", chunks[1]) return?\nchunks = [\n    \"library hours monday to thursday 8 to 17\",\n    \"library closes friday at 15:30\",\n    \"canteen opens at 7 and closes at 15\",\n]\ndef weight(word):\n    n = sum(1 for c in chunks if word in c.split())\n    return 0 if n == 0 else 1 / n\n\ndef wscore(query, chunk):\n    return sum(weight(q) * chunk.split().count(q) for q in query.split())"
+ },
+ {
+  "p": "practice/4/hint",
+  "s": "Work out the weight of each query word first: 1 divided by the number of chunks that contain it."
+ },
+ {
+  "p": "practice/4/solution/0",
+  "s": "library is in chunks 0 and 1, so its weight is 0.5."
+ },
+ {
+  "p": "practice/4/solution/1",
+  "s": "closes is in chunks 1 and 2, so 0.5. friday is only in chunk 1, so 1."
+ },
+ {
+  "p": "practice/4/solution/2",
+  "s": "Chunk 1 holds each once: 0.5 + 0.5 + 1 = 2."
+ },
+ {
+  "p": "practice/5/stem",
+  "s": "A team cuts its handbook into chunks of 2000 words. What is the most likely problem?"
+ },
+ {
+  "p": "practice/5/options/0",
+  "s": "The chunks can never be scored"
+ },
+ {
+  "p": "practice/5/options/1",
+  "s": "Each chunk carries a lot of irrelevant text into the prompt and uses up the context window"
+ },
+ {
+  "p": "practice/5/options/2",
+  "s": "The overlap becomes negative"
+ },
+ {
+  "p": "practice/5/options/3",
+  "s": "The model forgets how to read"
+ },
+ {
+  "p": "practice/5/hint",
+  "s": "Remember that retrieved chunks are pasted into the prompt."
+ },
+ {
+  "p": "practice/5/solution/0",
+  "s": "A large chunk may contain the answer in one sentence."
+ },
+ {
+  "p": "practice/5/solution/1",
+  "s": "The rest of it is noise that costs tokens."
+ },
+ {
+  "p": "practice/5/solution/2",
+  "s": "Smaller chunks, cut at paragraph boundaries, are usually more precise."
+ },
+ {
+  "p": "practice/6/stem",
+  "s": "A user asks \"How do I get my money back?\" The handbook section is titled \"Refund policy\" and never uses those exact words. Which method is most likely to find it?"
+ },
+ {
+  "p": "practice/6/options/0",
+  "s": "Plain keyword counting, because it understands synonyms"
+ },
+ {
+  "p": "practice/6/options/1",
+  "s": "Neither method could ever find it"
+ },
+ {
+  "p": "practice/6/options/2",
+  "s": "Embeddings, because they match by meaning rather than exact words"
+ },
+ {
+  "p": "practice/6/options/3",
+  "s": "Chunking with no overlap"
+ },
+ {
+  "p": "practice/6/hint",
+  "s": "The query and the passage mean the same but share no words."
+ },
+ {
+  "p": "practice/6/solution/0",
+  "s": "Keyword counting needs shared words."
+ },
+ {
+  "p": "practice/6/solution/1",
+  "s": "An embedding places both texts near each other because the meaning is similar."
+ },
+ {
+  "p": "practice/6/solution/2",
+  "s": "So embeddings suit this query."
+ },
+ {
+  "p": "practice/7/stem",
+  "s": "What is the name for the list of numbers that represents the meaning of a text so that similar texts are close together?"
+ },
+ {
+  "p": "practice/7/answers/0",
+  "s": "embedding"
+ },
+ {
+  "p": "practice/7/answers/1",
+  "s": "an embedding"
+ },
+ {
+  "p": "practice/7/answers/2",
+  "s": "vector"
+ },
+ {
+  "p": "practice/7/answers/3",
+  "s": "a vector"
+ },
+ {
+  "p": "practice/7/answers/4",
+  "s": "embeddings"
+ },
+ {
+  "p": "practice/7/hint",
+  "s": "It is the key word of the section about meaning-based search."
+ },
+ {
+  "p": "practice/7/solution/0",
+  "s": "The model turns text into a vector of numbers."
+ },
+ {
+  "p": "practice/7/solution/1",
+  "s": "That vector is called an embedding."
+ },
+ {
+  "p": "check/0/stem",
+  "s": "How many chunks does chunk(words, 6, 2) return for twelve words?\ndef chunk(words, size, overlap):\n    step = size - overlap\n    out = []\n    for i in range(0, len(words), step):\n        out.append(words[i:i + size])\n    return out\nwords = list(\"abcdefghijkl\")"
+ },
+ {
+  "p": "check/0/hint",
+  "s": "The step is 6 − 2 = 4. Which values does i take below 12?"
+ },
+ {
+  "p": "check/0/solution/0",
+  "s": "The step is 4, so i takes 0, 4, 8."
+ },
+ {
+  "p": "check/0/solution/1",
+  "s": "The slices start at a, e and i."
+ },
+ {
+  "p": "check/0/solution/2",
+  "s": "There are 3 chunks."
+ },
+ {
+  "p": "check/1/stem",
+  "s": "Trace this code (use the chunks and score function from the lesson). What does it print?\nchunks = [\n    \"library hours monday to thursday 8 to 17\",\n    \"library closes friday at 15:30\",\n    \"canteen opens at 7 and closes at 15\",\n]\ndef score(query, chunk):\n    words = chunk.split()\n    total = 0\n    for q in query.split():\n        total += words.count(q)\n    return total\nprint(score(\"canteen closes at\", chunks[2]))"
+ },
+ {
+  "p": "check/1/hint",
+  "s": "Count each query word separately in chunks[2], the canteen chunk."
+ },
+ {
+  "p": "check/1/solution/0",
+  "s": "chunks[2] is \"canteen opens at 7 and closes at 15\"."
+ },
+ {
+  "p": "check/1/solution/1",
+  "s": "canteen 1, closes 1, at 2."
+ },
+ {
+  "p": "check/2/stem",
+  "s": "With the weights from the lesson (1 divided by the number of chunks containing the word), what does wscore(\"closes at 15\", chunks[2]) return?\nchunks = [\n    \"library hours monday to thursday 8 to 17\",\n    \"library closes friday at 15:30\",\n    \"canteen opens at 7 and closes at 15\",\n]\ndef weight(word):\n    n = sum(1 for c in chunks if word in c.split())\n    return 0 if n == 0 else 1 / n\n\ndef wscore(query, chunk):\n    return sum(weight(q) * chunk.split().count(q) for q in query.split())"
+ },
+ {
+  "p": "check/2/hint",
+  "s": "Find each word's weight, then multiply by its count in chunks[2]."
+ },
+ {
+  "p": "check/2/solution/0",
+  "s": "closes is in chunks 1 and 2: weight 0.5, count 1, so 0.5."
+ },
+ {
+  "p": "check/2/solution/1",
+  "s": "at is in chunks 1 and 2: weight 0.5, count 2, so 1."
+ },
+ {
+  "p": "check/2/solution/2",
+  "s": "15 is only in chunk 2, so its weight is 1, count 1, so 1. Total 0.5 + 1 + 1 = 2.5."
+ },
+ {
+  "p": "check/3/stem",
+  "s": "A support team searches for the exact product code \"ZX-4471\" in thousands of chunks. Which approach should they rely on first?"
+ },
+ {
+  "p": "check/3/options/0",
+  "s": "Embeddings only, because codes have meaning"
+ },
+ {
+  "p": "check/3/options/1",
+  "s": "Keyword matching, because an exact code is a precise token and embeddings may blur similar-looking codes"
+ },
+ {
+  "p": "check/3/options/2",
+  "s": "Neither, because codes cannot be searched"
+ },
+ {
+  "p": "check/3/options/3",
+  "s": "Chunking with a very large overlap"
+ },
+ {
+  "p": "check/3/hint",
+  "s": "Ask whether this query is about meaning or about an exact string."
+ },
+ {
+  "p": "check/3/solution/0",
+  "s": "An exact code must match character for character."
+ },
+ {
+  "p": "check/3/solution/1",
+  "s": "Keyword search does that directly."
+ },
+ {
+  "p": "check/3/solution/2",
+  "s": "Embeddings capture meaning and can treat similar codes as alike, so a hybrid is often best."
+ },
+ {
+  "p": "check/4/stem",
+  "s": "A student changes the chunking function to step = size + overlap. For size 4 and overlap 1 on ten words, what goes wrong?"
+ },
+ {
+  "p": "check/4/options/0",
+  "s": "Some words fall between chunks and are never searched, because the windows skip ahead"
+ },
+ {
+  "p": "check/4/options/1",
+  "s": "Every chunk becomes empty"
+ },
+ {
+  "p": "check/4/options/2",
+  "s": "The function runs forever"
+ },
+ {
+  "p": "check/4/options/3",
+  "s": "Nothing changes, because overlap is cosmetic"
+ },
+ {
+  "p": "check/4/hint",
+  "s": "Work out the starting positions with step 5 and slices of length 4."
+ },
+ {
+  "p": "check/4/solution/0",
+  "s": "With step 5 the slices start at 0 and 5."
+ },
+ {
+  "p": "check/4/solution/1",
+  "s": "Slice 0 covers positions 0 to 3 and slice 5 covers 5 to 8."
+ },
+ {
+  "p": "check/4/solution/2",
+  "s": "Position 4 is in no chunk, so that word can never be retrieved."
+ },
+ {
+  "p": "quest",
+  "s": "The Search Engine We Built Ourselves"
+ },
+ {
+  "p": "story/hook/0/text",
+  "s": "Students keep asking \"how do I get my money back\", and our handbook only says \"refund policy\"."
+ },
+ {
+  "p": "story/hook/1/text",
+  "s": "My count-the-words search gave the canteen menu first. The word \"the\" is everywhere in it."
+ },
+ {
+  "p": "story/hook/2/text",
+  "s": "How do we make the search care about the right words, and the right meaning?"
+ },
+ {
+  "p": "story/ending/0/text",
+  "s": "We cut the handbook into small chunks with a little overlap, and weight rare words higher."
+ },
+ {
+  "p": "story/ending/1/text",
+  "s": "The menu dropped to the bottom. For the money question we add a meaning search on top."
+ },
+ {
+  "p": "story/ending/2/text",
+  "s": "You traced the code before trusting it, and matched the method to the query. That is strategy."
+ },
+ {
+  "p": "facts/0",
+  "s": "BM25 is a keyword ranking method that has been used in search engines for decades, and it is still a strong baseline that newer systems are compared against."
+ },
+ {
+  "p": "facts/1",
+  "s": "An embedding is not a definition of a word. It is a list of numbers learned from patterns in text, which is why similar meanings end up near each other."
+ },
+ {
+  "p": "episode/0/text",
+  "s": "Level two. The help desk now has a rough search, and Mateo wants to see it work."
+ },
+ {
+  "p": "episode/1/text",
+  "s": "Ask it how to get a refund for a cancelled trip."
+ },
+ {
+  "p": "episode/2/text",
+  "s": "I wrote a scoring function. It counts how often the question's words appear in each passage."
+ },
+ {
+  "p": "episode/3/text",
+  "s": "The top result appears. It is a long passage about the canteen."
+ },
+ {
+  "p": "episode/4/text",
+  "s": "Why the canteen?"
+ },
+ {
+  "p": "episode/5/text",
+  "s": "It contains the word the one hundred times. My count loves it."
+ },
+ {
+  "p": "episode/6/text",
+  "s": "Common words give no clue. What would make a word useful as a clue?"
+ },
+ {
+  "p": "episode/7/text",
+  "s": "If it is rare. Only a few passages have it."
+ },
+ {
+  "p": "episode/8/text",
+  "s": "So rare words should be worth more. Like a fingerprint."
+ },
+ {
+  "p": "episode/9/text",
+  "s": "That is the idea behind idf. Now look at the passage that should win. It is titled Refund policy."
+ },
+ {
+  "p": "episode/10/text",
+  "s": "But the question says money back. Not refund. The words do not match at all."
+ },
+ {
+  "p": "episode/11/text",
+  "s": "Could we list every way a person might say it?"
+ },
+ {
+  "p": "episode/12/text",
+  "s": "There are too many. There has to be a way to match meaning."
+ },
+ {
+  "p": "episode/13/text",
+  "s": "Turn each text into a list of numbers, so similar meanings are close together. Then search for the nearest."
+ },
+ {
+  "p": "episode/14/text",
+  "s": "Like a map of ideas. Money back and refund are neighbours."
+ },
+ {
+  "p": "episode/15/text",
+  "s": "And the passage is two thousand words long. Will that still work?"
+ },
+ {
+  "p": "episode/16/text",
+  "s": "First learn to cut it into chunks. Then we test the scoring by hand."
+ },
+ {
+  "p": "teach/0/part",
+  "s": "Part 1: Chunks and keyword scores"
+ },
+ {
+  "p": "teach/1/text",
+  "s": "A chunk is a short passage cut from a document. Small chunks are precise. Large chunks keep context but waste window space."
+ },
+ {
+  "p": "teach/2/text",
+  "s": "Overlap repeats a few words between chunks so a cut does not split an idea."
+ },
+ {
+  "p": "teach/3/ask",
+  "s": "Chunks of four words with an overlap of one. How far does the window move each step?"
+ },
+ {
+  "p": "teach/3/options/0",
+  "s": "Four words"
+ },
+ {
+  "p": "teach/3/options/1",
+  "s": "Three words"
+ },
+ {
+  "p": "teach/3/options/2",
+  "s": "Five words"
+ },
+ {
+  "p": "teach/3/yes",
+  "s": "Yes. Size minus overlap."
+ },
+ {
+  "p": "teach/3/no",
+  "s": "The step is the size minus the overlap."
+ },
+ {
+  "p": "teach/4/text",
+  "s": "Keyword scoring counts how often query words appear. Idf makes rare words count more."
+ },
+ {
+  "p": "teach/5/text",
+  "s": "BM25 is a popular, improved version. Repeats help less and less, and long chunks are not unfairly favoured."
+ },
+ {
+  "p": "teach/6/ask",
+  "s": "Which word is the best clue: a word in every chunk, or a word in only two chunks?"
+ },
+ {
+  "p": "teach/6/options/0",
+  "s": "Every chunk"
+ },
+ {
+  "p": "teach/6/options/1",
+  "s": "Only two chunks"
+ },
+ {
+  "p": "teach/6/options/2",
+  "s": "They are equal"
+ },
+ {
+  "p": "teach/6/yes",
+  "s": "Right. A rare word separates the chunks."
+ },
+ {
+  "p": "teach/6/no",
+  "s": "A clue is useful when it differs between chunks."
+ },
+ {
+  "p": "teach/7/text",
+  "s": "And tokens must match exactly, so clean the text first."
+ },
+ {
+  "p": "teach/8/part",
+  "s": "Part 2: Search by meaning"
+ },
+ {
+  "p": "teach/9/text",
+  "s": "An embedding turns text into a vector of numbers. Similar meanings get close vectors."
+ },
+ {
+  "p": "teach/10/text",
+  "s": "Embed each chunk in advance. At question time, embed the query and pick the nearest chunks."
+ },
+ {
+  "p": "teach/11/ask",
+  "s": "The query says money back. The passage says refund. Which method helps most?"
+ },
+ {
+  "p": "teach/11/options/0",
+  "s": "Exact keyword match"
+ },
+ {
+  "p": "teach/11/options/1",
+  "s": "Embeddings"
+ },
+ {
+  "p": "teach/11/options/2",
+  "s": "Counting the word the"
+ },
+ {
+  "p": "teach/11/yes",
+  "s": "Yes. Different words, same meaning."
+ },
+ {
+  "p": "teach/11/no",
+  "s": "The words do not match, so which method looks at meaning?"
+ },
+ {
+  "p": "teach/12/text",
+  "s": "But embeddings can blur exact codes and rare names."
+ },
+ {
+  "p": "teach/13/text",
+  "s": "So for a product code I want the keyword search."
+ },
+ {
+  "p": "teach/14/ask",
+  "s": "Which query is best suited to keyword search?"
+ },
+ {
+  "p": "teach/14/options/0",
+  "s": "An exact order code"
+ },
+ {
+  "p": "teach/14/options/1",
+  "s": "A vague question about feelings"
+ },
+ {
+  "p": "teach/14/options/2",
+  "s": "A request for a poem"
+ },
+ {
+  "p": "teach/14/yes",
+  "s": "Yes. Exact strings need exact matching."
+ },
+ {
+  "p": "teach/14/no",
+  "s": "Which query depends on matching characters exactly?"
+ },
+ {
+  "p": "teach/15/text",
+  "s": "Many real systems combine both and then test them."
+ },
+ {
+  "p": "teach/16/text",
+  "s": "Then I will build the hybrid and trace it by hand first."
+ },
+ {
+  "p": "lecture/0/part",
+  "s": "Part 1 · Chunking"
+ },
+ {
+  "p": "lecture/1/text",
+  "s": "Last topic we said retrieval finds the right passages. Today we build the search by hand, so you can see exactly how it works and exactly how it fails."
+ },
+ {
+  "p": "lecture/1/show/text",
+  "s": "Cut, score, match"
+ },
+ {
+  "p": "lecture/2/text",
+  "s": "Remember from Computing: you can slice lists and loop over them in Python. Retrieval is built from exactly those tools."
+ },
+ {
+  "p": "lecture/3/text",
+  "s": "The first job happens before any search. The documents are cut into chunks: short passages that can be scored one by one and pasted into a prompt."
+ },
+ {
+  "p": "lecture/4/text",
+  "s": "Why cut at all? Imagine searching a six-hundred-page handbook as one piece. The best match would be the whole handbook. That is useless as evidence."
+ },
+ {
+  "p": "lecture/5/text",
+  "s": "Here is a chunking function. It takes a list of words, a size and an overlap. The step is the size minus the overlap."
+ },
+ {
+  "p": "lecture/5/show/table/header/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/5/show/table/rows/0/0",
+  "s": "def chunk(words, size, overlap):"
+ },
+ {
+  "p": "lecture/5/show/table/rows/1/0",
+  "s": "    step = size - overlap"
+ },
+ {
+  "p": "lecture/5/show/table/rows/2/0",
+  "s": "    out = []"
+ },
+ {
+  "p": "lecture/5/show/table/rows/3/0",
+  "s": "    for i in range(0, len(words), step):"
+ },
+ {
+  "p": "lecture/5/show/table/rows/4/0",
+  "s": "        out.append(words[i:i + size])"
+ },
+ {
+  "p": "lecture/5/show/table/rows/5/0",
+  "s": "    return out"
+ },
+ {
+  "p": "lecture/6/text",
+  "s": "Then it loops: start at zero, and jump forward by the step each time, cutting a slice of the given size."
+ },
+ {
+  "p": "lecture/7/text",
+  "s": "Let me trace it on twelve words, a b c d e f g h i j k l, with size five and overlap two."
+ },
+ {
+  "p": "lecture/8/text",
+  "s": "Step one: the step is five minus two, which is three. So i takes the values zero, three, six and nine."
+ },
+ {
+  "p": "lecture/8/show/table/header/0",
+  "s": "i"
+ },
+ {
+  "p": "lecture/8/show/table/header/1",
+  "s": "Slice"
+ },
+ {
+  "p": "lecture/8/show/table/header/2",
+  "s": "Chunk"
+ },
+ {
+  "p": "lecture/8/show/table/rows/0/1",
+  "s": "words[0:5]"
+ },
+ {
+  "p": "lecture/8/show/table/rows/0/2",
+  "s": "a b c d e"
+ },
+ {
+  "p": "lecture/8/show/table/rows/1/1",
+  "s": "words[3:8]"
+ },
+ {
+  "p": "lecture/8/show/table/rows/1/2",
+  "s": "d e f g h"
+ },
+ {
+  "p": "lecture/8/show/table/rows/2/1",
+  "s": "words[6:11]"
+ },
+ {
+  "p": "lecture/8/show/table/rows/2/2",
+  "s": "g h i j k"
+ },
+ {
+  "p": "lecture/8/show/table/rows/3/1",
+  "s": "words[9:14]"
+ },
+ {
+  "p": "lecture/8/show/table/rows/3/2",
+  "s": "j k l"
+ },
+ {
+  "p": "lecture/8/show/table/caption",
+  "s": "Size 5, overlap 2 on 12 words"
+ },
+ {
+  "p": "lecture/9/text",
+  "s": "Four chunks. Notice the last slice runs past the end. Python does not complain. It simply stops at the end of the list, so the last chunk is shorter."
+ },
+ {
+  "p": "lecture/10/text",
+  "s": "Each chunk repeats the last two words of the one before it. That repeat is the overlap. It protects a sentence that would otherwise be cut exactly at a boundary."
+ },
+ {
+  "p": "lecture/11/ask",
+  "s": "Same twelve words, size five and overlap two. Which words does the third chunk contain?"
+ },
+ {
+  "p": "lecture/11/options/0",
+  "s": "g h i j k"
+ },
+ {
+  "p": "lecture/11/options/1",
+  "s": "f g h i j"
+ },
+ {
+  "p": "lecture/11/options/2",
+  "s": "e f g h i"
+ },
+ {
+  "p": "lecture/11/options/3",
+  "s": "g h i j k l"
+ },
+ {
+  "p": "lecture/11/yes",
+  "s": "Yes. The third chunk starts at i equals six, which is word g, and takes five words."
+ },
+ {
+  "p": "lecture/11/no",
+  "s": "The starting positions are zero, three, six and nine. Which letter sits at position six?"
+ },
+ {
+  "p": "lecture/12/text",
+  "s": "Now you try, and I do the first step. Seven words, size three, no overlap. The step is three, so i takes the values zero, three and six."
+ },
+ {
+  "p": "lecture/13/ask",
+  "s": "How many chunks does this make, and what is the last one?"
+ },
+ {
+  "p": "lecture/13/options/0",
+  "s": "Two chunks, and the last has one word"
+ },
+ {
+  "p": "lecture/13/options/1",
+  "s": "Three chunks, and the last has one word"
+ },
+ {
+  "p": "lecture/13/options/2",
+  "s": "Three chunks, and the last has three words"
+ },
+ {
+  "p": "lecture/13/options/3",
+  "s": "Seven chunks of one word each"
+ },
+ {
+  "p": "lecture/13/yes",
+  "s": "Right. Slices at zero, three and six give three chunks. The slice from six holds only the seventh word."
+ },
+ {
+  "p": "lecture/13/no",
+  "s": "List the values of i: zero, three, six. How many slices is that, and how many words remain for the last?"
+ },
+ {
+  "p": "lecture/14/text",
+  "s": "Now the trade-off. Chunk size has no perfect value."
+ },
+ {
+  "p": "lecture/14/show/table/header/0",
+  "s": "Chunk size"
+ },
+ {
+  "p": "lecture/14/show/table/header/1",
+  "s": "Good"
+ },
+ {
+  "p": "lecture/14/show/table/header/2",
+  "s": "Bad"
+ },
+ {
+  "p": "lecture/14/show/table/rows/0/0",
+  "s": "Small"
+ },
+ {
+  "p": "lecture/14/show/table/rows/0/1",
+  "s": "Precise; little irrelevant text in the prompt"
+ },
+ {
+  "p": "lecture/14/show/table/rows/0/2",
+  "s": "A fact may be cut away from the words that explain it"
+ },
+ {
+  "p": "lecture/14/show/table/rows/1/0",
+  "s": "Large"
+ },
+ {
+  "p": "lecture/14/show/table/rows/1/1",
+  "s": "Keeps context together"
+ },
+ {
+  "p": "lecture/14/show/table/rows/1/2",
+  "s": "Carries irrelevant text into the prompt; uses up the context window"
+ },
+ {
+  "p": "lecture/14/show/table/caption",
+  "s": "Chunk size trade-off"
+ },
+ {
+  "p": "lecture/15/text",
+  "s": "Many systems cut on natural boundaries such as paragraphs or headings. They also add the title to each chunk so it makes sense on its own."
+ },
+ {
+  "p": "lecture/16/ask",
+  "s": "A chunk says only: It closes at 17:00 on Fridays. What has gone wrong?"
+ },
+ {
+  "p": "lecture/16/options/0",
+  "s": "The chunk is too large for the context window"
+ },
+ {
+  "p": "lecture/16/options/1",
+  "s": "The overlap was set too high"
+ },
+ {
+  "p": "lecture/16/options/2",
+  "s": "The chunk lost the earlier words that explain what the word it means"
+ },
+ {
+  "p": "lecture/16/options/3",
+  "s": "The chunk contains too many rare words"
+ },
+ {
+  "p": "lecture/16/yes",
+  "s": "Yes. Without the title or the earlier sentence we cannot tell what closes. Adding the title to each chunk helps."
+ },
+ {
+  "p": "lecture/16/no",
+  "s": "Read the chunk alone. Can you tell what the word it points to?"
+ },
+ {
+  "p": "lecture/17/part",
+  "s": "Part 2 · Keyword scoring"
+ },
+ {
+  "p": "lecture/18/text",
+  "s": "Now the search itself. The simplest score counts how often the query's words appear in a chunk. This idea is called term frequency."
+ },
+ {
+  "p": "lecture/19/text",
+  "s": "Let us use three chunks from a swimming club."
+ },
+ {
+  "p": "lecture/19/show/table/header/0",
+  "s": "Chunk"
+ },
+ {
+  "p": "lecture/19/show/table/header/1",
+  "s": "Text"
+ },
+ {
+  "p": "lecture/19/show/table/rows/0/1",
+  "s": "pool opens at 6 and closes at 21"
+ },
+ {
+  "p": "lecture/19/show/table/rows/1/1",
+  "s": "swim club trial lessons run on saturday"
+ },
+ {
+  "p": "lecture/19/show/table/rows/2/1",
+  "s": "the club shop closes at 17 on saturday"
+ },
+ {
+  "p": "lecture/19/show/table/caption",
+  "s": "Three chunks"
+ },
+ {
+  "p": "lecture/20/text",
+  "s": "Here is the scoring function in words. For each word of the query, count how many times it appears in the chunk, and add them all up."
+ },
+ {
+  "p": "lecture/20/show/table/header/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/20/show/table/rows/0/0",
+  "s": "def score(query, chunk):"
+ },
+ {
+  "p": "lecture/20/show/table/rows/1/0",
+  "s": "    words = chunk.split()"
+ },
+ {
+  "p": "lecture/20/show/table/rows/2/0",
+  "s": "    total = 0"
+ },
+ {
+  "p": "lecture/20/show/table/rows/3/0",
+  "s": "    for q in query.split():"
+ },
+ {
+  "p": "lecture/20/show/table/rows/4/0",
+  "s": "        total += words.count(q)"
+ },
+ {
+  "p": "lecture/20/show/table/rows/5/0",
+  "s": "    return total"
+ },
+ {
+  "p": "lecture/21/text",
+  "s": "Query: club closes saturday. Chunk zero has only closes, so its score is one. Chunk one has club and saturday, so two. Chunk two has all three, so three."
+ },
+ {
+  "p": "lecture/21/show/table/header/0",
+  "s": "Chunk"
+ },
+ {
+  "p": "lecture/21/show/table/header/1",
+  "s": "club"
+ },
+ {
+  "p": "lecture/21/show/table/header/2",
+  "s": "closes"
+ },
+ {
+  "p": "lecture/21/show/table/header/3",
+  "s": "saturday"
+ },
+ {
+  "p": "lecture/21/show/table/header/4",
+  "s": "Score"
+ },
+ {
+  "p": "lecture/21/show/table/caption",
+  "s": "Counting for: club closes saturday"
+ },
+ {
+  "p": "lecture/22/text",
+  "s": "Chunk two wins, which is sensible. But watch what happens with a different query: pool closes at."
+ },
+ {
+  "p": "lecture/23/text",
+  "s": "Chunk zero has pool once, closes once and at twice. That is four. Chunk two has closes once and at once, which is two."
+ },
+ {
+  "p": "lecture/23/show/table/header/0",
+  "s": "Chunk"
+ },
+ {
+  "p": "lecture/23/show/table/header/1",
+  "s": "pool"
+ },
+ {
+  "p": "lecture/23/show/table/header/2",
+  "s": "closes"
+ },
+ {
+  "p": "lecture/23/show/table/header/3",
+  "s": "at"
+ },
+ {
+  "p": "lecture/23/show/table/header/4",
+  "s": "Score"
+ },
+ {
+  "p": "lecture/23/show/table/caption",
+  "s": "Counting for: pool closes at"
+ },
+ {
+  "p": "lecture/24/text",
+  "s": "Here is the flaw. The word at is very common. It earned chunk zero two points, yet it says nothing about relevance."
+ },
+ {
+  "p": "lecture/25/text",
+  "s": "The fix is inverse document frequency, idf. It gives a rare word more weight than a common one. Multiply the two ideas and you have TF-IDF."
+ },
+ {
+  "p": "lecture/26/text",
+  "s": "A simplified teaching version: a word's weight is one divided by the number of chunks containing it. Pool is in one chunk: weight one. Closes is in two: a half."
+ },
+ {
+  "p": "lecture/26/show/table/header/0",
+  "s": "Word"
+ },
+ {
+  "p": "lecture/26/show/table/header/1",
+  "s": "Chunks containing it"
+ },
+ {
+  "p": "lecture/26/show/table/header/2",
+  "s": "Weight"
+ },
+ {
+  "p": "lecture/26/show/table/rows/0/0",
+  "s": "pool"
+ },
+ {
+  "p": "lecture/26/show/table/rows/1/0",
+  "s": "closes"
+ },
+ {
+  "p": "lecture/26/show/table/rows/1/2",
+  "s": "[[1/2]]"
+ },
+ {
+  "p": "lecture/26/show/table/rows/2/0",
+  "s": "at"
+ },
+ {
+  "p": "lecture/26/show/table/rows/2/2",
+  "s": "[[1/2]]"
+ },
+ {
+  "p": "lecture/26/show/table/rows/4/0",
+  "s": "club"
+ },
+ {
+  "p": "lecture/26/show/table/rows/4/2",
+  "s": "[[1/2]]"
+ },
+ {
+  "p": "lecture/26/show/table/caption",
+  "s": "Simplified idf weights"
+ },
+ {
+  "p": "lecture/27/text",
+  "s": "Now the weighted score is the count times the weight, added up. Try the query closes at 17."
+ },
+ {
+  "p": "lecture/27/show/table/header/0",
+  "s": "Chunk"
+ },
+ {
+  "p": "lecture/27/show/table/header/1",
+  "s": "closes"
+ },
+ {
+  "p": "lecture/27/show/table/header/2",
+  "s": "at"
+ },
+ {
+  "p": "lecture/27/show/table/header/4",
+  "s": "Weighted score"
+ },
+ {
+  "p": "lecture/27/show/table/rows/0/1",
+  "s": "1 × [[1/2]]"
+ },
+ {
+  "p": "lecture/27/show/table/rows/0/2",
+  "s": "2 × [[1/2]]"
+ },
+ {
+  "p": "lecture/27/show/table/rows/0/4",
+  "s": "[[1/2]] + 1 = 1.5"
+ },
+ {
+  "p": "lecture/27/show/table/rows/2/1",
+  "s": "1 × [[1/2]]"
+ },
+ {
+  "p": "lecture/27/show/table/rows/2/2",
+  "s": "1 × [[1/2]]"
+ },
+ {
+  "p": "lecture/27/show/table/rows/2/4",
+  "s": "[[1/2]] + [[1/2]] + 1 = 2"
+ },
+ {
+  "p": "lecture/27/show/table/caption",
+  "s": "Weighted scores for: closes at 17"
+ },
+ {
+  "p": "lecture/28/text",
+  "s": "Plain counting gave a tie, three each. The weights break the tie: chunk two wins because it contains seventeen, a rare word, while chunk zero got its points from at."
+ },
+ {
+  "p": "lecture/29/ask",
+  "s": "Why does idf give more weight to a rare word than to a common one?"
+ },
+ {
+  "p": "lecture/29/options/0",
+  "s": "A rare word tells you more about which chunk is relevant"
+ },
+ {
+  "p": "lecture/29/options/1",
+  "s": "Rare words are always spelled correctly"
+ },
+ {
+  "p": "lecture/29/options/2",
+  "s": "Common words are banned by the model"
+ },
+ {
+  "p": "lecture/29/options/3",
+  "s": "A rare word makes the chunk shorter"
+ },
+ {
+  "p": "lecture/29/yes",
+  "s": "Yes. A word found in only one chunk points straight at it. A word found everywhere points nowhere."
+ },
+ {
+  "p": "lecture/29/no",
+  "s": "Which kind of word helps you tell chunks apart: one found everywhere, or one found in a single chunk?"
+ },
+ {
+  "p": "lecture/30/ask",
+  "s": "Query: pool closes at. With the simplified weights, what is the weighted score of chunk zero?"
+ },
+ {
+  "p": "lecture/30/yes",
+  "s": "Right. Pool gives one, closes gives a half, and two copies of at give one more. One plus a half plus one is two and a half."
+ },
+ {
+  "p": "lecture/30/no",
+  "s": "Add up count times weight for each word. Do not forget at appears twice in the chunk."
+ },
+ {
+  "p": "lecture/31/text",
+  "s": "The improved version of this idea is BM25. It still rewards rare words. But repeats of a word add less and less. That is called saturation."
+ },
+ {
+  "p": "lecture/32/text",
+  "s": "BM25 also adjusts for chunk length, so a long chunk does not win just by containing more words."
+ },
+ {
+  "p": "lecture/33/ask",
+  "s": "Which is a BM25 idea that plain counting lacks?"
+ },
+ {
+  "p": "lecture/33/options/0",
+  "s": "Every word counts the same"
+ },
+ {
+  "p": "lecture/33/options/1",
+  "s": "Repeats of a word add less and less to the score"
+ },
+ {
+  "p": "lecture/33/options/2",
+  "s": "A chunk's score grows without limit as a word repeats"
+ },
+ {
+  "p": "lecture/33/options/3",
+  "s": "Longer chunks always score higher"
+ },
+ {
+  "p": "lecture/33/yes",
+  "s": "Yes. That is saturation. The tenth copy of a word is worth much less than the first."
+ },
+ {
+  "p": "lecture/33/no",
+  "s": "Plain counting adds the same amount for every repeat. What does BM25 change about repeats?"
+ },
+ {
+  "p": "lecture/34/text",
+  "s": "A warning. Keyword search compares exact tokens. The text 15:30 is not the word 15. And closes does not match closing."
+ },
+ {
+  "p": "lecture/35/text",
+  "s": "Clean the text first: lower-case it, strip punctuation, or reduce words to a stem."
+ },
+ {
+  "p": "lecture/36/part",
+  "s": "Part 3 · Embeddings, and when each method fails"
+ },
+ {
+  "p": "lecture/37/text",
+  "s": "Now a different failure. A user asks: How do I get my money back? The document is titled Refund policy. They share no words at all. Keyword search scores zero."
+ },
+ {
+  "p": "lecture/37/show/text",
+  "s": "Query: How do I get my money back?   Chunk: Refund policy"
+ },
+ {
+  "p": "lecture/38/text",
+  "s": "An embedding model solves this. It turns a piece of text into a list of numbers, called a vector. Texts with similar meaning get vectors that are close together."
+ },
+ {
+  "p": "lecture/39/text",
+  "s": "You do not need the mathematics. Think of a map where similar meanings sit near each other. Money back and refund would be neighbours."
+ },
+ {
+  "p": "lecture/40/text",
+  "s": "To search, the program embeds the query. Each chunk was embedded once in advance. It then returns the chunks whose vectors are nearest to the query."
+ },
+ {
+  "p": "lecture/41/text",
+  "s": "Embeddings are not magic. They can blur exact codes and rare names, and it is harder to explain why a chunk matched."
+ },
+ {
+  "p": "lecture/41/show/table/header/0",
+  "s": "Method"
+ },
+ {
+  "p": "lecture/41/show/table/header/1",
+  "s": "Good at"
+ },
+ {
+  "p": "lecture/41/show/table/header/2",
+  "s": "Weak at"
+ },
+ {
+  "p": "lecture/41/show/table/rows/0/0",
+  "s": "Keyword (TF-IDF, BM25)"
+ },
+ {
+  "p": "lecture/41/show/table/rows/0/1",
+  "s": "Exact names, codes, numbers; fast; easy to explain"
+ },
+ {
+  "p": "lecture/41/show/table/rows/0/2",
+  "s": "Different words for the same idea"
+ },
+ {
+  "p": "lecture/41/show/table/rows/1/0",
+  "s": "Embeddings"
+ },
+ {
+  "p": "lecture/41/show/table/rows/1/1",
+  "s": "Same meaning in different words"
+ },
+ {
+  "p": "lecture/41/show/table/rows/1/2",
+  "s": "Exact codes and rare names can blur; hard to explain a match"
+ },
+ {
+  "p": "lecture/41/show/table/rows/2/0",
+  "s": "Both together (hybrid)"
+ },
+ {
+  "p": "lecture/41/show/table/rows/2/1",
+  "s": "Covers both kinds of query"
+ },
+ {
+  "p": "lecture/41/show/table/rows/2/2",
+  "s": "More parts to build and test"
+ },
+ {
+  "p": "lecture/41/show/table/caption",
+  "s": "Choosing a search method"
+ },
+ {
+  "p": "lecture/42/ask",
+  "s": "A user asks: room 7B key. Which method suits this query best, and why?"
+ },
+ {
+  "p": "lecture/42/options/0",
+  "s": "Keyword search, because 7B is an exact code"
+ },
+ {
+  "p": "lecture/42/options/1",
+  "s": "Embeddings, because exact codes are what vectors store best"
+ },
+ {
+  "p": "lecture/42/options/2",
+  "s": "Neither, because short queries cannot be searched"
+ },
+ {
+  "p": "lecture/42/options/3",
+  "s": "Embeddings, because keyword search ignores numbers"
+ },
+ {
+  "p": "lecture/42/yes",
+  "s": "Yes. Exact codes are what keyword search is best at, and embeddings may blur them."
+ },
+ {
+  "p": "lecture/42/no",
+  "s": "Is the query about meaning, or about one exact code that must match?"
+ },
+ {
+  "p": "lecture/43/ask",
+  "s": "A user asks: where do I collect something I left behind? The passage is titled Lost property. Which method finds it more reliably?"
+ },
+ {
+  "p": "lecture/43/options/0",
+  "s": "Keyword search, because the words are the same"
+ },
+ {
+  "p": "lecture/43/options/1",
+  "s": "Neither method can find it"
+ },
+ {
+  "p": "lecture/43/options/2",
+  "s": "Embeddings, because the meaning matches even though the words differ"
+ },
+ {
+  "p": "lecture/43/options/3",
+  "s": "Keyword search, because it understands meaning"
+ },
+ {
+  "p": "lecture/43/yes",
+  "s": "Right. Left behind and lost property mean the same thing. Embeddings place them near each other."
+ },
+ {
+  "p": "lecture/43/no",
+  "s": "Do the query and the passage share any words? Which method looks at meaning?"
+ },
+ {
+  "p": "lecture/44/text",
+  "s": "In practice, systems often use both and combine the results. That is called hybrid search. Cost: more parts to build and to test. Benefit: both kinds of query are covered."
+ },
+ {
+  "p": "lecture/45/part",
+  "s": "Recap"
+ },
+ {
+  "p": "lecture/46/text",
+  "s": "Let us gather it up."
+ },
+ {
+  "p": "lecture/46/show/table/header/0",
+  "s": "Idea"
+ },
+ {
+  "p": "lecture/46/show/table/header/1",
+  "s": "Key point"
+ },
+ {
+  "p": "lecture/46/show/table/rows/0/0",
+  "s": "Chunking"
+ },
+ {
+  "p": "lecture/46/show/table/rows/0/1",
+  "s": "Cut documents into short passages; size and overlap are a trade-off"
+ },
+ {
+  "p": "lecture/46/show/table/rows/1/0",
+  "s": "Overlap"
+ },
+ {
+  "p": "lecture/46/show/table/rows/1/1",
+  "s": "Shared words so a cut does not split an idea"
+ },
+ {
+  "p": "lecture/46/show/table/rows/2/0",
+  "s": "Term frequency"
+ },
+ {
+  "p": "lecture/46/show/table/rows/2/1",
+  "s": "Count query words in a chunk"
+ },
+ {
+  "p": "lecture/46/show/table/rows/3/0",
+  "s": "idf and BM25"
+ },
+ {
+  "p": "lecture/46/show/table/rows/3/1",
+  "s": "Rare words count more; repeats and length are adjusted"
+ },
+ {
+  "p": "lecture/46/show/table/rows/4/0",
+  "s": "Embeddings"
+ },
+ {
+  "p": "lecture/46/show/table/rows/4/1",
+  "s": "Vectors that place similar meanings close together"
+ },
+ {
+  "p": "lecture/46/show/table/rows/5/0",
+  "s": "Hybrid"
+ },
+ {
+  "p": "lecture/46/show/table/rows/5/1",
+  "s": "Keywords for exact codes, embeddings for meaning"
+ },
+ {
+  "p": "lecture/46/show/table/caption",
+  "s": "Recap"
+ },
+ {
+  "p": "lecture/47/text",
+  "s": "Mistakes to avoid: forgetting the last short chunk, trusting plain counts when common words dominate, and assuming embeddings can never fail."
+ },
+ {
+  "p": "lecture/48/text",
+  "s": "You can now trace chunking, score chunks by hand, and say when to use keywords or embeddings. Next, we join these pieces into a working question-answering program."
+ }
+]

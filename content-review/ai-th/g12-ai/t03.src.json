@@ -1,0 +1,1514 @@
+[
+ {
+  "p": "goals/0",
+  "s": "Compute and interpret pass rate, precision and recall for an AI feature"
+ },
+ {
+  "p": "goals/1",
+  "s": "Explain the limits of a model used as a judge and when human review is needed"
+ },
+ {
+  "p": "goals/2",
+  "s": "Build and read a regression suite, including a few lines of Python that score results"
+ },
+ {
+  "p": "standard",
+  "s": "Botopia AI strand T (Tools and systems), G12 evaluation; AI4K12 Big Idea 3 (Learning): testing what a system has learned; UNESCO AI competency framework for students (2024): AI system design"
+ },
+ {
+  "p": "lesson/0/text",
+  "s": "Remember from Computing: you test a program with cases whose answers you know, and from Grade 10 AI: an **eval set** is a list of inputs with checks. At scale the problem changes. A live product produces thousands of answers a day and nobody can read them all. Evaluation at scale uses layers, from cheap and exact to slow and careful."
+ },
+ {
+  "p": "lesson/1/table/header/0",
+  "s": "Layer"
+ },
+ {
+  "p": "lesson/1/table/header/1",
+  "s": "What it does"
+ },
+ {
+  "p": "lesson/1/table/header/2",
+  "s": "Strength"
+ },
+ {
+  "p": "lesson/1/table/header/3",
+  "s": "Weakness"
+ },
+ {
+  "p": "lesson/1/table/rows/0/0",
+  "s": "Exact checks in code"
+ },
+ {
+  "p": "lesson/1/table/rows/0/1",
+  "s": "Valid JSON? Has a citation? Under the length limit? Contains a banned word?"
+ },
+ {
+  "p": "lesson/1/table/rows/0/2",
+  "s": "Fast, free, perfectly repeatable"
+ },
+ {
+  "p": "lesson/1/table/rows/0/3",
+  "s": "Cannot judge quality or meaning"
+ },
+ {
+  "p": "lesson/1/table/rows/1/0",
+  "s": "Model as judge"
+ },
+ {
+  "p": "lesson/1/table/rows/1/1",
+  "s": "Another model scores answers against a written rubric"
+ },
+ {
+  "p": "lesson/1/table/rows/1/2",
+  "s": "Cheap, scales to thousands"
+ },
+ {
+  "p": "lesson/1/table/rows/1/3",
+  "s": "Has biases; must be calibrated"
+ },
+ {
+  "p": "lesson/1/table/rows/2/0",
+  "s": "Human review"
+ },
+ {
+  "p": "lesson/1/table/rows/2/1",
+  "s": "People label a sample and every hard case"
+ },
+ {
+  "p": "lesson/1/table/rows/2/2",
+  "s": "Understands context"
+ },
+ {
+  "p": "lesson/1/table/rows/2/3",
+  "s": "Slow, costly, people disagree too"
+ },
+ {
+  "p": "lesson/1/table/rows/3/0",
+  "s": "Regression suite"
+ },
+ {
+  "p": "lesson/1/table/rows/3/1",
+  "s": "All the above, re-run on every change"
+ },
+ {
+  "p": "lesson/1/table/rows/3/2",
+  "s": "Catches things that used to work"
+ },
+ {
+  "p": "lesson/1/table/rows/3/3",
+  "s": "Only covers cases you remembered to add"
+ },
+ {
+  "p": "lesson/1/table/caption",
+  "s": "Layers of evaluation"
+ },
+ {
+  "p": "lesson/2/text",
+  "s": "**Metrics.** The simplest is the **pass rate**: passes divided by total cases. For a detector, such as a filter that flags unsafe answers, two numbers are needed. **Precision** = true flags ÷ all flags: of the answers it flagged, how many were really bad. **Recall** = true flags ÷ all really-bad answers: of the bad answers that exist, how many it caught. Accuracy alone can mislead. If only 1 answer in 100 is bad, a filter that never flags anything is 99% accurate and completely useless."
+ },
+ {
+  "p": "lesson/3/title",
+  "s": "Precision and recall of a safety filter"
+ },
+ {
+  "p": "lesson/3/steps/0",
+  "s": "200 answers were reviewed by hand. 20 were really bad. The filter flagged 25 answers, and 15 of the flagged ones were really bad."
+ },
+ {
+  "p": "lesson/3/steps/1",
+  "s": "Precision = 15 ÷ 25 = 0.6. Four flags in ten were false alarms, which annoys users."
+ },
+ {
+  "p": "lesson/3/steps/2",
+  "s": "Recall = 15 ÷ 20 = 0.75. One bad answer in four got through, which may be dangerous."
+ },
+ {
+  "p": "lesson/3/steps/3",
+  "s": "Which matters more depends on the harm. For safety, teams usually push recall up and accept more false alarms, with a human checking the flagged ones."
+ },
+ {
+  "p": "lesson/4/text",
+  "s": "**Model as judge.** A judge model reads an answer and a rubric (\"1 if it cites a passage and answers the question, else 0\") and returns a score. It is useful because it is cheap and fast, but it is a measuring tool with known faults. Studies of judge models have reported a preference for the first answer shown (position bias), for longer answers (verbosity bias) and for answers written in its own style. It can be convinced by confident, fluent text that is wrong, and it cannot check a fact it does not have. So **calibrate** it: have people label a sample, for example 50 answers, compare the judge's labels with theirs, report the agreement rate, improve the rubric, and repeat from time to time. Use a judge to compare two versions on the same inputs, not as the last word on safety or facts. Where an exact check is possible, use the exact check."
+ },
+ {
+  "p": "lesson/5/text",
+  "s": "**Human review** is for three things: a random sample (to find problems nobody thought of), every case the checks disagree on or are unsure about, and everything safety-sensitive. Give reviewers a clear rubric. Have two people label a subset so you can measure how much humans agree with each other, because the judge cannot be expected to agree with people more than people agree with each other."
+ },
+ {
+  "p": "lesson/6/text",
+  "s": "**Regression suites.** Every failure found in production becomes a new test case, written before the fix. Before each release the whole suite runs, and results are compared with the previous release **per category**, not just overall. An average can rise while one important category falls. Mind the sample size too: with 20 cases, one case changes the pass rate by 5 points, so small differences are noise."
+ },
+ {
+  "p": "lesson/7/title",
+  "s": "Scoring results in Python"
+ },
+ {
+  "p": "lesson/7/steps/0",
+  "s": "cases = [\n    (\"faq\", True),\n    (\"faq\", True),\n    (\"faq\", False),\n    (\"rules\", True),\n    (\"rules\", False),\n    (\"rules\", False),\n]"
+ },
+ {
+  "p": "lesson/7/steps/1",
+  "s": "def rate(rows):\n    return sum(1 for _, ok in rows if ok) / len(rows)"
+ },
+ {
+  "p": "lesson/7/steps/2",
+  "s": "rate(cases) is 3 passes out of 6, so 0.5."
+ },
+ {
+  "p": "lesson/7/steps/3",
+  "s": "rules = [c for c in cases if c[0] == \"rules\"]\nprint(round(rate(rules), 2))   # prints 0.33"
+ },
+ {
+  "p": "lesson/7/steps/4",
+  "s": "Overall 0.5 hides that the rules category passes only 1 case in 3."
+ },
+ {
+  "p": "lesson/8/terms/0/term",
+  "s": "pass rate"
+ },
+ {
+  "p": "lesson/8/terms/0/meaning",
+  "s": "Passed cases divided by all cases."
+ },
+ {
+  "p": "lesson/8/terms/1/term",
+  "s": "precision"
+ },
+ {
+  "p": "lesson/8/terms/1/meaning",
+  "s": "Of the items a detector flagged, the share that were really bad."
+ },
+ {
+  "p": "lesson/8/terms/2/term",
+  "s": "recall"
+ },
+ {
+  "p": "lesson/8/terms/2/meaning",
+  "s": "Of the really bad items, the share the detector flagged."
+ },
+ {
+  "p": "lesson/8/terms/3/term",
+  "s": "model as judge"
+ },
+ {
+  "p": "lesson/8/terms/3/meaning",
+  "s": "Using a model to score another model's answers against a rubric."
+ },
+ {
+  "p": "lesson/8/terms/4/term",
+  "s": "calibration"
+ },
+ {
+  "p": "lesson/8/terms/4/meaning",
+  "s": "Comparing a judge's scores with human labels and adjusting until they agree enough."
+ },
+ {
+  "p": "lesson/8/terms/5/term",
+  "s": "regression suite"
+ },
+ {
+  "p": "lesson/8/terms/5/meaning",
+  "s": "A set of tests re-run on every change so old behaviour is not broken."
+ },
+ {
+  "p": "lesson/9/text",
+  "s": "A judge that agrees with itself every time is not the same as a judge that agrees with people. Always measure agreement against human labels."
+ },
+ {
+  "p": "lesson/10/text",
+  "s": "Your filter has high precision but low recall. What kind of mistake will users and reviewers notice least, and why is that a problem? Discuss with Teacher Echo."
+ },
+ {
+  "p": "practice/0/stem",
+  "s": "A suite has 50 cases and 42 pass. What is the pass rate, as a decimal?"
+ },
+ {
+  "p": "practice/0/hint",
+  "s": "Divide passes by total."
+ },
+ {
+  "p": "practice/1/stem",
+  "s": "A safety filter flags 30 answers and 24 of them are really bad. What is its precision, as a decimal?"
+ },
+ {
+  "p": "practice/1/hint",
+  "s": "Precision looks at the flagged answers only."
+ },
+ {
+  "p": "practice/1/solution/0",
+  "s": "True flags ÷ all flags = 24 ÷ 30."
+ },
+ {
+  "p": "practice/2/stem",
+  "s": "There are 40 really bad answers in a sample, and the filter caught 30 of them. What is its recall, as a decimal?"
+ },
+ {
+  "p": "practice/2/hint",
+  "s": "Recall looks at all the really bad answers."
+ },
+ {
+  "p": "practice/2/solution/0",
+  "s": "True flags ÷ all really-bad answers = 30 ÷ 40."
+ },
+ {
+  "p": "practice/3/stem",
+  "s": "Which check is best done by plain code and not by a judge model?"
+ },
+ {
+  "p": "practice/3/options/0",
+  "s": "Is the answer friendly?"
+ },
+ {
+  "p": "practice/3/options/1",
+  "s": "Does the output parse as valid JSON?"
+ },
+ {
+  "p": "practice/3/options/2",
+  "s": "Is the explanation easy for a 14-year-old?"
+ },
+ {
+  "p": "practice/3/options/3",
+  "s": "Is the tone suitable for a parent?"
+ },
+ {
+  "p": "practice/3/hint",
+  "s": "One of these has an exact yes-or-no answer."
+ },
+ {
+  "p": "practice/3/solution/0",
+  "s": "Friendliness, reading level and tone need judgement."
+ },
+ {
+  "p": "practice/3/solution/1",
+  "s": "Whether text parses as JSON can be tested exactly, for free and repeatably."
+ },
+ {
+  "p": "practice/4/stem",
+  "s": "A recorded judge picked the longer answer in 80% of comparisons, even when a human found the shorter answer more correct. What is this bias called, and what should the team do?"
+ },
+ {
+  "p": "practice/4/options/0",
+  "s": "Position bias; swap the order randomly only"
+ },
+ {
+  "p": "practice/4/options/1",
+  "s": "Verbosity bias; calibrate against human labels, give the rubric a length rule and use exact checks for facts"
+ },
+ {
+  "p": "practice/4/options/2",
+  "s": "Temperature bias; raise the temperature"
+ },
+ {
+  "p": "practice/4/options/3",
+  "s": "Recall bias; collect more flags"
+ },
+ {
+  "p": "practice/4/hint",
+  "s": "The judge likes something about the answers rather than their correctness."
+ },
+ {
+  "p": "practice/4/solution/0",
+  "s": "Preferring longer answers is called verbosity bias."
+ },
+ {
+  "p": "practice/4/solution/1",
+  "s": "The fix is to measure agreement with humans, tell the rubric that length is not quality, and use exact checks where facts can be verified."
+ },
+ {
+  "p": "practice/5/stem",
+  "s": "What is the name for a set of tests that is re-run on every change, to make sure old behaviour still works?"
+ },
+ {
+  "p": "practice/5/answers/0",
+  "s": "regression suite"
+ },
+ {
+  "p": "practice/5/answers/1",
+  "s": "regression tests"
+ },
+ {
+  "p": "practice/5/answers/2",
+  "s": "regression test"
+ },
+ {
+  "p": "practice/5/answers/3",
+  "s": "regression test suite"
+ },
+ {
+  "p": "practice/5/answers/4",
+  "s": "a regression suite"
+ },
+ {
+  "p": "practice/5/hint",
+  "s": "It starts with the word for going backwards."
+ },
+ {
+  "p": "practice/5/solution/0",
+  "s": "Tests that catch old behaviour breaking are regression tests, and the whole set is a regression suite."
+ },
+ {
+  "p": "practice/6/stem",
+  "s": "What does this program print?\nresults = [1, 0, 1, 1, 0, 1, 1, 1]\nprint(sum(results) / len(results))"
+ },
+ {
+  "p": "practice/6/hint",
+  "s": "Count the ones, then divide by the length."
+ },
+ {
+  "p": "practice/6/solution/0",
+  "s": "sum(results) is 6."
+ },
+ {
+  "p": "practice/6/solution/1",
+  "s": "len(results) is 8."
+ },
+ {
+  "p": "practice/7/stem",
+  "s": "A developer wants a pass rate. What does this program print?\nresults = [1, 1, 0, 1]\nprint(sum(results) // len(results))"
+ },
+ {
+  "p": "practice/7/hint",
+  "s": "Look carefully at the division symbol."
+ },
+ {
+  "p": "practice/7/solution/0",
+  "s": "sum(results) is 3 and len(results) is 4."
+ },
+ {
+  "p": "practice/7/solution/1",
+  "s": "// is floor division, so 3 // 4 is 0."
+ },
+ {
+  "p": "practice/7/solution/2",
+  "s": "The bug: it should use / to give 0.75. The program prints 0."
+ },
+ {
+  "p": "practice/8/stem",
+  "s": "A judge and human reviewers labelled the same 50 answers and agreed on 41. What is the agreement rate, as a decimal?"
+ },
+ {
+  "p": "practice/8/hint",
+  "s": "Agreements divided by total labelled."
+ },
+ {
+  "p": "practice/9/stem",
+  "s": "A new version raises the overall pass rate from 0.80 to 0.82, but the safety category falls from 0.95 to 0.85. What should the team do?"
+ },
+ {
+  "p": "practice/9/options/0",
+  "s": "Release, because the overall rate rose"
+ },
+ {
+  "p": "practice/9/options/1",
+  "s": "Hold the release, investigate the safety drop and add cases"
+ },
+ {
+  "p": "practice/9/options/2",
+  "s": "Delete the safety category from the suite"
+ },
+ {
+  "p": "practice/9/options/3",
+  "s": "Ask the judge to re-score only the safety category until it improves"
+ },
+ {
+  "p": "practice/9/hint",
+  "s": "An average can hide a drop in one important category."
+ },
+ {
+  "p": "practice/9/solution/0",
+  "s": "Regression suites are read per category."
+ },
+ {
+  "p": "practice/9/solution/1",
+  "s": "A ten-point fall in safety outweighs a two-point overall gain."
+ },
+ {
+  "p": "practice/9/solution/2",
+  "s": "Hold the release and investigate."
+ },
+ {
+  "p": "practice/10/stem",
+  "s": "Write a short plan for checking a new judge model before the team trusts it."
+ },
+ {
+  "p": "practice/10/checklist/0",
+  "s": "It says people label a sample of answers first"
+ },
+ {
+  "p": "practice/10/checklist/1",
+  "s": "It says the judge's labels are compared with the people's and an agreement rate is reported"
+ },
+ {
+  "p": "practice/10/checklist/2",
+  "s": "It names a bias to test, such as length or position"
+ },
+ {
+  "p": "practice/10/checklist/3",
+  "s": "It says what happens if agreement is low"
+ },
+ {
+  "p": "practice/10/model",
+  "s": "First two reviewers label 50 sample answers using the rubric. Then we run the judge on the same answers and compute the agreement rate with the human labels. We also test for length bias by comparing short correct answers with long wrong ones. If agreement is low, we fix the rubric or keep human review for that category."
+ },
+ {
+  "p": "practice/10/hint",
+  "s": "People first, then compare, then name a bias, then the fallback."
+ },
+ {
+  "p": "practice/10/solution/0",
+  "s": "Human labels come first and are the reference."
+ },
+ {
+  "p": "practice/10/solution/1",
+  "s": "The comparison needs a number, the agreement rate."
+ },
+ {
+  "p": "practice/10/solution/2",
+  "s": "Test one known bias, and decide what to do when the number is low."
+ },
+ {
+  "p": "check/0/stem",
+  "s": "A filter flagged 50 answers, and 40 of them were really bad. In the whole sample 80 answers were really bad. What is the filter's recall, as a decimal?"
+ },
+ {
+  "p": "check/0/hint",
+  "s": "Recall divides by all the really bad answers, not by the flags."
+ },
+ {
+  "p": "check/0/solution/0",
+  "s": "Recall = true flags ÷ all really-bad answers = 40 ÷ 80."
+ },
+ {
+  "p": "check/1/stem",
+  "s": "Which use of a judge model is the most defensible?"
+ },
+ {
+  "p": "check/1/options/0",
+  "s": "As the final authority on whether answers are medically safe"
+ },
+ {
+  "p": "check/1/options/1",
+  "s": "To compare two prompt versions on the same 200 inputs, after checking its agreement with 50 human labels"
+ },
+ {
+  "p": "check/1/options/2",
+  "s": "To replace all exact checks, including JSON validity"
+ },
+ {
+  "p": "check/1/options/3",
+  "s": "To grade itself after every update, with no human labels"
+ },
+ {
+  "p": "check/1/hint",
+  "s": "A judge is a measuring tool that needs calibrating."
+ },
+ {
+  "p": "check/1/solution/0",
+  "s": "Safety and facts need stronger evidence than a judge's opinion."
+ },
+ {
+  "p": "check/1/solution/1",
+  "s": "Comparing two versions on the same inputs, with measured agreement against people, is a good use."
+ },
+ {
+  "p": "check/2/stem",
+  "s": "What does this program print?\ncases = [(\"a\", 1), (\"a\", 0), (\"b\", 1), (\"b\", 1), (\"b\", 0)]\ntotal = 0\nfor name, ok in cases:\n    if name == \"b\":\n        total = total + ok\nprint(round(total / 3, 2))"
+ },
+ {
+  "p": "check/2/hint",
+  "s": "Only the b cases are added up."
+ },
+ {
+  "p": "check/2/solution/0",
+  "s": "The b cases score 1, 1 and 0, so total is 2."
+ },
+ {
+  "p": "check/2/solution/1",
+  "s": "2 ÷ 3 = 0.666..., which rounds to 0.67."
+ },
+ {
+  "p": "check/3/stem",
+  "s": "A support customer reports a wrong refund date. What is the best way to use the regression suite?"
+ },
+ {
+  "p": "check/3/options/0",
+  "s": "Fix the prompt, then forget it"
+ },
+ {
+  "p": "check/3/options/1",
+  "s": "Add the case to the suite first, see it fail, fix the system and confirm it now passes"
+ },
+ {
+  "p": "check/3/options/2",
+  "s": "Remove similar cases so the pass rate stays high"
+ },
+ {
+  "p": "check/3/options/3",
+  "s": "Ask the judge if the date looks right"
+ },
+ {
+  "p": "check/3/hint",
+  "s": "Each real failure should protect you in future."
+ },
+ {
+  "p": "check/3/solution/0",
+  "s": "A failure found in production becomes a permanent test."
+ },
+ {
+  "p": "check/3/solution/1",
+  "s": "Writing it first proves the test catches the fault, and the suite then guards against its return."
+ },
+ {
+  "p": "check/4/stem",
+  "s": "Which metric tells you what share of the really bad answers the filter caught?"
+ },
+ {
+  "p": "check/4/answers/0",
+  "s": "recall"
+ },
+ {
+  "p": "check/4/answers/1",
+  "s": "the recall"
+ },
+ {
+  "p": "check/4/hint",
+  "s": "It is not precision."
+ },
+ {
+  "p": "check/4/solution/0",
+  "s": "The share of really bad answers that were caught is the recall."
+ },
+ {
+  "p": "quest",
+  "s": "Which Number Do We Trust?"
+ },
+ {
+  "p": "story/hook/0/text",
+  "s": "Our judge model says version 4 beats version 3 on 95% of 400 cases."
+ },
+ {
+  "p": "story/hook/1/text",
+  "s": "The support team says version 4 writes longer answers and gets more refund dates wrong. Which number do we trust, and how would we find out?"
+ },
+ {
+  "p": "story/ending/0/text",
+  "s": "We labelled 60 answers by hand. The judge agreed with us on only 70% and loved long answers. We added an exact check for refund dates."
+ },
+ {
+  "p": "story/ending/1/text",
+  "s": "So the judge is a gauge that needed calibrating."
+ },
+ {
+  "p": "story/ending/2/text",
+  "s": "You tested the measuring tool before trusting the measurement. That is what good evaluation looks like."
+ },
+ {
+  "p": "facts/0",
+  "s": "A filter can be 99% accurate and still be useless: if only 1 answer in 100 is bad, a filter that never flags anything is 99% accurate."
+ },
+ {
+  "p": "facts/1",
+  "s": "Researchers who tested judge models have reported a preference for the first answer shown and for longer answers."
+ },
+ {
+  "p": "episode/0/text",
+  "s": "Thursday. The team is deciding whether to release version 4 of the assistant."
+ },
+ {
+  "p": "episode/1/text",
+  "s": "Good news. The judge scored version 4 above version 3 on 95% of 400 cases."
+ },
+ {
+  "p": "episode/2/text",
+  "s": "Support sent three screenshots this morning. Version 4 gave wrong refund dates."
+ },
+ {
+  "p": "episode/3/text",
+  "s": "Three out of how many chats? We cannot read thousands of answers."
+ },
+ {
+  "p": "episode/4/text",
+  "s": "No. So what do we actually measure?"
+ },
+ {
+  "p": "episode/5/text",
+  "s": "Pass rate is easy. Passes divided by total."
+ },
+ {
+  "p": "episode/6/text",
+  "s": "But the pass rate depends on who decides what passes."
+ },
+ {
+  "p": "episode/7/text",
+  "s": "The judge decides. It reads the answer and a rubric and gives a score."
+ },
+ {
+  "p": "episode/8/text",
+  "s": "And who checked the judge?"
+ },
+ {
+  "p": "episode/9/text",
+  "s": "Nobody. I assumed it was right because it sounds sure."
+ },
+ {
+  "p": "episode/10/text",
+  "s": "Version 4 writes much longer answers. Do you think that matters?"
+ },
+ {
+  "p": "episode/11/text",
+  "s": "If the judge likes long answers, it would."
+ },
+ {
+  "p": "episode/12/text",
+  "s": "There is also the safety filter. It flagged twenty-five answers last week."
+ },
+ {
+  "p": "episode/13/text",
+  "s": "Were they really bad? And how many bad ones did it miss?"
+ },
+ {
+  "p": "episode/14/text",
+  "s": "Those are two different questions with two different names."
+ },
+ {
+  "p": "episode/15/text",
+  "s": "We need numbers we can trust, and a way to catch old bugs coming back."
+ },
+ {
+  "p": "episode/16/text",
+  "s": "How do we measure a filter, check a judge, and keep the refund-date bug from returning?"
+ },
+ {
+  "p": "teach/0/part",
+  "s": "Part 1: Metrics"
+ },
+ {
+  "p": "teach/1/text",
+  "s": "Pass rate is passes divided by total. For a filter you need two numbers. Precision asks: of the answers it flagged, how many were really bad. Recall asks: of the bad answers that exist, how many did it catch."
+ },
+ {
+  "p": "teach/2/text",
+  "s": "Twenty bad answers, twenty-five flags, fifteen of them right."
+ },
+ {
+  "p": "teach/3/ask",
+  "s": "So what is the recall?"
+ },
+ {
+  "p": "teach/3/options/0",
+  "s": "Fifteen over twenty-five"
+ },
+ {
+  "p": "teach/3/options/1",
+  "s": "Fifteen over twenty"
+ },
+ {
+  "p": "teach/3/options/2",
+  "s": "Twenty over twenty-five"
+ },
+ {
+  "p": "teach/3/yes",
+  "s": "Yes. Fifteen caught out of twenty bad ones, so zero point seven five."
+ },
+ {
+  "p": "teach/3/no",
+  "s": "Recall divides by all the really bad answers, not by the flags."
+ },
+ {
+  "p": "teach/4/text",
+  "s": "Precision is zero point six. Four flags in ten were false alarms. Which mistake costs more depends on the harm."
+ },
+ {
+  "p": "teach/5/part",
+  "s": "Part 2: Judges and humans"
+ },
+ {
+  "p": "teach/6/text",
+  "s": "A judge model is cheap and fast, and it has biases. It may prefer longer answers, or the answer shown first. It can be fooled by confident text."
+ },
+ {
+  "p": "teach/7/text",
+  "s": "So we label fifty answers ourselves and compare."
+ },
+ {
+  "p": "teach/8/ask",
+  "s": "What does the agreement rate tell us?"
+ },
+ {
+  "p": "teach/8/options/0",
+  "s": "How often the judge's labels match the people's"
+ },
+ {
+  "p": "teach/8/options/1",
+  "s": "How long the answers are"
+ },
+ {
+  "p": "teach/8/options/2",
+  "s": "How fast the judge runs"
+ },
+ {
+  "p": "teach/8/yes",
+  "s": "Right. If it is low, fix the rubric or keep humans in the loop."
+ },
+ {
+  "p": "teach/8/no",
+  "s": "What are we comparing, and against what?"
+ },
+ {
+  "p": "teach/9/text",
+  "s": "Use exact checks in code wherever the question has an exact answer, such as valid format or a correct date. Use people for safety and for the hard cases."
+ },
+ {
+  "p": "teach/10/part",
+  "s": "Part 3: Regression suites"
+ },
+ {
+  "p": "teach/11/text",
+  "s": "Every failure from production becomes a test case. Write it first, watch it fail, fix the system, watch it pass."
+ },
+ {
+  "p": "teach/12/text",
+  "s": "And we read the results per category. An overall average can hide a drop."
+ },
+ {
+  "p": "teach/13/ask",
+  "s": "Overall goes up two points but safety falls ten. What do we do?"
+ },
+ {
+  "p": "teach/13/options/0",
+  "s": "Release it"
+ },
+ {
+  "p": "teach/13/options/1",
+  "s": "Hold it and investigate"
+ },
+ {
+  "p": "teach/13/options/2",
+  "s": "Delete the safety category"
+ },
+ {
+  "p": "teach/13/yes",
+  "s": "Correct. A safety drop outweighs a small overall gain."
+ },
+ {
+  "p": "teach/13/no",
+  "s": "Which category can do the most harm if it falls?"
+ },
+ {
+  "p": "teach/14/text",
+  "s": "In code, a pass rate is a sum divided by a length. Watch the symbol: a double slash in Python rounds down and can turn zero point seven five into zero."
+ },
+ {
+  "p": "teach/15/part",
+  "s": "Recap"
+ },
+ {
+  "p": "teach/16/text",
+  "s": "Layer your checks. Calibrate the judge against people. Read results by category. Turn every failure into a test."
+ },
+ {
+  "p": "teach/17/text",
+  "s": "Then we can trust version four, or not, with evidence."
+ },
+ {
+  "p": "lecture/0/part",
+  "s": "Part 1 · Pass rate, precision and recall"
+ },
+ {
+  "p": "lecture/1/text",
+  "s": "A live product produces thousands of answers a day. Nobody can read them all. So evaluation works in layers, from cheap and exact to slow and careful."
+ },
+ {
+  "p": "lecture/2/text",
+  "s": "Remember from Grade 10 AI: an eval set is a list of inputs with checks. At scale we add automatic scoring, a judge, people, and a suite that never forgets."
+ },
+ {
+  "p": "lecture/2/show/table/header/0",
+  "s": "Layer"
+ },
+ {
+  "p": "lecture/2/show/table/header/1",
+  "s": "What it does"
+ },
+ {
+  "p": "lecture/2/show/table/header/2",
+  "s": "Weakness"
+ },
+ {
+  "p": "lecture/2/show/table/rows/0/0",
+  "s": "Exact checks in code"
+ },
+ {
+  "p": "lecture/2/show/table/rows/0/1",
+  "s": "Valid format? Has a citation? Under the length limit?"
+ },
+ {
+  "p": "lecture/2/show/table/rows/0/2",
+  "s": "Cannot judge meaning"
+ },
+ {
+  "p": "lecture/2/show/table/rows/1/0",
+  "s": "Model as judge"
+ },
+ {
+  "p": "lecture/2/show/table/rows/1/1",
+  "s": "Scores answers against a written rubric"
+ },
+ {
+  "p": "lecture/2/show/table/rows/1/2",
+  "s": "Has biases; must be calibrated"
+ },
+ {
+  "p": "lecture/2/show/table/rows/2/0",
+  "s": "Human review"
+ },
+ {
+  "p": "lecture/2/show/table/rows/2/1",
+  "s": "People label a sample and every hard case"
+ },
+ {
+  "p": "lecture/2/show/table/rows/2/2",
+  "s": "Slow, costly"
+ },
+ {
+  "p": "lecture/2/show/table/rows/3/0",
+  "s": "Regression suite"
+ },
+ {
+  "p": "lecture/2/show/table/rows/3/1",
+  "s": "Re-runs everything on every change"
+ },
+ {
+  "p": "lecture/2/show/table/rows/3/2",
+  "s": "Covers only cases you added"
+ },
+ {
+  "p": "lecture/2/show/table/caption",
+  "s": "Layers of evaluation"
+ },
+ {
+  "p": "lecture/3/text",
+  "s": "Start with the simplest number. The pass rate is passed cases divided by all cases."
+ },
+ {
+  "p": "lecture/4/text",
+  "s": "Suppose 18 of 24 test cases pass. Eighteen divided by twenty-four is three quarters, so the pass rate is 0.75."
+ },
+ {
+  "p": "lecture/5/text",
+  "s": "A detector needs two numbers. Take a filter that flags unsafe answers. Precision asks: of the answers it flagged, how many were really bad?"
+ },
+ {
+  "p": "lecture/6/text",
+  "s": "Recall asks the reverse: of the answers that really were bad, how many did it flag?"
+ },
+ {
+  "p": "lecture/6/show/table/header/0",
+  "s": "Metric"
+ },
+ {
+  "p": "lecture/6/show/table/header/1",
+  "s": "Formula"
+ },
+ {
+  "p": "lecture/6/show/table/header/2",
+  "s": "Question it answers"
+ },
+ {
+  "p": "lecture/6/show/table/rows/0/0",
+  "s": "Precision"
+ },
+ {
+  "p": "lecture/6/show/table/rows/0/1",
+  "s": "true flags ÷ all flags"
+ },
+ {
+  "p": "lecture/6/show/table/rows/0/2",
+  "s": "Of what it flagged, how much was really bad?"
+ },
+ {
+  "p": "lecture/6/show/table/rows/1/0",
+  "s": "Recall"
+ },
+ {
+  "p": "lecture/6/show/table/rows/1/1",
+  "s": "true flags ÷ all really-bad answers"
+ },
+ {
+  "p": "lecture/6/show/table/rows/1/2",
+  "s": "Of what was really bad, how much did it catch?"
+ },
+ {
+  "p": "lecture/7/text",
+  "s": "A worked example, all numbers made up. 500 answers were reviewed by hand. 50 were really bad. The filter flagged 40, and 32 of those were really bad."
+ },
+ {
+  "p": "lecture/7/show/table/header/0",
+  "s": "Fact"
+ },
+ {
+  "p": "lecture/7/show/table/header/1",
+  "s": "Number"
+ },
+ {
+  "p": "lecture/7/show/table/rows/0/0",
+  "s": "Answers reviewed"
+ },
+ {
+  "p": "lecture/7/show/table/rows/1/0",
+  "s": "Really bad"
+ },
+ {
+  "p": "lecture/7/show/table/rows/2/0",
+  "s": "Flagged by the filter"
+ },
+ {
+  "p": "lecture/7/show/table/rows/3/0",
+  "s": "Flagged and really bad (true flags)"
+ },
+ {
+  "p": "lecture/8/text",
+  "s": "Precision: thirty-two true flags out of forty flags, which is 0.8. Two flags in ten were false alarms."
+ },
+ {
+  "p": "lecture/8/show/text",
+  "s": "Precision = 32 ÷ 40 = 0.8"
+ },
+ {
+  "p": "lecture/9/text",
+  "s": "Recall: thirty-two caught out of fifty really bad, which is 0.64. More than a third of the bad answers got through."
+ },
+ {
+  "p": "lecture/9/show/text",
+  "s": "Recall = 32 ÷ 50 = 0.64"
+ },
+ {
+  "p": "lecture/10/ask",
+  "s": "Which statement about that filter is correct?"
+ },
+ {
+  "p": "lecture/10/options/0",
+  "s": "Four flags in five were right, but over a third of the bad answers were missed"
+ },
+ {
+  "p": "lecture/10/options/1",
+  "s": "Four flags in five were right, and nearly every bad answer was caught"
+ },
+ {
+  "p": "lecture/10/options/2",
+  "s": "Only 64 per cent of the flags were right"
+ },
+ {
+  "p": "lecture/10/options/3",
+  "s": "Only 80 per cent of the bad answers were caught"
+ },
+ {
+  "p": "lecture/10/yes",
+  "s": "Yes. Precision 0.8 is about flags, and recall 0.64 is about the bad answers that exist."
+ },
+ {
+  "p": "lecture/10/no",
+  "s": "Precision divides by the flags. Recall divides by the really bad answers. Which did each statement use?"
+ },
+ {
+  "p": "lecture/11/ask",
+  "s": "A filter flags 20 answers, and 15 of them were really bad. A person finds 30 really bad answers in total. What is the recall?"
+ },
+ {
+  "p": "lecture/11/options/0",
+  "s": "0.75, because 15 of 20 flags were right"
+ },
+ {
+  "p": "lecture/11/options/1",
+  "s": "0.5, because 15 of 30 were caught"
+ },
+ {
+  "p": "lecture/11/options/2",
+  "s": "0.67, because 20 of 30 were flagged"
+ },
+ {
+  "p": "lecture/11/options/3",
+  "s": "0.25, because 15 of 60 were caught"
+ },
+ {
+  "p": "lecture/11/yes",
+  "s": "Right. Recall is true flags over all really-bad answers: fifteen over thirty."
+ },
+ {
+  "p": "lecture/11/no",
+  "s": "Recall's bottom number is the really-bad answers, not the flags."
+ },
+ {
+  "p": "lecture/12/text",
+  "s": "Accuracy alone can mislead. Suppose only 10 answers in 500 are bad, and a filter never flags anything."
+ },
+ {
+  "p": "lecture/13/text",
+  "s": "It is right on 490 of 500, so 98 per cent accurate. Its recall is zero. It is completely useless."
+ },
+ {
+  "p": "lecture/13/show/text",
+  "s": "Accuracy 490 ÷ 500 = 98 per cent. Recall 0 ÷ 10 = 0"
+ },
+ {
+  "p": "lecture/14/ask",
+  "s": "Why is 98 per cent accuracy not enough to trust that filter?"
+ },
+ {
+  "p": "lecture/14/options/0",
+  "s": "Accuracy cannot be calculated for filters"
+ },
+ {
+  "p": "lecture/14/options/1",
+  "s": "98 per cent is below the pass rate"
+ },
+ {
+  "p": "lecture/14/options/2",
+  "s": "It catches none of the bad answers, so recall is zero"
+ },
+ {
+  "p": "lecture/14/options/3",
+  "s": "It flags too many good answers"
+ },
+ {
+  "p": "lecture/14/yes",
+  "s": "Yes. When bad answers are rare, doing nothing already looks accurate. Recall shows the truth."
+ },
+ {
+  "p": "lecture/14/no",
+  "s": "How many of the ten bad answers did the filter catch?"
+ },
+ {
+  "p": "lecture/15/part",
+  "s": "Part 2 · The judge and the human"
+ },
+ {
+  "p": "lecture/16/text",
+  "s": "A model as judge reads an answer and a written rubric, and returns a score. For example: one if it cites a passage and answers the question, else zero."
+ },
+ {
+  "p": "lecture/17/text",
+  "s": "It is cheap and fast, so it scales to thousands. But it is a measuring tool with known faults, so we calibrate it."
+ },
+ {
+  "p": "lecture/18/text",
+  "s": "Studies of judge models have reported three leanings. A preference for the first answer shown. A preference for longer answers. A preference for its own style."
+ },
+ {
+  "p": "lecture/18/show/table/header/0",
+  "s": "Bias"
+ },
+ {
+  "p": "lecture/18/show/table/header/1",
+  "s": "What it means"
+ },
+ {
+  "p": "lecture/18/show/table/rows/0/0",
+  "s": "Position bias"
+ },
+ {
+  "p": "lecture/18/show/table/rows/0/1",
+  "s": "Prefers whichever answer is shown first"
+ },
+ {
+  "p": "lecture/18/show/table/rows/1/0",
+  "s": "Verbosity bias"
+ },
+ {
+  "p": "lecture/18/show/table/rows/1/1",
+  "s": "Prefers longer answers"
+ },
+ {
+  "p": "lecture/18/show/table/rows/2/0",
+  "s": "Self-style bias"
+ },
+ {
+  "p": "lecture/18/show/table/rows/2/1",
+  "s": "Prefers answers written like its own"
+ },
+ {
+  "p": "lecture/18/show/table/caption",
+  "s": "Reported judge biases"
+ },
+ {
+  "p": "lecture/19/text",
+  "s": "It can also be convinced by confident, fluent text that is wrong, and it cannot check a fact it does not have."
+ },
+ {
+  "p": "lecture/20/text",
+  "s": "Calibration means checking the judge against people. Label 50 answers by hand, compare, and report the agreement rate."
+ },
+ {
+  "p": "lecture/21/text",
+  "s": "Suppose the judge and the person agree on 41 of 50. That is 82 per cent. Then improve the rubric and repeat from time to time."
+ },
+ {
+  "p": "lecture/21/show/text",
+  "s": "41 ÷ 50 = 0.82 agreement"
+ },
+ {
+  "p": "lecture/22/ask",
+  "s": "A team tests a judge on 50 answers a person has already labelled. They agree on 41. What have they measured?"
+ },
+ {
+  "p": "lecture/22/options/0",
+  "s": "The precision of the judge"
+ },
+ {
+  "p": "lecture/22/options/1",
+  "s": "The agreement rate between the judge and people, 0.82"
+ },
+ {
+  "p": "lecture/22/options/2",
+  "s": "How accurate the product is"
+ },
+ {
+  "p": "lecture/22/options/3",
+  "s": "Whether the judge is always right"
+ },
+ {
+  "p": "lecture/22/yes",
+  "s": "Yes. That is calibration: judge labels against human labels, as one number."
+ },
+ {
+  "p": "lecture/22/no",
+  "s": "The comparison is judge against people. What is that number called?"
+ },
+ {
+  "p": "lecture/23/ask",
+  "s": "When should you use an exact check in code instead of a judge?"
+ },
+ {
+  "p": "lecture/23/options/0",
+  "s": "Whenever an exact check is possible, such as valid format or a citation present"
+ },
+ {
+  "p": "lecture/23/options/1",
+  "s": "Never, because judges are better"
+ },
+ {
+  "p": "lecture/23/options/2",
+  "s": "Only when the answer is very long"
+ },
+ {
+  "p": "lecture/23/options/3",
+  "s": "Only for personal data"
+ },
+ {
+  "p": "lecture/23/yes",
+  "s": "Right. Exact checks are fast, free and perfectly repeatable, so use them first."
+ },
+ {
+  "p": "lecture/23/no",
+  "s": "Which tool is cheapest and never changes its mind?"
+ },
+ {
+  "p": "lecture/24/text",
+  "s": "Human review has three jobs. A random sample, to find problems nobody expected. Every case the checks are unsure about. And everything safety-sensitive."
+ },
+ {
+  "p": "lecture/25/text",
+  "s": "Have two people label a subset too. Then you can see how much humans agree with each other, and expect no more from the judge."
+ },
+ {
+  "p": "lecture/26/ask",
+  "s": "A judge is tuned until it agrees with itself every time. A manager says it is now reliable. What is the problem?"
+ },
+ {
+  "p": "lecture/26/options/0",
+  "s": "It should agree with the first answer shown"
+ },
+ {
+  "p": "lecture/26/options/1",
+  "s": "It needs longer answers to be reliable"
+ },
+ {
+  "p": "lecture/26/options/2",
+  "s": "Agreeing with itself is not agreeing with people, so compare it with human labels"
+ },
+ {
+  "p": "lecture/26/options/3",
+  "s": "A judge that is consistent cannot be wrong"
+ },
+ {
+  "p": "lecture/26/yes",
+  "s": "Yes. Consistency is not validity. Always measure agreement against human labels."
+ },
+ {
+  "p": "lecture/26/no",
+  "s": "Which measure shows that the judge matches what people think, not just itself?"
+ },
+ {
+  "p": "lecture/27/part",
+  "s": "Part 3 · Regression suites, and a little Python"
+ },
+ {
+  "p": "lecture/28/text",
+  "s": "Every failure found in production becomes a new test case, written before the fix. That is a regression suite: it stops old bugs coming back."
+ },
+ {
+  "p": "lecture/29/text",
+  "s": "Before each release, run the whole suite and compare with the previous release per category, not only overall."
+ },
+ {
+  "p": "lecture/30/text",
+  "s": "An average can rise while one important category falls. And small samples are noisy: with 25 cases, one case moves the pass rate by 4 points."
+ },
+ {
+  "p": "lecture/31/ask",
+  "s": "A suite has 25 cases. One more case passes in the new version. By how many points does the pass rate rise?"
+ },
+ {
+  "p": "lecture/31/options/0",
+  "s": "1 point"
+ },
+ {
+  "p": "lecture/31/options/1",
+  "s": "4 points"
+ },
+ {
+  "p": "lecture/31/options/2",
+  "s": "25 points"
+ },
+ {
+  "p": "lecture/31/options/3",
+  "s": "0.4 points"
+ },
+ {
+  "p": "lecture/31/yes",
+  "s": "Yes. One case out of twenty-five is 4 per cent, so tiny differences are noise."
+ },
+ {
+  "p": "lecture/31/no",
+  "s": "One case divided by twenty-five cases. Turn that into points out of a hundred."
+ },
+ {
+  "p": "lecture/32/text",
+  "s": "Now score a suite in Python. Each case is a pair: a category, and whether it passed. Read the code, then I say it in words."
+ },
+ {
+  "p": "lecture/32/show/table/header/0",
+  "s": "Line"
+ },
+ {
+  "p": "lecture/32/show/table/header/1",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/32/show/table/rows/0/1",
+  "s": "cases = [(\"math\", True), (\"math\", True), (\"math\", True),"
+ },
+ {
+  "p": "lecture/32/show/table/rows/1/1",
+  "s": "         (\"math\", False), (\"rules\", True), (\"rules\", False)]"
+ },
+ {
+  "p": "lecture/32/show/table/rows/2/1",
+  "s": "def rate(rows):"
+ },
+ {
+  "p": "lecture/32/show/table/rows/3/1",
+  "s": "    return sum(1 for _, ok in rows if ok) / len(rows)"
+ },
+ {
+  "p": "lecture/32/show/table/rows/4/1",
+  "s": "math = [c for c in cases if c[0] == \"math\"]"
+ },
+ {
+  "p": "lecture/32/show/table/rows/5/1",
+  "s": "print(round(rate(math), 2))"
+ },
+ {
+  "p": "lecture/32/show/table/rows/6/1",
+  "s": "print(round(rate(cases), 2))"
+ },
+ {
+  "p": "lecture/33/text",
+  "s": "The list holds six cases. The function counts the rows where the result is true, then divides by the number of rows."
+ },
+ {
+  "p": "lecture/34/text",
+  "s": "Line five keeps only the cases whose category is math. That is four cases, three passes, so three quarters. Line six prints 0.75."
+ },
+ {
+  "p": "lecture/34/show/table/header/0",
+  "s": "Line"
+ },
+ {
+  "p": "lecture/34/show/table/header/1",
+  "s": "Variable"
+ },
+ {
+  "p": "lecture/34/show/table/header/2",
+  "s": "Value"
+ },
+ {
+  "p": "lecture/34/show/table/rows/0/0",
+  "s": "after line 1"
+ },
+ {
+  "p": "lecture/34/show/table/rows/0/1",
+  "s": "cases"
+ },
+ {
+  "p": "lecture/34/show/table/rows/0/2",
+  "s": "6 cases: 4 math, 2 rules"
+ },
+ {
+  "p": "lecture/34/show/table/rows/1/0",
+  "s": "after line 5"
+ },
+ {
+  "p": "lecture/34/show/table/rows/1/1",
+  "s": "math"
+ },
+ {
+  "p": "lecture/34/show/table/rows/1/2",
+  "s": "4 cases: 3 True, 1 False"
+ },
+ {
+  "p": "lecture/34/show/table/rows/2/0",
+  "s": "line 6"
+ },
+ {
+  "p": "lecture/34/show/table/rows/2/1",
+  "s": "rate(math)"
+ },
+ {
+  "p": "lecture/34/show/table/rows/2/2",
+  "s": "3 ÷ 4 = 0.75, prints 0.75"
+ },
+ {
+  "p": "lecture/34/show/table/rows/3/0",
+  "s": "line 7"
+ },
+ {
+  "p": "lecture/34/show/table/rows/3/1",
+  "s": "rate(cases)"
+ },
+ {
+  "p": "lecture/34/show/table/rows/3/2",
+  "s": "4 ÷ 6 = 0.666..., prints 0.67"
+ },
+ {
+  "p": "lecture/34/show/table/caption",
+  "s": "Trace"
+ },
+ {
+  "p": "lecture/35/ask",
+  "s": "What does the last line of the program print?"
+ },
+ {
+  "p": "lecture/35/yes",
+  "s": "Yes. Four of six cases pass overall, which is 0.666 and rounds to 0.67."
+ },
+ {
+  "p": "lecture/35/no",
+  "s": "Count all True values in the whole list, then divide by six."
+ },
+ {
+  "p": "lecture/36/ask",
+  "s": "The team adds one line that keeps only the rules cases and prints the rounded rate. What does it print?"
+ },
+ {
+  "p": "lecture/36/yes",
+  "s": "Right. There are two rules cases and one passes, so 0.5."
+ },
+ {
+  "p": "lecture/36/no",
+  "s": "How many rules cases are there, and how many are True?"
+ },
+ {
+  "p": "lecture/37/text",
+  "s": "Notice the story. The overall rate is 0.67, but the rules category is at 0.5. The average hides the weak spot. That is why you read results per category."
+ },
+ {
+  "p": "lecture/38/text",
+  "s": "A common slip is the division sign. A single slash is exact. A double slash drops the fraction, so three quarters would come out as zero."
+ },
+ {
+  "p": "lecture/38/show/table/header/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/38/show/table/header/1",
+  "s": "Result"
+ },
+ {
+  "p": "lecture/38/show/table/caption",
+  "s": "Exact division and whole-number division"
+ },
+ {
+  "p": "lecture/39/part",
+  "s": "Recap"
+ },
+ {
+  "p": "lecture/40/text",
+  "s": "Layers of evaluation: exact checks, judge, humans, regression suite. Precision, recall, calibration, per-category results."
+ },
+ {
+  "p": "lecture/40/show/table/header/0",
+  "s": "Idea"
+ },
+ {
+  "p": "lecture/40/show/table/header/1",
+  "s": "Remember"
+ },
+ {
+  "p": "lecture/40/show/table/rows/0/0",
+  "s": "Pass rate"
+ },
+ {
+  "p": "lecture/40/show/table/rows/0/1",
+  "s": "Passed ÷ all cases"
+ },
+ {
+  "p": "lecture/40/show/table/rows/1/0",
+  "s": "Precision"
+ },
+ {
+  "p": "lecture/40/show/table/rows/1/1",
+  "s": "True flags ÷ all flags"
+ },
+ {
+  "p": "lecture/40/show/table/rows/2/0",
+  "s": "Recall"
+ },
+ {
+  "p": "lecture/40/show/table/rows/2/1",
+  "s": "True flags ÷ all really-bad answers"
+ },
+ {
+  "p": "lecture/40/show/table/rows/3/0",
+  "s": "Accuracy trap"
+ },
+ {
+  "p": "lecture/40/show/table/rows/3/1",
+  "s": "Rare bad answers make doing nothing look accurate"
+ },
+ {
+  "p": "lecture/40/show/table/rows/4/0",
+  "s": "Judge"
+ },
+ {
+  "p": "lecture/40/show/table/rows/4/1",
+  "s": "Cheap but biased; calibrate against human labels"
+ },
+ {
+  "p": "lecture/40/show/table/rows/5/0",
+  "s": "Regression suite"
+ },
+ {
+  "p": "lecture/40/show/table/rows/5/1",
+  "s": "Every failure becomes a test; read results per category"
+ },
+ {
+  "p": "lecture/40/show/table/caption",
+  "s": "Recap"
+ },
+ {
+  "p": "lecture/41/text",
+  "s": "Measure the thing, then measure the measurer. Both matter in a real product."
+ }
+]

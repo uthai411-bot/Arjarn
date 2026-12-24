@@ -1,4 +1,5 @@
-// Prompt Lab data and rules with no imports, so the server and scripts/verify-lab.mjs can use them too.
+// Prompt Lab data and rules (imports only ai-base), so the server and scripts/verify-lab.mjs can use them too.
+import { aiBase } from "./ai-base.ts";
 export interface LabDef {
   /** What the child is asked to try, one line per language. */
   task: { en: string; th: string };
@@ -11,7 +12,7 @@ export interface LabDef {
 export const LAB_MAX_CHARS = 300;
 /** Grades 7–12 write longer prompts (a pasted text, examples). */
 export const LAB_MAX_CHARS_UPPER = 600;
-const labGrade = (courseId: string) => Number(/^g(\d+)-ai$/.exec(courseId)?.[1] ?? 0);
+const labGrade = (courseId: string) => Number(/^g(\d+)-ai$/.exec(aiBase(courseId))?.[1] ?? 0);
 /** Grades 9–12: room for a structured prompt with a pasted document. */
 export const LAB_MAX_CHARS_SENIOR = 800;
 export const labMaxChars = (courseId: string) => (labGrade(courseId) >= 9 ? LAB_MAX_CHARS_SENIOR : labGrade(courseId) >= 7 ? LAB_MAX_CHARS_UPPER : LAB_MAX_CHARS);
@@ -248,7 +249,7 @@ export const LABS: Record<string, LabDef> = {
   },
 };
 
-export const labFor = (courseId: string, topicId: string): LabDef | undefined => LABS[`${courseId}/${topicId}`];
+export const labFor = (courseId: string, topicId: string): LabDef | undefined => LABS[`${aiBase(courseId)}/${topicId}`];
 
 /**
  * Personal details a child must not send to a model: e-mail, phone or long numbers, links, and "my name is / I live / my school".

@@ -1,0 +1,2590 @@
+[
+ {
+  "p": "goals/0",
+  "s": "Describe a database task so an AI helper can write the query: table, fields with types, the question and the expected result"
+ },
+ {
+  "p": "goals/1",
+  "s": "Read an AI-written query and trace it on a sample table to predict what it returns"
+ },
+ {
+  "p": "goals/2",
+  "s": "Find common errors in AI-written queries: invented fields, COUNT instead of SUM, AND instead of OR, missing quotes"
+ },
+ {
+  "p": "goals/3",
+  "s": "Check a query on a tiny test table where you have worked out the answer by hand"
+ },
+ {
+  "p": "standard",
+  "s": "Botopia AI strand B (Build) and T (Tools): using an AI helper to write SQL, with Computing G9 Databases and SQL (SELECT, FROM, WHERE, ORDER BY, COUNT, SUM); AI4K12 Big Idea 5 (Societal Impact): human responsibility for checking AI output"
+ },
+ {
+  "p": "lesson/0/text",
+  "s": "**Remember from Computing:** a table has records (rows) and fields (columns), and SQL uses SELECT, FROM, WHERE, ORDER BY, COUNT and SUM to ask questions. An AI helper can write those queries very fast. But it cannot see your table. It only knows what you put in the prompt, and where there is a gap it **guesses**, for example a field name that sounds right. So your job is not to type the query. Your job is to **describe** the task, **read** the answer and **test** it."
+ },
+ {
+  "p": "lesson/1/text",
+  "s": "Here is the sample table for this topic, a school tuck shop. SaleID is the primary key. Qty is how many items were sold in that sale."
+ },
+ {
+  "p": "lesson/2/table/header/0",
+  "s": "SaleID"
+ },
+ {
+  "p": "lesson/2/table/header/1",
+  "s": "Item"
+ },
+ {
+  "p": "lesson/2/table/header/2",
+  "s": "Qty"
+ },
+ {
+  "p": "lesson/2/table/header/3",
+  "s": "PriceBaht"
+ },
+ {
+  "p": "lesson/2/table/header/4",
+  "s": "Day"
+ },
+ {
+  "p": "lesson/2/table/rows/0/1",
+  "s": "Fruit cup"
+ },
+ {
+  "p": "lesson/2/table/rows/0/4",
+  "s": "Mon"
+ },
+ {
+  "p": "lesson/2/table/rows/1/1",
+  "s": "Noodles"
+ },
+ {
+  "p": "lesson/2/table/rows/1/4",
+  "s": "Mon"
+ },
+ {
+  "p": "lesson/2/table/rows/2/1",
+  "s": "Fruit cup"
+ },
+ {
+  "p": "lesson/2/table/rows/2/4",
+  "s": "Tue"
+ },
+ {
+  "p": "lesson/2/table/rows/3/1",
+  "s": "Juice"
+ },
+ {
+  "p": "lesson/2/table/rows/3/4",
+  "s": "Tue"
+ },
+ {
+  "p": "lesson/2/table/rows/4/1",
+  "s": "Noodles"
+ },
+ {
+  "p": "lesson/2/table/rows/4/4",
+  "s": "Wed"
+ },
+ {
+  "p": "lesson/2/table/rows/5/1",
+  "s": "Juice"
+ },
+ {
+  "p": "lesson/2/table/rows/5/4",
+  "s": "Wed"
+ },
+ {
+  "p": "lesson/3/text",
+  "s": "A good request has four parts. (1) The table name, and every field with its data type. (2) The question in plain words. (3) If you can, one example of the result you expect. (4) The format: \"Reply with one SQL query only.\" With these four parts the model has much less to guess."
+ },
+ {
+  "p": "lesson/4/title",
+  "s": "Ask, read, trace"
+ },
+ {
+  "p": "lesson/4/steps/0",
+  "s": "Prompt: \"Table SALES(SaleID integer key, Item text, Qty integer, PriceBaht integer, Day text). Question: how many juices were sold altogether? Reply with one SQL query only.\""
+ },
+ {
+  "p": "lesson/4/steps/1",
+  "s": "A model answered:\nSELECT SUM(Qty)\nFROM SALES\nWHERE Item = 'Juice';"
+ },
+ {
+  "p": "lesson/4/steps/2",
+  "s": "Read it in words: add up Qty for the records whose Item is Juice. SUM is right, because \"how many juices altogether\" means a total of quantities, not a count of records."
+ },
+ {
+  "p": "lesson/4/steps/3",
+  "s": "Trace it on the table: the Juice records are SaleID 4 (Qty 4) and SaleID 6 (Qty 6). 4 + 6 = 10. The query returns 10."
+ },
+ {
+  "p": "lesson/5/text",
+  "s": "When you read an AI query, hunt for five common mistakes. **An invented field**: a name that is not in the table header. **COUNT instead of SUM**: COUNT tells you how many records match, SUM adds up the values. **AND and OR mixed up**: AND needs both conditions, OR needs at least one. **Text without quotes**, or spelled differently from the stored value. **A missing WHERE**, so the query covers every record."
+ },
+ {
+  "p": "lesson/6/title",
+  "s": "The test-table trick"
+ },
+ {
+  "p": "lesson/6/steps/0",
+  "s": "Before you trust a query on thousands of records, try it on a tiny table you can read yourself. Test table: (1, Juice, 2), (2, Juice, 3), (3, Noodles, 4), with fields SaleID, Item, Qty."
+ },
+ {
+  "p": "lesson/6/steps/1",
+  "s": "Question: how many juices altogether? By hand: 2 + 3 = 5. That is your expected result."
+ },
+ {
+  "p": "lesson/6/steps/2",
+  "s": "A model's query used COUNT(Qty) with WHERE Item = 'Juice'. On the test table it returns 2, because there are two Juice records. 2 is not 5, so the query is wrong."
+ },
+ {
+  "p": "lesson/6/steps/3",
+  "s": "Change COUNT to SUM and run it again. It returns 5, which matches. Also test a day with no matching records, to see what comes back."
+ },
+ {
+  "p": "lesson/7/terms/0/term",
+  "s": "query"
+ },
+ {
+  "p": "lesson/7/terms/0/meaning",
+  "s": "A request, written in SQL, that asks a database a question."
+ },
+ {
+  "p": "lesson/7/terms/1/term",
+  "s": "invented field"
+ },
+ {
+  "p": "lesson/7/terms/1/meaning",
+  "s": "A field name in an AI query that does not exist in your table."
+ },
+ {
+  "p": "lesson/7/terms/2/term",
+  "s": "test table"
+ },
+ {
+  "p": "lesson/7/terms/2/meaning",
+  "s": "A tiny copy of the table where you can work out the right answer by hand."
+ },
+ {
+  "p": "lesson/7/terms/3/term",
+  "s": "expected result"
+ },
+ {
+  "p": "lesson/7/terms/3/meaning",
+  "s": "The answer you worked out yourself, before running the query."
+ },
+ {
+  "p": "lesson/8/text",
+  "s": "A query that runs without an error can still be wrong. \"No error\" does not mean \"right answer\". Only a result that you worked out yourself and then compared tells you whether to trust it."
+ },
+ {
+  "p": "lesson/9/text",
+  "s": "Your AI helper gives you a query and it returns no records at all. Think of three different places the problem could be: in the query, in the table, or in your question. How would you test each one?"
+ },
+ {
+  "p": "practice/0/stem",
+  "s": "Why can an AI helper not write a correct query from only \"count the juices\"?"
+ },
+ {
+  "p": "practice/0/options/0",
+  "s": "It cannot see your table, so it has to guess the table and field names"
+ },
+ {
+  "p": "practice/0/options/1",
+  "s": "SQL is too hard for AI to write at all"
+ },
+ {
+  "p": "practice/0/options/2",
+  "s": "It only knows how to write pseudocode"
+ },
+ {
+  "p": "practice/0/options/3",
+  "s": "It needs an internet connection to run COUNT"
+ },
+ {
+  "p": "practice/0/hint",
+  "s": "What does the model know about your database, before you tell it?"
+ },
+ {
+  "p": "practice/0/solution/0",
+  "s": "The model has never seen your table."
+ },
+ {
+  "p": "practice/0/solution/1",
+  "s": "Without table and field names it fills the gap with guesses."
+ },
+ {
+  "p": "practice/0/solution/2",
+  "s": "So it must be told the table name and fields."
+ },
+ {
+  "p": "practice/1/stem",
+  "s": "Which prompt gives an AI helper the most useful information for writing a query?"
+ },
+ {
+  "p": "practice/1/options/0",
+  "s": "Write SQL for my shop."
+ },
+ {
+  "p": "practice/1/options/1",
+  "s": "Make me a database."
+ },
+ {
+  "p": "practice/1/options/2",
+  "s": "Table SALES(SaleID integer key, Item text, Qty integer, PriceBaht integer, Day text). How many sales were on Tue? Reply with one SQL query only."
+ },
+ {
+  "p": "practice/1/options/3",
+  "s": "SELECT something FROM somewhere."
+ },
+ {
+  "p": "practice/1/hint",
+  "s": "Look for the table name, the fields and the question."
+ },
+ {
+  "p": "practice/1/solution/0",
+  "s": "Only one prompt names the table, lists the fields with data types and states the question."
+ },
+ {
+  "p": "practice/1/solution/1",
+  "s": "It also asks for a single query only."
+ },
+ {
+  "p": "practice/2/stem",
+  "s": "A model answered: SELECT COUNT(SaleID) FROM SALES WHERE Day = 'Tue'; What number does it return?"
+ },
+ {
+  "p": "practice/2/table/header/0",
+  "s": "SaleID"
+ },
+ {
+  "p": "practice/2/table/header/1",
+  "s": "Item"
+ },
+ {
+  "p": "practice/2/table/header/2",
+  "s": "Qty"
+ },
+ {
+  "p": "practice/2/table/header/3",
+  "s": "PriceBaht"
+ },
+ {
+  "p": "practice/2/table/header/4",
+  "s": "Day"
+ },
+ {
+  "p": "practice/2/table/rows/0/1",
+  "s": "Fruit cup"
+ },
+ {
+  "p": "practice/2/table/rows/0/4",
+  "s": "Mon"
+ },
+ {
+  "p": "practice/2/table/rows/1/1",
+  "s": "Noodles"
+ },
+ {
+  "p": "practice/2/table/rows/1/4",
+  "s": "Mon"
+ },
+ {
+  "p": "practice/2/table/rows/2/1",
+  "s": "Fruit cup"
+ },
+ {
+  "p": "practice/2/table/rows/2/4",
+  "s": "Tue"
+ },
+ {
+  "p": "practice/2/table/rows/3/1",
+  "s": "Juice"
+ },
+ {
+  "p": "practice/2/table/rows/3/4",
+  "s": "Tue"
+ },
+ {
+  "p": "practice/2/table/rows/4/1",
+  "s": "Noodles"
+ },
+ {
+  "p": "practice/2/table/rows/4/4",
+  "s": "Wed"
+ },
+ {
+  "p": "practice/2/table/rows/5/1",
+  "s": "Juice"
+ },
+ {
+  "p": "practice/2/table/rows/5/4",
+  "s": "Wed"
+ },
+ {
+  "p": "practice/2/hint",
+  "s": "COUNT counts records. Which records have Day Tue?"
+ },
+ {
+  "p": "practice/2/solution/0",
+  "s": "SaleID 3 and SaleID 4 are the Tue records."
+ },
+ {
+  "p": "practice/2/solution/1",
+  "s": "COUNT gives 2."
+ },
+ {
+  "p": "practice/3/stem",
+  "s": "A model answered: SELECT SUM(Qty) FROM SALES WHERE Item = 'Fruit cup'; What number does it return?"
+ },
+ {
+  "p": "practice/3/table/header/0",
+  "s": "SaleID"
+ },
+ {
+  "p": "practice/3/table/header/1",
+  "s": "Item"
+ },
+ {
+  "p": "practice/3/table/header/2",
+  "s": "Qty"
+ },
+ {
+  "p": "practice/3/table/header/3",
+  "s": "PriceBaht"
+ },
+ {
+  "p": "practice/3/table/header/4",
+  "s": "Day"
+ },
+ {
+  "p": "practice/3/table/rows/0/1",
+  "s": "Fruit cup"
+ },
+ {
+  "p": "practice/3/table/rows/0/4",
+  "s": "Mon"
+ },
+ {
+  "p": "practice/3/table/rows/1/1",
+  "s": "Noodles"
+ },
+ {
+  "p": "practice/3/table/rows/1/4",
+  "s": "Mon"
+ },
+ {
+  "p": "practice/3/table/rows/2/1",
+  "s": "Fruit cup"
+ },
+ {
+  "p": "practice/3/table/rows/2/4",
+  "s": "Tue"
+ },
+ {
+  "p": "practice/3/table/rows/3/1",
+  "s": "Juice"
+ },
+ {
+  "p": "practice/3/table/rows/3/4",
+  "s": "Tue"
+ },
+ {
+  "p": "practice/3/table/rows/4/1",
+  "s": "Noodles"
+ },
+ {
+  "p": "practice/3/table/rows/4/4",
+  "s": "Wed"
+ },
+ {
+  "p": "practice/3/table/rows/5/1",
+  "s": "Juice"
+ },
+ {
+  "p": "practice/3/table/rows/5/4",
+  "s": "Wed"
+ },
+ {
+  "p": "practice/3/hint",
+  "s": "SUM adds the Qty of every Fruit cup record."
+ },
+ {
+  "p": "practice/3/solution/0",
+  "s": "The Fruit cup records are SaleID 1 (Qty 3) and SaleID 3 (Qty 5)."
+ },
+ {
+  "p": "practice/4/stem",
+  "s": "A model answered: SELECT SUM(Revenue) FROM SALES WHERE Day = 'Mon'; Which word in the query is not a field of the table?"
+ },
+ {
+  "p": "practice/4/table/header/0",
+  "s": "SaleID"
+ },
+ {
+  "p": "practice/4/table/header/1",
+  "s": "Item"
+ },
+ {
+  "p": "practice/4/table/header/2",
+  "s": "Qty"
+ },
+ {
+  "p": "practice/4/table/header/3",
+  "s": "PriceBaht"
+ },
+ {
+  "p": "practice/4/table/header/4",
+  "s": "Day"
+ },
+ {
+  "p": "practice/4/table/rows/0/1",
+  "s": "Fruit cup"
+ },
+ {
+  "p": "practice/4/table/rows/0/4",
+  "s": "Mon"
+ },
+ {
+  "p": "practice/4/table/rows/1/1",
+  "s": "Noodles"
+ },
+ {
+  "p": "practice/4/table/rows/1/4",
+  "s": "Mon"
+ },
+ {
+  "p": "practice/4/table/rows/2/1",
+  "s": "Fruit cup"
+ },
+ {
+  "p": "practice/4/table/rows/2/4",
+  "s": "Tue"
+ },
+ {
+  "p": "practice/4/table/rows/3/1",
+  "s": "Juice"
+ },
+ {
+  "p": "practice/4/table/rows/3/4",
+  "s": "Tue"
+ },
+ {
+  "p": "practice/4/table/rows/4/1",
+  "s": "Noodles"
+ },
+ {
+  "p": "practice/4/table/rows/4/4",
+  "s": "Wed"
+ },
+ {
+  "p": "practice/4/table/rows/5/1",
+  "s": "Juice"
+ },
+ {
+  "p": "practice/4/table/rows/5/4",
+  "s": "Wed"
+ },
+ {
+  "p": "practice/4/answers/0",
+  "s": "Revenue"
+ },
+ {
+  "p": "practice/4/answers/1",
+  "s": "revenue"
+ },
+ {
+  "p": "practice/4/hint",
+  "s": "Compare each name in the query with the table header."
+ },
+ {
+  "p": "practice/4/solution/0",
+  "s": "The fields are SaleID, Item, Qty, PriceBaht and Day."
+ },
+ {
+  "p": "practice/4/solution/1",
+  "s": "Revenue is not one of them. The model invented it."
+ },
+ {
+  "p": "practice/5/stem",
+  "s": "Task: find the total number of items sold on Wed. A model answered: SELECT COUNT(Qty) FROM SALES WHERE Day = 'Wed'; What is wrong with it?"
+ },
+ {
+  "p": "practice/5/table/header/0",
+  "s": "SaleID"
+ },
+ {
+  "p": "practice/5/table/header/1",
+  "s": "Item"
+ },
+ {
+  "p": "practice/5/table/header/2",
+  "s": "Qty"
+ },
+ {
+  "p": "practice/5/table/header/3",
+  "s": "PriceBaht"
+ },
+ {
+  "p": "practice/5/table/header/4",
+  "s": "Day"
+ },
+ {
+  "p": "practice/5/table/rows/0/1",
+  "s": "Fruit cup"
+ },
+ {
+  "p": "practice/5/table/rows/0/4",
+  "s": "Mon"
+ },
+ {
+  "p": "practice/5/table/rows/1/1",
+  "s": "Noodles"
+ },
+ {
+  "p": "practice/5/table/rows/1/4",
+  "s": "Mon"
+ },
+ {
+  "p": "practice/5/table/rows/2/1",
+  "s": "Fruit cup"
+ },
+ {
+  "p": "practice/5/table/rows/2/4",
+  "s": "Tue"
+ },
+ {
+  "p": "practice/5/table/rows/3/1",
+  "s": "Juice"
+ },
+ {
+  "p": "practice/5/table/rows/3/4",
+  "s": "Tue"
+ },
+ {
+  "p": "practice/5/table/rows/4/1",
+  "s": "Noodles"
+ },
+ {
+  "p": "practice/5/table/rows/4/4",
+  "s": "Wed"
+ },
+ {
+  "p": "practice/5/table/rows/5/1",
+  "s": "Juice"
+ },
+ {
+  "p": "practice/5/table/rows/5/4",
+  "s": "Wed"
+ },
+ {
+  "p": "practice/5/options/0",
+  "s": "COUNT counts records; the task needs SUM to add up the quantities"
+ },
+ {
+  "p": "practice/5/options/1",
+  "s": "Day should not be in the WHERE clause"
+ },
+ {
+  "p": "practice/5/options/2",
+  "s": "Qty is not a field of the table"
+ },
+ {
+  "p": "practice/5/options/3",
+  "s": "WHERE must come before FROM"
+ },
+ {
+  "p": "practice/5/hint",
+  "s": "Does the task ask how many records, or what the total quantity is?"
+ },
+ {
+  "p": "practice/5/solution/0",
+  "s": "The task wants a total of Qty, so it needs SUM(Qty)."
+ },
+ {
+  "p": "practice/5/solution/1",
+  "s": "COUNT only says how many records match, here 2."
+ },
+ {
+  "p": "practice/6/stem",
+  "s": "A model answered: SELECT SaleID FROM SALES WHERE Item = 'Juice' OR Day = 'Wed'; How many records does it return?"
+ },
+ {
+  "p": "practice/6/table/header/0",
+  "s": "SaleID"
+ },
+ {
+  "p": "practice/6/table/header/1",
+  "s": "Item"
+ },
+ {
+  "p": "practice/6/table/header/2",
+  "s": "Qty"
+ },
+ {
+  "p": "practice/6/table/header/3",
+  "s": "PriceBaht"
+ },
+ {
+  "p": "practice/6/table/header/4",
+  "s": "Day"
+ },
+ {
+  "p": "practice/6/table/rows/0/1",
+  "s": "Fruit cup"
+ },
+ {
+  "p": "practice/6/table/rows/0/4",
+  "s": "Mon"
+ },
+ {
+  "p": "practice/6/table/rows/1/1",
+  "s": "Noodles"
+ },
+ {
+  "p": "practice/6/table/rows/1/4",
+  "s": "Mon"
+ },
+ {
+  "p": "practice/6/table/rows/2/1",
+  "s": "Fruit cup"
+ },
+ {
+  "p": "practice/6/table/rows/2/4",
+  "s": "Tue"
+ },
+ {
+  "p": "practice/6/table/rows/3/1",
+  "s": "Juice"
+ },
+ {
+  "p": "practice/6/table/rows/3/4",
+  "s": "Tue"
+ },
+ {
+  "p": "practice/6/table/rows/4/1",
+  "s": "Noodles"
+ },
+ {
+  "p": "practice/6/table/rows/4/4",
+  "s": "Wed"
+ },
+ {
+  "p": "practice/6/table/rows/5/1",
+  "s": "Juice"
+ },
+ {
+  "p": "practice/6/table/rows/5/4",
+  "s": "Wed"
+ },
+ {
+  "p": "practice/6/hint",
+  "s": "OR keeps a record if at least one condition is true. List each record that matches."
+ },
+ {
+  "p": "practice/6/solution/0",
+  "s": "Juice records: SaleID 4 and 6. Wed records: SaleID 5 and 6."
+ },
+ {
+  "p": "practice/6/solution/1",
+  "s": "Together (6 counted once) that is SaleID 4, 5 and 6."
+ },
+ {
+  "p": "practice/6/solution/2",
+  "s": "It returns 3 records."
+ },
+ {
+  "p": "practice/7/stem",
+  "s": "Task: list only the juice sales that happened on Wed. Which condition is correct?"
+ },
+ {
+  "p": "practice/7/table/header/0",
+  "s": "SaleID"
+ },
+ {
+  "p": "practice/7/table/header/1",
+  "s": "Item"
+ },
+ {
+  "p": "practice/7/table/header/2",
+  "s": "Qty"
+ },
+ {
+  "p": "practice/7/table/header/3",
+  "s": "PriceBaht"
+ },
+ {
+  "p": "practice/7/table/header/4",
+  "s": "Day"
+ },
+ {
+  "p": "practice/7/table/rows/0/1",
+  "s": "Fruit cup"
+ },
+ {
+  "p": "practice/7/table/rows/0/4",
+  "s": "Mon"
+ },
+ {
+  "p": "practice/7/table/rows/1/1",
+  "s": "Noodles"
+ },
+ {
+  "p": "practice/7/table/rows/1/4",
+  "s": "Mon"
+ },
+ {
+  "p": "practice/7/table/rows/2/1",
+  "s": "Fruit cup"
+ },
+ {
+  "p": "practice/7/table/rows/2/4",
+  "s": "Tue"
+ },
+ {
+  "p": "practice/7/table/rows/3/1",
+  "s": "Juice"
+ },
+ {
+  "p": "practice/7/table/rows/3/4",
+  "s": "Tue"
+ },
+ {
+  "p": "practice/7/table/rows/4/1",
+  "s": "Noodles"
+ },
+ {
+  "p": "practice/7/table/rows/4/4",
+  "s": "Wed"
+ },
+ {
+  "p": "practice/7/table/rows/5/1",
+  "s": "Juice"
+ },
+ {
+  "p": "practice/7/table/rows/5/4",
+  "s": "Wed"
+ },
+ {
+  "p": "practice/7/options/0",
+  "s": "WHERE Item = 'Juice' OR Day = 'Wed'"
+ },
+ {
+  "p": "practice/7/options/1",
+  "s": "WHERE Item = Juice AND Day = Wed"
+ },
+ {
+  "p": "practice/7/options/2",
+  "s": "WHERE Item = 'Juice'"
+ },
+ {
+  "p": "practice/7/options/3",
+  "s": "WHERE Item = 'Juice' AND Day = 'Wed'"
+ },
+ {
+  "p": "practice/7/hint",
+  "s": "Both facts must be true at the same time, and text needs quotes."
+ },
+ {
+  "p": "practice/7/solution/0",
+  "s": "AND needs both conditions to be true."
+ },
+ {
+  "p": "practice/7/solution/1",
+  "s": "Text values go in quotes."
+ },
+ {
+  "p": "practice/7/solution/2",
+  "s": "So WHERE Item = 'Juice' AND Day = 'Wed' is right."
+ },
+ {
+  "p": "practice/8/stem",
+  "s": "Write a prompt that asks an AI helper for one query. The query must list the SaleID and Item of every sale of more than 4 items, with the biggest Qty first. Use the SALES table above."
+ },
+ {
+  "p": "practice/8/checklist/0",
+  "s": "It names the table and lists the fields with their data types"
+ },
+ {
+  "p": "practice/8/checklist/1",
+  "s": "It states the question in plain words"
+ },
+ {
+  "p": "practice/8/checklist/2",
+  "s": "It says what result I expect"
+ },
+ {
+  "p": "practice/8/checklist/3",
+  "s": "It asks for one SQL query only"
+ },
+ {
+  "p": "practice/8/model",
+  "s": "Table SALES(SaleID integer key, Item text, Qty integer, PriceBaht integer, Day text). List the SaleID and Item of every sale where Qty is more than 4, biggest Qty first. I expect SaleID 6 and then SaleID 3. Reply with one SQL query only."
+ },
+ {
+  "p": "practice/8/hint",
+  "s": "Cover all four parts of a good request."
+ },
+ {
+  "p": "practice/8/solution/0",
+  "s": "Name the table and every field with its type."
+ },
+ {
+  "p": "practice/8/solution/1",
+  "s": "Say the question, for example Qty more than 4, sorted from biggest."
+ },
+ {
+  "p": "practice/8/solution/2",
+  "s": "Add the result you expect: SaleID 6, then SaleID 3."
+ },
+ {
+  "p": "practice/8/solution/3",
+  "s": "Ask for one query only."
+ },
+ {
+  "p": "practice/9/stem",
+  "s": "What is the best way to check an AI-written query?"
+ },
+ {
+  "p": "practice/9/options/0",
+  "s": "Trust it, because it ran without an error"
+ },
+ {
+  "p": "practice/9/options/1",
+  "s": "Run it on a tiny table where you have worked out the answer by hand"
+ },
+ {
+  "p": "practice/9/options/2",
+  "s": "Ask the AI if it is sure and accept its answer"
+ },
+ {
+  "p": "practice/9/options/3",
+  "s": "Check that the query looks neat and uses capital letters"
+ },
+ {
+  "p": "practice/9/hint",
+  "s": "You need an answer that does not come from the AI."
+ },
+ {
+  "p": "practice/9/solution/0",
+  "s": "A query can run and still be wrong."
+ },
+ {
+  "p": "practice/9/solution/1",
+  "s": "Asking the AI again only gives you more of its guesses."
+ },
+ {
+  "p": "practice/9/solution/2",
+  "s": "A result you worked out yourself is independent evidence, so compare against that."
+ },
+ {
+  "p": "practice/10/stem",
+  "s": "A model answered: SELECT SaleID FROM SALES WHERE Qty > 2 AND PriceBaht < 30 ORDER BY SaleID DESC; Which SaleID comes first in the result?"
+ },
+ {
+  "p": "practice/10/table/header/0",
+  "s": "SaleID"
+ },
+ {
+  "p": "practice/10/table/header/1",
+  "s": "Item"
+ },
+ {
+  "p": "practice/10/table/header/2",
+  "s": "Qty"
+ },
+ {
+  "p": "practice/10/table/header/3",
+  "s": "PriceBaht"
+ },
+ {
+  "p": "practice/10/table/header/4",
+  "s": "Day"
+ },
+ {
+  "p": "practice/10/table/rows/0/1",
+  "s": "Fruit cup"
+ },
+ {
+  "p": "practice/10/table/rows/0/4",
+  "s": "Mon"
+ },
+ {
+  "p": "practice/10/table/rows/1/1",
+  "s": "Noodles"
+ },
+ {
+  "p": "practice/10/table/rows/1/4",
+  "s": "Mon"
+ },
+ {
+  "p": "practice/10/table/rows/2/1",
+  "s": "Fruit cup"
+ },
+ {
+  "p": "practice/10/table/rows/2/4",
+  "s": "Tue"
+ },
+ {
+  "p": "practice/10/table/rows/3/1",
+  "s": "Juice"
+ },
+ {
+  "p": "practice/10/table/rows/3/4",
+  "s": "Tue"
+ },
+ {
+  "p": "practice/10/table/rows/4/1",
+  "s": "Noodles"
+ },
+ {
+  "p": "practice/10/table/rows/4/4",
+  "s": "Wed"
+ },
+ {
+  "p": "practice/10/table/rows/5/1",
+  "s": "Juice"
+ },
+ {
+  "p": "practice/10/table/rows/5/4",
+  "s": "Wed"
+ },
+ {
+  "p": "practice/10/hint",
+  "s": "Find the records that pass both tests, then sort from the biggest SaleID."
+ },
+ {
+  "p": "practice/10/solution/0",
+  "s": "Qty more than 2: SaleID 1, 3, 4 and 6."
+ },
+ {
+  "p": "practice/10/solution/1",
+  "s": "PriceBaht under 30: all four have 20 or 15, so all stay."
+ },
+ {
+  "p": "practice/10/solution/2",
+  "s": "DESC puts the biggest SaleID first: 6."
+ },
+ {
+  "p": "check/0/stem",
+  "s": "A model answered: SELECT SUM(Qty) FROM SALES WHERE Day = 'Tue' OR Day = 'Wed'; What number does it return?"
+ },
+ {
+  "p": "check/0/table/header/0",
+  "s": "SaleID"
+ },
+ {
+  "p": "check/0/table/header/1",
+  "s": "Item"
+ },
+ {
+  "p": "check/0/table/header/2",
+  "s": "Qty"
+ },
+ {
+  "p": "check/0/table/header/3",
+  "s": "PriceBaht"
+ },
+ {
+  "p": "check/0/table/header/4",
+  "s": "Day"
+ },
+ {
+  "p": "check/0/table/rows/0/1",
+  "s": "Fruit cup"
+ },
+ {
+  "p": "check/0/table/rows/0/4",
+  "s": "Mon"
+ },
+ {
+  "p": "check/0/table/rows/1/1",
+  "s": "Noodles"
+ },
+ {
+  "p": "check/0/table/rows/1/4",
+  "s": "Mon"
+ },
+ {
+  "p": "check/0/table/rows/2/1",
+  "s": "Fruit cup"
+ },
+ {
+  "p": "check/0/table/rows/2/4",
+  "s": "Tue"
+ },
+ {
+  "p": "check/0/table/rows/3/1",
+  "s": "Juice"
+ },
+ {
+  "p": "check/0/table/rows/3/4",
+  "s": "Tue"
+ },
+ {
+  "p": "check/0/table/rows/4/1",
+  "s": "Noodles"
+ },
+ {
+  "p": "check/0/table/rows/4/4",
+  "s": "Wed"
+ },
+ {
+  "p": "check/0/table/rows/5/1",
+  "s": "Juice"
+ },
+ {
+  "p": "check/0/table/rows/5/4",
+  "s": "Wed"
+ },
+ {
+  "p": "check/0/hint",
+  "s": "Add the Qty of every record whose Day is Tue or Wed."
+ },
+ {
+  "p": "check/0/solution/0",
+  "s": "Tue: 5 + 4 = 9."
+ },
+ {
+  "p": "check/0/solution/1",
+  "s": "Wed: 1 + 6 = 7."
+ },
+ {
+  "p": "check/1/stem",
+  "s": "Task: count the noodle sales. A model answered: SELECT COUNT(SaleID) FROM SALES WHERE Item = Noodles; What is the mistake?"
+ },
+ {
+  "p": "check/1/table/header/0",
+  "s": "SaleID"
+ },
+ {
+  "p": "check/1/table/header/1",
+  "s": "Item"
+ },
+ {
+  "p": "check/1/table/header/2",
+  "s": "Qty"
+ },
+ {
+  "p": "check/1/table/header/3",
+  "s": "PriceBaht"
+ },
+ {
+  "p": "check/1/table/header/4",
+  "s": "Day"
+ },
+ {
+  "p": "check/1/table/rows/0/1",
+  "s": "Fruit cup"
+ },
+ {
+  "p": "check/1/table/rows/0/4",
+  "s": "Mon"
+ },
+ {
+  "p": "check/1/table/rows/1/1",
+  "s": "Noodles"
+ },
+ {
+  "p": "check/1/table/rows/1/4",
+  "s": "Mon"
+ },
+ {
+  "p": "check/1/table/rows/2/1",
+  "s": "Fruit cup"
+ },
+ {
+  "p": "check/1/table/rows/2/4",
+  "s": "Tue"
+ },
+ {
+  "p": "check/1/table/rows/3/1",
+  "s": "Juice"
+ },
+ {
+  "p": "check/1/table/rows/3/4",
+  "s": "Tue"
+ },
+ {
+  "p": "check/1/table/rows/4/1",
+  "s": "Noodles"
+ },
+ {
+  "p": "check/1/table/rows/4/4",
+  "s": "Wed"
+ },
+ {
+  "p": "check/1/table/rows/5/1",
+  "s": "Juice"
+ },
+ {
+  "p": "check/1/table/rows/5/4",
+  "s": "Wed"
+ },
+ {
+  "p": "check/1/options/0",
+  "s": "COUNT must be changed to SUM"
+ },
+ {
+  "p": "check/1/options/1",
+  "s": "SaleID is not a field of the table"
+ },
+ {
+  "p": "check/1/options/2",
+  "s": "The text value Noodles needs quotes"
+ },
+ {
+  "p": "check/1/options/3",
+  "s": "FROM must come first"
+ },
+ {
+  "p": "check/1/hint",
+  "s": "Look at how the text value is written."
+ },
+ {
+  "p": "check/1/solution/0",
+  "s": "Noodles is a text value, so it must be written 'Noodles' in quotes."
+ },
+ {
+  "p": "check/1/solution/1",
+  "s": "COUNT is right here, because the task asks how many sales."
+ },
+ {
+  "p": "check/2/stem",
+  "s": "A model answered: SELECT Item, Cost FROM SALES WHERE Day = 'Mon'; Which field name was invented by the model?"
+ },
+ {
+  "p": "check/2/table/header/0",
+  "s": "SaleID"
+ },
+ {
+  "p": "check/2/table/header/1",
+  "s": "Item"
+ },
+ {
+  "p": "check/2/table/header/2",
+  "s": "Qty"
+ },
+ {
+  "p": "check/2/table/header/3",
+  "s": "PriceBaht"
+ },
+ {
+  "p": "check/2/table/header/4",
+  "s": "Day"
+ },
+ {
+  "p": "check/2/table/rows/0/1",
+  "s": "Fruit cup"
+ },
+ {
+  "p": "check/2/table/rows/0/4",
+  "s": "Mon"
+ },
+ {
+  "p": "check/2/table/rows/1/1",
+  "s": "Noodles"
+ },
+ {
+  "p": "check/2/table/rows/1/4",
+  "s": "Mon"
+ },
+ {
+  "p": "check/2/table/rows/2/1",
+  "s": "Fruit cup"
+ },
+ {
+  "p": "check/2/table/rows/2/4",
+  "s": "Tue"
+ },
+ {
+  "p": "check/2/table/rows/3/1",
+  "s": "Juice"
+ },
+ {
+  "p": "check/2/table/rows/3/4",
+  "s": "Tue"
+ },
+ {
+  "p": "check/2/table/rows/4/1",
+  "s": "Noodles"
+ },
+ {
+  "p": "check/2/table/rows/4/4",
+  "s": "Wed"
+ },
+ {
+  "p": "check/2/table/rows/5/1",
+  "s": "Juice"
+ },
+ {
+  "p": "check/2/table/rows/5/4",
+  "s": "Wed"
+ },
+ {
+  "p": "check/2/answers/0",
+  "s": "Cost"
+ },
+ {
+  "p": "check/2/answers/1",
+  "s": "cost"
+ },
+ {
+  "p": "check/2/hint",
+  "s": "Check every field name against the table header."
+ },
+ {
+  "p": "check/2/solution/0",
+  "s": "The table has SaleID, Item, Qty, PriceBaht and Day."
+ },
+ {
+  "p": "check/2/solution/1",
+  "s": "Cost is not in the table. The real field is PriceBaht."
+ },
+ {
+  "p": "check/3/stem",
+  "s": "You test a model's query on a tiny table of three Fruit cup sales with Qty 2, 3 and 4, and the question asks for the total number of Fruit cups. By hand the answer is 9, but the query returns 3. What does this tell you?"
+ },
+ {
+  "p": "check/3/options/0",
+  "s": "The query is probably wrong, for example it uses COUNT instead of SUM"
+ },
+ {
+  "p": "check/3/options/1",
+  "s": "The query is right, because it ran without an error"
+ },
+ {
+  "p": "check/3/options/2",
+  "s": "The tiny table must be wrong, because AI is never wrong"
+ },
+ {
+  "p": "check/3/options/3",
+  "s": "The test proves nothing, so use the query anyway"
+ },
+ {
+  "p": "check/3/hint",
+  "s": "Compare the result you worked out with the result you got."
+ },
+ {
+  "p": "check/3/solution/0",
+  "s": "By hand 2 + 3 + 4 = 9."
+ },
+ {
+  "p": "check/3/solution/1",
+  "s": "The query returned 3, which is the number of records. That points to COUNT."
+ },
+ {
+  "p": "check/3/solution/2",
+  "s": "A mismatch means the query needs fixing."
+ },
+ {
+  "p": "check/4/stem",
+  "s": "A student asks an AI helper: \"How many snacks did we sell? The table is called SALES.\" Which missing part of the request is the most likely cause of a wrong query?"
+ },
+ {
+  "p": "check/4/options/0",
+  "s": "The request did not say please"
+ },
+ {
+  "p": "check/4/options/1",
+  "s": "The request was too short to be polite"
+ },
+ {
+  "p": "check/4/options/2",
+  "s": "The request did not use the word SQL twice"
+ },
+ {
+  "p": "check/4/options/3",
+  "s": "The field names and data types were not given"
+ },
+ {
+  "p": "check/4/hint",
+  "s": "What would the model have to guess?"
+ },
+ {
+  "p": "check/4/solution/0",
+  "s": "The model does not know that the quantity field is Qty."
+ },
+ {
+  "p": "check/4/solution/1",
+  "s": "It may invent a name, or count records instead of adding quantities."
+ },
+ {
+  "p": "check/4/solution/2",
+  "s": "Listing the fields and types removes that guess."
+ },
+ {
+  "p": "quest",
+  "s": "The Juice Count Mystery"
+ },
+ {
+  "p": "story/hook/0/text",
+  "s": "I asked the AI helper how many juices the tuck shop sold. It wrote a query, I ran it, and it said 2."
+ },
+ {
+  "p": "story/hook/1/text",
+  "s": "But the sales sheet is full of juice sales. That cannot be right."
+ },
+ {
+  "p": "story/hook/2/text",
+  "s": "Same table, same question, two very different numbers. The query ran with no error at all. So how do we find out which one to trust?"
+ },
+ {
+  "p": "story/ending/0/text",
+  "s": "I made a tiny test table with three rows and worked out the total by hand. The query gave a different number."
+ },
+ {
+  "p": "story/ending/1/text",
+  "s": "COUNT counts records, but we wanted a total of quantities. Switch it to SUM and the numbers match."
+ },
+ {
+  "p": "story/ending/2/text",
+  "s": "Nice work. You did not argue with the AI. You built a test that did not depend on it."
+ },
+ {
+  "p": "story/ending/3/text",
+  "s": "That is the habit: describe, read, test. The answer you worked out yourself is your evidence."
+ },
+ {
+  "p": "facts/0",
+  "s": "SQL was first made an official standard in 1986, so the basic SELECT, FROM and WHERE you learned still work in most databases today."
+ },
+ {
+  "p": "facts/1",
+  "s": "A model that writes SQL has never seen your table. If you leave out the field names, it can only guess them."
+ },
+ {
+  "p": "episode/0/text",
+  "s": "Friday afternoon. The school tuck shop wants a report before the weekend."
+ },
+ {
+  "p": "episode/1/text",
+  "s": "The shop keeps its sales in a table. I asked our AI helper for a query, and it answered in two seconds."
+ },
+ {
+  "p": "episode/2/text",
+  "s": "Two seconds? I need ten minutes just to remember the order of SELECT and FROM."
+ },
+ {
+  "p": "episode/3/text",
+  "s": "Speed is the easy part. Checking is the hard part. Let us see the result."
+ },
+ {
+  "p": "episode/4/text",
+  "s": "Sana runs the query on the sales table. One number appears on the screen: two."
+ },
+ {
+  "p": "episode/4/show/text",
+  "s": "Juices sold: 2"
+ },
+ {
+  "p": "episode/5/text",
+  "s": "Two juices? Look at the sales sheet. Juice is on almost every line."
+ },
+ {
+  "p": "episode/6/text",
+  "s": "But there was no error message. The query ran perfectly."
+ },
+ {
+  "p": "episode/7/text",
+  "s": "A query can run perfectly and still answer a different question from the one you asked."
+ },
+ {
+  "p": "episode/8/text",
+  "s": "Maybe the AI invented a field? Or maybe it counted the wrong thing?"
+ },
+ {
+  "p": "episode/9/text",
+  "s": "I told it only the table name. I never listed the fields. It had to guess."
+ },
+ {
+  "p": "episode/10/text",
+  "s": "The tuck shop manager needs the real number before closing time."
+ },
+ {
+  "p": "episode/11/text",
+  "s": "So how do we check the query without trusting the AI to check itself?"
+ },
+ {
+  "p": "episode/12/text",
+  "s": "That is exactly the right question."
+ },
+ {
+  "p": "episode/13/text",
+  "s": "Then I need a way to test it that does not depend on the AI at all."
+ },
+ {
+  "p": "episode/14/text",
+  "s": "Today you learn to ask for a query properly, read it line by line, and test it on a table small enough to check by hand."
+ },
+ {
+  "p": "teach/0/part",
+  "s": "Part 1 · Asking and reading"
+ },
+ {
+  "p": "teach/1/text",
+  "s": "An AI helper cannot see your database. It only sees your prompt, and it guesses whatever you leave out."
+ },
+ {
+  "p": "teach/2/text",
+  "s": "So a good request has four parts: table and fields with their types, the question in words, the result you expect, and the format."
+ },
+ {
+  "p": "teach/3/ask",
+  "s": "Which part of a request stops the model inventing a field name?"
+ },
+ {
+  "p": "teach/3/options/0",
+  "s": "Listing the fields and their data types"
+ },
+ {
+  "p": "teach/3/options/1",
+  "s": "Saying please"
+ },
+ {
+  "p": "teach/3/options/2",
+  "s": "Asking for a long answer"
+ },
+ {
+  "p": "teach/3/yes",
+  "s": "Yes. If the real names are in the prompt, it does not need to guess them."
+ },
+ {
+  "p": "teach/3/no",
+  "s": "The model invents names when it does not know them. Which part tells it the real names?"
+ },
+ {
+  "p": "teach/4/text",
+  "s": "Now reading. Take this query. SUM of Qty from SALES where Item is Juice. Say it in words before you run it."
+ },
+ {
+  "p": "teach/5/text",
+  "s": "Add up the quantity of every juice record. So it is a total, and SUM is the right tool."
+ },
+ {
+  "p": "teach/6/text",
+  "s": "Good. COUNT answers how many records. SUM answers what is the total. Mixing them up is the most common mistake."
+ },
+ {
+  "p": "teach/6/show/table/header/0",
+  "s": "Tool"
+ },
+ {
+  "p": "teach/6/show/table/header/1",
+  "s": "Answers the question"
+ },
+ {
+  "p": "teach/6/show/table/rows/0/0",
+  "s": "COUNT"
+ },
+ {
+  "p": "teach/6/show/table/rows/0/1",
+  "s": "How many records?"
+ },
+ {
+  "p": "teach/6/show/table/rows/1/0",
+  "s": "SUM"
+ },
+ {
+  "p": "teach/6/show/table/rows/1/1",
+  "s": "What is the total?"
+ },
+ {
+  "p": "teach/7/ask",
+  "s": "A model wrote COUNT of Qty to find the total items sold. What does it really return?"
+ },
+ {
+  "p": "teach/7/options/0",
+  "s": "The total of all quantities"
+ },
+ {
+  "p": "teach/7/options/1",
+  "s": "The number of matching records"
+ },
+ {
+  "p": "teach/7/options/2",
+  "s": "The biggest quantity"
+ },
+ {
+  "p": "teach/7/yes",
+  "s": "Right. It counts records, so the number is smaller than the real total."
+ },
+ {
+  "p": "teach/7/no",
+  "s": "COUNT never adds values up. It only counts how many records match."
+ },
+ {
+  "p": "teach/8/text",
+  "s": "Other mistakes to hunt: a field that is not in the table, AND where you needed OR, text without quotes, and a missing WHERE."
+ },
+ {
+  "p": "teach/9/part",
+  "s": "Part 2 · Testing"
+ },
+ {
+  "p": "teach/10/text",
+  "s": "Reading is not enough. You also test. Build a tiny table of three records that you can add up in your head."
+ },
+ {
+  "p": "teach/11/text",
+  "s": "Juice quantities two and three. By hand the total is five. That is my expected result."
+ },
+ {
+  "p": "teach/11/show/table/header/0",
+  "s": "SaleID"
+ },
+ {
+  "p": "teach/11/show/table/header/1",
+  "s": "Item"
+ },
+ {
+  "p": "teach/11/show/table/header/2",
+  "s": "Qty"
+ },
+ {
+  "p": "teach/11/show/table/rows/0/1",
+  "s": "Juice"
+ },
+ {
+  "p": "teach/11/show/table/rows/1/1",
+  "s": "Juice"
+ },
+ {
+  "p": "teach/11/show/table/rows/2/1",
+  "s": "Noodles"
+ },
+ {
+  "p": "teach/12/text",
+  "s": "Run the query. If it returns two instead of five, you have found a bug in minutes, with no argument and no guessing."
+ },
+ {
+  "p": "teach/13/ask",
+  "s": "The query gives 2 but your hand answer is 5. What do you do?"
+ },
+ {
+  "p": "teach/13/options/0",
+  "s": "Trust the query, because it did not show an error"
+ },
+ {
+  "p": "teach/13/options/1",
+  "s": "Fix the query, then run the test again"
+ },
+ {
+  "p": "teach/13/options/2",
+  "s": "Delete the test table"
+ },
+ {
+  "p": "teach/13/yes",
+  "s": "Yes. The mismatch is the useful part. Fix, then test again."
+ },
+ {
+  "p": "teach/13/no",
+  "s": "A mismatch is a signal. It means the query needs repairing, so fix it and retest."
+ },
+ {
+  "p": "teach/14/text",
+  "s": "Also test an edge case, such as a day with no sales. Tests that only use easy cases miss bugs."
+ },
+ {
+  "p": "teach/15/ask",
+  "s": "Which is the stronger evidence that a query is right?"
+ },
+ {
+  "p": "teach/15/options/0",
+  "s": "The AI says it is correct"
+ },
+ {
+  "p": "teach/15/options/1",
+  "s": "The result matches an answer you worked out by hand"
+ },
+ {
+  "p": "teach/15/options/2",
+  "s": "The query looks tidy"
+ },
+ {
+  "p": "teach/15/yes",
+  "s": "Exactly. Evidence that does not come from the AI is the strongest."
+ },
+ {
+  "p": "teach/15/no",
+  "s": "Only one of these is independent of the AI. Which one?"
+ },
+ {
+  "p": "teach/16/text",
+  "s": "Describe, read, test. Three steps, and you stay the pilot. Back to the tuck shop!"
+ },
+ {
+  "p": "lecture/0/part",
+  "s": "Part 1 · Describe the task"
+ },
+ {
+  "p": "lecture/1/text",
+  "s": "Today a helper writes the database query, and you stay in charge. Writing is quick for the helper. Describing and checking are your job."
+ },
+ {
+  "p": "lecture/1/show/text",
+  "s": "Describe → Read → Test"
+ },
+ {
+  "p": "lecture/2/text",
+  "s": "Remember from Computing: a table has records and fields, and SQL uses SELECT, FROM, WHERE, ORDER BY, COUNT and SUM. We will not re-learn those."
+ },
+ {
+  "p": "lecture/3/text",
+  "s": "Here is the catch. An AI helper cannot see your table. It only knows what you put in the prompt, and where there is a gap, it guesses."
+ },
+ {
+  "p": "lecture/4/text",
+  "s": "Here is our table, a school tuck shop. SaleID is the key, and Qty is how many items were sold in that sale."
+ },
+ {
+  "p": "lecture/4/show/table/header/0",
+  "s": "SaleID"
+ },
+ {
+  "p": "lecture/4/show/table/header/1",
+  "s": "Item"
+ },
+ {
+  "p": "lecture/4/show/table/header/2",
+  "s": "Qty"
+ },
+ {
+  "p": "lecture/4/show/table/header/3",
+  "s": "PriceBaht"
+ },
+ {
+  "p": "lecture/4/show/table/header/4",
+  "s": "Day"
+ },
+ {
+  "p": "lecture/4/show/table/rows/0/1",
+  "s": "Fruit cup"
+ },
+ {
+  "p": "lecture/4/show/table/rows/0/4",
+  "s": "Mon"
+ },
+ {
+  "p": "lecture/4/show/table/rows/1/1",
+  "s": "Noodles"
+ },
+ {
+  "p": "lecture/4/show/table/rows/1/4",
+  "s": "Mon"
+ },
+ {
+  "p": "lecture/4/show/table/rows/2/1",
+  "s": "Fruit cup"
+ },
+ {
+  "p": "lecture/4/show/table/rows/2/4",
+  "s": "Tue"
+ },
+ {
+  "p": "lecture/4/show/table/rows/3/1",
+  "s": "Juice"
+ },
+ {
+  "p": "lecture/4/show/table/rows/3/4",
+  "s": "Tue"
+ },
+ {
+  "p": "lecture/4/show/table/rows/4/1",
+  "s": "Noodles"
+ },
+ {
+  "p": "lecture/4/show/table/rows/4/4",
+  "s": "Wed"
+ },
+ {
+  "p": "lecture/4/show/table/rows/5/1",
+  "s": "Juice"
+ },
+ {
+  "p": "lecture/4/show/table/rows/5/4",
+  "s": "Wed"
+ },
+ {
+  "p": "lecture/4/show/table/caption",
+  "s": "Tuck shop table SALES"
+ },
+ {
+  "p": "lecture/5/text",
+  "s": "A good request has four parts. One, the table name and every field with its data type. Two, the question in plain words."
+ },
+ {
+  "p": "lecture/5/show/table/header/0",
+  "s": "Part"
+ },
+ {
+  "p": "lecture/5/show/table/header/1",
+  "s": "What to give"
+ },
+ {
+  "p": "lecture/5/show/table/rows/0/1",
+  "s": "Table name and every field, with its data type"
+ },
+ {
+  "p": "lecture/5/show/table/rows/1/1",
+  "s": "The question in plain words"
+ },
+ {
+  "p": "lecture/5/show/table/rows/2/1",
+  "s": "One example of the result you expect"
+ },
+ {
+  "p": "lecture/5/show/table/rows/3/1",
+  "s": "The format: reply with one SQL query only"
+ },
+ {
+  "p": "lecture/6/text",
+  "s": "Three, if you can, an example of the result you expect. Four, the format, such as: reply with one SQL query only."
+ },
+ {
+  "p": "lecture/7/text",
+  "s": "Compare a weak request with a stronger one. Look at what the weak one leaves the model to guess."
+ },
+ {
+  "p": "lecture/7/show/table/header/0",
+  "s": "Version"
+ },
+ {
+  "p": "lecture/7/show/table/header/1",
+  "s": "Prompt"
+ },
+ {
+  "p": "lecture/7/show/table/header/2",
+  "s": "What changes"
+ },
+ {
+  "p": "lecture/7/show/table/rows/0/0",
+  "s": "Weak"
+ },
+ {
+  "p": "lecture/7/show/table/rows/0/1",
+  "s": "Count the juices."
+ },
+ {
+  "p": "lecture/7/show/table/rows/0/2",
+  "s": "Which table? Which fields? Count records or add quantities? Nothing is said."
+ },
+ {
+  "p": "lecture/7/show/table/rows/1/0",
+  "s": "Stronger"
+ },
+ {
+  "p": "lecture/7/show/table/rows/1/1",
+  "s": "Table SALES(SaleID integer key, Item text, Qty integer, PriceBaht integer, Day text). How many juices were sold altogether? Reply with one SQL query only."
+ },
+ {
+  "p": "lecture/7/show/table/rows/1/2",
+  "s": "Names the table and every field with its type, asks one clear question, and fixes the format."
+ },
+ {
+  "p": "lecture/8/ask",
+  "s": "The weak request says only: count the juices. What is the biggest problem with it?"
+ },
+ {
+  "p": "lecture/8/options/0",
+  "s": "It is too short to be read by a computer"
+ },
+ {
+  "p": "lecture/8/options/1",
+  "s": "It never names the table or fields, so the model must guess them"
+ },
+ {
+  "p": "lecture/8/options/2",
+  "s": "It uses the word juices"
+ },
+ {
+  "p": "lecture/8/options/3",
+  "s": "It asks for a query"
+ },
+ {
+  "p": "lecture/8/yes",
+  "s": "Yes. With no table or field names, the model fills the gap with a guess, and a guess can look very convincing."
+ },
+ {
+  "p": "lecture/8/no",
+  "s": "Think about what the model can see. Does it know your field names?"
+ },
+ {
+  "p": "lecture/9/text",
+  "s": "Now you try. Another request is written below. Which of the four parts is missing?"
+ },
+ {
+  "p": "lecture/9/show/table/header/0",
+  "s": "Prompt"
+ },
+ {
+  "p": "lecture/9/show/table/rows/0/0",
+  "s": "Table SALES(SaleID integer key, Item text, Qty integer, PriceBaht integer, Day text). Which items were sold on Monday? Give an example result: Fruit cup, Noodles."
+ },
+ {
+  "p": "lecture/10/ask",
+  "s": "Which of the four parts is missing from that request?"
+ },
+ {
+  "p": "lecture/10/options/0",
+  "s": "The table name"
+ },
+ {
+  "p": "lecture/10/options/1",
+  "s": "The field types"
+ },
+ {
+  "p": "lecture/10/options/2",
+  "s": "The format, such as reply with one SQL query only"
+ },
+ {
+  "p": "lecture/10/options/3",
+  "s": "The question"
+ },
+ {
+  "p": "lecture/10/yes",
+  "s": "Yes. The table, the types, the question and an example result are all there. Only the format line is missing, so the model might add a long explanation."
+ },
+ {
+  "p": "lecture/10/no",
+  "s": "Check the parts one by one. Which one do you not see in the prompt?"
+ },
+ {
+  "p": "lecture/11/ask",
+  "s": "Which request gives an AI helper the most useful information for a query about sales on Wednesday?"
+ },
+ {
+  "p": "lecture/11/options/0",
+  "s": "Table SALES with fields and types listed. Question: which items were sold on Wednesday? Reply with one query only."
+ },
+ {
+  "p": "lecture/11/options/1",
+  "s": "Please look at my sales and tell me about Wednesday."
+ },
+ {
+  "p": "lecture/11/options/2",
+  "s": "Write SQL for the tuck shop."
+ },
+ {
+  "p": "lecture/11/options/3",
+  "s": "Sales on Wednesday, fast!"
+ },
+ {
+  "p": "lecture/11/yes",
+  "s": "Yes. It has the table, the fields with types, a clear question and a format, so there is very little to guess."
+ },
+ {
+  "p": "lecture/11/no",
+  "s": "The best prompt names the table and its fields and asks one precise question."
+ },
+ {
+  "p": "lecture/12/part",
+  "s": "Part 2 · Read and trace"
+ },
+ {
+  "p": "lecture/13/text",
+  "s": "Now the model has answered. Never run it blind. First read it in words, then trace it on the sample table."
+ },
+ {
+  "p": "lecture/14/text",
+  "s": "Here is a recorded answer. A model answered this query for the question: which items were sold on Monday?"
+ },
+ {
+  "p": "lecture/14/show/table/header/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/14/show/table/rows/0/0",
+  "s": "SELECT Item"
+ },
+ {
+  "p": "lecture/14/show/table/rows/1/0",
+  "s": "FROM SALES"
+ },
+ {
+  "p": "lecture/14/show/table/rows/2/0",
+  "s": "WHERE Day = 'Monday';"
+ },
+ {
+  "p": "lecture/15/text",
+  "s": "Read it in words: show the Item of every record where Day is Monday. Now trace. Which records have Day equal to that text?"
+ },
+ {
+  "p": "lecture/15/show/table/header/0",
+  "s": "SaleID"
+ },
+ {
+  "p": "lecture/15/show/table/header/1",
+  "s": "Item"
+ },
+ {
+  "p": "lecture/15/show/table/header/2",
+  "s": "Qty"
+ },
+ {
+  "p": "lecture/15/show/table/header/3",
+  "s": "PriceBaht"
+ },
+ {
+  "p": "lecture/15/show/table/header/4",
+  "s": "Day"
+ },
+ {
+  "p": "lecture/15/show/table/rows/0/1",
+  "s": "Fruit cup"
+ },
+ {
+  "p": "lecture/15/show/table/rows/0/4",
+  "s": "Mon"
+ },
+ {
+  "p": "lecture/15/show/table/rows/1/1",
+  "s": "Noodles"
+ },
+ {
+  "p": "lecture/15/show/table/rows/1/4",
+  "s": "Mon"
+ },
+ {
+  "p": "lecture/15/show/table/rows/2/1",
+  "s": "Fruit cup"
+ },
+ {
+  "p": "lecture/15/show/table/rows/2/4",
+  "s": "Tue"
+ },
+ {
+  "p": "lecture/15/show/table/rows/3/1",
+  "s": "Juice"
+ },
+ {
+  "p": "lecture/15/show/table/rows/3/4",
+  "s": "Tue"
+ },
+ {
+  "p": "lecture/15/show/table/rows/4/1",
+  "s": "Noodles"
+ },
+ {
+  "p": "lecture/15/show/table/rows/4/4",
+  "s": "Wed"
+ },
+ {
+  "p": "lecture/15/show/table/rows/5/1",
+  "s": "Juice"
+ },
+ {
+  "p": "lecture/15/show/table/rows/5/4",
+  "s": "Wed"
+ },
+ {
+  "p": "lecture/15/show/table/caption",
+  "s": "Tuck shop table SALES"
+ },
+ {
+  "p": "lecture/16/ask",
+  "s": "The query asks for Item where Day equals the text Monday. Using the table, what does it return?"
+ },
+ {
+  "p": "lecture/16/options/0",
+  "s": "Fruit cup and Noodles"
+ },
+ {
+  "p": "lecture/16/options/1",
+  "s": "Fruit cup, Noodles, Fruit cup"
+ },
+ {
+  "p": "lecture/16/options/2",
+  "s": "Juice"
+ },
+ {
+  "p": "lecture/16/options/3",
+  "s": "Nothing at all, because the stored value is Mon, not Monday"
+ },
+ {
+  "p": "lecture/16/yes",
+  "s": "Yes. The table stores Mon, so no record matches the text Monday. The query runs with no error, and returns nothing. Read the stored values!"
+ },
+ {
+  "p": "lecture/16/no",
+  "s": "Compare the text in quotes with the words actually stored in the Day column."
+ },
+ {
+  "p": "lecture/17/text",
+  "s": "Notice this. A query can run perfectly and still give the wrong result. The quotes must match the stored value exactly."
+ },
+ {
+  "p": "lecture/18/text",
+  "s": "Second recorded answer, for: how many items were sold on Wednesday? We trace it row by row."
+ },
+ {
+  "p": "lecture/18/show/table/header/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/18/show/table/rows/0/0",
+  "s": "SELECT SUM(Qty)"
+ },
+ {
+  "p": "lecture/18/show/table/rows/1/0",
+  "s": "FROM SALES"
+ },
+ {
+  "p": "lecture/18/show/table/rows/2/0",
+  "s": "WHERE Day = 'Wed';"
+ },
+ {
+  "p": "lecture/19/text",
+  "s": "Step one: WHERE keeps records 5 and 6. Step two: their quantities are 1 and 6. Step three: SUM adds them."
+ },
+ {
+  "p": "lecture/19/show/table/header/0",
+  "s": "Step"
+ },
+ {
+  "p": "lecture/19/show/table/header/1",
+  "s": "What happens"
+ },
+ {
+  "p": "lecture/19/show/table/rows/0/0",
+  "s": "WHERE Day = 'Wed'"
+ },
+ {
+  "p": "lecture/19/show/table/rows/0/1",
+  "s": "Keeps SaleID 5 and SaleID 6"
+ },
+ {
+  "p": "lecture/19/show/table/rows/1/0",
+  "s": "Qty values"
+ },
+ {
+  "p": "lecture/19/show/table/rows/1/1",
+  "s": "1 and 6"
+ },
+ {
+  "p": "lecture/19/show/table/rows/2/0",
+  "s": "SUM(Qty)"
+ },
+ {
+  "p": "lecture/20/ask",
+  "s": "Here is a new query. What does it return?"
+ },
+ {
+  "p": "lecture/20/yes",
+  "s": "Yes. Only Noodles records match: SaleID 2 and SaleID 5. COUNT counts records, and there are two."
+ },
+ {
+  "p": "lecture/20/no",
+  "s": "Find the Noodles records first. COUNT counts how many records, not the quantities."
+ },
+ {
+  "p": "lecture/20/show/table/header/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/20/show/table/rows/0/0",
+  "s": "SELECT COUNT(SaleID)"
+ },
+ {
+  "p": "lecture/20/show/table/rows/1/0",
+  "s": "FROM SALES"
+ },
+ {
+  "p": "lecture/20/show/table/rows/2/0",
+  "s": "WHERE Item = 'Noodles';"
+ },
+ {
+  "p": "lecture/21/ask",
+  "s": "This query asks for the SaleID of records with Qty of four or more, smallest Qty first. In what order do the SaleIDs come back?"
+ },
+ {
+  "p": "lecture/21/yes",
+  "s": "Yes. Qty four or more keeps SaleID 3 with Qty 5, SaleID 4 with Qty 4 and SaleID 6 with Qty 6. Sorted by Qty, smallest first, that gives 4, then 3, then 6."
+ },
+ {
+  "p": "lecture/21/no",
+  "s": "First keep the records with Qty at least four. Then sort by Qty, not by SaleID."
+ },
+ {
+  "p": "lecture/21/show/table/header/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/21/show/table/rows/0/0",
+  "s": "SELECT SaleID"
+ },
+ {
+  "p": "lecture/21/show/table/rows/1/0",
+  "s": "FROM SALES"
+ },
+ {
+  "p": "lecture/21/show/table/rows/2/0",
+  "s": "WHERE Qty >= 4"
+ },
+ {
+  "p": "lecture/21/show/table/rows/3/0",
+  "s": "ORDER BY Qty;"
+ },
+ {
+  "p": "lecture/22/part",
+  "s": "Part 3 · Five common mistakes"
+ },
+ {
+  "p": "lecture/23/text",
+  "s": "When you read an AI query, hunt for five mistakes. Here they are on one board."
+ },
+ {
+  "p": "lecture/23/show/table/header/0",
+  "s": "Mistake"
+ },
+ {
+  "p": "lecture/23/show/table/header/1",
+  "s": "What it looks like"
+ },
+ {
+  "p": "lecture/23/show/table/header/2",
+  "s": "What goes wrong"
+ },
+ {
+  "p": "lecture/23/show/table/rows/0/0",
+  "s": "Invented field"
+ },
+ {
+  "p": "lecture/23/show/table/rows/0/1",
+  "s": "A name not in the table header"
+ },
+ {
+  "p": "lecture/23/show/table/rows/0/2",
+  "s": "The query fails, or reads the wrong thing"
+ },
+ {
+  "p": "lecture/23/show/table/rows/1/0",
+  "s": "COUNT instead of SUM"
+ },
+ {
+  "p": "lecture/23/show/table/rows/1/1",
+  "s": "COUNT(Qty) for a total"
+ },
+ {
+  "p": "lecture/23/show/table/rows/1/2",
+  "s": "You get how many records, not the total"
+ },
+ {
+  "p": "lecture/23/show/table/rows/2/0",
+  "s": "AND instead of OR"
+ },
+ {
+  "p": "lecture/23/show/table/rows/2/1",
+  "s": "Day = 'Mon' AND Day = 'Wed'"
+ },
+ {
+  "p": "lecture/23/show/table/rows/2/2",
+  "s": "Nothing can match both"
+ },
+ {
+  "p": "lecture/23/show/table/rows/3/0",
+  "s": "Quotes"
+ },
+ {
+  "p": "lecture/23/show/table/rows/3/1",
+  "s": "Day = Mon, or a different spelling"
+ },
+ {
+  "p": "lecture/23/show/table/rows/3/2",
+  "s": "Error, or no matches"
+ },
+ {
+  "p": "lecture/23/show/table/rows/4/0",
+  "s": "Missing WHERE"
+ },
+ {
+  "p": "lecture/23/show/table/rows/4/1",
+  "s": "No filter at all"
+ },
+ {
+  "p": "lecture/23/show/table/rows/4/2",
+  "s": "Every record is used"
+ },
+ {
+  "p": "lecture/24/text",
+  "s": "First, the invented field. A model wants a field called Quantity because that sounds right. Our table says Qty."
+ },
+ {
+  "p": "lecture/24/show/table/header/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/24/show/table/rows/0/0",
+  "s": "SELECT SUM(Quantity)"
+ },
+ {
+  "p": "lecture/24/show/table/rows/1/0",
+  "s": "FROM SALES;"
+ },
+ {
+  "p": "lecture/25/ask",
+  "s": "Why is that query a problem?"
+ },
+ {
+  "p": "lecture/25/options/0",
+  "s": "Quantity is not a field in the table. The real field is Qty"
+ },
+ {
+  "p": "lecture/25/options/1",
+  "s": "SUM can never be used on numbers"
+ },
+ {
+  "p": "lecture/25/options/2",
+  "s": "FROM must come before SELECT"
+ },
+ {
+  "p": "lecture/25/options/3",
+  "s": "The semicolon is wrong"
+ },
+ {
+  "p": "lecture/25/yes",
+  "s": "Yes. Always compare each name in the query with the table header. A sound-right name is still invented."
+ },
+ {
+  "p": "lecture/25/no",
+  "s": "Compare every field name in the query with the header row of the table."
+ },
+ {
+  "p": "lecture/26/text",
+  "s": "Second, COUNT instead of SUM. Question: how many fruit cups were sold altogether? Fruit cup records have quantities 3 and 5."
+ },
+ {
+  "p": "lecture/26/show/table/header/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/26/show/table/rows/0/0",
+  "s": "SELECT COUNT(Qty)"
+ },
+ {
+  "p": "lecture/26/show/table/rows/1/0",
+  "s": "FROM SALES"
+ },
+ {
+  "p": "lecture/26/show/table/rows/2/0",
+  "s": "WHERE Item = 'Fruit cup';"
+ },
+ {
+  "p": "lecture/27/text",
+  "s": "COUNT gives 2, because there are two records. The answer should be 3 plus 5, which is 8. SUM is the fix."
+ },
+ {
+  "p": "lecture/28/ask",
+  "s": "The question is: what is the total quantity sold on Tuesday? Which query is correct?"
+ },
+ {
+  "p": "lecture/28/options/0",
+  "s": "SELECT COUNT(Qty) FROM SALES WHERE Day = 'Tue';"
+ },
+ {
+  "p": "lecture/28/options/1",
+  "s": "SELECT SUM(Qty) FROM SALES;"
+ },
+ {
+  "p": "lecture/28/options/2",
+  "s": "SELECT SUM(Qty) FROM SALES WHERE Day = Tue;"
+ },
+ {
+  "p": "lecture/28/options/3",
+  "s": "SELECT SUM(Qty) FROM SALES WHERE Day = 'Tue';"
+ },
+ {
+  "p": "lecture/28/yes",
+  "s": "Yes. Total means SUM, only for Tuesday, with the text in quotes. It returns 5 plus 4, which is 9."
+ },
+ {
+  "p": "lecture/28/no",
+  "s": "Total means adding values. And check that the filter and the quotes are both present."
+ },
+ {
+  "p": "lecture/29/text",
+  "s": "Third, AND against OR. Question: which sales happened on Monday or on Wednesday? A model wrote this."
+ },
+ {
+  "p": "lecture/29/show/table/header/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/29/show/table/rows/0/0",
+  "s": "SELECT SaleID"
+ },
+ {
+  "p": "lecture/29/show/table/rows/1/0",
+  "s": "FROM SALES"
+ },
+ {
+  "p": "lecture/29/show/table/rows/2/0",
+  "s": "WHERE Day = 'Mon' AND Day = 'Wed';"
+ },
+ {
+  "p": "lecture/30/text",
+  "s": "No record has two days at once. So AND returns nothing. With OR it returns SaleID 1, 2, 5 and 6."
+ },
+ {
+  "p": "lecture/31/ask",
+  "s": "A model joined two conditions with AND. The question was: which sales were juice or noodles? What does that query return?"
+ },
+ {
+  "p": "lecture/31/options/0",
+  "s": "Every juice and noodles record"
+ },
+ {
+  "p": "lecture/31/options/1",
+  "s": "Nothing, because no record is both items"
+ },
+ {
+  "p": "lecture/31/options/2",
+  "s": "Only the juice records"
+ },
+ {
+  "p": "lecture/31/options/3",
+  "s": "Every record in the table"
+ },
+ {
+  "p": "lecture/31/yes",
+  "s": "Yes. AND needs both conditions in the same record, and one record has only one Item. The fix is OR."
+ },
+ {
+  "p": "lecture/31/no",
+  "s": "AND needs both conditions true for the same record. Can one record hold two items?"
+ },
+ {
+  "p": "lecture/31/show/table/header/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/31/show/table/rows/0/0",
+  "s": "SELECT SaleID"
+ },
+ {
+  "p": "lecture/31/show/table/rows/1/0",
+  "s": "FROM SALES"
+ },
+ {
+  "p": "lecture/31/show/table/rows/2/0",
+  "s": "WHERE Item = 'Juice' AND Item = 'Noodles';"
+ },
+ {
+  "p": "lecture/32/text",
+  "s": "Fourth, quotes. Text needs quotes, and the text must match the stored value, including spelling. A missing quote usually gives an error."
+ },
+ {
+  "p": "lecture/33/ask",
+  "s": "Which WHERE line matches the Item Juice correctly in our table?"
+ },
+ {
+  "p": "lecture/33/options/0",
+  "s": "WHERE Item = Juice"
+ },
+ {
+  "p": "lecture/33/options/1",
+  "s": "WHERE Item = 'juices'"
+ },
+ {
+  "p": "lecture/33/options/2",
+  "s": "WHERE Item = 'Juice'"
+ },
+ {
+  "p": "lecture/33/options/3",
+  "s": "WHERE 'Item' = Juice"
+ },
+ {
+  "p": "lecture/33/yes",
+  "s": "Yes. The text is in quotes and matches the stored spelling."
+ },
+ {
+  "p": "lecture/33/no",
+  "s": "Text values need quotes, and must be spelled as stored."
+ },
+ {
+  "p": "lecture/34/text",
+  "s": "Fifth, a missing WHERE. If you forget it, the query covers every record. Sum of Qty over the whole table is 21, which is not the Tuesday total."
+ },
+ {
+  "p": "lecture/35/part",
+  "s": "Part 4 · Test it on a tiny table"
+ },
+ {
+  "p": "lecture/36/text",
+  "s": "Here is the habit that protects you. Before trusting a query on thousands of records, test it on a tiny table you can read yourself."
+ },
+ {
+  "p": "lecture/37/text",
+  "s": "Test table: three records. Question: how many juices altogether? Work it out by hand first."
+ },
+ {
+  "p": "lecture/37/show/table/header/0",
+  "s": "SaleID"
+ },
+ {
+  "p": "lecture/37/show/table/header/1",
+  "s": "Item"
+ },
+ {
+  "p": "lecture/37/show/table/header/2",
+  "s": "Qty"
+ },
+ {
+  "p": "lecture/37/show/table/rows/0/1",
+  "s": "Juice"
+ },
+ {
+  "p": "lecture/37/show/table/rows/1/1",
+  "s": "Juice"
+ },
+ {
+  "p": "lecture/37/show/table/rows/2/1",
+  "s": "Noodles"
+ },
+ {
+  "p": "lecture/38/text",
+  "s": "By hand, two plus three is five. That is your expected result. You write it down before you run anything."
+ },
+ {
+  "p": "lecture/38/show/text",
+  "s": "Expected result: 5"
+ },
+ {
+  "p": "lecture/39/text",
+  "s": "A model gave a query that uses COUNT on Qty for the juice records. On the test table it returns 2. Two is not five, so the query is wrong."
+ },
+ {
+  "p": "lecture/39/show/table/header/0",
+  "s": "Code"
+ },
+ {
+  "p": "lecture/39/show/table/rows/0/0",
+  "s": "SELECT COUNT(Qty)"
+ },
+ {
+  "p": "lecture/39/show/table/rows/1/0",
+  "s": "FROM SALES"
+ },
+ {
+  "p": "lecture/39/show/table/rows/2/0",
+  "s": "WHERE Item = 'Juice';"
+ },
+ {
+  "p": "lecture/40/ask",
+  "s": "The model's query returned 2 but your expected result was 5. What is the best next step?"
+ },
+ {
+  "p": "lecture/40/options/0",
+  "s": "Change COUNT to SUM, then run it on the test table again"
+ },
+ {
+  "p": "lecture/40/options/1",
+  "s": "Trust the query, because it ran without an error"
+ },
+ {
+  "p": "lecture/40/options/2",
+  "s": "Change the expected result to 2"
+ },
+ {
+  "p": "lecture/40/options/3",
+  "s": "Run the query on a bigger table instead"
+ },
+ {
+  "p": "lecture/40/yes",
+  "s": "Yes. The result does not match your hand-worked answer, so you fix the query and test again. Never change your expected result to fit the query."
+ },
+ {
+  "p": "lecture/40/no",
+  "s": "The hand-worked answer is the evidence. What should you do when the query disagrees with it?"
+ },
+ {
+  "p": "lecture/41/ask",
+  "s": "A query runs with no error. What can you say?"
+ },
+ {
+  "p": "lecture/41/options/0",
+  "s": "It must be right"
+ },
+ {
+  "p": "lecture/41/options/1",
+  "s": "It is right if the model sounded confident"
+ },
+ {
+  "p": "lecture/41/options/2",
+  "s": "It is right if it has a WHERE line"
+ },
+ {
+  "p": "lecture/41/options/3",
+  "s": "It may still be wrong. Only a result you worked out yourself and compared can tell you"
+ },
+ {
+  "p": "lecture/41/yes",
+  "s": "Yes. No error is not the same as the right answer. That is why you work out the expected result first."
+ },
+ {
+  "p": "lecture/41/no",
+  "s": "Think about the query that returned nothing for Monday, with no error."
+ },
+ {
+  "p": "lecture/42/text",
+  "s": "One more test: try a day with no matching records. COUNT returns zero, and SUM can come back empty rather than zero. Your page must cope with that."
+ },
+ {
+  "p": "lecture/43/text",
+  "s": "I might be wrong, how can we check? That is the whole class in one question. Describe, read, trace, test."
+ },
+ {
+  "p": "lecture/44/part",
+  "s": "Recap"
+ },
+ {
+  "p": "lecture/45/text",
+  "s": "Here is everything on one board."
+ },
+ {
+  "p": "lecture/45/show/table/header/0",
+  "s": "Step"
+ },
+ {
+  "p": "lecture/45/show/table/header/1",
+  "s": "What you do"
+ },
+ {
+  "p": "lecture/45/show/table/rows/0/0",
+  "s": "Describe"
+ },
+ {
+  "p": "lecture/45/show/table/rows/0/1",
+  "s": "Table, fields with types, the question, an expected result, the format"
+ },
+ {
+  "p": "lecture/45/show/table/rows/1/0",
+  "s": "Read"
+ },
+ {
+  "p": "lecture/45/show/table/rows/1/1",
+  "s": "Say it in words, then trace on the sample table"
+ },
+ {
+  "p": "lecture/45/show/table/rows/2/0",
+  "s": "Hunt"
+ },
+ {
+  "p": "lecture/45/show/table/rows/2/1",
+  "s": "Invented field, COUNT or SUM, AND or OR, quotes, missing WHERE"
+ },
+ {
+  "p": "lecture/45/show/table/rows/3/0",
+  "s": "Test"
+ },
+ {
+  "p": "lecture/45/show/table/rows/3/1",
+  "s": "Work out the answer by hand on a tiny table, then compare"
+ },
+ {
+  "p": "lecture/46/text",
+  "s": "You now describe, read and test queries instead of trusting them. That is exactly what a careful builder does. Excellent work."
+ }
+]

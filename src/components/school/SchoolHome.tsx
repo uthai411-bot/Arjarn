@@ -75,8 +75,8 @@ export default function SchoolHome() {
         <p className="mt-0.5 text-sm text-muted">
           {tx(
             lang,
-            `เธอเริ่มที่ชั้น ${thaiGrade(start)} ชั้นก่อนหน้าเปิดให้ทบทวนได้ ผ่านแบบทดสอบประจำชั้นของวิชาไหน ก็จะเปิดชั้นถัดไปของวิชานั้น`,
-            `You start in G.${start}. Earlier grades are open for review. Pass a subject's grade check to open the next grade in that subject.`,
+            `เธอเริ่มที่ชั้น ${thaiGrade(start)} ทุกชั้นเปิดให้เรียนได้ ไปได้ไกลเท่าที่เธอเรียนรู้ ถ้าเก่งแล้วลองข้ามไปชั้นที่ยากขึ้นได้เลย`,
+            `You start in G.${start}. Every grade is open: go as far as you can learn. If you are already strong, jump ahead to a harder grade.`,
           )}
         </p>
         <div className="mt-3 grid grid-cols-6 gap-2 sm:grid-cols-12">

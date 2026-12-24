@@ -158,11 +158,17 @@ export function passedFamily(rec: SchoolRecord, family: Family, grade: number): 
 export const STRETCH = 3;
 
 /**
- * Grade access: every grade up to STRETCH grades above the start grade is open. Beyond that, a grade in
- * a subject opens once the child passes that subject's check one grade below (any system).
+ * Grade access: every grade of every subject is open (decision 2026-12-24: a child who is ahead should see
+ * everything; what they learn decides how far they go). The start grade only picks where they land first and
+ * what "Brain break" suggests. Levels inside a course still build on each other (see game.missingNeeds), and a
+ * child can test out of a unit. The old rule (STRETCH grades above the start, then pass the check below) is gone.
  */
 export function isOpen(rec: SchoolRecord, age: number, grade: number, family: Family): boolean {
-  return grade <= startGrade(rec, age) + STRETCH || passedFamily(rec, family, grade - 1);
+  void rec;
+  void age;
+  void grade;
+  void family;
+  return true;
 }
 
 export function courseOpen(rec: SchoolRecord, age: number, courseId: string): boolean {

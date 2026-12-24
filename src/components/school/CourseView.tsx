@@ -1,5 +1,6 @@
 "use client";
 
+import { levelsOpenAll } from "@/lib/school/open-levels";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { PASS, SCHOOL_HREF, TEACHERS, checkHref, courseLabel, courseTitle, familyName, findCourse, teacherName, thaiGrade } from "@/lib/school/catalog";
@@ -77,7 +78,7 @@ export default function CourseView({ courseId }: { courseId: string }) {
             </div>
           </section>
 
-          <LevelMap uiLang={ui} course={course} content={content} results={results} band={b} />
+          <LevelMap uiLang={ui} course={course} content={content} results={results} band={b} openAll={levelsOpenAll(profile)} />
 
           {content.units.some((u) => u.topics.some((x) => stars(results[x.id]) === 0)) && (
             <section className="mt-6 rounded-3xl bg-white p-5 shadow-sm">

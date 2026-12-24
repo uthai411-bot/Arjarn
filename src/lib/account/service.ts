@@ -1182,6 +1182,22 @@ export class AccountService {
     return { ok: true, limit, left: limit - used - 1 };
   }
 
+  /**
+   * Worker-only: may this signed-in child use the Prompt Lab? False when a parent switched off the AI subject or the
+   * Prompt Lab for them (the parent-only keys "@profile.aiSubject" / "@profile.promptLab" in the child's save).
+   * A parent's own session is always allowed (they are testing).
+   */
+  async labAllowed(cookieHeader: string | null): Promise<{ ok: boolean; why?: string }> {
+    const s = await this.session(cookieHeader);
+    if (!s) return { ok: false, why: "signed_out" };
+    if (s.kind !== "child") return { ok: true };
+    const off = this.sql.all<{ k: string }>(
+      `SELECT k FROM save_items WHERE child_id = ? AND k IN ('@profile.aiSubject', '@profile.promptLab') AND v = 'false'`,
+      s.userId,
+    );
+    return off.length ? { ok: false, why: "lab_off" } : { ok: true };
+  }
+
   private billingSummary(s: SessionInfo) {
     const e = this.entitlement(s.familyId);
     const p = this.cfg.billing;

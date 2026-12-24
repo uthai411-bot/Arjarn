@@ -2,6 +2,7 @@
 // tried in the last two weeks with under 70% right (below the 70% a learn block needs), the same list the AI teacher is told to revisit),
 // else the next unfinished level in the child's grade, in the subjects the parent picked: one that is open
 // (its real prerequisites have a star, see game.levelOpen) and, with membership on, in the family's plan.
+import { levelsOpenAll } from "@/lib/school/open-levels";
 import { FAMILY_ORDER, coursesOf, courseHref, findCourse, topicHref, SCHOOL_HREF } from "@/lib/school/catalog";
 import { allTopics, loadCourse, loadIndex } from "@/lib/school/content";
 import { loadSchool, startGrade } from "@/lib/school/progress";
@@ -20,7 +21,9 @@ export interface Suggestion {
 
 export async function suggestLevel(profileId: string, age: number, subjects: string[], access?: Access | null): Promise<Suggestion> {
   const rec = loadSchool(profileId);
-  const aiOn = aiAllowed(loadProfiles().find((p) => p.id === profileId));
+  const prof = loadProfiles().find((p) => p.id === profileId);
+  const aiOn = aiAllowed(prof);
+  const openAll = levelsOpenAll(prof);
   const allowed = (family: string) => (family !== "ai" || aiOn) && (!subjects.length || subjects.includes(family));
   const index = await loadIndex();
 
@@ -52,7 +55,7 @@ export async function suggestLevel(profileId: string, age: number, subjects: str
     const t = allTopics(c).find(
       (x, i) =>
         stars(results[x.id]) === 0 &&
-        !missingNeeds(b, x.id, results, needsOf(map, c, x.id)).length &&
+        !missingNeeds(b, x.id, results, needsOf(map, c, x.id), openAll).length &&
         can(access, { kind: "school", course: course.id, level: i }),
     );
     if (t) return { href: topicHref(course.id, t.id), title: `${course.title}: ${t.title}`, weak: false };

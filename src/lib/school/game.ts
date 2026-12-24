@@ -31,16 +31,17 @@ export function stars(r: TopicResult | undefined): number {
  * Is a level open? Levels are open by default so a child can start with whatever they're curious about.
  * In the playful bands a level with real prerequisites (`needs`, from the course map overlay, see map.ts)
  * opens once each of them has a star. A level already played always stays open. Older bands: all open.
+* A parent can switch "Open every level" on for a child (school/open-levels.ts): then every level is open.
  * Membership (account/membership.ts `can`) is checked on top of this, never instead of it.
  */
-export function levelOpen(b: Band, id: string, results: Record<string, TopicResult>, needs: string[] = []): boolean {
-  if (!playful(b) || results[id] || !needs.length) return true;
+export function levelOpen(b: Band, id: string, results: Record<string, TopicResult>, needs: string[] = [], openAll = false): boolean {
+  if (openAll || !playful(b) || results[id] || !needs.length) return true;
   return needs.every((n) => stars(results[n]) > 0);
 }
 
 /** The prerequisites still missing a star (empty when the level is open). */
-export function missingNeeds(b: Band, id: string, results: Record<string, TopicResult>, needs: string[] = []): string[] {
-  return levelOpen(b, id, results, needs) ? [] : needs.filter((n) => stars(results[n]) === 0);
+export function missingNeeds(b: Band, id: string, results: Record<string, TopicResult>, needs: string[] = [], openAll = false): string[] {
+  return levelOpen(b, id, results, needs, openAll) ? [] : needs.filter((n) => stars(results[n]) === 0);
 }
 
 /** Things a child can pick as favourites; the AI teacher retells a level's story in one of them. */

@@ -7,6 +7,7 @@ import { type SchoolRecord, hoursStudied, loadSchool, startGrade, topicsDone, up
 import { setVideosAllowed, videosAllowed } from "@/lib/school/media";
 import { aiAllowed, setAiAllowed } from "@/lib/school/ai-switch";
 import { labAllowed, setLabAllowed } from "@/lib/school/lab";
+import { levelsOpenAll, setLevelsOpenAll } from "@/lib/school/open-levels";
 import { loadProfiles } from "@/lib/storage";
 import { Modal } from "@/components/account/ui";
 import VideoReviewList from "./VideoReviewList";
@@ -17,6 +18,7 @@ export default function SchoolParentCard({ profileId, name, age, language }: { p
   const [videos, setVideos] = useState(true);
   const [ai, setAi] = useState(true);
   const [lab, setLab] = useState(true);
+  const [openAll, setOpenAll] = useState(false);
   const [review, setReview] = useState(false);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -24,6 +26,7 @@ export default function SchoolParentCard({ profileId, name, age, language }: { p
     setVideos(videosAllowed(loadProfiles().find((p) => p.id === profileId)));
     setAi(aiAllowed(loadProfiles().find((p) => p.id === profileId)));
     setLab(labAllowed(loadProfiles().find((p) => p.id === profileId)));
+    setOpenAll(levelsOpenAll(loadProfiles().find((p) => p.id === profileId)));
   }, [profileId]);
   if (!rec) return null;
 
@@ -124,8 +127,8 @@ export default function SchoolParentCard({ profileId, name, age, language }: { p
           <p className="text-sm font-bold text-navy">🦜 {th ? "วิชา AI (ปัญญาประดิษฐ์)" : "AI subject"}</p>
           <p className="text-xs text-muted">
             {th
-              ? `ตั้งแต่ป.3 ถึง ม.6: เรียนว่า AI ทำงานอย่างไร เขียนคำสั่งให้ชัด ตรวจคำตอบที่ผิด และใช้อย่างปลอดภัย เป็นบทเรียนในแอป (AI ตอบจริงเฉพาะใน Prompt Lab ด้านล่าง ซึ่งมีสวิตช์แยก) ม.1 ขึ้นไปมีห้อง Code Lab ให้รันโค้ดไพทอนจริงบนเครื่องของลูก ไม่ต่ออินเทอร์เน็ต หยุดเองใน 5 วินาที ปิดวิชา AI เมื่อไหร่ก็ได้ ${name} เปลี่ยนเองไม่ได้`
-              : `Grades 3–12: how AI works, writing clear prompts, checking wrong answers and staying safe. It is lessons inside the app (a real AI answers only in the Prompt Lab below, which has its own switch). From Grade 7 there is a Code Lab where the child runs real Python on their own device, with no internet, stopped after 5 seconds. Turn the AI subject off any time. ${name} can't change this.`}
+              ? `ตั้งแต่ป.3 ถึง ม.6: เรียนว่า AI ทำงานอย่างไร เขียนคำสั่งให้ชัด ตรวจคำตอบที่ผิด และใช้อย่างปลอดภัย เป็นบทเรียนในแอป (AI ตอบจริงเฉพาะใน Prompt Lab ด้านล่าง ซึ่งมีสวิตช์แยก) ม.1 ขึ้นไปมีห้อง Code Lab ให้รันโค้ดไพทอนหรือ JavaScript จริงบนเครื่องของลูก ไม่ต่ออินเทอร์เน็ต หยุดเองใน 5 วินาที ปิดวิชา AI เมื่อไหร่ก็ได้ ${name} เปลี่ยนเองไม่ได้`
+              : `Grades 3–12: how AI works, writing clear prompts, checking wrong answers and staying safe. It is lessons inside the app (a real AI answers only in the Prompt Lab below, which has its own switch). From Grade 7 there is a Code Lab where the child runs real Python or JavaScript on their own device, with no internet, stopped after 5 seconds. Turn the AI subject off any time. ${name} can't change this.`}
           </p>
         </div>
         <button
@@ -163,6 +166,29 @@ export default function SchoolParentCard({ profileId, name, age, language }: { p
           className={`relative h-8 w-14 shrink-0 rounded-full transition ${lab ? "bg-purple" : "bg-white"}`}
         >
           <span className={`absolute top-1 h-6 w-6 rounded-full shadow transition ${lab ? "left-7 bg-white" : "left-1 bg-navy/30"}`} />
+        </button>
+      </div>
+      <div className="mt-3 flex items-center justify-between gap-4 rounded-2xl bg-soft p-3">
+        <div>
+          <p className="text-sm font-bold text-navy">🔓 {th ? "เปิดทุกด่านในแต่ละคอร์ส" : "Open every level in a course"}</p>
+          <p className="text-xs text-muted">
+            {th
+              ? `ปกติบางด่านเปิดเมื่อผ่านด่านที่ต้องรู้ก่อน (ในชั้นเด็กเล็ก) ถ้าเปิดสวิตช์นี้ ${name} จะเปิดด่านไหนก็ได้ทันที เหมาะกับเด็กที่เก่งกว่าชั้น ${name} เปลี่ยนเองไม่ได้`
+              : `Normally some levels open after the level they build on (in the younger grades). Switch this on and ${name} can open any level straight away, which suits a child who is ahead. ${name} can't change this.`}
+          </p>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={openAll}
+          aria-label={th ? `เปิดทุกด่านของ ${name}` : `Open every level for ${name}`}
+          onClick={() => {
+            setLevelsOpenAll(profileId, !openAll);
+            setOpenAll(!openAll);
+          }}
+          className={`relative h-8 w-14 shrink-0 rounded-full transition ${openAll ? "bg-purple" : "bg-white"}`}
+        >
+          <span className={`absolute top-1 h-6 w-6 rounded-full shadow transition ${openAll ? "left-7 bg-white" : "left-1 bg-navy/30"}`} />
         </button>
       </div>
       <p className="mt-2 text-xs text-muted">{th ? "บทสนทนากับครู AI ทุกวิชาดูได้ในประวัติแชท" : "Every chat with the AI teachers appears in the chat history."}</p>

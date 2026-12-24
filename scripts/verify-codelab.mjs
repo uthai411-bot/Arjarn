@@ -4,6 +4,7 @@
 import { readFileSync } from "node:fs";
 import { loadPyodide } from "pyodide";
 import { CODE_LABS } from "../src/lib/school/codelab-core.ts";
+import { runJs } from "../public/js-worker.mjs";
 import { PY_HARNESS } from "../src/lib/game/python/harness.ts";
 
 const py = await loadPyodide();
@@ -11,6 +12,10 @@ let fails = 0;
 const check = (ok, msg) => { if (!ok) { fails++; console.log("✗ " + msg); } };
 
 function judge(lab, code, runOnly) {
+  if (lab.lang === "js") {
+    const r = runJs({ code, tests: lab.tests.map((t) => ({ call: t.call, expect: t.expect })), run: !!runOnly });
+    return { syntaxError: r.syntaxError, tests: r.tests, error: r.error, stdout: r.stdout };
+  }
   py.globals.set("PAYLOAD_JSON", JSON.stringify({ mode: "python", code, tests: lab.tests, mustUse: [], mustNotUse: [], runOnly, stepLimit: 2_000_000 }));
   return JSON.parse(py.runPython(PY_HARNESS));
 }

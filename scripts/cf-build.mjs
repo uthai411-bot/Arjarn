@@ -152,6 +152,10 @@ writeFileSync(
     "/py-worker.mjs",
     "  Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval'; connect-src 'self'",
     "  Cache-Control: no-cache",
+    // JavaScript runner for the Code Lab: no network of any kind (see public/js-worker.mjs)
+    "/js-worker.mjs",
+    "  Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-eval'; connect-src 'none'",
+    "  Cache-Control: no-cache",
     "",
   ].join("\n"),
 );

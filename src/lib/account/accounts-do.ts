@@ -59,6 +59,10 @@ export class Accounts {
     if (url.hostname === "accounts.internal" && url.pathname === "/ai-turn") {
       return Response.json(await this.service.aiTurn(req.headers.get("cookie")));
     }
+    // worker-only: may this child use the Prompt Lab (the parent's switches, checked on the server too)
+    if (url.hostname === "accounts.internal" && url.pathname === "/lab-allowed") {
+      return Response.json(await this.service.labAllowed(req.headers.get("cookie")));
+    }
     return this.service.handle(req, req.headers.get("x-client-ip") ?? "unknown");
   }
 }

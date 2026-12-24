@@ -5,6 +5,8 @@
 import type { CodeTest } from "../game/codeLevels";
 
 export interface CodeLabDef {
+  /** "js" runs JavaScript (public/js-worker.mjs); missing = Python. */
+  lang?: "js";
   task: { en: string; th: string };
   starter: string;
   tests: CodeTest[];
@@ -326,6 +328,56 @@ def run_tool(request):
     return {"pass_rate": rate, "failed": failed, "total_cost": round(sum(r["cost"] for r in results), 2)}
 `,
   },
+};
+
+CODE_LABS["g8-ai/t09"] = {
+  lang: "js",
+  task: { en: "An AI wrote the Add button's code for a savings page, and the total comes out as joined-up text. Fix addToTotal(total, typed) so it adds numbers. typed is what the user typed in the box (text).", th: "AI เขียนโค้ดปุ่ม Add ของหน้าเก็บเงิน แต่ยอดรวมกลายเป็นข้อความที่ต่อกัน จงแก้ addToTotal(total, typed) ให้บวกเป็นตัวเลข โดย typed คือสิ่งที่ผู้ใช้พิมพ์ในกล่อง (เป็นข้อความ)" },
+  starter: `function addToTotal(total, typed) {
+  return total + typed;
+}
+`,
+  tests: [call('addToTotal(0, "20")', "20"), call('addToTotal(20, "5")', "25"), call('addToTotal(5, "")', "5"), call('addToTotal(1.5, "2")', "3.5", true)],
+  hint: { en: "In JavaScript, number + text joins the two as text. Turn the typed text into a number first with Number(...).", th: "ใน JavaScript ตัวเลขบวกข้อความจะต่อกันเป็นข้อความ ให้แปลงข้อความที่พิมพ์เป็นตัวเลขก่อนด้วย Number(...)" },
+  solution: `function addToTotal(total, typed) {
+  return total + Number(typed);
+}
+`,
+};
+CODE_LABS["g9-ai/t05"] = {
+  lang: "js",
+  task: { en: "Star Catcher: step(s) moves the star down 4 pixels. When it reaches y = 280 it is either caught (score + 1) or missed (lives - 1). The AI forgot one thing, so one miss keeps counting again every frame. Fix step.", th: "Star Catcher: step(s) เลื่อนดาวลง 4 พิกเซล เมื่อถึง y = 280 จะจับได้ (คะแนน + 1) หรือพลาด (ชีวิต - 1) AI ลืมอย่างหนึ่ง ทำให้พลาดครั้งเดียวแต่ถูกนับซ้ำทุกเฟรม จงแก้ step" },
+  starter: `function step(s) {
+  s.starY = s.starY + 4;
+  if (s.starY >= 280) {
+    if (s.starX >= s.basketX && s.starX <= s.basketX + 60) {
+      s.score = s.score + 1;
+    } else {
+      s.lives = s.lives - 1;
+    }
+  }
+  return s;
+}
+`,
+  tests: [
+    call("(() => { const s = { basketX: 120, starX: 150, starY: 0, score: 0, lives: 3 }; for (let i = 0; i < 70; i++) step(s); return [s.score, s.lives, s.starY]; })()", "[1, 3, 0]"),
+    call("(() => { const s = { basketX: 120, starX: 200, starY: 0, score: 0, lives: 3 }; for (let i = 0; i < 75; i++) step(s); return [s.score, s.lives]; })()", "[0, 2]"),
+    call("(() => { const s = { basketX: 120, starX: 200, starY: 0, score: 0, lives: 3 }; for (let i = 0; i < 70; i++) step(s); return s.starY; })()", "0", true),
+  ],
+  hint: { en: "After the star is caught or missed, it must go back to the top (starY = 0) so a new star can fall. Where does that line belong?", th: "หลังจับได้หรือพลาด ดาวต้องกลับไปที่ด้านบน (starY = 0) เพื่อให้ดาวดวงใหม่ตกลงมา บรรทัดนี้ควรอยู่ตรงไหน" },
+  solution: `function step(s) {
+  s.starY = s.starY + 4;
+  if (s.starY >= 280) {
+    if (s.starX >= s.basketX && s.starX <= s.basketX + 60) {
+      s.score = s.score + 1;
+    } else {
+      s.lives = s.lives - 1;
+    }
+    s.starY = 0;
+  }
+  return s;
+}
+`,
 };
 
 export const codeLabFor = (courseId: string, topicId: string): CodeLabDef | undefined => CODE_LABS[`${courseId}/${topicId}`];

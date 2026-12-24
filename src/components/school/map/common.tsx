@@ -63,8 +63,9 @@ export function buildModel(opts: {
   band: Band;
   uiLang: Language;
   access: Access | null;
+  openAll?: boolean;
 }): MapModel {
-  const { course, content, map, results, band, uiLang, access } = opts;
+  const { course, content, map, results, band, uiLang, access, openAll } = opts;
   const byId: Record<string, Spot> = {};
   let index = 0;
   const units: MapUnit[] = content.units.map((u, ui) => {
@@ -72,7 +73,7 @@ export function buildModel(opts: {
     const spots = u.topics.map((t) => {
       const art = map?.topics[t.id] ?? {};
       const needs = needsOf(map, content, t.id);
-      const missing = missingNeeds(band, t.id, results, needs);
+      const missing = missingNeeds(band, t.id, results, needs, openAll);
       const label = (uiLang === "th" && art.labelTh) || art.label || plain(t.title);
       const s: Spot = {
         id: t.id,

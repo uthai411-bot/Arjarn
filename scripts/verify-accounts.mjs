@@ -335,6 +335,15 @@ console.log("self-managed children");
   check(pl.json.results[0].result === "ok", "parent switches the Prompt Lab off");
   const kl = await kid.call("PUT", `save/${childId}`, { items: [{ k: "@profile.promptLab", v: null, base: pl.json.results[0].ver, at: clock + 8 }] });
   check(kl.json.results[0].result === "kept" && kl.json.results[0].v === "false", "a child's device can't switch the Prompt Lab back on");
+  // the Prompt Lab switches are also checked on the server (worker: /lab-allowed)
+  check((await svc.labAllowed(`bt_session=${readCookie(kid.cookie)}`)).why === "lab_off", "server refuses the Prompt Lab for a child whose AI subject or Prompt Lab is off");
+  check((await svc.labAllowed(`bt_session=${readCookie(p.cookie)}`)).ok === true, "a parent's own session may still test the Prompt Lab");
+  check((await svc.labAllowed(null)).ok === false, "no session, no Prompt Lab");
+  // "Open every level": parent-only too
+  const po = await p.call("PUT", `save/${childId}`, { items: [{ k: "@profile.openLevels", v: "true", base: 0, at: clock + 9 }] });
+  check(po.json.results[0].result === "ok", "parent switches open-every-level on");
+  const ko = await kid.call("PUT", `save/${childId}`, { items: [{ k: "@profile.openLevels", v: null, base: po.json.results[0].ver, at: clock + 10 }] });
+  check(ko.json.results[0].result === "kept" && ko.json.results[0].v === "true", "a child's device can't switch open-every-level off");
   // devices
   const list = await p.call("GET", "sessions");
   check(list.json.sessions.length >= 3 && list.json.sessions.some((s) => s.label === "iPad · Safari") && list.json.sessions.some((s) => s.current), "parent sees the family's devices");

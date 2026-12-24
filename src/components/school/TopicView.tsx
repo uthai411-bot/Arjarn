@@ -52,6 +52,7 @@ import WatchTalk from "./WatchTalk";
 import LessonMedia, { MediaButton } from "./LessonMedia";
 import { videosAllowed } from "@/lib/school/media";
 import PromptLab from "./PromptLab";
+import { levelsOpenAll } from "@/lib/school/open-levels";
 import CodeLab from "./CodeLab";
 import { labFor } from "@/lib/school/lab-core";
 import { codeLabFor } from "@/lib/school/codelab-core";
@@ -106,7 +107,7 @@ export default function TopicView({ courseId }: { courseId: string }) {
       const results = rec.topics[courseId] ?? {};
       const b = bandOf(course.grade);
       const first =
-        allTopics(content).find((x) => stars(results[x.id]) === 0 && !missingNeeds(b, x.id, results, needsOf(map, content, x.id)).length) ??
+        allTopics(content).find((x) => stars(results[x.id]) === 0 && !missingNeeds(b, x.id, results, needsOf(map, content, x.id), levelsOpenAll(profile)).length) ??
         allTopics(content)[0];
       if (first) window.location.replace(`#${first.id}`);
     }
@@ -119,7 +120,7 @@ export default function TopicView({ courseId }: { courseId: string }) {
   const results = rec.topics[courseId] ?? {};
   const b = bandOf(course.grade);
   // a level that truly builds on another: "Try ➕ Addition first" with a way there
-  const missing = found && content ? missingNeeds(b, found.topic.id, results, needsOf(map, content, found.topic.id)) : [];
+  const missing = found && content ? missingNeeds(b, found.topic.id, results, needsOf(map, content, found.topic.id), levelsOpenAll(profile)) : [];
   const locked = missing.length > 0;
 
   if (

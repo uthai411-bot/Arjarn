@@ -10,6 +10,7 @@ import { CODE_LAB_MAX_CHARS, codeLabFor } from "@/lib/school/codelab-core";
 import { aiAllowed } from "@/lib/school/ai-switch";
 import { testLabel } from "@/lib/game/codeLevels";
 import { runHarness, warmPython } from "@/lib/game/python/pyRunner";
+import { runJsLab } from "@/lib/game/js/jsRunner";
 import type { HarnessResult } from "@/lib/game/python/harness";
 
 type Shown = { kind: "run"; r: HarnessResult } | { kind: "check"; r: HarnessResult } | { kind: "msg"; text: string };
@@ -24,7 +25,7 @@ export default function CodeLab({ courseId, topicId, profile, color }: { courseI
   const [solved, setSolved] = useState(false);
   const [showSolution, setShowSolution] = useState(false);
   useEffect(() => {
-    if (def) void warmPython();
+    if (def && def.lang !== "js") void warmPython();
   }, [def]);
   if (!def || !aiAllowed(profile)) return null;
 
@@ -32,17 +33,20 @@ export default function CodeLab({ courseId, topicId, profile, color }: { courseI
     if (busy) return;
     setBusy(true);
     setShown({ kind: "msg", text: tx(lang, "กำลังรัน…", "Running…") });
-    const out = await runHarness({ mode: "python", code, tests: check ? def.tests : [], mustUse: [], mustNotUse: [], runOnly: check ? undefined : {} });
+    const js = def.lang === "js";
+    const out = js
+      ? await runJsLab({ code, tests: check ? def.tests.flatMap((t) => (t.kind === "call" ? [{ call: t.call, expect: t.expect }] : [])) : [], run: !check })
+      : await runHarness({ mode: "python", code, tests: check ? def.tests : [], mustUse: [], mustNotUse: [], runOnly: check ? undefined : {} });
     setBusy(false);
     if (!out.ok) {
       return setShown({
         kind: "msg",
         text: out.timedOut
           ? tx(lang, "โค้ดทำงานนานเกินไป เลยหยุดไว้ก่อน มีลูปที่ไม่มีวันจบหรือเปล่า?", "Your code ran for too long, so I stopped it. Is there a loop that never ends?")
-          : tx(lang, "ไพทอนยังไม่เริ่มทำงาน ลองใหม่อีกครั้งนะ", "Python didn't start. Try again in a moment."),
+          : tx(lang, "ยังรันโค้ดไม่ได้ ลองใหม่อีกครั้งนะ", "The code could not run. Try again in a moment."),
       });
     }
-    const r = out.result;
+    const r = out.result as HarnessResult;
     if (check) {
       const pass = !r.syntaxError && r.tests.every((t) => t.pass);
       if (pass) setSolved(true);
@@ -75,7 +79,7 @@ export default function CodeLab({ courseId, topicId, profile, color }: { courseI
         autoCapitalize="off"
         autoCorrect="off"
         rows={Math.min(18, Math.max(8, code.split("\n").length + 1))}
-        aria-label={tx(lang, "โค้ดไพทอนของฉัน", "My Python code")}
+        aria-label={def.lang === "js" ? tx(lang, "โค้ด JavaScript ของฉัน", "My JavaScript code") : tx(lang, "โค้ดไพทอนของฉัน", "My Python code")}
         className="mt-3 w-full rounded-2xl border-2 border-[#e2e5ee] bg-[#0f172a] p-3 font-mono text-[14px] leading-relaxed text-[#e2e8f0]"
       />
       <div className="mt-2 flex flex-wrap items-center gap-3">

@@ -21,12 +21,13 @@ import { type Spot, TryFirstSheet, buildModel } from "./map/common";
  * label (public/school/map/<course>.json); topics are open unless they truly build on another one.
  * `uiLang` (the child's language) drives the chrome; unit and topic titles keep content.lang.
  */
-export default function LevelMap({ uiLang, course, content, results, band }: {
+export default function LevelMap({ uiLang, course, content, results, band, openAll }: {
   uiLang: Language;
   course: Course;
   content: CourseContent;
   results: Record<string, TopicResult>;
   band: Band;
+  openAll?: boolean;
 }) {
   const [map, setMap] = useState<CourseMap | null | undefined>(undefined);
   const [sheet, setSheet] = useState<Spot | null>(null);
@@ -39,8 +40,8 @@ export default function LevelMap({ uiLang, course, content, results, band }: {
     };
   }, [course.id]);
   const model = useMemo(
-    () => (map === undefined ? null : buildModel({ course, content, map, results, band, uiLang, access })),
-    [course, content, map, results, band, uiLang, access],
+    () => (map === undefined ? null : buildModel({ course, content, map, results, band, uiLang, access, openAll })),
+    [course, content, map, results, band, uiLang, access, openAll],
   );
 
   if (!model) return <p className="p-6 text-center text-muted">{tx(uiLang, "กำลังโหลดแผนที่…", "Loading the map…")}</p>;

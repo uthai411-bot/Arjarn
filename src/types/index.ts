@@ -277,4 +277,6 @@ export interface Profile {
   aiSubject?: boolean;
   /** "Prompt Lab" (a real model answers a short prompt, AI subject): false when a parent switched it off; missing = on. Parent-only. */
   promptLab?: boolean;
+  /** "Open every level" (Botopia School): true when a parent lets the child open any level inside a course without finishing the one before it; missing = off. Parent-only. */
+  openLevels?: boolean;
 }

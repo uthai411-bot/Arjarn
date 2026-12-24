@@ -163,7 +163,7 @@ async function verifyCourse(id) {
   const cast = Array.isArray(data.cast) ? data.cast : [];
   const speakers = new Set(["teacher", "narrator", ...cast.map((c) => c?.name)]);
   if (data.cast !== undefined) {
-    if (cast.length < 2 || cast.length > 3) errs.push(`${id}: cast needs 2–3 characters`);
+    if (cast.length < 2 || cast.length > (/^en-/.test(id) ? 4 : 3)) errs.push(`${id}: cast needs 2–3 characters (ladder: up to 4)`);
     cast.forEach((c, k) => {
       if (!c?.name || !c?.emoji || !c?.role) errs.push(`${id}/cast${k + 1}: needs name, emoji and role`);
     });

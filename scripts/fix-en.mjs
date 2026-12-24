@@ -9,9 +9,9 @@ const walk = (o) => {
     if (o.kind === "write" && o.minWords > 60) { o.minWords = 60; n++; }
     for (const k of Object.keys(o)) {
       if (typeof o[k] === "string" && o[k].includes("{{th:"))
-        o[k] = o[k].replace(/\{\{th:\s*([^}]*)\}\}/g, (m, x) => (/[\u0E00-\u0E7F]/.test(x) && !/\.\.\.|___|\*\*|__|\[\[/.test(x) ? m : (n++, x.trim())));
+        o[k] = o[k].replace(/\{\{th:\s*([^}]*)\}\}/g, (m, x) => (/[\u0E00-\u0E7F]/.test(x) && !/___|\*\*|__|\[\[/.test(x) ? m : (n++, x.trim())));
       else walk(o[k]);
-      if (Array.isArray(o[k])) o[k] = o[k].map((v) => (typeof v === "string" && v.includes("{{th:") ? v.replace(/\{\{th:\s*([^}]*)\}\}/g, (m, x) => (/[\u0E00-\u0E7F]/.test(x) && !/\.\.\.|___|\*\*|__|\[\[/.test(x) ? m : (n++, x.trim()))) : v));
+      if (Array.isArray(o[k])) o[k] = o[k].map((v) => (typeof v === "string" && v.includes("{{th:") ? v.replace(/\{\{th:\s*([^}]*)\}\}/g, (m, x) => (/[\u0E00-\u0E7F]/.test(x) && !/___|\*\*|__|\[\[/.test(x) ? m : (n++, x.trim()))) : v));
     }
   }
 };

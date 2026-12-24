@@ -168,7 +168,7 @@ const now = () => Date.now();
 
 /** Who is using this device: the signed-in child (real mode) or the picked profile (demo mode). */
 function whoIsPlaying(): string | null {
-  if (getMode() === "demo") return getActiveProfileId();
+  if (getMode() !== "real") return getActiveProfileId();
   const me = localAccount();
   return me?.role === "child" ? me.user.id : null;
 }

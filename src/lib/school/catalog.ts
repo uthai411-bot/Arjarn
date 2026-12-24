@@ -68,6 +68,11 @@ export interface Course {
   /** English label, when label is Thai. */
   labelEn?: string;
   lang: "en" | "th";
+  /**
+   * The English ladder (Sky Bus English, Pre-A1 to B2): open to every age and grade, hidden from the grade shelves,
+   * shown on its own "English from zero" card. `grade` is a technical value (3) that gives practice-set and lesson rules.
+   */
+  ladder?: boolean;
 }
 
 // Course titles: English courses keep their English (EP-style) name in both languages; Thai-language
@@ -207,11 +212,41 @@ const UPPER: Course[] = [
   ...sharedUpper(12),
 ];
 
-export const COURSES: Course[] = [...Array.from({ length: 9 }, (_, i) => core(i + 1)).flat(), ...UPPER];
+/** Sky Bus English: one ladder for every age. Levels per course: 30, 60, 60, 60, 60 (6 or 12 units of 5). */
+export const LADDER: Course[] = [
+  { id: "en-pre", stage: "Pre-A1", name: "Hello", th: "สวัสดี" },
+  { id: "en-a1", stage: "A1", name: "Traveller", th: "นักเดินทาง" },
+  { id: "en-a2", stage: "A2", name: "Explorer", th: "นักสำรวจ" },
+  { id: "en-b1", stage: "B1", name: "Speaker", th: "นักพูด" },
+  { id: "en-b2", stage: "B2", name: "Fluent", th: "คล่องแคล่ว" },
+].map((s) => ({
+  id: s.id,
+  grade: 3,
+  family: "english" as Family,
+  track: "core" as Track,
+  title: `Sky Bus English ${s.stage} · ${s.name}`,
+  titleEn: `Sky Bus English ${s.stage} · ${s.name}`,
+  label: `ภาษาอังกฤษตั้งแต่ศูนย์ · ${s.stage} ${s.th}`,
+  labelEn: `English from zero · ${s.stage} ${s.name}`,
+  lang: "en" as const,
+  ladder: true,
+}));
+
+export const COURSES: Course[] = [...Array.from({ length: 9 }, (_, i) => core(i + 1)).flat(), ...UPPER, ...LADDER];
+
+export const isLadder = (id: string) => LADDER.some((c) => c.id === id);
+/** Ladder stages in order, with the CEFR-style stage label ("Pre-A1" ... "B2"). */
+export const LADDER_STAGES = [
+  { id: "en-pre", stage: "Pre-A1", levels: 30 },
+  { id: "en-a1", stage: "A1", levels: 60 },
+  { id: "en-a2", stage: "A2", levels: 60 },
+  { id: "en-b1", stage: "B1", levels: 60 },
+  { id: "en-b2", stage: "B2", levels: 60 },
+];
 
 export const findCourse = (id: string) => COURSES.find((c) => c.id === id) ?? null;
 export const coursesOf = (grade: number, track?: Track) =>
-  COURSES.filter((c) => c.grade === grade && (grade < 10 || !track || c.track === track || c.track === "core"));
+  COURSES.filter((c) => !c.ladder && c.grade === grade && (grade < 10 || !track || c.track === track || c.track === "core"));
 export const tracksAt = (grade: number): Exclude<Track, "core">[] =>
   grade < 10 ? [] : grade === 10 ? ["uk", "us", "th"] : ["uk", "ib", "us", "th"];
 

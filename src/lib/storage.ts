@@ -39,6 +39,15 @@ export function loadProfiles(): Profile[] {
       return [];
     }
   }
+  if (getMode() === "guest") {
+    // guest: only the learner made on the English page, never the sample children
+    try {
+      const list = raw ? JSON.parse(raw) : [];
+      return Array.isArray(list) ? (list as Profile[]) : [];
+    } catch {
+      return [];
+    }
+  }
   if (!raw) {
     const seeded = seedProfiles();
     saveProfiles(seeded);

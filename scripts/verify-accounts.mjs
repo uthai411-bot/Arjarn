@@ -344,6 +344,11 @@ console.log("self-managed children");
   check(po.json.results[0].result === "ok", "parent switches open-every-level on");
   const ko = await kid.call("PUT", `save/${childId}`, { items: [{ k: "@profile.openLevels", v: null, base: po.json.results[0].ver, at: clock + 10 }] });
   check(ko.json.results[0].result === "kept" && ko.json.results[0].v === "true", "a child's device can't switch open-every-level off");
+  // English ladder switches (Thai help, microphone): parent-only too
+  const pe = await p.call("PUT", `save/${childId}`, { items: [{ k: "@profile.english", v: '{"mic":false}', base: 0, at: clock + 11 }] });
+  check(pe.json.results[0].result === "ok", "parent sets the English switches");
+  const ke = await kid.call("PUT", `save/${childId}`, { items: [{ k: "@profile.english", v: null, base: pe.json.results[0].ver, at: clock + 12 }] });
+  check(ke.json.results[0].result === "kept" && ke.json.results[0].v === '{"mic":false}', "a child's device can't change the English switches");
   // devices
   const list = await p.call("GET", "sessions");
   check(list.json.sessions.length >= 3 && list.json.sessions.some((s) => s.label === "iPad · Safari") && list.json.sessions.some((s) => s.current), "parent sees the family's devices");

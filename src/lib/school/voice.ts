@@ -29,6 +29,7 @@ export function setVoiceStyle(s: VoiceStyle) {
 }
 
 const SPEED_KEY = "ajarn.school.voiceSpeed";
+let speedOverride = 0;
 /** Phones (Android Chrome, iPhone Safari) speak noticeably faster than laptops at the same rate. */
 const android = () => typeof navigator !== "undefined" && /Android/i.test(navigator.userAgent);
 const mobile = () => typeof navigator !== "undefined" && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
@@ -36,6 +37,7 @@ export const SPEEDS = [0.7, 0.8, 0.9, 1, 1.1, 1.2];
 
 /** The child's speed setting (1 = normal for this device). */
 export function getSpeed(): number {
+  if (speedOverride) return speedOverride;
   try {
     const v = Number(window.localStorage.getItem(SPEED_KEY));
     return SPEEDS.includes(v) ? v : 1;
@@ -84,6 +86,8 @@ if (ok())
 /** Plain words for speaking: fractions as "3 over 4", no markdown, emoji dropped. */
 export function speakable(s: string): string {
   return s
+    // English ladder: inline Thai help {{th: ...}} is for the eyes only (the English voice must not read Thai)
+    .replace(/\{\{th:[^}]*\}\}/g, "")
     .replace(/\[\[(-?\d+ )?([\w.-]+)\/([\w.]+)\]\]/g, (_, w, n, d) => {
       const nice: Record<string, string> = { "1/2": "one half", "1/3": "one third", "2/3": "two thirds", "1/4": "one quarter", "3/4": "three quarters" };
       const f = nice[`${n}/${d}`] ?? `${n} over ${d}`;
@@ -155,6 +159,9 @@ export const BANK_T2: Bank = { teacher: [EMMA, -4, -1], narrator: [EMMA, -8, -6]
 
 /** The voice bank of a course ("g6-math" => T1), or null when its voices are not set up. */
 export function bankOfCourse(courseId: string | null): Bank | null {
+  // the English ladder (Sky Bus English): US voices everywhere; Pre-A1 uses the children's bank, later stages the calmer ones
+  if (courseId === "en-pre") return BANK_E;
+  if (courseId && /^en-(a1|a2|b1|b2)$/.test(courseId)) return BANK_T1;
   const m = courseId ? /^g(\d+)-(science|english|math|computing|ai)$/.exec(courseId) : null;
   if (!m) return null;
   const g = Number(m[1]);
@@ -327,6 +334,16 @@ function speakLinesDevice(lines: SpeakLine[], lang: "en" | "th", onEnd: (() => v
 
 /** Thai can be read on any device with sound (server voice); English needs the browser's speech engine. */
 export const canSpeakLang = (lang: "en" | "th") => ok() || ((lang === "th" || !!castVoices) && serverVoiceUsable());
+
+/** Speaks a listening item: the words only, in English, optionally slowly (the 🐢 button, 0.7 speed). */
+export function speakListen(text: string, slow: boolean, onEnd?: () => void) {
+  speedOverride = slow ? 0.7 : 0;
+  try {
+    speakLines([{ text, mood: "calm" }], "en", onEnd, "calm");
+  } finally {
+    speedOverride = 0;
+  }
+}
 
 /** Speaks one piece of text (tone worked out per sentence). */
 export function speak(text: string, lang: "en" | "th", onEnd?: () => void, style: VoiceStyle = getVoiceStyle()) {

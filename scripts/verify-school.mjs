@@ -11,6 +11,8 @@ import { COURSES } from "../src/lib/school/catalog.ts";
 const ROOT = new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
 const DIR = join(ROOT, "public", "school");
 const byId = new Map(COURSES.map((c) => [c.id, c]));
+// SCHOOL_PARTIAL=1: a course still being written (a few units): skip the unit/topic count rules and do not touch index.json
+const PARTIAL = process.env.SCHOOL_PARTIAL === "1";
 
 let py = null;
 async function python() {
@@ -66,6 +68,12 @@ const words = (s) => {
 
 function checkRich(text, where, errs) {
   if (typeof text !== "string" || !text.trim()) return errs.push(`${where}: empty text`);
+  // English ladder: inline Thai help {{th: ...}} must be closed, hold Thai letters, and not nest markup
+  if (text.includes("{{th:")) {
+    const marks = [...text.matchAll(/\{\{th:\s*([^}]*)\}\}/g)];
+    if ((text.match(/\{\{/g) ?? []).length !== marks.length || (text.match(/\}\}/g) ?? []).length !== marks.length) errs.push(`${where}: unbalanced {{th: ...}}`);
+    for (const m of marks) if (!/[\u0E00-\u0E7F]/.test(m[1]) || /\*\*|__|\[\[/.test(m[1])) errs.push(`${where}: {{th: ...}} must hold plain Thai text`);
+  }
   if ((text.match(/\*\*/g) ?? []).length % 2) errs.push(`${where}: unbalanced **`);
   if (/\[\[(?!-?\d+ \d+\/\d+\]\]|-?[\w.]+\/[\w.]+\]\])/.test(text)) errs.push(`${where}: bad [[fraction]]`);
   if (/<\/?[a-z][^>]*>|\$\$|\\frac|\\\(|^#{1,6} /im.test(text)) errs.push(`${where}: HTML, LaTeX or Markdown heading`);
@@ -89,6 +97,7 @@ async function checkQuestion(q, where, course, errs) {
   if (!q || typeof q !== "object") return errs.push(`${where}: not an object`);
   checkRich(q.stem, `${where}/stem`, errs);
   checkRich(q.hint, `${where}/hint`, errs);
+  for (const f of ["audio", "say"]) if (q[f] !== undefined && (typeof q[f] !== "string" || !q[f].trim() || q[f].length > 200 || /\*\*|__|\{\{|\[\[/.test(q[f]) || /[\u0E00-\u0E7F]/.test(q[f]))) errs.push(`${where}: ${f} must be plain English text up to 200 characters`);
   if (!Array.isArray(q.solution) || q.solution.length < 1 || q.solution.length > 7) errs.push(`${where}: solution needs 1–7 steps`);
   else q.solution.forEach((s, i) => checkRich(s, `${where}/solution${i + 1}`, errs));
   for (const t of [q.hint, ...(q.solution ?? [])]) if (typeof t === "string" && LETTER.test(t)) errs.push(`${where}: names an option letter`);
@@ -149,7 +158,7 @@ async function verifyCourse(id) {
   if (data.lang !== course.lang) errs.push(`${id}: lang should be ${course.lang}`);
   checkRich(data.intro, `${id}/intro`, errs);
   const units = Array.isArray(data.units) ? data.units : [];
-  if (units.length < 3 || units.length > 14) errs.push(`${id}: needs 3–14 units (has ${units.length})`);
+  if (!PARTIAL && (units.length < 3 || units.length > 14)) errs.push(`${id}: needs 3–14 units (has ${units.length})`);
   const topics = units.flatMap((u) => u.topics ?? []);
   const cast = Array.isArray(data.cast) ? data.cast : [];
   const speakers = new Set(["teacher", "narrator", ...cast.map((c) => c?.name)]);
@@ -162,7 +171,7 @@ async function verifyCourse(id) {
   // +4 over the authoring guide for an extra worksheet-practice unit (e.g. g6-math u6).
   // English courses also carry a "Grammar Power-up" and a "Word Ladder" unit (6 topics each, up to 7 in G10–12).
   const [lo, hi] = course.grade >= 10 ? [10, 30] : [8, 60];
-  if (topics.length < lo || topics.length > hi) errs.push(`${id}: needs ${lo}–${hi} topics (has ${topics.length})`);
+  if (!PARTIAL && (topics.length < lo || topics.length > hi)) errs.push(`${id}: needs ${lo}–${hi} topics (has ${topics.length})`);
   units.forEach((u, i) => {
     if (u.id !== `u${i + 1}`) errs.push(`${id}: unit ${i + 1} id should be u${i + 1}`);
     checkRich(u.title, `${id}/${u.id}/title`, errs);
@@ -366,7 +375,7 @@ async function verifyCourse(id) {
   return { errs, warns, topics: topics.length, units: units.length };
 }
 
-const files = existsSync(DIR) ? readdirSync(DIR).filter((f) => f.endsWith(".json") && f !== "index.json") : [];
+const files = existsSync(DIR) ? readdirSync(DIR).filter((f) => f.endsWith(".json") && f !== "index.json" && f !== "en-placement.json") : [];
 const want = process.argv.slice(2);
 const ids = want.length ? want : files.map((f) => f.replace(/\.json$/, ""));
 let bad = 0;
@@ -387,6 +396,7 @@ for (const id of ids) {
   } else console.log(`✓ ${id}: ${r.topics} topics`);
   for (const w of r.warns.slice(0, 20)) console.log(`   ⚠ ${w}`);
 }
+if (PARTIAL) process.exit(bad ? 1 : 0);
 // The index lists every file that passes, so a broken course never shows up in the app.
 for (const f of files) {
   const id = f.replace(/\.json$/, "");

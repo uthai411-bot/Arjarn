@@ -23,6 +23,7 @@ export const chunkSize = (b: Band) => (b === "little" ? 2 : b === "explorer" ? 3
 /** 0–3 stars from a practice result (share right first time). */
 export function stars(r: TopicResult | undefined): number {
   if (!r) return 0;
+  if (r.via === "placement") return 1; // the placement test put the learner past this level: it counts as done, with one star
   const p = r.best[0] / r.best[1];
   return p >= 0.9 ? 3 : p >= 0.75 ? 2 : p >= 0.6 ? 1 : 0;
 }

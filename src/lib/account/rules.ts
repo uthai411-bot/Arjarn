@@ -100,6 +100,8 @@ export function childMayWrite(k: string, selfManaged: boolean): boolean {
   if (k === "@profile.promptLab") return false;
   // the "open every level" switch: only a parent turns it on or off
   if (k === "@profile.openLevels") return false;
+  // the English ladder switches (Thai help, microphone, speed): only a parent sets them
+  if (k === "@profile.english") return false;
   if (k === "@profile.schedule") return selfManaged;
   return true;
 }

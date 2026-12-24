@@ -23,8 +23,8 @@ export default function ChildHome() {
   useDocTitle(profile ? tx(profile.language, "Botopia — เรียนรู้สู่ฝัน", "Botopia — learn toward your dream") : null);
 
   useEffect(() => {
-    if (getMode() === "demo") {
-      window.location.replace("/");
+    if (getMode() !== "real") {
+      window.location.replace(getMode() === "guest" ? "/english" : "/");
       return;
     }
     const load = () => {
@@ -52,6 +52,7 @@ export default function ChildHome() {
   const lang = profile.language;
   const tiles = [
     { href: "/botopia", emoji: "🤖", label: "Botopia", sub: tx(lang, "เกมเขียนโค้ดหุ่นยนต์", "Robot coding game"), color: "from-[#6C5CE7] to-[#5B4FCF]" },
+    { href: "/english", emoji: "🐦", label: tx(lang, "อังกฤษจากศูนย์", "English from zero"), sub: tx(lang, "Sky Bus English ทุกวัย", "Sky Bus English, every age"), color: "from-[#4f8ef7] to-[#2e6fd8]" },
     { href: "/school", emoji: "🏫", label: tx(lang, "โรงเรียน", "School"), sub: tx(lang, "บทเรียนทุกวิชา", "Lessons for every subject"), color: "from-[#00B894] to-[#00967A]" },
   ];
   return (

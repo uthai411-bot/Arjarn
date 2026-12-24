@@ -53,6 +53,11 @@ import LessonMedia, { MediaButton } from "./LessonMedia";
 import { videosAllowed } from "@/lib/school/media";
 import PromptLab from "./PromptLab";
 import { levelsOpenAll } from "@/lib/school/open-levels";
+import { bandFor, micAllowed, setMicDevice, thaiHelpFor } from "@/lib/school/english";
+import { getMode } from "@/lib/mode";
+import { loadSave, saveKey, writeSave } from "@/lib/botopia/save";
+import { touchChain } from "@/lib/botopia/motivation";
+import { LadderContext } from "./QuestionCard";
 import CodeLab from "./CodeLab";
 import { labFor } from "@/lib/school/lab-core";
 import { codeLabFor } from "@/lib/school/codelab-core";
@@ -65,6 +70,7 @@ import {
   Page,
   ReadAloud,
   Rich,
+  ThaiHelpScope,
   lessonText,
   useSchool,
 } from "./shared";
@@ -105,20 +111,20 @@ export default function TopicView({ courseId }: { courseId: string }) {
   useEffect(() => {
     if (hashId === "" && content && map !== undefined) {
       const results = rec.topics[courseId] ?? {};
-      const b = bandOf(course.grade);
+      const b = bandFor(course, profile?.age ?? 8);
       const first =
         allTopics(content).find((x) => stars(results[x.id]) === 0 && !missingNeeds(b, x.id, results, needsOf(map, content, x.id), levelsOpenAll(profile)).length) ??
         allTopics(content)[0];
       if (first) window.location.replace(`#${first.id}`);
     }
-  }, [hashId, content, map, rec, courseId, course.grade]);
+  }, [hashId, content, map, rec, courseId, course, profile]);
 
   if (!ready || hashId === null || map === undefined) return null;
   if (!profile) return <NoProfile />;
   const back = courseHref(courseId);
   const found = content && hashId ? findTopic(content, hashId) : null;
   const results = rec.topics[courseId] ?? {};
-  const b = bandOf(course.grade);
+  const b = bandFor(course, profile.age);
   // a level that truly builds on another: "Try ➕ Addition first" with a way there
   const missing = found && content ? missingNeeds(b, found.topic.id, results, needsOf(map, content, found.topic.id), levelsOpenAll(profile)) : [];
   const locked = missing.length > 0;
@@ -386,6 +392,15 @@ function Level({
     } else {
       if (lv > 1) saveLevel(courseId, topic.id, lv, r, quiz.length, m);
       else saveTopic(courseId, topic.id, r, quiz.length, m);
+      if (course.ladder && getMode() !== "guest") {
+        // E8: a finished ladder level counts as a day when the parent switched the days-in-a-row hooks on (off = nothing happens)
+        try {
+          const sv = loadSave();
+          if (touchChain(sv)) writeSave(sv, saveKey());
+        } catch {
+          /* the hook is optional */
+        }
+      }
       setEarned(stars({ best: [r, quiz.length], at: "", missed: [] }));
       onSaved();
       go(steps.length - 1);
@@ -403,7 +418,16 @@ function Level({
     </button>
   );
 
-  return (
+  const [micOn, setMicOn] = useState(() => micAllowed(profile));
+  const wrap = (page: React.ReactNode) =>
+    course.ladder ? (
+      <ThaiHelpScope mode={thaiHelpFor(profile, rec, courseId)}>
+        <LadderContext.Provider value={{ ui, mic: micOn, micOff: () => { setMicDevice(false); setMicOn(false); } }}>{page}</LadderContext.Provider>
+      </ThaiHelpScope>
+    ) : (
+      page
+    );
+  return wrap(
     <Page
       back={courseHref(courseId)}
       backLabel={tx(ui, "กลับไปที่แผนที่", "Back to the map")}
@@ -666,7 +690,7 @@ function Level({
             ui={ui}
             onDone={finishQuestion}
             onStuck={() => setStuckOn(q.stem)}
-            board={(answer) => (
+            board={course.ladder ? undefined : (answer) => (
               <BoardPanel
                 boardKey={`school:${courseId}:${q.id}`}
                 ui={ui}
@@ -826,7 +850,7 @@ function Level({
       )}
 
       {/* The class has its own "Ask" button, so the floating chat waits until class is over. */}
-      {step.kind !== "class" && (
+      {step.kind !== "class" && getMode() !== "guest" && (
         <TeacherChat
           profile={profile}
           context={chatContext}
@@ -852,7 +876,7 @@ function Level({
           }
         />
       )}
-    </Page>
+    </Page>,
   );
 }
 

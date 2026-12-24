@@ -12,7 +12,9 @@ import { useLang } from "./ui";
 import { api, applyMe, clearLocalAccount, localAccount, type Me } from "@/lib/account/client";
 import { flush, isQuietKey, lastChangedKeys, subscribeSync, syncNow, syncStatus, watchStorage, whenSignedOut, type SyncStatus } from "@/lib/account/sync";
 
-const OPEN = (p: string) => p === "/" || p === "/check" || p === "/parent" || p.startsWith("/parent/");
+// pages a local-only guest may use: the English front door, the placement test and the ladder courses
+const GUEST_OK = (p: string) => p === "/english" || p.startsWith("/english/") || p === "/school/english-placement" || /^\/school\/en-(pre|a1|a2|b1|b2)(\/|$)/.test(p);
+const OPEN = (p: string) => p === "/" || p === "/english" || p === "/check" || p === "/parent" || p.startsWith("/parent/");
 // A level, class, practice set or game in progress: its state lives only in the page, so a reload would throw the child back to the start.
 // The pulled values are already in localStorage, so the next page the child opens shows them.
 const IN_PROGRESS = (p: string) =>
@@ -36,12 +38,18 @@ export default function AccountSync() {
 
   // route guard
   useEffect(() => {
-    if (getMode() === "demo") return;
+    const m = getMode();
+    if (m === "guest") {
+      // a guest only sees the free English ladder (nothing else works without an account)
+      if (!GUEST_OK(path)) window.location.replace("/english");
+      return;
+    }
+    if (m === "demo") return;
     if (!localAccount() && !OPEN(path)) window.location.replace("/");
   }, [path]);
 
   useEffect(() => {
-    if (getMode() === "demo") return;
+    if (getMode() !== "real") return;
     watchStorage();
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setOn(true);

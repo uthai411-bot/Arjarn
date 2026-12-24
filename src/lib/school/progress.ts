@@ -13,8 +13,8 @@ export interface TopicResult {
   at: string;
   /** Question ids missed on the latest try — shared with the teacher as things to revisit. */
   missed: string[];
-  /** Set when the child tested out of the topic's unit instead of playing it. */
-  via?: "testout";
+  /** Set when the child tested out of the topic's unit, or the English placement test put them past it (0 stars, counts as done). */
+  via?: "testout" | "placement";
 }
 
 export interface CheckResult {
@@ -42,6 +42,8 @@ export interface SchoolRecord {
   rev?: Record<string, Record<string, { box: number; due: string }>>;
   /** Best result of the mixed rounds: course → "r5:u1" (Round 5, one unit) | "r6" (Round 6, whole course) | "today". */
   mix?: Record<string, Record<string, TopicResult>>;
+  /** English ladder: the placement test result and where the learner starts. */
+  placement?: { band: number; at: string; version: number; seen: string[]; start: { course: string; topic: string }; self?: string; thaiAll?: boolean };
 }
 
 type Store = Record<string, SchoolRecord>;
@@ -109,6 +111,24 @@ export function saveTestOut(course: string, topics: string[], correct: number, t
   });
 }
 
+/**
+ * English placement: saves the result and marks every level before the start level as done by placement.
+ * Levels already played keep their own result (nothing is ever taken away). `skipped` = topic ids per course.
+ */
+export function savePlacement(result: NonNullable<SchoolRecord["placement"]>, skipped: Record<string, string[]>) {
+  return updateSchool((r) => {
+    const seen = new Set([...(r.placement?.seen ?? []), ...result.seen]);
+    r.placement = { ...result, seen: [...seen] };
+    for (const [course, topics] of Object.entries(skipped)) {
+      const byCourse = (r.topics[course] ??= {});
+      for (const id of topics) {
+        if (byCourse[id]) continue;
+        byCourse[id] = { best: [1, 1], at: new Date().toISOString(), missed: [], via: "placement" };
+      }
+    }
+  });
+}
+
 export function saveLevel(course: string, topic: string, level: number, correct: number, total: number, missed: string[]) {
   reportLevel(course, `${topic}-L${level}`, correct, total);
   return updateSchool((r) => {
@@ -151,7 +171,7 @@ export const startGrade = (rec: SchoolRecord, age: number) => rec.grade ?? ageGr
 
 /** Has the child passed a check test in this family at this grade (any system)? */
 export function passedFamily(rec: SchoolRecord, family: Family, grade: number): boolean {
-  return COURSES.some((c) => c.grade === grade && c.family === family && rec.checks[c.id]?.passed);
+  return COURSES.some((c) => !c.ladder && c.grade === grade && c.family === family && rec.checks[c.id]?.passed);
 }
 
 /** How many grades above the start grade a child may choose freely (a 6-year-old in G1 can open up to G4). */

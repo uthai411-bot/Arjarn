@@ -39,6 +39,7 @@ export default function Home() {
     const m = getMode();
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setModeState(m);
+    if (m === "guest") window.location.replace("/english");
     if (m === "demo") setProfiles(loadProfiles());
   }, []);
 

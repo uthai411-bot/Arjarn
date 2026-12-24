@@ -279,4 +279,6 @@ export interface Profile {
   promptLab?: boolean;
   /** "Open every level" (Botopia School): true when a parent lets the child open any level inside a course without finishing the one before it; missing = off. Parent-only. */
   openLevels?: boolean;
+  /** Sky Bus English switches (Thai help, microphone, voice speed), set by a parent; missing = the automatic defaults. Parent-only. */
+  english?: import("@/lib/school/english").EnglishSwitch;
 }

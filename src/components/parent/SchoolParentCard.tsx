@@ -8,6 +8,7 @@ import { setVideosAllowed, videosAllowed } from "@/lib/school/media";
 import { aiAllowed, setAiAllowed } from "@/lib/school/ai-switch";
 import { labAllowed, setLabAllowed } from "@/lib/school/lab";
 import { levelsOpenAll, setLevelsOpenAll } from "@/lib/school/open-levels";
+import { type EnglishSwitch, setEnglishSwitch } from "@/lib/school/english";
 import { loadProfiles } from "@/lib/storage";
 import { Modal } from "@/components/account/ui";
 import VideoReviewList from "./VideoReviewList";
@@ -19,6 +20,7 @@ export default function SchoolParentCard({ profileId, name, age, language }: { p
   const [ai, setAi] = useState(true);
   const [lab, setLab] = useState(true);
   const [openAll, setOpenAll] = useState(false);
+  const [eng, setEng] = useState<EnglishSwitch>({});
   const [review, setReview] = useState(false);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -27,6 +29,7 @@ export default function SchoolParentCard({ profileId, name, age, language }: { p
     setAi(aiAllowed(loadProfiles().find((p) => p.id === profileId)));
     setLab(labAllowed(loadProfiles().find((p) => p.id === profileId)));
     setOpenAll(levelsOpenAll(loadProfiles().find((p) => p.id === profileId)));
+    setEng(loadProfiles().find((p) => p.id === profileId)?.english ?? {});
   }, [profileId]);
   if (!rec) return null;
 
@@ -190,6 +193,46 @@ export default function SchoolParentCard({ profileId, name, age, language }: { p
         >
           <span className={`absolute top-1 h-6 w-6 rounded-full shadow transition ${openAll ? "left-7 bg-white" : "left-1 bg-navy/30"}`} />
         </button>
+      </div>
+      <div className="mt-3 rounded-2xl bg-soft p-3">
+        <p className="text-sm font-bold text-navy">🐦 {th ? "ภาษาอังกฤษตั้งแต่ศูนย์ (Sky Bus English)" : "English from zero (Sky Bus English)"}</p>
+        <label className="mt-2 flex flex-wrap items-center gap-2 text-sm text-navy">
+          <span className="font-bold">{th ? "คำอธิบายภาษาไทย" : "Thai help"}</span>
+          <select
+            value={eng.thaiHelp ?? "auto"}
+            onChange={(e) => {
+              const v = e.target.value;
+              setEnglishSwitch(profileId, { thaiHelp: v === "auto" ? undefined : (v as "on" | "tap" | "off") });
+              setEng(loadProfiles().find((p) => p.id === profileId)?.english ?? {});
+            }}
+            className="min-h-11 rounded-xl border-2 border-white bg-white px-3 font-bold"
+          >
+            <option value="auto">{th ? "อัตโนมัติ (เปิดใน Pre-A1/A1, แตะดูใน A2, ปิดใน B1)" : "Automatic (on in Pre-A1/A1, tap in A2, off in B1)"}</option>
+            <option value="on">{th ? "เปิดตลอด" : "Always on"}</option>
+            <option value="tap">{th ? "แตะเพื่อดู" : "Tap to show"}</option>
+            <option value="off">{th ? "ปิด" : "Off"}</option>
+          </select>
+        </label>
+        <div className="mt-2 flex items-center justify-between gap-4">
+          <p className="text-xs text-muted">
+            {th
+              ? "ปุ่ม “พูดตาม” (ไมโครโฟน) Chrome ส่งเสียงให้ผู้พัฒนาเบราว์เซอร์เพื่อแปลงเป็นข้อความ Botopia ไม่เก็บเสียง ปิดได้ที่นี่"
+              : "The “Say it” microphone button. Chrome sends the audio to the browser's maker to turn it into text; Botopia never stores audio. Switch it off here."}
+          </p>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={eng.mic !== false}
+            aria-label={th ? `ปุ่มพูดตามของ ${name}` : `Say it button for ${name}`}
+            onClick={() => {
+              setEnglishSwitch(profileId, { mic: eng.mic === false ? undefined : false });
+              setEng(loadProfiles().find((p) => p.id === profileId)?.english ?? {});
+            }}
+            className={`relative h-8 w-14 shrink-0 rounded-full transition ${eng.mic !== false ? "bg-purple" : "bg-white"}`}
+          >
+            <span className={`absolute top-1 h-6 w-6 rounded-full shadow transition ${eng.mic !== false ? "left-7 bg-white" : "left-1 bg-navy/30"}`} />
+          </button>
+        </div>
       </div>
       <p className="mt-2 text-xs text-muted">{th ? "บทสนทนากับครู AI ทุกวิชาดูได้ในประวัติแชท" : "Every chat with the AI teachers appears in the chat history."}</p>
       {review && (

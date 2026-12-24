@@ -1,9 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { createContext, useContext, useState } from "react";
+import { speakListen, stopSpeaking } from "@/lib/school/voice";
+import type { Language } from "@/types";
+import SayIt from "./SayIt";
 import { type Answer, answerText, isCorrect, splitWrite } from "@/lib/school/content";
 import type { Question } from "@/lib/school/types";
 import { Rich } from "./shared";
+import { tx } from "@/lib/i18n";
 
 // Chrome strings, in the child's language (`ui`); question text keeps the course's `lang`.
 const L = {
@@ -11,10 +15,42 @@ const L = {
   th: { check: "ตรวจคำตอบ", next: "ข้อต่อไป", hint: "คำใบ้", tryAgain: "ยังไม่ใช่ อ่านคำใบ้แล้วลองอีกครั้งนะ", right: "ถูกต้อง! 🎉", answerWas: "คำตอบคือ", how: "วิธีคิด", type: "พิมพ์คำตอบ", showSolution: "ดูวิธีทำ", write: "เขียนคำตอบตรงนี้", tick: "ติ๊กสิ่งที่งานเขียนของเธอมี:", modelWas: "คำตอบที่ดีอาจเป็นแบบนี้" },
 };
 
+/** English ladder pages provide this: the child's language for the chrome, and whether the "Say it" mic button may show. */
+export const LadderContext = createContext<{ ui: Language; mic: boolean; micOff: () => void } | null>(null);
+
+/** 🔊 listen and 🐢 slow buttons for a listening item (the words are in `audio`; the stem is not read). */
+function ListenBar({ q, ui }: { q: Question; ui: Language }) {
+  const [on, setOn] = useState<"" | "fast" | "slow">("");
+  if (!q.audio) return null;
+  const play = (slow: boolean) => {
+    if (on) {
+      stopSpeaking();
+      setOn("");
+      return;
+    }
+    setOn(slow ? "slow" : "fast");
+    speakListen(q.audio!, slow, () => setOn(""));
+  };
+  const cls = "flex min-h-14 items-center gap-2 rounded-full px-5 text-base font-extrabold shadow-sm active:scale-95";
+  return (
+    <div className="mt-3 flex flex-wrap gap-2">
+      <button type="button" onClick={() => play(false)} aria-label={tx(ui, "ฟังเสียง", "Listen")} className={`${cls} bg-purple text-white`}>
+        <span aria-hidden>{on === "fast" ? "⏹" : "🔊"}</span> {tx(ui, "ฟัง", "Listen")}
+      </button>
+      <button type="button" onClick={() => play(true)} aria-label={tx(ui, "ฟังช้า ๆ", "Listen slowly")} className={`${cls} bg-white text-navy`}>
+        <span aria-hidden>{on === "slow" ? "⏹" : "🐢"}</span> {tx(ui, "ช้า ๆ", "Slowly")}
+      </button>
+    </div>
+  );
+}
+
 export function QuestionBody({ q, lang }: { q: Question; lang: "en" | "th" }) {
+  const ladder = useContext(LadderContext);
   return (
     <>
       <Rich text={q.stem} lang={lang} className="text-lg font-bold leading-relaxed text-navy" />
+      {q.audio && <ListenBar q={q} ui={ladder?.ui ?? "en"} />}
+      {q.say && ladder?.mic && <SayIt target={q.say} ui={ladder.ui} onOff={ladder.micOff} />}
       {q.table && (
         <div className="mt-3 overflow-x-auto">
           <table className="min-w-full border-collapse text-sm">

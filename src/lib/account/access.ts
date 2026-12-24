@@ -10,7 +10,7 @@ import { ACCOUNT_EVENT, localAccount } from "./client";
 import { OPEN_ACCESS, can, type Access, type Feature } from "./membership";
 
 export function familyAccess(): Access {
-  if (typeof window === "undefined" || getMode() === "demo") return OPEN_ACCESS;
+  if (typeof window === "undefined" || getMode() !== "real") return OPEN_ACCESS;
   const m = localAccount()?.membership;
   return m && m.enabled ? { enabled: true, plan: m.plan } : OPEN_ACCESS;
 }
@@ -38,4 +38,4 @@ export function useAccess(): Access {
 }
 
 /** The signed-in person is a guardian (they see plans and prices; children never do). */
-export const isGuardian = (): boolean => typeof window !== "undefined" && getMode() !== "demo" && localAccount()?.role === "parent";
+export const isGuardian = (): boolean => typeof window !== "undefined" && getMode() === "real" && localAccount()?.role === "parent";

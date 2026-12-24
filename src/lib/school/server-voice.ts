@@ -3,6 +3,8 @@
 // Used by voice.ts for Thai; when the server can't answer (signed out / demo, service down, the browser
 // blocks autoplay) it reports failure and voice.ts reads with the device's own voice instead.
 
+import { getMode } from "@/lib/mode";
+
 export interface Clip {
   text: string;
   /** "+5%" */
@@ -18,7 +20,8 @@ let downUntil = 0;
 let player: HTMLAudioElement | null = null;
 const urls = new Map<string, Promise<string>>();
 
-export const serverVoiceUsable = () => typeof window !== "undefined" && typeof Audio !== "undefined" && typeof fetch !== "undefined" && Date.now() >= downUntil;
+// a local-only guest has no family session, so the server voice would only answer 401: use the device voice
+export const serverVoiceUsable = () => typeof window !== "undefined" && getMode() !== "guest" && typeof Audio !== "undefined" && typeof fetch !== "undefined" && Date.now() >= downUntil;
 
 /** Splits long text at spaces so every piece fits one request. */
 export function pieces(text: string): string[] {

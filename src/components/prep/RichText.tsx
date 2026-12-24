@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, createContext, useContext, type ReactNode } from "react";
+import { Fragment, createContext, useContext, useState, type ReactNode } from "react";
 import type { PrepTable, RichText as RichTextValue } from "@/lib/prep/types";
 import { type PrepLang, prepText } from "@/lib/prep/ui";
 
@@ -24,7 +24,31 @@ function Fraction({ whole, num, den }: { whole?: string; num: string; den: strin
 
 // Order matters: a run of 3+ underscores is an answer blank, `__word__` (no underscores inside)
 // is an underlined word.
-const TOKEN = /\[\[(-?\d+ )?(-?[\w.]+)\/([\w.]+)\]\]|\*\*(.+?)\*\*|(_{3,})|__([^_]+?)__/g;
+const TOKEN = /\[\[(-?\d+ )?(-?[\w.]+)\/([\w.]+)\]\]|\*\*(.+?)\*\*|(_{3,})|__([^_]+?)__|\{\{th:\s*([^}]+?)\s*\}\}/g;
+
+/**
+ * Inline Thai help for the English ladder: `{{th: คำแปล}}`. "on" shows it next to the English, "tap" shows a small button,
+ * "off" hides it. Read-aloud skips it (voice.ts speakable). Only ladder pages provide a value; everywhere else it is off.
+ */
+export type ThaiHelpMode = "on" | "tap" | "off";
+export const ThaiHelpContext = createContext<ThaiHelpMode>("off");
+
+function ThaiNote({ text }: { text: string }) {
+  const mode = useContext(ThaiHelpContext);
+  const [open, setOpen] = useState(false);
+  if (mode === "off") return null;
+  if (mode === "tap" && !open)
+    return (
+      <button type="button" onClick={() => setOpen(true)} aria-label="ไทย · Thai help" className="mx-1 inline-flex min-h-6 items-center rounded-full bg-[#eef0fb] px-2 align-baseline text-[0.7em] font-extrabold text-[#5B4FCF]">
+        ไทย
+      </button>
+    );
+  return (
+    <span lang="th" className="mx-1 inline rounded-md bg-[#eef0fb] px-1.5 align-baseline text-[0.85em] font-bold text-[#4a3fb5]">
+      {text}
+    </span>
+  );
+}
 
 function Blank() {
   const t = prepText(useContext(PrepLangContext));
@@ -47,6 +71,7 @@ function inline(text: string, keyBase: string): ReactNode[] {
     else if (m[4] !== undefined) out.push(<strong key={key}>{m[4]}</strong>);
     else if (m[5] !== undefined) out.push(<Blank key={key} />);
     else if (m[6] !== undefined) out.push(<u key={key} className="decoration-2 underline-offset-4">{m[6]}</u>);
+    else if (m[7] !== undefined) out.push(<ThaiNote key={key} text={m[7]} />);
     last = at + m[0].length;
   }
   if (last < text.length) out.push(text.slice(last));

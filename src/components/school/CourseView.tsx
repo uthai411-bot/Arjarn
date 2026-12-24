@@ -1,6 +1,8 @@
 "use client";
 
 import { levelsOpenAll } from "@/lib/school/open-levels";
+import { bandFor, thaiHelpFor } from "@/lib/school/english";
+import { getMode } from "@/lib/mode";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { PASS, SCHOOL_HREF, TEACHERS, checkHref, courseLabel, courseTitle, familyName, findCourse, teacherName, thaiGrade } from "@/lib/school/catalog";
@@ -12,7 +14,7 @@ import { courseOpen, dueTopics } from "@/lib/school/progress";
 import LevelMap from "./LevelMap";
 import type { CourseContent } from "@/lib/school/types";
 import TeacherChat from "./TeacherChat";
-import { Bar, NoProfile, Page, Rich, useSchool } from "./shared";
+import { Bar, NoProfile, Page, Rich, ThaiHelpScope, useSchool } from "./shared";
 
 /** /school/<course>: units and topics, the grade check, and the subject teacher. */
 export default function CourseView({ courseId }: { courseId: string }) {
@@ -33,16 +35,16 @@ export default function CourseView({ courseId }: { courseId: string }) {
   const topics = content ? allTopics(content) : [];
   const done = topics.filter((x) => stars(results[x.id]) > 0);
   const hard = topics.filter((x) => results[x.id] && stars(results[x.id]) === 0);
-  const b = bandOf(course.grade);
+  const b = bandFor(course, profile.age);
   const fun = playful(b);
   const starCount = topics.reduce((n, x) => n + stars(results[x.id]), 0);
 
   return (
     <Page
-      back={SCHOOL_HREF}
+      back={course.ladder ? "/english" : SCHOOL_HREF}
       backLabel={tx(ui, "กลับไปโรงเรียนของฉัน", "Back to My School")}
       color={t.color}
-      kicker={th ? `${t.emoji} ${teacherName(t, ui)} · ชั้น ${thaiGrade(course.grade)}` : `${t.emoji} ${teacherName(t, ui)} · Grade ${course.grade}`}
+      kicker={course.ladder ? `${t.emoji} ${teacherName(t, ui)} · Sky Bus English` : th ? `${t.emoji} ${teacherName(t, ui)} · ชั้น ${thaiGrade(course.grade)}` : `${t.emoji} ${teacherName(t, ui)} · Grade ${course.grade}`}
       title={courseTitle(course, ui)}
     >
       {!courseOpen(rec, profile.age, courseId) ? (
@@ -66,7 +68,14 @@ export default function CourseView({ courseId }: { courseId: string }) {
       ) : (
         <>
           <section className="rounded-3xl bg-white p-5 shadow-sm">
-            <Rich text={content.intro} lang={content.lang} className="text-[15px] leading-relaxed text-navy" />
+            <ThaiHelpScope mode={course.ladder ? thaiHelpFor(profile, rec, courseId) : "off"}>
+              <Rich text={content.intro} lang={content.lang} className="text-[15px] leading-relaxed text-navy" />
+            </ThaiHelpScope>
+            {course.ladder && rec.placement?.start.course === courseId && (
+              <Link href={`/school/${courseId}/play#${rec.placement.start.topic}`} className="mt-3 inline-flex min-h-11 items-center rounded-full bg-[#e6f7ec] px-4 font-extrabold text-[#1f7a43]">
+                📍 {th ? "ด่านเริ่มต้นของฉัน" : "My start level"}
+              </Link>
+            )}
             <div className="mt-4 flex justify-between text-sm font-bold text-muted">
               <span>
                 {fun ? `⭐ ${starCount}/${topics.length * 3}` : `${th ? "เรียนแล้ว" : "Topics done"} ${done.length}/${topics.length}`}
@@ -136,11 +145,11 @@ export default function CourseView({ courseId }: { courseId: string }) {
             </Link>
           </section>
 
-          <TeacherChat
+          {getMode() !== "guest" && <TeacherChat
             profile={profile}
             context={{ courseId, done: done.map((x) => x.title), hard: hard.map((x) => x.title) }}
             starters={th ? ["วิชานี้เรียนอะไรบ้าง", "ควรเริ่มจากบทไหนดี", "ช่วยทบทวนบทที่ยากให้หน่อย"] : ["What will I learn in this course?", "Where should I start?", "Help me review a topic I found hard"]}
-          />
+          />}
         </>
       )}
     </Page>

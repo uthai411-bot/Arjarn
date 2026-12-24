@@ -48,6 +48,16 @@ interface QuestionBase {
   hint: RichText;
   /** Worked solution, one step per entry, ending with the answer. */
   solution: RichText[];
+  /**
+   * English ladder: the words a listening question speaks (a 🔊 and a slow 🐢 button on the question; the stem is NOT read).
+   * Up to 200 characters, plain text (no markup). Without it nothing is spoken for the question.
+   */
+  audio?: string;
+  /**
+   * English ladder, optional: a short phrase the learner can say aloud into the microphone (the "Say it" button); the
+   * browser's speech recogniser compares it with this text. Never graded, never stored.
+   */
+  say?: string;
   /** Math/physics: a Python expression whose value must equal `value` (checked by the verifier). */
   check?: string;
   value?: string;

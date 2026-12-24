@@ -7,7 +7,7 @@ import type { Language, Profile } from "@/types";
 import { tx } from "@/lib/i18n";
 import { getActiveProfile } from "@/lib/storage";
 import { type SchoolRecord, loadSchool } from "@/lib/school/progress";
-import { RichText as PrepRichText, PrepLangContext } from "@/components/prep/RichText";
+import { RichText as PrepRichText, PrepLangContext, ThaiHelpContext, type ThaiHelpMode } from "@/components/prep/RichText";
 import type { LessonBlock, RichText as RT } from "@/lib/school/types";
 
 /**
@@ -86,6 +86,11 @@ export function Rich({ text, lang, className }: { text: RT; lang: "en" | "th"; c
   );
 }
 
+/** Wraps a ladder page so inline Thai help ({{th: ...}}) shows, hides or becomes tap-to-show. */
+export function ThaiHelpScope({ mode, children }: { mode: ThaiHelpMode; children: ReactNode }) {
+  return <ThaiHelpContext.Provider value={mode}>{children}</ThaiHelpContext.Provider>;
+}
+
 export function Bar({ value, color }: { value: number; color: string }) {
   return (
     <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#e8ebf2]" role="progressbar" aria-valuenow={Math.round(value * 100)} aria-valuemin={0} aria-valuemax={100}>
@@ -96,7 +101,7 @@ export function Bar({ value, color }: { value: number; color: string }) {
 
 /** Plain text of lesson blocks, for read-aloud and for the teacher's context. */
 export function lessonText(blocks: LessonBlock[]): string {
-  const strip = (s: string) => s.replace(/\[\[(-?\d+ )?([\w.-]+)\/([\w.]+)\]\]/g, (_, w, n, d) => `${w ?? ""}${n}/${d}`).replace(/\*\*|__/g, "").replace(/_{3,}/g, "___");
+  const strip = (s: string) => s.replace(/\{\{th:[^}]*\}\}/g, "").replace(/\[\[(-?\d+ )?([\w.-]+)\/([\w.]+)\]\]/g, (_, w, n, d) => `${w ?? ""}${n}/${d}`).replace(/\*\*|__/g, "").replace(/_{3,}/g, "___");
   return blocks
     .map((b) => {
       switch (b.type) {

@@ -19,7 +19,7 @@ interface RecResult {
   isFinal: boolean;
   0: { transcript: string };
 }
-interface Rec {
+export interface Rec {
   lang: string;
   interimResults: boolean;
   continuous: boolean;
@@ -31,9 +31,9 @@ interface Rec {
   onerror: ((e: { error: string }) => void) | null;
   onend: (() => void) | null;
 }
-type RecCtor = new () => Rec;
+export type RecCtor = new () => Rec;
 
-function recCtor(): RecCtor | null {
+export function recCtor(): RecCtor | null {
   if (typeof window === "undefined") return null;
   const w = window as unknown as { SpeechRecognition?: RecCtor; webkitSpeechRecognition?: RecCtor };
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;

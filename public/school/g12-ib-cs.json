@@ -268,6 +268,52 @@
               "solution": [
                 "Splitting data into linked tables stores each fact once, which removes most redundancy and the inconsistency that comes with it."
               ]
+            },
+            {
+              "id": "t01-c3",
+              "kind": "write",
+              "stem": "A school database has a Club table and a Member table. Each Member record holds a ClubID foreign key. The Member table enforces referential integrity. In two or three sentences, explain what happens when someone tries to delete a club that still has members, and why this protects the data.",
+              "hint": "Think about what a member's ClubID would point to if the club vanished.",
+              "solution": [
+                "Referential integrity means every foreign key value must match an existing primary key in the other table. Deleting a club that still has members would leave their ClubID values pointing at nothing, so the database refuses the deletion (or the members must be moved or removed first). This prevents orphan records and keeps the data consistent."
+              ],
+              "checklist": [
+                "I wrote complete sentences",
+                "I said that a foreign key must match an existing primary key",
+                "I said the deletion is blocked (or the members must be dealt with first)",
+                "I named the problem of records pointing at nothing (orphan records or inconsistent data)"
+              ],
+              "model": "A good answer could be: Referential integrity means each ClubID in Member must match a ClubID in Club. If a club with members were deleted, those members would point at a club that no longer exists, so the database blocks the delete until the members are moved or removed. This stops orphan records and keeps the data consistent.",
+              "minWords": 25
+            },
+            {
+              "id": "t01-c4",
+              "kind": "choice",
+              "stem": "A Flight table records FlightNo, Date, Gate and Pilot. The same FlightNo (for example TG210) is flown on many different dates, but never twice on the same date. Which is a suitable primary key?",
+              "options": [
+                "FlightNo alone",
+                "Date alone",
+                "the pair (FlightNo, Date) as a composite key",
+                "Pilot, because pilots are unique people"
+              ],
+              "answer": 2,
+              "hint": "Which field or fields together identify one record and never repeat?",
+              "solution": [
+                "FlightNo repeats on different dates, and Date repeats for different flights, so neither is unique alone. A pilot can fly many flights. The combination (FlightNo, Date) never repeats, so a composite key identifies each record. The answer is the composite key (FlightNo, Date)."
+              ]
+            },
+            {
+              "id": "t01-c5",
+              "kind": "number",
+              "stem": "A Student table has 7 fields and 25 records. The school adds one new field, Email, and enrols 5 new students. Every record has a value in every field. How many field values does the table hold now?",
+              "answer": "240",
+              "hint": "Work out the new number of fields and the new number of records first.",
+              "solution": [
+                "Fields: 7 + 1 = 8. Records: 25 + 5 = 30.",
+                "Values = 8 × 30 = 240."
+              ],
+              "check": "(7+1)*(25+5)",
+              "value": "240"
             }
           ],
           "quest": "The Docking Ledger Mix-up",
@@ -805,6 +851,49 @@
               "solution": [
                 "HAVING applies conditions to groups, usually on aggregates. WHERE filters records before grouping."
               ]
+            },
+            {
+              "id": "t02-c3",
+              "kind": "number",
+              "stem": "Pupil table (PupilID, Name, ClassID): (1, Ann, C1), (2, Bo, C2), (3, Cy, C1), (4, Di, C4). Class table (ClassID, Room): (C1, Lab), (C2, Hall), (C3, Gym).\nHow many rows does this query return?\nSELECT Name, Room FROM Pupil INNER JOIN Class ON Pupil.ClassID = Class.ClassID;",
+              "answer": "3",
+              "hint": "An inner join keeps only rows where the ClassID matches in both tables.",
+              "solution": [
+                "Ann (C1) matches Lab, Bo (C2) matches Hall and Cy (C1) matches Lab.",
+                "Di has C4, which is not in Class, so Di is dropped.",
+                "The query returns 3 rows."
+              ]
+            },
+            {
+              "id": "t02-c4",
+              "kind": "number",
+              "stem": "Table Sale(Item, Qty) holds: (Pen, 4), (Ink, 7), (Pen, 9), (Cap, 3), (Ink, 2), (Cap, 12).\nHow many rows does this query return?\nSELECT Item, SUM(Qty) FROM Sale GROUP BY Item HAVING SUM(Qty) > 10;",
+              "answer": "2",
+              "hint": "Add up the quantities for each item before applying HAVING.",
+              "solution": [
+                "Pen: 4 + 9 = 13. Ink: 7 + 2 = 9. Cap: 3 + 12 = 15.",
+                "HAVING keeps groups with a sum over 10: Pen and Cap.",
+                "The query returns 2 rows."
+              ],
+              "check": "sum(1 for s in (4+9, 7+2, 3+12) if s > 10)",
+              "value": "2"
+            },
+            {
+              "id": "t02-c5",
+              "kind": "choice",
+              "stem": "A Staff table has fields Name, Department and Salary. Which query lists the names of Art staff who earn more than 30000, with the highest salary first?",
+              "options": [
+                "SELECT Name FROM Staff WHERE Department = 'Art' AND Salary > 30000 ORDER BY Salary DESC;",
+                "SELECT Name FROM Staff WHERE Department = 'Art' OR Salary > 30000 ORDER BY Salary DESC;",
+                "SELECT Name FROM Staff WHERE Department = 'Art' AND Salary > 30000 ORDER BY Salary ASC;",
+                "SELECT Name FROM Staff ORDER BY Salary DESC WHERE Department = 'Art' AND Salary > 30000;"
+              ],
+              "answer": 0,
+              "hint": "Both conditions must be true, and ORDER BY comes last.",
+              "solution": [
+                "Both conditions must hold, so AND is needed, not OR. Highest first means DESC. ORDER BY must come after WHERE.",
+                "The correct query uses WHERE with AND, then ORDER BY Salary DESC."
+              ]
             }
           ],
           "quest": "Query the Berth Board",
@@ -1316,6 +1405,54 @@
               "solution": [
                 "INSERT INTO table VALUES (...) adds one new record."
               ]
+            },
+            {
+              "id": "t03-c3",
+              "kind": "choice",
+              "stem": "In a Booking(BookingID, Guest, RoomNo, RoomPrice) table, the price of room 12 is stored in every booking of that room. The hotel changes the price of room 12, but only some of its records are updated. Which problem has occurred?",
+              "options": [
+                "an insertion anomaly",
+                "an update anomaly",
+                "a deletion anomaly",
+                "a referential integrity failure"
+              ],
+              "answer": 1,
+              "hint": "The same fact is stored in many places and the copies no longer agree.",
+              "solution": [
+                "The price of one room is repeated in many records, so changing it in some records leaves inconsistent copies.",
+                "That is an update anomaly."
+              ]
+            },
+            {
+              "id": "t03-c4",
+              "kind": "number",
+              "stem": "Table Stock(Item, Qty) holds: (Pen, 10), (Ink, 4), (Cap, 0), (Pad, 7). These commands run in order:\nUPDATE Stock SET Qty = Qty + 5 WHERE Qty < 8;\nDELETE FROM Stock WHERE Qty < 6;\nWhat does SELECT SUM(Qty) FROM Stock; return afterwards?",
+              "answer": "31",
+              "hint": "Apply the UPDATE to the matching records only, then check the DELETE on the new values.",
+              "solution": [
+                "Qty below 8: Ink 4 becomes 9, Cap 0 becomes 5, Pad 7 becomes 12. Pen stays 10.",
+                "DELETE removes Qty below 6: Cap (5) is deleted.",
+                "Remaining: 10 + 9 + 12 = 31."
+              ],
+              "check": "10+(4+5)+(7+5)",
+              "value": "31"
+            },
+            {
+              "id": "t03-c5",
+              "kind": "write",
+              "stem": "A café stores every order as Order(OrderID, Item, ItemPrice, Quantity), so the price of each item is repeated in many rows. In two or three sentences, explain how moving the item prices into a separate Item table would reduce redundancy and the risk of errors.",
+              "hint": "Think about how many places a price has to be changed after the move.",
+              "solution": [
+                "Each price would be stored once in the Item table, and Order would hold only an ItemID that refers to it. A price change then needs one update, so the copies cannot disagree. Less repeated data also saves space and avoids update anomalies."
+              ],
+              "checklist": [
+                "I wrote complete sentences",
+                "I said each price is stored once instead of many times",
+                "I said a price change needs only one update",
+                "I linked this to fewer inconsistencies or anomalies"
+              ],
+              "model": "A good answer could be: In the new design each price is stored only once in the Item table, and orders just point to the item with a key. When a price changes it is edited in one place, so no two rows can disagree. This removes repeated data and prevents update anomalies.",
+              "minWords": 25
             }
           ],
           "quest": "The One-Fact Rule",
@@ -1839,6 +1976,57 @@
               "solution": [
                 "Data protection laws expect organisations to collect only what they need and keep it no longer than necessary."
               ]
+            },
+            {
+              "id": "t04-c3",
+              "kind": "choice",
+              "stem": "A stock database has the rule that the quantity of an item can never be negative. A transaction that would leave an item at −3 is cancelled and every change it made is undone. Which ACID property does this protect?",
+              "options": [
+                "atomicity",
+                "isolation",
+                "durability",
+                "consistency"
+              ],
+              "answer": 3,
+              "hint": "The database must always stay in a state that obeys its rules.",
+              "solution": [
+                "The rule 'quantity is never negative' is a validity rule. Rejecting a transaction that breaks it keeps the database in a valid state.",
+                "This is consistency."
+              ]
+            },
+            {
+              "id": "t04-c4",
+              "kind": "choice",
+              "stem": "Why do analysts usually run large reports on a data warehouse rather than on the live operational database?",
+              "options": [
+                "the warehouse stores only the current day's records",
+                "the warehouse holds integrated historical data and heavy queries do not slow down daily transactions",
+                "the warehouse needs no cleaning or transformation",
+                "the operational database cannot store numbers"
+              ],
+              "answer": 1,
+              "hint": "Think about what the live system must keep doing while reports run.",
+              "solution": [
+                "A warehouse gathers cleaned data from several sources over many years, built for analysis.",
+                "Running big queries there leaves the operational system free for everyday transactions."
+              ]
+            },
+            {
+              "id": "t04-c5",
+              "kind": "write",
+              "stem": "A shop wants to keep every customer's full purchase history for ever to target advertising. In three or four sentences, discuss one privacy concern and one safeguard the shop should use.",
+              "hint": "Think about what could go wrong if the data is lost or kept too long, and what rules limit that.",
+              "solution": [
+                "Keeping a full history for ever means the shop holds sensitive personal information longer than needed, and a data breach would expose it. A safeguard is to delete or anonymise records once the purpose ends and to store them securely, with customers able to see and correct their data."
+              ],
+              "checklist": [
+                "I wrote at least three sentences",
+                "I named a clear privacy concern (for example breach, misuse or keeping data too long)",
+                "I named a safeguard (for example deleting data, encryption, consent or anonymising)",
+                "I linked my safeguard to my concern"
+              ],
+              "model": "A good answer could be: One concern is that keeping everything for ever builds a detailed picture of people, and a breach would expose it. A safeguard is to keep data only as long as needed and delete or anonymise it afterwards, while storing it securely. Customers should also be told what is kept and be able to ask for it to be removed.",
+              "minWords": 30
             }
           ],
           "quest": "Save the Transfer",
@@ -2355,6 +2543,57 @@
               "solution": [
                 "Collected data is cleaned and prepared (missing values, errors, formats) before it is split and used for training."
               ]
+            },
+            {
+              "id": "t05-c3",
+              "kind": "choice",
+              "stem": "A team wants a program that marks emails as spam. Which describes a machine learning approach rather than conventional programming?",
+              "options": [
+                "a programmer writes the rule: if the email contains 'FREE', mark it spam",
+                "the program is shown thousands of emails already labelled spam or not spam and finds the patterns itself",
+                "a list of banned senders is checked one by one",
+                "the user sorts every email by hand each morning"
+              ],
+              "answer": 1,
+              "hint": "In machine learning the rules come from data, not from the programmer.",
+              "solution": [
+                "In conventional programming a human writes the rules. In machine learning, labelled examples are given and the model works out the rules.",
+                "So the approach that learns from labelled emails is machine learning."
+              ]
+            },
+            {
+              "id": "t05-c4",
+              "kind": "choice",
+              "stem": "Which situation is an example of supervised learning?",
+              "options": [
+                "grouping news articles by topic when no topic labels exist",
+                "a robot arm learning to stack boxes by receiving points for each success",
+                "predicting whether a loan will be repaid, using past loans marked repaid or defaulted",
+                "finding unusual readings in sensor data with no examples of faults"
+              ],
+              "answer": 2,
+              "hint": "Supervised learning needs examples that already have the right answer attached.",
+              "solution": [
+                "Supervised learning trains on labelled examples. Past loans marked repaid or defaulted are labelled data.",
+                "Grouping without labels is unsupervised, and learning from points is reinforcement learning."
+              ]
+            },
+            {
+              "id": "t05-c5",
+              "kind": "write",
+              "stem": "A school wants a machine learning model that predicts whether a pupil will pass an exam. In three or four sentences, outline the main stages of the project in order.",
+              "hint": "Start with the data, end with using and keeping the model working.",
+              "solution": [
+                "Collect data on past pupils and their results. Clean and prepare it, then split it into training, validation and test sets. Choose and train a model, evaluate it on the test set, and finally deploy it and monitor it, retraining when needed."
+              ],
+              "checklist": [
+                "I wrote the stages in a sensible order",
+                "I mentioned collecting and preparing (cleaning) the data",
+                "I mentioned training and testing or evaluating the model",
+                "I mentioned deploying or monitoring the model"
+              ],
+              "model": "A good answer could be: First collect past pupils' data and results, then clean and prepare it and split it into training, validation and test sets. Next choose a model and train it, and evaluate it on the unseen test set. If it is good enough, deploy it and keep monitoring and retraining it.",
+              "minWords": 25
             }
           ],
           "quest": "Teach the Cargo Scanner",
@@ -2843,6 +3082,50 @@
               "solution": [
                 "The first question already sends it to a leaf, so only 1 question is needed."
               ]
+            },
+            {
+              "id": "t06-c3",
+              "kind": "word",
+              "stem": "Training points (x, y, class): (1, 1, A), (2, 2, A), (3, 4, A), (6, 5, B), (7, 7, B). A new point at (4, 4) is classified by k-nearest neighbours with k = 3. Which class does it get? Reply with the letter.",
+              "answer": "A",
+              "answers": [
+                "A",
+                "a",
+                "class A"
+              ],
+              "hint": "Find the three smallest distances, then take a majority vote.",
+              "solution": [
+                "Distances from (4, 4): (3, 4) is 1.00, (6, 5) is 2.24, (2, 2) is 2.83, (1, 1) is 4.24, (7, 7) is 4.24.",
+                "The three nearest are (3, 4) class A, (6, 5) class B and (2, 2) class A.",
+                "Two votes for A beat one for B, so the class is A."
+              ]
+            },
+            {
+              "id": "t06-c4",
+              "kind": "number",
+              "stem": "In one-dimensional k-means the values are 1, 3, 8, 10 and 12, with starting centroids 2 and 11. Each value joins its nearest centroid. What is the new centroid of the cluster that started at 11?",
+              "answer": "10",
+              "hint": "Assign each value to the closer centroid first.",
+              "solution": [
+                "Values 1 and 3 are closer to 2. Values 8, 10 and 12 are closer to 11.",
+                "New centroid = (8 + 10 + 12) ÷ 3 = 10."
+              ],
+              "check": "(8+10+12)/3",
+              "value": "10"
+            },
+            {
+              "id": "t06-c5",
+              "kind": "number",
+              "stem": "A taxi firm's regression model is: fare = 2.5 × distance + 4, with fare in hundreds of baht and distance in km. A fare of 18 is recorded. What distance in km does the model give?",
+              "answer": "5.6",
+              "hint": "Undo the model step by step: subtract the constant, then divide.",
+              "solution": [
+                "18 = 2.5 × d + 4, so 2.5 × d = 14.",
+                "d = 14 ÷ 2.5 = 5.6 km."
+              ],
+              "check": "round((18-4)/2.5,1)",
+              "value": "5.6",
+              "unit": "km"
             }
           ],
           "quest": "Sort the Mystery Crates",
@@ -3323,6 +3606,53 @@
               "hint": "Training repeats it many times.",
               "solution": [
                 "An epoch is one complete pass through all the training examples."
+              ]
+            },
+            {
+              "id": "t07-c3",
+              "kind": "number",
+              "stem": "A ReLU neuron has inputs (3, −1, 2), weights (0.5, 2, −0.25) and bias 2. ReLU outputs z if z > 0, otherwise 0. What is its output?",
+              "answer": "1",
+              "hint": "Compute z = w1x1 + w2x2 + w3x3 + bias first.",
+              "solution": [
+                "z = 3 × 0.5 + (−1) × 2 + 2 × (−0.25) + 2 = 1.5 − 2 − 0.5 + 2 = 1.",
+                "z is positive, so ReLU outputs 1."
+              ],
+              "check": "3*0.5+(-1)*2+2*(-0.25)+2",
+              "value": "1"
+            },
+            {
+              "id": "t07-c4",
+              "kind": "choice",
+              "stem": "What does backpropagation calculate?",
+              "options": [
+                "the number of epochs needed to finish training",
+                "how much each weight contributed to the error, so the weights can be adjusted",
+                "the accuracy of the model on the test set",
+                "the best number of layers for the network"
+              ],
+              "answer": 1,
+              "hint": "It works backwards from the output error.",
+              "solution": [
+                "Backpropagation passes the error backwards through the network and finds the gradient of the error for each weight.",
+                "Gradient descent then uses these gradients to update the weights."
+              ]
+            },
+            {
+              "id": "t07-c5",
+              "kind": "choice",
+              "stem": "In a convolutional neural network for images, what does a convolutional layer's filter do?",
+              "options": [
+                "it slides across the image to detect local patterns such as edges",
+                "it removes the labels from the training images",
+                "it counts how many epochs have passed",
+                "it joins every pixel to a single output neuron only"
+              ],
+              "answer": 0,
+              "hint": "A small window moves across the picture.",
+              "solution": [
+                "A filter is a small grid of weights that slides across the image.",
+                "Where the pixels match its pattern (for example an edge) it gives a strong output, so the layer detects local features."
               ]
             }
           ],
@@ -3827,6 +4157,53 @@
               "solution": [
                 "High recall means few real positives are missed, so dangerous crates are found."
               ]
+            },
+            {
+              "id": "t08-c3",
+              "kind": "number",
+              "stem": "A model has TP = 24, FP = 6, FN = 10 and TN = 60. What is its precision as a decimal?",
+              "answer": "0.8",
+              "hint": "Precision looks only at the cases the model predicted as positive.",
+              "solution": [
+                "Precision = TP ÷ (TP + FP) = 24 ÷ 30.",
+                "24 ÷ 30 = 0.8."
+              ],
+              "check": "24/(24+6)",
+              "value": "0.8"
+            },
+            {
+              "id": "t08-c4",
+              "kind": "choice",
+              "stem": "A model scores 99% on its training data but only 70% on new data. Which change is most likely to reduce this overfitting?",
+              "options": [
+                "train for many more epochs on the same data",
+                "use a larger, more varied training set",
+                "test it only on the training data",
+                "make the model more complex"
+              ],
+              "answer": 1,
+              "hint": "Overfitting means the model memorised the training data.",
+              "solution": [
+                "The gap between training and new data shows overfitting.",
+                "More varied training data helps the model learn general patterns rather than memorise. The fix is a larger, more varied training set."
+              ]
+            },
+            {
+              "id": "t08-c5",
+              "kind": "write",
+              "stem": "A hospital trains a model to spot a disease using scans from only one age group. In three or four sentences, explain one source of bias here and one way to reduce it.",
+              "hint": "Ask who is missing from the training data and what happens to them.",
+              "solution": [
+                "The training data does not represent every age group, which is data (sampling) bias, so the model may be less accurate for people outside that group. The hospital can collect scans from all age groups and test the accuracy separately for each group."
+              ],
+              "checklist": [
+                "I wrote at least three sentences",
+                "I named a source of bias (for example unrepresentative training data)",
+                "I said who could be treated unfairly or what could go wrong",
+                "I gave a way to reduce the bias (for example more varied data or testing by group)"
+              ],
+              "model": "A good answer could be: The training scans come from one age group, so the data is not representative and the model may work badly for other ages. That would make it unfair and unsafe for them. The hospital can add scans from all age groups and check the accuracy for each group separately.",
+              "minWords": 30
             }
           ],
           "quest": "The Fair Scanner Audit",
@@ -4318,6 +4695,52 @@
               "solution": [
                 "Instantiation is the creation of an object (an instance) from a class, by calling its constructor."
               ]
+            },
+            {
+              "id": "t09-c3",
+              "kind": "number",
+              "stem": "What does this program print?\nclass Tank:\n    def __init__(self, level):\n        self.level = level\n    def fill(self, amount):\n        self.level = self.level + amount\n    def empty(self):\n        self.level = 0\na = Tank(5)\nb = Tank(8)\na.fill(3)\nb.fill(a.level)\nprint(a.level + b.level)",
+              "answer": "24",
+              "hint": "Trace the two objects separately; each has its own level.",
+              "solution": [
+                "a starts at 5 and b at 8. a.fill(3) makes a.level 8.",
+                "b.fill(a.level) adds 8 to b, so b.level is 16.",
+                "a.level + b.level = 8 + 16 = 24."
+              ]
+            },
+            {
+              "id": "t09-c4",
+              "kind": "choice",
+              "stem": "A class Dog has been defined, and the program runs rex = Dog('Rex') and fido = Dog('Fido'). Which statement is correct?",
+              "options": [
+                "rex and fido are two classes",
+                "rex and fido are two objects of the class Dog, each with its own attribute values",
+                "Dog is an object and rex is its class",
+                "rex and fido share one name attribute"
+              ],
+              "answer": 1,
+              "hint": "A class is a blueprint; what is built from it?",
+              "solution": [
+                "A class is the blueprint and each call to Dog(...) creates a separate object (an instance).",
+                "Each object stores its own attribute values, so rex and fido are two objects of Dog."
+              ]
+            },
+            {
+              "id": "t09-c5",
+              "kind": "choice",
+              "stem": "Which is the correct start of a Python class Book whose constructor sets a title attribute?",
+              "options": [
+                "class Book:\n    def __init__(self, title):\n        self.title = title",
+                "class Book:\n    def Book(self, title):\n        self.title = title",
+                "class Book:\n    def __init__(title):\n        title = title",
+                "class Book:\n    def init(self, title):\n        self.title = title"
+              ],
+              "answer": 0,
+              "hint": "The constructor has a special name with double underscores and takes self first.",
+              "solution": [
+                "The constructor must be named __init__ and its first parameter must be self.",
+                "It must store the value on the object with self.title = title. Only the first option does all three."
+              ]
             }
           ],
           "quest": "Build the Ship Blueprint",
@@ -4803,6 +5226,55 @@
               "solution": [
                 "Overriding means the subclass defines a method with the same name, which is used instead of the superclass version."
               ]
+            },
+            {
+              "id": "t10-c3",
+              "kind": "word",
+              "stem": "What does this program print? Reply with the exact text printed.\nclass Animal:\n    def __init__(self, name):\n        self.name = name\n    def sound(self):\n        return \"...\"\n    def speak(self):\n        return self.name + \" says \" + self.sound()\nclass Cow(Animal):\n    def sound(self):\n        return \"moo\"\nprint(Cow(\"Bess\").speak())",
+              "answer": "Bess says moo",
+              "answers": [
+                "Bess says moo"
+              ],
+              "hint": "speak() is inherited, but which sound() does it call for a Cow?",
+              "solution": [
+                "Cow does not define speak(), so it uses the one inherited from Animal.",
+                "Inside speak(), self.sound() calls the Cow version, which overrides Animal's.",
+                "The program prints: Bess says moo."
+              ]
+            },
+            {
+              "id": "t10-c4",
+              "kind": "choice",
+              "stem": "A BankAccount class keeps its balance private and only changes it through a deposit(amount) method that rejects negative amounts. What is the main benefit of this encapsulation?",
+              "options": [
+                "it makes the program run faster",
+                "other code cannot put the balance into an invalid state by changing it directly",
+                "it lets every subclass delete the balance",
+                "it removes the need for a constructor"
+              ],
+              "answer": 1,
+              "hint": "Who is allowed to change the data, and who checks the changes?",
+              "solution": [
+                "Encapsulation hides the data and exposes controlled methods.",
+                "The method can check every change, so the balance cannot be set to an invalid value from outside the class."
+              ]
+            },
+            {
+              "id": "t10-c5",
+              "kind": "write",
+              "stem": "Explain the difference between an is-a relationship and a has-a relationship. Give one example of each from a school system.",
+              "hint": "One uses inheritance and the other uses an object stored inside another.",
+              "solution": [
+                "An is-a relationship means one class is a special kind of another, so it can inherit from it: a Teacher is a Person. A has-a relationship means one object contains another as a part, which is composition: a Classroom has a list of Desk objects."
+              ],
+              "checklist": [
+                "I wrote complete sentences",
+                "I explained that is-a means a subclass is a kind of its superclass (inheritance)",
+                "I explained that has-a means an object contains another object (composition)",
+                "I gave one example of each that is correct"
+              ],
+              "model": "A good answer could be: Is-a means a class is a special type of another, for example a Teacher is a Person, so it can inherit from Person. Has-a means an object contains another as a part, for example a Classroom has Desks, which is composition.",
+              "minWords": 25
             }
           ],
           "quest": "The Fleet That Speaks",
@@ -5317,6 +5789,57 @@
               "solution": [
                 "A debugger can run the code one line at a time and show variable values."
               ]
+            },
+            {
+              "id": "t11-c3",
+              "kind": "choice",
+              "stem": "In a UML class diagram, a class box has three compartments. What does the bottom compartment hold?",
+              "options": [
+                "the class name",
+                "the attributes",
+                "the methods (operations)",
+                "the names of the subclasses"
+              ],
+              "answer": 2,
+              "hint": "Top to bottom: name, then data, then behaviour.",
+              "solution": [
+                "The top compartment holds the class name and the middle one the attributes.",
+                "The bottom compartment lists the methods, so the answer is the methods (operations)."
+              ]
+            },
+            {
+              "id": "t11-c4",
+              "kind": "choice",
+              "stem": "Which stage of the software development process is the one where data structures, algorithms and screen layouts are planned before any code is written?",
+              "options": [
+                "analysis",
+                "design",
+                "implementation",
+                "maintenance"
+              ],
+              "answer": 1,
+              "hint": "It comes after finding out what is needed and before coding.",
+              "solution": [
+                "Analysis finds out what the system must do. Implementation writes the code.",
+                "Planning how the solution will work before coding is design."
+              ]
+            },
+            {
+              "id": "t11-c5",
+              "kind": "write",
+              "stem": "A function that finds the largest number in a list sometimes crashes when the list is empty. In three or four sentences, describe two debugging techniques you would use and what each would show you.",
+              "hint": "Think of tools that show values as the program runs.",
+              "solution": [
+                "I would use a debugger to step through the function line by line with an empty list and see exactly which line fails. I would also add print statements (or a trace table) to show the values of the variables, which shows that the code reads the first item of an empty list."
+              ],
+              "checklist": [
+                "I wrote at least three sentences",
+                "I named two different techniques (for example a debugger, print statements, a trace table or test data)",
+                "I said what each technique would show",
+                "I linked my techniques to the empty-list problem"
+              ],
+              "model": "A good answer could be: I would run the program in a debugger with an empty list and step through it to find the exact line that crashes. I would also add print statements to show the variable values just before it fails. Together they would show the code tries to read the first item of an empty list.",
+              "minWords": 30
             }
           ],
           "quest": "The Test Flight",
@@ -5837,6 +6360,52 @@
               "solution": [
                 "A doubly linked list stores both next and previous pointers, so traversal can go either way."
               ]
+            },
+            {
+              "id": "t12-c3",
+              "kind": "number",
+              "stem": "What does this program print?\nclass Node:\n    def __init__(self, data):\n        self.data = data\n        self.next = None\na = Node(5)\nb = Node(9)\nc = Node(12)\na.next = b\nb.next = c\nn = Node(7)\nn.next = b.next\nb.next = n\ntotal = 0\ncur = a\nwhile cur is not None:\n    total = total + cur.data\n    cur = cur.next\nprint(total)",
+              "answer": "33",
+              "hint": "Draw the chain of nodes after the two pointer changes, then add the values you meet.",
+              "solution": [
+                "Start: 5 → 9 → 12. The new node 7 gets next = 12 (b.next), then b.next = 7.",
+                "The list is now 5 → 9 → 7 → 12.",
+                "Total = 5 + 9 + 7 + 12 = 33."
+              ]
+            },
+            {
+              "id": "t12-c4",
+              "kind": "choice",
+              "stem": "Which operation is usually faster in an array than in a linked list?",
+              "options": [
+                "inserting a new item at the front",
+                "reading the item at position 500 directly",
+                "inserting in the middle without moving other items",
+                "growing the structure by one item"
+              ],
+              "answer": 1,
+              "hint": "An array knows exactly where item number i is stored.",
+              "solution": [
+                "An array reaches position i in one step using its index.",
+                "A linked list must follow pointers from the head. Direct access by index is faster in an array."
+              ]
+            },
+            {
+              "id": "t12-c5",
+              "kind": "choice",
+              "stem": "In a circular singly linked list of 4 nodes, what does the last node's next pointer hold?",
+              "options": [
+                "None",
+                "the address of the first node",
+                "the address of the node before it",
+                "the address of itself only"
+              ],
+              "answer": 1,
+              "hint": "Circular means the list loops round.",
+              "solution": [
+                "In an ordinary singly linked list the last pointer is None. In a circular list it points back to the start.",
+                "So the last node points to the first node."
+              ]
             }
           ],
           "quest": "The Cargo Train Coupling",
@@ -6324,6 +6893,42 @@
               "solution": [
                 "In-order visits the smaller left subtree, then the node, then the larger right subtree."
               ]
+            },
+            {
+              "id": "t13-c3",
+              "kind": "number",
+              "stem": "Values 8, 3, 10, 1, 6, 14, 4, 7, 13 are inserted in that order into an empty binary search tree. How many leaf nodes does the tree have?",
+              "answer": "4",
+              "hint": "A leaf has no children. Build the tree first.",
+              "solution": [
+                "8 is the root. 3 and 10 are its children. 1 and 6 go under 3, 14 under 10, 4 and 7 under 6, and 13 under 14.",
+                "Nodes with no children: 1, 4, 7 and 13.",
+                "There are 4 leaves."
+              ]
+            },
+            {
+              "id": "t13-c4",
+              "kind": "number",
+              "stem": "For the same tree (inserted in the order 8, 3, 10, 1, 6, 14, 4, 7, 13), which value is visited fifth in an in-order traversal?",
+              "answer": "7",
+              "hint": "In-order on a BST gives the values in ascending order.",
+              "solution": [
+                "In-order visits the values in ascending order: 1, 3, 4, 6, 7, 8, 10, 13, 14.",
+                "The fifth value is 7."
+              ]
+            },
+            {
+              "id": "t13-c5",
+              "kind": "number",
+              "stem": "A balanced binary search tree holds 1,000,000 items, and its height is counted with the root as level 1. What is the greatest number of comparisons a search needs?",
+              "answer": "20",
+              "hint": "A tree of height h can hold at most 2^h − 1 items.",
+              "solution": [
+                "2^19 − 1 = 524,287 is too small, and 2^20 − 1 = 1,048,575 is enough.",
+                "So the height is 20, and a search needs at most 20 comparisons."
+              ],
+              "check": "math.ceil(math.log2(1000000+1))",
+              "value": "20"
             }
           ],
           "quest": "The Harbour Family Tree",
@@ -6800,6 +7405,51 @@
               "solution": [
                 "Merge sort has about log₂ n levels and does O(n) work on each, giving O(n log n)."
               ]
+            },
+            {
+              "id": "t14-c3",
+              "kind": "choice",
+              "stem": "A function must return 1 + 2 + … + n.\ndef s(n):\n    if n == 0:\n        return 0\n    return ___\nWhich expression completes the recursive case?",
+              "options": [
+                "n * s(n - 1)",
+                "s(n - 1)",
+                "n + s(n - 1)",
+                "n + s(n + 1)"
+              ],
+              "answer": 2,
+              "hint": "Each call adds its own n to the answer for a smaller problem.",
+              "solution": [
+                "The sum to n is n plus the sum to n − 1, with 0 as the base case.",
+                "So the recursive case is n + s(n - 1). Multiplying would give a factorial, and n + 1 would never reach the base case."
+              ]
+            },
+            {
+              "id": "t14-c4",
+              "kind": "number",
+              "stem": "What does this program print?\ndef f(n):\n    if n <= 0:\n        return 0\n    return n + f(n - 2)\nprint(f(7))",
+              "answer": "16",
+              "hint": "List each call: f(7), then f(5), and so on, until the base case.",
+              "solution": [
+                "Calls: f(7) → f(5) → f(3) → f(1) → f(−1), which returns 0.",
+                "Unwinding: f(1) = 1 + 0 = 1, f(3) = 4, f(5) = 9 and f(7) = 16."
+              ]
+            },
+            {
+              "id": "t14-c5",
+              "kind": "write",
+              "stem": "Explain in three or four sentences how merge sort sorts a list of 8 numbers. Use the ideas of divide, sort and merge.",
+              "hint": "The list keeps splitting until the pieces are tiny, then they are joined in order.",
+              "solution": [
+                "Merge sort splits the list in half again and again until each piece has one item, which is already sorted. It then merges pairs of sorted pieces into larger sorted pieces, repeatedly comparing the front items. After merging back up, the whole list is sorted. It is recursive and takes O(n log n) time."
+              ],
+              "checklist": [
+                "I wrote at least three sentences",
+                "I said the list is split in halves repeatedly until single items remain",
+                "I said sorted pieces are merged back together in order",
+                "I said the process is recursive or gave its time O(n log n)"
+              ],
+              "model": "A good answer could be: Merge sort splits the list into halves again and again until each piece holds one item, which counts as sorted. Then it merges pairs of sorted pieces, always taking the smaller front item, until one sorted list remains. Because it calls itself on each half, it is recursive and runs in O(n log n).",
+              "minWords": 30
             }
           ],
           "quest": "The Mirror Corridor",
@@ -7302,6 +7952,54 @@
               "hint": "Use evidence.",
               "solution": [
                 "A good evaluation judges each criterion with evidence such as test logs or client comments, and explains any shortfall."
+              ]
+            },
+            {
+              "id": "t15-c3",
+              "kind": "number",
+              "stem": "A project plan: Design takes 3 days. After Design finishes, Build (5 days) and Write manual (2 days) can run at the same time. Test (2 days) starts when both Build and Write manual are finished. What is the shortest possible total time in days?",
+              "answer": "10",
+              "hint": "Tasks that can run in parallel only cost the time of the longer one.",
+              "solution": [
+                "Design: 3 days. Then Build and Write manual run together, taking max(5, 2) = 5 days.",
+                "Then Test takes 2 days: 3 + 5 + 2 = 10 days."
+              ],
+              "check": "3+max(5,2)+2",
+              "value": "10",
+              "unit": "days"
+            },
+            {
+              "id": "t15-c4",
+              "kind": "choice",
+              "stem": "Which is a non-functional requirement for a school's online lunch-ordering system?",
+              "options": [
+                "pupils can choose a meal from a menu",
+                "parents receive an order confirmation",
+                "each page loads in under three seconds",
+                "the cook can see the total number of orders"
+              ],
+              "answer": 2,
+              "hint": "A functional requirement says what the system does; a non-functional one says how well.",
+              "solution": [
+                "Choosing a meal, sending a confirmation and showing totals are things the system does, so they are functional.",
+                "A time limit on page loading describes performance, so it is a non-functional requirement."
+              ]
+            },
+            {
+              "id": "t15-c5",
+              "kind": "choice",
+              "stem": "After release, a bug is found in a school's timetable program and the developers correct it. Which type of maintenance is this?",
+              "options": [
+                "corrective maintenance",
+                "adaptive maintenance",
+                "perfective maintenance",
+                "preventive deployment"
+              ],
+              "answer": 0,
+              "hint": "The program did not work as intended.",
+              "solution": [
+                "Corrective maintenance fixes faults found after release. Adaptive changes software for a new environment or rule, and perfective adds improvements.",
+                "Fixing a bug is corrective maintenance."
               ]
             }
           ],

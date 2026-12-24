@@ -68,6 +68,13 @@ const norm = (s: string) =>
 
 export type Answer = number | string | null;
 
+/** Words in a written answer: spaces split English; Thai is written without spaces, so about 5 Thai letters count as one word. */
+export function writtenWords(text: string): number {
+  const spaced = text.trim().split(/\s+/).filter(Boolean).length;
+  const thai = (text.match(/[\u0E01-\u0E3A\u0E40-\u0E4E]/g) ?? []).length;
+  return Math.max(spaced, Math.round(thai / 5));
+}
+
 /** A write answer is "<1/0 per checklist line>|<text>"; this splits it. */
 export function splitWrite(a: string): { ticks: string; text: string } {
   const i = a.indexOf("|");
@@ -84,7 +91,7 @@ export function isCorrect(q: Question, a: Answer): boolean {
   }
   if (q.kind === "write") {
     const { ticks, text } = splitWrite(String(a));
-    const words = text.trim().split(/\s+/).filter(Boolean).length;
+    const words = writtenWords(text);
     const n = q.checklist.length;
     return words >= (q.minWords ?? 6) && n > 0 && [...ticks].filter((c) => c === "1").length >= Math.ceil(0.8 * n);
   }

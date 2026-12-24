@@ -83,7 +83,7 @@ function checkSvg(svg, where, errs) {
 const LETTER = /\b(?:answer|option|choice)\s*(?:is\s*)?\(?[A-D]\)?(?![a-z])|ข้อ\s*[กขคง](?![ก-๙])|ตอบ\s*[กขคง](?![ก-๙])/i;
 
 /** Fewest check questions per topic (raised from 2 to 5 on 2026-12-24 at the parent's request). */
-const CHECK_MIN = Number(process.env.CHECK_MIN ?? 2);
+const CHECK_MIN = Number(process.env.CHECK_MIN ?? 5);
 
 async function checkQuestion(q, where, course, errs) {
   if (!q || typeof q !== "object") return errs.push(`${where}: not an object`);

@@ -1,0 +1,1378 @@
+{
+ "unit": "Data representation",
+ "id": "t02",
+ "title": "Negative numbers and binary arithmetic",
+ "goals": [
+  "Convert between denary and 8-bit two's complement binary",
+  "Add 8-bit binary numbers and recognise overflow",
+  "Carry out logical left and right shifts and describe their effect"
+ ],
+ "standard": "IGCSE 0478 Computer Science: number systems (two's complement for negative numbers, binary addition and overflow, and logical binary shifts)",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "An 8-bit register storing **unsigned** numbers can hold 0 to 255. But temperatures, bank balances and game scores can be negative, so computers need a way to store negative whole numbers. The method almost every computer uses is **two's complement**. The idea is simple: the leftmost bit, the most significant bit (MSB), is given a **negative** place value. In 8 bits it is worth −128 instead of +128, and the other seven bits keep their usual values."
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "−128",
+     "64",
+     "32",
+     "16",
+     "8",
+     "4",
+     "2",
+     "1",
+     "Denary"
+    ],
+    "rows": [
+     [
+      "0",
+      "1",
+      "1",
+      "0",
+      "0",
+      "1",
+      "0",
+      "0",
+      "64 + 32 + 4 = 100"
+     ],
+     [
+      "1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "−128"
+     ],
+     [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "1",
+      "−128 + 127 = −1"
+     ],
+     [
+      "1",
+      "0",
+      "0",
+      "1",
+      "1",
+      "1",
+      "0",
+      "0",
+      "−128 + 28 = −100"
+     ]
+    ],
+    "caption": "If the MSB is 0 the number is positive; if it is 1 the number is negative."
+   }
+  },
+  {
+   "type": "example",
+   "title": "Writing −45 in two's complement",
+   "steps": [
+    "Method, called **flip and add 1**: write the positive number in binary, flip every bit (0 becomes 1, 1 becomes 0), then add 1.",
+    "Write +45 in 8 bits: 45 = 32 + 8 + 4 + 1, so 00101101.",
+    "Flip every bit: 11010010.",
+    "Add 1: 11010010 + 1 = 11010011.",
+    "Check: −128 + 64 + 16 + 2 + 1 = −128 + 83 = −45."
+   ]
+  },
+  {
+   "type": "example",
+   "title": "Reading 11101010",
+   "steps": [
+    "So 8-bit two's complement holds −128 to +127. To read a number, start at −128 if the MSB is 1.",
+    "Here the MSB is 1, so start at −128.",
+    "Add the other 1s: 64 + 32 + 8 + 2 = 106.",
+    "−128 + 106 = −22."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Binary addition follows four rules: 0 + 0 = 0, 0 + 1 = 1, 1 + 1 = 10 (write 0, carry 1) and 1 + 1 + 1 = 11 (write 1, carry 1). A register has a fixed size. If the result of adding two unsigned 8-bit numbers is more than 255, it needs a ninth bit; the carry out of the leftmost column is lost and the register holds a wrong value. This is an **overflow** error."
+  },
+  {
+   "type": "example",
+   "title": "Overflow: 10110100 + 01100011",
+   "steps": [
+    "In denary: 180 + 99 = 279, which is more than 255.",
+    "The full binary sum is 1 0001 0111, which needs 9 bits.",
+    "The ninth bit (worth 256) is lost, leaving 00010111 = 16 + 4 + 2 + 1 = 23.",
+    "The register shows 23 instead of 279: overflow."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "A **logical shift** moves every bit left or right. Gaps are filled with 0s and bits pushed off the end are lost. For positive numbers, shifting left by n places multiplies by 2ⁿ, and shifting right by n places divides by 2ⁿ, throwing away any remainder. For example, 00011011 (27) shifted left 2 places is 01101100 (108 = 27 × 4), and shifted right 3 places is 00000011 (3, because 27 ÷ 8 = 3 remainder 3). If a 1 is pushed off the left end, the answer is wrong."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "two's complement",
+     "meaning": "A way of storing negative numbers where the MSB has a negative place value."
+    },
+    {
+     "term": "most significant bit (MSB)",
+     "meaning": "The leftmost bit, with the largest place value."
+    },
+    {
+     "term": "overflow",
+     "meaning": "When a result needs more bits than the register has."
+    },
+    {
+     "term": "logical shift",
+     "meaning": "Moving all bits left or right, filling gaps with 0s."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "The most common slip is forgetting the \"add 1\" after flipping. A quick check: a negative number in two's complement always starts with 1. And +128 does not fit in 8-bit two's complement at all."
+  },
+  {
+   "type": "think",
+   "text": "Why can 8-bit two's complement store −128 but not +128? What would happen if a program added 1 to 01111111?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t02-p1",
+   "kind": "number",
+   "stem": "What is the denary value of the 8-bit two's complement number 10000001?",
+   "answer": "-127",
+   "hint": "The MSB is worth −128. Add the other 1s to it.",
+   "solution": [
+    "The MSB gives −128.",
+    "The only other 1 is worth 1.",
+    "−128 + 1 = −127."
+   ],
+   "check": "-128 + 1",
+   "value": "-127"
+  },
+  {
+   "id": "t02-p2",
+   "kind": "choice",
+   "stem": "What range of whole numbers can 8-bit two's complement represent?",
+   "options": [
+    "0 to 255",
+    "−127 to +127",
+    "−128 to +127",
+    "−128 to +128"
+   ],
+   "answer": 2,
+   "hint": "Find the smallest pattern (only the MSB on) and the largest (everything except the MSB on).",
+   "solution": [
+    "10000000 = −128 is the smallest.",
+    "01111111 = 64 + 32 + 16 + 8 + 4 + 2 + 1 = 127 is the largest.",
+    "The range is −128 to +127."
+   ]
+  },
+  {
+   "id": "t02-p3",
+   "kind": "word",
+   "stem": "Write −20 as an 8-bit two's complement number.",
+   "answers": [
+    "11101100",
+    "1110 1100"
+   ],
+   "hint": "Write +20 in 8 bits first, then flip and add 1.",
+   "solution": [
+    "+20 = 00010100.",
+    "Flip: 11101011.",
+    "Add 1: 11101100.",
+    "Check: −128 + 64 + 32 + 8 + 4 = −20."
+   ]
+  },
+  {
+   "id": "t02-p4",
+   "kind": "number",
+   "stem": "Convert the 8-bit two's complement number 11110110 to denary.",
+   "answer": "-10",
+   "hint": "Start at −128, then add the place values of the other 1s.",
+   "solution": [
+    "MSB: −128.",
+    "Other 1s: 64 + 32 + 16 + 4 + 2 = 118.",
+    "−128 + 118 = −10."
+   ],
+   "check": "-128 + 64 + 32 + 16 + 4 + 2",
+   "value": "-10"
+  },
+  {
+   "id": "t02-p5",
+   "kind": "word",
+   "stem": "Add these 8-bit binary numbers: 01001011 + 00110110",
+   "answers": [
+    "10000001",
+    "1000 0001"
+   ],
+   "hint": "Add right to left with carries, then check your answer in denary.",
+   "solution": [
+    "01001011 = 75 and 00110110 = 54.",
+    "Adding the columns with carries gives 10000001.",
+    "Check: 128 + 1 = 129 and 75 + 54 = 129."
+   ]
+  },
+  {
+   "id": "t02-p6",
+   "kind": "choice",
+   "stem": "Which addition of two unsigned 8-bit numbers causes an overflow?",
+   "options": [
+    "10010000 + 01101111",
+    "11001000 + 00111000",
+    "01111111 + 01111111",
+    "10000000 + 00000001"
+   ],
+   "answer": 1,
+   "hint": "Convert each pair to denary. Which total is more than 255?",
+   "solution": [
+    "144 + 111 = 255, 127 + 127 = 254 and 128 + 1 = 129 all fit in 8 bits.",
+    "11001000 + 00111000 is 200 + 56 = 256, which needs 9 bits.",
+    "So 11001000 + 00111000 overflows."
+   ]
+  },
+  {
+   "id": "t02-p7",
+   "kind": "number",
+   "stem": "00001011 is shifted 3 places to the left (logical shift). What is the result in denary?",
+   "answer": "88",
+   "hint": "Each place to the left doubles the number.",
+   "solution": [
+    "00001011 = 11.",
+    "Three places left multiplies by 2 × 2 × 2 = 8.",
+    "The result is 01011000 = 64 + 16 + 8 = 88."
+   ],
+   "check": "0b00001011 << 3",
+   "value": "88"
+  },
+  {
+   "id": "t02-p8",
+   "kind": "number",
+   "stem": "An 8-bit register holds 10110101. After a logical shift of 2 places to the right, what denary value does it hold?",
+   "answer": "45",
+   "hint": "Move every bit 2 places right, fill with 0s and drop what falls off.",
+   "solution": [
+    "10110101 = 181.",
+    "Shifted right 2 places: 00101101.",
+    "00101101 = 32 + 8 + 4 + 1 = 45 (181 ÷ 4 = 45 remainder 1)."
+   ],
+   "check": "0b10110101 >> 2",
+   "value": "45"
+  }
+ ],
+ "check": [
+  {
+   "id": "t02-c1",
+   "kind": "word",
+   "stem": "Write −75 as an 8-bit two's complement number.",
+   "answers": [
+    "10110101",
+    "1011 0101"
+   ],
+   "hint": "Positive first, then flip every bit, then add 1.",
+   "solution": [
+    "+75 = 64 + 8 + 2 + 1 = 01001011.",
+    "Flip: 10110100.",
+    "Add 1: 10110101.",
+    "Check: −128 + 32 + 16 + 4 + 1 = −75."
+   ]
+  },
+  {
+   "id": "t02-c2",
+   "kind": "number",
+   "stem": "Two unsigned 8-bit numbers, 11010000 and 01000110, are added in an 8-bit register. What denary value is left in the register?",
+   "answer": "22",
+   "hint": "Work out the true total first. Is it more than 255?",
+   "solution": [
+    "11010000 = 208 and 01000110 = 70.",
+    "208 + 70 = 278, which overflows 8 bits.",
+    "The lost ninth bit is worth 256, so 278 − 256 = 22 is left."
+   ],
+   "check": "(0b11010000 + 0b01000110) % 256",
+   "value": "22"
+  },
+  {
+   "id": "t02-c3",
+   "kind": "number",
+   "stem": "Convert the 8-bit two's complement number 10011100 to denary.",
+   "answer": "-100",
+   "hint": "The left-hand bit is worth −128 in two's complement.",
+   "solution": [
+    "The bit values are −128, 64, 32, 16, 8, 4, 2, 1.",
+    "10011100 has 1s at −128, 16, 8 and 4.",
+    "−128 + 16 + 8 + 4 = −100."
+   ],
+   "check": "0b10011100 - 256",
+   "value": "-100"
+  },
+  {
+   "id": "t02-c4",
+   "kind": "choice",
+   "stem": "An 8-bit register holds 00010110 (denary 22). Which operation gives 5, which is 22 divided by 4 with the remainder dropped?",
+   "options": [
+    "A logical left shift of 2 places",
+    "A logical right shift of 4 places",
+    "A logical right shift of 1 place",
+    "A logical right shift of 2 places"
+   ],
+   "answer": 3,
+   "hint": "Each shift to the right halves the number. How many halvings make dividing by 4?",
+   "solution": [
+    "Dividing by 4 is dividing by 2 twice.",
+    "A logical right shift of 1 place halves the value, so 2 places divides by 4.",
+    "00010110 shifted right by 2 gives 00000101, which is 5.",
+    "Therefore the operation is a logical right shift of 2 places."
+   ]
+  },
+  {
+   "id": "t02-c5",
+   "kind": "word",
+   "stem": "Add the 8-bit two's complement numbers 00101101 (+45) and 11011010 (−38). Write the 8-bit result.",
+   "answers": [
+    "00000111"
+   ],
+   "hint": "Add as ordinary binary and ignore any carry out of the left-hand end.",
+   "solution": [
+    "00101101 + 11011010 = 100000111 (nine bits).",
+    "Ignore the ninth bit, the carry out of the left.",
+    "The 8-bit result is 00000111, which is +7.",
+    "Check: 45 − 38 = 7."
+   ]
+  }
+ ],
+ "quest": "The 238-Degree Freezer",
+ "story": {
+  "hook": [
+   {
+    "who": "narrator",
+    "text": "The cold-store sensor sends 11101110, and the dashboard shows 238 °C."
+   },
+   {
+    "who": "Ploy",
+    "text": "But the camera shows frost on every shelf.",
+    "mood": "suspense"
+   },
+   {
+    "who": "Patch",
+    "text": "The manual says 8-bit two's complement. So what is the real temperature?",
+    "mood": "curious"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Ploy",
+    "text": "In two's complement, the leftmost bit is worth −128, not +128."
+   },
+   {
+    "who": "Kai",
+    "text": "So it's −128 + 64 + 32 + 8 + 4 + 2. That's −18!",
+    "mood": "excited"
+   },
+   {
+    "who": "narrator",
+    "text": "−18 °C: a perfectly normal freezer. The food is safe!",
+    "mood": "hype"
+   },
+   {
+    "who": "Kai",
+    "text": "We've set the dashboard to read two's complement. No more false alarms."
+   },
+   {
+    "who": "teacher",
+    "text": "You questioned the result instead of trusting it. Good defenders always check the data's format."
+   }
+  ]
+ },
+ "facts": [
+  "Almost every modern computer stores negative whole numbers in two's complement, because the same adding circuit then works for positive and negative numbers.",
+  "In 8-bit two's complement, adding 1 to 01111111 (127) gives 10000000, which means −128."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Week two at the Academy. The cadets are assigned to watch the city's sensor network.",
+   "mood": "excited"
+  },
+  {
+   "who": "Kai",
+   "text": "Ten thousand sensors! Bridges, rivers, air quality, freezers. We see them all live!",
+   "mood": "hype"
+  },
+  {
+   "who": "Ploy",
+   "text": "Every sensor sends one byte. Eight bits, every ten seconds.",
+   "mood": "calm"
+  },
+  {
+   "who": "Patch",
+   "text": "Patch loves bytes. Crunchy little bytes.",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "Today you guard the Food Bank cold store. It keeps food frozen for families across the city.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "Its freezer sensor has worked perfectly for years. Until this morning.",
+   "mood": "suspense"
+  },
+  {
+   "who": "narrator",
+   "text": "The dashboard turns red. An alarm wails.",
+   "mood": "suspense",
+   "show": {
+    "type": "big",
+    "text": "FREEZER TEMP: 238 °C"
+   }
+  },
+  {
+   "who": "Kai",
+   "text": "Two hundred and thirty-eight degrees?! That's hotter than an oven! Call the fire crew!",
+   "mood": "hype"
+  },
+  {
+   "who": "Ploy",
+   "text": "Wait. Check the camera before we call anyone.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "The camera shows the freezer: frost on the shelves, ice on the door, no smoke.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Patch",
+   "text": "Patch sees frost. Frost does not happen at 238 degrees.",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "So the sensor is broken. Let's order a new one.",
+   "mood": "excited"
+  },
+  {
+   "who": "Ploy",
+   "text": "Look at the raw data first. The sensor sent these bits: 11101110.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "11101110"
+   }
+  },
+  {
+   "who": "Kai",
+   "text": "Easy. 128 plus 64 plus 32 plus 8 plus 4 plus 2. That's 238. The dashboard is right!",
+   "mood": "excited",
+   "show": {
+    "type": "big",
+    "text": "11101110"
+   }
+  },
+  {
+   "who": "Ploy",
+   "text": "Your adding is right. But is 238 what the sensor meant?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Read the sensor's manual, cadets. Page one.",
+   "mood": "calm"
+  },
+  {
+   "who": "Patch",
+   "text": "Patch fetched it! It says: temperatures are sent as 8-bit two's complement.",
+   "mood": "excited"
+  },
+  {
+   "who": "Kai",
+   "text": "Two's complement? Is that a compliment for being a good sensor?",
+   "mood": "curious"
+  },
+  {
+   "who": "Ploy",
+   "text": "Complement with an E, Kai. It's a way of storing numbers.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "The dashboard read the bits one way. The sensor wrote them another way.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "Outside, the food bank manager waits. Trucks of frozen food arrive in an hour.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Ploy",
+   "text": "If the freezer really is broken, the food must move. If not, we'd panic for nothing.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Patch",
+   "text": "Same eight bits, two different numbers? How can that be?",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "So what temperature does 11101110 really mean?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "11101110"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on two's complement and binary arithmetic. Then read those eight bits again.",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Two's complement"
+  },
+  {
+   "who": "teacher",
+   "text": "Unsigned 8-bit numbers go from 0 to 255. But sensors, banks and games need negatives too."
+  },
+  {
+   "who": "teacher",
+   "text": "In two's complement, the leftmost bit is worth −128. The other seven bits keep their values.",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "−128",
+      "64",
+      "32",
+      "16",
+      "8",
+      "4",
+      "2",
+      "1"
+     ],
+     "rows": [
+      [
+       "1",
+       "0",
+       "0",
+       "0",
+       "0",
+       "1",
+       "1",
+       "0"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "Kai",
+   "text": "So if the leftmost bit is 1, the number is negative?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Exactly. Start at −128 and add the rest. This one is −128 + 4 + 2 = −122."
+  },
+  {
+   "who": "Ploy",
+   "ask": "What is 11111100 in two's complement?",
+   "options": [
+    "252",
+    "−4",
+    "−124"
+   ],
+   "answer": 1,
+   "yes": "Yes! −128 + 64 + 32 + 16 + 8 + 4 = −4.",
+   "no": "Start at −128 for the leftmost bit, then add the place values of the other 1s."
+  },
+  {
+   "who": "teacher",
+   "text": "To write a negative number: write the positive version, flip every bit, then add 1."
+  },
+  {
+   "who": "teacher",
+   "text": "Watch −36.",
+   "show": {
+    "type": "big",
+    "text": "+36 = 00100100\nflip = 11011011\n+1  = 11011100"
+   }
+  },
+  {
+   "who": "Patch",
+   "text": "Patch checks: −128 + 64 + 16 + 8 + 4 = −36. It works!",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "ask": "Which pattern is +127, the biggest 8-bit two's complement number?",
+   "options": [
+    "01111111",
+    "11111111",
+    "10000000"
+   ],
+   "answer": 0,
+   "yes": "Right! The leftmost bit stays off and the other seven add up to 127.",
+   "no": "A 1 in the leftmost place brings in −128. Which pattern keeps that bit off but fills the rest?"
+  },
+  {
+   "who": "Ploy",
+   "text": "So the same eight bits can mean two different numbers?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Yes. Read as unsigned or as two's complement, the value changes. The program must know which."
+  },
+  {
+   "part": "Power-up 2 · Adding, overflow and shifts"
+  },
+  {
+   "who": "teacher",
+   "text": "Binary addition: 1 + 1 = 10, so write 0, carry 1. 1 + 1 + 1 = 11, so write 1, carry 1."
+  },
+  {
+   "who": "Kai",
+   "text": "I remember! And if the answer needs a ninth bit, that's overflow.",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "Right. An 8-bit register keeps only 8 bits. The carry out of the left end is lost."
+  },
+  {
+   "who": "Ploy",
+   "ask": "Unsigned 8-bit: 150 + 120. What does the register keep?",
+   "options": [
+    "270",
+    "14",
+    "255"
+   ],
+   "answer": 1,
+   "yes": "Yes! 270 needs 9 bits. Lose the 256 and 14 is left.",
+   "no": "The biggest 8-bit value is 255. What happens to the part of the total worth 256?"
+  },
+  {
+   "who": "teacher",
+   "text": "A logical shift moves every bit left or right. Gaps fill with 0s; bits pushed off are lost."
+  },
+  {
+   "who": "teacher",
+   "text": "Left by n places multiplies by 2ⁿ. Right by n places divides by 2ⁿ and drops any remainder."
+  },
+  {
+   "who": "Patch",
+   "ask": "00000110 is 6. Shift it left 4 places. What denary value do you get?",
+   "options": [
+    "96",
+    "24",
+    "10"
+   ],
+   "answer": 0,
+   "yes": "Woof! 6 × 2 × 2 × 2 × 2 = 96, which is 01100000.",
+   "no": "Each place left doubles the number. Double 6 four times."
+  },
+  {
+   "who": "Kai",
+   "ask": "00010101 is 21. Shift it right 2 places. What do you get?",
+   "options": [
+    "84",
+    "5.25",
+    "5"
+   ],
+   "answer": 2,
+   "yes": "Correct! 21 ÷ 4 = 5 remainder 1, and the bits pushed off are gone.",
+   "no": "Shifting right divides, and bits that fall off are lost. Can a register hold a fraction?"
+  },
+  {
+   "who": "teacher",
+   "text": "Two's complement, carries and shifts: your full toolkit. Back to the cold store!",
+   "mood": "excited"
+  }
+ ],
+ "lecture": [
+  {
+   "part": "Part 1 · Negative numbers in two's complement",
+   "goals": [
+    1
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Welcome! Today we teach a computer to count below zero, add in binary, and shift bits. First, negative numbers.",
+   "mood": "excited",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Unsigned 8 bits",
+      "Two's complement 8 bits"
+     ],
+     "rows": [
+      [
+       "0 to 255",
+       "−128 to +127"
+      ]
+     ],
+     "caption": "Same eight bits, different job."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Temperatures and bank balances can be negative. So computers use a method called two's complement.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "The idea is simple. The leftmost bit is the most significant bit, or MSB. In two's complement it has a negative place value.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "In eight bits, the MSB is worth minus 128. The other seven places keep their usual values.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "−128",
+      "64",
+      "32",
+      "16",
+      "8",
+      "4",
+      "2",
+      "1"
+     ],
+     "rows": [
+      [
+       "1",
+       "1",
+       "0",
+       "0",
+       "0",
+       "1",
+       "1",
+       "0"
+      ]
+     ],
+     "caption": "Reading 11000110"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "To read a number, start at minus 128 if the MSB is one. Then add the other ones: 64 plus 4 plus 2 is 70.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Minus 128 plus 70 is minus 58. If the MSB is zero, the number is positive and you simply add.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "11000110 = −128 + 70 = −58"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Your turn. In 1 0 0 1 1 0 0 0 the MSB is one, so start at minus 128. The other ones are in the 16 and 8 places.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "−128",
+      "64",
+      "32",
+      "16",
+      "8",
+      "4",
+      "2",
+      "1"
+     ],
+     "rows": [
+      [
+       "1",
+       "0",
+       "0",
+       "1",
+       "1",
+       "0",
+       "0",
+       "0"
+      ]
+     ],
+     "caption": "Binary 10011000 with its place values."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "What is 1 0 0 1 1 0 0 0 in two's complement?",
+   "options": [
+    "−104",
+    "−24",
+    "152"
+   ],
+   "answer": 0,
+   "yes": "Yes. Minus 128 plus 16 plus 8 is minus 104.",
+   "no": "Start with minus 128. Then add only the other places that hold a one.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "A quick check: a negative number always starts with a one. The biggest positive number is 0 1 1 1 1 1 1 1, which is 127.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "What is the largest positive number in 8-bit two's complement?",
+   "options": [
+    "255",
+    "128",
+    "127"
+   ],
+   "answer": 2,
+   "yes": "Yes. The MSB must be zero, and the other seven places add to 127.",
+   "no": "The MSB is now used for the sign. So only seven places can add positive amounts.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Now writing a negative number. Use flip and add one. Write the positive number, flip every bit, then add one. Let's do minus 30.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "First, plus 30 in eight bits is 16 plus 8 plus 4 plus 2, which is 0 0 0 1 1 1 1 0.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Second, flip every bit. Zeros become ones and ones become zeros. That gives 1 1 1 0 0 0 0 1.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Third, add one. 1 1 1 0 0 0 0 1 plus one is 1 1 1 0 0 0 1 0.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Step",
+      "Bits"
+     ],
+     "rows": [
+      [
+       "Plus 30",
+       "00011110"
+      ],
+      [
+       "Flip",
+       "11100001"
+      ],
+      [
+       "Add 1",
+       "11100010"
+      ]
+     ],
+     "caption": "Check: −128 + 64 + 32 + 2 = −30"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Always check. Minus 128 plus 64 plus 32 plus 2 is minus 30. It works!",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Your turn. Write minus 12. I have done the first step for you: plus 12 is 0 0 0 0 1 1 0 0.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "+12 = 0000 1100"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "What is minus 12 in 8-bit two's complement?",
+   "options": [
+    "11110011",
+    "11110100",
+    "10001100"
+   ],
+   "answer": 1,
+   "yes": "Yes. Flip to get 1 1 1 1 0 0 1 1, then add one to get 1 1 1 1 0 1 0 0.",
+   "no": "After flipping you are not finished. Is there one more step?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "The most common slip is forgetting the add one. A flipped number on its own is one too high.",
+   "mood": "calm"
+  },
+  {
+   "part": "Part 2 · Binary addition and overflow",
+   "goals": [
+    2
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Binary addition has four rules. Zero plus zero is zero. Zero plus one is one.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Sum",
+      "Write",
+      "Carry"
+     ],
+     "rows": [
+      [
+       "0 + 0",
+       "0",
+       "0"
+      ],
+      [
+       "0 + 1",
+       "1",
+       "0"
+      ],
+      [
+       "1 + 1",
+       "0",
+       "1"
+      ],
+      [
+       "1 + 1 + 1",
+       "1",
+       "1"
+      ]
+     ],
+     "caption": "Work from the right, like denary."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "One plus one is two, which in binary is 10. So write zero and carry one to the next column.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "What do you write and carry for one plus one plus one?",
+   "options": [
+    "Write 0, carry 1",
+    "Write 1, carry 1",
+    "Write 3, carry 0"
+   ],
+   "answer": 1,
+   "yes": "Yes. Three is 11 in binary: write one, carry one.",
+   "no": "Three in binary is two ones. Which one stays, and which one carries?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "1 + 1 + 1 = ?"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Let me add 0 0 1 0 1 1 0 1 and 0 0 0 1 1 0 1 1.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "That is 45 plus 27. I work from the right and keep the carries.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Column by column, the carries ripple left. The answer is 0 1 0 0 1 0 0 0.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "",
+      "7",
+      "6",
+      "5",
+      "4",
+      "3",
+      "2",
+      "1",
+      "0"
+     ],
+     "rows": [
+      [
+       "Carry in",
+       "0",
+       "1",
+       "1",
+       "1",
+       "1",
+       "1",
+       "1",
+       "0"
+      ],
+      [
+       "First",
+       "0",
+       "0",
+       "1",
+       "0",
+       "1",
+       "1",
+       "0",
+       "1"
+      ],
+      [
+       "Second",
+       "0",
+       "0",
+       "0",
+       "1",
+       "1",
+       "0",
+       "1",
+       "1"
+      ],
+      [
+       "Sum",
+       "0",
+       "1",
+       "0",
+       "0",
+       "1",
+       "0",
+       "0",
+       "0"
+      ]
+     ],
+     "caption": "01001000 = 64 + 8 = 72"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Check: 45 plus 27 is 72, and 64 plus 8 is 72. The binary sum is right.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Your turn. Add 0 0 1 1 0 0 1 1 and 0 0 0 0 1 1 1 0.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "0011 0011 + 0000 1110 = ?"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "That is 51 plus 14, so the answer should be 65.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Which is the binary sum of 0 0 1 1 0 0 1 1 and 0 0 0 0 1 1 1 0?",
+   "options": [
+    "00111101",
+    "01000001",
+    "01000011"
+   ],
+   "answer": 1,
+   "yes": "Yes. It is 64 plus 1, which is 65. The carries ripple through the middle columns.",
+   "no": "Do not forget to carry. Check your answer by converting it to denary: it must be 65.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Now a problem. A register has a fixed size. Eight bits, unsigned, can hold only up to 255.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Take 200 plus 100. The true answer is 300. But 300 needs nine bits.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "",
+      "Bits",
+      "Denary"
+     ],
+     "rows": [
+      [
+       "First",
+       "11001000",
+       "200"
+      ],
+      [
+       "Second",
+       "01100100",
+       "100"
+      ],
+      [
+       "Full sum",
+       "1 0010 1100",
+       "300"
+      ],
+      [
+       "Register keeps",
+       "0010 1100",
+       "44"
+      ]
+     ],
+     "caption": "The ninth bit is lost."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "The carry out of the leftmost column has nowhere to go. It is lost, and the register shows 44. This is called overflow.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "The lost bit was worth 256, so the answer is wrong by exactly 256. Three hundred minus 256 is 44.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Which addition of two unsigned 8-bit numbers causes overflow?",
+   "options": [
+    "100 + 150",
+    "130 + 130",
+    "200 + 55"
+   ],
+   "answer": 1,
+   "yes": "Yes. 130 plus 130 is 260, which is more than 255.",
+   "no": "Overflow happens when the total is more than 255. Add each pair and compare.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "A sum of 300 overflows an 8-bit register. What does the register hold?",
+   "options": [
+    "300",
+    "255",
+    "44"
+   ],
+   "answer": 2,
+   "yes": "Yes. The ninth bit worth 256 is lost, and 300 minus 256 is 44.",
+   "no": "Which bit is lost, and what is it worth?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Sum of 300 in an 8-bit register = ?"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "The usual slip is thinking the computer will make a bigger register by itself. It will not. The extra bit is simply lost.",
+   "mood": "calm"
+  },
+  {
+   "part": "Part 3 · Logical shifts",
+   "goals": [
+    3
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "A logical shift moves every bit left or right. Gaps are filled with zeros, and bits pushed off the end are lost.",
+   "mood": "excited",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Start",
+      "Shift",
+      "Result"
+     ],
+     "rows": [
+      [
+       "00001100 (12)",
+       "Left 2",
+       "00110000 (48)"
+      ],
+      [
+       "00001100 (12)",
+       "Right 2",
+       "00000011 (3)"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Look at the first line. Shifting left two places moved every bit two columns left. Twelve became 48.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Shifting left by one place multiplies by two. Shifting left by two places multiplies by four.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Shifting right does the reverse. It divides by two for each place, and any remainder is thrown away.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "A number is shifted left 3 places. What happens to its value?",
+   "options": [
+    "It is multiplied by 8",
+    "It is multiplied by 3",
+    "It is divided by 8"
+   ],
+   "answer": 0,
+   "yes": "Yes. Each place doubles the value, and doubling three times multiplies by 8.",
+   "no": "Each shift left doubles the value. How many doublings happen in three shifts?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Let me try right shift. 0 0 0 1 0 1 1 1 is 23.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "0001 0111 = 23"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Shift right 2 places: the two right-hand bits fall off, leaving 0 0 0 0 0 1 0 1.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "That is 5. And 23 divided by 4 is 5 remainder 3. The remainder is lost.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "00010111 >> 2 = 00000101 (5)"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "0 0 1 0 1 0 0 0 is 40. What is it after a logical shift right by 3 places?",
+   "options": [
+    "00000101",
+    "00000011",
+    "00010100"
+   ],
+   "answer": 0,
+   "yes": "Yes. 40 divided by 8 is 5, which is 0 0 0 0 0 1 0 1.",
+   "no": "Shifting right 3 places divides by 8. What is 40 divided by 8?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "0010 1000 (40) shifted right 3 = ?"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Careful. If a one is pushed off the left end, the answer is wrong.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "1001 0000 shifted left 1"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "For example, 1 0 0 1 0 0 0 0 shifted left once should be 288, but only eight bits fit.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Which shift loses a one off the left end, so the answer is wrong?",
+   "options": [
+    "00000110 shifted left 2",
+    "00001000 shifted right 1",
+    "10000100 shifted left 1"
+   ],
+   "answer": 2,
+   "yes": "Yes. The leftmost one falls off, so the result is too small.",
+   "no": "Look at the leftmost bit before the shift. Does a one fall off the end?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Quick summary of shifts: left multiplies by two for each place, right divides by two, and gaps are filled with zeros.",
+   "mood": "calm"
+  },
+  {
+   "part": "Recap"
+  },
+  {
+   "who": "teacher",
+   "text": "Here are the key ideas.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Idea",
+      "Remember"
+     ],
+     "rows": [
+      [
+       "Two's complement",
+       "MSB is −128; range −128 to +127"
+      ],
+      [
+       "Negative number",
+       "Flip every bit, then add 1"
+      ],
+      [
+       "Binary addition",
+       "1 + 1 = 10: write 0, carry 1"
+      ],
+      [
+       "Overflow",
+       "Result needs more bits: the carry is lost"
+      ],
+      [
+       "Shift left",
+       "Multiply by 2 for each place"
+      ],
+      [
+       "Shift right",
+       "Divide by 2 for each place, remainder lost"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Common slips: forgetting to add one, forgetting to carry, and losing a one off the left. You can handle them all. Go and practise!",
+   "mood": "hype"
+  }
+ ]
+}

@@ -1,0 +1,2455 @@
+{
+ "unit": "Hardware, logic and chips",
+ "id": "t28",
+ "title": "Designing a chip: simulate gates in Python",
+ "goals": [
+  "Write the AND, OR, NOT and XOR gates as Python functions and print a truth table with loops",
+  "Trace short programs that combine gates, such as a half adder, and predict their output",
+  "Put the chip design flow in order and explain why designers simulate and test before making a chip",
+  "Use technical English words for circuits and programs: circuit, resistor, loop, variable, module, input, output"
+ ],
+ "standard": "NC KS3 Computing: use two or more programming languages or text-based code to model logic and solve problems; design, use and evaluate computational abstractions that model the behaviour of real-world systems (extends G6 'Boolean logic and logic gates', 'Functions: reusable code' and 'Python loops')",
+ "quest": "The Lamp Chip Bug Hunt",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "Making a chip costs a great deal of money and takes months, and you cannot fix a mistake in a finished chip. So engineers first **design** it on a computer and **simulate** it: they run a model of the circuit and check the outputs for every input. Python is a good way to see how this works, because a logic gate is just a **function** that takes inputs and returns one output."
+  },
+  {
+   "type": "figure",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 120\"><g stroke=\"#333\" stroke-width=\"2\" fill=\"#e8f0ff\"><rect x=\"6\" y=\"20\" width=\"52\" height=\"40\" rx=\"6\"/><rect x=\"66\" y=\"20\" width=\"52\" height=\"40\" rx=\"6\"/><rect x=\"126\" y=\"20\" width=\"52\" height=\"40\" rx=\"6\"/><rect x=\"186\" y=\"20\" width=\"52\" height=\"40\" rx=\"6\"/><rect x=\"246\" y=\"20\" width=\"52\" height=\"40\" rx=\"6\"/><rect x=\"306\" y=\"20\" width=\"48\" height=\"40\" rx=\"6\"/></g><g stroke=\"#333\" stroke-width=\"2\" fill=\"none\"><path d=\"M58 40 H66 M118 40 H126 M178 40 H186 M238 40 H246 M298 40 H306\"/><path d=\"M152 62 V92 H92 V62\" stroke-dasharray=\"4 3\"/></g><g font-family=\"sans-serif\" font-size=\"10\" fill=\"#222\" text-anchor=\"middle\"><text x=\"32\" y=\"44\">Specify</text><text x=\"92\" y=\"38\">Design</text><text x=\"92\" y=\"50\">logic</text><text x=\"152\" y=\"44\">Simulate</text><text x=\"212\" y=\"44\">Layout</text><text x=\"272\" y=\"38\">Make</text><text x=\"272\" y=\"50\">(fab)</text><text x=\"330\" y=\"44\">Test</text><text x=\"122\" y=\"108\">bug found? go back and fix the design</text></g></svg>",
+   "alt": "A row of six steps: specify, design logic, simulate, layout, make, test. A dotted arrow loops from simulate back to design logic: if a bug is found, go back and fix the design."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "specification",
+     "meaning": "A clear list of what the chip must do, written before any design starts."
+    },
+    {
+     "term": "simulation",
+     "meaning": "Running a model of the design on a computer to see what it would do."
+    },
+    {
+     "term": "test case",
+     "meaning": "One set of inputs together with the output you expect."
+    },
+    {
+     "term": "layout",
+     "meaning": "The plan of where each transistor and wire goes on the silicon."
+    },
+    {
+     "term": "module",
+     "meaning": "A reusable block of a design (or a function in a program) that is used inside bigger things."
+    },
+    {
+     "term": "input / output",
+     "meaning": "Input is the signal that goes in. Output is the signal that comes out."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "**Gates as functions.** We use 1 for on and 0 for off. In Python, a and b gives 1 only if both are 1, and a or b gives 1 if at least one is 1. NOT can be 1 − a. XOR is 1 when the inputs are different, and (a + b) % 2 does just that, because 1 + 1 = 2 has remainder 0."
+  },
+  {
+   "type": "example",
+   "title": "Easier: a gate as a function",
+   "steps": [
+    "def and_gate(a, b):\n    return a and b\nprint(and_gate(1, 0))",
+    "The function is called with a = 1 and b = 0.",
+    "Python works out 1 and 0. Because the first value is 1 (true), the answer is the second value: 0.",
+    "return sends 0 back, and print shows 0. A function with no return would give nothing back."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "**Printing a truth table.** A loop can run every input combination. A loop inside a loop gives all the rows for two inputs: the outer loop picks a, and for each a the inner loop picks b. Two inputs of 0 or 1 give 2 × 2 = 4 rows. This is called testing every case. For n inputs there are 2 to the power n test cases."
+  },
+  {
+   "type": "example",
+   "title": "A truth table for XOR",
+   "steps": [
+    "def xor_gate(a, b):\n    return (a + b) % 2\nfor a in [0, 1]:\n    for b in [0, 1]:\n        print(a, b, xor_gate(a, b))",
+    "a = 0 first. Inner loop: b = 0 prints 0 0 0, then b = 1 prints 0 1 1.",
+    "a = 1 next. b = 0 prints 1 0 1, then b = 1 prints 1 1 0.",
+    "Four lines are printed, and only the two with different inputs end in 1."
+   ]
+  },
+  {
+   "type": "example",
+   "title": "Harder: a half adder module",
+   "steps": [
+    "def half_sum(a, b):\n    return xor_gate(a, b)\ndef half_carry(a, b):\n    return and_gate(a, b)\nprint(half_sum(1, 1), half_carry(1, 1))",
+    "half_sum(1, 1): xor_gate(1, 1) = (1 + 1) % 2 = 0.",
+    "half_carry(1, 1): and_gate(1, 1) = 1.",
+    "print shows the two answers, separated by a space: 0 1. That is 1 + 1 = binary 10."
+   ]
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "Design step",
+     "What happens",
+     "If there is a bug"
+    ],
+    "rows": [
+     [
+      "Specify",
+      "Write down exactly what the chip must do",
+      "A wrong specification wastes all later work"
+     ],
+     [
+      "Design logic",
+      "Choose gates and modules",
+      "Fix it in the design: cheap"
+     ],
+     [
+      "Simulate",
+      "Run every test case on a model",
+      "Fix the design and run again: cheap"
+     ],
+     [
+      "Layout",
+      "Plan where each part goes on the silicon",
+      "Fix the plan: costly"
+     ],
+     [
+      "Make",
+      "Build wafers in the factory (fab)",
+      "A mistake here ruins many chips"
+     ],
+     [
+      "Test",
+      "Check each real chip",
+      "Fix the design and make again: very costly"
+     ]
+    ],
+    "caption": "The earlier you find a bug, the cheaper it is."
+   }
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "Word",
+     "Meaning",
+     "Example sentence"
+    ],
+    "rows": [
+     [
+      "circuit",
+      "A closed path that current can flow round",
+      "The circuit has a battery, a resistor and an LED."
+     ],
+     [
+      "resistor",
+      "A part that limits current",
+      "A resistor protects the LED."
+     ],
+     [
+      "loop",
+      "Code that repeats",
+      "The loop prints four rows."
+     ],
+     [
+      "variable",
+      "A named store for a value",
+      "The variable a holds 1."
+     ],
+     [
+      "module",
+      "A reusable block",
+      "The half adder is a module of the full adder."
+     ],
+     [
+      "input",
+      "What goes in",
+      "The gate has two inputs."
+     ],
+     [
+      "output",
+      "What comes out",
+      "The output is 1 only when both inputs are 1."
+     ]
+    ],
+    "caption": "Technical English you need for reading chip and code manuals."
+   }
+  },
+  {
+   "type": "tip",
+   "text": "Common mistakes: (1) forgetting return, so the function gives back nothing (None); (2) using not a, which gives True or False instead of 1 or 0, so use 1 − a here; (3) testing only some inputs: a bug can hide in the row you skipped; (4) using = (store a value) where you meant == (compare values); (5) wrong indentation inside a loop or function."
+  },
+  {
+   "type": "example",
+   "title": "Go further: a full adder from modules",
+   "steps": [
+    "def full_sum(a, b, c):\n    return xor_gate(xor_gate(a, b), c)\ndef full_carry(a, b, c):\n    return or_gate(and_gate(a, b), and_gate(c, xor_gate(a, b)))\nprint(full_sum(1, 1, 1), full_carry(1, 1, 1))",
+    "xor_gate(1, 1) = 0, and xor_gate(0, 1) = 1, so full_sum(1, 1, 1) = 1.",
+    "and_gate(1, 1) = 1, and_gate(1, xor_gate(1, 1)) = and_gate(1, 0) = 0, so or_gate(1, 0) = 1.",
+    "It prints 1 1, which is 1 + 1 + 1 = binary 11. Real chip designers write modules like this, in special languages, then simulate them."
+   ]
+  },
+  {
+   "type": "think",
+   "text": "A chip with 64 input wires would need 2 to the power 64 test cases to try every input. Why can designers not simply test every case, and what could they do instead?"
+  }
+ ],
+ "practice": [
+  {
+   "kind": "choice",
+   "stem": "What is the first step of designing a chip?",
+   "options": [
+    "Make the wafers",
+    "Package the chips",
+    "Write the specification: what the chip must do",
+    "Ship it to a phone company"
+   ],
+   "answer": 2,
+   "hint": "You must know the goal first.",
+   "solution": [
+    "Before any design you decide exactly what the chip must do.",
+    "That is the specification.",
+    "The answer is: write the specification, what the chip must do."
+   ],
+   "id": "t28-p1"
+  },
+  {
+   "kind": "choice",
+   "stem": "Why do engineers simulate a design before making the chip?",
+   "options": [
+    "To find bugs cheaply, before the chip exists",
+    "To make the chip glow",
+    "To save the sand",
+    "Because simulations are always perfect"
+   ],
+   "answer": 0,
+   "hint": "Fixing a finished chip is impossible.",
+   "solution": [
+    "A real chip cannot be fixed once made.",
+    "A simulation shows bugs while they are cheap to fix.",
+    "The answer is: to find bugs cheaply, before the chip exists."
+   ],
+   "id": "t28-p2"
+  },
+  {
+   "kind": "number",
+   "stem": "What does this program print?\ndef and_gate(a, b):\n    return a and b\nprint(and_gate(1, 1))",
+   "answer": "1",
+   "hint": "AND is 1 only when both inputs are 1.",
+   "solution": [
+    "and_gate(1, 1) gives 1 and 1.",
+    "Both inputs are 1, so the answer is 1.",
+    "It prints 1."
+   ],
+   "id": "t28-p3"
+  },
+  {
+   "kind": "number",
+   "stem": "What does this program print?\ndef or_gate(a, b):\n    return a or b\nprint(or_gate(0, 0))",
+   "answer": "0",
+   "hint": "OR needs at least one 1.",
+   "solution": [
+    "Both inputs are 0.",
+    "Neither is 1, so or_gate gives 0.",
+    "It prints 0."
+   ],
+   "id": "t28-p4"
+  },
+  {
+   "kind": "number",
+   "stem": "What does this program print?\ndef not_gate(a):\n    return 1 - a\nprint(not_gate(0))",
+   "answer": "1",
+   "hint": "The function returns 1 minus a.",
+   "solution": [
+    "a is 0.",
+    "1 − 0 = 1.",
+    "It prints 1."
+   ],
+   "id": "t28-p5"
+  },
+  {
+   "kind": "number",
+   "stem": "What does this program print?\ndef xor_gate(a, b):\n    return (a + b) % 2\nprint(xor_gate(1, 1))",
+   "answer": "0",
+   "hint": "(a + b) % 2: add, then take the remainder after dividing by 2.",
+   "solution": [
+    "1 + 1 = 2.",
+    "2 % 2 = 0.",
+    "It prints 0."
+   ],
+   "id": "t28-p6"
+  },
+  {
+   "kind": "number",
+   "stem": "A gate has 2 inputs, each 0 or 1. How many test cases are needed to try every input?",
+   "answer": "4",
+   "check": "2**2",
+   "value": "4",
+   "hint": "2 × 2.",
+   "solution": [
+    "Each input has 2 values.",
+    "2 × 2 = 4.",
+    "There are 4 test cases."
+   ],
+   "id": "t28-p7"
+  },
+  {
+   "kind": "number",
+   "stem": "A gate has 3 inputs, each 0 or 1. How many test cases are needed to try every input?",
+   "answer": "8",
+   "check": "2**3",
+   "value": "8",
+   "hint": "2 × 2 × 2.",
+   "solution": [
+    "Each of 3 inputs has 2 values.",
+    "2 × 2 × 2 = 8.",
+    "There are 8 test cases."
+   ],
+   "id": "t28-p8"
+  },
+  {
+   "kind": "number",
+   "stem": "How many lines does this program print?\ndef and_gate(a, b):\n    return a and b\nfor a in [0, 1]:\n    for b in [0, 1]:\n        print(a, b, and_gate(a, b))",
+   "answer": "4",
+   "hint": "The inner loop runs fully for each value of a.",
+   "solution": [
+    "The outer loop runs 2 times.",
+    "The inner loop runs 2 times each time.",
+    "2 × 2 = 4 lines."
+   ],
+   "id": "t28-p9"
+  },
+  {
+   "kind": "word",
+   "stem": "Which Python word sends a function's answer back to the program? Type one word.",
+   "answers": [
+    "return"
+   ],
+   "hint": "Every gate function ends with it.",
+   "solution": [
+    "A function must hand its result back.",
+    "The word for that is return.",
+    "The answer is: return."
+   ],
+   "id": "t28-p10"
+  },
+  {
+   "kind": "word",
+   "stem": "A reusable block of a design (or a function in code) that is used inside bigger designs is called a ___. Type one word.",
+   "answers": [
+    "module",
+    "a module"
+   ],
+   "hint": "A half adder is one of these inside a full adder.",
+   "solution": [
+    "Designers build big things from smaller reusable blocks.",
+    "Those blocks are called modules.",
+    "The answer is: module."
+   ],
+   "id": "t28-p11"
+  },
+  {
+   "kind": "choice",
+   "stem": "In the sentence 'The loop prints four rows', what is a loop?",
+   "options": [
+    "A kind of battery",
+    "A part that limits current",
+    "A wire that is cut",
+    "Code that repeats"
+   ],
+   "answer": 3,
+   "hint": "You used for loops in Python.",
+   "solution": [
+    "A loop repeats instructions.",
+    "A resistor limits current; that is different.",
+    "The answer is: code that repeats."
+   ],
+   "id": "t28-p12"
+  },
+  {
+   "kind": "number",
+   "stem": "What does this program print?\ndef xor_gate(a, b):\n    return (a + b) % 2\ntotal = 0\nfor a in [0, 1]:\n    for b in [0, 1]:\n        total = total + xor_gate(a, b)\nprint(total)",
+   "answer": "2",
+   "hint": "Add up the output of every row.",
+   "solution": [
+    "XOR outputs: 0, 1, 1, 0.",
+    "0 + 1 + 1 + 0 = 2.",
+    "It prints 2."
+   ],
+   "id": "t28-p13"
+  },
+  {
+   "kind": "choice",
+   "stem": "Which list shows the chip design steps in order?",
+   "options": [
+    "Make, test, specify, layout, simulate, design",
+    "Specify, design logic, simulate, layout, make, test",
+    "Simulate, make, specify, test, layout, design",
+    "Test, layout, make, design, specify, simulate"
+   ],
+   "answer": 1,
+   "hint": "Start with the goal, end with testing real chips.",
+   "solution": [
+    "You need the goal first, then a design.",
+    "Simulation comes before layout and making.",
+    "The answer is: specify, design logic, simulate, layout, make, test."
+   ],
+   "id": "t28-p14"
+  }
+ ],
+ "check": [
+  {
+   "kind": "number",
+   "stem": "What does this program print?\ndef and_gate(a, b):\n    return a and b\ndef half_carry(a, b):\n    return and_gate(a, b)\nprint(half_carry(1, 1))",
+   "answer": "1",
+   "hint": "half_carry calls and_gate.",
+   "solution": [
+    "half_carry(1, 1) returns and_gate(1, 1).",
+    "Both inputs are 1, so the AND is 1.",
+    "It prints 1."
+   ],
+   "id": "t28-c1"
+  },
+  {
+   "kind": "choice",
+   "stem": "Why can a designer not fix a bug in a chip that is already made?",
+   "options": [
+    "Chips cannot have bugs",
+    "The silicon pattern is fixed and cannot be changed, so the chip must be made again",
+    "Bugs go away on their own",
+    "Chips only work in a simulation"
+   ],
+   "answer": 1,
+   "hint": "Think about layers drawn with light.",
+   "solution": [
+    "The pattern is built into the silicon.",
+    "A mistake means making a new set of chips.",
+    "The answer is: the silicon pattern is fixed and cannot be changed, so the chip must be made again."
+   ],
+   "id": "t28-c2"
+  },
+  {
+   "id": "t28-c3",
+   "kind": "choice",
+   "stem": "In a program, a named place that stores a value that can change is called a ...",
+   "options": [
+    "resistor",
+    "output",
+    "variable",
+    "module"
+   ],
+   "answer": 2,
+   "hint": "In a gate program, a and b are examples. What are they called?",
+   "solution": [
+    "A resistor is a part of a circuit, not a program.",
+    "A module is a group of code, and an output is what a program shows.",
+    "A named place that stores a changing value is a variable."
+   ]
+  },
+  {
+   "id": "t28-c4",
+   "kind": "choice",
+   "stem": "Which is the correct order for the chip design flow?",
+   "options": [
+    "Make the chip, test it, simulate it, then design the circuit",
+    "Simulate the circuit, make the chip, design it, then test it",
+    "Test the chip, design the circuit, make the chip, then simulate it",
+    "Design the circuit, simulate it, test it, then make the chip"
+   ],
+   "answer": 3,
+   "hint": "A designer must have a design before it can be simulated, and wants to check it before spending money on making it.",
+   "solution": [
+    "First the circuit is designed.",
+    "Then it is simulated and tested on a computer to find bugs cheaply.",
+    "Only after that is the real chip made."
+   ]
+  },
+  {
+   "id": "t28-c5",
+   "kind": "number",
+   "stem": "What does this program print?\ndef xor_gate(a, b):\n    return a != b\ncount = 0\nfor a in [0, 1]:\n    for b in [0, 1]:\n        if xor_gate(a, b):\n            count += 1\nprint(count)",
+   "answer": "2",
+   "hint": "List the four pairs (0,0), (0,1), (1,0) and (1,1). For each pair, is a different from b?",
+   "solution": [
+    "The loops try all four pairs of inputs.",
+    "a != b is True for (0,1) and (1,0) only.",
+    "count goes up twice, so it prints 2."
+   ]
+  }
+ ],
+ "story": {
+  "hook": [
+   {
+    "who": "Ton",
+    "text": "My lamp chip should light only in the dark, when there is motion or a button press."
+   },
+   {
+    "who": "Mali",
+    "text": "In my simulation it lit up in the daytime too!"
+   },
+   {
+    "who": "teacher",
+    "text": "Which rows of the table are wrong, and how can a program find them?"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Mali",
+    "text": "We printed all eight rows and compared them with the plan."
+   },
+   {
+    "who": "Ton",
+    "text": "Two rows were wrong. I added brackets and ran it again."
+   },
+   {
+    "who": "teacher",
+    "text": "You tested every case before making anything. That is how engineers save months."
+   }
+  ]
+ },
+ "facts": [
+  "Real chip designers describe circuits in special hardware languages and simulate them on computers before a factory makes anything.",
+  "A chip with only 20 input wires would already have 2 to the power 20 = 1,048,576 different input combinations."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Maker Lab. Ton has a plan for a tiny lamp chip, written on a big sheet of paper.",
+   "mood": "calm"
+  },
+  {
+   "who": "Ton",
+   "text": "The lamp must come on when it is dark, and there is motion, or someone pushes the button.",
+   "mood": "excited"
+  },
+  {
+   "who": "Mali",
+   "text": "That is three inputs. Dark, motion and button.",
+   "mood": "curious"
+  },
+  {
+   "who": "Bit",
+   "text": "Hoo. And one output. The lamp. Before a factory builds it, we should simulate it.",
+   "mood": "calm"
+  },
+  {
+   "who": "Ton",
+   "text": "Simulate? Build it on the computer instead?",
+   "mood": "curious"
+  },
+  {
+   "who": "Mali",
+   "text": "A model, in Python. Every gate is a function. Every wire is a variable.",
+   "mood": "excited"
+  },
+  {
+   "who": "Ton",
+   "text": "And the factory part takes months. If I make a mistake there, it is lost.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Bit",
+   "text": "That is why engineers test every row. With three inputs, there are eight rows.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "Mali types the model. A loop inside a loop inside a loop prints the table.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mali",
+   "text": "Here we go. Eight lines on the screen. Dark, motion, button, then the lamp.",
+   "mood": "hype"
+  },
+  {
+   "who": "narrator",
+   "text": "The screen fills with rows of ones and zeros. Ton reads the first three rows.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Ton",
+   "text": "Row one, all zeros, lamp off. Good. Row two, button only, lamp off.",
+   "mood": "calm"
+  },
+  {
+   "who": "Ton",
+   "text": "Wait. Row three. It is not dark, but the lamp is on!",
+   "mood": "suspense"
+  },
+  {
+   "who": "Mali",
+   "text": "In the daytime? That is not in the plan!",
+   "mood": "hype"
+  },
+  {
+   "who": "Bit",
+   "text": "A bug found in the model costs nothing. In a real chip it would cost a fortune.",
+   "mood": "excited"
+  },
+  {
+   "who": "Ton",
+   "text": "I wrote it as dark and motion, or button. Is that what I meant?",
+   "mood": "curious"
+  },
+  {
+   "who": "Mali",
+   "text": "How many rows are wrong? Let us count them against the plan.",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "Eight rows glow on the screen, waiting to be checked against the plan.",
+   "mood": "suspense"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Gates as Python functions"
+  },
+  {
+   "who": "teacher",
+   "text": "Chips are designed and simulated on a computer before anyone makes them. Python can model logic gates as functions.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "We use one for on and zero for off. AND uses the word and. OR uses the word or.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "NOT is one minus a. XOR is the remainder of a plus b, divided by two.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "and_gate: a and b\nor_gate: a or b\nnot_gate: 1 - a\nxor_gate: (a + b) % 2"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "What does the AND function return for inputs one and zero?",
+   "options": [
+    "1",
+    "0"
+   ],
+   "answer": 1,
+   "yes": "Yes. AND needs both inputs to be one.",
+   "no": "AND is one only when both inputs are one. Is that true here?"
+  },
+  {
+   "who": "teacher",
+   "text": "A loop inside a loop tests every row. With two inputs that is two times two, which is four rows.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "for a in [0, 1]:\n    for b in [0, 1]:\n        print(a, b, f(a, b))"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A design has 3 inputs. How many test cases try every row?",
+   "options": [
+    "8",
+    "6",
+    "9"
+   ],
+   "answer": 0,
+   "yes": "Yes. Two times two times two is eight.",
+   "no": "Each input can be zero or one. Multiply two, three times."
+  },
+  {
+   "who": "teacher",
+   "text": "A half adder is a module. Its sum is XOR, and its carry is AND. For one and one the sum is zero and the carry is one.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Common mistake: forgetting return. The function then gives back nothing, and the program prints None.",
+   "mood": "calm"
+  },
+  {
+   "who": "Bit",
+   "text": "Hoo. Another one: using not a gives True or False, not one or zero. So we use one minus a.",
+   "mood": "calm"
+  },
+  {
+   "part": "Power-up 2 · The design flow and technical English"
+  },
+  {
+   "who": "teacher",
+   "text": "Chip design has steps. Specify, design the logic, simulate, layout, make, and test.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Step",
+      "Meaning"
+     ],
+     "rows": [
+      [
+       "Specify",
+       "decide what it must do"
+      ],
+      [
+       "Design logic",
+       "choose gates and modules"
+      ],
+      [
+       "Simulate",
+       "run every test case"
+      ],
+      [
+       "Layout",
+       "plan the silicon"
+      ],
+      [
+       "Make",
+       "the factory builds it"
+      ],
+      [
+       "Test",
+       "check each real chip"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Which step happens just before layout?",
+   "options": [
+    "Make",
+    "Test",
+    "Simulate"
+   ],
+   "answer": 2,
+   "yes": "Yes. First you check the design in simulation, then you plan the layout.",
+   "no": "You check the design on a computer before you plan the silicon."
+  },
+  {
+   "who": "teacher",
+   "text": "The earlier you find a bug, the cheaper it is. In a simulation it costs almost nothing. In a finished chip it costs a fortune.",
+   "mood": "calm"
+  },
+  {
+   "who": "Ton",
+   "text": "So I should print the table for my lamp, and check every row against the plan!",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "Right. Dark and motion, or button, is read as bracket dark and motion bracket, then or button. That is not the same as dark and bracket motion or button.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "plan:  dark and (motion or button)\nbug:   (dark and motion) or button"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Ton wrote the code as dark and motion, or button. When is the lamp wrongly on?",
+   "options": [
+    "When it is dark and nothing happens",
+    "When it is dark and there is motion",
+    "When it is light and the button is pressed"
+   ],
+   "answer": 2,
+   "yes": "Yes. The button alone turns the lamp on, even in daylight.",
+   "no": "In the code, the button is joined with or on its own. What happens in daylight when you press it?"
+  },
+  {
+   "who": "teacher",
+   "text": "Brackets fix it. Dark and, bracket, motion or button, bracket. Now darkness is needed every time.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Technical English helps you read manuals. A circuit is a path for current. A resistor limits current.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "A loop repeats code. A variable stores a value. A module is a reusable block.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "What is a module?",
+   "options": [
+    "A reusable block of a design",
+    "A part that limits current",
+    "A way to repeat code"
+   ],
+   "answer": 0,
+   "yes": "Yes. A half adder is a module that a full adder can reuse.",
+   "no": "A resistor limits current and a loop repeats code. Which one is a reusable block?"
+  },
+  {
+   "who": "Mali",
+   "text": "So the table has eight rows and two of them were wrong. We found the bug before any factory.",
+   "mood": "hype"
+  },
+  {
+   "who": "teacher",
+   "text": "That is it. Model it, test every case, fix it, and only then make the chip.",
+   "mood": "calm"
+  }
+ ],
+ "watch": {
+  "mission": "Think about a chip being tested or a computer simulation of a circuit. What do the engineers check before they make the real chip?",
+  "questions": [
+   {
+    "ask": "Why simulate a chip design?",
+    "options": [
+     "To make it faster to hold",
+     "To cool it down",
+     "To find bugs before making it"
+    ],
+    "answer": 2,
+    "yes": "Yes. Bugs are cheap to fix in a simulation.",
+    "no": "Think about the cost of fixing a finished chip."
+   },
+   {
+    "ask": "How many rows has a truth table with 3 inputs?",
+    "options": [
+     "6",
+     "8",
+     "9"
+    ],
+    "answer": 1,
+    "yes": "Yes. Two times two times two.",
+    "no": "Multiply two by itself, three times."
+   },
+   {
+    "ask": "What does a Python function use to give its answer back?",
+    "options": [
+     "print",
+     "return",
+     "input"
+    ],
+    "answer": 1,
+    "yes": "Yes. return sends the value back to the caller.",
+    "no": "print only shows something on the screen. Which word hands the answer back?"
+   }
+  ],
+  "move": "Truth table walk! Make a big grid on the floor with two rows and two columns. Step to the right square for each input pair and call out the gate's output."
+ },
+ "levels": [
+  {
+   "practice": [
+    {
+     "id": "t28-L2-p1",
+     "kind": "number",
+     "stem": "What does this program print?\ndef and_gate(a, b):\n    return a and b\nprint(and_gate(1, 0))",
+     "answer": "0",
+     "hint": "Work out the AND rule for 1 and 0.",
+     "solution": [
+      "The inputs are a = 1 and b = 0.",
+      "AND of 1 and 0 is 0.",
+      "It prints 0."
+     ]
+    },
+    {
+     "id": "t28-L2-p2",
+     "kind": "number",
+     "stem": "What does this program print?\ndef or_gate(a, b):\n    return a or b\nprint(or_gate(1, 0))",
+     "answer": "1",
+     "hint": "Work out the OR rule for 1 and 0.",
+     "solution": [
+      "The inputs are a = 1 and b = 0.",
+      "OR of 1 and 0 is 1.",
+      "It prints 1."
+     ]
+    },
+    {
+     "id": "t28-L2-p3",
+     "kind": "number",
+     "stem": "What does this program print?\ndef xor_gate(a, b):\n    return (a + b) % 2\nprint(xor_gate(0, 1))",
+     "answer": "1",
+     "hint": "Work out the XOR rule for 0 and 1.",
+     "solution": [
+      "The inputs are a = 0 and b = 1.",
+      "XOR of 0 and 1 is 1.",
+      "It prints 1."
+     ]
+    },
+    {
+     "id": "t28-L2-p4",
+     "kind": "number",
+     "stem": "What does this program print?\ndef nand_gate(a, b):\n    return 1 - (a and b)\nprint(nand_gate(1, 1))",
+     "answer": "0",
+     "hint": "Work out the NAND rule for 1 and 1.",
+     "solution": [
+      "The inputs are a = 1 and b = 1.",
+      "NAND of 1 and 1 is 0.",
+      "It prints 0."
+     ]
+    },
+    {
+     "id": "t28-L2-p5",
+     "kind": "number",
+     "stem": "What does this program print?\ndef nor_gate(a, b):\n    return 1 - (a or b)\nprint(nor_gate(0, 0))",
+     "answer": "1",
+     "hint": "Work out the NOR rule for 0 and 0.",
+     "solution": [
+      "The inputs are a = 0 and b = 0.",
+      "NOR of 0 and 0 is 1.",
+      "It prints 1."
+     ]
+    },
+    {
+     "id": "t28-L2-p6",
+     "kind": "number",
+     "stem": "What does this program print?\ndef xor_gate(a, b):\n    return (a + b) % 2\nprint(xor_gate(1, 0))",
+     "answer": "1",
+     "hint": "Work out the XOR rule for 1 and 0.",
+     "solution": [
+      "The inputs are a = 1 and b = 0.",
+      "XOR of 1 and 0 is 1.",
+      "It prints 1."
+     ]
+    },
+    {
+     "id": "t28-L2-p7",
+     "kind": "number",
+     "stem": "What does this program print?\ndef or_gate(a, b):\n    return a or b\nprint(or_gate(0, 1))",
+     "answer": "1",
+     "hint": "Work out the OR rule for 0 and 1.",
+     "solution": [
+      "The inputs are a = 0 and b = 1.",
+      "OR of 0 and 1 is 1.",
+      "It prints 1."
+     ]
+    },
+    {
+     "id": "t28-L2-p8",
+     "kind": "number",
+     "stem": "What does this program print?\ndef and_gate(a, b):\n    return a and b\nprint(and_gate(0, 0))",
+     "answer": "0",
+     "hint": "Work out the AND rule for 0 and 0.",
+     "solution": [
+      "The inputs are a = 0 and b = 0.",
+      "AND of 0 and 0 is 0.",
+      "It prints 0."
+     ]
+    },
+    {
+     "id": "t28-L2-p9",
+     "kind": "number",
+     "stem": "What does this program print?\ndef not_gate(a):\n    return 1 - a\nprint(not_gate(not_gate(1)))",
+     "answer": "1",
+     "hint": "Work from the inside out.",
+     "solution": [
+      "The inside call not_gate(1) = 1 − 1 = 0.",
+      "Then not_gate(0) = 1 − 0 = 1.",
+      "It prints 1."
+     ]
+    },
+    {
+     "id": "t28-L2-p10",
+     "kind": "number",
+     "stem": "How many of the printed lines end in 1?\ndef and_gate(a, b):\n    return a and b\nfor a in [0, 1]:\n    for b in [0, 1]:\n        print(a, b, and_gate(a, b))",
+     "answer": "1",
+     "hint": "Work out the output for each of the four rows.",
+     "solution": [
+      "The four rows are (0, 0), (0, 1), (1, 0) and (1, 1).",
+      "The AND outputs add up to 1 ones.",
+      "1 lines end in 1."
+     ]
+    },
+    {
+     "id": "t28-L2-p11",
+     "kind": "number",
+     "stem": "How many of the printed lines end in 1?\ndef or_gate(a, b):\n    return a or b\nfor a in [0, 1]:\n    for b in [0, 1]:\n        print(a, b, or_gate(a, b))",
+     "answer": "3",
+     "hint": "Work out the output for each of the four rows.",
+     "solution": [
+      "The four rows are (0, 0), (0, 1), (1, 0) and (1, 1).",
+      "The OR outputs add up to 3 ones.",
+      "3 lines end in 1."
+     ]
+    },
+    {
+     "id": "t28-L2-p12",
+     "kind": "number",
+     "stem": "How many of the printed lines end in 1?\ndef xor_gate(a, b):\n    return (a + b) % 2\nfor a in [0, 1]:\n    for b in [0, 1]:\n        print(a, b, xor_gate(a, b))",
+     "answer": "2",
+     "hint": "Work out the output for each of the four rows.",
+     "solution": [
+      "The four rows are (0, 0), (0, 1), (1, 0) and (1, 1).",
+      "The XOR outputs add up to 2 ones.",
+      "2 lines end in 1."
+     ]
+    },
+    {
+     "id": "t28-L2-p13",
+     "kind": "number",
+     "stem": "A design has 4 inputs, each 0 or 1. How many test cases are needed to try every input?",
+     "answer": "16",
+     "check": "2**4",
+     "value": "16",
+     "hint": "Multiply 2 by itself once for each input.",
+     "solution": [
+      "Each input has 2 values.",
+      "2 to the power 4 = 16.",
+      "There are 16 test cases."
+     ]
+    },
+    {
+     "id": "t28-L2-p14",
+     "kind": "number",
+     "stem": "A design has 5 inputs, each 0 or 1. How many test cases are needed to try every input?",
+     "answer": "32",
+     "check": "2**5",
+     "value": "32",
+     "hint": "Multiply 2 by itself once for each input.",
+     "solution": [
+      "Each input has 2 values.",
+      "2 to the power 5 = 32.",
+      "There are 32 test cases."
+     ]
+    },
+    {
+     "id": "t28-L2-p15",
+     "kind": "number",
+     "stem": "A design has 6 inputs, each 0 or 1. How many test cases are needed to try every input?",
+     "answer": "64",
+     "check": "2**6",
+     "value": "64",
+     "hint": "Multiply 2 by itself once for each input.",
+     "solution": [
+      "Each input has 2 values.",
+      "2 to the power 6 = 64.",
+      "There are 64 test cases."
+     ]
+    },
+    {
+     "id": "t28-L2-p16",
+     "kind": "word",
+     "stem": "A function in Python begins with the word ___. Type one word.",
+     "answers": [
+      "def"
+     ],
+     "hint": "It is short for define.",
+     "solution": [
+      "Functions are defined with def.",
+      "Then comes the name and the brackets.",
+      "The answer is: def."
+     ]
+    },
+    {
+     "id": "t28-L2-p17",
+     "kind": "choice",
+     "stem": "Which word means the signal that comes out of a gate?",
+     "options": [
+      "Output",
+      "Loop",
+      "Resistor",
+      "Input"
+     ],
+     "answer": 0,
+     "hint": "The opposite of input.",
+     "solution": [
+      "The signal going in is the input.",
+      "The signal coming out is the output.",
+      "The answer is: output."
+     ]
+    },
+    {
+     "id": "t28-L2-p18",
+     "kind": "choice",
+     "stem": "What does a resistor do in a circuit?",
+     "options": [
+      "It is a reusable design block",
+      "It limits the current",
+      "It repeats code",
+      "It stores a name and a value"
+     ],
+     "answer": 1,
+     "hint": "Think about protecting an LED.",
+     "solution": [
+      "A resistor limits the current.",
+      "A loop repeats code, a variable stores a value and a module is a reusable block.",
+      "The answer is: it limits the current."
+     ]
+    },
+    {
+     "id": "t28-L2-p19",
+     "kind": "choice",
+     "stem": "What is a variable?",
+     "options": [
+      "A step in a factory",
+      "A named store for a value",
+      "A part that limits current",
+      "A gate with two inputs"
+     ],
+     "answer": 1,
+     "hint": "The variable a holds 1.",
+     "solution": [
+      "A variable has a name and holds a value.",
+      "The other options describe a resistor, a gate and a step.",
+      "The answer is: a named store for a value."
+     ]
+    }
+   ]
+  },
+  {
+   "practice": [
+    {
+     "id": "t28-L3-p1",
+     "kind": "word",
+     "stem": "What does this program print?\ndef xor_gate(a, b):\n    return (a + b) % 2\ndef and_gate(a, b):\n    return a and b\ndef half_sum(a, b):\n    return xor_gate(a, b)\ndef half_carry(a, b):\n    return and_gate(a, b)\nprint(half_sum(0, 0), half_carry(0, 0))",
+     "answers": [
+      "0 0"
+     ],
+     "hint": "Work out the sum (XOR), then the carry (AND).",
+     "solution": [
+      "half_sum(0, 0) = 0.",
+      "half_carry(0, 0) = 0.",
+      "It prints 0 0."
+     ]
+    },
+    {
+     "id": "t28-L3-p2",
+     "kind": "word",
+     "stem": "What does this program print?\ndef xor_gate(a, b):\n    return (a + b) % 2\ndef and_gate(a, b):\n    return a and b\ndef half_sum(a, b):\n    return xor_gate(a, b)\ndef half_carry(a, b):\n    return and_gate(a, b)\nprint(half_sum(1, 0), half_carry(1, 0))",
+     "answers": [
+      "1 0"
+     ],
+     "hint": "Work out the sum (XOR), then the carry (AND).",
+     "solution": [
+      "half_sum(1, 0) = 1.",
+      "half_carry(1, 0) = 0.",
+      "It prints 1 0."
+     ]
+    },
+    {
+     "id": "t28-L3-p3",
+     "kind": "word",
+     "stem": "What does this program print?\ndef xor_gate(a, b):\n    return (a + b) % 2\ndef and_gate(a, b):\n    return a and b\ndef half_sum(a, b):\n    return xor_gate(a, b)\ndef half_carry(a, b):\n    return and_gate(a, b)\nprint(half_sum(1, 1), half_carry(1, 1))",
+     "answers": [
+      "0 1"
+     ],
+     "hint": "Work out the sum (XOR), then the carry (AND).",
+     "solution": [
+      "half_sum(1, 1) = 0.",
+      "half_carry(1, 1) = 1.",
+      "It prints 0 1."
+     ]
+    },
+    {
+     "id": "t28-L3-p4",
+     "kind": "word",
+     "stem": "What does this program print?\ndef xor_gate(a, b):\n    return (a + b) % 2\ndef and_gate(a, b):\n    return a and b\ndef half_sum(a, b):\n    return xor_gate(a, b)\ndef half_carry(a, b):\n    return and_gate(a, b)\nprint(half_sum(0, 1), half_carry(0, 1))",
+     "answers": [
+      "1 0"
+     ],
+     "hint": "Work out the sum (XOR), then the carry (AND).",
+     "solution": [
+      "half_sum(0, 1) = 1.",
+      "half_carry(0, 1) = 0.",
+      "It prints 1 0."
+     ]
+    },
+    {
+     "id": "t28-L3-p5",
+     "kind": "word",
+     "stem": "What does this program print?\ndef xor_gate(a, b):\n    return (a + b) % 2\ndef and_gate(a, b):\n    return a and b\ndef or_gate(a, b):\n    return a or b\ndef full_sum(a, b, c):\n    return xor_gate(xor_gate(a, b), c)\ndef full_carry(a, b, c):\n    return or_gate(and_gate(a, b), and_gate(c, xor_gate(a, b)))\nprint(full_sum(1, 0, 0), full_carry(1, 0, 0))",
+     "answers": [
+      "1 0"
+     ],
+     "hint": "The full adder counts the 1s: write the count in binary.",
+     "solution": [
+      "The number of 1s in 1, 0, 0 is 1.",
+      "1 in binary is 01.",
+      "It prints 1 0."
+     ]
+    },
+    {
+     "id": "t28-L3-p6",
+     "kind": "word",
+     "stem": "What does this program print?\ndef xor_gate(a, b):\n    return (a + b) % 2\ndef and_gate(a, b):\n    return a and b\ndef or_gate(a, b):\n    return a or b\ndef full_sum(a, b, c):\n    return xor_gate(xor_gate(a, b), c)\ndef full_carry(a, b, c):\n    return or_gate(and_gate(a, b), and_gate(c, xor_gate(a, b)))\nprint(full_sum(0, 1, 1), full_carry(0, 1, 1))",
+     "answers": [
+      "0 1"
+     ],
+     "hint": "The full adder counts the 1s: write the count in binary.",
+     "solution": [
+      "The number of 1s in 0, 1, 1 is 2.",
+      "2 in binary is 10.",
+      "It prints 0 1."
+     ]
+    },
+    {
+     "id": "t28-L3-p7",
+     "kind": "word",
+     "stem": "What does this program print?\ndef xor_gate(a, b):\n    return (a + b) % 2\ndef and_gate(a, b):\n    return a and b\ndef or_gate(a, b):\n    return a or b\ndef full_sum(a, b, c):\n    return xor_gate(xor_gate(a, b), c)\ndef full_carry(a, b, c):\n    return or_gate(and_gate(a, b), and_gate(c, xor_gate(a, b)))\nprint(full_sum(1, 1, 1), full_carry(1, 1, 1))",
+     "answers": [
+      "1 1"
+     ],
+     "hint": "The full adder counts the 1s: write the count in binary.",
+     "solution": [
+      "The number of 1s in 1, 1, 1 is 3.",
+      "3 in binary is 11.",
+      "It prints 1 1."
+     ]
+    },
+    {
+     "id": "t28-L3-p8",
+     "kind": "number",
+     "stem": "How many of the printed lines end in 1?\ndef nand_gate(a, b):\n    return 1 - (a and b)\nfor a in [0, 1]:\n    for b in [0, 1]:\n        print(a, b, nand_gate(a, b))",
+     "answer": "3",
+     "hint": "Work out the output for each of the four rows.",
+     "solution": [
+      "The four rows are (0, 0), (0, 1), (1, 0) and (1, 1).",
+      "The NAND outputs add up to 3 ones.",
+      "3 lines end in 1."
+     ]
+    },
+    {
+     "id": "t28-L3-p9",
+     "kind": "number",
+     "stem": "How many of the printed lines end in 1?\ndef nor_gate(a, b):\n    return 1 - (a or b)\nfor a in [0, 1]:\n    for b in [0, 1]:\n        print(a, b, nor_gate(a, b))",
+     "answer": "1",
+     "hint": "Work out the output for each of the four rows.",
+     "solution": [
+      "The four rows are (0, 0), (0, 1), (1, 0) and (1, 1).",
+      "The NOR outputs add up to 1 ones.",
+      "1 lines end in 1."
+     ]
+    },
+    {
+     "id": "t28-L3-p10",
+     "kind": "number",
+     "stem": "What does this program print?\ndef and_gate(a, b):\n    return a and b\ndef not_gate(a):\n    return 1 - a\nprint(not_gate(and_gate(1, 1)))",
+     "answer": "0",
+     "hint": "Work from the inside out: AND first, then NOT.",
+     "solution": [
+      "and_gate(1, 1) = 1.",
+      "not_gate(1) = 1 − 1 = 0.",
+      "It prints 0. This is a NAND gate."
+     ]
+    },
+    {
+     "id": "t28-L3-p11",
+     "kind": "number",
+     "stem": "What does this program print?\ndef or_gate(a, b):\n    return a or b\ndef not_gate(a):\n    return 1 - a\nprint(not_gate(or_gate(0, 0)))",
+     "answer": "1",
+     "hint": "OR first, then NOT.",
+     "solution": [
+      "or_gate(0, 0) = 0.",
+      "not_gate(0) = 1 − 0 = 1.",
+      "It prints 1. This is a NOR gate."
+     ]
+    },
+    {
+     "id": "t28-L3-p12",
+     "kind": "word",
+     "stem": "What does this program print?\ndef broken_and(a, b):\n    a and b\nprint(broken_and(1, 1))",
+     "answers": [
+      "None"
+     ],
+     "hint": "Look for the missing word inside the function.",
+     "solution": [
+      "The function never uses return.",
+      "A function with no return gives back None.",
+      "It prints None."
+     ]
+    },
+    {
+     "id": "t28-L3-p13",
+     "kind": "choice",
+     "stem": "This gate is meant to be an AND gate:\ndef gate(a, b):\n    return a or b\nprint(gate(1, 0))\nIt prints 1 for the inputs 1 and 0. What is the likely bug?",
+     "options": [
+      "The loop is too short",
+      "The code uses or instead of and",
+      "The code uses return twice",
+      "The inputs are in the wrong order"
+     ],
+     "answer": 1,
+     "hint": "AND gives 0 for 1 and 0, OR gives 1.",
+     "solution": [
+      "For inputs 1 and 0, AND must give 0.",
+      "OR gives 1 here, so the code probably uses or.",
+      "The answer is: the code uses or instead of and."
+     ]
+    },
+    {
+     "id": "t28-L3-p14",
+     "kind": "choice",
+     "stem": "Why does not_gate use 1 - a instead of not a?",
+     "options": [
+      "1 - a uses less memory",
+      "not a is not allowed in Python",
+      "not a gives True or False, but we want 1 or 0",
+      "not a is slower"
+     ],
+     "answer": 2,
+     "hint": "Look at what type of answer each gives.",
+     "solution": [
+      "not a gives True or False.",
+      "1 − a gives numbers, so the outputs stay 1 and 0.",
+      "The answer is: not a gives True or False, but we want 1 or 0."
+     ]
+    },
+    {
+     "id": "t28-L3-p15",
+     "kind": "number",
+     "stem": "A design has 10 inputs. How many different input combinations are there?",
+     "answer": "1024",
+     "check": "2**10",
+     "value": "1024",
+     "hint": "Two choices for each input, ten times.",
+     "solution": [
+      "2 × 2 × ... ten times.",
+      "2 to the power 10 = 1024.",
+      "There are 1024 combinations."
+     ]
+    },
+    {
+     "id": "t28-L3-p16",
+     "kind": "number",
+     "stem": "A simulation can check 1,000 test cases every second. How many seconds does it need to test a 10-input design completely? Round up to a whole number.",
+     "answer": "2",
+     "check": "-(-1024//1000)",
+     "value": "2",
+     "hint": "There are 1024 combinations.",
+     "solution": [
+      "A 10-input design has 1,024 combinations.",
+      "1,024 ÷ 1,000 is just over 1, so it needs a second second.",
+      "It needs 2 seconds."
+     ]
+    },
+    {
+     "id": "t28-L3-p17",
+     "kind": "choice",
+     "stem": "Which step is the best place to find a logic bug?",
+     "options": [
+      "Packaging, because chips are in cases",
+      "Simulation, because it is cheap to fix a design then",
+      "The wafer step, because the machines are running",
+      "Shipping, because customers will tell us"
+     ],
+     "answer": 1,
+     "hint": "The earlier, the cheaper.",
+     "solution": [
+      "Bugs are cheapest to fix while the chip is only a model.",
+      "Simulation is where every test case is run.",
+      "The answer is: simulation, because it is cheap to fix a design then."
+     ]
+    },
+    {
+     "id": "t28-L3-p18",
+     "kind": "word",
+     "stem": "A part of a design, such as a half adder, that is reused inside a bigger design is a ___. Type the word.",
+     "answers": [
+      "module"
+     ],
+     "hint": "A full adder uses two of these.",
+     "solution": [
+      "Designers reuse blocks.",
+      "A reusable block is called a module.",
+      "The answer is: module."
+     ]
+    },
+    {
+     "id": "t28-L3-p19",
+     "kind": "word",
+     "stem": "In a truth-table program, the variable a is set to 0 then to 1 by the outer ___. Type one word.",
+     "answers": [
+      "loop",
+      "for loop"
+     ],
+     "hint": "It repeats the inner part for each value.",
+     "solution": [
+      "The outer part repeats for each value of a.",
+      "Code that repeats is a loop.",
+      "The answer is: loop."
+     ]
+    },
+    {
+     "id": "t28-L3-p20",
+     "kind": "choice",
+     "stem": "What is the output of the gate that gives 1 only when its inputs are different?",
+     "options": [
+      "OR",
+      "XOR",
+      "AND",
+      "NAND"
+     ],
+     "answer": 1,
+     "hint": "Think of the half adder's sum.",
+     "solution": [
+      "The output is 1 for (0, 1) and (1, 0).",
+      "That is XOR.",
+      "The answer is: XOR."
+     ]
+    }
+   ]
+  },
+  {
+   "practice": [
+    {
+     "id": "t28-L4-p1",
+     "kind": "number",
+     "stem": "The plan is: lamp = dark and (motion or button). The code says: (dark and motion) or button. Over all 8 input rows, in how many rows do the plan and the code give different outputs?",
+     "answer": "2",
+     "check": "2",
+     "value": "2",
+     "hint": "Compare the two expressions for every row, starting with the rows where dark is 0.",
+     "solution": [
+      "When dark = 1, the plan is motion or button, and the code is also motion or button: the same.",
+      "When dark = 0, the plan always gives 0, but the code gives the button's value.",
+      "So the rows with dark = 0 and button = 1 differ: 2 rows (motion 0 or 1).",
+      "They differ in 2 rows."
+     ]
+    },
+    {
+     "id": "t28-L4-p2",
+     "kind": "word",
+     "stem": "What does this program print?\ndef xor_gate(a, b):\n    return (a + b) % 2\ndef and_gate(a, b):\n    return a and b\ndef or_gate(a, b):\n    return a or b\ndef full_sum(a, b, c):\n    return xor_gate(xor_gate(a, b), c)\ndef full_carry(a, b, c):\n    return or_gate(and_gate(a, b), and_gate(c, xor_gate(a, b)))\nprint(full_sum(1, 1, 0), full_carry(1, 1, 0))",
+     "answers": [
+      "0 1"
+     ],
+     "hint": "The full adder counts the 1s: write the count in binary.",
+     "solution": [
+      "The number of 1s in 1, 1, 0 is 2.",
+      "2 in binary is 10.",
+      "It prints 0 1."
+     ]
+    },
+    {
+     "id": "t28-L4-p3",
+     "kind": "word",
+     "stem": "What does this program print?\ndef xor_gate(a, b):\n    return (a + b) % 2\ndef and_gate(a, b):\n    return a and b\ndef or_gate(a, b):\n    return a or b\ndef full_sum(a, b, c):\n    return xor_gate(xor_gate(a, b), c)\ndef full_carry(a, b, c):\n    return or_gate(and_gate(a, b), and_gate(c, xor_gate(a, b)))\nprint(full_sum(1, 0, 1), full_carry(1, 0, 1))",
+     "answers": [
+      "0 1"
+     ],
+     "hint": "The full adder counts the 1s: write the count in binary.",
+     "solution": [
+      "The number of 1s in 1, 0, 1 is 2.",
+      "2 in binary is 10.",
+      "It prints 0 1."
+     ]
+    },
+    {
+     "id": "t28-L4-p4",
+     "kind": "word",
+     "stem": "What does this program print?\ndef xor_gate(a, b):\n    return (a + b) % 2\ndef and_gate(a, b):\n    return a and b\ndef or_gate(a, b):\n    return a or b\ndef full_sum(a, b, c):\n    return xor_gate(xor_gate(a, b), c)\ndef full_carry(a, b, c):\n    return or_gate(and_gate(a, b), and_gate(c, xor_gate(a, b)))\nprint(full_sum(0, 0, 1), full_carry(0, 0, 1))",
+     "answers": [
+      "1 0"
+     ],
+     "hint": "The full adder counts the 1s: write the count in binary.",
+     "solution": [
+      "The number of 1s in 0, 0, 1 is 1.",
+      "1 in binary is 01.",
+      "It prints 1 0."
+     ]
+    },
+    {
+     "id": "t28-L4-p5",
+     "kind": "word",
+     "stem": "This program adds the 2-bit numbers 01 (bit 1 first) and 11. What does it print? (The first number printed is the carry-out.)\ndef xor_gate(a, b):\n    return (a + b) % 2\ndef and_gate(a, b):\n    return a and b\ndef or_gate(a, b):\n    return a or b\ndef full_sum(a, b, c):\n    return xor_gate(xor_gate(a, b), c)\ndef full_carry(a, b, c):\n    return or_gate(and_gate(a, b), and_gate(c, xor_gate(a, b)))\ns0 = xor_gate(1, 1)\nc0 = and_gate(1, 1)\ns1 = full_sum(0, 1, c0)\nc1 = full_carry(0, 1, c0)\nprint(c1, s1, s0)",
+     "answers": [
+      "1 0 0"
+     ],
+     "hint": "Work out column 0 first (half adder), then column 1 with its carry.",
+     "solution": [
+      "Column 0: s0 = 0, c0 = 1.",
+      "Column 1 uses 0, 1 and the carry 1: s1 = 0, c1 = 1.",
+      "It prints 1 0 0."
+     ]
+    },
+    {
+     "id": "t28-L4-p6",
+     "kind": "word",
+     "stem": "This program adds the 2-bit numbers 11 (bit 1 first) and 11. What does it print? (The first number printed is the carry-out.)\ndef xor_gate(a, b):\n    return (a + b) % 2\ndef and_gate(a, b):\n    return a and b\ndef or_gate(a, b):\n    return a or b\ndef full_sum(a, b, c):\n    return xor_gate(xor_gate(a, b), c)\ndef full_carry(a, b, c):\n    return or_gate(and_gate(a, b), and_gate(c, xor_gate(a, b)))\ns0 = xor_gate(1, 1)\nc0 = and_gate(1, 1)\ns1 = full_sum(1, 1, c0)\nc1 = full_carry(1, 1, c0)\nprint(c1, s1, s0)",
+     "answers": [
+      "1 1 0"
+     ],
+     "hint": "Work out column 0 first (half adder), then column 1 with its carry.",
+     "solution": [
+      "Column 0: s0 = 0, c0 = 1.",
+      "Column 1 uses 1, 1 and the carry 1: s1 = 1, c1 = 1.",
+      "It prints 1 1 0."
+     ]
+    },
+    {
+     "id": "t28-L4-p7",
+     "kind": "word",
+     "stem": "This program adds the 2-bit numbers 10 (bit 1 first) and 01. What does it print? (The first number printed is the carry-out.)\ndef xor_gate(a, b):\n    return (a + b) % 2\ndef and_gate(a, b):\n    return a and b\ndef or_gate(a, b):\n    return a or b\ndef full_sum(a, b, c):\n    return xor_gate(xor_gate(a, b), c)\ndef full_carry(a, b, c):\n    return or_gate(and_gate(a, b), and_gate(c, xor_gate(a, b)))\ns0 = xor_gate(0, 1)\nc0 = and_gate(0, 1)\ns1 = full_sum(1, 0, c0)\nc1 = full_carry(1, 0, c0)\nprint(c1, s1, s0)",
+     "answers": [
+      "0 1 1"
+     ],
+     "hint": "Work out column 0 first (half adder), then column 1 with its carry.",
+     "solution": [
+      "Column 0: s0 = 1, c0 = 0.",
+      "Column 1 uses 1, 0 and the carry 0: s1 = 1, c1 = 0.",
+      "It prints 0 1 1."
+     ]
+    },
+    {
+     "id": "t28-L4-p8",
+     "kind": "number",
+     "stem": "A program prints a truth table for a 4-input design with nested loops. How many lines does it print?",
+     "answer": "16",
+     "check": "2**4",
+     "value": "16",
+     "hint": "Two values for each of the 4 inputs.",
+     "solution": [
+      "2 × 2 × 2 × 2 = 16.",
+      "One line per combination.",
+      "It prints 16 lines."
+     ]
+    },
+    {
+     "id": "t28-L4-p9",
+     "kind": "number",
+     "stem": "Mali's simulation prints 1 line per test case and takes 0.5 seconds per line. How many seconds to test all cases of a 5-input design?",
+     "answer": "16",
+     "check": "2**5*0.5",
+     "value": "16",
+     "hint": "Cases first, then time.",
+     "solution": [
+      "5 inputs give 2^5 = 32 cases.",
+      "32 × 0.5 = 16.",
+      "It takes 16 seconds."
+     ]
+    },
+    {
+     "id": "t28-L4-p10",
+     "kind": "word",
+     "stem": "A bug costs about 1 baht to fix in simulation and about 1,000,000 baht after the chip is made (made-up numbers). How many times more costly is it after the chip is made? Type the number.",
+     "answers": [
+      "1000000",
+      "1,000,000"
+     ],
+     "hint": "Divide the big cost by the small one.",
+     "solution": [
+      "1,000,000 ÷ 1 = 1,000,000.",
+      "The late bug costs a million times more.",
+      "The answer is 1,000,000."
+     ]
+    },
+    {
+     "id": "t28-L4-p11",
+     "kind": "word",
+     "stem": "What is the FIRST line this program prints?\ndef xor_gate(a, b):\n    return (a + b) % 2\nfor a in [0, 1]:\n    for b in [0, 1]:\n        if xor_gate(a, b) == 1:\n            print(a, b)",
+     "answers": [
+      "0 1"
+     ],
+     "hint": "Only the rows where XOR gives 1 are printed.",
+     "solution": [
+      "The rows where XOR is 1 are (0, 1) and (1, 0).",
+      "The loop visits (0, 1) before (1, 0).",
+      "The first line printed is 0 1."
+     ]
+    },
+    {
+     "id": "t28-L4-p12",
+     "kind": "word",
+     "stem": "Ton wrote: if a = 1 and b = 1: ... and Python gives an error. Which one-character fix is needed? Type the correct comparison symbol(s).",
+     "answers": [
+      "==",
+      "= ="
+     ],
+     "hint": "You compare with two symbols, you store with one.",
+     "solution": [
+      "= stores a value in a variable.",
+      "== compares two values.",
+      "He needs == in the if."
+     ]
+    },
+    {
+     "id": "t28-L4-p13",
+     "kind": "word",
+     "stem": "What does this program print?\ndef nand_gate(a, b):\n    return 1 - (a and b)\ndef mystery(a, b):\n    return nand_gate(nand_gate(a, b), nand_gate(a, b))\nprint(mystery(1, 1), mystery(1, 0))",
+     "answers": [
+      "1 0"
+     ],
+     "hint": "NAND twice on the same value is like NOT of NOT.",
+     "solution": [
+      "nand_gate(1, 1) = 0 and nand_gate(0, 0) = 1.",
+      "nand_gate(1, 0) = 1 and nand_gate(1, 1) = 0.",
+      "So mystery(1, 1) = 1 and mystery(1, 0) = 0. It prints 1 0. Using only NAND we made an AND gate."
+     ]
+    },
+    {
+     "id": "t28-L4-p14",
+     "kind": "choice",
+     "stem": "Why can a designer not test all inputs of a 64-input chip?",
+     "options": [
+      "Because simulations only test one case",
+      "Chips with 64 inputs cannot be simulated at all",
+      "Because 64 is not a power of 2",
+      "There are 2 to the power 64 combinations, far too many to run one by one"
+     ],
+     "answer": 3,
+     "hint": "Count the combinations.",
+     "solution": [
+      "Each of 64 inputs doubles the number of cases.",
+      "2^64 is an enormous number, far too big to try.",
+      "The answer is: there are 2 to the power 64 combinations, far too many to run one by one."
+     ]
+    },
+    {
+     "id": "t28-L4-p15",
+     "kind": "choice",
+     "stem": "What do designers do instead of testing everything on a huge chip?",
+     "options": [
+      "Test only the first row",
+      "Test each small module fully, then test the main ways the modules work together",
+      "Make the chip and see if it works",
+      "Skip testing"
+     ],
+     "answer": 1,
+     "hint": "Big designs are built from small modules.",
+     "solution": [
+      "Small modules can be tested completely.",
+      "Then combined behaviour is tested in the important ways.",
+      "The answer is: test each small module fully, then test the main ways the modules work together."
+     ]
+    },
+    {
+     "id": "t28-L4-p16",
+     "kind": "choice",
+     "stem": "Which sentence uses the word 'resistor' correctly?",
+     "options": [
+      "The resistor repeats the code ten times",
+      "The resistor limits the current through the LED",
+      "The resistor is a step in the factory",
+      "The resistor stores the value of the score"
+     ],
+     "answer": 1,
+     "hint": "A resistor is an electronic part.",
+     "solution": [
+      "A resistor is a part of a circuit.",
+      "It limits current, so the first sentence is the right one.",
+      "The answer is: the resistor limits the current through the LED."
+     ]
+    },
+    {
+     "id": "t28-L4-p17",
+     "kind": "choice",
+     "stem": "Which sentence uses the word 'variable' correctly?",
+     "options": [
+      "The variable total holds the number of lines so far",
+      "The variable is a clean room",
+      "The variable limits the current",
+      "The variable is the layout of a chip"
+     ],
+     "answer": 0,
+     "hint": "A variable is a named store.",
+     "solution": [
+      "A variable stores a value under a name.",
+      "The other options describe other things.",
+      "The answer is: the variable total holds the number of lines so far."
+     ]
+    },
+    {
+     "id": "t28-L4-p18",
+     "kind": "number",
+     "stem": "How many of the printed lines end in 1?\ndef and_gate(a, b):\n    return a and b\ndef or_gate(a, b):\n    return a or b\nfor a in [0, 1]:\n    for b in [0, 1]:\n        for c in [0, 1]:\n            print(a, b, c, or_gate(and_gate(a, b), c))",
+     "answer": "5",
+     "hint": "The output is 1 when c is 1, or when a and b are both 1.",
+     "solution": [
+      "c = 1 in 4 rows, and all of them give 1.",
+      "With c = 0, only the row a = 1, b = 1 gives 1.",
+      "4 + 1 = 5 lines end in 1."
+     ]
+    },
+    {
+     "id": "t28-L4-p19",
+     "kind": "number",
+     "stem": "How many of the printed lines end in 1?\ndef and_gate(a, b):\n    return a and b\ndef or_gate(a, b):\n    return a or b\nfor a in [0, 1]:\n    for b in [0, 1]:\n        for c in [0, 1]:\n            print(a, b, c, and_gate(a, or_gate(b, c)))",
+     "answer": "3",
+     "hint": "You need a = 1, and at least one of b and c to be 1.",
+     "solution": [
+      "a must be 1: 4 rows.",
+      "Of those, b or c must be 1: the row with b = 0 and c = 0 fails.",
+      "4 − 1 = 3 lines end in 1."
+     ]
+    },
+    {
+     "id": "t28-L4-p20",
+     "kind": "number",
+     "stem": "How many lines does this program print?\nfor a in [0, 1]:\n    for b in [0, 1]:\n        for c in [0, 1]:\n            print(a, b, c)",
+     "answer": "8",
+     "hint": "Multiply the number of values of each loop.",
+     "solution": [
+      "2 × 2 × 2 = 8.",
+      "It prints one line for each combination.",
+      "It prints 8 lines."
+     ]
+    },
+    {
+     "id": "t28-L4-p21",
+     "kind": "number",
+     "stem": "A team finds 2 bugs in simulation. If the same bugs had been found after the chips were made, each would have cost 500,000 baht to fix (made-up numbers). How many baht did the simulation save?",
+     "answer": "1000000",
+     "check": "2*500000",
+     "value": "1000000",
+     "hint": "Bugs × cost each.",
+     "solution": [
+      "2 bugs × 500,000 baht.",
+      "2 × 500,000 = 1,000,000.",
+      "The simulation saved 1,000,000 baht."
+     ]
+    },
+    {
+     "id": "t28-L4-p22",
+     "kind": "number",
+     "stem": "A design has 12 inputs. A simulator checks 1,024 test cases in one second. How many seconds to try every case? (2^12 = 4,096.)",
+     "answer": "4",
+     "check": "4096//1024",
+     "value": "4",
+     "hint": "Divide all cases by the speed.",
+     "solution": [
+      "2^12 = 4,096 cases.",
+      "4,096 ÷ 1,024 = 4.",
+      "It takes 4 seconds."
+     ]
+    },
+    {
+     "id": "t28-L4-p23",
+     "kind": "word",
+     "stem": "Which Python word starts a loop that goes through a list of values? Type one word.",
+     "answers": [
+      "for"
+     ],
+     "hint": "Used in 'for a in [0, 1]'.",
+     "solution": [
+      "The truth-table program starts its loops with it.",
+      "It goes through each value in turn.",
+      "The answer is: for."
+     ]
+    }
+   ]
+  }
+ ],
+ "lecture": [
+  {
+   "part": "Part 1 · Gates as functions",
+   "goals": [
+    1
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Making a chip costs a lot and takes months. You cannot fix a mistake in a finished chip. So engineers design first, and test on a computer.",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "Python shows how. A logic gate is just a function: it takes inputs and returns one output. We use 1 for on and 0 for off.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Here are four gates as functions. And gives 1 only if both are 1. Or gives 1 if at least one is 1. Not is one minus the input.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "def and_gate(a, b):\n    return a and b\ndef or_gate(a, b):\n    return a or b\ndef not_gate(a):\n    return 1 - a\ndef xor_gate(a, b):\n    return (a + b) % 2"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Xor adds the inputs, then takes the remainder when divided by 2. Since 1 plus 1 is 2, with remainder 0, xor gives 0 when both are 1.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Watch and_gate with 1 and 0. Python works out 1 and 0. The first value counts as true, so the answer is the second value: 0.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Call",
+      "Python works out",
+      "Returns"
+     ],
+     "rows": [
+      [
+       "and_gate(1, 0)",
+       "1 and 0",
+       "0"
+      ],
+      [
+       "or_gate(0, 1)",
+       "0 or 1",
+       "1"
+      ],
+      [
+       "not_gate(1)",
+       "1 - 1",
+       "0"
+      ],
+      [
+       "xor_gate(1, 0)",
+       "(1 + 0) % 2",
+       "1"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "We can build new gates from old ones. NAND is NOT AND. It calls and_gate, then flips the result.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "def nand_gate(a, b):\n    return 1 - and_gate(a, b)"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "What does nand_gate(1, 1) return?",
+   "options": [
+    "1",
+    "2",
+    "0"
+   ],
+   "answer": 2,
+   "yes": "Yes. And of 1 and 1 is 1. Then one minus 1 flips it to 0.",
+   "no": "Work out the and first. Then flip it with one minus.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "A usual mistake: using the word not on 0 and 1. In Python, not gives True or False, not 0 or 1. So we write one minus a.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "print(not 1)       →   False\nprint(1 - 1)       →   0"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "What does print(not 1) show?",
+   "options": [
+    "False",
+    "0",
+    "1"
+   ],
+   "answer": 0,
+   "yes": "Yes. The word not gives True or False. That is why our not_gate uses one minus a.",
+   "no": "The word not gives a different kind of value than a number.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "print(not 1)"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "To check a gate, try every input. A loop inside a loop does it. The outer loop picks a. For each a, the inner loop picks b.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "for a in [0, 1]:\n    for b in [0, 1]:\n        print(a, b, or_gate(a, b))"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Two inputs give 4 rows. First a is 0, with b at 0 then 1. Then a is 1, with b at 0 then 1.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "a",
+      "b",
+      "or_gate(a, b)"
+     ],
+     "rows": [
+      [
+       "0",
+       "0",
+       "0"
+      ],
+      [
+       "0",
+       "1",
+       "1"
+      ],
+      [
+       "1",
+       "0",
+       "1"
+      ],
+      [
+       "1",
+       "1",
+       "1"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "For the loop above, which line is printed third?",
+   "options": [
+    "1 0 1",
+    "0 1 1",
+    "1 1 1"
+   ],
+   "answer": 0,
+   "yes": "Yes. The rows go 0 0, then 0 1, then 1 0. The third has a equal to 1 and b equal to 0.",
+   "no": "The inner loop finishes both b values before a changes.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "for a in [0, 1]:\n    for b in [0, 1]:\n        print(a, b, or_gate(a, b))"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "What does this program print at the end?",
+   "options": [
+    "3",
+    "4",
+    "1"
+   ],
+   "answer": 2,
+   "yes": "Yes. NOR is 1 only when both inputs are 0, which is one row out of the four.",
+   "no": "Work out nor_gate for each of the four rows, then add them up.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "def nor_gate(a, b):\n    return 1 - or_gate(a, b)\ncount = 0\nfor a in [0, 1]:\n    for b in [0, 1]:\n        count = count + nor_gate(a, b)\nprint(count)"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "With n inputs there are 2 to the power n test cases. Ten inputs already need 1,024. Testing every case is called exhaustive testing.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Inputs",
+      "Test cases"
+     ],
+     "rows": [
+      [
+       "1",
+       "2"
+      ],
+      [
+       "2",
+       "4"
+      ],
+      [
+       "3",
+       "8"
+      ],
+      [
+       "10",
+       "1,024"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A gate has 4 inputs. How many test cases try every input?",
+   "options": [
+    "4",
+    "16",
+    "8"
+   ],
+   "answer": 1,
+   "yes": "Yes. Each input doubles the cases, so 2 times 2 times 2 times 2 is 16.",
+   "no": "Start at 2 cases for one input. Double it for every extra input.",
+   "mood": "curious"
+  },
+  {
+   "part": "Part 2 · Modules and the adder",
+   "goals": [
+    2
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "A module is a reusable block. We can build modules from gates. A half adder has two modules: one for the sum bit and one for the carry bit.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "def half_sum(a, b):\n    return xor_gate(a, b)\ndef half_carry(a, b):\n    return and_gate(a, b)"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Trace half_sum of 1 and 0. Xor of 1 and 0 gives 1. Half_carry is and of 1 and 0, which gives 0. It prints 1 and 0.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Call",
+      "Works out",
+      "Result"
+     ],
+     "rows": [
+      [
+       "half_sum(1, 0)",
+       "xor_gate(1, 0) = 1",
+       "1"
+      ],
+      [
+       "half_carry(1, 0)",
+       "and_gate(1, 0) = 0",
+       "0"
+      ]
+     ],
+     "caption": "1 + 0 = binary 01"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "What does this print?",
+   "options": [
+    "1",
+    "0",
+    "2"
+   ],
+   "answer": 0,
+   "yes": "Yes. The sum is 0, the carry is 1, and 0 plus 1 is 1.",
+   "no": "Work out half_sum and half_carry separately. Then add the two numbers.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "def half_sum(a, b):\n    return xor_gate(a, b)\ndef half_carry(a, b):\n    return and_gate(a, b)\n\nprint(half_sum(1, 1) + half_carry(1, 1))"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "A full adder takes three bits: a, b and the carry-in c. The sum uses xor twice. The carry uses and, and, xor, and or.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "def full_sum(a, b, c):\n    return xor_gate(xor_gate(a, b), c)\ndef full_carry(a, b, c):\n    return or_gate(and_gate(a, b),\n                   and_gate(c, xor_gate(a, b)))"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Trace the call in the table. Xor of 1 and 1 is 0, then xor of 0 and 1 is 1. The carry is 1 too.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Call",
+      "Works out",
+      "Result"
+     ],
+     "rows": [
+      [
+       "full_sum(1, 1, 1)",
+       "xor(xor(1,1),1) = xor(0,1)",
+       "1"
+      ],
+      [
+       "full_carry(1, 1, 1)",
+       "or(and(1,1), and(1, xor(1,1)))",
+       "1"
+      ]
+     ],
+     "caption": "1 + 1 + 1 = binary 11"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "What does full_sum(1, 0, 1) return?",
+   "options": [
+    "2",
+    "0",
+    "1"
+   ],
+   "answer": 1,
+   "yes": "Yes. Xor of 1 and 0 is 1. Then xor of 1 and 1 is 0.",
+   "no": "Work out the inner xor first. Then xor that answer with the third input.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "def full_sum(a, b, c):\n    return xor_gate(xor_gate(a, b), c)\ndef full_carry(a, b, c):\n    return or_gate(and_gate(a, b),\n                   and_gate(c, xor_gate(a, b)))"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "What does full_carry(1, 0, 1) return?",
+   "options": [
+    "0",
+    "2",
+    "1"
+   ],
+   "answer": 2,
+   "yes": "Yes. The first and gives 0. In the second, c is 1 and xor of 1 and 0 is 1, so and gives 1. Then or gives 1.",
+   "no": "Work out the two ands separately, then join them with or.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "def full_sum(a, b, c):\n    return xor_gate(xor_gate(a, b), c)\ndef full_carry(a, b, c):\n    return or_gate(and_gate(a, b),\n                   and_gate(c, xor_gate(a, b)))"
+   }
+  },
+  {
+   "part": "Part 3 · The chip design flow",
+   "goals": [
+    3
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Now the big picture. Chip makers follow a flow. It starts with a specification: what the chip must do. Then design, simulate, layout, make and test.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Design step",
+      "What happens",
+      "If there is a bug"
+     ],
+     "rows": [
+      [
+       "Specify",
+       "write what the chip must do",
+       "a wrong spec wastes all later work"
+      ],
+      [
+       "Design logic",
+       "choose gates and modules",
+       "fix the design: cheap"
+      ],
+      [
+       "Simulate",
+       "run every test case on a model",
+       "fix and run again: cheap"
+      ],
+      [
+       "Layout",
+       "plan where each part goes",
+       "fix the plan: costly"
+      ],
+      [
+       "Make",
+       "build wafers in the factory",
+       "a mistake ruins many chips"
+      ],
+      [
+       "Test",
+       "check each real chip",
+       "fix design and remake: very costly"
+      ]
+     ],
+     "caption": "the earlier you find a bug, the cheaper it is"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "If the simulation finds a bug, you go back to the design step and fix it. Then you simulate again. This loop is cheap.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Which step comes right after simulate?",
+   "options": [
+    "Make",
+    "Specify",
+    "Layout"
+   ],
+   "answer": 2,
+   "yes": "Yes. Only after the logic passes simulation do designers plan where each part goes.",
+   "no": "Look at the order in the table.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "The chip design flow"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A simulation finds a bug. What happens next?",
+   "options": [
+    "Skip to testing",
+    "Go back to the design logic and fix it",
+    "Make the chip anyway"
+   ],
+   "answer": 1,
+   "yes": "Yes. Fixing it now costs almost nothing, compared with fixing it after the chip is made.",
+   "no": "Where is a bug cheapest to fix?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "A bug found in simulation"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "A test case is one set of inputs and the output you expect. For an or gate, inputs 0 and 1 should give 1. The simulation checks it.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Test case",
+      "Inputs",
+      "Expected output"
+     ],
+     "rows": [
+      [
+       "1",
+       "0, 0",
+       "0"
+      ],
+      [
+       "2",
+       "0, 1",
+       "1"
+      ],
+      [
+       "3",
+       "1, 0",
+       "1"
+      ],
+      [
+       "4",
+       "1, 1",
+       "1"
+      ]
+     ],
+     "caption": "a test table for or_gate"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Which test case is correct for an OR gate?",
+   "options": [
+    "Inputs 0 and 0, expected output 1",
+    "Inputs 1 and 0, expected output 1",
+    "Inputs 1 and 0, expected output 0"
+   ],
+   "answer": 1,
+   "yes": "Yes. OR gives 1 if at least one input is 1.",
+   "no": "OR is 1 when at least one input is 1.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "An OR gate: which test case is correct?"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Which is the cheapest place to find a bug?",
+   "options": [
+    "After the wafers are made",
+    "After the chip is in a phone",
+    "In the simulation"
+   ],
+   "answer": 2,
+   "yes": "Yes. A simulation runs on a computer, so a bug costs only a little time.",
+   "no": "The later the bug is found, the more has already been built.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Finding a bug cheaply"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Usual mistakes: forgetting return, so the function gives back None. Testing only some inputs, so a bug hides. Using one equals sign to compare.",
+   "mood": "calm"
+  },
+  {
+   "part": "Part 4 · Technical English",
+   "goals": [
+    4
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Chip and code manuals are written in technical English. Here are the words you need, with example sentences.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Word",
+      "Meaning",
+      "Example sentence"
+     ],
+     "rows": [
+      [
+       "circuit",
+       "closed path for current",
+       "The circuit has a battery, a resistor and an LED."
+      ],
+      [
+       "resistor",
+       "part that limits current",
+       "A resistor protects the LED."
+      ],
+      [
+       "loop",
+       "code that repeats",
+       "The loop prints four rows."
+      ],
+      [
+       "variable",
+       "named store for a value",
+       "The variable a holds 1."
+      ],
+      [
+       "module",
+       "reusable block",
+       "The half adder is a module of the full adder."
+      ],
+      [
+       "input",
+       "what goes in",
+       "The gate has two inputs."
+      ],
+      [
+       "output",
+       "what comes out",
+       "The output is 1 only when both inputs are 1."
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Choose the word that fits. The gate has two ____, called a and b.",
+   "options": [
+    "loops",
+    "inputs",
+    "outputs"
+   ],
+   "answer": 1,
+   "yes": "Yes. The values that go in are inputs. The value that comes out is the output.",
+   "no": "Which word means what goes in?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Technical English: fill the gap"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Choose the word that fits. A ____ is a named store for a value, such as a.",
+   "options": [
+    "resistor",
+    "circuit",
+    "variable"
+   ],
+   "answer": 2,
+   "yes": "Yes. A variable holds a value, and a program can change it.",
+   "no": "Which word names a place in a program where a value is kept?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Technical English: fill the gap"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Choose the word that fits. The ____ in the program prints four rows.",
+   "options": [
+    "resistor",
+    "output",
+    "loop"
+   ],
+   "answer": 2,
+   "yes": "Yes. Code that repeats is a loop.",
+   "no": "Which word means code that repeats?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Technical English: fill the gap"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Choose the word that fits. A ____ limits the current so an LED is not damaged.",
+   "options": [
+    "resistor",
+    "module",
+    "variable"
+   ],
+   "answer": 0,
+   "yes": "Yes. A resistor limits current. The others are words from programs.",
+   "no": "Which of these is a part you can hold in your hand?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Technical English: fill the gap"
+   }
+  },
+  {
+   "part": "Recap"
+  },
+  {
+   "who": "teacher",
+   "text": "Here is the whole class on one board.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Idea",
+      "Remember"
+     ],
+     "rows": [
+      [
+       "gate as function",
+       "takes inputs, returns one output"
+      ],
+      [
+       "truth table",
+       "a loop inside a loop; 2 to the power n rows"
+      ],
+      [
+       "not",
+       "use 1 minus a, not the word not"
+      ],
+      [
+       "module",
+       "half adder and full adder from gates"
+      ],
+      [
+       "design flow",
+       "specify, design, simulate, layout, make, test"
+      ],
+      [
+       "simulate",
+       "finds bugs while they are cheap"
+      ],
+      [
+       "words",
+       "circuit, resistor, loop, variable, module, input, output"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "From a gate to a full adder, in Python, before a single chip is made. That is how real engineers work. Excellent!",
+   "mood": "hype"
+  }
+ ]
+}

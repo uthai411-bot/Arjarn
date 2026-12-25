@@ -1,0 +1,2585 @@
+{
+ "unit": "Lists, functions and algorithms",
+ "id": "t17",
+ "title": "Searching and sorting algorithms",
+ "goals": [
+  "Carry out a linear search and a binary search and count how many looks each needs",
+  "Explain why a binary search needs a sorted list and how many looks it needs at most",
+  "Trace a bubble sort pass by pass and count its swaps",
+  "Describe merge sort, and compare algorithms by the number of steps they take"
+ ],
+ "standard": "NC KS3 Computing: understand several key algorithms that reflect computational thinking, such as ones for sorting and searching; use logical reasoning to compare the utility of alternative algorithms. CSTA 2-AP-12 (control structures in algorithms) and 2-AP-17 (test and refine programs)",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "Computers search and sort all the time: finding a contact in a phone, ordering songs by title, putting search results in rank order. An **algorithm** is a precise list of steps for a job. There is often more than one algorithm for the same job, so we compare them. A fair way is to count the **comparisons** or steps each one needs, especially in the **worst case**, which is the most work it could have to do. An algorithm that needs fewer steps is more **efficient**."
+  },
+  {
+   "type": "example",
+   "title": "Linear search",
+   "steps": [
+    "def linear_search(items, target):\n    for i in range(len(items)):\n        if items[i] == target:\n            return i\n    return -1\nprint(linear_search([8, 3, 9, 5], 9))\nprint(linear_search([8, 3, 9, 5], 4))",
+    "A **linear search** checks the items one at a time from the start, until it finds the target or reaches the end.",
+    "Searching for 9: it checks 8, then 3, then 9. 9 is at index 2, so the function returns 2.",
+    "Searching for 4: it checks all four items and never finds it, so it returns -1, the usual 'not found' answer.",
+    "It works on any list, sorted or not. In the worst case it checks every item: n items means n checks."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "A **binary search** is much faster, but only on a **sorted** list. Look at the middle item. If it is the target, you are done. If the target is bigger, throw away the middle and everything to its left. If it is smaller, throw away the right. Then repeat on the half that is left. Every look cuts the list in half."
+  },
+  {
+   "type": "example",
+   "title": "Binary search step by step",
+   "steps": [
+    "def binary_search(items, target):\n    low = 0\n    high = len(items) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if items[mid] == target:\n            return mid\n        elif items[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1\nprint(binary_search([3, 8, 12, 15, 21, 27, 30], 21))",
+    "low is 0 and high is 6. Look 1: mid = (0 + 6) // 2 = 3. items[3] is 15, which is less than 21, so low becomes 4.",
+    "Look 2: mid = (4 + 6) // 2 = 5. items[5] is 27, which is more than 21, so high becomes 4.",
+    "Look 3: mid = (4 + 4) // 2 = 4. items[4] is 21. Found! The function returns 4 after only 3 looks.",
+    "A linear search would have needed 5 checks for the same target."
+   ]
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "Items in the list",
+     "Linear search, worst case",
+     "Binary search, worst case"
+    ],
+    "rows": [
+     [
+      "7",
+      "7",
+      "3"
+     ],
+     [
+      "15",
+      "15",
+      "4"
+     ],
+     [
+      "100",
+      "100",
+      "7"
+     ],
+     [
+      "1000",
+      "1000",
+      "10"
+     ],
+     [
+      "1 000 000",
+      "1 000 000",
+      "20"
+     ]
+    ],
+    "caption": "Number of looks. For binary search, find the smallest k with 2 to the power k bigger than the number of items."
+   }
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "linear search",
+     "meaning": "Checking items one by one from the start."
+    },
+    {
+     "term": "binary search",
+     "meaning": "Repeatedly checking the middle of a sorted list and discarding half."
+    },
+    {
+     "term": "bubble sort",
+     "meaning": "Sorting by repeatedly comparing neighbours and swapping those in the wrong order."
+    },
+    {
+     "term": "merge sort",
+     "meaning": "Sorting by splitting a list into halves, sorting each half, and merging them."
+    },
+    {
+     "term": "comparison",
+     "meaning": "One check of whether one item is bigger than another."
+    },
+    {
+     "term": "efficiency",
+     "meaning": "How few steps an algorithm needs to do its job."
+    }
+   ]
+  },
+  {
+   "type": "example",
+   "title": "Bubble sort on [5, 2, 4, 1]",
+   "steps": [
+    "def bubble_sort(items):\n    n = len(items)\n    for i in range(n - 1):\n        for j in range(n - 1 - i):\n            if items[j] > items[j + 1]:\n                items[j], items[j + 1] = items[j + 1], items[j]\n    return items",
+    "A **bubble sort** compares each pair of neighbours from the left and swaps them if they are the wrong way round. The line with two items on each side swaps them.",
+    "Pass 1: 5 and 2 swap: [2, 5, 4, 1]. 5 and 4 swap: [2, 4, 5, 1]. 5 and 1 swap: [2, 4, 1, 5]. The biggest item, 5, has bubbled to the end.",
+    "Pass 2 only needs to look at the first three places: 2 and 4 stay; 4 and 1 swap: [2, 1, 4, 5].",
+    "Pass 3: 2 and 1 swap: [1, 2, 4, 5]. The list is sorted after 5 swaps and 6 comparisons (3 + 2 + 1)."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "**Merge sort** works by splitting. Cut the list in half again and again until every piece has one item, and a single item is already sorted. Then **merge** neighbouring pieces: compare the front items of two sorted lists, take the smaller, and repeat. Merging [2, 7] and [3, 5] gives 2, 3, 5, 7. A list of 8 items is cut into 4 pieces of two, then 8 pieces of one; the merging then rebuilds it. For a long list merge sort needs far fewer steps than bubble sort. For 1000 items, bubble sort needs nearly 500 000 comparisons, merge sort roughly 10 000."
+  },
+  {
+   "type": "tip",
+   "text": "Common mistakes: (1) using binary search on a list that is not sorted, which gives wrong answers; (2) forgetting that one pass of bubble sort does not sort the list, it only moves the biggest item to the end; (3) mixing up the index of the middle item with its value; (4) saying binary search 'checks half the items', when each look discards half of what is left; (5) not counting the look that finds the item."
+  },
+  {
+   "type": "text",
+   "text": "Two more simple sorts are good to know. **Selection sort** finds the smallest item in the part of the list not yet sorted and swaps it into the next place at the front. Repeat for the next place until the list is sorted. **Insertion sort** works like sorting playing cards in your hand: take the next item, slide the bigger items already in order one place to the right, and drop the item into the gap. Both are slow on long lists, just like bubble sort, but easy to follow step by step."
+  },
+  {
+   "type": "example",
+   "title": "Selection sort and insertion sort on [5, 3, 8, 1]",
+   "steps": [
+    "Selection sort. Pass 1: the smallest of the whole list is 1, at index 3. Swap it with index 0: [1, 3, 8, 5].",
+    "Pass 2: the smallest of [3, 8, 5] is 3, already in place, so no swap: [1, 3, 8, 5].",
+    "Pass 3: the smallest of [8, 5] is 5. Swap it with 8: [1, 3, 5, 8]. The list is sorted after 3 passes.",
+    "Insertion sort. The first item, [5], is a sorted part. Take 3: 5 is bigger so shift 5 right and put 3 in front: [3, 5, 8, 1].",
+    "Take 8: nothing bigger is before it, so it stays: [3, 5, 8, 1]. Take 1: shift 8, 5 and 3 right and put 1 at the front: [1, 3, 5, 8].",
+    "Both sorts give [1, 3, 5, 8]. Selection sort always makes about the same number of comparisons; insertion sort is quick if the list is already nearly in order."
+   ]
+  },
+  {
+   "type": "example",
+   "title": "Go further: why we still learn the algorithms",
+   "steps": [
+    "Python has a built-in sorted() and list.sort(), and you should use them in real programs.",
+    "We still study bubble sort and merge sort because they show how to think about steps, and how the number of steps grows when the list grows.",
+    "If the list is 10 times longer, a linear search takes about 10 times more steps, but a binary search takes only about 3 more looks.",
+    "Choosing the right algorithm can mean the difference between an answer in a blink and a program that never finishes. This is why computer scientists study efficiency."
+   ]
+  },
+  {
+   "type": "think",
+   "text": "A school has 1 200 students listed in order of ID number. A teacher looks up one ID. Which search would you use, and how many looks could it need at most? What if the list were not in order?"
+  }
+ ],
+ "practice": [
+  {
+   "kind": "number",
+   "stem": "A linear search looks for 9 in [4, 7, 9, 1, 8], from the start. How many items does it check, including 9?",
+   "answer": "3",
+   "hint": "Count the items you check until you reach 9.",
+   "solution": [
+    "It checks 4, then 7, then 9.",
+    "That is 3 checks."
+   ],
+   "id": "t17-p1"
+  },
+  {
+   "kind": "number",
+   "stem": "A linear search looks for 6 in [4, 7, 9, 1, 8]. How many items does it check before it can say 6 is missing?",
+   "answer": "5",
+   "hint": "If the target is missing, how many items must be checked?",
+   "solution": [
+    "6 is not in the list, so every item is checked.",
+    "There are 5 items, so 5 checks."
+   ],
+   "id": "t17-p2"
+  },
+  {
+   "kind": "choice",
+   "stem": "Which list can the binary search from the lesson be used on?",
+   "options": [
+    "[9, 2, 7, 4]",
+    "[1, 5, 3, 8]",
+    "[2, 4, 8, 10]",
+    "[6, 3, 9, 1]"
+   ],
+   "answer": 2,
+   "hint": "Binary search needs the items in order.",
+   "solution": [
+    "Binary search only works on a sorted list.",
+    "[2, 4, 8, 10] is the only one in order, smallest first."
+   ],
+   "id": "t17-p3"
+  },
+  {
+   "kind": "number",
+   "stem": "A binary search looks for 21 in [3, 8, 12, 15, 21, 27, 30]. How many looks does it make?",
+   "answer": "3",
+   "hint": "First look at the middle item, index 3.",
+   "solution": [
+    "Look 1: index 3 is 15, too small.",
+    "Look 2: index 5 is 27, too big.",
+    "Look 3: index 4 is 21. Found.",
+    "It makes 3 looks."
+   ],
+   "id": "t17-p4"
+  },
+  {
+   "kind": "number",
+   "stem": "A sorted list has 9 items, with indexes 0 to 8. Which index does a binary search look at first?",
+   "answer": "4",
+   "hint": "Use (low + high) // 2.",
+   "solution": [
+    "low is 0 and high is 8.",
+    "(0 + 8) // 2 = 4."
+   ],
+   "id": "t17-p5"
+  },
+  {
+   "kind": "number",
+   "stem": "What is the largest number of looks a binary search needs on a sorted list of 15 items?",
+   "answer": "4",
+   "hint": "Each look halves the list: 15, 7, 3, 1.",
+   "solution": [
+    "After look 1 at most 7 items are left.",
+    "Then 3, then 1.",
+    "That is 4 looks in the worst case."
+   ],
+   "id": "t17-p6"
+  },
+  {
+   "kind": "choice",
+   "stem": "A bubble sort starts with this list.\nstart = [4, 1, 3, 2]\nfor j in range(3):\n    if start[j] > start[j + 1]:\n        start[j], start[j + 1] = start[j + 1], start[j]\nprint(start)\nWhat does the list look like after one full pass?",
+   "options": [
+    "[1, 2, 3, 4]",
+    "[1, 3, 2, 4]",
+    "[1, 4, 3, 2]",
+    "[2, 1, 3, 4]"
+   ],
+   "answer": 1,
+   "hint": "Compare 4 with 1, then 4 with 3, then 4 with 2.",
+   "solution": [
+    "4 and 1 swap, then 4 and 3 swap, then 4 and 2 swap.",
+    "The 4 bubbles to the end.",
+    "The list is [1, 3, 2, 4]."
+   ],
+   "id": "t17-p7"
+  },
+  {
+   "kind": "number",
+   "stem": "How many swaps does a bubble sort make to sort [3, 2, 1]?",
+   "answer": "3",
+   "hint": "Follow each pass.",
+   "solution": [
+    "Pass 1: 3 and 2 swap (2, 3, 1), then 3 and 1 swap (2, 1, 3).",
+    "Pass 2: 2 and 1 swap (1, 2, 3).",
+    "That is 3 swaps."
+   ],
+   "id": "t17-p8"
+  },
+  {
+   "kind": "word",
+   "stem": "After one full pass of a bubble sort, which item is certain to be in its final place at the end of the list? Type: biggest or smallest.",
+   "answers": [
+    "biggest",
+    "largest",
+    "the biggest",
+    "the largest",
+    "biggest item",
+    "largest item",
+    "the biggest item",
+    "the largest item"
+   ],
+   "hint": "Think about which item keeps getting swapped to the right.",
+   "solution": [
+    "Each swap carries the bigger item to the right.",
+    "So after one pass the biggest item is at the end."
+   ],
+   "id": "t17-p9"
+  },
+  {
+   "kind": "number",
+   "stem": "Merge the sorted lists [1, 4, 6] and [2, 3, 9]. What is the 4th item of the merged list?",
+   "answer": "4",
+   "hint": "Write the merged list in order.",
+   "solution": [
+    "Take the smaller front item each time: 1, 2, 3, 4, 6, 9.",
+    "The 4th item is 4."
+   ],
+   "id": "t17-p10"
+  },
+  {
+   "kind": "choice",
+   "stem": "A sorted list has one million items. Which search needs the fewest looks in the worst case?",
+   "options": [
+    "linear search",
+    "binary search",
+    "bubble sort",
+    "they all need the same"
+   ],
+   "answer": 1,
+   "hint": "Which search halves the list at each look?",
+   "solution": [
+    "A linear search could need 1 000 000 checks.",
+    "A binary search needs at most 20 looks.",
+    "Bubble sort is a sorting algorithm, not a search."
+   ],
+   "id": "t17-p11"
+  },
+  {
+   "kind": "number",
+   "stem": "What is the largest number of looks a binary search needs on a sorted list of 100 items?",
+   "answer": "7",
+   "hint": "Halve 100 until you reach 1: 100, 50, 25, 12, 6, 3, 1.",
+   "solution": [
+    "Each look halves the list: 100, 50, 25, 12, 6, 3, 1.",
+    "That is 7 looks."
+   ],
+   "id": "t17-p12"
+  }
+ ],
+ "check": [
+  {
+   "kind": "number",
+   "stem": "A binary search looks for 13 in [1, 3, 5, 7, 9, 11, 13]. How many items does it look at?",
+   "answer": "3",
+   "hint": "The first look is at index 3.",
+   "solution": [
+    "Look 1: index 3 is 7, so go right.",
+    "Look 2: index 5 is 11, so go right.",
+    "Look 3: index 6 is 13. Found.",
+    "It looks at 3 items."
+   ],
+   "id": "t17-c1"
+  },
+  {
+   "kind": "number",
+   "stem": "How many swaps are made in the first full pass of a bubble sort on [6, 2, 5, 1]?",
+   "answer": "3",
+   "hint": "Compare 6 with 2, then the next pair, and so on.",
+   "solution": [
+    "6 and 2 swap: [2, 6, 5, 1].",
+    "6 and 5 swap: [2, 5, 6, 1].",
+    "6 and 1 swap: [2, 5, 1, 6].",
+    "That is 3 swaps."
+   ],
+   "id": "t17-c2"
+  },
+  {
+   "id": "t17-c3",
+   "kind": "number",
+   "stem": "A linear search looks for 20 in the list [9, 3, 14, 8, 20, 5]. How many items does it look at before it finds 20?",
+   "answer": "5",
+   "hint": "A linear search starts at the first item and moves along one at a time.",
+   "solution": [
+    "It looks at 9, 3, 14 and 8 first.",
+    "The fifth look is 20, so it stops there.",
+    "It makes 5 looks."
+   ],
+   "check": "[9, 3, 14, 8, 20, 5].index(20) + 1",
+   "value": "5",
+   "unit": "looks"
+  },
+  {
+   "id": "t17-c4",
+   "kind": "choice",
+   "stem": "Ploy runs a binary search for 7 in the list [9, 2, 7, 5, 1]. The program says 7 is not there, although it is. What is the reason?",
+   "options": [
+    "The list is too short for any search",
+    "Binary search only works on a list with an even number of items",
+    "The list is not sorted, so discarding half of it can throw away the item",
+    "Binary search cannot find numbers smaller than 10"
+   ],
+   "answer": 2,
+   "hint": "What does a binary search assume about the order of the list when it discards half?",
+   "solution": [
+    "Binary search looks at the middle item and then discards one half, deciding by which way the target should lie.",
+    "That decision is only correct if the list is sorted.",
+    "In [9, 2, 7, 5, 1] the order is random, so the half that holds 7 can be discarded by mistake."
+   ]
+  },
+  {
+   "id": "t17-c5",
+   "kind": "number",
+   "stem": "A sorted list has 1,000 items. At most how many looks does a binary search need?",
+   "answer": "10",
+   "hint": "Each look halves what is left. How many times can you halve 1,000 before one item remains? Try powers of 2.",
+   "solution": [
+    "Each look halves the items left: 1000, 500, 250, 125, 63, 32, 16, 8, 4, 2, 1.",
+    "2 to the power 10 is 1,024, which is at least 1,001, so 10 halvings are enough.",
+    "At most 10 looks are needed."
+   ],
+   "check": "math.ceil(math.log2(1001))",
+   "value": "10",
+   "unit": "looks"
+  }
+ ],
+ "quest": "The Giant Library Hunt",
+ "story": {
+  "hook": [
+   {
+    "who": "Mali",
+    "text": "The Maker Lab library has one million books in order of code.",
+    "mood": "calm"
+   },
+   {
+    "who": "Ton",
+    "text": "I found a book by checking them one at a time. It took all week!",
+    "mood": "sad"
+   },
+   {
+    "who": "Bit",
+    "text": "Hoo! There is a smarter way that needs only twenty looks. Can you find it?",
+    "mood": "suspense"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Mali",
+    "text": "Open in the middle. Too early? Throw away the first half.",
+    "mood": "excited"
+   },
+   {
+    "who": "Ton",
+    "text": "Twenty looks, and the book is in my hand!",
+    "mood": "hype"
+   },
+   {
+    "who": "teacher",
+    "text": "You counted steps and compared two algorithms. That is real computer science.",
+    "mood": "excited"
+   }
+  ]
+ },
+ "facts": [
+  "A sorted list of one million names needs at most 20 looks with a binary search. Doubling the list adds just one more look."
+ ],
+ "levels": [
+  {
+   "practice": [
+    {
+     "id": "t17-L2-p1",
+     "kind": "choice",
+     "stem": "Which search checks the items one by one from the start of the list?",
+     "options": [
+      "binary search",
+      "linear search",
+      "merge search",
+      "bubble search"
+     ],
+     "answer": 1,
+     "hint": "One of the two searches in this topic goes in a line.",
+     "solution": [
+      "A linear search goes along the list one item at a time.",
+      "A binary search jumps to the middle."
+     ]
+    },
+    {
+     "id": "t17-L2-p2",
+     "kind": "number",
+     "stem": "A linear search looks for 53 in [59, 53, 57, 41, 10], starting at the first item. How many items does it check, including the one it finds?",
+     "answer": "2",
+     "hint": "A linear search goes along the list one item at a time.",
+     "solution": [
+      "53 is at index 1, which is the 2nd item.",
+      "So it checks 2 items."
+     ]
+    },
+    {
+     "id": "t17-L2-p3",
+     "kind": "number",
+     "stem": "A linear search looks for 48 in [10, 48, 17, 23, 32, 37], starting at the first item. How many items does it check, including the one it finds?",
+     "answer": "2",
+     "hint": "A linear search goes along the list one item at a time.",
+     "solution": [
+      "48 is at index 1, which is the 2nd item.",
+      "So it checks 2 items."
+     ]
+    },
+    {
+     "id": "t17-L2-p4",
+     "kind": "number",
+     "stem": "A linear search looks for 14 in [20, 57, 34, 3, 21, 27, 10]. How many items does it check before it can say 14 is not there?",
+     "answer": "7",
+     "hint": "A linear search goes along the list one item at a time.",
+     "solution": [
+      "14 is not in the list, so every item is checked.",
+      "The list has 7 items, so 7 checks."
+     ]
+    },
+    {
+     "id": "t17-L2-p5",
+     "kind": "number",
+     "stem": "A linear search looks for 35 in [12, 35, 10, 37], starting at the first item. How many items does it check, including the one it finds?",
+     "answer": "2",
+     "hint": "A linear search goes along the list one item at a time.",
+     "solution": [
+      "35 is at index 1, which is the 2nd item.",
+      "So it checks 2 items."
+     ]
+    },
+    {
+     "id": "t17-L2-p6",
+     "kind": "choice",
+     "stem": "What must be true of a list before you use a binary search on it?",
+     "options": [
+      "It must have fewer than 10 items",
+      "It must be sorted",
+      "It must contain only numbers over 100",
+      "It must be a list of words"
+     ],
+     "answer": 1,
+     "hint": "Why can we throw half of it away?",
+     "solution": [
+      "We discard half by comparing with the middle.",
+      "That only makes sense if the list is in order."
+     ]
+    },
+    {
+     "id": "t17-L2-p7",
+     "kind": "number",
+     "stem": "A binary search looks for 4 in the sorted list [4, 10, 13, 15, 20, 26, 31]. At each look it checks the middle item (low + high) // 2. How many items does it look at, counting the one it finds?",
+     "answer": "3",
+     "hint": "Write low and high, find the middle index, and cut away half each time.",
+     "solution": [
+      "Look 1: index 3 holds 15.",
+      "Look 2: index 1 holds 10.",
+      "Look 3: index 0 holds 4.",
+      "The search needs 3 looks."
+     ]
+    },
+    {
+     "id": "t17-L2-p8",
+     "kind": "number",
+     "stem": "A binary search looks for 15 in the sorted list [6, 8, 12, 15, 19, 25, 29, 34, 40]. At each look it checks the middle item (low + high) // 2. How many items does it look at, counting the one it finds?",
+     "answer": "4",
+     "hint": "Write low and high, find the middle index, and cut away half each time.",
+     "solution": [
+      "Look 1: index 4 holds 19.",
+      "Look 2: index 1 holds 8.",
+      "Look 3: index 2 holds 12.",
+      "Look 4: index 3 holds 15.",
+      "The search needs 4 looks."
+     ]
+    },
+    {
+     "id": "t17-L2-p9",
+     "kind": "number",
+     "stem": "A binary search looks for 46 in the sorted list [6, 10, 14, 17, 23, 29, 32, 34, 37, 40, 46]. At each look it checks the middle item (low + high) // 2. How many items does it look at, counting the one it finds?",
+     "answer": "4",
+     "hint": "Write low and high, find the middle index, and cut away half each time.",
+     "solution": [
+      "Look 1: index 5 holds 29.",
+      "Look 2: index 8 holds 37.",
+      "Look 3: index 9 holds 40.",
+      "Look 4: index 10 holds 46.",
+      "The search needs 4 looks."
+     ]
+    },
+    {
+     "id": "t17-L2-p10",
+     "kind": "number",
+     "stem": "A binary search looks for 7 in the sorted list [6, 11, 15, 19, 24, 26, 32]. At each look it checks the middle item (low + high) // 2. How many looks does it make before it can say 7 is not there?",
+     "answer": "3",
+     "hint": "Write low and high, find the middle index, and cut away half each time.",
+     "solution": [
+      "Look 1: index 3 holds 19.",
+      "Look 2: index 1 holds 11.",
+      "Look 3: index 0 holds 6.",
+      "The search needs 3 looks."
+     ]
+    },
+    {
+     "id": "t17-L2-p11",
+     "kind": "number",
+     "stem": "A sorted list has 31 items. What is the largest number of looks a binary search needs?",
+     "answer": "5",
+     "hint": "Halve 31: 31, 15, 7, 3, 1.",
+     "solution": [
+      "31, 15, 7, 3, 1 is five lists.",
+      "That is 5 looks."
+     ]
+    },
+    {
+     "id": "t17-L2-p12",
+     "kind": "number",
+     "stem": "A bubble sort puts [9, 4, 12, 7] in order, smallest first. Counting every swap it makes, how many swaps are there in total?",
+     "answer": "3",
+     "hint": "A swap happens whenever the left item of a pair is bigger than the right.",
+     "solution": [
+      "The number of swaps is the number of pairs that are the wrong way round.",
+      "Following each pass gives a total of 3 swaps."
+     ]
+    },
+    {
+     "id": "t17-L2-p13",
+     "kind": "number",
+     "stem": "A bubble sort puts [19, 9, 3, 8] in order, smallest first. Counting every swap it makes, how many swaps are there in total?",
+     "answer": "5",
+     "hint": "A swap happens whenever the left item of a pair is bigger than the right.",
+     "solution": [
+      "The number of swaps is the number of pairs that are the wrong way round.",
+      "Following each pass gives a total of 5 swaps."
+     ]
+    },
+    {
+     "id": "t17-L2-p14",
+     "kind": "choice",
+     "stem": "A bubble sort starts with [15, 29, 7, 25]. Which list shows it after one full pass? (A pass compares each neighbouring pair once, from the left.)",
+     "options": [
+      "[15, 7, 25, 29]",
+      "[15, 29, 7, 25]",
+      "[7, 15, 25, 29]",
+      "[29, 25, 15, 7]"
+     ],
+     "answer": 0,
+     "hint": "Compare the first pair, swap if needed, then move one place right.",
+     "solution": [
+      "After pass 1: [15, 7, 25, 29].",
+      "The list after 1 pass is [15, 7, 25, 29]."
+     ]
+    },
+    {
+     "id": "t17-L2-p15",
+     "kind": "choice",
+     "stem": "A bubble sort starts with [11, 30, 22, 25, 7]. Which list shows it after one full pass? (A pass compares each neighbouring pair once, from the left.)",
+     "options": [
+      "[11, 30, 22, 25, 7]",
+      "[11, 22, 25, 7, 30]",
+      "[7, 11, 22, 25, 30]",
+      "[30, 25, 22, 11, 7]"
+     ],
+     "answer": 1,
+     "hint": "Compare the first pair, swap if needed, then move one place right.",
+     "solution": [
+      "After pass 1: [11, 22, 25, 7, 30].",
+      "The list after 1 pass is [11, 22, 25, 7, 30]."
+     ]
+    },
+    {
+     "id": "t17-L2-p16",
+     "kind": "number",
+     "stem": "Merge sort joins the sorted lists [2, 5, 14] and [8, 15, 20] into one sorted list by always taking the smaller front item. What is item number 3 of the merged list?",
+     "answer": "8",
+     "hint": "Compare the two front items, take the smaller, then repeat.",
+     "solution": [
+      "Merged list: [2, 5, 8, 14, 15, 20].",
+      "Item number 3 is 8."
+     ]
+    },
+    {
+     "id": "t17-L2-p17",
+     "kind": "number",
+     "stem": "Merge sort joins the sorted lists [7, 16, 19] and [1, 8, 14] into one sorted list by always taking the smaller front item. What is item number 5 of the merged list?",
+     "answer": "16",
+     "hint": "Compare the two front items, take the smaller, then repeat.",
+     "solution": [
+      "Merged list: [1, 7, 8, 14, 16, 19].",
+      "Item number 5 is 16."
+     ]
+    },
+    {
+     "id": "t17-L2-p18",
+     "kind": "word",
+     "stem": "Which sorting algorithm splits a list in half again and again, then merges the sorted pieces? Type its name.",
+     "answers": [
+      "merge sort",
+      "merge",
+      "merge-sort"
+     ],
+     "hint": "Its name says what it does at the end.",
+     "solution": [
+      "Splitting then merging is merge sort."
+     ]
+    },
+    {
+     "id": "t17-L2-p19",
+     "kind": "number",
+     "stem": "A bubble sort has 5 items. In the version in the lesson, how many comparisons does it make in total? (4 + 3 + 2 + 1)",
+     "answer": "10",
+     "hint": "Add the comparisons of each pass.",
+     "solution": [
+      "Pass 1 makes 4, pass 2 makes 3, pass 3 makes 2, pass 4 makes 1.",
+      "4 + 3 + 2 + 1 = 10."
+     ]
+    },
+    {
+     "id": "t17-L2-p20",
+     "kind": "number",
+     "stem": "A binary search looks for 9 in the sorted list [3, 5, 7, 9, 14, 16, 20, 26, 28, 31, 33, 36, 40, 44, 46]. At each look it checks the middle item (low + high) // 2. How many items does it look at, counting the one it finds?",
+     "answer": "2",
+     "hint": "Write low and high, find the middle index, and cut away half each time.",
+     "solution": [
+      "Look 1: index 7 holds 26.",
+      "Look 2: index 3 holds 9.",
+      "The search needs 2 looks."
+     ]
+    },
+    {
+     "id": "t17-L2-p21",
+     "kind": "number",
+     "stem": "A linear search looks for 39 in [14, 28, 26, 15, 30, 39, 51, 56], starting at the first item. How many items does it check, including the one it finds?",
+     "answer": "6",
+     "hint": "A linear search goes along the list one item at a time.",
+     "solution": [
+      "39 is at index 5, which is the 6th item.",
+      "So it checks 6 items."
+     ]
+    },
+    {
+     "id": "t17-L2-p22",
+     "kind": "number",
+     "stem": "A bubble sort puts [11, 10, 19, 5, 6] in order, smallest first. Counting every swap it makes, how many swaps are there in total?",
+     "answer": "7",
+     "hint": "A swap happens whenever the left item of a pair is bigger than the right.",
+     "solution": [
+      "The number of swaps is the number of pairs that are the wrong way round.",
+      "Following each pass gives a total of 7 swaps."
+     ]
+    },
+    {
+     "id": "t17-L2-p23",
+     "kind": "choice",
+     "stem": "A bubble sort starts with [26, 17, 21, 8, 25]. Which list shows it after 2 full passes? (A pass compares each neighbouring pair once, from the left.)",
+     "options": [
+      "[17, 21, 8, 25, 26]",
+      "[8, 17, 21, 25, 26]",
+      "[17, 8, 21, 25, 26]",
+      "[26, 25, 21, 17, 8]"
+     ],
+     "answer": 2,
+     "hint": "Compare the first pair, swap if needed, then move one place right.",
+     "solution": [
+      "After pass 1: [17, 21, 8, 25, 26].",
+      "After pass 2: [17, 8, 21, 25, 26].",
+      "The list after 2 passes is [17, 8, 21, 25, 26]."
+     ]
+    },
+    {
+     "id": "t17-L2-p24",
+     "kind": "number",
+     "stem": "Merge sort joins the sorted lists [14, 17, 19] and [6, 11, 13] into one sorted list by always taking the smaller front item. What is item number 2 of the merged list?",
+     "answer": "11",
+     "hint": "Compare the two front items, take the smaller, then repeat.",
+     "solution": [
+      "Merged list: [6, 11, 13, 14, 17, 19].",
+      "Item number 2 is 11."
+     ]
+    }
+   ]
+  },
+  {
+   "practice": [
+    {
+     "id": "t17-L3-p1",
+     "kind": "number",
+     "stem": "A binary search looks for 5 in the sorted list [5, 11, 16, 21, 23, 27, 33, 35, 38, 41, 45, 49, 52, 55, 57]. At each look it checks the middle item (low + high) // 2. How many items does it look at, counting the one it finds?",
+     "answer": "4",
+     "hint": "Write low and high, find the middle index, and cut away half each time.",
+     "solution": [
+      "Look 1: index 7 holds 35.",
+      "Look 2: index 3 holds 21.",
+      "Look 3: index 1 holds 11.",
+      "Look 4: index 0 holds 5.",
+      "The search needs 4 looks."
+     ]
+    },
+    {
+     "id": "t17-L3-p2",
+     "kind": "number",
+     "stem": "A binary search looks for 9 in the sorted list [5, 7, 9, 14, 18, 21, 23, 28, 31, 33, 37, 43, 48, 53, 59]. At each look it checks the middle item (low + high) // 2. How many items does it look at, counting the one it finds?",
+     "answer": "4",
+     "hint": "Write low and high, find the middle index, and cut away half each time.",
+     "solution": [
+      "Look 1: index 7 holds 28.",
+      "Look 2: index 3 holds 14.",
+      "Look 3: index 1 holds 7.",
+      "Look 4: index 2 holds 9.",
+      "The search needs 4 looks."
+     ]
+    },
+    {
+     "id": "t17-L3-p3",
+     "kind": "number",
+     "stem": "A binary search looks for 18 in the sorted list [6, 9, 14, 17, 22, 28, 34, 39, 41, 43, 45, 47, 49]. At each look it checks the middle item (low + high) // 2. How many looks does it make before it can say 18 is not there?",
+     "answer": "4",
+     "hint": "Write low and high, find the middle index, and cut away half each time.",
+     "solution": [
+      "Look 1: index 6 holds 34.",
+      "Look 2: index 2 holds 14.",
+      "Look 3: index 4 holds 22.",
+      "Look 4: index 3 holds 17.",
+      "The search needs 4 looks."
+     ]
+    },
+    {
+     "id": "t17-L3-p4",
+     "kind": "number",
+     "stem": "A binary search looks for 8 in the sorted list [5, 7, 13, 17, 23, 26, 29, 35, 41, 46, 51]. At each look it checks the middle item (low + high) // 2. How many looks does it make before it can say 8 is not there?",
+     "answer": "4",
+     "hint": "Write low and high, find the middle index, and cut away half each time.",
+     "solution": [
+      "Look 1: index 5 holds 26.",
+      "Look 2: index 2 holds 13.",
+      "Look 3: index 0 holds 5.",
+      "Look 4: index 1 holds 7.",
+      "The search needs 4 looks."
+     ]
+    },
+    {
+     "id": "t17-L3-p5",
+     "kind": "number",
+     "stem": "A linear search looks for 30 in [59, 44, 29, 27, 30, 57, 14, 26, 18], starting at the first item. How many items does it check, including the one it finds?",
+     "answer": "5",
+     "hint": "A linear search goes along the list one item at a time.",
+     "solution": [
+      "30 is at index 4, which is the 5th item.",
+      "So it checks 5 items."
+     ]
+    },
+    {
+     "id": "t17-L3-p6",
+     "kind": "number",
+     "stem": "A linear search looks for 33 in [40, 25, 6, 22, 35, 57, 31, 10]. How many items does it check before it can say 33 is not there?",
+     "answer": "8",
+     "hint": "A linear search goes along the list one item at a time.",
+     "solution": [
+      "33 is not in the list, so every item is checked.",
+      "The list has 8 items, so 8 checks."
+     ]
+    },
+    {
+     "id": "t17-L3-p7",
+     "kind": "number",
+     "stem": "A bubble sort puts [3, 12, 4, 7, 20] in order, smallest first. Counting every swap it makes, how many swaps are there in total?",
+     "answer": "2",
+     "hint": "A swap happens whenever the left item of a pair is bigger than the right.",
+     "solution": [
+      "The number of swaps is the number of pairs that are the wrong way round.",
+      "Following each pass gives a total of 2 swaps."
+     ]
+    },
+    {
+     "id": "t17-L3-p8",
+     "kind": "number",
+     "stem": "A bubble sort puts [19, 1, 17, 5, 20] in order, smallest first. Counting every swap it makes, how many swaps are there in total?",
+     "answer": "4",
+     "hint": "A swap happens whenever the left item of a pair is bigger than the right.",
+     "solution": [
+      "The number of swaps is the number of pairs that are the wrong way round.",
+      "Following each pass gives a total of 4 swaps."
+     ]
+    },
+    {
+     "id": "t17-L3-p9",
+     "kind": "number",
+     "stem": "A bubble sort puts [5, 10, 7, 14, 18, 9] in order, smallest first. Counting every swap it makes, how many swaps are there in total?",
+     "answer": "4",
+     "hint": "A swap happens whenever the left item of a pair is bigger than the right.",
+     "solution": [
+      "The number of swaps is the number of pairs that are the wrong way round.",
+      "Following each pass gives a total of 4 swaps."
+     ]
+    },
+    {
+     "id": "t17-L3-p10",
+     "kind": "choice",
+     "stem": "A bubble sort starts with [22, 26, 20, 4, 18]. Which list shows it after 2 full passes? (A pass compares each neighbouring pair once, from the left.)",
+     "options": [
+      "[22, 20, 4, 18, 26]",
+      "[20, 4, 18, 22, 26]",
+      "[4, 18, 20, 22, 26]",
+      "[26, 22, 20, 18, 4]"
+     ],
+     "answer": 1,
+     "hint": "Compare the first pair, swap if needed, then move one place right.",
+     "solution": [
+      "After pass 1: [22, 20, 4, 18, 26].",
+      "After pass 2: [20, 4, 18, 22, 26].",
+      "The list after 2 passes is [20, 4, 18, 22, 26]."
+     ]
+    },
+    {
+     "id": "t17-L3-p11",
+     "kind": "choice",
+     "stem": "A bubble sort starts with [12, 2, 29, 3, 22]. Which list shows it after one full pass? (A pass compares each neighbouring pair once, from the left.)",
+     "options": [
+      "[2, 12, 3, 22, 29]",
+      "[12, 2, 29, 3, 22]",
+      "[2, 3, 12, 22, 29]",
+      "[29, 22, 12, 3, 2]"
+     ],
+     "answer": 0,
+     "hint": "Compare the first pair, swap if needed, then move one place right.",
+     "solution": [
+      "After pass 1: [2, 12, 3, 22, 29].",
+      "The list after 1 pass is [2, 12, 3, 22, 29]."
+     ]
+    },
+    {
+     "id": "t17-L3-p12",
+     "kind": "choice",
+     "stem": "A bubble sort starts with [22, 18, 24, 6, 29, 5]. Which list shows it after 2 full passes? (A pass compares each neighbouring pair once, from the left.)",
+     "options": [
+      "[18, 22, 6, 24, 5, 29]",
+      "[5, 6, 18, 22, 24, 29]",
+      "[29, 24, 22, 18, 6, 5]",
+      "[18, 6, 22, 5, 24, 29]"
+     ],
+     "answer": 3,
+     "hint": "Compare the first pair, swap if needed, then move one place right.",
+     "solution": [
+      "After pass 1: [18, 22, 6, 24, 5, 29].",
+      "After pass 2: [18, 6, 22, 5, 24, 29].",
+      "The list after 2 passes is [18, 6, 22, 5, 24, 29]."
+     ]
+    },
+    {
+     "id": "t17-L3-p13",
+     "kind": "choice",
+     "stem": "A bubble sort starts with [20, 30, 12, 15, 21, 4]. Which list shows it after 3 full passes? (A pass compares each neighbouring pair once, from the left.)",
+     "options": [
+      "[12, 15, 20, 4, 21, 30]",
+      "[4, 12, 15, 20, 21, 30]",
+      "[30, 21, 20, 15, 12, 4]",
+      "[12, 15, 4, 20, 21, 30]"
+     ],
+     "answer": 3,
+     "hint": "Compare the first pair, swap if needed, then move one place right.",
+     "solution": [
+      "After pass 1: [20, 12, 15, 21, 4, 30].",
+      "After pass 2: [12, 15, 20, 4, 21, 30].",
+      "After pass 3: [12, 15, 4, 20, 21, 30].",
+      "The list after 3 passes is [12, 15, 4, 20, 21, 30]."
+     ]
+    },
+    {
+     "id": "t17-L3-p14",
+     "kind": "number",
+     "stem": "Merge sort joins the sorted lists [3, 9, 17] and [7, 13, 15] into one sorted list by always taking the smaller front item. What is item number 4 of the merged list?",
+     "answer": "13",
+     "hint": "Compare the two front items, take the smaller, then repeat.",
+     "solution": [
+      "Merged list: [3, 7, 9, 13, 15, 17].",
+      "Item number 4 is 13."
+     ]
+    },
+    {
+     "id": "t17-L3-p15",
+     "kind": "number",
+     "stem": "Merge sort joins the sorted lists [2, 13, 20] and [3, 10, 18] into one sorted list by always taking the smaller front item. What is item number 6 of the merged list?",
+     "answer": "20",
+     "hint": "Compare the two front items, take the smaller, then repeat.",
+     "solution": [
+      "Merged list: [2, 3, 10, 13, 18, 20].",
+      "Item number 6 is 20."
+     ]
+    },
+    {
+     "id": "t17-L3-p16",
+     "kind": "choice",
+     "stem": "A pupil uses the binary search from the lesson on [9, 2, 14, 5, 11], looking for 11, and it fails to find it. What is the cause?",
+     "options": [
+      "11 is too large",
+      "The list is not sorted, so discarding half is not safe",
+      "Binary search cannot find the last item",
+      "The list has an odd number of items"
+     ],
+     "answer": 1,
+     "hint": "What must be true of the list?",
+     "solution": [
+      "The search discards half of the list based on the middle item.",
+      "That works only in a sorted list.",
+      "Here the list is not sorted, so the search can miss 11."
+     ]
+    },
+    {
+     "id": "t17-L3-p17",
+     "kind": "number",
+     "stem": "A sorted list has 1000 items. How many looks does a binary search need at most? (2 to the power 10 is 1024.)",
+     "answer": "10",
+     "hint": "Which power of 2 is just above 1000?",
+     "solution": [
+      "1024 is just bigger than 1000.",
+      "So 10 halvings are enough, and 10 looks."
+     ]
+    },
+    {
+     "id": "t17-L3-p18",
+     "kind": "number",
+     "stem": "A phone has 1 000 000 contacts in order. At most how many looks does a binary search need? (2 to the power 20 is 1 048 576.)",
+     "answer": "20",
+     "hint": "Which power of 2 is just above 1 000 000?",
+     "solution": [
+      "2 to the power 20 is 1 048 576, just above 1 000 000.",
+      "So at most 20 looks."
+     ]
+    },
+    {
+     "id": "t17-L3-p19",
+     "kind": "choice",
+     "stem": "Bubble sort needs about 500 000 comparisons for 1000 items. Merge sort needs about 10 000. What does that tell us?",
+     "options": [
+      "Merge sort is far more efficient for long lists",
+      "Bubble sort is always faster",
+      "The two use the same number of steps",
+      "Merge sort cannot sort numbers"
+     ],
+     "answer": 0,
+     "hint": "Fewer steps means more efficient.",
+     "solution": [
+      "10 000 is far fewer than 500 000.",
+      "So merge sort is much more efficient for long lists."
+     ]
+    },
+    {
+     "id": "t17-L3-p20",
+     "kind": "word",
+     "stem": "A bubble sort is run on a list that is already sorted. How many swaps does it make? Type the number.",
+     "answers": [
+      "0",
+      "zero",
+      "none"
+     ],
+     "hint": "A swap happens only when a pair is the wrong way round.",
+     "solution": [
+      "In a sorted list no pair is the wrong way round.",
+      "So there are 0 swaps."
+     ]
+    },
+    {
+     "id": "t17-L3-p21",
+     "kind": "number",
+     "stem": "Merge sort splits a list of 8 items into pieces of one. How many pieces of one item does it end with?",
+     "answer": "8",
+     "hint": "It keeps splitting until each piece has a single item.",
+     "solution": [
+      "Each piece ends with a single item.",
+      "So there are 8 pieces."
+     ]
+    },
+    {
+     "id": "t17-L3-p22",
+     "kind": "number",
+     "stem": "A binary search looks for 6 in the sorted list [6, 12, 17, 21, 24, 29, 33, 38, 41, 46, 50]. At each look it checks the middle item (low + high) // 2. How many items does it look at, counting the one it finds?",
+     "answer": "3",
+     "hint": "Write low and high, find the middle index, and cut away half each time.",
+     "solution": [
+      "Look 1: index 5 holds 29.",
+      "Look 2: index 2 holds 17.",
+      "Look 3: index 0 holds 6.",
+      "The search needs 3 looks."
+     ]
+    },
+    {
+     "id": "t17-L3-p23",
+     "kind": "number",
+     "stem": "A linear search looks for 10 in [54, 21, 10, 36, 25, 40, 59, 41, 16, 37], starting at the first item. How many items does it check, including the one it finds?",
+     "answer": "3",
+     "hint": "A linear search goes along the list one item at a time.",
+     "solution": [
+      "10 is at index 2, which is the 3rd item.",
+      "So it checks 3 items."
+     ]
+    },
+    {
+     "id": "t17-L3-p24",
+     "kind": "number",
+     "stem": "A bubble sort puts [19, 6, 16, 13, 10] in order, smallest first. Counting every swap it makes, how many swaps are there in total?",
+     "answer": "7",
+     "hint": "A swap happens whenever the left item of a pair is bigger than the right.",
+     "solution": [
+      "The number of swaps is the number of pairs that are the wrong way round.",
+      "Following each pass gives a total of 7 swaps."
+     ]
+    },
+    {
+     "id": "t17-L3-p25",
+     "kind": "choice",
+     "stem": "A bubble sort starts with [18, 11, 14, 7, 25]. Which list shows it after 2 full passes? (A pass compares each neighbouring pair once, from the left.)",
+     "options": [
+      "[11, 14, 7, 18, 25]",
+      "[11, 7, 14, 18, 25]",
+      "[7, 11, 14, 18, 25]",
+      "[25, 18, 14, 11, 7]"
+     ],
+     "answer": 1,
+     "hint": "Compare the first pair, swap if needed, then move one place right.",
+     "solution": [
+      "After pass 1: [11, 14, 7, 18, 25].",
+      "After pass 2: [11, 7, 14, 18, 25].",
+      "The list after 2 passes is [11, 7, 14, 18, 25]."
+     ]
+    },
+    {
+     "id": "t17-L3-p26",
+     "kind": "number",
+     "stem": "Merge sort joins the sorted lists [5, 13, 16] and [3, 10, 15] into one sorted list by always taking the smaller front item. What is item number 3 of the merged list?",
+     "answer": "10",
+     "hint": "Compare the two front items, take the smaller, then repeat.",
+     "solution": [
+      "Merged list: [3, 5, 10, 13, 15, 16].",
+      "Item number 3 is 10."
+     ]
+    }
+   ]
+  },
+  {
+   "practice": [
+    {
+     "id": "t17-L4-p1",
+     "kind": "number",
+     "stem": "A shop has 255 products sorted by code. A binary search is used. What is the largest number of looks? (2 to the power 8 is 256.)",
+     "answer": "8",
+     "hint": "255 is one less than 256.",
+     "solution": [
+      "255 items need 8 halvings: 255, 127, 63, 31, 15, 7, 3, 1.",
+      "That is 8 looks."
+     ]
+    },
+    {
+     "id": "t17-L4-p2",
+     "kind": "number",
+     "stem": "A binary search looks for 15 in the sorted list [4, 9, 11, 15, 17, 20, 25, 31, 37, 42, 45, 50, 53, 56, 62]. At each look it checks the middle item (low + high) // 2. How many items does it look at, counting the one it finds?",
+     "answer": "2",
+     "hint": "Write low and high, find the middle index, and cut away half each time.",
+     "solution": [
+      "Look 1: index 7 holds 31.",
+      "Look 2: index 3 holds 15.",
+      "The search needs 2 looks."
+     ]
+    },
+    {
+     "id": "t17-L4-p3",
+     "kind": "number",
+     "stem": "A binary search looks for 50 in the sorted list [4, 7, 11, 16, 20, 23, 26, 28, 34, 40, 42, 47, 50]. At each look it checks the middle item (low + high) // 2. How many items does it look at, counting the one it finds?",
+     "answer": "4",
+     "hint": "Write low and high, find the middle index, and cut away half each time.",
+     "solution": [
+      "Look 1: index 6 holds 26.",
+      "Look 2: index 9 holds 40.",
+      "Look 3: index 11 holds 47.",
+      "Look 4: index 12 holds 50.",
+      "The search needs 4 looks."
+     ]
+    },
+    {
+     "id": "t17-L4-p4",
+     "kind": "number",
+     "stem": "A binary search looks for 38 in the sorted list [2, 7, 11, 15, 20, 25, 27, 32, 37]. At each look it checks the middle item (low + high) // 2. How many looks does it make before it can say 38 is not there?",
+     "answer": "4",
+     "hint": "Write low and high, find the middle index, and cut away half each time.",
+     "solution": [
+      "Look 1: index 4 holds 20.",
+      "Look 2: index 6 holds 27.",
+      "Look 3: index 7 holds 32.",
+      "Look 4: index 8 holds 37.",
+      "The search needs 4 looks."
+     ]
+    },
+    {
+     "id": "t17-L4-p5",
+     "kind": "number",
+     "stem": "A linear search looks for 33 in [29, 12, 36, 3, 34, 44, 53, 10, 39, 33], starting at the first item. How many items does it check, including the one it finds?",
+     "answer": "10",
+     "hint": "A linear search goes along the list one item at a time.",
+     "solution": [
+      "33 is at index 9, which is the 10th item.",
+      "So it checks 10 items."
+     ]
+    },
+    {
+     "id": "t17-L4-p6",
+     "kind": "number",
+     "stem": "A linear search looks for 35 in [5, 18, 23, 4, 26, 46, 42, 35, 41, 25, 8, 47], starting at the first item. How many items does it check, including the one it finds?",
+     "answer": "8",
+     "hint": "A linear search goes along the list one item at a time.",
+     "solution": [
+      "35 is at index 7, which is the 8th item.",
+      "So it checks 8 items."
+     ]
+    },
+    {
+     "id": "t17-L4-p7",
+     "kind": "choice",
+     "stem": "A bubble sort starts with [8, 21, 10, 6, 11, 24]. Which list shows it after 2 full passes? (A pass compares each neighbouring pair once, from the left.)",
+     "options": [
+      "[8, 10, 6, 11, 21, 24]",
+      "[6, 8, 10, 11, 21, 24]",
+      "[24, 21, 11, 10, 8, 6]",
+      "[8, 6, 10, 11, 21, 24]"
+     ],
+     "answer": 3,
+     "hint": "Compare the first pair, swap if needed, then move one place right.",
+     "solution": [
+      "After pass 1: [8, 10, 6, 11, 21, 24].",
+      "After pass 2: [8, 6, 10, 11, 21, 24].",
+      "The list after 2 passes is [8, 6, 10, 11, 21, 24]."
+     ]
+    },
+    {
+     "id": "t17-L4-p8",
+     "kind": "choice",
+     "stem": "A bubble sort starts with [17, 12, 15, 1, 8, 3]. Which list shows it after 3 full passes? (A pass compares each neighbouring pair once, from the left.)",
+     "options": [
+      "[1, 8, 3, 12, 15, 17]",
+      "[12, 1, 8, 3, 15, 17]",
+      "[1, 3, 8, 12, 15, 17]",
+      "[17, 15, 12, 8, 3, 1]"
+     ],
+     "answer": 0,
+     "hint": "Compare the first pair, swap if needed, then move one place right.",
+     "solution": [
+      "After pass 1: [12, 15, 1, 8, 3, 17].",
+      "After pass 2: [12, 1, 8, 3, 15, 17].",
+      "After pass 3: [1, 8, 3, 12, 15, 17].",
+      "The list after 3 passes is [1, 8, 3, 12, 15, 17]."
+     ]
+    },
+    {
+     "id": "t17-L4-p9",
+     "kind": "choice",
+     "stem": "A bubble sort starts with [23, 6, 18, 16, 2]. Which list shows it after 3 full passes? (A pass compares each neighbouring pair once, from the left.)",
+     "options": [
+      "[6, 16, 2, 18, 23]",
+      "[6, 2, 16, 18, 23]",
+      "[2, 6, 16, 18, 23]",
+      "[23, 18, 16, 6, 2]"
+     ],
+     "answer": 1,
+     "hint": "Compare the first pair, swap if needed, then move one place right.",
+     "solution": [
+      "After pass 1: [6, 18, 16, 2, 23].",
+      "After pass 2: [6, 16, 2, 18, 23].",
+      "After pass 3: [6, 2, 16, 18, 23].",
+      "The list after 3 passes is [6, 2, 16, 18, 23]."
+     ]
+    },
+    {
+     "id": "t17-L4-p10",
+     "kind": "number",
+     "stem": "A bubble sort puts [18, 14, 4, 10, 7, 11] in order, smallest first. Counting every swap it makes, how many swaps are there in total?",
+     "answer": "10",
+     "hint": "A swap happens whenever the left item of a pair is bigger than the right.",
+     "solution": [
+      "The number of swaps is the number of pairs that are the wrong way round.",
+      "Following each pass gives a total of 10 swaps."
+     ]
+    },
+    {
+     "id": "t17-L4-p11",
+     "kind": "number",
+     "stem": "A bubble sort puts [20, 5, 16, 6, 10, 17] in order, smallest first. Counting every swap it makes, how many swaps are there in total?",
+     "answer": "7",
+     "hint": "A swap happens whenever the left item of a pair is bigger than the right.",
+     "solution": [
+      "The number of swaps is the number of pairs that are the wrong way round.",
+      "Following each pass gives a total of 7 swaps."
+     ]
+    },
+    {
+     "id": "t17-L4-p12",
+     "kind": "number",
+     "stem": "A bubble sort puts [1, 16, 17, 9, 12] in order, smallest first. Counting every swap it makes, how many swaps are there in total?",
+     "answer": "4",
+     "hint": "A swap happens whenever the left item of a pair is bigger than the right.",
+     "solution": [
+      "The number of swaps is the number of pairs that are the wrong way round.",
+      "Following each pass gives a total of 4 swaps."
+     ]
+    },
+    {
+     "id": "t17-L4-p13",
+     "kind": "number",
+     "stem": "Merge sort joins the sorted lists [3, 16, 20] and [5, 10, 19] into one sorted list by always taking the smaller front item. What is item number 5 of the merged list?",
+     "answer": "19",
+     "hint": "Compare the two front items, take the smaller, then repeat.",
+     "solution": [
+      "Merged list: [3, 5, 10, 16, 19, 20].",
+      "Item number 5 is 19."
+     ]
+    },
+    {
+     "id": "t17-L4-p14",
+     "kind": "number",
+     "stem": "Merge sort joins the sorted lists [1, 7, 17] and [5, 6, 18] into one sorted list by always taking the smaller front item. What is item number 2 of the merged list?",
+     "answer": "5",
+     "hint": "Compare the two front items, take the smaller, then repeat.",
+     "solution": [
+      "Merged list: [1, 5, 6, 7, 17, 18].",
+      "Item number 2 is 5."
+     ]
+    },
+    {
+     "id": "t17-L4-p15",
+     "kind": "word",
+     "stem": "Find the mistake. A pupil says: Binary search is quick, so I will use it on my unsorted list of names. What must happen first? Type one word.",
+     "answers": [
+      "sort",
+      "sorting",
+      "sorted",
+      "sort it",
+      "sort the list"
+     ],
+     "hint": "Binary search needs the list in order.",
+     "solution": [
+      "Binary search works only on sorted data.",
+      "The list must be sorted first."
+     ]
+    },
+    {
+     "id": "t17-L4-p16",
+     "kind": "choice",
+     "stem": "Which statement about a linear search is correct?",
+     "options": [
+      "It needs a sorted list",
+      "It can be used on any list, but may check every item",
+      "It always checks the middle first",
+      "It is always faster than a binary search"
+     ],
+     "answer": 1,
+     "hint": "Think about when it works and its worst case.",
+     "solution": [
+      "A linear search works on any list.",
+      "In the worst case it checks every item.",
+      "It does not need sorting, and a binary search is faster on a long sorted list."
+     ]
+    },
+    {
+     "id": "t17-L4-p17",
+     "kind": "number",
+     "stem": "Trace the code.\nitems = [2, 5, 8, 12, 16]\ntarget = 12\nlow = 0\nhigh = len(items) - 1\nlooks = 0\nwhile low <= high:\n    mid = (low + high) // 2\n    looks += 1\n    if items[mid] == target:\n        break\n    elif items[mid] < target:\n        low = mid + 1\n    else:\n        high = mid - 1\nprint(looks)\nWhat does the program print?",
+     "answer": "2",
+     "hint": "Write low, high and mid for each go.",
+     "solution": [
+      "Look 1: mid is 2, items[2] is 8, less than 12, so low becomes 3.",
+      "Look 2: mid is (3 + 4) // 2 = 3, items[3] is 12. Found.",
+      "It prints 2."
+     ]
+    },
+    {
+     "id": "t17-L4-p18",
+     "kind": "word",
+     "stem": "Mixed review: a function that searches.\ndef find(items, x):\n    for i in range(len(items)):\n        if items[i] == x:\n            return i\n    return -1\nprint(find([7, 3, 9], 9), find([7, 3, 9], 5))\nWhat does the program print?",
+     "answers": [
+      "2 -1",
+      "2-1"
+     ],
+     "hint": "-1 means not found.",
+     "solution": [
+      "9 is at index 2.",
+      "5 is not found, so -1.",
+      "It prints 2 -1."
+     ]
+    },
+    {
+     "id": "t17-L4-p19",
+     "kind": "number",
+     "stem": "A binary search looks for 2 in the sorted list [2, 6, 8, 14, 17, 22, 28, 32, 36, 42, 47]. At each look it checks the middle item (low + high) // 2. How many items does it look at, counting the one it finds?",
+     "answer": "3",
+     "hint": "Write low and high, find the middle index, and cut away half each time.",
+     "solution": [
+      "Look 1: index 5 holds 22.",
+      "Look 2: index 2 holds 8.",
+      "Look 3: index 0 holds 2.",
+      "The search needs 3 looks."
+     ]
+    },
+    {
+     "id": "t17-L4-p20",
+     "kind": "number",
+     "stem": "A linear search looks for 23 in [45, 8, 43, 21, 3, 17, 53, 60, 39]. How many items does it check before it can say 23 is not there?",
+     "answer": "9",
+     "hint": "A linear search goes along the list one item at a time.",
+     "solution": [
+      "23 is not in the list, so every item is checked.",
+      "The list has 9 items, so 9 checks."
+     ]
+    },
+    {
+     "id": "t17-L4-p21",
+     "kind": "number",
+     "stem": "A bubble sort puts [17, 20, 2, 13, 5] in order, smallest first. Counting every swap it makes, how many swaps are there in total?",
+     "answer": "7",
+     "hint": "A swap happens whenever the left item of a pair is bigger than the right.",
+     "solution": [
+      "The number of swaps is the number of pairs that are the wrong way round.",
+      "Following each pass gives a total of 7 swaps."
+     ]
+    },
+    {
+     "id": "t17-L4-p22",
+     "kind": "choice",
+     "stem": "A bubble sort starts with [12, 23, 26, 10, 25]. Which list shows it after 2 full passes? (A pass compares each neighbouring pair once, from the left.)",
+     "options": [
+      "[12, 10, 23, 25, 26]",
+      "[12, 23, 10, 25, 26]",
+      "[10, 12, 23, 25, 26]",
+      "[26, 25, 23, 12, 10]"
+     ],
+     "answer": 0,
+     "hint": "Compare the first pair, swap if needed, then move one place right.",
+     "solution": [
+      "After pass 1: [12, 23, 10, 25, 26].",
+      "After pass 2: [12, 10, 23, 25, 26].",
+      "The list after 2 passes is [12, 10, 23, 25, 26]."
+     ]
+    },
+    {
+     "id": "t17-L4-p23",
+     "kind": "number",
+     "stem": "Merge sort joins the sorted lists [1, 9, 13] and [11, 12, 18] into one sorted list by always taking the smaller front item. What is item number 3 of the merged list?",
+     "answer": "11",
+     "hint": "Compare the two front items, take the smaller, then repeat.",
+     "solution": [
+      "Merged list: [1, 9, 11, 12, 13, 18].",
+      "Item number 3 is 11."
+     ]
+    },
+    {
+     "id": "t17-L4-p24",
+     "kind": "choice",
+     "stem": "A selection sort starts with [7, 2, 9, 4, 1] (smallest first). Which list shows it after 2 passes? (Each pass swaps the smallest unsorted item into the next place.)",
+     "options": [
+      "[1, 2, 4, 7, 9]",
+      "[1, 7, 9, 4, 2]",
+      "[1, 2, 9, 4, 7]",
+      "[2, 7, 9, 4, 1]"
+     ],
+     "answer": 2,
+     "hint": "Pass 1 puts the smallest of all in place 1; pass 2 puts the next smallest in place 2.",
+     "solution": [
+      "Pass 1: the smallest is 1. Swap it with 7: [1, 2, 9, 4, 7].",
+      "Pass 2: the smallest of [2, 9, 4, 7] is 2, already in place.",
+      "The list is [1, 2, 9, 4, 7]."
+     ]
+    },
+    {
+     "id": "t17-L4-p25",
+     "kind": "number",
+     "stem": "A selection sort puts [6, 3, 5, 1, 2] in order, smallest first. Count a swap each time the smallest item is not already in its place. How many swaps does it make?",
+     "answer": "4",
+     "hint": "Do one pass at a time and write the list after each pass.",
+     "solution": [
+      "Pass 1: smallest 1, swap with 6: [1, 3, 5, 6, 2].",
+      "Pass 2: smallest of the rest is 2, swap with 3: [1, 2, 5, 6, 3].",
+      "Pass 3: smallest is 3, swap with 5: [1, 2, 3, 6, 5].",
+      "Pass 4: smallest is 5, swap with 6: [1, 2, 3, 5, 6]. That is 4 swaps."
+     ]
+    },
+    {
+     "id": "t17-L4-p26",
+     "kind": "choice",
+     "stem": "An insertion sort starts with [6, 2, 8, 4, 1]. The first 3 items have been inserted into the sorted part. What does the whole list look like now?",
+     "options": [
+      "[2, 4, 6, 8, 1]",
+      "[2, 6, 8, 4, 1]",
+      "[6, 2, 8, 4, 1]",
+      "[1, 2, 4, 6, 8]"
+     ],
+     "answer": 1,
+     "hint": "Only the first 3 items are in order so far; the rest are untouched.",
+     "solution": [
+      "Start with [6]. Insert 2: [2, 6].",
+      "Insert 8: it is bigger than 6, so [2, 6, 8].",
+      "The last two items have not been touched: [2, 6, 8, 4, 1]."
+     ]
+    },
+    {
+     "id": "t17-L4-p27",
+     "kind": "number",
+     "stem": "An insertion sort puts [5, 2, 4, 1] in order. Every time an item moves one place to the right to make a gap, count 1 shift. How many shifts are there altogether?",
+     "answer": "5",
+     "hint": "Insert 2, then 4, then 1, and count how many bigger items each one passes.",
+     "solution": [
+      "Insert 2: shift 5. That is 1 shift.",
+      "Insert 4: shift 5. That is 2 shifts so far.",
+      "Insert 1: shift 5, 4 and 2. That is 3 more shifts.",
+      "1 + 1 + 3 = 5 shifts."
+     ],
+     "check": "1 + 1 + 3",
+     "value": "5"
+    },
+    {
+     "id": "t17-L4-p28",
+     "kind": "word",
+     "stem": "Which sort repeatedly finds the smallest item in the unsorted part and swaps it to the front? Type one word: selection, bubble or insertion.",
+     "answers": [
+      "selection",
+      "selection sort"
+     ],
+     "hint": "The name tells you what it does with the smallest item.",
+     "solution": [
+      "The sort chooses (selects) the smallest item each pass.",
+      "It is selection sort."
+     ]
+    },
+    {
+     "id": "t17-L4-p29",
+     "kind": "choice",
+     "stem": "Which sort is most like putting playing cards in order in your hand, by sliding each new card into its place?",
+     "options": [
+      "Bubble sort",
+      "Linear search",
+      "Insertion sort",
+      "Selection sort"
+     ],
+     "answer": 2,
+     "hint": "Think about slotting one card into a gap.",
+     "solution": [
+      "Bubble sort swaps neighbours, and selection sort finds the smallest each pass.",
+      "Linear search does not sort at all.",
+      "Sliding each new item into the right gap is insertion sort."
+     ]
+    }
+   ]
+  }
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Treasure hunt! The final prize hides inside one book in the Giant Library.",
+   "mood": "excited"
+  },
+  {
+   "who": "Mali",
+   "text": "The map says: find the book with code 734 905.",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "One million books stand on the shelves, in order of their code.",
+   "mood": "calm"
+  },
+  {
+   "who": "Ton",
+   "text": "Easy! I will check them one at a time, starting at the first shelf.",
+   "mood": "hype"
+  },
+  {
+   "who": "Bit",
+   "text": "Hoo. How long does one look take?",
+   "mood": "curious"
+  },
+  {
+   "who": "Ton",
+   "text": "About a second. No problem!",
+   "mood": "excited"
+  },
+  {
+   "who": "Mali",
+   "text": "A million seconds is more than eleven days.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Ton",
+   "text": "Last time, finding one book took me a whole week.",
+   "mood": "sad"
+  },
+  {
+   "who": "narrator",
+   "text": "The shelves stretch away into the dark, row after row.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Bit",
+   "text": "Hoo. A smarter hunter needs only twenty looks.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Ton",
+   "text": "Twenty? Out of a million books? Impossible!",
+   "mood": "curious"
+  },
+  {
+   "who": "Mali",
+   "text": "A million books. I cannot even picture that many shelves.",
+   "mood": "curious"
+  },
+  {
+   "who": "Ton",
+   "text": "Ordered books, a million shelves, and only twenty looks.",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "Somewhere in the library, the treasure book is waiting.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Mali",
+   "text": "We know the code, the order, and the number of books. That is everything.",
+   "mood": "curious"
+  },
+  {
+   "who": "Ton",
+   "text": "Then twenty looks sounds like magic.",
+   "mood": "calm"
+  },
+  {
+   "who": "Bit",
+   "text": "Hoo. Not magic. Just a very clever way of looking.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "How can twenty looks find one book among a million?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Treasure hunters, power up!",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Searching"
+  },
+  {
+   "who": "teacher",
+   "text": "An algorithm is a precise list of steps. One job can have many algorithms, so we count their steps and compare.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "A linear search checks items one at a time from the start.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "14   6   9   21   3"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Look for 21. Check 14, then 6, then 9, then 21. That is four looks.",
+   "mood": "calm"
+  },
+  {
+   "who": "Ton",
+   "text": "And if the number is not there at all?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Then you check every item. In the worst case, n items need n looks.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mali",
+   "ask": "A linear search looks for 3 in the list 14, 6, 9, 21, 3. How many looks?",
+   "options": [
+    "5",
+    "3",
+    "4"
+   ],
+   "answer": 0,
+   "yes": "Yes. 3 is the last item, so every item gets checked.",
+   "no": "Count the items you check, starting from the front, until you reach 3.",
+   "show": {
+    "type": "big",
+    "text": "14   6   9   21   3"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "A binary search is faster, but the list must be sorted. Look at the middle item.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Take the sorted list 2, 5, 8, 11, 14, 17, 20, and look for 17.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "2  5  8  11  14  17  20"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "The middle is 11. 17 is bigger, so throw away 11 and everything to its left.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "What is left is 14, 17, 20. The middle is 17. Found it in two looks!",
+   "mood": "excited"
+  },
+  {
+   "who": "Mali",
+   "text": "Why must the list be sorted?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "If it is not in order, throwing away half could throw away the treasure.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Each look at most halves what is left. So the most looks is the smallest k where two to the power k beats the list size.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "items",
+      "most looks"
+     ],
+     "rows": [
+      [
+       "7",
+       "3"
+      ],
+      [
+       "15",
+       "4"
+      ],
+      [
+       "31",
+       "5"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "Ton",
+   "ask": "A sorted list has 20 items. What is the most looks a binary search needs?",
+   "options": [
+    "4",
+    "5",
+    "10"
+   ],
+   "answer": 1,
+   "yes": "Yes. Two to the power 4 is 16, too small. Two to the power 5 is 32, enough.",
+   "no": "Check powers of two: 16 is less than 20. Is 32 enough?"
+  },
+  {
+   "part": "Power-up 2 · Sorting"
+  },
+  {
+   "who": "teacher",
+   "text": "A bubble sort compares neighbours and swaps a pair if it is the wrong way round.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Sort 4, 3, 1. Pass one: 4 and 3 swap, then 4 and 1 swap. We get 3, 1, 4.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "4  3  1\n3  4  1\n3  1  4"
+   }
+  },
+  {
+   "who": "Ton",
+   "text": "So after one pass the list is sorted?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "No! One pass only sends the biggest item to the end. 3, 1, 4 is still wrong.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Pass two: 3 and 1 swap. Now it is 1, 3, 4. Three swaps in all.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mali",
+   "ask": "Bubble sort on 2, 5, 1. How many swaps in total?",
+   "options": [
+    "1",
+    "3",
+    "2"
+   ],
+   "answer": 2,
+   "yes": "Yes. 5 and 1 swap, then 2 and 1 swap.",
+   "no": "Trace each pass. Pass one: 2 and 5 are fine, but 5 and 1 are not. Then do pass two."
+  },
+  {
+   "who": "teacher",
+   "text": "A merge sort splits the list in half again and again, until each piece has one item. One item is already sorted.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Then merge: compare the front items of two sorted lists, take the smaller, and repeat.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "2 7  and  3 5\n2  3  5  7"
+   }
+  },
+  {
+   "who": "Ton",
+   "ask": "Merge 1, 6 and 2, 4. What is the third item of the merged list?",
+   "options": [
+    "4",
+    "2",
+    "6"
+   ],
+   "answer": 0,
+   "yes": "Yes. The merged list is 1, 2, 4, 6.",
+   "no": "Take the smaller front item each time. Write down the first three."
+  },
+  {
+   "who": "teacher",
+   "text": "For 1000 items, bubble sort needs nearly 500 000 comparisons. Merge sort needs about 10 000. Fewer steps means more efficient.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Real programs use the built-in sort. But now you can count steps and compare. Back to the Giant Library!",
+   "mood": "excited"
+  }
+ ],
+ "watch": {
+  "mission": "Look for how many items an algorithm can throw away with every look.",
+  "questions": [
+   {
+    "ask": "A binary search needs the list to be...",
+    "options": [
+     "sorted",
+     "very short",
+     "full of numbers"
+    ],
+    "answer": 0,
+    "yes": "Yes. Order lets you throw away half.",
+    "no": "Without order, you cannot know which half to throw away."
+   },
+   {
+    "ask": "What does each look in a binary search do to the list?",
+    "options": [
+     "Doubles it",
+     "Halves what is left",
+     "Leaves it the same"
+    ],
+    "answer": 1,
+    "yes": "Right. That is why it is so quick.",
+    "no": "Think about throwing half the books away."
+   },
+   {
+    "ask": "After one pass of bubble sort, which item is surely in its final place?",
+    "options": [
+     "The smallest",
+     "The middle",
+     "The biggest"
+    ],
+    "answer": 2,
+    "yes": "Yes. The biggest bubbles to the end.",
+    "no": "Which item keeps winning every swap?"
+   }
+  ],
+  "move": "Higher or lower! Partner thinks of a number from 1 to 10. Guess 5 first. Higher means jump up, lower means crouch. Find it in as few guesses as you can."
+ },
+ "lecture": [
+  {
+   "part": "Part 1 · Looking for an item",
+   "goals": [
+    1
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Your phone holds a thousand contacts. How does it find one name so fast? It uses a search algorithm. An algorithm is a precise list of steps for a job.",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "One job can have many algorithms. So we compare them by counting the looks, or comparisons, each one needs. The worst case is the most work it could ever do.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "The first algorithm is a linear search. Check the items one at a time from the start, until you find the target or reach the end.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "18   7   25   3   12"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Look for 25. Look one: 18, no. Look two: 7, no. Look three: 25, found! Three looks. The item is at index two.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Look",
+      "Item checked",
+      "Is it 25?"
+     ],
+     "rows": [
+      [
+       "1",
+       "18",
+       "no"
+      ],
+      [
+       "2",
+       "7",
+       "no"
+      ],
+      [
+       "3",
+       "25",
+       "yes, found"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Now look for 10. It is not in the list, so you check all five items. Then the function returns minus one, which means not found.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "linear_search([18, 7, 25, 3, 12], 10)   →   -1\n5 looks"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "So in the worst case, a list of n items needs n looks. Linear search works on any list, sorted or not.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "A linear search looks for 20 in this list, starting at the front. How many looks does it need?",
+   "options": [
+    "3",
+    "6",
+    "4"
+   ],
+   "answer": 2,
+   "yes": "Yes. It checks 9, 14, 2, then 20. That is the fourth look.",
+   "no": "Count each item you check, starting at the front, until you reach 20.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "9   14   2   20   6   11"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "The same linear search looks for 8 in that list. How many looks before it can say not found?",
+   "options": [
+    "6",
+    "1",
+    "3"
+   ],
+   "answer": 0,
+   "yes": "Yes. Eight is missing, so every item is checked. There are six items.",
+   "no": "If the target is missing, how many items must you check?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "9   14   2   20   6   11"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "The second algorithm is a binary search. It is much faster, but the list must be sorted. Look at the middle item. If it is the target, you are done.",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "Target bigger than the middle? Throw away the middle and everything to its left. Smaller? Throw away the middle and everything to its right. Then repeat.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Look for 29 in this sorted list of seven. Index zero to six. The middle index is three, and the item there is 18.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "4   9   13   18   22   29   35"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "29 is bigger than 18, so throw away 18 and everything left of it. Three items stay: 22, 29, 35. The middle of those is 29. Found in two looks.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Look",
+      "Part of list",
+      "Middle item",
+      "Decision"
+     ],
+     "rows": [
+      [
+       "1",
+       "4 9 13 18 22 29 35",
+       "18",
+       "29 is bigger: keep right"
+      ],
+      [
+       "2",
+       "22 29 35",
+       "29",
+       "found!"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Now look for 4 in the same list. Look one: the middle is 18. Four is smaller, so throw away 18 and everything to its right.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "After that, 4, 9 and 13 are left. What is the middle item to look at next?",
+   "options": [
+    "9",
+    "4",
+    "13"
+   ],
+   "answer": 0,
+   "yes": "Yes. Three items are left and the one in the middle is 9.",
+   "no": "The middle of three items is the one with one item on each side.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "4   9   13"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Four is smaller than 9, so throw away 9 and 13. Only 4 is left. Look three finds it, so that search took three looks.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Binary search for 35 in the list above. The first look is 18. What do you throw away?",
+   "options": [
+    "Only 18",
+    "18 and everything to its left",
+    "18 and everything to its right"
+   ],
+   "answer": 1,
+   "yes": "Yes. 35 is bigger than 18, so the target cannot be on the left.",
+   "no": "Is 35 bigger or smaller than 18? So which side can the target be on?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "4   9   13   18   22   29   35"
+   }
+  },
+  {
+   "part": "Part 2 · Why sorted, and how many looks",
+   "goals": [
+    2
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Why must the list be sorted? Because the plan says: bigger means look right. That only helps if the bigger items really are on the right.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Watch what goes wrong on an unsorted list. We look for 40. The list has 40 in it, at index four.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "20   5   31   8   40   2   15"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Look one: the middle is 8. 40 is bigger, so go right. Look two: middle is 2. Bigger, go right. Look three: 15. Bigger, go right. Nothing left.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Look",
+      "Middle item",
+      "Decision"
+     ],
+     "rows": [
+      [
+       "1",
+       "8",
+       "40 is bigger: go right"
+      ],
+      [
+       "2",
+       "2",
+       "40 is bigger: go right"
+      ],
+      [
+       "3",
+       "15",
+       "40 is bigger: go right"
+      ],
+      [
+       "end",
+       "nothing left",
+       "returns -1: wrong!"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "The search said not found, but 40 was there. The 40 was thrown away on look one. Binary search on an unsorted list gives wrong answers.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "A list of 50 names is in a random order. Which search is safe to use?",
+   "options": [
+    "Binary search",
+    "Linear search"
+   ],
+   "answer": 1,
+   "yes": "Yes. A linear search works on any list. Binary search needs the list sorted first.",
+   "no": "Which search does not rely on the order of the items?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "A list of 50 names in a random order"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "How many looks does a binary search need at most? Each look cuts the list in half. Let us see how many items you can handle.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Looks",
+      "Items it can handle at most"
+     ],
+     "rows": [
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "3"
+      ],
+      [
+       "3",
+       "7"
+      ],
+      [
+       "4",
+       "15"
+      ],
+      [
+       "5",
+       "31"
+      ]
+     ],
+     "caption": "one more look doubles the list, plus one"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "So with k looks you handle up to 2 to the power k, minus one, items. Seven items need 3 looks. Fifteen need 4. A hundred need 7.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Compare the two searches. For a million items, a linear search needs up to a million looks. A binary search needs only twenty.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Items",
+      "Linear, worst case",
+      "Binary, worst case"
+     ],
+     "rows": [
+      [
+       "7",
+       "7",
+       "3"
+      ],
+      [
+       "100",
+       "100",
+       "7"
+      ],
+      [
+       "1000",
+       "1000",
+       "10"
+      ],
+      [
+       "1,000,000",
+       "1,000,000",
+       "20"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A sorted list has 31 items. What is the most looks a binary search needs?",
+   "options": [
+    "31",
+    "5",
+    "16"
+   ],
+   "answer": 1,
+   "yes": "Yes. Five looks handle up to 31 items, because 2 to the power 5 is 32.",
+   "no": "Use the table: how many looks can you handle with 3, 4 and 5 looks?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "A sorted list grows from 1000 to 2000 items. How many more looks does binary search need in the worst case?",
+   "options": [
+    "One more",
+    "Twice as many",
+    "1000 more"
+   ],
+   "answer": 0,
+   "yes": "Yes. Doubling the list adds just one look, because one more look halves it again.",
+   "no": "Each look halves the list. How many extra halvings cover a list twice as long?",
+   "mood": "curious"
+  },
+  {
+   "part": "Part 3 · Bubble sort",
+   "goals": [
+    3
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Now sorting. A bubble sort compares each pair of neighbours from the left. If they are the wrong way round, it swaps them.",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "Here is the code. Two loops. The outer loop counts the passes. The inner loop looks at each pair of neighbours. The last line swaps them.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "def bubble_sort(items):\n    n = len(items)\n    for i in range(n - 1):\n        for j in range(n - 1 - i):\n            if items[j] > items[j + 1]:\n                items[j], items[j + 1] = items[j + 1], items[j]"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Sort 8, 3, 6, 1. Pass one: 8 and 3 swap. 8 and 6 swap. 8 and 1 swap. The biggest item, 8, has bubbled to the end.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Pass 1 compare",
+      "Result"
+     ],
+     "rows": [
+      [
+       "8 and 3",
+       "swap: 3 8 6 1"
+      ],
+      [
+       "8 and 6",
+       "swap: 3 6 8 1"
+      ],
+      [
+       "8 and 1",
+       "swap: 3 6 1 8"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Pass two only needs the first three places. 3 and 6 stay. 6 and 1 swap. Pass three: 3 and 1 swap. The list is sorted.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Pass",
+      "Comparisons",
+      "Swaps",
+      "List after"
+     ],
+     "rows": [
+      [
+       "1",
+       "3",
+       "3",
+       "3 6 1 8"
+      ],
+      [
+       "2",
+       "2",
+       "1",
+       "3 1 6 8"
+      ],
+      [
+       "3",
+       "1",
+       "1",
+       "1 3 6 8"
+      ]
+     ],
+     "caption": "total: 6 comparisons, 5 swaps"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Sort 3, 1, 4, 2. What is the list after the first pass only?",
+   "options": [
+    "1 3 2 4",
+    "1 2 3 4",
+    "1 3 4 2"
+   ],
+   "answer": 0,
+   "yes": "Yes. 3 and 1 swap, 3 and 4 stay, and 4 and 2 swap. One pass is not enough to sort it.",
+   "no": "Do each pair from the left: 3 and 1, then 3 and 4, then 4 and 2.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "3   1   4   2"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Keep going with 3, 1, 4, 2 until it is sorted. How many swaps are made in total?",
+   "options": [
+    "6",
+    "3",
+    "2"
+   ],
+   "answer": 1,
+   "yes": "Yes. One swap each in pass one makes 2, plus one in pass two. Pass three swaps nothing.",
+   "no": "Count a swap only when a pair is the wrong way round. Do all three passes.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "A usual mistake: thinking one pass sorts the list. One pass only moves the biggest item to the end.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "The number of comparisons is one fewer than the item count, then one fewer again, and so on, down to one. For four items that is three, two, one.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "A list has 5 items. How many comparisons does the full bubble sort make?",
+   "options": [
+    "25",
+    "10",
+    "5"
+   ],
+   "answer": 1,
+   "yes": "Yes. Pass by pass: 4 plus 3 plus 2 plus 1, which is ten.",
+   "no": "Pass one makes 4 comparisons for five items. Then each pass has one fewer.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "A list of 5 items"
+   }
+  },
+  {
+   "part": "Part 4 · Merge sort and comparing",
+   "goals": [
+    4
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Merge sort works by splitting. Cut the list in half again and again, until each piece is one item. One item is already sorted.",
+   "mood": "excited",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Step",
+      "Pieces"
+     ],
+     "rows": [
+      [
+       "start",
+       "8 items"
+      ],
+      [
+       "split",
+       "4 + 4"
+      ],
+      [
+       "split",
+       "2 + 2 + 2 + 2"
+      ],
+      [
+       "split",
+       "8 pieces of 1"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Then merge neighbours. Compare the front items of two sorted lists. Take the smaller. Repeat. Merge 2, 7 with 3, 5.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Compare fronts",
+      "Take",
+      "Result so far"
+     ],
+     "rows": [
+      [
+       "2 and 3",
+       "2",
+       "2"
+      ],
+      [
+       "7 and 3",
+       "3",
+       "2 3"
+      ],
+      [
+       "7 and 5",
+       "5",
+       "2 3 5"
+      ],
+      [
+       "7 only",
+       "7",
+       "2 3 5 7"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Merge the sorted lists 1, 6 and 4, 9. You have taken the 1. Which fronts do you compare next?",
+   "options": [
+    "6 and 9",
+    "6 and 4",
+    "1 and 4"
+   ],
+   "answer": 1,
+   "yes": "Yes. The 1 is gone, so the fronts are 6 and 4. Then 4 is the smaller one.",
+   "no": "Remove the item you already took. Then look at the new front of each list.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "1  6      4  9"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Merge sort needs far fewer steps for a long list. For 1,000 items, bubble sort needs nearly 500,000 comparisons. Merge sort needs about 10,000.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "1,000 items",
+      "Comparisons"
+     ],
+     "rows": [
+      [
+       "bubble sort",
+       "nearly 500,000"
+      ],
+      [
+       "merge sort",
+       "about 10,000"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "For a list of 1,000 items, which statement is true?",
+   "options": [
+    "Both need about the same",
+    "Bubble sort needs far fewer steps",
+    "Merge sort needs far fewer steps than bubble sort"
+   ],
+   "answer": 2,
+   "yes": "Yes. Splitting in half and merging does much less work on long lists.",
+   "no": "Look at the table. Which one has the smaller number?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "A sorted list has 600 items. About how many looks does a binary search need at most?",
+   "options": [
+    "10",
+    "600",
+    "300"
+   ],
+   "answer": 0,
+   "yes": "Yes. Nine looks handle 511 items, but ten looks handle 1,023, so ten is enough.",
+   "no": "Each look halves the list. Use the table of looks to find how many handle 600.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "A sorted list of 600 items"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Real programs use the built in sort. We still study these algorithms to learn how the steps grow when the list grows.",
+   "mood": "calm"
+  },
+  {
+   "part": "Recap"
+  },
+  {
+   "who": "teacher",
+   "text": "Here are the key ideas in one table.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Algorithm",
+      "Needs",
+      "Worst case"
+     ],
+     "rows": [
+      [
+       "Linear search",
+       "any list",
+       "n looks"
+      ],
+      [
+       "Binary search",
+       "sorted list",
+       "halves each look: 20 looks for a million"
+      ],
+      [
+       "Bubble sort",
+       "compare neighbours, swap",
+       "one pass moves the biggest to the end"
+      ],
+      [
+       "Merge sort",
+       "split, then merge",
+       "far fewer steps on long lists"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Usual mistakes: binary search on an unsorted list, and thinking one bubble pass sorts everything. Now you can compare algorithms like a computer scientist. Great job!",
+   "mood": "hype"
+  }
+ ]
+}

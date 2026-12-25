@@ -3,7 +3,7 @@
 // Used by voice.ts for Thai; when the server can't answer (signed out / demo, service down, the browser
 // blocks autoplay) it reports failure and voice.ts reads with the device's own voice instead.
 
-import { getMode } from "@/lib/mode";
+import { getMode } from "../mode.ts";
 
 export interface Clip {
   text: string;

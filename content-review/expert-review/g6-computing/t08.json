@@ -1,0 +1,2378 @@
+{
+ "unit": "Loops, bugs and a real project",
+ "id": "t08",
+ "title": "Project: a number-guessing game",
+ "goals": [
+  "Break a game into smaller parts (decomposition)",
+  "Plan an algorithm with pseudocode before coding",
+  "Combine variables, input, selection and a while loop in one program",
+  "Test a finished program with a plan of test data"
+ ],
+ "standard": "NC KS3 Computing: design, use and evaluate computational abstractions that model the state and behaviour of real-world problems and physical systems",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "Time to put everything together. The brief: the computer picks a secret number from 1 to 20. The player guesses. After each guess the program says Too high or Too low. When the player is right, it says how many guesses they took."
+  },
+  {
+   "type": "text",
+   "text": "Big problems are easier when you break them into smaller parts. This is **decomposition**. Our game has five parts: (1) choose a secret number; (2) get a guess; (3) compare it and give a clue; (4) repeat until the guess is right; (5) count the guesses and congratulate the player. We also use **abstraction**: we keep only the details that matter (the numbers and the clues) and leave out things that don't, such as colours or sound, for now."
+  },
+  {
+   "type": "example",
+   "title": "Step 1: the algorithm in pseudocode",
+   "steps": [
+    "SET secret TO a random whole number from 1 to 20\nSET guesses TO 0\nSET guess TO 0\nWHILE guess ≠ secret\n    INPUT guess\n    ADD 1 TO guesses\n    IF guess > secret THEN\n        OUTPUT \"Too high\"\n    ELSE IF guess < secret THEN\n        OUTPUT \"Too low\"\n    END IF\nEND WHILE\nOUTPUT \"Correct in\", guesses, \"guesses\"",
+    "Pseudocode is not a real language, so we can focus on the logic without worrying about colons and brackets.",
+    "Every part from the decomposition appears: the secret, the guess, the clues, the loop and the count."
+   ]
+  },
+  {
+   "type": "example",
+   "title": "Step 2: the same algorithm in Python",
+   "steps": [
+    "import random\nsecret = random.randint(1, 20)\nguesses = 0\nguess = 0\nwhile guess != secret:\n    guess = int(input(\"Guess 1 to 20: \"))\n    guesses += 1\n    if guess > secret:\n        print(\"Too high\")\n    elif guess < secret:\n        print(\"Too low\")\nprint(\"Correct in\", guesses, \"guesses\")",
+    "import random brings in Python's random **module**, a library of ready-made code.",
+    "random.randint(1, 20) picks a whole number from 1 to 20. Unlike range, both ends are included.",
+    "guess starts at 0 so that the while condition can be checked the first time; 0 can never be the secret.",
+    "If the player types 10, then 15, then 12 when the secret is 12, the program prints Too low, Too high, then Correct in 3 guesses."
+   ]
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "Test",
+     "Data (secret is 12)",
+     "Expected result"
+    ],
+    "rows": [
+     [
+      "Guess too high",
+      "15",
+      "Too high"
+     ],
+     [
+      "Guess too low",
+      "3",
+      "Too low"
+     ],
+     [
+      "Correct guess",
+      "12",
+      "Correct in ... guesses"
+     ],
+     [
+      "Boundary guesses",
+      "1 and 20",
+      "Too low and Too high"
+     ],
+     [
+      "Erroneous guess",
+      "abc",
+      "Crashes with a runtime error: a bug to fix next"
+     ]
+    ],
+    "caption": "A test plan. When testing, you can set secret = 12 for a while so the results are predictable."
+   }
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "decomposition",
+     "meaning": "Breaking a problem into smaller parts that are easier to solve."
+    },
+    {
+     "term": "abstraction",
+     "meaning": "Keeping the details that matter and leaving out the ones that don't."
+    },
+    {
+     "term": "algorithm",
+     "meaning": "A precise set of steps that solves a problem."
+    },
+    {
+     "term": "pseudocode",
+     "meaning": "A way of writing an algorithm in structured English, not in a real programming language."
+    },
+    {
+     "term": "module",
+     "meaning": "A file of ready-made code you can import, such as random."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "Build and test one part at a time. Get the guess and the clue working with a fixed secret before you add the loop and the counter."
+  },
+  {
+   "type": "example",
+   "title": "Easier: just the clue",
+   "steps": [
+    "secret = 12\nguess = 15\nif guess > secret:\n    print(\"Too high\")\nelif guess < secret:\n    print(\"Too low\")\nelse:\n    print(\"Correct\")",
+    "15 > 12 is True, so it prints Too high.",
+    "Build and test this one part first, with fixed numbers. Then you can add the input, the loop and the counter."
+   ]
+  },
+  {
+   "type": "example",
+   "title": "Harder: a limit of five guesses",
+   "steps": [
+    "import random\nsecret = random.randint(1, 20)\nguesses = 0\nguess = 0\nwhile guess != secret and guesses < 5:\n    guess = int(input(\"Guess 1 to 20: \"))\n    guesses += 1\nif guess == secret:\n    print(\"You win in\", guesses)\nelse:\n    print(\"Out of guesses. It was\", secret)",
+    "The loop now needs two things to be True: the guess is wrong and fewer than 5 guesses are used.",
+    "It stops when either the guess is right or the guesses reach 5.",
+    "After the loop, an if checks which one happened and prints the right message."
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "Common mistakes: (1) forgetting guess = 0 before the loop, so the while line crashes with a NameError; (2) forgetting int() around input(), so a number is compared with a string; (3) forgetting guesses += 1 inside the loop; (4) writing while guess == secret (the loop never starts); (5) using range when you need randint, which includes both ends. Test with a fixed secret before you let the computer choose."
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "Part of the game",
+     "Python idea",
+     "Example line"
+    ],
+    "rows": [
+     [
+      "choose a secret",
+      "random module",
+      "secret = random.randint(1, 20)"
+     ],
+     [
+      "get a guess",
+      "input and int",
+      "guess = int(input(\"Guess: \"))"
+     ],
+     [
+      "give a clue",
+      "if, elif",
+      "if guess > secret:"
+     ],
+     [
+      "repeat until right",
+      "while loop",
+      "while guess != secret:"
+     ],
+     [
+      "count the guesses",
+      "accumulator",
+      "guesses += 1"
+     ]
+    ],
+    "caption": "Decomposition: every part of the problem matches one idea you know."
+   }
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "test plan",
+     "meaning": "A table of test data and the results you expect, made before you run the program."
+    },
+    {
+     "term": "library",
+     "meaning": "A collection of ready-made code you can import, such as random."
+    }
+   ]
+  },
+  {
+   "type": "example",
+   "title": "Trace the whole game with a trace table",
+   "steps": [
+    "secret = 14\nguesses = 0\nguess = 0\nwhile guess != secret:\n    guess = int(input(\"Guess: \"))\n    guesses += 1\n    if guess > secret:\n        print(\"Too high\")\n    elif guess < secret:\n        print(\"Too low\")\nprint(\"Correct in\", guesses)\nThe secret is 14. The player types 20, 10, 16 and then 14.",
+    "A trace table records the variables and the output after every pass of the loop. Start: guesses = 0, guess = 0.",
+    "Pass 1: guess = 20, guesses = 1. 20 > 14, so the output is Too high.\nPass 2: guess = 10, guesses = 2. 10 < 14, so the output is Too low.\nPass 3: guess = 16, guesses = 3. 16 > 14, so the output is Too high.\nPass 4: guess = 14, guesses = 4. Neither test is true. The loop test guess != secret is now False, so the loop ends.",
+    "The last line printed is Correct in 4. Too high was printed 2 times and Too low 1 time. Tracing a whole project with a table is the best way to find a bug before you run it, and it is how you write a test plan: choose the typed numbers, then write the expected output."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Go further: the smartest way to guess a number from 1 to 20 is to guess the middle of the numbers still possible and use the clue to throw away half of them. With this strategy you never need more than 5 guesses, because each guess halves the possibilities and 2 doubled 5 times is 32, which is more than 20. For the numbers 1 to 100 you never need more than 7 guesses."
+  },
+  {
+   "type": "think",
+   "text": "What is the smartest way to guess a number from 1 to 20? What is the greatest number of guesses your strategy could ever need? You can try it in Botopia's coding levels, too."
+  }
+ ],
+ "practice": [
+  {
+   "id": "t08-p1",
+   "kind": "choice",
+   "stem": "What is it called when you break a big problem into smaller parts?",
+   "options": [
+    "Abstraction",
+    "Iteration",
+    "Decomposition"
+   ],
+   "answer": 2,
+   "hint": "Think of taking something apart into pieces.",
+   "solution": [
+    "Abstraction is leaving out details that don't matter.",
+    "Iteration is repeating.",
+    "Breaking a problem into parts is decomposition."
+   ]
+  },
+  {
+   "id": "t08-p2",
+   "kind": "word",
+   "stem": "What is it called when you keep only the details that matter and leave out the rest?",
+   "answers": [
+    "abstraction"
+   ],
+   "hint": "It is the opposite of adding every little detail.",
+   "solution": [
+    "Hiding or removing unneeded detail lets you focus on what matters.",
+    "This is called abstraction."
+   ]
+  },
+  {
+   "id": "t08-p3",
+   "kind": "choice",
+   "stem": "Which numbers can random.randint(1, 6) give?",
+   "options": [
+    "1 to 6, including both",
+    "1 to 5",
+    "0 to 5",
+    "0 to 6"
+   ],
+   "answer": 0,
+   "hint": "randint is not like range. Which ends are included?",
+   "solution": [
+    "random.randint includes both end numbers.",
+    "So it can give 1, 2, 3, 4, 5 or 6.",
+    "It gives 1 to 6, including both."
+   ]
+  },
+  {
+   "id": "t08-p4",
+   "kind": "number",
+   "stem": "In the guessing game, the secret is 12 and the player types 6, then 18, then 14, then 12. What number does the last line print for guesses?",
+   "answer": "4",
+   "hint": "guesses goes up by 1 every time round the loop.",
+   "solution": [
+    "Each guess adds 1 to guesses: 6, 18, 14 and 12 are four guesses.",
+    "After 12 the loop ends.",
+    "It prints Correct in 4 guesses, so the number is 4."
+   ]
+  },
+  {
+   "id": "t08-p5",
+   "kind": "choice",
+   "stem": "Look at the start of the guessing game:\nsecret = random.randint(1, 20)\nguesses = 0\nguess = 0\nwhile guess != secret:\n    guess = int(input(\"Guess 1 to 20: \"))\n    guesses += 1\n    ...\nWhy does the program set guess = 0 before the while loop?",
+   "options": [
+    "So the secret number becomes 0",
+    "So the while condition can be checked the first time",
+    "So the player gets one free guess"
+   ],
+   "answer": 1,
+   "hint": "What does the while line need to look at before the first guess?",
+   "solution": [
+    "The while line compares guess with secret before the loop starts.",
+    "guess must already exist, and 0 can never equal the secret.",
+    "So the while condition can be checked the first time."
+   ]
+  },
+  {
+   "id": "t08-p6",
+   "kind": "choice",
+   "stem": "The secret is 7 and the player guesses 9. What does the game print?",
+   "options": [
+    "Too high",
+    "Too low",
+    "Correct in 1 guesses"
+   ],
+   "answer": 0,
+   "hint": "Compare 9 with 7.",
+   "solution": [
+    "9 > 7 is True.",
+    "So the first branch runs.",
+    "It prints Too high."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t08-c1",
+   "kind": "number",
+   "stem": "In the guessing game, the secret is 5. The player types 3, 8, 6, then 5. How many times is Too high printed?",
+   "answer": "2",
+   "hint": "Compare each guess with 5.",
+   "solution": [
+    "3 is too low.",
+    "8 and 6 are both bigger than 5, so each prints Too high.",
+    "5 is correct. Too high was printed 2 times."
+   ]
+  },
+  {
+   "id": "t08-c2",
+   "kind": "choice",
+   "stem": "Why does the game use a while loop instead of for i in range(5)?",
+   "options": [
+    "While loops run faster",
+    "We don't know how many guesses the player will need",
+    "A for loop cannot contain an if"
+   ],
+   "answer": 1,
+   "hint": "Think about how many times the loop must run.",
+   "solution": [
+    "A for loop with range(5) always stops after 5 goes.",
+    "The player might need more or fewer guesses.",
+    "We use while because we don't know how many guesses will be needed."
+   ]
+  },
+  {
+   "id": "t08-c3",
+   "kind": "choice",
+   "stem": "A pupil plans the guessing game. Which list breaks the game into the most sensible parts?",
+   "options": [
+    "Make a secret number; ask for a guess; compare the guess with the secret; repeat until correct; print the result",
+    "Print a result; make a secret number; compare; ask for a guess",
+    "Ask for a guess; end the game; make a secret number",
+    "Write all the code in one long line without any parts"
+   ],
+   "answer": 0,
+   "hint": "Decomposition means small steps that make sense in the order the program needs them.",
+   "solution": [
+    "A program cannot print a result or end before it has a secret number and a guess.",
+    "A good plan puts set-up first, then a repeated loop of guess and compare, then the ending.",
+    "Small ordered parts are easier to write and test one at a time."
+   ]
+  },
+  {
+   "id": "t08-c4",
+   "kind": "choice",
+   "stem": "Which pseudocode is the best plan for the guessing game loop?",
+   "options": [
+    "IF guess = secret THEN INPUT guess",
+    "secret = random number\nREPEAT\n    INPUT guess\n    IF guess is too high THEN print Too high\n    IF guess is too low THEN print Too low\nUNTIL guess = secret",
+    "INPUT guess\nsecret = random number\nPRINT Too high",
+    "REPEAT\n    secret = random number\nUNTIL guess = secret"
+   ],
+   "answer": 1,
+   "hint": "A good plan chooses the secret once, then repeats the guess and the checks.",
+   "solution": [
+    "The secret must be chosen once, before the loop, or the player could never win.",
+    "Inside the loop the program asks, compares and gives feedback.",
+    "The loop stops when guess equals secret."
+   ]
+  },
+  {
+   "id": "t08-c5",
+   "kind": "write",
+   "stem": "Plan the testing of the guessing game. The secret number is between 1 and 20. Write three test inputs the player could type and say what the program should do for each. Include one input that is a boundary value and one that is erroneous.",
+   "hint": "Boundary values are at the very edge of the allowed range. An erroneous input is the wrong type of data.",
+   "solution": [
+    "Normal: type 10. The program says Too low or Too high, and keeps asking.",
+    "Boundary: type 1 or 20. The program accepts it as a valid guess.",
+    "Erroneous: type the word twenty. The program should not crash; it should ask again."
+   ],
+   "checklist": [
+    "I wrote three different test inputs",
+    "I included a boundary value such as 1 or 20",
+    "I included an erroneous input such as a word or a negative number",
+    "I said what the program should do for each input"
+   ],
+   "model": "A good answer could be: Test 1: type 10 (normal), expected Too low or Too high. Test 2: type 20 (boundary), expected accepted as a valid guess. Test 3: type the word twenty (erroneous), expected an error message and ask again.",
+   "minWords": 25
+  }
+ ],
+ "quest": "Boss Level: The Guessing Booth",
+ "story": {
+  "hook": [
+   {
+    "who": "teacher",
+    "text": "We need a booth that hides a number from 1 to 20.",
+    "mood": "calm"
+   },
+   {
+    "who": "Ton",
+    "text": "I typed it all at once and got twelve errors.",
+    "mood": "sad"
+   },
+   {
+    "who": "Mali",
+    "text": "How can we split this big game into parts we can build?",
+    "mood": "curious"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Mali",
+    "text": "We split the game into small parts and wrote pseudocode first.",
+    "mood": "excited"
+   },
+   {
+    "who": "Ton",
+    "text": "Then we built one part, tested it, and added the next.",
+    "mood": "calm"
+   },
+   {
+    "who": "narrator",
+    "text": "Friday arrives, and a long queue waits at the booth!",
+    "mood": "hype"
+   },
+   {
+    "who": "Bit",
+    "text": "Hoo! Too high, too low, correct! What a lovely sound.",
+    "mood": "excited"
+   },
+   {
+    "who": "teacher",
+    "text": "You designed before you typed. That is how builders win boss levels.",
+    "mood": "excited"
+   }
+  ]
+ },
+ "facts": [
+  "If you halve the possible numbers with every guess, you can always find a number from 1 to 100 in at most 7 guesses.",
+  "Computer 'random' numbers are usually pseudo-random: they are made by a formula, so the same starting value (the seed) gives the same list of numbers."
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Plan before you type"
+  },
+  {
+   "who": "teacher",
+   "text": "Breaking a problem into small parts is decomposition.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Our parts: secret, guess, clue, repeat, and count.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "secret\nguess\nclue\nrepeat\ncount"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Keeping only what matters is abstraction. Colours can wait.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Pseudocode is a plan in plain words, not real code.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "WHILE guess ≠ secret\n    INPUT guess\n    give a clue"
+   }
+  },
+  {
+   "who": "Mali",
+   "text": "Why not write Python straight away?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "A plan lets you check the logic before fussing over colons.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Which is decomposition?",
+   "options": [
+    "Making it colourful",
+    "Splitting the game into parts",
+    "Typing faster"
+   ],
+   "answer": 1,
+   "yes": "Yes. Small parts are easier to build and test.",
+   "no": "Think what we did with secret, guess and clue."
+  },
+  {
+   "part": "Power-up 2 · Build and test"
+  },
+  {
+   "who": "teacher",
+   "text": "random.randint picks a whole number. Both ends count.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "import random\nsecret = random.randint(1, 20)"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "guess = 0 lets the loop check happen the first time.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "guess = 0\nwhile guess != secret:\n    guess = int(input(\"Guess: \"))"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Inside, ask for a guess, count it, and give a clue.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "guesses += 1\nif guess > secret:\n    print(\"Too high\")"
+   }
+  },
+  {
+   "who": "Ton",
+   "text": "And elif for Too low!",
+   "mood": "calm"
+  },
+  {
+   "who": "Mali",
+   "ask": "The secret is 16. You guess 11. What should it say?",
+   "options": [
+    "Too high",
+    "Correct",
+    "Too low"
+   ],
+   "answer": 2,
+   "yes": "Yes. 11 is below the secret.",
+   "no": "Compare your guess with the secret. Which side is it on?"
+  },
+  {
+   "who": "teacher",
+   "text": "While testing, set secret = 16. Then you know what to expect.",
+   "mood": "calm"
+  },
+  {
+   "who": "Ton",
+   "text": "What if a player types abc?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "int cannot read it, so the game crashes. That's a bug to fix next.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "What should you do after adding one new part?",
+   "options": [
+    "Test it",
+    "Add five more",
+    "Delete it"
+   ],
+   "answer": 0,
+   "yes": "Right. A new bug is easy to find then.",
+   "no": "When is a mistake easiest to track down?"
+  },
+  {
+   "who": "teacher",
+   "text": "Halving the range with each guess finds the number fast.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "1 to 20: try 10"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "You have a full plan. Back to the fun fair booth!",
+   "mood": "excited"
+  }
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "The school fun fair opens on Friday.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "The Maker Lab has a mission: build a number-guessing booth!",
+   "mood": "excited"
+  },
+  {
+   "who": "Mali",
+   "text": "The computer hides a number from 1 to 20.",
+   "mood": "excited"
+  },
+  {
+   "who": "Ton",
+   "text": "And players guess it. I'll type the whole game right now!",
+   "mood": "hype"
+  },
+  {
+   "who": "narrator",
+   "text": "Ton types for ten minutes without stopping.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Ton",
+   "text": "Run!",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "Twelve red errors fill the screen.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Bit",
+   "text": "Hoo. Which one do you fix first?",
+   "mood": "curious"
+  },
+  {
+   "who": "Ton",
+   "text": "I don't even know which part is broken.",
+   "mood": "sad"
+  },
+  {
+   "who": "Mali",
+   "text": "It's too big to build in one go.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mali",
+   "text": "What should the booth say after a wrong guess?",
+   "mood": "curious"
+  },
+  {
+   "who": "Ton",
+   "text": "Too high, or too low. Then they try again.",
+   "mood": "calm"
+  },
+  {
+   "who": "Bit",
+   "text": "And how does it know when to stop?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Design it: which small parts would you build, and in what order?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Boss level, builders. Power up!",
+   "mood": "hype"
+  }
+ ],
+ "watch": {
+  "mission": "Think of one small part of a game. How would you test just that part?",
+  "questions": [
+   {
+    "ask": "What is pseudocode?",
+    "options": [
+     "A secret code",
+     "A plan in plain words",
+     "An error"
+    ],
+    "answer": 1,
+    "yes": "Yes. It plans the logic first.",
+    "no": "It comes before the real Python."
+   },
+   {
+    "ask": "Why build one part at a time?",
+    "options": [
+     "Bugs are easier to find",
+     "It looks longer"
+    ],
+    "answer": 0,
+    "yes": "Right. You know where to look.",
+    "no": "Remember Ton and his twelve errors."
+   },
+   {
+    "ask": "Which loop runs until the guess is right?",
+    "options": [
+     "for",
+     "while"
+    ],
+    "answer": 1,
+    "yes": "Yes. Nobody knows how many guesses it takes.",
+    "no": "Which loop repeats until something happens?"
+   }
+  ],
+  "move": "Human guessing game! Partner hides a number 1 to 10. Jump for too low, crouch for too high."
+ },
+ "levels": [
+  {
+   "practice": [
+    {
+     "id": "t08-L2-p1",
+     "kind": "choice",
+     "stem": "Which is NOT one of the parts of the guessing game?",
+     "options": [
+      "Comparing the guess and giving a clue",
+      "Counting the guesses",
+      "Drawing a picture of the player",
+      "Choosing a secret number"
+     ],
+     "answer": 2,
+     "hint": "The game only needs numbers and clues.",
+     "solution": [
+      "The game parts are choosing a secret, getting a guess, giving a clue, repeating and counting.",
+      "A picture of the player is not needed."
+     ]
+    },
+    {
+     "id": "t08-L2-p2",
+     "kind": "choice",
+     "stem": "Why is pseudocode useful before you write Python?",
+     "options": [
+      "It checks your spelling",
+      "It runs faster than Python",
+      "Python will not run without it",
+      "You can plan the logic without worrying about colons and brackets"
+     ],
+     "answer": 3,
+     "hint": "It is not a real language.",
+     "solution": [
+      "Pseudocode is structured English.",
+      "It lets you focus on the logic first."
+     ]
+    },
+    {
+     "id": "t08-L2-p3",
+     "kind": "choice",
+     "stem": "Why does the guessing game use a while loop?",
+     "options": [
+      "We do not know how many guesses the player will need",
+      "The secret number changes",
+      "While loops run faster",
+      "A for loop cannot contain an if"
+     ],
+     "answer": 0,
+     "hint": "Do we know how many times the loop must go round?",
+     "solution": [
+      "The player may guess right first time or after many tries.",
+      "A while loop repeats until the condition changes."
+     ]
+    },
+    {
+     "id": "t08-L2-p4",
+     "kind": "number",
+     "stem": "In the guessing game the secret is 13. The player types 6, then 7, then 1, then 8, then 13. How many times is Too high printed?",
+     "answer": "0",
+     "hint": "Compare each guess with 13.",
+     "solution": [
+      "The guesses are 6, 7, 1, 8, 13.",
+      "Too high is printed when a guess is greater than 13.",
+      "It happens 0 time(s)."
+     ]
+    },
+    {
+     "id": "t08-L2-p5",
+     "kind": "word",
+     "stem": "The secret is 7 and the player's guess is 7. What does the game say? Type Too high, Too low or Correct.",
+     "answers": [
+      "Correct",
+      "correct"
+     ],
+     "hint": "Compare the guess with the secret.",
+     "solution": [
+      "Compare 7 with 7.",
+      "7 is equal to 7.",
+      "The game says Correct."
+     ]
+    },
+    {
+     "id": "t08-L2-p6",
+     "kind": "choice",
+     "stem": "Which numbers can random.randint(10, 20) give?",
+     "options": [
+      "11 to 20",
+      "0 to 20",
+      "10 to 19",
+      "10 to 20, including both ends"
+     ],
+     "answer": 3,
+     "hint": "randint is not like range. Are both end numbers possible?",
+     "solution": [
+      "random.randint(10, 20) includes both 10 and 20.",
+      "So it can give any whole number from 10 to 20."
+     ]
+    },
+    {
+     "id": "t08-L2-p7",
+     "kind": "number",
+     "stem": "In the guessing game the secret is 11. The player types 19, then 19, then 11. What number does the final line print for guesses?",
+     "answer": "3",
+     "hint": "guesses goes up by 1 every time round the loop.",
+     "solution": [
+      "The loop runs once per number typed.",
+      "The player typed 3 numbers, so guesses is 3."
+     ]
+    },
+    {
+     "id": "t08-L2-p8",
+     "kind": "word",
+     "stem": "In the guessing game the secret is 13. The player types 19, then 13. What is the last line the program prints? The program prints Too high or Too low after each wrong guess, and when the guess is right it prints Correct in N guesses, where N is how many guesses were made. Type it exactly.",
+     "answers": [
+      "Correct in 2 guesses"
+     ],
+     "hint": "The last line counts the guesses.",
+     "solution": [
+      "The player makes 2 guesses and the last is correct.",
+      "The last line is Correct in 2 guesses."
+     ]
+    },
+    {
+     "id": "t08-L2-p9",
+     "kind": "number",
+     "stem": "In the guessing game the secret is 10. The player types 2, then 9, then 1, then 15, then 10. How many times is Too low printed?",
+     "answer": "3",
+     "hint": "Compare each guess with 10.",
+     "solution": [
+      "The guesses are 2, 9, 1, 15, 10.",
+      "Too low is printed when a guess is smaller than 10.",
+      "It happens 3 time(s)."
+     ]
+    },
+    {
+     "id": "t08-L2-p10",
+     "kind": "number",
+     "stem": "Read this pseudocode.\nSET n TO 1\nSET count TO 0\nWHILE n < 7\n    ADD 1 TO count\n    ADD 2 TO n\nEND WHILE\nOUTPUT count\nWhat does it output?",
+     "answer": "3",
+     "hint": "Trace n and count like a trace table.",
+     "solution": [
+      "n goes 1, 3, 5 while it is less than 7.",
+      "That is 3 times round the loop, so count is 3."
+     ]
+    },
+    {
+     "id": "t08-L2-p11",
+     "kind": "word",
+     "stem": "The secret is 12 and the player's guess is 15. What does the game say? Type Too high, Too low or Correct.",
+     "answers": [
+      "Too high",
+      "too high"
+     ],
+     "hint": "Compare the guess with the secret.",
+     "solution": [
+      "Compare 15 with 12.",
+      "15 is greater than 12.",
+      "The game says Too high."
+     ]
+    },
+    {
+     "id": "t08-L2-p12",
+     "kind": "choice",
+     "stem": "Which numbers can random.randint(1, 50) give?",
+     "options": [
+      "1 to 50, including both ends",
+      "0 to 50",
+      "2 to 50",
+      "1 to 49"
+     ],
+     "answer": 0,
+     "hint": "randint is not like range. Are both end numbers possible?",
+     "solution": [
+      "random.randint(1, 50) includes both 1 and 50.",
+      "So it can give any whole number from 1 to 50."
+     ]
+    },
+    {
+     "id": "t08-L2-p13",
+     "kind": "word",
+     "stem": "A tester sets secret = 17 and tries the guess 20. What should the game say? Type Too high, Too low or Correct.",
+     "answers": [
+      "Too high",
+      "too high"
+     ],
+     "hint": "Compare the guess with the secret.",
+     "solution": [
+      "20 compared with 17: greater.",
+      "The game says Too high."
+     ]
+    },
+    {
+     "id": "t08-L2-p14",
+     "kind": "number",
+     "stem": "In the guessing game the secret is 6. The player types 19, then 3, then 16, then 6. What number does the final line print for guesses?",
+     "answer": "4",
+     "hint": "guesses goes up by 1 every time round the loop.",
+     "solution": [
+      "The loop runs once per number typed.",
+      "The player typed 4 numbers, so guesses is 4."
+     ]
+    },
+    {
+     "id": "t08-L2-p15",
+     "kind": "number",
+     "stem": "In the guessing game the secret is 7. The player types 2, then 8, then 7. How many times is Too high printed?",
+     "answer": "1",
+     "hint": "Compare each guess with 7.",
+     "solution": [
+      "The guesses are 2, 8, 7.",
+      "Too high is printed when a guess is greater than 7.",
+      "It happens 1 time(s)."
+     ]
+    },
+    {
+     "id": "t08-L2-p16",
+     "kind": "word",
+     "stem": "The secret is 13 and the player's guess is 15. What does the game say? Type Too high, Too low or Correct.",
+     "answers": [
+      "Too high",
+      "too high"
+     ],
+     "hint": "Compare the guess with the secret.",
+     "solution": [
+      "Compare 15 with 13.",
+      "15 is greater than 13.",
+      "The game says Too high."
+     ]
+    },
+    {
+     "id": "t08-L2-p17",
+     "kind": "number",
+     "stem": "In the guessing game the secret is 14. The player types 9, then 19, then 3, then 14. What number does the final line print for guesses?",
+     "answer": "4",
+     "hint": "guesses goes up by 1 every time round the loop.",
+     "solution": [
+      "The loop runs once per number typed.",
+      "The player typed 4 numbers, so guesses is 4."
+     ]
+    },
+    {
+     "id": "t08-L2-p18",
+     "kind": "word",
+     "stem": "In the guessing game the secret is 8. The player types 5, then 7, then 8. What is the last line the program prints? The program prints Too high or Too low after each wrong guess, and when the guess is right it prints Correct in N guesses, where N is how many guesses were made. Type it exactly.",
+     "answers": [
+      "Correct in 3 guesses"
+     ],
+     "hint": "The last line counts the guesses.",
+     "solution": [
+      "The player makes 3 guesses and the last is correct.",
+      "The last line is Correct in 3 guesses."
+     ]
+    }
+   ]
+  },
+  {
+   "practice": [
+    {
+     "id": "t08-L3-p1",
+     "kind": "choice",
+     "stem": "Look at the start of the game:\nsecret = random.randint(1, 20)\nguesses = 0\nguess = 0\nwhile guess != secret:\n    guess = int(input(\"Guess 1 to 20: \"))\n    guesses += 1\n    ...\nWhy does the game set guess = 0 before the while loop?",
+     "options": [
+      "So the player gets a free guess",
+      "So the while condition has a value to check the first time",
+      "So the loop never runs",
+      "So the secret becomes 0"
+     ],
+     "answer": 1,
+     "hint": "What does the while line look at before the first guess?",
+     "solution": [
+      "The condition guess != secret needs guess to exist.",
+      "0 can never be the secret number, so the loop starts."
+     ]
+    },
+    {
+     "id": "t08-L3-p2",
+     "kind": "choice",
+     "stem": "Which change makes the game pick a number from 1 to 50?",
+     "options": [
+      "random.randint(50)",
+      "random.randint(0, 50)",
+      "random.randint(1, 50)",
+      "range(1, 50)"
+     ],
+     "answer": 2,
+     "hint": "randint includes both ends.",
+     "solution": [
+      "randint(1, 50) can give any whole number from 1 to 50."
+     ]
+    },
+    {
+     "id": "t08-L3-p3",
+     "kind": "choice",
+     "stem": "The game printed Correct in 0 guesses. Which line was probably left out?",
+     "options": [
+      "import random",
+      "guess = 0",
+      "print(\"Too high\")",
+      "guesses += 1"
+     ],
+     "answer": 3,
+     "hint": "Which line counts the guesses?",
+     "solution": [
+      "guesses starts at 0.",
+      "Only guesses += 1 adds to it, so the count stayed 0."
+     ]
+    },
+    {
+     "id": "t08-L3-p4",
+     "kind": "word",
+     "stem": "The player types 19, then 7 (the program stops asking when the loop ends). What does this Python print?\nsecret = 7\nguesses = 0\nguess = 0\nwhile guess != secret and guesses < 3:\n    guess = int(input(\"Guess? \"))\n    guesses += 1\nif guess == secret:\n    print(\"Win\")\nelse:\n    print(\"Lose\")",
+     "answers": [
+      "Win"
+     ],
+     "hint": "The loop stops when the guess is right or when the guesses reach the limit.",
+     "solution": [
+      "The secret is 7 and the limit is 3 guesses.",
+      "Trace guess and guesses after each typed number.",
+      "It prints Win."
+     ]
+    },
+    {
+     "id": "t08-L3-p5",
+     "kind": "number",
+     "stem": "A player always guesses the middle of the numbers still possible, and the game says Too high or Too low. What is the greatest number of guesses needed to find a secret number from 1 to 10?",
+     "answer": "4",
+     "hint": "Each good guess cuts the possible numbers roughly in half. Keep halving.",
+     "solution": [
+      "Each guess halves the possibilities, and 2 to the power 4 = 16 is at least 11.",
+      "So at most 4 guesses are needed."
+     ]
+    },
+    {
+     "id": "t08-L3-p6",
+     "kind": "number",
+     "stem": "In the guessing game the secret is 8. The player types 2, then 8. How many times is Too high printed?",
+     "answer": "0",
+     "hint": "Compare each guess with 8.",
+     "solution": [
+      "The guesses are 2, 8.",
+      "Too high is printed when a guess is greater than 8.",
+      "It happens 0 time(s)."
+     ]
+    },
+    {
+     "id": "t08-L3-p7",
+     "kind": "number",
+     "stem": "In the guessing game the secret is 13. The player types 14, then 12, then 19, then 13. How many times is Too low printed?",
+     "answer": "1",
+     "hint": "Compare each guess with 13.",
+     "solution": [
+      "The guesses are 14, 12, 19, 13.",
+      "Too low is printed when a guess is smaller than 13.",
+      "It happens 1 time(s)."
+     ]
+    },
+    {
+     "id": "t08-L3-p8",
+     "kind": "word",
+     "stem": "In the guessing game the secret is 15. The player types 17, then 8, then 7, then 15. What is the last line the program prints? The program prints Too high or Too low after each wrong guess, and when the guess is right it prints Correct in N guesses, where N is how many guesses were made. Type it exactly.",
+     "answers": [
+      "Correct in 4 guesses"
+     ],
+     "hint": "The last line counts the guesses.",
+     "solution": [
+      "The player makes 4 guesses and the last is correct.",
+      "The last line is Correct in 4 guesses."
+     ]
+    },
+    {
+     "id": "t08-L3-p9",
+     "kind": "word",
+     "stem": "The player types 15, then 13, then 20, then 4, then 5 (the program stops asking when the loop ends). What does this Python print?\nsecret = 5\nguesses = 0\nguess = 0\nwhile guess != secret and guesses < 4:\n    guess = int(input(\"Guess? \"))\n    guesses += 1\nif guess == secret:\n    print(\"Win\")\nelse:\n    print(\"Lose\")",
+     "answers": [
+      "Lose"
+     ],
+     "hint": "The loop stops when the guess is right or when the guesses reach the limit.",
+     "solution": [
+      "The secret is 5 and the limit is 4 guesses.",
+      "Trace guess and guesses after each typed number.",
+      "It prints Lose."
+     ]
+    },
+    {
+     "id": "t08-L3-p10",
+     "kind": "number",
+     "stem": "In the guessing game the secret is 16. The player types 19, then 12, then 16. What number does the final line print for guesses?",
+     "answer": "3",
+     "hint": "guesses goes up by 1 every time round the loop.",
+     "solution": [
+      "The loop runs once per number typed.",
+      "The player typed 3 numbers, so guesses is 3."
+     ]
+    },
+    {
+     "id": "t08-L3-p11",
+     "kind": "word",
+     "stem": "A tester sets secret = 6 and tries the guess 20. What should the game say? Type Too high, Too low or Correct.",
+     "answers": [
+      "Too high",
+      "too high"
+     ],
+     "hint": "Compare the guess with the secret.",
+     "solution": [
+      "20 compared with 6: greater.",
+      "The game says Too high."
+     ]
+    },
+    {
+     "id": "t08-L3-p12",
+     "kind": "number",
+     "stem": "A player always guesses the middle of the numbers still possible, and the game says Too high or Too low. What is the greatest number of guesses needed to find a secret number from 1 to 63?",
+     "answer": "6",
+     "hint": "Each good guess cuts the possible numbers roughly in half. Keep halving.",
+     "solution": [
+      "Each guess halves the possibilities, and 2 to the power 6 = 64 is at least 64.",
+      "So at most 6 guesses are needed."
+     ]
+    },
+    {
+     "id": "t08-L3-p13",
+     "kind": "choice",
+     "stem": "Which numbers can random.randint(5, 10) give?",
+     "options": [
+      "5 to 9",
+      "0 to 10",
+      "6 to 10",
+      "5 to 10, including both ends"
+     ],
+     "answer": 3,
+     "hint": "randint is not like range. Are both end numbers possible?",
+     "solution": [
+      "random.randint(5, 10) includes both 5 and 10.",
+      "So it can give any whole number from 5 to 10."
+     ]
+    },
+    {
+     "id": "t08-L3-p14",
+     "kind": "word",
+     "stem": "The secret is 12 and the player's guess is 16. What does the game say? Type Too high, Too low or Correct.",
+     "answers": [
+      "Too high",
+      "too high"
+     ],
+     "hint": "Compare the guess with the secret.",
+     "solution": [
+      "Compare 16 with 12.",
+      "16 is greater than 12.",
+      "The game says Too high."
+     ]
+    },
+    {
+     "id": "t08-L3-p15",
+     "kind": "word",
+     "stem": "The player types 10, then 4 (the program stops asking when the loop ends). What does this Python print?\nsecret = 11\nguesses = 0\nguess = 0\nwhile guess != secret and guesses < 2:\n    guess = int(input(\"Guess? \"))\n    guesses += 1\nif guess == secret:\n    print(\"Win\")\nelse:\n    print(\"Lose\")",
+     "answers": [
+      "Lose"
+     ],
+     "hint": "The loop stops when the guess is right or when the guesses reach the limit.",
+     "solution": [
+      "The secret is 11 and the limit is 2 guesses.",
+      "Trace guess and guesses after each typed number.",
+      "It prints Lose."
+     ]
+    },
+    {
+     "id": "t08-L3-p16",
+     "kind": "number",
+     "stem": "A player always guesses the middle of the numbers still possible, and the game says Too high or Too low. What is the greatest number of guesses needed to find a secret number from 1 to 20?",
+     "answer": "5",
+     "hint": "Each good guess cuts the possible numbers roughly in half. Keep halving.",
+     "solution": [
+      "Each guess halves the possibilities, and 2 to the power 5 = 32 is at least 21.",
+      "So at most 5 guesses are needed."
+     ]
+    },
+    {
+     "id": "t08-L3-p17",
+     "kind": "number",
+     "stem": "Read this pseudocode.\nSET n TO 5\nSET count TO 0\nWHILE n < 23\n    ADD 1 TO count\n    ADD 3 TO n\nEND WHILE\nOUTPUT count\nWhat does it output?",
+     "answer": "6",
+     "hint": "Trace n and count like a trace table.",
+     "solution": [
+      "n goes 5, 8, 11, 14, 17, 20 while it is less than 23.",
+      "That is 6 times round the loop, so count is 6."
+     ]
+    },
+    {
+     "id": "t08-L3-p18",
+     "kind": "number",
+     "stem": "In the guessing game the secret is 11. The player types 20, then 7, then 11. How many times is Too high printed?",
+     "answer": "1",
+     "hint": "Compare each guess with 11.",
+     "solution": [
+      "The guesses are 20, 7, 11.",
+      "Too high is printed when a guess is greater than 11.",
+      "It happens 1 time(s)."
+     ]
+    },
+    {
+     "id": "t08-L3-p19",
+     "kind": "number",
+     "stem": "In the guessing game the secret is 6. The player types 14, then 13, then 13, then 9, then 6. How many times is Too low printed?",
+     "answer": "0",
+     "hint": "Compare each guess with 6.",
+     "solution": [
+      "The guesses are 14, 13, 13, 9, 6.",
+      "Too low is printed when a guess is smaller than 6.",
+      "It happens 0 time(s)."
+     ]
+    },
+    {
+     "id": "t08-L3-p20",
+     "kind": "word",
+     "stem": "In the guessing game the secret is 13. The player types 2, then 5, then 15, then 16, then 13. What is the last line the program prints? The program prints Too high or Too low after each wrong guess, and when the guess is right it prints Correct in N guesses, where N is how many guesses were made. Type it exactly.",
+     "answers": [
+      "Correct in 5 guesses"
+     ],
+     "hint": "The last line counts the guesses.",
+     "solution": [
+      "The player makes 5 guesses and the last is correct.",
+      "The last line is Correct in 5 guesses."
+     ]
+    }
+   ]
+  },
+  {
+   "practice": [
+    {
+     "id": "t08-L4-p1",
+     "kind": "choice",
+     "stem": "Put these parts of the guessing game in a sensible order.\nA  Show a clue   B  Choose the secret   C  Count the guesses and congratulate   D  Get a guess\nWhich order is best?",
+     "options": [
+      "B, D, A, C",
+      "C, B, D, A",
+      "D, B, A, C",
+      "B, A, D, C"
+     ],
+     "answer": 0,
+     "hint": "The secret must exist before anyone guesses, and the clue comes after the guess.",
+     "solution": [
+      "The secret is chosen first.",
+      "Then the player guesses, the program gives a clue, and at the end the guesses are counted."
+     ]
+    },
+    {
+     "id": "t08-L4-p2",
+     "kind": "word",
+     "stem": "Find the mistake. A pupil writes the loop line as while guess == secret: and the game never asks for a guess. Which symbol should change?",
+     "answers": [
+      "==",
+      "= ="
+     ],
+     "hint": "The loop should run while the guess is NOT right.",
+     "solution": [
+      "The game must keep asking while guess is different from secret.",
+      "== should be !=."
+     ]
+    },
+    {
+     "id": "t08-L4-p3",
+     "kind": "choice",
+     "stem": "A pupil thinks abstraction means making the program bigger. What is the correct meaning?",
+     "options": [
+      "Adding more graphics",
+      "Leaving out details that do not matter to the problem",
+      "Testing with strange data",
+      "Breaking the problem into steps"
+     ],
+     "answer": 1,
+     "hint": "Think about what the game needs: numbers and clues.",
+     "solution": [
+      "Abstraction keeps only the important details.",
+      "Colours and sounds can be left out of the first version."
+     ]
+    },
+    {
+     "id": "t08-L4-p4",
+     "kind": "choice",
+     "stem": "Which test data checks the boundary of a game that picks a number from 1 to 20?",
+     "options": [
+      "A guess of 1000",
+      "A guess of abc",
+      "Guesses of 1 and 20",
+      "Guesses of 7 and 12"
+     ],
+     "answer": 2,
+     "hint": "Boundary data is at the edges of the range.",
+     "solution": [
+      "The range is 1 to 20.",
+      "The edges are 1 and 20."
+     ]
+    },
+    {
+     "id": "t08-L4-p5",
+     "kind": "word",
+     "stem": "The player types 6, then 18, then 1 (the program stops asking when the loop ends). What does this Python print?\nsecret = 11\nguesses = 0\nguess = 0\nwhile guess != secret and guesses < 3:\n    guess = int(input(\"Guess? \"))\n    guesses += 1\nif guess == secret:\n    print(\"Win\")\nelse:\n    print(\"Lose\")",
+     "answers": [
+      "Lose"
+     ],
+     "hint": "The loop stops when the guess is right or when the guesses reach the limit.",
+     "solution": [
+      "The secret is 11 and the limit is 3 guesses.",
+      "Trace guess and guesses after each typed number.",
+      "It prints Lose."
+     ]
+    },
+    {
+     "id": "t08-L4-p6",
+     "kind": "number",
+     "stem": "A player always guesses the middle of the numbers still possible, and the game says Too high or Too low. What is the greatest number of guesses needed to find a secret number from 1 to 1000?",
+     "answer": "10",
+     "hint": "Each good guess cuts the possible numbers roughly in half. Keep halving.",
+     "solution": [
+      "Each guess halves the possibilities, and 2 to the power 10 = 1024 is at least 1001.",
+      "So at most 10 guesses are needed."
+     ]
+    },
+    {
+     "id": "t08-L4-p7",
+     "kind": "number",
+     "stem": "Read this pseudocode.\nSET n TO 2\nSET count TO 0\nWHILE n < 17\n    ADD 1 TO count\n    ADD 3 TO n\nEND WHILE\nOUTPUT count\nWhat does it output?",
+     "answer": "5",
+     "hint": "Trace n and count like a trace table.",
+     "solution": [
+      "n goes 2, 5, 8, 11, 14 while it is less than 17.",
+      "That is 5 times round the loop, so count is 5."
+     ]
+    },
+    {
+     "id": "t08-L4-p8",
+     "kind": "word",
+     "stem": "In the guessing game the secret is 10. The player types 5, then 10. What is the last line the program prints? The program prints Too high or Too low after each wrong guess, and when the guess is right it prints Correct in N guesses, where N is how many guesses were made. Type it exactly.",
+     "answers": [
+      "Correct in 2 guesses"
+     ],
+     "hint": "The last line counts the guesses.",
+     "solution": [
+      "The player makes 2 guesses and the last is correct.",
+      "The last line is Correct in 2 guesses."
+     ]
+    },
+    {
+     "id": "t08-L4-p9",
+     "kind": "number",
+     "stem": "This program should add up 1, 2, 3 and so on up to 7, but it has a bug.\ntotal = 0\nfor i in range(1, 7):\n    total += i * 1\nprint(total)\nWhat does it actually print?",
+     "answer": "21",
+     "hint": "Which values does i take? Is the last one included?",
+     "solution": [
+      "range(1, 7) gives 1 to 6.",
+      "It adds 1 × (1 + 2 + ... + 6) = 21.",
+      "The correct total would be 28, so the bug is that range stops one too early."
+     ]
+    },
+    {
+     "id": "t08-L4-p10",
+     "kind": "number",
+     "stem": "The user types -1, then -1, then -4, then 15. How many times is Try again printed?\nn = int(input(\"Number? \"))\nwhile n < 1 or n > 20:\n    print(\"Try again\")\n    n = int(input(\"Number? \"))\nprint(\"OK\")",
+     "answer": "3",
+     "hint": "Check each number against the condition. Stop at the first one that is allowed.",
+     "solution": [
+      "Allowed numbers are 1 to 20.",
+      "3 of the typed numbers are outside this range before the allowed one.",
+      "Try again is printed 3 time(s)."
+     ]
+    },
+    {
+     "id": "t08-L4-p11",
+     "kind": "number",
+     "stem": "What does this Python print?\ntotal = 0\nfor n in range(3, 8):\n    total += n\nprint(total)",
+     "answer": "25",
+     "hint": "List the values n takes, then add up what the loop adds each time.",
+     "solution": [
+      "n takes the values 3, 4, 5, 6, 7.",
+      "The loop adds to total each time round.",
+      "It prints 25."
+     ]
+    },
+    {
+     "id": "t08-L4-p12",
+     "kind": "number",
+     "stem": "What does this Python print?\na = 11\nb = 3\nc = 2\nprint((a + b) // c)",
+     "answer": "7",
+     "hint": "Replace the letters by their numbers, then follow the order of operations.",
+     "solution": [
+      "a = 11, b = 3, c = 2.",
+      "(a + b) // c is worked out in the right order.",
+      "It prints 7."
+     ]
+    },
+    {
+     "id": "t08-L4-p13",
+     "kind": "number",
+     "stem": "The user types 19. What does this Python print?\na = int(input(\"Number? \"))\nb = a + 4\nprint(b * 3)",
+     "answer": "69",
+     "hint": "Turn the input into a number, then trace b.",
+     "solution": [
+      "a is the number 19.",
+      "b = 19 + 4 = 23.",
+      "23 × 3 = 69.",
+      "It prints 69."
+     ]
+    },
+    {
+     "id": "t08-L4-p14",
+     "kind": "word",
+     "stem": "The player types 19, then 15 (the program stops asking when the loop ends). What does this Python print?\nsecret = 15\nguesses = 0\nguess = 0\nwhile guess != secret and guesses < 4:\n    guess = int(input(\"Guess? \"))\n    guesses += 1\nif guess == secret:\n    print(\"Win\")\nelse:\n    print(\"Lose\")",
+     "answers": [
+      "Win"
+     ],
+     "hint": "The loop stops when the guess is right or when the guesses reach the limit.",
+     "solution": [
+      "The secret is 15 and the limit is 4 guesses.",
+      "Trace guess and guesses after each typed number.",
+      "It prints Win."
+     ]
+    },
+    {
+     "id": "t08-L4-p15",
+     "kind": "number",
+     "stem": "A player always guesses the middle of the numbers still possible, and the game says Too high or Too low. What is the greatest number of guesses needed to find a secret number from 1 to 15?",
+     "answer": "4",
+     "hint": "Each good guess cuts the possible numbers roughly in half. Keep halving.",
+     "solution": [
+      "Each guess halves the possibilities, and 2 to the power 4 = 16 is at least 16.",
+      "So at most 4 guesses are needed."
+     ]
+    },
+    {
+     "id": "t08-L4-p16",
+     "kind": "number",
+     "stem": "Read this pseudocode.\nSET n TO 2\nSET count TO 0\nWHILE n < 22\n    ADD 1 TO count\n    ADD 4 TO n\nEND WHILE\nOUTPUT count\nWhat does it output?",
+     "answer": "5",
+     "hint": "Trace n and count like a trace table.",
+     "solution": [
+      "n goes 2, 6, 10, 14, 18 while it is less than 22.",
+      "That is 5 times round the loop, so count is 5."
+     ]
+    },
+    {
+     "id": "t08-L4-p17",
+     "kind": "number",
+     "stem": "A guessing game runs this program. The player types 20, 10, 16 and then 14.\nsecret = 14\nguesses = 0\nguess = 0\nwhile guess != secret:\n    guess = int(input(\"Guess: \"))\n    guesses += 1\n    if guess > secret:\n        print(\"Too high\")\n    elif guess < secret:\n        print(\"Too low\")\nprint(\"Correct in\", guesses)\nHow many times is Too high printed?",
+     "answer": "2",
+     "hint": "Trace each typed number in order, and compare it with 14.",
+     "solution": [
+      "20 > 14: Too high. 10 < 14: Too low.",
+      "16 > 14: Too high. 14 = 14: nothing is printed inside the loop.",
+      "Too high is printed 2 times."
+     ]
+    },
+    {
+     "id": "t08-L4-p18",
+     "kind": "number",
+     "stem": "The same guessing game (secret = 14) runs with the typed numbers 20, 10, 16 and then 14.\nsecret = 14\nguesses = 0\nguess = 0\nwhile guess != secret:\n    guess = int(input(\"Guess: \"))\n    guesses += 1\n    if guess > secret:\n        print(\"Too high\")\n    elif guess < secret:\n        print(\"Too low\")\nprint(\"Correct in\", guesses)\nWhat number is shown at the end of the last line printed?",
+     "answer": "4",
+     "hint": "The last line comes after the loop stops.",
+     "solution": [
+      "The loop adds 1 to guesses each pass.",
+      "There are 4 passes, so guesses = 4.",
+      "The last line is Correct in 4, so the number is 4."
+     ]
+    },
+    {
+     "id": "t08-L4-p19",
+     "kind": "number",
+     "stem": "A pupil changes the game so each wrong guess costs points. The player types 3, 12 and then 9.\nsecret = 9\nguesses = 0\nguess = 0\nscore = 100\nwhile guess != secret and guesses < 5:\n    guess = int(input(\"Guess: \"))\n    guesses += 1\n    if guess != secret:\n        score -= 20\nprint(score)\nWhat does the program print?",
+     "answer": "60",
+     "hint": "Only wrong guesses take 20 off the score.",
+     "solution": [
+      "Guess 1: 3 is wrong, score = 80.",
+      "Guess 2: 12 is wrong, score = 60.",
+      "Guess 3: 9 is right, so no points are taken off, and the loop stops.",
+      "The program prints 60."
+     ],
+     "check": "100 - 2 * 20",
+     "value": "60"
+    },
+    {
+     "id": "t08-L4-p20",
+     "kind": "number",
+     "stem": "The same program runs, but this time the player types 1, 2, 3, 4 and 5 and never finds the secret.\nsecret = 9\nguesses = 0\nguess = 0\nscore = 100\nwhile guess != secret and guesses < 5:\n    guess = int(input(\"Guess: \"))\n    guesses += 1\n    if guess != secret:\n        score -= 20\nprint(score)\nWhat does the program print?",
+     "answer": "0",
+     "hint": "Check what stops the loop when the guess is never right.",
+     "solution": [
+      "Each of the 5 guesses is wrong, so 5 × 20 = 100 is taken off.",
+      "After 5 guesses the limit stops the loop.",
+      "100 - 100 = 0, so it prints 0."
+     ],
+     "check": "100 - 5 * 20",
+     "value": "0"
+    },
+    {
+     "id": "t08-L4-p21",
+     "kind": "choice",
+     "stem": "The program above allows up to 5 guesses. Which test checks that a player can still win on the very last guess?",
+     "options": [
+      "The secret is found on guess 1",
+      "Four wrong guesses, then the secret on guess 5",
+      "Six wrong guesses",
+      "The player types letters instead of numbers"
+     ],
+     "answer": 1,
+     "hint": "Test the boundary of the limit.",
+     "solution": [
+      "The limit is 5 guesses, so guess 5 is the boundary.",
+      "A good boundary test is a win exactly on guess 5.",
+      "That is four wrong guesses and then the secret."
+     ]
+    },
+    {
+     "id": "t08-L4-p22",
+     "kind": "choice",
+     "stem": "A player types abc when the program runs int(input(\"Guess: \")). The program stops with a ValueError message. What kind of error is this?",
+     "options": [
+      "A syntax error, found before the program runs",
+      "A runtime error, found while the program runs",
+      "A logic error, because no error message appears",
+      "It is not an error"
+     ],
+     "answer": 1,
+     "hint": "The program started and then crashed.",
+     "solution": [
+      "A syntax error stops a program before it starts.",
+      "This program started, then crashed when int() could not change abc into a number.",
+      "A crash while running is a runtime error."
+     ]
+    }
+   ]
+  }
+ ],
+ "lecture": [
+  {
+   "part": "Part 1 · Breaking the game into parts",
+   "goals": [
+    1
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Today you build a whole game. The computer picks a secret number from 1 to 20. You guess, and it says Too high or Too low.",
+   "mood": "excited",
+   "show": {
+    "type": "big",
+    "text": "Project: the number-guessing game"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "When the player is right, the game says how many guesses it took. That is a big job, so we do not build it in one go.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "We break it into smaller parts. This is called decomposition. Each part is easy to build and test on its own.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Part",
+      "Job"
+     ],
+     "rows": [
+      [
+       "1",
+       "choose a secret number"
+      ],
+      [
+       "2",
+       "get a guess"
+      ],
+      [
+       "3",
+       "compare it and give a clue"
+      ],
+      [
+       "4",
+       "repeat until the guess is right"
+      ],
+      [
+       "5",
+       "count the guesses and say well done"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "We also use abstraction. We keep only what matters, the numbers and the clues. Colours and sounds can wait.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "What is decomposition?",
+   "options": [
+    "Breaking a big problem into smaller parts",
+    "Making the program run faster",
+    "Fixing errors in the code"
+   ],
+   "answer": 0,
+   "yes": "Yes. Small parts are easier to solve, one at a time.",
+   "no": "The word decompose means to take apart. What do we take apart?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "Which part of the game needs a while loop?",
+   "options": [
+    "Repeating until the guess is right",
+    "Choosing the secret number",
+    "Printing the final message"
+   ],
+   "answer": 0,
+   "yes": "Yes. We do not know how many guesses the player will need, so we repeat until it is right.",
+   "no": "Which part repeats an unknown number of times?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Number-guessing game"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Which part is abstraction?",
+   "options": [
+    "Leaving out colours and sound and keeping numbers and clues",
+    "Writing the code in Python",
+    "Testing with many numbers"
+   ],
+   "answer": 0,
+   "yes": "Yes. Abstraction means keeping the details that matter and ignoring the rest.",
+   "no": "Abstraction is about choosing what to keep and what to leave out.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Number-guessing game"
+   }
+  },
+  {
+   "part": "Part 2 · Planning with pseudocode",
+   "goals": [
+    2
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Before coding, plan the algorithm. An algorithm is a precise set of steps. We write it in pseudocode, structured English, not real Python.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Pseudocode is not a real language, so no computer runs it. We can think about the logic without worrying about colons and brackets.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Here is our plan. First we set up the secret, and two variables: guesses at 0 and guess at 0.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Pseudocode"
+     ],
+     "rows": [
+      [
+       "SET secret TO a random whole number, 1 to 20"
+      ],
+      [
+       "SET guesses TO 0"
+      ],
+      [
+       "SET guess TO 0"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Then comes the loop. While the guess is not the secret, get a guess, add one to the count, and give a clue.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Pseudocode"
+     ],
+     "rows": [
+      [
+       "SET secret TO a random whole number, 1 to 20"
+      ],
+      [
+       "SET guesses TO 0"
+      ],
+      [
+       "SET guess TO 0"
+      ],
+      [
+       "WHILE guess is not secret"
+      ],
+      [
+       "    INPUT guess"
+      ],
+      [
+       "    ADD 1 TO guesses"
+      ],
+      [
+       "    IF guess is more than secret THEN OUTPUT \"Too high\""
+      ],
+      [
+       "    ELSE IF guess is less than secret THEN OUTPUT \"Too low\""
+      ],
+      [
+       "END WHILE"
+      ],
+      [
+       "OUTPUT \"Correct in\", guesses, \"guesses\""
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "When the loop ends, the player must have guessed right, so we output the message with the count. Every part of the decomposition appears.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "In the pseudocode, which step comes straight after INPUT guess?",
+   "options": [
+    "SET secret",
+    "ADD 1 TO guesses",
+    "OUTPUT Correct"
+   ],
+   "answer": 1,
+   "yes": "Yes. We count every guess as soon as it is entered.",
+   "no": "Look at the plan. After a guess is typed, what do we record?",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Pseudocode"
+     ],
+     "rows": [
+      [
+       "SET secret TO a random whole number, 1 to 20"
+      ],
+      [
+       "SET guesses TO 0"
+      ],
+      [
+       "SET guess TO 0"
+      ],
+      [
+       "WHILE guess is not secret"
+      ],
+      [
+       "    INPUT guess"
+      ],
+      [
+       "    ..."
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Why does the plan set guess to 0 before the loop?",
+   "options": [
+    "So the while check can run the first time",
+    "Because 0 is the secret number",
+    "So the player gets a free guess"
+   ],
+   "answer": 0,
+   "yes": "Yes. The loop condition needs a value to check. And 0 can never be the secret, because the secret is 1 to 20.",
+   "no": "The while line checks guess before the loop starts. Does guess exist yet?",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Pseudocode"
+     ],
+     "rows": [
+      [
+       "SET secret TO a random whole number, 1 to 20"
+      ],
+      [
+       "SET guesses TO 0"
+      ],
+      [
+       "SET guess TO 0"
+      ],
+      [
+       "WHILE guess is not secret"
+      ],
+      [
+       "    INPUT guess"
+      ],
+      [
+       "    ADD 1 TO guesses"
+      ],
+      [
+       "    IF guess is more than secret THEN OUTPUT \"Too high\""
+      ],
+      [
+       "    ELSE IF guess is less than secret THEN OUTPUT \"Too low\""
+      ],
+      [
+       "END WHILE"
+      ],
+      [
+       "OUTPUT \"Correct in\", guesses, \"guesses\""
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Why do we write pseudocode first?",
+   "options": [
+    "To plan the logic before worrying about exact Python rules",
+    "Because Python cannot run loops",
+    "To make the program run faster"
+   ],
+   "answer": 0,
+   "yes": "Yes. Plan first, then translate the plan into Python.",
+   "no": "Think about when we need to worry about colons and brackets.",
+   "mood": "curious"
+  },
+  {
+   "part": "Part 3 · Building the program",
+   "goals": [
+    3
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Now we turn the plan into Python. A top tip: build and test one part at a time. Start with just the clue, using fixed numbers.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code"
+     ],
+     "rows": [
+      [
+       "1",
+       "secret = 12"
+      ],
+      [
+       "2",
+       "guess = 15"
+      ],
+      [
+       "3",
+       "if guess > secret:"
+      ],
+      [
+       "4",
+       "    print(\"Too high\")"
+      ],
+      [
+       "5",
+       "elif guess < secret:"
+      ],
+      [
+       "6",
+       "    print(\"Too low\")"
+      ],
+      [
+       "7",
+       "else:"
+      ],
+      [
+       "8",
+       "    print(\"Correct\")"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Fifteen is more than 12, so it prints Too high. That part works. Now we add the loop and the counter.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Here is the whole program. It starts with import random, which brings in a module, a library of ready-made code.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code"
+     ],
+     "rows": [
+      [
+       "1",
+       "import random"
+      ],
+      [
+       "2",
+       "secret = random.randint(1, 20)"
+      ],
+      [
+       "3",
+       "guesses = 0"
+      ],
+      [
+       "4",
+       "guess = 0"
+      ],
+      [
+       "5",
+       "while guess != secret:"
+      ],
+      [
+       "6",
+       "    guess = int(input(\"Guess 1 to 20: \"))"
+      ],
+      [
+       "7",
+       "    guesses += 1"
+      ],
+      [
+       "8",
+       "    if guess > secret:"
+      ],
+      [
+       "9",
+       "        print(\"Too high\")"
+      ],
+      [
+       "10",
+       "    elif guess < secret:"
+      ],
+      [
+       "11",
+       "        print(\"Too low\")"
+      ],
+      [
+       "12",
+       "print(\"Correct in\", guesses, \"guesses\")"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Random dot randint of 1, 20 picks a whole number from 1 to 20. Unlike range, both ends are included.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Let me trace it. Say the secret is 12, and the player types 10, then 15, then 12.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Guess",
+      "guesses",
+      "Clue"
+     ],
+     "rows": [
+      [
+       "10",
+       "1",
+       "Too low"
+      ],
+      [
+       "15",
+       "2",
+       "Too high"
+      ],
+      [
+       "12",
+       "3",
+       "(loop ends)"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "When the guess is 12, the while check fails, and the loop ends. The program prints Correct in 3 guesses.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Trace it with the secret 7. The player types 9, then 4, then 7. What does the last line print?",
+   "options": [
+    "Correct in 3 guesses",
+    "Correct in 7 guesses",
+    "Correct in 2 guesses"
+   ],
+   "answer": 0,
+   "yes": "Yes. Three guesses were made: too high, too low, then right. The counter counts guesses, not the secret.",
+   "no": "Count how many times the player typed a number.",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code"
+     ],
+     "rows": [
+      [
+       "1",
+       "import random"
+      ],
+      [
+       "2",
+       "secret = random.randint(1, 20)"
+      ],
+      [
+       "3",
+       "guesses = 0"
+      ],
+      [
+       "4",
+       "guess = 0"
+      ],
+      [
+       "5",
+       "while guess != secret:"
+      ],
+      [
+       "6",
+       "    guess = int(input(\"Guess 1 to 20: \"))"
+      ],
+      [
+       "7",
+       "    guesses += 1"
+      ],
+      [
+       "8",
+       "    if guess > secret:"
+      ],
+      [
+       "9",
+       "        print(\"Too high\")"
+      ],
+      [
+       "10",
+       "    elif guess < secret:"
+      ],
+      [
+       "11",
+       "        print(\"Too low\")"
+      ],
+      [
+       "12",
+       "print(\"Correct in\", guesses, \"guesses\")"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "The counting line inside the loop is forgotten. What happens?",
+   "options": [
+    "The final message always says 0 guesses",
+    "The game never ends",
+    "Python shows a syntax error"
+   ],
+   "answer": 0,
+   "yes": "Yes. The counter never changes from 0, but the game itself still works.",
+   "no": "Does the loop depend on the counter? What would the counter show at the end?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "The programmer forgot to create guess before the loop. What happens?",
+   "options": [
+    "The secret is always 0",
+    "A NameError, because guess does not exist yet",
+    "The game works as normal"
+   ],
+   "answer": 1,
+   "yes": "Yes. The while line checks guess before anything has created it.",
+   "no": "The while line uses guess straight away. Has it been created?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "Which line chooses the secret number from 1 to 20, including both 1 and 20?",
+   "options": [
+    "random.randint(1, 20)",
+    "range(1, 20)",
+    "random.randint(0, 21)"
+   ],
+   "answer": 0,
+   "yes": "Yes. Randint includes both ends.",
+   "no": "You need a whole number from 1 to 20, with both ends allowed.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Choose the secret number: 1 to 20, both included"
+   }
+  },
+  {
+   "part": "Part 4 · Testing with a plan",
+   "goals": [
+    4
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Now test the finished program. Do not just try a few guesses. Make a test plan first: a table of the data and what you expect.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "To make testing easy, fix the secret at 12 while testing. Then we know exactly what each guess should do.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Test",
+      "Data (secret is 12)",
+      "Expected"
+     ],
+     "rows": [
+      [
+       "Too high",
+       "15",
+       "Too high"
+      ],
+      [
+       "Too low",
+       "3",
+       "Too low"
+      ],
+      [
+       "Correct",
+       "12",
+       "Correct in 1 guesses"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Next, boundary guesses. The smallest allowed guess is 1 and the largest is 20. They should give Too low and Too high.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Test",
+      "Data (secret is 12)",
+      "Expected"
+     ],
+     "rows": [
+      [
+       "Too high",
+       "15",
+       "Too high"
+      ],
+      [
+       "Too low",
+       "3",
+       "Too low"
+      ],
+      [
+       "Correct",
+       "12",
+       "Correct in 1 guesses"
+      ],
+      [
+       "Boundary",
+       "1 and 20",
+       "Too low and Too high"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Last, erroneous data. If the player types abc, int cannot read it, and the program crashes with a runtime error. That is a bug to fix next, with validation.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Test",
+      "Data (secret is 12)",
+      "Expected"
+     ],
+     "rows": [
+      [
+       "Too high",
+       "15",
+       "Too high"
+      ],
+      [
+       "Too low",
+       "3",
+       "Too low"
+      ],
+      [
+       "Correct",
+       "12",
+       "Correct in 1 guesses"
+      ],
+      [
+       "Boundary",
+       "1 and 20",
+       "Too low and Too high"
+      ],
+      [
+       "Erroneous",
+       "abc",
+       "crashes: a bug to fix"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "The secret is 12. Which guess tests the boundary at the top of the range?",
+   "options": [
+    "20",
+    "15",
+    "12"
+   ],
+   "answer": 0,
+   "yes": "Yes. 20 is the largest allowed guess, so it sits on the edge. The answer should be Too high.",
+   "no": "Boundary data sits at the very edge of the allowed numbers.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Secret is 12. Allowed guesses: 1 to 20"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "The player types the word abc. What happens in our program?",
+   "options": [
+    "It crashes with a runtime error",
+    "It says Too low",
+    "It says Too high"
+   ],
+   "answer": 0,
+   "yes": "Yes. Int cannot turn abc into a number. We would fix this with validation.",
+   "no": "Int needs digits. What can it do with letters?",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code"
+     ],
+     "rows": [
+      [
+       "1",
+       "import random"
+      ],
+      [
+       "2",
+       "secret = random.randint(1, 20)"
+      ],
+      [
+       "3",
+       "guesses = 0"
+      ],
+      [
+       "4",
+       "guess = 0"
+      ],
+      [
+       "5",
+       "while guess != secret:"
+      ],
+      [
+       "6",
+       "    guess = int(input(\"Guess 1 to 20: \"))"
+      ],
+      [
+       "7",
+       "    guesses += 1"
+      ],
+      [
+       "8",
+       "    if guess > secret:"
+      ],
+      [
+       "9",
+       "        print(\"Too high\")"
+      ],
+      [
+       "10",
+       "    elif guess < secret:"
+      ],
+      [
+       "11",
+       "        print(\"Too low\")"
+      ],
+      [
+       "12",
+       "print(\"Correct in\", guesses, \"guesses\")"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Why do we fix the secret at 12 while testing?",
+   "options": [
+    "Because random does not work",
+    "To make the game harder",
+    "So we know what answer each guess should give"
+   ],
+   "answer": 2,
+   "yes": "Yes. With a known secret, we can compare the real output to the expected output.",
+   "no": "To test, we need to know the right answer in advance.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Testing with a fixed secret of 12"
+   }
+  },
+  {
+   "part": "Recap"
+  },
+  {
+   "who": "teacher",
+   "text": "Let us collect the ideas.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Step",
+      "What we did"
+     ],
+     "rows": [
+      [
+       "Decompose",
+       "five small parts: secret, guess, clue, repeat, count"
+      ],
+      [
+       "Plan",
+       "pseudocode first, then Python"
+      ],
+      [
+       "Build",
+       "variables, input, if-elif, while loop, counter, import random"
+      ],
+      [
+       "Test",
+       "test plan with normal, boundary and erroneous data"
+      ]
+     ],
+     "caption": "Mistakes: forgetting guess = 0, int, or the counter."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "You built a real game from small pieces. That is how professionals work. Go and try the practice!",
+   "mood": "hype"
+  }
+ ]
+}

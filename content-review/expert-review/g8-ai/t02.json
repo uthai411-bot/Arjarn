@@ -1,0 +1,1214 @@
+{
+ "unit": "How learning works",
+ "id": "t02",
+ "title": "Meaning as numbers: embeddings",
+ "goals": [
+  "Explain why a model turns words and sentences into lists of numbers (embeddings), and what \"close\" means",
+  "Measure the distance between two toy embeddings and find the nearest word, by hand and with a short Python function",
+  "Explain how search by meaning differs from keyword search",
+  "State the limits of embeddings: they are learned from text, can copy its bias, and close does not mean the same"
+ ],
+ "standard": "AI4K12 Big Idea 3 (Learning) and Big Idea 1 (Perception): representing meaning as numbers, by intuition; Botopia AI strand U (Understand): embeddings",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "A computer can only calculate with numbers, so a model has to turn text into numbers before it can work with it. An **embedding** is a list of numbers that stands for a word, a sentence or a picture. The clever part is how the numbers are chosen. They are learned from a huge amount of text, so that words used in similar ways get similar numbers. Words such as \"dog\" and \"cat\" turn up near the same words (feed, pet, vet), so their lists end up close together."
+  },
+  {
+   "type": "text",
+   "text": "Real embeddings have hundreds or thousands of numbers, and no single number has a tidy label. To see the idea we will use a toy with three hand-made numbers per word: how much it lives in water (0 to 10), its size (1 to 10), and how common it is as a pet (0 to 10). We write each word as a point, and \"similar\" means \"near each other\"."
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "Word",
+     "Water",
+     "Size",
+     "Pet"
+    ],
+    "rows": [
+     [
+      "cat",
+      "0",
+      "2",
+      "9"
+     ],
+     [
+      "dog",
+      "0",
+      "3",
+      "10"
+     ],
+     [
+      "goldfish",
+      "10",
+      "1",
+      "8"
+     ],
+     [
+      "shark",
+      "10",
+      "8",
+      "0"
+     ],
+     [
+      "whale",
+      "10",
+      "10",
+      "0"
+     ],
+     [
+      "horse",
+      "0",
+      "8",
+      "5"
+     ],
+     [
+      "mouse",
+      "0",
+      "1",
+      "3"
+     ]
+    ],
+    "caption": "A toy embedding: three numbers per word."
+   }
+  },
+  {
+   "type": "text",
+   "text": "To measure how far apart two words are, subtract the numbers one place at a time, ignore the minus signs, and add the results. This is only one simple way to measure distance; real systems use others, but the idea is the same: a small distance means similar, a large distance means different."
+  },
+  {
+   "type": "example",
+   "title": "Distance and nearest word",
+   "steps": [
+    "Distance between cat (0, 2, 9) and mouse (0, 1, 3): the differences are 0, 1 and 6, so the distance is 0 + 1 + 6 = 7.",
+    "Distance between cat and shark (10, 8, 0): the differences are 10, 6 and 9, so the distance is 25. Cat is far from shark and fairly near mouse.",
+    "The same measuring in Python, with a function that finds the nearest word:\nwords = {\"cat\": (0, 2, 9), \"dog\": (0, 3, 10), \"goldfish\": (10, 1, 8), \"shark\": (10, 8, 0), \"whale\": (10, 10, 0), \"horse\": (0, 8, 5), \"mouse\": (0, 1, 3)}\ndef distance(a, b):\n    total = 0\n    for i in range(3):\n        total += abs(a[i] - b[i])\n    return total\ndef nearest(name):\n    best = None\n    best_d = 999\n    for other in words:\n        if other != name:\n            d = distance(words[name], words[other])\n            if d < best_d:\n                best_d = d\n                best = other\n    return best, best_d",
+    "nearest(\"cat\") compares cat with every other word. dog gives 2, the smallest, so it returns (\"dog\", 2). nearest(\"whale\") returns (\"shark\", 2)."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "This is why embeddings power **search by meaning**. A keyword search only finds documents that share the exact words you typed. An embedding search turns the question and every document into numbers and returns the documents that are nearest. So the question \"what to feed a puppy\" can find a note called \"Meals for a young dog\", which shares no words with it. The same trick is used to group similar items, to recommend things, and to find the right paragraphs to give a chat model (you will meet this as retrieval in later years)."
+  },
+  {
+   "type": "example",
+   "title": "Recorded: keyword search against meaning search",
+   "steps": [
+    "Notes on the club board: (1) \"Meals for a young dog\", (2) \"Puppy class timetable\", (3) \"Cooking pasta for dinner\". The question is \"what to feed a puppy\".",
+    "A keyword search looks for the shared words. Only note 2 contains \"puppy\", so it ranks note 2 first, although it is about timetables. Note 1 is missed.",
+    "A search by meaning compared the numbers. A model answered: the nearest note is (1), then (2), and (3) is far away.",
+    "Meaning search found the useful note, but it was only a ranking by closeness. A person still has to read the note and decide if it answers the question."
+   ]
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "embedding",
+     "meaning": "A list of numbers that represents a word, sentence or image so that similar things get nearby numbers."
+    },
+    {
+     "term": "distance",
+     "meaning": "A measure of how far apart two embeddings are; smaller means more similar."
+    },
+    {
+     "term": "nearest",
+     "meaning": "The item with the smallest distance to the one you are looking at."
+    },
+    {
+     "term": "search by meaning",
+     "meaning": "Finding items whose embeddings are near the question's embedding, even if they share no words."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "Close does not mean \"the same\". Opposites such as hot and cold are used in very similar sentences (\"the water is ___\"), so their embeddings are often close. Embeddings also copy the habits of the text they learned from, including unfair ones: if old text mostly linked a job with one gender, the numbers can carry that link. Test the results, never assume."
+  },
+  {
+   "type": "think",
+   "text": "A school wants a search that finds a library book from a vague description. What could go wrong if it trusts the nearest embedding without checking, and who should check?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t02-p1",
+   "kind": "choice",
+   "stem": "Why does a language model turn words into lists of numbers?",
+   "options": [
+    "A computer can only calculate with numbers, and similar words can be given nearby numbers",
+    "Because words are too long to store",
+    "Because the model can only read numbers that people type",
+    "To hide the words from the user"
+   ],
+   "answer": 0,
+   "hint": "Think about what a computer is able to calculate with.",
+   "solution": [
+    "Computers calculate with numbers, not with words.",
+    "Embeddings give similar words nearby numbers, so the model can compare them.",
+    "That is the reason for turning words into numbers."
+   ]
+  },
+  {
+   "id": "t02-p2",
+   "kind": "word",
+   "stem": "A list of numbers that stands for a word or sentence, so that similar things get nearby numbers, is called an ___.",
+   "answers": [
+    "embedding",
+    "embeddings",
+    "an embedding"
+   ],
+   "hint": "The word starts with em.",
+   "solution": [
+    "The numbers are placed (embedded) so that similar items are near each other.",
+    "This list of numbers is called an embedding."
+   ]
+  },
+  {
+   "id": "t02-p3",
+   "kind": "number",
+   "stem": "Toy embedding (water, size, pet): cat = (0, 2, 9) and mouse = (0, 1, 3). Add up the differences place by place. What is the distance between cat and mouse?",
+   "answer": "7",
+   "hint": "Subtract each place, ignore minus signs, then add.",
+   "solution": [
+    "Differences: |0 - 0| = 0, |2 - 1| = 1, |9 - 3| = 6.",
+    "0 + 1 + 6 = 7.",
+    "The distance is 7."
+   ],
+   "check": "abs(0-0)+abs(2-1)+abs(9-3)",
+   "value": "7"
+  },
+  {
+   "id": "t02-p4",
+   "kind": "number",
+   "stem": "Toy embedding (water, size, pet): shark = (10, 8, 0) and goldfish = (10, 1, 8). What is the distance between shark and goldfish?",
+   "answer": "15",
+   "hint": "Do the three differences one place at a time.",
+   "solution": [
+    "|10 - 10| = 0, |8 - 1| = 7, |0 - 8| = 8.",
+    "0 + 7 + 8 = 15.",
+    "The distance is 15."
+   ],
+   "check": "abs(10-10)+abs(8-1)+abs(0-8)",
+   "value": "15"
+  },
+  {
+   "id": "t02-p5",
+   "kind": "choice",
+   "stem": "Toy table: cat = (0, 2, 9), dog = (0, 3, 10), goldfish = (10, 1, 8), shark = (10, 8, 0), whale = (10, 10, 0), horse = (0, 8, 5), mouse = (0, 1, 3). Which word is nearest to whale?",
+   "options": [
+    "goldfish",
+    "shark",
+    "horse"
+   ],
+   "answer": 1,
+   "hint": "Work out the distance from whale to the words that look similar.",
+   "solution": [
+    "whale to shark: 0 + 2 + 0 = 2.",
+    "whale to goldfish is 17 and whale to horse is 17.",
+    "The smallest distance is shark."
+   ]
+  },
+  {
+   "id": "t02-p6",
+   "kind": "number",
+   "stem": "What does this Python print?\nwords = {\"cat\": (0, 2, 9), \"dog\": (0, 3, 10), \"goldfish\": (10, 1, 8), \"shark\": (10, 8, 0), \"whale\": (10, 10, 0), \"horse\": (0, 8, 5), \"mouse\": (0, 1, 3)}\ndef distance(a, b):\n    total = 0\n    for i in range(3):\n        total += abs(a[i] - b[i])\n    return total\ndef nearest(name):\n    best = None\n    best_d = 999\n    for other in words:\n        if other != name:\n            d = distance(words[name], words[other])\n            if d < best_d:\n                best_d = d\n                best = other\n    return best, best_d\nprint(nearest(\"mouse\")[1])",
+   "answer": "7",
+   "hint": "nearest returns a pair: the word, then its distance. The [1] picks the second item.",
+   "solution": [
+    "mouse is (0, 1, 3). The distance to cat is 7, to dog is 9, to horse is 9, to goldfish is 15.",
+    "The smallest is 7, with cat.",
+    "nearest returns (\"cat\", 7), and [1] picks the 7. It prints 7."
+   ],
+   "check": "abs(0-0)+abs(1-2)+abs(3-9)",
+   "value": "7"
+  },
+  {
+   "id": "t02-p7",
+   "kind": "choice",
+   "stem": "A club board has notes (1) \"Meals for a young dog\", (2) \"Puppy class timetable\", (3) \"Cooking pasta for dinner\". The question is \"what to feed a puppy\". Which search is most likely to rank note 1 first?",
+   "options": [
+    "A keyword search, because note 1 contains the word puppy",
+    "Neither search, because the notes are too short",
+    "A search by meaning, because the numbers for the question and note 1 are near each other",
+    "A keyword search, because it understands that a puppy is a young dog"
+   ],
+   "answer": 2,
+   "hint": "Does note 1 share any words with the question?",
+   "solution": [
+    "Note 1 does not contain the word puppy, so a keyword search would not rank it first.",
+    "A search by meaning compares numbers, and a question about feeding a puppy is near a note about meals for a young dog.",
+    "The answer is the search by meaning."
+   ]
+  },
+  {
+   "id": "t02-p8",
+   "kind": "choice",
+   "stem": "Which statement about real embeddings is true?",
+   "options": [
+    "Each number is chosen by hand, so each one means something like size",
+    "A word always has the same embedding in every model",
+    "The numbers are learned from large amounts of text, and a single number rarely has a neat label like \"size\"",
+    "Embeddings contain the dictionary definition of the word"
+   ],
+   "answer": 2,
+   "hint": "Remember how the numbers are produced and how many there are.",
+   "solution": [
+    "Real embeddings are learned from text, not written by hand.",
+    "They usually have hundreds or thousands of numbers that do not have tidy labels.",
+    "Our three-number table is a toy to show the idea."
+   ]
+  },
+  {
+   "id": "t02-p9",
+   "kind": "choice",
+   "stem": "In some models hot and cold have embeddings that are close together. Which is the best explanation?",
+   "options": [
+    "They are used in very similar sentences, even though their meanings are opposite",
+    "The model has decided they mean the same",
+    "There is a bug that swaps them",
+    "Embeddings only ever measure how long a word is"
+   ],
+   "answer": 0,
+   "hint": "Embeddings come from how words are used with other words.",
+   "solution": [
+    "Words like hot and cold appear in similar sentences (\"the water is ___\").",
+    "Close means used in similar ways. It does not mean the same meaning.",
+    "So opposites can be close."
+   ]
+  },
+  {
+   "id": "t02-p10",
+   "kind": "choice",
+   "stem": "A tool learned embeddings from old text which mostly paired one job with one gender. What is the risk in using it to rank job applications?",
+   "options": [
+    "No risk, because numbers cannot be unfair",
+    "It may copy that old pattern and rank some people unfairly, so the results must be tested",
+    "It will only rank applications by their length",
+    "It will refuse to rank anyone"
+   ],
+   "answer": 1,
+   "hint": "Embeddings learn from the habits of the text they were given.",
+   "solution": [
+    "Embeddings copy patterns in their training text, unfair ones included.",
+    "Used to rank people, such a pattern could favour some applicants unfairly.",
+    "Test the results for fairness and keep a person involved."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t02-c1",
+   "kind": "choice",
+   "stem": "What does it mean when two words have embeddings that are close together?",
+   "options": [
+    "They have exactly the same meaning",
+    "They have the same number of letters",
+    "They were written by the same person",
+    "They are used in similar ways in the text the model learned from"
+   ],
+   "answer": 3,
+   "hint": "Embeddings are learned from how words are used.",
+   "solution": [
+    "Embeddings are learned from the contexts in which words appear.",
+    "Words used in similar ways get nearby numbers.",
+    "Close therefore means used in similar ways."
+   ]
+  },
+  {
+   "id": "t02-c2",
+   "kind": "number",
+   "stem": "Toy embedding (water, size, pet): dog = (0, 3, 10) and horse = (0, 8, 5). What is the distance between dog and horse?",
+   "answer": "10",
+   "hint": "Subtract each place, ignore minus signs, then add.",
+   "solution": [
+    "|0 - 0| = 0, |3 - 8| = 5, |10 - 5| = 5.",
+    "0 + 5 + 5 = 10.",
+    "The distance is 10."
+   ],
+   "check": "abs(0-0)+abs(3-8)+abs(10-5)",
+   "value": "10"
+  },
+  {
+   "id": "t02-c3",
+   "kind": "choice",
+   "stem": "Toy table: cat = (0, 2, 9), dog = (0, 3, 10), goldfish = (10, 1, 8), shark = (10, 8, 0), whale = (10, 10, 0), horse = (0, 8, 5), mouse = (0, 1, 3). Which word is nearest to goldfish?",
+   "options": [
+    "cat",
+    "shark",
+    "mouse",
+    "horse"
+   ],
+   "answer": 0,
+   "hint": "Compare the distance from goldfish to each other word and take the smallest.",
+   "solution": [
+    "goldfish to cat: 10 + 1 + 1 = 12.",
+    "goldfish to dog is 14, to shark 15, to mouse 15 and to horse 20.",
+    "The smallest distance is cat."
+   ]
+  },
+  {
+   "id": "t02-c4",
+   "kind": "choice",
+   "stem": "A recipe site has the note \"Easy weeknight noodles\". A user searches for \"quick pasta supper\". Which sentence is correct?",
+   "options": [
+    "A search by meaning could find the note even though no words are shared, but a keyword search would not",
+    "A keyword search will find it, because it understands that noodles and pasta are similar",
+    "Neither kind of search can find it",
+    "A search by meaning will only find it if the words match"
+   ],
+   "answer": 0,
+   "hint": "Which kind of search needs shared words, and which compares numbers?",
+   "solution": [
+    "The note and the question share no words.",
+    "A keyword search needs shared words, so it misses the note.",
+    "A search by meaning compares embeddings, so it can find it. So the correct statement is that a search by meaning could find the note and a keyword search would not."
+   ]
+  },
+  {
+   "id": "t02-c5",
+   "kind": "number",
+   "stem": "A new toy word pony = (0, 7, 6) is added to the table: cat (0, 2, 9), dog (0, 3, 10), goldfish (10, 1, 8), shark (10, 8, 0), whale (10, 10, 0), horse (0, 8, 5), mouse (0, 1, 3). What is the distance from pony to its nearest word?",
+   "answer": "2",
+   "hint": "Find the distance to the words that look most like pony first.",
+   "solution": [
+    "pony to horse: |0 - 0| + |7 - 8| + |6 - 5| = 0 + 1 + 1 = 2.",
+    "pony to dog is 8 and to cat is 8. The others are larger.",
+    "The nearest word is horse, at distance 2."
+   ],
+   "check": "min(abs(0-a)+abs(7-b)+abs(6-c) for a, b, c in [(0,2,9),(0,3,10),(10,1,8),(10,8,0),(10,10,0),(0,8,5),(0,1,3)])",
+   "value": "2"
+  }
+ ],
+ "quest": "The Search With No Words",
+ "story": {
+  "hook": [
+   {
+    "who": "Lin",
+    "text": "I typed \"my wheel keeps wobbling\" into the club note search. It found nothing.",
+    "mood": "curious"
+   },
+   {
+    "who": "Omar",
+    "text": "But I saw a note called \"Axle alignment guide\". It fixes exactly that. It doesn't share a single word with your question.",
+    "mood": "excited"
+   },
+   {
+    "who": "Moss",
+    "text": "Then Moss's new search tool found it anyway. It searched with no matching words at all. How?",
+    "mood": "suspense"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Omar",
+    "text": "It didn't match words. It turned both the question and the note into lists of numbers, and the two lists were near each other."
+   },
+   {
+    "who": "Lin",
+    "text": "And we checked the note before trusting it, because near is not the same as correct. It really was the right one."
+   },
+   {
+    "who": "teacher",
+    "text": "You measured, you compared and you checked. Treating a closest match as a suggestion is exactly right."
+   }
+  ]
+ },
+ "facts": [
+  "Embeddings usually have hundreds or thousands of numbers per item, far more than the three in our toy table.",
+  "Words with opposite meanings, like hot and cold, often get similar embeddings because they appear in very similar sentences."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Monday, robotics club. Moss has built a new search box for the club's two hundred repair notes.",
+   "mood": "excited"
+  },
+  {
+   "who": "Moss",
+   "text": "Type anything and Moss will find the right note! Squeak!",
+   "mood": "hype"
+  },
+  {
+   "who": "Lin",
+   "text": "Let's try it. My robot's front wheel keeps wobbling.",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "Lin types: my wheel keeps wobbling. The old keyword search shows a blank page.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Omar",
+   "text": "Nothing. Of course nothing. No note has the word wobbling in it.",
+   "mood": "sad"
+  },
+  {
+   "who": "Lin",
+   "text": "So the notes can't help me?",
+   "mood": "sad"
+  },
+  {
+   "who": "Moss",
+   "text": "Wait! Press the other button. The one with the little brain on it.",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "Lin presses it. At the top of the screen a note appears: Axle alignment guide.",
+   "mood": "excited"
+  },
+  {
+   "who": "Omar",
+   "text": "That note never uses the word wobbling, wheel or keeps. How did it find it?",
+   "mood": "curious"
+  },
+  {
+   "who": "Moss",
+   "text": "Moss does not know! Moss just pressed a button some very clever people built.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Squeaks of honesty, Moss, I like that. Let's not trust it or throw it out. Let's find out what it does.",
+   "mood": "calm"
+  },
+  {
+   "who": "Omar",
+   "text": "Let's try something silly. Search for fix my roundabout cart.",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "The tool lists the guide for wheeled robots first, and a note about pizza last.",
+   "mood": "calm"
+  },
+  {
+   "who": "Lin",
+   "text": "It puts wheels near carts and pizza far away. It seems to know what things are about.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "I might be wrong about what it knows. How can we check? Let's look at what is really happening inside.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "A single line of numbers flickers over the note: nine, two, seven, one, and a hundred more.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Omar",
+   "text": "Numbers? Where is the meaning in numbers?",
+   "mood": "suspense"
+  },
+  {
+   "who": "teacher",
+   "text": "Good question. Let's meet embeddings and measure it ourselves.",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Part 1 · Words as lists of numbers"
+  },
+  {
+   "who": "teacher",
+   "text": "A computer can only calculate with numbers. So a model turns a word or sentence into a list of numbers called an embedding."
+  },
+  {
+   "who": "teacher",
+   "text": "The numbers are learned from lots of text. Words used in similar ways get similar numbers."
+  },
+  {
+   "who": "Moss",
+   "text": "So dog and cat, which turn up near the same words, get lists that are close together.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "What does it mean when two embeddings are close together?",
+   "options": [
+    "The two items are spelled alike",
+    "The two items are used in similar ways",
+    "The two items are exactly the same thing"
+   ],
+   "answer": 1,
+   "yes": "Yes. Close means used in similar ways, not spelled alike and not identical.",
+   "no": "Embeddings come from how words are used in text. Think of the words that turn up near each one."
+  },
+  {
+   "part": "Part 2 · Measuring distance"
+  },
+  {
+   "who": "teacher",
+   "text": "Our toy table has three numbers per word: water, size and pet. cat is 0, 2, 9. mouse is 0, 1, 3."
+  },
+  {
+   "who": "teacher",
+   "text": "To get the distance, subtract each place, ignore minus signs, and add. The differences are 0, 1 and 6, so the distance is 7."
+  },
+  {
+   "who": "Omar",
+   "ask": "dog is 0, 3, 10. cat is 0, 2, 9. What is the distance between them?",
+   "options": [
+    "2",
+    "20",
+    "6"
+   ],
+   "answer": 0,
+   "yes": "Right. The differences are 0, 1 and 1, so the distance is 2.",
+   "no": "Subtract place by place: 0 and 0, 3 and 2, 10 and 9. Then add the differences."
+  },
+  {
+   "who": "teacher",
+   "text": "The nearest word is the one with the smallest distance. In Python, nearest loops through the table and keeps the smallest."
+  },
+  {
+   "who": "Lin",
+   "ask": "shark is 10, 8, 0. whale is 10, 10, 0. Is shark nearer to whale or to cat?",
+   "options": [
+    "Whale",
+    "Cat"
+   ],
+   "answer": 0,
+   "yes": "Yes. The shark to whale distance is 2. Shark to cat is 25.",
+   "no": "Work out both distances and pick the smaller."
+  },
+  {
+   "part": "Part 3 · Search by meaning"
+  },
+  {
+   "who": "teacher",
+   "text": "A keyword search needs shared words. A meaning search compares numbers, so it can find the note you meant."
+  },
+  {
+   "who": "Omar",
+   "text": "That is how Axle alignment guide came up for a wobbling wheel.",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "ask": "A question shares no words with a note. Can a keyword search find that note?",
+   "options": [
+    "Yes, it matches meanings",
+    "No, it needs shared words"
+   ],
+   "answer": 1,
+   "yes": "Right: a keyword search needs shared words. Only a meaning search could find that note.",
+   "no": "Keyword search only looks for the exact words that were typed. Do the two texts share any?"
+  },
+  {
+   "part": "Part 4 · The limits"
+  },
+  {
+   "who": "teacher",
+   "text": "Close does not mean the same. Hot and cold are opposites, but they are used in similar sentences, so they can be near each other."
+  },
+  {
+   "who": "teacher",
+   "text": "Embeddings also learn the habits of their text, including unfair ones. Always check results before you trust them."
+  },
+  {
+   "who": "Lin",
+   "text": "So the closest note is a good suggestion that I read and test, not an answer I accept blindly.",
+   "mood": "calm"
+  }
+ ],
+ "lecture": [
+  {
+   "part": "Part 1 · Words as numbers",
+   "goals": [
+    1
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "How can a computer know a cat is more like a dog than a shark? It only calculates with numbers. So we give meaning numbers.",
+   "mood": "excited",
+   "show": {
+    "type": "big",
+    "text": "meaning  →  a list of numbers"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "An embedding is a list of numbers that stands for a word, a sentence or a picture. The clever part is how the numbers are chosen.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "They are learned from a huge amount of text. Words used in similar ways get similar numbers. Cat and dog turn up near the same words: feed, pet, vet.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "So close numbers mean the words behave alike in text. Careful: that is about how words are used, not a guarantee of the same meaning.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "What makes two words end up with similar numbers in a real, learned embedding?",
+   "options": [
+    "They have the same number of letters",
+    "They are used in similar ways in lots of text",
+    "They rhyme with each other",
+    "A person typed in the same numbers for both"
+   ],
+   "answer": 1,
+   "yes": "Yes. Embeddings are learned from how words are used. Spelling and rhyme do not matter.",
+   "no": "Think about where the numbers come from. What does the model read to learn them?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Real embeddings have hundreds or thousands of numbers, and no single number has a tidy label. For learning, we use a toy with three hand-made numbers per word.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Three numbers: water, how much it lives in water; size; and pet, how common it is as a pet. Each word becomes a point, and similar means near.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Word",
+      "Water",
+      "Size",
+      "Pet"
+     ],
+     "rows": [
+      [
+       "cat",
+       "0",
+       "2",
+       "9"
+      ],
+      [
+       "dog",
+       "0",
+       "3",
+       "10"
+      ],
+      [
+       "goldfish",
+       "10",
+       "1",
+       "8"
+      ],
+      [
+       "shark",
+       "10",
+       "8",
+       "0"
+      ],
+      [
+       "whale",
+       "10",
+       "10",
+       "0"
+      ],
+      [
+       "horse",
+       "0",
+       "8",
+       "5"
+      ],
+      [
+       "mouse",
+       "0",
+       "1",
+       "3"
+      ]
+     ],
+     "caption": "A toy embedding: three numbers per word."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Look at the toy table. Which word has the highest water number and the lowest size number?",
+   "options": [
+    "whale",
+    "mouse",
+    "shark",
+    "goldfish"
+   ],
+   "answer": 3,
+   "yes": "Yes. Goldfish has water 10 and size 1. Whale is also 10 for water, but its size is the biggest.",
+   "no": "Find the rows with water 10 first. Then pick the smallest size among them.",
+   "mood": "curious"
+  },
+  {
+   "part": "Part 2 · Measuring distance",
+   "goals": [
+    2
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "To measure how far apart two words are, subtract the numbers one place at a time, ignore minus signs, and add the results.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "This is one simple way to measure distance. Real systems use others, but the idea is the same: a small distance means similar, a large one means different.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Worked example: dog is 0, 3, 10 and goldfish is 10, 1, 8. The differences place by place are 10, 2 and 2.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Place",
+      "dog",
+      "goldfish",
+      "Difference"
+     ],
+     "rows": [
+      [
+       "Water",
+       "0",
+       "10",
+       "10"
+      ],
+      [
+       "Size",
+       "3",
+       "1",
+       "2"
+      ],
+      [
+       "Pet",
+       "10",
+       "8",
+       "2"
+      ]
+     ],
+     "caption": "Ignore the minus signs."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Add them: 10 plus 2 plus 2 is 14. The distance between dog and goldfish is 14. Remember it, because we will compare it later.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "distance(dog, goldfish) = 14"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Using the toy table, what is the distance between mouse (0, 1, 3) and dog (0, 3, 10)?",
+   "options": [
+    "9",
+    "7",
+    "10",
+    "19"
+   ],
+   "answer": 0,
+   "yes": "Yes. The differences are 0, 2 and 7, and they add up to 9.",
+   "no": "Subtract place by place: water, then size, then pet. Add the three differences.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Now the same measuring in Python. It is on the board. First, the distance function.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code",
+      "What happens"
+     ],
+     "rows": [
+      [
+       "1",
+       "def distance(a, b):",
+       "a and b are two lists of three numbers"
+      ],
+      [
+       "2",
+       "    total = 0",
+       "start the running total at zero"
+      ],
+      [
+       "3",
+       "    for i in range(3):",
+       "do places 0, 1 and 2"
+      ],
+      [
+       "4",
+       "        total += abs(a[i] - b[i])",
+       "add the difference, minus sign removed"
+      ],
+      [
+       "5",
+       "    return total",
+       "give back the sum"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "In words: set total to zero. For each of the three places, add the absolute difference. The function abs just removes a minus sign.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "In the function, what does abs of a minus b do?",
+   "options": [
+    "Adds the two numbers together",
+    "Multiplies the two numbers",
+    "Gives the difference between the two numbers with no minus sign",
+    "Gives the larger of the two numbers"
+   ],
+   "answer": 2,
+   "yes": "Yes. Abs strips the sign, so the difference is always zero or more. A distance is never negative.",
+   "no": "The word abs is short for absolute. What does that do to a minus sign?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Second function: nearest. It looks at every other word and remembers the one with the smallest distance. It is on the board.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code"
+     ],
+     "rows": [
+      [
+       "1",
+       "def nearest(name):"
+      ],
+      [
+       "2",
+       "    best = None"
+      ],
+      [
+       "3",
+       "    best_d = 999"
+      ],
+      [
+       "4",
+       "    for other in words:"
+      ],
+      [
+       "5",
+       "        if other != name:"
+      ],
+      [
+       "6",
+       "            d = distance(words[name], words[other])"
+      ],
+      [
+       "7",
+       "            if d < best_d:"
+      ],
+      [
+       "8",
+       "                best_d = d"
+      ],
+      [
+       "9",
+       "                best = other"
+      ],
+      [
+       "10",
+       "    return best, best_d"
+      ]
+     ],
+     "caption": "words is a dictionary: word to its three numbers."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "In words: start with best unknown and best distance 999, bigger than any real distance. Check every other word. If a distance beats the best so far, keep it.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Why does the function start best_d at 999?",
+   "options": [
+    "Because 999 is the distance to the nearest word",
+    "Because there are 999 words in the dictionary",
+    "So the first real distance is always smaller and gets stored",
+    "So that the function returns 999 at the end"
+   ],
+   "answer": 2,
+   "yes": "Yes. Starting very high means any real distance beats it, so the first word checked becomes the first best.",
+   "no": "If best_d started at zero, could any distance be smaller than it?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Run it. I ran this on the toy table. nearest of shark returns whale with distance 2. And nearest of horse returns mouse with distance 9.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Word",
+      "Candidate distances",
+      "nearest returns"
+     ],
+     "rows": [
+      [
+       "shark",
+       "whale 2, goldfish 15, horse 15",
+       "(whale, 2)"
+      ],
+      [
+       "horse",
+       "mouse 9, cat 10, dog 10, shark 15",
+       "(mouse, 9)"
+      ]
+     ],
+     "caption": "Horse is nearest to mouse, not dog. Only three numbers are in the toy."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Using the board, which word does nearest of horse return?",
+   "options": [
+    "mouse",
+    "dog",
+    "cat",
+    "whale"
+   ],
+   "answer": 0,
+   "yes": "Yes. Horse to mouse is 9, and horse to dog or cat is 10. In this toy, the three numbers decide, not what we feel.",
+   "no": "Compare the smallest candidate distances in the table. Which is least?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Notice what that tells us. The model is not wrong, and not wise. It only compares the numbers it was given. Change the numbers, and the nearest word can change.",
+   "mood": "calm"
+  },
+  {
+   "part": "Part 3 · Search by meaning",
+   "goals": [
+    3
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Why do we care? Embeddings power search by meaning. A keyword search finds documents that share the exact words you typed.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "An embedding search turns the question and every document into numbers, and returns the nearest ones. So a question and a note can match without sharing a word.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Recorded example. Three notes are on the club board. The question is: how to look after my fish.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Note",
+      "Text"
+     ],
+     "rows": [
+      [
+       "1",
+       "Goldfish tank care"
+      ],
+      [
+       "2",
+       "How to look after my bike"
+      ],
+      [
+       "3",
+       "Fish and chips for lunch"
+      ]
+     ],
+     "caption": "The question: how to look after my fish"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A keyword search counts the exact words shared with the question. Which note does it most likely rank first?",
+   "options": [
+    "Note 1, because goldfish means fish",
+    "Note 2, which shares how, to, look, after and my",
+    "Note 3, because it is about food",
+    "None, keyword search cannot rank"
+   ],
+   "answer": 1,
+   "yes": "Yes. Note 2 shares five words with the question, so keyword search likes it, even though it is about a bike.",
+   "no": "A keyword search ignores meaning. Count the exact shared words.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "A search by meaning compared the numbers. A model answered: the nearest note is one, then two, and three is far away. That ranking found the useful note.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Why could a meaning search put note 1 first, when it does not contain the word fish?",
+   "options": [
+    "It looked up the word goldfish in a dictionary of pets",
+    "It guessed from the length of the note",
+    "It copied the order from the keyword search",
+    "The numbers for the question and for goldfish tank care are close"
+   ],
+   "answer": 3,
+   "yes": "Yes. Both are used in similar contexts, so their embeddings are near each other. No shared word is needed.",
+   "no": "What does the search compare, if not the typed words?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "But note this: the result is only a ranking by closeness. A person still has to read the note and decide if it answers the question.",
+   "mood": "calm"
+  },
+  {
+   "part": "Part 4 · The limits of embeddings",
+   "goals": [
+    4
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Three limits. First, embeddings are learned from text, so they can copy the habits of that text, including unfair ones.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Limit",
+      "What it means"
+     ],
+     "rows": [
+      [
+       "Learned from text",
+       "Can copy unfair habits in that text"
+      ],
+      [
+       "Close is not the same",
+       "Hot and cold can be close"
+      ],
+      [
+       "Only a ranking",
+       "A person must check the result"
+      ]
+     ],
+     "caption": "Three limits of embeddings."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "If old text mostly linked a job with one gender, the numbers can carry that link. Nobody typed it in; the pattern was simply in the text.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "A school's book search uses embeddings and returns odd results for one group of requests. What is the best first step?",
+   "options": [
+    "Assume it is right because it is a computer",
+    "Test the results on many examples and look for a pattern",
+    "Turn the search off and never test it again",
+    "Believe the first result as an exact match"
+   ],
+   "answer": 1,
+   "yes": "Yes. Embeddings can copy bias. We find out by testing on varied examples, not by assuming.",
+   "no": "What did we say about numbers learned from human text? How do we check?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Second limit: close does not mean the same. Hot and cold are used in very similar sentences, like the water is blank. So their embeddings are often close.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "In a real embedding, hot and cold are quite close. What does that show?",
+   "options": [
+    "The model thinks hot and cold are the same temperature",
+    "The model made a coding mistake",
+    "Opposites are always the furthest apart",
+    "Close means used in similar ways, not that the meanings match"
+   ],
+   "answer": 3,
+   "yes": "Yes. Opposites appear in the same kinds of sentences. So close is not the same as equal.",
+   "no": "Where do the numbers come from? What do hot and cold have in common in sentences?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Third limit: an embedding is only numbers about use. It gives a nearest item, never a guarantee. I might be wrong, so how can we check? Always read the result.",
+   "mood": "calm"
+  },
+  {
+   "part": "Recap"
+  },
+  {
+   "who": "teacher",
+   "text": "The key ideas on one board.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Idea",
+      "Remember"
+     ],
+     "rows": [
+      [
+       "Embedding",
+       "A list of numbers for a word, sentence or picture; similar things get nearby numbers"
+      ],
+      [
+       "Distance",
+       "Subtract place by place, ignore minus signs, add; small means similar"
+      ],
+      [
+       "nearest",
+       "Check every other word; keep the smallest distance"
+      ],
+      [
+       "Search by meaning",
+       "Question and documents become numbers; return the nearest, even with no shared words"
+      ],
+      [
+       "Limits",
+       "Learned from text so can copy bias; close does not mean the same; a person checks"
+      ]
+     ],
+     "caption": "Common mistakes: forgetting to ignore minus signs, and believing the nearest result is always right."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "You can now turn meaning into numbers and measure how near it is. Great work!",
+   "mood": "hype"
+  }
+ ]
+}

@@ -100,7 +100,9 @@ async function checkQuestion(q, where, course, errs) {
   for (const f of ["audio", "say"]) if (q[f] !== undefined && (typeof q[f] !== "string" || !q[f].trim() || q[f].length > 200 || /\*\*|__|\{\{|\[\[/.test(q[f]) || /[\u0E00-\u0E7F]/.test(q[f]))) errs.push(`${where}: ${f} must be plain English text up to 200 characters`);
   if (!Array.isArray(q.solution) || q.solution.length < 1 || q.solution.length > 7) errs.push(`${where}: solution needs 1–7 steps`);
   else q.solution.forEach((s, i) => checkRich(s, `${where}/solution${i + 1}`, errs));
-  for (const t of [q.hint, ...(q.solution ?? [])]) if (typeof t === "string" && LETTER.test(t)) errs.push(`${where}: names an option letter`);
+  // A question that itself labels its material "Answer A" / "Answer B" may use those labels in the working.
+  const ownLabels = /\bAnswer [A-D]\b/.test(String(q.stem ?? "") + " " + (Array.isArray(q.options) ? q.options.join(" ") : ""));
+  for (const t of [q.hint, ...(q.solution ?? [])]) if (!ownLabels && typeof t === "string" && LETTER.test(t)) errs.push(`${where}: names an option letter`);
   if (q.figure) checkSvg(q.figure, `${where}/figure`, errs);
   if (q.table) {
     q.table.header?.forEach((h, i) => checkRich(h, `${where}/table h${i}`, errs));

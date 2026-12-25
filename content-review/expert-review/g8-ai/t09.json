@@ -1,0 +1,1204 @@
+{
+ "unit": "Build with Python and JavaScript",
+ "id": "t09",
+ "title": "AI + JavaScript: a small interactive page",
+ "goals": [
+  "Describe a small interactive page as a spec (what the user sees, clicks and gets back) and put it into a prompt",
+  "Read a short JavaScript page script (getElementById, value, textContent, a click handler) and trace what it does",
+  "Test an AI-written page with normal, empty and odd inputs, and find the bug (for example text added instead of numbers)"
+ ],
+ "standard": "Botopia AI strand B (Build): use AI to write JavaScript you can read and test; builds on Computing Grade 8 JavaScript (variables, if, loops, functions, arrays)",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "Remember from Computing: in Grade 8 you learned JavaScript variables (let and const), if, loops, functions and arrays. This topic adds one new idea: JavaScript can **change a web page**. Your HTML page has elements such as a text box, a button and a place to show the result. JavaScript finds them by their **id**, reads what the user typed, and writes a new result."
+  },
+  {
+   "type": "text",
+   "text": "Four tools are enough for a small page. **document.getElementById(\"name\")** finds the element whose id is name. **box.value** is what the user typed into a text box. **label.textContent = \"hello\"** changes the text shown in an element. **button.addEventListener(\"click\", function () { ... })** says: run this code only when the button is clicked. That last one is an **event handler**: the code inside waits until the event happens."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "element",
+     "meaning": "One part of a web page, such as a button, a text box or a paragraph."
+    },
+    {
+     "term": "id",
+     "meaning": "A name given to one element so JavaScript can find it."
+    },
+    {
+     "term": "event handler",
+     "meaning": "A function that runs only when something happens, such as a click."
+    },
+    {
+     "term": "string",
+     "meaning": "Text. Whatever a user types in a box arrives in JavaScript as a string, even if it looks like a number."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Here is a savings page. It has a text box with the id amount, a button with the id add, and a paragraph that shows the total with the id total. This is the JavaScript:"
+  },
+  {
+   "type": "text",
+   "text": "let total = 0;\nconst box = document.getElementById(\"amount\");\nconst label = document.getElementById(\"total\");\nconst button = document.getElementById(\"add\");\nbutton.addEventListener(\"click\", function () {\n    const n = Number(box.value);\n    total = total + n;\n    label.textContent = total;\n});"
+  },
+  {
+   "type": "example",
+   "title": "Tracing the page",
+   "steps": [
+    "The page loads. total is 0 and the label shows 0. Nothing in the handler has run yet, because nobody has clicked.",
+    "The user types 20 and clicks Add. box.value is the text \"20\". Number(\"20\") turns it into the number 20.",
+    "total = 0 + 20 = 20, and label.textContent = 20, so the page shows 20.",
+    "The user types 5 and clicks Add. total = 20 + 5 = 25. The page shows 25."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "**The classic AI bug.** If the AI forgets Number(), the page does total + box.value, and box.value is text. In JavaScript the plus sign between a number and a string **joins text**: 0 + \"20\" gives \"020\", and then \"020\" + \"5\" gives \"0205\". No error appears, the page just shows nonsense. Reading the code and testing it finds this. That is why you never run code you cannot read."
+  },
+  {
+   "type": "text",
+   "text": "**Describe the page first.** A good spec says what the user sees (a text box, a button), what happens on a click, and what should happen with odd input. A model prompt: \"Write one HTML page with a text box, an Add button and a total. When the button is clicked, add the number to the total and show it. If the box is empty or not a number, show a message and do not change the total. Use only plain JavaScript and explain each line.\""
+  },
+  {
+   "type": "example",
+   "title": "Testing with three kinds of input",
+   "steps": [
+    "Normal: type 20, then 5. Expect 25.",
+    "Empty: click Add with nothing typed. The spec says show a message and keep the total.",
+    "Odd: type the word seven. Number(\"seven\") is NaN, which means not a number, and total + NaN is NaN, so the page would show NaN. A fix: if (Number.isNaN(n)) { show a message; return; } before adding.",
+    "Write down what you expected for each test, then compare. A mismatch is a bug to understand, not to hide."
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "Run an AI page with only normal input and it will look perfect. Bugs live in empty, odd and extreme inputs."
+  },
+  {
+   "type": "think",
+   "text": "Omar says the page works because it showed 25 once. Why is one successful test not enough to say a page works?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t09-p1",
+   "kind": "choice",
+   "stem": "A page has a text box with the id name. Which JavaScript reads what the user typed?",
+   "options": [
+    "document.getElementById(\"name\").textContent",
+    "document.getElementById(\"name\").value",
+    "document.getElementById(\"value\").name",
+    "document.value(\"name\")"
+   ],
+   "answer": 1,
+   "hint": "getElementById finds the element. Which property holds typed text?",
+   "solution": [
+    "getElementById(\"name\") finds the box.",
+    "A text box keeps what was typed in value.",
+    "textContent is for the text shown inside an element, such as a paragraph."
+   ]
+  },
+  {
+   "id": "t09-p2",
+   "kind": "word",
+   "stem": "Which property do you set to change the text shown inside a paragraph element? (one word)",
+   "answers": [
+    "textContent",
+    "textcontent",
+    ".textContent"
+   ],
+   "hint": "It has the word text in it.",
+   "solution": [
+    "Setting label.textContent changes the words shown in the element.",
+    "The answer is textContent."
+   ]
+  },
+  {
+   "id": "t09-p3",
+   "kind": "number",
+   "stem": "A button with the id plus runs this code. The user clicks it 4 times. What number does the label show?\nlet n = 0;\nbutton.addEventListener(\"click\", function () {\n    n = n + 1;\n    label.textContent = n;\n});",
+   "answer": "4",
+   "hint": "The handler runs once per click.",
+   "solution": [
+    "Each click runs the function once and adds 1.",
+    "After 4 clicks n is 4.",
+    "The label shows 4."
+   ],
+   "check": "4",
+   "value": "4"
+  },
+  {
+   "id": "t09-p4",
+   "kind": "choice",
+   "stem": "Why does the code inside addEventListener(\"click\", ...) NOT run when the page first loads?",
+   "options": [
+    "Because JavaScript never runs on page load",
+    "Because the code is hidden by the browser",
+    "It only runs when the click event happens",
+    "Because the button must be pressed twice"
+   ],
+   "answer": 2,
+   "hint": "An event handler waits.",
+   "solution": [
+    "The function is stored, not called.",
+    "The browser calls it each time the button is clicked.",
+    "So nothing runs until the click."
+   ]
+  },
+  {
+   "id": "t09-p5",
+   "kind": "word",
+   "stem": "What does this print?\nlet total = 0;\nfunction add(text) {\n    total = total + text;\n}\nadd(\"20\");\nadd(\"5\");\nconsole.log(total);",
+   "answers": [
+    "0205",
+    "\"0205\""
+   ],
+   "hint": "The values are strings. What does + do between a number and text?",
+   "solution": [
+    "0 + \"20\" joins the text and gives \"020\".",
+    "\"020\" + \"5\" gives \"0205\".",
+    "It prints 0205."
+   ]
+  },
+  {
+   "id": "t09-p6",
+   "kind": "choice",
+   "stem": "The page in the last question should add numbers, not join text. Which change fixes it?",
+   "options": [
+    "total = total + Number(text);",
+    "total = total - text;",
+    "total = String(total) + text;",
+    "total = total + \"text\";"
+   ],
+   "answer": 0,
+   "hint": "Turn the typed text into a number before adding.",
+   "solution": [
+    "The fix is to convert the string to a number.",
+    "Number(text) does that.",
+    "So total = total + Number(text); adds properly."
+   ]
+  },
+  {
+   "id": "t09-p7",
+   "kind": "choice",
+   "stem": "Which is the best spec to put in a prompt for a small page?",
+   "options": [
+    "Make a cool page that does maths.",
+    "Write the JavaScript for a page, I will decide what it does later.",
+    "A page with a text box, an Add button and a total. On click, add the number and show the total. If the box is empty, show a message and keep the total.",
+    "A page with a total."
+   ],
+   "answer": 2,
+   "hint": "A spec says what the user sees, what happens on click and what happens with odd input.",
+   "solution": [
+    "\"Cool page\" and \"a total\" leave too much to guess.",
+    "\"Decide later\" gives AI nothing to follow.",
+    "The spec that names the parts, the click behaviour and the empty case."
+   ]
+  },
+  {
+   "id": "t09-p8",
+   "kind": "choice",
+   "stem": "A page lets a user type an age and shows \"You can ride\" when the age is 12 or more. Which set of test inputs is best?",
+   "options": [
+    "11, 12, 13, an empty box, and the word abc",
+    "12, 12, 12, 12",
+    "20, 30, 40, 50",
+    "Only 25, because it is a normal age"
+   ],
+   "answer": 0,
+   "hint": "Test around the boundary and with odd inputs.",
+   "solution": [
+    "12 is the boundary, so test just below, at and above it.",
+    "Add an empty box and a word to find odd-input bugs.",
+    "Repeating the same or very similar normal values finds no new bugs."
+   ]
+  },
+  {
+   "id": "t09-p9",
+   "kind": "write",
+   "stem": "You want a page that converts baht to a number of 20-baht notes. Write the prompt you would send to an AI.",
+   "checklist": [
+    "It says what the user sees (a text box and a button)",
+    "It says what happens when the button is clicked",
+    "It says what to do when the box is empty or not a number",
+    "It asks for plain JavaScript with an explanation of each line"
+   ],
+   "model": "Write one HTML page with a text box and a Convert button. When the button is clicked, show how many 20-baht notes fit in the amount. If the box is empty or not a number, show a message. Use plain JavaScript and explain each line.",
+   "minWords": 15,
+   "hint": "Cover the parts of the spec: what the user sees, the click, the odd input and how you want the answer.",
+   "solution": [
+    "Say what the user sees: a text box and a button.",
+    "Say what a click does and what to do with an empty or odd value.",
+    "Ask for plain JavaScript and an explanation so that you can read it.",
+    "Model prompt: \"Write one HTML page with a text box and a Convert button. When the button is clicked, show how many 20-baht notes fit in the amount. If the box is empty or not a number, show a message. Use plain JavaScript and explain each line.\""
+   ]
+  },
+  {
+   "id": "t09-p10",
+   "kind": "number",
+   "stem": "What does this print?\nconst bill = 400;\nconst tip = bill * 0.1;\nconst total = bill + tip;\nconsole.log(total);",
+   "answer": "440",
+   "hint": "Work out the tip first.",
+   "solution": [
+    "tip = 400 * 0.1 = 40.",
+    "total = 400 + 40.",
+    "It prints 440."
+   ],
+   "check": "400 + 400 * 0.1",
+   "value": "440"
+  }
+ ],
+ "check": [
+  {
+   "id": "t09-c1",
+   "kind": "number",
+   "stem": "What does this print?\nlet total = 10;\nfunction addToTotal(text) {\n    total = total + Number(text);\n}\naddToTotal(\"7\");\naddToTotal(\"\");\nconsole.log(total);",
+   "answer": "17",
+   "hint": "Number(\"\") is not an error. What number does an empty string become?",
+   "solution": [
+    "Number(\"7\") is 7, so total becomes 17.",
+    "Number(\"\") is 0, so adding it changes nothing.",
+    "It prints 17."
+   ],
+   "check": "10 + 7 + 0",
+   "value": "17"
+  },
+  {
+   "id": "t09-c2",
+   "kind": "choice",
+   "stem": "A model answered with a savings page. A user types the word seven and clicks Add, and the page shows NaN as the total. What is the best explanation and fix?",
+   "options": [
+    "The browser is broken, so reload the page",
+    "NaN means the total is zero, so nothing needs fixing",
+    "The button was clicked twice, so remove the button",
+    "Number(\"seven\") is not a number, so check the value is a number before adding and show a message if it is not"
+   ],
+   "answer": 3,
+   "hint": "NaN is a clue about what Number() returned.",
+   "solution": [
+    "Number(\"seven\") gives NaN, meaning not a number.",
+    "total + NaN is NaN, so the total is ruined.",
+    "The fix is to check with Number.isNaN before adding and to show a message."
+   ]
+  },
+  {
+   "id": "t09-c3",
+   "kind": "choice",
+   "stem": "Your spec for a to-do page says: \"Add a task when the button is clicked.\" Which extra sentence stops the page adding blank tasks?",
+   "options": [
+    "Make the button bigger.",
+    "If the text box is empty, show a message and do not add a task.",
+    "Use a nice colour for the tasks.",
+    "Write the tasks in alphabetical order."
+   ],
+   "answer": 1,
+   "hint": "Which sentence deals with an odd input?",
+   "solution": [
+    "Blank tasks come from an empty box.",
+    "The spec must say what to do in that case.",
+    "Size, colour and order do not deal with empty input."
+   ]
+  },
+  {
+   "id": "t09-c4",
+   "kind": "word",
+   "stem": "What text does the label show after this code runs?\nlet items = [3, 5, 2];\nlet sum = 0;\nfor (let i = 0; i < items.length; i++) {\n    sum = sum + items[i];\n}\nlabel.textContent = \"Total: \" + sum;",
+   "answers": [
+    "Total: 10",
+    "total: 10"
+   ],
+   "hint": "Add the array first, then join the text.",
+   "solution": [
+    "sum = 3 + 5 + 2 = 10.",
+    "\"Total: \" + 10 joins the text and the number.",
+    "The label shows Total: 10."
+   ]
+  },
+  {
+   "id": "t09-c5",
+   "kind": "write",
+   "stem": "An AI wrote a page that adds the amounts a user types. Describe three test inputs you would try, and what you expect for each.",
+   "checklist": [
+    "It includes a normal input",
+    "It includes an empty input",
+    "It includes an odd input such as a word, a negative or a huge number",
+    "It says what result is expected for each test"
+   ],
+   "model": "Normal: type 20 then 5, expect 25. Empty: click Add with nothing typed, expect a message and the total unchanged. Odd: type the word seven, expect a message and no NaN.",
+   "minWords": 15,
+   "hint": "Think normal, empty and odd, and write the expected result before you run it.",
+   "solution": [
+    "Choose one normal input, with the result you expect.",
+    "Choose an empty input and an odd one such as a word.",
+    "Write what the page should do for each.",
+    "Model answer: \"Normal: type 20 then 5, expect 25. Empty: click Add with nothing typed, expect a message and the total unchanged. Odd: type the word seven, expect a message and no NaN.\""
+   ]
+  }
+ ],
+ "quest": "The Page That Said 0205",
+ "story": {
+  "hook": [
+   {
+    "who": "Omar",
+    "text": "I asked an AI for a savings page. I added 20 baht, then 5 baht, and the page says my savings are 0205."
+   },
+   {
+    "who": "Lin",
+    "text": "Both numbers I typed are right, and there is no error message anywhere."
+   },
+   {
+    "who": "Moss",
+    "text": "Squeak! How can adding 20 and 5 give 0205?",
+    "mood": "curious"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Lin",
+    "text": "We read the handler line by line. The text box gives back text, not a number."
+   },
+   {
+    "who": "Omar",
+    "text": "So the plus sign joined the text: zero, then 20, then 5. It never added anything!",
+    "mood": "excited"
+   },
+   {
+    "who": "Omar",
+    "text": "I wrapped the value in Number(), and tested 20 and 5, an empty box, and the word seven. Now it says 25."
+   },
+   {
+    "who": "teacher",
+    "text": "You did not trust the first answer that looked fine. You read, predicted and tested. That is how a builder works with AI."
+   }
+  ]
+ },
+ "facts": [
+  "In JavaScript, 5 + 5 is 10 but \"5\" + \"5\" is \"55\", because a plus sign between two strings joins them.",
+  "Whatever a person types into a page's text box reaches JavaScript as a string, even when it looks like a number."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Saturday morning in the robotics club room. Omar has a plan.",
+   "mood": "calm"
+  },
+  {
+   "who": "Omar",
+   "text": "A savings page. I type how much I saved each day, press a button, and it adds it up.",
+   "mood": "excited"
+  },
+  {
+   "who": "Lin",
+   "text": "Are you going to write the JavaScript yourself?"
+  },
+  {
+   "who": "Omar",
+   "text": "I will describe the page and let the AI write it. Then I will read it, because I am not running code I cannot read.",
+   "mood": "calm"
+  },
+  {
+   "who": "Moss",
+   "text": "Squeak! Moss approves of reading things.",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "Omar asks for a text box, an Add button and a total. The page appears in seconds.",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "He reads the script on the screen.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "Here is the part that runs when the button is clicked.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "button.addEventListener(\"click\", function () {\n    total = total + box.value;\n    label.textContent = total;\n});"
+   }
+  },
+  {
+   "who": "Omar",
+   "text": "The handler runs on a click. It reads the box, adds it to the total and shows the total. Looks right to me."
+  },
+  {
+   "who": "narrator",
+   "text": "Omar types 20 and clicks Add. The label says 020.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Lin",
+   "text": "Hm. A zero in front. Maybe the page just starts at zero and shows it."
+  },
+  {
+   "who": "narrator",
+   "text": "Omar types 5 and clicks Add. The label now says 0205.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Omar",
+   "text": "Zero, two, zero, five. That is not a total, that is a number plate.",
+   "mood": "curious"
+  },
+  {
+   "who": "Moss",
+   "text": "Squeak. Moss wonders whether it is adding at all.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Good wondering, Moss. The code looks like adding. The page behaves like something else.",
+   "mood": "calm"
+  },
+  {
+   "who": "Lin",
+   "text": "The numbers are right, there is no error message, and still the answer is wrong."
+  },
+  {
+   "who": "Omar",
+   "text": "So what is the page really doing with my numbers?",
+   "mood": "suspense"
+  },
+  {
+   "who": "teacher",
+   "text": "Let us learn how a page reads a text box, then trace the handler like a detective.",
+   "mood": "excited"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Part 1 · How JavaScript finds things on a page"
+  },
+  {
+   "who": "teacher",
+   "text": "A web page is made of elements, such as a text box, a button and a paragraph. Give an element an id and JavaScript can find it.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Look at the three tools. getElementById finds an element. Value reads what was typed. TextContent changes the text shown.",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Code",
+      "What it does"
+     ],
+     "rows": [
+      [
+       "document.getElementById(\"amount\")",
+       "finds the element with id amount"
+      ],
+      [
+       "box.value",
+       "what the user typed"
+      ],
+      [
+       "label.textContent = x",
+       "shows x on the page"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Which one shows a new result on the page?",
+   "options": [
+    "label.textContent = total",
+    "box.value",
+    "document.getElementById"
+   ],
+   "answer": 0,
+   "yes": "Yes. Setting textContent writes the result on the page.",
+   "no": "Value reads from the page. Which one writes to it?"
+  },
+  {
+   "who": "teacher",
+   "text": "And an event handler is code that waits. This one runs only when the button is clicked.",
+   "mood": "calm"
+  },
+  {
+   "who": "Moss",
+   "ask": "If nobody clicks the button, how many times does the handler run?",
+   "options": [
+    "Zero",
+    "Once",
+    "Forever"
+   ],
+   "answer": 0,
+   "yes": "Right. No click, no run.",
+   "no": "The function waits for the click event. Has the event happened?"
+  },
+  {
+   "part": "Part 2 · Strings and numbers"
+  },
+  {
+   "who": "teacher",
+   "text": "Here is the secret behind Omar's bug. What a user types arrives as a string, which is text.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "With a number on the left and a string on the right, the plus sign joins text. It does not add.",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Code",
+      "Result"
+     ],
+     "rows": [
+      [
+       "5 + 5",
+       "10"
+      ],
+      [
+       "\"5\" + \"5\"",
+       "\"55\""
+      ],
+      [
+       "0 + \"20\"",
+       "\"020\""
+      ],
+      [
+       "0 + Number(\"20\")",
+       "20"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "What is the result of 0 plus the string 20?",
+   "options": [
+    "The text 020",
+    "The number 20",
+    "An error"
+   ],
+   "answer": 0,
+   "yes": "Yes. JavaScript joins them as text, and no error appears.",
+   "no": "The plus sign sees a string and joins text instead of adding."
+  },
+  {
+   "who": "Omar",
+   "text": "So the handler needs to turn the text into a number first.",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "Exactly. Number of box value does that. And if the user types a word, Number gives NaN, which means not a number."
+  },
+  {
+   "who": "Lin",
+   "ask": "Why is a page full of NaN a problem?",
+   "options": [
+    "Anything plus NaN is NaN, so the total is ruined",
+    "NaN means zero",
+    "NaN makes the page faster"
+   ],
+   "answer": 0,
+   "yes": "Right. One bad input can spoil the whole total.",
+   "no": "NaN spreads through every calculation it touches."
+  },
+  {
+   "part": "Part 3 · Describe, read and test"
+  },
+  {
+   "who": "teacher",
+   "text": "When you ask AI for a page, describe it like a spec. What does the user see, what happens on a click, and what happens with odd input?",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Then read the code before you trust it. Say out loud what each line does.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Last, test three kinds of input: a normal one, an empty one, and an odd one such as a word or a negative number.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "A page worked once with 25. Is that enough testing?",
+   "options": [
+    "No, try empty and odd inputs too",
+    "Yes, once is enough",
+    "Yes, if it looks nice"
+   ],
+   "answer": 0,
+   "yes": "Right. Bugs hide in the inputs you did not try.",
+   "no": "One normal test cannot show how the page handles empty or odd input."
+  },
+  {
+   "who": "Omar",
+   "text": "I did that last. I will do it first next time.",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "Describe, read, test. AI writes the code, but you are the engineer who decides whether it is right.",
+   "mood": "excited"
+  }
+ ],
+ "lecture": [
+  {
+   "part": "Part 1 · Describe the page as a spec",
+   "goals": [
+    1
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Today JavaScript changes a web page, and AI helps you write it. You stay in charge by describing the page first and reading the code after.",
+   "mood": "excited",
+   "show": {
+    "type": "big",
+    "text": "Spec first. Read. Test."
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Remember from Computing: you know variables, if, loops, functions and arrays in JavaScript. The one new idea is that JavaScript can change a web page.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "A page is made of elements: a text box, a button, a paragraph. A spec says what the user sees, what they click, and what they get back.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Spec line",
+      "Example: a savings page"
+     ],
+     "rows": [
+      [
+       "The user sees",
+       "A text box, an Add button, a total"
+      ],
+      [
+       "The user clicks",
+       "Add"
+      ],
+      [
+       "The user gets back",
+       "The new total shown on the page"
+      ],
+      [
+       "Odd input",
+       "Empty or not a number: show a message, keep the total"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Notice the last line. A good spec also says what should happen with odd input. The AI will not guess that well for you.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Which spec line is missing for a page with a text box and a Convert button? The user types a number of baht and clicks Convert to see dollars.",
+   "options": [
+    "What should happen if the box is empty or has a word",
+    "What colour the button is",
+    "How many lines the code has",
+    "How wide the window is"
+   ],
+   "answer": 0,
+   "yes": "Yes. The empty and odd input rule is the line that is easy to forget, and the one that catches bugs.",
+   "no": "The spec already says what the user sees, clicks and gets. What situation is still unplanned?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Here is a prompt built from the spec. Write one page with a text box, an Add button and a total. On click, add the number and show it.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Then add the odd-input rule: if the box is empty or not a number, show a message and do not change the total. Use plain JavaScript and explain each line.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Prompt feature",
+      "In our prompt"
+     ],
+     "rows": [
+      [
+       "What the user sees",
+       "text box, Add button, total"
+      ],
+      [
+       "What happens on a click",
+       "add the number to the total, show it"
+      ],
+      [
+       "Odd input",
+       "message, total unchanged"
+      ],
+      [
+       "Format of the answer",
+       "plain JavaScript, each line explained"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Which prompt would give you a page you can check?",
+   "options": [
+    "Make me a cool adding page.",
+    "Write the best JavaScript page ever made.",
+    "Make an app for numbers.",
+    "Write a page with a text box and a Plus button that adds the number to a total. If the box is empty, show a message. Explain each line."
+   ],
+   "answer": 3,
+   "yes": "Yes. It says what the user sees and clicks, handles odd input and asks for an explanation, so you can test it.",
+   "no": "Pick the prompt that says exactly what happens on a click and what happens with odd input.",
+   "mood": "curious"
+  },
+  {
+   "part": "Part 2 · Read the page script and trace it",
+   "goals": [
+    2
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "A page has three elements with ids: a text box with the id amount, a button with the id add, and a paragraph with the id total.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "An id is a name for one element, so that JavaScript can find it. Four tools are enough for a small page.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Tool",
+      "What it does"
+     ],
+     "rows": [
+      [
+       "document.getElementById(\"name\")",
+       "Finds the element whose id is name"
+      ],
+      [
+       "box.value",
+       "What the user typed into a text box"
+      ],
+      [
+       "label.textContent = \"hello\"",
+       "Changes the text shown in an element"
+      ],
+      [
+       "button.addEventListener(\"click\", function () { ... })",
+       "Runs the code inside only when the button is clicked"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "That last tool is an event handler. The code inside waits until the event happens. It does not run when the page loads.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Which line reads what the user typed into the box?",
+   "options": [
+    "label.textContent = n;",
+    "const n = Number(box.value);",
+    "button.addEventListener(\"click\", f);",
+    "document.getElementById(\"box\").shown"
+   ],
+   "answer": 1,
+   "yes": "Yes. box.value holds the typed text, and Number turns it into a number.",
+   "no": "Which property holds the typed text? It is not textContent.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Here is the page script. I will say it in words. Set total to zero. Find the three elements.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Code"
+     ],
+     "rows": [
+      [
+       "let total = 0;"
+      ],
+      [
+       "const box = document.getElementById(\"amount\");"
+      ],
+      [
+       "const label = document.getElementById(\"total\");"
+      ],
+      [
+       "const button = document.getElementById(\"add\");"
+      ],
+      [
+       "button.addEventListener(\"click\", function () {"
+      ],
+      [
+       "    const n = Number(box.value);"
+      ],
+      [
+       "    total = total + n;"
+      ],
+      [
+       "    label.textContent = total;"
+      ],
+      [
+       "});"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "When a click happens: n becomes the typed text as a number, total grows by n, and the label shows total.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Trace it. The page loads: total is zero, and nothing in the handler has run. The user types 20 and clicks. Number of the text 20 is the number 20.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Event",
+      "box.value",
+      "n",
+      "total",
+      "Label shows"
+     ],
+     "rows": [
+      [
+       "Page loads",
+       "empty",
+       "-",
+       "0",
+       "0 (set by the page)"
+      ],
+      [
+       "Type 20, click Add",
+       "\"20\"",
+       "20",
+       "20",
+       "20"
+      ],
+      [
+       "Type 5, click Add",
+       "\"5\"",
+       "5",
+       "25",
+       "25"
+      ]
+     ],
+     "caption": "Tracing the handler."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "The user types 8 and clicks Add three times without changing the box. Starting from total zero, what does the label show?",
+   "options": [
+    "8",
+    "83",
+    "24",
+    "0"
+   ],
+   "answer": 2,
+   "yes": "Yes. The handler runs on every click: 8, then 16, then 24. The box still says 8 each time.",
+   "no": "The handler runs once per click, and total keeps its value between clicks.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "Why does the code inside the click handler not run when the page first loads?",
+   "options": [
+    "It is stored and only runs when the click event happens",
+    "JavaScript is switched off on load",
+    "The browser hides the code until the page is old",
+    "It runs only after two clicks"
+   ],
+   "answer": 0,
+   "yes": "Right. The function is stored, and the browser calls it each time the button is clicked.",
+   "no": "An event handler waits. What is it waiting for?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Here is a second small page. A button with the id more adds two to a counter. Read it first, then predict.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Code"
+     ],
+     "rows": [
+      [
+       "let count = 0;"
+      ],
+      [
+       "button.addEventListener(\"click\", function () {"
+      ],
+      [
+       "    count = count + 2;"
+      ],
+      [
+       "    label.textContent = count;"
+      ],
+      [
+       "});"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "The user clicks the button five times. What does the label show?",
+   "options": [
+    "5",
+    "10",
+    "2",
+    "7"
+   ],
+   "answer": 1,
+   "yes": "Yes. Each click adds two. Five clicks make ten. Reading the plus line carefully is the whole job.",
+   "no": "Look at how much each click adds, then multiply by the number of clicks.",
+   "mood": "curious"
+  },
+  {
+   "part": "Part 3 · Test the page and find the bug",
+   "goals": [
+    3
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "AI writes pages that look perfect when you test them once with normal input. Bugs live in empty, odd and extreme inputs. So we test three kinds.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Normal: type 20, then 5, and expect 25. Empty: click Add with nothing typed. Odd: type the word seven. Always write down what you expect first.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Test",
+      "Input",
+      "What I expect"
+     ],
+     "rows": [
+      [
+       "Normal",
+       "20, then 5",
+       "25"
+      ],
+      [
+       "Empty",
+       "nothing",
+       "a message, total unchanged"
+      ],
+      [
+       "Odd",
+       "the word seven",
+       "a message, total unchanged"
+      ]
+     ],
+     "caption": "Write the expectation before you run it."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Now the classic AI bug. Suppose the AI forgets Number. The code does total plus box.value, and box.value is text.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "In JavaScript, the plus between a number and text joins the text. Zero plus the text 20 gives the text 020. Then adding the text 5 gives 0205.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Click",
+      "box.value",
+      "total + box.value",
+      "Page shows"
+     ],
+     "rows": [
+      [
+       "1st",
+       "\"20\"",
+       "0 + \"20\"",
+       "\"020\""
+      ],
+      [
+       "2nd",
+       "\"5\"",
+       "\"020\" + \"5\"",
+       "\"0205\""
+      ]
+     ],
+     "caption": "No error appears. The page just shows nonsense."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A page shows 0205 after the user adds 20 and then 5. What is the most likely bug?",
+   "options": [
+    "The button was clicked too slowly",
+    "The browser cannot add",
+    "The typed text was never turned into a number, so the plus joined text",
+    "The ids were written in capital letters"
+   ],
+   "answer": 2,
+   "yes": "Yes. Joined text is the signature of this bug. The fix is to convert with Number before adding.",
+   "no": "The result looks like two pieces of text stuck together. What does the plus do with text?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Now the empty and odd tests. Number of the empty text gives zero, so the page quietly adds zero and shows no message. The spec said to show a message.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Number of the word seven gives NaN, which means not a number. Then total plus NaN is NaN, so the page would show NaN.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "The fix: after reading n, check if Number.isNaN of n. If it is, show a message and return before adding. Test again with all three inputs.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Your test with an empty box shows the total unchanged but no message appeared. What does that tell you?",
+   "options": [
+    "The page is perfect, since the total is safe",
+    "The page does not meet the spec, so the code needs the empty check",
+    "The browser hid the message",
+    "The test was a bad idea"
+   ],
+   "answer": 1,
+   "yes": "Yes. The result is safe but it breaks the spec line about a message. A mismatch is a bug to understand, not to hide.",
+   "no": "Compare what happened with what the spec said should happen.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "A page showed 25 once, so a classmate says it works. What is the best reply?",
+   "options": [
+    "One normal test is not enough; try empty, odd and extreme input too",
+    "You are right, one success proves it",
+    "Ask the AI whether it works",
+    "Run the same test again and again"
+   ],
+   "answer": 0,
+   "yes": "Right. Normal input hides bugs. Testing different kinds of input finds them, and I might be wrong, so how can we check? Test.",
+   "no": "Would the same normal input ever reveal a bug with empty or odd input?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "You did not understand one line the AI wrote. What do you do?",
+   "options": [
+    "Keep it, because it works on one test",
+    "Delete the test instead",
+    "Paste your real name and school into the prompt for help",
+    "Ask the AI to explain that line, check the explanation with a small test, or replace the line with simpler code"
+   ],
+   "answer": 3,
+   "yes": "Yes. Never run code you cannot read. Check explanations yourself, and never paste personal details.",
+   "no": "You are the owner of the page. How do you stay able to explain every line?",
+   "mood": "curious"
+  },
+  {
+   "part": "Recap"
+  },
+  {
+   "who": "teacher",
+   "text": "Here is the whole class on one board.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Idea",
+      "Remember"
+     ],
+     "rows": [
+      [
+       "Spec",
+       "What the user sees, clicks and gets, plus odd input"
+      ],
+      [
+       "Find and read",
+       "getElementById finds, box.value reads, textContent shows"
+      ],
+      [
+       "Event handler",
+       "Runs only when the event, such as a click, happens"
+      ],
+      [
+       "Typed text",
+       "Always text, so convert with Number"
+      ],
+      [
+       "Test",
+       "Normal, empty and odd input, with the expectation written first"
+      ],
+      [
+       "Classic bug",
+       "Text plus number joins text, e.g. 0205"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Mistakes to avoid: testing only normal input, forgetting that typed text is text, and running code you cannot explain.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "You can now spec a page, read its script and test it like a careful engineer. Well done, builder!",
+   "mood": "hype"
+  }
+ ]
+}

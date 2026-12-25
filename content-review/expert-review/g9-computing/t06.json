@@ -1,0 +1,1741 @@
+{
+ "unit": "Data transmission and hardware",
+ "id": "t06",
+ "title": "Detecting errors in transmission",
+ "goals": [
+  "Use parity bits and parity blocks to detect, and locate, errors",
+  "Describe how checksums, echo checks and check digits detect errors",
+  "Explain how ARQ uses acknowledgements and timeouts to resend data"
+ ],
+ "standard": "IGCSE 0478 Computer Science: methods of error detection (parity checks, checksums, echo checks, check digits and automatic repeat requests)",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "During transmission, **interference** (electrical noise) can change data: a 1 becomes a 0 or a 0 becomes a 1, and bits can be lost or gained. The receiver cannot simply trust what arrives, so extra information is sent that lets it detect errors and ask for the data again. In a **parity check**, sender and receiver agree on **even** or **odd** parity. One bit of each byte, often the leftmost, is the **parity bit**. The sender sets it so that the total number of 1s in the byte is even (even parity) or odd (odd parity). The receiver counts the 1s; if the count is wrong, there is an error."
+  },
+  {
+   "type": "example",
+   "title": "Parity bits (even parity)",
+   "steps": [
+    "Data 1011001 has four 1s, already even, so the parity bit is 0: 01011001.",
+    "Data 1101000 has three 1s, so the parity bit is 1 to make four: 11101000.",
+    "Received byte 01101101 has five 1s. Five is odd, so an error is detected.",
+    "Weakness: if two bits flip, the count is even again and the error is missed.",
+    "To locate an error, several bytes can be sent as a **parity block**, with an extra **parity byte** that gives a parity bit for each column."
+   ]
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "Bit",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8"
+    ],
+    "rows": [
+     [
+      "Byte 1",
+      "1",
+      "0",
+      "1",
+      "1",
+      "0",
+      "1",
+      "0",
+      "0"
+     ],
+     [
+      "Byte 2",
+      "0",
+      "1",
+      "1",
+      "0",
+      "0",
+      "1",
+      "1",
+      "0"
+     ],
+     [
+      "Byte 3",
+      "1",
+      "1",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "1"
+     ],
+     [
+      "Byte 4",
+      "0",
+      "0",
+      "1",
+      "1",
+      "1",
+      "1",
+      "0",
+      "0"
+     ],
+     [
+      "Parity byte",
+      "0",
+      "0",
+      "1",
+      "0",
+      "0",
+      "1",
+      "1",
+      "1"
+     ]
+    ],
+    "caption": "A parity block received with even parity."
+   }
+  },
+  {
+   "type": "example",
+   "title": "Finding the error in the parity block",
+   "steps": [
+    "Count the 1s in each row. Byte 3 has three 1s, an odd number, so the error is in byte 3.",
+    "Count each column, including the parity byte. Column 5 has 0 + 0 + 0 + 1 + 0 = 1, which is odd.",
+    "The wrong bit is where the row and column cross: byte 3, bit 5.",
+    "It arrived as 0, so it should be 1. The receiver can correct it without a resend."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "A **checksum** is a value calculated from the data using an agreed rule, then sent with it. The receiver uses the same rule; if its answer differs, the data is requested again. With the rule \"add the bytes and keep the remainder after dividing by 256\", the bytes 120, 45, 200 total 365, giving a checksum of 109. If 120, 45, 201 arrive, the receiver gets 110, which does not match. In an **echo check**, the receiver sends the data back to the sender, who compares it with the original and resends if they differ. But an echo check cannot tell whether the error happened on the way there or on the way back."
+  },
+  {
+   "type": "text",
+   "text": "A **check digit** is an extra digit calculated from the other digits of a number, such as a product barcode or a book's ISBN. It catches mistakes when the number is typed or scanned, such as a wrong digit or two digits swapped. For ISBN-13, multiply the first 12 digits by 1, 3, 1, 3, … in turn and add. For 978616123450 the total is 102. The remainder after ÷ 10 is 2, and 10 − 2 = 8, so the check digit is 8. (If the remainder is 0, the check digit is 0.)"
+  },
+  {
+   "type": "text",
+   "text": "**Automatic Repeat reQuest (ARQ)** combines an error check with replies. When data arrives without errors, the receiver sends a positive **acknowledgement**. The sender waits a set time called the **timeout**. If no acknowledgement arrives in time, it sends the data again, and keeps doing so until it is acknowledged."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "parity bit",
+     "meaning": "An extra bit that makes the number of 1s even or odd."
+    },
+    {
+     "term": "checksum",
+     "meaning": "A value calculated from data and sent with it, to check for errors."
+    },
+    {
+     "term": "echo check",
+     "meaning": "The receiver sends the data back so the sender can compare it."
+    },
+    {
+     "term": "check digit",
+     "meaning": "A digit calculated from the other digits of a number, added to the end."
+    },
+    {
+     "term": "ARQ",
+     "meaning": "Automatic Repeat reQuest: resending data when no acknowledgement arrives before a timeout."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "When checking parity, count the 1s in the whole byte, including the parity bit. And remember: parity detects that something is wrong, but only a parity block can show which bit."
+  },
+  {
+   "type": "think",
+   "text": "Why might an online game use ARQ for a player's purchase but not for every tiny movement update in a fast race?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t06-p1",
+   "kind": "number",
+   "stem": "Even parity is used. What parity bit should be added to the 7-bit data 1100101?",
+   "answer": "0",
+   "hint": "Count the 1s in the data. Is the count already even?",
+   "solution": [
+    "1100101 has four 1s.",
+    "Four is already even.",
+    "So the parity bit is 0."
+   ],
+   "check": "bin(0b1100101).count('1') % 2",
+   "value": "0"
+  },
+  {
+   "id": "t06-p2",
+   "kind": "choice",
+   "stem": "Odd parity is used. Which received byte contains an error?",
+   "options": [
+    "11100000",
+    "00000001",
+    "10110100",
+    "01111111"
+   ],
+   "answer": 2,
+   "hint": "With odd parity, every correct byte has an odd number of 1s.",
+   "solution": [
+    "11100000 has three 1s, 00000001 has one and 01111111 has seven: all odd.",
+    "10110100 has four 1s, which is even.",
+    "So 10110100 contains an error."
+   ]
+  },
+  {
+   "id": "t06-p3",
+   "kind": "choice",
+   "stem": "Why can a single parity bit not detect every error?",
+   "options": [
+    "If two bits are flipped, the number of 1s is still even or odd as expected",
+    "It only checks the first bit of each byte",
+    "Parity bits are always 0",
+    "It needs the data to be sent twice"
+   ],
+   "answer": 0,
+   "hint": "Imagine two bits changing at once. What happens to the count of 1s?",
+   "solution": [
+    "Each flipped bit changes the count of 1s by one.",
+    "Two flips change it by two, so even stays even and odd stays odd.",
+    "So a two-bit error passes the parity check."
+   ]
+  },
+  {
+   "id": "t06-p4",
+   "kind": "number",
+   "stem": "A checksum rule says: add the byte values, then keep the remainder after dividing by 256. What is the checksum for the bytes 90, 130 and 100?",
+   "answer": "64",
+   "hint": "Add them first. Is the total more than 255?",
+   "solution": [
+    "90 + 130 + 100 = 320.",
+    "320 ÷ 256 = 1 remainder 64.",
+    "The checksum is 64."
+   ],
+   "check": "(90 + 130 + 100) % 256",
+   "value": "64"
+  },
+  {
+   "id": "t06-p5",
+   "kind": "choice",
+   "stem": "What happens in an **echo check**?",
+   "options": [
+    "The sender adds an extra bit to each byte",
+    "The receiver sends the data back to the sender, who compares it with the original",
+    "The receiver sends only a short acknowledgement",
+    "A check digit is added to the end of the data"
+   ],
+   "answer": 1,
+   "hint": "An echo repeats what it hears.",
+   "solution": [
+    "Adding a bit is parity; a short reply is part of ARQ; a check digit goes on the end of a number.",
+    "In an echo check, the receiver sends the data back and the sender compares it with the original."
+   ]
+  },
+  {
+   "id": "t06-p6",
+   "kind": "choice",
+   "stem": "In ARQ, what does the sender do if no acknowledgement arrives before the timeout?",
+   "options": [
+    "Deletes the data",
+    "Switches to parallel transmission",
+    "Adds a second parity bit",
+    "Sends the data again"
+   ],
+   "answer": 3,
+   "hint": "ARQ stands for Automatic Repeat reQuest.",
+   "solution": [
+    "The missing acknowledgement suggests the data was lost or damaged.",
+    "So the sender automatically sends the data again."
+   ]
+  },
+  {
+   "id": "t06-p7",
+   "kind": "number",
+   "stem": "For ISBN-13, the first 12 digits are multiplied by 1, 3, 1, 3, … and added. The check digit is 10 minus the remainder after dividing the total by 10 (or 0 if the remainder is 0). Find the check digit for 978123456789.",
+   "answer": "7",
+   "hint": "Multiply the digits by 1 and 3 alternately, starting with 1 for the first 9.",
+   "solution": [
+    "9×1 + 7×3 + 8×1 + 1×3 + 2×1 + 3×3 = 9 + 21 + 8 + 3 + 2 + 9 = 52.",
+    "4×1 + 5×3 + 6×1 + 7×3 + 8×1 + 9×3 = 4 + 15 + 6 + 21 + 8 + 27 = 81.",
+    "52 + 81 = 133. The remainder after ÷ 10 is 3.",
+    "10 − 3 = 7, so the check digit is 7."
+   ],
+   "check": "(10 - sum(int(d) * (1 if i % 2 == 0 else 3) for i, d in enumerate('978123456789')) % 10) % 10",
+   "value": "7"
+  },
+  {
+   "id": "t06-p8",
+   "kind": "choice",
+   "stem": "This parity block uses even parity. Which bit is wrong?",
+   "options": [
+    "Byte 1, bit 7",
+    "Byte 2, bit 7",
+    "Byte 2, bit 3",
+    "Byte 3, bit 7"
+   ],
+   "answer": 1,
+   "hint": "Find the row with an odd number of 1s, then the column with an odd number of 1s.",
+   "solution": [
+    "Byte 2 (11000100) has three 1s, which is odd; the other rows are even.",
+    "Column 7 has 0 + 0 + 0 + 1 = 1, which is odd; the other columns are even.",
+    "The error is where they cross: byte 2, bit 7."
+   ],
+   "table": {
+    "header": [
+     "Bit",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8"
+    ],
+    "rows": [
+     [
+      "Byte 1",
+      "0",
+      "1",
+      "1",
+      "0",
+      "1",
+      "0",
+      "0",
+      "1"
+     ],
+     [
+      "Byte 2",
+      "1",
+      "1",
+      "0",
+      "0",
+      "0",
+      "1",
+      "0",
+      "0"
+     ],
+     [
+      "Byte 3",
+      "1",
+      "0",
+      "0",
+      "1",
+      "1",
+      "1",
+      "0",
+      "0"
+     ],
+     [
+      "Parity byte",
+      "0",
+      "0",
+      "1",
+      "1",
+      "0",
+      "0",
+      "1",
+      "1"
+     ]
+    ]
+   }
+  }
+ ],
+ "check": [
+  {
+   "id": "t06-c1",
+   "kind": "number",
+   "stem": "Even parity is used. What parity bit should be added to the 7-bit data 0110111?",
+   "answer": "1",
+   "hint": "Count the 1s, then decide what makes the total even.",
+   "solution": [
+    "0110111 has five 1s.",
+    "Five is odd, so one more 1 is needed.",
+    "The parity bit is 1."
+   ],
+   "check": "bin(0b0110111).count('1') % 2",
+   "value": "1"
+  },
+  {
+   "id": "t06-c2",
+   "kind": "choice",
+   "stem": "Which method uses a positive acknowledgement and a timeout?",
+   "options": [
+    "Echo check",
+    "Checksum",
+    "Automatic Repeat reQuest (ARQ)",
+    "Parity check"
+   ],
+   "answer": 2,
+   "hint": "Which method keeps resending until it hears back?",
+   "solution": [
+    "Echo checks, checksums and parity checks compare or count data; they do not use timeouts.",
+    "ARQ waits for an acknowledgement and resends after a timeout."
+   ]
+  },
+  {
+   "id": "t06-c3",
+   "kind": "number",
+   "stem": "For ISBN-13, the first 12 digits are multiplied by 1, 3, 1, 3, … and added. The check digit is 10 minus the remainder after dividing the total by 10 (or 0 if the remainder is 0). The first 12 digits of a book code are 4 0 2 7 1 8 3 5 6 0 9 2. What is the check digit?",
+   "answer": "9",
+   "hint": "Multiply digit by digit, alternating 1 and 3, then add up all twelve results.",
+   "solution": [
+    "Products: 4, 0, 2, 21, 1, 24, 3, 15, 6, 0, 9, 6.",
+    "The total is 91.",
+    "91 ÷ 10 leaves a remainder of 1.",
+    "10 − 1 = 9, so the check digit is 9."
+   ],
+   "check": "(10 - sum(int(d) * (1 if i % 2 == 0 else 3) for i, d in enumerate('402718356092')) % 10) % 10",
+   "value": "9"
+  },
+  {
+   "id": "t06-c4",
+   "kind": "number",
+   "stem": "A checksum rule says: add the byte values, then keep the remainder after dividing by 256. The sender's checksum was 225. The receiver gets the bytes 200, 150, 90 and 14. What checksum does the receiver calculate?",
+   "answer": "198",
+   "hint": "Add the received bytes first, then take the remainder after dividing by 256.",
+   "solution": [
+    "200 + 150 + 90 + 14 = 454.",
+    "454 ÷ 256 = 1 remainder 198.",
+    "The receiver's checksum is 198, which does not match 225, so an error is detected."
+   ],
+   "check": "(200 + 150 + 90 + 14) % 256",
+   "value": "198"
+  },
+  {
+   "id": "t06-c5",
+   "kind": "word",
+   "stem": "This parity block uses even parity. Each row is a byte (7 data bits and a parity bit in bit 8). The bottom row is the parity byte. One bit has been flipped in transmission. Write the correct 7 data bits of that byte (bits 1 to 7).",
+   "answers": [
+    "1100110"
+   ],
+   "hint": "Find the row with an odd number of 1s and the column with an odd number of 1s.",
+   "solution": [
+    "Byte 3 (11000100) has three 1s, which is odd.",
+    "Column 5 has 0 + 1 + 0 + 0 = 1, which is odd.",
+    "They cross at byte 3, bit 5, which is 0 but should be 1.",
+    "Flipping it gives the correct data bits 1100110."
+   ],
+   "table": {
+    "header": [
+     "Bit",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8"
+    ],
+    "rows": [
+     [
+      "Byte 1",
+      "1",
+      "0",
+      "1",
+      "1",
+      "0",
+      "0",
+      "1",
+      "0"
+     ],
+     [
+      "Byte 2",
+      "0",
+      "1",
+      "1",
+      "0",
+      "1",
+      "0",
+      "0",
+      "1"
+     ],
+     [
+      "Byte 3",
+      "1",
+      "1",
+      "0",
+      "0",
+      "0",
+      "1",
+      "0",
+      "0"
+     ],
+     [
+      "Parity byte",
+      "0",
+      "0",
+      "0",
+      "1",
+      "0",
+      "1",
+      "1",
+      "1"
+     ]
+    ]
+   }
+  }
+ ],
+ "quest": "Lightning Hits the Dam Link",
+ "story": {
+  "hook": [
+   {
+    "who": "narrator",
+    "text": "Lightning flips one bit in the dam's parity block, and the link is down."
+   },
+   {
+    "who": "Ploy",
+    "text": "We can't ask for a resend.",
+    "mood": "suspense"
+   },
+   {
+    "who": "Kai",
+    "text": "So which bit is wrong, and what should it be?",
+    "mood": "curious"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Ploy",
+    "text": "Count the 1s in each row. Byte 2 has three: odd. The error is in byte 2.",
+    "show": {
+     "type": "table",
+     "table": {
+      "header": [
+       "Bit",
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8"
+      ],
+      "rows": [
+       [
+        "Byte 1",
+        "1",
+        "1",
+        "0",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0"
+       ],
+       [
+        "Byte 2",
+        "0",
+        "1",
+        "0",
+        "0",
+        "1",
+        "0",
+        "1",
+        "0"
+       ],
+       [
+        "Byte 3",
+        "1",
+        "0",
+        "1",
+        "0",
+        "0",
+        "1",
+        "1",
+        "0"
+       ],
+       [
+        "Byte 4",
+        "0",
+        "0",
+        "0",
+        "1",
+        "1",
+        "0",
+        "1",
+        "1"
+       ],
+       [
+        "Parity",
+        "0",
+        "0",
+        "1",
+        "0",
+        "1",
+        "1",
+        "0",
+        "1"
+       ]
+      ]
+     }
+    }
+   },
+   {
+    "who": "Kai",
+    "text": "Now each column, parity byte included. Column 4 has an odd number of 1s!",
+    "mood": "excited"
+   },
+   {
+    "who": "Ploy",
+    "text": "Byte 2, bit 4. It arrived as 0, so it must really be 1.",
+    "mood": "excited"
+   },
+   {
+    "who": "narrator",
+    "text": "The corrected settings reach the gates. Floodwater flows out exactly as planned.",
+    "mood": "hype"
+   },
+   {
+    "who": "teacher",
+    "text": "You crossed the row with the column instead of guessing forty times. That is real error correction."
+   }
+  ]
+ },
+ "facts": [
+  "Many servers use ECC memory, which can detect and correct single-bit errors automatically.",
+  "The last digit of every ISBN-13 book number is a check digit."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Week six. The storm hits Lantern City. Rain lashes the Academy windows.",
+   "mood": "suspense"
+  },
+  {
+   "who": "teacher",
+   "text": "Cadets, the city dam needs new gate settings to let floodwater out safely.",
+   "mood": "calm"
+  },
+  {
+   "who": "Ploy",
+   "text": "The control room sends four bytes of gate commands, plus a parity byte. Even parity.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "Four bytes? That's tiny. What could possibly go wrong?",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "Lightning flashes. The radio link crackles as the data arrives.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Patch",
+   "text": "Patch's ears are buzzing. That was a lot of electrical noise!",
+   "mood": "excited"
+  },
+  {
+   "who": "Ploy",
+   "text": "The bytes are in. Let's run the parity check before they go to the gates.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "The check flashes red.",
+   "mood": "suspense",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Bit",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+     ],
+     "rows": [
+      [
+       "Byte 1",
+       "1",
+       "1",
+       "0",
+       "0",
+       "1",
+       "0",
+       "1",
+       "0"
+      ],
+      [
+       "Byte 2",
+       "0",
+       "1",
+       "0",
+       "0",
+       "1",
+       "0",
+       "1",
+       "0"
+      ],
+      [
+       "Byte 3",
+       "1",
+       "0",
+       "1",
+       "0",
+       "0",
+       "1",
+       "1",
+       "0"
+      ],
+      [
+       "Byte 4",
+       "0",
+       "0",
+       "0",
+       "1",
+       "1",
+       "0",
+       "1",
+       "1"
+      ],
+      [
+       "Parity",
+       "0",
+       "0",
+       "1",
+       "0",
+       "1",
+       "1",
+       "0",
+       "1"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "Kai",
+   "text": "One of the bytes is wrong! The lightning must have flipped a bit!",
+   "mood": "hype"
+  },
+  {
+   "who": "Ploy",
+   "text": "Then we ask the control room to send it again. That's what ARQ is for.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "Ploy presses resend. The screen replies: LINK DOWN. STORM DAMAGE.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Kai",
+   "text": "The link is down?! For how long?",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "The engineers say one hour. The gates need their settings in fifteen minutes.",
+   "mood": "calm"
+  },
+  {
+   "who": "Patch",
+   "text": "Patch says: send the bytes anyway! Maybe it's only a small bit.",
+   "mood": "excited"
+  },
+  {
+   "who": "Ploy",
+   "text": "A wrong setting could open a gate too wide. We can't risk that.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Kai",
+   "text": "So we have to find the wrong bit ourselves. But there are forty bits in that table!",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Bit",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+     ],
+     "rows": [
+      [
+       "Byte 1",
+       "1",
+       "1",
+       "0",
+       "0",
+       "1",
+       "0",
+       "1",
+       "0"
+      ],
+      [
+       "Byte 2",
+       "0",
+       "1",
+       "0",
+       "0",
+       "1",
+       "0",
+       "1",
+       "0"
+      ],
+      [
+       "Byte 3",
+       "1",
+       "0",
+       "1",
+       "0",
+       "0",
+       "1",
+       "1",
+       "0"
+      ],
+      [
+       "Byte 4",
+       "0",
+       "0",
+       "0",
+       "1",
+       "1",
+       "0",
+       "1",
+       "1"
+      ],
+      [
+       "Parity",
+       "0",
+       "0",
+       "1",
+       "0",
+       "1",
+       "1",
+       "0",
+       "1"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "Kai",
+   "text": "Do we flip each bit one at a time and see what happens?",
+   "mood": "curious"
+  },
+  {
+   "who": "Ploy",
+   "text": "That's forty guesses, and almost all of them would make things worse.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "The sender added that last row for a reason. It is more than decoration.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Bit",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+     ],
+     "rows": [
+      [
+       "Byte 1",
+       "1",
+       "1",
+       "0",
+       "0",
+       "1",
+       "0",
+       "1",
+       "0"
+      ],
+      [
+       "Byte 2",
+       "0",
+       "1",
+       "0",
+       "0",
+       "1",
+       "0",
+       "1",
+       "0"
+      ],
+      [
+       "Byte 3",
+       "1",
+       "0",
+       "1",
+       "0",
+       "0",
+       "1",
+       "1",
+       "0"
+      ],
+      [
+       "Byte 4",
+       "0",
+       "0",
+       "0",
+       "1",
+       "1",
+       "0",
+       "1",
+       "1"
+      ],
+      [
+       "Parity",
+       "0",
+       "0",
+       "1",
+       "0",
+       "1",
+       "1",
+       "0",
+       "1"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "Patch",
+   "text": "Rows and columns. Patch smells a pattern.",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "The river roars past the dam wall. The water rises another centimetre.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Ploy",
+   "text": "Each byte has its own parity bit. And the parity byte checks… what, exactly?",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "Which bit is wrong, and what should it really be?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on error detection, cadets. Find that bit before the gates need their orders.",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Parity bits and blocks"
+  },
+  {
+   "who": "teacher",
+   "text": "Interference can flip bits on the way. A 1 becomes a 0, or a 0 becomes a 1. We need to notice."
+  },
+  {
+   "who": "teacher",
+   "text": "With even parity, the sender adds a parity bit so every byte has an even number of 1s."
+  },
+  {
+   "who": "Kai",
+   "text": "So for 1010001 I count three 1s, and add a parity bit of 1 to make four.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Correct. Odd parity is the same idea, but every byte must have an odd number of 1s."
+  },
+  {
+   "who": "Ploy",
+   "ask": "Even parity is used. Which received byte has an error?",
+   "options": [
+    "11000011",
+    "10101011",
+    "00001111"
+   ],
+   "answer": 1,
+   "yes": "Yes! 10101011 has five 1s, which is odd.",
+   "no": "Count the 1s in each byte. With even parity, a correct byte always has an even count."
+  },
+  {
+   "who": "teacher",
+   "text": "But if two bits flip, the count is even again. A single parity bit can't catch that."
+  },
+  {
+   "who": "teacher",
+   "text": "A parity block helps: several bytes plus a parity byte that checks every column."
+  },
+  {
+   "who": "teacher",
+   "text": "The row that fails and the column that fails cross at the wrong bit. Flip it back!"
+  },
+  {
+   "who": "Patch",
+   "ask": "Row 3 fails and column 6 fails. Where is the error?",
+   "options": [
+    "Byte 3, bit 6",
+    "Byte 6, bit 3",
+    "Every bit in byte 3"
+   ],
+   "answer": 0,
+   "yes": "Woof! The error sits where row 3 and column 6 cross.",
+   "no": "Rows are bytes and columns are bit positions. Where do the failing row and column meet?"
+  },
+  {
+   "part": "Power-up 2 · Checksums, echoes and ARQ"
+  },
+  {
+   "who": "teacher",
+   "text": "A checksum is calculated from the data and sent with it. The receiver calculates it again."
+  },
+  {
+   "who": "teacher",
+   "text": "Example rule: add the bytes and keep the remainder after ÷ 256. Bytes 100, 50 and 30 give 180."
+  },
+  {
+   "who": "Kai",
+   "ask": "The receiver gets 100, 50, 31 and calculates 181, but the checksum sent was 180. What now?",
+   "options": [
+    "Accept the data",
+    "Ask for the data to be sent again",
+    "Change the checksum to 181"
+   ],
+   "answer": 1,
+   "yes": "Right! The values don't match, so the data was damaged. Request it again.",
+   "no": "The two checksums should be equal. What does a mismatch tell you about the data?"
+  },
+  {
+   "who": "teacher",
+   "text": "In an echo check, the receiver sends the data straight back, and the sender compares it."
+  },
+  {
+   "who": "Ploy",
+   "text": "But if it doesn't match, you can't tell if the error happened on the way there or back.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Exactly right. And a check digit, worked out from a number's other digits, catches typing slips."
+  },
+  {
+   "who": "teacher",
+   "text": "ARQ means Automatic Repeat reQuest. The receiver sends an acknowledgement when data arrives safely."
+  },
+  {
+   "who": "teacher",
+   "text": "The sender waits a set time, the timeout. No acknowledgement in time? It sends the data again."
+  },
+  {
+   "who": "Patch",
+   "ask": "In ARQ, what makes the sender resend?",
+   "options": [
+    "A parity bit",
+    "No acknowledgement before the timeout",
+    "The echo check passing"
+   ],
+   "answer": 1,
+   "yes": "Yes! Silence until the timeout means the data probably didn't arrive safely.",
+   "no": "The sender is waiting for a reply. What happens if the reply never comes?"
+  },
+  {
+   "who": "teacher",
+   "text": "Now you can catch damaged data, and sometimes fix it. Back to the dam!",
+   "mood": "excited"
+  }
+ ],
+ "lecture": [
+  {
+   "part": "Part 1 · Parity checks",
+   "goals": [
+    1
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Welcome! Today you become a data detective. We find mistakes in data that has travelled.",
+   "mood": "excited",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Sent",
+      "Received"
+     ],
+     "rows": [
+      [
+       "1",
+       "0"
+      ]
+     ],
+     "caption": "Interference flipped a bit!"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Interference, or electrical noise, can flip a bit. A one can become a zero. The receiver cannot just trust what arrives.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "A parity check adds one extra bit to each byte, called the parity bit. Sender and receiver agree on even or odd parity.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "With even parity, the sender sets the parity bit so the total number of ones is even. Let me show you.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "The data 1 1 0 1 0 0 0 has three ones. That is odd, so the parity bit is 1, making four ones.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Data",
+      "Ones",
+      "Parity bit",
+      "Sent byte"
+     ],
+     "rows": [
+      [
+       "1101000",
+       "3",
+       "1",
+       "11101000"
+      ],
+      [
+       "1001001",
+       "3",
+       "1",
+       "11001001"
+      ],
+      [
+       "1000001",
+       "2",
+       "0",
+       "01000001"
+      ]
+     ],
+     "caption": "Even parity: total ones must be even."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Your turn. Count the ones in 1 0 1 1 0 1 1. I counted for you: there are five.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "Data 1 0 1 1 0 1 1"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "With even parity, what is the parity bit for 1 0 1 1 0 1 1?",
+   "options": [
+    "0",
+    "1"
+   ],
+   "answer": 1,
+   "yes": "Yes. Five is odd, so the parity bit is 1 and the total becomes six.",
+   "no": "The total number of ones, including the parity bit, must be even. Is five even?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "The receiver counts the ones in the whole byte, including the parity bit. If the count is wrong, there is an error.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Even parity is used. Which received byte contains an error?",
+   "options": [
+    "10100110",
+    "11011010",
+    "01011001"
+   ],
+   "answer": 1,
+   "yes": "Yes. 1 1 0 1 1 0 1 0 has five ones, which is odd.",
+   "no": "Count the ones in each byte. Which count is odd?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "There is a weakness. If two bits flip, the count of ones is the same type again, and the error is missed.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Sent 0 1 0 1 1 0 0 1 has four ones.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Byte",
+      "Ones",
+      "Parity check"
+     ],
+     "rows": [
+      [
+       "01011001 (sent)",
+       "4",
+       "Even: OK"
+      ],
+      [
+       "01110001 (received)",
+       "4",
+       "Even: passes, but wrong"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "If two bits flip, 0 1 1 1 0 0 0 1 still has four ones. The check passes, but the data is wrong.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "A byte is sent with even parity, and two bits flip in transit. What does the parity check do?",
+   "options": [
+    "It always detects the error",
+    "It may not notice the error",
+    "It corrects both bits"
+   ],
+   "answer": 1,
+   "yes": "Yes. With two flips, the number of ones can stay even, so the mistake slips through.",
+   "no": "What happens to the count of ones when two bits change?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Even parity. Two bits flip in transit."
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "A single parity bit only tells you something is wrong, not where. To find the wrong bit, send a parity block.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "A parity block has several bytes and an extra parity byte. The parity byte holds a parity bit for each column.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Here is a received block with even parity. First, count the ones in each row. Byte 1 has four. Byte 2 has four. Byte 3 has five.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Bit",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+     ],
+     "rows": [
+      [
+       "Byte 1",
+       "1",
+       "0",
+       "1",
+       "1",
+       "0",
+       "1",
+       "0",
+       "0"
+      ],
+      [
+       "Byte 2",
+       "0",
+       "1",
+       "1",
+       "0",
+       "0",
+       "1",
+       "1",
+       "0"
+      ],
+      [
+       "Byte 3",
+       "1",
+       "1",
+       "0",
+       "1",
+       "0",
+       "0",
+       "1",
+       "1"
+      ],
+      [
+       "Byte 4",
+       "0",
+       "0",
+       "1",
+       "1",
+       "1",
+       "1",
+       "0",
+       "0"
+      ],
+      [
+       "Parity byte",
+       "0",
+       "0",
+       "1",
+       "0",
+       "1",
+       "1",
+       "0",
+       "1"
+      ]
+     ],
+     "caption": "A parity block received with even parity."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Five is odd, so the wrong bit is in byte 3. Now count each column, including the parity byte.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Which column has an odd number of ones?",
+   "options": [
+    "Column 3",
+    "Column 4",
+    "Column 6"
+   ],
+   "answer": 1,
+   "yes": "Yes. Column 4 has 1 plus 0 plus 1 plus 1 plus 0, which is three.",
+   "no": "Count down each column, including the parity byte. Look for the odd total.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "The wrong bit is where byte 3 and column 4 cross. It arrived as one, so it should be zero.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "What does the receiver do to fix the block?",
+   "options": [
+    "Flips byte 3, bit 4 from 1 to 0",
+    "Asks for the whole block again",
+    "Flips every bit in byte 3"
+   ],
+   "answer": 0,
+   "yes": "Yes. Once the wrong bit is located, it can simply be flipped back.",
+   "no": "The crossing point shows exactly one wrong bit. What is the simplest fix?",
+   "mood": "curious"
+  },
+  {
+   "part": "Part 2 · Checksums, echo checks and check digits",
+   "goals": [
+    2
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "A checksum is a value worked out from the data using an agreed rule. It is sent with the data.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Our rule: add the bytes, then keep the remainder after dividing by 256. Take the bytes 100, 120 and 150.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "The total is 370. Divide by 256: that goes once with remainder 114. So the checksum is 114.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Step",
+      "Result"
+     ],
+     "rows": [
+      [
+       "Add 100 + 120 + 150",
+       "370"
+      ],
+      [
+       "370 ÷ 256",
+       "1 remainder 114"
+      ],
+      [
+       "Checksum",
+       "114"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "The receiver does the same sum on what arrives. If its answer differs from the checksum sent, the data is asked for again.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "The checksum sent was 114. The receiver adds the bytes it got and finds 115. What happens?",
+   "options": [
+    "The data is accepted",
+    "The data is requested again",
+    "The checksum is ignored"
+   ],
+   "answer": 1,
+   "yes": "Yes. The answers do not match, so something changed in transit.",
+   "no": "Compare the two numbers. Are they the same?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "The bytes are 200, 90 and 60. What is the checksum with the same rule?",
+   "options": [
+    "350",
+    "94",
+    "256"
+   ],
+   "answer": 1,
+   "yes": "Yes. The total is 350, and 350 minus 256 is 94.",
+   "no": "First add the bytes. Then keep only the remainder after dividing by 256.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "200 + 90 + 60 = ?"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "In an echo check, the receiver sends the data back. The sender compares it with the original, and resends if they differ.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "What is the weakness of an echo check?",
+   "options": [
+    "It cannot detect any errors",
+    "It cannot tell whether the error happened on the way there or the way back",
+    "It only works for numbers"
+   ],
+   "answer": 1,
+   "yes": "Yes. A difference could have happened in either direction.",
+   "no": "The data travels there and back. If it differs, where could the error have happened?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "A check digit is an extra digit worked out from the other digits. It catches mistakes when a number is typed or scanned.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "For ISBN-13, multiply the first 12 digits by 1, 3, 1, 3 and so on, and add. For 978030640615 the total is 93.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Digits",
+      "9",
+      "7",
+      "8",
+      "0",
+      "3",
+      "0",
+      "6",
+      "4",
+      "0",
+      "6",
+      "1",
+      "5"
+     ],
+     "rows": [
+      [
+       "Weight",
+       "1",
+       "3",
+       "1",
+       "3",
+       "1",
+       "3",
+       "1",
+       "3",
+       "1",
+       "3",
+       "1",
+       "3"
+      ],
+      [
+       "Product",
+       "9",
+       "21",
+       "8",
+       "0",
+       "3",
+       "0",
+       "6",
+       "12",
+       "0",
+       "18",
+       "1",
+       "15"
+      ]
+     ],
+     "caption": "ISBN 978030640615: total 93"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "The remainder after dividing by 10 is 3. Then 10 minus 3 is 7. So the check digit is 7.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Digits",
+      "9",
+      "7",
+      "8",
+      "0",
+      "3",
+      "0",
+      "6",
+      "4",
+      "0",
+      "6",
+      "1",
+      "5"
+     ],
+     "rows": [
+      [
+       "Weight",
+       "1",
+       "3",
+       "1",
+       "3",
+       "1",
+       "3",
+       "1",
+       "3",
+       "1",
+       "3",
+       "1",
+       "3"
+      ],
+      [
+       "Product",
+       "9",
+       "21",
+       "8",
+       "0",
+       "3",
+       "0",
+       "6",
+       "12",
+       "0",
+       "18",
+       "1",
+       "15"
+      ]
+     ],
+     "caption": "Total = 93, remainder 3, check digit 10 − 3 = 7"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Your turn. Another book has the total 107 after multiplying and adding.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "Total = 107"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "What is its check digit?",
+   "options": [
+    "107",
+    "7",
+    "3"
+   ],
+   "answer": 2,
+   "yes": "Yes. The remainder is 7, and 10 minus 7 is 3.",
+   "no": "First the remainder after dividing by 10. Then subtract it from 10.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "If the remainder is 0, the check digit is 0. A common slip is writing the remainder as the check digit without subtracting from 10.",
+   "mood": "calm"
+  },
+  {
+   "part": "Part 3 · Automatic repeat request",
+   "goals": [
+    3
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "ARQ stands for Automatic Repeat reQuest. It uses replies to make sure data arrives correctly.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "When data arrives with no errors, the receiver sends back an acknowledgement. The sender waits a set time, called the timeout.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Step",
+      "What happens"
+     ],
+     "rows": [
+      [
+       "1",
+       "Sender sends the data and starts waiting"
+      ],
+      [
+       "2",
+       "Receiver checks for errors"
+      ],
+      [
+       "3",
+       "No errors: receiver sends an acknowledgement"
+      ],
+      [
+       "4",
+       "If it arrives before the timeout, the sender is done"
+      ],
+      [
+       "5",
+       "If not, the sender sends the data again"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "It keeps sending again until it gets an acknowledgement.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "What is the timeout in ARQ?",
+   "options": [
+    "The set time the sender waits for an acknowledgement",
+    "The time the receiver takes to open the file",
+    "The time it takes to fix a parity error"
+   ],
+   "answer": 0,
+   "yes": "Yes. When it runs out without a reply, the sender sends the data again.",
+   "no": "The sender is waiting for something. How long does it wait before giving up?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "A receiver finds an error and sends no acknowledgement. What does the sender do?",
+   "options": [
+    "Waits for the timeout, then sends the data again",
+    "Sends the next data anyway",
+    "Deletes the data"
+   ],
+   "answer": 0,
+   "yes": "Yes. No acknowledgement before the timeout means resend.",
+   "no": "What is the sender waiting for? What does it do if that never comes?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Slip to avoid: the acknowledgement means the data arrived correctly. No acknowledgement means the sender must try again.",
+   "mood": "calm"
+  },
+  {
+   "part": "Recap"
+  },
+  {
+   "who": "teacher",
+   "text": "Here is the summary.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Method",
+      "Remember"
+     ],
+     "rows": [
+      [
+       "Parity bit",
+       "Makes ones even or odd; finds an error, not where"
+      ],
+      [
+       "Parity block",
+       "Rows and columns cross at the wrong bit"
+      ],
+      [
+       "Checksum",
+       "Rule on the data; compare the answers"
+      ],
+      [
+       "Echo check",
+       "Data sent back; cannot tell which way the error happened"
+      ],
+      [
+       "Check digit",
+       "Calculated from the digits; catches typing errors"
+      ],
+      [
+       "ARQ",
+       "Acknowledgement plus timeout, then resend"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "You can now catch bad data like a detective. Go and solve the practice cases!",
+   "mood": "hype"
+  }
+ ]
+}

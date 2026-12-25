@@ -1,0 +1,2731 @@
+{
+ "unit": "Inside computers: hardware, chips and data",
+ "id": "t29",
+ "title": "How computers store words, pictures and sound",
+ "goals": [
+  "Explain how ASCII and Unicode turn letters into numbers, and encode and decode short text",
+  "Work out the size of a bitmap picture from its resolution and colour depth",
+  "Explain sound as samples and work out a sound file size",
+  "Compare lossless and lossy compression, with a worked example"
+ ],
+ "standard": "NC KS2 / KS3 Computing: understand how data is represented: text, images and sound as binary; compression. CSTA 1B-NI/DA: data is stored as bits. Cambridge Primary Computing Stage 6: data representation and storage units",
+ "quest": "The Message in the Bottle",
+ "story": {
+  "hook": [
+   {
+    "who": "Fah",
+    "text": "A message came by radio: 67 76 85 69. No words, only numbers."
+   },
+   {
+    "who": "Krit",
+    "text": "Maybe it is a code. And look, Noodle sat on the keyboard and our photo file got huge."
+   },
+   {
+    "who": "Noodle",
+    "text": "Meow. (Noodle thinks bigger is better.)"
+   },
+   {
+    "who": "teacher",
+    "text": "How can numbers carry words, pictures and sound? And how can we make the huge photo smaller?"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Fah",
+    "text": "ASCII! 67 is C, 76 is L, 85 is U, 69 is E. The message says CLUE."
+   },
+   {
+    "who": "Krit",
+    "text": "The photo had millions of pixels at 24 bits each. We saved a smaller copy and kept the original."
+   },
+   {
+    "who": "Noodle",
+    "text": "Meow. (Noodle approves of the smaller file.)"
+   },
+   {
+    "who": "teacher",
+    "text": "You counted bits and checked every step. That is how data detectives work."
+   }
+  ]
+ },
+ "facts": [
+  "The first 128 Unicode codes are exactly the ASCII codes, so a plain English text from the 1960s still opens correctly today.",
+  "A music CD stores sound as 44 100 samples every second for each of two channels, each sample with 16 bits."
+ ],
+ "lesson": [
+  {
+   "type": "text",
+   "text": "A computer only stores **bits**: 0s and 1s. You already know that 8 bits make a **byte** and that a binary number is a pattern of bits. But how can a bit pattern be a letter, a photo or a song? The answer is the same every time: **we agree on a code**. Letters, colours and sounds are all turned into numbers, and numbers are written in binary. Whoever opens the file must use the same code to turn the numbers back."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "ASCII",
+     "meaning": "A code that gives each letter, digit and symbol a number, from 0 to 127."
+    },
+    {
+     "term": "Unicode",
+     "meaning": "A bigger code that has a number for every letter in every language, and for emoji."
+    },
+    {
+     "term": "pixel",
+     "meaning": "One tiny coloured square of a picture."
+    },
+    {
+     "term": "resolution",
+     "meaning": "The number of pixels in a picture: width × height."
+    },
+    {
+     "term": "colour depth",
+     "meaning": "The number of bits used for each pixel."
+    },
+    {
+     "term": "sample",
+     "meaning": "One measurement of a sound at one moment."
+    },
+    {
+     "term": "sample rate",
+     "meaning": "How many samples are taken each second."
+    },
+    {
+     "term": "lossless",
+     "meaning": "Compression that can be unpacked into exactly the same data."
+    },
+    {
+     "term": "lossy",
+     "meaning": "Compression that throws away some detail for good."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "**Storage units.** We count in bytes. Each unit is 1000 times the one before: 1 kilobyte (KB) = 1000 bytes, 1 megabyte (MB) = 1000 KB, 1 gigabyte (GB) = 1000 MB, 1 terabyte (TB) = 1000 GB. (Some computers use steps of 1024. We use 1000 here.)"
+  },
+  {
+   "type": "text",
+   "text": "**Text as numbers: ASCII.** In ASCII every character has its own number. The letters are in alphabetical order, so you only need to know where each run starts. The code for a character fits in one byte (ASCII itself uses 7 bits, so it has 2 × 2 × 2 × 2 × 2 × 2 × 2 = 128 codes)."
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "Character",
+     "ASCII code",
+     "Binary (8 bits)"
+    ],
+    "rows": [
+     [
+      "space",
+      "32",
+      "00100000"
+     ],
+     [
+      "0",
+      "48",
+      "00110000"
+     ],
+     [
+      "9",
+      "57",
+      "00111001"
+     ],
+     [
+      "A",
+      "65",
+      "01000001"
+     ],
+     [
+      "B",
+      "66",
+      "01000010"
+     ],
+     [
+      "Z",
+      "90",
+      "01011010"
+     ],
+     [
+      "a",
+      "97",
+      "01100001"
+     ],
+     [
+      "z",
+      "122",
+      "01111010"
+     ]
+    ],
+    "caption": "A few ASCII codes. Capital letters run from 65 to 90, small letters from 97 to 122."
+   }
+  },
+  {
+   "type": "example",
+   "title": "Encoding and decoding text",
+   "steps": [
+    "Encode Hi!: H is the 8th letter, so its code is 65 + 7 = 72. The small i is the 9th letter: 97 + 8 = 105. The ! sign has code 33.",
+    "Hi! is 72 105 33, which is 3 bytes (24 bits).",
+    "Decode 67 65 84: 67 is C (65 + 2), 65 is A and 84 is T (65 + 19). The word is CAT.",
+    "A small letter is its capital + 32: A is 65 and a is 97, and 97 − 65 = 32.",
+    "The digit character 7 has code 55 (48 + 7). The number seven is a different thing from the character 7."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "ASCII is enough for English, but Thai, Chinese, Arabic and emoji need many more codes. **Unicode** gives every character in every language its own number, and its first 128 codes are the same as ASCII. This is why a message with Thai letters and a smiley face can be shown correctly on any phone. A Unicode character can take more than one byte."
+  },
+  {
+   "type": "text",
+   "text": "**Pictures as numbers.** A bitmap is a grid of **pixels**. The **resolution** is the width times the height, in pixels. Each pixel is stored as a number that says its colour. The **colour depth** is how many bits each pixel uses: 1 bit gives 2 colours, 2 bits give 4, 4 bits give 16, 8 bits give 256, and 24 bits give over 16 million. With d bits you get 2 × 2 × ... (d times) colours. The size of a picture is:\nbits = width × height × colour depth\nbytes = bits ÷ 8"
+  },
+  {
+   "type": "example",
+   "title": "Picture sizes",
+   "steps": [
+    "A 20 × 10 picture with 1 bit per pixel: 20 × 10 = 200 pixels, so 200 bits, which is 200 ÷ 8 = 25 bytes.",
+    "A 100 × 80 picture with 8 bits per pixel: 8000 pixels × 8 = 64 000 bits = 8000 bytes = 8 KB.",
+    "A photo 1000 × 800 pixels with 24 bits per pixel: 800 000 pixels × 24 = 19 200 000 bits. ÷ 8 = 2 400 000 bytes = 2.4 MB.",
+    "How many bits for 16 colours? 2 × 2 × 2 × 2 = 16, so 4 bits.",
+    "Halve the width and the height of the photo: 500 × 400 = 200 000 pixels, which is a quarter of the pixels, so the size becomes 0.6 MB."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "**Sound as numbers.** A microphone measures the sound wave many times each second. Each measurement is a **sample**, stored as a number. The **sample rate** is the number of samples each second, and the **bit depth** is the number of bits used for each sample. CD music uses 44 100 samples a second and 16 bits for each sample, in two channels (left and right). For one channel (mono):\nbits = sample rate × bit depth × seconds\nbytes = bits ÷ 8\nHigher sample rates and bit depths sound truer but make bigger files."
+  },
+  {
+   "type": "example",
+   "title": "A sound size",
+   "steps": [
+    "A voice recording uses 8000 samples a second, 8 bits for each sample, for 10 seconds, in mono.",
+    "Bits for one second: 8000 × 8 = 64 000.",
+    "For 10 seconds: 64 000 × 10 = 640 000 bits.",
+    "Bytes: 640 000 ÷ 8 = 80 000 bytes = 80 KB.",
+    "If the same recording uses 16 bits for each sample, the size doubles to 160 KB."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "**Making files smaller: compression.** **Lossless** compression packs the data in a clever way so that it can be unpacked into exactly the same data (ZIP and PNG are lossless). **Lossy** compression throws away detail that people hardly notice (JPEG pictures and MP3 sound are lossy). It makes the file much smaller, but the lost detail cannot be got back. Text and programs need lossless compression, because one missing letter could break them."
+  },
+  {
+   "type": "example",
+   "title": "Run-length encoding: a lossless way",
+   "steps": [
+    "The row AAAABBBCCDAAAA has 14 letters.",
+    "Count the runs: 4 A, 3 B, 2 C, 1 D, 4 A.",
+    "Pack it as 4A3B2C1D4A, which is 10 characters. Unpack it by writing each letter that many times, and you get the same row, so it is lossless.",
+    "Row WWWWWWBWWWWWWWWBBB: 6W1B8W3B. It works best when there are long runs.",
+    "A row like ABABAB has no runs. Packed as 1A1B1A1B1A1B it is longer than the original!"
+   ]
+  },
+  {
+   "type": "example",
+   "title": "A lossy saving",
+   "steps": [
+    "The 2.4 MB photo is saved as a JPEG of 0.3 MB.",
+    "2.4 ÷ 0.3 = 8, so it is 8 times smaller.",
+    "The saving is 2.4 − 0.3 = 2.1 MB. As a share of the original: 2.1 ÷ 2.4 = 0.875, which is 87.5 percent saved.",
+    "Some fine detail has been thrown away for ever. If you open it and save it again as JPEG, you lose even more."
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "Common mistakes: (1) forgetting to divide by 8 to change bits into bytes. (2) Using 100 instead of 1000 between units. (3) Mixing up the number 7 and the character 7 (code 55). (4) Thinking lossy files can be made sharp again. (5) Using lossy compression on text or programs. (6) Saying that colour depth is the same as resolution: resolution counts pixels, and colour depth counts bits for each pixel."
+  },
+  {
+   "type": "think",
+   "text": "A radio station says it will play its music with a low sample rate to save space. What would listeners notice? Why might a podcast of speech be fine with fewer samples than a concert?"
+  }
+ ],
+ "practice": [
+  {
+   "kind": "choice",
+   "stem": "What is ASCII?",
+   "options": [
+    "A code that gives each character a number",
+    "A kind of picture",
+    "A computer virus",
+    "A type of memory chip"
+   ],
+   "answer": 0,
+   "hint": "Think of a code for letters.",
+   "solution": [
+    "ASCII gives each letter, digit and symbol its own number.",
+    "The number is stored in binary."
+   ],
+   "id": "t29-p1"
+  },
+  {
+   "kind": "number",
+   "stem": "In ASCII, A = 65 and a = 97, and the letters follow the alphabet. What is the ASCII code for D?",
+   "answer": "68",
+   "hint": "Count on from A (or a) in the alphabet.",
+   "solution": [
+    "D is letter number 4 of the alphabet.",
+    "65 + 3 = 68."
+   ],
+   "id": "t29-p2"
+  },
+  {
+   "kind": "word",
+   "stem": "In ASCII, A = 65 and a = 97, and the letters follow the alphabet. Which letter has the ASCII code 72? Type the letter.",
+   "answers": [
+    "h"
+   ],
+   "hint": "Count how far the code is from A (or a).",
+   "solution": [
+    "72 − 65 = 7 steps after the first letter.",
+    "The letter is H."
+   ],
+   "id": "t29-p3"
+  },
+  {
+   "kind": "number",
+   "stem": "In ASCII, A = 65 and a = 97, and the letters follow the alphabet. The code of the small letter c is?",
+   "answer": "99",
+   "hint": "a = 97, then b, then c.",
+   "solution": [
+    "c is the third letter, 2 steps after a.",
+    "97 + 2 = 99."
+   ],
+   "id": "t29-p4"
+  },
+  {
+   "kind": "number",
+   "stem": "How many bytes does the text Good day need, if each character (including the space) takes 1 byte?",
+   "answer": "8",
+   "hint": "Count every character, even the space.",
+   "solution": [
+    "G, o, o, d, space, d, a, y.",
+    "That is 8 characters, so 8 bytes."
+   ],
+   "unit": "bytes",
+   "id": "t29-p5"
+  },
+  {
+   "kind": "number",
+   "stem": "A picture is 10 pixels wide and 10 pixels tall with 1 bit per pixel. How many bits is the picture?",
+   "answer": "100",
+   "hint": "Pixels times bits per pixel.",
+   "solution": [
+    "10 × 10 = 100 pixels.",
+    "100 × 1 = 100 bits."
+   ],
+   "unit": "bits",
+   "id": "t29-p6"
+  },
+  {
+   "kind": "number",
+   "stem": "How many colours can 3 bits for each pixel give?",
+   "answer": "8",
+   "hint": "Each extra bit doubles the number of colours.",
+   "solution": [
+    "1 bit: 2, 2 bits: 4, 3 bits: 8.",
+    "2 × 2 × 2 = 8 colours."
+   ],
+   "id": "t29-p7"
+  },
+  {
+   "kind": "number",
+   "stem": "A picture is 16 pixels wide and 8 pixels tall. Each pixel uses 4 bits. How many bytes is the picture? (Ignore the extra information in the file.)",
+   "answer": "64",
+   "hint": "Pixels, then bits, then divide by 8.",
+   "solution": [
+    "Pixels: 16 × 8 = 128.",
+    "Bits: 128 × 4 = 512.",
+    "Bytes: 512 ÷ 8 = 64."
+   ],
+   "unit": "bytes",
+   "id": "t29-p8"
+  },
+  {
+   "kind": "number",
+   "stem": "A mono sound is recorded at 1 000 samples a second, with 8 bits for each sample, for 5 seconds. How many bytes is the recording? (Ignore the extra information in the file.)",
+   "answer": "5000",
+   "hint": "Samples, times bits, times seconds, then divide by 8.",
+   "solution": [
+    "Bits per second: 1 000 × 8 = 8 000.",
+    "For 5 seconds: 8 000 × 5 = 40 000 bits.",
+    "Bytes: 40 000 ÷ 8 = 5 000."
+   ],
+   "unit": "bytes",
+   "id": "t29-p9"
+  },
+  {
+   "kind": "choice",
+   "stem": "A song is saved with lossy compression (MP3). What is true?",
+   "options": [
+    "It is bigger and sounds perfect",
+    "It can be turned back to the original exactly",
+    "It has no sound inside",
+    "It is smaller, but some sound detail has been lost for good"
+   ],
+   "answer": 3,
+   "hint": "Lossy means loss.",
+   "solution": [
+    "Lossy compression throws away detail that people hardly notice.",
+    "The lost detail cannot be recovered."
+   ],
+   "id": "t29-p10"
+  },
+  {
+   "kind": "word",
+   "stem": "Unpack 3A2B1C. Type the letters with no spaces.",
+   "answers": [
+    "aaabbc"
+   ],
+   "hint": "Write each letter that many times.",
+   "solution": [
+    "3A is AAA, 2B is BB and 1C is C.",
+    "The row is AAABBC."
+   ],
+   "id": "t29-p11"
+  },
+  {
+   "kind": "choice",
+   "stem": "Which type of compression must be used for a text file or a program?",
+   "options": [
+    "Lossy",
+    "Neither",
+    "Lossless",
+    "Any, it does not matter"
+   ],
+   "answer": 2,
+   "hint": "One wrong letter can break a program.",
+   "solution": [
+    "Text and programs must come back exactly.",
+    "So they need lossless compression."
+   ],
+   "id": "t29-p12"
+  },
+  {
+   "kind": "number",
+   "stem": "A file is 3 MB. How many KB is that?",
+   "answer": "3000",
+   "hint": "1 MB = 1000 KB.",
+   "solution": [
+    "3 × 1000 = 3000 KB."
+   ],
+   "unit": "KB",
+   "id": "t29-p13"
+  }
+ ],
+ "check": [
+  {
+   "kind": "word",
+   "stem": "In ASCII, A = 65 and a = 97, and the letters follow the alphabet. Decode these ASCII codes: 72 69 76 80. Type the word.",
+   "answers": [
+    "help"
+   ],
+   "hint": "H is 72. Work out each letter by counting from A.",
+   "solution": [
+    "72 is H (65 + 7), 69 is E (65 + 4), 76 is L (65 + 11) and 80 is P (65 + 15).",
+    "The word is HELP."
+   ],
+   "id": "t29-c1"
+  },
+  {
+   "kind": "number",
+   "stem": "A photo is 400 pixels wide and 300 pixels tall, with 24 bits for each pixel. How many bytes is it? (Ignore the extra information in the file.)",
+   "answer": "360000",
+   "hint": "Pixels, times 24 for bits, then divide by 8.",
+   "solution": [
+    "400 × 300 = 120 000 pixels.",
+    "120 000 × 24 = 2 880 000 bits.",
+    "2 880 000 ÷ 8 = 360 000 bytes."
+   ],
+   "unit": "bytes",
+   "id": "t29-c2"
+  },
+  {
+   "id": "t29-c3",
+   "kind": "number",
+   "stem": "A sound is recorded with 1000 samples each second, and each sample uses 16 bits. The recording lasts 10 seconds. How many bytes is the sound? (Ignore the extra information in the file.)",
+   "answer": "20000",
+   "hint": "Bits = samples per second × bits per sample × seconds. Then divide by 8 to get bytes.",
+   "solution": [
+    "Number of samples = 1000 × 10 = 10 000.",
+    "Bits = 10 000 × 16 = 160 000.",
+    "Bytes = 160 000 ÷ 8 = 20 000.",
+    "The sound is 20 000 bytes."
+   ],
+   "check": "1000 * 10 * 16 // 8",
+   "value": "20000"
+  },
+  {
+   "id": "t29-c4",
+   "kind": "choice",
+   "stem": "Which job needs lossless compression?",
+   "options": [
+    "Sending a holiday photo on a slow phone connection",
+    "Saving a spreadsheet of exam results that must come back exactly",
+    "Streaming a music clip over a weak signal"
+   ],
+   "answer": 1,
+   "hint": "Which job cannot lose even one number?",
+   "solution": [
+    "Lossy compression throws away some detail for good.",
+    "A photo or music clip can lose tiny details and still look or sound fine.",
+    "A spreadsheet of results must be exactly right after unpacking.",
+    "That job needs lossless compression."
+   ]
+  },
+  {
+   "id": "t29-c5",
+   "kind": "choice",
+   "stem": "Why do phones use Unicode, and not just ASCII?",
+   "options": [
+    "ASCII has only 128 codes, which is not enough for Thai letters, other languages and emoji",
+    "Unicode is smaller, so it saves battery",
+    "ASCII cannot store English letters"
+   ],
+   "answer": 0,
+   "hint": "Count how many codes ASCII has.",
+   "solution": [
+    "ASCII has 128 codes, enough for English letters, digits and symbols.",
+    "Thai, Chinese, Arabic and emoji need many more codes.",
+    "Unicode gives each character in every language its own number.",
+    "ASCII has too few codes."
+   ]
+  }
+ ],
+ "levels": [
+  {
+   "practice": [
+    {
+     "kind": "number",
+     "stem": "In ASCII, A = 65 and a = 97, and the letters follow the alphabet. What is the ASCII code for K?",
+     "answer": "75",
+     "hint": "Count on from A (or a) in the alphabet.",
+     "solution": [
+      "K is letter number 11 of the alphabet.",
+      "65 + 10 = 75."
+     ],
+     "id": "t29-L2-p1"
+    },
+    {
+     "kind": "number",
+     "stem": "In ASCII, A = 65 and a = 97, and the letters follow the alphabet. What is the ASCII code for T?",
+     "answer": "84",
+     "hint": "Count on from A (or a) in the alphabet.",
+     "solution": [
+      "T is letter number 20 of the alphabet.",
+      "65 + 19 = 84."
+     ],
+     "id": "t29-L2-p2"
+    },
+    {
+     "kind": "number",
+     "stem": "In ASCII, A = 65 and a = 97, and the letters follow the alphabet. What is the ASCII code for Z?",
+     "answer": "90",
+     "hint": "Count on from A (or a) in the alphabet.",
+     "solution": [
+      "Z is letter number 26 of the alphabet.",
+      "65 + 25 = 90."
+     ],
+     "id": "t29-L2-p3"
+    },
+    {
+     "kind": "number",
+     "stem": "In ASCII, A = 65 and a = 97, and the letters follow the alphabet. What is the ASCII code for g?",
+     "answer": "103",
+     "hint": "Count on from A (or a) in the alphabet.",
+     "solution": [
+      "g is letter number 7 of the alphabet.",
+      "97 + 6 = 103."
+     ],
+     "id": "t29-L2-p4"
+    },
+    {
+     "kind": "number",
+     "stem": "In ASCII, A = 65 and a = 97, and the letters follow the alphabet. What is the ASCII code for p?",
+     "answer": "112",
+     "hint": "Count on from A (or a) in the alphabet.",
+     "solution": [
+      "p is letter number 16 of the alphabet.",
+      "97 + 15 = 112."
+     ],
+     "id": "t29-L2-p5"
+    },
+    {
+     "kind": "word",
+     "stem": "In ASCII, A = 65 and a = 97, and the letters follow the alphabet. Which letter has the ASCII code 77? Type the letter.",
+     "answers": [
+      "m"
+     ],
+     "hint": "Count how far the code is from A (or a).",
+     "solution": [
+      "77 − 65 = 12 steps after the first letter.",
+      "The letter is M."
+     ],
+     "id": "t29-L2-p6"
+    },
+    {
+     "kind": "word",
+     "stem": "In ASCII, A = 65 and a = 97, and the letters follow the alphabet. Which letter has the ASCII code 83? Type the letter.",
+     "answers": [
+      "s"
+     ],
+     "hint": "Count how far the code is from A (or a).",
+     "solution": [
+      "83 − 65 = 18 steps after the first letter.",
+      "The letter is S."
+     ],
+     "id": "t29-L2-p7"
+    },
+    {
+     "kind": "word",
+     "stem": "In ASCII, A = 65 and a = 97, and the letters follow the alphabet. Decode 68 79 71. Type the word.",
+     "answers": [
+      "dog"
+     ],
+     "hint": "68 is 3 after 65.",
+     "solution": [
+      "68 is D, 79 is O (65 + 14) and 71 is G (65 + 6).",
+      "The word is DOG."
+     ],
+     "id": "t29-L2-p8"
+    },
+    {
+     "kind": "number",
+     "stem": "In ASCII, A = 65 and a = 97, and the letters follow the alphabet. Mia types the capital letter M. The small letter m has a code that is 32 more. What is the code of m?",
+     "answer": "109",
+     "hint": "First find the code of M.",
+     "solution": [
+      "M is the 13th letter: 65 + 12 = 77.",
+      "77 + 32 = 109."
+     ],
+     "id": "t29-L2-p9"
+    },
+    {
+     "kind": "number",
+     "stem": "In ASCII, space = 32, the digit 0 = 48, A = 65 and a = 97. What is the ASCII code of the digit character 5?",
+     "answer": "53",
+     "hint": "Start from the code of 0.",
+     "solution": [
+      "48 + 5 = 53."
+     ],
+     "id": "t29-L2-p10"
+    },
+    {
+     "kind": "number",
+     "stem": "A text message has 160 characters, at 1 byte each. How many bytes is it?",
+     "answer": "160",
+     "hint": "One byte for each character.",
+     "solution": [
+      "160 characters × 1 byte = 160 bytes."
+     ],
+     "unit": "bytes",
+     "id": "t29-L2-p11"
+    },
+    {
+     "kind": "choice",
+     "stem": "What is the main reason Unicode was made?",
+     "options": [
+      "To make pictures bigger",
+      "To give a code number to the characters of every language, and emoji",
+      "To make sound clearer",
+      "To replace binary"
+     ],
+     "answer": 1,
+     "hint": "Think of Thai letters and smiley faces.",
+     "solution": [
+      "ASCII has only 128 codes.",
+      "Unicode has a number for characters of all languages and for emoji."
+     ],
+     "id": "t29-L2-p12"
+    },
+    {
+     "kind": "number",
+     "stem": "A picture is 8 pixels wide and 8 pixels tall. Each pixel uses 1 bit. How many bytes is the picture? (Ignore the extra information in the file.)",
+     "answer": "8",
+     "hint": "Pixels, then bits, then divide by 8.",
+     "solution": [
+      "Pixels: 8 × 8 = 64.",
+      "Bits: 64 × 1 = 64.",
+      "Bytes: 64 ÷ 8 = 8."
+     ],
+     "unit": "bytes",
+     "id": "t29-L2-p13"
+    },
+    {
+     "kind": "number",
+     "stem": "A picture is 20 pixels wide and 5 pixels tall. Each pixel uses 2 bits. How many bytes is the picture? (Ignore the extra information in the file.)",
+     "answer": "25",
+     "hint": "Pixels, then bits, then divide by 8.",
+     "solution": [
+      "Pixels: 20 × 5 = 100.",
+      "Bits: 100 × 2 = 200.",
+      "Bytes: 200 ÷ 8 = 25."
+     ],
+     "unit": "bytes",
+     "id": "t29-L2-p14"
+    },
+    {
+     "kind": "number",
+     "stem": "A picture is 50 pixels wide and 40 pixels tall. Each pixel uses 8 bits. How many bytes is the picture? (Ignore the extra information in the file.)",
+     "answer": "2000",
+     "hint": "Pixels, then bits, then divide by 8.",
+     "solution": [
+      "Pixels: 50 × 40 = 2000.",
+      "Bits: 2000 × 8 = 16000.",
+      "Bytes: 16000 ÷ 8 = 2000."
+     ],
+     "unit": "bytes",
+     "id": "t29-L2-p15"
+    },
+    {
+     "kind": "number",
+     "stem": "How many colours can an 8-bit pixel show?",
+     "answer": "256",
+     "hint": "2 multiplied by itself 8 times.",
+     "solution": [
+      "2 × 2 × 2 × 2 × 2 × 2 × 2 × 2 = 256."
+     ],
+     "id": "t29-L2-p16"
+    },
+    {
+     "kind": "number",
+     "stem": "How many bits for each pixel are needed for 16 colours?",
+     "answer": "4",
+     "hint": "How many times must you double 1 to reach 16?",
+     "solution": [
+      "2, 4, 8, 16: that is 4 doublings.",
+      "So 4 bits."
+     ],
+     "unit": "bits",
+     "id": "t29-L2-p17"
+    },
+    {
+     "kind": "number",
+     "stem": "A mono sound is recorded at 2 000 samples a second, with 8 bits for each sample, for 3 seconds. How many bytes is the recording? (Ignore the extra information in the file.)",
+     "answer": "6000",
+     "hint": "Samples, times bits, times seconds, then divide by 8.",
+     "solution": [
+      "Bits per second: 2 000 × 8 = 16 000.",
+      "For 3 seconds: 16 000 × 3 = 48 000 bits.",
+      "Bytes: 48 000 ÷ 8 = 6 000."
+     ],
+     "unit": "bytes",
+     "id": "t29-L2-p18"
+    },
+    {
+     "kind": "number",
+     "stem": "A mono sound is recorded at 8 000 samples a second, with 16 bits for each sample, for 5 seconds. How many bytes is the recording? (Ignore the extra information in the file.)",
+     "answer": "80000",
+     "hint": "Samples, times bits, times seconds, then divide by 8.",
+     "solution": [
+      "Bits per second: 8 000 × 16 = 128 000.",
+      "For 5 seconds: 128 000 × 5 = 640 000 bits.",
+      "Bytes: 640 000 ÷ 8 = 80 000."
+     ],
+     "unit": "bytes",
+     "id": "t29-L2-p19"
+    },
+    {
+     "kind": "choice",
+     "stem": "Which change makes a sound file bigger?",
+     "options": [
+      "A higher sample rate",
+      "A shorter recording",
+      "A lower bit depth",
+      "Fewer samples a second"
+     ],
+     "answer": 0,
+     "hint": "More measurements need more storage.",
+     "solution": [
+      "A higher sample rate gives more samples each second.",
+      "More samples means more data."
+     ],
+     "id": "t29-L2-p20"
+    },
+    {
+     "kind": "word",
+     "stem": "Pack this row by counting the repeats, with no spaces: AAAAABBBCC",
+     "answers": [
+      "5a3b2c"
+     ],
+     "hint": "Count each run of the same letter from the left.",
+     "solution": [
+      "The runs are: 5A, 3B, 2C.",
+      "The packed row is 5A3B2C."
+     ],
+     "id": "t29-L2-p21"
+    },
+    {
+     "kind": "word",
+     "stem": "Pack this row by counting the repeats, with no spaces: WWBBBBBWWW",
+     "answers": [
+      "2w5b3w"
+     ],
+     "hint": "Count each run of the same letter from the left.",
+     "solution": [
+      "The runs are: 2W, 5B, 3W.",
+      "The packed row is 2W5B3W."
+     ],
+     "id": "t29-L2-p22"
+    },
+    {
+     "kind": "word",
+     "stem": "Unpack 2R4G1B. Type the letters with no spaces.",
+     "answers": [
+      "rrggggb"
+     ],
+     "hint": "Write each letter that many times.",
+     "solution": [
+      "2R is RR, 4G is GGGG and 1B is B.",
+      "The row is RRGGGGB."
+     ],
+     "id": "t29-L2-p23"
+    },
+    {
+     "kind": "choice",
+     "stem": "Which is lossless?",
+     "options": [
+      "A JPEG picture",
+      "An MP3 song",
+      "A very low quality video",
+      "A ZIP file"
+     ],
+     "answer": 3,
+     "hint": "Which one comes back exactly?",
+     "solution": [
+      "ZIP packs files and unpacks them exactly.",
+      "JPEG and MP3 are lossy."
+     ],
+     "id": "t29-L2-p24"
+    }
+   ]
+  },
+  {
+   "practice": [
+    {
+     "kind": "number",
+     "stem": "A picture is 64 pixels wide and 64 pixels tall. Each pixel uses 8 bits. How many bytes is the picture? (Ignore the extra information in the file.)",
+     "answer": "4096",
+     "hint": "Pixels, then bits, then divide by 8.",
+     "solution": [
+      "Pixels: 64 × 64 = 4096.",
+      "Bits: 4096 × 8 = 32768.",
+      "Bytes: 32768 ÷ 8 = 4096."
+     ],
+     "unit": "bytes",
+     "id": "t29-L3-p1"
+    },
+    {
+     "kind": "number",
+     "stem": "A picture is 100 pixels wide and 50 pixels tall. Each pixel uses 24 bits. How many bytes is the picture? (Ignore the extra information in the file.)",
+     "answer": "15000",
+     "hint": "Pixels, then bits, then divide by 8.",
+     "solution": [
+      "Pixels: 100 × 50 = 5000.",
+      "Bits: 5000 × 24 = 120000.",
+      "Bytes: 120000 ÷ 8 = 15000."
+     ],
+     "unit": "bytes",
+     "id": "t29-L3-p2"
+    },
+    {
+     "kind": "number",
+     "stem": "A picture is 1024 pixels wide and 768 pixels tall. Each pixel uses 8 bits. How many bytes is the picture? (Ignore the extra information in the file.)",
+     "answer": "786432",
+     "hint": "Pixels, then bits, then divide by 8.",
+     "solution": [
+      "Pixels: 1024 × 768 = 786432.",
+      "Bits: 786432 × 8 = 6291456.",
+      "Bytes: 6291456 ÷ 8 = 786432."
+     ],
+     "unit": "bytes",
+     "id": "t29-L3-p3"
+    },
+    {
+     "kind": "number",
+     "stem": "A photo has 2000 × 1500 pixels with 24 bits for each pixel. How many MB is it? (1 MB = 1 000 000 bytes. Ignore the extra information in the file.)",
+     "answer": "9",
+     "hint": "Pixels, bits, bytes, then MB.",
+     "solution": [
+      "2000 × 1500 = 3 000 000 pixels.",
+      "× 24 bits = 72 000 000 bits.",
+      "÷ 8 = 9 000 000 bytes = 9 MB."
+     ],
+     "unit": "MB",
+     "id": "t29-L3-p4"
+    },
+    {
+     "kind": "number",
+     "stem": "The same photo is shrunk to half its width and half its height (1000 × 750). How many MB is it now?",
+     "answer": "2.25",
+     "hint": "How many pixels does it have now?",
+     "solution": [
+      "1000 × 750 = 750 000 pixels.",
+      "× 24 = 18 000 000 bits.",
+      "÷ 8 = 2 250 000 bytes = 2.25 MB."
+     ],
+     "unit": "MB",
+     "id": "t29-L3-p5"
+    },
+    {
+     "kind": "choice",
+     "stem": "A picture needs 200 different colours. What is the smallest colour depth that works?",
+     "options": [
+      "4 bits",
+      "7 bits",
+      "8 bits",
+      "1 bit"
+     ],
+     "answer": 2,
+     "hint": "Find the smallest number of bits with at least 200 colours.",
+     "solution": [
+      "7 bits give 128 colours: not enough.",
+      "8 bits give 256 colours.",
+      "8 bits is the smallest that works."
+     ],
+     "id": "t29-L3-p6"
+    },
+    {
+     "kind": "number",
+     "stem": "A mono sound is recorded at 44 100 samples a second, with 16 bits for each sample, for 10 seconds. How many bytes is the recording? (Ignore the extra information in the file.)",
+     "answer": "882000",
+     "hint": "Samples, times bits, times seconds, then divide by 8.",
+     "solution": [
+      "Bits per second: 44 100 × 16 = 705 600.",
+      "For 10 seconds: 705 600 × 10 = 7 056 000 bits.",
+      "Bytes: 7 056 000 ÷ 8 = 882 000."
+     ],
+     "unit": "bytes",
+     "id": "t29-L3-p7"
+    },
+    {
+     "kind": "number",
+     "stem": "A mono sound is recorded at 11 025 samples a second, with 8 bits for each sample, for 20 seconds. How many bytes is the recording? (Ignore the extra information in the file.)",
+     "answer": "220500",
+     "hint": "Samples, times bits, times seconds, then divide by 8.",
+     "solution": [
+      "Bits per second: 11 025 × 8 = 88 200.",
+      "For 20 seconds: 88 200 × 20 = 1 764 000 bits.",
+      "Bytes: 1 764 000 ÷ 8 = 220 500."
+     ],
+     "unit": "bytes",
+     "id": "t29-L3-p8"
+    },
+    {
+     "kind": "number",
+     "stem": "A recording of 10 seconds at 22 050 samples a second with 8 bits per sample is made. How many KB is it? (1 KB = 1000 bytes)",
+     "answer": "220.5",
+     "hint": "Bytes first, then KB.",
+     "solution": [
+      "22 050 × 8 × 10 = 1 764 000 bits.",
+      "÷ 8 = 220 500 bytes.",
+      "÷ 1000 = 220.5 KB."
+     ],
+     "unit": "KB",
+     "id": "t29-L3-p9"
+    },
+    {
+     "kind": "number",
+     "stem": "A stereo recording has two channels, each recorded at 8000 samples a second with 8 bits for each sample, for 10 seconds. How many KB is it?",
+     "answer": "160",
+     "hint": "Two channels are twice as big as mono.",
+     "solution": [
+      "One channel: 8000 × 8 × 10 = 640 000 bits = 80 000 bytes = 80 KB.",
+      "Two channels: 2 × 80 = 160 KB."
+     ],
+     "unit": "KB",
+     "id": "t29-L3-p10"
+    },
+    {
+     "kind": "number",
+     "stem": "How many seconds of 8-bit mono sound at 8000 samples a second fit in 400 000 bytes?",
+     "answer": "50",
+     "hint": "How many bytes for 1 second?",
+     "solution": [
+      "1 second = 8000 samples × 1 byte = 8000 bytes.",
+      "400 000 ÷ 8000 = 50 seconds."
+     ],
+     "unit": "seconds",
+     "id": "t29-L3-p11"
+    },
+    {
+     "kind": "word",
+     "stem": "Pack this row by counting the repeats, with no spaces: WWWWWBWWWWWWWWWWBBB",
+     "answers": [
+      "5w1b10w3b"
+     ],
+     "hint": "Count each run of the same letter from the left.",
+     "solution": [
+      "The runs are: 5W, 1B, 10, W3, B.",
+      "The packed row is 5W1B10W3B."
+     ],
+     "id": "t29-L3-p12"
+    },
+    {
+     "kind": "number",
+     "stem": "How many characters long is the original row if the packed row is 5W1B10W3B?",
+     "answer": "19",
+     "hint": "Add the counts.",
+     "solution": [
+      "5 + 1 + 10 + 3 = 19."
+     ],
+     "id": "t29-L3-p13"
+    },
+    {
+     "kind": "choice",
+     "stem": "Which row is NOT shorter when packed by counting the repeats?",
+     "options": [
+      "AAAAAA",
+      "ABCDEF",
+      "AAAABBBB",
+      "XXXXXXXXXXYY"
+     ],
+     "answer": 1,
+     "hint": "It needs long runs to save space.",
+     "solution": [
+      "ABCDEF has no runs: packed it is 1A1B1C1D1E1F, which is longer.",
+      "The others have long runs."
+     ],
+     "id": "t29-L3-p14"
+    },
+    {
+     "kind": "choice",
+     "stem": "A school wants to send 500 photos to a printer, and each photo must stay as sharp as possible. Which choice is best?",
+     "options": [
+      "Send the originals, or use lossless compression such as ZIP",
+      "Save each photo as a low quality JPEG three times",
+      "Turn each photo into an MP3",
+      "Cut every photo to 10 pixels"
+     ],
+     "answer": 0,
+     "hint": "Which choice keeps all the detail?",
+     "solution": [
+      "Lossy compression loses detail for good, and doing it again loses more.",
+      "ZIP is lossless, so the printer gets the same photos."
+     ],
+     "id": "t29-L3-p15"
+    },
+    {
+     "kind": "number",
+     "stem": "A 12 MB photo is saved as a JPEG of 1.5 MB. How many times smaller is the JPEG?",
+     "answer": "8",
+     "hint": "Divide.",
+     "solution": [
+      "12 ÷ 1.5 = 8."
+     ],
+     "id": "t29-L3-p16"
+    },
+    {
+     "kind": "number",
+     "stem": "What percentage of the 12 MB photo was saved when it became 1.5 MB?",
+     "answer": "87.5",
+     "hint": "Saved amount divided by the original.",
+     "solution": [
+      "12 − 1.5 = 10.5 MB saved.",
+      "10.5 ÷ 12 = 0.875 = 87.5 percent."
+     ],
+     "unit": "%",
+     "id": "t29-L3-p17"
+    },
+    {
+     "kind": "word",
+     "stem": "In ASCII, A = 65 and a = 97, and the letters follow the alphabet. The code 01000010 is 66 in binary. Which letter is it? Type the letter.",
+     "answers": [
+      "b"
+     ],
+     "hint": "66 is 1 after 65.",
+     "solution": [
+      "66 = 65 + 1, which is the second letter, B."
+     ],
+     "id": "t29-L3-p18"
+    },
+    {
+     "kind": "number",
+     "stem": "What number is the binary code 01000111? (Places: 128 64 32 16 8 4 2 1)",
+     "answer": "71",
+     "hint": "Add the places with a 1.",
+     "solution": [
+      "64 + 4 + 2 + 1 = 71."
+     ],
+     "id": "t29-L3-p19"
+    },
+    {
+     "kind": "word",
+     "stem": "In ASCII, A = 65 and a = 97, and the letters follow the alphabet. The binary code 01000111 is 71. Which capital letter is that? Type the letter.",
+     "answers": [
+      "g"
+     ],
+     "hint": "71 − 65 = ?",
+     "solution": [
+      "71 − 65 = 6 steps after A.",
+      "A, B, C, D, E, F, G: the letter is G."
+     ],
+     "id": "t29-L3-p20"
+    },
+    {
+     "kind": "choice",
+     "stem": "A text file is saved with 1 byte for each character. It has 5000 characters. How many KB is it?",
+     "options": [
+      "50 KB",
+      "0.5 KB",
+      "5000 KB",
+      "5 KB"
+     ],
+     "answer": 3,
+     "hint": "5000 bytes ÷ 1000.",
+     "solution": [
+      "5000 bytes ÷ 1000 = 5 KB."
+     ],
+     "id": "t29-L3-p21"
+    },
+    {
+     "kind": "choice",
+     "stem": "Why is a black-and-white picture much smaller than a full-colour picture of the same width and height?",
+     "options": [
+      "It has more pixels",
+      "It uses a higher sample rate",
+      "It needs far fewer bits for each pixel",
+      "It is saved in ASCII"
+     ],
+     "answer": 2,
+     "hint": "Compare 1 bit with 24 bits for each pixel.",
+     "solution": [
+      "The size is width × height × colour depth.",
+      "A black-and-white picture uses 1 bit for each pixel, a full-colour one 24."
+     ],
+     "id": "t29-L3-p22"
+    }
+   ]
+  },
+  {
+   "practice": [
+    {
+     "kind": "number",
+     "stem": "A video call uses 15 pictures every second. Each picture is 640 × 480 pixels with 24 bits for each pixel (before compression). How many MB for one second of picture? (1 MB = 1 000 000 bytes)",
+     "answer": "13.824",
+     "hint": "One picture first, then 15.",
+     "solution": [
+      "640 × 480 = 307 200 pixels.",
+      "× 24 = 7 372 800 bits = 921 600 bytes for one picture.",
+      "× 15 = 13 824 000 bytes = 13.824 MB."
+     ],
+     "unit": "MB",
+     "id": "t29-L4-p1"
+    },
+    {
+     "kind": "number",
+     "stem": "A game screen is 800 × 600 pixels and 8 bits for each pixel. How many pictures of that size fit into 1 MB (1 000 000 bytes)? Give the whole number of pictures.",
+     "answer": "2",
+     "hint": "Bytes for one picture first.",
+     "solution": [
+      "800 × 600 = 480 000 pixels, 8 bits each = 480 000 bytes.",
+      "1 000 000 ÷ 480 000 = 2.08, so 2 whole pictures."
+     ],
+     "id": "t29-L4-p2"
+    },
+    {
+     "kind": "number",
+     "stem": "A song is 3 minutes long, mono, at 44 100 samples a second, with 16 bits for each sample. How many MB is it? (1 MB = 1 000 000 bytes)",
+     "answer": "15.876",
+     "hint": "Seconds first: 3 × 60 = 180.",
+     "solution": [
+      "44 100 × 16 = 705 600 bits each second.",
+      "× 180 = 127 008 000 bits.",
+      "÷ 8 = 15 876 000 bytes = 15.876 MB."
+     ],
+     "unit": "MB",
+     "id": "t29-L4-p3"
+    },
+    {
+     "kind": "number",
+     "stem": "The same song is stereo (two channels). How many MB is it?",
+     "answer": "31.752",
+     "hint": "Double.",
+     "solution": [
+      "Two channels double the size: 2 × 15.876 = 31.752 MB."
+     ],
+     "unit": "MB",
+     "id": "t29-L4-p4"
+    },
+    {
+     "kind": "number",
+     "stem": "A memory card holds 4 GB (1 GB = 1000 MB). How many whole stereo songs of 31.752 MB each fit on it?",
+     "answer": "125",
+     "hint": "4 GB = 4000 MB.",
+     "solution": [
+      "4000 ÷ 31.752 is about 125.9, so 125 whole songs."
+     ],
+     "id": "t29-L4-p5"
+    },
+    {
+     "kind": "choice",
+     "stem": "Find the mistake. Dev works out the size of a 100 × 100 picture with 8 bits for each pixel as 100 × 100 × 8 = 80 000 bytes. What went wrong?",
+     "options": [
+      "He should have added the numbers",
+      "80 000 is in bits, he forgot to divide by 8 to get bytes (10 000 bytes)",
+      "He should have used 24 instead of 8",
+      "Nothing went wrong"
+     ],
+     "answer": 1,
+     "hint": "Check the unit of the answer.",
+     "solution": [
+      "100 × 100 × 8 = 80 000 bits.",
+      "80 000 ÷ 8 = 10 000 bytes."
+     ],
+     "id": "t29-L4-p6"
+    },
+    {
+     "kind": "choice",
+     "stem": "Find the mistake. Ana says: 3 bits give 6 colours because 3 × 2 = 6. What is the right number and the right rule?",
+     "options": [
+      "8 colours, because each extra bit doubles the number: 2 × 2 × 2",
+      "9 colours, because 3 × 3",
+      "3 colours",
+      "6 colours is right"
+     ],
+     "answer": 0,
+     "hint": "Each extra bit doubles the colours.",
+     "solution": [
+      "1 bit: 2 colours. 2 bits: 4. 3 bits: 8.",
+      "The rule is repeated doubling, not multiplying by 2 once."
+     ],
+     "id": "t29-L4-p7"
+    },
+    {
+     "kind": "choice",
+     "stem": "Find the mistake. A student says: I will shrink the school logo by saving it again and again as a JPEG, and it will stay perfect. What is wrong?",
+     "options": [
+      "JPEG makes pictures bigger",
+      "JPEG can only store sound",
+      "Nothing is wrong",
+      "Each lossy save throws away more detail, so the logo gets worse"
+     ],
+     "answer": 3,
+     "hint": "What does lossy do each time?",
+     "solution": [
+      "Lossy compression throws away detail for good.",
+      "Saving it again and again keeps removing detail."
+     ],
+     "id": "t29-L4-p8"
+    },
+    {
+     "kind": "word",
+     "stem": "In ASCII, A = 65 and a = 97, and the letters follow the alphabet. Decode the message: 66 69 32 75 73 78 68. (The number 32 is a space.) Type the words in capitals or small letters, with a space between them.",
+     "answers": [
+      "be kind"
+     ],
+     "hint": "32 is a space. 66 is B.",
+     "solution": [
+      "66 B, 69 E, 32 space, 75 K, 73 I, 78 N, 68 D.",
+      "The message is BE KIND."
+     ],
+     "id": "t29-L4-p9"
+    },
+    {
+     "kind": "word",
+     "stem": "In ASCII, A = 65 and a = 97, and the letters follow the alphabet. Encode the word AB as ASCII codes, with a space between the numbers. Type the two numbers.",
+     "answers": [
+      "65 66"
+     ],
+     "hint": "A is 65.",
+     "solution": [
+      "A = 65 and B = 66.",
+      "The codes are 65 66."
+     ],
+     "id": "t29-L4-p10"
+    },
+    {
+     "kind": "number",
+     "stem": "In ASCII, A = 65 and a = 97, and the letters follow the alphabet. Work out the ASCII code of the small letter w.",
+     "answer": "119",
+     "hint": "w is the 23rd letter.",
+     "solution": [
+      "w is 22 steps after a.",
+      "97 + 22 = 119."
+     ],
+     "id": "t29-L4-p11"
+    },
+    {
+     "kind": "number",
+     "stem": "How many bits does the 5 letter word HELLO use in ASCII with 8 bits for each character?",
+     "answer": "40",
+     "hint": "Characters times 8.",
+     "solution": [
+      "5 × 8 = 40 bits."
+     ],
+     "unit": "bits",
+     "id": "t29-L4-p12"
+    },
+    {
+     "kind": "number",
+     "stem": "A 200 × 100 picture uses 4 bits for each pixel. The same picture with 8 bits for each pixel needs how many EXTRA bytes?",
+     "answer": "10000",
+     "hint": "Find both sizes.",
+     "solution": [
+      "4-bit: 20 000 pixels × 4 = 80 000 bits = 10 000 bytes.",
+      "8-bit: 20 000 × 8 = 160 000 bits = 20 000 bytes.",
+      "Extra: 20 000 − 10 000 = 10 000 bytes."
+     ],
+     "unit": "bytes",
+     "id": "t29-L4-p13"
+    },
+    {
+     "kind": "word",
+     "stem": "Pack this row by counting the repeats, with no spaces: WWWWBBWWWWWWBBBBBBBB",
+     "answers": [
+      "4w2b6w8b"
+     ],
+     "hint": "Count each run of the same letter from the left.",
+     "solution": [
+      "The runs are: 4W, 2B, 6W, 8B.",
+      "The packed row is 4W2B6W8B."
+     ],
+     "id": "t29-L4-p14"
+    },
+    {
+     "kind": "number",
+     "stem": "A packed row is 4W2B6W8B. How many characters long is the packed text? (Count every digit and letter.)",
+     "answer": "8",
+     "hint": "Count the characters of the packed text.",
+     "solution": [
+      "The packed text has 4 numbers and 4 letters.",
+      "That is 8 characters, compared with 20 in the original."
+     ],
+     "id": "t29-L4-p15"
+    },
+    {
+     "kind": "number",
+     "stem": "How many characters does the unpacked row of 4W2B6W8B have?",
+     "answer": "20",
+     "hint": "Add the counts.",
+     "solution": [
+      "4 + 2 + 6 + 8 = 20."
+     ],
+     "id": "t29-L4-p16"
+    },
+    {
+     "kind": "choice",
+     "stem": "Find the mistake. A student compresses a Python program with a lossy method, and then it will not run. Why?",
+     "options": [
+      "Python cannot run files",
+      "Lossy compression makes programs faster",
+      "Lossy compression changed some characters, so the code is broken",
+      "The program was too small"
+     ],
+     "answer": 2,
+     "hint": "Think about one missing letter.",
+     "solution": [
+      "Code needs every character exactly.",
+      "Programs must use lossless compression."
+     ],
+     "id": "t29-L4-p17"
+    },
+    {
+     "kind": "number",
+     "stem": "A sound at 8000 samples a second has 8 bits for each sample. It is changed to 4000 samples a second with the same bit depth. By what factor is the new file smaller? (Type the number: it is that many times smaller.)",
+     "answer": "2",
+     "hint": "Compare the samples each second.",
+     "solution": [
+      "8000 ÷ 4000 = 2.",
+      "The file is 2 times smaller."
+     ],
+     "id": "t29-L4-p18"
+    },
+    {
+     "kind": "choice",
+     "stem": "The sample rate of a recording is halved to save space. What is the likely effect?",
+     "options": [
+      "The sound becomes longer",
+      "The file is smaller but the sound loses some of its high notes and detail",
+      "The sound becomes louder",
+      "Nothing changes"
+     ],
+     "answer": 1,
+     "hint": "Fewer measurements mean less detail.",
+     "solution": [
+      "Fewer samples every second give a less exact copy of the wave.",
+      "The file is smaller, and the sound is less true."
+     ],
+     "id": "t29-L4-p19"
+    },
+    {
+     "kind": "choice",
+     "stem": "Which is the correct order from smallest to biggest?",
+     "options": [
+      "Byte, KB, MB, GB, TB",
+      "TB, GB, MB, KB, Byte",
+      "KB, Byte, MB, TB, GB",
+      "Byte, MB, KB, GB, TB"
+     ],
+     "answer": 0,
+     "hint": "Each is 1000 times the one before.",
+     "solution": [
+      "Each unit is 1000 times the one before.",
+      "The order is Byte, KB, MB, GB, TB."
+     ],
+     "id": "t29-L4-p20"
+    },
+    {
+     "kind": "number",
+     "stem": "A school stores 200 photos of 3 MB each. How many GB is that? (1 GB = 1000 MB)",
+     "answer": "0.6",
+     "hint": "Multiply, then divide by 1000.",
+     "solution": [
+      "200 × 3 = 600 MB.",
+      "600 ÷ 1000 = 0.6 GB."
+     ],
+     "unit": "GB",
+     "id": "t29-L4-p21"
+    }
+   ]
+  }
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "The Coding Club detective room. A radio crackles on the desk.",
+   "mood": "calm"
+  },
+  {
+   "who": "Fah",
+   "text": "A message just came in. Listen: sixty seven, seventy six, eighty five, sixty nine.",
+   "mood": "curious"
+  },
+  {
+   "who": "Krit",
+   "text": "Just numbers? Is it a phone number? A date?",
+   "mood": "curious"
+  },
+  {
+   "who": "Fah",
+   "text": "Computers turn letters into numbers using a code called ASCII. A is sixty five.",
+   "mood": "calm"
+  },
+  {
+   "who": "Krit",
+   "text": "Then B is sixty six, C is sixty seven. Sixty seven is C!",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "Krit counts on his fingers. Seventy six is L. Eighty five is U. Sixty nine is E.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Fah",
+   "text": "CLUE. The message says clue. A clue for what?",
+   "mood": "hype"
+  },
+  {
+   "who": "narrator",
+   "text": "On the screen a photo is loading. It is slow. Very slow.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Noodle",
+   "text": "Meow. Noodle walked on the keys and saved the photo with a million pixels.",
+   "mood": "curious"
+  },
+  {
+   "who": "Krit",
+   "text": "A photo is a grid of pixels. Each pixel uses twenty four bits for its colour.",
+   "mood": "calm"
+  },
+  {
+   "who": "Fah",
+   "text": "A thousand by eight hundred pixels, times twenty four bits, divided by eight. That is two point four megabytes.",
+   "mood": "calm"
+  },
+  {
+   "who": "Krit",
+   "text": "Too big to send. We can compress it. Lossy compression throws away tiny details nobody notices.",
+   "mood": "excited"
+  },
+  {
+   "who": "Fah",
+   "text": "But keep the original. Lossy cannot be undone. A lossless copy comes back exactly.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "The new file is only three hundred kilobytes. It arrives in a blink.",
+   "mood": "hype"
+  },
+  {
+   "who": "Krit",
+   "text": "And the clue? Look. The picture shows the next hiding place.",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "Words, pictures and sound are all numbers, and you can measure and shrink them. Great detective work.",
+   "mood": "calm"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Words as numbers"
+  },
+  {
+   "who": "teacher",
+   "text": "Every character on a computer is stored as a number. The code is called **ASCII**.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "A is sixty five, B is sixty six, and so on up to Z, which is ninety.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Small letters start at ninety seven. A small letter is its capital plus thirty two.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Character",
+      "Code"
+     ],
+     "rows": [
+      [
+       "space",
+       "32"
+      ],
+      [
+       "A",
+       "65"
+      ],
+      [
+       "Z",
+       "90"
+      ],
+      [
+       "a",
+       "97"
+      ],
+      [
+       "z",
+       "122"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A is sixty five. What is the code of D?",
+   "options": [
+    "66",
+    "68",
+    "70"
+   ],
+   "answer": 1,
+   "yes": "Yes. D is three steps after A: sixty eight.",
+   "no": "Count on from A: B is 66, C is 67, D is?"
+  },
+  {
+   "who": "teacher",
+   "text": "ASCII has only 128 codes. **Unicode** has a number for every character in every language, and for emoji. Its first 128 codes match ASCII.",
+   "mood": "calm"
+  },
+  {
+   "part": "Power-up 2 · Pictures and sound"
+  },
+  {
+   "who": "teacher",
+   "text": "A picture is a grid of **pixels**. The size in bits is width times height times colour depth. Divide by eight for bytes.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "bits = width × height × colour depth\nbytes = bits ÷ 8"
+   }
+  },
+  {
+   "who": "Krit",
+   "ask": "A picture is 10 by 10 pixels with 8 bits each. How many bytes?",
+   "options": [
+    "100",
+    "800",
+    "80"
+   ],
+   "answer": 0,
+   "yes": "Yes. 100 pixels times 8 bits is 800 bits. Divide by 8: 100 bytes.",
+   "no": "100 pixels times 8 bits is 800 bits. Now divide by 8."
+  },
+  {
+   "who": "teacher",
+   "text": "**Sound** is measured many times a second. Each measurement is a **sample**. Size in bits is sample rate times bits per sample times seconds.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "bits = sample rate × bit depth × seconds"
+   }
+  },
+  {
+   "who": "Fah",
+   "ask": "A sound has 1000 samples a second, 8 bits each, for 2 seconds. How many bytes?",
+   "options": [
+    "2000",
+    "16 000",
+    "8000"
+   ],
+   "answer": 0,
+   "yes": "Yes. 1000 times 8 times 2 is 16 000 bits. Divide by 8: 2000 bytes.",
+   "no": "1000 times 8 times 2 gives bits. Then divide by 8."
+  },
+  {
+   "who": "teacher",
+   "text": "**Lossless** compression can be unpacked into exactly the same data. ZIP is lossless. **Lossy** compression throws away detail for good. JPEG and MP3 are lossy.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Here is a lossless trick. The row AAAABBBCC can be written 4A 3B 2C. Count the repeats.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "AAAABBBCC = 4A3B2C"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Which kind of file must be compressed without any loss?",
+   "options": [
+    "A holiday photo",
+    "A program",
+    "A song for fun"
+   ],
+   "answer": 1,
+   "yes": "Yes. A missing letter could break a program.",
+   "no": "Which of these would be broken by one missing letter?"
+  },
+  {
+   "who": "Noodle",
+   "ask": "Meow. A photo is saved as a lossy JPEG, then opened and saved again. What happens?",
+   "options": [
+    "It gets sharper",
+    "It loses more detail",
+    "It turns into text"
+   ],
+   "answer": 1,
+   "yes": "Right. Every lossy save throws away more.",
+   "no": "Lossy loses detail each time."
+  },
+  {
+   "who": "teacher",
+   "text": "Text uses ASCII or Unicode numbers. Pictures are pixels times colour depth. Sound is samples times bit depth times seconds. Compression is lossless or lossy.",
+   "mood": "calm"
+  }
+ ],
+ "watch": {
+  "mission": "Watch how a letter, a colour and a sound become numbers. Which numbers can you spot? How does the file shrink?",
+  "questions": [
+   {
+    "ask": "In ASCII A is 65. What is B?",
+    "options": [
+     "66",
+     "64",
+     "98"
+    ],
+    "answer": 0,
+    "yes": "Yes. The next letter has the next number.",
+    "no": "Letters are in alphabetical order."
+   },
+   {
+    "ask": "Which compression can be unpacked to exactly the same file?",
+    "options": [
+     "Lossless",
+     "Lossy",
+     "Neither"
+    ],
+    "answer": 0,
+    "yes": "Yes. Lossless gives the same data back.",
+    "no": "Lossy throws detail away for good."
+   },
+   {
+    "ask": "More samples every second means what for a sound file?",
+    "options": [
+     "A bigger file",
+     "A smaller file",
+     "No sound"
+    ],
+    "answer": 0,
+    "yes": "Yes. More numbers to store.",
+    "no": "More samples mean more data."
+   }
+  ],
+  "move": "Pixel parade! Make a grid with your friends, two rows of three. Each person shows a colour with their arms. How many pixels? Six!"
+ },
+ "lecture": [
+  {
+   "part": "Part 1 · Letters are numbers",
+   "goals": [
+    1
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Welcome! A computer only stores zeros and ones. So how can it show a word, a photo or a song? Today we find out.",
+   "mood": "excited",
+   "show": {
+    "type": "big",
+    "text": "0s and 1s → words, pictures, sound"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "The answer is always the same. We agree on a code. Letters, colours and sounds become numbers, and numbers are written in binary.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "For letters, the code is called ASCII. Every letter, digit and symbol gets its own number from 0 to 127.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Character",
+      "ASCII code"
+     ],
+     "rows": [
+      [
+       "space",
+       "32"
+      ],
+      [
+       "0",
+       "48"
+      ],
+      [
+       "A",
+       "65"
+      ],
+      [
+       "Z",
+       "90"
+      ],
+      [
+       "a",
+       "97"
+      ],
+      [
+       "z",
+       "122"
+      ]
+     ],
+     "caption": "Capital letters run from 65 to 90. Small letters run from 97 to 122."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "The letters are in alphabetical order. So you only need to know where each run starts: 65 for capital A, and 97 for small a.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Let me encode the word Go. G is the seventh letter. A is 65, so G is 65 plus 6, which is 71.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Letter",
+      "Place in alphabet",
+      "Working",
+      "ASCII code"
+     ],
+     "rows": [
+      [
+       "G",
+       "7th",
+       "65 + 6",
+       "71"
+      ],
+      [
+       "o",
+       "15th",
+       "97 + 14",
+       "111"
+      ]
+     ],
+     "caption": "Encoding Go"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "The small o is the fifteenth letter. Start at 97 and add 14. That gives 111.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "So Go is 71 and 111. Each code fits in one byte, so two letters take 2 bytes, which is 16 bits.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "Go → 71 111 → 2 bytes = 16 bits"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "What is the ASCII code of the capital letter K? Remember A is 65.",
+   "options": [
+    "85",
+    "74",
+    "76",
+    "75"
+   ],
+   "answer": 3,
+   "yes": "Yes. K is the eleventh letter, so it is 65 plus 10, which is 75.",
+   "no": "Count how many steps K is after A, then add that to 65. Be careful: A itself is zero steps.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Capital K = ?"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Now the other way. To decode, take away 65 for a capital letter and count on from A. Let us decode 66 79 88.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Code",
+      "Take away 65",
+      "Letter"
+     ],
+     "rows": [
+      [
+       "66",
+       "1",
+       "B"
+      ],
+      [
+       "79",
+       "?",
+       "?"
+      ],
+      [
+       "88",
+       "?",
+       "?"
+      ]
+     ],
+     "caption": "Decoding 66 79 88"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "66 take away 65 is 1. One step after A is B.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Now try 79. What capital letter has the code 79?",
+   "options": [
+    "N",
+    "O",
+    "P",
+    "L"
+   ],
+   "answer": 1,
+   "yes": "Yes. 79 take away 65 is 14, and 14 steps after A is the letter O.",
+   "no": "Work out 79 take away 65 first. Then count that many steps on from A.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Code 79 = ?"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "The last one is 88. That is 65 plus 23, which is X. So the word is BOX.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "66 79 88 → B O X"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "A small letter is its capital plus 32. A is 65 and a is 97, and 97 minus 65 is 32. This works for every letter.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Capital",
+      "Code",
+      "Small",
+      "Code"
+     ],
+     "rows": [
+      [
+       "A",
+       "65",
+       "a",
+       "97"
+      ],
+      [
+       "B",
+       "66",
+       "b",
+       "98"
+      ],
+      [
+       "C",
+       "67",
+       "c",
+       "99"
+      ]
+     ],
+     "caption": "Small = capital + 32"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "The capital E has the code 69. What is the code of the small letter e?",
+   "options": [
+    "37",
+    "100",
+    "101",
+    "133"
+   ],
+   "answer": 2,
+   "yes": "Yes. 69 plus 32 is 101.",
+   "no": "A small letter is 32 more than its capital.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "E = 69, e = ?"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "One more warning. The digit character 7 is not the number seven. In ASCII the character 7 has the code 55, which is 48 plus 7.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Character",
+      "Code"
+     ],
+     "rows": [
+      [
+       "0",
+       "48"
+      ],
+      [
+       "1",
+       "49"
+      ],
+      [
+       "7",
+       "55"
+      ]
+     ],
+     "caption": "Digit characters start at 48"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "The character 0 has the code 48. What is the code of the character 3?",
+   "options": [
+    "63",
+    "48",
+    "3",
+    "51"
+   ],
+   "answer": 3,
+   "yes": "Yes. The character 3 is 48 plus 3, which is 51.",
+   "no": "A digit character is 48 plus the digit.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Character 3 = ?"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "ASCII is enough for English. But Thai, Chinese, Arabic and emoji need many more codes. So we have Unicode, a much bigger code.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Unicode gives every character in every language its own number. Its first 128 codes are the same as ASCII. So Thai and smileys show correctly on any phone.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "Unicode: every language and emoji"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Why do we need Unicode as well as ASCII?",
+   "options": [
+    "ASCII has no capital letters",
+    "ASCII only has codes for English characters, not Thai or emoji",
+    "Unicode is smaller than ASCII",
+    "Unicode only stores numbers"
+   ],
+   "answer": 1,
+   "yes": "Yes. Unicode has room for every language and for emoji.",
+   "no": "Think about a message that has Thai letters in it. Does ASCII have room for them?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "ASCII or Unicode?"
+   }
+  },
+  {
+   "part": "Part 2 · Pictures are pixels",
+   "goals": [
+    2
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Now pictures. A bitmap picture is a grid of tiny coloured squares called pixels. Each pixel is stored as one number that says its colour.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "",
+      "Col 1",
+      "Col 2",
+      "Col 3",
+      "Col 4"
+     ],
+     "rows": [
+      [
+       "Row 1",
+       "⬛",
+       "⬜",
+       "⬜",
+       "⬛"
+      ],
+      [
+       "Row 2",
+       "⬜",
+       "⬛",
+       "⬛",
+       "⬜"
+      ],
+      [
+       "Row 3",
+       "⬛",
+       "⬜",
+       "⬜",
+       "⬛"
+      ]
+     ],
+     "caption": "A tiny picture: 4 pixels wide, 3 pixels tall"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "The resolution is the number of pixels: the width times the height. This picture is 4 by 3, so it has 12 pixels.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "Resolution = width × height"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "The colour depth is how many bits each pixel uses. More bits means more colours.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Bits per pixel",
+      "Colours"
+     ],
+     "rows": [
+      [
+       "1",
+       "2"
+      ],
+      [
+       "2",
+       "4"
+      ],
+      [
+       "3",
+       "8"
+      ],
+      [
+       "4",
+       "16"
+      ],
+      [
+       "8",
+       "256"
+      ],
+      [
+       "24",
+       "over 16 million"
+      ]
+     ],
+     "caption": "Each extra bit doubles the number of colours"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A picture uses 3 bits for each pixel. How many different colours can it have?",
+   "options": [
+    "3",
+    "6",
+    "8",
+    "9"
+   ],
+   "answer": 2,
+   "yes": "Yes. 2 times 2 times 2 is 8. Each bit doubles the choices.",
+   "no": "Each extra bit doubles the number of colours. Start from 2 for one bit, then keep doubling.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "3 bits per pixel → ? colours"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "To find the file size: first count the bits, then divide by 8 to get bytes.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "bits = width × height × colour depth    bytes = bits ÷ 8"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Example. A picture is 16 pixels wide and 8 tall, with 1 bit per pixel. Pixels: 16 times 8 is 128.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Step",
+      "Working",
+      "Answer"
+     ],
+     "rows": [
+      [
+       "Pixels",
+       "16 × 8",
+       "128"
+      ],
+      [
+       "Bits",
+       "128 × 1",
+       "128 bits"
+      ],
+      [
+       "Bytes",
+       "128 ÷ 8",
+       "16 bytes"
+      ]
+     ],
+     "caption": "16 × 8 picture, 1 bit per pixel"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "One bit for each pixel gives 128 bits. Divide by 8 and the picture is 16 bytes.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Now a bigger one. A picture is 50 by 40 pixels with 8 bits for each pixel. First the pixels: 50 times 40 is 2,000.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Step",
+      "Working",
+      "Answer"
+     ],
+     "rows": [
+      [
+       "Pixels",
+       "50 × 40",
+       "2,000"
+      ],
+      [
+       "Bits",
+       "2,000 × 8",
+       "16,000 bits"
+      ],
+      [
+       "Bytes",
+       "16,000 ÷ 8",
+       "2,000 bytes"
+      ],
+      [
+       "KB",
+       "2,000 ÷ 1,000",
+       "2 KB"
+      ]
+     ],
+     "caption": "50 × 40 picture, 8 bits per pixel"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Eight bits each gives 16,000 bits. Divide by 8 to get 2,000 bytes, which is 2 kilobytes.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "A picture is 200 pixels wide and 100 tall, with 4 bits for each pixel. How many bytes is it?",
+   "options": [
+    "10,000 bytes",
+    "80,000 bytes",
+    "20,000 bytes",
+    "2,500 bytes"
+   ],
+   "answer": 0,
+   "yes": "Yes. 20,000 pixels times 4 is 80,000 bits, and divided by 8 that is 10,000 bytes.",
+   "no": "Find the pixels, multiply by 4 for bits, then do not forget to divide by 8.",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Width",
+      "Height",
+      "Colour depth"
+     ],
+     "rows": [
+      [
+       "200",
+       "100",
+       "4 bits"
+      ]
+     ],
+     "caption": "Size in bytes = ?"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "A common mistake is to stop at 80,000 and call it bytes. That number is bits. Always divide by 8.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "bits ÷ 8 = bytes"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Which is the colour depth of a picture?",
+   "options": [
+    "The width times the height",
+    "The number of bits used for each pixel",
+    "The size of the file in bytes",
+    "The number of colours on the screen"
+   ],
+   "answer": 1,
+   "yes": "Yes. Resolution counts pixels. Colour depth counts bits for each pixel.",
+   "no": "Resolution counts how many pixels. Colour depth is about each single pixel.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Colour depth means…"
+   }
+  },
+  {
+   "part": "Part 3 · Sound is samples",
+   "goals": [
+    3
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Now sound. A microphone measures the sound wave again and again, many times each second. Each measurement is called a sample, and it is stored as a number.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Moment",
+      "Sample (number)"
+     ],
+     "rows": [
+      [
+       "1st",
+       "12"
+      ],
+      [
+       "2nd",
+       "40"
+      ],
+      [
+       "3rd",
+       "77"
+      ],
+      [
+       "4th",
+       "41"
+      ]
+     ],
+     "caption": "Samples of a sound wave"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "The sample rate is how many samples are taken every second. The bit depth is how many bits each sample uses. CD music takes 44,100 samples every second.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "For one channel, called mono, the size is the sample rate times the bit depth times the seconds. Then divide by 8 for bytes.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "bits = rate × depth × seconds    bytes = bits ÷ 8"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Example. A recording has 4,000 samples a second, 8 bits for each sample, and lasts 5 seconds. One second is 4,000 times 8, which is 32,000 bits.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Step",
+      "Working",
+      "Answer"
+     ],
+     "rows": [
+      [
+       "Bits in 1 second",
+       "4,000 × 8",
+       "32,000"
+      ],
+      [
+       "Bits in 5 seconds",
+       "32,000 × 5",
+       "160,000"
+      ],
+      [
+       "Bytes",
+       "160,000 ÷ 8",
+       "20,000"
+      ],
+      [
+       "KB",
+       "20,000 ÷ 1,000",
+       "20 KB"
+      ]
+     ],
+     "caption": "Mono, 5 seconds"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Five seconds gives 160,000 bits. Divide by 8 and the file is 20,000 bytes, which is 20 kilobytes.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "A mono recording has 10,000 samples a second, 16 bits for each sample, and lasts 3 seconds. How many bytes is it?",
+   "options": [
+    "7,500 bytes",
+    "30,000 bytes",
+    "480,000 bytes",
+    "60,000 bytes"
+   ],
+   "answer": 3,
+   "yes": "Yes. 10,000 times 16 times 3 is 480,000 bits, and divided by 8 that is 60,000 bytes.",
+   "no": "Multiply the rate, the bit depth and the seconds. Then divide by 8.",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Samples a second",
+      "Bits a sample",
+      "Seconds"
+     ],
+     "rows": [
+      [
+       "10,000",
+       "16",
+       "3"
+      ]
+     ],
+     "caption": "Size in bytes = ?"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Higher sample rates and bigger bit depths sound truer to the real sound. But they make bigger files. Doubling the sample rate doubles the file.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Samples a second",
+      "Size for 5 seconds, 8 bits"
+     ],
+     "rows": [
+      [
+       "4,000",
+       "20 KB"
+      ],
+      [
+       "8,000",
+       "40 KB"
+      ]
+     ],
+     "caption": "Double the rate, double the size"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A recording is 20 KB. You record the same sound again with double the sample rate and the same bit depth. What size is the new file?",
+   "options": [
+    "20 KB",
+    "10 KB",
+    "40 KB",
+    "160 KB"
+   ],
+   "answer": 2,
+   "yes": "Yes. Twice as many samples need twice as many bits, so the file doubles.",
+   "no": "Twice as many samples every second means twice as many numbers to store.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Double the sample rate → size?"
+   }
+  },
+  {
+   "part": "Part 4 · Making files smaller",
+   "goals": [
+    4
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Big files fill up storage and take a long time to send. Compression makes a file smaller. There are two kinds.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Kind",
+      "What happens",
+      "Examples"
+     ],
+     "rows": [
+      [
+       "Lossless",
+       "Unpacks into exactly the same data",
+       "ZIP, PNG"
+      ],
+      [
+       "Lossy",
+       "Throws away some detail for ever",
+       "JPEG, MP3"
+      ]
+     ],
+     "caption": "Two kinds of compression"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Lossless packs the data cleverly, so every bit comes back. Lossy throws away detail that people hardly notice. The file gets much smaller, but the lost detail never returns.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "A school saves a spreadsheet of pupils' marks in a ZIP file. Why must it be lossless?",
+   "options": [
+    "Because lossy files cannot be opened",
+    "Because spreadsheets have colours",
+    "Because lossless makes files bigger",
+    "Because one missing number could make the marks wrong"
+   ],
+   "answer": 3,
+   "yes": "Yes. Text and numbers must come back exactly, so we use lossless.",
+   "no": "Think about what would happen to the marks if some detail was thrown away.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Marks in a ZIP file: lossless or lossy?"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Here is a lossless trick called run-length encoding. A run is the same letter many times in a row. We write the count, then the letter.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Original",
+      "Runs",
+      "Packed"
+     ],
+     "rows": [
+      [
+       "AAAABBBCC",
+       "4 A, 3 B, 2 C",
+       "4A3B2C"
+      ]
+     ],
+     "caption": "9 characters become 6"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Take the row WWWBBBBBW. The runs are 3 W, then 5 B, then 1 W.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Original",
+      "Runs",
+      "Packed"
+     ],
+     "rows": [
+      [
+       "WWWBBBBBW",
+       "3 W, 5 B, 1 W",
+       "3W5B1W"
+      ]
+     ],
+     "caption": "9 characters become 6"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "So the packed row is 3W5B1W. To unpack it, write each letter that many times. You get exactly the same row, so it is lossless.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Unpack this run-length code: 5A2B. What is the row?",
+   "options": [
+    "AAAAABB",
+    "A5B2",
+    "AAAABBB",
+    "ABABABA"
+   ],
+   "answer": 0,
+   "yes": "Yes. Five A's, then two B's.",
+   "no": "Write each letter as many times as its count. The count comes first.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "5A2B → ?"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Pack this row with run-length encoding: CCCCDDEEE",
+   "options": [
+    "C4D2E3",
+    "4C2D3E",
+    "9CDE",
+    "4C2D2E"
+   ],
+   "answer": 1,
+   "yes": "Yes. 4 C's, 2 D's and 3 E's.",
+   "no": "Count each run carefully. Write the count, then the letter.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "CCCCDDEEE → ?"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Run-length encoding only helps when there are long runs. Look at ABABAB. There are no runs, so it packs into 1A1B1A1B1A1B, which is longer!",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Row",
+      "Packed",
+      "Shorter?"
+     ],
+     "rows": [
+      [
+       "AAAAAAAA",
+       "8A",
+       "Yes"
+      ],
+      [
+       "ABABAB",
+       "1A1B1A1B1A1B",
+       "No, longer"
+      ]
+     ],
+     "caption": "It needs long runs"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Now a lossy example. A photo is 2.4 megabytes. Saved as a JPEG, it is 0.3 megabytes. That is 8 times smaller, because 2.4 divided by 0.3 is 8.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "",
+      "Size"
+     ],
+     "rows": [
+      [
+       "Original",
+       "2.4 MB"
+      ],
+      [
+       "JPEG",
+       "0.3 MB"
+      ],
+      [
+       "Saved",
+       "2.4 − 0.3 = 2.1 MB"
+      ],
+      [
+       "Share saved",
+       "2.1 ÷ 2.4 = 87.5%"
+      ]
+     ],
+     "caption": "A lossy saving"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "We saved 2.1 megabytes. That is 87.5 per cent of the original. But some fine detail was thrown away for ever.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "A song file of 5 MB is saved as an MP3 of 0.5 MB. How many times smaller is it?",
+   "options": [
+    "5 times",
+    "10 times",
+    "4.5 times",
+    "50 times"
+   ],
+   "answer": 1,
+   "yes": "Yes. 5 divided by 0.5 is 10, so the file is 10 times smaller.",
+   "no": "Divide the old size by the new size.",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Original",
+      "MP3"
+     ],
+     "rows": [
+      [
+       "5 MB",
+       "0.5 MB"
+      ]
+     ],
+     "caption": "How many times smaller?"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Mali saves a JPEG picture, opens it, and saves it as a JPEG again. What happens?",
+   "options": [
+    "The picture becomes lossless",
+    "Nothing changes at all",
+    "The picture loses even more detail",
+    "The picture gets its lost detail back"
+   ],
+   "answer": 2,
+   "yes": "Yes. Every lossy save throws away a bit more, and nothing can be got back.",
+   "no": "Lossy means detail is thrown away each time. Can it ever be got back?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Save a JPEG again and again…"
+   }
+  },
+  {
+   "part": "Recap"
+  },
+  {
+   "who": "teacher",
+   "text": "Let us put it all together. Look at the key ideas.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Idea",
+      "Key fact"
+     ],
+     "rows": [
+      [
+       "Text",
+       "ASCII: A = 65, a = 97, digit 0 = 48. Unicode covers every language."
+      ],
+      [
+       "Picture size",
+       "bits = width × height × colour depth, then ÷ 8 for bytes"
+      ],
+      [
+       "Sound size",
+       "bits = sample rate × bit depth × seconds, then ÷ 8"
+      ],
+      [
+       "Lossless",
+       "Same data back: ZIP, PNG, run-length encoding"
+      ],
+      [
+       "Lossy",
+       "Detail lost for ever: JPEG, MP3"
+      ]
+     ],
+     "caption": "Key ideas"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Watch for these mistakes. Forgetting to divide by 8. Mixing up the number 7 and the character 7. Using lossy on text. Thinking lossy can be undone.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "You turned letters, pictures and sound into numbers, and you made them smaller. That is how every computer works. Brilliant work!",
+   "mood": "hype"
+  }
+ ]
+}

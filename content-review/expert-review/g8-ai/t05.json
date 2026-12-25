@@ -1,0 +1,1117 @@
+{
+ "unit": "Prompting II",
+ "id": "t05",
+ "title": "Few-shot design: choosing, ordering and edge-case examples",
+ "goals": [
+  "Explain few-shot prompting: the examples show the task, labels and format, and the model continues the pattern",
+  "Choose examples that are correct, varied, balanced across labels and written in one consistent format",
+  "Order examples sensibly, include a tricky edge case, and test whether the order matters",
+  "Test a few-shot prompt on new inputs, and write a few-shot prompt of your own"
+ ],
+ "standard": "Botopia AI strand P (Prompt craft), prompt method G8: iterate and use patterns (few-shot); AI4K12 Big Idea 3: models copy patterns in their input",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "Some tasks are hard to describe but easy to show. A **few-shot prompt** puts a small number of worked examples in the prompt, each an input and the output you want, followed by a new input. The model continues the pattern. Each example is called a **shot**; a prompt with no examples is zero-shot. The model's internal numbers do not change: it simply reads the examples as part of the text. It copies patterns very well, which is exactly why the choice of examples matters."
+  },
+  {
+   "type": "text",
+   "text": "**Choosing.** Examples must be correct, because a wrong label is a pattern the model will copy. They should be varied and cover every label or kind of answer, and they should look like the real inputs. They must use one consistent format: the same separators and the same label words each time. **Ordering.** A model can be sensitive to order: if most examples or the last example carry one label, it may lean towards that label. So mix the labels, and try a different order to see if the results change. **Edge cases.** Include at least one tricky example, such as a mixed message, with the output you want, so the model knows what to do when the answer is not obvious."
+  },
+  {
+   "type": "example",
+   "title": "Recorded: examples that teach the wrong habit",
+   "steps": [
+    "Task: label club messages Urgent or Normal. Lin's prompt shows four examples. All four are labelled Normal (for instance \"Message: Pizza lunch is on Friday. Label: Normal\"). Then it gives a new message: \"The class is locked out of Room 4 and the teacher is not here. Can someone bring the key before 9?\"",
+    "A model answered: \"Label: Normal\". This is one recorded run, and other runs could differ.",
+    "Why? Every example said Normal, so the pattern the model saw was always \"Normal\". The examples were correct, but they were not balanced and had no tricky case.",
+    "Lin rewrote the examples: Normal, Urgent, Normal, Urgent, plus one edge case (\"Sign-up closes today at 4. Label: Urgent\"). A model answered: \"Label: Urgent\"."
+   ]
+  },
+  {
+   "type": "example",
+   "title": "Designing a set of shots",
+   "steps": [
+    "List the kinds of input: clearly urgent, clearly normal, and borderline.",
+    "Pick two clear examples of each label, and one edge case. Check every label by hand.",
+    "Write them all in one format:\nMessage: (the message)\nLabel: (Urgent or Normal)",
+    "Mix the order of the labels. End the prompt with the new message and \"Label:\" so the model has an obvious place to continue.",
+    "Test on new messages that are not in the prompt. Try the examples in a different order and compare the scores."
+   ]
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "Design choice",
+     "Good practice",
+     "Risk if you ignore it"
+    ],
+    "rows": [
+     [
+      "Correctness",
+      "Check each label by hand",
+      "The model copies the mistake"
+     ],
+     [
+      "Balance",
+      "Cover every label, and mix their order",
+      "It leans towards the common or last label"
+     ],
+     [
+      "Format",
+      "Same separators and label words",
+      "Output arrives in odd formats"
+     ],
+     [
+      "Edge case",
+      "Show one tricky input and its answer",
+      "Tricky inputs get a random guess"
+     ]
+    ],
+    "caption": "Four checks for a few-shot prompt."
+   }
+  },
+  {
+   "type": "text",
+   "text": "A few-shot prompt is a small piece of software, so test it like one. Keep a separate list of new messages that are not used as shots, run them through the prompt, and count how many come out right. If you change the examples or their order and the score changes a lot, the prompt is fragile. Remember the held-back test data from the first topic: examples you wrote the prompt with cannot also be your test."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "few-shot prompt",
+     "meaning": "A prompt that includes a few worked examples before the new input."
+    },
+    {
+     "term": "shot",
+     "meaning": "One example in the prompt."
+    },
+    {
+     "term": "label",
+     "meaning": "The category or answer attached to an example."
+    },
+    {
+     "term": "edge case",
+     "meaning": "A tricky example at the boundary between labels, shown with the answer you want."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "Never put your test messages in the prompt as examples. The model would just copy them and your score would look great for the wrong reason."
+  },
+  {
+   "type": "think",
+   "text": "If Teacher Echo copies patterns very well, what pattern might it copy from your examples that you never meant to teach it?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t05-p1",
+   "kind": "choice",
+   "stem": "What is a few-shot prompt?",
+   "options": [
+    "A prompt that is only a few words long",
+    "A prompt that asks the model to shoot a few answers",
+    "A prompt that retrains the model for a few minutes",
+    "A prompt that includes a few worked examples before the new input"
+   ],
+   "answer": 3,
+   "hint": "Each \"shot\" is something the prompt shows.",
+   "solution": [
+    "A shot is one example in the prompt.",
+    "A few-shot prompt shows several input and output examples before the new input.",
+    "It is not a short prompt, and it does not retrain the model."
+   ]
+  },
+  {
+   "id": "t05-p2",
+   "kind": "number",
+   "stem": "A prompt lists six examples. Their labels, in order, are: Normal, Normal, Normal, Urgent, Normal, Normal. How many examples are labelled Normal?",
+   "answer": "5",
+   "hint": "Count the Normal labels one by one.",
+   "solution": [
+    "The labels are N, N, N, U, N, N.",
+    "Five of the six are Normal and one is Urgent.",
+    "The count is 5. With so many Normal examples, the model may lean towards Normal."
+   ],
+   "check": "[\"Normal\",\"Normal\",\"Normal\",\"Urgent\",\"Normal\",\"Normal\"].count(\"Normal\")",
+   "value": "5"
+  },
+  {
+   "id": "t05-p3",
+   "kind": "choice",
+   "stem": "Which set of examples is best for teaching a model to label messages Urgent or Normal?",
+   "options": [
+    "Four Normal examples in a row",
+    "One Urgent example at the very end and nothing else",
+    "Four examples that all use different formats",
+    "Two Urgent and two Normal examples, mixed in order, plus one tricky edge case"
+   ],
+   "answer": 3,
+   "hint": "Look for a set that covers every label and includes something tricky.",
+   "solution": [
+    "The set should cover both labels.",
+    "Mixed order avoids a lean towards the last label.",
+    "An edge case shows what to do with tricky messages."
+   ]
+  },
+  {
+   "id": "t05-p4",
+   "kind": "choice",
+   "stem": "Here are the examples in Lin's prompt:\nMessage: Pizza lunch is on Friday.\nLabel: Normal\n\nMessage: Bring a pencil tomorrow.\nLabel: Normal\n\nMessage: The fire alarm is ringing, everyone must leave now.\nLabel: Normal\n\nMessage: Photo day is next week.\nLabel: Normal\n\nWhich example has a mistake that the model will copy?",
+   "options": [
+    "The pizza lunch one",
+    "The pencil one",
+    "The fire alarm one, labelled Normal",
+    "The photo day one"
+   ],
+   "answer": 2,
+   "hint": "Read each message and ask whether its label is right.",
+   "solution": [
+    "A ringing fire alarm that tells everyone to leave is urgent.",
+    "Labelling it Normal is a wrong label.",
+    "The model will copy that wrong label, so it must be fixed."
+   ]
+  },
+  {
+   "id": "t05-p5",
+   "kind": "choice",
+   "stem": "Which set of examples uses one consistent format?",
+   "options": [
+    "Message: Bring a pencil. Label: Normal / Room 4 is locked - this is urgent!!",
+    "Bring a pencil (normal) / Label=Urgent for Room 4 is locked",
+    "Normal: Bring a pencil / Message: Room 4 is locked. Tag: Urgent",
+    "Message: Bring a pencil. Label: Normal / Message: Room 4 is locked. Label: Urgent"
+   ],
+   "answer": 3,
+   "hint": "A consistent set repeats the same pattern of words every time.",
+   "solution": [
+    "The set that repeats Message: and Label: in the same way each time is consistent.",
+    "The others change the layout or label words.",
+    "Consistent format makes the pattern obvious to the model."
+   ]
+  },
+  {
+   "id": "t05-p6",
+   "kind": "number",
+   "stem": "Lin tests her prompt with the examples in three different orders. The model gets 6, 9 and 7 messages right out of 10. What is the gap between the best and the worst order, in messages?",
+   "answer": "3",
+   "hint": "Subtract the smallest score from the largest.",
+   "solution": [
+    "Best score: 9. Worst score: 6.",
+    "9 - 6 = 3 messages.",
+    "A gap of 3 out of 10 means the prompt is sensitive to order."
+   ],
+   "unit": "messages",
+   "check": "9 - 6",
+   "value": "3"
+  },
+  {
+   "id": "t05-p7",
+   "kind": "choice",
+   "stem": "What is an edge case in a few-shot prompt?",
+   "options": [
+    "A tricky example at the boundary between labels, shown with the answer you want",
+    "The first example in the prompt",
+    "An example with a typing mistake in the label",
+    "The longest example in the prompt"
+   ],
+   "answer": 0,
+   "hint": "Think of an example where the right label is not obvious.",
+   "solution": [
+    "Edge cases sit near the boundary between two labels.",
+    "Showing one with the answer you want tells the model what to do in unclear cases.",
+    "It is not about position, length or typos."
+   ]
+  },
+  {
+   "id": "t05-p8",
+   "kind": "write",
+   "stem": "Write a few-shot prompt that sorts club notes into the labels Repair, Event or Other. Include your examples and the new note at the end.",
+   "checklist": [
+    "My prompt has at least three worked examples",
+    "The examples cover every label (Repair, Event and Other)",
+    "Every example uses the same format, for example Note: and Label:",
+    "One example is a tricky edge case",
+    "It ends with the new note and an empty Label: for the model to complete"
+   ],
+   "model": "Sort each club note into one label: Repair, Event or Other.\nNote: The left wheel keeps wobbling.\nLabel: Repair\nNote: Open day is on Saturday at 10.\nLabel: Event\nNote: Please return the library books.\nLabel: Other\nNote: Come to the repair day on Saturday to fix the wheels.\nLabel: Event\nNote: The charger cable is broken.\nLabel:",
+   "hint": "Use the same two lines for every example, and make sure all three labels appear.",
+   "solution": [
+    "Write at least three examples, one for each label, using the same format.",
+    "Add one tricky example whose answer is not obvious, such as a repair day, which is an event about repairs.",
+    "End with the new note and Label: so the model completes the label."
+   ],
+   "minWords": 25
+  },
+  {
+   "id": "t05-p9",
+   "kind": "choice",
+   "stem": "After Lin writes her few-shot prompt, which messages should she use to test it?",
+   "options": [
+    "New messages that are not used as examples in the prompt",
+    "The same messages that are in the prompt",
+    "No messages: if the prompt looks good it must work",
+    "Only messages that she knows the model will get right"
+   ],
+   "answer": 0,
+   "hint": "A fair test must be something the model has not just been shown.",
+   "solution": [
+    "The model can copy examples that are in the prompt.",
+    "A test with those would look good for the wrong reason.",
+    "Use new messages, like held-back data."
+   ]
+  },
+  {
+   "id": "t05-p10",
+   "kind": "choice",
+   "stem": "A prompt shows five reviews as examples. All five are labelled Positive. A new, plainly negative review arrives. What is the most likely risk?",
+   "options": [
+    "The model refuses to read the review",
+    "The model leans towards the label it saw every time and may call the review Positive",
+    "The model changes its training",
+    "The model will always get it right because the examples were correct"
+   ],
+   "answer": 1,
+   "hint": "What pattern did all five examples show?",
+   "solution": [
+    "All the examples had one label.",
+    "A model copies patterns, so it may lean towards Positive.",
+    "Add Negative examples and an edge case, and test again."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t05-c1",
+   "kind": "choice",
+   "stem": "Omar's prompt shows three messages, each followed by a label, and then a new message. Which technique is this?",
+   "options": [
+    "Zero-shot prompting",
+    "Fine-tuning",
+    "Overfitting",
+    "Few-shot prompting"
+   ],
+   "answer": 3,
+   "hint": "Count whether the prompt contains worked examples.",
+   "solution": [
+    "The prompt shows worked examples before the new message.",
+    "Examples in the prompt make it few-shot.",
+    "Fine-tuning would change the model's training, which this does not."
+   ]
+  },
+  {
+   "id": "t05-c2",
+   "kind": "number",
+   "stem": "Lin wants 3 labels covered. She writes 2 plain examples for each label and adds 1 edge case. How many examples does the prompt have?",
+   "answer": "7",
+   "hint": "Multiply, then add the edge case.",
+   "solution": [
+    "3 labels * 2 examples = 6 examples.",
+    "Add the edge case: 6 + 1 = 7.",
+    "The prompt has 7 examples."
+   ],
+   "check": "3*2 + 1",
+   "value": "7"
+  },
+  {
+   "id": "t05-c3",
+   "kind": "choice",
+   "stem": "Lin lists all four Urgent examples first and then all four Normal examples last. Which risk is most likely?",
+   "options": [
+    "The model will refuse to answer",
+    "The examples will be copied to the test set",
+    "No risk, because order never matters",
+    "The model may lean towards the label it saw last, so she should mix the order and test again"
+   ],
+   "answer": 3,
+   "hint": "Think about which examples are closest to the new message.",
+   "solution": [
+    "Models can be sensitive to the order of examples.",
+    "The last examples may influence the answer most.",
+    "Mix the labels and compare results from another order."
+   ]
+  },
+  {
+   "id": "t05-c4",
+   "kind": "choice",
+   "stem": "A prompt's examples include: \"Message: The charger is broken. Label: Event\". What is the problem?",
+   "options": [
+    "Nothing, because any label is acceptable in an example",
+    "The message is too short",
+    "It should be written in capital letters",
+    "The label is wrong for the message, and the model may copy this mistake"
+   ],
+   "answer": 3,
+   "hint": "Does the label match the message?",
+   "solution": [
+    "A broken charger is a repair, not an event.",
+    "A wrong label is a pattern the model will copy.",
+    "Fix the label, then re-test."
+   ]
+  },
+  {
+   "id": "t05-c5",
+   "kind": "choice",
+   "stem": "Omar needs a prompt that labels notes as Repair, Event or Other. Which plan is best?",
+   "options": [
+    "Three Repair examples only, to keep the prompt short, then a test on the same three notes",
+    "Ten examples in different formats, then no test",
+    "Two examples per label in mixed order, one edge case, one consistent format, then a test on ten new notes",
+    "One example in capital letters and a trust that it will work"
+   ],
+   "answer": 2,
+   "hint": "A good plan covers every label, uses one format, and tests fairly.",
+   "solution": [
+    "The plan with two examples per label covers all labels, keeps one format, includes an edge case and mixes the order.",
+    "It ends with a fair test on new notes.",
+    "The other plans are lopsided, inconsistent or untested."
+   ]
+  }
+ ],
+ "quest": "Teach by Showing",
+ "story": {
+  "hook": [
+   {
+    "who": "Lin",
+    "text": "My message sorter has four examples in its prompt. All four are correct, and all four say Normal.",
+    "mood": "curious"
+   },
+   {
+    "who": "Omar",
+    "text": "I sent it: the class is locked out of Room 4 and nobody has the key. It answered Normal.",
+    "mood": "excited"
+   },
+   {
+    "who": "Moss",
+    "text": "Every example was right. How can correct examples teach a sorter to get this wrong?",
+    "mood": "suspense"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Lin",
+    "text": "My examples were right but lopsided. The pattern it saw was Normal, Normal, Normal, Normal."
+   },
+   {
+    "who": "Omar",
+    "text": "We mixed the labels, added an edge case, and tested on messages that were not in the prompt. It answered Urgent."
+   },
+   {
+    "who": "teacher",
+    "text": "You tested the prompt like a scientist, and you changed one thing at a time. That is how you improve a prompt."
+   }
+  ]
+ },
+ "facts": [
+  "Few-shot prompting is also called in-context learning: the model's numbers do not change, it only reads the examples inside the prompt.",
+  "Researchers have found that changing only the order of the examples in a prompt can change a model's results."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Thursday, robotics club. Lin has built a message sorter to help the club teacher.",
+   "mood": "excited"
+  },
+  {
+   "who": "Lin",
+   "text": "It sorts club messages into Urgent and Normal, so the teacher reads the urgent ones first.",
+   "mood": "excited"
+  },
+  {
+   "who": "Moss",
+   "text": "How does it know what urgent means? Squeak!",
+   "mood": "curious"
+  },
+  {
+   "who": "Lin",
+   "text": "I didn't explain it. I just showed it examples. A message, then its label, four times.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "Lin points to the prompt. Pizza lunch is Friday: Normal. Bring a pencil: Normal. Photo day is next week: Normal. Library books due Monday: Normal.",
+   "mood": "calm"
+  },
+  {
+   "who": "Omar",
+   "text": "Lin... those are all Normal.",
+   "mood": "curious"
+  },
+  {
+   "who": "Lin",
+   "text": "Because those are the messages the club gets! Almost everything is normal.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "Omar types a new message: The class is locked out of Room 4 and the teacher is not here.",
+   "mood": "suspense"
+  },
+  {
+   "who": "narrator",
+   "text": "The sorter replies: Normal.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Moss",
+   "text": "Normal?! Moss thinks being locked out is the opposite of normal.",
+   "mood": "excited"
+  },
+  {
+   "who": "Lin",
+   "text": "But my examples are right! Every single label is right!",
+   "mood": "sad"
+  },
+  {
+   "who": "teacher",
+   "text": "I might be wrong, but let's look at what pattern those four examples really show. Read the labels aloud.",
+   "mood": "calm"
+  },
+  {
+   "who": "Omar",
+   "text": "Normal, Normal, Normal, Normal.",
+   "mood": "curious"
+  },
+  {
+   "who": "Moss",
+   "text": "So the pattern is: the answer is always Normal.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "A model copies patterns very well. It copied the one you showed, and it was not the one you meant.",
+   "mood": "calm"
+  },
+  {
+   "who": "Lin",
+   "text": "So I should show it urgent examples too. How many? In what order? What about the messages that are in between?",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "Omar writes three words on the board: choose, order, edge.",
+   "mood": "suspense"
+  },
+  {
+   "who": "teacher",
+   "text": "Let's design a few-shot prompt properly, and then test it on messages it has never seen.",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Part 1 · What few-shot means"
+  },
+  {
+   "who": "teacher",
+   "text": "A few-shot prompt shows a few worked examples, each an input and the output you want, before the new input."
+  },
+  {
+   "who": "teacher",
+   "text": "The model continues the pattern. Its internal numbers do not change; it just reads the examples as part of the prompt."
+  },
+  {
+   "who": "Lin",
+   "ask": "What is the main job of the examples in a few-shot prompt?",
+   "options": [
+    "To change the model's training data",
+    "To show the pattern of the task and the format",
+    "To make the prompt longer"
+   ],
+   "answer": 1,
+   "yes": "Yes. The examples show what a good answer looks like.",
+   "no": "Think about what the model copies when it sees them."
+  },
+  {
+   "part": "Part 2 · Choosing examples"
+  },
+  {
+   "who": "teacher",
+   "text": "Examples must be correct, varied and covering every label. A wrong label is a pattern the model will copy."
+  },
+  {
+   "who": "teacher",
+   "text": "Use one consistent format: the same separators and the same label words every time."
+  },
+  {
+   "who": "Omar",
+   "ask": "A set has examples labelled Urgent, Normal, Urgent, Normal, plus one tricky edge case. Is it balanced?",
+   "options": [
+    "Yes, it covers both labels and a tricky case",
+    "No, every label is Normal"
+   ],
+   "answer": 0,
+   "yes": "Right. Both labels appear, so the model does not learn that one label is always right.",
+   "no": "Count how many different labels appear in the set."
+  },
+  {
+   "part": "Part 3 · Order and edge cases"
+  },
+  {
+   "who": "teacher",
+   "text": "Order can matter. If most examples or the last one carry one label, the model may lean that way. Mix the labels, then test another order."
+  },
+  {
+   "who": "teacher",
+   "text": "An edge case is a tricky input, shown with the answer you want. It tells the model what to do when the answer is not obvious."
+  },
+  {
+   "who": "teacher",
+   "ask": "Lin tests her prompt in three different orders and the scores are 6, 9 and 7 out of 10. What does the big gap suggest?",
+   "options": [
+    "The prompt is perfect",
+    "The prompt is fragile to order",
+    "The model is broken"
+   ],
+   "answer": 1,
+   "yes": "Yes. If the score changes a lot with order, the prompt is fragile and the examples need more thought.",
+   "no": "Compare the best and the worst scores. Is a gap of three out of ten small?"
+  },
+  {
+   "part": "Part 4 · Testing"
+  },
+  {
+   "who": "teacher",
+   "text": "Test on new inputs that are not in the prompt. Examples you used to write the prompt cannot be your test."
+  },
+  {
+   "who": "Omar",
+   "ask": "Which messages should Omar use to test the sorter?",
+   "options": [
+    "The same four examples in the prompt",
+    "New messages that are not in the prompt"
+   ],
+   "answer": 1,
+   "yes": "Yes. The model has already seen the examples, so they prove nothing.",
+   "no": "A test must be something the model could not have copied."
+  },
+  {
+   "who": "Moss",
+   "text": "So: correct, varied, mixed order, one tricky example, and a fair test. Moss will write that on the wall!",
+   "mood": "hype"
+  }
+ ],
+ "lecture": [
+  {
+   "part": "Part 1 · Show, do not only tell",
+   "goals": [
+    1
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Some jobs are hard to describe but easy to show. Today: few-shot prompting. The idea is to teach a model a task by showing it a few worked examples.",
+   "mood": "excited",
+   "show": {
+    "type": "big",
+    "text": "show it three examples, then ask for the fourth"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "A few-shot prompt puts a small number of worked examples in the prompt. Each one is an input and the output you want. Then comes a new input.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Each example is called a shot. A prompt with no examples is called zero-shot. The model continues the pattern it sees.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Kind",
+      "What the prompt contains"
+     ],
+     "rows": [
+      [
+       "Zero-shot",
+       "Only the instruction and the new input"
+      ],
+      [
+       "Few-shot",
+       "Instruction, a few input and output examples, then the new input"
+      ]
+     ],
+     "caption": "Zero-shot against few-shot."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Here is a few-shot prompt for sorting canteen comments. The examples show the task, the label words and the format all at once.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Part of prompt",
+      "Text"
+     ],
+     "rows": [
+      [
+       "Instruction",
+       "Label each comment as Praise or Complaint."
+      ],
+      [
+       "Shot 1",
+       "Comment: The pad thai was hot and tasty.   Label: Praise"
+      ],
+      [
+       "Shot 2",
+       "Comment: The juice machine is broken again.   Label: Complaint"
+      ],
+      [
+       "New input",
+       "Comment: There was no soap in the toilets.   Label:"
+      ]
+     ],
+     "caption": "A recorded layout written for this lesson."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "A model might continue with the word Complaint. It copied the pattern. Notice: its internal numbers did not change. It simply read the examples as part of the text.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "What is the difference between zero-shot and few-shot prompting?",
+   "options": [
+    "Few-shot retrains the model; zero-shot does not",
+    "Few-shot includes worked examples in the prompt; zero-shot includes none",
+    "Few-shot uses shorter prompts than zero-shot",
+    "Zero-shot always gives the wrong answer"
+   ],
+   "answer": 1,
+   "yes": "Yes. The examples sit in the prompt as text. The model is not retrained.",
+   "no": "Count the examples in each kind of prompt. What does the model's training have to do with it?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "After the model reads a few-shot prompt, what has changed inside the model?",
+   "options": [
+    "Its numbers were retrained on the examples",
+    "It saved the examples forever",
+    "It switched to a different model",
+    "Nothing: it only read the examples as part of the text"
+   ],
+   "answer": 3,
+   "yes": "Yes. The examples are just text it reads. That is exactly why the choice of examples matters so much.",
+   "no": "Is a prompt training, or is it input the model reads?",
+   "mood": "curious"
+  },
+  {
+   "part": "Part 2 · Choosing good examples",
+   "goals": [
+    2
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Because the model copies patterns very well, we must choose examples carefully. Four checks: correct, varied, one format, and covering every label.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Check",
+      "Good practice"
+     ],
+     "rows": [
+      [
+       "Correct",
+       "Check each label by hand"
+      ],
+      [
+       "Varied",
+       "Different words, lengths and situations; look like real inputs"
+      ],
+      [
+       "Consistent format",
+       "Same separators and label words every time"
+      ],
+      [
+       "Balanced",
+       "Cover every label"
+      ]
+     ],
+     "caption": "Choosing shots."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "First, correctness. A wrong label is a pattern the model will copy. Here is a set with a hidden mistake. See if you can spot it.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Comment",
+      "Label"
+     ],
+     "rows": [
+      [
+       "The library was so quiet today.",
+       "Praise"
+      ],
+      [
+       "The bus was late again and nobody told us.",
+       "Praise"
+      ],
+      [
+       "The new books are great.",
+       "Praise"
+      ]
+     ],
+     "caption": "Check every label."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Which example has a mistake the model would copy?",
+   "options": [
+    "The bus was late again and nobody told us, labelled Praise",
+    "The library was so quiet today, labelled Praise",
+    "The new books are great, labelled Praise",
+    "None of them has a mistake"
+   ],
+   "answer": 0,
+   "yes": "Yes. A late bus with nobody telling the children is a complaint. A wrong label teaches a wrong pattern.",
+   "no": "Read each comment. Would a person say it is praise?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Second, format. Look at what happens when the examples use different styles. A model answered in a way the program could not read.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Part",
+      "Text"
+     ],
+     "rows": [
+      [
+       "Shot 1",
+       "Comment: The fruit was fresh. | Label: Praise"
+      ],
+      [
+       "Shot 2",
+       "Review: the juice ran out - Complaint"
+      ],
+      [
+       "New input",
+       "Comment: The rice was cold."
+      ],
+      [
+       "A model answered",
+       "I think this is a complaint, because cold rice is not what people want."
+      ]
+     ],
+     "caption": "A recorded example written for this lesson. Two different formats, and a chatty answer."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "With one format, the model sees an obvious pattern: a comment line, then a label line. It tends to answer with just the label.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "A program reads only the word after Label. The examples use three different styles, and the model returns a whole sentence. What is the most likely cause?",
+   "options": [
+    "The model is too small to read",
+    "The new comment was too short",
+    "The examples used no single consistent format",
+    "The labels were balanced"
+   ],
+   "answer": 2,
+   "yes": "Yes. A model copies the pattern in front of it, and mixed styles give no clear pattern for the output.",
+   "no": "What did the table show about the shots' style?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Third, coverage. Include every label you want. If you also want a Mixed label for comments that praise and complain, you need Mixed examples too.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "You want labels Praise, Complaint and Mixed. Which set of shots is best?",
+   "options": [
+    "Six Praise examples",
+    "Praise, Praise, Complaint, Complaint, with Mixed explained in a sentence only",
+    "Two of each label, in mixed order, all in one format",
+    "Six examples, each in a different layout"
+   ],
+   "answer": 2,
+   "yes": "Yes. Every label is shown, the order is mixed, and the format is consistent.",
+   "no": "Which set shows every label and one layout?",
+   "mood": "curious"
+  },
+  {
+   "part": "Part 3 · Order and edge cases",
+   "goals": [
+    3
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Fourth, order. A model can be sensitive to order. If most examples, or the last example, carry one label, it may lean towards that label.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "So mix the labels. And then test: try a different order and see if the results change.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Here is a recorded test. The same six shots, in two orders. Ton ran each order on ten new comments that were not in the prompt.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Order of labels in the shots",
+      "Right out of ten"
+     ],
+     "rows": [
+      [
+       "Praise, Praise, Complaint, Complaint, Mixed, Mixed",
+       "5"
+      ],
+      [
+       "Praise, Complaint, Mixed, Praise, Complaint, Mixed",
+       "9"
+      ]
+     ],
+     "caption": "Recorded results written for this lesson. Other runs could differ."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "What does that big change between the two orders suggest?",
+   "options": [
+    "The prompt is fragile, so the order needs fixing and retesting",
+    "The orders are exactly equivalent",
+    "The ten new comments were useless",
+    "The first order is better because it is shorter"
+   ],
+   "answer": 0,
+   "yes": "Yes. When a small change like order moves the score so much, the prompt is fragile. Use the steadier order, and test again.",
+   "no": "If order did not matter, what would the two scores look like?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Now edge cases. An edge case is a tricky example at the boundary between labels. Show it with the answer you want.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Our set has two Mixed shots. They are the edge cases: they have both praise and a problem. Without them, the model would have to guess what to do.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Comment",
+      "Label",
+      "Why it is an edge case"
+     ],
+     "rows": [
+      [
+       "The queue was long but the rice was great.",
+       "Mixed",
+       "Complaint and praise together"
+      ],
+      [
+       "Lunch was late, though the soup was lovely.",
+       "Mixed",
+       "Complaint and praise together"
+      ]
+     ],
+     "caption": "Edge cases from the set."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Which extra shot is the best edge case for Praise, Complaint and Mixed labels?",
+   "options": [
+    "Comment: Great. Label: Praise",
+    "Comment: The chairs are hard, but the teachers are kind. Label: Mixed",
+    "Comment: Terrible. Label: Complaint",
+    "Comment: Hello. Label: Praise"
+   ],
+   "answer": 1,
+   "yes": "Yes. It sits between two labels and shows the answer you want. The other options are easy cases.",
+   "no": "An edge case is tricky. Which comment is hard to label at first sight?",
+   "mood": "curious"
+  },
+  {
+   "part": "Part 4 · Testing and writing your own",
+   "goals": [
+    4
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "A few-shot prompt is a small piece of software, so test it. Keep a separate list of new comments, not used as shots, and count how many come out right.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Ton's prompt is run on 12 new comments, none of which are shots. It gets 9 right. What is the accuracy?",
+   "options": [
+    "9%",
+    "90%",
+    "12%",
+    "75%"
+   ],
+   "answer": 3,
+   "yes": "Yes. Nine divided by twelve is 0.75, which is 75 per cent.",
+   "no": "Divide the number right by the number of comments.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "A student puts the test comments into the prompt as shots, then tests on those same comments. What goes wrong?",
+   "options": [
+    "The score becomes lower than it should",
+    "The model just copies them, so the score looks great for the wrong reason",
+    "Nothing, it is a fair test",
+    "The model is retrained and forgets"
+   ],
+   "answer": 1,
+   "yes": "Yes. It is like seeing the exam answers first. A fair test uses new comments that were never shots.",
+   "no": "Would the model find a comment it has just been shown easy or hard?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Now write one. Here is a complete few-shot prompt for our three labels. Two shots per label, mixed order, one format, and a clear place for the model to continue.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Prompt text"
+     ],
+     "rows": [
+      [
+       "1",
+       "Label each comment as Praise, Complaint or Mixed."
+      ],
+      [
+       "2",
+       "Comment: The pad thai was hot and tasty.   Label: Praise"
+      ],
+      [
+       "3",
+       "Comment: The juice machine is broken again.   Label: Complaint"
+      ],
+      [
+       "4",
+       "Comment: The queue was long but the rice was great.   Label: Mixed"
+      ],
+      [
+       "5",
+       "Comment: Thank you for the extra fruit today.   Label: Praise"
+      ],
+      [
+       "6",
+       "Comment: There were no spoons left at lunch.   Label: Complaint"
+      ],
+      [
+       "7",
+       "Comment: Lunch was late, though the soup was lovely.   Label: Mixed"
+      ],
+      [
+       "8",
+       "Comment: (the new comment)   Label:"
+      ]
+     ],
+     "caption": "A finished few-shot prompt."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Notice the last line. It ends with Label: and then stops, so the obvious next thing is a label. That gives a model a clear place to continue.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "How should the last line of the prompt end so that the model gives just a label?",
+   "options": [
+    "With the new comment and a long thank you",
+    "With the label already filled in",
+    "With the instruction repeated three times",
+    "With the new comment and then Label: ready for the answer"
+   ],
+   "answer": 3,
+   "yes": "Yes. It follows the same pattern as the shots, and the next thing in the pattern is a label.",
+   "no": "What does every shot do after the comment line?",
+   "mood": "curious"
+  },
+  {
+   "part": "Recap"
+  },
+  {
+   "who": "teacher",
+   "text": "The key ideas on one board.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Idea",
+      "Remember"
+     ],
+     "rows": [
+      [
+       "Few-shot",
+       "A few input and output examples in the prompt; the model continues the pattern"
+      ],
+      [
+       "Choosing",
+       "Correct, varied, one consistent format, every label covered"
+      ],
+      [
+       "Order",
+       "Mix the labels; try another order and compare scores"
+      ],
+      [
+       "Edge case",
+       "One tricky example shown with the answer you want"
+      ],
+      [
+       "Testing",
+       "Test on new inputs, never on the shots; count how many are right"
+      ]
+     ],
+     "caption": "Common mistakes: wrong labels, all one label, mixed formats, and testing on the shots."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Remember, copying patterns very well is my gift, so I copy your mistakes too. Choose the shots with care. Well done!",
+   "mood": "hype"
+  }
+ ]
+}

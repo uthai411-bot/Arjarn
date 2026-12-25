@@ -1,0 +1,1137 @@
+{
+ "unit": "Build",
+ "id": "t12",
+ "title": "Project: a quiz game with AI as pair-programmer",
+ "goals": [
+  "Plan a quiz game as a spec (data, functions, rules, examples) before asking a model for code",
+  "Build it in small steps with a model as pair-programmer: one function at a time, each one read and tested",
+  "Review the finished program and keep a prompt log that shows how you worked"
+ ],
+ "standard": "Botopia AI strand B (Build), portfolio project: a Python quiz game made with AI as pair-programmer; builds on Computing KS3 lists, functions, loops and testing",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "This is a project topic. You will plan, build and review a text quiz in Python, with a language model as your **pair-programmer**. In real pair programming one person decides and the other helps. Here **you are the pilot**: you decide what the program does, and the model suggests code. The questions below test the process. Your finished quiz goes in your portfolio for a parent or teacher to look at, and the app does not mark the quiz itself."
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "Step",
+     "What you do",
+     "Evidence you keep"
+    ],
+    "rows": [
+     [
+      "1. Spec",
+      "One page: what the quiz does, how questions are stored, the functions, five examples",
+      "The spec text"
+     ],
+     [
+      "2. Data",
+      "Store each question with its answer, for example as a pair in a list",
+      "Your questions (yours, and fact-checked)"
+     ],
+     [
+      "3. Tests first",
+      "Write assert lines for the small functions from the spec",
+      "The assert lines"
+     ],
+     [
+      "4. One function at a time",
+      "Ask the model for one function, read it, run your tests, fix",
+      "One prompt log entry each"
+     ],
+     [
+      "5. Review",
+      "Read every line, trace one round, check privacy and the answer key",
+      "A filled checklist"
+     ],
+     [
+      "6. AI-use statement",
+      "Say honestly what the model did and what you did",
+      "A short statement"
+     ]
+    ],
+    "caption": "The six steps of the quiz project"
+   }
+  },
+  {
+   "type": "example",
+   "title": "The plan in code: keep thinking apart from typing",
+   "steps": [
+    "questions = [\n    (\"What is 6 x 7?\", \"42\"),\n    (\"What is the capital of Thailand?\", \"bangkok\"),\n]",
+    "Each question is a pair: the question text and its answer. A list of pairs is easy to loop through.",
+    "def check_answer(given, correct):\n    return given.strip().lower() == correct.lower()",
+    "check_answer only thinks. It has no input() and no print(), so you can test it with assert lines. It ignores capital letters and extra spaces at the ends.",
+    "assert check_answer(\"42\", \"42\") == True\nassert check_answer(\"  Bangkok \", \"bangkok\") == True\nassert check_answer(\"7\", \"8\") == False",
+    "def run_quiz(questions):\n    score = 0\n    for question, correct in questions:\n        given = input(question + \" \")\n        if check_answer(given, correct):\n            score = score + 1\n    return score",
+    "run_quiz does the talking: it asks each question, calls check_answer and counts the score. Keeping the two apart means the part that is easy to get wrong, the checking, is also the easiest to test."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "**How to work with the model.** Ask for one small piece at a time, and paste the spec for that piece with its examples. Read what comes back (you learned how in this unit). Run your tests. Keep the version you understand. If you do not understand a line, ask the model to explain it, but do not ask it to write your tests for you: the tests are your check on the model. Never accept a long answer that you cannot read. Ask for smaller pieces instead."
+  },
+  {
+   "type": "example",
+   "title": "A prompt log",
+   "steps": [
+    "A prompt log is a table you fill in as you go: number, what I asked, what came back, and what I did.",
+    "1. I asked for check_answer(given, correct) with three examples. It returned a function that compared the two strings. I ran my tests: the test with extra spaces failed, because the model did not strip them.",
+    "2. I asked again and said the function must ignore capital letters and spaces at both ends. It added strip() and lower(). All my tests passed. I kept this version.",
+    "3. I asked for run_quiz(questions). It returned a loop that also printed a Welcome message. I deleted the print line because my spec said to ask only the questions."
+   ]
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "pair-programmer",
+     "meaning": "A partner who helps write code while you stay in charge of the decisions."
+    },
+    {
+     "term": "prompt log",
+     "meaning": "A record of what you asked, what came back and what you did about it."
+    },
+    {
+     "term": "answer key",
+     "meaning": "The list of correct answers your quiz uses."
+    },
+    {
+     "term": "AI-use statement",
+     "meaning": "A short honest note saying what the AI did and what you did."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "The questions must be yours, or from a source you are allowed to use and credit. Check every answer in your answer key with a book or another reliable source. A model can write an answer key that looks sure and is wrong."
+  },
+  {
+   "type": "think",
+   "text": "Which part of the quiz would you trust the model with first, and which part would you keep for yourself? Why?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t12-p1",
+   "kind": "choice",
+   "stem": "Which of these belongs in the spec for your quiz?",
+   "options": [
+    "A request for the model to decide everything",
+    "How questions are stored, the names, inputs and outputs of the functions, and some examples",
+    "Only the colours of the text"
+   ],
+   "answer": 1,
+   "hint": "Think about the five parts of a spec.",
+   "solution": [
+    "A spec describes what the program must do, so the model does not have to guess.",
+    "It includes data, functions with inputs and outputs, and examples."
+   ]
+  },
+  {
+   "id": "t12-p2",
+   "kind": "choice",
+   "stem": "In pair programming with a model, who decides what goes into the final program?",
+   "options": [
+    "You, the pilot",
+    "The model",
+    "Whoever wrote the first version"
+   ],
+   "answer": 0,
+   "hint": "This is why the model is called a helper.",
+   "solution": [
+    "You are responsible for the program, so you decide what stays.",
+    "The model only suggests code."
+   ]
+  },
+  {
+   "id": "t12-p3",
+   "kind": "choice",
+   "stem": "Which is the better first request to the model?",
+   "options": [
+    "Write the whole quiz game with scores, a timer, a menu, hints and a leaderboard",
+    "Write something quiz-like",
+    "Write check_answer(given, correct): it returns True if the two strings are equal, ignoring capital letters and spaces at the ends. Examples: ..."
+   ],
+   "answer": 2,
+   "hint": "A small piece with examples is easier to check.",
+   "solution": [
+    "A huge request gives code you cannot read or test in one go.",
+    "A vague request gives guesses.",
+    "A small function with examples is easy to read and test."
+   ]
+  },
+  {
+   "id": "t12-p4",
+   "kind": "number",
+   "stem": "Here is a loop and the check_answer from the lesson, with .strip().lower() on the given answer.\nscore = 0\nfor given, correct in [(\"42\", \"42\"), (\"bkk\", \"bangkok\"), (\" Bangkok \", \"bangkok\"), (\"7\", \"8\")]:\n    if check_answer(given, correct):\n        score = score + 1\nWhat is score at the end?",
+   "answer": "2",
+   "hint": "Check each pair on its own.",
+   "solution": [
+    "\"42\" and \"42\": equal, +1.",
+    "\"bkk\" and \"bangkok\": not equal.",
+    "\" Bangkok \" becomes \"bangkok\": equal, +1.",
+    "\"7\" and \"8\": not equal. The score is 2."
+   ]
+  },
+  {
+   "id": "t12-p5",
+   "kind": "choice",
+   "stem": "Which statement about a prompt log is best?",
+   "options": [
+    "It is for the model to read next time",
+    "It records what I asked, what came back and what I did, so a parent can see how I worked",
+    "It is only needed if the code failed"
+   ],
+   "answer": 1,
+   "hint": "Who reads the log?",
+   "solution": [
+    "The model does not need your log, and every project needs one, not just failures.",
+    "The log shows your thinking and your choices."
+   ]
+  },
+  {
+   "id": "t12-p6",
+   "kind": "choice",
+   "stem": "Which AI-use statement is honest and complete for this project? The model wrote check_answer. You wrote the questions and tests and read all the code.",
+   "options": [
+    "AI drafted one function; I wrote the questions and the tests and reviewed all the code.",
+    "No AI: I wrote everything myself.",
+    "AI helped me a bit."
+   ],
+   "answer": 0,
+   "hint": "An honest statement says what the AI did and what you did.",
+   "solution": [
+    "Saying No AI claims work the model did.",
+    "\"A bit\" says nothing about what happened.",
+    "The best statement names the AI's part and yours."
+   ]
+  },
+  {
+   "id": "t12-p7",
+   "kind": "choice",
+   "stem": "Why should check_answer have no input() or print() inside it?",
+   "options": [
+    "Because Python does not allow input inside functions",
+    "To make the quiz run faster",
+    "So you can test it with assert lines without typing anything"
+   ],
+   "answer": 2,
+   "hint": "Think about how an assert line calls the function.",
+   "solution": [
+    "Python does allow input in functions, and speed is not the reason.",
+    "A function that only returns a value can be called by a test with no typing."
+   ]
+  },
+  {
+   "id": "t12-p8",
+   "kind": "choice",
+   "stem": "A model's first draft is def check_answer(given, correct): return given == correct. Which of your tests does it fail?",
+   "options": [
+    "assert check_answer(\"42\", \"42\") == True",
+    "assert check_answer(\"  Bangkok \", \"bangkok\") == True",
+    "assert check_answer(\"7\", \"8\") == False"
+   ],
+   "answer": 1,
+   "hint": "Which test has spaces and capital letters?",
+   "solution": [
+    "\"42\" equals \"42\", and \"7\" does not equal \"8\": both tests pass.",
+    "\"  Bangkok \" is not equal to \"bangkok\", so the draft returns False.",
+    "That test fails, so you ask for a fix."
+   ]
+  },
+  {
+   "id": "t12-p9",
+   "kind": "write",
+   "stem": "Write one prompt log entry for your first request for check_answer.",
+   "hint": "Use the log columns: what I asked, what came back, what I did.",
+   "solution": [
+    "A model answer is shown after you try.",
+    "A log entry is short and says what happened."
+   ],
+   "checklist": [
+    "I said what I asked for (one line)",
+    "I said what came back",
+    "I said what I did (kept it, changed it or rejected it, and why)",
+    "My entry has no personal data"
+   ],
+   "model": "1. I asked for check_answer(given, correct) that ignores capitals and spaces at the ends, with three examples. It returned a function using given == correct. My test with spaces failed, so I asked again and told it to strip the spaces and lower the letters.",
+   "minWords": 14
+  },
+  {
+   "id": "t12-p10",
+   "kind": "choice",
+   "stem": "Which order of work is best for the quiz project?",
+   "options": [
+    "Spec, tests, one function at a time with the model, review, AI-use statement",
+    "Ask for the whole game, run it, then write the spec afterwards",
+    "Write the tests last, after handing in"
+   ],
+   "answer": 0,
+   "hint": "Check the plan in the lesson's table.",
+   "solution": [
+    "A spec written afterwards only describes the code.",
+    "Tests written last cannot guide the code.",
+    "The planned order is spec, tests, small functions, review and statement."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t12-c1",
+   "kind": "choice",
+   "stem": "Which layout fits a question together with its answer?",
+   "options": [
+    "One long string, such as \"What is 6 x 7? 42\"",
+    "A single number",
+    "A pair in a list, such as (\"What is 6 x 7?\", \"42\")"
+   ],
+   "answer": 2,
+   "hint": "The quiz needs to take the two parts apart again.",
+   "solution": [
+    "One long string is hard to take apart, and a number cannot hold a question.",
+    "A pair keeps the question and the answer together but separate."
+   ]
+  },
+  {
+   "id": "t12-c2",
+   "kind": "choice",
+   "stem": "The model sends you 90 lines for the request make a whole quiz. What is the best reaction?",
+   "options": [
+    "Run it, and hand it in if it works once",
+    "Ask for one function at a time, and read and test each one",
+    "Ask again with make it perfect"
+   ],
+   "answer": 1,
+   "hint": "Remember what you can read and test.",
+   "solution": [
+    "Handing in code that you have not read breaks the rule of this unit.",
+    "\"Perfect\" is vague.",
+    "Small pieces, each read and tested, are the way to work."
+   ]
+  },
+  {
+   "id": "t12-c3",
+   "kind": "number",
+   "stem": "Using check_answer from the lesson (it strips spaces and ignores capitals):\nscore = 0\nfor given, correct in [(\"10\", \"10\"), (\"cat\", \"dog\"), (\"  Moss \", \"moss\"), (\"5\", \"5\")]:\n    if check_answer(given, correct):\n        score = score + 1\nWhat is score at the end?",
+   "answer": "3",
+   "hint": "Go through the four pairs one by one.",
+   "solution": [
+    "\"10\" and \"10\": +1. \"cat\" and \"dog\": no.",
+    "\"  Moss \" becomes \"moss\": +1. \"5\" and \"5\": +1.",
+    "The score is 3."
+   ]
+  },
+  {
+   "id": "t12-c4",
+   "kind": "choice",
+   "stem": "Before you hand in your quiz, which review step catches an answer key that contains a false fact?",
+   "options": [
+    "Check each answer against a book or another reliable source",
+    "Run the quiz once and see that it ends",
+    "Ask the same model whether its answers are right"
+   ],
+   "answer": 0,
+   "hint": "A model can be wrong and sound sure.",
+   "solution": [
+    "Running the quiz shows that it works, not that the facts are true.",
+    "The model may repeat its own mistake.",
+    "A book or another reliable source is an independent check."
+   ]
+  },
+  {
+   "id": "t12-c5",
+   "kind": "write",
+   "stem": "Write two things you checked, and one thing you changed, after reading the model's code for your quiz.",
+   "hint": "Think back to the review step: tests, a trace, the answer key, privacy.",
+   "solution": [
+    "A model answer is shown after you try.",
+    "Name two checks, one change and the reason."
+   ],
+   "checklist": [
+    "I named two things I checked (for example tests, a trace or the answer key)",
+    "I named one thing I changed",
+    "I said why I changed it",
+    "My answer has no personal data"
+   ],
+   "model": "I ran my assert tests and traced one round of the quiz by hand. I also checked every answer in my key against a book. I changed the first draft of check_answer to strip spaces, because my test with extra spaces failed.",
+   "minWords": 15
+  }
+ ],
+ "quest": "The Quiz Pilot",
+ "story": {
+  "hook": [
+   {
+    "who": "Lin",
+    "text": "We have to build the club quiz by Friday. I could ask the model for the whole thing in one go."
+   },
+   {
+    "who": "Omar",
+    "text": "Last time a long answer hid a bug in the middle, and nobody could say what was in it."
+   },
+   {
+    "who": "Moss",
+    "text": "Squeak! How do we use the model's speed without losing control of our own program?",
+    "mood": "curious"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Lin",
+    "text": "We wrote the spec, then the tests, then asked for one function at a time.",
+    "mood": "excited"
+   },
+   {
+    "who": "Omar",
+    "text": "Every piece was read and tested before we kept it, and the prompt log shows each step."
+   },
+   {
+    "who": "Moss",
+    "text": "Squeak! And the answer key was checked in a book.",
+    "mood": "hype"
+   },
+   {
+    "who": "teacher",
+    "text": "You stayed the pilot. Small steps, real checks and an honest record: that is how professionals work with helpers."
+   }
+  ]
+ },
+ "facts": [
+  "Pair programming comes from software teams, where one person types and the other reviews each line as it appears.",
+  "In Python, the string method strip() removes spaces (and line breaks) from both ends of a string, and lower() changes every letter to lowercase."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "The big Friday quiz night is coming. The robotics club needs a quiz game.",
+   "mood": "excited"
+  },
+  {
+   "who": "Lin",
+   "text": "Easy. I type: make a quiz game with scores, a timer and a leaderboard. Then I relax.",
+   "mood": "hype"
+  },
+  {
+   "who": "Omar",
+   "text": "Remember what happened with the points program?",
+   "mood": "curious"
+  },
+  {
+   "who": "Moss",
+   "text": "Squeak! A long answer. A hidden bug. And no idea which line did what.",
+   "mood": "sad"
+  },
+  {
+   "who": "teacher",
+   "text": "Echo here. Think of two pilots: one flies, one helps. Who is the pilot in this project? I hope it is you.",
+   "mood": "calm"
+  },
+  {
+   "who": "Lin",
+   "text": "Okay. I'm the pilot. So first the plan."
+  },
+  {
+   "who": "Omar",
+   "text": "A spec. Questions stored as pairs in a list. A function check_answer. A function run_quiz. And examples."
+  },
+  {
+   "who": "Moss",
+   "text": "Tests first! Capital letters, extra spaces, a wrong answer. Squeak!",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "They write three assert lines. Then Lin asks the model for check_answer, and only check_answer.",
+   "mood": "calm"
+  },
+  {
+   "who": "Omar",
+   "text": "The first draft just compares the two texts. My spaces test fails.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Lin",
+   "text": "I'll tell it to ignore capitals and spaces at the ends. Second draft. All tests pass!",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "Notice what you did not do. You did not trust the first draft. You tested it."
+  },
+  {
+   "who": "narrator",
+   "text": "They ask for run_quiz next. The model adds a Welcome message.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Omar",
+   "text": "Our spec says no extras. Delete it. And write that in the prompt log.",
+   "mood": "calm"
+  },
+  {
+   "who": "Moss",
+   "text": "One more job. The answer key. A model could write a wrong fact. Let's check each one in a book.",
+   "mood": "curious"
+  },
+  {
+   "who": "Lin",
+   "text": "Done. And the statement: AI drafted two functions, we wrote the questions and tests, and we reviewed every line.",
+   "mood": "hype"
+  },
+  {
+   "who": "teacher",
+   "text": "That is honest, and it is complete."
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Plan and build in small steps"
+  },
+  {
+   "who": "teacher",
+   "text": "In this project you are the **pilot**. The model is a pair-programmer: it suggests, you decide."
+  },
+  {
+   "who": "teacher",
+   "text": "Start with a spec: how questions are stored, the functions, and examples. Then write tests first."
+  },
+  {
+   "who": "Omar",
+   "ask": "What is the best first request to the model?",
+   "options": [
+    "Make the whole quiz game",
+    "One small function with examples",
+    "Something quiz-like"
+   ],
+   "answer": 1,
+   "yes": "Yes. A small piece with examples is easy to read and test.",
+   "no": "Which request could you check in a minute?"
+  },
+  {
+   "who": "teacher",
+   "text": "Keep the thinking apart from the typing. This function only returns a value.",
+   "show": {
+    "type": "big",
+    "text": "def check_answer(given, correct):\n    return given.strip().lower() == correct.lower()"
+   }
+  },
+  {
+   "who": "Lin",
+   "text": "Because it has no input or print, an assert line can test it without anyone typing.",
+   "mood": "excited"
+  },
+  {
+   "who": "Moss",
+   "ask": "A first draft compares the two strings with a plain equals sign. Which test would fail?",
+   "options": [
+    "The one with extra spaces and capitals",
+    "A test with two equal strings",
+    "A test with different words"
+   ],
+   "answer": 0,
+   "yes": "Squeak! Only the messy input shows the draft missed strip and lower.",
+   "no": "Which input is not an exact match even though it is the right answer?"
+  },
+  {
+   "who": "teacher",
+   "text": "Read what comes back, run your tests, keep the version you understand."
+  },
+  {
+   "part": "Power-up 2 · Review and be honest"
+  },
+  {
+   "who": "teacher",
+   "text": "Keep a **prompt log**: what you asked, what came back, what you did."
+  },
+  {
+   "who": "teacher",
+   "ask": "Who is the prompt log for?",
+   "options": [
+    "For the model to read",
+    "For me, and for a parent or teacher who wants to see how I worked",
+    "Only if something went wrong"
+   ],
+   "answer": 1,
+   "yes": "Yes. It shows your thinking and your choices.",
+   "no": "Would a log help you remember what you did?"
+  },
+  {
+   "who": "teacher",
+   "text": "Next, check the answer key with a book or another source. A model can write a wrong fact that sounds sure."
+  },
+  {
+   "who": "Lin",
+   "ask": "Why not ask the same model if its answer key is right?",
+   "options": [
+    "It is quicker",
+    "It might repeat its own mistake",
+    "Models never make mistakes"
+   ],
+   "answer": 1,
+   "yes": "Right. Use an independent source.",
+   "no": "Can a source that made a mistake be trusted to check itself?"
+  },
+  {
+   "who": "teacher",
+   "text": "Finish with an AI-use statement: what the AI did, what you did, and how you checked."
+  },
+  {
+   "who": "Omar",
+   "text": "AI drafted two functions. We wrote the questions and tests and reviewed every line.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Honest and complete. Now go and build your quiz, pilot."
+  }
+ ],
+ "lecture": [
+  {
+   "part": "Part 1 · Plan the quiz as a spec",
+   "goals": [
+    1
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "This is a project class. We will plan, build and review a text quiz in Python, with a model as your pair-programmer.",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "In pair programming, one person decides and the other helps. You are the pilot. You decide what the program does, and the model suggests code."
+  },
+  {
+   "who": "teacher",
+   "text": "The app does not mark your quiz. It goes in your portfolio for a parent or teacher. So today is about the process, and process is what we practise.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Here are the six steps. Spec first, then data, then tests, then one function at a time, then review, then your honest statement.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Step",
+      "What you do",
+      "Evidence you keep"
+     ],
+     "rows": [
+      [
+       "1 Spec",
+       "One page: what it does, how questions are stored, functions, five examples",
+       "The spec text"
+      ],
+      [
+       "2 Data",
+       "Each question with its answer, in a list",
+       "Your own checked questions"
+      ],
+      [
+       "3 Tests first",
+       "assert lines for the small functions",
+       "The assert lines"
+      ],
+      [
+       "4 One function at a time",
+       "Ask, read, test, fix",
+       "One prompt log entry each"
+      ],
+      [
+       "5 Review",
+       "Read every line, trace one round, check privacy and answers",
+       "A filled checklist"
+      ],
+      [
+       "6 AI-use statement",
+       "What the model did and what you did",
+       "A short honest note"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Let us plan the data. Each question is a pair: the question text and its answer. A list of pairs is easy to loop through.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Code"
+     ],
+     "rows": [
+      [
+       "questions = ["
+      ],
+      [
+       "    (\"What is 6 x 7?\", \"42\"),"
+      ],
+      [
+       "    (\"What is the capital of Thailand?\", \"bangkok\"),"
+      ],
+      [
+       "]"
+      ]
+     ],
+     "caption": "The data: pairs in a list"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "The questions must be yours, or from a source you may credit. Check every answer in a reliable source. A model can write an answer key that is confident and wrong."
+  },
+  {
+   "who": "teacher",
+   "text": "Now the functions. Two jobs, kept apart. check answer only thinks: it compares two strings. run quiz does the talking: it asks and counts.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Keep thinking apart from talking. The part that is easy to get wrong, the checking, is then the easiest to test.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Why should check answer have no input and no print inside it?",
+   "options": [
+    "Python does not allow it",
+    "So it looks tidier",
+    "So it runs faster",
+    "So you can test it by calling it with assert lines"
+   ],
+   "answer": 3,
+   "yes": "Yes. A function that only returns a value can be tested with plain assert lines, no typing needed.",
+   "no": "How would you test a function that waits for someone to type?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "Which is the best first step of the project?",
+   "options": [
+    "Ask the model for the whole quiz",
+    "Write the spec with examples",
+    "Write the AI-use statement",
+    "Copy twenty questions from a book"
+   ],
+   "answer": 1,
+   "yes": "Yes. The spec says what you want, so you can check anything the model gives you.",
+   "no": "Which step comes before you ask the model for anything?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "The usual mistake is asking for the whole quiz at once. You get a big answer that you cannot read or check.",
+   "mood": "calm"
+  },
+  {
+   "part": "Part 2 · One function at a time",
+   "goals": [
+    2
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Now we build. The rule: ask the model for one small piece at a time. Give it the spec for that piece, with its examples.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "First the tests, written by you, from the spec. These are yours. Do not ask the model to write your tests: tests are your check on the model.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Code"
+     ],
+     "rows": [
+      [
+       "assert check_answer(\"42\", \"42\") == True"
+      ],
+      [
+       "assert check_answer(\"  Bangkok \", \"bangkok\") == True"
+      ],
+      [
+       "assert check_answer(\"7\", \"8\") == False"
+      ]
+     ],
+     "caption": "Tests written first"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Next I ask for check answer, and the model answers. I read it, and I run my tests. Only then do I keep it.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Code"
+     ],
+     "rows": [
+      [
+       "def check_answer(given, correct):"
+      ],
+      [
+       "    return given.strip().lower() == correct.lower()"
+      ]
+     ],
+     "caption": "A model answered"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "I read it aloud: take the typed text, remove spaces at both ends, make it lowercase, and compare with the correct answer in lowercase. It matches my spec."
+  },
+  {
+   "who": "teacher",
+   "ask": "Which extra test is best for check answer?",
+   "options": [
+    "assert check_answer(\"paris\", \"paris\") == True",
+    "assert check_answer(\"cat\", \"cat\") == True",
+    "assert check_answer(\" PARIS \", \"paris\") == True",
+    "assert check_answer(\"1\", \"1\") == True"
+   ],
+   "answer": 2,
+   "yes": "Yes. It tests the spaces and the capital letters together, the tricky part of the spec.",
+   "no": "Which test uses an input that is not already perfect?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Now run quiz. Here is the code. It asks each question, calls check answer and counts the score.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Code"
+     ],
+     "rows": [
+      [
+       "def run_quiz(questions):"
+      ],
+      [
+       "    score = 0"
+      ],
+      [
+       "    for question, correct in questions:"
+      ],
+      [
+       "        given = input(question + \" \")"
+      ],
+      [
+       "        if check_answer(given, correct):"
+      ],
+      [
+       "            score = score + 1"
+      ],
+      [
+       "    return score"
+      ]
+     ],
+     "caption": "run_quiz"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Let me trace one round with these questions: two plus two with answer four, capital of Thailand with answer bangkok, three times three with answer nine.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "The player types four, Chiang Mai, and 9. Check each answer.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Question",
+      "Typed",
+      "Correct?",
+      "score after"
+     ],
+     "rows": [
+      [
+       "2 + 2",
+       "4",
+       "yes",
+       "1"
+      ],
+      [
+       "capital",
+       "Chiang Mai",
+       "no",
+       "1"
+      ],
+      [
+       "3 x 3",
+       "9",
+       "yes",
+       "2"
+      ]
+     ],
+     "caption": "The function returns 2"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Trace it yourself. The answers are four, bangkok and eight. The player types the digit four with a space first, then BANGKOK with a space after, then the digit nine. What does run quiz return?",
+   "options": [
+    "3",
+    "0",
+    "1",
+    "2"
+   ],
+   "answer": 3,
+   "yes": "Yes. The first two are right, because check answer removes spaces and ignores capitals. The third is wrong. Two.",
+   "no": "Use check answer on each one. The spaces and capitals do not matter. Which are correct?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Each time, I keep a prompt log. It records what I asked, what came back, and what I did. Here is a model of one.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "No.",
+      "I asked",
+      "It returned",
+      "I did"
+     ],
+     "rows": [
+      [
+       "1",
+       "check_answer with three examples",
+       "A function that compared the strings",
+       "Ran my tests: the spaces test failed"
+      ],
+      [
+       "2",
+       "Again, ignore capitals and spaces at both ends",
+       "strip and lower added",
+       "All tests passed, kept it"
+      ],
+      [
+       "3",
+       "run_quiz(questions)",
+       "A loop that also printed Welcome",
+       "Deleted the print: not in my spec"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Which is the best prompt log entry?",
+   "options": [
+    "I asked the model and it was fine",
+    "Asked for run_quiz, got a loop with an extra print, deleted the print because my spec did not want it",
+    "The model did everything",
+    "No log needed"
+   ],
+   "answer": 1,
+   "yes": "Yes. It says what you asked, what came back and what you did about it.",
+   "no": "A log entry needs three things: the ask, the result and your action. Which one has all three?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "The model returns eighty lines of code that you cannot read. What do you do?",
+   "options": [
+    "Keep it, it probably works",
+    "Run it and hope",
+    "Ask for smaller pieces that you can read and test",
+    "Delete your tests"
+   ],
+   "answer": 2,
+   "yes": "Yes. Never accept a long answer you cannot read. Ask for smaller pieces.",
+   "no": "If you cannot read it, you cannot check it. What would make it readable?",
+   "mood": "curious"
+  },
+  {
+   "part": "Part 3 · Review and the AI-use statement",
+   "goals": [
+    3
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "The quiz runs. Now the review. Read every line, trace one round, and tick the checklist.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Checklist item",
+      "Pass if"
+     ],
+     "rows": [
+      [
+       "Every line explained",
+       "I can say what each line does"
+      ],
+      [
+       "No extras",
+       "No print or input that my spec did not ask for"
+      ],
+      [
+       "Privacy",
+       "No real names, addresses or passwords in code, questions or log"
+      ],
+      [
+       "Answer key",
+       "Every answer checked in a reliable source"
+      ],
+      [
+       "Tests",
+       "All my assert lines pass"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Then the AI-use statement. It says honestly what the model did and what you did. It is not a confession. It shows what you can do.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "You wrote the whole quiz yourself, but the model explained what a list of pairs is. Which level fits?",
+   "options": [
+    "AI helped",
+    "AI drafted",
+    "No AI",
+    "None of these"
+   ],
+   "answer": 0,
+   "yes": "Yes. The model explained something, and you wrote the work. That is AI helped.",
+   "no": "Did the model write the work, or only help you understand? Compare with the three levels.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "The model wrote the first version of run quiz. You tested it, changed it and wrote the questions. Which level fits?",
+   "options": [
+    "AI helped",
+    "No AI",
+    "AI drafted",
+    "AI did it all"
+   ],
+   "answer": 2,
+   "yes": "Yes. The model wrote a first version and you reviewed, tested and rewrote it. That is AI drafted.",
+   "no": "Who wrote the first version? Which level is for that?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Here is a short statement for the quiz. It has the level, what the model did, what you did, and how you checked.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Part",
+      "Example"
+     ],
+     "rows": [
+      [
+       "Level",
+       "AI drafted, I reviewed and rewrote"
+      ],
+      [
+       "What the model did",
+       "It drafted check_answer and the score loop"
+      ],
+      [
+       "What I did",
+       "I wrote the spec, the questions and the tests, and fixed the spaces bug"
+      ],
+      [
+       "How I checked",
+       "assert tests, one traced round, answers checked in a book"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Which question of the checklist is about honesty?",
+   "options": [
+    "Does my statement match what really happened?",
+    "Is my code short?",
+    "Is my quiz fun?",
+    "Does it use a loop?"
+   ],
+   "answer": 0,
+   "yes": "Yes. The statement is only useful if it is true.",
+   "no": "Which question is about telling the truth about how you worked?",
+   "mood": "curious"
+  },
+  {
+   "part": "Recap"
+  },
+  {
+   "who": "teacher",
+   "text": "The project in one table.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Idea",
+      "Remember"
+     ],
+     "rows": [
+      [
+       "You are the pilot",
+       "You decide, the model suggests"
+      ],
+      [
+       "Spec first",
+       "Data, functions, rules and examples"
+      ],
+      [
+       "One function at a time",
+       "Ask, read, test, fix, log"
+      ],
+      [
+       "Your tests",
+       "Written by you, before the code"
+      ],
+      [
+       "Review and honesty",
+       "Checklist, checked answers, true AI-use statement"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Common mistakes: asking for everything at once, letting the model write your tests, trusting its answer key, and an AI-use statement that is not true.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "You now know how to build with a model and stay in charge. Fantastic work!",
+   "mood": "hype"
+  }
+ ]
+}

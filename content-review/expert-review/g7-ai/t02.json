@@ -1,0 +1,1460 @@
+{
+ "unit": "Under the hood",
+ "id": "t02",
+ "title": "A tiny text generator: a word predictor in Python",
+ "goals": [
+  "Explain how a Markov-chain generator picks the next word from the words that followed the current word in its training text",
+  "Read and trace Python code that collects the followers of a word and picks one at random",
+  "Predict what a tiny generator can and cannot write, and why it can repeat or get stuck",
+  "Compare the tiny generator with a real language model"
+ ],
+ "standard": "Botopia AI strand U (Understand) and strand B (Build): a toy next-word predictor in Python; AI4K12 Big Idea 3 (Learning): predictions come from patterns in training data",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "Remember from Computing: lists, for loops with range, indexing and append, and random.choice. Now we use them to build a toy version of what a language model does. A **Markov chain** text generator has two steps. **Training**: read a text and note, for every word, which words came straight after it. **Generating**: start from a word, pick one of its followers at random, then do the same again from the new word."
+  },
+  {
+   "type": "example",
+   "title": "Training: collect the followers",
+   "steps": [
+    "Training text as a list of words: the cat sat on the mat and the cat ran",
+    "Words after the: cat, mat, cat. So the followers of the are cat, mat and cat.",
+    "Words after cat: sat and ran. Words after on: the. After ran: nothing, because the text ends.",
+    "cat is listed twice for the, so it is twice as likely as mat. The chances come from counting."
+   ]
+  },
+  {
+   "type": "example",
+   "title": "The code that collects followers",
+   "steps": [
+    "def followers_of(words, target):\n    result = []\n    for i in range(len(words) - 1):\n        if words[i] == target:\n            result.append(words[i + 1])\n    return result",
+    "range(len(words) - 1) stops one short, because the last word has no word after it. Looking at words[i + 1] there would be an IndexError.",
+    "words = [\"the\", \"cat\", \"sat\", \"on\", \"the\", \"mat\", \"and\", \"the\", \"cat\", \"ran\"]",
+    "followers_of(words, \"the\") returns [\"cat\", \"mat\", \"cat\"]. followers_of(words, \"ran\") returns [], an empty list."
+   ]
+  },
+  {
+   "type": "example",
+   "title": "Generating: pick, add, repeat",
+   "steps": [
+    "import random\n\ndef generate(words, start, length):\n    text = [start]\n    word = start\n    for step in range(length):\n        options = followers_of(words, word)\n        if len(options) == 0:\n            break\n        word = random.choice(options)\n        text.append(word)\n    return text",
+    "text holds the story so far. Each time round the loop, options is the list of followers of the current word.",
+    "If options is empty the word was a dead end, so the loop stops. Without this check, random.choice on an empty list would crash.",
+    "Otherwise random.choice picks one follower. It becomes the new current word and is added to text.",
+    "Trace: start at the. Maybe the pick is cat, then sat, then on. The text is [\"the\", \"cat\", \"sat\", \"on\"]. Run it again and it may differ, because the picks use chance."
+   ]
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "Current word",
+     "Followers in the training text",
+     "Chance of each"
+    ],
+    "rows": [
+     [
+      "the",
+      "cat, mat, cat",
+      "cat 2 in 3, mat 1 in 3"
+     ],
+     [
+      "cat",
+      "sat, ran",
+      "each 1 in 2"
+     ],
+     [
+      "on",
+      "the",
+      "the 1 in 1"
+     ],
+     [
+      "ran",
+      "none",
+      "the generator stops"
+     ]
+    ],
+    "caption": "What the generator learned from: the cat sat on the mat and the cat ran"
+   }
+  },
+  {
+   "type": "text",
+   "text": "This generator can only write word pairs it has seen. It can never produce a word that is not in its training text. It looks back only **one word**, so it forgets everything earlier, and it can wander in circles: the cat sat on the cat sat on ... A real language model does the same job, predicting what comes next, but it looks at far more earlier tokens, it learned from vastly more text, and what it learned is stored in a neural network instead of a list of followers. The loop of predict, pick and add is the same idea."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "Markov chain",
+     "meaning": "A way of generating a sequence where the next item depends only on the current one."
+    },
+    {
+     "term": "training text",
+     "meaning": "The text the generator reads to learn which words follow which."
+    },
+    {
+     "term": "follower",
+     "meaning": "A word that came directly after another word in the training text."
+    },
+    {
+     "term": "dead end",
+     "meaning": "A word with no followers, so the generator cannot continue."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "Common mistake: writing range(len(words)) instead of range(len(words) - 1). The last time round, words[i + 1] does not exist and Python stops with an IndexError."
+  },
+  {
+   "type": "think",
+   "text": "If you train the generator on one page of a story, will it ever write something that was not in the story? What would change if it looked back two words instead of one? Talk it through with Teacher Echo."
+  }
+ ],
+ "practice": [
+  {
+   "id": "t02-p1",
+   "kind": "choice",
+   "stem": "In the tiny Markov-chain generator, how is the next word chosen?",
+   "options": [
+    "It understands the meaning of the sentence and picks the best word",
+    "At random from the words that followed the current word in the training text",
+    "It always picks the longest word",
+    "It looks the word up on the internet"
+   ],
+   "answer": 1,
+   "hint": "Remember the two steps: training collects followers, generating picks one.",
+   "solution": [
+    "Training records which words followed which.",
+    "Generating picks one of the followers of the current word at random."
+   ]
+  },
+  {
+   "id": "t02-p2",
+   "kind": "number",
+   "stem": "What is len(followers_of(words, \"the\")) for this training text?\nwords = [\"the\", \"cat\", \"sat\", \"on\", \"the\", \"mat\", \"and\", \"the\", \"cat\", \"ran\"]\ndef followers_of(words, target):\n    result = []\n    for i in range(len(words) - 1):\n        if words[i] == target:\n            result.append(words[i + 1])\n    return result",
+   "answer": "3",
+   "hint": "Find each place where the word the appears, and note the word after it.",
+   "solution": [
+    "the is at positions 0, 4 and 7.",
+    "The words after them are cat, mat and cat.",
+    "So the list has 3 items."
+   ],
+   "check": "3",
+   "value": "3"
+  },
+  {
+   "id": "t02-p3",
+   "kind": "choice",
+   "stem": "The followers of the are [\"cat\", \"mat\", \"cat\"]. If random.choice picks from this list, how likely is cat?",
+   "options": [
+    "2 chances in 3, because cat appears twice",
+    "1 chance in 3, because cat is one word",
+    "Certain, because it comes first",
+    "1 chance in 2, because there are two different words"
+   ],
+   "answer": 0,
+   "hint": "random.choice gives every list item an equal chance.",
+   "solution": [
+    "The list has 3 items and two of them are cat.",
+    "So cat has a 2 in 3 chance and mat has 1 in 3."
+   ]
+  },
+  {
+   "id": "t02-p4",
+   "kind": "word",
+   "stem": "In the training text the cat sat on the mat and the cat ran, which single word follows on?",
+   "answers": [
+    "the"
+   ],
+   "hint": "Find on and read the next word.",
+   "solution": [
+    "The text says: sat on the mat.",
+    "The word after on is the."
+   ]
+  },
+  {
+   "id": "t02-p5",
+   "kind": "number",
+   "stem": "How many times does b appear in the result?\nwords = [\"a\", \"b\", \"a\", \"c\", \"a\", \"b\"]\nprint(followers_of(words, \"a\"))\n(The function followers_of is the one in the lesson.)",
+   "answer": "2",
+   "hint": "Find each a and write down the word after it.",
+   "solution": [
+    "The a words are at positions 0, 2 and 4.",
+    "Followers: b, c, b.",
+    "The word b appears 2 times."
+   ],
+   "check": "2",
+   "value": "2"
+  },
+  {
+   "id": "t02-p6",
+   "kind": "choice",
+   "stem": "Why does the loop use range(len(words) - 1) and not range(len(words))?",
+   "options": [
+    "The first word is never needed",
+    "Python lists start at 1",
+    "The last word has no word after it, so words[i + 1] would cause an IndexError",
+    "It makes the loop run twice as fast"
+   ],
+   "answer": 2,
+   "hint": "What is words[i + 1] when i is the last position?",
+   "solution": [
+    "If i is the last position, i + 1 is outside the list.",
+    "That would stop the program with an IndexError, so the loop stops one place earlier."
+   ]
+  },
+  {
+   "id": "t02-p7",
+   "kind": "choice",
+   "stem": "The generate function has: if len(options) == 0: break. Why is it there?",
+   "options": [
+    "A word that only appears at the very end has no followers, and random.choice on an empty list would crash",
+    "It makes the text longer",
+    "It stops the same word being picked twice",
+    "It checks that the text is spelled correctly"
+   ],
+   "answer": 0,
+   "hint": "What happens to a word like ran at the end of the training text?",
+   "solution": [
+    "ran is a dead end with no followers, so options is empty.",
+    "random.choice of an empty list gives an error, so the loop stops instead."
+   ]
+  },
+  {
+   "id": "t02-p8",
+   "kind": "choice",
+   "stem": "A generator is trained on: the cat sat on the mat and the cat ran. It starts at the. Which of these can it never write?",
+   "options": [
+    "the cat sat on the mat",
+    "the mat and the cat ran",
+    "the cat ran",
+    "the dog sat"
+   ],
+   "answer": 3,
+   "hint": "Check each pair of neighbouring words against the training text.",
+   "solution": [
+    "The generator can only use word pairs from its training text.",
+    "dog never appears, so the dog is impossible.",
+    "The other three use only pairs that exist."
+   ]
+  },
+  {
+   "id": "t02-p9",
+   "kind": "choice",
+   "stem": "Training text: round and round and round. The code is the one from the lesson. What does generate(words, \"round\", 6) print?",
+   "options": [
+    "['round', 'and', 'round']",
+    "['round', 'and', 'round', 'and', 'round', 'and', 'round']",
+    "['round', 'round', 'and', 'and', 'round', 'and', 'round']",
+    "['round', 'and', 'and', 'round', 'round', 'and', 'round']"
+   ],
+   "answer": 1,
+   "hint": "Each word has only one possible follower here. Follow them step by step.",
+   "solution": [
+    "Followers of round: and and. Followers of and: round round.",
+    "There is no choice at all, so the output is always the same.",
+    "Six steps from round give round, and, round, and, round, and, round."
+   ]
+  },
+  {
+   "id": "t02-p10",
+   "kind": "choice",
+   "stem": "Which statement correctly compares the tiny generator with a real language model?",
+   "options": [
+    "The tiny generator understands more than a real model",
+    "The real model only repeats one word",
+    "Both predict what comes next, but the real model looks at far more earlier text and learned from far more data",
+    "They are unrelated ideas"
+   ],
+   "answer": 2,
+   "hint": "Think about how many earlier words each one can use.",
+   "solution": [
+    "Both are next-word predictors, and both repeat predict, pick and add.",
+    "The tiny one looks back only one word and learned from a few words.",
+    "A real model uses far more context and far more training data."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t02-c1",
+   "kind": "word",
+   "stem": "What is the third item of the list printed here?\nwords = [\"tea\", \"cake\", \"tea\", \"jam\", \"cake\", \"tea\", \"jam\"]\nprint(followers_of(words, \"tea\"))\n(The function followers_of is the one in the lesson.)",
+   "answers": [
+    "jam"
+   ],
+   "hint": "Find every tea except one at the very end, and note the word after it.",
+   "solution": [
+    "tea is at positions 0, 2 and 5.",
+    "The words after them are cake, jam, jam.",
+    "The third item is jam."
+   ]
+  },
+  {
+   "id": "t02-c2",
+   "kind": "choice",
+   "stem": "Why does a tiny Markov-chain generator often wander off the topic in a long sentence?",
+   "options": [
+    "It uses only the current word to pick the next one, so it forgets everything before that",
+    "It runs out of memory after three words",
+    "It is set to a very high temperature",
+    "It always picks the first follower"
+   ],
+   "answer": 0,
+   "hint": "How many earlier words does it look at?",
+   "solution": [
+    "It looks back exactly one word.",
+    "So it has no idea what the sentence was about a few words ago."
+   ]
+  },
+  {
+   "id": "t02-c3",
+   "kind": "number",
+   "stem": "The followers of the are [\"cat\", \"mat\", \"cat\", \"cat\"]. If random.choice picks from this list 100 times, about how many picks do you expect to be cat?",
+   "answer": "75",
+   "hint": "How many of the 4 items are cat?",
+   "solution": [
+    "cat is 3 of the 4 items, so its chance is 3 in 4.",
+    "3 in 4 of 100 picks is 75."
+   ],
+   "check": "100 * 3 / 4",
+   "value": "75"
+  },
+  {
+   "id": "t02-c4",
+   "kind": "choice",
+   "stem": "A student writes this generator, but it prints the same pair again and again and never moves on. What is the bug?\ndef generate(words, start, length):\n    text = [start]\n    word = start\n    for step in range(length):\n        options = followers_of(words, start)\n        if len(options) == 0:\n            break\n        word = random.choice(options)\n        text.append(word)\n    return text",
+   "options": [
+    "The loop should use range(length + 1)",
+    "options always uses followers_of(words, start), so it never looks at the new word",
+    "random.choice cannot be used on a list",
+    "text should start as an empty string"
+   ],
+   "answer": 1,
+   "hint": "Which variable should change as the story moves along?",
+   "solution": [
+    "word is updated each time, but options is built from start.",
+    "So every step picks a follower of the first word.",
+    "The fix is options = followers_of(words, word)."
+   ]
+  },
+  {
+   "id": "t02-c5",
+   "kind": "choice",
+   "stem": "Omar wants his tiny generator to stay on topic better. Which change would help most?",
+   "options": [
+    "Add more print statements",
+    "Make the loop run fewer times",
+    "Train it on much more text and let it look back two words instead of one",
+    "Pick the last follower instead of a random one"
+   ],
+   "answer": 2,
+   "hint": "What would give it more to go on when it picks the next word?",
+   "solution": [
+    "More training text gives more word pairs to learn from.",
+    "Looking back two words gives it more context, which is what real models do on a much larger scale.",
+    "Printing or shortening the loop does not give it any more information."
+   ]
+  }
+ ],
+ "quest": "Build the Rumour Machine",
+ "story": {
+  "hook": [
+   {
+    "who": "Lin",
+    "text": "I fed my machine one short villager chat. It wrote a brand new sentence that was not in the chat!"
+   },
+   {
+    "who": "Omar",
+    "text": "But sometimes it loops, saying the same words round and round. And once it crashed on a word at the end of the text."
+   },
+   {
+    "who": "teacher",
+    "text": "How can a program that only counts which word follows which write text at all? And why does it loop and crash?",
+    "mood": "curious"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Lin",
+    "text": "It collects the followers of each word, picks one at random, adds it and repeats.",
+    "mood": "excited"
+   },
+   {
+    "who": "Omar",
+    "text": "It crashed on a dead end with no followers, so we need the length check. It loops because it only sees one word."
+   },
+   {
+    "who": "teacher",
+    "text": "You traced the code before you blamed the machine. A real model is bigger, but predict, pick and add is the same loop."
+   }
+  ]
+ },
+ "facts": [
+  "Markov chains are named after Andrey Markov, a Russian mathematician who in 1913 counted letter patterns in a famous Russian verse novel to study chains of events."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "The robotics club is making villagers for Moss Quest. Each one should say something a little different.",
+   "mood": "excited"
+  },
+  {
+   "who": "Lin",
+   "text": "Writing hundreds of lines by hand will take forever. Let's make a Rumour Machine.",
+   "mood": "excited"
+  },
+  {
+   "who": "Omar",
+   "text": "A machine that writes rumours? How, with no big model at all?",
+   "mood": "curious"
+  },
+  {
+   "who": "Lin",
+   "text": "It will learn from a few lines of villager chat. Then it writes new lines of its own.",
+   "mood": "calm"
+  },
+  {
+   "who": "Moss",
+   "text": "Squeak! Where do the new words come from, if they are not in the chat?",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "Lin feeds it one tiny chat and presses the button.",
+   "mood": "suspense",
+   "show": {
+    "type": "big",
+    "text": "the cat sat on the mat\nand the cat ran"
+   }
+  },
+  {
+   "who": "narrator",
+   "text": "The machine writes a sentence.",
+   "mood": "suspense",
+   "show": {
+    "type": "big",
+    "text": "the cat ran"
+   }
+  },
+  {
+   "who": "Omar",
+   "text": "Hmm. That is not in the chat. But every pair of words is.",
+   "mood": "curious"
+  },
+  {
+   "who": "Lin",
+   "text": "Exactly. It copies pairs, but it mixes them in a new order.",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "She presses again. And again. The machine starts to wander.",
+   "mood": "suspense",
+   "show": {
+    "type": "big",
+    "text": "the mat and the mat and the mat and the ..."
+   }
+  },
+  {
+   "who": "Omar",
+   "text": "Now it is stuck in a loop! It goes round and round.",
+   "mood": "sad"
+  },
+  {
+   "who": "Moss",
+   "text": "Dizzy otter. Squeak.",
+   "mood": "sad"
+  },
+  {
+   "who": "narrator",
+   "text": "Omar tries a different start word, and the screen flashes red.",
+   "mood": "suspense",
+   "show": {
+    "type": "big",
+    "text": "IndexError"
+   }
+  },
+  {
+   "who": "Omar",
+   "text": "It crashed! It stopped at the very last word of the chat.",
+   "mood": "sad"
+  },
+  {
+   "who": "Lin",
+   "text": "How can it be so clever about pairs and so silly about loops?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Good question, Lin. A tiny machine like this has one trick. Let's find the trick, and its weakness.",
+   "mood": "calm"
+  },
+  {
+   "who": "Omar",
+   "text": "So what does it count, and what does it pick?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "It counts which word comes after which. Then it picks the next word by chance.",
+   "mood": "calm"
+  },
+  {
+   "who": "Lin",
+   "text": "That is like the spinner from last week, with slices for each follower!",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "Yes, and real helpers do the same job, only far bigger. I might be wrong, so we will check with code.",
+   "mood": "calm"
+  },
+  {
+   "who": "Moss",
+   "text": "Code! Yes!",
+   "mood": "hype"
+  },
+  {
+   "who": "Omar",
+   "text": "And I want to know why it crashes and why it loops.",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "On the screen, the villager waits to speak.",
+   "mood": "suspense"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up, builders. We will trace the machine line by line.",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Train it and read the code"
+  },
+  {
+   "who": "teacher",
+   "text": "A **Markov chain** generator has two steps. First train: note which words follow which. Then generate."
+  },
+  {
+   "who": "teacher",
+   "text": "Our training text is the cat sat on the mat and the cat ran. Here are the followers.",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Word",
+      "Followers"
+     ],
+     "rows": [
+      [
+       "the",
+       "cat, mat, cat"
+      ],
+      [
+       "cat",
+       "sat, ran"
+      ],
+      [
+       "on",
+       "the"
+      ],
+      [
+       "ran",
+       "none"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Which word follows on in the training text?",
+   "options": [
+    "the",
+    "mat",
+    "cat"
+   ],
+   "answer": 0,
+   "yes": "Yes! It says on the mat, so the follower of on is the.",
+   "no": "Read the text again: sat on the mat. What comes straight after on?"
+  },
+  {
+   "who": "Omar",
+   "text": "And cat appears twice after the, so it is twice as likely?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Yes. The chances come from counting. Two in three for cat, one in three for mat."
+  },
+  {
+   "who": "teacher",
+   "text": "The function loops with range of len words minus one, and adds words at i plus one when words at i equals the target.",
+   "show": {
+    "type": "big",
+    "text": "range(len(words) - 1)"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Why do we stop one place early?",
+   "options": [
+    "The last word has no word after it",
+    "Python skips the first word",
+    "It runs faster"
+   ],
+   "answer": 0,
+   "yes": "Yes! words at i plus one would not exist, and Python would raise an IndexError.",
+   "no": "Think about the last position. What would words at i plus one be there?"
+  },
+  {
+   "who": "Lin",
+   "text": "And generate picks with random choice from the followers, adds the word and repeats.",
+   "mood": "excited"
+  },
+  {
+   "who": "Omar",
+   "ask": "A word has no followers. What does the length check do?",
+   "options": [
+    "Stops the loop, so no crash",
+    "Picks a random word anyway",
+    "Starts the text again"
+   ],
+   "answer": 0,
+   "yes": "Right. random choice on an empty list would crash, so the loop stops.",
+   "no": "What would random choice do with an empty list? That is why the check exists."
+  },
+  {
+   "part": "Power-up 2 · What it can and cannot do"
+  },
+  {
+   "who": "teacher",
+   "text": "It can only write word pairs it has seen. A word that is not in the training text can never appear."
+  },
+  {
+   "who": "teacher",
+   "text": "It looks back only one word, so it forgets the rest. It can wander in circles.",
+   "show": {
+    "type": "big",
+    "text": "the cat sat on the cat sat on ..."
+   }
+  },
+  {
+   "who": "Lin",
+   "ask": "Trained on our text, can it write: the dog sat?",
+   "options": [
+    "Yes",
+    "No, dog was never seen"
+   ],
+   "answer": 1,
+   "yes": "Yes, that is right. It cannot invent dog.",
+   "no": "Was the word dog ever in the training text?"
+  },
+  {
+   "who": "teacher",
+   "text": "A real language model also predicts what comes next. But it looks at far more earlier tokens and learned from far more text."
+  },
+  {
+   "who": "Moss",
+   "text": "So predict, pick and add is the same, only bigger?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Yes, that is the big idea. Now back to the Rumour Machine!",
+   "mood": "excited"
+  }
+ ],
+ "lecture": [
+  {
+   "part": "Part 1 · How a word predictor learns",
+   "goals": [
+    1
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Last year you learned that a language model predicts the next word. Today we build a tiny toy version, so you can see inside the machine.",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "Remember from Computing: lists, for loops with range, indexing, append and random choice. That is all the Python we need. We only read it.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "This toy is called a Markov chain text generator. It has two steps. Step one is training. Step two is generating.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Step",
+      "What it does"
+     ],
+     "rows": [
+      [
+       "Training",
+       "Read a text. For each word, note which words came straight after it."
+      ],
+      [
+       "Generating",
+       "Start at a word. Pick one of its followers at random. Repeat from the new word."
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Training first. Our training text is: the cat sat on the mat and the cat ran. Ten words, in a list.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "words = [\"the\", \"cat\", \"sat\", \"on\", \"the\", \"mat\", \"and\", \"the\", \"cat\", \"ran\"]"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "I do it for the word the. It appears three times. After it come cat, then mat, then cat. Those are its followers.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Now cat. It appears twice. After it come sat, then ran. And on is followed by the. The word ran is last, so nothing follows it.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Current word",
+      "Followers in the training text",
+      "Chance of each"
+     ],
+     "rows": [
+      [
+       "the",
+       "cat, mat, cat",
+       "cat 2 in 3, mat 1 in 3"
+      ],
+      [
+       "cat",
+       "sat, ran",
+       "each 1 in 2"
+      ],
+      [
+       "on",
+       "the",
+       "the 1 in 1"
+      ],
+      [
+       "ran",
+       "none",
+       "the generator stops"
+      ]
+     ],
+     "caption": "What it learned from: the cat sat on the mat and the cat ran"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Notice that cat is listed twice for the. So cat is twice as likely as mat. The chances come simply from counting.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Here is a new training text, about food. Let us look at the followers of the word we.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "we like rice and we like soup and we eat"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Your turn. The word we appears three times. The followers are like, like and eat. What is the chance of eat after we?",
+   "options": [
+    "1 in 2",
+    "1 in 3",
+    "2 in 3",
+    "1 in 10"
+   ],
+   "answer": 1,
+   "yes": "Yes. One of the three followers is eat, so 1 in 3.",
+   "no": "Count the followers of we: three of them. How many are eat?",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Current word",
+      "Followers"
+     ],
+     "rows": [
+      [
+       "we",
+       "like, like, eat"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "In this toy generator, how is the next word chosen?",
+   "options": [
+    "It is always the follower that appears first.",
+    "It is picked at random from every word in the text.",
+    "It is the longest follower.",
+    "It is picked at random from the followers of the current word."
+   ],
+   "answer": 3,
+   "yes": "Yes. Random pick, from the follower list only. Repeats in the list make a word more likely.",
+   "no": "Think about the two steps. What list do we pick from?",
+   "mood": "curious"
+  },
+  {
+   "part": "Part 2 · Reading the Python",
+   "goals": [
+    2
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Now the code. First, the function that collects followers. I will read it line by line, in words.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "It defines a function called followers of, with two inputs: the list of words, and the target word we are looking for.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code",
+      "What happens"
+     ],
+     "rows": [
+      [
+       "1",
+       "def followers_of(words, target):",
+       "a function with two inputs"
+      ],
+      [
+       "2",
+       "    result = []",
+       "start with an empty list"
+      ],
+      [
+       "3",
+       "    for i in range(len(words) - 1):",
+       "i is each position except the last"
+      ],
+      [
+       "4",
+       "        if words[i] == target:",
+       "is this word the one we want?"
+      ],
+      [
+       "5",
+       "            result.append(words[i + 1])",
+       "yes: save the word after it"
+      ],
+      [
+       "6",
+       "    return result",
+       "give back the list of followers"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "It makes an empty list called result. Then it loops over positions: i goes from zero up to the length of words minus one, not including that last number.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Inside the loop: if the word at position i equals the target, add the word at position i plus one to the result.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Why stop one short? The last word has no word after it. Looking at position i plus one there would be an index error.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Let me run it by hand. Here is the list again, and the call. Followers of the gives cat, mat, cat.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code",
+      "What happens"
+     ],
+     "rows": [
+      [
+       "1",
+       "words = [\"the\", \"cat\", \"sat\", \"on\", \"the\", \"mat\", \"and\", \"the\", \"cat\", \"ran\"]",
+       "ten words"
+      ],
+      [
+       "2",
+       "followers_of(words, \"the\")",
+       "returns [\"cat\", \"mat\", \"cat\"]"
+      ],
+      [
+       "3",
+       "followers_of(words, \"ran\")",
+       "returns [], an empty list"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Your turn. What does this call return?",
+   "options": [
+    "[\"we\", \"we\"]",
+    "[\"we\"]",
+    "[\"like\", \"eat\"]",
+    "[]"
+   ],
+   "answer": 0,
+   "yes": "Yes. The word and appears twice, and both times we comes next.",
+   "no": "Find every place where and appears. What word sits straight after each one?",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code",
+      "What happens"
+     ],
+     "rows": [
+      [
+       "1",
+       "words = [\"we\", \"like\", \"rice\", \"and\", \"we\", \"like\", \"soup\", \"and\", \"we\", \"eat\"]",
+       "ten words"
+      ],
+      [
+       "2",
+       "followers_of(words, \"and\")",
+       "?"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Someone changes the loop to range of len of words, with no minus one. What goes wrong?",
+   "options": [
+    "The list result is cleared.",
+    "The program prints the words backwards.",
+    "On the last time round, position i plus one does not exist, so Python gives an index error.",
+    "Nothing changes at all."
+   ],
+   "answer": 2,
+   "yes": "Yes. The last position has nothing after it.",
+   "no": "On the very last time round, what is at position i plus one?",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code",
+      "What happens"
+     ],
+     "rows": [
+      [
+       "3",
+       "for i in range(len(words)):",
+       "no minus one"
+      ],
+      [
+       "5",
+       "result.append(words[i + 1])",
+       "ten words: positions 0 to 9"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Now the second function: generate. Pick, add, repeat. Look at the whole thing, then I will walk through it.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code",
+      "What happens"
+     ],
+     "rows": [
+      [
+       "1",
+       "import random",
+       "bring in the random tools"
+      ],
+      [
+       "2",
+       "def generate(words, start, length):",
+       "a function with three inputs"
+      ],
+      [
+       "3",
+       "    text = [start]",
+       "the story so far"
+      ],
+      [
+       "4",
+       "    word = start",
+       "the current word"
+      ],
+      [
+       "5",
+       "    for step in range(length):",
+       "repeat length times"
+      ],
+      [
+       "6",
+       "        options = followers_of(words, word)",
+       "get the followers"
+      ],
+      [
+       "7",
+       "        if len(options) == 0:",
+       "no followers?"
+      ],
+      [
+       "8",
+       "            break",
+       "dead end: stop the loop"
+      ],
+      [
+       "9",
+       "        word = random.choice(options)",
+       "pick one at random"
+      ],
+      [
+       "10",
+       "        text.append(word)",
+       "add it to the story"
+      ],
+      [
+       "11",
+       "    return text",
+       "give back the story"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "The list text holds the story so far. It starts with the start word. Each time round, options is the followers of the current word.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "If options is empty, the word is a dead end, so the loop breaks. Without that check, picking at random from an empty list would crash.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Otherwise, one follower is picked at random. It becomes the current word, and it is added to the story. Then the loop goes round again.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "A trace. Start at the, length 3. These picks are one possible run. Chance decides, so your own run may differ.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Step",
+      "word",
+      "options",
+      "random pick",
+      "text after the step"
+     ],
+     "rows": [
+      [
+       "start",
+       "the",
+       "-",
+       "-",
+       "[the]"
+      ],
+      [
+       "1",
+       "the",
+       "[cat, mat, cat]",
+       "cat",
+       "[the, cat]"
+      ],
+      [
+       "2",
+       "cat",
+       "[sat, ran]",
+       "sat",
+       "[the, cat, sat]"
+      ],
+      [
+       "3",
+       "sat",
+       "[on]",
+       "on",
+       "[the, cat, sat, on]"
+      ]
+     ],
+     "caption": "Another run could give: the, mat, and, the"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Your turn. It uses the training text about eating. We start at the word eat, with length 5. What does generate return?",
+   "options": [
+    "[]",
+    "An error, because eat has no followers",
+    "[\"eat\"]",
+    "[\"eat\", \"we\", \"like\", \"rice\", \"and\"]"
+   ],
+   "answer": 2,
+   "yes": "Yes. Eat is the last word, so it has no followers. The loop breaks straight away and the story is just eat.",
+   "no": "Does the word eat have any followers? What does the check for an empty list do?",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code",
+      "What happens"
+     ],
+     "rows": [
+      [
+       "1",
+       "words = [\"we\", \"like\", \"rice\", \"and\", \"we\", \"like\", \"soup\", \"and\", \"we\", \"eat\"]",
+       "ten words"
+      ],
+      [
+       "2",
+       "generate(words, \"eat\", 5)",
+       "?"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Same training text. We call generate with start rice and length 3. Which output is possible?",
+   "options": [
+    "[\"rice\", \"and\", \"we\", \"like\"]",
+    "[\"rice\", \"soup\", \"and\", \"we\"]",
+    "[\"rice\", \"and\", \"and\", \"we\"]",
+    "[\"rice\", \"we\", \"like\", \"and\"]"
+   ],
+   "answer": 0,
+   "yes": "Yes. Rice is followed only by and, and is followed by we, and we can be followed by like.",
+   "no": "Check each step. What is the only follower of rice? What follows and?",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Word",
+      "Followers"
+     ],
+     "rows": [
+      [
+       "we",
+       "like, like, eat"
+      ],
+      [
+       "like",
+       "rice, soup"
+      ],
+      [
+       "rice",
+       "and"
+      ],
+      [
+       "soup",
+       "and"
+      ],
+      [
+       "and",
+       "we, we"
+      ],
+      [
+       "eat",
+       "none"
+      ]
+     ],
+     "caption": "Followers learned from the eating text"
+    }
+   }
+  },
+  {
+   "part": "Part 3 · What the toy can and cannot write",
+   "goals": [
+    3
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Let us predict what this generator can write. It can only write word pairs that it has seen in its training text.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "So it can never write a word that is not in its training text. Not a single new word.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "A generator is trained on one page about cats. Can it ever write the word rocket?",
+   "options": [
+    "Yes, if the story is long enough.",
+    "Only as the very last word.",
+    "Yes, sometimes, by chance.",
+    "No. It only uses words from its training text."
+   ],
+   "answer": 3,
+   "yes": "Yes. If rocket is not in the training text, it is never in any list of followers.",
+   "no": "Where does every possible next word come from?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Second limit: it looks back only one word. It forgets everything earlier. So it can wander in circles.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "the cat sat on the cat sat on the cat ..."
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "That story is possible. Sat is followed by on, on by the, the by cat, cat by sat. Each step is allowed, but the whole story is going nowhere.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Which pair could the eating generator never write one after the other?",
+   "options": [
+    "rice and",
+    "like we",
+    "soup and",
+    "we like"
+   ],
+   "answer": 1,
+   "yes": "Yes. In the training text, like is only followed by rice or soup, never by we.",
+   "no": "Find like in the table. Which words follow it?",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Word",
+      "Followers"
+     ],
+     "rows": [
+      [
+       "we",
+       "like, like, eat"
+      ],
+      [
+       "like",
+       "rice, soup"
+      ],
+      [
+       "rice",
+       "and"
+      ],
+      [
+       "soup",
+       "and"
+      ],
+      [
+       "and",
+       "we, we"
+      ],
+      [
+       "eat",
+       "none"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "The generator wrote: the cat sat on the cat sat on the cat. Why can it go in circles like this?",
+   "options": [
+    "Its random pick is broken.",
+    "It looks back only at the current word, so it cannot notice it is repeating.",
+    "It ran out of memory.",
+    "It is trying to be funny."
+   ],
+   "answer": 1,
+   "yes": "Yes. With one word of memory, it cannot see the loop it is in.",
+   "no": "How many earlier words does it use to choose the next one?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "And the third limit: a dead end. When a word has no followers, like the last word of the text, the generator stops.",
+   "mood": "calm"
+  },
+  {
+   "part": "Part 4 · The toy and a real language model",
+   "goals": [
+    4
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "So how is a real language model different? It does the same job: predict what comes next, pick one, add it, and go again.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "It looks at far more earlier tokens, not just one word. It learned from vastly more text. What it learned is stored in a neural network.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "",
+      "Tiny generator",
+      "Real language model"
+     ],
+     "rows": [
+      [
+       "Looks back at",
+       "one word",
+       "far more earlier tokens"
+      ],
+      [
+       "Learned from",
+       "one short text",
+       "vastly more text"
+      ],
+      [
+       "What it learned is stored in",
+       "a list of followers",
+       "a neural network"
+      ],
+      [
+       "The loop",
+       "predict, pick, add",
+       "predict, pick, add"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Which part is the same in the tiny generator and in a real language model?",
+   "options": [
+    "Both learned from exactly the same short text.",
+    "Both only look back one word.",
+    "Both store what they learned as a list of followers.",
+    "Both repeat the loop: predict the next piece, pick one, add it."
+   ],
+   "answer": 3,
+   "yes": "Yes. The loop is the same idea. The size and the storage are what change.",
+   "no": "Look at the last row of the table.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "Mali says: my toy generator is a language model, just smaller. Which reply is best?",
+   "options": [
+    "It is the same idea in miniature, but a real model uses a neural network and far more text and context.",
+    "No, a toy can never predict anything.",
+    "Yes, they are exactly the same in every way.",
+    "No, because a real model never picks at random."
+   ],
+   "answer": 0,
+   "yes": "Yes. Same idea, much bigger and cleverer inside.",
+   "no": "Is it exactly the same, or the same idea at a much smaller size?",
+   "mood": "curious"
+  },
+  {
+   "part": "Recap"
+  },
+  {
+   "who": "teacher",
+   "text": "Here is the whole class in one table.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Idea",
+      "What to remember"
+     ],
+     "rows": [
+      [
+       "Training",
+       "Note which words follow which"
+      ],
+      [
+       "Generating",
+       "Pick a follower at random, add it, repeat"
+      ],
+      [
+       "Code",
+       "range of len minus one stops before the last word"
+      ],
+      [
+       "Dead end",
+       "No followers means stop"
+      ],
+      [
+       "Limits",
+       "Only seen pairs, one word of memory, can loop"
+      ],
+      [
+       "Real model",
+       "Same loop, far more context, a neural network"
+      ]
+     ],
+     "caption": "Common mistake: forgetting the minus one, which gives an index error"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "You read real Python and traced a word predictor. That is how a language model thinks, in miniature. Brilliant work!",
+   "mood": "hype"
+  }
+ ]
+}

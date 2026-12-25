@@ -1,0 +1,2653 @@
+{
+ "unit": "Hardware, logic and chips",
+ "id": "t25",
+ "title": "From gates to a CPU: adders and the clock",
+ "goals": [
+  "Explain how a transistor works as a switch, and how switches in series and in parallel make AND and OR",
+  "Build a half adder (XOR and AND) and a full adder, and complete their tables",
+  "Trace a 4-bit ripple-carry addition bit by bit, and spot overflow",
+  "Explain what a register stores and what the clock does in the fetch-decode-execute cycle"
+ ],
+ "standard": "NC KS3 Computing: understand how instructions are stored and executed within a computer system; understand how data of various types can be represented and manipulated in binary; Boolean logic and the hardware behind it (extends G6 'Boolean logic and logic gates' and 'Inside a computer: hardware')",
+ "quest": "The Lamp Calculator",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "A chip is not magic. It is millions or billions of tiny switches called **transistors**. A transistor is a switch with no moving parts: a small voltage on its control input lets current flow through it (on, 1) or stops it (off, 0). Because one transistor can switch another, chip designers join them to make logic gates, and gates to make circuits that think."
+  },
+  {
+   "type": "figure",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 150\"><g stroke=\"#333\" stroke-width=\"2\" fill=\"none\"><path d=\"M10 40 H40 M70 40 H100 M130 40 H150\"/><path d=\"M40 40 L68 24\"/><path d=\"M100 40 L128 24\"/><circle cx=\"165\" cy=\"40\" r=\"14\" fill=\"#fff4cc\"/><path d=\"M180 40 H190 V90 H10 V40\"/><path d=\"M215 25 H250 M280 25 H310 M215 65 H250 M280 65 H310 M215 25 V65 M310 25 V65 M310 45 H340 V90 H205 V45 H215\"/><path d=\"M250 25 L278 10\"/><path d=\"M250 65 L278 50\"/></g><g font-family=\"sans-serif\" font-size=\"12\" fill=\"#222\" text-anchor=\"middle\"><text x=\"95\" y=\"120\">in series: AND</text><text x=\"95\" y=\"138\" font-size=\"11\">both switches must be closed</text><text x=\"275\" y=\"120\">in parallel: OR</text><text x=\"275\" y=\"138\" font-size=\"11\">either switch can light the lamp</text></g></svg>",
+   "alt": "Left: two switches in a single loop with a lamp, both needed for light, which is an AND gate. Right: two switches side by side with a lamp, either one lights it, which is an OR gate."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "transistor",
+     "meaning": "A tiny switch with no moving parts that is turned on or off by a voltage."
+    },
+    {
+     "term": "half adder",
+     "meaning": "A circuit that adds two single bits and gives a sum bit and a carry bit."
+    },
+    {
+     "term": "full adder",
+     "meaning": "A circuit that adds two bits and a carry-in from the column on its right."
+    },
+    {
+     "term": "carry",
+     "meaning": "The bit passed to the next column on the left when a column adds up to 2 or more."
+    },
+    {
+     "term": "register",
+     "meaning": "A group of tiny memory circuits that store a number of bits, such as 8 or 64, inside the CPU."
+    },
+    {
+     "term": "clock",
+     "meaning": "A circuit that ticks steadily so that every part of the CPU takes its next step together."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Switches in a single loop (series) need both closed to let current through: that is **AND**. Switches side by side (parallel) light the lamp if either one is closed: that is **OR**. A NOT gate flips the signal. Every other gate can be built from these ideas, and from NAND on its own."
+  },
+  {
+   "type": "text",
+   "text": "**Adding one column.** Add two bits: 0 + 0 = 0, 0 + 1 = 1, 1 + 0 = 1, and 1 + 1 = 10 in binary (sum 0, carry 1). The sum bit is 1 when exactly one input is 1: that is **XOR**. The carry is 1 only when both are 1: that is **AND**. These two gates together are a **half adder**."
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "A",
+     "B",
+     "Sum (A XOR B)",
+     "Carry (A AND B)"
+    ],
+    "rows": [
+     [
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     [
+      "0",
+      "1",
+      "1",
+      "0"
+     ],
+     [
+      "1",
+      "0",
+      "1",
+      "0"
+     ],
+     [
+      "1",
+      "1",
+      "0",
+      "1"
+     ]
+    ],
+    "caption": "Half adder: the sum is XOR, the carry is AND."
+   }
+  },
+  {
+   "type": "example",
+   "title": "Easier: a half adder with 1 and 1",
+   "steps": [
+    "Inputs: A = 1 and B = 1.",
+    "Sum = A XOR B. The inputs are the same, so XOR gives 0.",
+    "Carry = A AND B. Both are 1, so AND gives 1.",
+    "1 + 1 = binary 10: the sum bit is 0 and the carry bit is 1."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "A half adder cannot take a carry from the column on its right. A **full adder** has three inputs: A, B and the carry-in. A simple way to read it: count how many of the three inputs are 1. Write that count in binary. The right-hand bit is the sum, and the left-hand bit is the carry-out."
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "Number of 1s in A, B, carry-in",
+     "Count in binary",
+     "Sum",
+     "Carry-out"
+    ],
+    "rows": [
+     [
+      "0",
+      "00",
+      "0",
+      "0"
+     ],
+     [
+      "1",
+      "01",
+      "1",
+      "0"
+     ],
+     [
+      "2",
+      "10",
+      "0",
+      "1"
+     ],
+     [
+      "3",
+      "11",
+      "1",
+      "1"
+     ]
+    ],
+    "caption": "A full adder counts the 1s."
+   }
+  },
+  {
+   "type": "example",
+   "title": "A full adder with three 1s",
+   "steps": [
+    "A = 1, B = 1 and carry-in = 1.",
+    "Count the 1s: there are 3.",
+    "3 in binary is 11, so sum = 1 and carry-out = 1."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "To add 4-bit numbers, chain four full adders in a row. The carry-out of each one feeds the carry-in of the next adder on the left. The carry travels along like a ripple, so this is called a **ripple-carry adder**. The first column has no carry to take in, so its carry-in is 0."
+  },
+  {
+   "type": "example",
+   "title": "Harder: trace 0110 + 0111 bit by bit",
+   "steps": [
+    "Start at the right with carry-in 0. Bit 0: 0 + 1 + 0 = one 1, so sum 1, carry 0.",
+    "Bit 1: 1 + 1 + 0 = two 1s, so sum 0, carry 1.",
+    "Bit 2: 1 + 1 + 1 (the carry) = three 1s, so sum 1, carry 1.",
+    "Bit 3: 0 + 0 + 1 (the carry) = one 1, so sum 1, carry 0.",
+    "Read the sums from the left: 1101. Check: 6 + 7 = 13, and 1101 is 13."
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "Common mistakes: (1) starting from the left instead of the right; (2) forgetting to add the carry from the column before; (3) mixing up OR and XOR (OR gives 1 for 1 and 1, XOR gives 0); (4) forgetting that a final carry out of the left-most column means the answer does not fit in 4 bits."
+  },
+  {
+   "type": "text",
+   "text": "A CPU also needs memory and timing. A **register** is a row of 1-bit memory circuits that holds a number being used right now. The **clock** sends out ticks, billions per second in a modern computer (3 GHz is 3 billion ticks a second). On each tick the registers update. In a simple model, a CPU spends a few ticks to fetch an instruction, decode it and execute it, then repeats."
+  },
+  {
+   "type": "example",
+   "title": "Go further: overflow",
+   "steps": [
+    "Add 1001 + 1000 (9 + 8) in a 4-bit adder.",
+    "Bit 0: 1 + 0 = 1. Bit 1: 0 + 0 = 0. Bit 2: 0 + 0 = 0.",
+    "Bit 3: 1 + 1 = 10, so sum 0 and a carry-out of 1.",
+    "The 4-bit answer is 0001, with a carry-out of 1. The true answer 17 needs 5 bits, so this is an overflow."
+   ]
+  },
+  {
+   "type": "think",
+   "text": "A phone chip holds billions of transistors, but it only uses a few kinds of gate over and over. Why is it useful to build big things from a few simple parts?"
+  }
+ ],
+ "practice": [
+  {
+   "kind": "choice",
+   "stem": "What is a transistor?",
+   "options": [
+    "A kind of battery",
+    "A screen made of light",
+    "A tiny switch with no moving parts, turned on and off by a voltage",
+    "A wire that stores music"
+   ],
+   "answer": 2,
+   "hint": "Chips are made of billions of them.",
+   "solution": [
+    "A transistor switches current on or off.",
+    "It does this using a voltage, with nothing moving.",
+    "The answer is: a tiny switch with no moving parts, turned on and off by a voltage."
+   ],
+   "id": "t25-p1"
+  },
+  {
+   "kind": "choice",
+   "stem": "Two switches are in a single loop with a lamp. The lamp lights only if both are closed. Which gate is this?",
+   "options": [
+    "AND",
+    "OR",
+    "NOT",
+    "XOR"
+   ],
+   "answer": 0,
+   "hint": "Both must be on.",
+   "solution": [
+    "Switches one after another in a loop must both be closed.",
+    "That is the AND rule.",
+    "The answer is: AND."
+   ],
+   "id": "t25-p2"
+  },
+  {
+   "kind": "choice",
+   "stem": "Two switches are side by side (in parallel) with a lamp. Which gate does this behave like?",
+   "options": [
+    "AND",
+    "NOT",
+    "NAND",
+    "OR"
+   ],
+   "answer": 3,
+   "hint": "Either one gives the current a path.",
+   "solution": [
+    "The current can go through either switch.",
+    "The lamp lights if at least one switch is closed.",
+    "The answer is: OR."
+   ],
+   "id": "t25-p3"
+  },
+  {
+   "kind": "number",
+   "stem": "A half adder adds the bits 1 and 1. What is the sum bit?",
+   "answer": "0",
+   "hint": "1 + 1 = 10 in binary. The sum bit is the right-hand digit.",
+   "solution": [
+    "1 + 1 = 10 in binary.",
+    "The sum bit is the right-hand digit: 0.",
+    "The carry is the left-hand digit: 1."
+   ],
+   "id": "t25-p4"
+  },
+  {
+   "kind": "choice",
+   "stem": "Which gate gives the sum bit of a half adder?",
+   "options": [
+    "AND",
+    "XOR",
+    "NOT",
+    "OR"
+   ],
+   "answer": 1,
+   "hint": "The sum is 1 when exactly one input is 1.",
+   "solution": [
+    "Sum is 1 for 0 + 1 and 1 + 0, and 0 for 1 + 1.",
+    "That is exactly XOR.",
+    "The answer is: XOR."
+   ],
+   "id": "t25-p5"
+  },
+  {
+   "kind": "choice",
+   "stem": "Which gate gives the carry bit of a half adder?",
+   "options": [
+    "XOR",
+    "AND",
+    "OR",
+    "NOT"
+   ],
+   "answer": 1,
+   "hint": "A carry only happens when both bits are 1.",
+   "solution": [
+    "A carry needs both inputs to be 1.",
+    "That is AND.",
+    "The answer is: AND."
+   ],
+   "id": "t25-p6"
+  },
+  {
+   "kind": "number",
+   "stem": "A full adder gets A = 1, B = 0 and carry-in = 1. What is the sum bit?",
+   "answer": "0",
+   "hint": "Count the 1s and write the count in binary.",
+   "solution": [
+    "There are two 1s.",
+    "2 in binary is 10.",
+    "The sum bit (right) is 0 and the carry-out (left) is 1."
+   ],
+   "id": "t25-p7"
+  },
+  {
+   "kind": "number",
+   "stem": "A full adder gets A = 1, B = 1 and carry-in = 1. What is the carry-out bit?",
+   "answer": "1",
+   "hint": "Three 1s make 11 in binary.",
+   "solution": [
+    "There are three 1s.",
+    "3 in binary is 11.",
+    "The carry-out is the left bit: 1."
+   ],
+   "id": "t25-p8"
+  },
+  {
+   "kind": "word",
+   "stem": "Add the 4-bit numbers 0011 and 0001. Type the 4-bit answer.",
+   "answers": [
+    "0100"
+   ],
+   "hint": "Start at the right and carry when 1 + 1.",
+   "solution": [
+    "Bit 0: 1 + 1 = 10, so sum 0 and carry 1.",
+    "Bit 1: 1 + 0 + 1 = 10, so sum 0 and carry 1.",
+    "Bit 2: 0 + 0 + 1 = 1.",
+    "The answer is 0100."
+   ],
+   "id": "t25-p9"
+  },
+  {
+   "kind": "word",
+   "stem": "Add the 4-bit numbers 0101 and 0010. Type the 4-bit answer.",
+   "answers": [
+    "0111"
+   ],
+   "hint": "There are no carries in this one.",
+   "solution": [
+    "Bit 0: 1 + 0 = 1.",
+    "Bit 1: 0 + 1 = 1.",
+    "Bit 2: 1 + 0 = 1. Bit 3: 0 + 0 = 0.",
+    "The answer is 0111."
+   ],
+   "id": "t25-p10"
+  },
+  {
+   "kind": "choice",
+   "stem": "What does the clock do inside a CPU?",
+   "options": [
+    "It keeps the date for the user",
+    "It stores the photos",
+    "It cools the chip",
+    "It makes every part take its next step together, tick by tick"
+   ],
+   "answer": 3,
+   "hint": "Think of a drummer keeping a band in time.",
+   "solution": [
+    "The clock ticks steadily.",
+    "Each tick lets the CPU take its next step together.",
+    "The answer is: it makes every part take its next step together, tick by tick."
+   ],
+   "id": "t25-p11"
+  },
+  {
+   "kind": "number",
+   "stem": "A register is a row of 1-bit memory circuits. How many bits does an 8-bit register store?",
+   "answer": "8",
+   "hint": "One bit per memory circuit.",
+   "solution": [
+    "Each circuit stores 1 bit.",
+    "8 circuits store 8 bits.",
+    "The answer is 8 bits (one byte)."
+   ],
+   "id": "t25-p12"
+  },
+  {
+   "kind": "number",
+   "stem": "A clock ticks at 2 GHz (2 billion ticks a second). How many millions of ticks is that per second?",
+   "answer": "2000",
+   "check": "2*1000",
+   "value": "2000",
+   "hint": "1 billion = 1000 million.",
+   "solution": [
+    "1 billion = 1000 million.",
+    "2 × 1000 = 2000.",
+    "It ticks 2000 million times a second."
+   ],
+   "id": "t25-p13"
+  }
+ ],
+ "check": [
+  {
+   "kind": "word",
+   "stem": "Add the 4-bit numbers 0111 and 0001. Type the 4-bit answer.",
+   "answers": [
+    "1000"
+   ],
+   "hint": "The carry ripples all the way along.",
+   "solution": [
+    "Bit 0: 1 + 1 = 10, sum 0, carry 1.",
+    "Bit 1: 1 + 0 + 1 = 10, sum 0, carry 1.",
+    "Bit 2: 1 + 0 + 1 = 10, sum 0, carry 1. Bit 3: 0 + 0 + 1 = 1.",
+    "The answer is 1000."
+   ],
+   "id": "t25-c1"
+  },
+  {
+   "kind": "choice",
+   "stem": "A full adder gets A = 1, B = 1 and carry-in = 0. What are the sum and carry-out?",
+   "options": [
+    "Sum 0, carry-out 1",
+    "Sum 1, carry-out 1",
+    "Sum 1, carry-out 0",
+    "Sum 0, carry-out 0"
+   ],
+   "answer": 0,
+   "hint": "Count the 1s: two of them.",
+   "solution": [
+    "Two inputs are 1, so the count is 2.",
+    "2 in binary is 10: carry-out 1 and sum 0.",
+    "The answer is: sum 0, carry-out 1."
+   ],
+   "id": "t25-c2"
+  },
+  {
+   "id": "t25-c3",
+   "kind": "choice",
+   "stem": "Two switches are wired in parallel with a lamp. When does the lamp light?",
+   "options": [
+    "Only when both switches are off",
+    "Never",
+    "When either switch, or both, is on",
+    "Only when both switches are on"
+   ],
+   "answer": 2,
+   "hint": "In parallel, current has two separate paths to the lamp.",
+   "solution": [
+    "With switches in series, both must be on, which acts like AND.",
+    "With switches in parallel, current can go through either path.",
+    "So the lamp lights if either switch is on, which acts like OR."
+   ]
+  },
+  {
+   "id": "t25-c4",
+   "kind": "choice",
+   "stem": "What is the job of the clock in a CPU?",
+   "options": [
+    "It stores the instructions of the program",
+    "It tells the user what time it is",
+    "It stores the answer to each calculation for ever",
+    "It sends regular pulses that keep the steps of the fetch-decode-execute cycle in time"
+   ],
+   "answer": 3,
+   "hint": "Think of a drummer keeping a band together. Which part of the CPU does that?",
+   "solution": [
+    "The clock sends a steady stream of pulses.",
+    "Each pulse makes the CPU move on to the next step, so every part works in time.",
+    "It does not store instructions or answers; registers and memory do that."
+   ]
+  },
+  {
+   "id": "t25-c5",
+   "kind": "word",
+   "stem": "Add the 4-bit binary numbers 1010 and 0111, and type only the 4 bits that fit in the answer.",
+   "answers": [
+    "0001"
+   ],
+   "hint": "Add from the right, carrying 1 when a column reaches 2 or more. Then see whether the answer needs a fifth bit.",
+   "solution": [
+    "1010 is 10 and 0111 is 7, and 10 + 7 = 17.",
+    "17 in binary is 10001, which needs 5 bits, so there is an overflow.",
+    "Only the 4 right-hand bits are kept: 0001."
+   ]
+  }
+ ],
+ "story": {
+  "hook": [
+   {
+    "who": "Ton",
+    "text": "I built a lamp calculator. It adds six and seven, but the last lamp looks wrong."
+   },
+   {
+    "who": "Bit",
+    "text": "Hoo. Each column passes a little something to its neighbour."
+   },
+   {
+    "who": "teacher",
+    "text": "What is passed along, and which lamps should be lit?"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Mali",
+    "text": "The carry rippled along from the right, one column at a time."
+   },
+   {
+    "who": "Ton",
+    "text": "I traced it bit by bit and the lamps matched thirteen."
+   },
+   {
+    "who": "teacher",
+    "text": "You checked every column and carried carefully. That is how a real CPU adds."
+   }
+  ]
+ },
+ "facts": [
+  "A modern phone chip holds billions of transistors, and each one is a tiny switch.",
+  "The transistor was invented in 1947 and replaced the glass vacuum tubes that early computers used as switches."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Maker Lab. Ton has lined up eight little lamps and a row of switches on a board.",
+   "mood": "calm"
+  },
+  {
+   "who": "Ton",
+   "text": "My lamp calculator! Switches on the left are the numbers, lamps on the right show the answer.",
+   "mood": "excited"
+  },
+  {
+   "who": "Mali",
+   "text": "Which numbers can it add?",
+   "mood": "curious"
+  },
+  {
+   "who": "Ton",
+   "text": "Four bits each. Watch. Six is zero one one zero. Seven is zero one one one.",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "Ton flips the switches. The lamps flicker, one after the other, from right to left.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Ton",
+   "text": "Look at that! The lamps do not all settle at once.",
+   "mood": "curious"
+  },
+  {
+   "who": "Bit",
+   "text": "Hoo. Each column waits for its neighbour on the right.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mali",
+   "text": "Waits for what?",
+   "mood": "curious"
+  },
+  {
+   "who": "Bit",
+   "text": "Whatever is carried over, when one and one make two.",
+   "mood": "calm"
+  },
+  {
+   "who": "Ton",
+   "text": "Every column is a small circuit, made of the gates we know.",
+   "mood": "excited"
+  },
+  {
+   "who": "Mali",
+   "text": "Gates are just transistors joined together, like switches in a loop.",
+   "mood": "hype"
+  },
+  {
+   "who": "Bit",
+   "text": "Two switches in a loop make AND. Two side by side make OR.",
+   "mood": "calm"
+  },
+  {
+   "who": "Ton",
+   "text": "And a clock keeps them all ticking together, billions of times a second!",
+   "mood": "hype"
+  },
+  {
+   "who": "narrator",
+   "text": "The lamps flicker again. The row of four lamps on the right settles.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Mali",
+   "text": "Wait. The last lamp is on. Is that right?",
+   "mood": "suspense"
+  },
+  {
+   "who": "Ton",
+   "text": "I thought six plus seven would not light the biggest lamp.",
+   "mood": "curious"
+  },
+  {
+   "who": "Bit",
+   "text": "Let us trace it column by column and see what each one passes on.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mali",
+   "text": "Which lamps should be lit for six plus seven?",
+   "mood": "excited"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Switches become gates"
+  },
+  {
+   "who": "teacher",
+   "text": "Inside every chip are billions of transistors. A transistor is a tiny switch with no moving parts.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "A small voltage on its control input turns the switch on or off. On is one. Off is zero.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Join two switches in a single loop and the lamp needs both. That is AND. Put them side by side, and either one will do. That is OR.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Switches",
+      "Lamp lights when",
+      "Gate"
+     ],
+     "rows": [
+      [
+       "In series",
+       "both closed",
+       "AND"
+      ],
+      [
+       "In parallel",
+       "either closed",
+       "OR"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Two switches are side by side with a lamp. You close just one. What happens?",
+   "options": [
+    "The lamp stays off",
+    "The lamp breaks",
+    "The lamp lights"
+   ],
+   "answer": 2,
+   "yes": "Yes. Side by side is OR. One closed switch is enough.",
+   "no": "Side by side means there are two paths. What does one open path give you?"
+  },
+  {
+   "who": "teacher",
+   "text": "Now adding. One plus one is ten in binary. The sum bit is zero and the carry is one.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "The sum bit is XOR of the inputs. The carry bit is AND. Together they are a half adder.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "A",
+      "B",
+      "Sum",
+      "Carry"
+     ],
+     "rows": [
+      [
+       "0",
+       "0",
+       "0",
+       "0"
+      ],
+      [
+       "0",
+       "1",
+       "1",
+       "0"
+      ],
+      [
+       "1",
+       "0",
+       "1",
+       "0"
+      ],
+      [
+       "1",
+       "1",
+       "0",
+       "1"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A half adder gets one and zero. What are the sum and carry?",
+   "options": [
+    "Sum 0, carry 1",
+    "Sum 1, carry 1",
+    "Sum 1, carry 0"
+   ],
+   "answer": 2,
+   "yes": "Yes. Exactly one input is one, so XOR gives one. AND gives zero.",
+   "no": "Check each gate. XOR is one when exactly one input is one. AND needs both."
+  },
+  {
+   "who": "teacher",
+   "text": "A full adder takes three inputs: A, B and the carry from the right. Count how many are one, and write the count in binary.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Ones",
+      "Binary",
+      "Sum",
+      "Carry-out"
+     ],
+     "rows": [
+      [
+       "0",
+       "00",
+       "0",
+       "0"
+      ],
+      [
+       "1",
+       "01",
+       "1",
+       "0"
+      ],
+      [
+       "2",
+       "10",
+       "0",
+       "1"
+      ],
+      [
+       "3",
+       "11",
+       "1",
+       "1"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A full adder gets one, one and zero. What is the carry-out?",
+   "options": [
+    "1",
+    "0"
+   ],
+   "answer": 0,
+   "yes": "Yes. Two ones make binary ten, so the carry-out is one and the sum is zero.",
+   "no": "Count the ones. Write the count in binary. The left bit is the carry-out."
+  },
+  {
+   "part": "Power-up 2 · The ripple, the register and the clock"
+  },
+  {
+   "who": "teacher",
+   "text": "Chain four full adders in a row and you have a four-bit adder. The carry ripples from right to left.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Trace zero one one zero plus zero one one one. Start at the right with carry-in zero.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Bit",
+      "Inputs",
+      "Sum",
+      "Carry"
+     ],
+     "rows": [
+      [
+       "0",
+       "0, 1, 0",
+       "1",
+       "0"
+      ],
+      [
+       "1",
+       "1, 1, 0",
+       "0",
+       "1"
+      ],
+      [
+       "2",
+       "1, 1, 1",
+       "1",
+       "1"
+      ],
+      [
+       "3",
+       "0, 0, 1",
+       "1",
+       "0"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "Ton",
+   "text": "So the answer reads one one zero one. That is thirteen!",
+   "mood": "hype"
+  },
+  {
+   "who": "teacher",
+   "ask": "Add zero zero one one and zero zero zero one. What is the answer?",
+   "options": [
+    "0010",
+    "0111",
+    "0100"
+   ],
+   "answer": 2,
+   "yes": "Yes. Bit zero carries, bit one carries, and bit two gets one. Three plus one is four.",
+   "no": "Start at the right. One plus one is ten, so write zero and carry one. Keep going."
+  },
+  {
+   "who": "teacher",
+   "text": "Common mistake: starting on the left. Always start with the right-hand column, because the carries travel left.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Overflow happens when a carry comes out of the left-most column. The answer needs more bits than the adder has.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "A register is a row of tiny memory circuits that holds a number inside the CPU. Eight circuits make an eight-bit register.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "The clock ticks steadily. Each tick, the registers take their next step. A three gigahertz clock ticks three billion times a second.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "The CPU fetches an instruction, decodes it, and executes it. Then it does it again, tick after tick.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "What does the clock do?",
+   "options": [
+    "Stores numbers",
+    "Makes every part step together",
+    "Adds two bits"
+   ],
+   "answer": 1,
+   "yes": "Yes. It keeps the whole chip in time.",
+   "no": "The clock is like a drummer keeping a band in time. What does it control?"
+  },
+  {
+   "who": "Mali",
+   "text": "So Ton's lamps were just carries rippling along, one column at a time!",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "That is it. A few simple gates, repeated, make a calculator and a whole CPU.",
+   "mood": "calm"
+  }
+ ],
+ "watch": {
+  "mission": "Look for the switches inside any gadget: a torch, a remote, a calculator. Which ones need two things at once, and which need just one?",
+  "questions": [
+   {
+    "ask": "What is a transistor?",
+    "options": [
+     "A tiny battery",
+     "A tiny switch",
+     "A tiny speaker"
+    ],
+    "answer": 1,
+    "yes": "Yes. Billions of switches make a chip.",
+    "no": "Chips are made of billions of them. What does each one do to the current?"
+   },
+   {
+    "ask": "In a full adder, what do you do with the three inputs?",
+    "options": [
+     "Multiply them",
+     "Ignore the carry",
+     "Count how many are one"
+    ],
+    "answer": 2,
+    "yes": "Yes. The count, in binary, gives the sum and the carry-out.",
+    "no": "Think about the table: zero, one, two or three ones."
+   },
+   {
+    "ask": "Which way do carries travel in a ripple-carry adder?",
+    "options": [
+     "Right to left",
+     "Left to right",
+     "They do not travel"
+    ],
+    "answer": 0,
+    "yes": "Yes. They go to the next bigger place on the left.",
+    "no": "Carry goes to the next bigger column. Which side is bigger?"
+   }
+  ],
+  "move": "Human adder! Stand in a row of four. Each person holds up one finger for 1 or a fist for 0. Pass a high-five along from right to left whenever a column makes two."
+ },
+ "levels": [
+  {
+   "practice": [
+    {
+     "id": "t25-L2-p1",
+     "kind": "word",
+     "stem": "Add the 4-bit numbers 0010 and 0011. Type the 4-bit answer.",
+     "answers": [
+      "0101"
+     ],
+     "hint": "Start at the right-hand column and carry when you get 2 or more.",
+     "solution": [
+      "Bit 0: 0 + 1 + carry 0 gives sum 1 and carry 0.",
+      "Bit 1: 1 + 1 + carry 0 gives sum 0 and carry 1.",
+      "Bit 2: 0 + 0 + carry 1 gives sum 1 and carry 0.",
+      "Bit 3: 0 + 0 + carry 0 gives sum 0 and carry 0.",
+      "The answer is 0101."
+     ]
+    },
+    {
+     "id": "t25-L2-p2",
+     "kind": "word",
+     "stem": "Add the 4-bit numbers 0101 and 0110. Type the 4-bit answer.",
+     "answers": [
+      "1011"
+     ],
+     "hint": "Start at the right-hand column and carry when you get 2 or more.",
+     "solution": [
+      "Bit 0: 1 + 0 + carry 0 gives sum 1 and carry 0.",
+      "Bit 1: 0 + 1 + carry 0 gives sum 1 and carry 0.",
+      "Bit 2: 1 + 1 + carry 0 gives sum 0 and carry 1.",
+      "Bit 3: 0 + 0 + carry 1 gives sum 1 and carry 0.",
+      "The answer is 1011."
+     ]
+    },
+    {
+     "id": "t25-L2-p3",
+     "kind": "word",
+     "stem": "Add the 4-bit numbers 0100 and 1001. Type the 4-bit answer.",
+     "answers": [
+      "1101"
+     ],
+     "hint": "Start at the right-hand column and carry when you get 2 or more.",
+     "solution": [
+      "Bit 0: 0 + 1 + carry 0 gives sum 1 and carry 0.",
+      "Bit 1: 0 + 0 + carry 0 gives sum 0 and carry 0.",
+      "Bit 2: 1 + 0 + carry 0 gives sum 1 and carry 0.",
+      "Bit 3: 0 + 1 + carry 0 gives sum 1 and carry 0.",
+      "The answer is 1101."
+     ]
+    },
+    {
+     "id": "t25-L2-p4",
+     "kind": "word",
+     "stem": "Add the 4-bit numbers 0001 and 0001. Type the 4-bit answer.",
+     "answers": [
+      "0010"
+     ],
+     "hint": "Start at the right-hand column and carry when you get 2 or more.",
+     "solution": [
+      "Bit 0: 1 + 1 + carry 0 gives sum 0 and carry 1.",
+      "Bit 1: 0 + 0 + carry 1 gives sum 1 and carry 0.",
+      "Bit 2: 0 + 0 + carry 0 gives sum 0 and carry 0.",
+      "Bit 3: 0 + 0 + carry 0 gives sum 0 and carry 0.",
+      "The answer is 0010."
+     ]
+    },
+    {
+     "id": "t25-L2-p5",
+     "kind": "word",
+     "stem": "Add the 4-bit numbers 0111 and 0111. Type the 4-bit answer.",
+     "answers": [
+      "1110"
+     ],
+     "hint": "Start at the right-hand column and carry when you get 2 or more.",
+     "solution": [
+      "Bit 0: 1 + 1 + carry 0 gives sum 0 and carry 1.",
+      "Bit 1: 1 + 1 + carry 1 gives sum 1 and carry 1.",
+      "Bit 2: 1 + 1 + carry 1 gives sum 1 and carry 1.",
+      "Bit 3: 0 + 0 + carry 1 gives sum 1 and carry 0.",
+      "The answer is 1110."
+     ]
+    },
+    {
+     "id": "t25-L2-p6",
+     "kind": "word",
+     "stem": "Add the 4-bit numbers 0110 and 0011. Type the 4-bit answer.",
+     "answers": [
+      "1001"
+     ],
+     "hint": "Start at the right-hand column and carry when you get 2 or more.",
+     "solution": [
+      "Bit 0: 0 + 1 + carry 0 gives sum 1 and carry 0.",
+      "Bit 1: 1 + 1 + carry 0 gives sum 0 and carry 1.",
+      "Bit 2: 1 + 0 + carry 1 gives sum 0 and carry 1.",
+      "Bit 3: 0 + 0 + carry 1 gives sum 1 and carry 0.",
+      "The answer is 1001."
+     ]
+    },
+    {
+     "id": "t25-L2-p7",
+     "kind": "number",
+     "stem": "Add the 4-bit numbers 0101 and 0011, then give the answer as an ordinary (denary) number.",
+     "answer": "8",
+     "check": "5+3",
+     "value": "8",
+     "hint": "Add in binary, or turn each into denary and add.",
+     "solution": [
+      "0101 is 5 and 0011 is 3.",
+      "5 + 3 = 8.",
+      "The answer is 8."
+     ]
+    },
+    {
+     "id": "t25-L2-p8",
+     "kind": "number",
+     "stem": "Add the 4-bit numbers 0110 and 0010, then give the answer as an ordinary (denary) number.",
+     "answer": "8",
+     "check": "6+2",
+     "value": "8",
+     "hint": "Add in binary, or turn each into denary and add.",
+     "solution": [
+      "0110 is 6 and 0010 is 2.",
+      "6 + 2 = 8.",
+      "The answer is 8."
+     ]
+    },
+    {
+     "id": "t25-L2-p9",
+     "kind": "number",
+     "stem": "Add the 4-bit numbers 1001 and 0100, then give the answer as an ordinary (denary) number.",
+     "answer": "13",
+     "check": "9+4",
+     "value": "13",
+     "hint": "Add in binary, or turn each into denary and add.",
+     "solution": [
+      "1001 is 9 and 0100 is 4.",
+      "9 + 4 = 13.",
+      "The answer is 13."
+     ]
+    },
+    {
+     "id": "t25-L2-p10",
+     "kind": "number",
+     "stem": "A full adder gets A = 0, B = 1 and carry-in = 1. What is the sum bit?",
+     "answer": "0",
+     "check": "2%2",
+     "value": "0",
+     "hint": "Count the 1s and write the count in binary: the right-hand bit is the sum.",
+     "solution": [
+      "The number of 1s is 2.",
+      "2 in binary is 10.",
+      "The sum bit is 0."
+     ]
+    },
+    {
+     "id": "t25-L2-p11",
+     "kind": "number",
+     "stem": "A full adder gets A = 1, B = 1 and carry-in = 0. What is the sum bit?",
+     "answer": "0",
+     "check": "2%2",
+     "value": "0",
+     "hint": "Count the 1s and write the count in binary: the right-hand bit is the sum.",
+     "solution": [
+      "The number of 1s is 2.",
+      "2 in binary is 10.",
+      "The sum bit is 0."
+     ]
+    },
+    {
+     "id": "t25-L2-p12",
+     "kind": "number",
+     "stem": "A full adder gets A = 1, B = 1 and carry-in = 1. What is the sum bit?",
+     "answer": "1",
+     "check": "3%2",
+     "value": "1",
+     "hint": "Count the 1s and write the count in binary: the right-hand bit is the sum.",
+     "solution": [
+      "The number of 1s is 3.",
+      "3 in binary is 11.",
+      "The sum bit is 1."
+     ]
+    },
+    {
+     "id": "t25-L2-p13",
+     "kind": "number",
+     "stem": "A full adder gets A = 0, B = 0 and carry-in = 1. What is the sum bit?",
+     "answer": "1",
+     "check": "1%2",
+     "value": "1",
+     "hint": "Count the 1s and write the count in binary: the right-hand bit is the sum.",
+     "solution": [
+      "The number of 1s is 1.",
+      "1 in binary is 01.",
+      "The sum bit is 1."
+     ]
+    },
+    {
+     "id": "t25-L2-p14",
+     "kind": "number",
+     "stem": "A full adder gets A = 1, B = 0 and carry-in = 0. What is the sum bit?",
+     "answer": "1",
+     "check": "1%2",
+     "value": "1",
+     "hint": "Count the 1s and write the count in binary: the right-hand bit is the sum.",
+     "solution": [
+      "The number of 1s is 1.",
+      "1 in binary is 01.",
+      "The sum bit is 1."
+     ]
+    },
+    {
+     "id": "t25-L2-p15",
+     "kind": "number",
+     "stem": "A full adder gets A = 0, B = 1 and carry-in = 0. What is the sum bit?",
+     "answer": "1",
+     "check": "1%2",
+     "value": "1",
+     "hint": "Count the 1s and write the count in binary: the right-hand bit is the sum.",
+     "solution": [
+      "The number of 1s is 1.",
+      "1 in binary is 01.",
+      "The sum bit is 1."
+     ]
+    },
+    {
+     "id": "t25-L2-p16",
+     "kind": "number",
+     "stem": "A full adder gets A = 1, B = 0 and carry-in = 1. What is the carry-out bit?",
+     "answer": "1",
+     "check": "2//2",
+     "value": "1",
+     "hint": "Count the 1s; the left-hand bit of the count is the carry-out.",
+     "solution": [
+      "The number of 1s is 2.",
+      "2 in binary is 10.",
+      "The carry-out is 1."
+     ]
+    },
+    {
+     "id": "t25-L2-p17",
+     "kind": "number",
+     "stem": "A full adder gets A = 0, B = 0 and carry-in = 1. What is the carry-out bit?",
+     "answer": "0",
+     "check": "1//2",
+     "value": "0",
+     "hint": "Count the 1s; the left-hand bit of the count is the carry-out.",
+     "solution": [
+      "The number of 1s is 1.",
+      "1 in binary is 01.",
+      "The carry-out is 0."
+     ]
+    },
+    {
+     "id": "t25-L2-p18",
+     "kind": "choice",
+     "stem": "Which pair of gates makes a half adder?",
+     "options": [
+      "NOT for the sum and OR for the carry",
+      "XOR for the sum and AND for the carry",
+      "AND for the sum and XOR for the carry",
+      "OR for the sum and NOT for the carry"
+     ],
+     "answer": 1,
+     "hint": "Sum is 1 when exactly one input is 1.",
+     "solution": [
+      "The sum bit is XOR of the inputs.",
+      "The carry bit is AND of the inputs.",
+      "The answer is: XOR for the sum and AND for the carry."
+     ]
+    },
+    {
+     "id": "t25-L2-p19",
+     "kind": "choice",
+     "stem": "In a ripple-carry adder, where does the carry-out of one column go?",
+     "options": [
+      "Into the carry-in of the column on its left",
+      "Into the carry-in of the column on its right",
+      "Out of the chip",
+      "Back into the same column"
+     ],
+     "answer": 0,
+     "hint": "Carries move to the bigger place.",
+     "solution": [
+      "A carry belongs to the next bigger place.",
+      "The next bigger column is on the left.",
+      "The answer is: into the carry-in of the column on its left."
+     ]
+    }
+   ]
+  },
+  {
+   "practice": [
+    {
+     "id": "t25-L3-p1",
+     "kind": "word",
+     "stem": "Add the 4-bit numbers 0110 and 0111. Type the 4-bit answer.",
+     "answers": [
+      "1101"
+     ],
+     "hint": "Start at the right-hand column and carry when you get 2 or more.",
+     "solution": [
+      "Bit 0: 0 + 1 + carry 0 gives sum 1 and carry 0.",
+      "Bit 1: 1 + 1 + carry 0 gives sum 0 and carry 1.",
+      "Bit 2: 1 + 1 + carry 1 gives sum 1 and carry 1.",
+      "Bit 3: 0 + 0 + carry 1 gives sum 1 and carry 0.",
+      "The answer is 1101."
+     ]
+    },
+    {
+     "id": "t25-L3-p2",
+     "kind": "word",
+     "stem": "Add the 4-bit numbers 1011 and 0011. Type the 4-bit answer.",
+     "answers": [
+      "1110"
+     ],
+     "hint": "Start at the right-hand column and carry when you get 2 or more.",
+     "solution": [
+      "Bit 0: 1 + 1 + carry 0 gives sum 0 and carry 1.",
+      "Bit 1: 1 + 1 + carry 1 gives sum 1 and carry 1.",
+      "Bit 2: 0 + 0 + carry 1 gives sum 1 and carry 0.",
+      "Bit 3: 1 + 0 + carry 0 gives sum 1 and carry 0.",
+      "The answer is 1110."
+     ]
+    },
+    {
+     "id": "t25-L3-p3",
+     "kind": "word",
+     "stem": "Add the 4-bit numbers 0101 and 1010. Type the 4-bit answer.",
+     "answers": [
+      "1111"
+     ],
+     "hint": "Start at the right-hand column and carry when you get 2 or more.",
+     "solution": [
+      "Bit 0: 1 + 0 + carry 0 gives sum 1 and carry 0.",
+      "Bit 1: 0 + 1 + carry 0 gives sum 1 and carry 0.",
+      "Bit 2: 1 + 0 + carry 0 gives sum 1 and carry 0.",
+      "Bit 3: 0 + 1 + carry 0 gives sum 1 and carry 0.",
+      "The answer is 1111."
+     ]
+    },
+    {
+     "id": "t25-L3-p4",
+     "kind": "word",
+     "stem": "Add the 4-bit numbers 1100 and 0010. Type the 4-bit answer.",
+     "answers": [
+      "1110"
+     ],
+     "hint": "Start at the right-hand column and carry when you get 2 or more.",
+     "solution": [
+      "Bit 0: 0 + 0 + carry 0 gives sum 0 and carry 0.",
+      "Bit 1: 0 + 1 + carry 0 gives sum 1 and carry 0.",
+      "Bit 2: 1 + 0 + carry 0 gives sum 1 and carry 0.",
+      "Bit 3: 1 + 0 + carry 0 gives sum 1 and carry 0.",
+      "The answer is 1110."
+     ]
+    },
+    {
+     "id": "t25-L3-p5",
+     "kind": "word",
+     "stem": "A 4-bit adder adds 1001 and 1000. Does it overflow (a carry out of the left-most column)? Type yes or no.",
+     "answers": [
+      "yes"
+     ],
+     "hint": "Does the true sum fit in 4 bits? The biggest 4-bit number is 15.",
+     "solution": [
+      "9 + 8 = 17.",
+      "That is more than 15, so a carry comes out of the left-most column.",
+      "The answer is: yes."
+     ]
+    },
+    {
+     "id": "t25-L3-p6",
+     "kind": "word",
+     "stem": "A 4-bit adder adds 0111 and 1001. Does it overflow (a carry out of the left-most column)? Type yes or no.",
+     "answers": [
+      "yes"
+     ],
+     "hint": "Does the true sum fit in 4 bits? The biggest 4-bit number is 15.",
+     "solution": [
+      "7 + 9 = 16.",
+      "That is more than 15, so a carry comes out of the left-most column.",
+      "The answer is: yes."
+     ]
+    },
+    {
+     "id": "t25-L3-p7",
+     "kind": "word",
+     "stem": "A 4-bit adder adds 1100 and 0101. Does it overflow (a carry out of the left-most column)? Type yes or no.",
+     "answers": [
+      "yes"
+     ],
+     "hint": "Does the true sum fit in 4 bits? The biggest 4-bit number is 15.",
+     "solution": [
+      "12 + 5 = 17.",
+      "That is more than 15, so a carry comes out of the left-most column.",
+      "The answer is: yes."
+     ]
+    },
+    {
+     "id": "t25-L3-p8",
+     "kind": "word",
+     "stem": "A 4-bit adder adds 1010 and 0100. Does it overflow (a carry out of the left-most column)? Type yes or no.",
+     "answers": [
+      "no"
+     ],
+     "hint": "Does the true sum fit in 4 bits? The biggest 4-bit number is 15.",
+     "solution": [
+      "10 + 4 = 14.",
+      "That is 15 or less, so it fits in 4 bits.",
+      "The answer is: no."
+     ]
+    },
+    {
+     "id": "t25-L3-p9",
+     "kind": "word",
+     "stem": "A 4-bit adder adds 1000 and 1000. Does it overflow (a carry out of the left-most column)? Type yes or no.",
+     "answers": [
+      "yes"
+     ],
+     "hint": "Does the true sum fit in 4 bits? The biggest 4-bit number is 15.",
+     "solution": [
+      "8 + 8 = 16.",
+      "That is more than 15, so a carry comes out of the left-most column.",
+      "The answer is: yes."
+     ]
+    },
+    {
+     "id": "t25-L3-p10",
+     "kind": "number",
+     "stem": "A ripple-carry adder adds 0110 and 0111. What is the carry-in bit for column 2? (Column 0 is the right-hand one.)",
+     "answer": "1",
+     "check": "1",
+     "value": "1",
+     "hint": "The carry-in of a column is the carry-out of the column before it.",
+     "solution": [
+      "Work from column 0 up to column 1.",
+      "The carry coming out of column 1 is 1.",
+      "The carry-in for column 2 is 1."
+     ]
+    },
+    {
+     "id": "t25-L3-p11",
+     "kind": "number",
+     "stem": "A ripple-carry adder adds 0011 and 0101. What is the carry-in bit for column 3? (Column 0 is the right-hand one.)",
+     "answer": "1",
+     "check": "1",
+     "value": "1",
+     "hint": "The carry-in of a column is the carry-out of the column before it.",
+     "solution": [
+      "Work from column 0 up to column 2.",
+      "The carry coming out of column 2 is 1.",
+      "The carry-in for column 3 is 1."
+     ]
+    },
+    {
+     "id": "t25-L3-p12",
+     "kind": "number",
+     "stem": "A ripple-carry adder adds 1011 and 0110. What is the carry-in bit for column 3? (Column 0 is the right-hand one.)",
+     "answer": "1",
+     "check": "1",
+     "value": "1",
+     "hint": "The carry-in of a column is the carry-out of the column before it.",
+     "solution": [
+      "Work from column 0 up to column 2.",
+      "The carry coming out of column 2 is 1.",
+      "The carry-in for column 3 is 1."
+     ]
+    },
+    {
+     "id": "t25-L3-p13",
+     "kind": "number",
+     "stem": "How many full adders does a ripple-carry adder for 8-bit numbers need?",
+     "answer": "8",
+     "check": "8",
+     "value": "8",
+     "hint": "One per column.",
+     "solution": [
+      "Each column of bits needs one adder.",
+      "8 columns need 8 adders.",
+      "The answer is 8."
+     ]
+    },
+    {
+     "id": "t25-L3-p14",
+     "kind": "number",
+     "stem": "A full adder has 3 inputs. How many rows does its truth table have?",
+     "answer": "8",
+     "check": "2**3",
+     "value": "8",
+     "hint": "Each input is 0 or 1.",
+     "solution": [
+      "2 × 2 × 2 = 8.",
+      "Every combination of three bits needs a row.",
+      "There are 8 rows."
+     ]
+    },
+    {
+     "id": "t25-L3-p15",
+     "kind": "number",
+     "stem": "A clock runs at 1 GHz (1000 million ticks per second). A simple model says one instruction takes 4 ticks. How many millions of instructions run each second?",
+     "answer": "250",
+     "check": "1000//4",
+     "value": "250",
+     "hint": "Divide the ticks by ticks per instruction.",
+     "solution": [
+      "1 GHz = 1000 million ticks a second.",
+      "1000 ÷ 4 = 250.",
+      "250 million instructions per second in this simple model."
+     ]
+    },
+    {
+     "id": "t25-L3-p16",
+     "kind": "choice",
+     "stem": "Ton says: 'A transistor is a switch, so a chip must have moving metal parts.' What is wrong?",
+     "options": [
+      "A transistor is a kind of battery",
+      "A transistor has no moving parts; a voltage turns it on or off",
+      "Nothing, chips do move inside",
+      "Transistors are never used as switches"
+     ],
+     "answer": 1,
+     "hint": "Remember what 'no moving parts' means.",
+     "solution": [
+      "A transistor is switched by a voltage.",
+      "Nothing inside it needs to move.",
+      "The answer is: a transistor has no moving parts; a voltage turns it on or off."
+     ]
+    },
+    {
+     "id": "t25-L3-p17",
+     "kind": "choice",
+     "stem": "Which statement about OR and XOR is correct?",
+     "options": [
+      "XOR gives 1 for inputs 0 and 0",
+      "OR gives 1 for inputs 1 and 1, XOR gives 0",
+      "OR gives 0 for inputs 1 and 1",
+      "Both give 1 for inputs 1 and 1"
+     ],
+     "answer": 1,
+     "hint": "Think about the half adder's sum for 1 + 1.",
+     "solution": [
+      "OR is 1 if at least one input is 1.",
+      "XOR is 1 only if exactly one input is 1.",
+      "The answer is: OR gives 1 for inputs 1 and 1, XOR gives 0."
+     ]
+    },
+    {
+     "id": "t25-L3-p18",
+     "kind": "choice",
+     "stem": "What does a register in the CPU store?",
+     "options": [
+      "The user's password list",
+      "The clock speed only",
+      "A number or other bits that the CPU is using right now",
+      "The whole internet"
+     ],
+     "answer": 2,
+     "hint": "It is a small, fast memory inside the CPU.",
+     "solution": [
+      "A register is a row of 1-bit memory circuits.",
+      "It holds data being worked on.",
+      "The answer is: a number or other bits that the CPU is using right now."
+     ]
+    },
+    {
+     "id": "t25-L3-p19",
+     "kind": "number",
+     "stem": "A 64-bit register is made of 1-bit memory circuits. How many such circuits does it contain?",
+     "answer": "64",
+     "check": "64",
+     "value": "64",
+     "hint": "One circuit per bit.",
+     "solution": [
+      "Each circuit stores one bit.",
+      "64 bits need 64 circuits.",
+      "The answer is 64."
+     ]
+    },
+    {
+     "id": "t25-L3-p20",
+     "kind": "word",
+     "stem": "The three steps the CPU repeats are fetch, decode and ___. Type the missing word.",
+     "answers": [
+      "execute",
+      "run"
+     ],
+     "hint": "After decoding, the CPU carries the instruction out.",
+     "solution": [
+      "The CPU fetches an instruction from memory.",
+      "It decodes what it means, then executes it.",
+      "The answer is: execute."
+     ]
+    },
+    {
+     "id": "t25-L3-p21",
+     "kind": "number",
+     "stem": "A half adder adds 1 and 0. What is the carry bit?",
+     "answer": "0",
+     "check": "1 & 0",
+     "value": "0",
+     "hint": "Carry is AND.",
+     "solution": [
+      "Carry = A AND B.",
+      "1 AND 0 = 0.",
+      "The carry is 0."
+     ]
+    },
+    {
+     "id": "t25-L3-p22",
+     "kind": "number",
+     "stem": "How many ticks does a 2 GHz clock make in half a second? Give the answer in millions.",
+     "answer": "1000",
+     "check": "2000/2",
+     "value": "1000",
+     "hint": "A 2 GHz clock ticks 2000 million times a second.",
+     "solution": [
+      "2 GHz = 2000 million ticks per second.",
+      "Half a second is 2000 ÷ 2 = 1000.",
+      "It makes 1000 million ticks."
+     ]
+    },
+    {
+     "id": "t25-L3-p23",
+     "kind": "choice",
+     "stem": "Why do you add from the right-hand column first?",
+     "options": [
+      "Because the right bit is always 1",
+      "It does not matter, any order works",
+      "Carries move from small places to bigger places on the left",
+      "Because computers always read numbers from right to left"
+     ],
+     "answer": 2,
+     "hint": "A carry needs the answer from the column before it.",
+     "solution": [
+      "A carry goes to the next bigger column.",
+      "So the smaller columns must be finished first.",
+      "The answer is: carries move from small places to bigger places on the left."
+     ]
+    }
+   ]
+  },
+  {
+   "practice": [
+    {
+     "id": "t25-L4-p1",
+     "kind": "word",
+     "stem": "Ton adds 0110 and 0111 in a 4-bit adder and gets 1001. Which bit column (0 on the right) first goes wrong? Type the column number.",
+     "answers": [
+      "2"
+     ],
+     "hint": "Trace the correct carries: 0110 + 0111 = 1101.",
+     "solution": [
+      "The correct answer is 1101; Ton's is 1001.",
+      "Compare from the right: bit 0 is 1 in both, bit 1 is 0 in both, bit 2 is 1 in the right answer but 0 in Ton's.",
+      "Column 2 is the first to differ. He forgot the carry from column 1."
+     ]
+    },
+    {
+     "id": "t25-L4-p2",
+     "kind": "word",
+     "stem": "Check the trace. Adding 0101 and 0101 (5 + 5), Mali writes 0100. Type the correct 4-bit answer.",
+     "answers": [
+      "1010"
+     ],
+     "hint": "5 + 5 = 10, and 10 in binary is 1010.",
+     "solution": [
+      "Bit 0: 1 + 1 = 10, sum 0, carry 1.",
+      "Bit 1: 0 + 0 + 1 = 1, sum 1.",
+      "Bit 2: 1 + 1 = 10, sum 0, carry 1. Bit 3: 0 + 0 + 1 = 1.",
+      "The correct answer is 1010. Mali forgot the carries."
+     ]
+    },
+    {
+     "id": "t25-L4-p3",
+     "kind": "number",
+     "stem": "8-bit addition: 00101101 + 00011011. What is the answer in denary?",
+     "answer": "72",
+     "check": "0b00101101+0b00011011",
+     "value": "72",
+     "hint": "Convert both to denary, or add in binary. 00101101 is 45.",
+     "solution": [
+      "00101101 = 32 + 8 + 4 + 1 = 45.",
+      "00011011 = 16 + 8 + 2 + 1 = 27.",
+      "45 + 27 = 72."
+     ]
+    },
+    {
+     "id": "t25-L4-p4",
+     "kind": "number",
+     "stem": "The 4-bit sum of 1101 and 0111 produces a carry-out of 1 from the left-most column. What is the true (5-bit) answer in denary?",
+     "answer": "20",
+     "check": "13+7",
+     "value": "20",
+     "hint": "1101 is 13 and 0111 is 7.",
+     "solution": [
+      "1101 = 13 and 0111 = 7.",
+      "13 + 7 = 20.",
+      "20 needs 5 bits: 10100."
+     ]
+    },
+    {
+     "id": "t25-L4-p5",
+     "kind": "word",
+     "stem": "In 4-bit arithmetic, 1101 + 0111 gives a 4-bit result with an overflow. What is the 4-bit result? Type 4 bits.",
+     "answers": [
+      "0100"
+     ],
+     "hint": "The true answer 20 is 10100; keep the right-hand 4 bits.",
+     "solution": [
+      "13 + 7 = 20 = 10100.",
+      "A 4-bit adder keeps only the right-hand 4 bits.",
+      "The 4-bit result is 0100, with carry-out 1."
+     ]
+    },
+    {
+     "id": "t25-L4-p6",
+     "kind": "number",
+     "stem": "A programmer adds two 8-bit numbers whose true sum is 300. The adder can only hold 0 to 255. What does the 8-bit result show? (Hint: 300 − 256.)",
+     "answer": "44",
+     "check": "300-256",
+     "value": "44",
+     "hint": "An overflow wraps round by 256.",
+     "solution": [
+      "The adder holds 256 different values (0 to 255).",
+      "300 − 256 = 44.",
+      "The 8-bit result is 44, with an overflow carry."
+     ]
+    },
+    {
+     "id": "t25-L4-p7",
+     "kind": "number",
+     "stem": "A full adder has A = 1, B = 1, carry-in = 1. What denary number do its two output bits (carry-out, sum) make together?",
+     "answer": "3",
+     "check": "0b11",
+     "value": "3",
+     "hint": "Write carry-out then sum as one 2-bit number.",
+     "solution": [
+      "Three 1s make binary 11.",
+      "Carry-out is 1 and sum is 1.",
+      "11 in binary is 3."
+     ]
+    },
+    {
+     "id": "t25-L4-p8",
+     "kind": "number",
+     "stem": "In a 4-bit ripple-carry adder for 0111 + 0001, how many columns produce a carry-out of 1?",
+     "answer": "3",
+     "check": "3",
+     "value": "3",
+     "hint": "Trace each column from the right.",
+     "solution": [
+      "Bit 0: 1 + 1 = 10, carry 1.",
+      "Bit 1: 1 + 0 + 1 = 10, carry 1.",
+      "Bit 2: 1 + 0 + 1 = 10, carry 1. Bit 3: 0 + 0 + 1 = 1, carry 0.",
+      "Three columns carry."
+     ]
+    },
+    {
+     "id": "t25-L4-p9",
+     "kind": "choice",
+     "stem": "A circuit has two switches in series, and that pair is in parallel with a third switch. When does the lamp light?",
+     "options": [
+      "Only when the third switch is open",
+      "Only when all three are closed",
+      "When the third switch is closed, or when both of the first two are closed",
+      "When either of the first two is closed"
+     ],
+     "answer": 2,
+     "hint": "Series is AND, parallel is OR.",
+     "solution": [
+      "The series pair acts like A AND B.",
+      "Joining it in parallel with C makes (A AND B) OR C.",
+      "The answer is: when the third switch is closed, or when both of the first two are closed."
+     ]
+    },
+    {
+     "id": "t25-L4-p10",
+     "kind": "word",
+     "stem": "Write the Python-style rule for the carry of a half adder when a and b are each 0 or 1: carry = a ___ b. Type the word.",
+     "answers": [
+      "and",
+      "AND"
+     ],
+     "hint": "Carry is 1 only when both inputs are 1.",
+     "solution": [
+      "The carry needs a to be 1 and b to be 1.",
+      "That is the AND rule.",
+      "The answer is: and."
+     ]
+    },
+    {
+     "id": "t25-L4-p11",
+     "kind": "number",
+     "stem": "What does this print?\nsum_bit = (1 + 1) % 2\nprint(sum_bit)",
+     "answer": "0",
+     "check": "(1+1)%2",
+     "value": "0",
+     "hint": "% gives the remainder after dividing by 2.",
+     "solution": [
+      "1 + 1 = 2.",
+      "2 % 2 = 0, because 2 divides by 2 exactly.",
+      "It prints 0."
+     ]
+    },
+    {
+     "id": "t25-L4-p12",
+     "kind": "choice",
+     "stem": "A chip designer wants a circuit with an output that is 1 whenever exactly one of two inputs is 1. Which gate should she use?",
+     "options": [
+      "NOT",
+      "AND",
+      "OR",
+      "XOR"
+     ],
+     "answer": 3,
+     "hint": "Not the same as OR: 1 and 1 must give 0.",
+     "solution": [
+      "The output must be 0 for inputs 1 and 1.",
+      "OR gives 1 there, so it is not OR. AND gives 1 only there.",
+      "The answer is: XOR."
+     ]
+    },
+    {
+     "id": "t25-L4-p13",
+     "kind": "choice",
+     "stem": "Why can a very fast clock make a chip run hotter?",
+     "options": [
+      "It does not; speed never changes heat",
+      "Because faster clocks use mains electricity",
+      "More ticks per second means more switching, and each switch uses a little energy",
+      "Because the clock is made of metal that burns"
+     ],
+     "answer": 2,
+     "hint": "Every time a transistor switches, a little energy is used.",
+     "solution": [
+      "Each tick makes many transistors switch.",
+      "More switching per second uses more energy, which becomes heat.",
+      "The answer is: more ticks per second means more switching, and each switch uses a little energy."
+     ]
+    },
+    {
+     "id": "t25-L4-p14",
+     "kind": "number",
+     "stem": "A CPU clock is 3 GHz (3000 million ticks a second) and each instruction takes 5 ticks in a simple model. How many million instructions per second?",
+     "answer": "600",
+     "check": "3000//5",
+     "value": "600",
+     "hint": "Divide ticks by ticks per instruction.",
+     "solution": [
+      "3 GHz = 3000 million ticks a second.",
+      "3000 ÷ 5 = 600.",
+      "600 million instructions per second."
+     ]
+    },
+    {
+     "id": "t25-L4-p15",
+     "kind": "number",
+     "stem": "The sum bits of a 4-bit addition come out as 1, 0, 1, 1 from the right-hand column to the left. What denary number is this?",
+     "answer": "13",
+     "check": "0b1101",
+     "value": "13",
+     "hint": "Write the bits with the left-most column first: 1101.",
+     "solution": [
+      "Reading from the left: column 3 = 1, column 2 = 1, column 1 = 0, column 0 = 1.",
+      "That is 1101 = 8 + 4 + 1.",
+      "The number is 13."
+     ]
+    },
+    {
+     "id": "t25-L4-p16",
+     "kind": "number",
+     "stem": "Using the column count idea: a full adder for the column with A = 0, B = 1 and a carry-in of 1 produces which carry-out bit?",
+     "answer": "1",
+     "check": "(0+1+1)//2",
+     "value": "1",
+     "hint": "Count the 1s: two.",
+     "solution": [
+      "Two inputs are 1, so the count is 2 = binary 10.",
+      "The left-hand bit is the carry-out.",
+      "The carry-out is 1."
+     ]
+    },
+    {
+     "id": "t25-L4-p17",
+     "kind": "choice",
+     "stem": "Fah says a full adder is just two half adders and an OR gate. Is she right?",
+     "options": [
+      "No, a full adder needs no gates",
+      "Yes, but the OR gate gives the sum",
+      "No, it needs three NOT gates only",
+      "Yes: two half adders add the three bits, and OR combines their two carries"
+     ],
+     "answer": 3,
+     "hint": "Add A and B first, then add the carry-in to that sum.",
+     "solution": [
+      "The first half adder adds A and B.",
+      "The second adds the carry-in to that sum. Their two carries can never both be 1, so OR joins them.",
+      "The answer is: yes, two half adders add the three bits, and OR combines their two carries."
+     ]
+    },
+    {
+     "id": "t25-L4-p18",
+     "kind": "choice",
+     "stem": "Which is a correct reason a chip contains a clock?",
+     "options": [
+      "So that the chip can store photos",
+      "So that the chip never needs power",
+      "So that the chip can show the date",
+      "So that all circuits update at the same moments and agree on the order of steps"
+     ],
+     "answer": 3,
+     "hint": "Think of a conductor keeping an orchestra together.",
+     "solution": [
+      "Circuits need to take steps together, or results would mix.",
+      "The clock sends ticks to all parts.",
+      "The answer is: so that all circuits update at the same moments and agree on the order of steps."
+     ]
+    },
+    {
+     "id": "t25-L4-p19",
+     "kind": "word",
+     "stem": "An instruction cycle repeats fetch, decode, execute. Which of these steps reads the next instruction from memory? Type one word.",
+     "answers": [
+      "fetch"
+     ],
+     "hint": "The first step of the cycle.",
+     "solution": [
+      "Fetch means get the instruction from memory.",
+      "Decode works out what it means and execute does it.",
+      "The answer is: fetch."
+     ]
+    },
+    {
+     "id": "t25-L4-p20",
+     "kind": "number",
+     "stem": "Ton's lamp calculator adds two 4-bit numbers, 1010 and 0011. Give the answer as a denary number.",
+     "answer": "13",
+     "check": "10+3",
+     "value": "13",
+     "hint": "1010 is ten and 0011 is three.",
+     "solution": [
+      "1010 = 8 + 2 = 10.",
+      "0011 = 2 + 1 = 3.",
+      "10 + 3 = 13."
+     ]
+    }
+   ]
+  }
+ ],
+ "lecture": [
+  {
+   "part": "Part 1 · Transistors as switches",
+   "goals": [
+    1
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "A chip is not magic. It is millions, or even billions, of tiny switches. Today we build a calculator out of switches!",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "That switch is a transistor, with no moving parts. A small voltage on its control input lets current through: on, or one. No voltage: off, or zero.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "What is a transistor?",
+   "options": [
+    "A wire that stores a number",
+    "A screen that shows pictures",
+    "A switch with no moving parts, turned on or off by a voltage"
+   ],
+   "answer": 2,
+   "yes": "Yes. Because one transistor can switch another, we can join them into gates.",
+   "no": "Think about what the lesson called it. It starts with a letter S.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Put two switches in a single loop with a lamp. This is called in series. Both must be closed for the lamp to light. That is an AND gate.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Switch 1",
+      "Switch 2",
+      "Lamp"
+     ],
+     "rows": [
+      [
+       "open",
+       "open",
+       "off"
+      ],
+      [
+       "open",
+       "closed",
+       "off"
+      ],
+      [
+       "closed",
+       "open",
+       "off"
+      ],
+      [
+       "closed",
+       "closed",
+       "on"
+      ]
+     ],
+     "caption": "series: like AND"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Put the two switches side by side. This is called in parallel. If either one is closed, the lamp lights. That is an OR gate.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Switch 1",
+      "Switch 2",
+      "Lamp"
+     ],
+     "rows": [
+      [
+       "open",
+       "open",
+       "off"
+      ],
+      [
+       "open",
+       "closed",
+       "on"
+      ],
+      [
+       "closed",
+       "open",
+       "on"
+      ],
+      [
+       "closed",
+       "closed",
+       "on"
+      ]
+     ],
+     "caption": "parallel: like OR"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A torch works only when two safety switches are both pressed. How are the switches wired?",
+   "options": [
+    "In series",
+    "In parallel"
+   ],
+   "answer": 0,
+   "yes": "Yes. In series, current needs both switches closed, which is AND.",
+   "no": "Which wiring needs both switches closed?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "A torch with two safety switches"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A room has two light switches side by side. Pressing either one lights the room. Which gate is that?",
+   "options": [
+    "OR",
+    "AND",
+    "NOT"
+   ],
+   "answer": 0,
+   "yes": "Yes. Either input being on is enough, which is OR.",
+   "no": "Does it need both, or just one?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Two light switches side by side"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "A NOT gate flips the signal. And every other gate can be built from these ideas. Even from NAND, on its own.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "NOT gate: flips the signal"
+   }
+  },
+  {
+   "part": "Part 2 · Half adder and full adder",
+   "goals": [
+    2
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Now we add, one column at a time. 0 plus 0 is 0. 0 plus 1 is 1. 1 plus 1 is binary 10: sum 0, carry 1.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "A",
+      "B",
+      "Sum",
+      "Carry"
+     ],
+     "rows": [
+      [
+       "0",
+       "0",
+       "0",
+       "0"
+      ],
+      [
+       "0",
+       "1",
+       "1",
+       "0"
+      ],
+      [
+       "1",
+       "0",
+       "1",
+       "0"
+      ],
+      [
+       "1",
+       "1",
+       "0",
+       "1"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "The sum is 1 when exactly one input is 1. That is XOR. The carry is 1 only when both inputs are 1. That is AND.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "XOR and AND together make a half adder.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "Sum   = A XOR B\nCarry = A AND B"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Let me work 1 plus 0. The inputs differ, so XOR gives 1. Both are not 1, so AND gives 0. Sum is 1, carry is 0.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "A half adder adds 0 and 1. What are the sum and the carry?",
+   "options": [
+    "Sum 0, carry 1",
+    "Sum 1, carry 1",
+    "Sum 1, carry 0"
+   ],
+   "answer": 2,
+   "yes": "Yes. XOR of different inputs is 1, and AND of 0 and 1 is 0.",
+   "no": "XOR is 1 when the inputs differ. AND needs both to be 1.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "A usual mistake is using OR for the sum bit. OR gives 1 for 1 and 1, but the sum bit must be 0 there.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "A student builds the sum bit with an OR gate. For which inputs is the answer wrong?",
+   "options": [
+    "0 and 1",
+    "0 and 0",
+    "1 and 1"
+   ],
+   "answer": 2,
+   "yes": "Yes. OR gives 1 there, but 1 plus 1 should give a sum bit of 0.",
+   "no": "Check the one row where OR and XOR give different answers.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "A half adder cannot take a carry from the column on its right. So it only works for the first column.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "A full adder has three inputs: A, B and the carry-in. Count how many of the three are 1.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Write that count in binary. The right bit is the sum. The left bit is the carry-out.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Number of 1s",
+      "Count in binary",
+      "Sum",
+      "Carry-out"
+     ],
+     "rows": [
+      [
+       "0",
+       "00",
+       "0",
+       "0"
+      ],
+      [
+       "1",
+       "01",
+       "1",
+       "0"
+      ],
+      [
+       "2",
+       "10",
+       "0",
+       "1"
+      ],
+      [
+       "3",
+       "11",
+       "1",
+       "1"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Example: A is 1, B is 0, carry-in is 1. Two 1s. Two is 10 in binary, so the sum is 0 and the carry-out is 1.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "A full adder gets A equals 0, B equals 1 and carry-in equals 1. What are the sum and the carry-out?",
+   "options": [
+    "Sum 1, carry-out 1",
+    "Sum 0, carry-out 1",
+    "Sum 1, carry-out 0"
+   ],
+   "answer": 1,
+   "yes": "Yes. There are two 1s, and two is 10 in binary.",
+   "no": "Count the 1s first. Then write the count in binary.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "A full adder gets 0, 0 and a carry-in of 1. What is the sum bit?",
+   "options": [
+    "1",
+    "0"
+   ],
+   "answer": 0,
+   "yes": "Yes. One 1 gives 01, so the sum is 1 and there is no carry.",
+   "no": "Count the 1s. How is that count written in binary?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "A = 0, B = 0, carry-in = 1"
+   }
+  },
+  {
+   "part": "Part 3 · Four bit addition",
+   "goals": [
+    3
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "To add four bit numbers, chain four full adders. Each carry-out goes into the carry-in of the next adder on its left.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "The carry ripples along, so it is a ripple-carry adder. The first carry-in is 0. Always start at the right.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Start at the right. Add 0 1 0 1 and 0 0 1 1. That is 5 plus 3.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "0101\n+ 0011"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Bit zero: 1 plus 1 plus 0. Two 1s, so the sum is 0 and the carry is 1.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Bit",
+      "A",
+      "B",
+      "Carry-in",
+      "Sum",
+      "Carry-out"
+     ],
+     "rows": [
+      [
+       "0",
+       "1",
+       "1",
+       "0",
+       "0",
+       "1"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Bit one: 0 plus 1 plus the carry of 1. Two 1s: sum 0, carry 1. Bit two: 1 plus 0 plus 1: sum 0, carry 1.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Bit three: 0 plus 0 plus 1. One 1, so sum 1 and carry 0.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Bit",
+      "A",
+      "B",
+      "Carry-in",
+      "Sum",
+      "Carry-out"
+     ],
+     "rows": [
+      [
+       "3",
+       "0",
+       "0",
+       "1",
+       "1",
+       "0"
+      ],
+      [
+       "2",
+       "1",
+       "0",
+       "1",
+       "0",
+       "1"
+      ],
+      [
+       "1",
+       "0",
+       "1",
+       "1",
+       "0",
+       "1"
+      ],
+      [
+       "0",
+       "1",
+       "1",
+       "0",
+       "0",
+       "1"
+      ]
+     ],
+     "caption": "result 1000, which is 8"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Read the sums from the left: 1 0 0 0. That is 8, and 5 plus 3 is 8. It works!",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Your turn. Add 0 1 0 0 and 0 1 1 1, that is 4 plus 7. Bits zero and one each have a single 1: sum 1, carry 0.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "0100\n+ 0111"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Bit two adds 1, 1 and a carry-in of 0. What are the sum and the carry-out?",
+   "options": [
+    "Sum 0, carry-out 1",
+    "Sum 1, carry-out 0",
+    "Sum 1, carry-out 1"
+   ],
+   "answer": 0,
+   "yes": "Yes. Two 1s make 10 in binary.",
+   "no": "Count the 1s. Two 1s are written as 10.",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Bit",
+      "A",
+      "B",
+      "Carry-in"
+     ],
+     "rows": [
+      [
+       "2",
+       "1",
+       "1",
+       "0"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Bit three adds 0, 0 and a carry-in of 1, so its sum is 1. Bit two gave 0, and bits one and zero gave 1. What is the 4-bit answer?",
+   "options": [
+    "0111",
+    "1101",
+    "1011"
+   ],
+   "answer": 2,
+   "yes": "Yes. Bit three gives 1, so the answer is 1 0 1 1. That is 11, which is 4 plus 7.",
+   "no": "Write the sums from the left: bit three, then bit two, bit one and bit zero.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "0100\n+ 0111"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Add the two numbers in the box bit by bit. No column ever has a carry. What is the answer?",
+   "options": [
+    "10000",
+    "1111",
+    "1110"
+   ],
+   "answer": 1,
+   "yes": "Yes. Each column adds a 1 and a 0, so every sum is 1. That is 15.",
+   "no": "In each column, one input is 1 and the other is 0.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "1010\n0101"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Sometimes the answer does not fit. Add 1 1 0 0 and 0 1 0 0, that is 12 plus 4.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "1100\n+ 0100"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "The left-most column gives a carry-out of 1, and the four-bit answer is 0 0 0 0.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Bit",
+      "A",
+      "B",
+      "Carry-in",
+      "Sum",
+      "Carry-out"
+     ],
+     "rows": [
+      [
+       "3",
+       "1",
+       "0",
+       "1",
+       "0",
+       "1"
+      ],
+      [
+       "2",
+       "1",
+       "1",
+       "0",
+       "0",
+       "1"
+      ],
+      [
+       "1",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0"
+      ],
+      [
+       "0",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0"
+      ]
+     ],
+     "caption": "carry out of the left-most column: overflow"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "That extra carry-out is called overflow. The real answer, 16, needs five bits.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Which addition overflows a 4-bit adder?",
+   "options": [
+    "0101 + 0010",
+    "1101 + 0011",
+    "0110 + 0011"
+   ],
+   "answer": 1,
+   "yes": "Yes. 13 plus 3 is 16, which needs five bits. The others fit: 9 and 7.",
+   "no": "Work out the total in denary. Is it more than 15?",
+   "mood": "curious"
+  },
+  {
+   "part": "Part 4 · Registers and the clock",
+   "goals": [
+    4
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "A CPU also needs memory and timing. A register is a row of tiny memory circuits that holds a number being used right now.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "What is a register used for?",
+   "options": [
+    "Storing all your photos for years",
+    "Making the screen bright",
+    "Holding a number the CPU is using right now"
+   ],
+   "answer": 2,
+   "yes": "Yes. Registers are tiny, very fast memory inside the CPU.",
+   "no": "Think about memory inside the CPU, for the numbers it is working on.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "The clock sends out steady ticks. On each tick, every part of the CPU takes its next step together. A 3 gigahertz clock ticks 3 billion times each second.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Clock speed",
+      "Ticks per second"
+     ],
+     "rows": [
+      [
+       "1 GHz",
+       "1 billion"
+      ],
+      [
+       "3 GHz",
+       "3 billion"
+      ],
+      [
+       "4 GHz",
+       "4 billion"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A CPU has a 4 gigahertz clock. How many ticks is that each second?",
+   "options": [
+    "4 million",
+    "4 thousand",
+    "4 billion"
+   ],
+   "answer": 2,
+   "yes": "Yes. Giga means billion, so 4 GHz is 4 billion ticks every second.",
+   "no": "Giga means a thousand million.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "A 4 gigahertz clock"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "A simple CPU repeats a cycle. It fetches an instruction from memory. It decodes it to see what it means. Then it executes it. Then it starts again.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Stage",
+      "What happens"
+     ],
+     "rows": [
+      [
+       "Fetch",
+       "get the next instruction from memory"
+      ],
+      [
+       "Decode",
+       "work out what it means"
+      ],
+      [
+       "Execute",
+       "do it, for example add two numbers"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Which stage works out what an instruction means?",
+   "options": [
+    "Execute",
+    "Decode",
+    "Fetch"
+   ],
+   "answer": 1,
+   "yes": "Yes. Fetch gets the instruction, decode understands it, and execute does it.",
+   "no": "Fetch gets it. Execute does it. What comes between?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "The fetch, decode, execute cycle"
+   }
+  },
+  {
+   "part": "Recap"
+  },
+  {
+   "who": "teacher",
+   "text": "Here is the whole chain from switch to CPU.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Idea",
+      "Remember"
+     ],
+     "rows": [
+      [
+       "transistor",
+       "a switch with no moving parts"
+      ],
+      [
+       "series and parallel",
+       "series is AND; parallel is OR"
+      ],
+      [
+       "half adder",
+       "sum is XOR; carry is AND"
+      ],
+      [
+       "full adder",
+       "count the 1s of three inputs, write in binary"
+      ],
+      [
+       "ripple carry",
+       "start at the right; carry goes left"
+      ],
+      [
+       "overflow",
+       "a carry out of the left-most column"
+      ],
+      [
+       "register and clock",
+       "memory in the CPU; ticks keep time"
+      ],
+      [
+       "cycle",
+       "fetch, decode, execute"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "From a single switch to a working adder: you have just seen how a computer thinks. Superb!",
+   "mood": "hype"
+  }
+ ]
+}

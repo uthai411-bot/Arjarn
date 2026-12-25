@@ -1,0 +1,1309 @@
+{
+ "unit": "Numbers inside the machine: binary and hex",
+ "id": "t06",
+ "title": "Binary arithmetic: addition, overflow and shifts",
+ "goals": [
+  "Add two 8-bit binary numbers using the carry rules",
+  "Recognise overflow when a result needs more than 8 bits",
+  "Carry out logical left and right shifts and explain their effect"
+ ],
+ "standard": "NC KS3 Computing: understand how numbers can be represented in binary, and be able to carry out simple operations on binary numbers, such as binary addition and conversion between binary and decimal (binary addition, overflow and logical shifts)",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "In Grade 6 you met binary place values: 128, 64, 32, 16, 8, 4, 2, 1. Now you will calculate with binary the way a CPU does. Binary addition works like column addition: start at the right and carry into the next column. Because the only digits are 0 and 1, a column can only add up to 0, 1, 2 or 3."
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "Column adds up to",
+     "Write",
+     "Carry to the next column"
+    ],
+    "rows": [
+     [
+      "0 (0 + 0)",
+      "0",
+      "0"
+     ],
+     [
+      "1 (0 + 1)",
+      "1",
+      "0"
+     ],
+     [
+      "2 (1 + 1)",
+      "0",
+      "1"
+     ],
+     [
+      "3 (1 + 1 + a carry)",
+      "1",
+      "1"
+     ]
+    ],
+    "caption": "In binary, 2 is written 10 and 3 is written 11."
+   }
+  },
+  {
+   "type": "example",
+   "title": "00110101 + 01001110",
+   "steps": [
+    "Line them up: 00110101 (53) on top, 01001110 (78) below.",
+    "Columns from the right: 1 + 0 = 1. 0 + 1 = 1. 1 + 1 = 2: write 0, carry 1.",
+    "Next: 0 + 1 + carry = 2: write 0, carry 1. The next three columns are also 2 each: write 0, carry 1.",
+    "Last column: 0 + 0 + carry = 1: write 1.",
+    "Answer: 10000011. Check: 128 + 2 + 1 = 131, and 53 + 78 = 131."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "A register is a fixed size. An 8-bit register can only hold 0 to 255. If a sum is bigger than 255, the carry out of the leftmost column has nowhere to go and is lost. This is an **overflow** error: the 8 bits that remain hold the wrong answer. CPUs set a flag (a single status bit) when this happens, so programs can check for it."
+  },
+  {
+   "type": "example",
+   "title": "Overflow: 11001000 + 01100100",
+   "steps": [
+    "In denary this is 200 + 100 = 300, which is more than 255.",
+    "The binary sum is 100101100, which is 9 bits long.",
+    "Only 8 bits fit, so the leftmost 1 (worth 256) is lost and 00101100 is kept.",
+    "00101100 is 32 + 8 + 4 = 44, so the register shows 44 instead of 300."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "A **logical shift** moves every bit left or right by a number of places. The empty places are filled with 0s and any bits pushed off the end are lost. Shifting **left** by 1 place multiplies by 2, by 2 places multiplies by 4, and by n places multiplies by 2ⁿ. Shifting **right** by 1 place divides by 2 and throws away any remainder. CPUs use shifts because they are much quicker than full multiplication."
+  },
+  {
+   "type": "example",
+   "title": "Shifting left and right",
+   "steps": [
+    "00010110 (22) shifted left 2 places becomes 01011000. That is 64 + 16 + 8 = 88, and 22 × 4 = 88.",
+    "00010111 (23) shifted right 1 place becomes 00001011, which is 11.",
+    "23 ÷ 2 = 11.5, but the rightmost 1 was pushed off and lost, so the half disappears.",
+    "Shifting left can overflow too: if a 1 is pushed off the left end, the result is wrong."
+   ]
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "carry",
+     "meaning": "A 1 passed to the next column when a column adds up to 2 or 3."
+    },
+    {
+     "term": "overflow",
+     "meaning": "When a result is too big to fit in the number of bits available."
+    },
+    {
+     "term": "logical shift",
+     "meaning": "Moving all the bits left or right, filling empty places with 0s."
+    },
+    {
+     "term": "most significant bit (MSB)",
+     "meaning": "The leftmost bit, with the biggest place value (128 in a byte)."
+    },
+    {
+     "term": "least significant bit (LSB)",
+     "meaning": "The rightmost bit, worth 1."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "Always check binary work in denary: convert both numbers, add them, and convert your answer. For shifts, multiply or divide by 2 for each place, but look out for 1s falling off either end."
+  },
+  {
+   "type": "think",
+   "text": "A game stores each player's gems in one byte. A player with 250 gems picks up 10 more. What would the byte show, and how could the programmer stop this from happening?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t06-p1",
+   "kind": "word",
+   "stem": "Add these 4-bit binary numbers: 0101 + 0010",
+   "answers": [
+    "0111",
+    "111"
+   ],
+   "hint": "Add column by column from the right. Is there any column with two 1s?",
+   "solution": [
+    "Right to left: 1 + 0 = 1, 0 + 1 = 1, 1 + 0 = 1, 0 + 0 = 0.",
+    "No carries are needed.",
+    "The answer is 0111 (5 + 2 = 7)."
+   ]
+  },
+  {
+   "id": "t06-p2",
+   "kind": "choice",
+   "stem": "In binary addition, what happens when a column adds up to 1 + 1?",
+   "options": [
+    "Write 2",
+    "Write 0 and carry 1",
+    "Write 1 and carry 1",
+    "Write 0 and carry nothing"
+   ],
+   "answer": 1,
+   "hint": "What is 2 written in binary?",
+   "solution": [
+    "1 + 1 = 2, and 2 in binary is 10.",
+    "So you write 0 and carry 1 to the next column."
+   ]
+  },
+  {
+   "id": "t06-p3",
+   "kind": "word",
+   "stem": "Add these 8-bit binary numbers: 00011010 + 00001111",
+   "answers": [
+    "00101001",
+    "101001"
+   ],
+   "hint": "Work right to left and keep track of every carry. Check in denary afterwards.",
+   "solution": [
+    "00011010 is 26 and 00001111 is 15.",
+    "Adding the columns with carries gives 00101001.",
+    "Check: 32 + 8 + 1 = 41, and 26 + 15 = 41.",
+    "The answer is 00101001."
+   ]
+  },
+  {
+   "id": "t06-p4",
+   "kind": "number",
+   "stem": "Add 01010101 and 00110011. Give the answer in denary.",
+   "answer": "136",
+   "hint": "You can add in binary, or convert both numbers to denary first.",
+   "solution": [
+    "01010101 = 64 + 16 + 4 + 1 = 85.",
+    "00110011 = 32 + 16 + 2 + 1 = 51.",
+    "85 + 51 = 136 (binary 10001000)."
+   ],
+   "check": "0b01010101 + 0b00110011",
+   "value": "136"
+  },
+  {
+   "id": "t06-p5",
+   "kind": "choice",
+   "stem": "Which 8-bit addition causes an overflow?",
+   "options": [
+    "01111111 + 00000001",
+    "10000000 + 01111111",
+    "11110000 + 00010000",
+    "01000000 + 01000000"
+   ],
+   "answer": 2,
+   "hint": "Convert each pair to denary. Which total is more than 255?",
+   "solution": [
+    "127 + 1 = 128, 128 + 127 = 255 and 64 + 64 = 128 all fit in 8 bits.",
+    "11110000 + 00010000 is 240 + 16 = 256, which needs 9 bits.",
+    "So 11110000 + 00010000 overflows."
+   ]
+  },
+  {
+   "id": "t06-p6",
+   "kind": "word",
+   "stem": "Do a logical shift of 00001101 two places to the left. What is the 8-bit result?",
+   "answers": [
+    "00110100",
+    "110100"
+   ],
+   "hint": "Move every bit two places left and fill the right with 0s.",
+   "solution": [
+    "00001101 shifted left 2 places is 00110100.",
+    "Check: 13 × 4 = 52, and 00110100 = 32 + 16 + 4 = 52."
+   ]
+  },
+  {
+   "id": "t06-p7",
+   "kind": "number",
+   "stem": "01101000 is 104 in denary. What is its denary value after a logical shift of 3 places to the right?",
+   "answer": "13",
+   "hint": "Each place to the right halves the number. How many halvings is that?",
+   "solution": [
+    "Shifting right 3 places divides by 2 × 2 × 2 = 8.",
+    "01101000 becomes 00001101.",
+    "104 ÷ 8 = 13, and no 1s were lost, so the answer is 13."
+   ],
+   "check": "0b01101000 >> 3",
+   "value": "13"
+  },
+  {
+   "id": "t06-p8",
+   "kind": "number",
+   "stem": "An 8-bit register holds 11100110. The CPU adds 00110010. What denary value is left in the 8 bits?",
+   "answer": "24",
+   "hint": "Work in denary first. Is the true total bigger than 255?",
+   "solution": [
+    "11100110 = 230 and 00110010 = 50, so the true total is 280.",
+    "280 is more than 255, so it overflows.",
+    "The lost ninth bit is worth 256, so the register keeps 280 - 256 = 24."
+   ],
+   "check": "(0b11100110 + 0b00110010) % 256",
+   "value": "24"
+  }
+ ],
+ "check": [
+  {
+   "id": "t06-c1",
+   "kind": "word",
+   "stem": "Add these 8-bit binary numbers: 01011011 + 00100110",
+   "answers": [
+    "10000001"
+   ],
+   "hint": "Add right to left with carries, then check your answer in denary.",
+   "solution": [
+    "01011011 is 91 and 00100110 is 38.",
+    "Adding the columns with carries gives 10000001.",
+    "Check: 128 + 1 = 129, and 91 + 38 = 129."
+   ]
+  },
+  {
+   "id": "t06-c2",
+   "kind": "number",
+   "stem": "Do a logical shift of 00101011 two places to the right. What is the result in denary?",
+   "answer": "10",
+   "hint": "Move every bit two places right, fill the left with 0s, and drop the bits that fall off.",
+   "solution": [
+    "00101011 shifted right 2 places is 00001010.",
+    "The two rightmost bits (11) were lost.",
+    "00001010 = 8 + 2 = 10. (43 ÷ 4 = 10 remainder 3.)"
+   ],
+   "check": "0b00101011 >> 2",
+   "value": "10"
+  },
+  {
+   "id": "t06-c3",
+   "kind": "word",
+   "stem": "Add these 8-bit binary numbers: 00110111 + 01001101",
+   "answers": [
+    "10000100"
+   ],
+   "hint": "Add column by column from the right, carrying 1 when a column adds to 2 or more.",
+   "solution": [
+    "00110111 is 55 and 01001101 is 77, so the answer should be 132.",
+    "Adding column by column with carries gives 10000100.",
+    "Check: 10000100 = 128 + 4 = 132."
+   ]
+  },
+  {
+   "id": "t06-c4",
+   "kind": "word",
+   "stem": "An 8-bit register adds 11001000 + 01100100. The true answer needs 9 bits. What 8-bit value is left in the register after the overflow?",
+   "answers": [
+    "00101100"
+   ],
+   "hint": "Work out the full sum, then drop the extra bit on the left.",
+   "solution": [
+    "11001000 is 200 and 01100100 is 100, so the sum is 300.",
+    "300 in binary is 100101100, which is 9 bits.",
+    "The register keeps only the right-hand 8 bits: 00101100."
+   ]
+  },
+  {
+   "id": "t06-c5",
+   "kind": "number",
+   "stem": "Do a logical shift of 00010101 three places to the left. What is the result in denary?",
+   "answer": "168",
+   "hint": "Each shift left multiplies by 2. First find the denary value of the original number.",
+   "solution": [
+    "00010101 is 16 + 4 + 1 = 21.",
+    "Three shifts left multiply by 2 three times: 21 x 8 = 168.",
+    "The result 10101000 fits in 8 bits, so nothing is lost."
+   ],
+   "check": "21 * 2**3",
+   "value": "168"
+  }
+ ],
+ "quest": "Turbo Button Meltdown",
+ "story": {
+  "hook": [
+   {
+    "who": "Pim",
+    "text": "Our turbo button shifts Rivet's 8-bit speed register one place left to double it."
+   },
+   {
+    "who": "Dev",
+    "text": "40 became 80 and 100 became 200. But 150 became 44!"
+   },
+   {
+    "who": "Rivet",
+    "text": "Beep! How can doubling 150 give 44?",
+    "mood": "curious"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Pim",
+    "text": "150 is 10010110. Shift it left and the leftmost 1 falls off the end of the 8 bits."
+   },
+   {
+    "who": "Dev",
+    "text": "That's overflow: 300 needs 9 bits. The 8 bits left are 00101100, which is 44.",
+    "mood": "excited"
+   },
+   {
+    "who": "Pim",
+    "text": "Now turbo checks the leftmost bit first. If it's 1, it switches to a 16-bit register."
+   },
+   {
+    "who": "narrator",
+    "text": "Speed 150, turbo: 300! Rivet blasts across the test floor.",
+    "mood": "hype"
+   },
+   {
+    "who": "teacher",
+    "text": "You followed every bit instead of trusting the pattern. That's how chip designers think."
+   }
+  ]
+ },
+ "facts": [
+  "Shifting a binary number one place left doubles it, just as writing a 0 on the end of a denary number multiplies it by 10.",
+  "A 64-bit register can hold 2⁶⁴ = 18,446,744,073,709,551,616 different values."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Week six. The foundry unlocks the Chip Lab, where robot brains are built bit by bit.",
+   "mood": "excited"
+  },
+  {
+   "who": "Pim",
+   "text": "Our robots store their speed in an 8-bit register. Eight switches, each 0 or 1.",
+   "mood": "calm"
+  },
+  {
+   "who": "Dev",
+   "text": "Customers want a turbo button. Press it, and the robot's speed doubles.",
+   "mood": "excited"
+  },
+  {
+   "who": "Pim",
+   "text": "I've got a trick. Shifting all the bits one place left doubles a binary number.",
+   "mood": "excited"
+  },
+  {
+   "who": "Rivet",
+   "text": "Rivet volunteers for the turbo test! Rivet was born to go fast!",
+   "mood": "hype"
+  },
+  {
+   "who": "narrator",
+   "text": "Pim wires a left-shift circuit into Rivet's speed register.",
+   "mood": "calm"
+  },
+  {
+   "who": "Pim",
+   "text": "First test: speed 40. Press turbo!",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "Rivet's display jumps from 40 to 80. Rivet zooms across the test floor.",
+   "mood": "hype"
+  },
+  {
+   "who": "Rivet",
+   "text": "Wheeee! Eighty! Rivet is a rocket!",
+   "mood": "hype"
+  },
+  {
+   "who": "Dev",
+   "text": "Again! Speed 100… turbo! 200!",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "Customers on the viewing deck cheer. Orders for turbo buttons pour in.",
+   "mood": "excited"
+  },
+  {
+   "who": "Dev",
+   "text": "Let's show off. Maximum test: speed 150. Doubled, that's 300!",
+   "mood": "hype"
+  },
+  {
+   "who": "Pim",
+   "text": "Hmm, wait, Dev. I'm not sure our register can—",
+   "mood": "suspense"
+  },
+  {
+   "who": "narrator",
+   "text": "Too late. Dev presses turbo. The display flickers.",
+   "mood": "suspense"
+  },
+  {
+   "who": "narrator",
+   "text": "The new speed appears.",
+   "mood": "suspense",
+   "show": {
+    "type": "big",
+    "text": "SPEED: 44"
+   }
+  },
+  {
+   "who": "Rivet",
+   "text": "Forty-four? Rivet feels… slow. Rivet is crawling.",
+   "mood": "sad"
+  },
+  {
+   "who": "Dev",
+   "text": "Double 150 should be 300! How did it go DOWN?",
+   "mood": "excited"
+  },
+  {
+   "who": "Pim",
+   "text": "And the half-speed button is odd too. Speed 25, halved, shows 12. Not 12.5.",
+   "mood": "curious"
+  },
+  {
+   "who": "Dev",
+   "text": "Maybe the shifter is broken? It worked perfectly for 40 and 100!",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "The shifter did exactly what it was built to do. Look at the bits, not just the numbers.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "A customer robot raises a hand: \"Will my turbo button make me slower too?\"",
+   "mood": "suspense"
+  },
+  {
+   "who": "Pim",
+   "text": "We can't sell turbo buttons until we understand this.",
+   "mood": "calm"
+  },
+  {
+   "who": "Rivet",
+   "text": "Rivet wants to know: how can doubling 150 give 44?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on binary arithmetic. Add, shift, and watch every single bit.",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Binary addition and overflow"
+  },
+  {
+   "who": "teacher",
+   "text": "Binary addition is column addition from right to left. There are only four cases.",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Column adds up to",
+      "Write",
+      "Carry"
+     ],
+     "rows": [
+      [
+       "0",
+       "0",
+       "0"
+      ],
+      [
+       "1",
+       "1",
+       "0"
+      ],
+      [
+       "2 (1 + 1)",
+       "0",
+       "1"
+      ],
+      [
+       "3 (1 + 1 + 1)",
+       "1",
+       "1"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "Dev",
+   "text": "So 1 + 1 is 10 in binary: write 0, carry 1."
+  },
+  {
+   "who": "teacher",
+   "text": "Let's add two 4-bit numbers.",
+   "show": {
+    "type": "big",
+    "text": "  0110\n+ 0011\n------\n  ????"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "What is 0110 + 0011?",
+   "options": [
+    "1001",
+    "0111",
+    "1101"
+   ],
+   "answer": 0,
+   "yes": "Yes! 6 + 3 = 9, and 9 is 1001.",
+   "no": "Right column: 0 + 1 = 1. Next: 1 + 1 = 10, so write 0 and carry 1. Keep carrying as you go left."
+  },
+  {
+   "who": "Pim",
+   "text": "And we can check in denary: 6 plus 3 is 9. It matches!"
+  },
+  {
+   "who": "teacher",
+   "text": "An 8-bit register stores 0 to 255. A bigger result would need a ninth bit."
+  },
+  {
+   "who": "teacher",
+   "text": "When the carry out of the leftmost column has nowhere to go, that's an **overflow** error."
+  },
+  {
+   "who": "Rivet",
+   "ask": "Which of these sums overflows 8 bits?",
+   "options": [
+    "120 + 120",
+    "200 + 60",
+    "90 + 160"
+   ],
+   "answer": 1,
+   "yes": "Beep! 200 + 60 = 260, which is more than 255.",
+   "no": "Add each pair in denary. Which total is bigger than 255?"
+  },
+  {
+   "who": "teacher",
+   "text": "Only 8 bits are kept, so the stored answer is wrong. The CPU sets a flag to warn the program."
+  },
+  {
+   "part": "Power-up 2 · Binary shifts"
+  },
+  {
+   "who": "teacher",
+   "text": "A **logical shift** moves every bit left or right. Empty places fill with 0s, and bits that fall off are lost."
+  },
+  {
+   "who": "teacher",
+   "text": "Watch 5 shift one place left.",
+   "show": {
+    "type": "big",
+    "text": "00000101  (5)\n← shift left 1\n00001010  (10)"
+   }
+  },
+  {
+   "who": "Dev",
+   "text": "Shift left once and the number doubles. Twice, and it's times 4!",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "ask": "What is 00000011 shifted left 3 places?",
+   "options": [
+    "00011000",
+    "00000110",
+    "00110000"
+   ],
+   "answer": 0,
+   "yes": "Correct! 3 × 8 = 24, and 24 is 00011000.",
+   "no": "Each place left doubles the number. Three places means times 2, three times."
+  },
+  {
+   "who": "teacher",
+   "text": "Shifting right halves the number. Here's 13 shifted right one place.",
+   "show": {
+    "type": "big",
+    "text": "00001101  (13)\n→ shift right 1\n00000110  (6)"
+   }
+  },
+  {
+   "who": "Pim",
+   "ask": "Why is the answer 6 and not 6.5?",
+   "options": [
+    "The rightmost 1 fell off, so the remainder was thrown away",
+    "A right shift always takes away 1 extra",
+    "6.5 is too big for 8 bits"
+   ],
+   "answer": 0,
+   "yes": "Yes! 13 ÷ 2 = 6 remainder 1, and that 1 fell off the right end.",
+   "no": "Look at the bit pushed off the right end. Bits that fall off are lost for good."
+  },
+  {
+   "who": "Rivet",
+   "text": "So shifting left could push a 1 off the other end too?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Exactly. If a 1 falls off the left, the result no longer fits. That's overflow again."
+  },
+  {
+   "who": "teacher",
+   "text": "Now you can add and shift like a chip. Back to the turbo button!",
+   "mood": "excited"
+  }
+ ],
+ "lecture": [
+  {
+   "part": "Part 1 · The carry rules",
+   "goals": [
+    1
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Computers do sums in binary all day long. Today you will add binary numbers the way a CPU does. It is column addition, just like at primary school.",
+   "mood": "excited",
+   "show": {
+    "type": "big",
+    "text": "  00101101\n+ 00010110"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Binary has only the digits 0 and 1. So a column adds up to 0, 1, 2 or 3. Here is what to write and carry.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Column adds up to",
+      "Write",
+      "Carry"
+     ],
+     "rows": [
+      [
+       "0  (0 + 0)",
+       "0",
+       "0"
+      ],
+      [
+       "1  (0 + 1)",
+       "1",
+       "0"
+      ],
+      [
+       "2  (1 + 1)",
+       "0",
+       "1"
+      ],
+      [
+       "3  (1 + 1 + a carry)",
+       "1",
+       "1"
+      ]
+     ],
+     "caption": "Two in binary is 10 and three is 11: write the right digit, carry the left one."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "So one plus one is not two. It is ten. Write 0 and carry 1 into the next column.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "A column has 1 and 1 and a carry of 1. What do you write and carry?",
+   "options": [
+    "Write 1, carry 1",
+    "Write 0, carry 1",
+    "Write 3, carry nothing",
+    "Write 1, carry nothing"
+   ],
+   "answer": 0,
+   "yes": "Yes. The column adds up to three. Three in binary is 11: write 1 and carry 1.",
+   "no": "Add the three ones to get three. Then write three in binary, which has two digits.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "one column:  1 + 1 + carry 1  =  ?"
+   }
+  },
+  {
+   "part": "Part 2 · Adding two bytes",
+   "goals": [
+    1
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Let us add these two bytes. The top number is 45 and the bottom is 22. We work from the right, one column at a time, and carry along.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Number",
+      "Binary",
+      "Denary"
+     ],
+     "rows": [
+      [
+       "top",
+       "00101101",
+       "45"
+      ],
+      [
+       "bottom",
+       "00010110",
+       "22"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Here is every column, from the right. Watch the carry column feed into the next one.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Column",
+      "Top bit",
+      "Bottom bit",
+      "Carry in",
+      "Total",
+      "Write",
+      "Carry out"
+     ],
+     "rows": [
+      [
+       "1",
+       "1",
+       "0",
+       "0",
+       "1",
+       "1",
+       "0"
+      ],
+      [
+       "2",
+       "0",
+       "1",
+       "0",
+       "1",
+       "1",
+       "0"
+      ],
+      [
+       "3",
+       "1",
+       "1",
+       "0",
+       "2",
+       "0",
+       "1"
+      ],
+      [
+       "4",
+       "1",
+       "0",
+       "1",
+       "2",
+       "0",
+       "1"
+      ],
+      [
+       "5",
+       "0",
+       "1",
+       "1",
+       "2",
+       "0",
+       "1"
+      ],
+      [
+       "6",
+       "1",
+       "0",
+       "1",
+       "2",
+       "0",
+       "1"
+      ],
+      [
+       "7",
+       "0",
+       "0",
+       "1",
+       "1",
+       "1",
+       "0"
+      ],
+      [
+       "8",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Reading the written bits from the left gives the answer, shown on the board.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "00101101 + 00010110 = 01000011"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Always check in denary. 45 plus 22 is 67. And the answer byte is 64 plus 2 plus 1, which is 67. It matches!",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "00101101 + 00010110 = 01000011   (45 + 22 = 67)"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Add the two bytes on the board. What is the answer?",
+   "options": [
+    "00010000",
+    "00001110",
+    "00011110",
+    "00010001"
+   ],
+   "answer": 0,
+   "yes": "Yes. The ones column carries all the way along, giving a single 1 in the sixteens place.",
+   "no": "Start at the right: one plus one is zero, carry one. Keep carrying left. Where does the carry stop?",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "",
+      "Binary"
+     ],
+     "rows": [
+      [
+       "top",
+       "00001111"
+      ],
+      [
+       "bottom",
+       "00000001"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Now add this second pair of bytes. What is the answer?",
+   "options": [
+    "01000000",
+    "01001000",
+    "00111110",
+    "01000001"
+   ],
+   "answer": 0,
+   "yes": "Yes. 37 plus 27 is 64, and 64 has just one 1, in the sixty-fours place.",
+   "no": "Work from the right with the carry rules. You can check your answer in denary afterwards.",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "",
+      "Binary"
+     ],
+     "rows": [
+      [
+       "top",
+       "00100101"
+      ],
+      [
+       "bottom",
+       "00011011"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "part": "Part 3 · Overflow",
+   "goals": [
+    2
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "A register has a fixed size. An 8-bit register holds only 0 to 255. What if a sum is bigger than 255?",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "The carry out of the left column has nowhere to go. It is lost. That is called overflow, and the bits left over hold the wrong answer.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Let us see. 240 plus 32 should be 272. But look at the binary sum.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Step",
+      "Binary",
+      "Denary"
+     ],
+     "rows": [
+      [
+       "top",
+       "11110000",
+       "240"
+      ],
+      [
+       "bottom",
+       "00100000",
+       "32"
+      ],
+      [
+       "true sum",
+       "1 00010000  (9 bits)",
+       "272"
+      ],
+      [
+       "kept in 8 bits",
+       "00010000",
+       "16"
+      ]
+     ],
+     "caption": "The leftmost 1, worth 256, falls off the end."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "The true sum is 9 bits long, but only 8 fit. The leftmost 1 is lost. The register shows 16, not 272. A flag is set, so programs can notice.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Which of these 8-bit additions causes an overflow?",
+   "options": [
+    "11000000 + 01000000",
+    "10000000 + 01111111",
+    "01111111 + 00000001",
+    "00110000 + 00110000"
+   ],
+   "answer": 0,
+   "yes": "Yes. 192 plus 64 is 256, which is one more than 255.",
+   "no": "Change each pair into denary and add. Which total is more than 255?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "Two bytes are added and the sum needs a ninth bit. What happens to that ninth bit?",
+   "options": [
+    "It is lost, so the answer is wrong",
+    "It is stored in the next register",
+    "It is added to the right-hand end",
+    "The computer makes the register longer"
+   ],
+   "answer": 0,
+   "yes": "Yes. A register has a fixed number of bits, so the extra carry is dropped.",
+   "no": "An 8-bit register cannot grow. Where can the extra bit go?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "The CPU adds the two bytes on the board in an 8-bit register. What do the 8 bits show?",
+   "options": [
+    "00010000",
+    "100010000",
+    "00100000",
+    "11110000"
+   ],
+   "answer": 0,
+   "yes": "Yes. The ninth bit is lost, so only the right-hand eight remain.",
+   "no": "The full answer has nine bits. Keep only the right-hand eight.",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "",
+      "Binary"
+     ],
+     "rows": [
+      [
+       "top",
+       "11110000"
+      ],
+      [
+       "bottom",
+       "00100000"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "part": "Part 4 · Logical shifts",
+   "goals": [
+    3
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "A logical shift slides every bit left or right. Empty places fill with zeros, and bits pushed off the end are lost.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Shifting left by one place multiplies by 2. By two places, it multiplies by 4. By n places, it multiplies by 2 to the power n.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Binary",
+      "Denary",
+      "After shifting left 2",
+      "Denary"
+     ],
+     "rows": [
+      [
+       "00001101",
+       "13",
+       "00110100",
+       "52"
+      ]
+     ],
+     "caption": "13 times 4 is 52."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Shifting right by one place divides by 2. Any remainder is thrown away off the end.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Binary",
+      "Denary",
+      "After shifting right 1",
+      "Denary"
+     ],
+     "rows": [
+      [
+       "00101100",
+       "44",
+       "00010110",
+       "22"
+      ]
+     ],
+     "caption": "44 divided by 2 is 22."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Shift the byte for 5 left by 3 places. What do you get?",
+   "options": [
+    "00101000",
+    "00000101",
+    "00001010",
+    "10100000"
+   ],
+   "answer": 0,
+   "yes": "Yes. Five times eight is 40, and 40 in binary is 101000.",
+   "no": "Slide every bit three places to the left and put zeros in the gaps on the right.",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code",
+      "What happens"
+     ],
+     "rows": [
+      [
+       "1",
+       "00000101",
+       "five"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Right shifts can lose information. Shift 13 right by two places and you get 3, not 3.25. The two bits that fell off are gone for good.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Binary",
+      "Denary",
+      "Shifted right 2",
+      "Denary"
+     ],
+     "rows": [
+      [
+       "00001101",
+       "13",
+       "00000011",
+       "3"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Shift the byte for 7 right by 1 place. What is the denary result?",
+   "options": [
+    "3",
+    "3.5",
+    "4",
+    "14"
+   ],
+   "answer": 0,
+   "yes": "Yes. Seven divided by two is three, and the half is thrown away.",
+   "no": "Right means divide by 2. Can the byte store a half?",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code",
+      "What happens"
+     ],
+     "rows": [
+      [
+       "1",
+       "00000111",
+       "seven"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Left shifts can overflow too. If a 1 is pushed off the left end, the answer is wrong.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Binary",
+      "Denary",
+      "Shifted left 1",
+      "Denary",
+      "Should be"
+     ],
+     "rows": [
+      [
+       "11000001",
+       "193",
+       "10000010",
+       "130",
+       "386"
+      ]
+     ],
+     "caption": "The leftmost 1 was lost."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Why is the answer wrong when this byte is shifted left once?",
+   "options": [
+    "A 1 fell off the left end",
+    "Shifting left divides by 2",
+    "A zero was added on the left",
+    "Shifts never work on 8 bits"
+   ],
+   "answer": 0,
+   "yes": "Yes. 193 times 2 is 386, which needs 9 bits. The leftmost 1 was lost.",
+   "no": "Look at which end the bits are pushed off when you shift left.",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Binary",
+      "Denary",
+      "Shifted left 1",
+      "Denary"
+     ],
+     "rows": [
+      [
+       "11000001",
+       "193",
+       "10000010",
+       "130"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "part": "Recap"
+  },
+  {
+   "who": "teacher",
+   "text": "The key ideas on one board.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Idea",
+      "Remember"
+     ],
+     "rows": [
+      [
+       "Carry rules",
+       "0 + 0 = 0, 1 + 0 = 1, 1 + 1 = 10, 1 + 1 + 1 = 11"
+      ],
+      [
+       "Check",
+       "Convert to denary and add"
+      ],
+      [
+       "Overflow",
+       "A result over 255 needs 9 bits, so the leftmost 1 is lost"
+      ],
+      [
+       "Shift left",
+       "Times 2 for each place; 1s can fall off the left end"
+      ],
+      [
+       "Shift right",
+       "Divide by 2 for each place; remainders disappear"
+      ]
+     ],
+     "caption": "Common mistakes: forgetting the carry, writing a ninth bit, and thinking a shift keeps every bit."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Now you can calculate like a CPU. Fantastic work!",
+   "mood": "hype"
+  }
+ ]
+}

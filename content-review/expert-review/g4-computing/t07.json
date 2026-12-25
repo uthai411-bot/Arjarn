@@ -1,0 +1,2068 @@
+{
+ "unit": "Designing a game in Scratch",
+ "id": "t07",
+ "title": "Collisions, scores and random numbers",
+ "goals": [
+  "Use touching blocks inside forever and if to detect collisions",
+  "Change score and lives when sprites touch",
+  "Use pick random to make a game less predictable"
+ ],
+ "standard": "NC KS2 Computing: design, write and debug programs that accomplish specific goals; use sequence, selection and repetition with variables (building a game)",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "In most games something happens when two things touch: a basket catches an apple, or a player bumps into a wall. Checking whether two sprites touch is called **collision detection**. In Scratch, the blue **Sensing** blocks include **touching (Basket)?**, **touching edge?** and **touching color?**. Each one is a condition: true or false."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "collision",
+     "meaning": "When two sprites touch each other, or a sprite touches the edge."
+    },
+    {
+     "term": "sensing",
+     "meaning": "The Scratch blocks that check things, such as touching, key presses and the mouse."
+    },
+    {
+     "term": "random",
+     "meaning": "Chosen by chance, so you cannot predict it."
+    },
+    {
+     "term": "pick random",
+     "meaning": "A block that gives a random whole number between two numbers, including both ends."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "A touching check must happen again and again, so we put **if** inside **forever**. Scratch runs a forever loop many times every second, so the check never misses. **pick random 1 to 10** gives any whole number from 1 to 10, including 1 and 10. Using it for x makes each apple fall in a different place."
+  },
+  {
+   "type": "example",
+   "title": "The Apple's script in Fruit Catcher",
+   "steps": [
+    "when green flag clicked\ngo to x: (pick random -200 to 200) y: 170",
+    "forever\n| change y by -5",
+    "| if touching Basket? then\n| | change score by 1\n| | go to x: (pick random -200 to 200) y: 170\n| end",
+    "| if (y position) < -170 then\n| | change lives by -1\n| | go to x: (pick random -200 to 200) y: 170\n| end\nend",
+    "So the apple falls 5 steps each time round. A catch adds 1 to score; a miss takes 1 from lives. Either way the apple jumps back to a random place at the top."
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "Always move the apple away straight after a catch. If you forget, it is still touching the basket the next time round the loop, and the score keeps climbing for one catch."
+  },
+  {
+   "type": "text",
+   "text": "The Stage or the Basket can check for the end of the game:\nforever\n| if lives = 0 then\n| | say Game over!\n| | stop all\n| end\nend\nSprites can also send messages to each other with **broadcast**, for example broadcast [you win] when score = 20."
+  },
+  {
+   "type": "example",
+   "title": "An easier example: counting catches",
+   "steps": [
+    "set score to 0 → score is 0.",
+    "forever\n| if touching Basket? then\n| | change score by 1\n| | go to x: 0 y: 170\n| end\nend",
+    "The basket catches 5 apples, and each time the apple jumps away.",
+    "score goes up by 1 five times, so score is 5."
+   ]
+  },
+  {
+   "type": "example",
+   "title": "A harder example: how many times round?",
+   "steps": [
+    "An apple starts at y: 100 and falls by 20 each time round the loop. It counts as missed when y < -50.",
+    "After 1 time round y is 80, then 60, 40, 20, 0 after 5 times round.",
+    "After 6 times: −20. After 7 times: −40. After 8 times: −60.",
+    "−40 < −50 is false but −60 < −50 is true, so the miss is detected after 8 times round."
+   ]
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "range",
+     "meaning": "All the values that pick random can give, from the first number to the last."
+    },
+    {
+     "term": "chance",
+     "meaning": "How likely something is. pick random 1 to 10 gives each number 1 time in 10."
+    },
+    {
+     "term": "detect",
+     "meaning": "To notice that something has happened, such as two sprites touching."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "Common mistakes: (1) forgetting forever, so the touching check happens only once at the start; (2) forgetting to move the apple after a catch, so the score keeps climbing; (3) forgetting that pick random 1 to 6 includes both 1 and 6, so it gives 6 different numbers (6 − 1 + 1). To check, say how many different numbers a pick random block can give by counting from the first to the last."
+  },
+  {
+   "type": "example",
+   "title": "Broadcast: one message, many listeners",
+   "steps": [
+    "Stage:\nwhen green flag clicked\nwait 3 seconds\nbroadcast [start race]",
+    "Runner sprite:\nwhen I receive [start race]\nrepeat 10\n| move 10 steps\nend",
+    "Bell sprite:\nwhen I receive [start race]\nplay sound Ding",
+    "Flag sprite:\nwhen I receive [finish]\nsay You win!",
+    "After 3 seconds the Stage sends one message, start race. Both the Runner and the Bell are listening for start race, so both scripts start at once. The Flag is listening for a different message, finish, so it does nothing.",
+    "A broadcast is like shouting a word in a room. Every sprite with a matching **when I receive** block hears it and runs its script. A sprite with no matching block ignores it, and if nobody is listening, nothing happens at all."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Go further: pick random can make a chance event. if (pick random 1 to 10) = 1 then make the apple golden gives a 1 in 10 chance, which is 10 out of every 100 apples on average. Over a short game you might see none or three golden apples, because random really is random."
+  },
+  {
+   "type": "think",
+   "text": "How could you use pick random to make some apples fall faster than others?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t07-p1",
+   "kind": "choice",
+   "stem": "Why do we put **if touching Basket? then** inside a **forever** loop?",
+   "options": [
+    "So the apple changes colour",
+    "So the game keeps checking for a catch all through the game",
+    "Because if blocks cannot be used on their own",
+    "So the game only checks once"
+   ],
+   "answer": 1,
+   "hint": "What happens if the check runs only once, at the start?",
+   "solution": [
+    "On its own, the if would check once and then stop.",
+    "Inside forever, it checks many times every second.",
+    "So the game keeps checking for a catch all through the game."
+   ]
+  },
+  {
+   "id": "t07-p2",
+   "kind": "choice",
+   "stem": "Which number can **pick random 1 to 6** NOT give?",
+   "options": [
+    "1",
+    "6",
+    "7",
+    "3"
+   ],
+   "answer": 2,
+   "hint": "Both end numbers are included.",
+   "solution": [
+    "pick random 1 to 6 can give 1, 2, 3, 4, 5 or 6.",
+    "1 and 6 are included.",
+    "It can never give 7."
+   ]
+  },
+  {
+   "id": "t07-p3",
+   "kind": "number",
+   "stem": "An apple starts at y: 170. Each time round the loop it runs change y by -5. What is its y position after 20 times round?",
+   "answer": "70",
+   "hint": "How far does it fall altogether?",
+   "solution": [
+    "20 times × 5 steps = 100 steps down.",
+    "170 − 100 = 70.",
+    "y is 70."
+   ],
+   "check": "170 - 20 * 5",
+   "value": "70"
+  },
+  {
+   "id": "t07-p4",
+   "kind": "number",
+   "stem": "score starts at 0. Touching an apple adds 1. Touching a rock takes away 2. The player touches 7 apples and 2 rocks. What is the score?",
+   "answer": "3",
+   "hint": "Work out the points won and the points lost.",
+   "solution": [
+    "7 apples × 1 = 7 points.",
+    "2 rocks × 2 = 4 points lost.",
+    "7 − 4 = 3.",
+    "The score is 3."
+   ],
+   "check": "7 * 1 - 2 * 2",
+   "value": "3"
+  },
+  {
+   "id": "t07-p5",
+   "kind": "choice",
+   "stem": "Which script ends the game when lives reaches 0?",
+   "options": [
+    "when green flag clicked\nsay Game over!\nstop all",
+    "forever\n| if lives = 0 then\n| | say Game over!\n| | stop all\n| end\nend",
+    "forever\n| if lives = 3 then\n| | stop all\n| end\nend",
+    "repeat 3\n| change lives by -1\nend"
+   ],
+   "answer": 1,
+   "hint": "The game must keep checking, and only stop when lives is 0.",
+   "solution": [
+    "The first script ends the game straight away.",
+    "The third stops at the start, because lives is 3.",
+    "The fourth just takes 3 lives away.",
+    "The script with forever and if lives = 0 ends the game at the right time."
+   ]
+  },
+  {
+   "id": "t07-p6",
+   "kind": "word",
+   "stem": "Which category (colour group) of Scratch blocks holds \"touching edge?\" and \"key space pressed?\"",
+   "answers": [
+    "Sensing",
+    "sensing blocks",
+    "the Sensing blocks"
+   ],
+   "hint": "These blocks sense things about the sprite and the keyboard. They are light blue.",
+   "solution": [
+    "Blocks that check touching, keys and the mouse sense what is happening.",
+    "They are in the Sensing category."
+   ]
+  },
+  {
+   "id": "t07-p7",
+   "kind": "choice",
+   "stem": "Kanya catches one apple, but her score jumps from 0 to 15. Her script adds 1 when the apple touches the basket. What is the most likely bug?",
+   "options": [
+    "The basket moves too slowly",
+    "The score is set to 15",
+    "pick random is broken",
+    "The apple is not moved away after a catch, so it keeps touching the basket"
+   ],
+   "answer": 3,
+   "hint": "The forever loop runs many times a second. How many times is the apple touching?",
+   "solution": [
+    "The forever loop checks many times every second.",
+    "If the apple stays on the basket, every check adds 1.",
+    "The bug is that the apple is not moved away after a catch, so it keeps touching the basket."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t07-c1",
+   "kind": "choice",
+   "stem": "A script uses: go to x: (pick random -240 to 240) y: 170. What does it do?",
+   "options": [
+    "Puts the sprite at the centre of the stage",
+    "Puts the sprite at a random height on the left edge",
+    "Puts the sprite at the top of the stage, at a random place from left to right",
+    "Moves the sprite 240 steps right"
+   ],
+   "answer": 2,
+   "hint": "Which number is random, x or y? Which one stays the same?",
+   "solution": [
+    "y is always 170, which is near the top.",
+    "x is random from −240 (left edge) to 240 (right edge).",
+    "So the sprite goes to the top of the stage, at a random place from left to right."
+   ]
+  },
+  {
+   "id": "t07-c2",
+   "kind": "number",
+   "stem": "A rock starts at y: 160 and runs change y by -4 each time round a loop. What is its y position after 30 times round?",
+   "answer": "40",
+   "hint": "Work out how far it falls in total first.",
+   "solution": [
+    "30 × 4 = 120 steps down.",
+    "160 − 120 = 40.",
+    "y is 40."
+   ],
+   "check": "160 - 30 * 4",
+   "value": "40"
+  },
+  {
+   "id": "t07-c3",
+   "kind": "choice",
+   "stem": "A script has: forever / if touching Ghost? then / change lives by -1. Why is the if block inside a forever loop?",
+   "options": [
+    "So the lives variable is created",
+    "So the sprite moves faster",
+    "So the game keeps checking for a touch all the time",
+    "So that the ghost disappears"
+   ],
+   "answer": 2,
+   "hint": "Without a loop the check would only happen once.",
+   "solution": [
+    "An if block checks only one time when it runs.",
+    "The ghost can touch the player at any moment.",
+    "Putting the if inside forever makes it check again and again.",
+    "So the game keeps checking all the time."
+   ]
+  },
+  {
+   "id": "t07-c4",
+   "kind": "number",
+   "stem": "In a game, score starts at 0. Collecting a coin adds 5. Hitting a bomb takes away 3. A player collects 4 coins and hits 2 bombs. What is the score?",
+   "answer": "14",
+   "hint": "Work out the points gained and the points lost, then combine them.",
+   "solution": [
+    "4 coins give 4 × 5 = 20 points.",
+    "2 bombs take away 2 × 3 = 6 points.",
+    "20 − 6 = 14.",
+    "The score is 14."
+   ],
+   "check": "4*5 - 2*3",
+   "value": "14"
+  },
+  {
+   "id": "t07-c5",
+   "kind": "choice",
+   "stem": "A game rolls a die with pick random 1 to 6. It gives 6 three times in a row, and Hana says the block is broken. What is the best reply?",
+   "options": [
+    "Each roll is separate, so three 6s in a row can happen by chance",
+    "The block remembers the last number and repeats it",
+    "The block only gives 6 after a 6",
+    "Three 6s can never happen"
+   ],
+   "answer": 0,
+   "hint": "Does the block remember what it gave last time?",
+   "solution": [
+    "pick random chooses a number each time it runs.",
+    "It does not remember earlier results.",
+    "So a 6 can come up again, even several times in a row.",
+    "Each roll is separate, so it can happen by chance."
+   ]
+  }
+ ],
+ "quest": "The Falling Cheese Experiment",
+ "story": {
+  "hook": [
+   {
+    "who": "Fah",
+    "text": "The cheese always falls in the same place."
+   },
+   {
+    "who": "Pip",
+    "text": "I touch it, but the score stays 0.",
+    "mood": "sad"
+   },
+   {
+    "who": "teacher",
+    "text": "How can a game notice a touch and still surprise the player?",
+    "mood": "curious"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Krit",
+    "text": "A forever loop keeps checking: if touching Pip, change score by 1.",
+    "mood": "excited"
+   },
+   {
+    "who": "Fah",
+    "text": "Then the cheese jumps to a random x at the top.",
+    "mood": "excited"
+   },
+   {
+    "who": "narrator",
+    "text": "Cheese drops left, then right, then far left."
+   },
+   {
+    "who": "Pip",
+    "text": "Now I must move. And every catch counts!",
+    "mood": "excited"
+   },
+   {
+    "who": "teacher",
+    "text": "You tested, found two problems and fixed them. Great science.",
+    "mood": "excited"
+   }
+  ]
+ },
+ "facts": [
+  "Most computers cannot make truly random numbers by themselves. They use a clever formula that makes numbers that only look random."
+ ],
+ "teach": [
+  {
+   "part": "Part 1 · Did they touch?"
+  },
+  {
+   "who": "teacher",
+   "text": "Checking if two sprites touch is **collision detection**."
+  },
+  {
+   "who": "teacher",
+   "text": "The blue Sensing block asks: touching Basket?",
+   "show": {
+    "type": "emoji",
+    "text": "🧺🍎",
+    "label": "touching?"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "It is a condition, so it is true or false."
+  },
+  {
+   "who": "Fah",
+   "text": "Where should the check go?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Inside forever, so it is checked again and again.",
+   "show": {
+    "type": "big",
+    "text": "forever\n| change y by -5\n| if touching Basket? then\n| | change score by 1\n| | go to x: (pick random -200 to 200) y: 170\n| end\nend"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Why is the if inside forever?",
+   "options": [
+    "So the touch is checked again and again",
+    "So the sprite gets bigger",
+    "So the game stops"
+   ],
+   "answer": 0,
+   "yes": "Yes. A single early check would miss a later touch.",
+   "no": "Think about when the apple reaches the basket."
+  },
+  {
+   "who": "teacher",
+   "text": "A common mistake is leaving the apple in the basket."
+  },
+  {
+   "who": "teacher",
+   "text": "Then one catch is counted again and again."
+  },
+  {
+   "who": "Krit",
+   "ask": "What fixes that?",
+   "options": [
+    "Hide the score",
+    "Move the apple away right after the catch",
+    "Change the basket's colour"
+   ],
+   "answer": 1,
+   "yes": "Right. Once it moves away, it stops touching.",
+   "no": "The apple is still touching. What could change that?"
+  },
+  {
+   "part": "Part 2 · Surprise and lives"
+  },
+  {
+   "who": "teacher",
+   "text": "**Random** means chosen by chance, so you cannot predict it."
+  },
+  {
+   "who": "teacher",
+   "text": "pick random 1 to 6 works like rolling a dice.",
+   "show": {
+    "type": "emoji",
+    "text": "🎲",
+    "label": "1 to 6"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Both end numbers can come up too."
+  },
+  {
+   "who": "Fah",
+   "ask": "Which number can pick random 2 to 5 give?",
+   "options": [
+    "1",
+    "5",
+    "6"
+   ],
+   "answer": 1,
+   "yes": "Yes. The end numbers are included.",
+   "no": "Only numbers from 2 up to 5 are allowed."
+  },
+  {
+   "who": "teacher",
+   "text": "A miss can cost a life.",
+   "show": {
+    "type": "big",
+    "text": "if (y position) < -170 then\n| change lives by -1\n| go to x: (pick random -200 to 200) y: 170\nend"
+   }
+  },
+  {
+   "who": "Pip",
+   "text": "And when lives reach 0?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Check if lives = 0, then say Game over and stop."
+  },
+  {
+   "who": "teacher",
+   "text": "Test each part: catch one, miss one. Then back to the lab!"
+  }
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Experiment time! Today we test falling cheese in the game.",
+   "mood": "excited",
+   "show": {
+    "type": "emoji",
+    "text": "🧀⬇️",
+    "label": "falling cheese"
+   }
+  },
+  {
+   "who": "Fah",
+   "text": "Run one: the cheese falls in the middle. Pip waits there.",
+   "mood": "calm"
+  },
+  {
+   "who": "Pip",
+   "text": "I did not move at all, and cheese hits me!",
+   "mood": "excited"
+  },
+  {
+   "who": "Krit",
+   "text": "So easy! Run two!",
+   "mood": "hype"
+  },
+  {
+   "who": "narrator",
+   "text": "Run two. Same spot. Run three. Same spot again.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Krit",
+   "text": "Boring. A player only has to sit still.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Fah",
+   "text": "And look, Pip touched the cheese. The score says 0.",
+   "mood": "curious"
+  },
+  {
+   "who": "Pip",
+   "text": "The game did not feel it. Am I a ghost?",
+   "mood": "suspense"
+  },
+  {
+   "who": "Krit",
+   "text": "So our test found two problems.",
+   "mood": "curious"
+  },
+  {
+   "who": "Fah",
+   "text": "First, how can the game notice that two sprites touch?",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "The cheese falls again, straight through Pip.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Krit",
+   "text": "Second, how can the cheese surprise the player?",
+   "mood": "curious"
+  },
+  {
+   "who": "Pip",
+   "text": "Will one quick check be enough, or must it keep looking?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Make a guess for each. What would you try first?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Lab coats on. Let's find out!",
+   "mood": "hype"
+  }
+ ],
+ "watch": {
+  "mission": "Think about checks and chance: what happens when things touch, and what is random?",
+  "questions": [
+   {
+    "ask": "What does touching Pip? give?",
+    "options": [
+     "True or false",
+     "A colour",
+     "A name"
+    ],
+    "answer": 0,
+    "yes": "Yes. It is a condition.",
+    "no": "It is a question with two answers."
+   },
+   {
+    "ask": "Why use pick random for the cheese?",
+    "options": [
+     "So players cannot guess where it falls",
+     "So it never falls"
+    ],
+    "answer": 0,
+    "yes": "Right. Surprise makes the game more fun.",
+    "no": "Think about sitting still in one spot."
+   },
+   {
+    "ask": "A catch should change the score how often?",
+    "options": [
+     "Once for each catch",
+     "Every second"
+    ],
+    "answer": 0,
+    "yes": "Yes. Move the cheese away so it counts once.",
+    "no": "One cheese, one point."
+   }
+  ],
+  "move": "Random catch! Roll an imaginary dice: shout a number, then hop that many times."
+ },
+ "levels": [
+  {
+   "practice": [
+    {
+     "id": "t07-L2-p1",
+     "kind": "number",
+     "stem": "An apple starts at y: 170. Each time round the loop it runs change y by -5. What is its y position after 21 times round?",
+     "answer": "65",
+     "hint": "Work out the total change first.",
+     "solution": [
+      "Total change: 21 × 5 = 105.",
+      "170 − 105 = 65."
+     ]
+    },
+    {
+     "id": "t07-L2-p2",
+     "kind": "number",
+     "stem": "An apple starts at y: 150. Each time round the loop it runs change y by -4. What is its y position after 19 times round?",
+     "answer": "74",
+     "hint": "Work out the total change first.",
+     "solution": [
+      "Total change: 19 × 4 = 76.",
+      "150 − 76 = 74."
+     ]
+    },
+    {
+     "id": "t07-L2-p3",
+     "kind": "number",
+     "stem": "An apple starts at y: 170. Each time round the loop it runs change y by -3. What is its y position after 19 times round?",
+     "answer": "113",
+     "hint": "Work out the total change first.",
+     "solution": [
+      "Total change: 19 × 3 = 57.",
+      "170 − 57 = 113."
+     ]
+    },
+    {
+     "id": "t07-L2-p4",
+     "kind": "number",
+     "stem": "score starts at 0. Touching an apple adds 3. Touching a rock takes away 2. The player touches 7 apples and 3 rocks. What is the score?",
+     "answer": "15",
+     "hint": "Add the points won, then take away the points lost.",
+     "solution": [
+      "Won: 7 × 3 = 21.",
+      "Lost: 3 × 2 = 6.",
+      "21 − 6 = 15."
+     ]
+    },
+    {
+     "id": "t07-L2-p5",
+     "kind": "number",
+     "stem": "score starts at 0. Touching an apple adds 3. Touching a rock takes away 1. The player touches 5 apples and 4 rocks. What is the score?",
+     "answer": "11",
+     "hint": "Add the points won, then take away the points lost.",
+     "solution": [
+      "Won: 5 × 3 = 15.",
+      "Lost: 4 × 1 = 4.",
+      "15 − 4 = 11."
+     ]
+    },
+    {
+     "id": "t07-L2-p6",
+     "kind": "number",
+     "stem": "How many different whole numbers can pick random -10 to 7 give? (Count both ends.)",
+     "answer": "18",
+     "hint": "Count the numbers from the first to the last, including both.",
+     "solution": [
+      "From -10 to 7 the gap is 17.",
+      "Both ends count, so add 1: 18."
+     ]
+    },
+    {
+     "id": "t07-L2-p7",
+     "kind": "number",
+     "stem": "How many different whole numbers can pick random -1 to 15 give? (Count both ends.)",
+     "answer": "17",
+     "hint": "Count the numbers from the first to the last, including both.",
+     "solution": [
+      "From -1 to 15 the gap is 16.",
+      "Both ends count, so add 1: 17."
+     ]
+    },
+    {
+     "id": "t07-L2-p8",
+     "kind": "number",
+     "stem": "How many different whole numbers can pick random -9 to -1 give? (Count both ends.)",
+     "answer": "9",
+     "hint": "Count the numbers from the first to the last, including both.",
+     "solution": [
+      "From -9 to -1 the gap is 8.",
+      "Both ends count, so add 1: 9."
+     ]
+    },
+    {
+     "id": "t07-L2-p9",
+     "kind": "number",
+     "stem": "lives starts at 6. A miss takes away 1 life and a bee takes away 2. The player has 3 misses and 2 bees. How many lives are left?",
+     "answer": "-1",
+     "hint": "Add up all the lives lost.",
+     "solution": [
+      "Lost: 3 × 1 + 2 × 2 = 7.",
+      "6 − 7 = -1."
+     ],
+     "unit": "lives"
+    },
+    {
+     "id": "t07-L2-p10",
+     "kind": "number",
+     "stem": "lives starts at 8. A miss takes away 1 life and a bee takes away 1. The player has 4 misses and 2 bees. How many lives are left?",
+     "answer": "2",
+     "hint": "Add up all the lives lost.",
+     "solution": [
+      "Lost: 4 × 1 + 2 × 1 = 6.",
+      "8 − 6 = 2."
+     ],
+     "unit": "lives"
+    },
+    {
+     "id": "t07-L2-p11",
+     "kind": "number",
+     "stem": "set score to 0\nforever\n| if touching Basket? then\n| | change score by 5\n| end\nend\nThe basket touches 2 different apples, and each touch is counted once. What is score?",
+     "answer": "10",
+     "hint": "One catch counts once if the apple moves away.",
+     "solution": [
+      "Each catch adds 5.",
+      "2 × 5 = 10."
+     ]
+    },
+    {
+     "id": "t07-L2-p12",
+     "kind": "choice",
+     "stem": "Which block checks whether two sprites touch?",
+     "options": [
+      "go to x: 0 y: 0",
+      "change score by 1",
+      "wait 1 seconds",
+      "touching (Basket)?"
+     ],
+     "answer": 3,
+     "hint": "It is a blue Sensing block.",
+     "solution": [
+      "touching (Basket)? is a condition that is true or false.",
+      "The others move, change a variable or wait."
+     ]
+    },
+    {
+     "id": "t07-L2-p13",
+     "kind": "choice",
+     "stem": "Which is the smallest number pick random 5 to 12 can give?",
+     "options": [
+      "5",
+      "4",
+      "6",
+      "12"
+     ],
+     "answer": 0,
+     "hint": "Both ends are included.",
+     "solution": [
+      "The first number is included.",
+      "So 5 is the smallest."
+     ]
+    },
+    {
+     "id": "t07-L2-p14",
+     "kind": "choice",
+     "stem": "An apple is caught, but the score keeps climbing. What is the most likely bug?",
+     "options": [
+      "The score variable has no name",
+      "The apple has no costume",
+      "The apple was not moved away from the basket",
+      "The backdrop is too dark"
+     ],
+     "answer": 2,
+     "hint": "Is the apple still touching the basket?",
+     "solution": [
+      "If the apple stays touching, the if runs again and again.",
+      "Moving it away after a catch stops that."
+     ]
+    },
+    {
+     "id": "t07-L2-p15",
+     "kind": "word",
+     "stem": "Which kind of Scratch block checks things such as touching and key pressed? Type one word: ___ blocks (starts with s).",
+     "answers": [
+      "sensing",
+      "Sensing"
+     ],
+     "hint": "They are blue.",
+     "solution": [
+      "Sensing blocks check things.",
+      "Touching and key pressed? are sensing blocks."
+     ]
+    },
+    {
+     "id": "t07-L2-p16",
+     "kind": "choice",
+     "stem": "When a player loses all lives, which block ends the whole game?",
+     "options": [
+      "wait 1 seconds",
+      "go to x: 0 y: 0",
+      "stop all",
+      "set lives to 3"
+     ],
+     "answer": 2,
+     "hint": "Use the block that stops everything.",
+     "solution": [
+      "stop all halts every script.",
+      "The other blocks do not end the game."
+     ]
+    }
+   ]
+  },
+  {
+   "practice": [
+    {
+     "id": "t07-L3-p1",
+     "kind": "number",
+     "stem": "An apple starts at y: 170. Each time round the loop it runs change y by -6. What is its y position after 24 times round?",
+     "answer": "26",
+     "hint": "Work out the total change first.",
+     "solution": [
+      "Total change: 24 × 6 = 144.",
+      "170 − 144 = 26."
+     ]
+    },
+    {
+     "id": "t07-L3-p2",
+     "kind": "number",
+     "stem": "An apple starts at y: 170. Each time round the loop it runs change y by -3. What is its y position after 30 times round?",
+     "answer": "80",
+     "hint": "Work out the total change first.",
+     "solution": [
+      "Total change: 30 × 3 = 90.",
+      "170 − 90 = 80."
+     ]
+    },
+    {
+     "id": "t07-L3-p3",
+     "kind": "number",
+     "stem": "A rock starts at y: 180 and runs change y by -6 each time round a loop. After how many times round is its y position 60?",
+     "answer": "20",
+     "hint": "Find the total distance, then divide by the step.",
+     "solution": [
+      "Distance: 180 − 60 = 120.",
+      "120 ÷ 6 = 20."
+     ]
+    },
+    {
+     "id": "t07-L3-p4",
+     "kind": "number",
+     "stem": "A rock starts at y: 180 and runs change y by -10 each time round a loop. After how many times round is its y position 40?",
+     "answer": "14",
+     "hint": "Find the total distance, then divide by the step.",
+     "solution": [
+      "Distance: 180 − 40 = 140.",
+      "140 ÷ 10 = 14."
+     ]
+    },
+    {
+     "id": "t07-L3-p5",
+     "kind": "number",
+     "stem": "score starts at 0. Touching an apple adds 2. Touching a rock takes away 2. The player touches 11 apples and 3 rocks. What is the score?",
+     "answer": "16",
+     "hint": "Add the points won, then take away the points lost.",
+     "solution": [
+      "Won: 11 × 2 = 22.",
+      "Lost: 3 × 2 = 6.",
+      "22 − 6 = 16."
+     ]
+    },
+    {
+     "id": "t07-L3-p6",
+     "kind": "number",
+     "stem": "score starts at 0. Touching an apple adds 2. Touching a rock takes away 3. The player touches 5 apples and 3 rocks. What is the score?",
+     "answer": "1",
+     "hint": "Add the points won, then take away the points lost.",
+     "solution": [
+      "Won: 5 × 2 = 10.",
+      "Lost: 3 × 3 = 9.",
+      "10 − 9 = 1."
+     ]
+    },
+    {
+     "id": "t07-L3-p7",
+     "kind": "number",
+     "stem": "lives starts at 9. A miss takes away 1 life and a bee takes away 1. The player has 2 misses and 2 bees. How many lives are left?",
+     "answer": "5",
+     "hint": "Add up all the lives lost.",
+     "solution": [
+      "Lost: 2 × 1 + 2 × 1 = 4.",
+      "9 − 4 = 5."
+     ],
+     "unit": "lives"
+    },
+    {
+     "id": "t07-L3-p8",
+     "kind": "number",
+     "stem": "lives starts at 8. A miss takes away 1 life and a bee takes away 2. The player has 3 misses and 2 bees. How many lives are left?",
+     "answer": "1",
+     "hint": "Add up all the lives lost.",
+     "solution": [
+      "Lost: 3 × 1 + 2 × 2 = 7.",
+      "8 − 7 = 1."
+     ],
+     "unit": "lives"
+    },
+    {
+     "id": "t07-L3-p9",
+     "kind": "number",
+     "stem": "How many different whole numbers can pick random 1 to 20 give? (Count both ends.)",
+     "answer": "20",
+     "hint": "Count the numbers from the first to the last, including both.",
+     "solution": [
+      "From 1 to 20 the gap is 19.",
+      "Both ends count, so add 1: 20."
+     ]
+    },
+    {
+     "id": "t07-L3-p10",
+     "kind": "number",
+     "stem": "set score to 0\nforever\n| if touching Basket? then\n| | change score by 5\n| end\nend\nThe basket touches 4 different apples, and each touch is counted once. What is score?",
+     "answer": "20",
+     "hint": "One catch counts once if the apple moves away.",
+     "solution": [
+      "Each catch adds 5.",
+      "4 × 5 = 20."
+     ]
+    },
+    {
+     "id": "t07-L3-p11",
+     "kind": "number",
+     "stem": "set score to 0\nrepeat 5\n| change score by (pick random 4 to 4)\nend\nThe block pick random 4 to 4 can only give 4. What is score after the loop?",
+     "answer": "20",
+     "hint": "pick random 4 to 4 can only give one number.",
+     "solution": [
+      "Every result is 4.",
+      "5 × 4 = 20."
+     ]
+    },
+    {
+     "id": "t07-L3-p12",
+     "kind": "choice",
+     "stem": "A basket must catch apples and lose a life when an apple reaches the bottom. Which two conditions are needed?",
+     "options": [
+      "touching Basket? and y position < -170",
+      "key space pressed? and touching edge?",
+      "touching Basket? and key right arrow pressed?",
+      "y position > 170 and mouse down?"
+     ],
+     "answer": 0,
+     "hint": "One check for a catch and one for a miss.",
+     "solution": [
+      "A catch is touching Basket?.",
+      "A miss is the apple reaching the bottom: y position < -170."
+     ]
+    },
+    {
+     "id": "t07-L3-p13",
+     "kind": "word",
+     "stem": "Which message block lets one sprite tell another sprite that the player has won? Type the word.",
+     "answers": [
+      "broadcast",
+      "Broadcast"
+     ],
+     "hint": "It sends a message to all sprites.",
+     "solution": [
+      "broadcast sends a message that other sprites can receive.",
+      "The block is broadcast."
+     ]
+    },
+    {
+     "id": "t07-L3-p14",
+     "kind": "choice",
+     "stem": "Which is a good reason to use pick random for the apple's x position?",
+     "options": [
+      "Apples fall faster",
+      "Apples get a new costume",
+      "The score goes up",
+      "Apples fall in different places, so the game is less predictable"
+     ],
+     "answer": 3,
+     "hint": "What does random change?",
+     "solution": [
+      "Random makes the place different each time.",
+      "That makes the game less predictable."
+     ]
+    },
+    {
+     "id": "t07-L3-p15",
+     "kind": "choice",
+     "stem": "The rock starts at y: 160 and runs change y by -4 every time round. Which number is its y after 10 times round?",
+     "options": [
+      "164",
+      "120",
+      "156",
+      "40"
+     ],
+     "answer": 1,
+     "hint": "10 × 4 = 40.",
+     "solution": [
+      "Total change: 10 × 4 = 40.",
+      "160 − 40 = 120."
+     ]
+    }
+   ]
+  },
+  {
+   "practice": [
+    {
+     "id": "t07-L4-p1",
+     "kind": "number",
+     "stem": "An apple starts at y: 150. Each time round the loop it runs change y by -4. What is its y position after 16 times round?",
+     "answer": "86",
+     "hint": "Work out the total change first.",
+     "solution": [
+      "Total change: 16 × 4 = 64.",
+      "150 − 64 = 86."
+     ]
+    },
+    {
+     "id": "t07-L4-p2",
+     "kind": "number",
+     "stem": "A rock starts at y: 170 and runs change y by -5 each time round a loop. After how many times round is its y position 35?",
+     "answer": "27",
+     "hint": "Find the total distance, then divide by the step.",
+     "solution": [
+      "Distance: 170 − 35 = 135.",
+      "135 ÷ 5 = 27."
+     ]
+    },
+    {
+     "id": "t07-L4-p3",
+     "kind": "number",
+     "stem": "A rock starts at y: 150 and runs change y by -10 each time round a loop. After how many times round is its y position -110?",
+     "answer": "26",
+     "hint": "Find the total distance, then divide by the step.",
+     "solution": [
+      "Distance: 150 − -110 = 260.",
+      "260 ÷ 10 = 26."
+     ]
+    },
+    {
+     "id": "t07-L4-p4",
+     "kind": "number",
+     "stem": "score starts at 0. Touching an apple adds 1. Touching a rock takes away 3. The player touches 6 apples and 2 rocks. What is the score?",
+     "answer": "0",
+     "hint": "Add the points won, then take away the points lost.",
+     "solution": [
+      "Won: 6 × 1 = 6.",
+      "Lost: 2 × 3 = 6.",
+      "6 − 6 = 0."
+     ]
+    },
+    {
+     "id": "t07-L4-p5",
+     "kind": "number",
+     "stem": "score starts at 0. Touching an apple adds 1. Touching a rock takes away 3. The player touches 10 apples and 2 rocks. What is the score?",
+     "answer": "4",
+     "hint": "Add the points won, then take away the points lost.",
+     "solution": [
+      "Won: 10 × 1 = 10.",
+      "Lost: 2 × 3 = 6.",
+      "10 − 6 = 4."
+     ]
+    },
+    {
+     "id": "t07-L4-p6",
+     "kind": "number",
+     "stem": "How many different whole numbers can pick random 3 to 9 give? (Count both ends.)",
+     "answer": "7",
+     "hint": "Count the numbers from the first to the last, including both.",
+     "solution": [
+      "From 3 to 9 the gap is 6.",
+      "Both ends count, so add 1: 7."
+     ]
+    },
+    {
+     "id": "t07-L4-p7",
+     "kind": "number",
+     "stem": "How many different whole numbers can pick random -7 to 0 give? (Count both ends.)",
+     "answer": "8",
+     "hint": "Count the numbers from the first to the last, including both.",
+     "solution": [
+      "From -7 to 0 the gap is 7.",
+      "Both ends count, so add 1: 8."
+     ]
+    },
+    {
+     "id": "t07-L4-p8",
+     "kind": "number",
+     "stem": "lives starts at 10. A miss takes away 1 life and a bee takes away 1. The player has 3 misses and 2 bees. How many lives are left?",
+     "answer": "5",
+     "hint": "Add up all the lives lost.",
+     "solution": [
+      "Lost: 3 × 1 + 2 × 1 = 5.",
+      "10 − 5 = 5."
+     ],
+     "unit": "lives"
+    },
+    {
+     "id": "t07-L4-p9",
+     "kind": "number",
+     "stem": "lives starts at 10. A miss takes away 1 life and a bee takes away 2. The player has 3 misses and 2 bees. How many lives are left?",
+     "answer": "3",
+     "hint": "Add up all the lives lost.",
+     "solution": [
+      "Lost: 3 × 1 + 2 × 2 = 7.",
+      "10 − 7 = 3."
+     ],
+     "unit": "lives"
+    },
+    {
+     "id": "t07-L4-p10",
+     "kind": "number",
+     "stem": "set lives to 3\nset score to 0\nforever\n| if touching Rock? then\n| | change lives by -1\n| | go to x: 0 y: 170\n| end\nend\nA rock touches the player 3 times. Each touch the rock jumps away. How many lives are left?",
+     "answer": "0",
+     "hint": "Each touch takes a life away.",
+     "solution": [
+      "3 touches take 3 lives.",
+      "3 − 3 = 0."
+     ]
+    },
+    {
+     "id": "t07-L4-p11",
+     "kind": "word",
+     "stem": "Find the mistake. The score should go up by 1 for each catch but it keeps climbing.\nforever\n| if touching Basket? then\n| | change score by 1\n| end\nend\nWhich block is missing after change score by 1 to stop this? Type the first two words: go to",
+     "answers": [
+      "go to"
+     ],
+     "hint": "Move the apple away after a catch.",
+     "solution": [
+      "The apple is still touching the basket.",
+      "go to x: … y: 170 moves it away after a catch."
+     ]
+    },
+    {
+     "id": "t07-L4-p12",
+     "kind": "choice",
+     "stem": "Which condition is true when the apple has fallen below the bottom edge of the stage?",
+     "options": [
+      "y position > 170",
+      "y position < -170",
+      "x position < -170",
+      "touching Basket?"
+     ],
+     "answer": 1,
+     "hint": "Bottom means a small (negative) y.",
+     "solution": [
+      "Below the bottom means y less than -170.",
+      "x is left and right, not up and down."
+     ]
+    },
+    {
+     "id": "t07-L4-p13",
+     "kind": "number",
+     "stem": "Apples score 1 point and golden apples score 5. A pick random 1 to 10 block decides: if the result is 10 it is golden.\nIf 100 apples fall, about how many golden apples would you expect? Type the number.",
+     "answer": "10",
+     "hint": "1 in 10 results is 10.",
+     "solution": [
+      "1 out of 10 results gives golden.",
+      "100 ÷ 10 = 10."
+     ]
+    },
+    {
+     "id": "t07-L4-p14",
+     "kind": "word",
+     "stem": "Which key word describes picking a number by chance, so you cannot predict it? Type one word starting with r.",
+     "answers": [
+      "random",
+      "Random"
+     ],
+     "hint": "It is the word in pick ___.",
+     "solution": [
+      "Chosen by chance is random.",
+      "The block is pick random."
+     ]
+    },
+    {
+     "id": "t07-L4-p15",
+     "kind": "choice",
+     "stem": "The player's score is 20 and rocks take away 3. Which condition should check for a rock?",
+     "options": [
+      "touching edge?",
+      "key space pressed?",
+      "score = 20",
+      "touching Rock?"
+     ],
+     "answer": 3,
+     "hint": "Use the touch check for the rock.",
+     "solution": [
+      "touching Rock? is the check for a rock.",
+      "The other blocks check different things."
+     ]
+    },
+    {
+     "id": "t07-L4-p16",
+     "kind": "number",
+     "stem": "set score to 0\nrepeat 10\n| change score by (pick random 3 to 3)\nend\nWhat is score at the end?",
+     "answer": "30",
+     "hint": "Both pick random blocks give 3 only.",
+     "solution": [
+      "Each change adds 3.",
+      "10 × 3 = 30."
+     ]
+    },
+    {
+     "id": "t07-L4-p17",
+     "kind": "choice",
+     "stem": "What happens to a game if lives never changes when a rock touches the player?",
+     "options": [
+      "The player can never lose",
+      "The game runs faster",
+      "The sprite turns round",
+      "The score goes down"
+     ],
+     "answer": 0,
+     "hint": "What ends the game?",
+     "solution": [
+      "Lives going to 0 ends the game.",
+      "If lives never changes, it never reaches 0."
+     ]
+    },
+    {
+     "id": "t07-L4-p18",
+     "kind": "number",
+     "stem": "The Stage runs broadcast [start] one time. Three different sprites each have one script that begins with when I receive [start]. How many scripts start because of that one broadcast?",
+     "answer": "3",
+     "hint": "Every sprite that listens for the message runs its script.",
+     "solution": [
+      "One broadcast is heard by every listener.",
+      "Three sprites listen, each with one script.",
+      "So 3 scripts start."
+     ]
+    },
+    {
+     "id": "t07-L4-p19",
+     "kind": "number",
+     "stem": "A game broadcasts [round over] at the end of each of 5 rounds. Two sprites each have one script that begins with when I receive [round over]. How many times do these listening scripts run altogether?",
+     "answer": "10",
+     "hint": "Count the scripts that run each round, then multiply by the rounds.",
+     "solution": [
+      "Each round, 2 listening scripts run.",
+      "There are 5 rounds.",
+      "2 × 5 = 10 times."
+     ],
+     "check": "2 * 5",
+     "value": "10"
+    },
+    {
+     "id": "t07-L4-p20",
+     "kind": "choice",
+     "stem": "Which block makes a sprite react when it hears a message from another sprite?",
+     "options": [
+      "broadcast [message]",
+      "when green flag clicked",
+      "when I receive [message]",
+      "touching edge?"
+     ],
+     "answer": 2,
+     "hint": "You need the block that starts a script and listens.",
+     "solution": [
+      "broadcast sends a message, so it is the speaker.",
+      "when I receive [message] is the hat block that starts a script when the message arrives.",
+      "The answer is when I receive [message]."
+     ]
+    },
+    {
+     "id": "t07-L4-p21",
+     "kind": "word",
+     "stem": "The Stage runs broadcast [lights on]. The Lamp sprite has a script that starts with when I receive [lights off]. Does the Lamp's script run? Type yes or no.",
+     "answers": [
+      "no"
+     ],
+     "hint": "Compare the two message names.",
+     "solution": [
+      "The message sent is lights on.",
+      "The Lamp listens for lights off, which is a different message.",
+      "So the script does not run: no."
+     ]
+    },
+    {
+     "id": "t07-L4-p22",
+     "kind": "choice",
+     "stem": "Fah's Basket runs: if score = 20 then broadcast [win]. Nothing happens when the score reaches 20. The Stage has no when I receive block. Which sentence explains this?",
+     "options": [
+      "The message is sent, but no script is listening for it",
+      "The broadcast block cannot be used inside an if",
+      "The Stage cannot receive messages",
+      "The score must be 21 before a broadcast works"
+     ],
+     "answer": 0,
+     "hint": "A message needs a listener.",
+     "solution": [
+      "The if test works when score is 20, so the broadcast is sent.",
+      "A message only does something if a script starts with when I receive for that message.",
+      "The Stage has none, so nothing happens."
+     ]
+    },
+    {
+     "id": "t07-L4-p23",
+     "kind": "number",
+     "stem": "Script A: set score to 0, then repeat 4 times: change score by 5, and if score = 10 then broadcast [bonus]. Script B starts with when I receive [bonus] and runs change score by 100 one time. What is score when everything has finished?",
+     "answer": "120",
+     "hint": "Find the score after the loop, then add the bonus once.",
+     "solution": [
+      "The loop adds 5 four times: 4 × 5 = 20.",
+      "score becomes 10 after the second time round, so the broadcast is sent one time.",
+      "Script B adds 100 one time.",
+      "20 + 100 = 120."
+     ],
+     "check": "4 * 5 + 100",
+     "value": "120"
+    }
+   ]
+  }
+ ],
+ "lecture": [
+  {
+   "part": "Part 1 · Detecting a collision",
+   "goals": [
+    1
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "In most games, something exciting happens when two things touch. Today you teach your sprites to notice!",
+   "mood": "excited",
+   "show": {
+    "type": "big",
+    "text": "touching?"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "A basket catches an apple. A player bumps into a wall. Checking if two things touch is called collision detection.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "In Scratch, the blue Sensing blocks help. Each one asks a question that is true or false.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Sensing block",
+      "Asks"
+     ],
+     "rows": [
+      [
+       "touching (Basket)?",
+       "Is this sprite touching the Basket?"
+      ],
+      [
+       "touching edge?",
+       "Is this sprite touching the edge?"
+      ],
+      [
+       "touching color?",
+       "Is this sprite touching that colour?"
+      ]
+     ],
+     "caption": "Each one is a condition."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "A touching block is a condition, so it goes inside an if block. If it is true, the blocks inside run.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Which block checks whether a sprite has reached the edge of the stage?",
+   "options": [
+    "touching Basket?",
+    "touching color?",
+    "touching edge?"
+   ],
+   "answer": 2,
+   "yes": "Yes. Touching edge is true when the sprite reaches the edge.",
+   "no": "Which one names the edge in its label?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Has the sprite reached the edge of the stage?"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "But there is a catch. The apple falls over time. We must check again and again, not just once.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "So we put the if inside a forever loop. Scratch runs a forever loop many times every second, so a touch is never missed.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code"
+     ],
+     "rows": [
+      [
+       "1",
+       "forever"
+      ],
+      [
+       "2",
+       "| if touching Basket? then"
+      ],
+      [
+       "3",
+       "| | change score by 1"
+      ],
+      [
+       "4",
+       "| end"
+      ],
+      [
+       "5",
+       "end"
+      ]
+     ],
+     "caption": "The check keeps repeating."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A script has if touching Basket? then change score by 1, but no forever around it. The apple falls on the basket later. What happens?",
+   "options": [
+    "The score goes up",
+    "Nothing: it only checked once, at the start",
+    "The apple stops falling"
+   ],
+   "answer": 1,
+   "yes": "Yes. Without forever, the check happens once at the very start, before the apple arrives.",
+   "no": "When does a script with no loop run its if block? Once, or all the time?",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code"
+     ],
+     "rows": [
+      [
+       "1",
+       "if touching Basket? then"
+      ],
+      [
+       "2",
+       "| change score by 1"
+      ],
+      [
+       "3",
+       "end"
+      ]
+     ],
+     "caption": "No forever loop."
+    }
+   }
+  },
+  {
+   "part": "Part 2 · Score and lives",
+   "goals": [
+    2
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Now the exciting part. When sprites touch, we change variables. Here is the Apple in Fruit Catcher.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code"
+     ],
+     "rows": [
+      [
+       "1",
+       "when green flag clicked"
+      ],
+      [
+       "2",
+       "go to x: (pick random -200 to 200) y: 170"
+      ],
+      [
+       "3",
+       "forever"
+      ],
+      [
+       "4",
+       "| change y by -5"
+      ],
+      [
+       "5",
+       "| if touching Basket? then"
+      ],
+      [
+       "6",
+       "| | change score by 1"
+      ],
+      [
+       "7",
+       "| | go to x: (pick random -200 to 200) y: 170"
+      ],
+      [
+       "8",
+       "| end"
+      ],
+      [
+       "9",
+       "| if (y position) < -170 then"
+      ],
+      [
+       "10",
+       "| | change lives by -1"
+      ],
+      [
+       "11",
+       "| | go to x: (pick random -200 to 200) y: 170"
+      ],
+      [
+       "12",
+       "| end"
+      ],
+      [
+       "13",
+       "end"
+      ]
+     ],
+     "caption": "The Apple script."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "The apple falls five steps each time round. A catch adds one to score. A miss takes one from lives.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Either way, the apple jumps back to the top. Why? Because of a sneaky bug.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "If the apple stays on the basket, it is still touching the next time round. The score would keep climbing for one catch.",
+   "mood": "suspense"
+  },
+  {
+   "who": "teacher",
+   "ask": "You forget to move the apple away after a catch. What happens to the score?",
+   "options": [
+    "It goes up once",
+    "It keeps going up for one catch",
+    "It goes down"
+   ],
+   "answer": 1,
+   "yes": "Yes. The apple is still touching, so the if runs again and again.",
+   "no": "After a catch, where is the apple on the next round?",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code"
+     ],
+     "rows": [
+      [
+       "1",
+       "forever"
+      ],
+      [
+       "2",
+       "| change y by -5"
+      ],
+      [
+       "3",
+       "| if touching Basket? then"
+      ],
+      [
+       "4",
+       "| | change score by 1"
+      ],
+      [
+       "5",
+       "| end"
+      ],
+      [
+       "6",
+       "end"
+      ]
+     ],
+     "caption": "No go to after a catch."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Now count catches. Score starts at zero. The basket catches five apples, and the apple jumps away each time.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Score goes up by one, five times, so score is five.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Catch",
+      "score"
+     ],
+     "rows": [
+      [
+       "start",
+       "0"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ],
+      [
+       "3",
+       "3"
+      ],
+      [
+       "4",
+       "4"
+      ],
+      [
+       "5",
+       "5"
+      ]
+     ],
+     "caption": "Five catches."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "score is 3 and lives is 3. The basket catches 2 apples and 1 apple hits the ground. What are score and lives now?",
+   "options": [
+    "score 5, lives 3",
+    "score 5, lives 2",
+    "score 6, lives 3"
+   ],
+   "answer": 1,
+   "yes": "Yes. Two catches add two to the score. One miss takes one life away.",
+   "no": "Catches change score. Misses change lives. Do each one separately.",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Start",
+      "Then"
+     ],
+     "rows": [
+      [
+       "score 3, lives 3",
+       "2 apples caught, 1 apple hits the ground"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "A harder one. The apple starts at y 100 and falls 20 each round. It is missed when y is below minus 50.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Round",
+      "y"
+     ],
+     "rows": [
+      [
+       "start",
+       "100"
+      ],
+      [
+       "1",
+       "80"
+      ],
+      [
+       "2",
+       "60"
+      ],
+      [
+       "3",
+       "40"
+      ],
+      [
+       "4",
+       "20"
+      ],
+      [
+       "5",
+       "0"
+      ],
+      [
+       "6",
+       "-20"
+      ],
+      [
+       "7",
+       "-40"
+      ],
+      [
+       "8",
+       "-60"
+      ]
+     ],
+     "caption": "Is it below minus 50 yet?"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Round seven: y is minus 40, not below minus 50.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Round eight: y is minus 60. Now it is. The miss comes after 8 rounds.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "An apple starts at y 60 and falls 10 each round. It counts as missed when y is less than minus 20. After how many rounds?",
+   "options": [
+    "8",
+    "9",
+    "10"
+   ],
+   "answer": 1,
+   "yes": "Yes. After 8 rounds y is minus 20, which is not less than minus 20. After 9 rounds it is minus 30.",
+   "no": "At exactly minus 20 the condition is false. Keep going one more round.",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Item",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Start y",
+       "60"
+      ],
+      [
+       "Falls each round",
+       "10"
+      ],
+      [
+       "Missed when",
+       "y < -20"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Games also need an end. This script runs forever and stops everything when lives reaches zero.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code"
+     ],
+     "rows": [
+      [
+       "1",
+       "forever"
+      ],
+      [
+       "2",
+       "| if lives = 0 then"
+      ],
+      [
+       "3",
+       "| | say Game over!"
+      ],
+      [
+       "4",
+       "| | stop all"
+      ],
+      [
+       "5",
+       "| end"
+      ],
+      [
+       "6",
+       "end"
+      ]
+     ],
+     "caption": "The end of the game."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Which block makes the player lose a life when the apple hits the ground?",
+   "options": [
+    "change lives by -1",
+    "change score by 1",
+    "set lives to 3"
+   ],
+   "answer": 0,
+   "yes": "Yes. Change by minus one takes one life away. Set would give all the lives back.",
+   "no": "Which block takes one away from lives?",
+   "mood": "curious"
+  },
+  {
+   "part": "Part 3 · Pick random",
+   "goals": [
+    3
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "If every apple fell in the same place, the game would be boring. Pick random fixes that.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Random means chosen by chance. You cannot predict it.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Block",
+      "What it gives"
+     ],
+     "rows": [
+      [
+       "pick random 1 to 10",
+       "Any whole number from 1 to 10, including 1 and 10"
+      ],
+      [
+       "pick random -200 to 200",
+       "Any whole number from -200 to 200"
+      ]
+     ],
+     "caption": "Both ends are included."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "We use it for the apple x position. Each apple falls in a different place.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Here is a counting trick. Pick random 1 to 6 gives six different numbers. Take last minus first, then add one.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Block",
+      "How many numbers"
+     ],
+     "rows": [
+      [
+       "pick random 1 to 6",
+       "6"
+      ],
+      [
+       "pick random 5 to 9",
+       "5 (5, 6, 7, 8, 9)"
+      ]
+     ],
+     "caption": "Last minus first, plus one."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "How many different numbers can pick random 5 to 9 give?",
+   "options": [
+    "4",
+    "5",
+    "9"
+   ],
+   "answer": 1,
+   "yes": "Yes. Five, six, seven, eight and nine. Nine minus five plus one is five.",
+   "no": "List them out: five, six, seven... How many?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "pick random 5 to 9"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Which number can pick random 3 to 8 NOT give?",
+   "options": [
+    "8",
+    "3",
+    "2"
+   ],
+   "answer": 2,
+   "yes": "Yes. Two is below the first number, so it is out of range. Three and eight are both included.",
+   "no": "The range includes both ends. Which choice is outside it?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "pick random 3 to 8"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Why use pick random for the apple x position?",
+   "options": [
+    "So each apple falls in a different place",
+    "So the apple falls faster",
+    "So the score goes up"
+   ],
+   "answer": 0,
+   "yes": "Yes. Random makes the game less predictable, so the player cannot just stand still.",
+   "no": "What does random change about where each apple appears?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Random can make chance events. If pick random 1 to 10 equals 1, make the apple golden.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Pick random 1 to 10",
+      "Chance"
+     ],
+     "rows": [
+      [
+       "Gives 1",
+       "1 time in 10"
+      ],
+      [
+       "Gives anything else",
+       "9 times in 10"
+      ]
+     ],
+     "caption": "A golden apple appears about once in ten."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Over a short game you might see none, or three golden apples. That is what random means.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "If pick random 1 to 10 equals 1 makes a golden apple, how often is an apple golden on average?",
+   "options": [
+    "1 time in 10",
+    "1 time in 1",
+    "10 times in 10"
+   ],
+   "answer": 0,
+   "yes": "Yes. One number out of ten gives a golden apple.",
+   "no": "There are ten numbers. How many of them give a golden apple?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "if pick random 1 to 10 = 1, make a golden apple"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Common mistakes: forgetting forever, forgetting to move the apple, and forgetting that both ends of a random range count.",
+   "mood": "calm"
+  },
+  {
+   "part": "Recap"
+  },
+  {
+   "who": "teacher",
+   "text": "Let us put it all together.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Idea",
+      "Remember"
+     ],
+     "rows": [
+      [
+       "touching",
+       "A sensing block that is true or false."
+      ],
+      [
+       "forever + if",
+       "Keeps checking, so touches are never missed."
+      ],
+      [
+       "After a catch",
+       "Move the apple away, or the score keeps climbing."
+      ],
+      [
+       "score and lives",
+       "Change them when sprites touch."
+      ],
+      [
+       "pick random",
+       "Whole number, both ends included."
+      ],
+      [
+       "How many numbers",
+       "Last minus first, plus one."
+      ]
+     ],
+     "caption": "Collisions and chance."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Common mistakes: no forever loop, not moving the apple after a catch, and counting the random range wrong.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "You can now build the heart of a real game. That is excellent!",
+   "mood": "hype"
+  }
+ ]
+}

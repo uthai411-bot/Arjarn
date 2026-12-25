@@ -1,0 +1,1356 @@
+{
+ "unit": "Evaluate and decide",
+ "id": "t13",
+ "title": "Project: a study planner web page with spec, tests and review notes",
+ "goals": [
+  "Turn an idea into a spec with requirements, constraints and acceptance tests with exact numbers",
+  "Write a structured build prompt from the spec and keep a prompt log",
+  "Review and test AI-written JavaScript against the acceptance tests, tracing it and fixing a bug",
+  "Write honest review notes and an AI-use statement that says what the AI did and what you did"
+ ],
+ "standard": "Botopia AI strand B (Build) and S (Safe, honest, fair), grade 9 portfolio: a web app with spec, tests and review notes; Computing G8 JavaScript and G5 HTML; UNESCO AI competency framework for students: AI system design (Apply level)",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "**Project: a study planner web page.** The user types a total number of study minutes and some subject names. The page shows how many minutes each subject gets. You will build it with an AI helper as your pair-programmer, but **you are the pilot**: you write the spec and the tests, you review every line, and you write the honest report. This is a portfolio piece. It uses HTML, CSS and JavaScript from Computing, and everything stays inside one page with no real personal data."
+  },
+  {
+   "type": "text",
+   "text": "**Step 1: the spec.** A spec has requirements (what it must do), constraints (limits it must respect) and acceptance criteria (tests with exact numbers). Writing it first stops the AI, and you, from guessing."
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "Part",
+     "Study planner spec"
+    ],
+    "rows": [
+     [
+      "Requirement 1",
+      "The user enters total minutes (1 to 600) and 1 to 6 subject names"
+     ],
+     [
+      "Requirement 2",
+      "The page shows whole minutes per subject, and the left-over minutes separately"
+     ],
+     [
+      "Requirement 3",
+      "Bad input gives a clear message and never crashes the page"
+     ],
+     [
+      "Constraints",
+      "One HTML file, no network, no stored personal data, every input box has a label"
+     ],
+     [
+      "Acceptance test A1",
+      "90 minutes, 3 subjects: 30 each, 0 left"
+     ],
+     [
+      "Acceptance test A2",
+      "100 minutes, 3 subjects: 33 each, 1 left"
+     ],
+     [
+      "Acceptance test A3",
+      "0 subjects: the message Add at least one subject"
+     ],
+     [
+      "Acceptance test A4",
+      "Total minutes typed as abc: a message, no crash"
+     ]
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "**Step 2: a structured prompt.** Put the spec into labelled sections: TASK, REQUIREMENTS, CONSTRAINTS, TESTS, FORMAT (for example \"explain each function in one sentence\"). Keep a **prompt log**: each prompt, the answer, what you changed and why. **Step 3: review.** Read every line, run the acceptance tests, and try bad input. **Step 4: report.** Write review notes and an AI-use statement."
+  },
+  {
+   "type": "example",
+   "title": "Review and test the AI's code",
+   "steps": [
+    "The AI's first draft of the core function:\nfunction plan(total, count) {\n    var each = total / count;\n    var left = total - each * count;\n    return { each: each, left: left };\n}",
+    "Trace A2 (100 minutes, 3 subjects). each = 100 / 3 = 33.333... which is not a whole number, and left comes out as 0. The test expects 33 each and 1 left, so A2 fails. It also never checks for 0 subjects.",
+    "The fixed version:\nfunction plan(total, count) {\n    if (count < 1) {\n        return null;\n    }\n    var each = Math.floor(total / count);\n    var left = total - each * count;\n    return { each: each, left: left };\n}",
+    "Trace A2 again: Math.floor(100 / 3) is 33, and left = 100 − 33 × 3 = 1. It passes. plan(90, 3) gives 30 and 0, so A1 passes. plan(50, 0) returns null, so the page can show the message for A3."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "**Review notes** are short and factual: what you asked, what the AI gave, which test failed, what you changed and how you re-tested, and what is still weak. Then the **AI-use statement**. Choose the honest level: **No AI**, **AI helped** (it explained, quizzed or gave feedback), or **AI drafted** (it wrote a first draft that you reviewed and rewrote). Say exactly what the AI did and what you did."
+  },
+  {
+   "type": "example",
+   "title": "An honest AI-use statement",
+   "steps": [
+    "Level: AI drafted.",
+    "What the AI did: it wrote the first version of the plan function and the page layout.",
+    "What I did: I wrote the spec and the acceptance tests, found and fixed a rounding bug, added the empty-subjects check and read every line.",
+    "What is still weak: it does not remember the plan after the page closes."
+   ]
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "acceptance criteria",
+     "meaning": "Tests with exact inputs and expected results that show the work is finished."
+    },
+    {
+     "term": "constraint",
+     "meaning": "A limit the build must respect, such as one file and no stored personal data."
+    },
+    {
+     "term": "prompt log",
+     "meaning": "A record of each prompt, the answer and what you changed."
+    },
+    {
+     "term": "AI-use statement",
+     "meaning": "An honest note saying how much the AI did and how much you did."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "Never let a build quietly break its own constraints. If the AI adds code that sends a name to a server or saves personal details, remove it. Your spec says no."
+  },
+  {
+   "type": "think",
+   "text": "Your page passes all four acceptance tests. What other inputs could you try, to find a bug that your four tests would miss?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t13-p1",
+   "kind": "choice",
+   "stem": "Which is a testable acceptance criterion for the study planner?",
+   "options": [
+    "The page looks nice",
+    "The page is fast",
+    "With 100 minutes and 3 subjects the page shows 33 minutes each and 1 left over",
+    "The page is easy to use"
+   ],
+   "answer": 2,
+   "hint": "Look for exact inputs and an exact result.",
+   "solution": [
+    "A test needs a clear input and expected output.",
+    "Only one criterion gives numbers you can check."
+   ]
+  },
+  {
+   "id": "t13-p2",
+   "kind": "choice",
+   "stem": "Which of these is a constraint, rather than a requirement?",
+   "options": [
+    "The planner must be one HTML file with no network use",
+    "The page shows minutes per subject",
+    "The page shows the left-over minutes",
+    "The user can type subject names"
+   ],
+   "answer": 0,
+   "hint": "A constraint limits how you build, not what the page does.",
+   "solution": [
+    "A constraint is a limit such as one file and no network.",
+    "The others describe what the page does, so they are requirements."
+   ]
+  },
+  {
+   "id": "t13-p3",
+   "kind": "choice",
+   "stem": "Which should you do first?",
+   "options": [
+    "Ask the AI to build the whole page",
+    "Write the spec and the acceptance tests",
+    "Write the AI-use statement",
+    "Share the page with friends"
+   ],
+   "answer": 1,
+   "hint": "What does the AI need in order not to guess?",
+   "solution": [
+    "The spec and tests say what finished looks like.",
+    "Then you can ask the AI for code and judge it."
+   ]
+  },
+  {
+   "id": "t13-p4",
+   "kind": "number",
+   "stem": "Here is the function:\nfunction plan(total, count) {\n    if (count < 1) {\n        return null;\n    }\n    var each = Math.floor(total / count);\n    var left = total - each * count;\n    return { each: each, left: left };\n}\nWhat is plan(90, 3).each?",
+   "answer": "30",
+   "hint": "Math.floor(90 / 3) is the number of whole minutes.",
+   "solution": [
+    "90 ÷ 3 = 30.",
+    "Math.floor(30) is 30."
+   ]
+  },
+  {
+   "id": "t13-p5",
+   "kind": "number",
+   "stem": "Here is the function:\nfunction plan(total, count) {\n    if (count < 1) {\n        return null;\n    }\n    var each = Math.floor(total / count);\n    var left = total - each * count;\n    return { each: each, left: left };\n}\nWhat is plan(100, 3).left?",
+   "answer": "1",
+   "hint": "First find each, then left = total − each × count.",
+   "solution": [
+    "each = Math.floor(100 / 3) = 33.",
+    "left = 100 − 33 × 3 = 1."
+   ]
+  },
+  {
+   "id": "t13-p6",
+   "kind": "choice",
+   "stem": "An AI wrote this version:\nfunction plan(total, count) {\n    var each = total / count;\n    var left = total - each * count;\n    return { each: each, left: left };\n}\nWhich acceptance test does it fail?",
+   "options": [
+    "90 minutes, 3 subjects: 30 each, 0 left",
+    "Both tests pass",
+    "100 minutes, 3 subjects: 33 each, 1 left",
+    "No test can be checked on this code"
+   ],
+   "answer": 2,
+   "hint": "Check which test needs a whole number that does not divide exactly.",
+   "solution": [
+    "With 90 and 3 the division is exact, so it passes.",
+    "With 100 and 3 it gives each 33.333... and left 0, not 33 and 1.",
+    "So the 100 minute test fails."
+   ]
+  },
+  {
+   "id": "t13-p7",
+   "kind": "word",
+   "stem": "In JavaScript, what does 90 / 0 give?",
+   "answers": [
+    "Infinity",
+    "infinity"
+   ],
+   "hint": "JavaScript does not stop with an error when you divide by zero.",
+   "solution": [
+    "Dividing a positive number by 0 gives Infinity in JavaScript.",
+    "That is why the page must check for 0 subjects before dividing."
+   ]
+  },
+  {
+   "id": "t13-p8",
+   "kind": "write",
+   "stem": "Write a structured build prompt for the study planner. Use labelled sections and include the spec details.",
+   "checklist": [
+    "It has labelled sections such as TASK, REQUIREMENTS, CONSTRAINTS and TESTS",
+    "It states the one HTML file and no personal data constraints",
+    "It includes at least two acceptance tests with exact numbers",
+    "It asks the AI to explain each function in a sentence"
+   ],
+   "model": "TASK: build a study planner as one HTML page. REQUIREMENTS: the user enters total minutes and 1 to 6 subjects; show whole minutes per subject and the left-over minutes. CONSTRAINTS: one HTML file, no network, no stored personal data, labelled inputs. TESTS: 90 minutes and 3 subjects gives 30 each and 0 left; 100 minutes and 3 subjects gives 33 each and 1 left. FORMAT: explain each function in one sentence.",
+   "minWords": 25,
+   "hint": "Use the sections TASK, REQUIREMENTS, CONSTRAINTS, TESTS and FORMAT.",
+   "solution": [
+    "Label each section.",
+    "Include the constraints from the spec.",
+    "Add the numbers for two acceptance tests.",
+    "Ask for a one-sentence explanation of each function."
+   ]
+  },
+  {
+   "id": "t13-p9",
+   "kind": "choice",
+   "stem": "Why keep a prompt log during a project?",
+   "options": [
+    "It makes the AI work faster",
+    "It is only needed if the code fails",
+    "It replaces the need for testing",
+    "It records what you asked, what came back and what you changed, so the report is honest and checkable"
+   ],
+   "answer": 3,
+   "hint": "Think about the report and the parent who reads it.",
+   "solution": [
+    "The log is the evidence of how the project developed.",
+    "It supports the review notes and the AI-use statement."
+   ]
+  },
+  {
+   "id": "t13-p10",
+   "kind": "choice",
+   "stem": "Which is the best AI-use statement?",
+   "options": [
+    "AI drafted the first version of the plan function and layout. I wrote the tests, fixed a rounding bug and read every line.",
+    "I used AI a bit.",
+    "I did everything myself.",
+    "The AI made it."
+   ],
+   "answer": 0,
+   "hint": "Look for the level, what the AI did and what you did.",
+   "solution": [
+    "A good statement says the level and splits the work clearly.",
+    "The others are vague, or hide the AI's part."
+   ]
+  },
+  {
+   "id": "t13-p11",
+   "kind": "write",
+   "stem": "Write review notes for the bug in the AI's first function (each = total / count).",
+   "checklist": [
+    "It says which acceptance test failed",
+    "It says what the code did wrong",
+    "It says what was changed to fix it",
+    "It says how it was re-tested"
+   ],
+   "model": "The 100 minute, 3 subject test failed. The code divided without rounding down, so each was 33.333 and left was 0. I used Math.floor for each and worked out left from it. I re-ran the 90 and 100 minute tests and both passed.",
+   "minWords": 20,
+   "hint": "Cover the failed test, the cause, the fix and the re-test.",
+   "solution": [
+    "Name the test that failed.",
+    "Say the cause: no rounding down.",
+    "Say the fix: Math.floor.",
+    "Say you re-ran the tests."
+   ]
+  },
+  {
+   "id": "t13-p12",
+   "kind": "choice",
+   "stem": "While reviewing, you find the AI added code that sends the typed subject names to a web server. Your spec says no network and no stored personal data. What should you do?",
+   "options": [
+    "Keep it, because the AI wrote it",
+    "Remove it, because it breaks the constraints",
+    "Keep it, but tell nobody",
+    "Hide it in a comment"
+   ],
+   "answer": 1,
+   "hint": "The spec is your rulebook.",
+   "solution": [
+    "The spec says no network.",
+    "Code that breaks a constraint must be removed or fixed.",
+    "Note it in the review notes as something the AI added."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t13-c1",
+   "kind": "number",
+   "stem": "Here is the function:\nfunction plan(total, count) {\n    if (count < 1) {\n        return null;\n    }\n    var each = Math.floor(total / count);\n    var left = total - each * count;\n    return { each: each, left: left };\n}\nWhat is plan(50, 4).left?",
+   "answer": "2",
+   "hint": "Find each first: Math.floor(50 / 4).",
+   "solution": [
+    "50 ÷ 4 = 12.5, and Math.floor(12.5) is 12.",
+    "left = 50 − 12 × 4 = 2."
+   ]
+  },
+  {
+   "id": "t13-c2",
+   "kind": "choice",
+   "stem": "Which is the best acceptance test for bad input?",
+   "options": [
+    "The page should handle errors well",
+    "Total minutes typed as abc: the page shows a message and does not crash",
+    "Bad input should be rare",
+    "The page should be robust"
+   ],
+   "answer": 1,
+   "hint": "Choose the test with an exact input and exact result.",
+   "solution": [
+    "A test names the input (abc) and the result (a message, no crash).",
+    "The others are wishes."
+   ]
+  },
+  {
+   "id": "t13-c3",
+   "kind": "choice",
+   "stem": "A build prompt says only: \"Build me a planner page.\" Which parts are missing?",
+   "options": [
+    "A title and a joke",
+    "More capital letters",
+    "Requirements, constraints and acceptance tests",
+    "The name of the student"
+   ],
+   "answer": 2,
+   "hint": "What does the AI need so it does not guess?",
+   "solution": [
+    "The model would guess what the page should do and what it must avoid.",
+    "Add requirements, constraints and tests."
+   ]
+  },
+  {
+   "id": "t13-c4",
+   "kind": "choice",
+   "stem": "Which line belongs in review notes?",
+   "options": [
+    "The 100 minute test failed because the code did not round down; I fixed it with Math.floor and re-tested",
+    "It works fine",
+    "The AI did a good job",
+    "I think it is probably OK"
+   ],
+   "answer": 0,
+   "hint": "Look for a test, a cause, a fix and a re-test.",
+   "solution": [
+    "Good review notes are specific and checkable.",
+    "The others say nothing a reader can check."
+   ]
+  },
+  {
+   "id": "t13-c5",
+   "kind": "choice",
+   "stem": "The AI wrote a first draft of the page, and the student reviewed it and rewrote some parts. Which level of AI use is that?",
+   "options": [
+    "No AI",
+    "AI drafted",
+    "AI helped, by explaining only",
+    "The AI did not take part"
+   ],
+   "answer": 1,
+   "hint": "Who wrote the first draft?",
+   "solution": [
+    "The AI wrote the first draft.",
+    "The student reviewed and rewrote it.",
+    "That is the AI drafted level, and it must be disclosed."
+   ]
+  }
+ ],
+ "quest": "The Study Planner Build",
+ "story": {
+  "hook": [
+   {
+    "who": "Sana",
+    "text": "I asked the AI helper to build my study planner page. It finished in ten seconds and the page looks great."
+   },
+   {
+    "who": "Leo",
+    "text": "I put in 100 minutes and 3 subjects. It says each subject gets thirty three point three three three minutes, and more.",
+    "mood": "curious"
+   },
+   {
+    "who": "Juno",
+    "text": "That is a strange amount of study time. Who should have noticed, and what should have been written down before the AI started?",
+    "mood": "suspense"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Sana",
+    "text": "We wrote the acceptance tests first, so the bug showed up straight away and we knew exactly what to fix."
+   },
+   {
+    "who": "Leo",
+    "text": "I traced the function by hand, spotted the missing rounding and fixed it. Then we re-ran every test.",
+    "mood": "excited"
+   },
+   {
+    "who": "Juno",
+    "text": "And your report says what the AI wrote and what you changed, with a prompt log to prove it.",
+    "mood": "calm"
+   },
+   {
+    "who": "teacher",
+    "text": "You planned, tested, reviewed and reported. That is what a pilot does while the AI helps with the typing."
+   }
+  ]
+ },
+ "facts": [
+  "In JavaScript, dividing a positive number by zero does not crash the program. It gives the special value Infinity.",
+  "Computers store most decimal fractions approximately, which is why 100 divided by 3 shows a long, slightly odd number such as 33.333333333333336."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "The school science fair is coming. Sana wants a study planner page for her revision.",
+   "mood": "calm"
+  },
+  {
+   "who": "Sana",
+   "text": "I will let the AI helper build it. That should take two minutes.",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "Ten seconds later, a neat page appears, with coloured boxes and a big button.",
+   "mood": "hype"
+  },
+  {
+   "who": "Leo",
+   "text": "Wow. It looks better than anything I have built. Let me test it.",
+   "mood": "excited"
+  },
+  {
+   "who": "Leo",
+   "text": "One hundred minutes, three subjects. Press the button.",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "The screen shows a very long number.",
+   "mood": "suspense",
+   "show": {
+    "type": "big",
+    "text": "33.333333333333336 minutes each"
+   }
+  },
+  {
+   "who": "Sana",
+   "text": "That cannot be right. Nobody studies for thirty three point three three three three minutes.",
+   "mood": "sad"
+  },
+  {
+   "who": "Leo",
+   "text": "And what happens with zero subjects? Let me try.",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "The page shows the word Infinity in huge letters.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Juno",
+   "text": "Two bugs in two minutes. The AI never saw a list of tests, so it built what looked reasonable.",
+   "mood": "calm"
+  },
+  {
+   "who": "Sana",
+   "text": "I never wrote down what finished means. I only said, build me a planner.",
+   "mood": "sad"
+  },
+  {
+   "who": "Leo",
+   "text": "So what should we do before we ask an AI to build anything?",
+   "mood": "curious"
+  },
+  {
+   "who": "Juno",
+   "text": "Write the spec. Write the tests. Then ask, and then review every line.",
+   "mood": "calm"
+  },
+  {
+   "who": "Sana",
+   "text": "And then tell the truth in the report about who did what.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Welcome to your project. Let us plan the whole build step by step: spec, prompt, review, test, report.",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Part 1 · Spec, tests and prompt"
+  },
+  {
+   "who": "teacher",
+   "text": "A project starts with a spec. Requirements say what it does. Constraints say what it must not do. Acceptance tests say when it is done."
+  },
+  {
+   "who": "Sana",
+   "ask": "Which is an acceptance test?",
+   "options": [
+    "The page should look good",
+    "100 minutes and 3 subjects gives 33 each and 1 left",
+    "The page should be quick"
+   ],
+   "answer": 1,
+   "yes": "Yes. It has exact inputs and an exact result.",
+   "no": "A test needs numbers you can check. Which one has them?"
+  },
+  {
+   "who": "teacher",
+   "text": "Then write a structured prompt. Sections for task, requirements, constraints, tests and format."
+  },
+  {
+   "who": "Leo",
+   "text": "And I keep a prompt log: what I asked, what I got, what I changed."
+  },
+  {
+   "who": "teacher",
+   "text": "The constraints matter. One file, no network, no personal data stored. If the AI breaks one, you remove the code."
+  },
+  {
+   "who": "Juno",
+   "ask": "The AI added code that sends a typed name to a server. Your spec says no network. What do you do?",
+   "options": [
+    "Keep it, the AI knows best",
+    "Remove it and note it in the review",
+    "Hide it in a comment"
+   ],
+   "answer": 1,
+   "yes": "Yes. The spec is your rulebook, and the review notes record what happened.",
+   "no": "The spec says no network. What does a careful reviewer do with code that breaks it?"
+  },
+  {
+   "part": "Part 2 · Review, test and report"
+  },
+  {
+   "who": "teacher",
+   "text": "Now review. Trace the function by hand. If it divides one hundred by three without rounding, each is thirty three point three, not thirty three."
+  },
+  {
+   "who": "Sana",
+   "text": "So I fix it with Math floor, and left is total minus each times count."
+  },
+  {
+   "who": "Leo",
+   "ask": "After the fix, plan of fifty and four gives each equal to twelve. What is left?",
+   "options": [
+    "Two",
+    "Four",
+    "Zero"
+   ],
+   "answer": 0,
+   "yes": "Yes. Four times twelve is forty eight, and fifty minus forty eight leaves two.",
+   "no": "Work out four times twelve, then subtract from fifty."
+  },
+  {
+   "who": "teacher",
+   "text": "Then test bad input too: zero subjects, and a word instead of a number. The page should show a message, not crash."
+  },
+  {
+   "who": "teacher",
+   "text": "Last, the report. Review notes say which test failed, what was wrong, and how you fixed and re-tested it."
+  },
+  {
+   "who": "Juno",
+   "ask": "Which AI-use statement is honest and useful?",
+   "options": [
+    "I used AI a bit",
+    "AI drafted the first function; I wrote the tests and fixed a bug",
+    "I did it all alone"
+   ],
+   "answer": 1,
+   "yes": "Yes. It says the level and who did what.",
+   "no": "A good statement is specific about what the AI did and what you did."
+  },
+  {
+   "who": "teacher",
+   "text": "Spec, prompt, review, test, report. You are the pilot, and the AI is your co-pilot.",
+   "mood": "excited"
+  }
+ ],
+ "lecture": [
+  {
+   "part": "Part 1 · From idea to spec",
+   "goals": [
+    1
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "This is a portfolio project: a study planner web page. You use an AI helper as a pair programmer, but you are the pilot.",
+   "mood": "excited",
+   "show": {
+    "type": "big",
+    "text": "Spec → Prompt → Review → Report"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "You write the spec and tests, review every line, and write the honest report.",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "The idea: the user types total study minutes and some subject names. The page shows how many minutes each subject gets.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "It uses HTML, CSS and JavaScript from Computing, in one page, with no real personal data.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Step one is the spec. It has requirements, which say what it must do.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Part",
+      "Meaning",
+      "Example"
+     ],
+     "rows": [
+      [
+       "Requirement",
+       "What it must do",
+       "Shows minutes per subject"
+      ],
+      [
+       "Constraint",
+       "A limit to respect",
+       "One file, no network"
+      ],
+      [
+       "Acceptance test",
+       "Exact input and exact result",
+       "100 minutes, 3 subjects: 33 each, 1 left"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Constraints, which are limits it must respect. And acceptance tests, with exact numbers.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Here is the whole spec for our planner. Writing it first stops both the AI and you from guessing.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Part",
+      "Study planner spec"
+     ],
+     "rows": [
+      [
+       "Requirement 1",
+       "The user enters total minutes (1 to 600) and 1 to 6 subject names"
+      ],
+      [
+       "Requirement 2",
+       "The page shows whole minutes per subject, and the left-over minutes separately"
+      ],
+      [
+       "Requirement 3",
+       "Bad input gives a clear message and never crashes the page"
+      ],
+      [
+       "Constraints",
+       "One HTML file, no network, no stored personal data, every input box has a label"
+      ],
+      [
+       "Acceptance test A1",
+       "90 minutes, 3 subjects: 30 each, 0 left"
+      ],
+      [
+       "Acceptance test A2",
+       "100 minutes, 3 subjects: 33 each, 1 left"
+      ],
+      [
+       "Acceptance test A3",
+       "0 subjects: the message Add at least one subject"
+      ],
+      [
+       "Acceptance test A4",
+       "Total minutes typed as abc: a message, no crash"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Check one test by hand. A2 is 100 minutes and 3 subjects.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "100 divided by 3 is 33 with 1 left over. So 33 each and 1 left. The test is exact.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Which of these is a testable acceptance test for the planner?",
+   "options": [
+    "The page should be easy to use",
+    "With 50 minutes and 4 subjects the page shows 12 each and 2 left",
+    "The planner works well",
+    "The page looks professional"
+   ],
+   "answer": 1,
+   "yes": "Yes. It has an exact input and an exact result, and 12 times 4 is 48, so 2 are left. Anyone can run it.",
+   "no": "A good test names exact inputs and an exact result.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "Which of these is a constraint, not a requirement?",
+   "options": [
+    "The page shows minutes for each subject",
+    "The page shows the left-over minutes",
+    "No personal data is stored",
+    "The user can type subject names"
+   ],
+   "answer": 2,
+   "yes": "Yes. A constraint limits how you build. The others describe what the page does.",
+   "no": "A constraint is a limit, not a feature.",
+   "mood": "curious"
+  },
+  {
+   "part": "Part 2 · The build prompt and the log",
+   "goals": [
+    2
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Step two: turn the spec into a structured prompt, with labelled sections. TASK, REQUIREMENTS, CONSTRAINTS, TESTS and FORMAT.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Section",
+      "What goes in it"
+     ],
+     "rows": [
+      [
+       "TASK",
+       "Build a one-page study planner in HTML, CSS and JavaScript"
+      ],
+      [
+       "REQUIREMENTS",
+       "Requirements 1 to 3 from the spec"
+      ],
+      [
+       "CONSTRAINTS",
+       "One file, no network, no personal data, labelled inputs"
+      ],
+      [
+       "TESTS",
+       "Acceptance tests A1 to A4, with exact numbers"
+      ],
+      [
+       "FORMAT",
+       "Explain each function in one sentence"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Why put the tests in the prompt? Because the model can then aim at them.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "And you will use the same tests to judge what it gives you.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Where in the build prompt do the acceptance tests go?",
+   "options": [
+    "In the TESTS section, with exact inputs and results",
+    "In the FORMAT section",
+    "Nowhere. You keep them secret",
+    "In the TASK section as one adjective"
+   ],
+   "answer": 0,
+   "yes": "Yes. The TESTS section tells the model what finished looks like, and you reuse them for review.",
+   "no": "Which section is for exact inputs and expected results?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Keep a prompt log. For each prompt write the prompt, the answer, what you changed, and why. It becomes evidence for your report.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Prompt",
+      "Answer",
+      "Change I made",
+      "Why"
+     ],
+     "rows": [
+      [
+       "Build prompt v1",
+       "Page with a plan function",
+       "Fixed rounding, added empty-subject check",
+       "Test A2 failed; A3 was missing"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "What belongs in a prompt log?",
+   "options": [
+    "Only the final page",
+    "Only the prompts that worked",
+    "The AI's password",
+    "Each prompt, the answer, what you changed, and why"
+   ],
+   "answer": 3,
+   "yes": "Yes. The log records the whole process, including changes and reasons, and nothing secret.",
+   "no": "The log must show the process, not only the result.",
+   "mood": "curious"
+  },
+  {
+   "part": "Part 3 · Review and test the code",
+   "goals": [
+    3
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Step three: review. Read every line, run the acceptance tests, and try bad input. Here is the first draft of the core function.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Code"
+     ],
+     "rows": [
+      [
+       "function plan(total, count) {"
+      ],
+      [
+       "    var each = total / count;"
+      ],
+      [
+       "    var left = total - each * count;"
+      ],
+      [
+       "    return { each: each, left: left };"
+      ],
+      [
+       "}"
+      ]
+     ],
+     "caption": "AI first draft"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Say it in words. Divide total by count. Then work out what is left. Return both. There is no check for zero subjects.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "What if count is zero? In JavaScript, ninety divided by zero does not crash. It gives Infinity, so the page shows nonsense.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Expression",
+      "Result"
+     ],
+     "rows": [
+      [
+       "90 / 3",
+       "30"
+      ],
+      [
+       "90 / 0",
+       "Infinity"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Trace test A2. Total 100, count 3. 100 divided by 3 is 33.333 and so on.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Step",
+      "Value"
+     ],
+     "rows": [
+      [
+       "each",
+       "33.33333"
+      ],
+      [
+       "left",
+       "100 − 33.333 × 3 = 0 (about)"
+      ],
+      [
+       "Test A2 expects",
+       "33 each, 1 left"
+      ],
+      [
+       "Result",
+       "Fails"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "That is not a whole number, and left comes out as 0.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "The fix uses Math.floor to round down to whole minutes. It also returns null when there are no subjects.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Code"
+     ],
+     "rows": [
+      [
+       "function plan(total, count) {"
+      ],
+      [
+       "    if (count < 1) {"
+      ],
+      [
+       "        return null;"
+      ],
+      [
+       "    }"
+      ],
+      [
+       "    var each = Math.floor(total / count);"
+      ],
+      [
+       "    var left = total - each * count;"
+      ],
+      [
+       "    return { each: each, left: left };"
+      ],
+      [
+       "}"
+      ]
+     ],
+     "caption": "Fixed version"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Trace again for A2. Math.floor of 100 divided by 3 is 33. Left is 100 minus 99, which is 1.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "It passes. For A3, zero subjects returns null, and the page shows the message.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Trace the draft for 50 minutes and 4 subjects. What is each?",
+   "options": [
+    "12",
+    "13",
+    "12.5, which is not a whole number",
+    "50"
+   ],
+   "answer": 2,
+   "yes": "Yes. 50 divided by 4 is 12.5. The draft does not round, so it breaks the rule about whole minutes.",
+   "no": "Divide 50 by 4. Does it come out as a whole number?",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Code"
+     ],
+     "rows": [
+      [
+       "function plan(total, count) {"
+      ],
+      [
+       "    var each = total / count;"
+      ],
+      [
+       "    var left = total - each * count;"
+      ],
+      [
+       "    return { each: each, left: left };"
+      ],
+      [
+       "}"
+      ]
+     ],
+     "caption": "AI first draft"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "With the fixed version, what is plan(7, 2).left?",
+   "options": [
+    "0",
+    "1",
+    "3",
+    "3.5"
+   ],
+   "answer": 1,
+   "yes": "Yes. Math.floor of 7 divided by 2 is 3. Then left is 7 minus 3 times 2, which is 1.",
+   "no": "Round down first. Then multiply back and subtract.",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Code"
+     ],
+     "rows": [
+      [
+       "function plan(total, count) {"
+      ],
+      [
+       "    if (count < 1) {"
+      ],
+      [
+       "        return null;"
+      ],
+      [
+       "    }"
+      ],
+      [
+       "    var each = Math.floor(total / count);"
+      ],
+      [
+       "    var left = total - each * count;"
+      ],
+      [
+       "    return { each: each, left: left };"
+      ],
+      [
+       "}"
+      ]
+     ],
+     "caption": "Fixed version"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "With the fixed version, what does plan(5, 6) return?",
+   "options": [
+    "each 0 and left 5",
+    "each 1 and left 0",
+    "null",
+    "each 5 and left 0"
+   ],
+   "answer": 0,
+   "yes": "Yes. Five divided by six rounds down to 0, so no whole minutes each, and all 5 are left. That is a useful extra test your four tests did not include.",
+   "no": "Math.floor of five over six is a whole number. Which one?",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Code"
+     ],
+     "rows": [
+      [
+       "function plan(total, count) {"
+      ],
+      [
+       "    if (count < 1) {"
+      ],
+      [
+       "        return null;"
+      ],
+      [
+       "    }"
+      ],
+      [
+       "    var each = Math.floor(total / count);"
+      ],
+      [
+       "    var left = total - each * count;"
+      ],
+      [
+       "    return { each: each, left: left };"
+      ],
+      [
+       "}"
+      ]
+     ],
+     "caption": "Fixed version"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Never let a build quietly break its own constraints.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "If the AI adds code that sends a name to a server or saves personal details, remove it. Your spec says no.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "The AI's code saves each subject name to a server. Your constraints say no network. What do you do?",
+   "options": [
+    "Keep it, because the AI knows best",
+    "Keep it, if the page still works",
+    "Keep it but hide it",
+    "Remove that code, because it breaks a constraint"
+   ],
+   "answer": 3,
+   "yes": "Yes. The spec is your boss. Code that breaks a constraint is a defect, even if the page works.",
+   "no": "Check the constraints again. Is a network call allowed?",
+   "mood": "curious"
+  },
+  {
+   "part": "Part 4 · Review notes and the AI-use statement",
+   "goals": [
+    4
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Step four: the report. Review notes are short and factual.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Review note",
+      "Example"
+     ],
+     "rows": [
+      [
+       "Asked",
+       "Structured prompt with spec and four tests"
+      ],
+      [
+       "AI gave",
+       "A plan function with no rounding"
+      ],
+      [
+       "Failed",
+       "A2: got 33.33, expected 33"
+      ],
+      [
+       "Changed",
+       "Added Math.floor and a zero-subject check; re-ran A1 to A4"
+      ],
+      [
+       "Still weak",
+       "Plan is lost when the page closes"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "What you asked, what the AI gave, which test failed, what you changed and how you re-tested, and what is still weak.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Then the AI-use statement. Choose the honest level. No AI. AI helped, where it explained or quizzed you.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Level",
+      "What it means",
+      "Example"
+     ],
+     "rows": [
+      [
+       "No AI",
+       "You did everything",
+       "Wrote the page alone"
+      ],
+      [
+       "AI helped",
+       "It explained, quizzed or gave feedback",
+       "Explained how rounding down works; I wrote the code"
+      ],
+      [
+       "AI drafted",
+       "It wrote a first draft; you reviewed and changed it",
+       "It wrote the function; I tested, fixed and checked every line"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Or AI drafted, where it wrote a first draft that you reviewed and rewrote.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "The AI wrote the first version of the whole page. The pupil found a bug, fixed it and tested it. Which statement is honest?",
+   "options": [
+    "No AI: I did it all myself",
+    "AI drafted: it wrote the first version, and I tested it, fixed a bug and read every line",
+    "AI helped: it only said hello",
+    "No statement is needed"
+   ],
+   "answer": 1,
+   "yes": "Yes. The honest level names what the AI did and what you did. Pretending No AI would be dishonest.",
+   "no": "Who wrote the first version? Be exact about it.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "Which review note is most useful?",
+   "options": [
+    "The code was fine, I think.",
+    "I used AI. It was good.",
+    "Test A2 failed: the draft returned 33.33 and the test expects 33. I added rounding down and re-ran all tests.",
+    "Everything passed."
+   ],
+   "answer": 2,
+   "yes": "Yes. It says what failed, what changed and how it was re-tested. The others are vague or unsupported.",
+   "no": "A good note is specific. It says what failed and how it was fixed.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Echo says: I might be wrong, so how can we check? A good report shows the checking.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Say clearly what the AI did, what you did, and what is still weak.",
+   "mood": "calm"
+  },
+  {
+   "part": "Recap"
+  },
+  {
+   "who": "teacher",
+   "text": "The four steps.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Step",
+      "Output"
+     ],
+     "rows": [
+      [
+       "1 Spec",
+       "Requirements, constraints, exact acceptance tests"
+      ],
+      [
+       "2 Prompt",
+       "Structured prompt with a TESTS section, plus a prompt log"
+      ],
+      [
+       "3 Review",
+       "Read every line, trace the tests, fix bugs, try bad input"
+      ],
+      [
+       "4 Report",
+       "Review notes and an honest AI-use statement"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "The usual mistake is accepting code because it looks tidy. You are the pilot, and you own the result. Fantastic work.",
+   "mood": "hype"
+  }
+ ]
+}

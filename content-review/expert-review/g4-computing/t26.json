@@ -1,0 +1,2577 @@
+{
+ "unit": "Designing a game in Scratch",
+ "id": "t26",
+ "title": "Repeat inside repeat, and things happening at once",
+ "goals": [
+  "Trace nested loops and count the total number of repeats (for example 3 × 4)",
+  "Use nested loops to draw and animate patterns",
+  "Use broadcast and when I receive to make sprites work together, and predict the order",
+  "Explain clones and parallel scripts, and fix a bug where two scripts change one variable"
+ ],
+ "standard": "NC KS2 Computing: use sequence, selection and repetition in programs; use logical reasoning to detect and correct errors. CSTA 1B-AP-10/11: events and nested loops. Cambridge Primary Computing Stage 5: programming",
+ "quest": "The Cyber Racers Light Show",
+ "story": {
+  "hook": [
+   {
+    "who": "Fah",
+    "text": "Our Cyber Racers need a light show on the big screen: 4 rows of 6 lights, then a drone race."
+   },
+   {
+    "who": "Krit",
+    "text": "I tried to write it. The lights flash in the wrong order and the drones never start together."
+   },
+   {
+    "who": "Pip",
+    "text": "Squeak. Pip saw two scripts fighting over one score."
+   },
+   {
+    "who": "teacher",
+    "text": "How can loops, messages and clones fix all of that?"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Fah",
+    "text": "One loop inside another gives rows and lights, in order."
+   },
+   {
+    "who": "Krit",
+    "text": "The referee broadcasts go, so every drone starts together. Each rain drop is a clone."
+   },
+   {
+    "who": "Pip",
+    "text": "Squeak. Only one script owns the score now. No more fighting!"
+   },
+   {
+    "who": "teacher",
+    "text": "You traced it step by step and fixed one thing at a time. That is how coders work."
+   }
+  ]
+ },
+ "facts": [
+  "A video game can have hundreds of clones at once, such as raindrops or stars, all made from one drawing and one script.",
+  "Scratch runs the scripts that start together many times every second, so they look as if they all run at exactly the same moment."
+ ],
+ "lesson": [
+  {
+   "type": "text",
+   "text": "A **nested loop** is a loop inside another loop. The **outer loop** goes round, and every time it goes round, the **inner loop** runs all the way through from start to finish. So the blocks inside the inner loop run (outer count) × (inner count) times. A clock is a good picture: the second hand goes right round for every single minute, and that happens again and again while the minute hand moves on."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "nested loop",
+     "meaning": "A loop placed inside another loop."
+    },
+    {
+     "term": "outer loop",
+     "meaning": "The bigger loop. Each trip round it runs the whole inner loop."
+    },
+    {
+     "term": "inner loop",
+     "meaning": "The loop inside. It starts again every time the outer loop goes round."
+    },
+    {
+     "term": "broadcast",
+     "meaning": "A block that sends a message to every sprite and the stage."
+    },
+    {
+     "term": "when I receive",
+     "meaning": "A hat block that starts a script when its message arrives."
+    },
+    {
+     "term": "clone",
+     "meaning": "An extra copy of a sprite, made while the program runs."
+    },
+    {
+     "term": "parallel",
+     "meaning": "Happening at the same time, in different scripts."
+    }
+   ]
+  },
+  {
+   "type": "example",
+   "title": "Easy: count the total repeats",
+   "steps": [
+    "set stars to 0\nrepeat 3\n| repeat 4\n| | change stars by 1\n| end\nend",
+    "The inner block runs 4 times for each trip round the outer loop.",
+    "The outer loop goes round 3 times, so the inner block runs 3 × 4 = 12 times.",
+    "Each run adds 1, so stars is 12. (Real Scratch has no end block; the end lines only show where a loop finishes.)"
+   ]
+  },
+  {
+   "type": "example",
+   "title": "Medium: a block between the loops",
+   "steps": [
+    "set stars to 0\nrepeat 3\n| repeat 4\n| | change stars by 1\n| end\n| change stars by 10\nend",
+    "One trip round the outer loop: the inner loop adds 4 × 1 = 4, then the block after it adds 10. That is 14.",
+    "The outer loop goes round 3 times: 3 × 14 = 42.",
+    "stars is 42. The block after the inner loop belongs to the outer loop, so it runs 3 times, not 12 times."
+   ]
+  },
+  {
+   "type": "example",
+   "title": "Drawing with nested loops: a flower of squares",
+   "steps": [
+    "repeat 12\n| repeat 4\n| | move 50 steps\n| | turn 90 degrees\n| end\n| turn 30 degrees\nend",
+    "The inner loop draws one square: 4 sides, and it turns 4 × 90 = 360 degrees, so the pen faces the same way again.",
+    "After each square the outer loop turns 30 degrees, so the next square is tilted a little.",
+    "12 squares, each tilted by 30 degrees: 12 × 30 = 360, so the last square lines up with the first and the flower closes.",
+    "Moves in total: 12 × 4 = 48 move blocks."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Now for things that happen at once. A Scratch project often has many sprites. How do they know when to start? One sprite can use **broadcast** to send a message. Every sprite (and the stage) that has a **when I receive** block for that message starts its script. A message is only a name, such as go or done, and it must match exactly. **broadcast and wait** sends the message and then waits until all the receiving scripts have finished before the next block runs."
+  },
+  {
+   "type": "example",
+   "title": "A chain of messages",
+   "steps": [
+    "Cat: when green flag clicked\nsay Ready for 1 seconds\nbroadcast go\n\nDog: when I receive go\nmove 50 steps\nbroadcast done\n\nBird: when I receive done\nsay Finished!",
+    "The flag starts the Cat only. The Cat says Ready, then sends go.",
+    "The Dog receives go, moves, and sends done.",
+    "The Bird receives done and says Finished!",
+    "Order: Cat, Dog, Bird. Each script waits for its message before it starts. If the Dog's broadcast is missing, the Bird never speaks."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Scripts in different sprites run **in parallel**: at the same time, not one after the other. A wait block only holds back its own script. The whole program is finished when the slowest script is finished, not when all the waiting times are added up."
+  },
+  {
+   "type": "example",
+   "title": "Predict the order: parallel scripts",
+   "steps": [
+    "Sprite A: when green flag clicked\nwait 2 seconds\nsay A\n\nSprite B: when green flag clicked\nwait 1 seconds\nsay B\nwait 3 seconds\nsay C",
+    "Both scripts start at time 0.",
+    "B speaks at 1 second. A speaks at 2 seconds. C speaks at 1 + 3 = 4 seconds.",
+    "The order is B, A, C. The program is finished after 4 seconds, not 2 + 1 + 3 = 6 seconds, because A and B wait at the same time."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "A **clone** is a copy of a sprite that is made while the program runs. **create clone of myself** makes one new clone. Each clone runs its own script that starts with **when I start as a clone**, and it should end with **delete this clone** so that the project does not fill up with copies. Clones are perfect for rain, bullets, fish or stars: you draw one sprite, and the program makes as many as it needs."
+  },
+  {
+   "type": "example",
+   "title": "Rain with clones",
+   "steps": [
+    "Raindrop: when green flag clicked\nhide\nrepeat 10\n| create clone of myself\n| wait 0.5 seconds\nend\n\nwhen I start as a clone\ngo to x: (pick random -200 to 200) y: 170\nshow\nrepeat until y position < -170\n| change y by -10\nend\ndelete this clone",
+    "The first script makes a clone every half a second. 10 trips round the loop make 10 clones, which takes 10 × 0.5 = 5 seconds.",
+    "Each clone starts at a random place at the top, falls 10 steps at a time and then deletes itself.",
+    "The original raindrop stays hidden. Only the clones show. Because the clones run at the same time, many drops can be falling together."
+   ]
+  },
+  {
+   "type": "example",
+   "title": "When two scripts fight over one variable",
+   "steps": [
+    "Script 1: when green flag clicked\nforever\n| set speed to 5\n\nScript 2: when space key pressed\nset speed to 10\nwait 2 seconds\nset speed to 5",
+    "Script 1 keeps setting speed back to 5 over and over, many times a second.",
+    "Script 2 sets speed to 10, but Script 1 changes it back almost at once. The boost never lasts.",
+    "The bug comes from two scripts writing to the same variable. The fix: let only one script control speed. Script 1 can set speed to 5 once, before any loop, and Script 2 can then make the boost.",
+    "Another typical bug: both the Ghost and the Door lose a life when the player is hit, so each hit costs 2 lives. Decide which script owns lives."
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "Common mistakes: (1) adding the loop counts instead of multiplying them: a loop of 3 inside a loop of 4 runs the inner blocks 12 times, not 7. (2) Putting a block inside the inner loop when it belongs after it. (3) Forgetting that broadcast is only a message: a sprite with no matching when I receive block ignores it. (4) Adding up the waiting times of parallel scripts. (5) Forgetting delete this clone. Trace one trip round the outer loop on paper first."
+  },
+  {
+   "type": "think",
+   "text": "In a race game, the referee sprite broadcasts go and four runner sprites each start moving. Why is broadcast better than putting four sets of blocks into the referee's script? What could go wrong if two runners both change the same variable named winner?"
+  }
+ ],
+ "practice": [
+  {
+   "kind": "choice",
+   "stem": "What is a nested loop?",
+   "options": [
+    "A loop placed inside another loop",
+    "Two loops that start one after the other, not inside each other",
+    "A loop that never stops",
+    "A loop with a broadcast block in it"
+   ],
+   "answer": 0,
+   "hint": "Think of a nest: one thing inside another.",
+   "solution": [
+    "A nested loop is a loop inside a loop.",
+    "The inner loop runs fully each time the outer loop goes round."
+   ],
+   "id": "t26-p1"
+  },
+  {
+   "kind": "number",
+   "stem": "repeat 3\n| repeat 5\n| | say Hi\n| end\nend\nHow many times is the say Hi block run in total?",
+   "answer": "15",
+   "hint": "Multiply the two loop counts.",
+   "solution": [
+    "The inner loop runs 5 times for each trip round the outer loop.",
+    "3 × 5 = 15."
+   ],
+   "id": "t26-p2"
+  },
+  {
+   "kind": "number",
+   "stem": "Trace this script.\nset n to 0\nrepeat 4\n| repeat 3\n| | change n by 2\n| end\nend\nWhat is n at the end?",
+   "answer": "24",
+   "hint": "Work out one trip round the outer loop first.",
+   "solution": [
+    "The inner loop adds 3 × 2 = 6 each time it runs.",
+    "The outer loop runs 4 times: 4 × 6 = 24.",
+    "n starts at 0, so it ends at 0 + (24) = 24."
+   ],
+   "id": "t26-p3"
+  },
+  {
+   "kind": "choice",
+   "stem": "Which block starts a script when a message arrives?",
+   "options": [
+    "when green flag clicked",
+    "broadcast",
+    "wait until",
+    "when I receive"
+   ],
+   "answer": 3,
+   "hint": "It is a hat block with the word receive.",
+   "solution": [
+    "A hat block starts a script.",
+    "when I receive [message] starts a script when that message is broadcast."
+   ],
+   "id": "t26-p4"
+  },
+  {
+   "kind": "word",
+   "stem": "Cat: when flag clicked, say Hello for 1 seconds, broadcast one.\nDog: when I receive one, move 20 steps, broadcast two.\nBird: when I receive two, say Bye.\nWhich sprite acts last? Type Cat, Dog or Bird.",
+   "answers": [
+    "bird"
+   ],
+   "hint": "Follow the messages one by one.",
+   "solution": [
+    "The Cat speaks and sends one.",
+    "The Dog receives one, moves and sends two.",
+    "The Bird receives two. The Bird acts last."
+   ],
+   "id": "t26-p5"
+  },
+  {
+   "kind": "number",
+   "stem": "Two scripts start together when the flag is clicked. Script A waits 3 seconds then says A. Script B waits 5 seconds then says B. How many seconds after the flag have both spoken?",
+   "answer": "5",
+   "hint": "They wait at the same time.",
+   "solution": [
+    "The scripts run in parallel.",
+    "Both have spoken when the longer wait is over: 5 seconds."
+   ],
+   "unit": "seconds",
+   "id": "t26-p6"
+  },
+  {
+   "kind": "number",
+   "stem": "Now put the same two waits in ONE script, one after the other: wait 3 seconds, say A, wait 5 seconds, say B. How many seconds after the flag has B spoken?",
+   "answer": "8",
+   "hint": "In one script the waits add up.",
+   "solution": [
+    "One script runs its blocks one after the other.",
+    "3 + 5 = 8 seconds."
+   ],
+   "unit": "seconds",
+   "id": "t26-p7"
+  },
+  {
+   "kind": "number",
+   "stem": "A sprite runs repeat 5: create clone of myself. How many clones does it make?",
+   "answer": "5",
+   "hint": "One clone for each time round.",
+   "solution": [
+    "Each trip round the loop makes one clone.",
+    "5 trips, 5 clones."
+   ],
+   "id": "t26-p8"
+  },
+  {
+   "kind": "choice",
+   "stem": "Two scripts both set the variable speed all the time, to different values. What is the likely problem?",
+   "options": [
+    "The computer cannot use variables in two scripts",
+    "The speed becomes zero",
+    "The scripts keep undoing each other, so the speed jumps or sticks",
+    "Scratch deletes one of the scripts"
+   ],
+   "answer": 2,
+   "hint": "Think about who wins when both write to the same box.",
+   "solution": [
+    "Both scripts write to the same variable.",
+    "Each undoes the other's change, so the result is confusing.",
+    "Let only one script control a variable."
+   ],
+   "id": "t26-p9"
+  },
+  {
+   "kind": "number",
+   "stem": "Trace this script.\nset n to 2\nrepeat 2\n| repeat 3\n| | change n by 2\n| end\nend\nWhat is n at the end?",
+   "answer": "14",
+   "hint": "Work out one trip round the outer loop first.",
+   "solution": [
+    "The inner loop adds 3 × 2 = 6 each time it runs.",
+    "The outer loop runs 2 times: 2 × 6 = 12.",
+    "n starts at 2, so it ends at 2 + (12) = 14."
+   ],
+   "id": "t26-p10"
+  },
+  {
+   "kind": "choice",
+   "stem": "What happens to a sprite that has no when I receive block when another sprite broadcasts a message?",
+   "options": [
+    "It copies itself",
+    "Nothing: it ignores the message",
+    "It runs its green flag script again",
+    "It stops all scripts"
+   ],
+   "answer": 1,
+   "hint": "Only sprites with a matching receiving block react.",
+   "solution": [
+    "A broadcast is just a message.",
+    "A sprite with no matching when I receive block takes no action."
+   ],
+   "id": "t26-p11"
+  },
+  {
+   "kind": "word",
+   "stem": "Two scripts both change a variable each time the player is hit: the Ghost script does change lives by -1 and the Door script also does change lives by -1. So every hit takes away 2 lives. Type the name of the variable both scripts change.",
+   "answers": [
+    "lives"
+   ],
+   "hint": "Read the stem for the variable name.",
+   "solution": [
+    "The variable is lives.",
+    "Two scripts are changing lives for one hit. Only one script should do it."
+   ],
+   "id": "t26-p12"
+  },
+  {
+   "kind": "number",
+   "stem": "repeat 6\n| repeat 4\n| | move 20 steps\n| | turn 90 degrees\n| end\n| turn 60 degrees\nend\nHow many move 20 steps blocks are run in total?",
+   "answer": "24",
+   "hint": "Count the runs of the inner loop.",
+   "solution": [
+    "Each square has 4 moves.",
+    "6 squares × 4 moves = 24."
+   ],
+   "id": "t26-p13"
+  }
+ ],
+ "check": [
+  {
+   "kind": "number",
+   "stem": "set score to 5\nrepeat 6\n| repeat 3\n| | change score by 2\n| end\nend\nWhat is score at the end?",
+   "answer": "41",
+   "hint": "Find how much one trip round the outer loop adds.",
+   "solution": [
+    "The inner loop adds 3 × 2 = 6 each time.",
+    "The outer loop runs 6 times: 6 × 6 = 36.",
+    "5 + 36 = 41."
+   ],
+   "id": "t26-c1"
+  },
+  {
+   "kind": "number",
+   "stem": "Both scripts start when the flag is clicked. Script X waits 2 seconds, then says X. Script Y waits 4 seconds, then says Y. How many seconds are there between X speaking and Y speaking?",
+   "answer": "2",
+   "hint": "Find the time each one speaks.",
+   "solution": [
+    "X speaks at 2 seconds and Y at 4 seconds.",
+    "4 − 2 = 2 seconds."
+   ],
+   "unit": "seconds",
+   "id": "t26-c2"
+  },
+  {
+   "id": "t26-c3",
+   "kind": "number",
+   "stem": "repeat 8\n| repeat 3\n| | move 5 steps\n| end\n| turn 45 degrees\nend\nHow many steps does the sprite move in total?",
+   "answer": "120",
+   "hint": "The inner loop runs 3 times for each time the outer loop runs.",
+   "solution": [
+    "The inner loop moves 3 × 5 = 15 steps.",
+    "The outer loop repeats this 8 times.",
+    "8 × 15 = 120.",
+    "The sprite moves 120 steps."
+   ],
+   "check": "8 * 3 * 5",
+   "value": "120"
+  },
+  {
+   "id": "t26-c4",
+   "kind": "choice",
+   "stem": "Sprite A: when flag clicked, broadcast go.\nSprite B: when I receive go, say Hello.\nSprite C: when I receive stop, say Bye.\nThe flag is clicked. What happens?",
+   "options": [
+    "B says Hello and C says Bye",
+    "Nothing happens",
+    "B says Hello and C does nothing",
+    "C says Bye and B does nothing"
+   ],
+   "answer": 2,
+   "hint": "Only a sprite listening for the same message name reacts.",
+   "solution": [
+    "A broadcasts the message go.",
+    "B is waiting for go, so B says Hello.",
+    "C waits for stop, a different message, so it does not react.",
+    "B says Hello and C does nothing."
+   ]
+  },
+  {
+   "id": "t26-c5",
+   "kind": "choice",
+   "stem": "Every clone of a Bee sprite runs: when I start as a clone / forever / if touching Player? then change score by 1. Three clones touch the Player at the same moment, and the score goes up by 3 each time. Why?",
+   "options": [
+    "The player gets 3 lives",
+    "The score variable is broken",
+    "Clones cannot touch the player",
+    "Each clone runs its own copy of the script and adds 1 to the same variable"
+   ],
+   "answer": 3,
+   "hint": "Think about how many copies of the script are running.",
+   "solution": [
+    "A clone gets its own copy of the sprite's scripts.",
+    "Three clones means three scripts running at once.",
+    "Each script adds 1 to the one shared variable score.",
+    "So the score goes up by 3."
+   ]
+  }
+ ],
+ "levels": [
+  {
+   "practice": [
+    {
+     "kind": "number",
+     "stem": "Trace this script.\nset n to 0\nrepeat 5\n| repeat 2\n| | change n by 1\n| end\nend\nWhat is n at the end?",
+     "answer": "10",
+     "hint": "Work out one trip round the outer loop first.",
+     "solution": [
+      "The inner loop adds 2 × 1 = 2 each time it runs.",
+      "The outer loop runs 5 times: 5 × 2 = 10.",
+      "n starts at 0, so it ends at 0 + (10) = 10."
+     ],
+     "id": "t26-L2-p1"
+    },
+    {
+     "kind": "number",
+     "stem": "Trace this script.\nset n to 10\nrepeat 3\n| repeat 3\n| | change n by 3\n| end\nend\nWhat is n at the end?",
+     "answer": "37",
+     "hint": "Work out one trip round the outer loop first.",
+     "solution": [
+      "The inner loop adds 3 × 3 = 9 each time it runs.",
+      "The outer loop runs 3 times: 3 × 9 = 27.",
+      "n starts at 10, so it ends at 10 + (27) = 37."
+     ],
+     "id": "t26-L2-p2"
+    },
+    {
+     "kind": "number",
+     "stem": "Trace this script.\nset n to 0\nrepeat 2\n| repeat 5\n| | change n by 4\n| end\n| change n by 1\nend\nWhat is n at the end?",
+     "answer": "42",
+     "hint": "Work out one trip round the outer loop first.",
+     "solution": [
+      "The inner loop adds 5 × 4 = 20 each time it runs.",
+      "The block after the inner loop adds 1, so each trip round the outer loop adds 20 + (1) = 21.",
+      "The outer loop runs 2 times: 2 × 21 = 42.",
+      "n starts at 0, so it ends at 0 + (42) = 42."
+     ],
+     "id": "t26-L2-p3"
+    },
+    {
+     "kind": "number",
+     "stem": "Trace this script.\nset n to 1\nrepeat 4\n| repeat 2\n| | change n by 5\n| end\nend\nWhat is n at the end?",
+     "answer": "41",
+     "hint": "Work out one trip round the outer loop first.",
+     "solution": [
+      "The inner loop adds 2 × 5 = 10 each time it runs.",
+      "The outer loop runs 4 times: 4 × 10 = 40.",
+      "n starts at 1, so it ends at 1 + (40) = 41."
+     ],
+     "id": "t26-L2-p4"
+    },
+    {
+     "kind": "number",
+     "stem": "Trace this script.\nset n to 0\nrepeat 3\n| repeat 3\n| | change n by 1\n| end\n| change n by 10\nend\nWhat is n at the end?",
+     "answer": "39",
+     "hint": "Work out one trip round the outer loop first.",
+     "solution": [
+      "The inner loop adds 3 × 1 = 3 each time it runs.",
+      "The block after the inner loop adds 10, so each trip round the outer loop adds 3 + (10) = 13.",
+      "The outer loop runs 3 times: 3 × 13 = 39.",
+      "n starts at 0, so it ends at 0 + (39) = 39."
+     ],
+     "id": "t26-L2-p5"
+    },
+    {
+     "kind": "number",
+     "stem": "Trace this script.\nset n to 20\nrepeat 2\n| repeat 4\n| | change n by 3\n| end\n| change n by 2\nend\nWhat is n at the end?",
+     "answer": "48",
+     "hint": "Work out one trip round the outer loop first.",
+     "solution": [
+      "The inner loop adds 4 × 3 = 12 each time it runs.",
+      "The block after the inner loop adds 2, so each trip round the outer loop adds 12 + (2) = 14.",
+      "The outer loop runs 2 times: 2 × 14 = 28.",
+      "n starts at 20, so it ends at 20 + (28) = 48."
+     ],
+     "id": "t26-L2-p6"
+    },
+    {
+     "kind": "number",
+     "stem": "An outer loop runs 7 times and an inner loop runs 3 times. How many times does a block inside the inner loop run in total?",
+     "answer": "21",
+     "hint": "Multiply.",
+     "solution": [
+      "Each of the 7 outer trips runs the inner loop 3 times.",
+      "7 × 3 = 21."
+     ],
+     "id": "t26-L2-p7"
+    },
+    {
+     "kind": "choice",
+     "stem": "An outer loop runs 4 times and an inner loop 5 times. Someone says the inner blocks run 9 times. What did they do wrong?",
+     "options": [
+      "They added the counts instead of multiplying them",
+      "They counted the outer loop twice",
+      "They forgot that the inner loop never runs",
+      "Nothing, 9 is right"
+     ],
+     "answer": 0,
+     "hint": "Each outer trip runs the whole inner loop.",
+     "solution": [
+      "The inner loop runs 5 times in each of the 4 outer trips.",
+      "4 × 5 = 20, not 4 + 5 = 9."
+     ],
+     "id": "t26-L2-p8"
+    },
+    {
+     "kind": "number",
+     "stem": "To draw a square a sprite repeats 4 times: move 80 steps, turn some degrees. How many degrees must each turn be?",
+     "answer": "90",
+     "hint": "The turns must add up to one full turn of 360 degrees.",
+     "solution": [
+      "A full turn is 360 degrees.",
+      "360 ÷ 4 = 90 degrees."
+     ],
+     "unit": "degrees",
+     "id": "t26-L2-p9"
+    },
+    {
+     "kind": "number",
+     "stem": "A sprite draws a regular hexagon with repeat 6: move 40 steps, turn ___ degrees. What number goes in the blank?",
+     "answer": "60",
+     "hint": "360 divided by the number of sides.",
+     "solution": [
+      "A hexagon has 6 sides.",
+      "360 ÷ 6 = 60 degrees."
+     ],
+     "unit": "degrees",
+     "id": "t26-L2-p10"
+    },
+    {
+     "kind": "number",
+     "stem": "repeat 10\n| repeat 3\n| | move 15 steps\n| | turn 120 degrees\n| end\n| turn 36 degrees\nend\nHow many move blocks are run in total?",
+     "answer": "30",
+     "hint": "Inner count times outer count.",
+     "solution": [
+      "Each trip of the outer loop draws a triangle with 3 moves.",
+      "10 × 3 = 30."
+     ],
+     "id": "t26-L2-p11"
+    },
+    {
+     "kind": "choice",
+     "stem": "Which scripts start when a sprite runs broadcast start?",
+     "options": [
+      "Only the sprite at the top of the list",
+      "Only scripts that begin with the green flag",
+      "None, a sprite cannot broadcast",
+      "Every script that begins with when I receive start"
+     ],
+     "answer": 3,
+     "hint": "A message goes to everyone listening for it.",
+     "solution": [
+      "A broadcast goes to every sprite and the stage.",
+      "Each script that begins with when I receive start runs."
+     ],
+     "id": "t26-L2-p12"
+    },
+    {
+     "kind": "word",
+     "stem": "Mia: when flag clicked, wait 1 seconds, say Ready, broadcast go.\nBen: when I receive go, say Run.\nNaz: when flag clicked, say Hi.\nWhich sprite speaks first? Type Mia, Ben or Naz.",
+     "answers": [
+      "naz"
+     ],
+     "hint": "Which script has no waiting and no message to wait for?",
+     "solution": [
+      "Naz says Hi at once when the flag is clicked.",
+      "Mia speaks after 1 second and Ben after that.",
+      "Naz speaks first."
+     ],
+     "id": "t26-L2-p13"
+    },
+    {
+     "kind": "number",
+     "stem": "Script A: wait 4 seconds, say A. Script B: wait 1 seconds, say B. Both start at the flag. At what second does B speak?",
+     "answer": "1",
+     "hint": "B only waits for its own 1 second.",
+     "solution": [
+      "Scripts in different sprites run at the same time.",
+      "B speaks at 1 second."
+     ],
+     "unit": "seconds",
+     "id": "t26-L2-p14"
+    },
+    {
+     "kind": "number",
+     "stem": "Script P (one script): wait 2 seconds, say P, wait 6 seconds, say Q. At what second does Q speak?",
+     "answer": "8",
+     "hint": "Add the waits in one script.",
+     "solution": [
+      "The waits are in the same script, so they add up.",
+      "2 + 6 = 8 seconds."
+     ],
+     "unit": "seconds",
+     "id": "t26-L2-p15"
+    },
+    {
+     "kind": "number",
+     "stem": "A raindrop sprite makes a clone every 0.5 seconds with repeat 8. How many seconds does the creating take in total?",
+     "answer": "4",
+     "hint": "8 trips of 0.5 seconds each.",
+     "solution": [
+      "8 × 0.5 = 4 seconds."
+     ],
+     "unit": "seconds",
+     "id": "t26-L2-p16"
+    },
+    {
+     "kind": "choice",
+     "stem": "What should every clone script end with?",
+     "options": [
+      "create clone of myself",
+      "stop all",
+      "delete this clone",
+      "broadcast go"
+     ],
+     "answer": 2,
+     "hint": "Clones should not stay for ever.",
+     "solution": [
+      "Each clone uses memory.",
+      "delete this clone tidies it up when its job is done."
+     ],
+     "id": "t26-L2-p17"
+    },
+    {
+     "kind": "choice",
+     "stem": "What is the main use of clones?",
+     "options": [
+      "Making a project run faster",
+      "Making many copies of a sprite that all follow the same script",
+      "Saving the project",
+      "Changing the backdrop"
+     ],
+     "answer": 1,
+     "hint": "Think of rain, bullets or stars.",
+     "solution": [
+      "Clones copy one sprite many times.",
+      "All the copies follow the same script."
+     ],
+     "id": "t26-L2-p18"
+    },
+    {
+     "kind": "choice",
+     "stem": "Two sprites both run forever: set score to 0. The player's points never stay on the screen. Why?",
+     "options": [
+      "Each script keeps setting score back to 0",
+      "The score variable is too small",
+      "A sprite cannot use score",
+      "The loop is not nested"
+     ],
+     "answer": 0,
+     "hint": "Look at what the forever loops keep doing.",
+     "solution": [
+      "Setting to 0 over and over wipes the points.",
+      "Only one script should set score, once, at the start."
+     ],
+     "id": "t26-L2-p19"
+    },
+    {
+     "kind": "number",
+     "stem": "repeat 2\n| repeat 2\n| | repeat 2\n| | | say Boo\n| | end\n| end\nend\nHow many times does Boo get said?",
+     "answer": "8",
+     "hint": "Multiply all three loop counts.",
+     "solution": [
+      "2 × 2 × 2 = 8."
+     ],
+     "id": "t26-L2-p20"
+    },
+    {
+     "kind": "choice",
+     "stem": "Which block makes a sprite wait until the other scripts have finished before it carries on?",
+     "options": [
+      "wait 1 seconds",
+      "forever",
+      "hide",
+      "broadcast and wait"
+     ],
+     "answer": 3,
+     "hint": "The name says it: broadcast, and then what?",
+     "solution": [
+      "broadcast and wait sends the message and waits until every receiving script has finished.",
+      "A plain broadcast carries on at once."
+     ],
+     "id": "t26-L2-p21"
+    }
+   ]
+  },
+  {
+   "practice": [
+    {
+     "kind": "number",
+     "stem": "Trace this script.\nset n to 100\nrepeat 4\n| repeat 3\n| | change n by -2\n| end\nend\nWhat is n at the end?",
+     "answer": "76",
+     "hint": "Work out one trip round the outer loop first.",
+     "solution": [
+      "The inner loop adds 3 × -2 = -6 each time it runs.",
+      "The outer loop runs 4 times: 4 × -6 = -24.",
+      "n starts at 100, so it ends at 100 + (-24) = 76."
+     ],
+     "id": "t26-L3-p1"
+    },
+    {
+     "kind": "number",
+     "stem": "Trace this script.\nset n to 0\nrepeat 6\n| repeat 5\n| | change n by 2\n| end\n| change n by -3\nend\nWhat is n at the end?",
+     "answer": "42",
+     "hint": "Work out one trip round the outer loop first.",
+     "solution": [
+      "The inner loop adds 5 × 2 = 10 each time it runs.",
+      "The block after the inner loop adds -3, so each trip round the outer loop adds 10 + (-3) = 7.",
+      "The outer loop runs 6 times: 6 × 7 = 42.",
+      "n starts at 0, so it ends at 0 + (42) = 42."
+     ],
+     "id": "t26-L3-p2"
+    },
+    {
+     "kind": "number",
+     "stem": "Trace this script.\nset n to 50\nrepeat 5\n| repeat 2\n| | change n by -4\n| end\n| change n by 1\nend\nWhat is n at the end?",
+     "answer": "15",
+     "hint": "Work out one trip round the outer loop first.",
+     "solution": [
+      "The inner loop adds 2 × -4 = -8 each time it runs.",
+      "The block after the inner loop adds 1, so each trip round the outer loop adds -8 + (1) = -7.",
+      "The outer loop runs 5 times: 5 × -7 = -35.",
+      "n starts at 50, so it ends at 50 + (-35) = 15."
+     ],
+     "id": "t26-L3-p3"
+    },
+    {
+     "kind": "number",
+     "stem": "Trace this script.\nset n to 3\nrepeat 3\n| repeat 3\n| | change n by 3\n| end\n| change n by 3\nend\nWhat is n at the end?",
+     "answer": "39",
+     "hint": "Work out one trip round the outer loop first.",
+     "solution": [
+      "The inner loop adds 3 × 3 = 9 each time it runs.",
+      "The block after the inner loop adds 3, so each trip round the outer loop adds 9 + (3) = 12.",
+      "The outer loop runs 3 times: 3 × 12 = 36.",
+      "n starts at 3, so it ends at 3 + (36) = 39."
+     ],
+     "id": "t26-L3-p4"
+    },
+    {
+     "kind": "number",
+     "stem": "set n to 1\nrepeat 3\n| change n by 1\n| repeat 2\n| | change n by 2\n| end\nend\nWhat is n at the end?",
+     "answer": "16",
+     "hint": "One trip: +1, then +2 twice.",
+     "solution": [
+      "One trip round the outer loop adds 1 + 2 + 2 = 5.",
+      "3 trips add 15.",
+      "1 + 15 = 16."
+     ],
+     "id": "t26-L3-p5"
+    },
+    {
+     "kind": "number",
+     "stem": "set n to 0\nrepeat 3\n| repeat 4\n| | change n by 1\n| | if n = 5 then\n| | | set n to 0\n| | end\n| end\nend\nWhat is n at the end?",
+     "answer": "2",
+     "hint": "Count the 12 changes, and reset to 0 each time n reaches 5.",
+     "solution": [
+      "n goes 1, 2, 3, 4, 5 then back to 0 on the fifth change.",
+      "Changes 6 to 10 do the same: 1, 2, 3, 4, then 0.",
+      "Changes 11 and 12 give 1 and 2.",
+      "n is 2."
+     ],
+     "id": "t26-L3-p6"
+    },
+    {
+     "kind": "number",
+     "stem": "A sprite draws a flower: repeat 9 [ repeat 4 [move 30 steps, turn 90 degrees], turn ___ degrees ]. For the 9 squares to turn once all the way round, what must the blank be?",
+     "answer": "40",
+     "hint": "The outer turns must add up to 360 degrees.",
+     "solution": [
+      "Each square uses its own 4 turns that add up to 360 and cancel out.",
+      "9 outer turns must make 360: 360 ÷ 9 = 40."
+     ],
+     "unit": "degrees",
+     "id": "t26-L3-p7"
+    },
+    {
+     "kind": "number",
+     "stem": "Sprite A: wait 3 seconds, say A, wait 2 seconds, say B. Sprite C: wait 4 seconds, say C. Both start at the flag. At what second does the last of the three speak?",
+     "answer": "5",
+     "hint": "Find each time.",
+     "solution": [
+      "A speaks at 3 seconds and B at 3 + 2 = 5 seconds.",
+      "C speaks at 4 seconds.",
+      "The last is B at 5 seconds."
+     ],
+     "unit": "seconds",
+     "id": "t26-L3-p8"
+    },
+    {
+     "kind": "word",
+     "stem": "Sprite A: wait 3 seconds, say A, wait 2 seconds, say B. Sprite C: wait 4 seconds, say C. Both start at the flag. Type the order in which the three letters are said, with no spaces.",
+     "answers": [
+      "acb"
+     ],
+     "hint": "A is at 3, C is at 4, B is at 5.",
+     "solution": [
+      "A speaks at 3 seconds, C at 4 seconds and B at 3 + 2 = 5 seconds.",
+      "The order is A, C, B."
+     ],
+     "id": "t26-L3-p9"
+    },
+    {
+     "kind": "choice",
+     "stem": "Bird: when I receive done, say Finished. The Dog's script ends with broadcast done, but the Bird never says Finished. The Bird's script looks correct. What is the most likely cause?",
+     "options": [
+      "The Bird needs a clone",
+      "Messages only work once",
+      "The Dog's message has a slightly different name, such as Done or done2",
+      "The Dog needs a forever loop"
+     ],
+     "answer": 2,
+     "hint": "Message names must match exactly.",
+     "solution": [
+      "A when I receive block only reacts to a message with exactly the same name.",
+      "A different name, even one letter, means no match."
+     ],
+     "id": "t26-L3-p10"
+    },
+    {
+     "kind": "number",
+     "stem": "A game makes 4 clones of a coin. Each clone runs repeat 3: change y by -10. How many change y blocks run in total across all the clones?",
+     "answer": "12",
+     "hint": "Clones in parallel still each run their own loop.",
+     "solution": [
+      "Each clone runs the loop 3 times.",
+      "4 clones × 3 = 12 blocks in total."
+     ],
+     "id": "t26-L3-p11"
+    },
+    {
+     "kind": "number",
+     "stem": "One script runs repeat 6: create clone of myself, just once. How many sprites are there in total, counting the original?",
+     "answer": "7",
+     "hint": "Do not forget the original.",
+     "solution": [
+      "6 clones are made.",
+      "6 + 1 original = 7."
+     ],
+     "id": "t26-L3-p12"
+    },
+    {
+     "kind": "choice",
+     "stem": "A programmer puts repeat 10: create clone of myself under the hat when I start as a clone, so that every clone also runs it. What problem does this cause?",
+     "options": [
+      "The clones cannot move",
+      "The number of clones explodes, because clones make more clones",
+      "Nothing, it makes exactly 10 clones",
+      "The broadcast stops"
+     ],
+     "answer": 1,
+     "hint": "Each clone also makes 10 clones.",
+     "solution": [
+      "Every new clone runs the same loop and makes 10 more clones.",
+      "The number grows very fast and freezes the project.",
+      "Put the clone-making loop under the green flag instead."
+     ],
+     "id": "t26-L3-p13"
+    },
+    {
+     "kind": "choice",
+     "stem": "Two scripts both run: forever, if key right arrow pressed, change x by 5. The sprite moves twice as fast as expected. Why?",
+     "options": [
+      "Both scripts move the sprite, so each key press moves it 5 + 5 steps",
+      "The speed variable is broken",
+      "Scratch doubles every loop",
+      "The sprite has too many costumes"
+     ],
+     "answer": 0,
+     "hint": "Two scripts, one job.",
+     "solution": [
+      "Both scripts react to the same key.",
+      "Each one moves the sprite 5 steps, so 10 steps in total.",
+      "Delete one of the two scripts."
+     ],
+     "id": "t26-L3-p14"
+    },
+    {
+     "kind": "number",
+     "stem": "Sprite 1: wait 2 seconds, broadcast go. Sprite 2: when I receive go, wait 3 seconds, say Done. At what second after the flag does Sprite 2 say Done?",
+     "answer": "5",
+     "hint": "The wait in Sprite 2 starts when the message arrives.",
+     "solution": [
+      "The message arrives at 2 seconds.",
+      "Then Sprite 2 waits 3 seconds: 2 + 3 = 5."
+     ],
+     "unit": "seconds",
+     "id": "t26-L3-p15"
+    },
+    {
+     "kind": "number",
+     "stem": "broadcast and wait go sends a message to 3 sprites. Their scripts take 2 seconds, 5 seconds and 3 seconds. How many seconds does the sender wait?",
+     "answer": "5",
+     "hint": "It waits until the slowest finishes.",
+     "solution": [
+      "They run at the same time.",
+      "The slowest takes 5 seconds, so the sender waits 5 seconds."
+     ],
+     "unit": "seconds",
+     "id": "t26-L3-p16"
+    },
+    {
+     "kind": "number",
+     "stem": "set total to 0\nrepeat 4\n| repeat 3\n| | change total by 2\n| end\n| change total by -1\nend\nWhat is total at the end?",
+     "answer": "20",
+     "hint": "One outer trip: +6 then −1.",
+     "solution": [
+      "One outer trip adds 3 × 2 = 6, then takes 1: +5.",
+      "4 trips add 20.",
+      "total is 20."
+     ],
+     "id": "t26-L3-p17"
+    },
+    {
+     "kind": "number",
+     "stem": "A pattern of dots: repeat 5 rows, and in each row repeat 7: stamp, move 10 steps. How many dots are stamped?",
+     "answer": "35",
+     "hint": "Rows times dots in a row.",
+     "solution": [
+      "7 dots in each of the 5 rows.",
+      "5 × 7 = 35."
+     ],
+     "id": "t26-L3-p18"
+    },
+    {
+     "kind": "number",
+     "stem": "A pattern is drawn with 6 rows. Row 1 has 1 dot, row 2 has 2 dots, and so on up to row 6. How many dots in total?",
+     "answer": "21",
+     "hint": "Add 1 + 2 + 3 + 4 + 5 + 6.",
+     "solution": [
+      "The inner count grows by 1 each row.",
+      "1 + 2 + 3 + 4 + 5 + 6 = 21."
+     ],
+     "id": "t26-L3-p19"
+    },
+    {
+     "kind": "choice",
+     "stem": "A nested loop gets slow when both loops are big. Which pair makes the inner blocks run the most times?",
+     "options": [
+      "Outer 20 times and inner 1 time",
+      "Outer 1 time and inner 20 times",
+      "Outer 5 times and inner 10 times",
+      "Outer 20 times and inner 20 times"
+     ],
+     "answer": 3,
+     "hint": "Multiply each pair.",
+     "solution": [
+      "20 × 20 = 400, 20 × 1 = 20, 1 × 20 = 20, 5 × 10 = 50.",
+      "The largest is 400."
+     ],
+     "id": "t26-L3-p20"
+    },
+    {
+     "kind": "word",
+     "stem": "A game has two scripts. Script 1: forever, change timer by -1, wait 1 seconds. Script 2: forever, set timer to 30. The timer sticks near 30. Type the one word that describes what Script 2 does to the countdown: resets or repeats.",
+     "answers": [
+      "resets",
+      "reset"
+     ],
+     "hint": "Script 2 keeps putting it back to 30.",
+     "solution": [
+      "Script 2 sets timer back to 30 again and again.",
+      "It resets the countdown, so the timer sticks near 30."
+     ],
+     "id": "t26-L3-p21"
+    },
+    {
+     "kind": "number",
+     "stem": "set n to 0\nrepeat 5\n| repeat 3\n| | change n by 1\n| end\n| repeat 2\n| | change n by 10\n| end\nend\nWhat is n at the end?",
+     "answer": "115",
+     "hint": "One outer trip: 3 + 20.",
+     "solution": [
+      "Each outer trip adds 3 × 1 = 3 and 2 × 10 = 20, so 23.",
+      "5 × 23 = 115."
+     ],
+     "id": "t26-L3-p22"
+    },
+    {
+     "kind": "choice",
+     "stem": "A chessboard is 8 rows of 8 squares. Which description fits a nested loop for it best?",
+     "options": [
+      "One loop of 16 squares and no inner loop",
+      "The outer loop runs 64 times and the inner loop 64 times",
+      "The outer loop goes down the 8 rows and the inner loop goes along the 8 squares in each row",
+      "A broadcast for every square"
+     ],
+     "answer": 2,
+     "hint": "A board has rows and columns.",
+     "solution": [
+      "A row of 8 squares is the inner loop.",
+      "8 rows is the outer loop.",
+      "8 × 8 = 64 squares."
+     ],
+     "id": "t26-L3-p23"
+    }
+   ]
+  },
+  {
+   "practice": [
+    {
+     "kind": "number",
+     "stem": "Find the mistake. Maya wants 20 stars in a grid of 4 rows with 5 stars in each row.\nrepeat 4\n| repeat 4\n| | stamp\n| | move 20 steps\n| end\nend\nWhat number should the inner repeat have?",
+     "answer": "5",
+     "hint": "4 rows of 5 stars.",
+     "solution": [
+      "The inner loop should draw one row of 5 stars.",
+      "4 × 5 = 20. With repeat 4 inside, it would be 16 stars.",
+      "The inner repeat must be 5."
+     ],
+     "id": "t26-L4-p1"
+    },
+    {
+     "kind": "number",
+     "stem": "Trace this script.\nset n to 7\nrepeat 8\n| repeat 4\n| | change n by 3\n| end\n| change n by 5\nend\nWhat is n at the end?",
+     "answer": "143",
+     "hint": "Work out one trip round the outer loop first.",
+     "solution": [
+      "The inner loop adds 4 × 3 = 12 each time it runs.",
+      "The block after the inner loop adds 5, so each trip round the outer loop adds 12 + (5) = 17.",
+      "The outer loop runs 8 times: 8 × 17 = 136.",
+      "n starts at 7, so it ends at 7 + (136) = 143."
+     ],
+     "id": "t26-L4-p2"
+    },
+    {
+     "kind": "number",
+     "stem": "set n to 2\nrepeat 3\n| repeat 2\n| | change n by n\n| end\nend\nWhat is n at the end? (change n by n doubles n.)",
+     "answer": "128",
+     "hint": "Each change doubles n. Count the doublings.",
+     "solution": [
+      "The inner loop doubles n 2 times per outer trip, so 6 doublings in all.",
+      "2 × 2 × 2 × 2 × 2 × 2 × 2 = 128.",
+      "n is 128."
+     ],
+     "id": "t26-L4-p3"
+    },
+    {
+     "kind": "number",
+     "stem": "A script draws rows of dots: repeat 4 [ repeat 6 [stamp, move right 10 steps], move down 10 steps, go back left 60 steps ]. The sprite starts with x = 0. What is its x position after the whole script?",
+     "answer": "0",
+     "hint": "Track x after one row.",
+     "solution": [
+      "In one row it moves right 6 × 10 = 60 steps.",
+      "Then it goes back left 60 steps to 0.",
+      "After every row, x is 0 again, so the answer is 0."
+     ],
+     "id": "t26-L4-p4"
+    },
+    {
+     "kind": "word",
+     "stem": "Red: when green flag clicked, wait 2 seconds, broadcast A, wait 1 seconds, say R.\nBlue: when I receive A, wait 4 seconds, say B.\nGreen: when green flag clicked, wait 5 seconds, say G.\nType the order they speak, with no spaces (letters R, B, G).",
+     "answers": [
+      "rgb"
+     ],
+     "hint": "Find the time of each: A arrives at 2 seconds.",
+     "solution": [
+      "Red broadcasts at 2 seconds and says R at 2 + 1 = 3 seconds.",
+      "Blue gets A at 2 seconds, waits 4 seconds, so B at 6 seconds.",
+      "Green speaks at 5 seconds.",
+      "The order is R at 3, G at 5, B at 6."
+     ],
+     "id": "t26-L4-p5"
+    },
+    {
+     "kind": "number",
+     "stem": "Red: when green flag clicked, wait 2 seconds, broadcast A, wait 1 seconds, say R.\nBlue: when I receive A, wait 4 seconds, say B.\nGreen: when green flag clicked, wait 5 seconds, say G.\nAt what second does the last sprite finish speaking?",
+     "answer": "6",
+     "hint": "The slowest chain decides.",
+     "solution": [
+      "R at 3, G at 5, B at 6.",
+      "The last is B at 6 seconds."
+     ],
+     "unit": "seconds",
+     "id": "t26-L4-p6"
+    },
+    {
+     "kind": "choice",
+     "stem": "Find the bug. Rocket: when space key pressed, broadcast launch. Flame: when I receive launch, show. The Flame is already on the screen when the game starts, before anyone presses space. Which is the likely cause?",
+     "options": [
+      "The Rocket's broadcast is too fast",
+      "The Flame was never hidden at the start",
+      "Space cannot be used as a key",
+      "Clones are not deleted"
+     ],
+     "answer": 1,
+     "hint": "What does show do, if the Flame is already showing?",
+     "solution": [
+      "show does not hide anything.",
+      "The Flame appears from the start unless a hide block runs when the green flag is clicked.",
+      "Add when green flag clicked: hide to the Flame."
+     ],
+     "id": "t26-L4-p7"
+    },
+    {
+     "kind": "number",
+     "stem": "A game has 3 enemy clones. Each clone runs forever: if touching Player then change lives by -1. The Player touches all 3 at the same moment. How many lives are lost in one time round?",
+     "answer": "3",
+     "hint": "Each clone runs its own check.",
+     "solution": [
+      "All three clones run in parallel.",
+      "Each takes 1 life: 3 lives in total."
+     ],
+     "id": "t26-L4-p8"
+    },
+    {
+     "kind": "choice",
+     "stem": "The programmer wants only one life lost even when 3 enemies touch the player at once. What is the best fix?",
+     "options": [
+      "Let one script on the Player check touching any enemy and change lives once",
+      "Add 3 more enemies",
+      "Make the enemies faster",
+      "Use a bigger loop count"
+     ],
+     "answer": 0,
+     "hint": "Who should own the variable lives?",
+     "solution": [
+      "If every enemy changes lives, the player loses many lives at once.",
+      "One owner script on the Player can check once and change lives by -1."
+     ],
+     "id": "t26-L4-p9"
+    },
+    {
+     "kind": "number",
+     "stem": "repeat 3 (outer trips numbered 1, 2, 3)\n| repeat 3 (inner trips numbered 1, 2, 3)\n| | if outer number = inner number then\n| | | say Match\nHow many times is Match said?",
+     "answer": "3",
+     "hint": "List the pairs (outer, inner) that are equal.",
+     "solution": [
+      "Pairs: (1,1), (2,2), (3,3) are equal.",
+      "Out of 9 pairs, 3 match.",
+      "Match is said 3 times."
+     ],
+     "id": "t26-L4-p10"
+    },
+    {
+     "kind": "number",
+     "stem": "The outer loop is repeat 4 (trips numbered 1, 2, 3, 4). Inside it, the inner loop repeats as many times as the outer trip number, and says Hi each time. How many times is Hi said in total?",
+     "answer": "10",
+     "hint": "Add the inner counts for each outer trip.",
+     "solution": [
+      "Trip 1 says Hi once, trip 2 twice, trip 3 three times, trip 4 four times.",
+      "1 + 2 + 3 + 4 = 10."
+     ],
+     "id": "t26-L4-p11"
+    },
+    {
+     "kind": "word",
+     "stem": "Type the name of the Scratch block that sends a message to many sprites at once.",
+     "answers": [
+      "broadcast"
+     ],
+     "hint": "It shares a name with the way radio and TV programmes are sent.",
+     "solution": [
+      "A message to many sprites is sent with broadcast.",
+      "The receivers use when I receive."
+     ],
+     "id": "t26-L4-p12"
+    },
+    {
+     "kind": "word",
+     "stem": "Type the full name of the hat block that makes a clone start its own script.",
+     "answers": [
+      "when i start as a clone"
+     ],
+     "hint": "It is about starting life as a copy.",
+     "solution": [
+      "Clones start their script with the hat block: when I start as a clone."
+     ],
+     "id": "t26-L4-p13"
+    },
+    {
+     "kind": "number",
+     "stem": "A flower is drawn with a nested loop. The outer loop draws petals, and each petal has an inner loop of 3 moves. In total 36 moves are run. How many petals are there?",
+     "answer": "12",
+     "hint": "Divide the total by the inner count.",
+     "solution": [
+      "Each petal uses 3 moves.",
+      "36 ÷ 3 = 12 petals."
+     ],
+     "id": "t26-L4-p14"
+    },
+    {
+     "kind": "choice",
+     "stem": "Which plan draws a grid of 6 dots across and 5 rows down?",
+     "options": [
+      "repeat 6 [ repeat 6 [ stamp, move right ], start a new row ]",
+      "repeat 11 [ stamp, move right ]",
+      "repeat 5 [ stamp ] and then repeat 6 [ stamp ]",
+      "repeat 5 [ repeat 6 [ stamp, move right ], start a new row ]"
+     ],
+     "answer": 3,
+     "hint": "Rows are the outer loop, dots in a row are the inner loop.",
+     "solution": [
+      "5 rows: the outer loop is 5.",
+      "6 dots in a row: the inner loop is 6.",
+      "That makes 5 × 6 = 30 dots."
+     ],
+     "id": "t26-L4-p15"
+    },
+    {
+     "kind": "number",
+     "stem": "A project has 5 scripts that all start with the green flag and run in parallel. Their run times are 2, 7, 3, 7 and 4 seconds. How long until all of them have finished?",
+     "answer": "7",
+     "hint": "The slowest script decides.",
+     "solution": [
+      "They run at the same time.",
+      "The longest is 7 seconds."
+     ],
+     "unit": "seconds",
+     "id": "t26-L4-p16"
+    },
+    {
+     "kind": "number",
+     "stem": "The same 5 scripts (2, 7, 3, 7 and 4 seconds) are joined into ONE script that runs one part after the other. How long does it take?",
+     "answer": "23",
+     "hint": "Add them.",
+     "solution": [
+      "2 + 7 + 3 + 7 + 4 = 23 seconds."
+     ],
+     "unit": "seconds",
+     "id": "t26-L4-p17"
+    },
+    {
+     "kind": "number",
+     "stem": "A script says: repeat 3 [ repeat 3 [ change n by 1 ] ]. A friend says n goes up by 6. What should the total change in n be?",
+     "answer": "9",
+     "hint": "Multiply, do not add.",
+     "solution": [
+      "3 × 3 = 9, so n goes up by 9.",
+      "The friend added 3 + 3 instead of multiplying."
+     ],
+     "id": "t26-L4-p18"
+    },
+    {
+     "kind": "choice",
+     "stem": "Find the mistake. A student wants 5 coins to fall. In ONE script under the green flag they wrote: repeat 5 [ create clone of myself ], and then under it: repeat until y position < -170 [ change y by -10 ]. Only the original falls. Why?",
+     "options": [
+      "Five clones is too many",
+      "change y cannot be used with repeat until",
+      "The falling blocks must be under when I start as a clone so that every clone runs them",
+      "The clones are deleted at once"
+     ],
+     "answer": 2,
+     "hint": "Which hat block do clones run?",
+     "solution": [
+      "Clones do not run the rest of the script that made them.",
+      "A clone starts with the script under the hat when I start as a clone.",
+      "Move the falling blocks under that hat."
+     ],
+     "id": "t26-L4-p19"
+    },
+    {
+     "kind": "number",
+     "stem": "A school game makes one new enemy clone every 2 seconds for 30 seconds, starting at 2 seconds. How many clones are made in the 30 seconds?",
+     "answer": "15",
+     "hint": "30 divided by 2.",
+     "solution": [
+      "Clones at 2, 4, 6, ..., 30 seconds.",
+      "30 ÷ 2 = 15 clones."
+     ],
+     "id": "t26-L4-p20"
+    },
+    {
+     "kind": "number",
+     "stem": "In the flower, each square is drawn with 4 turns of 90 degrees. What total angle do those 4 turns add up to?",
+     "answer": "360",
+     "hint": "4 × 90.",
+     "solution": [
+      "4 × 90 = 360 degrees, a full turn.",
+      "The sprite faces the same way again after each square."
+     ],
+     "unit": "degrees",
+     "id": "t26-L4-p21"
+    },
+    {
+     "kind": "choice",
+     "stem": "Which statement about parallel scripts is TRUE?",
+     "options": [
+      "A wait block stops every script in the project",
+      "A wait block holds back only its own script",
+      "Parallel scripts must have equal waits",
+      "Only the first script on the screen runs"
+     ],
+     "answer": 1,
+     "hint": "Think about the timing example with A and B.",
+     "solution": [
+      "Each script has its own timing.",
+      "wait only delays the script it is in."
+     ],
+     "id": "t26-L4-p22"
+    }
+   ]
+  }
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "It is the night before the Cyber Racers final. The big screen in the school hall is dark.",
+   "mood": "calm"
+  },
+  {
+   "who": "Fah",
+   "text": "I want a light show. Four rows of lights, six lights in each row.",
+   "mood": "excited"
+  },
+  {
+   "who": "Krit",
+   "text": "I will make one loop for the lights. Repeat twenty four times, flash one light.",
+   "mood": "excited"
+  },
+  {
+   "who": "Fah",
+   "text": "But the lights must go row by row. One loop of twenty four does not know where a row ends.",
+   "mood": "curious"
+  },
+  {
+   "who": "Pip",
+   "text": "Squeak. Pip watched the screen. All the lights are in one long line!",
+   "mood": "sad"
+  },
+  {
+   "who": "Krit",
+   "text": "Hmm. What if one loop goes inside another loop?",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "Krit drags a repeat block inside another repeat block. The screen blinks.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Fah",
+   "text": "Now the rows work! Repeat four rows, and inside, repeat six lights.",
+   "mood": "hype"
+  },
+  {
+   "who": "Krit",
+   "text": "Four rows of six. The same lights as before, but in the right order!",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "Next comes the drone race. Four drone sprites wait on the start line.",
+   "mood": "calm"
+  },
+  {
+   "who": "Krit",
+   "text": "I put four sets of blocks in the referee. But when it starts, only one drone moves.",
+   "mood": "sad"
+  },
+  {
+   "who": "Fah",
+   "text": "Use a message! The referee shouts go, and every drone that is listening starts.",
+   "mood": "excited"
+  },
+  {
+   "who": "Krit",
+   "text": "Broadcast go. And each drone has a when I receive go block.",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "Four drones zoom away at the same moment. The crowd cheers.",
+   "mood": "hype"
+  },
+  {
+   "who": "Pip",
+   "text": "Squeak. But the score is stuck at zero. Two scripts both set the score!",
+   "mood": "suspense"
+  },
+  {
+   "who": "Fah",
+   "text": "Let me check. One script adds one point. The other keeps setting the score back to zero.",
+   "mood": "curious"
+  },
+  {
+   "who": "Krit",
+   "text": "Only one script should own the score. I will delete the zero one.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "The score climbs: one, two, three. The hall lights up.",
+   "mood": "hype"
+  },
+  {
+   "who": "teacher",
+   "text": "Loops inside loops, messages between sprites, and one owner for each variable. You fixed the show.",
+   "mood": "calm"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · A loop inside a loop"
+  },
+  {
+   "who": "teacher",
+   "text": "A **nested loop** is a loop inside another loop. The outer loop goes round, and each time the inner loop runs completely.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Take repeat 3 with repeat 4 inside. The inner blocks run 3 times 4, which is 12 times.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "repeat 3\n| repeat 4\n| | say Hi"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "An outer loop runs 5 times and the inner loop 2 times. How many times does the inner block run in total?",
+   "options": [
+    "7",
+    "10",
+    "52"
+   ],
+   "answer": 1,
+   "yes": "Yes. Multiply: 5 times 2 is 10.",
+   "no": "Each of the 5 trips runs the inner loop 2 times. Multiply, do not add."
+  },
+  {
+   "who": "teacher",
+   "text": "A block between the two loops runs once for each outer trip.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "A block after the inner loop belongs to the outer loop.",
+   "mood": "calm"
+  },
+  {
+   "who": "Fah",
+   "text": "To draw a square, turn 90 degrees each time.",
+   "mood": "calm"
+  },
+  {
+   "who": "Fah",
+   "text": "Four times 90 is 360, a whole turn, so the pen faces the same way again.",
+   "mood": "calm"
+  },
+  {
+   "who": "Fah",
+   "ask": "A flower draws 12 squares. The outer loop turns 30 degrees each time. What total turn does the outer loop make?",
+   "options": [
+    "360",
+    "42",
+    "90"
+   ],
+   "answer": 0,
+   "yes": "Yes. 12 times 30 is 360, so the flower closes.",
+   "no": "Multiply 12 by 30."
+  },
+  {
+   "part": "Power-up 2 · Messages and parallel scripts"
+  },
+  {
+   "who": "teacher",
+   "text": "A **broadcast** block sends a message to every sprite. A **when I receive** block starts a script when that message arrives.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "The message name must match exactly. A different name means no sprite hears it.",
+   "mood": "calm"
+  },
+  {
+   "who": "Krit",
+   "ask": "The Dog broadcasts done. The Bird says Finished when it receives finished. Does the Bird speak?",
+   "options": [
+    "Yes",
+    "No, the names do not match",
+    "Only on Fridays"
+   ],
+   "answer": 1,
+   "yes": "Right. Done and finished are different message names.",
+   "no": "Look at the two names. Are they the same word?"
+  },
+  {
+   "who": "teacher",
+   "text": "Scripts in different sprites run in parallel, at the same time. A wait block holds back only its own script.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Script A waits 2 seconds. Script B waits 1 second, then 3 more.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Second",
+      "Who speaks"
+     ],
+     "rows": [
+      [
+       "1",
+       "B"
+      ],
+      [
+       "2",
+       "A"
+      ],
+      [
+       "4",
+       "B"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "B speaks at 1, A at 2, and B again at 4.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Two parallel scripts wait 3 seconds and 5 seconds. When are both finished?",
+   "options": [
+    "After 3 seconds",
+    "After 5 seconds",
+    "After 8 seconds"
+   ],
+   "answer": 1,
+   "yes": "Yes. The slower one decides. They wait at the same time.",
+   "no": "They run together, so you do not add the waits."
+  },
+  {
+   "who": "teacher",
+   "text": "A **clone** is a copy of a sprite made while the program runs. Create clone of myself makes one.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Clones start with when I start as a clone, and should end with delete this clone.",
+   "mood": "calm"
+  },
+  {
+   "who": "Pip",
+   "ask": "A loop runs 8 times and makes a clone each time. How many clones are made?",
+   "options": [
+    "8",
+    "9",
+    "16"
+   ],
+   "answer": 0,
+   "yes": "Yes. One clone for each trip round the loop.",
+   "no": "Each trip makes one clone."
+  },
+  {
+   "who": "teacher",
+   "text": "Bug alert. If two scripts both change one variable, they can undo each other. Let only one script own a variable.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "One script keeps setting speed to 5. Another sets speed to 10 for a boost. Why does the boost fail?",
+   "options": [
+    "The first script keeps changing it back",
+    "Ten is too big",
+    "Scratch has no speed"
+   ],
+   "answer": 0,
+   "yes": "Yes. Two writers, one box. Give the variable one owner.",
+   "no": "Think about the first script changing the speed again and again."
+  },
+  {
+   "who": "teacher",
+   "text": "Nested loops multiply. Broadcast starts many sprites. Parallel scripts wait at the same time. Clones copy one sprite. One variable, one owner.",
+   "mood": "calm"
+  }
+ ],
+ "watch": {
+  "mission": "Look for the loop inside a loop. How many times does the inner part run in all? Which sprite sends the message and which sprites listen?",
+  "questions": [
+   {
+    "ask": "A loop of 3 inside a loop of 5. How many times does the inner block run?",
+    "options": [
+     "15",
+     "8",
+     "5"
+    ],
+    "answer": 0,
+    "yes": "Yes. Three times five is fifteen.",
+    "no": "Multiply the two counts."
+   },
+   {
+    "ask": "Which blocks make many sprites start at the same moment?",
+    "options": [
+     "broadcast with when I receive",
+     "wait 1 seconds",
+     "hide"
+    ],
+    "answer": 0,
+    "yes": "Yes. Everyone who listens starts.",
+    "no": "Think about a message that many sprites can hear."
+   },
+   {
+    "ask": "Two scripts change the same variable all the time. What can happen?",
+    "options": [
+     "They undo each other",
+     "The variable is saved forever",
+     "The sprite grows"
+    ],
+    "answer": 0,
+    "yes": "Yes. Give each variable one owner.",
+    "no": "Two writers in one box can cancel each other."
+   }
+  ],
+  "move": "Loop dance! Do 3 claps inside every jump, and jump 4 times. How many claps in total? Twelve!"
+ },
+ "lecture": [
+  {
+   "part": "Part 1 · Loops inside loops",
+   "goals": [
+    1
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Welcome, coders! Today we put loops inside loops, and make sprites work together at the same time.",
+   "mood": "excited",
+   "show": {
+    "type": "big",
+    "text": "Loop in a loop!"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "A nested loop is a loop inside another loop. Think of a clock. The second hand goes all the way round for every minute.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "The outer loop is the big one. Each time it goes round, the inner loop runs all the way from start to finish.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "So the inner blocks run outer times inner. Let us trace Program A.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code"
+     ],
+     "rows": [
+      [
+       "1",
+       "set stars to 0"
+      ],
+      [
+       "2",
+       "repeat 2"
+      ],
+      [
+       "3",
+       "| repeat 5"
+      ],
+      [
+       "4",
+       "| | change stars by 1"
+      ],
+      [
+       "5",
+       "| end"
+      ],
+      [
+       "6",
+       "end"
+      ]
+     ],
+     "caption": "Program A"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Outer loop trip one. The inner loop runs five times, so stars goes to five. Trip two: five more, so stars goes to ten.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Outer trip",
+      "Inner adds",
+      "stars after"
+     ],
+     "rows": [
+      [
+       "1",
+       "5",
+       "5"
+      ],
+      [
+       "2",
+       "5",
+       "10"
+      ]
+     ],
+     "caption": "Trace of Program A"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Two times five is ten. The inner block ran ten times. We multiply the loop counts. We never add them.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Trace Program C. What is score at the end?",
+   "options": [
+    "12",
+    "24",
+    "9"
+   ],
+   "answer": 1,
+   "yes": "Yes. The inner loop runs three times each trip, and the outer loop runs four trips. That is twelve runs, each adding two.",
+   "no": "Count how many times the inner block runs, outer times inner, then multiply by what each run adds.",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code"
+     ],
+     "rows": [
+      [
+       "1",
+       "set score to 0"
+      ],
+      [
+       "2",
+       "repeat 4"
+      ],
+      [
+       "3",
+       "| repeat 3"
+      ],
+      [
+       "4",
+       "| | change score by 2"
+      ],
+      [
+       "5",
+       "| end"
+      ],
+      [
+       "6",
+       "end"
+      ]
+     ],
+     "caption": "Program C"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Now a block between the loops. Look at Program B. The line after the inner loop belongs to the outer loop.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code"
+     ],
+     "rows": [
+      [
+       "1",
+       "set coins to 0"
+      ],
+      [
+       "2",
+       "repeat 3"
+      ],
+      [
+       "3",
+       "| repeat 2"
+      ],
+      [
+       "4",
+       "| | change coins by 1"
+      ],
+      [
+       "5",
+       "| end"
+      ],
+      [
+       "6",
+       "| change coins by 5"
+      ],
+      [
+       "7",
+       "end"
+      ]
+     ],
+     "caption": "Program B"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "One trip: the inner loop adds two, then the next line adds five. That is seven for each trip.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Outer trip",
+      "Inner adds",
+      "Then adds",
+      "coins after"
+     ],
+     "rows": [
+      [
+       "1",
+       "2",
+       "5",
+       "7"
+      ],
+      [
+       "2",
+       "2",
+       "5",
+       "14"
+      ],
+      [
+       "3",
+       "2",
+       "5",
+       "21"
+      ]
+     ],
+     "caption": "Trace of Program B"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Three trips of seven is twenty-one. That block runs three times, not six times. It is outside the inner loop.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Trace Program D. What is gems at the end?",
+   "options": [
+    "32",
+    "23",
+    "20"
+   ],
+   "answer": 0,
+   "yes": "Yes. Each trip adds five, then three, which is eight. Four trips make thirty-two.",
+   "no": "One trip adds the inner loop total plus the block after it. Then multiply by the outer count.",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code"
+     ],
+     "rows": [
+      [
+       "1",
+       "set gems to 0"
+      ],
+      [
+       "2",
+       "repeat 4"
+      ],
+      [
+       "3",
+       "| repeat 5"
+      ],
+      [
+       "4",
+       "| | change gems by 1"
+      ],
+      [
+       "5",
+       "| end"
+      ],
+      [
+       "6",
+       "| change gems by 3"
+      ],
+      [
+       "7",
+       "end"
+      ]
+     ],
+     "caption": "Program D"
+    }
+   }
+  },
+  {
+   "part": "Part 2 · Drawing and animating with nested loops",
+   "goals": [
+    2
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Nested loops draw lovely patterns. An inner loop draws one shape, and the outer loop turns a little and draws it again.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "Shape inside, turn outside"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Look at this program. The inner loop draws a triangle. A triangle needs three moves and three turns of one hundred twenty degrees.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code"
+     ],
+     "rows": [
+      [
+       "1",
+       "repeat 6"
+      ],
+      [
+       "2",
+       "| repeat 3"
+      ],
+      [
+       "3",
+       "| | move 40 steps"
+      ],
+      [
+       "4",
+       "| | turn 120 degrees"
+      ],
+      [
+       "5",
+       "| end"
+      ],
+      [
+       "6",
+       "| turn 60 degrees"
+      ],
+      [
+       "7",
+       "end"
+      ]
+     ],
+     "caption": "Six triangles"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Three turns of one hundred twenty make three hundred sixty degrees. So the pen faces the same way after each triangle.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Then the outer loop turns sixty degrees. Six triangles, each tilted sixty degrees, make three hundred sixty degrees. The pattern closes.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Look at the eight-squares program. How many times does move thirty steps run in total?",
+   "options": [
+    "12",
+    "32",
+    "8"
+   ],
+   "answer": 1,
+   "yes": "Yes. Eight trips, and each draws a square with four moves. Eight times four is thirty-two.",
+   "no": "Each trip of the outer loop draws one square. How many moves is that, and how many trips?",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code"
+     ],
+     "rows": [
+      [
+       "1",
+       "repeat 8"
+      ],
+      [
+       "2",
+       "| repeat 4"
+      ],
+      [
+       "3",
+       "| | move 30 steps"
+      ],
+      [
+       "4",
+       "| | turn 90 degrees"
+      ],
+      [
+       "5",
+       "| end"
+      ],
+      [
+       "6",
+       "| turn 45 degrees"
+      ],
+      [
+       "7",
+       "end"
+      ]
+     ],
+     "caption": "Eight squares"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "You want ten squares in a circle pattern. How many degrees should the outer loop turn each time?",
+   "options": [
+    "36 degrees",
+    "10 degrees",
+    "360 degrees"
+   ],
+   "answer": 0,
+   "yes": "Yes. A full turn is three hundred sixty degrees, shared between ten squares, so thirty-six each.",
+   "no": "The outer turns add up to one full turn. Divide a full turn between the ten squares.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "10 squares. Outer turn = ?"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "To animate a pattern, put a short wait inside the inner loop. Then you can watch each step appear.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "A sprite stamps six times in a row, moving twenty steps each time. It does this for four rows.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code"
+     ],
+     "rows": [
+      [
+       "1",
+       "repeat 4"
+      ],
+      [
+       "2",
+       "| repeat 6"
+      ],
+      [
+       "3",
+       "| | stamp"
+      ],
+      [
+       "4",
+       "| | move 20 steps"
+      ],
+      [
+       "5",
+       "| end"
+      ],
+      [
+       "6",
+       "| go down one row"
+      ],
+      [
+       "7",
+       "end"
+      ]
+     ],
+     "caption": "Rows of stamps"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "How many stamps does the rows program make in total?",
+   "options": [
+    "24",
+    "6",
+    "10"
+   ],
+   "answer": 0,
+   "yes": "Yes. Six stamps in each row, and four rows. Four times six is twenty-four.",
+   "no": "Each trip of the outer loop is one row. Count the stamps in one row, then all the rows.",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code"
+     ],
+     "rows": [
+      [
+       "1",
+       "repeat 4"
+      ],
+      [
+       "2",
+       "| repeat 6"
+      ],
+      [
+       "3",
+       "| | stamp"
+      ],
+      [
+       "4",
+       "| | move 20 steps"
+      ],
+      [
+       "5",
+       "| end"
+      ],
+      [
+       "6",
+       "| go down one row"
+      ],
+      [
+       "7",
+       "end"
+      ]
+     ],
+     "caption": "Rows of stamps"
+    }
+   }
+  },
+  {
+   "part": "Part 3 · Messages between sprites",
+   "goals": [
+    3
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "A Scratch project often has many sprites. How does each one know when to start? One sprite can broadcast a message.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "broadcast → when I receive"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Every sprite with a when I receive block for that message starts. A message is just a name, so it must match.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Here is a chain of messages. The green flag starts only the Frog.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Sprite",
+      "Script"
+     ],
+     "rows": [
+      [
+       "Frog",
+       "when green flag clicked\nsay Ready for 1 seconds\nbroadcast jump"
+      ],
+      [
+       "Duck",
+       "when I receive jump\nmove 30 steps\nbroadcast splash"
+      ],
+      [
+       "Fish",
+       "when I receive splash\nsay Bloop"
+      ]
+     ],
+     "caption": "A chain of messages"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "The Frog says Ready, then sends jump. The Duck receives jump, moves, and sends splash. The Fish receives splash and says Bloop.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "The order is Frog, Duck, Fish. Each script waits for its own message before it starts.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Suppose the Duck forgets the block that sends splash. What happens to the Fish?",
+   "options": [
+    "It says Bloop anyway",
+    "It never says Bloop",
+    "It says Bloop twice"
+   ],
+   "answer": 1,
+   "yes": "Yes. The Fish is waiting for splash, and nobody sends it.",
+   "no": "The Fish only starts when it receives its message. Who sends it?",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Sprite",
+      "Script"
+     ],
+     "rows": [
+      [
+       "Frog",
+       "when green flag clicked\nsay Ready for 1 seconds\nbroadcast jump"
+      ],
+      [
+       "Duck",
+       "when I receive jump\nmove 30 steps\nbroadcast splash"
+      ],
+      [
+       "Fish",
+       "when I receive splash\nsay Bloop"
+      ]
+     ],
+     "caption": "A chain of messages"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A Cat broadcasts go. A Mouse has when I receive start. What does the Mouse do?",
+   "options": [
+    "It runs its script",
+    "Nothing, because the names do not match",
+    "It runs twice"
+   ],
+   "answer": 1,
+   "yes": "Yes. A message is only a name, so go and start are different.",
+   "no": "Look at the two names. Are they the same message?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Cat sends: go.  Mouse waits for: start"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "There is also broadcast and wait. It sends the message and then waits until every receiving script has finished.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Now parallel scripts. Scripts in different sprites run at the same time. A wait block only holds back its own script.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Sprite",
+      "Script"
+     ],
+     "rows": [
+      [
+       "A",
+       "when green flag clicked\nwait 3 seconds\nsay A"
+      ],
+      [
+       "B",
+       "when green flag clicked\nwait 1 seconds\nsay B\nwait 1 seconds\nsay C"
+      ]
+     ],
+     "caption": "Two scripts at once"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Both start at time zero. B speaks at one second, and C at one plus one, so two seconds. A speaks at three seconds.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "The order is B, C, A. The whole program ends after three seconds, not five, because the waits happen together.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Look at sprites X and Y. How long until everything is finished?",
+   "options": [
+    "4 seconds",
+    "6 seconds",
+    "1 second"
+   ],
+   "answer": 0,
+   "yes": "Yes. The slowest script is X at four seconds. The waiting happens at the same time.",
+   "no": "Do not add every wait. Which script is the slowest?",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Sprite",
+      "Script"
+     ],
+     "rows": [
+      [
+       "X",
+       "when green flag clicked\nwait 4 seconds\nsay X"
+      ],
+      [
+       "Y",
+       "when green flag clicked\nwait 1 seconds\nsay Y\nwait 1 seconds\nsay Z"
+      ]
+     ],
+     "caption": "Two more scripts"
+    }
+   }
+  },
+  {
+   "part": "Part 4 · Clones, and two scripts fighting",
+   "goals": [
+    4
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "A clone is a copy of a sprite, made while the program runs. It is perfect for rain or stars.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "create clone of myself"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Each clone runs a script that starts with when I start as a clone. Last, it should delete this clone. Look at the rain.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Script",
+      "Blocks"
+     ],
+     "rows": [
+      [
+       "Raindrop",
+       "when green flag clicked\nhide\nrepeat 6\n| create clone of myself\n| wait 1 seconds\nend"
+      ],
+      [
+       "Clone",
+       "when I start as a clone\ngo to x: (pick random -200 to 200) y: 170\nshow\nrepeat 30\n| change y by -10\nend\ndelete this clone"
+      ]
+     ],
+     "caption": "Rain with clones"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "The first script makes a clone each second, six times. So there are six clones, and it takes six seconds.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Each clone starts somewhere random at the top and falls thirty times ten steps. Then it deletes itself.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "A script has repeat eight, then create clone of myself, then wait half a second. How many clones does it make?",
+   "options": [
+    "4",
+    "8",
+    "16"
+   ],
+   "answer": 1,
+   "yes": "Yes. One clone for each trip of the loop, and the loop runs eight times.",
+   "no": "Each trip makes one clone. How many trips are there?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "repeat 8: create clone, wait 0.5"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Why should each clone end with delete this clone?",
+   "options": [
+    "So the project does not fill up with copies",
+    "So the clone gets louder",
+    "So the sprite changes colour"
+   ],
+   "answer": 0,
+   "yes": "Yes. Without it, old copies pile up and the project slows down.",
+   "no": "What would happen if we kept making clones and never removed any?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Why delete this clone?"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "One more bug. Two scripts can fight over one variable. Script one keeps setting lives to three, over and over.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Script",
+      "Blocks"
+     ],
+     "rows": [
+      [
+       "1",
+       "when green flag clicked\nforever\n| set lives to 3"
+      ],
+      [
+       "2",
+       "when I receive hit\nchange lives by -1"
+      ]
+     ],
+     "caption": "Two scripts, one variable"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Script two takes one life when we are hit. But script one puts lives back to three at once. We never lose a life.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "What is the best fix for the lives bug?",
+   "options": [
+    "Add a second forever loop",
+    "Make the program run faster",
+    "Set lives to 3 only once, when the flag is clicked"
+   ],
+   "answer": 2,
+   "yes": "Yes. Only one script should control the variable's starting value, and only once.",
+   "no": "The problem is a script that keeps resetting the variable. Where should lives be set?",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Script",
+      "Blocks"
+     ],
+     "rows": [
+      [
+       "1",
+       "when green flag clicked\nforever\n| set lives to 3"
+      ],
+      [
+       "2",
+       "when I receive hit\nchange lives by -1"
+      ]
+     ],
+     "caption": "Two scripts, one variable"
+    }
+   }
+  },
+  {
+   "part": "Recap"
+  },
+  {
+   "who": "teacher",
+   "text": "Amazing, coders! Here are the big ideas.",
+   "mood": "excited",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Idea",
+      "Remember"
+     ],
+     "rows": [
+      [
+       "Nested loop",
+       "inner blocks run outer times inner"
+      ],
+      [
+       "Block after inner loop",
+       "belongs to the outer loop"
+      ],
+      [
+       "Broadcast",
+       "a message; the name must match"
+      ],
+      [
+       "Parallel scripts",
+       "wait together, so do not add the waits"
+      ],
+      [
+       "Clones",
+       "end with delete this clone"
+      ],
+      [
+       "Shared variable",
+       "let only one script control it"
+      ]
+     ],
+     "caption": "Remember"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Mistakes to avoid. Never add loop counts, always multiply them. A sprite with no matching receive block ignores a message.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Trace one trip of the outer loop first. Then you can solve anything! Go and code something awesome.",
+   "mood": "hype"
+  }
+ ]
+}

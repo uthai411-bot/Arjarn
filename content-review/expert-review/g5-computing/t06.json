@@ -1,0 +1,2336 @@
+{
+ "unit": "Planning and debugging",
+ "id": "t06",
+ "title": "Debugging: trace tables and testing",
+ "goals": [
+  "Use a trace table to follow a program step by step",
+  "Tell the difference between a syntax error and a logic error",
+  "Find and fix bugs, testing with normal and boundary values"
+ ],
+ "standard": "NC KS2 Computing: use logical reasoning to explain how some simple algorithms work and to detect and correct errors in algorithms and programs",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "A **bug** is a mistake in a program. A **syntax error** breaks the rules of the language, like a missing bracket, so the program will not run at all. A **logic error** is sneakier: the program runs, but it does the wrong thing, like adding when it should subtract or using > instead of <."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "syntax error",
+     "meaning": "A mistake in the rules of the language, so the program cannot run."
+    },
+    {
+     "term": "logic error",
+     "meaning": "A mistake in the thinking, so the program runs but gives the wrong result."
+    },
+    {
+     "term": "trace table",
+     "meaning": "A table that records the value of each variable after each step."
+    },
+    {
+     "term": "boundary value",
+     "meaning": "A value at the edge of a rule, such as exactly 50 when the rule is \"50 or more\"."
+    }
+   ]
+  },
+  {
+   "type": "example",
+   "title": "Trace this script",
+   "steps": [
+    "set total to 0\nset n to 1\nrepeat until n > 4\n| change total by n\n| change n by 1\nend",
+    "Before the loop: n = 1, total = 0.",
+    "1 > 4 is false: total = 0 + 1 = 1, n = 2.",
+    "2 > 4 is false: total = 1 + 2 = 3, n = 3.",
+    "3 > 4 is false: total = 3 + 3 = 6, n = 4.",
+    "4 > 4 is false: total = 6 + 4 = 10, n = 5.",
+    "5 > 4 is true, so the loop stops with total = 10."
+   ]
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "n",
+     "total"
+    ],
+    "rows": [
+     [
+      "1",
+      "0"
+     ],
+     [
+      "2",
+      "1"
+     ],
+     [
+      "3",
+      "3"
+     ],
+     [
+      "4",
+      "6"
+     ],
+     [
+      "5",
+      "10"
+     ]
+    ],
+    "caption": "The trace table for the script above"
+   }
+  },
+  {
+   "type": "text",
+   "text": "How to debug: 1) Predict what should happen. 2) Run it and watch. 3) Find the first place where it goes differently, using a trace table if it helps. 4) Change one thing. 5) Test again with several inputs."
+  },
+  {
+   "type": "tip",
+   "text": "Bugs love edges. If the rule is \"50 or more passes\", test 49, 50 and 51, not just 80. The value 50 is a boundary value."
+  },
+  {
+   "type": "example",
+   "title": "Easier: a trace table with three blocks",
+   "steps": [
+    "set a to 2\nchange a by 3\nchange a by 4",
+    "Row 1: after set a to 2, a = 2.",
+    "Row 2: after change a by 3, a = 5.",
+    "Row 3: after change a by 4, a = 9.",
+    "The last row shows the final value: a is 9."
+   ]
+  },
+  {
+   "type": "example",
+   "title": "Harder: an if inside a loop",
+   "steps": [
+    "set total to 0\nset n to 0\nrepeat 5\n| change n by 1\n| if n > 3 then\n| | change total by n\n| end\nend",
+    "Trace n and total after each time round: (1, 0), (2, 0), (3, 0), (4, 4), (5, 9).",
+    "total only changes when n is greater than 3, that is for n = 4 and n = 5.",
+    "4 + 5 = 9, so total is 9."
+   ]
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "normal data",
+     "meaning": "Typical values that the program should handle without any trouble, such as 70 for a mark."
+    },
+    {
+     "term": "boundary data",
+     "meaning": "Values at the edge of a rule, such as 49, 50 and 51 when the pass mark is 50."
+    },
+    {
+     "term": "invalid data",
+     "meaning": "Values that should be rejected, such as the word hello or a mark of -5 when a number from 0 to 100 is wanted."
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "Example",
+     "Kind of error",
+     "Why"
+    ],
+    "rows": [
+     [
+      "print(\"Hi\"",
+      "syntax error",
+      "the closing bracket is missing, so Python cannot run it"
+     ],
+     [
+      "repeat 3 to draw a square",
+      "logic error",
+      "it runs, but a square needs 4 sides"
+     ],
+     [
+      "if score > 50 for a pass mark of 50 or more",
+      "logic error",
+      "exactly 50 wrongly fails"
+     ],
+     [
+      "Print(\"Hi\") with a capital P",
+      "error in the code",
+      "Python is case-sensitive, so it must be print"
+     ]
+    ]
+   }
+  },
+  {
+   "type": "tip",
+   "text": "Common mistakes when tracing: writing the value before the block instead of after it; skipping a time round the loop; and forgetting that a set block replaces the old value. Go slowly, one row at a time, and ask at the end: does my answer make sense?"
+  },
+  {
+   "type": "think",
+   "text": "Why is it a good idea to change only one thing at a time when you debug?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t06-p1",
+   "kind": "choice",
+   "stem": "What is a **logic error**?",
+   "options": [
+    "The computer is switched off",
+    "The program runs but does the wrong thing",
+    "The program cannot run because a bracket is missing"
+   ],
+   "answer": 1,
+   "hint": "With a logic error, does the program run?",
+   "solution": [
+    "A missing bracket is a syntax error.",
+    "A logic error lets the program run, but the result is wrong.",
+    "A logic error means the program runs but does the wrong thing."
+   ]
+  },
+  {
+   "id": "t06-p2",
+   "kind": "choice",
+   "stem": "Which of these is a **syntax error**?",
+   "options": [
+    "Using + when you meant −",
+    "A loop that repeats 3 times instead of 4",
+    "Leaving out a closing bracket"
+   ],
+   "answer": 2,
+   "hint": "A syntax error breaks the rules of how code must be written.",
+   "solution": [
+    "Using the wrong sign and the wrong count are logic errors: the code still runs.",
+    "A missing bracket breaks the language rules, so it will not run.",
+    "The syntax error is leaving out a closing bracket."
+   ]
+  },
+  {
+   "id": "t06-p3",
+   "kind": "number",
+   "stem": "set a to 3\nset b to 5\nset a to (a + b)\nset b to (a - b)\nWhat is the value of b at the end?",
+   "answer": "3",
+   "hint": "Use the new value of a in the last line.",
+   "solution": [
+    "a = 3, b = 5.",
+    "a becomes 3 + 5 = 8.",
+    "b becomes a − b = 8 − 5 = 3.",
+    "b is 3."
+   ]
+  },
+  {
+   "id": "t06-p4",
+   "kind": "choice",
+   "stem": "A program should say Pass for scores of 50 or more.\nif score > 50 then\n| say Pass\nelse\n| say Fail\nend\nWhich test score shows the bug?",
+   "options": [
+    "50",
+    "80",
+    "20"
+   ],
+   "answer": 0,
+   "hint": "Try a boundary value.",
+   "solution": [
+    "80 > 50 is true, so 80 gets Pass, which is right.",
+    "20 gets Fail, which is right.",
+    "50 > 50 is false, so 50 gets Fail, but it should pass.",
+    "The score that shows the bug is 50."
+   ]
+  },
+  {
+   "id": "t06-p5",
+   "kind": "choice",
+   "stem": "A program should say Pass for whole-number scores of 50 or more. Which condition does this correctly?",
+   "options": [
+    "if score < 50",
+    "if score > 49",
+    "if score > 51"
+   ],
+   "answer": 1,
+   "hint": "Which condition is true for 50, 51, 52, … and false for 49?",
+   "solution": [
+    "\"score < 50\" is true for failing scores, the wrong way round.",
+    "\"score > 51\" would fail 50 and 51.",
+    "\"score > 49\" is true for 50 and above, and false for 49 and below.",
+    "The fix is if score > 49."
+   ]
+  },
+  {
+   "id": "t06-p6",
+   "kind": "number",
+   "stem": "This script should draw a square, but it draws only three sides.\nrepeat 3\n| move 100 steps\n| turn 90 degrees\nend\nWhat number should replace 3?",
+   "answer": "4",
+   "hint": "How many sides does a square have?",
+   "solution": [
+    "Each time round draws one side.",
+    "A square has 4 sides.",
+    "The 3 should be 4."
+   ]
+  },
+  {
+   "id": "t06-p7",
+   "kind": "number",
+   "stem": "set x to 10\nrepeat until x < 0\n| change x by -4\nend\nWhat is the value of x when the loop stops?",
+   "answer": "-2",
+   "hint": "Make a trace table of x.",
+   "solution": [
+    "10 < 0 is false, so x becomes 6.",
+    "6 < 0 is false, so x becomes 2.",
+    "2 < 0 is false, so x becomes −2.",
+    "−2 < 0 is true, so the loop stops.",
+    "x is −2."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t06-c1",
+   "kind": "number",
+   "stem": "set total to 0\nset n to 2\nrepeat until n > 8\n| change total by n\n| change n by 2\nend\nWhat is the value of total at the end?",
+   "answer": "20",
+   "hint": "Make a trace table with columns n and total.",
+   "solution": [
+    "n = 2: total = 2, n = 4.",
+    "n = 4: total = 6, n = 6.",
+    "n = 6: total = 12, n = 8.",
+    "n = 8: total = 20, n = 10.",
+    "10 > 8, so the loop stops. total is 20."
+   ],
+   "check": "2 + 4 + 6 + 8",
+   "value": "20"
+  },
+  {
+   "id": "t06-c2",
+   "kind": "choice",
+   "stem": "Why should you test boundary values?",
+   "options": [
+    "They are the only values that matter",
+    "Bugs often hide at the edge of a rule, such as exactly 50",
+    "It makes the program run faster"
+   ],
+   "answer": 1,
+   "hint": "Think about the \"score > 50\" bug.",
+   "solution": [
+    "Testing does not change how fast a program runs.",
+    "Normal values matter too, but they often hide edge mistakes.",
+    "Bugs often hide at the edge of a rule, such as exactly 50."
+   ]
+  },
+  {
+   "id": "t06-c3",
+   "kind": "choice",
+   "stem": "A program should say Pass for a score of 50 or more. It uses the test score > 50, so a score of exactly 50 says Fail. What kind of error is this?",
+   "options": [
+    "A syntax error: the program will not run",
+    "A logic error: the program runs but gives a wrong result",
+    "Not an error: the computer is right"
+   ],
+   "answer": 1,
+   "hint": "Does the program stop with a message, or does it run and give the wrong answer?",
+   "solution": [
+    "The program runs without any error message.",
+    "But for 50 it gives a result that does not match the rule.",
+    "The test should be score >= 50.",
+    "This is a logic error."
+   ]
+  },
+  {
+   "id": "t06-c4",
+   "kind": "number",
+   "stem": "set product to 1\nset n to 1\nrepeat until n > 4\n| set product to product * n\n| change n by 1\nend\nWhat is the value of product at the end?",
+   "answer": "24",
+   "hint": "Use a trace table with columns n and product.",
+   "solution": [
+    "n = 1: product = 1 × 1 = 1.",
+    "n = 2: product = 2. n = 3: product = 6.",
+    "n = 4: product = 24. Then n becomes 5, and 5 > 4 stops the loop.",
+    "product is 24."
+   ],
+   "check": "1*2*3*4",
+   "value": "24"
+  },
+  {
+   "id": "t06-c5",
+   "kind": "choice",
+   "stem": "A ticket rule says: children under 12 pay 50 baht and people aged 12 or more pay 100 baht. Which set of test values is best?",
+   "options": [
+    "5, 6, 7, 8",
+    "5, 11, 12, 40",
+    "20, 30, 40, 50"
+   ],
+   "answer": 1,
+   "hint": "Test normal values from each group, and the values right at the edge of the rule.",
+   "solution": [
+    "A good test set has normal values and boundary values.",
+    "The boundary of the rule is between 11 and 12.",
+    "5, 11, 12 and 40 include both groups and both sides of the edge.",
+    "The best set is 5, 11, 12, 40."
+   ]
+  }
+ ],
+ "quest": "The Case of the Missing Gold",
+ "story": {
+  "hook": [
+   {
+    "who": "Fah",
+    "text": "I saved 5, 10, 15 and 20 gold, so I should have 50. The program says 30!"
+   },
+   {
+    "who": "Krit",
+    "text": "No error message, nothing crashed. It runs, but it's just wrong."
+   },
+   {
+    "who": "teacher",
+    "text": "A sneaky bug is hiding somewhere. How can you follow the program step by step to catch it?"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Krit",
+    "text": "Let's make a trace table and write down every value after every step."
+   },
+   {
+    "who": "Fah",
+    "text": "Look, the loop stops before week 4, so that week's 20 gold never gets added!"
+   },
+   {
+    "who": "Krit",
+    "text": "We fixed the stopping condition and tested again: 50 gold."
+   },
+   {
+    "who": "narrator",
+    "text": "Just before the bell, Fah buys the Dragon Saddle. Noodle sits at the front, of course."
+   },
+   {
+    "who": "teacher",
+    "text": "You tracked the values instead of guessing. That is real detective work!"
+   }
+  ]
+ },
+ "facts": [
+  "In 1947 the team running the Harvard Mark II computer found a real moth stuck inside it and taped it into their logbook as the \"first actual case of bug being found\"."
+ ],
+ "teach": [
+  {
+   "part": "Part 1 · Two kinds of bug"
+  },
+  {
+   "who": "teacher",
+   "text": "A cake made with salt instead of sugar still bakes. It just tastes wrong."
+  },
+  {
+   "who": "teacher",
+   "text": "A **syntax error** breaks the language rules, so the program cannot run."
+  },
+  {
+   "who": "teacher",
+   "text": "A **logic error** runs, but does the wrong thing."
+  },
+  {
+   "who": "teacher",
+   "ask": "A game takes points away when you win. Which bug is it?",
+   "options": [
+    "Syntax error",
+    "Logic error",
+    "No bug"
+   ],
+   "answer": 1,
+   "yes": "Yes. It runs, but the thinking is wrong.",
+   "no": "Does the game still run?"
+  },
+  {
+   "who": "teacher",
+   "text": "A **trace table** records every variable after every step."
+  },
+  {
+   "who": "teacher",
+   "text": "Let's trace this one. It should add 1, 2 and 3.",
+   "show": {
+    "type": "big",
+    "text": "set sum to 0\nset n to 1\nrepeat until n = 3\n| change sum by n\n| change n by 1"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Write a row each time round.",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "n",
+      "sum"
+     ],
+     "rows": [
+      [
+       "1",
+       "0"
+      ],
+      [
+       "2",
+       "1"
+      ],
+      [
+       "3",
+       "3"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "Fah",
+   "ask": "The loop stops at n = 3. Which number was never added?",
+   "options": [
+    "1",
+    "2",
+    "3"
+   ],
+   "answer": 2,
+   "yes": "Good detective. The loop stopped before 3 could join in.",
+   "no": "Compare the sum with 1 + 2 + 3."
+  },
+  {
+   "part": "Part 2 · Fix and test"
+  },
+  {
+   "who": "Krit",
+   "text": "I'd just change lots of blocks at once until it works!"
+  },
+  {
+   "who": "teacher",
+   "ask": "Why change only one thing at a time?",
+   "options": [
+    "So you know which change helped",
+    "Because computers allow only one",
+    "To make the script longer"
+   ],
+   "answer": 0,
+   "yes": "Exactly. Then you learn what caused the bug.",
+   "no": "If you change five things, what do you learn?"
+  },
+  {
+   "who": "teacher",
+   "text": "Debug like this: predict, run, find the first difference, change, test again."
+  },
+  {
+   "who": "teacher",
+   "text": "Bugs love edges. Test the number right on the line."
+  },
+  {
+   "who": "teacher",
+   "text": "The rule says 10 or more wins.",
+   "show": {
+    "type": "big",
+    "text": "if score > 10 then\n| say Win"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Which score will show the bug?",
+   "options": [
+    "25",
+    "10",
+    "3"
+   ],
+   "answer": 1,
+   "yes": "Yes. 10 is the boundary value, and it gets no Win.",
+   "no": "Try the number exactly at the edge of the rule."
+  },
+  {
+   "who": "teacher",
+   "text": "Test just below, on, and just above: 9, 10 and 11."
+  },
+  {
+   "who": "teacher",
+   "text": "Now you have a detective kit. Back to the vault!"
+  }
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "A mystery in the vault: some gold has vanished from the savings program.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Fah",
+   "text": "Week by week I saved 5, 10, 15 and 20 gold. Saddle day is here!",
+   "mood": "excited"
+  },
+  {
+   "who": "Noodle",
+   "text": "The Dragon Saddle. Big enough for one hero and one cat.",
+   "mood": "calm"
+  },
+  {
+   "who": "Fah",
+   "text": "That makes 50! Saddle, here I come!",
+   "mood": "hype"
+  },
+  {
+   "who": "narrator",
+   "text": "The program thinks for a moment. Then it shows: 30.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Fah",
+   "text": "Thirty? Where did the rest go?",
+   "mood": "sad"
+  },
+  {
+   "who": "Krit",
+   "text": "Did the computer crash? Any red error messages?",
+   "mood": "curious"
+  },
+  {
+   "who": "Fah",
+   "text": "None at all. It ran happily to the end.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Krit",
+   "text": "Then maybe Noodle ate the gold.",
+   "mood": "curious"
+  },
+  {
+   "who": "Noodle",
+   "text": "I only eat fish-shaped coins. These were round.",
+   "mood": "calm"
+  },
+  {
+   "who": "Fah",
+   "text": "So it follows my rules, but my rules must be wrong somewhere.",
+   "mood": "curious"
+  },
+  {
+   "who": "Krit",
+   "text": "There are five blocks and a loop. Which one is lying?",
+   "mood": "suspense"
+  },
+  {
+   "who": "narrator",
+   "text": "The saddle shop shuts when the bell rings.",
+   "mood": "suspense"
+  },
+  {
+   "who": "teacher",
+   "text": "Detectives, no guessing yet. Collect clues one step at a time.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "How can you follow the program step by step to catch the bug?",
+   "mood": "curious"
+  }
+ ],
+ "watch": {
+  "mission": "Before you watch, think: how would you find a mistake that makes no error message?",
+  "questions": [
+   {
+    "ask": "What does a logic error do?",
+    "options": [
+     "Stops the program starting",
+     "Runs but gives a wrong result",
+     "Turns the screen off"
+    ],
+    "answer": 1,
+    "yes": "Yes. The rules are followed, but the rules are wrong.",
+    "no": "Think about the gold: did the program run?"
+   },
+   {
+    "ask": "What goes in a trace table?",
+    "options": [
+     "The values of variables after each step",
+     "Sprite costumes",
+     "Passwords"
+    ],
+    "answer": 0,
+    "yes": "Right. It shows you the story of the numbers.",
+    "no": "What did Fah need to follow?"
+   },
+   {
+    "ask": "The rule is 30 or more. Which value is the boundary?",
+    "options": [
+     "99",
+     "3",
+     "30"
+    ],
+    "answer": 2,
+    "yes": "Yes. Test right at the edge.",
+    "no": "Which number sits on the line?"
+   }
+  ],
+  "move": "Debug stretch! Do star jumps and count to five. Skip a number on purpose, then say which was missing."
+ },
+ "levels": [
+  {
+   "practice": [
+    {
+     "id": "t06-L2-p1",
+     "kind": "choice",
+     "stem": "What is a bug?",
+     "options": [
+      "A mistake in a program",
+      "A small computer",
+      "A kind of flowchart",
+      "A fast loop"
+     ],
+     "answer": 0,
+     "hint": "Think about the word debugging.",
+     "solution": [
+      "A bug is a mistake in a program.",
+      "Debugging means finding and fixing bugs."
+     ]
+    },
+    {
+     "id": "t06-L2-p2",
+     "kind": "choice",
+     "stem": "What is a trace table used for?",
+     "options": [
+      "To draw a flowchart",
+      "To follow a program step by step and record each variable's value",
+      "To make a program run faster",
+      "To store passwords"
+     ],
+     "answer": 1,
+     "hint": "It shows the value after each step.",
+     "solution": [
+      "A trace table has columns for variables and a row for each step.",
+      "It lets you see where a program goes wrong."
+     ]
+    },
+    {
+     "id": "t06-L2-p3",
+     "kind": "choice",
+     "stem": "A program runs but gives the wrong answer. What kind of error is it?",
+     "options": [
+      "A power error",
+      "A syntax error",
+      "A paper error",
+      "A logic error"
+     ],
+     "answer": 3,
+     "hint": "Did the program run?",
+     "solution": [
+      "A syntax error stops the program from running.",
+      "When it runs but is wrong, the thinking is wrong.",
+      "That is a logic error."
+     ]
+    },
+    {
+     "id": "t06-L2-p4",
+     "kind": "choice",
+     "stem": "What is a boundary value?",
+     "options": [
+      "A value at the edge of a rule, such as exactly 50 when the rule is 50 or more",
+      "A value that is always wrong",
+      "A number with no digits",
+      "The biggest number a computer can hold"
+     ],
+     "answer": 0,
+     "hint": "Think about the edge of a rule.",
+     "solution": [
+      "Rules change at an edge.",
+      "Testing at the edge finds many bugs.",
+      "A boundary value sits exactly at the edge."
+     ]
+    },
+    {
+     "id": "t06-L2-p5",
+     "kind": "choice",
+     "stem": "The rule is: pass for 50 or more. Which three scores make the best set of tests?",
+     "options": [
+      "49, 50 and 51",
+      "80, 90 and 100",
+      "1, 2 and 3",
+      "10, 20 and 30"
+     ],
+     "answer": 0,
+     "hint": "Test the edge and the values beside it.",
+     "solution": [
+      "The edge is 50.",
+      "49 should fail, 50 should pass and 51 should pass.",
+      "Testing 49, 50 and 51 checks the boundary."
+     ]
+    },
+    {
+     "id": "t06-L2-p6",
+     "kind": "choice",
+     "stem": "Which is the best first step in debugging?",
+     "options": [
+      "Ask a friend to rewrite it",
+      "Change five things at once",
+      "Predict what should happen, then run the program and watch",
+      "Delete the whole program"
+     ],
+     "answer": 2,
+     "hint": "Before fixing, you need to know what you expect.",
+     "solution": [
+      "Predict first so you know what correct looks like.",
+      "Then run it and compare.",
+      "Then find the first place it goes wrong."
+     ]
+    },
+    {
+     "id": "t06-L2-p7",
+     "kind": "word",
+     "stem": "When you debug, how many things should you change at a time? Write a number.",
+     "answers": [
+      "1",
+      "one"
+     ],
+     "hint": "If you change several things you will not know which one fixed it.",
+     "solution": [
+      "Change one thing at a time.",
+      "Then test again.",
+      "The answer is 1."
+     ]
+    },
+    {
+     "id": "t06-L2-p8",
+     "kind": "word",
+     "stem": "A timer is supposed to stop at 0 but the loop starts the timer at 1. The program runs but gives the wrong result. Is this a syntax error or a logic error?",
+     "answers": [
+      "logic error",
+      "logic",
+      "Logic error",
+      "a logic error"
+     ],
+     "hint": "Does the program run?",
+     "solution": [
+      "The program runs, but the thinking behind it is wrong.",
+      "That is a logic error."
+     ]
+    },
+    {
+     "id": "t06-L2-p9",
+     "kind": "number",
+     "stem": "set total to 0\nset n to 3\nrepeat until n > 4\n| change total by n\n| change n by 2\nend\nWhat is the value of total when the loop stops?",
+     "answer": "3",
+     "hint": "Write n and total after each time round.",
+     "solution": [
+      "Start: n = 3, total = 0.",
+      "The loop adds n to total, then n goes up by 2, until n > 4.",
+      "The values of n added are 3.",
+      "total is 3."
+     ]
+    },
+    {
+     "id": "t06-L2-p10",
+     "kind": "number",
+     "stem": "Rule: Ride allowed for ages 12 or more (whole numbers).\nThe programmer wrote: if age > 12 then success, else fail.\nWhich value of age shows the bug?",
+     "answer": "12",
+     "hint": "Which value should pass but does not?",
+     "solution": [
+      "12 should pass the rule.",
+      "But 12 > 12 is false, so the script fails it.",
+      "The value that shows the bug is 12."
+     ]
+    },
+    {
+     "id": "t06-L2-p11",
+     "kind": "word",
+     "stem": "A programmer types this code and the program will not run.\nPrint(\"Hi\")\nIs this a syntax error or a logic error?",
+     "answers": [
+      "syntax error",
+      "syntax",
+      "Syntax error",
+      "a syntax error"
+     ],
+     "hint": "Does the code break the rules of the language?",
+     "solution": [
+      "The code breaks the rules of the language, so the program cannot run.",
+      "That is a syntax error."
+     ]
+    },
+    {
+     "id": "t06-L2-p12",
+     "kind": "number",
+     "stem": "set a to 8\nset b to 18\nset a to (a + b)\nset b to (a - b)\nset a to (a - b)\nWhat is the value of a at the end?",
+     "answer": "18",
+     "hint": "Trace a and b after every line.",
+     "solution": [
+      "a = 8, b = 18.",
+      "a = 8 + 18 = 26.",
+      "b = 26 − 18 = 8.",
+      "a = 26 − 8 = 18.",
+      "a is 18 (the two values have swapped)."
+     ]
+    },
+    {
+     "id": "t06-L2-p13",
+     "kind": "number",
+     "stem": "set total to 0\nset n to 1\nrepeat until n > 4\n| change total by n\n| change n by 1\nend\nWhat is the value of total when the loop stops?",
+     "answer": "10",
+     "hint": "Write n and total after each time round.",
+     "solution": [
+      "Start: n = 1, total = 0.",
+      "The loop adds n to total, then n goes up by 1, until n > 4.",
+      "The values of n added are 1, 2, 3, 4.",
+      "total is 10."
+     ]
+    },
+    {
+     "id": "t06-L2-p14",
+     "kind": "number",
+     "stem": "Rule: Child price for ages under 12 (whole numbers).\nThe programmer wrote: if age < 11 then child price.\nWhich age shows the bug?",
+     "answer": "11",
+     "hint": "Which age should get the child price but does not?",
+     "solution": [
+      "Under 12 means up to 11.",
+      "11 should get the child price.",
+      "But 11 < 11 is false.",
+      "The age that shows the bug is 11."
+     ]
+    },
+    {
+     "id": "t06-L2-p15",
+     "kind": "word",
+     "stem": "A pass mark is 50 or more, but the script says if score > 50. The program runs but gives the wrong result. Is this a syntax error or a logic error?",
+     "answers": [
+      "logic error",
+      "logic",
+      "Logic error",
+      "a logic error"
+     ],
+     "hint": "Does the program run?",
+     "solution": [
+      "The program runs, but the thinking behind it is wrong.",
+      "That is a logic error."
+     ]
+    },
+    {
+     "id": "t06-L2-p16",
+     "kind": "number",
+     "stem": "This trace table follows the script below. Each row shows n and total at the moment the loop checks its condition.\nset total to 0\nset n to 3\nrepeat until n > 6\n| change total by n\n| change n by 1\nend\nWhat number should replace the ? in the table?",
+     "answer": "7",
+     "hint": "Work from the row above: what happens to total and n in one time round?",
+     "solution": [
+      "The row above the ? is n = 4, total = 3.",
+      "One time round: total changes by n (4) and n changes by 1.",
+      "total becomes 7 and n becomes 5.",
+      "The missing number is 7."
+     ],
+     "table": {
+      "header": [
+       "n",
+       "total"
+      ],
+      "rows": [
+       [
+        "3",
+        "0"
+       ],
+       [
+        "4",
+        "3"
+       ],
+       [
+        "5",
+        "?"
+       ],
+       [
+        "6",
+        "12"
+       ],
+       [
+        "7",
+        "18"
+       ]
+      ],
+      "caption": "Trace table"
+     }
+    },
+    {
+     "id": "t06-L2-p17",
+     "kind": "number",
+     "stem": "set n to 0\nset t to 0\nrepeat 5\n| change n by 1\n| if n > 2 then\n| | change t by 4\n| else\n| | change t by 1\n| end\nend\nWhat is the value of t at the end?",
+     "answer": "14",
+     "hint": "n goes 1, 2, 3, … Which branch runs for each n?",
+     "solution": [
+      "For n = 1 to 2 the else part runs: +1 each, so 2.",
+      "For n = 3 to 5 the then part runs: +4 each, so 12.",
+      "2 + 12 = 14.",
+      "t is 14."
+     ]
+    },
+    {
+     "id": "t06-L2-p18",
+     "kind": "word",
+     "stem": "A script uses repeat 3 to draw a square. The program runs but gives the wrong result. Is this a syntax error or a logic error?",
+     "answers": [
+      "logic error",
+      "logic",
+      "Logic error",
+      "a logic error"
+     ],
+     "hint": "Does the program run?",
+     "solution": [
+      "The program runs, but the thinking behind it is wrong.",
+      "That is a logic error."
+     ]
+    },
+    {
+     "id": "t06-L2-p19",
+     "kind": "number",
+     "stem": "set total to 0\nset n to 2\nrepeat until n > 7\n| change total by n\n| change n by 2\nend\nWhat is the value of total when the loop stops?",
+     "answer": "12",
+     "hint": "Write n and total after each time round.",
+     "solution": [
+      "Start: n = 2, total = 0.",
+      "The loop adds n to total, then n goes up by 2, until n > 7.",
+      "The values of n added are 2, 4, 6.",
+      "total is 12."
+     ]
+    },
+    {
+     "id": "t06-L2-p20",
+     "kind": "number",
+     "stem": "Rule: Adult ticket for ages 18 or more (whole numbers).\nThe programmer wrote: if age > 18 then success, else fail.\nWhich value of age shows the bug?",
+     "answer": "18",
+     "hint": "Which value should pass but does not?",
+     "solution": [
+      "18 should pass the rule.",
+      "But 18 > 18 is false, so the script fails it.",
+      "The value that shows the bug is 18."
+     ]
+    },
+    {
+     "id": "t06-L2-p21",
+     "kind": "number",
+     "stem": "set a to 3\nset b to 13\nset a to (a + b)\nset b to (a - b)\nset a to (a - b)\nWhat is the value of a at the end?",
+     "answer": "13",
+     "hint": "Trace a and b after every line.",
+     "solution": [
+      "a = 3, b = 13.",
+      "a = 3 + 13 = 16.",
+      "b = 16 − 13 = 3.",
+      "a = 16 − 3 = 13.",
+      "a is 13 (the two values have swapped)."
+     ]
+    },
+    {
+     "id": "t06-L2-p22",
+     "kind": "number",
+     "stem": "set total to 0\nset n to 2\nrepeat until n > 5\n| change total by n\n| change n by 1\nend\nWhat is the value of total when the loop stops?",
+     "answer": "14",
+     "hint": "Write n and total after each time round.",
+     "solution": [
+      "Start: n = 2, total = 0.",
+      "The loop adds n to total, then n goes up by 1, until n > 5.",
+      "The values of n added are 2, 3, 4, 5.",
+      "total is 14."
+     ]
+    }
+   ]
+  },
+  {
+   "practice": [
+    {
+     "id": "t06-L3-p1",
+     "kind": "choice",
+     "stem": "These tests were used for the rule \"pass for 50 or more\": 20, 80, 100. Why are they a poor set?",
+     "options": [
+      "They are all passes",
+      "They are all negative",
+      "None of them is at the edge of the rule",
+      "They are too big"
+     ],
+     "answer": 2,
+     "hint": "Where do bugs hide?",
+     "solution": [
+      "Bugs hide at the edge of a rule.",
+      "The edge is 50, and none of the tests is near it.",
+      "A boundary bug could go unnoticed."
+     ]
+    },
+    {
+     "id": "t06-L3-p2",
+     "kind": "choice",
+     "stem": "Test log for \"pass for 50 or more\":\n49 → Fail (expected Fail)\n50 → Fail (expected Pass)\n51 → Pass (expected Pass)\nWhat is the bug?",
+     "options": [
+      "The script uses > 50, so exactly 50 does not pass",
+      "The script always says Pass",
+      "The script uses < 50",
+      "The script always says Fail"
+     ],
+     "answer": 0,
+     "hint": "Which row does not match?",
+     "solution": [
+      "Only 50 gives a wrong answer.",
+      "50 > 50 is false, so it fails.",
+      "The script uses > 50 instead of > 49."
+     ]
+    },
+    {
+     "id": "t06-L3-p3",
+     "kind": "choice",
+     "stem": "Fah's program should add up 1 + 2 + 3 + 4 but outputs 6. Which is the most likely cause?",
+     "options": [
+      "The loop stops one time too early",
+      "The program has a missing bracket",
+      "The computer is broken",
+      "The numbers are in the wrong order"
+     ],
+     "answer": 0,
+     "hint": "Which sum gives 6?",
+     "solution": [
+      "1 + 2 + 3 = 6.",
+      "The 4 was never added.",
+      "The loop stopped one time too early."
+     ]
+    },
+    {
+     "id": "t06-L3-p4",
+     "kind": "choice",
+     "stem": "Which pair of errors is correctly described?",
+     "options": [
+      "A syntax error stops the program running; a logic error lets it run but gives wrong results",
+      "Both let it run and are always correct",
+      "A syntax error lets it run; a logic error stops it",
+      "Both stop the program running"
+     ],
+     "answer": 0,
+     "hint": "Which one stops the program?",
+     "solution": [
+      "A syntax error breaks the rules of the language.",
+      "A logic error is in the thinking.",
+      "The answer is: A syntax error stops the program running; a logic error lets it run but gives wrong results."
+     ]
+    },
+    {
+     "id": "t06-L3-p5",
+     "kind": "word",
+     "stem": "In Python, the line if x > 5 has no colon at the end. What kind of error is this: syntax or logic?",
+     "answers": [
+      "syntax",
+      "syntax error",
+      "Syntax error",
+      "a syntax error"
+     ],
+     "hint": "Does it break the rules of the language?",
+     "solution": [
+      "Python needs a colon after the condition.",
+      "That is a rule of the language.",
+      "It is a syntax error."
+     ]
+    },
+    {
+     "id": "t06-L3-p6",
+     "kind": "number",
+     "stem": "A square should be drawn like this:\nrepeat 4\n| move 100 steps\n| turn 45 degrees\nend\nIt does not draw a square. What number of degrees should replace 45?",
+     "answer": "90",
+     "hint": "A square has four equal turns that add up to a full turn of 360.",
+     "solution": [
+      "360 ÷ 4 = 90.",
+      "Each turn should be 90 degrees."
+     ]
+    },
+    {
+     "id": "t06-L3-p7",
+     "kind": "choice",
+     "stem": "Why does a trace table help find a bug?",
+     "options": [
+      "It makes the computer faster",
+      "It fixes the bug for you",
+      "It shows exactly where the actual values stop matching what you expected",
+      "It makes the program shorter"
+     ],
+     "answer": 2,
+     "hint": "It records each step.",
+     "solution": [
+      "The table shows the real values at each step.",
+      "You compare them with what you expected.",
+      "The first row that differs shows where the bug is."
+     ]
+    },
+    {
+     "id": "t06-L3-p8",
+     "kind": "number",
+     "stem": "set total to 0\nset n to 1\nrepeat until n > 5\n| change total by n\n| change n by 2\nend\nWhat is the value of total when the loop stops?",
+     "answer": "9",
+     "hint": "Write n and total after each time round.",
+     "solution": [
+      "Start: n = 1, total = 0.",
+      "The loop adds n to total, then n goes up by 2, until n > 5.",
+      "The values of n added are 1, 3, 5.",
+      "total is 9."
+     ]
+    },
+    {
+     "id": "t06-L3-p9",
+     "kind": "number",
+     "stem": "This trace table follows the script below. Each row shows n and total at the moment the loop checks its condition.\nset total to 0\nset n to 1\nrepeat until n > 8\n| change total by n\n| change n by 2\nend\nWhat number should replace the ? in the table?",
+     "answer": "9",
+     "hint": "Work from the row above: what happens to total and n in one time round?",
+     "solution": [
+      "The row above the ? is n = 7, total = 9.",
+      "One time round: total changes by n (7) and n changes by 2.",
+      "total becomes 16 and n becomes 9.",
+      "The missing number is 9."
+     ],
+     "table": {
+      "header": [
+       "n",
+       "total"
+      ],
+      "rows": [
+       [
+        "1",
+        "0"
+       ],
+       [
+        "3",
+        "1"
+       ],
+       [
+        "5",
+        "4"
+       ],
+       [
+        "7",
+        "9"
+       ],
+       [
+        "?",
+        "16"
+       ]
+      ],
+      "caption": "Trace table"
+     }
+    },
+    {
+     "id": "t06-L3-p10",
+     "kind": "number",
+     "stem": "set n to 0\nset t to 0\nrepeat 8\n| change n by 1\n| if n > 3 then\n| | change t by 4\n| else\n| | change t by 1\n| end\nend\nWhat is the value of t at the end?",
+     "answer": "23",
+     "hint": "n goes 1, 2, 3, … Which branch runs for each n?",
+     "solution": [
+      "For n = 1 to 3 the else part runs: +1 each, so 3.",
+      "For n = 4 to 8 the then part runs: +4 each, so 20.",
+      "3 + 20 = 23.",
+      "t is 23."
+     ]
+    },
+    {
+     "id": "t06-L3-p11",
+     "kind": "number",
+     "stem": "Fah wants total to be the sum of 2 up to 5. Her script is:\nset total to 0\nset n to 2\nrepeat until n = 5\n| change total by n\n| change n by 1\nend\nWhat is the value of total when her loop stops?",
+     "answer": "9",
+     "hint": "Check when the loop stops: is the last number added?",
+     "solution": [
+      "The loop stops when n = 5, before 5 is added.",
+      "So total adds 2 up to 4, which is 9.",
+      "Fah wanted 14, so there is a logic error.",
+      "total is 9."
+     ]
+    },
+    {
+     "id": "t06-L3-p12",
+     "kind": "number",
+     "stem": "set n to 0\nset t to 0\nrepeat 8\n| change n by 1\n| if n > 4 then\n| | change t by 2\n| else\n| | change t by 1\n| end\nend\nWhat is the value of t at the end?",
+     "answer": "12",
+     "hint": "n goes 1, 2, 3, … Which branch runs for each n?",
+     "solution": [
+      "For n = 1 to 4 the else part runs: +1 each, so 4.",
+      "For n = 5 to 8 the then part runs: +2 each, so 8.",
+      "4 + 8 = 12.",
+      "t is 12."
+     ]
+    },
+    {
+     "id": "t06-L3-p13",
+     "kind": "number",
+     "stem": "This trace table follows the script below. Each row shows n and total at the moment the loop checks its condition.\nset total to 0\nset n to 3\nrepeat until n > 9\n| change total by n\n| change n by 2\nend\nWhat number should replace the ? in the table?",
+     "answer": "7",
+     "hint": "Work from the row above: what happens to total and n in one time round?",
+     "solution": [
+      "The row above the ? is n = 5, total = 3.",
+      "One time round: total changes by n (5) and n changes by 2.",
+      "total becomes 8 and n becomes 7.",
+      "The missing number is 7."
+     ],
+     "table": {
+      "header": [
+       "n",
+       "total"
+      ],
+      "rows": [
+       [
+        "3",
+        "0"
+       ],
+       [
+        "5",
+        "3"
+       ],
+       [
+        "?",
+        "8"
+       ],
+       [
+        "9",
+        "15"
+       ],
+       [
+        "11",
+        "24"
+       ]
+      ],
+      "caption": "Trace table"
+     }
+    },
+    {
+     "id": "t06-L3-p14",
+     "kind": "number",
+     "stem": "A program should add 3 to total every time round a loop that runs 4 times. It starts with total = 0. A buggy version adds 4 instead. What is the difference between the right and the buggy final total?",
+     "answer": "4",
+     "hint": "Find the difference per time round, then multiply.",
+     "solution": [
+      "Each time round the buggy version adds 1 too much.",
+      "4 times round: 4 × 1 = 4.",
+      "The difference is 4."
+     ]
+    },
+    {
+     "id": "t06-L3-p15",
+     "kind": "number",
+     "stem": "set total to 0\nset n to 2\nrepeat until n > 4\n| change total by n\n| change n by 1\nend\nWhat is the value of total when the loop stops?",
+     "answer": "9",
+     "hint": "Write n and total after each time round.",
+     "solution": [
+      "Start: n = 2, total = 0.",
+      "The loop adds n to total, then n goes up by 1, until n > 4.",
+      "The values of n added are 2, 3, 4.",
+      "total is 9."
+     ]
+    },
+    {
+     "id": "t06-L3-p16",
+     "kind": "number",
+     "stem": "set total to 0\nset n to 2\nrepeat until n > 6\n| change total by n\n| change n by 1\nend\nWhat is the value of total when the loop stops?",
+     "answer": "20",
+     "hint": "Write n and total after each time round.",
+     "solution": [
+      "Start: n = 2, total = 0.",
+      "The loop adds n to total, then n goes up by 1, until n > 6.",
+      "The values of n added are 2, 3, 4, 5, 6.",
+      "total is 20."
+     ]
+    },
+    {
+     "id": "t06-L3-p17",
+     "kind": "number",
+     "stem": "This trace table follows the script below. Each row shows n and total at the moment the loop checks its condition.\nset total to 0\nset n to 2\nrepeat until n > 7\n| change total by n\n| change n by 2\nend\nWhat number should replace the ? in the table?",
+     "answer": "6",
+     "hint": "Work from the row above: what happens to total and n in one time round?",
+     "solution": [
+      "The row above the ? is n = 4, total = 2.",
+      "One time round: total changes by n (4) and n changes by 2.",
+      "total becomes 6 and n becomes 6.",
+      "The missing number is 6."
+     ],
+     "table": {
+      "header": [
+       "n",
+       "total"
+      ],
+      "rows": [
+       [
+        "2",
+        "0"
+       ],
+       [
+        "4",
+        "2"
+       ],
+       [
+        "6",
+        "?"
+       ],
+       [
+        "8",
+        "12"
+       ]
+      ],
+      "caption": "Trace table"
+     }
+    },
+    {
+     "id": "t06-L3-p18",
+     "kind": "number",
+     "stem": "set n to 0\nset t to 0\nrepeat 6\n| change n by 1\n| if n > 2 then\n| | change t by 2\n| else\n| | change t by 1\n| end\nend\nWhat is the value of t at the end?",
+     "answer": "10",
+     "hint": "n goes 1, 2, 3, … Which branch runs for each n?",
+     "solution": [
+      "For n = 1 to 2 the else part runs: +1 each, so 2.",
+      "For n = 3 to 6 the then part runs: +2 each, so 8.",
+      "2 + 8 = 10.",
+      "t is 10."
+     ]
+    },
+    {
+     "id": "t06-L3-p19",
+     "kind": "number",
+     "stem": "Fah wants total to be the sum of 1 up to 8. Her script is:\nset total to 0\nset n to 1\nrepeat until n = 8\n| change total by n\n| change n by 1\nend\nWhat is the value of total when her loop stops?",
+     "answer": "28",
+     "hint": "Check when the loop stops: is the last number added?",
+     "solution": [
+      "The loop stops when n = 8, before 8 is added.",
+      "So total adds 1 up to 7, which is 28.",
+      "Fah wanted 36, so there is a logic error.",
+      "total is 28."
+     ]
+    },
+    {
+     "id": "t06-L3-p20",
+     "kind": "number",
+     "stem": "set a to 5\nset b to 11\nset a to (a + b)\nset b to (a - b)\nset a to (a - b)\nWhat is the value of a at the end?",
+     "answer": "11",
+     "hint": "Trace a and b after every line.",
+     "solution": [
+      "a = 5, b = 11.",
+      "a = 5 + 11 = 16.",
+      "b = 16 − 11 = 5.",
+      "a = 16 − 5 = 11.",
+      "a is 11 (the two values have swapped)."
+     ]
+    },
+    {
+     "id": "t06-L3-p21",
+     "kind": "number",
+     "stem": "set n to 0\nset t to 0\nrepeat 5\n| change n by 1\n| if n > 3 then\n| | change t by 4\n| else\n| | change t by 1\n| end\nend\nWhat is the value of t at the end?",
+     "answer": "11",
+     "hint": "n goes 1, 2, 3, … Which branch runs for each n?",
+     "solution": [
+      "For n = 1 to 3 the else part runs: +1 each, so 3.",
+      "For n = 4 to 5 the then part runs: +4 each, so 8.",
+      "3 + 8 = 11.",
+      "t is 11."
+     ]
+    }
+   ]
+  },
+  {
+   "practice": [
+    {
+     "id": "t06-L4-p1",
+     "kind": "number",
+     "stem": "This trace table follows the script below. Each row shows n and total at the moment the loop checks its condition.\nset total to 0\nset n to 3\nrepeat until n > 9\n| change total by n\n| change n by 1\nend\nWhat number should replace the ? in the table?",
+     "answer": "6",
+     "hint": "Work from the row above: what happens to total and n in one time round?",
+     "solution": [
+      "The row above the ? is n = 5, total = 7.",
+      "One time round: total changes by n (5) and n changes by 1.",
+      "total becomes 12 and n becomes 6.",
+      "The missing number is 6."
+     ],
+     "table": {
+      "header": [
+       "n",
+       "total"
+      ],
+      "rows": [
+       [
+        "3",
+        "0"
+       ],
+       [
+        "4",
+        "3"
+       ],
+       [
+        "5",
+        "7"
+       ],
+       [
+        "?",
+        "12"
+       ],
+       [
+        "7",
+        "18"
+       ],
+       [
+        "8",
+        "25"
+       ],
+       [
+        "9",
+        "33"
+       ],
+       [
+        "10",
+        "42"
+       ]
+      ],
+      "caption": "Trace table"
+     }
+    },
+    {
+     "id": "t06-L4-p2",
+     "kind": "number",
+     "stem": "This trace table follows the script below. Each row shows n and total at the moment the loop checks its condition.\nset total to 0\nset n to 3\nrepeat until n > 5\n| change total by n\n| change n by 2\nend\nWhat number should replace the ? in the table?",
+     "answer": "8",
+     "hint": "Work from the row above: what happens to total and n in one time round?",
+     "solution": [
+      "The row above the ? is n = 5, total = 3.",
+      "One time round: total changes by n (5) and n changes by 2.",
+      "total becomes 8 and n becomes 7.",
+      "The missing number is 8."
+     ],
+     "table": {
+      "header": [
+       "n",
+       "total"
+      ],
+      "rows": [
+       [
+        "3",
+        "0"
+       ],
+       [
+        "5",
+        "3"
+       ],
+       [
+        "7",
+        "?"
+       ]
+      ],
+      "caption": "Trace table"
+     }
+    },
+    {
+     "id": "t06-L4-p3",
+     "kind": "number",
+     "stem": "set total to 0\nset n to 1\nrepeat until n > 7\n| change total by n\n| change n by 1\nend\nWhat is the value of total when the loop stops?",
+     "answer": "28",
+     "hint": "Write n and total after each time round.",
+     "solution": [
+      "Start: n = 1, total = 0.",
+      "The loop adds n to total, then n goes up by 1, until n > 7.",
+      "The values of n added are 1, 2, 3, 4, 5, 6, 7.",
+      "total is 28."
+     ]
+    },
+    {
+     "id": "t06-L4-p4",
+     "kind": "number",
+     "stem": "set a to 7\nset b to 16\nset a to (a + b)\nset b to (a - b)\nset a to (a - b)\nWhat is the value of a at the end?",
+     "answer": "16",
+     "hint": "Trace a and b after every line.",
+     "solution": [
+      "a = 7, b = 16.",
+      "a = 7 + 16 = 23.",
+      "b = 23 − 16 = 7.",
+      "a = 23 − 7 = 16.",
+      "a is 16 (the two values have swapped)."
+     ]
+    },
+    {
+     "id": "t06-L4-p5",
+     "kind": "number",
+     "stem": "Rule: Pass for scores of 50 or more (whole numbers).\nThe programmer wrote: if score > 50 then success, else fail.\nWhich value of score shows the bug?",
+     "answer": "50",
+     "hint": "Which value should pass but does not?",
+     "solution": [
+      "50 should pass the rule.",
+      "But 50 > 50 is false, so the script fails it.",
+      "The value that shows the bug is 50."
+     ]
+    },
+    {
+     "id": "t06-L4-p6",
+     "kind": "word",
+     "stem": "A script uses > where it should use < so the Sleep message shows when it is too early. The program runs but gives the wrong result. Is this a syntax error or a logic error?",
+     "answers": [
+      "logic error",
+      "logic",
+      "Logic error",
+      "a logic error"
+     ],
+     "hint": "Does the program run?",
+     "solution": [
+      "The program runs, but the thinking behind it is wrong.",
+      "That is a logic error."
+     ]
+    },
+    {
+     "id": "t06-L4-p7",
+     "kind": "word",
+     "stem": "A programmer types this code and the program will not run.\nprint(4 + 5\nIs this a syntax error or a logic error?",
+     "answers": [
+      "syntax error",
+      "syntax",
+      "Syntax error",
+      "a syntax error"
+     ],
+     "hint": "Does the code break the rules of the language?",
+     "solution": [
+      "The code breaks the rules of the language, so the program cannot run.",
+      "That is a syntax error."
+     ]
+    },
+    {
+     "id": "t06-L4-p8",
+     "kind": "number",
+     "stem": "set n to 1\nrepeat until n > 5\n| change n by 1\nend\nA trace table has one row for the value of n at the start and one row after each time round. How many rows does it have?",
+     "answer": "6",
+     "hint": "n goes 1, 2, 3, 4, 5, 6.",
+     "solution": [
+      "The loop runs while n is not more than 5.",
+      "n takes the values 1, 2, 3, 4, 5 and 6.",
+      "That is 6 rows."
+     ]
+    },
+    {
+     "id": "t06-L4-p9",
+     "kind": "number",
+     "stem": "This script should draw a hexagon (6 equal sides).\nrepeat 5\n| move 50 steps\n| turn 60 degrees\nend\nWhat number should replace 5?",
+     "answer": "6",
+     "hint": "A hexagon has 6 sides.",
+     "solution": [
+      "Each side is one time round the loop.",
+      "6 sides means repeat 6.",
+      "The number is 6."
+     ]
+    },
+    {
+     "id": "t06-L4-p10",
+     "kind": "choice",
+     "stem": "Which list of tests is best for the rule \"ages 5 to 12 can join\" (whole numbers)?",
+     "options": [
+      "8, 9, 10, 11",
+      "1, 2, 3, 4",
+      "4, 5, 8, 12, 13",
+      "20, 30, 40, 50"
+     ],
+     "answer": 2,
+     "hint": "Test an age just outside, the first and last allowed ages, and a normal one.",
+     "solution": [
+      "The edges are 5 and 12.",
+      "4 and 13 are just outside; 5 and 12 are just inside; 8 is normal.",
+      "So 4, 5, 8, 12, 13 is the best set."
+     ]
+    },
+    {
+     "id": "t06-L4-p11",
+     "kind": "choice",
+     "stem": "Which line of Python has a syntax error?",
+     "options": [
+      "if x == 7:",
+      "for i in range(3)",
+      "x = 7",
+      "print(5 * 2)"
+     ],
+     "answer": 1,
+     "hint": "Look for a missing colon.",
+     "solution": [
+      "A for line must end with a colon.",
+      "for i in range(3) has none.",
+      "So it has a syntax error."
+     ]
+    },
+    {
+     "id": "t06-L4-p12",
+     "kind": "choice",
+     "stem": "A program should print 20 but prints 10. The program runs without any error message. Which is the best next step?",
+     "options": [
+      "Use a trace table to find the first step where the value is not what you expect",
+      "Delete the program",
+      "Add more blocks everywhere",
+      "Change the variable names"
+     ],
+     "answer": 0,
+     "hint": "Find where it first goes wrong.",
+     "solution": [
+      "The program runs, so it is a logic error.",
+      "A trace table shows each step's values.",
+      "The first step that differs from your prediction shows the bug."
+     ]
+    },
+    {
+     "id": "t06-L4-p13",
+     "kind": "number",
+     "stem": "set n to 0\nset t to 0\nrepeat 8\n| change n by 1\n| if n > 3 then\n| | change t by 2\n| else\n| | change t by 1\n| end\nend\nWhat is the value of t at the end?",
+     "answer": "13",
+     "hint": "n goes 1, 2, 3, … Which branch runs for each n?",
+     "solution": [
+      "For n = 1 to 3 the else part runs: +1 each, so 3.",
+      "For n = 4 to 8 the then part runs: +2 each, so 10.",
+      "3 + 10 = 13.",
+      "t is 13."
+     ]
+    },
+    {
+     "id": "t06-L4-p14",
+     "kind": "choice",
+     "stem": "Test log for the rule \"discount for 3 or more items\":\n2 → No discount (expected No discount)\n3 → No discount (expected Discount)\n4 → Discount (expected Discount)\nWhat is the bug?",
+     "options": [
+      "The script gives a discount to everyone",
+      "The script never gives a discount",
+      "The script uses < 3",
+      "The script uses > 3, so exactly 3 gets no discount"
+     ],
+     "answer": 3,
+     "hint": "Which test does not match the expected result?",
+     "solution": [
+      "Only the test at 3 is wrong.",
+      "3 > 3 is false.",
+      "The script uses > 3 instead of > 2."
+     ]
+    },
+    {
+     "id": "t06-L4-p15",
+     "kind": "word",
+     "stem": "What do we call a value at the very edge of a rule?",
+     "answers": [
+      "boundary value",
+      "boundary",
+      "a boundary value",
+      "edge value"
+     ],
+     "hint": "It is the value you test at the edge.",
+     "solution": [
+      "A value at the edge of a rule is a boundary value."
+     ]
+    },
+    {
+     "id": "t06-L4-p16",
+     "kind": "choice",
+     "stem": "Why is it a good idea to test a program with a value at each side of a boundary?",
+     "options": [
+      "Because it makes the test shorter",
+      "Because those values are the only valid ones",
+      "Bugs often hide at the edge of a rule",
+      "Because the program runs faster"
+     ],
+     "answer": 2,
+     "hint": "Think about > and >=.",
+     "solution": [
+      "Mistakes such as > instead of >= only show at the edge.",
+      "Testing each side finds them.",
+      "So bugs at the edge are caught."
+     ]
+    },
+    {
+     "id": "t06-L4-p17",
+     "kind": "number",
+     "stem": "set a to 4\nset b to 9\nset a to (a + b)\nset b to (a - b)\nset a to (a - b)\nWhat is the value of b at the end?",
+     "answer": "4",
+     "hint": "Trace a and b after each line.",
+     "solution": [
+      "a = 4, b = 9.",
+      "a = 13.",
+      "b = 13 − 9 = 4.",
+      "a = 13 − 4 = 9.",
+      "b is 4."
+     ]
+    }
+   ]
+  }
+ ],
+ "lecture": [
+  {
+   "part": "Part 1 · Trace tables",
+   "goals": [
+    1
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Every program has bugs sometimes, even the ones made by experts. Today you learn to hunt them.",
+   "mood": "excited",
+   "show": {
+    "type": "big",
+    "text": "A bug is a mistake in a program"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "The best bug-hunting tool is a trace table. It records the value of each variable after each step. You follow the program like a computer.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Here is a script. Total starts at zero and n starts at one.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code"
+     ],
+     "rows": [
+      [
+       "1",
+       "set total to 0"
+      ],
+      [
+       "2",
+       "set n to 1"
+      ],
+      [
+       "3",
+       "repeat until n > 3"
+      ],
+      [
+       "4",
+       "  change total by n"
+      ],
+      [
+       "5",
+       "  change n by 1"
+      ],
+      [
+       "6",
+       "end"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "The loop checks before each round. Is one greater than three? No. Total becomes one, n becomes two. Round two: total three, n three.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Check n > 3?",
+      "total",
+      "n"
+     ],
+     "rows": [
+      [
+       "start",
+       "0",
+       "1"
+      ],
+      [
+       "1 > 3: no",
+       "1",
+       "2"
+      ],
+      [
+       "2 > 3: no",
+       "3",
+       "3"
+      ],
+      [
+       "3 > 3: no",
+       "6",
+       "4"
+      ],
+      [
+       "4 > 3: yes, stop",
+       "6",
+       "4"
+      ]
+     ],
+     "caption": "The last row is the final answer"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "When n is four, four is greater than three, so the loop stops. Total is six.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Your turn. A new script. I will set it up. A starts at ten. The loop repeats three times.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code"
+     ],
+     "rows": [
+      [
+       "1",
+       "set a to 10"
+      ],
+      [
+       "2",
+       "repeat 3"
+      ],
+      [
+       "3",
+       "  change a by -2"
+      ],
+      [
+       "4",
+       "  change a by 1"
+      ],
+      [
+       "5",
+       "end"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "What is a at the end?",
+   "options": [
+    "7",
+    "4",
+    "9"
+   ],
+   "answer": 0,
+   "yes": "Yes. Each round takes away two then adds one, so a goes down by one each round: nine, eight, seven.",
+   "no": "Work out the net change in one round, then do it three times.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Now with an if inside a loop. N goes up by one each round. Total only changes when n is greater than two.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code"
+     ],
+     "rows": [
+      [
+       "1",
+       "set total to 0"
+      ],
+      [
+       "2",
+       "set n to 0"
+      ],
+      [
+       "3",
+       "repeat 4"
+      ],
+      [
+       "4",
+       "  change n by 1"
+      ],
+      [
+       "5",
+       "  if n > 2 then"
+      ],
+      [
+       "6",
+       "    change total by n"
+      ],
+      [
+       "7",
+       "  end"
+      ],
+      [
+       "8",
+       "end"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "What is total at the end?",
+   "options": [
+    "4",
+    "10",
+    "7"
+   ],
+   "answer": 2,
+   "yes": "Yes. Rounds with n of 1 and 2 do nothing. Then three plus four is seven.",
+   "no": "Write n for each round, and only add when n is greater than two.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Common tracing mistakes: writing the value before the block instead of after it, skipping a round, and forgetting that set replaces the old value. Go one row at a time.",
+   "mood": "calm"
+  },
+  {
+   "part": "Part 2 · Two kinds of error",
+   "goals": [
+    2
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "A bug is any mistake. There are two main kinds. They behave very differently.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Kind",
+      "What it is",
+      "What happens"
+     ],
+     "rows": [
+      [
+       "syntax error",
+       "breaks the rules of the language",
+       "the program will not run"
+      ],
+      [
+       "logic error",
+       "a mistake in the thinking",
+       "it runs, but gives the wrong result"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "A syntax error is like a spelling mistake that makes a sentence unreadable. A logic error is a sentence that reads fine, but says the wrong thing.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Here are examples. For each one, ask: will it run?",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Example",
+      "Kind of error",
+      "Why"
+     ],
+     "rows": [
+      [
+       "print(\"Hi\"",
+       "syntax error",
+       "the closing bracket is missing"
+      ],
+      [
+       "Print(\"Hi\")",
+       "syntax error",
+       "Python is case-sensitive, so it must be print"
+      ],
+      [
+       "repeat 3 to draw a square",
+       "logic error",
+       "it runs, but a square needs 4 sides"
+      ],
+      [
+       "if score > 50 for a pass mark of 50 or more",
+       "logic error",
+       "exactly 50 wrongly fails"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A program runs without any error message, but it adds two numbers when it should subtract them. What kind of bug is it?",
+   "options": [
+    "A syntax error",
+    "Not a bug",
+    "A logic error"
+   ],
+   "answer": 2,
+   "yes": "Yes. The program runs, but the thinking is wrong, so the result is wrong.",
+   "no": "Does the program run? Is the mistake in the rules, or in the thinking?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "It runs with no error, but it adds when it should subtract"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A Python program will not start. Python says a bracket was never closed. What kind of bug is it?",
+   "options": [
+    "A logic error",
+    "A boundary value",
+    "A syntax error"
+   ],
+   "answer": 2,
+   "yes": "Yes. A missing bracket breaks the rules of the language.",
+   "no": "Did the program run at all?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Python will not start: a bracket was never closed"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A robot should walk five steps but walks six, because the loop says repeat 6. What kind of bug is it?",
+   "options": [
+    "A syntax error",
+    "A logic error",
+    "A trace table"
+   ],
+   "answer": 1,
+   "yes": "Yes. The program runs fine, it just does the wrong thing.",
+   "no": "The code is written correctly, but is it right?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "The robot should walk 5 steps. The code says: repeat 6"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Logic errors are sneakier, because the computer does not complain. You must test and trace to find them.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "Logic errors: the computer does not complain"
+   }
+  },
+  {
+   "part": "Part 3 · Find, fix and test",
+   "goals": [
+    3
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "How to debug, in five steps.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Step",
+      "What to do"
+     ],
+     "rows": [
+      [
+       "1",
+       "predict what should happen"
+      ],
+      [
+       "2",
+       "run it and watch"
+      ],
+      [
+       "3",
+       "find the first place it goes wrong"
+      ],
+      [
+       "4",
+       "change one thing"
+      ],
+      [
+       "5",
+       "test again with several inputs"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Change only one thing at a time. If you change three things, you will not know which one fixed it.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Let us debug. This script should add one, two, three, four to give ten. But it gives six.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code"
+     ],
+     "rows": [
+      [
+       "1",
+       "set total to 0"
+      ],
+      [
+       "2",
+       "set n to 1"
+      ],
+      [
+       "3",
+       "repeat until n > 3"
+      ],
+      [
+       "4",
+       "  change total by n"
+      ],
+      [
+       "5",
+       "  change n by 1"
+      ],
+      [
+       "6",
+       "end"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Trace it. The loop stops when n is four, before four is added. So total is one plus two plus three: six. The condition is the bug.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Which change fixes the script, so total becomes ten?",
+   "options": [
+    "repeat until n > 4",
+    "change total by 2",
+    "set n to 0"
+   ],
+   "answer": 0,
+   "yes": "Yes. Now four is added before n becomes five and the loop stops. One plus two plus three plus four is ten.",
+   "no": "The loop stops one round too early. Which change lets it run one more round?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Testing needs three kinds of data.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Kind",
+      "Meaning",
+      "Example for a mark from 0 to 100"
+     ],
+     "rows": [
+      [
+       "normal data",
+       "typical values",
+       "70"
+      ],
+      [
+       "boundary data",
+       "values at the edge of a rule",
+       "0 and 100, or 49, 50 and 51 for a pass mark of 50"
+      ],
+      [
+       "invalid data",
+       "values that should be rejected",
+       "-5 or the word hello"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Bugs love edges. If the rule is that 50 or more passes, test 49, 50 and 51, not just 80.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "The rule is: a child can ride if they are 8 or older. Which test is the best boundary test?",
+   "options": [
+    "Age 20",
+    "Age 8",
+    "Age 100"
+   ],
+   "answer": 1,
+   "yes": "Yes. Eight is exactly on the edge of the rule, and that is where mistakes hide.",
+   "no": "Boundary data sits right on the edge of the rule.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "A child can ride if age is 8 or older"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A program wants a mark from 0 to 100. Which of these is invalid data?",
+   "options": [
+    "-5",
+    "70",
+    "100"
+   ],
+   "answer": 0,
+   "yes": "Yes. Minus five is outside 0 to 100, so the program should reject it.",
+   "no": "Which value is outside what the program accepts?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "The program wants a mark from 0 to 100"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "A pass mark program says: if score is greater than 50, say Pass. A child scores exactly 50.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "if score > 50 then say Pass. The score is exactly 50."
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "What does the program do, and what kind of bug is this?",
+   "options": [
+    "It says Pass, a syntax error",
+    "It says nothing, a syntax error",
+    "It says nothing, a logic error found by a boundary test"
+   ],
+   "answer": 2,
+   "yes": "Yes. Fifty is not greater than fifty. The program runs but gives the wrong result, so it is a logic error.",
+   "no": "Does the program run? Is fifty greater than fifty?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "After a fix, always test again. A fix can fix one problem and break something else.",
+   "mood": "calm"
+  },
+  {
+   "part": "Recap"
+  },
+  {
+   "who": "teacher",
+   "text": "Let us pull it together.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Idea",
+      "Remember"
+     ],
+     "rows": [
+      [
+       "trace table",
+       "the value after each step, one row at a time"
+      ],
+      [
+       "syntax error",
+       "breaks the rules; the program will not run"
+      ],
+      [
+       "logic error",
+       "runs but wrong; the thinking is wrong"
+      ],
+      [
+       "testing",
+       "normal, boundary and invalid data"
+      ],
+      [
+       "debugging",
+       "change one thing, then test again"
+      ]
+     ],
+     "caption": "Mistake: writing the value before the block"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Bug hunters win by being careful. Trace, test, fix. Great work!",
+   "mood": "hype"
+  }
+ ]
+}

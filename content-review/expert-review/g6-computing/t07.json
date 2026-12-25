@@ -1,0 +1,2254 @@
+{
+ "unit": "Loops, bugs and a real project",
+ "id": "t07",
+ "title": "Finding and fixing bugs",
+ "goals": [
+  "Tell apart syntax errors, runtime errors and logic errors",
+  "Read an error message to find the line with the problem",
+  "Use a trace table to find a logic error",
+  "Choose normal, boundary and erroneous test data"
+ ],
+ "standard": "NC KS3 Computing: use a textual programming language to solve computational problems, including finding and fixing errors and testing programs",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "Every programmer makes mistakes. A mistake in a program is called a **bug**, and finding and fixing bugs is **debugging**. Bugs come in three kinds, and knowing which kind you have helps you find it faster."
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "Kind of error",
+     "What happens",
+     "Examples"
+    ],
+    "rows": [
+     [
+      "Syntax error",
+      "The code breaks the rules of Python, so the program will not start at all.",
+      "a missing colon after if or for; a missing bracket; print(\"Hi with no closing quote"
+     ],
+     [
+      "Runtime error",
+      "The program starts, but crashes when it reaches a line it cannot carry out.",
+      "int(\"ten\"); dividing by zero; using a variable name that does not exist yet"
+     ],
+     [
+      "Logic error",
+      "The program runs with no error message, but gives the wrong result.",
+      "using > when you meant >=; dividing by the wrong number; range stopping too early"
+     ]
+    ]
+   }
+  },
+  {
+   "type": "example",
+   "title": "Reading an error message",
+   "steps": [
+    "Python shows:\nTraceback (most recent call last):\n  File \"game.py\", line 3\nNameError: name 'scroe' is not defined",
+    "Read the last line first: it names the kind of error. A NameError means Python met a name it does not know.",
+    "The message points to line 3.",
+    "On line 3 the variable score has been typed as scroe. Fixing the spelling fixes the bug."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Logic errors are the sneakiest, because Python gives no message. To find them, run the program in your head (or on paper) with a **trace table**: one column per variable, one row each time a value changes. Then compare what happens with what should happen."
+  },
+  {
+   "type": "example",
+   "title": "Tracing a logic error",
+   "steps": [
+    "This program should add up 1 to 5 and print 15:\ntotal = 0\nfor n in range(1, 5):\n    total = total + n\nprint(total)",
+    "Trace: n = 1, total = 1. n = 2, total = 3. n = 3, total = 6. n = 4, total = 10. Then the loop ends.",
+    "It prints 10, not 15. The trace shows n never reaches 5, because range stops before the end number.",
+    "Fix: for n in range(1, 6):"
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Testing means running a program with chosen data to check it works. Good testers plan three kinds of **test data**. Imagine a program that accepts marks from 0 to 20. **Normal data** is typical and should be accepted, such as 12. **Boundary data** sits at the edges of the allowed range, such as 0 and 20 (testers also try values just outside, such as 21). **Erroneous data** is wrong and should be rejected, such as -5, 35 or the word twelve."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "bug",
+     "meaning": "A mistake in a program."
+    },
+    {
+     "term": "debugging",
+     "meaning": "Finding and fixing bugs."
+    },
+    {
+     "term": "runtime error",
+     "meaning": "An error that crashes the program while it is running."
+    },
+    {
+     "term": "logic error",
+     "meaning": "A mistake that makes a program give the wrong result without crashing."
+    },
+    {
+     "term": "test data",
+     "meaning": "Values chosen to check that a program works: normal, boundary and erroneous."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "The line Python names is not always where the mistake is. A missing closing bracket is often reported on the line after it, so check the line above too."
+  },
+  {
+   "type": "example",
+   "title": "Easier: spotting a syntax error",
+   "steps": [
+    "for i in range(3)\n    print(i)",
+    "Python refuses to start and shows a SyntaxError that points at the first line.",
+    "Look at how the line ends. A for line must finish with a colon.",
+    "Fix: for i in range(3): and the program runs."
+   ]
+  },
+  {
+   "type": "example",
+   "title": "Harder: a logic error in a while loop",
+   "steps": [
+    "This should add 1 + 2 + 3 + 4 and print 10.\nn = 1\ntotal = 0\nwhile n < 4:\n    total += n\n    n += 1\nprint(total)",
+    "Trace: n = 1, total = 1. n = 2, total = 3. n = 3, total = 6. Now n = 4 and 4 < 4 is False, so the loop ends.",
+    "It prints 6, not 10. The number 4 was never added.",
+    "Fix: while n <= 4: (or while n < 5:). The mistake was < where <= was needed."
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "A debugging routine: (1) read the last line of the error message; (2) go to the line number it gives, and also check the line above; (3) fix one thing at a time and run again; (4) add a print() to show a variable's value and see where it goes wrong; (5) test with normal, boundary and erroneous data. Do not change lots of lines at once, or you will not know which change worked."
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "Program accepts ages 5 to 18",
+     "Test data",
+     "Type",
+     "Expected result"
+    ],
+    "rows": [
+     [
+      "a typical age",
+      "11",
+      "normal",
+      "accepted"
+     ],
+     [
+      "the lowest and highest ages",
+      "5 and 18",
+      "boundary",
+      "accepted"
+     ],
+     [
+      "just outside the range",
+      "4 and 19",
+      "boundary test",
+      "rejected"
+     ],
+     [
+      "nonsense",
+      "-3 or ten",
+      "erroneous",
+      "rejected, with no crash"
+     ]
+    ],
+    "caption": "A small test plan."
+   }
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "NameError",
+     "meaning": "Python met a name it does not know, often a spelling slip."
+    },
+    {
+     "term": "ZeroDivisionError",
+     "meaning": "A division by zero was attempted."
+    },
+    {
+     "term": "print debugging",
+     "meaning": "Adding print lines to see what the variables hold."
+    }
+   ]
+  },
+  {
+   "type": "example",
+   "title": "Go further: stopping a crash with try and except",
+   "steps": [
+    "try:\n    n = int(input(\"Number? \"))\n    print(n * 2)\nexcept ValueError:\n    print(\"Please type digits\")",
+    "Python tries the indented lines under try.",
+    "If the user types ten, int() raises a ValueError. Instead of crashing, Python jumps to the except part.",
+    "The program prints Please type digits. If the user types 4, it prints 8 and the except part is skipped."
+   ]
+  },
+  {
+   "type": "think",
+   "text": "Why is a logic error usually harder to find than a syntax error? What habits help you catch logic errors early?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t07-p1",
+   "kind": "choice",
+   "stem": "What kind of error is this line?\nprint(\"Hello\"",
+   "options": [
+    "Syntax error",
+    "Runtime error",
+    "Logic error"
+   ],
+   "answer": 0,
+   "hint": "Count the brackets. Does the line follow Python's rules?",
+   "solution": [
+    "The closing bracket is missing.",
+    "That breaks the rules of the language, so the program cannot start.",
+    "It is a syntax error."
+   ]
+  },
+  {
+   "id": "t07-p2",
+   "kind": "choice",
+   "stem": "A program should find the average of 4 numbers, but it divides their total by 3. It runs with no error message. What kind of error is this?",
+   "options": [
+    "Syntax error",
+    "Runtime error",
+    "Logic error"
+   ],
+   "answer": 2,
+   "hint": "Does the program crash, or does it give a wrong answer?",
+   "solution": [
+    "The program runs without crashing.",
+    "But the answer is wrong.",
+    "It is a logic error."
+   ]
+  },
+  {
+   "id": "t07-p3",
+   "kind": "choice",
+   "stem": "What kind of error happens when Python runs this line?\nx = int(\"seven\")",
+   "options": [
+    "Logic error",
+    "Runtime error",
+    "Syntax error"
+   ],
+   "answer": 1,
+   "hint": "The line is written correctly. What happens when Python tries to carry it out?",
+   "solution": [
+    "The line follows Python's rules, so it is not a syntax error.",
+    "int() cannot turn the word \"seven\" into a number, so the program crashes.",
+    "It is a runtime error."
+   ]
+  },
+  {
+   "id": "t07-p4",
+   "kind": "number",
+   "stem": "Which line number has the bug?\n1  count = 0\n2  for i in range(3)\n3      count += 1",
+   "answer": "2",
+   "hint": "Which line should end with a colon?",
+   "solution": [
+    "A for line must end with a colon.",
+    "Line 2 has no colon.",
+    "The bug is on line 2."
+   ]
+  },
+  {
+   "id": "t07-p5",
+   "kind": "choice",
+   "stem": "A program accepts quiz marks from 0 to 20. Which of these is boundary data?",
+   "options": [
+    "12",
+    "20",
+    "-40",
+    "twelve"
+   ],
+   "answer": 1,
+   "hint": "Boundary data sits at the edge of the allowed range.",
+   "solution": [
+    "12 is normal data.",
+    "-40 and twelve are erroneous data.",
+    "20 is the top edge of the range, so it is boundary data."
+   ]
+  },
+  {
+   "id": "t07-p6",
+   "kind": "choice",
+   "stem": "A program accepts quiz marks from 0 to 20. Which of these is erroneous data that should be rejected?",
+   "options": [
+    "0",
+    "15",
+    "fifty"
+   ],
+   "answer": 2,
+   "hint": "Which value should the program refuse?",
+   "solution": [
+    "0 is boundary data and 15 is normal data. Both should be accepted.",
+    "fifty is not a number at all.",
+    "fifty is erroneous data."
+   ]
+  },
+  {
+   "id": "t07-p7",
+   "kind": "number",
+   "stem": "This program should print the bigger number. What does it actually print?\na = 7\nb = 12\nif a < b:\n    print(a)\nelse:\n    print(b)",
+   "answer": "7",
+   "hint": "Trace it exactly as written, not as it was meant.",
+   "solution": [
+    "7 < 12 is True, so the if branch runs.",
+    "That branch prints a, which is 7.",
+    "It prints 7, which shows a logic error: it should print b in that branch."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t07-c1",
+   "kind": "choice",
+   "stem": "This program should print Adult for ages 18 and over.\nif age > 18:\n    print(\"Adult\")\nWhich test value shows the bug?",
+   "options": [
+    "age = 30",
+    "age = 18",
+    "age = 5"
+   ],
+   "answer": 1,
+   "hint": "Try a value at the boundary.",
+   "solution": [
+    "30 is over 18 and correctly prints Adult; 5 correctly prints nothing.",
+    "18 should print Adult, but 18 > 18 is False, so nothing prints.",
+    "The boundary test age = 18 shows the bug (it should be >=)."
+   ]
+  },
+  {
+   "id": "t07-c2",
+   "kind": "choice",
+   "stem": "What kind of error happens when Python runs this?\ntotal = 10\nprint(total / 0)",
+   "options": [
+    "Syntax error",
+    "Logic error",
+    "Runtime error"
+   ],
+   "answer": 2,
+   "hint": "Is the code written correctly? What happens when it runs?",
+   "solution": [
+    "The lines follow Python's rules.",
+    "Dividing by zero is impossible, so the program crashes when it reaches line 2.",
+    "It is a runtime error."
+   ]
+  },
+  {
+   "id": "t07-c3",
+   "kind": "choice",
+   "stem": "Which line contains a syntax error?",
+   "options": [
+    "print(\"Total:\", 5",
+    "total = 5 / 0",
+    "result = 10 - 3",
+    "name = \"Ploy\""
+   ],
+   "answer": 0,
+   "hint": "A syntax error breaks the rules of the language, so Python cannot even start the program.",
+   "solution": [
+    "total = 5 / 0 follows the rules but fails when it runs, so it is a runtime error.",
+    "result = 10 - 3 and name = \"Ploy\" are fine.",
+    "print(\"Total:\", 5 is missing the closing bracket. That is a syntax error."
+   ]
+  },
+  {
+   "id": "t07-c4",
+   "kind": "choice",
+   "stem": "Python shows this message:\nNameError: name 'scor' is not defined (line 4)\nWhat is the most likely cause?",
+   "options": [
+    "The user typed text instead of a number",
+    "On line 4 the variable score is mistyped as scor",
+    "The program has an infinite loop",
+    "Line 4 divides a number by zero"
+   ],
+   "answer": 1,
+   "hint": "Read the last line of the message: the error type and the name it complains about.",
+   "solution": [
+    "NameError means Python met a name it does not know.",
+    "The name is scor, which looks like a typing mistake for score.",
+    "The message also says line 4, so look at that line first."
+   ]
+  },
+  {
+   "id": "t07-c5",
+   "kind": "number",
+   "stem": "A program should add the numbers 1 to 5, but it prints 10.\ntotal = 0\nfor n in range(1, 5):\n    total = total + n\nprint(total)\nWhat should the second number inside range( ) be so that it adds 1 to 5?",
+   "answer": "6",
+   "hint": "Make a trace table. Which values does range(1, 5) give, and is 5 among them?",
+   "solution": [
+    "range(1, 5) gives 1, 2, 3 and 4, so the total is 10. The program runs without an error but gives the wrong answer: a logic error.",
+    "range stops before its stop value, so to include 5 the stop value must be 6.",
+    "range(1, 6) gives 15."
+   ]
+  }
+ ],
+ "quest": "Case 7: The Too-Low Total",
+ "story": {
+  "hook": [
+   {
+    "who": "Mali",
+    "text": "The reading club's book total comes out too low.",
+    "mood": "calm"
+   },
+   {
+    "who": "Ton",
+    "text": "There is no error message at all.",
+    "mood": "sad"
+   },
+   {
+    "who": "Mali",
+    "text": "How can we track down a bug that stays silent?",
+    "mood": "curious"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Ton",
+    "text": "We wrote a trace table. The loop stopped one slip early!",
+    "mood": "calm"
+   },
+   {
+    "who": "Mali",
+    "text": "We fixed the range, then tested with 3, 2 and 5. Total: 10.",
+    "mood": "excited"
+   },
+   {
+    "who": "narrator",
+    "text": "Stamp! Case file 7 is SOLVED.",
+    "mood": "hype"
+   },
+   {
+    "who": "Bit",
+    "text": "Case closed. Hoo!",
+    "mood": "excited"
+   },
+   {
+    "who": "teacher",
+    "text": "You followed the evidence instead of guessing. Real detective work.",
+    "mood": "excited"
+   }
+  ]
+ },
+ "facts": [
+  "In 1947, engineers found a real moth stuck inside the Harvard Mark II computer and taped it into their logbook as the 'first actual case of bug being found'. Engineers had already been calling faults 'bugs' for years."
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Three kinds of bug"
+  },
+  {
+   "who": "teacher",
+   "text": "A mistake in a program is called a bug.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "A syntax error breaks the rules. The program won't even start.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "if x > 2\n(no colon)"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "A runtime error crashes while it is running.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "print(8 / 0)"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "A logic error runs fine but gives the wrong answer.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Read error messages from the last line. It names the problem.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "line 4\nNameError: 'lvies'"
+   }
+  },
+  {
+   "who": "Mali",
+   "text": "NameError means Python doesn't know that name.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "int(\"cat\") crashes while running. What kind of error is it?",
+   "options": [
+    "Syntax",
+    "Runtime",
+    "Logic"
+   ],
+   "answer": 1,
+   "yes": "Yes. It started, then could not carry on.",
+   "no": "Did the program start before it failed?"
+  },
+  {
+   "who": "teacher",
+   "ask": "Your game gives 1 point, but should give 10. No message. Which kind?",
+   "options": [
+    "Logic",
+    "Syntax",
+    "Runtime"
+   ],
+   "answer": 0,
+   "yes": "Right. It runs, but the result is wrong.",
+   "no": "No crash and no message. What does that leave?"
+  },
+  {
+   "part": "Power-up 2 · Trace and test"
+  },
+  {
+   "who": "teacher",
+   "text": "A trace table has one column for each variable.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Let's trace this one together.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "t = 0\nfor n in range(1, 4):\n    t = t + n"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "n is 1, then 2, then 3. t is 1, 3, 6.",
+   "mood": "calm"
+  },
+  {
+   "who": "Ton",
+   "text": "Why not 4? It says 4 right there.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "range stops before the end. That catches many coders.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Testing means running with chosen data.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Say a game takes ages 8 to 12. Normal data is 10.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "allowed: 8 to 12"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Boundary data sits on the edges: 8 and 12.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Erroneous data should be rejected, like 40 or banana.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mali",
+   "ask": "For ages 8 to 12, which is boundary data?",
+   "options": [
+    "10",
+    "40",
+    "12"
+   ],
+   "answer": 2,
+   "yes": "Yes. It sits right on the edge.",
+   "no": "Which value is at the very end of the allowed range?"
+  },
+  {
+   "who": "teacher",
+   "text": "You know the clues. Back to case file 7!",
+   "mood": "excited"
+  }
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Case file 7 lands on the Maker Lab desk.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mali",
+   "text": "The reading club adds up how many books each pupil read.",
+   "mood": "calm"
+  },
+  {
+   "who": "Bit",
+   "text": "Hoo. Clue one: the total is too low.",
+   "mood": "curious"
+  },
+  {
+   "who": "Ton",
+   "text": "I'll find it fast. Where's the red error message?",
+   "mood": "excited"
+  },
+  {
+   "who": "Mali",
+   "text": "There isn't one. The program runs perfectly.",
+   "mood": "curious"
+  },
+  {
+   "who": "Ton",
+   "text": "So it's right!",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "Mali counts the paper slips by hand. Three, plus two, plus five.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Mali",
+   "text": "Ten books. But the program says five.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Bit",
+   "text": "Hoo. A silent bug. The sneakiest kind.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Ton",
+   "text": "Maybe the computer can't add?",
+   "mood": "calm"
+  },
+  {
+   "who": "Mali",
+   "text": "Computers add very well. They just follow our lines exactly.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "Somewhere in the code, one line is quietly wrong.",
+   "mood": "calm"
+  },
+  {
+   "who": "Ton",
+   "text": "Where do we even look, with no message?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "How does a detective follow a program, one step at a time?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Magnifying glasses ready. Power up!",
+   "mood": "hype"
+  }
+ ],
+ "watch": {
+  "mission": "Think how a tester hunts for clues. What would you check first?",
+  "questions": [
+   {
+    "ask": "Which bug gives no error message?",
+    "options": [
+     "Syntax",
+     "Logic",
+     "Runtime"
+    ],
+    "answer": 1,
+    "yes": "Yes. Logic errors are silent.",
+    "no": "Think of the book total."
+   },
+   {
+    "ask": "What is a trace table for?",
+    "options": [
+     "Following values step by step",
+     "Drawing shapes",
+     "Saving files"
+    ],
+    "answer": 0,
+    "yes": "Right. You see each value change.",
+    "no": "Think how you follow a loop on paper."
+   },
+   {
+    "ask": "Why test the edge values?",
+    "options": [
+     "They are easier",
+     "Mistakes often hide there"
+    ],
+    "answer": 1,
+    "yes": "Yes. Edges are where > and >= differ.",
+    "no": "Where do > and >= give different answers?"
+   }
+  ],
+  "move": "Spot the bug! Do jump, clap, jump, clap, then one wrong move. A partner spots it."
+ },
+ "levels": [
+  {
+   "practice": [
+    {
+     "id": "t07-L2-p1",
+     "kind": "word",
+     "stem": "What do we call a mistake in a program?",
+     "answers": [
+      "bug",
+      "a bug",
+      "error"
+     ],
+     "hint": "Think of an insect.",
+     "solution": [
+      "A mistake in a program is called a bug."
+     ]
+    },
+    {
+     "id": "t07-L2-p2",
+     "kind": "word",
+     "stem": "What do we call finding and fixing bugs?",
+     "answers": [
+      "debugging",
+      "debug"
+     ],
+     "hint": "It is the job of removing bugs.",
+     "solution": [
+      "Finding and fixing bugs is called debugging."
+     ]
+    },
+    {
+     "id": "t07-L2-p3",
+     "kind": "choice",
+     "stem": "Which error stops the program from even starting?",
+     "options": [
+      "Wrong answer",
+      "Syntax error",
+      "Logic error",
+      "Runtime error"
+     ],
+     "answer": 1,
+     "hint": "Which error breaks the rules of Python?",
+     "solution": [
+      "A syntax error breaks the rules of the language.",
+      "Python refuses to start the program."
+     ]
+    },
+    {
+     "id": "t07-L2-p4",
+     "kind": "choice",
+     "stem": "Which kind of error gives a wrong answer with no error message?",
+     "options": [
+      "Syntax error",
+      "NameError",
+      "Logic error",
+      "Runtime error"
+     ],
+     "answer": 2,
+     "hint": "The program runs fine but the result is wrong.",
+     "solution": [
+      "A logic error does not crash or stop.",
+      "It silently gives the wrong result."
+     ]
+    },
+    {
+     "id": "t07-L2-p5",
+     "kind": "choice",
+     "stem": "What should you read first in a Python error message?",
+     "options": [
+      "Nothing: it is always wrong",
+      "Only the file name",
+      "The first word of your program",
+      "The last line"
+     ],
+     "answer": 3,
+     "hint": "It names the kind of error.",
+     "solution": [
+      "The last line says what kind of error it is and why.",
+      "Then check the line number it points to."
+     ]
+    },
+    {
+     "id": "t07-L2-p6",
+     "kind": "choice",
+     "stem": "What kind of error is in this code?\nThe user types ten when this runs.\nn = int(input(\"Number? \"))",
+     "options": [
+      "Syntax error",
+      "Logic error",
+      "Runtime error",
+      "No error"
+     ],
+     "answer": 2,
+     "hint": "Does Python refuse to start, crash while running, or run and give a wrong answer?",
+     "solution": [
+      "int() cannot convert the word ten, so it crashes while running.",
+      "It is a runtime error."
+     ]
+    },
+    {
+     "id": "t07-L2-p7",
+     "kind": "choice",
+     "stem": "A program accepts a score from 10 to 99. Which of these is boundary data?",
+     "options": [
+      "-5",
+      "twelve",
+      "55",
+      "99"
+     ],
+     "answer": 3,
+     "hint": "Boundary data sits at the very edge of the allowed range.",
+     "solution": [
+      "The allowed range ends at 99.",
+      "So 99 is boundary data."
+     ]
+    },
+    {
+     "id": "t07-L2-p8",
+     "kind": "choice",
+     "stem": "Python shows this message:\nSyntaxError: '(' was never closed\nWhat kind of error is it?",
+     "options": [
+      "Syntax error",
+      "No error",
+      "Logic error",
+      "Runtime error"
+     ],
+     "answer": 0,
+     "hint": "Read the name before the colon: it tells you what went wrong.",
+     "solution": [
+      "A bracket was opened but never closed.",
+      "It is a syntax error."
+     ]
+    },
+    {
+     "id": "t07-L2-p9",
+     "kind": "number",
+     "stem": "This program crashes with a runtime error. Which line number does Python report?\n1  a = 6\n2  b = 4\n3  c = a * undefined_name\n4  print(c)",
+     "answer": "3",
+     "hint": "Find the line that Python cannot carry out.",
+     "solution": [
+      "undefined_name was never created, so Python crashes here.",
+      "The line is 3."
+     ]
+    },
+    {
+     "id": "t07-L2-p10",
+     "kind": "word",
+     "stem": "The program shows a message, NameError: name 'coin' is not defined. Which name was typed wrongly? Type it exactly.\n1  coins = 9\n2  coins = coin + 1\n3  limit = 11\n4  print(coins)",
+     "answers": [
+      "coin"
+     ],
+     "hint": "The message names it.",
+     "solution": [
+      "The message says Python does not know the name coin.",
+      "The variable was created as coins.",
+      "The wrong name is coin."
+     ]
+    },
+    {
+     "id": "t07-L2-p11",
+     "kind": "choice",
+     "stem": "The program should print Adult for numbers 21 and over.\nif n > 21:\n    print(\"Adult\")\nWhich test value shows the bug?",
+     "options": [
+      "n = 26",
+      "n = 11",
+      "n = 21",
+      "n = 41"
+     ],
+     "answer": 2,
+     "hint": "Try a value at the boundary.",
+     "solution": [
+      "The test n > 21 leaves out 21 itself.",
+      "With n = 21 nothing is printed, but it should be."
+     ]
+    },
+    {
+     "id": "t07-L2-p12",
+     "kind": "word",
+     "stem": "A program accepts numbers from 5 to 15. Is 10 normal, boundary or erroneous test data? Type one word.",
+     "answers": [
+      "normal"
+     ],
+     "hint": "Is it typical, at the edge, or wrong and should be refused?",
+     "solution": [
+      "10 is well inside the range 5 to 15.",
+      "It is normal data."
+     ]
+    },
+    {
+     "id": "t07-L2-p13",
+     "kind": "choice",
+     "stem": "What kind of error is in this code?\nprint(7 // 0)",
+     "options": [
+      "Syntax error",
+      "Logic error",
+      "No error",
+      "Runtime error"
+     ],
+     "answer": 3,
+     "hint": "Does Python refuse to start, crash while running, or run and give a wrong answer?",
+     "solution": [
+      "Integer division by zero crashes the program.",
+      "It is a runtime error."
+     ]
+    },
+    {
+     "id": "t07-L2-p14",
+     "kind": "number",
+     "stem": "A pupil wants the program to add 2 five times, but wrote this.\ntotal = 0\nfor i in range(4):\n    total = total + 2\nprint(total)\nWhat does it print?",
+     "answer": "8",
+     "hint": "How many times does range(4) run the loop?",
+     "solution": [
+      "range(4) runs the loop 4 times, not 5.",
+      "4 × 2 = 8.",
+      "The bug is the range number: it should be 5."
+     ]
+    },
+    {
+     "id": "t07-L2-p15",
+     "kind": "choice",
+     "stem": "A program accepts a score from 1 to 10. Which of these is boundary data?",
+     "options": [
+      "10",
+      "3",
+      "-5",
+      "twelve"
+     ],
+     "answer": 0,
+     "hint": "Boundary data sits at the very edge of the allowed range.",
+     "solution": [
+      "The allowed range ends at 10.",
+      "So 10 is boundary data."
+     ]
+    },
+    {
+     "id": "t07-L2-p16",
+     "kind": "number",
+     "stem": "This program should add up 3, 6, 9 and so on up to 30, but it has a bug.\ntotal = 0\nfor i in range(1, 10):\n    total += i * 3\nprint(total)\nWhat does it actually print?",
+     "answer": "135",
+     "hint": "Which values does i take? Is the last one included?",
+     "solution": [
+      "range(1, 10) gives 1 to 9.",
+      "It adds 3 × (1 + 2 + ... + 9) = 135.",
+      "The correct total would be 165, so the bug is that range stops one too early."
+     ]
+    },
+    {
+     "id": "t07-L2-p17",
+     "kind": "choice",
+     "stem": "What kind of error is in this code?\nThe program should add up 1 to 10.\ntotal = 0\nfor n in range(1, 10):\n    total += n",
+     "options": [
+      "No error",
+      "Logic error",
+      "Runtime error",
+      "Syntax error"
+     ],
+     "answer": 1,
+     "hint": "Does Python refuse to start, crash while running, or run and give a wrong answer?",
+     "solution": [
+      "range(1, 10) stops at 9, so 10 is missed. It runs but gives the wrong total.",
+      "It is a logic error."
+     ]
+    },
+    {
+     "id": "t07-L2-p18",
+     "kind": "choice",
+     "stem": "A program accepts a score from 0 to 100. Which of these is boundary data?",
+     "options": [
+      "48",
+      "190",
+      "100",
+      "twelve"
+     ],
+     "answer": 2,
+     "hint": "Boundary data sits at the very edge of the allowed range.",
+     "solution": [
+      "The allowed range ends at 100.",
+      "So 100 is boundary data."
+     ]
+    },
+    {
+     "id": "t07-L2-p19",
+     "kind": "number",
+     "stem": "This program crashes with a runtime error. Which line number does Python report?\n1  a = int(\"six\")\n2  b = 5\n3  c = a * b\n4  print(c)",
+     "answer": "1",
+     "hint": "Find the line that Python cannot carry out.",
+     "solution": [
+      "int() cannot convert the word six, so it crashes when it runs this line.",
+      "The line is 1."
+     ]
+    },
+    {
+     "id": "t07-L2-p20",
+     "kind": "word",
+     "stem": "The program shows a message, NameError: name 'totl' is not defined. Which name was typed wrongly? Type it exactly.\n1  total = 2\n2  total = totl + 4\n3  limit = 16\n4  print(total)",
+     "answers": [
+      "totl"
+     ],
+     "hint": "The message names it.",
+     "solution": [
+      "The message says Python does not know the name totl.",
+      "The variable was created as total.",
+      "The wrong name is totl."
+     ]
+    }
+   ]
+  },
+  {
+   "practice": [
+    {
+     "id": "t07-L3-p1",
+     "kind": "choice",
+     "stem": "Why is a missing closing bracket sometimes reported on the next line?",
+     "options": [
+      "Python only notices something is wrong when it reaches the next line",
+      "Brackets are allowed to be missing",
+      "The next line always has the bug",
+      "Python reports errors in a random place"
+     ],
+     "answer": 0,
+     "hint": "Python reads on, hoping the bracket will appear.",
+     "solution": [
+      "Python keeps reading to find the closing bracket.",
+      "It only complains when it cannot make sense of what follows, so check the line above too."
+     ]
+    },
+    {
+     "id": "t07-L3-p2",
+     "kind": "choice",
+     "stem": "What is a trace table used for?",
+     "options": [
+      "Printing the program on paper",
+      "Recording each variable's value step by step to find a logic error",
+      "Fixing syntax errors automatically",
+      "Counting how many lines the program has"
+     ],
+     "answer": 1,
+     "hint": "You work through the program in your head.",
+     "solution": [
+      "A trace table lists the values of the variables as the program runs.",
+      "Comparing it with what should happen shows the logic error."
+     ]
+    },
+    {
+     "id": "t07-L3-p3",
+     "kind": "choice",
+     "stem": "What kind of error is in this code?\nscore = 5\nprint(scor)",
+     "options": [
+      "Runtime error",
+      "No error",
+      "Syntax error",
+      "Logic error"
+     ],
+     "answer": 0,
+     "hint": "Does Python refuse to start, crash while running, or run and give a wrong answer?",
+     "solution": [
+      "scor was never created, so Python crashes with a NameError when it reaches this line.",
+      "It is a runtime error."
+     ]
+    },
+    {
+     "id": "t07-L3-p4",
+     "kind": "word",
+     "stem": "The program shows a message, NameError: name 'scroe' is not defined. Which name was typed wrongly? Type it exactly.\n1  score = 3\n2  score = scroe + 5\n3  limit = 18\n4  print(score)",
+     "answers": [
+      "scroe"
+     ],
+     "hint": "The message names it.",
+     "solution": [
+      "The message says Python does not know the name scroe.",
+      "The variable was created as score.",
+      "The wrong name is scroe."
+     ]
+    },
+    {
+     "id": "t07-L3-p5",
+     "kind": "word",
+     "stem": "A program accepts numbers from 1 to 10. Is 1 normal, boundary or erroneous test data? Type one word.",
+     "answers": [
+      "boundary"
+     ],
+     "hint": "Is it typical, at the edge, or wrong and should be refused?",
+     "solution": [
+      "1 is at the edge of the range 1 to 10.",
+      "It is boundary data."
+     ]
+    },
+    {
+     "id": "t07-L3-p6",
+     "kind": "choice",
+     "stem": "The program should print Senior for numbers 18 and over.\nif n > 18:\n    print(\"Senior\")\nWhich test value shows the bug?",
+     "options": [
+      "n = 23",
+      "n = 18",
+      "n = 8",
+      "n = 38"
+     ],
+     "answer": 1,
+     "hint": "Try a value at the boundary.",
+     "solution": [
+      "The test n > 18 leaves out 18 itself.",
+      "With n = 18 nothing is printed, but it should be."
+     ]
+    },
+    {
+     "id": "t07-L3-p7",
+     "kind": "choice",
+     "stem": "Python shows this message:\nZeroDivisionError: division by zero\nWhat kind of error is it?",
+     "options": [
+      "Syntax error",
+      "No error",
+      "Runtime error",
+      "Logic error"
+     ],
+     "answer": 2,
+     "hint": "Read the name before the colon: it tells you what went wrong.",
+     "solution": [
+      "Dividing by zero crashes the program as it runs.",
+      "It is a runtime error."
+     ]
+    },
+    {
+     "id": "t07-L3-p8",
+     "kind": "choice",
+     "stem": "A program accepts a score from 0 to 20. Which of these is boundary data?",
+     "options": [
+      "8",
+      "twelve",
+      "60",
+      "20"
+     ],
+     "answer": 3,
+     "hint": "Boundary data sits at the very edge of the allowed range.",
+     "solution": [
+      "The allowed range ends at 20.",
+      "So 20 is boundary data."
+     ]
+    },
+    {
+     "id": "t07-L3-p9",
+     "kind": "number",
+     "stem": "This program should add up 1, 2, 3 and so on up to 5, but it has a bug.\ntotal = 0\nfor i in range(1, 5):\n    total += i * 1\nprint(total)\nWhat does it actually print?",
+     "answer": "10",
+     "hint": "Which values does i take? Is the last one included?",
+     "solution": [
+      "range(1, 5) gives 1 to 4.",
+      "It adds 1 × (1 + 2 + ... + 4) = 10.",
+      "The correct total would be 15, so the bug is that range stops one too early."
+     ]
+    },
+    {
+     "id": "t07-L3-p10",
+     "kind": "choice",
+     "stem": "What kind of error is in this code?\nprint(\"Hello\"",
+     "options": [
+      "No error",
+      "Runtime error",
+      "Syntax error",
+      "Logic error"
+     ],
+     "answer": 2,
+     "hint": "Does Python refuse to start, crash while running, or run and give a wrong answer?",
+     "solution": [
+      "The closing bracket is missing, so Python cannot even start.",
+      "It is a syntax error."
+     ]
+    },
+    {
+     "id": "t07-L3-p11",
+     "kind": "number",
+     "stem": "This program should add up 2, 4, 6 and so on up to 14, but it has a bug.\ntotal = 0\nfor i in range(1, 7):\n    total += i * 2\nprint(total)\nWhat does it actually print?",
+     "answer": "42",
+     "hint": "Which values does i take? Is the last one included?",
+     "solution": [
+      "range(1, 7) gives 1 to 6.",
+      "It adds 2 × (1 + 2 + ... + 6) = 42.",
+      "The correct total would be 56, so the bug is that range stops one too early."
+     ]
+    },
+    {
+     "id": "t07-L3-p12",
+     "kind": "word",
+     "stem": "The program shows a message, NameError: name 'coin' is not defined. Which name was typed wrongly? Type it exactly.\n1  coins = 4\n2  coins = coin + 5\n3  limit = 15\n4  print(coins)",
+     "answers": [
+      "coin"
+     ],
+     "hint": "The message names it.",
+     "solution": [
+      "The message says Python does not know the name coin.",
+      "The variable was created as coins.",
+      "The wrong name is coin."
+     ]
+    },
+    {
+     "id": "t07-L3-p13",
+     "kind": "word",
+     "stem": "A program accepts numbers from 1 to 10. Is -9 normal, boundary or erroneous test data? Type one word.",
+     "answers": [
+      "erroneous"
+     ],
+     "hint": "Is it typical, at the edge, or wrong and should be refused?",
+     "solution": [
+      "-9 is not allowed in the range 1 to 10.",
+      "It is erroneous data."
+     ]
+    },
+    {
+     "id": "t07-L3-p14",
+     "kind": "choice",
+     "stem": "The program should print Senior for numbers 13 and over.\nif n > 13:\n    print(\"Senior\")\nWhich test value shows the bug?",
+     "options": [
+      "n = 33",
+      "n = 3",
+      "n = 18",
+      "n = 13"
+     ],
+     "answer": 3,
+     "hint": "Try a value at the boundary.",
+     "solution": [
+      "The test n > 13 leaves out 13 itself.",
+      "With n = 13 nothing is printed, but it should be."
+     ]
+    },
+    {
+     "id": "t07-L3-p15",
+     "kind": "choice",
+     "stem": "A program accepts a score from 5 to 15. Which of these is boundary data?",
+     "options": [
+      "10",
+      "15",
+      "twelve",
+      "55"
+     ],
+     "answer": 1,
+     "hint": "Boundary data sits at the very edge of the allowed range.",
+     "solution": [
+      "The allowed range ends at 15.",
+      "So 15 is boundary data."
+     ]
+    },
+    {
+     "id": "t07-L3-p16",
+     "kind": "number",
+     "stem": "This program crashes with a runtime error. Which line number does Python report?\n1  a = 5\n2  b = 5\n3  c = a / 0\n4  print(c)",
+     "answer": "3",
+     "hint": "Find the line that Python cannot carry out.",
+     "solution": [
+      "Dividing by zero crashes the program on this line.",
+      "The line is 3."
+     ]
+    },
+    {
+     "id": "t07-L3-p17",
+     "kind": "choice",
+     "stem": "What kind of error is in this code?\nprint(\"Total:\", 4 + )",
+     "options": [
+      "Runtime error",
+      "Logic error",
+      "Syntax error",
+      "No error"
+     ],
+     "answer": 2,
+     "hint": "Does Python refuse to start, crash while running, or run and give a wrong answer?",
+     "solution": [
+      "The sum has nothing after the + sign, which breaks Python's rules.",
+      "It is a syntax error."
+     ]
+    },
+    {
+     "id": "t07-L3-p18",
+     "kind": "number",
+     "stem": "This program should add up 3, 6, 9 and so on up to 24, but it has a bug.\ntotal = 0\nfor i in range(1, 8):\n    total += i * 3\nprint(total)\nWhat does it actually print?",
+     "answer": "84",
+     "hint": "Which values does i take? Is the last one included?",
+     "solution": [
+      "range(1, 8) gives 1 to 7.",
+      "It adds 3 × (1 + 2 + ... + 7) = 84.",
+      "The correct total would be 108, so the bug is that range stops one too early."
+     ]
+    },
+    {
+     "id": "t07-L3-p19",
+     "kind": "choice",
+     "stem": "What kind of error is in this code?\nx = 5 * 2\nprint(x)",
+     "options": [
+      "No error",
+      "Runtime error",
+      "Logic error",
+      "Syntax error"
+     ],
+     "answer": 0,
+     "hint": "Does Python refuse to start, crash while running, or run and give a wrong answer?",
+     "solution": [
+      "Every line follows Python's rules and runs correctly.",
+      "It is a no error."
+     ]
+    },
+    {
+     "id": "t07-L3-p20",
+     "kind": "number",
+     "stem": "This program should add up 2, 4, 6 and so on up to 12, but it has a bug.\ntotal = 0\nfor i in range(1, 6):\n    total += i * 2\nprint(total)\nWhat does it actually print?",
+     "answer": "30",
+     "hint": "Which values does i take? Is the last one included?",
+     "solution": [
+      "range(1, 6) gives 1 to 5.",
+      "It adds 2 × (1 + 2 + ... + 5) = 30.",
+      "The correct total would be 42, so the bug is that range stops one too early."
+     ]
+    }
+   ]
+  },
+  {
+   "practice": [
+    {
+     "id": "t07-L4-p1",
+     "kind": "choice",
+     "stem": "A test plan for a program that accepts marks from 0 to 20 lists these rows.\n12 normal   0 boundary   20 boundary   35 erroneous   abc boundary\nWhich row is labelled wrongly?",
+     "options": [
+      "20 boundary",
+      "35 erroneous",
+      "abc boundary",
+      "12 normal"
+     ],
+     "answer": 2,
+     "hint": "Is abc a value at the edge of the range, or something that should be rejected?",
+     "solution": [
+      "abc is not a number at all.",
+      "It should be rejected, so it is erroneous data, not boundary data."
+     ]
+    },
+    {
+     "id": "t07-L4-p2",
+     "kind": "choice",
+     "stem": "Python shows this message after a pupil runs a program.\nFile \"game.py\", line 6\nNameError: name 'lifes' is not defined\nWhat should the pupil do first?",
+     "options": [
+      "Change line 1 to print",
+      "Ignore it because nothing crashed",
+      "Delete the whole program",
+      "Look at line 6 and check how lifes is spelt"
+     ],
+     "answer": 3,
+     "hint": "The message tells you which line and which name.",
+     "solution": [
+      "The message points at line 6.",
+      "A NameError means a name is unknown, often a spelling slip such as lifes instead of lives."
+     ]
+    },
+    {
+     "id": "t07-L4-p3",
+     "kind": "word",
+     "stem": "Find the mistake. A pupil wrote this and Python reported a syntax error. Which keyword is missing its colon?\nwhile n < 10\n    n += 1",
+     "answers": [
+      "while"
+     ],
+     "hint": "Which line needs the colon?",
+     "solution": [
+      "The while line must end with a colon.",
+      "The keyword on that line is while."
+     ]
+    },
+    {
+     "id": "t07-L4-p4",
+     "kind": "choice",
+     "stem": "A pupil's test plan for a program that accepts ages 5 to 18 is: 11, 5, 18, -3. Which type of test data does 11 belong to?",
+     "options": [
+      "Normal",
+      "Erroneous",
+      "Boundary",
+      "Syntax"
+     ],
+     "answer": 0,
+     "hint": "11 is in the middle of the allowed range.",
+     "solution": [
+      "11 is a typical age well inside the range.",
+      "That is normal data."
+     ]
+    },
+    {
+     "id": "t07-L4-p5",
+     "kind": "choice",
+     "stem": "Which statement about logic errors is correct?",
+     "options": [
+      "They stop the program from starting",
+      "They are harder to find because Python gives no error message",
+      "They are the same as syntax errors",
+      "Python always shows the line number"
+     ],
+     "answer": 1,
+     "hint": "Does Python complain about a logic error?",
+     "solution": [
+      "A logic error runs without an error message.",
+      "That is why a trace table and test data are needed."
+     ]
+    },
+    {
+     "id": "t07-L4-p6",
+     "kind": "word",
+     "stem": "Find the mistake. A pupil says: \"My program has a runtime error because it prints 17 instead of 18.\" What kind of error is it really?",
+     "answers": [
+      "logic",
+      "logic error",
+      "a logic error"
+     ],
+     "hint": "Did the program crash?",
+     "solution": [
+      "It ran and finished with the wrong answer.",
+      "That is a logic error, not a runtime error."
+     ]
+    },
+    {
+     "id": "t07-L4-p7",
+     "kind": "number",
+     "stem": "A pupil wants the program to add 4 five times, but wrote this.\ntotal = 0\nfor i in range(7):\n    total = total + 4\nprint(total)\nWhat does it print?",
+     "answer": "28",
+     "hint": "How many times does range(7) run the loop?",
+     "solution": [
+      "range(7) runs the loop 7 times, not 5.",
+      "7 × 4 = 28.",
+      "The bug is the range number: it should be 5."
+     ]
+    },
+    {
+     "id": "t07-L4-p8",
+     "kind": "word",
+     "stem": "A program accepts numbers from 1 to 10. Is 80 normal, boundary or erroneous test data? Type one word.",
+     "answers": [
+      "erroneous"
+     ],
+     "hint": "Is it typical, at the edge, or wrong and should be refused?",
+     "solution": [
+      "80 is not allowed in the range 1 to 10.",
+      "It is erroneous data."
+     ]
+    },
+    {
+     "id": "t07-L4-p9",
+     "kind": "choice",
+     "stem": "What kind of error is in this code?\nThe program should print Teen for ages 13 to 17.\nif age > 13 and age < 17:\n    print(\"Teen\")",
+     "options": [
+      "No error",
+      "Logic error",
+      "Runtime error",
+      "Syntax error"
+     ],
+     "answer": 1,
+     "hint": "Does Python refuse to start, crash while running, or run and give a wrong answer?",
+     "solution": [
+      "The test leaves out 13 and 17, so it gives wrong results at the edges.",
+      "It is a logic error."
+     ]
+    },
+    {
+     "id": "t07-L4-p10",
+     "kind": "word",
+     "stem": "The program shows a message, NameError: name 'hieght' is not defined. Which name was typed wrongly? Type it exactly.\n1  height = 1\n2  height = hieght + 2\n3  limit = 13\n4  print(height)",
+     "answers": [
+      "hieght"
+     ],
+     "hint": "The message names it.",
+     "solution": [
+      "The message says Python does not know the name hieght.",
+      "The variable was created as height.",
+      "The wrong name is hieght."
+     ]
+    },
+    {
+     "id": "t07-L4-p11",
+     "kind": "number",
+     "stem": "What does this Python print?\nx = 50\nsteps = 0\nwhile x > 1:\n    x = x // 2\n    steps += 1\nprint(steps)",
+     "answer": "5",
+     "hint": "Halve x with // each time and count the steps.",
+     "solution": [
+      "Keep halving 50 with // until x is 1 or less.",
+      "Count each halving.",
+      "It prints 5."
+     ]
+    },
+    {
+     "id": "t07-L4-p12",
+     "kind": "number",
+     "stem": "What does this Python print?\nn = 3072\ncount = 0\nwhile n > 0:\n    n = n // 10\n    count += 1\nprint(count)",
+     "answer": "4",
+     "hint": "n // 10 chops off the last digit. How many chops until n is 0?",
+     "solution": [
+      "Each go removes one digit of 3072.",
+      "The loop counts the digits.",
+      "It prints 4."
+     ]
+    },
+    {
+     "id": "t07-L4-p13",
+     "kind": "number",
+     "stem": "What does this Python print?\nn = 0\nfor ch in \"coconut\":\n    n += 1\nprint(n)",
+     "answer": "7",
+     "hint": "The loop runs once per character.",
+     "solution": [
+      "coconut has 7 characters.",
+      "n goes up by 1 each time.",
+      "It prints 7."
+     ]
+    },
+    {
+     "id": "t07-L4-p14",
+     "kind": "word",
+     "stem": "What does this Python print?\ncoins = 25\nif coins >= 100:\n    print(\"Rich\")\nelif coins >= 20:\n    print(\"Fine\")\nelse:\n    print(\"Poor\")",
+     "answers": [
+      "Fine"
+     ],
+     "hint": "Check the tests from the top. Stop at the first one that is True.",
+     "solution": [
+      "coins is 25.",
+      "Python tests each line from the top and runs the first True branch.",
+      "It prints Fine."
+     ]
+    },
+    {
+     "id": "t07-L4-p15",
+     "kind": "word",
+     "stem": "What does this Python print?\nprint(6 + 8 != 7 * 6)",
+     "answers": [
+      "True",
+      "true"
+     ],
+     "hint": "Work out both sides of the comparison before comparing.",
+     "solution": [
+      "Left side: 6 + 8 = 14.",
+      "Right side: 7 * 6 = 42.",
+      "Is 14 != 42?",
+      "It prints True."
+     ]
+    },
+    {
+     "id": "t07-L4-p16",
+     "kind": "number",
+     "stem": "The user types Mali. What does this Python print?\ncity = input(\"City? \")\nprint(len(city))",
+     "answer": "4",
+     "hint": "Spaces count as characters.",
+     "solution": [
+      "city holds \"Mali\".",
+      "len counts every character.",
+      "It prints 4."
+     ]
+    },
+    {
+     "id": "t07-L4-p17",
+     "kind": "number",
+     "stem": "This program should add up 2, 4, 6 and so on up to 20, but it has a bug.\ntotal = 0\nfor i in range(1, 10):\n    total += i * 2\nprint(total)\nWhat does it actually print?",
+     "answer": "90",
+     "hint": "Which values does i take? Is the last one included?",
+     "solution": [
+      "range(1, 10) gives 1 to 9.",
+      "It adds 2 × (1 + 2 + ... + 9) = 90.",
+      "The correct total would be 110, so the bug is that range stops one too early."
+     ]
+    },
+    {
+     "id": "t07-L4-p18",
+     "kind": "number",
+     "stem": "A pupil wants the program to add 3 five times, but wrote this.\ntotal = 0\nfor i in range(3):\n    total = total + 3\nprint(total)\nWhat does it print?",
+     "answer": "9",
+     "hint": "How many times does range(3) run the loop?",
+     "solution": [
+      "range(3) runs the loop 3 times, not 5.",
+      "3 × 3 = 9.",
+      "The bug is the range number: it should be 5."
+     ]
+    }
+   ]
+  }
+ ],
+ "lecture": [
+  {
+   "part": "Part 1 · Three kinds of bug",
+   "goals": [
+    1
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Every programmer makes mistakes, even the experts. A mistake in a program is a bug, and fixing bugs is called debugging.",
+   "mood": "excited",
+   "show": {
+    "type": "big",
+    "text": "Bugs happen. Good programmers know how to hunt them."
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "There are three kinds of error. Knowing which kind you have helps you find it faster.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Kind",
+      "What happens"
+     ],
+     "rows": [
+      [
+       "Syntax error",
+       "breaks the rules of Python, so the program will not start"
+      ],
+      [
+       "Runtime error",
+       "the program starts, then crashes on a line it cannot carry out"
+      ],
+      [
+       "Logic error",
+       "no error message, but the answer is wrong"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "A syntax error is like a sentence with bad grammar. Python cannot even read it. A missing colon or bracket is a typical cause.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Code",
+      "Problem"
+     ],
+     "rows": [
+      [
+       "for i in range(3)",
+       "missing colon"
+      ],
+      [
+       "print(\"Hi\"",
+       "missing bracket"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "A runtime error is different. The program starts, but one line is impossible. For example, int of the word ten, or dividing by zero.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Code",
+      "Problem"
+     ],
+     "rows": [
+      [
+       "int(\"ten\")",
+       "text is not a number"
+      ],
+      [
+       "10 / 0",
+       "division by zero"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "A logic error is the sneakiest. Python runs it happily, and shows no message. The answer is just wrong. Maybe you used the wrong sign.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Code",
+      "Problem"
+     ],
+     "rows": [
+      [
+       "total / 3 for the average of two numbers",
+       "divides by the wrong number"
+      ],
+      [
+       "n > 5 instead of n >= 5",
+       "misses the boundary"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A program has the line print(20 / 0). What kind of error is this?",
+   "options": [
+    "Runtime error",
+    "Syntax error",
+    "Logic error"
+   ],
+   "answer": 0,
+   "yes": "Yes. The program starts, but cannot divide by zero, so it crashes while running.",
+   "no": "Does Python refuse to start, or does it crash when it reaches this line?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "print(20 / 0)"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A program is meant to average two numbers, but divides the total by 3. It runs and prints a wrong answer. What kind of error is this?",
+   "options": [
+    "Runtime error",
+    "Syntax error",
+    "Logic error"
+   ],
+   "answer": 2,
+   "yes": "Yes. No crash and no message, just the wrong answer. That is a logic error.",
+   "no": "Did the program crash or refuse to start? Or did it quietly give a wrong result?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Average of two numbers: total / 3"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "This while line has no colon at the end. What kind of error is this?",
+   "options": [
+    "Runtime error",
+    "Logic error",
+    "Syntax error"
+   ],
+   "answer": 2,
+   "yes": "Yes. The line breaks the rules of Python, so the program will not start.",
+   "no": "Does the problem break the grammar of the language itself?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "while n < 5"
+   }
+  },
+  {
+   "part": "Part 2 · Reading error messages",
+   "goals": [
+    2
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "When Python crashes, it shows an error message. Read it. It tells you the kind of error and the line number.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Let me read one. Always start with the last line. It names the error. Here it says NameError.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Message part",
+      "What it tells you"
+     ],
+     "rows": [
+      [
+       "line 3",
+       "where Python stopped"
+      ],
+      [
+       "NameError: name scroe is not defined",
+       "Python met a name it does not know"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "A NameError means Python met a name it does not know. Line 3 has the word scroe, but the variable is called score. A spelling slip!",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "The fix is to correct the spelling. Then the program runs. Always check the line it names, and also the line just above.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "The message says ZeroDivisionError. What went wrong?",
+   "options": [
+    "The program divided by zero",
+    "A bracket is missing",
+    "A name was misspelt"
+   ],
+   "answer": 0,
+   "yes": "Yes. The error name often says it all. Zero division means dividing by zero.",
+   "no": "Split the word up. What is being divided, and by what?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "ZeroDivisionError"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "The message says NameError for the name coins. What is the most likely cause?",
+   "options": [
+    "The variable coins is spelt differently or has not been created yet",
+    "The colon is missing",
+    "The loop is infinite"
+   ],
+   "answer": 0,
+   "yes": "Yes. A NameError means Python does not know that name.",
+   "no": "A NameError is about names. What could be wrong with the name coins?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "NameError: name coins is not defined"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "A warning. A missing closing bracket is often reported on the line after it. If a line looks fine, check the line above.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Python reports a syntax error on line 5, but line 5 looks perfect. Where should you look next?",
+   "options": [
+    "At line 4, the line above",
+    "At line 50",
+    "Nowhere, Python is wrong"
+   ],
+   "answer": 0,
+   "yes": "Yes. A missing bracket on one line often shows up as trouble on the next.",
+   "no": "Python sometimes notices the problem a line late. Which line comes before line 5?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "SyntaxError on line 5"
+   }
+  },
+  {
+   "part": "Part 3 · Trace tables for logic errors",
+   "goals": [
+    3
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Logic errors give no message, so we play computer. A trace table has one column per variable, and a row each time a value changes.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "This program should add 1 to 5 and print 15. Let us trace it.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code"
+     ],
+     "rows": [
+      [
+       "1",
+       "total = 0"
+      ],
+      [
+       "2",
+       "for n in range(1, 5):"
+      ],
+      [
+       "3",
+       "    total = total + n"
+      ],
+      [
+       "4",
+       "print(total)"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Round by round: n is 1, total is 1. Then n is 2, total is 3. Then n is 3, total is 6. Then n is 4, total is 10.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Round",
+      "n",
+      "total"
+     ],
+     "rows": [
+      [
+       "1",
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2",
+       "3"
+      ],
+      [
+       "3",
+       "3",
+       "6"
+      ],
+      [
+       "4",
+       "4",
+       "10"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "The loop ends there, and it prints 10, not 15. The trace shows n never reaches 5, because range stops before the end number.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "The fix: range of 1, 6. Then n reaches 5, and the total becomes 15. The trace table found the bug without any message.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Trace this program. What does it print?",
+   "options": [
+    "7 6",
+    "7 3",
+    "13 6"
+   ],
+   "answer": 0,
+   "yes": "Yes. x is 10 minus 3, so 7. y doubles from 3 to 6. Python prints both.",
+   "no": "Go line by line, updating x and y each time. Note that y is changed after x.",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code"
+     ],
+     "rows": [
+      [
+       "1",
+       "x = 10"
+      ],
+      [
+       "2",
+       "y = 3"
+      ],
+      [
+       "3",
+       "x = x - y"
+      ],
+      [
+       "4",
+       "y = y * 2"
+      ],
+      [
+       "5",
+       "print(x, y)"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "This program should print the sum 1 to 10, which is 55. It prints 45. What is the bug?",
+   "options": [
+    "range stops before 10",
+    "total starts at the wrong number",
+    "print is in the wrong place"
+   ],
+   "answer": 0,
+   "yes": "Yes. Range of 1, 10 stops at 9. Use range of 1, 11 to include 10.",
+   "no": "Trace it. Which number does range of 1, 10 stop before?",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code"
+     ],
+     "rows": [
+      [
+       "1",
+       "total = 0"
+      ],
+      [
+       "2",
+       "for n in range(1, 10):"
+      ],
+      [
+       "3",
+       "    total = total + n"
+      ],
+      [
+       "4",
+       "print(total)"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "This loop should add 1, 2, 3 and 4 to make 10. It prints 6. Which fix works?",
+   "options": [
+    "Change the condition to n <= 4",
+    "Change total to 1",
+    "Change the print line"
+   ],
+   "answer": 0,
+   "yes": "Yes. With less than 4, the number 4 never gets added. Less than or equal fixes that.",
+   "no": "The trace shows the loop ends before adding 4. Which sign is too strict?",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code"
+     ],
+     "rows": [
+      [
+       "1",
+       "n = 1"
+      ],
+      [
+       "2",
+       "total = 0"
+      ],
+      [
+       "3",
+       "while n < 4:"
+      ],
+      [
+       "4",
+       "    total += n"
+      ],
+      [
+       "5",
+       "    n += 1"
+      ],
+      [
+       "6",
+       "print(total)"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "part": "Part 4 · Test data",
+   "goals": [
+    4
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Testing means running a program with chosen data to see if it works. A good tester plans three kinds of data.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Imagine a program that accepts marks from 0 to 20. Normal data is typical, and should be accepted. For example, 12.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Type",
+      "Example",
+      "Expected"
+     ],
+     "rows": [
+      [
+       "Normal",
+       "12",
+       "accepted"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Boundary data sits at the edges. Here that means 0 and 20, which should be accepted, and just outside, like minus 1 and 21, which should not.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Type",
+      "Example",
+      "Expected"
+     ],
+     "rows": [
+      [
+       "Normal",
+       "12",
+       "accepted"
+      ],
+      [
+       "Boundary",
+       "0 and 20",
+       "accepted"
+      ],
+      [
+       "Boundary, just outside",
+       "-1 and 21",
+       "rejected"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Erroneous data is wrong, and should be rejected without a crash. For example 35, or the word twelve.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Type",
+      "Example",
+      "Expected"
+     ],
+     "rows": [
+      [
+       "Normal",
+       "12",
+       "accepted"
+      ],
+      [
+       "Boundary",
+       "0 and 20",
+       "accepted"
+      ],
+      [
+       "Boundary, just outside",
+       "-1 and 21",
+       "rejected"
+      ],
+      [
+       "Erroneous",
+       "35 or twelve",
+       "rejected, no crash"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A program accepts ages from 5 to 18. Which value is boundary data?",
+   "options": [
+    "11",
+    "twelve",
+    "18"
+   ],
+   "answer": 2,
+   "yes": "Yes. 18 is the largest age allowed, so it sits on the edge.",
+   "no": "Boundary data lies exactly at the edge of the allowed range.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "The program accepts ages from 5 to 18"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A program accepts ages from 5 to 18. Which value is erroneous data?",
+   "options": [
+    "5",
+    "11",
+    "the word ten"
+   ],
+   "answer": 2,
+   "yes": "Yes. Words are not numbers, so this is wrong data that must be rejected.",
+   "no": "Erroneous means wrong in kind, not just a bit different. Which value is not a number?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "The program accepts ages from 5 to 18"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A program accepts ages from 5 to 18. Which value is normal data?",
+   "options": [
+    "18",
+    "11",
+    "the word ten"
+   ],
+   "answer": 1,
+   "yes": "Yes. It is a typical value well inside the range.",
+   "no": "Normal data is typical and sits comfortably in the middle.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "The program accepts ages from 5 to 18"
+   }
+  },
+  {
+   "part": "Recap"
+  },
+  {
+   "who": "teacher",
+   "text": "Let us collect the ideas.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Idea",
+      "Remember"
+     ],
+     "rows": [
+      [
+       "Syntax error",
+       "breaks the rules; the program will not start"
+      ],
+      [
+       "Runtime error",
+       "crashes on a line; read the last message line"
+      ],
+      [
+       "Logic error",
+       "no message; use a trace table"
+      ],
+      [
+       "Test data",
+       "normal, boundary, erroneous"
+      ]
+     ],
+     "caption": "Mistakes: changing many lines at once, and testing only normal data."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Bugs are not failures. They are puzzles, and now you have the tools. Go and try the practice!",
+   "mood": "hype"
+  }
+ ]
+}

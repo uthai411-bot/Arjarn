@@ -1,0 +1,1319 @@
+{
+ "unit": "Algorithms: searching and sorting",
+ "id": "t08",
+ "title": "Binary search",
+ "goals": [
+  "Explain why binary search needs a sorted list",
+  "Carry out a binary search step by step, checking the middle item each time",
+  "Work out the largest number of comparisons and compare binary search with linear search"
+ ],
+ "standard": "NC KS3 Computing: understand several key algorithms that reflect computational thinking (for example, ones for sorting and searching); use logical reasoning to compare the utility of alternative algorithms for the same problem (binary search)",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "**Binary search** is a much faster way to search, but it only works on a **sorted** list. Look at the **middle** item. If it is the target, you are done. If the target is smaller, it can only be in the left half, so throw away the middle item and everything after it. If the target is bigger, throw away the middle item and everything before it. Repeat on the half that is left, until you find the target or there is nothing left to check. Every comparison halves the search."
+  },
+  {
+   "type": "text",
+   "text": "To find the middle, keep two indexes: low (the start of the part still being searched) and high (its end). Then mid = (low + high) // 2. The // sign is **floor division**: it divides and rounds down to a whole number, so 7 // 2 is 3. When the part has an even number of items there are two middle items; rounding down picks the left one."
+  },
+  {
+   "type": "example",
+   "title": "Searching for 23 in [3, 8, 12, 17, 23, 31, 40]",
+   "steps": [
+    "low = 0, high = 6. mid = 6 // 2 = 3, and items[3] is 17.",
+    "23 is bigger than 17, so the target must be to the right: low = 4.",
+    "mid = (4 + 6) // 2 = 5, and items[5] is 31. 23 is smaller, so high = 4.",
+    "mid = (4 + 4) // 2 = 4, and items[4] is 23. Found, after 3 comparisons. A linear search would have needed 5."
+   ]
+  },
+  {
+   "type": "example",
+   "title": "When the target is missing: searching for 10 in the same list",
+   "steps": [
+    "mid = 3: 17. 10 is smaller, so high = 2.",
+    "mid = (0 + 2) // 2 = 1: 8. 10 is bigger, so low = 2.",
+    "mid = 2: 12. 10 is smaller, so high = 1.",
+    "Now low (2) is greater than high (1): nothing is left, so 10 is not in the list. That took 3 comparisons."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Because each comparison halves the list, the worst case grows very slowly. For a list of n items, the largest number of comparisons is the number of times you must double 1 until you get **more than** n. For 7 items: 1, 2, 4, 8 is three doublings, so at most 3 comparisons. For 1,000 items: 2¹⁰ = 1,024 is more than 1,000, so at most 10."
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "Items in a sorted list",
+     "Linear search, worst case",
+     "Binary search, worst case"
+    ],
+    "rows": [
+     [
+      "10",
+      "10",
+      "4"
+     ],
+     [
+      "100",
+      "100",
+      "7"
+     ],
+     [
+      "1,000",
+      "1,000",
+      "10"
+     ],
+     [
+      "1,000,000",
+      "1,000,000",
+      "20"
+     ]
+    ]
+   }
+  },
+  {
+   "type": "example",
+   "title": "Binary search in Python",
+   "steps": [
+    "def binary_search(items, target):\n    low = 0\n    high = len(items) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if items[mid] == target:\n            return mid\n        elif items[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1",
+    "low and high mark the part of the list still being searched.",
+    "The loop runs while there is at least one item left (low <= high).",
+    "low = mid + 1 throws away the left half; high = mid - 1 throws away the right half.",
+    "binary_search([3, 8, 12, 17, 23, 31, 40], 23) returns 4."
+   ]
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "binary search",
+     "meaning": "A search that checks the middle of a sorted list and throws away half each time."
+    },
+    {
+     "term": "sorted",
+     "meaning": "In order, such as smallest to largest or A to Z."
+    },
+    {
+     "term": "floor division (//)",
+     "meaning": "Division that rounds down to a whole number: 9 // 2 is 4."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "On an unsorted list, binary search can throw away the half that holds the target and wrongly report \"not found\". Sorting takes time too, so for a short unsorted list that you search only once, a linear search may be the better choice."
+  },
+  {
+   "type": "think",
+   "text": "Why do you think binary search is called binary? What does halving have to do with the number 2, and with the bits you met last year?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t08-p1",
+   "kind": "choice",
+   "stem": "What must be true before you can use a binary search?",
+   "options": [
+    "The list must be sorted",
+    "The list must contain only numbers",
+    "The list must have an odd number of items"
+   ],
+   "answer": 0,
+   "hint": "Binary search throws away half the list. When is that safe?",
+   "solution": [
+    "Throwing away a half is only safe if the items are in order.",
+    "The list must be sorted. It can hold text, and any number of items."
+   ]
+  },
+  {
+   "id": "t08-p2",
+   "kind": "number",
+   "stem": "A binary search looks for a value in [2, 5, 9, 14, 20]. Which value does it check first?",
+   "answer": "9",
+   "hint": "Work out mid = (low + high) // 2 with low = 0 and high = 4.",
+   "solution": [
+    "low = 0 and high = 4, so mid = 4 // 2 = 2.",
+    "The item at index 2 is 9."
+   ],
+   "check": "[2, 5, 9, 14, 20][(0 + 4) // 2]",
+   "value": "9"
+  },
+  {
+   "id": "t08-p3",
+   "kind": "number",
+   "stem": "How many comparisons does a binary search make to find 22 in [4, 7, 10, 15, 19, 22, 30]?",
+   "answer": "2",
+   "hint": "Start in the middle. Which half can 22 be in?",
+   "solution": [
+    "mid = 3: 15. 22 is bigger, so low = 4.",
+    "mid = (4 + 6) // 2 = 5: 22. Found.",
+    "That is 2 comparisons."
+   ],
+   "check": "2",
+   "value": "2"
+  },
+  {
+   "id": "t08-p4",
+   "kind": "choice",
+   "stem": "A binary search for 35 checks the middle item of a sorted list, and it is 50. What happens next?",
+   "options": [
+    "Start again from the first item",
+    "Throw away 50 and all the items after it",
+    "Throw away all the items before 50"
+   ],
+   "answer": 1,
+   "hint": "Is 35 smaller or bigger than 50? Where in a sorted list must it be?",
+   "solution": [
+    "35 is smaller than 50, so it can only be to the left of 50.",
+    "50 and every item after it are thrown away."
+   ]
+  },
+  {
+   "id": "t08-p5",
+   "kind": "number",
+   "stem": "What is the largest number of comparisons a binary search could need for a sorted list of 31 items?",
+   "answer": "5",
+   "hint": "How many times must you double 1 to get more than 31?",
+   "solution": [
+    "1, 2, 4, 8, 16, 32: that is 5 doublings.",
+    "32 is more than 31, so at most 5 comparisons."
+   ],
+   "check": "math.floor(math.log2(31)) + 1",
+   "value": "5"
+  },
+  {
+   "id": "t08-p6",
+   "kind": "number",
+   "stem": "What is the largest number of comparisons a binary search could need for a sorted list of 500 items?",
+   "answer": "9",
+   "hint": "Find the first power of 2 that is more than 500.",
+   "solution": [
+    "2⁸ = 256 is not more than 500.",
+    "2⁹ = 512 is more than 500.",
+    "So at most 9 comparisons."
+   ],
+   "check": "math.floor(math.log2(500)) + 1",
+   "value": "9"
+  },
+  {
+   "id": "t08-p7",
+   "kind": "number",
+   "stem": "A sorted list has 64 items. In the worst case, how many more comparisons does a linear search need than a binary search?",
+   "answer": "57",
+   "hint": "Find each worst case first. Careful: you need a power of 2 MORE than 64.",
+   "solution": [
+    "Linear search, worst case: 64 comparisons.",
+    "2⁶ = 64 is not more than 64, but 2⁷ = 128 is, so binary search needs at most 7.",
+    "64 − 7 = 57."
+   ],
+   "check": "64 - (math.floor(math.log2(64)) + 1)",
+   "value": "57"
+  },
+  {
+   "id": "t08-p8",
+   "kind": "choice",
+   "stem": "You have an unsorted list of 12 names and will search it only once. Which search should you use?",
+   "options": [
+    "Binary search, because it is always faster",
+    "Linear search, because the list is short and unsorted",
+    "Neither, because an unsorted list cannot be searched"
+   ],
+   "answer": 1,
+   "hint": "Which search works without sorting first?",
+   "solution": [
+    "Binary search would need the list sorted first, which takes extra work.",
+    "For one search of a short unsorted list, linear search is the sensible choice."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t08-c1",
+   "kind": "number",
+   "stem": "How many comparisons does a binary search make to find 3 in [1, 3, 6, 9, 12, 15, 18, 21, 24]?",
+   "answer": "2",
+   "hint": "Find the middle index first: low = 0 and high = 8.",
+   "solution": [
+    "mid = 8 // 2 = 4: 12. 3 is smaller, so high = 3.",
+    "mid = (0 + 3) // 2 = 1: 3. Found.",
+    "That is 2 comparisons."
+   ],
+   "check": "2",
+   "value": "2"
+  },
+  {
+   "id": "t08-c2",
+   "kind": "number",
+   "stem": "What is the largest number of comparisons a binary search could need for a sorted list of 200 items?",
+   "answer": "8",
+   "hint": "Find the first power of 2 that is more than 200.",
+   "solution": [
+    "2⁷ = 128 is not more than 200.",
+    "2⁸ = 256 is more than 200.",
+    "So at most 8 comparisons."
+   ],
+   "check": "math.floor(math.log2(200)) + 1",
+   "value": "8"
+  },
+  {
+   "id": "t08-c3",
+   "kind": "number",
+   "stem": "A binary search looks for 14 in the sorted list [2, 4, 6, 8, 10, 12, 14]. How many comparisons does it make?",
+   "answer": "3",
+   "hint": "Check the middle item, then keep the half that could hold 14.",
+   "solution": [
+    "Middle of 7 items is 8, and 14 is bigger: keep [10, 12, 14].",
+    "Middle is 12, and 14 is bigger: keep [14].",
+    "Middle is 14, found. That is 3 comparisons."
+   ],
+   "check": "3",
+   "value": "3"
+  },
+  {
+   "id": "t08-c4",
+   "kind": "number",
+   "stem": "A sorted leaderboard holds 700 scores. What is the most comparisons a binary search could need to find one score?",
+   "answer": "10",
+   "hint": "Keep halving 500 until one item is left, and count the checks.",
+   "solution": [
+    "Each comparison halves the list: 700, 350, 175, 88, 44, 22, 11, 6, 3, 2, 1.",
+    "The number of checks is the whole number below log₂ 700, plus one: 9 + 1.",
+    "At most 10 comparisons are needed."
+   ],
+   "check": "math.floor(math.log2(700)) + 1",
+   "value": "10"
+  },
+  {
+   "id": "t08-c5",
+   "kind": "choice",
+   "stem": "Which list could a binary search be used on?",
+   "options": [
+    "[9, 2, 5, 1, 7]",
+    "[\"Ali\", \"Bo\", \"Cy\", \"Di\", \"Ed\"]",
+    "[\"Ed\", \"Ali\", \"Di\", \"Bo\", \"Cy\"]",
+    "[10, 3, 8, 6, 1]"
+   ],
+   "answer": 1,
+   "hint": "Binary search needs the items to be in order.",
+   "solution": [
+    "A binary search needs a sorted list.",
+    "Ali, Bo, Cy, Di, Ed is in alphabetical order.",
+    "The other lists are not sorted."
+   ]
+  }
+ ],
+ "quest": "Twenty Checks for a Million",
+ "story": {
+  "hook": [
+   {
+    "who": "Krit",
+    "text": "Our leaderboard will soon hold a million players, sorted by name. Checking them one by one is far too slow."
+   },
+   {
+    "who": "Fah",
+    "text": "I say we can find any player in at most 20 checks. Krit says that's impossible."
+   },
+   {
+    "who": "Ping",
+    "text": "Yip! Can twenty checks really find one player among a million?",
+    "mood": "curious"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Fah",
+    "text": "Binary search! Check the middle name, throw away half, and repeat on what's left.",
+    "mood": "excited"
+   },
+   {
+    "who": "Krit",
+    "text": "Each check halves the list. Double 1 twenty times and you get 1,048,576, more than a million."
+   },
+   {
+    "who": "Ping",
+    "text": "So twenty halvings always leave just one name. Twenty checks is enough! Yip!",
+    "mood": "hype"
+   },
+   {
+    "who": "narrator",
+    "text": "The search bar flashes: player found in 17 checks. Under the limit!",
+    "mood": "hype"
+   },
+   {
+    "who": "teacher",
+    "text": "You used the sorted order to throw away half each time. That is smart thinking."
+   }
+  ]
+ },
+ "facts": [
+  "In the higher-or-lower game for a secret number from 1 to 100, always guessing the middle of what is left wins in at most 7 guesses."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Week eight. Lantern Rush is growing fast. Thousands of new players every day.",
+   "mood": "excited"
+  },
+  {
+   "who": "Krit",
+   "text": "Our player list is sorted by name, A to Z. Soon it'll hold a million players!",
+   "mood": "hype"
+  },
+  {
+   "who": "Fah",
+   "text": "And Find Player uses our linear search. One name at a time, from the start.",
+   "mood": "calm"
+  },
+  {
+   "who": "Ping",
+   "text": "Yip! Let me test it. Search for... Zara Zoom. Last name in the whole list!",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "Ping presses Search. The progress bar crawls. And crawls.",
+   "mood": "suspense"
+  },
+  {
+   "who": "narrator",
+   "text": "Checking name 1. Name 2. Name 3. Name 400,000...",
+   "mood": "suspense"
+  },
+  {
+   "who": "Ping",
+   "text": "I've eaten three snacks waiting. That's my limit. Yip!",
+   "mood": "sad"
+  },
+  {
+   "who": "Krit",
+   "text": "One by one is far too slow for a million players.",
+   "mood": "sad"
+  },
+  {
+   "who": "Ping",
+   "text": "And the worst case is a player who isn't there at all. Every single name, checked!",
+   "mood": "suspense"
+  },
+  {
+   "who": "Fah",
+   "text": "But the list is sorted. Surely that helps somehow.",
+   "mood": "curious"
+  },
+  {
+   "who": "Krit",
+   "text": "Sorted or not, you still have to look at the names to find one.",
+   "mood": "curious"
+  },
+  {
+   "who": "Fah",
+   "text": "Think of a dictionary. You don't start at page one to find a word.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "An interesting comparison, Fah. How do you search a dictionary?",
+   "mood": "calm"
+  },
+  {
+   "who": "Fah",
+   "text": "I open it somewhere in the middle and see if my word comes before or after.",
+   "mood": "excited"
+  },
+  {
+   "who": "Fah",
+   "text": "In fact, I bet we can find any player in at most 20 checks.",
+   "mood": "hype"
+  },
+  {
+   "who": "Krit",
+   "text": "Twenty? Out of a million? That's impossible!",
+   "mood": "hype"
+  },
+  {
+   "who": "Ping",
+   "text": "Ooh. A bet! What does the winner get? Snacks? Please say snacks.",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "Bets are best settled with reasoning, not shouting. Think about what one check can tell you.",
+   "mood": "calm"
+  },
+  {
+   "who": "Fah",
+   "text": "One check tells me more than yes or no. It tells me before or after!",
+   "mood": "curious"
+  },
+  {
+   "who": "Krit",
+   "text": "Even if you skip around, there are a million names. Twenty checks can't be enough.",
+   "mood": "curious"
+  },
+  {
+   "who": "Fah",
+   "text": "And what if the player isn't in the list at all? Can we still be sure in twenty?",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "The progress bar is still crawling. Name 600,000...",
+   "mood": "suspense",
+   "show": {
+    "type": "big",
+    "text": "Searching... 600,000 of 1,000,000"
+   }
+  },
+  {
+   "who": "Ping",
+   "text": "Yip! Can twenty checks really find one player among a million?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "To settle this bet, you need a search that uses the sorted order.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up, coders. Then let's speed up that search bar!",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Halve it every time"
+  },
+  {
+   "who": "teacher",
+   "text": "**Binary search** works only on a **sorted** list."
+  },
+  {
+   "who": "teacher",
+   "text": "Check the middle item. If the target is smaller, keep the left half. If bigger, keep the right half."
+  },
+  {
+   "who": "teacher",
+   "text": "Find the middle index with mid = (low + high) // 2. The // rounds down.",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Index",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ],
+     "rows": [
+      [
+       "Item",
+       "5",
+       "11",
+       "16",
+       "24",
+       "38",
+       "41",
+       "57"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Searching for 41, which item is checked first?",
+   "options": [
+    "24",
+    "16",
+    "41"
+   ],
+   "answer": 0,
+   "yes": "Yes! mid = (0 + 6) // 2 = 3, and index 3 holds 24.",
+   "no": "Use low = 0 and high = 6, then mid = (low + high) // 2."
+  },
+  {
+   "who": "Krit",
+   "text": "41 is bigger than 24, so we throw away 24 and everything before it!",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "Right. Now low = 4 and high = 6, so mid = 5. Index 5 holds 41."
+  },
+  {
+   "who": "Ping",
+   "ask": "So how many comparisons did it take to find 41?",
+   "options": [
+    "2",
+    "5",
+    "6"
+   ],
+   "answer": 0,
+   "yes": "Yip! 24, then 41: just 2 comparisons.",
+   "no": "Count each middle item that was checked: first 24, then the next middle."
+  },
+  {
+   "who": "Fah",
+   "text": "A linear search would have needed 6.",
+   "mood": "excited"
+  },
+  {
+   "who": "Krit",
+   "text": "What if the list has an even number of items? Two middles!",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "The // rounds down, so you pick the left one. With 6 items, mid is (0 + 5) // 2 = 2."
+  },
+  {
+   "who": "teacher",
+   "text": "If low becomes bigger than high, nothing is left. The target is not there."
+  },
+  {
+   "part": "Power-up 2 · How many checks at most?"
+  },
+  {
+   "who": "teacher",
+   "text": "Each comparison halves what's left. So the worst case grows very slowly."
+  },
+  {
+   "who": "teacher",
+   "text": "Rule: double 1 until you get **more than** the number of items. Count the doublings.",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Doublings",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ],
+     "rows": [
+      [
+       "Value",
+       "2",
+       "4",
+       "8",
+       "16",
+       "32",
+       "64"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A sorted list has 40 items. At most how many comparisons?",
+   "options": [
+    "5",
+    "6",
+    "40"
+   ],
+   "answer": 1,
+   "yes": "Correct! 2⁵ = 32 is not more than 40, but 2⁶ = 64 is: 6 comparisons.",
+   "no": "Find the first value in the table that is MORE than 40, and count its doublings."
+  },
+  {
+   "who": "Krit",
+   "text": "So a list ten times bigger needs only a few more checks!",
+   "mood": "excited"
+  },
+  {
+   "who": "Fah",
+   "ask": "Which list can binary search NOT be used on?",
+   "options": [
+    "[2, 4, 8, 9]",
+    "[\"ant\", \"bee\", \"cat\"]",
+    "[7, 3, 9, 1]"
+   ],
+   "answer": 2,
+   "yes": "Yes! That list is not sorted, so throwing away half could lose the target.",
+   "no": "Binary search needs the items in order. Check each list."
+  },
+  {
+   "who": "teacher",
+   "text": "Sorting first costs time, so short unsorted lists are often searched linearly."
+  },
+  {
+   "who": "Ping",
+   "text": "Yip! So sorted lists plus halving equals super speed.",
+   "mood": "hype"
+  },
+  {
+   "who": "teacher",
+   "text": "Now you can halve your way to the answer. Back to the bet!",
+   "mood": "excited"
+  }
+ ],
+ "lecture": [
+  {
+   "part": "Part 1 · Halving the search",
+   "goals": [
+    1
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Let us play a game. I am thinking of a number from 1 to 100. What is your best first guess?",
+   "mood": "excited",
+   "show": {
+    "type": "big",
+    "text": "1 to 100: guess 50"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Guess 50, the middle! Higher or lower, you throw away half of the numbers every time. That is the idea of binary search.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Binary search looks at the middle item. If it is the target, you are done.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "If the target is smaller, keep the left half. If it is bigger, keep the right half. Then repeat on that half.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Look for 35 in this sorted list. The middle item is 22, and 35 is bigger, so we keep the right half.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Index",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ],
+     "rows": [
+      [
+       "Item",
+       "4",
+       "9",
+       "15",
+       "22",
+       "28",
+       "35",
+       "41"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "The middle of what is left is 35. Found!",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Index",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ],
+     "rows": [
+      [
+       "Item",
+       "4",
+       "9",
+       "15",
+       "22",
+       "28",
+       "35",
+       "41"
+      ]
+     ],
+     "caption": "A sorted list"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "It took only two comparisons. A linear search would have needed six.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Binary search only works on a sorted list. The order is what lets us throw half away.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Why does binary search need a sorted list?",
+   "options": [
+    "The order tells us which half can be thrown away",
+    "It is quicker to type a sorted list",
+    "It always starts at the last item"
+   ],
+   "answer": 0,
+   "yes": "Yes. If the target is bigger than the middle, everything on the left is smaller too. That only holds when the list is in order.",
+   "no": "What do we know about the left half once we know the middle item is too small?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "In a sorted list, the middle item is 22 and the target is 10. Which part do we keep?",
+   "options": [
+    "The items after 22",
+    "The items before 22",
+    "Both halves"
+   ],
+   "answer": 1,
+   "yes": "Yes. Ten is smaller than 22, and the list is sorted, so 10 can only be on the left.",
+   "no": "Is the target smaller or bigger than the middle? In a sorted list, where are smaller numbers?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "What if the list is not sorted? Look for 5 in this list. The middle is 9, and 5 is smaller, so we keep the left, 8 and 3.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Index",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4"
+     ],
+     "rows": [
+      [
+       "Item",
+       "8",
+       "3",
+       "9",
+       "1",
+       "5"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "But the 5 is on the right! The search throws it away and wrongly says not found.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Index",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4"
+     ],
+     "rows": [
+      [
+       "Item",
+       "8",
+       "3",
+       "9",
+       "1",
+       "5"
+      ]
+     ],
+     "caption": "An unsorted list. Binary search for 5 fails!"
+    }
+   }
+  },
+  {
+   "part": "Part 2 · Carrying out a binary search",
+   "goals": [
+    2
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "To find the middle, we keep two indexes. Low is the start of the part still to search. High is its end.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "The middle is the sum of low and high, divided by 2 and rounded down. We write it with two slashes, which is called floor division.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "mid = (low + high) // 2"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Floor division rounds down to a whole number. So 7 floor-divided by 2 is 3, not 3.5. With two middle items, rounding down picks the left one.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Let us search for 34 in this sorted list of nine items.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Index",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8"
+     ],
+     "rows": [
+      [
+       "Item",
+       "5",
+       "11",
+       "16",
+       "20",
+       "27",
+       "34",
+       "39",
+       "45",
+       "52"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Round one: low is 0, high is 8, so mid is 4, and the item there is 27. Thirty-four is bigger, so low becomes mid plus 1, which is 5.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Round two: mid is 6, and the item is 39. Thirty-four is smaller, so high becomes mid minus 1, which is 5.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Round three: low and high are both 5, so mid is 5. The item is 34. Found, after three comparisons.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Round",
+      "low",
+      "high",
+      "mid",
+      "items[mid]",
+      "Decision"
+     ],
+     "rows": [
+      [
+       "1",
+       "0",
+       "8",
+       "4",
+       "27",
+       "too small: low = 5"
+      ],
+      [
+       "2",
+       "5",
+       "8",
+       "6",
+       "39",
+       "too big: high = 5"
+      ],
+      [
+       "3",
+       "5",
+       "5",
+       "5",
+       "34",
+       "found at index 5"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Now you try. We search for 25 in the sorted list. The first middle is index 3, which holds 14. What does low become?",
+   "options": [
+    "3",
+    "4",
+    "6"
+   ],
+   "answer": 1,
+   "yes": "Yes. Twenty-five is bigger than 14, so we throw away the middle and everything before it. Low becomes 3 plus 1, which is 4.",
+   "no": "The target is bigger than the middle item. Throw away the middle too. Where does the kept part begin?",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Index",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ],
+     "rows": [
+      [
+       "Item",
+       "2",
+       "6",
+       "9",
+       "14",
+       "18",
+       "25",
+       "30"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A sorted list has 6 items, indexes 0 to 5. Low is 0 and high is 5. Which index is checked first?",
+   "options": [
+    "2",
+    "3",
+    "5"
+   ],
+   "answer": 0,
+   "yes": "Yes. Zero plus five is 5, divided by 2 is 2.5, and rounding down gives 2.",
+   "no": "Add low and high, divide by 2, and round down.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "6 items, indexes 0 to 5      low = 0, high = 5"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "What if the target is missing? Search for 6 in 2, 5, 8, 11. The middle is index 1, holding 5. Six is bigger, so low becomes 2.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Index",
+      "0",
+      "1",
+      "2",
+      "3"
+     ],
+     "rows": [
+      [
+       "Item",
+       "2",
+       "5",
+       "8",
+       "11"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "The next middle is index 2, holding 8. Six is smaller, so high becomes 1.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Now low is 2 and high is 1. Low has passed high, so nothing is left. Six is not in the list.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "When does a binary search decide that the target is not in the list?",
+   "options": [
+    "When low becomes bigger than high",
+    "When the middle index is 0",
+    "When the middle item is bigger than the target"
+   ],
+   "answer": 0,
+   "yes": "Yes. Then there are no items left to check.",
+   "no": "The part still to search shrinks each time. What happens when no items are left?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "What is 9 floor-divided by 2?",
+   "options": [
+    "4",
+    "5",
+    "4.5"
+   ],
+   "answer": 0,
+   "yes": "Yes. Nine divided by two is 4.5, and floor division rounds down to 4.",
+   "no": "Floor division always rounds down to a whole number.",
+   "mood": "curious"
+  },
+  {
+   "part": "Part 3 · How fast is it?",
+   "goals": [
+    3
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Every comparison halves the list, so the worst case grows very slowly. To find the most comparisons, double 1 until you get more than the number of items.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "For 7 items, doubling goes 1, 2, 4, 8. That is three doublings, so at most 3 comparisons.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "For 1,000 items, doubling ten times gives 1,024, which is more than 1,000. So at most 10 comparisons.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Look how the two searches compare in the worst case.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Items in a sorted list",
+      "Linear search, worst case",
+      "Binary search, worst case"
+     ],
+     "rows": [
+      [
+       "10",
+       "10",
+       "4"
+      ],
+      [
+       "100",
+       "100",
+       "7"
+      ],
+      [
+       "1,000",
+       "1,000",
+       "10"
+      ],
+      [
+       "1,000,000",
+       "1,000,000",
+       "20"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "At most how many comparisons does binary search need for a sorted list of 60 items?",
+   "options": [
+    "6",
+    "30",
+    "60"
+   ],
+   "answer": 0,
+   "yes": "Yes. Doubling 1 gives 1, 2, 4, 8, 16, 32, 64. Sixty-four is the first number more than 60, after six doublings.",
+   "no": "Double 1 again and again. How many doublings until you pass 60?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Here is the code. The loop runs while there is at least one item left.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code",
+      "What happens"
+     ],
+     "rows": [
+      [
+       "1",
+       "def binary_search(items, target):",
+       ""
+      ],
+      [
+       "2",
+       "    low = 0",
+       ""
+      ],
+      [
+       "3",
+       "    high = len(items) - 1",
+       ""
+      ],
+      [
+       "4",
+       "    while low <= high:",
+       "items left to check"
+      ],
+      [
+       "5",
+       "        mid = (low + high) // 2",
+       ""
+      ],
+      [
+       "6",
+       "        if items[mid] == target:",
+       ""
+      ],
+      [
+       "7",
+       "            return mid",
+       "found"
+      ],
+      [
+       "8",
+       "        elif items[mid] < target:",
+       ""
+      ],
+      [
+       "9",
+       "            low = mid + 1",
+       "throw away the left half"
+      ],
+      [
+       "10",
+       "        else:",
+       ""
+      ],
+      [
+       "11",
+       "            high = mid - 1",
+       "throw away the right half"
+      ],
+      [
+       "12",
+       "    return -1",
+       "not found"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "What does binary_search return for this call?",
+   "options": [
+    "4",
+    "3",
+    "8"
+   ],
+   "answer": 1,
+   "yes": "Yes. The middle is index 2, which holds 6. Eight is bigger, so low becomes 3. The next middle is 3, and it holds 8. Found at index 3.",
+   "no": "Trace it. The target is 8. Find the middle index first, then decide which half to keep.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "binary_search([2, 4, 6, 8, 10], 8)"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Sorting takes time too. For a short unsorted list that you will search only once, sorting first is not worth it.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "A short, unsorted list of 12 names will be searched just once. Which search is the better choice?",
+   "options": [
+    "Linear search, because sorting first costs more than it saves",
+    "Binary search, because it is always the fastest",
+    "Neither search can be used"
+   ],
+   "answer": 0,
+   "yes": "Yes. Linear search works on any list, and sorting first would be extra work for one search.",
+   "no": "Binary search needs a sorted list. What would you have to do first?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "12 names, not sorted, searched just once"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "The common mistake is using binary search on an unsorted list. It may throw away the half that holds the target.",
+   "mood": "calm"
+  },
+  {
+   "part": "Recap"
+  },
+  {
+   "who": "teacher",
+   "text": "Here is what to remember.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Idea",
+      "Key point",
+      "Usual mistake"
+     ],
+     "rows": [
+      [
+       "Binary search",
+       "Check the middle, throw away half, repeat",
+       "Using it on an unsorted list"
+      ],
+      [
+       "Finding the middle",
+       "mid is low plus high, floor-divided by 2",
+       "Forgetting to round down"
+      ],
+      [
+       "Moving low and high",
+       "low becomes mid plus 1; high becomes mid minus 1",
+       "Keeping mid instead of throwing it away"
+      ],
+      [
+       "Speed",
+       "Worst case: double 1 until you pass the number of items",
+       "Thinking it beats linear search on every list"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Binary search is one of the cleverest ideas in computing. Try the practice and be proud!",
+   "mood": "hype"
+  }
+ ]
+}

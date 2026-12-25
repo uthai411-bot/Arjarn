@@ -1,0 +1,2706 @@
+{
+ "unit": "Models, society and capstone",
+ "id": "t32",
+ "title": "Capstone: a modular Python program with a test plan",
+ "goals": [
+  "Decompose a problem into 3 to 5 functions, each with one job, and say each function's input and output",
+  "Write a test plan with normal, boundary and erroneous data, and the expected result for each",
+  "Trace and debug a program that uses functions, a list and validation, finding errors such as the wrong order of conditions or > instead of >=",
+  "Evaluate a program against its requirements and plan an improved second version"
+ ],
+ "standard": "NC KS3 Computing: design, use and evaluate computational abstractions; use procedures and functions; test and debug programs; CSTA 2-AP-13/14/17: decompose problems into subproblems, create modular programs, and test and refine them",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "This is a capstone: you bring together functions, lists, validation and testing to build a small program properly, the way professionals do. The steps are: (1) understand the problem and write the **requirements**; (2) **decompose** it into functions that each do one job; (3) write a **test plan** with normal, boundary and erroneous data; (4) write the code and test each function on its own; (5) test the whole program; (6) **evaluate** it against the requirements and make an improved version 2."
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "Requirement",
+     "What the program must do"
+    ],
+    "rows": [
+     [
+      "R1",
+      "Ask for 5 marks and store them in a list"
+     ],
+     [
+      "R2",
+      "Accept only whole numbers from 0 to 100, and ask again if a mark is not valid"
+     ],
+     [
+      "R3",
+      "Work out the average of the marks"
+     ],
+     [
+      "R4",
+      "Show the highest mark"
+     ],
+     [
+      "R5",
+      "Show a grade for the average: 80 or more is Gold, 50 to 79 is Pass, below 50 is Try again"
+     ]
+    ],
+    "caption": "The Mark Book: five requirements. A good requirement can be tested."
+   }
+  },
+  {
+   "type": "example",
+   "title": "Decomposing into functions",
+   "steps": [
+    "is_valid(mark): input a number, output True if it is from 0 to 100, otherwise False (R2).",
+    "get_mark(): asks the user for a mark until it is valid, then returns it (R2).",
+    "average(marks): input a list, output the total divided by how many (R3).",
+    "grade(score): input a number, output Gold, Pass or Try again (R5).",
+    "main(): collects 5 marks in a list, calls the others and prints the results (R1, R3, R4, R5)."
+   ]
+  },
+  {
+   "type": "example",
+   "title": "Version 1 of the program",
+   "steps": [
+    "def is_valid(mark):\n    return 0 <= mark <= 100\n\ndef get_mark():\n    mark = int(input(\"Mark (0-100): \"))\n    while not is_valid(mark):\n        print(\"Not valid\")\n        mark = int(input(\"Mark (0-100): \"))\n    return mark\n\ndef average(marks):\n    return sum(marks) / len(marks)\n\ndef grade(score):\n    if score >= 80:\n        return \"Gold\"\n    elif score >= 50:\n        return \"Pass\"\n    else:\n        return \"Try again\"\n\ndef main():\n    marks = []\n    for i in range(5):\n        marks.append(get_mark())\n    avg = average(marks)\n    print(\"Average:\", avg)\n    print(\"Highest:\", max(marks))\n    print(\"Grade:\", grade(avg))\n\nmain()",
+    "Each function has one job and a clear input and output. The functions return their answers, and only main prints.",
+    "Each function can be tested on its own, then main ties them together."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "**The test plan.** Write it before you run the code. Each row has test data, why you chose it, and the **expected** result from the requirements. After running, add the **actual** result. If actual differs from expected, there is a bug. Use three kinds of data: **normal** (typical valid values), **boundary** (values at the edges, and just beyond them) and **erroneous** (the wrong kind of data)."
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "Function",
+     "Test data",
+     "Type",
+     "Expected"
+    ],
+    "rows": [
+     [
+      "grade",
+      "65",
+      "normal",
+      "Pass"
+     ],
+     [
+      "grade",
+      "80",
+      "boundary",
+      "Gold"
+     ],
+     [
+      "grade",
+      "79",
+      "boundary",
+      "Pass"
+     ],
+     [
+      "grade",
+      "50",
+      "boundary",
+      "Pass"
+     ],
+     [
+      "grade",
+      "49",
+      "boundary",
+      "Try again"
+     ],
+     [
+      "is_valid",
+      "0 and 100",
+      "boundary",
+      "True"
+     ],
+     [
+      "is_valid",
+      "101 and -1",
+      "boundary (just outside)",
+      "False"
+     ],
+     [
+      "get_mark",
+      "abc",
+      "erroneous",
+      "a message and ask again (version 1 crashes)"
+     ]
+    ],
+    "caption": "A short test plan for the Mark Book."
+   }
+  },
+  {
+   "type": "example",
+   "title": "Tracing a run",
+   "steps": [
+    "The user types 70, 90, 120, 100, 40, 60.",
+    "120 is not valid, so Not valid is printed and get_mark asks again. The marks collected are 70, 90, 100, 40, 60.",
+    "average = (70 + 90 + 100 + 40 + 60) ÷ 5 = 360 ÷ 5 = 72.0.",
+    "Output: Not valid, Average: 72.0, Highest: 100, Grade: Pass."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "**Evaluate and improve.** Compare the program with each requirement, and look for weaknesses. Version 1 meets R1 to R5 for numbers, but testing finds two problems: typing letters such as abc crashes int(), and average would crash for an empty list (dividing by zero). Version 2 fixes both. Then you retest everything, because a change can break something that worked."
+  },
+  {
+   "type": "example",
+   "title": "Version 2 changes",
+   "steps": [
+    "def get_mark():\n    text = input(\"Mark (0-100): \")\n    while not (text.isdigit() and 0 <= int(text) <= 100):\n        print(\"Not valid\")\n        text = input(\"Mark (0-100): \")\n    return int(text)\n\ndef average(marks):\n    if len(marks) == 0:\n        return 0\n    return sum(marks) / len(marks)",
+    "text.isdigit() is True only when the text is all digits, so abc, 12.5, -5 and empty text are all rejected before int() is used.",
+    "In text.isdigit() and 0 <= int(text) <= 100, the second part is only checked when the first part is True, so int never sees letters.",
+    "average now returns 0 for an empty list."
+   ]
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "decomposition",
+     "meaning": "Splitting a problem into smaller parts, such as one function for each job."
+    },
+    {
+     "term": "requirement",
+     "meaning": "A statement of what the program must do, which can be tested."
+    },
+    {
+     "term": "test plan",
+     "meaning": "A table of test data with the expected result for each, written before running the program."
+    },
+    {
+     "term": "normal data",
+     "meaning": "Typical valid data."
+    },
+    {
+     "term": "boundary data",
+     "meaning": "Values at the edge of what is allowed, and just beyond it."
+    },
+    {
+     "term": "erroneous data",
+     "meaning": "Data of the wrong kind, such as letters for a number."
+    },
+    {
+     "term": "evaluate",
+     "meaning": "Judge the finished program against the requirements and plan improvements."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "Common mistakes: (1) testing only normal data; (2) forgetting to test exactly on the boundary (79 and 80, not just 75 and 85); (3) using > when you need >=; (4) putting the lower grade test first, so the higher grade is never reached; (5) using print instead of return inside a function, so the answer is None; (6) changing several things at once and not retesting. Try writing and running this program in the Botopia game's Python islands."
+  },
+  {
+   "type": "think",
+   "text": "What new requirement would you add for version 3 of the Mark Book, for example a count of how many marks were Gold? Which function would you change, and which new test rows would you add?"
+  }
+ ],
+ "practice": [
+  {
+   "kind": "choice",
+   "stem": "The class mark book program must read 5 marks, check each one, work out the average and show a grade. Which split into functions is best?",
+   "options": [
+    "is_valid, get_mark, average, grade and main, each doing one job",
+    "One long function called do_everything",
+    "Five functions that all do the same thing",
+    "One function for every pupil in the school"
+   ],
+   "answer": 0,
+   "hint": "Decomposition means splitting a problem into small jobs.",
+   "solution": [
+    "Each function should do one clear job: check a mark, read a mark, find the average, choose the grade, and run the whole program.",
+    "Small functions are easier to write, test and fix.",
+    "The answer is: is_valid, get_mark, average, grade and main, each doing one job."
+   ],
+   "id": "t32-p1"
+  },
+  {
+   "kind": "choice",
+   "stem": "What is a test plan for?",
+   "options": [
+    "To make the program run faster",
+    "To hide bugs",
+    "To replace the program",
+    "To list test data and the result you expect, before running the program"
+   ],
+   "answer": 3,
+   "hint": "You compare the expected result with the actual result.",
+   "solution": [
+    "A test plan lists the data to try and what should happen.",
+    "After running, you compare the actual result with the expected one.",
+    "The answer is: to list test data and the result you expect, before running the program."
+   ],
+   "id": "t32-p2"
+  },
+  {
+   "kind": "choice",
+   "stem": "Marks must be between 0 and 100. Which test value is normal data?",
+   "options": [
+    "abc",
+    "100",
+    "101",
+    "65"
+   ],
+   "answer": 3,
+   "hint": "Normal data is a typical valid value, not at an edge.",
+   "solution": [
+    "65 is a typical valid mark.",
+    "100 is a boundary, 101 is just outside it, and abc is the wrong type of data.",
+    "The answer is: 65."
+   ],
+   "id": "t32-p3"
+  },
+  {
+   "kind": "word",
+   "stem": "What does this program print?\ndef grade(score):\n    if score >= 80:\n        return \"Gold\"\n    elif score >= 50:\n        return \"Pass\"\n    else:\n        return \"Try again\"\nprint(grade(79))",
+   "answers": [
+    "Pass",
+    "pass"
+   ],
+   "hint": "Check the conditions from the top.",
+   "solution": [
+    "79 is checked against 80 first, then 50.",
+    "The program prints Pass."
+   ],
+   "id": "t32-p4"
+  },
+  {
+   "kind": "word",
+   "stem": "What does this program print?\ndef grade(score):\n    if score >= 80:\n        return \"Gold\"\n    elif score >= 50:\n        return \"Pass\"\n    else:\n        return \"Try again\"\nprint(grade(80))",
+   "answers": [
+    "Gold",
+    "gold"
+   ],
+   "hint": "Check the conditions from the top.",
+   "solution": [
+    "80 is checked against 80 first, then 50.",
+    "The program prints Gold."
+   ],
+   "id": "t32-p5"
+  },
+  {
+   "kind": "number",
+   "stem": "What does this program print?\ndef average(marks):\n    return sum(marks) / len(marks)\nprint(average([70, 90, 100, 40, 60]))",
+   "answer": "72",
+   "check": "72.0",
+   "value": "72",
+   "hint": "Total first, then divide by how many marks.",
+   "solution": [
+    "The total is 70 + 90 + 100 + 40 + 60 = 360.",
+    "There are 5 marks: 360 ÷ 5 = 72, and Python shows 72.0.",
+    "The program prints 72.0."
+   ],
+   "id": "t32-p6"
+  },
+  {
+   "kind": "word",
+   "stem": "What does this program print?\ndef is_valid(mark):\n    return 0 <= mark <= 100\nprint(is_valid(101))",
+   "answers": [
+    "False",
+    "false"
+   ],
+   "hint": "Is 101 between 0 and 100?",
+   "solution": [
+    "101 is above 100, so the test 0 <= mark <= 100 is false.",
+    "The program prints False."
+   ],
+   "id": "t32-p7"
+  },
+  {
+   "kind": "choice",
+   "stem": "Which test value is a boundary value for the Gold grade (80 or more)?",
+   "options": [
+    "80",
+    "65",
+    "0",
+    "abc"
+   ],
+   "answer": 0,
+   "hint": "A boundary is a value where the result changes.",
+   "solution": [
+    "Below 80 the grade is Pass, and from 80 it is Gold.",
+    "So 80 (and 79 just below it) test the boundary.",
+    "The answer is: 80."
+   ],
+   "id": "t32-p8"
+  },
+  {
+   "kind": "choice",
+   "stem": "Which function in the mark book should use return, not print, to give back its answer?",
+   "options": [
+    "main, so the program never ends",
+    "is_valid, so it can say hello",
+    "average, because main needs the number to print it and pass it to grade",
+    "None; every function should print"
+   ],
+   "answer": 2,
+   "hint": "Other parts of the program need to use the result.",
+   "solution": [
+    "print only shows a value on the screen.",
+    "return gives the value back, so average's result can be stored in avg and passed to grade.",
+    "The answer is: average, because main needs the number to print it and pass it to grade."
+   ],
+   "id": "t32-p9"
+  },
+  {
+   "kind": "choice",
+   "stem": "What should you do before writing any code for a project?",
+   "options": [
+    "Type as fast as you can",
+    "Delete the old version",
+    "Test the finished program",
+    "Read the problem and write down the requirements"
+   ],
+   "answer": 3,
+   "hint": "You need to know what the program must do.",
+   "solution": [
+    "Requirements say what the program must do, such as reject marks above 100.",
+    "The answer is: read the problem and write down the requirements."
+   ],
+   "id": "t32-p10"
+  },
+  {
+   "kind": "number",
+   "stem": "The loop for i in range(5): in main asks for a mark each time round. How many valid marks does it collect?",
+   "answer": "5",
+   "check": "5",
+   "value": "5",
+   "hint": "range(5) runs 5 times.",
+   "solution": [
+    "range(5) gives 0, 1, 2, 3, 4: five values.",
+    "The loop collects 5 marks."
+   ],
+   "id": "t32-p11"
+  },
+  {
+   "kind": "choice",
+   "stem": "Which two test values best test the boundary between Pass and Try again (Pass starts at 50)?",
+   "options": [
+    "0 and 100",
+    "49 and 50",
+    "10 and 90",
+    "50 and 80"
+   ],
+   "answer": 1,
+   "hint": "Test just below and exactly on the boundary.",
+   "solution": [
+    "The grade changes at 50.",
+    "49 should give Try again, and 50 should give Pass.",
+    "The answer is: 49 and 50."
+   ],
+   "id": "t32-p12"
+  },
+  {
+   "kind": "choice",
+   "stem": "The requirement says marks above 100 must be rejected. You test 101. What result do you expect?",
+   "options": [
+    "The program crashes",
+    "The grade is Gold",
+    "The program accepts 101",
+    "The program says Not valid and asks again"
+   ],
+   "answer": 3,
+   "hint": "Expected results come from the requirement.",
+   "solution": [
+    "A mark above 100 must be rejected, so the program prints Not valid and asks again.",
+    "The answer is: the program says Not valid and asks again."
+   ],
+   "id": "t32-p13"
+  }
+ ],
+ "check": [
+  {
+   "kind": "number",
+   "stem": "The user types 150, then -3, then 72 (ignore the prompts). What does this program print as its last line?\ndef is_valid(mark):\n    return 0 <= mark <= 100\ndef get_mark():\n    mark = int(input(\"Mark (0-100): \"))\n    while not is_valid(mark):\n        print(\"Not valid\")\n        mark = int(input(\"Mark (0-100): \"))\n    return mark\nprint(get_mark())",
+   "answer": "72",
+   "check": "72",
+   "value": "72",
+   "hint": "Check each typed number against is_valid.",
+   "solution": [
+    "150 and -3 are rejected, each time printing Not valid.",
+    "72 is valid and is returned. The last line printed is 72.",
+    "The program prints 72."
+   ],
+   "id": "t32-c1"
+  },
+  {
+   "kind": "choice",
+   "stem": "The mark book crashes with ValueError when the user types the letters abc, because int() cannot change them to a number. How should version 2 handle this?",
+   "options": [
+    "Change int to float",
+    "Check that the text is all digits with isdigit before using int()",
+    "Tell users never to type letters",
+    "Remove the validation completely"
+   ],
+   "answer": 1,
+   "hint": "Check the text before you turn it into a number.",
+   "solution": [
+    "int(\"abc\") causes the error, so check first.",
+    "text.isdigit() is True only when the text is all digits.",
+    "The answer is: check that the text is all digits with isdigit before using int()."
+   ],
+   "id": "t32-c2"
+  },
+  {
+   "id": "t32-c3",
+   "kind": "choice",
+   "stem": "A pupil plans a mark book program. Which plan gives each function one job?",
+   "options": [
+    "do_everything() asks, adds up, tests and prints in one function",
+    "main() that only holds the word start",
+    "one function called stuff() that does a little of each job",
+    "get_mark() asks for a valid mark; average(marks) returns the average; show(marks) prints the report"
+   ],
+   "answer": 3,
+   "hint": "In a modular program each function does one thing and has clear inputs and outputs.",
+   "solution": [
+    "A function that does everything is hard to test and reuse.",
+    "A good plan splits the program by job: input, calculation, output.",
+    "Each of those functions can be tested alone."
+   ]
+  },
+  {
+   "id": "t32-c4",
+   "kind": "number",
+   "stem": "The requirement says: a mark of 50 or more is a pass. What does this program print?\nmarks = [50, 72, 49, 50, 90]\ndef is_pass(m):\n    return m > 50\npasses = 0\nfor m in marks:\n    if is_pass(m):\n        passes += 1\nprint(passes)",
+   "answer": "2",
+   "hint": "Run the program as it is written, not as it should be. Which marks does m > 50 accept?",
+   "solution": [
+    "m > 50 accepts 72 and 90 only.",
+    "The two marks of exactly 50 are rejected, so the program prints 2.",
+    "The requirement needs 4 passes, so the bug is that > should be >=."
+   ]
+  },
+  {
+   "id": "t32-c5",
+   "kind": "write",
+   "stem": "A program must accept marks from 0 to 100 only. Write a short test plan with one normal mark, one boundary mark and one erroneous input, and give the expected result for each. Then write one improvement you would make in version 2.",
+   "hint": "A test plan row has the input, the type of data and what the program should do.",
+   "solution": [
+    "Normal: 65 is accepted.",
+    "Boundary: 100 (or 0) is accepted, and 101 (or -1) is rejected.",
+    "Erroneous: the word abc is rejected with a message and the program asks again.",
+    "Improvement: show the average of all the marks entered."
+   ],
+   "checklist": [
+    "I gave one normal mark and the expected result",
+    "I gave one boundary mark and the expected result",
+    "I gave one erroneous input and the expected result",
+    "I suggested one improvement for version 2"
+   ],
+   "model": "A good answer could be: Normal: 65, accepted. Boundary: 100, accepted; 101, rejected with a message. Erroneous: abc, rejected with a message and the program asks again. In version 2 the program could also show the highest and lowest marks.",
+   "minWords": 30
+  }
+ ],
+ "levels": [
+  {
+   "practice": [
+    {
+     "kind": "word",
+     "stem": "What does this program print?\ndef grade(score):\n    if score >= 80:\n        return \"Gold\"\n    elif score >= 50:\n        return \"Pass\"\n    else:\n        return \"Try again\"\nprint(grade(100))",
+     "answers": [
+      "Gold",
+      "gold"
+     ],
+     "hint": "Check the conditions from the top.",
+     "solution": [
+      "100 is checked against 80 first, then 50.",
+      "The program prints Gold."
+     ],
+     "id": "t32-L2-p1"
+    },
+    {
+     "kind": "word",
+     "stem": "What does this program print?\ndef grade(score):\n    if score >= 80:\n        return \"Gold\"\n    elif score >= 50:\n        return \"Pass\"\n    else:\n        return \"Try again\"\nprint(grade(49))",
+     "answers": [
+      "Try again",
+      "try again"
+     ],
+     "hint": "Check the conditions from the top.",
+     "solution": [
+      "49 is checked against 80 first, then 50.",
+      "The program prints Try again."
+     ],
+     "id": "t32-L2-p2"
+    },
+    {
+     "kind": "word",
+     "stem": "What does this program print?\ndef grade(score):\n    if score >= 80:\n        return \"Gold\"\n    elif score >= 50:\n        return \"Pass\"\n    else:\n        return \"Try again\"\nprint(grade(50))",
+     "answers": [
+      "Pass",
+      "pass"
+     ],
+     "hint": "Check the conditions from the top.",
+     "solution": [
+      "50 is checked against 80 first, then 50.",
+      "The program prints Pass."
+     ],
+     "id": "t32-L2-p3"
+    },
+    {
+     "kind": "word",
+     "stem": "What does this program print?\ndef grade(score):\n    if score >= 80:\n        return \"Gold\"\n    elif score >= 50:\n        return \"Pass\"\n    else:\n        return \"Try again\"\nprint(grade(0))",
+     "answers": [
+      "Try again",
+      "try again"
+     ],
+     "hint": "Check the conditions from the top.",
+     "solution": [
+      "0 is checked against 80 first, then 50.",
+      "The program prints Try again."
+     ],
+     "id": "t32-L2-p4"
+    },
+    {
+     "kind": "word",
+     "stem": "What does this program print?\ndef grade(score):\n    if score >= 80:\n        return \"Gold\"\n    elif score >= 50:\n        return \"Pass\"\n    else:\n        return \"Try again\"\nprint(grade(65))",
+     "answers": [
+      "Pass",
+      "pass"
+     ],
+     "hint": "Check the conditions from the top.",
+     "solution": [
+      "65 is checked against 80 first, then 50.",
+      "The program prints Pass."
+     ],
+     "id": "t32-L2-p5"
+    },
+    {
+     "kind": "word",
+     "stem": "What does this program print?\ndef is_valid(mark):\n    return 0 <= mark <= 100\nprint(is_valid(100))",
+     "answers": [
+      "True",
+      "true"
+     ],
+     "hint": "Is 100 within 0 to 100? The limits are included.",
+     "solution": [
+      "The test 0 <= mark <= 100 includes 100.",
+      "The program prints True."
+     ],
+     "id": "t32-L2-p6"
+    },
+    {
+     "kind": "word",
+     "stem": "What does this program print?\ndef is_valid(mark):\n    return 0 <= mark <= 100\nprint(is_valid(-1))",
+     "answers": [
+      "False",
+      "false"
+     ],
+     "hint": "Is -1 within 0 to 100?",
+     "solution": [
+      "-1 is below 0, so the test is false.",
+      "The program prints False."
+     ],
+     "id": "t32-L2-p7"
+    },
+    {
+     "kind": "word",
+     "stem": "What does this program print?\ndef is_valid(mark):\n    return 0 <= mark <= 100\nprint(is_valid(0))",
+     "answers": [
+      "True",
+      "true"
+     ],
+     "hint": "The limits are included.",
+     "solution": [
+      "0 is the lowest allowed mark, so the test is true.",
+      "The program prints True."
+     ],
+     "id": "t32-L2-p8"
+    },
+    {
+     "kind": "number",
+     "stem": "What does this program print?\ndef average(marks):\n    return sum(marks) / len(marks)\nprint(average([50, 60, 70]))",
+     "answer": "60",
+     "check": "60.0",
+     "value": "60",
+     "hint": "Total ÷ count.",
+     "solution": [
+      "The total is 180 and there are 3 marks.",
+      "180 ÷ 3 = 60.0.",
+      "The program prints 60.0."
+     ],
+     "id": "t32-L2-p9"
+    },
+    {
+     "kind": "number",
+     "stem": "What does this program print?\ndef average(marks):\n    return sum(marks) / len(marks)\nprint(average([80, 90, 100, 70]))",
+     "answer": "85",
+     "check": "85.0",
+     "value": "85",
+     "hint": "Total ÷ count.",
+     "solution": [
+      "The total is 340 and there are 4 marks.",
+      "340 ÷ 4 = 85.0.",
+      "The program prints 85.0."
+     ],
+     "id": "t32-L2-p10"
+    },
+    {
+     "kind": "word",
+     "stem": "What does this program print?\ndef average(marks):\n    return sum(marks) / len(marks)\ndef grade(score):\n    if score >= 80:\n        return \"Gold\"\n    elif score >= 50:\n        return \"Pass\"\n    else:\n        return \"Try again\"\nprint(grade(average([90, 80, 70, 60, 50])))",
+     "answers": [
+      "Pass",
+      "pass"
+     ],
+     "hint": "Work out the average first, then pass it to grade.",
+     "solution": [
+      "The average is 350 ÷ 5 = 70.0.",
+      "grade(70.0) is at least 50 but less than 80, so it is Pass.",
+      "The program prints Pass."
+     ],
+     "id": "t32-L2-p11"
+    },
+    {
+     "kind": "word",
+     "stem": "What does this program print?\ndef average(marks):\n    return sum(marks) / len(marks)\ndef grade(score):\n    if score >= 80:\n        return \"Gold\"\n    elif score >= 50:\n        return \"Pass\"\n    else:\n        return \"Try again\"\nprint(grade(average([100, 100, 90, 90])))",
+     "answers": [
+      "Gold",
+      "gold"
+     ],
+     "hint": "Average first, then grade.",
+     "solution": [
+      "The average is 380 ÷ 4 = 95.0.",
+      "95 is 80 or more: Gold.",
+      "The program prints Gold."
+     ],
+     "id": "t32-L2-p12"
+    },
+    {
+     "kind": "word",
+     "stem": "What does this program print?\ndef average(marks):\n    return sum(marks) / len(marks)\ndef grade(score):\n    if score >= 80:\n        return \"Gold\"\n    elif score >= 50:\n        return \"Pass\"\n    else:\n        return \"Try again\"\nprint(grade(average([40, 30, 45, 25])))",
+     "answers": [
+      "Try again",
+      "try again"
+     ],
+     "hint": "Average first, then grade.",
+     "solution": [
+      "The average is 140 ÷ 4 = 35.0.",
+      "35 is below 50: Try again.",
+      "The program prints Try again."
+     ],
+     "id": "t32-L2-p13"
+    },
+    {
+     "kind": "choice",
+     "stem": "Which row of a test plan is for erroneous data?",
+     "options": [
+      "Input: 0. Expected: Try again",
+      "Input: 65. Expected: Pass",
+      "Input: 80. Expected: Gold",
+      "Input: abc. Expected: a message and a new request, not a crash"
+     ],
+     "answer": 3,
+     "hint": "Erroneous data is the wrong kind of data.",
+     "solution": [
+      "65 is normal data, and 80 and 0 are boundary values.",
+      "abc is not a number at all, so it is erroneous.",
+      "The answer is: input abc, expected a message and a new request, not a crash."
+     ],
+     "id": "t32-L2-p14"
+    },
+    {
+     "kind": "choice",
+     "stem": "In a test plan, what do you write in the Expected column?",
+     "options": [
+      "What the program did last time",
+      "The name of the tester",
+      "Whatever happens",
+      "What the program should do, taken from the requirements"
+     ],
+     "answer": 3,
+     "hint": "Expected means what should happen.",
+     "solution": [
+      "Expected results come from the requirements, written before you run the test.",
+      "The answer is: what the program should do, taken from the requirements."
+     ],
+     "id": "t32-L2-p15"
+    },
+    {
+     "kind": "choice",
+     "stem": "A test shows Expected: Gold. Actual: Pass for the input 80. What does this tell you?",
+     "options": [
+      "The test passed",
+      "Nothing; Gold and Pass are the same",
+      "The test plan is wrong in every case",
+      "There is a bug: the test failed and the code needs fixing"
+     ],
+     "answer": 3,
+     "hint": "Compare expected with actual.",
+     "solution": [
+      "When actual differs from expected the test has failed.",
+      "The bug might be in the code (for example > instead of >=).",
+      "The answer is: there is a bug: the test failed and the code needs fixing."
+     ],
+     "id": "t32-L2-p16"
+    },
+    {
+     "kind": "choice",
+     "stem": "Why should you test each function on its own before testing the whole program?",
+     "options": [
+      "A bug is easier to find in a small piece than in the whole program",
+      "Because functions cannot be used together",
+      "To make the program longer",
+      "Because whole programs cannot be tested"
+     ],
+     "answer": 0,
+     "hint": "Think about where to look if something is wrong.",
+     "solution": [
+      "A small function has few lines, so a bug is easier to spot.",
+      "Then the pieces are put together and the whole program is tested.",
+      "The answer is: a bug is easier to find in a small piece than in the whole program."
+     ],
+     "id": "t32-L2-p17"
+    }
+   ]
+  },
+  {
+   "practice": [
+    {
+     "kind": "word",
+     "stem": "The user types 70, 90, 120, 100, 40, 60 in that order (ignore the prompts). What is the last line the program prints?\ndef is_valid(mark):\n    return 0 <= mark <= 100\ndef get_mark():\n    mark = int(input(\"Mark (0-100): \"))\n    while not is_valid(mark):\n        print(\"Not valid\")\n        mark = int(input(\"Mark (0-100): \"))\n    return mark\ndef average(marks):\n    return sum(marks) / len(marks)\ndef grade(score):\n    if score >= 80:\n        return \"Gold\"\n    elif score >= 50:\n        return \"Pass\"\n    else:\n        return \"Try again\"\ndef main():\n    marks = []\n    for i in range(5):\n        marks.append(get_mark())\n    avg = average(marks)\n    print(\"Average:\", avg)\n    print(\"Highest:\", max(marks))\n    print(\"Grade:\", grade(avg))\nmain()",
+     "answers": [
+      "Grade: Pass",
+      "grade: pass",
+      "Pass",
+      "pass"
+     ],
+     "hint": "Collect the 5 valid marks first, ignoring the rejected ones.",
+     "solution": [
+      "The valid marks are 70, 90, 100, 40, 60.",
+      "Then work out the average and its grade.",
+      "The last line is Grade: Pass."
+     ],
+     "id": "t32-L3-p1"
+    },
+    {
+     "kind": "word",
+     "stem": "The user types 85, 95, 90, 100, 80 in that order (ignore the prompts). What is the last line the program prints?\ndef is_valid(mark):\n    return 0 <= mark <= 100\ndef get_mark():\n    mark = int(input(\"Mark (0-100): \"))\n    while not is_valid(mark):\n        print(\"Not valid\")\n        mark = int(input(\"Mark (0-100): \"))\n    return mark\ndef average(marks):\n    return sum(marks) / len(marks)\ndef grade(score):\n    if score >= 80:\n        return \"Gold\"\n    elif score >= 50:\n        return \"Pass\"\n    else:\n        return \"Try again\"\ndef main():\n    marks = []\n    for i in range(5):\n        marks.append(get_mark())\n    avg = average(marks)\n    print(\"Average:\", avg)\n    print(\"Highest:\", max(marks))\n    print(\"Grade:\", grade(avg))\nmain()",
+     "answers": [
+      "Grade: Gold",
+      "grade: gold",
+      "Gold",
+      "gold"
+     ],
+     "hint": "Collect the 5 valid marks first, ignoring the rejected ones.",
+     "solution": [
+      "The valid marks are 85, 95, 90, 100, 80.",
+      "Then work out the average and its grade.",
+      "The last line is Grade: Gold."
+     ],
+     "id": "t32-L3-p2"
+    },
+    {
+     "kind": "word",
+     "stem": "The user types 10, 20, -4, 30, 40, 50 in that order (ignore the prompts). What is the last line the program prints?\ndef is_valid(mark):\n    return 0 <= mark <= 100\ndef get_mark():\n    mark = int(input(\"Mark (0-100): \"))\n    while not is_valid(mark):\n        print(\"Not valid\")\n        mark = int(input(\"Mark (0-100): \"))\n    return mark\ndef average(marks):\n    return sum(marks) / len(marks)\ndef grade(score):\n    if score >= 80:\n        return \"Gold\"\n    elif score >= 50:\n        return \"Pass\"\n    else:\n        return \"Try again\"\ndef main():\n    marks = []\n    for i in range(5):\n        marks.append(get_mark())\n    avg = average(marks)\n    print(\"Average:\", avg)\n    print(\"Highest:\", max(marks))\n    print(\"Grade:\", grade(avg))\nmain()",
+     "answers": [
+      "Grade: Try again",
+      "grade: try again",
+      "Try again",
+      "try again"
+     ],
+     "hint": "Collect the 5 valid marks first, ignoring the rejected ones.",
+     "solution": [
+      "The valid marks are 10, 20, 30, 40, 50.",
+      "Then work out the average and its grade.",
+      "The last line is Grade: Try again."
+     ],
+     "id": "t32-L3-p3"
+    },
+    {
+     "kind": "number",
+     "stem": "The user types 70, 90, 120, 100, 40, 60 in that order (ignore the prompts). How many times does the program print Not valid?\ndef is_valid(mark):\n    return 0 <= mark <= 100\ndef get_mark():\n    mark = int(input(\"Mark (0-100): \"))\n    while not is_valid(mark):\n        print(\"Not valid\")\n        mark = int(input(\"Mark (0-100): \"))\n    return mark\ndef average(marks):\n    return sum(marks) / len(marks)\ndef grade(score):\n    if score >= 80:\n        return \"Gold\"\n    elif score >= 50:\n        return \"Pass\"\n    else:\n        return \"Try again\"\ndef main():\n    marks = []\n    for i in range(5):\n        marks.append(get_mark())\n    avg = average(marks)\n    print(\"Average:\", avg)\n    print(\"Highest:\", max(marks))\n    print(\"Grade:\", grade(avg))\nmain()",
+     "answer": "1",
+     "check": "1",
+     "value": "1",
+     "hint": "Which of the typed numbers are outside 0 to 100?",
+     "solution": [
+      "The typed numbers outside 0 to 100 are rejected: 1 of them.",
+      "Not valid is printed 1 times."
+     ],
+     "id": "t32-L3-p4"
+    },
+    {
+     "kind": "number",
+     "stem": "The user types 101, 200, 50, -1, 50, 60, 70, 80 in that order (ignore the prompts). How many times does the program print Not valid?\ndef is_valid(mark):\n    return 0 <= mark <= 100\ndef get_mark():\n    mark = int(input(\"Mark (0-100): \"))\n    while not is_valid(mark):\n        print(\"Not valid\")\n        mark = int(input(\"Mark (0-100): \"))\n    return mark\ndef average(marks):\n    return sum(marks) / len(marks)\ndef grade(score):\n    if score >= 80:\n        return \"Gold\"\n    elif score >= 50:\n        return \"Pass\"\n    else:\n        return \"Try again\"\ndef main():\n    marks = []\n    for i in range(5):\n        marks.append(get_mark())\n    avg = average(marks)\n    print(\"Average:\", avg)\n    print(\"Highest:\", max(marks))\n    print(\"Grade:\", grade(avg))\nmain()",
+     "answer": "3",
+     "check": "3",
+     "value": "3",
+     "hint": "Which of the typed numbers are outside 0 to 100?",
+     "solution": [
+      "The typed numbers outside 0 to 100 are rejected: 3 of them.",
+      "Not valid is printed 3 times."
+     ],
+     "id": "t32-L3-p5"
+    },
+    {
+     "kind": "number",
+     "stem": "The user types 70, 90, 120, 100, 40, 60 in that order (ignore the prompts). What number does the program print after Average:?\ndef is_valid(mark):\n    return 0 <= mark <= 100\ndef get_mark():\n    mark = int(input(\"Mark (0-100): \"))\n    while not is_valid(mark):\n        print(\"Not valid\")\n        mark = int(input(\"Mark (0-100): \"))\n    return mark\ndef average(marks):\n    return sum(marks) / len(marks)\ndef grade(score):\n    if score >= 80:\n        return \"Gold\"\n    elif score >= 50:\n        return \"Pass\"\n    else:\n        return \"Try again\"\ndef main():\n    marks = []\n    for i in range(5):\n        marks.append(get_mark())\n    avg = average(marks)\n    print(\"Average:\", avg)\n    print(\"Highest:\", max(marks))\n    print(\"Grade:\", grade(avg))\nmain()",
+     "answer": "72",
+     "check": "72.0",
+     "value": "72",
+     "hint": "Only the valid marks count.",
+     "solution": [
+      "Valid marks: 70, 90, 100, 40, 60.",
+      "Their average is 72.0."
+     ],
+     "id": "t32-L3-p6"
+    },
+    {
+     "kind": "number",
+     "stem": "The user types 0, 100, 50, 150, 50, 25 in that order (ignore the prompts). What number does the program print after Average:?\ndef is_valid(mark):\n    return 0 <= mark <= 100\ndef get_mark():\n    mark = int(input(\"Mark (0-100): \"))\n    while not is_valid(mark):\n        print(\"Not valid\")\n        mark = int(input(\"Mark (0-100): \"))\n    return mark\ndef average(marks):\n    return sum(marks) / len(marks)\ndef grade(score):\n    if score >= 80:\n        return \"Gold\"\n    elif score >= 50:\n        return \"Pass\"\n    else:\n        return \"Try again\"\ndef main():\n    marks = []\n    for i in range(5):\n        marks.append(get_mark())\n    avg = average(marks)\n    print(\"Average:\", avg)\n    print(\"Highest:\", max(marks))\n    print(\"Grade:\", grade(avg))\nmain()",
+     "answer": "45",
+     "check": "45.0",
+     "value": "45",
+     "hint": "Only the valid marks count.",
+     "solution": [
+      "Valid marks: 0, 100, 50, 50, 25.",
+      "Their average is 45.0."
+     ],
+     "id": "t32-L3-p7"
+    },
+    {
+     "kind": "word",
+     "stem": "A pupil mixed up the order of the tests in grade. What does this program print?\ndef grade(score):\n    if score >= 50:\n        return \"Pass\"\n    elif score >= 80:\n        return \"Gold\"\n    else:\n        return \"Try again\"\nprint(grade(90))",
+     "answers": [
+      "Pass",
+      "pass"
+     ],
+     "hint": "The first condition that is true decides.",
+     "solution": [
+      "90 is at least 50, so the first test is true at once.",
+      "The elif for 80 is never reached.",
+      "The program prints Pass."
+     ],
+     "id": "t32-L3-p8"
+    },
+    {
+     "kind": "choice",
+     "stem": "In the last question, the expected result for grade(90) is Gold. Which fix is correct?",
+     "options": [
+      "Remove the else part",
+      "Change 50 to 80 in both tests",
+      "Change Pass to Gold",
+      "Put the test for 80 or more first, and the test for 50 or more second"
+     ],
+     "answer": 3,
+     "hint": "The most demanding test must come first.",
+     "solution": [
+      "Anything 80 or more is also 50 or more, so the 50 test would win if it came first.",
+      "Put the larger boundary first.",
+      "The answer is: put the test for 80 or more first, and the test for 50 or more second."
+     ],
+     "id": "t32-L3-p9"
+    },
+    {
+     "kind": "word",
+     "stem": "A pupil wrote > instead of >=. What does this program print for the boundary mark 80?\ndef grade(score):\n    if score > 80:\n        return \"Gold\"\n    elif score >= 50:\n        return \"Pass\"\n    else:\n        return \"Try again\"\nprint(grade(80))",
+     "answers": [
+      "Pass",
+      "pass"
+     ],
+     "hint": "80 > 80 is false.",
+     "solution": [
+      "80 is not greater than 80, so the first test fails.",
+      "The second test 80 >= 50 is true.",
+      "The program prints Pass."
+     ],
+     "id": "t32-L3-p10"
+    },
+    {
+     "kind": "number",
+     "stem": "average divides by 5 instead of len(marks). What does this program print for 4 marks?\ndef average(marks):\n    return sum(marks) / 5\nprint(average([60, 80, 100, 60]))",
+     "answer": "60",
+     "check": "60.0",
+     "value": "60",
+     "hint": "Total ÷ 5.",
+     "solution": [
+      "The total is 300.",
+      "300 ÷ 5 = 60.0, but the correct average of 4 marks is 75.",
+      "The program prints 60.0."
+     ],
+     "id": "t32-L3-p11"
+    },
+    {
+     "kind": "word",
+     "stem": "average prints its result instead of returning it. What is the last line this program prints?\ndef average(marks):\n    print(sum(marks) / len(marks))\navg = average([60, 80])\nprint(avg)",
+     "answers": [
+      "None",
+      "none"
+     ],
+     "hint": "A function with no return gives back None.",
+     "solution": [
+      "Inside average, print shows 70.0.",
+      "average returns None, so avg is None and print(avg) shows None.",
+      "The program prints None."
+     ],
+     "id": "t32-L3-p12"
+    },
+    {
+     "kind": "word",
+     "stem": "A pupil wrote 0 < mark < 100. What does this program print for the boundary mark 100?\ndef is_valid(mark):\n    return 0 < mark < 100\nprint(is_valid(100))",
+     "answers": [
+      "False",
+      "false"
+     ],
+     "hint": "Is 100 less than 100?",
+     "solution": [
+      "100 < 100 is false, so the test is false.",
+      "The valid mark 100 is wrongly rejected.",
+      "The program prints False."
+     ],
+     "id": "t32-L3-p13"
+    },
+    {
+     "kind": "choice",
+     "stem": "In the last question, which test would have found the bug in is_valid?",
+     "options": [
+      "Erroneous data: abc",
+      "Normal data: 65",
+      "Boundary data: 0 and 100 should be accepted",
+      "No test is needed"
+     ],
+     "answer": 2,
+     "hint": "The bug is at the edge of the range.",
+     "solution": [
+      "65 is accepted by both the right and the wrong version.",
+      "Only the boundary values 0 and 100 expose the mistake.",
+      "The answer is: boundary data: 0 and 100 should be accepted."
+     ],
+     "id": "t32-L3-p14"
+    },
+    {
+     "kind": "choice",
+     "stem": "In get_mark the loop condition was written while is_valid(mark):. What happens when the user types 72?",
+     "options": [
+      "72 is valid, so the loop runs and wrongly prints Not valid",
+      "It crashes with a syntax error",
+      "It works perfectly",
+      "It accepts 72 without a message"
+     ],
+     "answer": 0,
+     "hint": "The loop should run while the mark is NOT valid.",
+     "solution": [
+      "is_valid(72) is True, so the while condition is True.",
+      "The loop prints Not valid and asks again for a valid mark, which is wrong.",
+      "The answer is: 72 is valid, so the loop runs and wrongly prints Not valid."
+     ],
+     "id": "t32-L3-p15"
+    },
+    {
+     "kind": "choice",
+     "stem": "A requirement says: The program must show a grade. Which test shows that this requirement is met?",
+     "options": [
+      "Check that the code has comments",
+      "Enter 5 marks with an average of 85 and check that Gold appears",
+      "Check the program has 5 functions",
+      "Check the file name"
+     ],
+     "answer": 1,
+     "hint": "Test the requirement directly.",
+     "solution": [
+      "The requirement is about what the user sees.",
+      "A run with a known average, such as 85, should show Gold.",
+      "The answer is: enter 5 marks with an average of 85 and check that Gold appears."
+     ],
+     "id": "t32-L3-p16"
+    },
+    {
+     "kind": "choice",
+     "stem": "Mali tests main with 5 valid marks and all the results look correct. What else must she do to be confident in her program?",
+     "options": [
+      "Change the marks until they look right",
+      "Delete the grade function",
+      "Nothing, because one test is enough",
+      "Test boundary and erroneous data, not only normal data"
+     ],
+     "answer": 3,
+     "hint": "Normal data alone does not test the edges.",
+     "solution": [
+      "Most bugs hide at the boundaries or in unusual input.",
+      "The answer is: test boundary and erroneous data, not only normal data."
+     ],
+     "id": "t32-L3-p17"
+    }
+   ]
+  },
+  {
+   "practice": [
+    {
+     "kind": "word",
+     "stem": "In version 2 the user types abc, then 70 (ignore the prompts). What is the last line printed?\ndef get_mark():\n    text = input(\"Mark (0-100): \")\n    while not (text.isdigit() and 0 <= int(text) <= 100):\n        print(\"Not valid\")\n        text = input(\"Mark (0-100): \")\n    return int(text)\nprint(get_mark())",
+     "answers": [
+      "Not valid\n70"
+     ],
+     "hint": "Check the text before it is changed into a number.",
+     "solution": [
+      "Go through the typed text: abc, 70.",
+      "A value is accepted only when it is all digits and from 0 to 100.",
+      "The last line printed is Not valid\n70."
+     ],
+     "id": "t32-L4-p1"
+    },
+    {
+     "kind": "word",
+     "stem": "In version 2 the user types 12.5, then -5, then nothing (just Enter), then 55 (ignore the prompts). What is the last line printed?\ndef get_mark():\n    text = input(\"Mark (0-100): \")\n    while not (text.isdigit() and 0 <= int(text) <= 100):\n        print(\"Not valid\")\n        text = input(\"Mark (0-100): \")\n    return int(text)\nprint(get_mark())",
+     "answers": [
+      "Not valid\nNot valid\nNot valid\n55"
+     ],
+     "hint": "Check the text before it is changed into a number.",
+     "solution": [
+      "Go through the typed text: 12.5, -5, , 55.",
+      "A value is accepted only when it is all digits and from 0 to 100.",
+      "The last line printed is Not valid\nNot valid\nNot valid\n55."
+     ],
+     "id": "t32-L4-p2"
+    },
+    {
+     "kind": "number",
+     "stem": "In version 2 the user types abc, 101, -5, then 100 (ignore the prompts). How many times is Not valid printed?\ndef get_mark():\n    text = input(\"Mark (0-100): \")\n    while not (text.isdigit() and 0 <= int(text) <= 100):\n        print(\"Not valid\")\n        text = input(\"Mark (0-100): \")\n    return int(text)\nprint(get_mark())",
+     "answer": "3",
+     "check": "3",
+     "value": "3",
+     "hint": "Count the typed values that are rejected.",
+     "solution": [
+      "Go through the typed text: abc, 101, -5, 100.",
+      "3 of them are rejected, so Not valid is printed 3 times."
+     ],
+     "id": "t32-L4-p3"
+    },
+    {
+     "kind": "number",
+     "stem": "In version 2 the user types 7, x, 250, ?, 0 (ignore the prompts). How many times is Not valid printed?\ndef get_mark():\n    text = input(\"Mark (0-100): \")\n    while not (text.isdigit() and 0 <= int(text) <= 100):\n        print(\"Not valid\")\n        text = input(\"Mark (0-100): \")\n    return int(text)\nprint(get_mark())",
+     "answer": "0",
+     "check": "0",
+     "value": "0",
+     "hint": "Count the typed values that are rejected.",
+     "solution": [
+      "Go through the typed text: 7, x, 250, ?, 0.",
+      "0 of them are rejected, so Not valid is printed 0 times."
+     ],
+     "id": "t32-L4-p4"
+    },
+    {
+     "kind": "number",
+     "stem": "Version 2 of average handles an empty list. What does this program print?\ndef average(marks):\n    if len(marks) == 0:\n        return 0\n    return sum(marks) / len(marks)\nprint(average([]))",
+     "answer": "0",
+     "check": "0",
+     "value": "0",
+     "hint": "The new if checks for no marks.",
+     "solution": [
+      "The list is empty, so len(marks) is 0.",
+      "The function returns 0 instead of dividing by 0.",
+      "The program prints 0."
+     ],
+     "id": "t32-L4-p5"
+    },
+    {
+     "kind": "choice",
+     "stem": "Version 1 of average with an empty list [] does what?",
+     "options": [
+      "It crashes with ZeroDivisionError, because len([]) is 0",
+      "It returns None",
+      "It returns 0",
+      "It prints Not valid"
+     ],
+     "answer": 0,
+     "hint": "What is sum([]) divided by len([])?",
+     "solution": [
+      "sum of an empty list is 0, and len is 0.",
+      "Dividing by 0 is an error in Python.",
+      "The answer is: it crashes with ZeroDivisionError, because len([]) is 0."
+     ],
+     "id": "t32-L4-p6"
+    },
+    {
+     "kind": "word",
+     "stem": "The user types 100, 100, 99, 100, 100 in that order (ignore the prompts). What is the last line the program prints?\ndef is_valid(mark):\n    return 0 <= mark <= 100\ndef get_mark():\n    mark = int(input(\"Mark (0-100): \"))\n    while not is_valid(mark):\n        print(\"Not valid\")\n        mark = int(input(\"Mark (0-100): \"))\n    return mark\ndef average(marks):\n    return sum(marks) / len(marks)\ndef grade(score):\n    if score >= 80:\n        return \"Gold\"\n    elif score >= 50:\n        return \"Pass\"\n    else:\n        return \"Try again\"\ndef main():\n    marks = []\n    for i in range(5):\n        marks.append(get_mark())\n    avg = average(marks)\n    print(\"Average:\", avg)\n    print(\"Highest:\", max(marks))\n    print(\"Grade:\", grade(avg))\nmain()",
+     "answers": [
+      "Grade: Gold",
+      "grade: gold",
+      "Gold",
+      "gold"
+     ],
+     "hint": "Collect the 5 valid marks first, ignoring the rejected ones.",
+     "solution": [
+      "The valid marks are 100, 100, 99, 100, 100.",
+      "Then work out the average and its grade.",
+      "The last line is Grade: Gold."
+     ],
+     "id": "t32-L4-p7"
+    },
+    {
+     "kind": "word",
+     "stem": "The user types 0, 0, 0, 0, 1 in that order (ignore the prompts). What is the last line the program prints?\ndef is_valid(mark):\n    return 0 <= mark <= 100\ndef get_mark():\n    mark = int(input(\"Mark (0-100): \"))\n    while not is_valid(mark):\n        print(\"Not valid\")\n        mark = int(input(\"Mark (0-100): \"))\n    return mark\ndef average(marks):\n    return sum(marks) / len(marks)\ndef grade(score):\n    if score >= 80:\n        return \"Gold\"\n    elif score >= 50:\n        return \"Pass\"\n    else:\n        return \"Try again\"\ndef main():\n    marks = []\n    for i in range(5):\n        marks.append(get_mark())\n    avg = average(marks)\n    print(\"Average:\", avg)\n    print(\"Highest:\", max(marks))\n    print(\"Grade:\", grade(avg))\nmain()",
+     "answers": [
+      "Grade: Try again",
+      "grade: try again",
+      "Try again",
+      "try again"
+     ],
+     "hint": "Collect the 5 valid marks first, ignoring the rejected ones.",
+     "solution": [
+      "The valid marks are 0, 0, 0, 0, 1.",
+      "Then work out the average and its grade.",
+      "The last line is Grade: Try again."
+     ],
+     "id": "t32-L4-p8"
+    },
+    {
+     "kind": "number",
+     "stem": "The user types 30, 60, 200, 90, -10, 40, 20 in that order (ignore the prompts). What number does the program print after Average:?\ndef is_valid(mark):\n    return 0 <= mark <= 100\ndef get_mark():\n    mark = int(input(\"Mark (0-100): \"))\n    while not is_valid(mark):\n        print(\"Not valid\")\n        mark = int(input(\"Mark (0-100): \"))\n    return mark\ndef average(marks):\n    return sum(marks) / len(marks)\ndef grade(score):\n    if score >= 80:\n        return \"Gold\"\n    elif score >= 50:\n        return \"Pass\"\n    else:\n        return \"Try again\"\ndef main():\n    marks = []\n    for i in range(5):\n        marks.append(get_mark())\n    avg = average(marks)\n    print(\"Average:\", avg)\n    print(\"Highest:\", max(marks))\n    print(\"Grade:\", grade(avg))\nmain()",
+     "answer": "48",
+     "check": "48.0",
+     "value": "48",
+     "hint": "Only the valid marks count.",
+     "solution": [
+      "Valid marks: 30, 60, 90, 40, 20.",
+      "Their average is 48.0."
+     ],
+     "id": "t32-L4-p9"
+    },
+    {
+     "kind": "choice",
+     "stem": "Which list shows the stages of a project in the best order?",
+     "options": [
+      "Evaluate, then understand the problem, then code",
+      "Code everything, then decompose, then test the whole program only",
+      "Understand the problem, decompose into functions, write a test plan, code and test each function, test the whole program, evaluate",
+      "Test the whole program, then write the requirements"
+     ],
+     "answer": 2,
+     "hint": "You plan before you build, and test the pieces before the whole.",
+     "solution": [
+      "Planning comes first: understand and decompose.",
+      "Then code and test small pieces before testing everything together.",
+      "Evaluating against the requirements comes at the end.",
+      "The answer is: understand the problem, decompose into functions, write a test plan, code and test each function, test the whole program, evaluate."
+     ],
+     "id": "t32-L4-p10"
+    },
+    {
+     "kind": "choice",
+     "stem": "Ton evaluates version 1 and writes: It works for numbers but crashes on letters, and the average function fails with an empty list. Which sentence is the best plan for version 2?",
+     "options": [
+      "Change the requirements so letters are never typed",
+      "Remove the average function",
+      "Add an isdigit check before int, and make average return 0 for an empty list, then retest",
+      "Throw the program away and start again without a plan"
+     ],
+     "answer": 2,
+     "hint": "Fix the problems found, and test again.",
+     "solution": [
+      "Evaluation found two problems.",
+      "The improvements fix those exact problems.",
+      "Retesting checks that nothing else broke.",
+      "The answer is: add an isdigit check before int, and make average return 0 for an empty list, then retest."
+     ],
+     "id": "t32-L4-p11"
+    },
+    {
+     "kind": "choice",
+     "stem": "Which extra requirement could make version 2 better for a teacher with 30 pupils, and still use functions?",
+     "options": [
+      "Ask for the same mark 30 times",
+      "Make the program print the marks in rainbow colours",
+      "Let the user say how many marks to enter, then pass the list to average and grade",
+      "Remove all validation"
+     ],
+     "answer": 2,
+     "hint": "Make the program more flexible, not more confusing.",
+     "solution": [
+      "Using a count the user chooses makes the program flexible.",
+      "average and grade already take a list or a number, so they can be reused.",
+      "The answer is: let the user say how many marks to enter, then pass the list to average and grade."
+     ],
+     "id": "t32-L4-p12"
+    },
+    {
+     "kind": "number",
+     "stem": "A test loop checks the boundary marks. What does this program print?\ndef average(marks):\n    return sum(marks) / len(marks)\ndef grade(score):\n    if score >= 80:\n        return \"Gold\"\n    elif score >= 50:\n        return \"Pass\"\n    else:\n        return \"Try again\"\nmarks = [49, 50, 51, 79, 80]\ncount = 0\nfor m in marks:\n    if grade(m) == \"Pass\":\n        count = count + 1\nprint(count)",
+     "answer": "3",
+     "check": "3",
+     "value": "3",
+     "hint": "Which of the five marks give Pass?",
+     "solution": [
+      "49 gives Try again.",
+      "50, 51 and 79 give Pass.",
+      "80 gives Gold, so it is not counted.",
+      "The program prints 3."
+     ],
+     "id": "t32-L4-p13"
+    },
+    {
+     "kind": "number",
+     "stem": "A test plan has 4 normal rows, 6 boundary rows and 3 erroneous rows. 11 tests pass at first. How many tests fail?",
+     "answer": "2",
+     "check": "4+6+3-11",
+     "value": "2",
+     "hint": "Total tests minus the passes.",
+     "solution": [
+      "Total: 4 + 6 + 3 = 13 tests.",
+      "13 − 11 = 2.",
+      "2 tests fail."
+     ],
+     "id": "t32-L4-p14"
+    },
+    {
+     "kind": "choice",
+     "stem": "In the last question, the 2 failing tests are both boundary tests. Why is this a good use of the test plan?",
+     "options": [
+      "It proves the whole program is perfect",
+      "It means the test plan was a waste of time",
+      "It points to the edge values where the conditions are probably written wrongly, such as > for >=",
+      "It means normal data should be deleted"
+     ],
+     "answer": 2,
+     "hint": "Where do the failures cluster?",
+     "solution": [
+      "Failures at boundaries suggest the comparison operators are wrong.",
+      "Fixing them and retesting improves the program.",
+      "The answer is: it points to the edge values where the conditions are probably written wrongly, such as > for >=."
+     ],
+     "id": "t32-L4-p15"
+    },
+    {
+     "kind": "word",
+     "stem": "What is the name for data that is the wrong type for the job, such as letters where a number is needed? Type two words.",
+     "answers": [
+      "erroneous data",
+      "erroneous",
+      "invalid data",
+      "invalid"
+     ],
+     "hint": "It is not normal and not a boundary.",
+     "solution": [
+      "Data of the wrong kind, such as letters for a mark, is erroneous data.",
+      "The answer is: erroneous data."
+     ],
+     "id": "t32-L4-p16"
+    },
+    {
+     "kind": "word",
+     "stem": "Splitting a big problem into smaller parts, such as one function for each job, is called ___. Type the missing word.",
+     "answers": [
+      "decomposition",
+      "modular programming",
+      "modularisation",
+      "modularization"
+     ],
+     "hint": "It starts with d.",
+     "solution": [
+      "Splitting a problem into smaller parts is decomposition.",
+      "The answer is: decomposition."
+     ],
+     "id": "t32-L4-p17"
+    }
+   ]
+  }
+ ],
+ "quest": "Build the Mark Book",
+ "story": {
+  "hook": [
+   {
+    "who": "Mali",
+    "text": "Our class mark book says a pupil with 80 gets only a Pass. That must be a bug!"
+   },
+   {
+    "who": "Ton",
+    "text": "I tested it with a mark of 65 and it was fine."
+   },
+   {
+    "who": "teacher",
+    "text": "Which test data would have shown the bug, and how would you plan the tests?"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Ton",
+    "text": "The edge value, exactly 80, was never in my tests."
+   },
+   {
+    "who": "Mali",
+    "text": "Now the plan has normal, boundary and wrong data, and version two is safer."
+   },
+   {
+    "who": "teacher",
+    "text": "You planned your tests, found the edge, and improved the program. That is how real software is made."
+   }
+  ]
+ },
+ "facts": [
+  "Professional programmers often write the tests first and the code second, so the tests say what the code must do.",
+  "Many famous bugs hide at boundaries, where a value is exactly on the edge, so testers always try the edge values."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Maker Lab. Mali and Ton are building a mark book for their class. The teacher wants a proper program, not a quick one.",
+   "mood": "calm"
+  },
+  {
+   "who": "Ton",
+   "text": "Easy. I will write one long program and be done in ten minutes.",
+   "mood": "excited"
+  },
+  {
+   "who": "Bit",
+   "text": "Hoo. And when it has a bug, where do you look?",
+   "mood": "curious"
+  },
+  {
+   "who": "Ton",
+   "text": "Er. All over?",
+   "mood": "sad"
+  },
+  {
+   "who": "Mali",
+   "text": "Let us split it into functions. One checks a mark, one reads a mark, one finds the average, one picks the grade.",
+   "mood": "excited"
+  },
+  {
+   "who": "Bit",
+   "text": "Each with one job, an input and an output. Then you can test each one alone.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "They finish the code. Ton types a mark of sixty five. The grade says Pass. He cheers.",
+   "mood": "hype"
+  },
+  {
+   "who": "Mali",
+   "text": "One test is not enough. What about exactly eighty?",
+   "mood": "curious"
+  },
+  {
+   "who": "Ton",
+   "text": "Eighty gets a Pass? It should be Gold!",
+   "mood": "sad"
+  },
+  {
+   "who": "Bit",
+   "text": "The edge of a rule is where mistakes hide. Test the boundary: seventy nine, and eighty.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mali",
+   "text": "We need a test plan. Normal data, boundary data and wrong data, each with the expected answer.",
+   "mood": "excited"
+  },
+  {
+   "who": "Ton",
+   "text": "Wrong data? Like the word banana instead of a mark?",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "Ton types banana. The screen fills with red text. The program has crashed.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Bit",
+   "text": "That is erroneous data, and now you have found a weakness. Good.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mali",
+   "text": "So version two checks the text before turning it into a number.",
+   "mood": "excited"
+  },
+  {
+   "who": "Ton",
+   "text": "And what if the teacher enters no marks at all? The average divides by zero!",
+   "mood": "suspense"
+  },
+  {
+   "who": "Bit",
+   "text": "Write it all down, fix it, and test again. That is how a project grows up.",
+   "mood": "calm"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Plan and decompose"
+  },
+  {
+   "who": "teacher",
+   "text": "A real project starts with requirements: what must the program do? Then decompose it into functions that each do one job.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "In the mark book, is valid checks a mark and get mark asks until it is valid. Average finds the average, grade picks a grade, and main joins them.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Function",
+      "Job"
+     ],
+     "rows": [
+      [
+       "is_valid",
+       "0 to 100?"
+      ],
+      [
+       "get_mark",
+       "read a valid mark"
+      ],
+      [
+       "average",
+       "total divided by count"
+      ],
+      [
+       "grade",
+       "Gold, Pass, Try again"
+      ],
+      [
+       "main",
+       "ties it together"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Which functions should return a value, not just print?",
+   "options": [
+    "Average and grade",
+    "None of them"
+   ],
+   "answer": 0,
+   "yes": "Yes. Main needs their answers to print and to pass on.",
+   "no": "Main must use the average to find the grade. A function with no return gives back nothing."
+  },
+  {
+   "who": "teacher",
+   "text": "Next, write the test plan before you run the code. Each row has test data and the expected result, taken from the requirements.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Use three kinds of data. Normal data is typical. Boundary data is at the edge, like seventy nine and eighty. Erroneous data is the wrong kind, like letters.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Test",
+      "Type",
+      "Expected"
+     ],
+     "rows": [
+      [
+       "65",
+       "normal",
+       "Pass"
+      ],
+      [
+       "80",
+       "boundary",
+       "Gold"
+      ],
+      [
+       "79",
+       "boundary",
+       "Pass"
+      ],
+      [
+       "abc",
+       "erroneous",
+       "message"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "The Gold boundary is eighty. Which two marks test it best?",
+   "options": [
+    "79 and 80",
+    "10 and 20",
+    "60 and 100"
+   ],
+   "answer": 0,
+   "yes": "Yes. Just below and exactly on the edge.",
+   "no": "Test the value where the grade changes, and the one just below it."
+  },
+  {
+   "part": "Power-up 2 · Debug and improve"
+  },
+  {
+   "who": "teacher",
+   "text": "If the actual result differs from the expected, you have a bug. Common bugs are conditions in the wrong order, and greater than instead of greater than or equal.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "The test for grade eighty gives Pass, not Gold. Which bug is likely?",
+   "options": [
+    "Greater than instead of greater than or equal",
+    "The list is too short"
+   ],
+   "answer": 0,
+   "yes": "Yes. Eighty is not greater than eighty, so the first test fails.",
+   "no": "Look at the edge value. Which comparison would reject exactly eighty?"
+  },
+  {
+   "who": "teacher",
+   "text": "Test each function alone first. Then test the whole program. A bug is easier to find in a small piece.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Finally, evaluate. Check each requirement and look for weaknesses. Version one crashes on letters, and the average fails for an empty list.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Version two checks that the text is all digits before using int. The average returns zero for an empty list. Then retest everything.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "After a fix, what must you do?",
+   "options": [
+    "Retest, because a change can break something else",
+    "Nothing"
+   ],
+   "answer": 0,
+   "yes": "Yes. Always retest after a change.",
+   "no": "A fix may break something that worked before. How would you find out?"
+  },
+  {
+   "who": "teacher",
+   "text": "Recap. Requirements, functions, a test plan with three kinds of data, test the pieces, then the whole, then evaluate and improve.",
+   "mood": "calm"
+  }
+ ],
+ "watch": {
+  "mission": "Optional real-world task: think of an app you use. What might its edge cases be, such as the biggest number it accepts or an empty box?",
+  "questions": [
+   {
+    "ask": "Which test data checks the exact edge of a rule?",
+    "options": [
+     "Boundary data",
+     "Normal data"
+    ],
+    "answer": 0,
+    "yes": "Yes. Boundary data sits at the edge.",
+    "no": "Normal data is typical. Which type is at the edge?"
+   },
+   {
+    "ask": "When actual and expected results differ, what do you have?",
+    "options": [
+     "A bug to fix",
+     "A finished program"
+    ],
+    "answer": 0,
+    "yes": "Yes. The test has failed, so look for the bug.",
+    "no": "If they do not match, something is wrong. What do we call it?"
+   },
+   {
+    "ask": "Why split a program into functions?",
+    "options": [
+     "Each piece is easier to test and fix",
+     "The program runs on Wi-Fi"
+    ],
+    "answer": 0,
+    "yes": "Yes. Small pieces are easier to test and fix.",
+    "no": "Think about where you look when a bug appears."
+   }
+  ],
+  "move": "Edge game! Stand at the edge of the room, then one step in, then one step out. Say which is the boundary step."
+ },
+ "lecture": [
+  {
+   "part": "Part 1 · Requirements and functions",
+   "goals": [
+    1
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Welcome to the capstone! Today you build a small program the way professionals do. You plan it, split it into functions, test it, and improve it.",
+   "mood": "excited",
+   "show": {
+    "type": "big",
+    "text": "Capstone: the Mark Book"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "There are six steps. Write requirements. Decompose into functions. Write a test plan. Write and test the code. Test the whole program. Then evaluate and make version 2.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Step",
+      "Job"
+     ],
+     "rows": [
+      [
+       "1",
+       "Requirements"
+      ],
+      [
+       "2",
+       "Decompose into functions"
+      ],
+      [
+       "3",
+       "Test plan"
+      ],
+      [
+       "4",
+       "Write code, test each function"
+      ],
+      [
+       "5",
+       "Test the whole program"
+      ],
+      [
+       "6",
+       "Evaluate, then version 2"
+      ]
+     ],
+     "caption": "The six steps"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Step one is the requirements. A good requirement can be tested. Our Mark Book program has five.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Requirement",
+      "What the program must do"
+     ],
+     "rows": [
+      [
+       "R1",
+       "Ask for 5 marks and store them in a list"
+      ],
+      [
+       "R2",
+       "Accept only whole numbers from 0 to 100, and ask again if not valid"
+      ],
+      [
+       "R3",
+       "Work out the average of the marks"
+      ],
+      [
+       "R4",
+       "Show the highest mark"
+      ],
+      [
+       "R5",
+       "Show a grade for the average: 80 or more is Gold, 50 to 79 is Pass, below 50 is Try again"
+      ]
+     ],
+     "caption": "The Mark Book requirements"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Step two is decomposition. We split the problem into functions that each do one job. For each, we say its input and its output.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Function",
+      "Input",
+      "Output",
+      "Requirement"
+     ],
+     "rows": [
+      [
+       "is_valid(mark)",
+       "a number",
+       "True if 0 to 100, else False",
+       "R2"
+      ],
+      [
+       "get_mark()",
+       "none",
+       "a valid mark",
+       "R2"
+      ],
+      [
+       "average(marks)",
+       "a list",
+       "the total divided by how many",
+       "R3"
+      ],
+      [
+       "grade(score)",
+       "a number",
+       "Gold, Pass or Try again",
+       "R5"
+      ],
+      [
+       "main()",
+       "none",
+       "collects 5 marks, prints the results",
+       "R1, R3, R4, R5"
+      ]
+     ],
+     "caption": "Five functions, one job each"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Notice the rule. The functions return their answers, and only main prints. That makes each function easy to test on its own.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "A program must read a temperature and say Cold, Warm or Hot. Which split into functions follows good practice?",
+   "options": [
+    "A function that gives the word for a temperature, and a main function that reads and prints",
+    "A function for every possible temperature",
+    "One long function that does everything",
+    "No functions, only print"
+   ],
+   "answer": 0,
+   "yes": "Yes. One function has one job, and main ties the jobs together.",
+   "no": "Each function should do one clear job. Which option splits the jobs?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Cold, Warm or Hot"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Which is the best input and output for a function called average?",
+   "options": [
+    "Input: nothing. Output: a grade",
+    "Input: one number. Output: the highest mark",
+    "Input: a list of marks. Output: the average",
+    "Input: a list of marks. Output: print only"
+   ],
+   "answer": 2,
+   "yes": "Yes. It takes the list in and gives the average back.",
+   "no": "The function must work out the average of many marks. What goes in, and what comes out?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "average: input and output?"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "A very common mistake is to use print inside a function instead of return. Look at this.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code",
+      "What happens"
+     ],
+     "rows": [
+      [
+       "1",
+       "def double(n):",
+       "a function"
+      ],
+      [
+       "2",
+       "    print(n * 2)",
+       "prints, but returns nothing"
+      ],
+      [
+       "3",
+       "x = double(4)",
+       "prints 8, and x holds None"
+      ],
+      [
+       "4",
+       "print(x)",
+       "None"
+      ]
+     ],
+     "caption": "print is not return"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A function called double returns its number times 2. The program then shows double of 4. What does it show?",
+   "options": [
+    "8",
+    "None",
+    "4",
+    "double"
+   ],
+   "answer": 0,
+   "yes": "Yes. Return gives 8 back, and print shows it. With print inside the function, you would get None.",
+   "no": "The function returns the number times 2 to the line that called it. What is 4 times 2?",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code",
+      "What happens"
+     ],
+     "rows": [
+      [
+       "1",
+       "def double(n):",
+       ""
+      ],
+      [
+       "2",
+       "    return n * 2",
+       "gives the answer back"
+      ],
+      [
+       "3",
+       "print(double(4))",
+       "?"
+      ]
+     ],
+     "caption": "What is shown?"
+    }
+   }
+  },
+  {
+   "part": "Part 2 · The test plan",
+   "goals": [
+    2
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Step three is the test plan. Write it before you run the code. Each row has test data, its type, and the expected result worked out from the requirements.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Test data",
+      "Type",
+      "Expected",
+      "Actual"
+     ],
+     "rows": [
+      [
+       "from the plan",
+       "normal, boundary or erroneous",
+       "from the requirements",
+       "filled in after running"
+      ]
+     ],
+     "caption": "A test plan row"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Use three kinds of data. Normal data is typical, valid values. Boundary data is at the edges, and just beyond them. Erroneous data is the wrong kind of data.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Type",
+      "Example for marks 0 to 100"
+     ],
+     "rows": [
+      [
+       "Normal",
+       "65"
+      ],
+      [
+       "Boundary",
+       "0 and 100, and just outside: -1 and 101"
+      ],
+      [
+       "Erroneous",
+       "abc"
+      ]
+     ],
+     "caption": "Three kinds of test data"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Here is a test plan for grade. 80 and 79 are boundaries, because 80 is where Gold starts. 49 is a boundary, because it is just below Pass.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Function",
+      "Test data",
+      "Type",
+      "Expected"
+     ],
+     "rows": [
+      [
+       "grade",
+       "65",
+       "normal",
+       "Pass"
+      ],
+      [
+       "grade",
+       "80",
+       "boundary",
+       "Gold"
+      ],
+      [
+       "grade",
+       "79",
+       "boundary",
+       "Pass"
+      ],
+      [
+       "grade",
+       "50",
+       "boundary",
+       "Pass"
+      ],
+      [
+       "grade",
+       "49",
+       "boundary",
+       "Try again"
+      ]
+     ],
+     "caption": "Test plan for grade"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A shop gives a discount when the total is 500 baht or more. Which test value is boundary data?",
+   "options": [
+    "500",
+    "300",
+    "abc",
+    "1,000"
+   ],
+   "answer": 0,
+   "yes": "Yes. 500 is exactly where the rule changes. 499 would be a boundary too.",
+   "no": "Boundary data is at the edge, where the rule changes.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Discount at 500 baht or more"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "The same shop test uses the word abc as the total. What type of test data is this?",
+   "options": [
+    "Normal",
+    "Boundary",
+    "Erroneous",
+    "Expected"
+   ],
+   "answer": 2,
+   "yes": "Yes. It is the wrong kind of data for a number.",
+   "no": "Is abc a sensible total, or the wrong kind of data?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Test data: abc"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Marks must be from 0 to 100. Which pair is the best boundary test at the top end?",
+   "options": [
+    "50 and 60",
+    "100 and 101",
+    "10 and 20",
+    "0 and 50"
+   ],
+   "answer": 1,
+   "yes": "Yes. 100 should be valid, and 101 just beyond should be invalid.",
+   "no": "Pick the pair at the edge: one just inside and one just outside.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Top boundary for 0 to 100"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "After you run the test, add the actual result. If the actual result is different from the expected one, you have found a bug.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Test data",
+      "Expected",
+      "Actual",
+      "Bug?"
+     ],
+     "rows": [
+      [
+       "80",
+       "Gold",
+       "Gold",
+       "No"
+      ],
+      [
+       "79",
+       "Pass",
+       "Gold",
+       "Yes"
+      ]
+     ],
+     "caption": "Comparing expected and actual"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Why do we write the expected result in the test plan before running the program?",
+   "options": [
+    "So the program runs faster",
+    "So we can compare it with the actual result and find bugs",
+    "So we do not need the code",
+    "So the program can skip the tests"
+   ],
+   "answer": 1,
+   "yes": "Yes. The expected result, worked out from the requirements, is what we compare against.",
+   "no": "What do we compare the actual result with?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Why write expected results first?"
+   }
+  },
+  {
+   "part": "Part 3 · Tracing and debugging",
+   "goals": [
+    3
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Now we trace the program. Version 1 asks for five marks. Suppose the user types 55, 105, 80, 30, 95, 60. Watch what happens to 105.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Typed",
+      "Valid?",
+      "Action"
+     ],
+     "rows": [
+      [
+       "55",
+       "yes",
+       "stored"
+      ],
+      [
+       "105",
+       "no",
+       "Not valid is printed, asks again"
+      ],
+      [
+       "80",
+       "yes",
+       "stored"
+      ],
+      [
+       "30",
+       "yes",
+       "stored"
+      ],
+      [
+       "95",
+       "yes",
+       "stored"
+      ],
+      [
+       "60",
+       "yes",
+       "stored"
+      ]
+     ],
+     "caption": "Tracing the input"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "The marks are 55, 80, 30, 95 and 60. The total is 320, and 320 divided by 5 is 64. The highest is 95. So the grade is Pass.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Output line",
+      "Value"
+     ],
+     "rows": [
+      [
+       "Not valid",
+       "(once, for 105)"
+      ],
+      [
+       "Average:",
+       "64.0"
+      ],
+      [
+       "Highest:",
+       "95"
+      ],
+      [
+       "Grade:",
+       "Pass"
+      ]
+     ],
+     "caption": "The output"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "This time the user types 90, 100, 70, 85, 80, all valid. What grade does the program print?",
+   "options": [
+    "Gold",
+    "Pass",
+    "Try again",
+    "Error"
+   ],
+   "answer": 0,
+   "yes": "Yes. The total is 425, and 425 divided by 5 is 85, which is 80 or more.",
+   "no": "Add the five marks, divide by 5, then use the grade rules.",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Average",
+      "Grade"
+     ],
+     "rows": [
+      [
+       "80 or more",
+       "Gold"
+      ],
+      [
+       "50 to 79",
+       "Pass"
+      ],
+      [
+       "below 50",
+       "Try again"
+      ]
+     ],
+     "caption": "Marks typed: 90, 100, 70, 85, 80"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Now debugging. Here is a version of grade with a bug. Look at the order of the conditions.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code",
+      "What happens"
+     ],
+     "rows": [
+      [
+       "1",
+       "def grade(score):",
+       ""
+      ],
+      [
+       "2",
+       "    if score >= 50:",
+       "checked first"
+      ],
+      [
+       "3",
+       "        return \"Pass\"",
+       ""
+      ],
+      [
+       "4",
+       "    elif score >= 80:",
+       "never reached for 80 or more"
+      ],
+      [
+       "5",
+       "        return \"Gold\"",
+       ""
+      ],
+      [
+       "6",
+       "    else:",
+       ""
+      ],
+      [
+       "7",
+       "        return \"Try again\"",
+       ""
+      ]
+     ],
+     "caption": "A bug: wrong order"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Every score of 50 or more matches line two first. So 90 returns Pass, and Gold is never reached. The fix is to test the higher grade first.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Test",
+      "Expected",
+      "Actual"
+     ],
+     "rows": [
+      [
+       "grade(90)",
+       "Gold",
+       "Pass"
+      ]
+     ],
+     "caption": "The bug"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Using this buggy grade function, what does it return for a score of 95?",
+   "options": [
+    "Gold",
+    "Pass",
+    "Try again",
+    "An error"
+   ],
+   "answer": 1,
+   "yes": "Yes. 95 is 50 or more, so the first condition matches and returns Pass.",
+   "no": "Go through the conditions from the top. Which one matches 95 first?",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code",
+      "What happens"
+     ],
+     "rows": [
+      [
+       "1",
+       "def grade(score):",
+       ""
+      ],
+      [
+       "2",
+       "    if score >= 50:",
+       ""
+      ],
+      [
+       "3",
+       "        return \"Pass\"",
+       ""
+      ],
+      [
+       "4",
+       "    elif score >= 80:",
+       ""
+      ],
+      [
+       "5",
+       "        return \"Gold\"",
+       ""
+      ],
+      [
+       "6",
+       "    else: return \"Try again\"",
+       ""
+      ]
+     ],
+     "caption": "What does grade(95) return?"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Another classic bug. Here the programmer wrote greater than, instead of greater than or equal to.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code",
+      "What happens"
+     ],
+     "rows": [
+      [
+       "1",
+       "def grade(score):",
+       ""
+      ],
+      [
+       "2",
+       "    if score > 80:",
+       "should be >= 80"
+      ],
+      [
+       "3",
+       "        return \"Gold\"",
+       ""
+      ],
+      [
+       "4",
+       "    elif score >= 50:",
+       ""
+      ],
+      [
+       "5",
+       "        return \"Pass\"",
+       ""
+      ],
+      [
+       "6",
+       "    else:",
+       ""
+      ],
+      [
+       "7",
+       "        return \"Try again\"",
+       ""
+      ]
+     ],
+     "caption": "A bug: > instead of >="
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Which single test score would catch the greater-than bug? Gold should start at 80.",
+   "options": [
+    "65",
+    "80",
+    "95",
+    "10"
+   ],
+   "answer": 1,
+   "yes": "Yes. A score of exactly 80 should be Gold, but this version returns Pass. Only the boundary shows it.",
+   "no": "The bug is only wrong at one value. Which value sits on the edge?",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code",
+      "What happens"
+     ],
+     "rows": [
+      [
+       "2",
+       "    if score > 80:",
+       "should be 80 or more"
+      ],
+      [
+       "3",
+       "        return \"Gold\"",
+       ""
+      ],
+      [
+       "4",
+       "    elif score >= 50:",
+       ""
+      ],
+      [
+       "5",
+       "        return \"Pass\"",
+       ""
+      ]
+     ],
+     "caption": "Which score exposes the bug?"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "This is why we test the boundaries. A normal value like 65 or 95 would pass, and the bug would stay hidden.",
+   "mood": "calm"
+  },
+  {
+   "part": "Part 4 · Evaluate and improve",
+   "goals": [
+    4
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Step six: evaluate. We compare the program with each requirement, and look for weaknesses. Version 1 meets all five requirements for numbers. But testing finds two problems.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Problem one. If the user types abc, int fails and the program crashes. Problem two. If the marks list were empty, average would divide by zero.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Problem",
+      "Test",
+      "What happens"
+     ],
+     "rows": [
+      [
+       "Letters typed",
+       "abc",
+       "Crash: int cannot read it"
+      ],
+      [
+       "Empty list",
+       "average([])",
+       "Crash: divide by zero"
+      ]
+     ],
+     "caption": "Two weaknesses"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Version 2 fixes them. We read the input as text first. The test isdigit is True only for all digits. So abc, 12.5, minus 5 and empty text fail.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code",
+      "What happens"
+     ],
+     "rows": [
+      [
+       "1",
+       "text = input(\"Mark (0-100): \")",
+       "read as text"
+      ],
+      [
+       "2",
+       "while not (text.isdigit() and 0 <= int(text) <= 100):",
+       "repeat until valid"
+      ],
+      [
+       "3",
+       "    print(\"Not valid\")",
+       ""
+      ],
+      [
+       "4",
+       "    text = input(\"Mark (0-100): \")",
+       ""
+      ],
+      [
+       "5",
+       "return int(text)",
+       "only now change to a number"
+      ]
+     ],
+     "caption": "get_mark, version 2"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "The and part is clever. If text.isdigit is False, Python does not check the second part. So int never sees the letters.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Which of these typed inputs does version 2 of get_mark reject?",
+   "options": [
+    "7a",
+    "0",
+    "50",
+    "100"
+   ],
+   "answer": 0,
+   "yes": "Yes. 7a is not all digits, so isdigit is False, and it is rejected before int is used.",
+   "no": "Which input is not made only of digits? isdigit must be True.",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code"
+     ],
+     "rows": [
+      [
+       "2",
+       "while not (text.isdigit() and 0 <= int(text) <= 100):"
+      ],
+      [
+       "3",
+       "    print(\"Not valid\")"
+      ]
+     ],
+     "caption": "The check in version 2"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "And average now returns 0 for an empty list.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code",
+      "What happens"
+     ],
+     "rows": [
+      [
+       "1",
+       "def average(marks):",
+       ""
+      ],
+      [
+       "2",
+       "    if len(marks) == 0:",
+       "empty list?"
+      ],
+      [
+       "3",
+       "        return 0",
+       "avoids dividing by zero"
+      ],
+      [
+       "4",
+       "    return sum(marks) / len(marks)",
+       "the normal case"
+      ]
+     ],
+     "caption": "average, version 2"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "You have fixed a bug in get_mark. What should you do next?",
+   "options": [
+    "Retest everything, because a change can break something that worked",
+    "Nothing, the fix is certain",
+    "Delete the test plan",
+    "Change three other things at once"
+   ],
+   "answer": 0,
+   "yes": "Yes. A change in one place can break something else, so you retest.",
+   "no": "A fix can have side effects. What does a careful programmer do after a change?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "A bug is fixed. What next?"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "You want version 3 to count how many marks were Gold. What is the best way to plan it?",
+   "options": [
+    "Delete R3",
+    "Skip the tests to save time",
+    "Rewrite the whole program with no plan",
+    "Add a new requirement, change the right function, and add new test rows"
+   ],
+   "answer": 3,
+   "yes": "Yes. New requirement, then code, then tests. The same process again.",
+   "no": "Professionals follow the same steps each time. Where does a new feature start?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Version 3: count the Gold marks"
+   }
+  },
+  {
+   "part": "Recap"
+  },
+  {
+   "who": "teacher",
+   "text": "Let us review the capstone.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Step",
+      "Remember"
+     ],
+     "rows": [
+      [
+       "Requirements",
+       "Clear and testable"
+      ],
+      [
+       "Decompose",
+       "Functions with one job. return, not print"
+      ],
+      [
+       "Test plan",
+       "Normal, boundary and erroneous data, with expected results"
+      ],
+      [
+       "Debug",
+       "Check order of conditions, and > or >="
+      ],
+      [
+       "Evaluate",
+       "Compare with requirements, then make version 2 and retest"
+      ]
+     ],
+     "caption": "Key ideas"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Mistakes to avoid: testing only normal data, skipping the boundaries, wrong order of conditions, and print instead of return.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "You planned, built, tested and improved a real program. That is how real software is made. Outstanding work!",
+   "mood": "hype"
+  }
+ ]
+}

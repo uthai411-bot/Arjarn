@@ -1,0 +1,1086 @@
+{
+ "unit": "Prompting II",
+ "id": "t04",
+ "title": "Step-by-step reasoning: when it helps and when it hurts",
+ "goals": [
+  "Explain why asking a model for step-by-step working can help on multi-step problems",
+  "Decide when to ask for steps and when not to (simple lookups, strict one-word or number replies)",
+  "Check a recorded chain of steps: find the first wrong step and the correct final answer",
+  "Write a prompt that asks for steps and a clearly marked final answer"
+ ],
+ "standard": "Botopia AI strand P (Prompt craft), prompt method G8: iterate and use patterns; AI4K12 Big Idea 3: how models produce answers, by intuition",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "A language model writes its answer one token at a time, and everything it has already written becomes part of the text it reads next. That gives a useful trick. If you ask it to **work step by step**, the intermediate steps are written down, and the later steps can use them, like a student using scrap paper. On problems with several stages, such as a shopping bill with change, a logic puzzle or a schedule, this often gives better answers than asking for the answer straight away."
+  },
+  {
+   "type": "text",
+   "text": "It does not always help, and it can hurt. For a simple lookup such as the capital of a country, there is nothing to work through, so the steps only add length. If a program expects one word or one number back, a long explanation can break it. More steps also mean more places to slip, and the steps are text the model generated: they can sound careful and be wrong. The steps shown are also not guaranteed to be how the model really arrived at its answer, so treat them as a draft to inspect, not as proof."
+  },
+  {
+   "type": "example",
+   "title": "Recorded: the same problem, two prompts",
+   "steps": [
+    "Problem: Lin buys 3 packs of wheels at 45 baht each and 2 batteries at 18 baht each, and pays with a 200-baht note. How much change?",
+    "Prompt 1 asked only for the answer. A model answered: \"The change is 19 baht.\"",
+    "Prompt 2 added: \"Work step by step, one step per line, then give the answer on a last line starting with Answer:\". A model answered: \"Step 1: 3 packs * 45 = 135 baht. Step 2: 2 batteries * 18 = 36 baht. Step 3: total = 135 + 36 = 171 baht. Step 4: change = 200 - 171 = 29 baht. Answer: 29 baht.\"",
+    "Check it yourself: 135 + 36 = 171 and 200 - 171 = 29, so the second answer is right and the first was wrong. This is one recorded run: another model or another day might do differently, which is why you always check."
+   ]
+  },
+  {
+   "type": "example",
+   "title": "Recorded: a neat chain with a wrong step",
+   "steps": [
+    "Problem: A box holds 12 bolts. Lin has 4 boxes, uses 15 bolts, and Omar uses double that. How many are left?",
+    "A model answered: \"Step 1: 4 boxes * 12 bolts = 46 bolts. Step 2: Lin uses 15, so 46 - 15 = 31. Step 3: Omar uses double, which is 30, so 31 - 30 = 1. Answer: 1 bolt.\"",
+    "Check each step. Step 1 is wrong: 4 * 12 = 48, not 46. Steps 2 and 3 are fine on their own, but they build on the wrong number, so the final answer is wrong too.",
+    "Correct working: 48 - 15 = 33, and 33 - 30 = 3 bolts are left. The neat layout looked trustworthy, and it hid the mistake in the first step."
+   ]
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "Task",
+     "Ask for steps?",
+     "Why"
+    ],
+    "rows": [
+     [
+      "Change from a bill with several items",
+      "Yes",
+      "Several stages; each result feeds the next"
+     ],
+     [
+      "Plan a three-lesson revision timetable",
+      "Yes",
+      "Needs ordering and checking constraints"
+     ],
+     [
+      "Name the capital of a country",
+      "No",
+      "A single lookup; steps add nothing"
+     ],
+     [
+      "Return one word (happy or sad) for a program to read",
+      "No",
+      "Extra text breaks the strict format"
+     ]
+    ],
+    "caption": "Steps help multi-stage tasks, not single lookups or strict formats."
+   }
+  },
+  {
+   "type": "text",
+   "text": "A good step prompt has four parts: the problem with all its numbers, a request for steps with one step per line, a marked place for the final answer (\"on the last line, start with Answer:\"), and, for important work, a request to check the result a second way, for example by estimating. The marked answer line is useful for you and for any program that has to read the reply."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "step-by-step reasoning",
+     "meaning": "Asking a model to write intermediate steps before the final answer."
+    },
+    {
+     "term": "final answer line",
+     "meaning": "A marked last line, such as one starting Answer:, that is easy to find and to read by program."
+    },
+    {
+     "term": "first wrong step",
+     "meaning": "The earliest step with a mistake; later steps may look fine but depend on it."
+    },
+    {
+     "term": "verify",
+     "meaning": "Check an answer by your own working, an estimate, or a reliable source."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "Neat steps are not evidence of a correct answer. Check the first step and the last, estimate the size of the answer yourself, and look at any step that uses a number you cannot find in the problem."
+  },
+  {
+   "type": "think",
+   "text": "Teacher Echo can write steps that look careful and still be wrong. What would you do if every step looked right but the final answer felt too big?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t04-p1",
+   "kind": "choice",
+   "stem": "Why can asking a model to \"work step by step\" help on a multi-stage problem?",
+   "options": [
+    "It makes the model connect to the internet",
+    "It changes the model's training",
+    "It makes the model more honest",
+    "The steps it writes become text it reads next, so later steps can use earlier results"
+   ],
+   "answer": 3,
+   "hint": "Think about the text a model sees as it writes each new token.",
+   "solution": [
+    "A model reads everything it has already written as it writes the next token.",
+    "Written steps act like scrap paper for the later steps.",
+    "That is why steps can help on multi-stage problems."
+   ]
+  },
+  {
+   "id": "t04-p2",
+   "kind": "choice",
+   "stem": "Which task is most likely to be helped by asking for step-by-step working?",
+   "options": [
+    "Naming the capital of a country",
+    "Giving one synonym for \"big\"",
+    "Working out change from a bill with several items",
+    "Saying hello in French"
+   ],
+   "answer": 2,
+   "hint": "Look for the task with several stages where each result feeds the next.",
+   "solution": [
+    "Working out change needs prices times quantities, a total, then a subtraction.",
+    "The other tasks are single lookups with nothing to work through.",
+    "Steps help the multi-stage bill."
+   ]
+  },
+  {
+   "id": "t04-p3",
+   "kind": "choice",
+   "stem": "A program reads the model's reply and expects exactly one word: happy or sad. What is the best prompt design?",
+   "options": [
+    "Ask for only the single word, with no explanation",
+    "Ask for ten steps of reasoning and then the word",
+    "Ask for a long story and then the word",
+    "Ask the model to guess what the program wants"
+   ],
+   "answer": 0,
+   "hint": "What does a program do with extra text it did not expect?",
+   "solution": [
+    "The program expects a strict format.",
+    "Extra steps would break it.",
+    "Ask for only the single word."
+   ]
+  },
+  {
+   "id": "t04-p4",
+   "kind": "number",
+   "stem": "Lin buys 3 packs of wheels at 45 baht each and 2 batteries at 18 baht each, and pays with a 200-baht note. How much change should she get?\n\nA model answered (no steps): \"The change is 19 baht.\" Work it out yourself. What is the correct change in baht?",
+   "answer": "29",
+   "hint": "Work out the wheels, then the batteries, then add, then subtract from 200.",
+   "solution": [
+    "3 packs * 45 = 135 baht and 2 batteries * 18 = 36 baht.",
+    "135 + 36 = 171 baht in total.",
+    "200 - 171 = 29, so the correct change is 29 baht, and the model's 19 was wrong."
+   ],
+   "unit": "baht",
+   "check": "200 - (3*45 + 2*18)",
+   "value": "29"
+  },
+  {
+   "id": "t04-p5",
+   "kind": "number",
+   "stem": "A box holds 12 bolts. Lin has 4 boxes, uses 15 bolts, and Omar uses double what Lin used. How many bolts are left?\n\nA model answered:\nStep 1: 4 boxes * 12 bolts = 46 bolts.\nStep 2: Lin uses 15, so 46 - 15 = 31.\nStep 3: Omar uses double, which is 30, so 31 - 30 = 1.\nAnswer: 1 bolt.\n\nWhich step number is the first one that contains a mistake?",
+   "answer": "1",
+   "hint": "Re-do each multiplication or subtraction, starting at step 1.",
+   "solution": [
+    "Step 1: 4 * 12 is 48, not 46, so step 1 is wrong.",
+    "Steps 2 and 3 use the wrong 46, so they are wrong too, though their subtractions are fine.",
+    "The first wrong step is step 1."
+   ],
+   "check": "1 if 4*12 != 46 else 2",
+   "value": "1"
+  },
+  {
+   "id": "t04-p6",
+   "kind": "number",
+   "stem": "A box holds 12 bolts. Lin has 4 boxes, uses 15 bolts, and Omar uses double what Lin used. How many bolts are left?\n\nWork it out yourself. How many bolts are left?",
+   "answer": "3",
+   "hint": "Total bolts first, then Lin's 15, then Omar's double.",
+   "solution": [
+    "4 boxes * 12 bolts = 48 bolts.",
+    "Lin uses 15 and Omar uses 30, which is 45 bolts used.",
+    "48 - 45 = 3 bolts are left."
+   ],
+   "check": "4*12 - 15 - 2*15",
+   "value": "3"
+  },
+  {
+   "id": "t04-p7",
+   "kind": "choice",
+   "stem": "A model's answer has five neat, numbered steps and a confident final line. What does that prove?",
+   "options": [
+    "Nothing yet: neat steps can still hide a mistake, so you still check them",
+    "That the final answer is correct",
+    "That the model really thought it through the same way a person does",
+    "That the steps came from a trusted source"
+   ],
+   "answer": 0,
+   "hint": "Is a tidy layout the same as being right?",
+   "solution": [
+    "The steps are text the model generated, and they can be wrong.",
+    "A neat layout does not show that each step is correct.",
+    "You still check the steps and the final answer."
+   ]
+  },
+  {
+   "id": "t04-p8",
+   "kind": "choice",
+   "stem": "Which prompt is better for a multi-step bill problem?",
+   "options": [
+    "\"Change?\"",
+    "\"Please answer quickly, no working.\"",
+    "\"Work out the change. Show one step per line, then put the answer on a last line starting with Answer:\"",
+    "\"Use as many words as you can.\""
+   ],
+   "answer": 2,
+   "hint": "Which prompt asks for steps and a marked answer?",
+   "solution": [
+    "The prompt that asks for steps, one per line, and a marked answer line is the best one.",
+    "The others give no structure or ask for no working.",
+    "Choose the prompt with steps and a marked answer line."
+   ]
+  },
+  {
+   "id": "t04-p9",
+   "kind": "write",
+   "stem": "Write a prompt that asks a model to solve this problem with working: A bus ticket costs 18 baht and Lin buys 4 tickets with a 100-baht note.",
+   "checklist": [
+    "My prompt includes the whole problem with its numbers",
+    "It asks for the working to be shown as steps, one step per line",
+    "It asks for the final answer on its own marked last line",
+    "It asks the model to check the result a second way, such as an estimate"
+   ],
+   "model": "Solve this problem: A bus ticket costs 18 baht and Lin buys 4 tickets with a 100-baht note. How much change does she get? Work step by step with one step per line. Put the final answer on the last line starting with Answer:. Then check the result with a rough estimate.",
+   "hint": "Include the problem, one step per line, a marked answer line, and a check.",
+   "solution": [
+    "Put the full problem in the prompt, with all its numbers.",
+    "Ask for steps on separate lines and for the answer on a last line starting with a label such as Answer:.",
+    "Ask for a second check, for example an estimate. 4 * 18 = 72 and 100 - 72 = 28, so the model's answer should be 28 baht."
+   ],
+   "minWords": 15
+  },
+  {
+   "id": "t04-p10",
+   "kind": "choice",
+   "stem": "A model's working looks correct at every step, but the final answer is far bigger than your quick estimate. What is the best next move?",
+   "options": [
+    "Trust the model, because the steps look right",
+    "Re-check each step and your estimate, and use a reliable source if still unsure",
+    "Ask the model to say it is sure",
+    "Throw away your estimate"
+   ],
+   "answer": 1,
+   "hint": "When two results disagree, what do you do?",
+   "solution": [
+    "Two results disagree, so at least one is wrong.",
+    "Re-do the steps and your estimate.",
+    "If still unsure, use a reliable source."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t04-c1",
+   "kind": "choice",
+   "stem": "Why can writing out steps help a model on a multi-stage problem?",
+   "options": [
+    "Steps make the model search the web",
+    "Steps guarantee the answer is right",
+    "Steps change the model's training data",
+    "Each step it writes becomes text it reads next, so later steps can build on earlier ones"
+   ],
+   "answer": 3,
+   "hint": "Remember what the model reads as it writes the next token.",
+   "solution": [
+    "A model reads what it has already written.",
+    "So written steps work like scrap paper for later steps.",
+    "They do not guarantee correctness."
+   ]
+  },
+  {
+   "id": "t04-c2",
+   "kind": "number",
+   "stem": "Problem: a robot drives 3 laps of a 24 m track, then 15 m more. A model answered:\nStep 1: 3 laps * 24 m = 72 m.\nStep 2: 72 + 15 = 78 m.\nAnswer: 78 m.\n\nWhich step number is the first one that contains a mistake?",
+   "answer": "2",
+   "hint": "Re-do the sum in each step.",
+   "solution": [
+    "Step 1: 3 * 24 = 72 is correct.",
+    "Step 2: 72 + 15 = 87, not 78.",
+    "The first wrong step is step 2."
+   ],
+   "check": "1 if 3*24 != 72 else (2 if 72+15 != 78 else 3)",
+   "value": "2"
+  },
+  {
+   "id": "t04-c3",
+   "kind": "number",
+   "stem": "The same problem again: a robot drives 3 laps of a 24 m track, then 15 m more. What is the correct total distance in metres?",
+   "answer": "87",
+   "hint": "Laps first, then the extra distance.",
+   "solution": [
+    "3 laps * 24 m = 72 m.",
+    "72 + 15 = 87.",
+    "The correct total is 87 m."
+   ],
+   "unit": "m",
+   "check": "3*24 + 15",
+   "value": "87"
+  },
+  {
+   "id": "t04-c4",
+   "kind": "choice",
+   "stem": "Lin's program reads a model's reply and expects a single word: urgent or normal. Which instruction fits best?",
+   "options": [
+    "Think step by step and explain at length before choosing",
+    "Reply with only one word: urgent or normal",
+    "Write a poem that ends with urgent or normal",
+    "Explain what urgent means in three paragraphs"
+   ],
+   "answer": 1,
+   "hint": "What does a strict program need?",
+   "solution": [
+    "The program expects exactly one word.",
+    "Steps or explanations would add text it cannot handle.",
+    "Ask for only the single word."
+   ]
+  },
+  {
+   "id": "t04-c5",
+   "kind": "choice",
+   "stem": "Omar's program reads the last line of a model's reply to get a number. Which prompt ending is best for a multi-step maths problem?",
+   "options": [
+    "Just give me the number",
+    "Work step by step, one step per line, then put only the final number on the last line, starting with Answer:",
+    "Explain at length and then maybe give a number",
+    "Make it exciting"
+   ],
+   "answer": 1,
+   "hint": "You want steps for accuracy and a fixed spot for the answer.",
+   "solution": [
+    "Steps help the model work through a multi-step problem.",
+    "A final line starting with Answer: gives the program a fixed place to look.",
+    "The ending that asks for steps and a final line starting with Answer: combines both."
+   ]
+  }
+ ],
+ "quest": "Show Your Working, Echo",
+ "story": {
+  "hook": [
+   {
+    "who": "Moss",
+    "text": "Moss asked the club's model for the change from 200 baht after 3 wheel packs and 2 batteries. It answered in a blink: 19 baht.",
+    "mood": "curious"
+   },
+   {
+    "who": "Lin",
+    "text": "That feels wrong. So I added: work step by step. It answered again, and this time the number was different.",
+    "mood": "curious"
+   },
+   {
+    "who": "Omar",
+    "text": "Same model, same bill, two answers. Which one do we trust, and why would adding a few words change anything?",
+    "mood": "suspense"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Omar",
+    "text": "The steps made it write the sub-totals before the change, so the later lines could use them."
+   },
+   {
+    "who": "Lin",
+    "text": "But we didn't just trust the neat list. We re-did each line, and the second answer, 29 baht, was right."
+   },
+   {
+    "who": "teacher",
+    "text": "Asking for steps and then checking them is a pairing worth remembering. I might be wrong at any step, so you check."
+   }
+  ]
+ },
+ "facts": [
+  "Researchers found that asking a language model to write out intermediate steps improved its results on many multi-step problems.",
+  "The steps a model writes are text it generates, so they can contain mistakes, and they are not guaranteed to show how it really reached its answer."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Wednesday, robotics club. The class has a bill to pay for the new robot parts.",
+   "mood": "calm"
+  },
+  {
+   "who": "Lin",
+   "text": "Three packs of wheels at 45 baht, two batteries at 18 baht. We pay with a 200-baht note.",
+   "mood": "calm"
+  },
+  {
+   "who": "Omar",
+   "text": "How much change? Let's ask the club's model. It is fast.",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "Omar types the problem and asks only for the answer. The reply appears at once: The change is 19 baht.",
+   "mood": "calm"
+  },
+  {
+   "who": "Moss",
+   "text": "Nineteen! Squeak! Moss will put it in the till.",
+   "mood": "hype"
+  },
+  {
+   "who": "Lin",
+   "text": "Wait. 3 times 45 is more than 100. The wheels alone are over a hundred. Nineteen sounds like too little change.",
+   "mood": "curious"
+  },
+  {
+   "who": "Omar",
+   "text": "Maybe it is right, and I am wrong. How can we check?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "That is the right question. You can check by working it yourself, or ask the model to show its working.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "Lin adds a line to the prompt: Work step by step, one step per line, then give the answer.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "Four short lines appear, and then an answer. It is not 19.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Omar",
+   "text": "It wrote the wheel total, then the battery total, then the sum, then the change.",
+   "mood": "curious"
+  },
+  {
+   "who": "Moss",
+   "text": "So the first answer was a quick guess, and the second was careful working?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "I might be wrong about what any single run did, so let's not assume. Steps let you see where an answer came from.",
+   "mood": "calm"
+  },
+  {
+   "who": "Omar",
+   "text": "Then why not ask for steps every time?",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "Omar asks: What is the capital of Thailand? with steps. Six lines of working appear for a one-word answer.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Lin",
+   "text": "That is silly. It wasted a whole paragraph on one word.",
+   "mood": "excited"
+  },
+  {
+   "who": "Moss",
+   "text": "And what if the steps look neat but one of them is wrong?",
+   "mood": "suspense"
+  },
+  {
+   "who": "teacher",
+   "text": "Excellent. Let's find out when steps help, when they hurt, and how to check them.",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Part 1 · Why steps help"
+  },
+  {
+   "who": "teacher",
+   "text": "A model writes its answer one token at a time, and what it has written becomes part of the text it reads next."
+  },
+  {
+   "who": "teacher",
+   "text": "So if it writes the sub-totals first, the later lines can use them. It is like scrap paper."
+  },
+  {
+   "who": "Lin",
+   "ask": "Which problem is most likely to be helped by step-by-step working?",
+   "options": [
+    "The capital of a country",
+    "A one-word translation",
+    "A bill with several items and change"
+   ],
+   "answer": 2,
+   "yes": "Yes. Several stages, each feeding the next, is where steps help.",
+   "no": "Pick the one with several stages, where one result is used in the next."
+  },
+  {
+   "part": "Part 2 · When steps hurt"
+  },
+  {
+   "who": "teacher",
+   "text": "For a single lookup there is nothing to work through, so steps only add length."
+  },
+  {
+   "who": "teacher",
+   "text": "If a program needs exactly one word or one number back, a long explanation can break it."
+  },
+  {
+   "who": "Omar",
+   "ask": "A program reads the model's reply and expects just the word happy or sad. Should the prompt ask for steps?",
+   "options": [
+    "No, ask for just the word",
+    "Yes, ask for ten steps"
+   ],
+   "answer": 0,
+   "yes": "Right. A strict format needs exactly that format, nothing extra.",
+   "no": "Think about what a program does with extra text it did not expect."
+  },
+  {
+   "part": "Part 3 · Checking a chain"
+  },
+  {
+   "who": "teacher",
+   "text": "A neat list of steps is not proof. Each step can be wrong, and later steps may build on an earlier mistake."
+  },
+  {
+   "who": "Omar",
+   "text": "Step 1 says 4 times 12 is 46. It is 48. Everything after that is wrong.",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "ask": "A chain has a wrong step 1 and then three steps that are correct on their own. Is the final answer right?",
+   "options": [
+    "Yes, three out of four is enough",
+    "Probably not, because it builds on the wrong step"
+   ],
+   "answer": 1,
+   "yes": "Yes. A wrong first step spoils everything built on it.",
+   "no": "The later steps use the result of step 1. What happens if that result is wrong?"
+  },
+  {
+   "part": "Part 4 · Writing the prompt"
+  },
+  {
+   "who": "teacher",
+   "text": "A good step prompt gives the full problem, asks for one step per line, and marks the final answer line."
+  },
+  {
+   "who": "teacher",
+   "text": "For important work, also ask for a check a second way, such as an estimate."
+  },
+  {
+   "who": "Lin",
+   "ask": "Which line makes the answer easy to find?",
+   "options": [
+    "Please be nice",
+    "Use lots of words",
+    "On the last line, start with Answer:"
+   ],
+   "answer": 2,
+   "yes": "Yes. A marked answer line is easy for you and for a program to find.",
+   "no": "You want a place that is always in the same spot."
+  },
+  {
+   "who": "Moss",
+   "text": "So steps, a marked answer, and then check it myself. Moss can do that. Squeak!",
+   "mood": "hype"
+  }
+ ],
+ "lecture": [
+  {
+   "part": "Part 1 · Why steps can help",
+   "goals": [
+    1
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Sometimes a model answers fast and gets it wrong. Sometimes asking it to show its steps fixes that. Today we learn when steps help, and when they hurt.",
+   "mood": "excited",
+   "show": {
+    "type": "big",
+    "text": "answer straight away  vs  work step by step"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "A language model writes one token at a time. And everything it has already written becomes part of the text it reads next.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "So if it writes its working down, the later steps can use the earlier ones, like a student using scrap paper.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "This often helps on problems with several stages: a shopping bill with change, a logic puzzle, a schedule. Let us see a recorded run, written for this lesson.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Fah buys 4 notebooks at 28 baht each and 3 pens at 12 baht each. She pays with a 200 baht note. How much change?",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Prompt",
+      "A model answered"
+     ],
+     "rows": [
+      [
+       "Just the answer, please.",
+       "The change is 62 baht."
+      ],
+      [
+       "Work step by step, one step per line. On the last line write Answer: and the amount.",
+       "Step 1: 4 notebooks, 4 * 28 = 112 baht. Step 2: 3 pens, 3 * 12 = 36 baht. Step 3: total 112 + 36 = 148 baht. Step 4: change 200 - 148 = 52 baht. Answer: 52 baht."
+      ]
+     ],
+     "caption": "A recorded example. Another model or another day might do differently."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Check it yourself. 112 plus 36 is 148, and 200 minus 148 is 52. So the second answer is right, and the quick one, 62, was wrong.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "This is one recorded run. It does not mean steps always win. It means the steps gave us something we could check.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Why can writing steps help a model on a multi-stage problem?",
+   "options": [
+    "The steps make the model connect to the internet",
+    "Each step it writes becomes text it reads when writing the next step",
+    "The steps change the model's training permanently",
+    "The steps make the model more honest"
+   ],
+   "answer": 1,
+   "yes": "Yes. The written steps work like scrap paper for later steps. Nothing in the model is retrained.",
+   "no": "What does the model read as it writes each new token?",
+   "mood": "curious"
+  },
+  {
+   "part": "Part 2 · When to ask, when not to",
+   "goals": [
+    2
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Steps do not always help. For a simple lookup, like the capital of a country, there is nothing to work through, so steps only add length.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "And if a program expects one word or one number back, a long explanation can break it. More steps also mean more places to slip.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Also, the steps are text the model generated. They can sound careful and still be wrong. And they are not guaranteed to be how it really arrived at the answer.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Task",
+      "Ask for steps?",
+      "Why"
+     ],
+     "rows": [
+      [
+       "Work out the total cost of a school trip with three prices",
+       "Yes",
+       "Several stages feed each other"
+      ],
+      [
+       "Say which month comes after June",
+       "No",
+       "One lookup"
+      ],
+      [
+       "Reply with only a number for a program to read",
+       "No",
+       "Extra text breaks the strict format"
+      ],
+      [
+       "Order four jobs with rules about which goes first",
+       "Yes",
+       "Needs ordering and checking rules"
+      ]
+     ],
+     "caption": "Steps help multi-stage tasks."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A program reads the model's reply and needs only the number of pages, such as 12. What is the best prompt design?",
+   "options": [
+    "Ask for ten steps of reasoning and the number",
+    "Ask for a story about the pages",
+    "Ask the model to guess what the program needs",
+    "Ask for only the number, with no explanation"
+   ],
+   "answer": 3,
+   "yes": "Yes. The program expects a strict format, and extra text could break it.",
+   "no": "What does a program do with text it did not expect?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "Which task is most likely to be helped by asking for steps?",
+   "options": [
+    "Planning how to fit three clubs and a lunch into one day, with timing rules",
+    "Giving a word that means big",
+    "Naming the largest planet",
+    "Writing the word hello in French"
+   ],
+   "answer": 0,
+   "yes": "Yes. A schedule with rules has several stages, and each choice depends on the last. The others are single lookups.",
+   "no": "Look for the task with several stages that depend on each other.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "A model shows five neat steps for a puzzle. What does the neat layout tell you about the answer?",
+   "options": [
+    "The final answer must be right",
+    "The model really thought in exactly those steps",
+    "Nothing certain: the steps are generated text and may hide a mistake",
+    "The answer needs no checking"
+   ],
+   "answer": 2,
+   "yes": "Yes. Neat steps can look careful and still be wrong. Treat them as a draft to inspect.",
+   "no": "Can text that looks neat still contain a mistake?",
+   "mood": "curious"
+  },
+  {
+   "part": "Part 3 · Checking a chain of steps",
+   "goals": [
+    3
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Now the key skill: find the first wrong step. Later steps may look fine, but they depend on it. I will do one, then you do one.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "The problem: three buses have 36 seats each. 95 children and 4 teachers go. How many seats are empty? A model answered with these steps.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Step",
+      "The model wrote",
+      "Check"
+     ],
+     "rows": [
+      [
+       "1",
+       "3 buses * 36 seats = 104 seats",
+       "?"
+      ],
+      [
+       "2",
+       "104 - 95 children = 9",
+       "?"
+      ],
+      [
+       "3",
+       "9 - 4 teachers = 5",
+       "?"
+      ],
+      [
+       "Answer",
+       "5 empty seats",
+       "?"
+      ]
+     ],
+     "caption": "A recorded chain. One step is wrong."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Check step one first. Three times 36 is 108, not 104. So step one is the first wrong step.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Steps two and three subtract correctly from 104, but they build on a wrong number. Correct working: 108 minus 95 is 13, and 13 minus 4 is 9 empty seats.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Step",
+      "Correct working"
+     ],
+     "rows": [
+      [
+       "1",
+       "3 * 36 = 108"
+      ],
+      [
+       "2",
+       "108 - 95 = 13"
+      ],
+      [
+       "3",
+       "13 - 4 = 9"
+      ],
+      [
+       "Answer",
+       "9 empty seats"
+      ]
+     ],
+     "caption": "The model's 5 was wrong because step one was wrong."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Now you. Nok has 150 baht. She buys two sandwiches at 35 baht and a drink at 20 baht. Then a friend returns 15 baht. A model gave these steps.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Step",
+      "The model wrote"
+     ],
+     "rows": [
+      [
+       "1",
+       "2 sandwiches: 2 * 35 = 70"
+      ],
+      [
+       "2",
+       "Sandwiches and drink: 70 + 20 = 80"
+      ],
+      [
+       "3",
+       "Money left: 150 - 80 = 70"
+      ],
+      [
+       "4",
+       "Friend returns 15: 70 + 15 = 85"
+      ],
+      [
+       "Answer",
+       "85 baht"
+      ]
+     ],
+     "caption": "Find the first wrong step."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Which is the first wrong step in Nok's chain?",
+   "options": [
+    "Step 1",
+    "Step 3",
+    "Step 2",
+    "Step 4"
+   ],
+   "answer": 2,
+   "yes": "Yes. Seventy plus twenty is 90, not 80. Steps three and four then inherit that mistake.",
+   "no": "Check each step in order. Stop at the first mistake, even if the later ones look right.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "What is the correct final answer for Nok?",
+   "options": [
+    "75 baht",
+    "85 baht",
+    "70 baht",
+    "60 baht"
+   ],
+   "answer": 0,
+   "yes": "Yes. 70 plus 20 is 90, 150 minus 90 is 60, and 60 plus 15 is 75 baht.",
+   "no": "Fix step two to 90, then redo the steps after it.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "A quick estimate helps. Fah's bill was about 110 plus 40, so about 150. Two hundred minus 150 is about 50. And 52 is close. Estimates catch big slips.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "A model's answer to a bill problem looks too large. Every step seems fine. What is the best next move?",
+   "options": [
+    "Trust it because every step looks fine",
+    "Estimate the size of the answer yourself and recheck the first step",
+    "Ask the model if it is sure and trust a yes",
+    "Delete the problem"
+   ],
+   "answer": 1,
+   "yes": "Yes. Estimating gives an independent check, and the first step is where a mistake does the most harm.",
+   "no": "What check does not depend on the model's own steps?",
+   "mood": "curious"
+  },
+  {
+   "part": "Part 4 · Writing a step prompt",
+   "goals": [
+    4
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Now we write one. A good step prompt has four parts: the problem with all its numbers, steps one per line, a marked answer line, and a check.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Part",
+      "Example wording"
+     ],
+     "rows": [
+      [
+       "Problem with all numbers",
+       "Mali has 5 boxes of 24 stickers..."
+      ],
+      [
+       "Steps, one per line",
+       "Work step by step, one step per line."
+      ],
+      [
+       "Marked answer line",
+       "On the last line, start with Answer:"
+      ],
+      [
+       "A check",
+       "Then check the result by estimating."
+      ]
+     ],
+     "caption": "Four parts of a step prompt."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Compare a weak prompt with a stronger one.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Version",
+      "Prompt",
+      "What changes"
+     ],
+     "rows": [
+      [
+       "Weak",
+       "How many stickers are left?",
+       "No numbers, no steps, no marked answer"
+      ],
+      [
+       "Stronger",
+       "Mali has 5 boxes of 24 stickers and gives away 38. Work step by step, one step per line. Last line: Answer: and the number.",
+       "Numbers, steps and an answer line are all named"
+      ]
+     ],
+     "caption": "Weak and stronger prompt."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Why a marked answer line? You can find it easily, and a program can read it. If a result is wrong, iterate: change the prompt and test again.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Which prompt has all four parts?",
+   "options": [
+    "How many stickers does Mali have left? Be quick.",
+    "Mali has some boxes of stickers and gives some away. Explain everything in detail.",
+    "Solve Mali's sticker problem and make it long.",
+    "Mali has 5 boxes of 24 stickers and gives away 38. Work step by step, one step per line. On the last line write Answer: and the number. Then check by estimating."
+   ],
+   "answer": 3,
+   "yes": "Yes. It has the numbers, steps one per line, a marked answer line and a check.",
+   "no": "Look for numbers, steps, an Answer line, and a check, all four.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "A prompt says: Work step by step. Show every step. What is missing?",
+   "options": [
+    "Nothing, it is complete",
+    "A marked final answer line, and the problem's numbers",
+    "A request to make the steps longer",
+    "A funny joke"
+   ],
+   "answer": 1,
+   "yes": "Yes. Without a marked answer line the result is hard to find or to read by program, and the problem needs all its numbers.",
+   "no": "Which two of the four parts are not there?",
+   "mood": "curious"
+  },
+  {
+   "part": "Recap"
+  },
+  {
+   "who": "teacher",
+   "text": "The key ideas on one board.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Idea",
+      "Remember"
+     ],
+     "rows": [
+      [
+       "Why steps help",
+       "Written steps become text it reads next, like scrap paper"
+      ],
+      [
+       "When to ask",
+       "Multi-stage tasks. Not for simple lookups or strict one-word or number replies"
+      ],
+      [
+       "Checking",
+       "Find the first wrong step; later steps may depend on it; estimate"
+      ],
+      [
+       "A step prompt",
+       "Problem with numbers, one step per line, Answer: line, a check"
+      ],
+      [
+       "Neat is not true",
+       "Generated steps can look careful and be wrong; verify"
+      ]
+     ],
+     "caption": "Common mistakes: trusting neat steps, and asking for steps when a program wants one word."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "You can now ask for steps wisely and catch the first wrong one. Great thinking!",
+   "mood": "hype"
+  }
+ ]
+}

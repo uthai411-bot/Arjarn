@@ -1,0 +1,2648 @@
+{
+ "unit": "Networks, web and staying safe",
+ "id": "t20",
+ "title": "Networks, protocols and encryption",
+ "goals": [
+  "Explain what a protocol is and name what TCP, IP, DNS, HTTP, HTTPS and SMTP are for",
+  "Describe how data travels in numbered packets and how the four layers work together",
+  "Encrypt and decrypt with a Caesar cipher and say why it is weak",
+  "Explain symmetric and public-key encryption and what the HTTPS padlock does and does not show"
+ ],
+ "standard": "NC KS3 Computing: understand how instructions are stored and executed...; understand the hardware and software components that make up computer systems, and how they communicate with one another and with other systems; CSTA 2-NI-04 and 2-NI-06: protocols and encryption",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "When you phone a friend, you both follow unwritten rules: one says hello, you take turns, and you say goodbye. Computers need rules too, but written exactly. A **protocol** is an agreed set of rules for how devices send and understand data: the format of the message, the order of the steps, and what to do if something goes wrong. Because every maker follows the same protocols, a phone from one company can load a page from a server built by another."
+  },
+  {
+   "type": "text",
+   "text": "Data is split into **packets**. Each packet has a **header** (the sender's address, the receiver's address and the packet's number) and a **payload** (a piece of the actual data). Two protocols work together. **IP** (Internet Protocol) gives every device an **IP address** and passes packets from router to router towards it. An IPv4 address is four numbers from 0 to 255, such as 192.168.1.20. Each number is one byte, so the whole address is 32 bits. **TCP** (Transmission Control Protocol) numbers the packets, checks that all of them arrive, asks for any missing packet to be sent again, and puts them back in order."
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "Protocol",
+     "What it is for"
+    ],
+    "rows": [
+     [
+      "HTTP and HTTPS",
+      "asking for and sending web pages (HTTPS is the secure, encrypted version)"
+     ],
+     [
+      "DNS",
+      "turning a name like example.org into an IP address"
+     ],
+     [
+      "SMTP",
+      "sending email to a mail server"
+     ],
+     [
+      "IMAP and POP3",
+      "collecting email from a mail server"
+     ],
+     [
+      "FTP",
+      "transferring files"
+     ],
+     [
+      "TCP and IP",
+      "splitting data into packets, addressing and delivering them"
+     ]
+    ],
+    "caption": "Some common protocols."
+   }
+  },
+  {
+   "type": "text",
+   "text": "Protocols are organised in **layers**. In a simple four-layer model, the application layer holds protocols such as HTTP and SMTP; the transport layer holds TCP; the internet layer holds IP; and the link layer covers Wi-Fi and Ethernet cables. Each layer does one job and trusts the layers above and below. This means you can swap Wi-Fi for a cable without changing the web browser."
+  },
+  {
+   "type": "example",
+   "title": "What happens when you type a web address",
+   "steps": [
+    "1. The browser asks DNS: what is the IP address of this name? DNS replies with a number.",
+    "2. TCP opens a connection to that address and splits your request into numbered packets.",
+    "3. IP sends the packets across routers. They may take different routes.",
+    "4. The server sends the page back as packets. TCP checks all arrived and rebuilds the page in order. The browser shows it.",
+    "A page of 3000 bytes in packets of 1000 bytes needs 3 packets. If packet 2 is lost, TCP notices that number 2 is missing and asks for it again."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "**Encryption** scrambles data so only the right person can read it. The original message is **plaintext**. After encryption it is **ciphertext**. A **key** controls the scrambling. A **Caesar cipher** is a very old method: move every letter forward by the key. With key 3, A becomes D and CAT becomes FDW. Letters at the end go round: with key 3, X becomes A. To decrypt, move back by the key."
+  },
+  {
+   "type": "example",
+   "title": "A Caesar cipher in Python",
+   "steps": [
+    "def encrypt(text, shift):\n    result = \"\"\n    for ch in text:\n        code = (ord(ch) - 65 + shift) % 26 + 65\n        result += chr(code)\n    return result\nprint(encrypt(\"CAT\", 3))\nprint(encrypt(\"XYZ\", 3))",
+    "ord gives a letter's ASCII number: ord(\"A\") is 65. chr turns a number back into a letter. Subtracting 65 makes A = 0, B = 1 and so on.",
+    "For C: 67 - 65 = 2. Add the shift: 5. The % 26 keeps it between 0 and 25. Add 65 back: 70, which is F.",
+    "CAT becomes FDW. For X: 88 - 65 = 23, plus 3 is 26, and 26 % 26 is 0, so it goes round to A. XYZ becomes ABC.",
+    "To decrypt, call the function with a negative shift such as -3.",
+    "This version works only for capital letters A to Z. Spaces and lower-case letters need extra code, so our practice uses capital-letter words."
+   ]
+  },
+  {
+   "type": "example",
+   "title": "Why the Caesar cipher is weak",
+   "steps": [
+    "A Caesar cipher has only 25 useful keys, so a computer can try all of them in a flash. This is a **brute-force attack**.",
+    "Also, in English the letter E is the most common, so the most common letter in a long ciphertext is probably E after it was shifted. If the most common ciphertext letter is H, the key is probably 3, because E moves to H. This is **frequency analysis**.",
+    "Modern encryption uses very large keys. A key of n bits has 2 to the power n possible values: 8 bits give 256, 10 bits give 1024, and a 128-bit key has more values than anyone could ever try.",
+    "Making the key longer makes brute force very much harder."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "**Symmetric encryption** uses the same key to lock and unlock, so the key must be shared secretly. **Asymmetric** (public-key) encryption uses a pair: a public key that anyone may have, used to lock messages for you, and a private key that only you keep, used to unlock them. Websites using HTTPS use public-key methods to agree a secret key safely, then switch to fast symmetric encryption. The padlock in the browser tells you the connection is encrypted. It does **not** tell you the website is honest."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "protocol",
+     "meaning": "An agreed set of rules for communication between devices."
+    },
+    {
+     "term": "packet",
+     "meaning": "A small piece of data with a header and a payload."
+    },
+    {
+     "term": "IP address",
+     "meaning": "A number that identifies a device on a network."
+    },
+    {
+     "term": "plaintext",
+     "meaning": "A message before it is encrypted."
+    },
+    {
+     "term": "ciphertext",
+     "meaning": "A message after it is encrypted."
+    },
+    {
+     "term": "key",
+     "meaning": "The secret information that controls encryption and decryption."
+    },
+    {
+     "term": "public key and private key",
+     "meaning": "A pair of keys: the public one locks, the private one unlocks."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "Common mistakes: (1) thinking the padlock means a website is safe to trust, when it means only that the connection is encrypted; (2) forgetting to go round from Z to A in a Caesar cipher; (3) rounding down when working out how many packets are needed; (4) sending the secret key together with the message it protects; (5) mixing up the public key, which locks, with the private key, which unlocks."
+  },
+  {
+   "type": "example",
+   "title": "Go further: passwords and hashes",
+   "steps": [
+    "A well-run website does not store your password. It stores a **hash**: the result of a one-way mathematical function.",
+    "When you log in, the site hashes what you typed and compares it with the stored hash. If they match, you typed the right password.",
+    "A good hash cannot be turned back into the password, so even if the stored hashes leak, the passwords are not directly visible. This is why long, unusual passwords still matter."
+   ]
+  },
+  {
+   "type": "think",
+   "text": "Why do you think the internet was built with protocols and layers rather than one giant set of rules? What could go wrong if every company invented its own?"
+  }
+ ],
+ "practice": [
+  {
+   "kind": "choice",
+   "stem": "What is a protocol?",
+   "options": [
+    "A kind of virus",
+    "An agreed set of rules for communication between devices",
+    "A type of cable",
+    "A website address"
+   ],
+   "answer": 1,
+   "hint": "Think of the rules of a phone call.",
+   "solution": [
+    "A protocol is a set of agreed rules.",
+    "Devices follow it so they can understand one another."
+   ],
+   "id": "t20-p1"
+  },
+  {
+   "kind": "choice",
+   "stem": "Which protocol turns a name like example.org into an IP address?",
+   "options": [
+    "SMTP",
+    "FTP",
+    "DNS",
+    "TCP"
+   ],
+   "answer": 2,
+   "hint": "It works like a phone book for the internet.",
+   "solution": [
+    "DNS looks up the IP address for a name.",
+    "SMTP sends email, FTP moves files and TCP splits data into packets."
+   ],
+   "id": "t20-p2"
+  },
+  {
+   "kind": "word",
+   "stem": "What does the S in HTTPS stand for? Type one word.",
+   "answers": [
+    "secure",
+    "Secure"
+   ],
+   "hint": "It tells you the connection is protected.",
+   "solution": [
+    "HTTPS means HyperText Transfer Protocol Secure.",
+    "The S stands for secure."
+   ],
+   "id": "t20-p3"
+  },
+  {
+   "kind": "number",
+   "stem": "A file of 2500 bytes is sent. Each packet carries at most 1000 bytes of the file. How many packets are needed?",
+   "answer": "3",
+   "hint": "Divide, then round up.",
+   "solution": [
+    "2500 / 1000 = 2.5.",
+    "The half-full packet still needs sending, so 3 packets."
+   ],
+   "id": "t20-p4"
+  },
+  {
+   "kind": "choice",
+   "stem": "Why are packets numbered?",
+   "options": [
+    "To make them heavier",
+    "So the receiver can put them in order and spot a missing one",
+    "To hide the message",
+    "To make the file smaller"
+   ],
+   "answer": 1,
+   "hint": "Packets can arrive in a different order.",
+   "solution": [
+    "Packets can take different routes and arrive out of order.",
+    "The numbers let TCP rebuild the data and notice a missing packet."
+   ],
+   "id": "t20-p5"
+  },
+  {
+   "kind": "choice",
+   "stem": "Which of these could be a valid IPv4 address?",
+   "options": [
+    "192.168.1.300",
+    "192.168.1",
+    "192.168.1.20",
+    "192.168.1.20.5"
+   ],
+   "answer": 2,
+   "hint": "Four numbers, each from 0 to 255.",
+   "solution": [
+    "192.168.1.300 has a part over 255.",
+    "192.168.1 has only three parts.",
+    "192.168.1.20.5 has five parts.",
+    "192.168.1.20 is valid."
+   ],
+   "id": "t20-p6"
+  },
+  {
+   "kind": "word",
+   "stem": "Encrypt the word DOG with a Caesar cipher using the key 3 (move each letter 3 places forward).",
+   "answers": [
+    "GRJ",
+    "grj"
+   ],
+   "hint": "D moves to E, F, G.",
+   "solution": [
+    "D moves 3 to G.",
+    "O moves 3 to R.",
+    "G moves 3 to J.",
+    "The ciphertext is GRJ."
+   ],
+   "id": "t20-p7"
+  },
+  {
+   "kind": "word",
+   "stem": "A Caesar cipher with the key 2 produced the ciphertext ECV. What was the plaintext? (Move back 2 places.)",
+   "answers": [
+    "CAT",
+    "cat"
+   ],
+   "hint": "Move each letter back by the key.",
+   "solution": [
+    "E moves back 2 to C.",
+    "C moves back 2 to A.",
+    "V moves back 2 to T.",
+    "The plaintext is CAT."
+   ],
+   "id": "t20-p8"
+  },
+  {
+   "kind": "number",
+   "stem": "In a Caesar cipher, the letter A is encrypted as F. What is the key?",
+   "answer": "5",
+   "hint": "Count the steps from A to F.",
+   "solution": [
+    "A, B, C, D, E, F: that is 5 steps forward.",
+    "The key is 5."
+   ],
+   "id": "t20-p9"
+  },
+  {
+   "kind": "number",
+   "stem": "A key is 8 bits long. How many different keys are possible?",
+   "answer": "256",
+   "hint": "Each bit can be 0 or 1.",
+   "solution": [
+    "2 to the power 8 = 256."
+   ],
+   "id": "t20-p10"
+  },
+  {
+   "kind": "choice",
+   "stem": "A website shows a padlock in the browser. What does that tell you?",
+   "options": [
+    "The website is honest and safe",
+    "The connection to the website is encrypted",
+    "The website has no adverts",
+    "The website belongs to a school"
+   ],
+   "answer": 1,
+   "hint": "The padlock is about the connection, not about trust.",
+   "solution": [
+    "The padlock shows HTTPS: the data is encrypted on its way.",
+    "A harmful site can still use HTTPS, so it does not prove the site is honest."
+   ],
+   "id": "t20-p11"
+  },
+  {
+   "kind": "choice",
+   "stem": "In public-key encryption, which key do you use to lock a message that is meant for Mali?",
+   "options": [
+    "Mali's private key",
+    "Mali's public key",
+    "Your own private key",
+    "No key is needed"
+   ],
+   "answer": 1,
+   "hint": "The public key is the one anyone may use.",
+   "solution": [
+    "Anyone may lock a message with Mali's public key.",
+    "Only Mali's private key can unlock it."
+   ],
+   "id": "t20-p12"
+  }
+ ],
+ "check": [
+  {
+   "kind": "word",
+   "stem": "Encrypt the word BUG with a Caesar cipher using the key 4 (move each letter 4 places forward).",
+   "answers": [
+    "FYK",
+    "fyk"
+   ],
+   "hint": "Count 4 letters on from each letter.",
+   "solution": [
+    "B moves 4 to F.",
+    "U moves 4 to Y.",
+    "G moves 4 to K.",
+    "The ciphertext is FYK."
+   ],
+   "id": "t20-c1"
+  },
+  {
+   "kind": "choice",
+   "stem": "In the four-layer model, which protocol belongs in the transport layer?",
+   "options": [
+    "HTTP",
+    "TCP",
+    "SMTP",
+    "DNS"
+   ],
+   "answer": 1,
+   "hint": "It splits data and checks it all arrives.",
+   "solution": [
+    "TCP numbers packets and checks they arrive, which is the transport job.",
+    "HTTP, SMTP and DNS are application layer protocols."
+   ],
+   "id": "t20-c2"
+  },
+  {
+   "id": "t20-c3",
+   "kind": "choice",
+   "stem": "Why are the packets of a message numbered?",
+   "options": [
+    "So every packet takes the same route",
+    "So the message is hidden from other people",
+    "So the receiver can put them back in the right order and spot any that are missing",
+    "So the packets travel faster than light"
+   ],
+   "answer": 2,
+   "hint": "Packets may take different routes and arrive in a different order.",
+   "solution": [
+    "A message is cut into small packets that may travel by different routes.",
+    "They may arrive out of order, or some may be lost.",
+    "The numbers let the receiver rebuild the message and ask again for any missing packet."
+   ]
+  },
+  {
+   "id": "t20-c4",
+   "kind": "choice",
+   "stem": "Which protocol turns a website name such as example.com into the number address of the server?",
+   "options": [
+    "SMTP",
+    "HTTPS",
+    "IP",
+    "DNS"
+   ],
+   "answer": 3,
+   "hint": "One protocol works like the phone book of the Internet.",
+   "solution": [
+    "SMTP sends email and HTTPS carries web pages securely.",
+    "IP gives each device its numbered address and routes packets.",
+    "DNS looks up a name and gives back the address."
+   ]
+  },
+  {
+   "id": "t20-c5",
+   "kind": "choice",
+   "stem": "A web page shows the HTTPS padlock. What does the padlock tell you?",
+   "options": [
+    "The connection between you and the site is encrypted, but the site could still be a scam",
+    "The website is certainly honest and safe",
+    "The website cannot be copied",
+    "Nobody can see that you visited the site"
+   ],
+   "answer": 0,
+   "hint": "The padlock is about the connection, not about who runs the website.",
+   "solution": [
+    "HTTPS encrypts the data travelling between your device and the site, so others on the way cannot read it.",
+    "It does not check that the website owner is honest, so scam sites can also have a padlock.",
+    "So the padlock shows an encrypted connection, not a trustworthy site."
+   ]
+  }
+ ],
+ "quest": "The Secret Message Relay",
+ "story": {
+  "hook": [
+   {
+    "who": "Ton",
+    "text": "I sent Mali my secret plan. Someone on the Wi-Fi read it!",
+    "mood": "sad"
+   },
+   {
+    "who": "Mali",
+    "text": "Because we sent it as plain text. Anyone can read plain text.",
+    "mood": "calm"
+   },
+   {
+    "who": "Bit",
+    "text": "Hoo! What if we scramble it? But how does Mali unscramble it without the secret getting out?",
+    "mood": "suspense"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Mali",
+    "text": "We shifted every letter by a key, and that works for a game.",
+    "mood": "excited"
+   },
+   {
+    "who": "Ton",
+    "text": "Real websites use public keys, so the secret never travels.",
+    "mood": "hype"
+   },
+   {
+    "who": "teacher",
+    "text": "You moved from codes to protocols and learned why the padlock only tells half the story. Great thinking.",
+    "mood": "excited"
+   }
+  ]
+ },
+ "facts": [
+  "The word 'internet' comes from 'inter-network'. The internet became a worldwide network of networks when computers began to agree on TCP/IP in the early 1980s."
+ ],
+ "levels": [
+  {
+   "practice": [
+    {
+     "id": "t20-L2-p1",
+     "kind": "choice",
+     "stem": "Which protocol is used to send an email from your computer to a mail server?",
+     "options": [
+      "SMTP",
+      "DNS",
+      "HTTPS",
+      "FTP"
+     ],
+     "answer": 0,
+     "hint": "The S stands for Simple and the M for Mail.",
+     "solution": [
+      "SMTP sends email.",
+      "DNS finds addresses, HTTPS fetches web pages and FTP moves files."
+     ]
+    },
+    {
+     "id": "t20-L2-p2",
+     "kind": "choice",
+     "stem": "Which protocol is mainly used to move files from one computer to another?",
+     "options": [
+      "FTP",
+      "DNS",
+      "SMTP",
+      "IP"
+     ],
+     "answer": 0,
+     "hint": "The F stands for File.",
+     "solution": [
+      "FTP is the File Transfer Protocol."
+     ]
+    },
+    {
+     "id": "t20-L2-p3",
+     "kind": "choice",
+     "stem": "What is the scrambled message called after it is encrypted?",
+     "options": [
+      "plaintext",
+      "ciphertext",
+      "a packet",
+      "a header"
+     ],
+     "answer": 1,
+     "hint": "Cipher means code.",
+     "solution": [
+      "The readable message is plaintext.",
+      "The scrambled message is ciphertext."
+     ]
+    },
+    {
+     "id": "t20-L2-p4",
+     "kind": "word",
+     "stem": "A Caesar cipher uses the key 5: every letter moves 5 places forward in the alphabet, and after Z it goes round to A. Encrypt the word ROBOT.",
+     "answers": [
+      "WTGTY",
+      "wtgty"
+     ],
+     "hint": "Move each letter on by the key, one letter at a time.",
+     "solution": [
+      "R moves 5 to W.",
+      "O moves 5 to T.",
+      "B moves 5 to G.",
+      "O moves 5 to T.",
+      "T moves 5 to Y.",
+      "The ciphertext is WTGTY."
+     ]
+    },
+    {
+     "id": "t20-L2-p5",
+     "kind": "word",
+     "stem": "A Caesar cipher uses the key 6: every letter moves 6 places forward in the alphabet, and after Z it goes round to A. Encrypt the word PIXEL.",
+     "answers": [
+      "VODKR",
+      "vodkr"
+     ],
+     "hint": "Move each letter on by the key, one letter at a time.",
+     "solution": [
+      "P moves 6 to V.",
+      "I moves 6 to O.",
+      "X moves 6 to D.",
+      "E moves 6 to K.",
+      "L moves 6 to R.",
+      "The ciphertext is VODKR."
+     ]
+    },
+    {
+     "id": "t20-L2-p6",
+     "kind": "word",
+     "stem": "A Caesar cipher uses the key 3: every letter moves 3 places forward in the alphabet, and after Z it goes round to A. Encrypt the word CODE.",
+     "answers": [
+      "FRGH",
+      "frgh"
+     ],
+     "hint": "Move each letter on by the key, one letter at a time.",
+     "solution": [
+      "C moves 3 to F.",
+      "O moves 3 to R.",
+      "D moves 3 to G.",
+      "E moves 3 to H.",
+      "The ciphertext is FRGH."
+     ]
+    },
+    {
+     "id": "t20-L2-p7",
+     "kind": "word",
+     "stem": "A message was encrypted with a Caesar cipher using the key 5 (letters moved 5 places forward). The ciphertext is UDYMTS. What is the plaintext word?",
+     "answers": [
+      "PYTHON",
+      "python"
+     ],
+     "hint": "To decrypt, move each letter back by the key.",
+     "solution": [
+      "U moves back 5 to P.",
+      "D moves back 5 to Y.",
+      "Y moves back 5 to T.",
+      "M moves back 5 to H.",
+      "T moves back 5 to O.",
+      "S moves back 5 to N.",
+      "The plaintext is PYTHON."
+     ]
+    },
+    {
+     "id": "t20-L2-p8",
+     "kind": "word",
+     "stem": "A message was encrypted with a Caesar cipher using the key 3 (letters moved 3 places forward). The ciphertext is FRGH. What is the plaintext word?",
+     "answers": [
+      "CODE",
+      "code"
+     ],
+     "hint": "To decrypt, move each letter back by the key.",
+     "solution": [
+      "F moves back 3 to C.",
+      "R moves back 3 to O.",
+      "G moves back 3 to D.",
+      "H moves back 3 to E.",
+      "The plaintext is CODE."
+     ]
+    },
+    {
+     "id": "t20-L2-p9",
+     "kind": "word",
+     "stem": "A message was encrypted with a Caesar cipher using the key 5 (letters moved 5 places forward). The ciphertext is HTIJ. What is the plaintext word?",
+     "answers": [
+      "CODE",
+      "code"
+     ],
+     "hint": "To decrypt, move each letter back by the key.",
+     "solution": [
+      "H moves back 5 to C.",
+      "T moves back 5 to O.",
+      "I moves back 5 to D.",
+      "J moves back 5 to E.",
+      "The plaintext is CODE."
+     ]
+    },
+    {
+     "id": "t20-L2-p10",
+     "kind": "number",
+     "stem": "In a Caesar cipher (letters moved forward by the key), the letter J is encrypted as D. What is the key?",
+     "answer": "20",
+     "hint": "Count how many places forward from the plain letter to the cipher letter, going round if you need to.",
+     "solution": [
+      "From J to D is 20 places forward (going round past Z).",
+      "The key is 20."
+     ]
+    },
+    {
+     "id": "t20-L2-p11",
+     "kind": "number",
+     "stem": "In a Caesar cipher (letters moved forward by the key), the letter E is encrypted as Q. What is the key?",
+     "answer": "12",
+     "hint": "Count how many places forward from the plain letter to the cipher letter, going round if you need to.",
+     "solution": [
+      "From E to Q is 12 places forward.",
+      "The key is 12."
+     ]
+    },
+    {
+     "id": "t20-L2-p12",
+     "kind": "number",
+     "stem": "A file of 1250 bytes is sent across a network. Each packet carries at most 250 bytes of the file. How many packets are needed?",
+     "answer": "5",
+     "hint": "Divide, then round up: a part-full packet still counts.",
+     "solution": [
+      "1250 / 250 = 5.",
+      "A partly filled packet still needs sending, so round up to 5."
+     ]
+    },
+    {
+     "id": "t20-L2-p13",
+     "kind": "number",
+     "stem": "A file of 2250 bytes is sent across a network. Each packet carries at most 500 bytes of the file. How many packets are needed?",
+     "answer": "5",
+     "hint": "Divide, then round up: a part-full packet still counts.",
+     "solution": [
+      "2250 / 500 = 4.5.",
+      "A partly filled packet still needs sending, so round up to 5."
+     ]
+    },
+    {
+     "id": "t20-L2-p14",
+     "kind": "number",
+     "stem": "An encryption key is 6 bits long. How many different keys are possible?",
+     "answer": "64",
+     "hint": "Each bit can be 0 or 1, so each extra bit doubles the number.",
+     "solution": [
+      "6 bits give 2 x 2 x ... (6 times).",
+      "That is 2 to the power 6, which is 64."
+     ]
+    },
+    {
+     "id": "t20-L2-p15",
+     "kind": "number",
+     "stem": "An encryption key is 4 bits long. How many different keys are possible?",
+     "answer": "16",
+     "hint": "Each bit can be 0 or 1, so each extra bit doubles the number.",
+     "solution": [
+      "4 bits give 2 x 2 x ... (4 times).",
+      "That is 2 to the power 4, which is 16."
+     ]
+    },
+    {
+     "id": "t20-L2-p16",
+     "kind": "choice",
+     "stem": "Which of these could be the IPv4 address of a camera? (An IPv4 address is four numbers from 0 to 255, separated by dots.)",
+     "options": [
+      "389.219.125.237",
+      "68.88.164.109",
+      "16.235.166",
+      "163.210.44.18.207"
+     ],
+     "answer": 1,
+     "hint": "Check there are four parts and every part is 255 or less.",
+     "solution": [
+      "389.219.125.237 has a part bigger than 255.",
+      "16.235.166 has only three parts.",
+      "163.210.44.18.207 has five parts.",
+      "68.88.164.109 has four parts, all from 0 to 255."
+     ]
+    },
+    {
+     "id": "t20-L2-p17",
+     "kind": "word",
+     "stem": "What is each of the four numbers in an IPv4 address made of? Type: byte or bit.",
+     "answers": [
+      "byte",
+      "a byte",
+      "bytes"
+     ],
+     "hint": "Each number runs from 0 to 255.",
+     "solution": [
+      "0 to 255 is the range of 8 bits, which is one byte."
+     ]
+    },
+    {
+     "id": "t20-L2-p18",
+     "kind": "choice",
+     "stem": "What does the transport layer protocol TCP do that IP does not?",
+     "options": [
+      "Gives devices addresses",
+      "Checks all packets arrived and asks for missing ones again",
+      "Draws web pages",
+      "Turns names into numbers"
+     ],
+     "answer": 1,
+     "hint": "Think about reliability.",
+     "solution": [
+      "IP addresses and routes packets.",
+      "TCP numbers them, checks they all arrive and puts them in order."
+     ]
+    },
+    {
+     "id": "t20-L2-p19",
+     "kind": "choice",
+     "stem": "Why do devices from different makers need protocols?",
+     "options": [
+      "So they all look the same",
+      "So they can understand each other's messages",
+      "So they use the same colour",
+      "So they never need updates"
+     ],
+     "answer": 1,
+     "hint": "They must agree on how to talk.",
+     "solution": [
+      "Protocols are shared rules.",
+      "They let different devices understand one another."
+     ]
+    },
+    {
+     "id": "t20-L2-p20",
+     "kind": "word",
+     "stem": "A Caesar cipher uses the key 9: every letter moves 9 places forward in the alphabet, and after Z it goes round to A. Encrypt the word BAT.",
+     "answers": [
+      "KJC",
+      "kjc"
+     ],
+     "hint": "Move each letter on by the key, one letter at a time.",
+     "solution": [
+      "B moves 9 to K.",
+      "A moves 9 to J.",
+      "T moves 9 to C.",
+      "The ciphertext is KJC."
+     ]
+    },
+    {
+     "id": "t20-L2-p21",
+     "kind": "word",
+     "stem": "A message was encrypted with a Caesar cipher using the key 6 (letters moved 6 places forward). The ciphertext is FKHXG. What is the plaintext word?",
+     "answers": [
+      "ZEBRA",
+      "zebra"
+     ],
+     "hint": "To decrypt, move each letter back by the key.",
+     "solution": [
+      "F moves back 6 to Z.",
+      "K moves back 6 to E.",
+      "H moves back 6 to B.",
+      "X moves back 6 to R.",
+      "G moves back 6 to A.",
+      "The plaintext is ZEBRA."
+     ]
+    },
+    {
+     "id": "t20-L2-p22",
+     "kind": "number",
+     "stem": "In a Caesar cipher (letters moved forward by the key), the letter K is encrypted as P. What is the key?",
+     "answer": "5",
+     "hint": "Count how many places forward from the plain letter to the cipher letter, going round if you need to.",
+     "solution": [
+      "From K to P is 5 places forward.",
+      "The key is 5."
+     ]
+    },
+    {
+     "id": "t20-L2-p23",
+     "kind": "number",
+     "stem": "A file of 3000 bytes is sent across a network. Each packet carries at most 1000 bytes of the file. How many packets are needed?",
+     "answer": "3",
+     "hint": "Divide, then round up: a part-full packet still counts.",
+     "solution": [
+      "3000 / 1000 = 3.",
+      "A partly filled packet still needs sending, so round up to 3."
+     ]
+    },
+    {
+     "id": "t20-L2-p24",
+     "kind": "number",
+     "stem": "An encryption key is 12 bits long. How many different keys are possible?",
+     "answer": "4096",
+     "hint": "Each bit can be 0 or 1, so each extra bit doubles the number.",
+     "solution": [
+      "12 bits give 2 x 2 x ... (12 times).",
+      "That is 2 to the power 12, which is 4096."
+     ]
+    }
+   ]
+  },
+  {
+   "practice": [
+    {
+     "id": "t20-L3-p1",
+     "kind": "word",
+     "stem": "A Caesar cipher uses the key 9: every letter moves 9 places forward in the alphabet, and after Z it goes round to A. Encrypt the word LOGIC.",
+     "answers": [
+      "UXPRL",
+      "uxprl"
+     ],
+     "hint": "Move each letter on by the key, one letter at a time.",
+     "solution": [
+      "L moves 9 to U.",
+      "O moves 9 to X.",
+      "G moves 9 to P.",
+      "I moves 9 to R.",
+      "C moves 9 to L.",
+      "The ciphertext is UXPRL."
+     ]
+    },
+    {
+     "id": "t20-L3-p2",
+     "kind": "word",
+     "stem": "A Caesar cipher uses the key 3: every letter moves 3 places forward in the alphabet, and after Z it goes round to A. Encrypt the word DATA.",
+     "answers": [
+      "GDWD",
+      "gdwd"
+     ],
+     "hint": "Move each letter on by the key, one letter at a time.",
+     "solution": [
+      "D moves 3 to G.",
+      "A moves 3 to D.",
+      "T moves 3 to W.",
+      "A moves 3 to D.",
+      "The ciphertext is GDWD."
+     ]
+    },
+    {
+     "id": "t20-L3-p3",
+     "kind": "word",
+     "stem": "A Caesar cipher uses the key 8: every letter moves 8 places forward in the alphabet, and after Z it goes round to A. Encrypt the word LOOP.",
+     "answers": [
+      "TWWX",
+      "twwx"
+     ],
+     "hint": "Move each letter on by the key, one letter at a time.",
+     "solution": [
+      "L moves 8 to T.",
+      "O moves 8 to W.",
+      "O moves 8 to W.",
+      "P moves 8 to X.",
+      "The ciphertext is TWWX."
+     ]
+    },
+    {
+     "id": "t20-L3-p4",
+     "kind": "word",
+     "stem": "A Caesar cipher uses the key 7: every letter moves 7 places forward in the alphabet, and after Z it goes round to A. Encrypt the word CODE.",
+     "answers": [
+      "JVKL",
+      "jvkl"
+     ],
+     "hint": "Move each letter on by the key, one letter at a time.",
+     "solution": [
+      "C moves 7 to J.",
+      "O moves 7 to V.",
+      "D moves 7 to K.",
+      "E moves 7 to L.",
+      "The ciphertext is JVKL."
+     ]
+    },
+    {
+     "id": "t20-L3-p5",
+     "kind": "word",
+     "stem": "A message was encrypted with a Caesar cipher using the key 3 (letters moved 3 places forward). The ciphertext is DQVZHU. What is the plaintext word?",
+     "answers": [
+      "ANSWER",
+      "answer"
+     ],
+     "hint": "To decrypt, move each letter back by the key.",
+     "solution": [
+      "D moves back 3 to A.",
+      "Q moves back 3 to N.",
+      "V moves back 3 to S.",
+      "Z moves back 3 to W.",
+      "H moves back 3 to E.",
+      "U moves back 3 to R.",
+      "The plaintext is ANSWER."
+     ]
+    },
+    {
+     "id": "t20-L3-p6",
+     "kind": "word",
+     "stem": "A message was encrypted with a Caesar cipher using the key 6 (letters moved 6 places forward). The ciphertext is ZGHRKZ. What is the plaintext word?",
+     "answers": [
+      "TABLET",
+      "tablet"
+     ],
+     "hint": "To decrypt, move each letter back by the key.",
+     "solution": [
+      "Z moves back 6 to T.",
+      "G moves back 6 to A.",
+      "H moves back 6 to B.",
+      "R moves back 6 to L.",
+      "K moves back 6 to E.",
+      "Z moves back 6 to T.",
+      "The plaintext is TABLET."
+     ]
+    },
+    {
+     "id": "t20-L3-p7",
+     "kind": "word",
+     "stem": "A message was encrypted with a Caesar cipher using the key 9 (letters moved 9 places forward). The ciphertext is LRALDRC. What is the plaintext word?",
+     "answers": [
+      "CIRCUIT",
+      "circuit"
+     ],
+     "hint": "To decrypt, move each letter back by the key.",
+     "solution": [
+      "L moves back 9 to C.",
+      "R moves back 9 to I.",
+      "A moves back 9 to R.",
+      "L moves back 9 to C.",
+      "D moves back 9 to U.",
+      "R moves back 9 to I.",
+      "The plaintext is CIRCUIT."
+     ]
+    },
+    {
+     "id": "t20-L3-p8",
+     "kind": "number",
+     "stem": "In a Caesar cipher (letters moved forward by the key), the letter B is encrypted as L. What is the key?",
+     "answer": "10",
+     "hint": "Count how many places forward from the plain letter to the cipher letter, going round if you need to.",
+     "solution": [
+      "From B to L is 10 places forward.",
+      "The key is 10."
+     ]
+    },
+    {
+     "id": "t20-L3-p9",
+     "kind": "number",
+     "stem": "In a Caesar cipher (letters moved forward by the key), the letter J is encrypted as N. What is the key?",
+     "answer": "4",
+     "hint": "Count how many places forward from the plain letter to the cipher letter, going round if you need to.",
+     "solution": [
+      "From J to N is 4 places forward.",
+      "The key is 4."
+     ]
+    },
+    {
+     "id": "t20-L3-p10",
+     "kind": "number",
+     "stem": "In a Caesar cipher (letters moved forward by the key), the letter J is encrypted as B. What is the key?",
+     "answer": "18",
+     "hint": "Count how many places forward from the plain letter to the cipher letter, going round if you need to.",
+     "solution": [
+      "From J to B is 18 places forward (going round past Z).",
+      "The key is 18."
+     ]
+    },
+    {
+     "id": "t20-L3-p11",
+     "kind": "number",
+     "stem": "A file of 4000 bytes is sent across a network. Each packet carries at most 1000 bytes of the file. How many packets are needed?",
+     "answer": "4",
+     "hint": "Divide, then round up: a part-full packet still counts.",
+     "solution": [
+      "4000 / 1000 = 4.",
+      "A partly filled packet still needs sending, so round up to 4."
+     ]
+    },
+    {
+     "id": "t20-L3-p12",
+     "kind": "number",
+     "stem": "A file of 1500 bytes is sent across a network. Each packet carries at most 250 bytes of the file. How many packets are needed?",
+     "answer": "6",
+     "hint": "Divide, then round up: a part-full packet still counts.",
+     "solution": [
+      "1500 / 250 = 6.",
+      "A partly filled packet still needs sending, so round up to 6."
+     ]
+    },
+    {
+     "id": "t20-L3-p13",
+     "kind": "number",
+     "stem": "An encryption key is 3 bits long. How many different keys are possible?",
+     "answer": "8",
+     "hint": "Each bit can be 0 or 1, so each extra bit doubles the number.",
+     "solution": [
+      "3 bits give 2 x 2 x ... (3 times).",
+      "That is 2 to the power 3, which is 8."
+     ]
+    },
+    {
+     "id": "t20-L3-p14",
+     "kind": "number",
+     "stem": "An encryption key is 7 bits long. How many different keys are possible?",
+     "answer": "128",
+     "hint": "Each bit can be 0 or 1, so each extra bit doubles the number.",
+     "solution": [
+      "7 bits give 2 x 2 x ... (7 times).",
+      "That is 2 to the power 7, which is 128."
+     ]
+    },
+    {
+     "id": "t20-L3-p15",
+     "kind": "choice",
+     "stem": "Which of these could be the IPv4 address of a tablet? (An IPv4 address is four numbers from 0 to 255, separated by dots.)",
+     "options": [
+      "195.65.27.186",
+      "298.79.164.53",
+      "213.95.105",
+      "107.80.179.105.241"
+     ],
+     "answer": 0,
+     "hint": "Check there are four parts and every part is 255 or less.",
+     "solution": [
+      "298.79.164.53 has a part bigger than 255.",
+      "213.95.105 has only three parts.",
+      "107.80.179.105.241 has five parts.",
+      "195.65.27.186 has four parts, all from 0 to 255."
+     ]
+    },
+    {
+     "id": "t20-L3-p16",
+     "kind": "choice",
+     "stem": "A hacker tries all 25 keys of a Caesar cipher on a message and reads the right one. What is this attack called?",
+     "options": [
+      "brute force",
+      "phishing",
+      "a denial of service",
+      "a protocol"
+     ],
+     "answer": 0,
+     "hint": "It tries every possibility.",
+     "solution": [
+      "Trying every possible key is a brute-force attack."
+     ]
+    },
+    {
+     "id": "t20-L3-p17",
+     "kind": "choice",
+     "stem": "Most letters in a long ciphertext are X. In English the most common letter is E. What does this suggest about the key?",
+     "options": [
+      "The key moves letters forward by 19, because E to X is 19 places",
+      "The key is 1",
+      "The key is 23",
+      "No key was used"
+     ],
+     "answer": 0,
+     "hint": "Count from E to X.",
+     "solution": [
+      "E is letter 5 and X is letter 24 in the alphabet.",
+      "24 - 5 = 19 places forward.",
+      "This is frequency analysis."
+     ]
+    },
+    {
+     "id": "t20-L3-p18",
+     "kind": "choice",
+     "stem": "Why is it unsafe to send the secret key in the same message as the ciphertext?",
+     "options": [
+      "The message gets longer",
+      "Anyone who reads the message can use the key to decrypt it",
+      "The key is made of letters",
+      "It is safe"
+     ],
+     "answer": 1,
+     "hint": "Who can read the message in transit?",
+     "solution": [
+      "Anyone who gets the message gets the key too.",
+      "They can then decrypt the ciphertext."
+     ]
+    },
+    {
+     "id": "t20-L3-p19",
+     "kind": "choice",
+     "stem": "A website address begins with http:// and the page asks for your password. What is the main risk?",
+     "options": [
+      "The page will load slowly",
+      "The data is not encrypted, so others on the network might read it",
+      "The password will be shorter",
+      "DNS will fail"
+     ],
+     "answer": 1,
+     "hint": "HTTP is not the secure version.",
+     "solution": [
+      "HTTP does not encrypt data.",
+      "Someone watching the network could read what you type."
+     ]
+    },
+    {
+     "id": "t20-L3-p20",
+     "kind": "number",
+     "stem": "A message of 4500 bytes is sent in packets that carry 1500 bytes each. Packet 2 is lost and sent again. How many packets are sent in total?",
+     "answer": "4",
+     "hint": "Work out how many packets the message needs, then add the resend.",
+     "solution": [
+      "4500 / 1500 = 3 packets.",
+      "One is sent again, so 3 + 1 = 4 packets in total."
+     ]
+    },
+    {
+     "id": "t20-L3-p21",
+     "kind": "word",
+     "stem": "A Caesar cipher uses the key 3: every letter moves 3 places forward in the alphabet, and after Z it goes round to A. Encrypt the word PYTHON.",
+     "answers": [
+      "SBWKRQ",
+      "sbwkrq"
+     ],
+     "hint": "Move each letter on by the key, one letter at a time.",
+     "solution": [
+      "P moves 3 to S.",
+      "Y moves 3 to B.",
+      "T moves 3 to W.",
+      "H moves 3 to K.",
+      "O moves 3 to R.",
+      "N moves 3 to Q.",
+      "The ciphertext is SBWKRQ."
+     ]
+    },
+    {
+     "id": "t20-L3-p22",
+     "kind": "word",
+     "stem": "A message was encrypted with a Caesar cipher using the key 2 (letters moved 2 places forward). The ciphertext is DCV. What is the plaintext word?",
+     "answers": [
+      "BAT",
+      "bat"
+     ],
+     "hint": "To decrypt, move each letter back by the key.",
+     "solution": [
+      "D moves back 2 to B.",
+      "C moves back 2 to A.",
+      "V moves back 2 to T.",
+      "The plaintext is BAT."
+     ]
+    },
+    {
+     "id": "t20-L3-p23",
+     "kind": "number",
+     "stem": "In a Caesar cipher (letters moved forward by the key), the letter C is encrypted as W. What is the key?",
+     "answer": "20",
+     "hint": "Count how many places forward from the plain letter to the cipher letter, going round if you need to.",
+     "solution": [
+      "From C to W is 20 places forward.",
+      "The key is 20."
+     ]
+    },
+    {
+     "id": "t20-L3-p24",
+     "kind": "number",
+     "stem": "A file of 2250 bytes is sent across a network. Each packet carries at most 250 bytes of the file. How many packets are needed?",
+     "answer": "9",
+     "hint": "Divide, then round up: a part-full packet still counts.",
+     "solution": [
+      "2250 / 250 = 9.",
+      "A partly filled packet still needs sending, so round up to 9."
+     ]
+    },
+    {
+     "id": "t20-L3-p25",
+     "kind": "choice",
+     "stem": "Which of these could be the IPv4 address of a printer? (An IPv4 address is four numbers from 0 to 255, separated by dots.)",
+     "options": [
+      "387.135.43.233",
+      "105.237.86.248",
+      "255.209.195",
+      "54.89.170.240.63"
+     ],
+     "answer": 1,
+     "hint": "Check there are four parts and every part is 255 or less.",
+     "solution": [
+      "387.135.43.233 has a part bigger than 255.",
+      "255.209.195 has only three parts.",
+      "54.89.170.240.63 has five parts.",
+      "105.237.86.248 has four parts, all from 0 to 255."
+     ]
+    }
+   ]
+  },
+  {
+   "practice": [
+    {
+     "id": "t20-L4-p1",
+     "kind": "word",
+     "stem": "A Caesar cipher uses the key 9: every letter moves 9 places forward in the alphabet, and after Z it goes round to A. Encrypt the word PACKET.",
+     "answers": [
+      "YJLTNC",
+      "yjltnc"
+     ],
+     "hint": "Move each letter on by the key, one letter at a time.",
+     "solution": [
+      "P moves 9 to Y.",
+      "A moves 9 to J.",
+      "C moves 9 to L.",
+      "K moves 9 to T.",
+      "E moves 9 to N.",
+      "T moves 9 to C.",
+      "The ciphertext is YJLTNC."
+     ]
+    },
+    {
+     "id": "t20-L4-p2",
+     "kind": "word",
+     "stem": "A Caesar cipher uses the key 5: every letter moves 5 places forward in the alphabet, and after Z it goes round to A. Encrypt the word CODE.",
+     "answers": [
+      "HTIJ",
+      "htij"
+     ],
+     "hint": "Move each letter on by the key, one letter at a time.",
+     "solution": [
+      "C moves 5 to H.",
+      "O moves 5 to T.",
+      "D moves 5 to I.",
+      "E moves 5 to J.",
+      "The ciphertext is HTIJ."
+     ]
+    },
+    {
+     "id": "t20-L4-p3",
+     "kind": "word",
+     "stem": "A message was encrypted with a Caesar cipher using the key 5 (letters moved 5 places forward). The ciphertext is GFY. What is the plaintext word?",
+     "answers": [
+      "BAT",
+      "bat"
+     ],
+     "hint": "To decrypt, move each letter back by the key.",
+     "solution": [
+      "G moves back 5 to B.",
+      "F moves back 5 to A.",
+      "Y moves back 5 to T.",
+      "The plaintext is BAT."
+     ]
+    },
+    {
+     "id": "t20-L4-p4",
+     "kind": "word",
+     "stem": "A message was encrypted with a Caesar cipher using the key 6 (letters moved 6 places forward). The ciphertext is GTYCKX. What is the plaintext word?",
+     "answers": [
+      "ANSWER",
+      "answer"
+     ],
+     "hint": "To decrypt, move each letter back by the key.",
+     "solution": [
+      "G moves back 6 to A.",
+      "T moves back 6 to N.",
+      "Y moves back 6 to S.",
+      "C moves back 6 to W.",
+      "K moves back 6 to E.",
+      "X moves back 6 to R.",
+      "The plaintext is ANSWER."
+     ]
+    },
+    {
+     "id": "t20-L4-p5",
+     "kind": "number",
+     "stem": "In a Caesar cipher (letters moved forward by the key), the letter E is encrypted as U. What is the key?",
+     "answer": "16",
+     "hint": "Count how many places forward from the plain letter to the cipher letter, going round if you need to.",
+     "solution": [
+      "From E to U is 16 places forward.",
+      "The key is 16."
+     ]
+    },
+    {
+     "id": "t20-L4-p6",
+     "kind": "number",
+     "stem": "In a Caesar cipher (letters moved forward by the key), the letter B is encrypted as D. What is the key?",
+     "answer": "2",
+     "hint": "Count how many places forward from the plain letter to the cipher letter, going round if you need to.",
+     "solution": [
+      "From B to D is 2 places forward.",
+      "The key is 2."
+     ]
+    },
+    {
+     "id": "t20-L4-p7",
+     "kind": "number",
+     "stem": "A file of 700 bytes is sent across a network. Each packet carries at most 100 bytes of the file. How many packets are needed?",
+     "answer": "7",
+     "hint": "Divide, then round up: a part-full packet still counts.",
+     "solution": [
+      "700 / 100 = 7.",
+      "A partly filled packet still needs sending, so round up to 7."
+     ]
+    },
+    {
+     "id": "t20-L4-p8",
+     "kind": "number",
+     "stem": "A file of 1800 bytes is sent across a network. Each packet carries at most 200 bytes of the file. How many packets are needed?",
+     "answer": "9",
+     "hint": "Divide, then round up: a part-full packet still counts.",
+     "solution": [
+      "1800 / 200 = 9.",
+      "A partly filled packet still needs sending, so round up to 9."
+     ]
+    },
+    {
+     "id": "t20-L4-p9",
+     "kind": "number",
+     "stem": "An encryption key is 10 bits long. How many different keys are possible?",
+     "answer": "1024",
+     "hint": "Each bit can be 0 or 1, so each extra bit doubles the number.",
+     "solution": [
+      "10 bits give 2 x 2 x ... (10 times).",
+      "That is 2 to the power 10, which is 1024."
+     ]
+    },
+    {
+     "id": "t20-L4-p10",
+     "kind": "choice",
+     "stem": "Which of these could be the IPv4 address of a phone? (An IPv4 address is four numbers from 0 to 255, separated by dots.)",
+     "options": [
+      "343.151.110.133",
+      "179.40.161",
+      "206.247.217.44.64",
+      "110.52.174.118"
+     ],
+     "answer": 3,
+     "hint": "Check there are four parts and every part is 255 or less.",
+     "solution": [
+      "343.151.110.133 has a part bigger than 255.",
+      "179.40.161 has only three parts.",
+      "206.247.217.44.64 has five parts.",
+      "110.52.174.118 has four parts, all from 0 to 255."
+     ]
+    },
+    {
+     "id": "t20-L4-p11",
+     "kind": "choice",
+     "stem": "Which statement about a protocol is correct?",
+     "options": [
+      "Each device invents its own protocol",
+      "A protocol is an agreed set of rules for communication",
+      "A protocol is a kind of cable",
+      "Protocols are used only by email"
+     ],
+     "answer": 1,
+     "hint": "Think of what makes different devices work together.",
+     "solution": [
+      "Protocols are shared rules.",
+      "They are used for the web, email and file transfer, not only email."
+     ]
+    },
+    {
+     "id": "t20-L4-p12",
+     "kind": "word",
+     "stem": "Find the mistake. A pupil says a padlock in the browser proves a website is honest. What does the padlock really show about the connection? Type one word.",
+     "answers": [
+      "encrypted",
+      "secure",
+      "encryption",
+      "protected"
+     ],
+     "hint": "It is about how the data travels.",
+     "solution": [
+      "The padlock shows the data is encrypted between you and the site.",
+      "It does not prove the site is honest."
+     ]
+    },
+    {
+     "id": "t20-L4-p13",
+     "kind": "choice",
+     "stem": "Which pair correctly matches a protocol with its job?",
+     "options": [
+      "DNS: sends email",
+      "SMTP: finds IP addresses",
+      "IMAP: collects email",
+      "FTP: encrypts web pages"
+     ],
+     "answer": 2,
+     "hint": "Check each job against the table in the lesson.",
+     "solution": [
+      "DNS finds IP addresses; SMTP sends email; FTP transfers files.",
+      "IMAP collects email from a mail server."
+     ]
+    },
+    {
+     "id": "t20-L4-p14",
+     "kind": "choice",
+     "stem": "A 128-bit key is compared with an 8-bit key. Which statement is true?",
+     "options": [
+      "It has twice as many possible values",
+      "It has 16 times as many possible values",
+      "It has vastly more possible values: 2 to the power 120 times as many",
+      "It has the same number of values"
+     ],
+     "answer": 2,
+     "hint": "Each extra bit doubles the number of keys.",
+     "solution": [
+      "128 - 8 = 120 extra bits.",
+      "Each extra bit doubles the number, so there are 2 to the power 120 times as many."
+     ]
+    },
+    {
+     "id": "t20-L4-p15",
+     "kind": "word",
+     "stem": "Mixed review: a Caesar cipher in Python.\ndef encrypt(text, shift):\n    result = \"\"\n    for ch in text:\n        code = (ord(ch) - 65 + shift) % 26 + 65\n        result += chr(code)\n    return result\nprint(encrypt(\"ZOO\", 2))\nWhat does the program print?",
+     "answers": [
+      "BQQ"
+     ],
+     "hint": "Z goes round to the start of the alphabet.",
+     "solution": [
+      "Z: 90 - 65 = 25, plus 2 is 27, and 27 % 26 is 1, which is B.",
+      "O: 79 - 65 = 14, plus 2 is 16, which is Q.",
+      "It prints BQQ."
+     ]
+    },
+    {
+     "id": "t20-L4-p16",
+     "kind": "number",
+     "stem": "Mixed review: packets in a loop.\nsize = 1500\nsent = 0\npackets = 0\nwhile sent < 4000:\n    sent += size\n    packets += 1\nprint(packets)\nWhat does the program print?",
+     "answer": "3",
+     "hint": "The loop keeps sending packets until at least 4000 bytes are sent.",
+     "solution": [
+      "Sent goes 1500, 3000, 4500.",
+      "4500 is not less than 4000, so the loop stops after 3 packets."
+     ]
+    },
+    {
+     "id": "t20-L4-p17",
+     "kind": "word",
+     "stem": "In which layer of the four-layer model is a Wi-Fi connection? Type one word: link, internet, transport or application.",
+     "answers": [
+      "link",
+      "the link layer",
+      "link layer"
+     ],
+     "hint": "It is the layer closest to the cables and radio waves.",
+     "solution": [
+      "Wi-Fi and Ethernet belong to the link layer."
+     ]
+    },
+    {
+     "id": "t20-L4-p18",
+     "kind": "number",
+     "stem": "How many bits are in an IPv4 address?",
+     "answer": "32",
+     "hint": "Four numbers, one byte each.",
+     "solution": [
+      "Each number is a byte of 8 bits.",
+      "4 x 8 = 32 bits."
+     ]
+    },
+    {
+     "id": "t20-L4-p19",
+     "kind": "choice",
+     "stem": "Mali wants Ton to send her a secret message that nobody else can read, using public-key encryption. What should Ton use to lock it?",
+     "options": [
+      "Ton's private key",
+      "Mali's public key",
+      "Mali's private key",
+      "Ton's public key"
+     ],
+     "answer": 1,
+     "hint": "The lock must be one only Mali can open.",
+     "solution": [
+      "Ton locks with Mali's public key.",
+      "Only Mali's private key can then unlock it."
+     ]
+    },
+    {
+     "id": "t20-L4-p20",
+     "kind": "word",
+     "stem": "A Caesar cipher uses the key 9: every letter moves 9 places forward in the alphabet, and after Z it goes round to A. Encrypt the word PIXEL.",
+     "answers": [
+      "YRGNU",
+      "yrgnu"
+     ],
+     "hint": "Move each letter on by the key, one letter at a time.",
+     "solution": [
+      "P moves 9 to Y.",
+      "I moves 9 to R.",
+      "X moves 9 to G.",
+      "E moves 9 to N.",
+      "L moves 9 to U.",
+      "The ciphertext is YRGNU."
+     ]
+    },
+    {
+     "id": "t20-L4-p21",
+     "kind": "word",
+     "stem": "A message was encrypted with a Caesar cipher using the key 3 (letters moved 3 places forward). The ciphertext is ORRS. What is the plaintext word?",
+     "answers": [
+      "LOOP",
+      "loop"
+     ],
+     "hint": "To decrypt, move each letter back by the key.",
+     "solution": [
+      "O moves back 3 to L.",
+      "R moves back 3 to O.",
+      "R moves back 3 to O.",
+      "S moves back 3 to P.",
+      "The plaintext is LOOP."
+     ]
+    },
+    {
+     "id": "t20-L4-p22",
+     "kind": "number",
+     "stem": "In a Caesar cipher (letters moved forward by the key), the letter F is encrypted as X. What is the key?",
+     "answer": "18",
+     "hint": "Count how many places forward from the plain letter to the cipher letter, going round if you need to.",
+     "solution": [
+      "From F to X is 18 places forward.",
+      "The key is 18."
+     ]
+    },
+    {
+     "id": "t20-L4-p23",
+     "kind": "number",
+     "stem": "A file of 300 bytes is sent across a network. Each packet carries at most 100 bytes of the file. How many packets are needed?",
+     "answer": "3",
+     "hint": "Divide, then round up: a part-full packet still counts.",
+     "solution": [
+      "300 / 100 = 3.",
+      "A partly filled packet still needs sending, so round up to 3."
+     ]
+    },
+    {
+     "id": "t20-L4-p24",
+     "kind": "number",
+     "stem": "An encryption key is 5 bits long. How many different keys are possible?",
+     "answer": "32",
+     "hint": "Each bit can be 0 or 1, so each extra bit doubles the number.",
+     "solution": [
+      "5 bits give 2 x 2 x ... (5 times).",
+      "That is 2 to the power 5, which is 32."
+     ]
+    }
+   ]
+  }
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Night in the Maker Lab. Ton sends Mali his secret game plan.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Ton",
+   "text": "Sent! Nobody can see it but Mali.",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "Next morning, the plan is pinned to the notice board, word for word.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Mali",
+   "text": "Someone on the school Wi-Fi read it!",
+   "mood": "suspense"
+  },
+  {
+   "who": "Ton",
+   "text": "But I only sent it to you!",
+   "mood": "sad"
+  },
+  {
+   "who": "Bit",
+   "text": "Hoo. A message travels through the air, past every other device.",
+   "mood": "curious"
+  },
+  {
+   "who": "Mali",
+   "text": "And it was plain text. Anyone who catches plain text can read it.",
+   "mood": "calm"
+  },
+  {
+   "who": "Ton",
+   "text": "So we hide it? We write it in a secret language?",
+   "mood": "curious"
+  },
+  {
+   "who": "Bit",
+   "text": "Hoo. Then Mali needs the secret language too.",
+   "mood": "curious"
+  },
+  {
+   "who": "Mali",
+   "text": "But if we send the secret over the same Wi-Fi, a spy catches that too.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Ton",
+   "text": "A puzzle inside a puzzle!",
+   "mood": "hype"
+  },
+  {
+   "who": "narrator",
+   "text": "The notice board flutters. The plan is still pinned there.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Mali",
+   "text": "And how does a message even find me? There are billions of devices.",
+   "mood": "curious"
+  },
+  {
+   "who": "Bit",
+   "text": "Hoo. Maybe it is cut into pieces first.",
+   "mood": "curious"
+  },
+  {
+   "who": "Ton",
+   "text": "We are detectives. We will follow it from my keyboard to your screen.",
+   "mood": "excited"
+  },
+  {
+   "who": "Mali",
+   "text": "And we will find a way to keep it safe.",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "How can you scramble a message so only Mali can read it?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Code breakers, power up!",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Rules and packets"
+  },
+  {
+   "who": "teacher",
+   "text": "A protocol is an agreed set of rules for how devices send and understand data.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "It is like a phone call: hello, take turns, goodbye. Computers need rules too, written exactly.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Data is cut into packets. Each has a header with addresses and a number, and a payload, a piece of the data.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Packet",
+      "Header",
+      "Payload"
+     ],
+     "rows": [
+      [
+       "1",
+       "from, to, number 1",
+       "first piece"
+      ],
+      [
+       "2",
+       "from, to, number 2",
+       "second piece"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "IP gives every device an address and passes packets from router to router. TCP numbers the packets and asks for missing ones again.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Say 4500 bytes go in packets of 1000 bytes. That is 4.5, so you need 5 packets. Always round up.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mali",
+   "ask": "A file has 3200 bytes. Each packet carries up to 1000 bytes. How many packets?",
+   "options": [
+    "4",
+    "3",
+    "32"
+   ],
+   "answer": 0,
+   "yes": "Yes. 3.2 rounds up to 4.",
+   "no": "Three packets carry only 3000 bytes. Is that enough?"
+  },
+  {
+   "who": "teacher",
+   "text": "Other protocols have other jobs.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Protocol",
+      "Job"
+     ],
+     "rows": [
+      [
+       "DNS",
+       "turns a name into an IP address"
+      ],
+      [
+       "HTTP and HTTPS",
+       "ask for web pages, HTTPS is secure"
+      ],
+      [
+       "SMTP",
+       "sends email to a mail server"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "Ton",
+   "ask": "Which protocol sends an email to the mail server?",
+   "options": [
+    "DNS",
+    "SMTP",
+    "HTTP"
+   ],
+   "answer": 1,
+   "yes": "Yes. SMTP is for sending mail.",
+   "no": "One protocol is for web pages, one for names, one for sending email."
+  },
+  {
+   "who": "teacher",
+   "text": "Protocols work in layers. HTTP and SMTP are in the application layer. TCP is the transport layer.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "IP is the internet layer. Wi-Fi and cables are the link layer.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Each layer does one job. So you can swap Wi-Fi for a cable, and the web browser does not change.",
+   "mood": "calm"
+  },
+  {
+   "part": "Power-up 2 · Secret messages"
+  },
+  {
+   "who": "teacher",
+   "text": "Encryption scrambles plaintext into ciphertext, using a key.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "A Caesar cipher moves every letter forward by the key. With key 2, CAT becomes ECV.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "key 2\nCAT becomes ECV"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "To decrypt, move each letter back by the key. At the end of the alphabet, letters go round: with key 2, Y becomes A.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mali",
+   "ask": "Encrypt HI with key 2. Move each letter 2 places forward.",
+   "options": [
+    "GH",
+    "IJ",
+    "JK"
+   ],
+   "answer": 2,
+   "yes": "Yes. H goes to J, and I goes to K.",
+   "no": "Forward means later in the alphabet. H, then I, then J."
+  },
+  {
+   "who": "Ton",
+   "text": "Can anyone crack that?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Yes. There are only 25 useful keys, so a computer tries them all. That is a brute force attack.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "In English, the most common letter is E. So the most common letter in a long ciphertext is probably E after the shift. That is called frequency analysis.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Modern keys are very long. A key of n bits has 2 to the power n values. 10 bits gives 1024.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "A key has 6 bits. How many different keys are possible?",
+   "options": [
+    "12",
+    "64",
+    "36"
+   ],
+   "answer": 1,
+   "yes": "Yes. 2 times itself six times is 64.",
+   "no": "Each extra bit doubles the keys: 2, 4, 8, and so on."
+  },
+  {
+   "who": "teacher",
+   "text": "Symmetric encryption uses one key to lock and unlock. But sharing that key safely is hard.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Public-key encryption uses a pair. The public key locks. The private key, kept secret, unlocks.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mali",
+   "text": "So Ton locks his message with my public key, and only my private key opens it.",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "Yes! The secret never travels. HTTPS uses this to agree a secret key, then switches to fast symmetric encryption.",
+   "mood": "excited"
+  },
+  {
+   "who": "Ton",
+   "ask": "A website shows a padlock but sells fake goods. Does the padlock prove it is honest?",
+   "options": [
+    "No, it only shows the connection is encrypted",
+    "Yes, it proves honesty"
+   ],
+   "answer": 0,
+   "yes": "Yes. A padlock protects the journey, not the website.",
+   "no": "What does the padlock actually protect: the website or the connection?"
+  },
+  {
+   "who": "teacher",
+   "text": "Now you know packets, protocols and keys. Back to the secret message relay!",
+   "mood": "excited"
+  }
+ ],
+ "watch": {
+  "mission": "Look for what protects a message while it travels, and what the padlock really tells you.",
+  "questions": [
+   {
+    "ask": "In public-key encryption, which key locks a message for Mali?",
+    "options": [
+     "Mali's public key",
+     "Mali's private key",
+     "Ton's private key"
+    ],
+    "answer": 0,
+    "yes": "Yes. The public key locks, the private key unlocks.",
+    "no": "Which key is safe to hand to everyone?"
+   },
+   {
+    "ask": "Why are packets numbered?",
+    "options": [
+     "To make them heavier",
+     "So they can be put in order and a missing one found"
+    ],
+    "answer": 1,
+    "yes": "Right. TCP uses the numbers to rebuild the data.",
+    "no": "What would happen if packets arrived in a mixed-up order?"
+   },
+   {
+    "ask": "What does a Caesar cipher do?",
+    "options": [
+     "Deletes vowels",
+     "Sorts the letters",
+     "Moves each letter along by the key"
+    ],
+    "answer": 2,
+    "yes": "Yes. Move forward to encrypt, back to decrypt.",
+    "no": "Think of CAT becoming ECV."
+   }
+  ],
+  "move": "Secret move code! Shift each move one place along: jump, clap, spin. Do the shifted move, and your partner works out the real one."
+ },
+ "lecture": [
+  {
+   "part": "Part 1 · Protocols",
+   "goals": [
+    1
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "When you phone a friend, you both follow unwritten rules. One says hello, you take turns, and you say goodbye. Computers need rules too, but written exactly.",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "A protocol is an agreed set of rules for how devices send and understand data. It sets the message format, the order of steps, and what to do on failure.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Because every maker follows the same protocols, a phone from one company can load a page from a server built by another.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Here are the protocols you need to know.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Protocol",
+      "What it is for"
+     ],
+     "rows": [
+      [
+       "HTTP",
+       "asking for and sending web pages"
+      ],
+      [
+       "HTTPS",
+       "the same, but secure and encrypted"
+      ],
+      [
+       "DNS",
+       "turning a name into an IP address"
+      ],
+      [
+       "SMTP",
+       "sending email to a mail server"
+      ],
+      [
+       "TCP",
+       "numbering packets, checking they arrive, resending lost ones"
+      ],
+      [
+       "IP",
+       "addressing packets and passing them on, router to router"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A teacher sends an email to the whole class. Which protocol takes it to the mail server?",
+   "options": [
+    "HTTPS",
+    "SMTP",
+    "DNS"
+   ],
+   "answer": 1,
+   "yes": "Yes. SMTP is the protocol for sending email.",
+   "no": "One of these sends email. The others find addresses and fetch web pages.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "An email to the mail server"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Which protocol numbers the packets and asks for any missing ones to be sent again?",
+   "options": [
+    "IP",
+    "DNS",
+    "TCP"
+   ],
+   "answer": 2,
+   "yes": "Yes. TCP keeps track of the packets. IP only addresses them and passes them on.",
+   "no": "One protocol checks that all packets arrived. The other one only delivers them.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Numbered packets, missing ones asked for again"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Every device on a network has an IP address. An IPv4 address is four numbers, like 192.168.1.20. Each number is from 0 to 255.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "192 . 168 . 1 . 20"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Why can each number in an IPv4 address be at most 255?",
+   "options": [
+    "Each one is stored in one byte, and a byte holds 0 to 255",
+    "Because 255 is a lucky number",
+    "Because there are only 255 websites"
+   ],
+   "answer": 0,
+   "yes": "Yes. One byte has eight bits, so it holds 256 values from 0 to 255. Four bytes make 32 bits.",
+   "no": "Think about how many values eight bits can hold.",
+   "mood": "curious"
+  },
+  {
+   "part": "Part 2 · Packets and layers",
+   "goals": [
+    2
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Data is not sent in one lump. It is cut into small packets. Each packet has a header and a payload.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Packet",
+      "Header",
+      "Payload"
+     ],
+     "rows": [
+      [
+       "1",
+       "from, to, number 1",
+       "first piece of the data"
+      ],
+      [
+       "2",
+       "from, to, number 2",
+       "second piece of the data"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "The header holds the sender address, the receiver address and the packet number. The payload is the piece of the actual data.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "A file is 5200 bytes and a packet carries up to 1000. That is 5.2, so you need 6 packets. Always round up.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Packets",
+      "Bytes carried"
+     ],
+     "rows": [
+      [
+       "1 to 5",
+       "1000 each: 5000"
+      ],
+      [
+       "6",
+       "the last 200 bytes"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A photo is 7300 bytes. Each packet carries up to 2000 bytes. How many packets are needed?",
+   "options": [
+    "3",
+    "5",
+    "4"
+   ],
+   "answer": 2,
+   "yes": "Yes. 3 packets carry only 6000 bytes, so a fourth carries the last 1300.",
+   "no": "Three packets carry 6000 bytes. Is that enough for 7300?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Packets may take different routes, so they can arrive in the wrong order. The numbers let TCP put them back in order, and spot any that are missing.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Arrived in this order",
+      "TCP rebuilds"
+     ],
+     "rows": [
+      [
+       "3, 1, 4, 2",
+       "1, 2, 3, 4"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Packets numbered 2, 4, 1 and 5 arrive. What does TCP do about the missing one?",
+   "options": [
+    "It ignores it and carries on",
+    "It asks for the whole file again",
+    "It asks for packet 3 to be sent again"
+   ],
+   "answer": 2,
+   "yes": "Yes. The numbers show that packet 3 is missing, so only that packet is requested again.",
+   "no": "The numbers show exactly which packet is missing. What is the smartest fix?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Protocols work in layers. In a simple four layer model each layer does one job.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Layer",
+      "Job",
+      "Example"
+     ],
+     "rows": [
+      [
+       "Application",
+       "what the program wants to say",
+       "HTTP, SMTP"
+      ],
+      [
+       "Transport",
+       "number and check packets",
+       "TCP"
+      ],
+      [
+       "Internet",
+       "address and deliver",
+       "IP"
+      ],
+      [
+       "Link",
+       "send bits over the wire or air",
+       "Wi-Fi, Ethernet cable"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Each layer trusts the layers above and below. So you can swap Wi-Fi for a cable without changing the web browser.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "You unplug the Wi-Fi and use a cable instead. Which layer changes?",
+   "options": [
+    "Transport layer",
+    "Link layer",
+    "Application layer"
+   ],
+   "answer": 1,
+   "yes": "Yes. Only the way the bits travel changed. The browser and TCP do not need to know.",
+   "no": "Which layer is about the wire or the air?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Wi-Fi unplugged, cable plugged in"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Now follow a web address. First DNS finds the IP address. Then TCP opens a connection and makes packets. IP delivers them. The server replies, and TCP rebuilds the page.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Step",
+      "What happens"
+     ],
+     "rows": [
+      [
+       "1",
+       "DNS: what is the IP address of this name?"
+      ],
+      [
+       "2",
+       "TCP: open a connection and make numbered packets"
+      ],
+      [
+       "3",
+       "IP: deliver them over routers"
+      ],
+      [
+       "4",
+       "Reply comes back; TCP rebuilds the page in order"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "You type a web address. What happens first?",
+   "options": [
+    "TCP rebuilds the page",
+    "DNS looks up the IP address",
+    "The server sends the page"
+   ],
+   "answer": 1,
+   "yes": "Yes. The browser cannot connect until it knows the IP address.",
+   "no": "You cannot send packets until you know where to send them.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "You type a web address"
+   }
+  },
+  {
+   "part": "Part 3 · Caesar cipher",
+   "goals": [
+    3
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Encryption scrambles a message so only the right person can read it. The message is plaintext. After scrambling it is ciphertext. A key controls the scrambling.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "A Caesar cipher is a very old method. Move every letter forward by the key. With key two, A becomes C. Letters at the end go round: Y becomes A.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Letter",
+      "Key 2"
+     ],
+     "rows": [
+      [
+       "A",
+       "C"
+      ],
+      [
+       "K",
+       "M"
+      ],
+      [
+       "E",
+       "G"
+      ],
+      [
+       "Y",
+       "A"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "So KEY with key two: K becomes M, E becomes G, Y goes round to A. The ciphertext is MGA.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "KEY   →   MGA"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Encrypt ZOO with key 4. Which ciphertext is right?",
+   "options": [
+    "DSS",
+    "CSS",
+    "DOO"
+   ],
+   "answer": 0,
+   "yes": "Yes. Z goes round to D. Each O moves four places to S.",
+   "no": "Move every letter four places forward. Z needs to go round past Z.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "ZOO   with key 4"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "To decrypt, move back by the key. Take MGA with key two. M goes back to K. G goes back to E. A goes back round to Y.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Cipher letter",
+      "Move back 2",
+      "Plain letter"
+     ],
+     "rows": [
+      [
+       "M",
+       "K",
+       "K"
+      ],
+      [
+       "G",
+       "E",
+       "E"
+      ],
+      [
+       "A",
+       "Y",
+       "Y"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Decrypt GJJ using key 5. Which plaintext is right?",
+   "options": [
+    "LOO",
+    "BDD",
+    "BEE"
+   ],
+   "answer": 2,
+   "yes": "Yes. Move each letter back five places: G to B, and J to E.",
+   "no": "To decrypt you move backwards, not forwards.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "GJJ   with key 5, move back"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Python can do the same sum. The ord function gives a letter's number, and A is 65. Take 65 away, add the key, use remainder 26, then add 65 back.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "code = (ord(ch) - 65 + shift) % 26 + 65"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Trace K with shift two. ord of K is 75. Take away 65 is 10. Add 2 is 12. Add 65 is 77, which is M.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Step",
+      "K",
+      "Y"
+     ],
+     "rows": [
+      [
+       "ord(ch)",
+       "75",
+       "89"
+      ],
+      [
+       "minus 65",
+       "10",
+       "24"
+      ],
+      [
+       "plus shift 2",
+       "12",
+       "26"
+      ],
+      [
+       "remainder 26",
+       "12",
+       "0"
+      ],
+      [
+       "plus 65",
+       "77 = M",
+       "65 = A"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "What does the remainder 26 step do in the program?",
+   "options": [
+    "Doubles the shift",
+    "Makes the letters go round from Z back to A",
+    "Turns capital letters into small letters"
+   ],
+   "answer": 1,
+   "yes": "Yes. Without it, Y plus two would run off the end of the alphabet.",
+   "no": "Look at the Y column. What happens to 26?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "(ord(ch) - 65 + shift) % 26"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "The Caesar cipher is weak. It has only 25 useful keys, so a computer tries them all in a flash. This is a brute force attack.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "There is a second trick. In English, E is the most common letter. If H is the most common ciphertext letter, E moved to H, so the key is three.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "In a long ciphertext, the most common letter is G. In English the most common letter is E. What key was probably used?",
+   "options": [
+    "7",
+    "2",
+    "6"
+   ],
+   "answer": 1,
+   "yes": "Yes. E moved forward two places to G.",
+   "no": "Count how many places you move from E to G.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Most common ciphertext letter: G\nMost common English letter: E"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Modern encryption uses very long keys. A key with n bits has 2 to the power n possible values. A longer key is much harder to brute force.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Key bits",
+      "Possible keys"
+     ],
+     "rows": [
+      [
+       "8",
+       "256"
+      ],
+      [
+       "10",
+       "1024"
+      ],
+      [
+       "128",
+       "more than anyone can try"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A key has 6 bits. How many different keys are possible?",
+   "options": [
+    "12",
+    "36",
+    "64"
+   ],
+   "answer": 2,
+   "yes": "Yes. Each bit doubles the number of keys, so 2 to the power 6 is 64.",
+   "no": "Each extra bit doubles the number of keys. Start with 2 and double five more times.",
+   "mood": "curious"
+  },
+  {
+   "part": "Part 4 · Keys and the padlock",
+   "goals": [
+    4
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Symmetric encryption uses the same key to lock and unlock. It is fast. But both people need the key, and it must be shared in secret.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Two friends want to use a shared secret key. What is the safest way to share it?",
+   "options": [
+    "Hand it over in person, then send messages online",
+    "Send it in the same message as the secret",
+    "Put it in the email subject line"
+   ],
+   "answer": 0,
+   "yes": "Yes. The key must travel separately. Sending it with the message would give it to anyone who reads the message.",
+   "no": "If a stranger can see the message, what would they see next to it?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Public-key encryption uses a pair of keys. Anyone may have the public key, and it locks messages for you. Only you keep the private key, and it unlocks them.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Key",
+      "Who has it",
+      "Does what"
+     ],
+     "rows": [
+      [
+       "public",
+       "anyone",
+       "locks a message for you"
+      ],
+      [
+       "private",
+       "only you",
+       "unlocks the message"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Think of an open padlock. Anyone can snap it shut on a box, but only the owner has the key that opens it.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Fah puts her public key on her website for everyone to see. Is that a problem?",
+   "options": [
+    "Yes: anyone could then read her messages",
+    "Yes: she should have kept both keys secret",
+    "No: the public key can only lock messages, not unlock them"
+   ],
+   "answer": 2,
+   "yes": "Yes. Only her private key unlocks messages, and she never shares that.",
+   "no": "Which key unlocks the messages: public or private?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Fah's public key is on her website"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Websites use both kinds. With HTTPS, public-key encryption helps the two computers agree a secret key safely. Then they switch to fast symmetric encryption.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "The padlock in the browser means the connection is encrypted. It does not mean the website is honest. A bad website can have a padlock too.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "A page with a padlock asks for private details, and you do not know why. What should you do?",
+   "options": [
+    "Ask the page to keep it secret",
+    "Stop, and tell a trusted adult",
+    "Type the details, because of the padlock"
+   ],
+   "answer": 1,
+   "yes": "Yes. The padlock does not prove the site is honest, so ask a trusted adult before you share anything.",
+   "no": "The padlock only protects the journey. Does it prove the people are honest?",
+   "mood": "curious"
+  },
+  {
+   "part": "Recap"
+  },
+  {
+   "who": "teacher",
+   "text": "Here is the whole class on one board.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Idea",
+      "Remember"
+     ],
+     "rows": [
+      [
+       "protocol",
+       "agreed rules for devices"
+      ],
+      [
+       "HTTP/HTTPS, DNS, SMTP",
+       "pages, name to IP, email"
+      ],
+      [
+       "TCP and IP",
+       "TCP numbers and checks packets; IP addresses and delivers"
+      ],
+      [
+       "packets",
+       "header plus payload; round up when counting"
+      ],
+      [
+       "Caesar",
+       "shift forward to encrypt, back to decrypt; only 25 keys"
+      ],
+      [
+       "public and private key",
+       "public locks, private unlocks"
+      ],
+      [
+       "padlock",
+       "encrypted, not necessarily honest"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Usual mistakes: forgetting to go round from Z to A, rounding packets down, and trusting a padlock too much. You understand how the internet keeps secrets. Amazing!",
+   "mood": "hype"
+  }
+ ]
+}

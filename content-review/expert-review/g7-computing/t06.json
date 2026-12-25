@@ -1,0 +1,1344 @@
+{
+ "unit": "Lists, validation and testing",
+ "id": "t06",
+ "title": "Data validation and testing",
+ "goals": [
+  "Describe range, length, presence, type and format checks",
+  "Trace a validation loop that keeps asking until the input is valid",
+  "Choose normal, boundary and erroneous test data and write a simple test plan"
+ ],
+ "standard": "NC KS3 Computing: use two or more programming languages, at least one of which is textual, to solve a variety of computational problems (validating input and testing programs)",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "Programmers say \"garbage in, garbage out\": if a program accepts silly data, it gives silly results, or crashes. **Validation** means the program checks that input is sensible and allowed **before** using it. Validation cannot check that data is **true**. If a player types 12 for their age when they are really 13, the value is valid but wrong."
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "Check",
+     "What it tests",
+     "Example"
+    ],
+    "rows": [
+     [
+      "Range check",
+      "A number is between a lowest and highest value",
+      "Age from 8 to 18"
+     ],
+     [
+      "Length check",
+      "Text has an allowed number of characters",
+      "Username of 3 to 12 characters"
+     ],
+     [
+      "Presence check",
+      "Something has been entered at all",
+      "The name box is not empty"
+     ],
+     [
+      "Type check",
+      "The data is the right kind, such as a whole number",
+      "\"ten\" is rejected for a quantity"
+     ],
+     [
+      "Format check",
+      "The data follows a pattern",
+      "A date written as DD/MM/YYYY"
+     ]
+    ]
+   }
+  },
+  {
+   "type": "example",
+   "title": "A validation loop",
+   "steps": [
+    "age = int(input(\"Age: \"))\nwhile age < 8 or age > 18:\n    print(\"Please enter an age from 8 to 18\")\n    age = int(input(\"Age: \"))\nprint(\"Thanks!\")",
+    "Suppose the player types 25, then 5, then 12.",
+    "25 is above 18, so the loop runs: the message is printed and a new age is read.",
+    "5 is below 8, so the message is printed again.",
+    "12 is in range, so the loop stops and Thanks! is printed. The message appeared twice."
+   ]
+  },
+  {
+   "type": "example",
+   "title": "A validation function",
+   "steps": [
+    "def valid_name(name):\n    if len(name) < 3 or len(name) > 12:\n        return False\n    return True",
+    "valid_name(\"Jo\") returns False: 2 characters is too short.",
+    "valid_name(\"Kanya\") returns True: 5 characters is allowed.",
+    "valid_name(\"\") returns False, so this length check also works as a presence check."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "**Testing** shows whether a program works, and finds bugs before players do. A **test plan** lists each test: the input, the expected result and, after running it, the actual result. Good testers use three kinds of test data. **Normal** data is typical valid input that should be accepted. **Boundary** data is at the very edge of what is allowed, such as 8 and 18 for ages 8 to 18. **Erroneous** data should be rejected, such as 25, -3 or the word \"ten\"."
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "Test",
+     "Input",
+     "Type of data",
+     "Expected result"
+    ],
+    "rows": [
+     [
+      "1",
+      "12",
+      "normal",
+      "accepted"
+     ],
+     [
+      "2",
+      "8",
+      "boundary",
+      "accepted"
+     ],
+     [
+      "3",
+      "18",
+      "boundary",
+      "accepted"
+     ],
+     [
+      "4",
+      "25",
+      "erroneous",
+      "rejected with a message"
+     ],
+     [
+      "5",
+      "ten",
+      "erroneous",
+      "rejected with a message"
+     ]
+    ],
+    "caption": "A test plan for an age box that allows 8 to 18"
+   }
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "validation",
+     "meaning": "Checking that input is sensible and allowed before it is used."
+    },
+    {
+     "term": "verification",
+     "meaning": "Checking that data was entered correctly, such as typing an email address twice."
+    },
+    {
+     "term": "test plan",
+     "meaning": "A list of tests with their inputs and expected results."
+    },
+    {
+     "term": "boundary data",
+     "meaning": "Test data at the very edge of the allowed range."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "Run every test, even the ones you are sure about. In the age-box test plan, test 5 (the word ten) finds a real bug: int(\"ten\") crashes the program instead of showing a message. Finding that is a success for the tester!"
+  },
+  {
+   "type": "think",
+   "text": "A game asks new players to choose a username. Which checks would you put on it, and why? What test data would you use to prove they work?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t06-p1",
+   "kind": "choice",
+   "stem": "Which check makes sure a password has at least 8 characters?",
+   "options": [
+    "range check",
+    "presence check",
+    "length check"
+   ],
+   "answer": 2,
+   "hint": "It is about how many characters there are.",
+   "solution": [
+    "Counting characters is a length check."
+   ]
+  },
+  {
+   "id": "t06-p2",
+   "kind": "choice",
+   "stem": "A sign-up form refuses to continue when the username box is empty. Which check is this?",
+   "options": [
+    "presence check",
+    "format check",
+    "type check"
+   ],
+   "answer": 0,
+   "hint": "It checks whether anything was entered at all.",
+   "solution": [
+    "Checking that a box is not empty is a presence check."
+   ]
+  },
+  {
+   "id": "t06-p3",
+   "kind": "choice",
+   "stem": "A program accepts scores from 0 to 100. Which value is boundary data?",
+   "options": [
+    "50",
+    "100",
+    "fifty",
+    "-20"
+   ],
+   "answer": 1,
+   "hint": "Boundary data sits at the very edge of the allowed range.",
+   "solution": [
+    "50 is normal data; fifty and -20 should be rejected.",
+    "100 is the highest allowed value, so it is boundary data."
+   ]
+  },
+  {
+   "id": "t06-p4",
+   "kind": "choice",
+   "stem": "The same program accepts scores from 0 to 100. Which value is erroneous data?",
+   "options": [
+    "0",
+    "75",
+    "abc",
+    "100"
+   ],
+   "answer": 2,
+   "hint": "Erroneous data should be rejected.",
+   "solution": [
+    "0 and 100 are boundary data, and 75 is normal.",
+    "abc is not a number at all, so it is erroneous data."
+   ]
+  },
+  {
+   "id": "t06-p5",
+   "kind": "number",
+   "stem": "The user types 0, then 15, then 7. How many times is Try again printed?\nn = int(input())\nwhile n < 1 or n > 10:\n    print(\"Try again\")\n    n = int(input())\nprint(\"OK\")",
+   "answer": "2",
+   "hint": "Check each input against the while condition.",
+   "solution": [
+    "0 is less than 1, so Try again is printed and a new number is read.",
+    "15 is more than 10, so Try again is printed again.",
+    "7 is valid, so the loop stops: 2 times."
+   ],
+   "check": "len([n for n in [0, 15] if n < 1 or n > 10])",
+   "value": "2"
+  },
+  {
+   "id": "t06-p6",
+   "kind": "choice",
+   "stem": "What does this Python print?\ndef ok(level):\n    return level >= 1 and level <= 50\nprint(ok(51))",
+   "options": [
+    "True",
+    "False",
+    "an error"
+   ],
+   "answer": 1,
+   "hint": "Is 51 less than or equal to 50?",
+   "solution": [
+    "51 >= 1 is True, but 51 <= 50 is False.",
+    "With and, both must be True, so it returns False.",
+    "It prints False."
+   ]
+  },
+  {
+   "id": "t06-p7",
+   "kind": "word",
+   "stem": "What do we call checking that data was entered correctly, for example by typing a new password twice?",
+   "answers": [
+    "verification",
+    "a verification check",
+    "verification check"
+   ],
+   "hint": "It is not validation. It starts with v too.",
+   "solution": [
+    "Comparing two entries to catch typing mistakes is verification."
+   ]
+  },
+  {
+   "id": "t06-p8",
+   "kind": "choice",
+   "stem": "Why can validation not catch every mistake?",
+   "options": [
+    "Validation only works on numbers",
+    "Computers cannot compare values",
+    "A valid value can still be wrong, such as typing 12 instead of 13"
+   ],
+   "answer": 2,
+   "hint": "Validation checks whether data is allowed. Is allowed the same as true?",
+   "solution": [
+    "Validation works on text too, and computers compare values all the time.",
+    "A value can pass every check and still be the wrong value."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t06-c1",
+   "kind": "choice",
+   "stem": "A box accepts a quantity from 1 to 20. Which set of test data includes normal, boundary and erroneous data?",
+   "options": [
+    "10, 12, 15",
+    "10, 20, ten",
+    "1, 20, 10",
+    "ten, five, two"
+   ],
+   "answer": 1,
+   "hint": "You need one of each kind.",
+   "solution": [
+    "10, 12, 15 are all normal; 1, 20, 10 has no erroneous value; ten, five, two are all erroneous.",
+    "10 is normal, 20 is boundary and ten is erroneous."
+   ]
+  },
+  {
+   "id": "t06-c2",
+   "kind": "number",
+   "stem": "What does this Python print?\ncodes = [\"1234\", \"123\", \"12345\", \"abcd\"]\ncount = 0\nfor c in codes:\n    if len(c) == 4:\n        count += 1\nprint(count)",
+   "answer": "2",
+   "hint": "Which codes have exactly 4 characters?",
+   "solution": [
+    "\"1234\" and \"abcd\" have 4 characters.",
+    "\"123\" has 3 and \"12345\" has 5.",
+    "count is 2."
+   ],
+   "check": "len(['1234', 'abcd'])",
+   "value": "2"
+  },
+  {
+   "id": "t06-c3",
+   "kind": "choice",
+   "stem": "Which check makes sure that an email address contains an @ sign?",
+   "options": [
+    "range check",
+    "length check",
+    "format check",
+    "presence check"
+   ],
+   "answer": 2,
+   "hint": "Think about the pattern the data must follow.",
+   "solution": [
+    "A range check tests numbers between limits and a length check counts characters.",
+    "A presence check only tests that something was entered.",
+    "Checking that data follows a pattern is a format check."
+   ]
+  },
+  {
+   "id": "t06-c4",
+   "kind": "number",
+   "stem": "A program keeps asking for a code until it has 4 to 6 characters (including 4 and 6). The user types \"ab\", \"abcdefg\", \"abcd\" and \"xyz\" in that order. How many times does the program ask?",
+   "answer": "3",
+   "hint": "Stop at the first code with a valid length.",
+   "solution": [
+    "\"ab\" has 2 characters: not valid.",
+    "\"abcdefg\" has 7 characters: not valid.",
+    "\"abcd\" has 4 characters: valid, so the program stops after asking 3 times."
+   ],
+   "check": "3",
+   "value": "3"
+  },
+  {
+   "id": "t06-c5",
+   "kind": "choice",
+   "stem": "A box accepts an age from 11 to 15. Which value is erroneous test data?",
+   "options": [
+    "13",
+    "15",
+    "eleven",
+    "11"
+   ],
+   "answer": 2,
+   "hint": "Erroneous data is the wrong type of data, not just a number at the edge.",
+   "solution": [
+    "13 is normal data, and 11 and 15 are boundary data.",
+    "\"eleven\" is text where a number was expected.",
+    "So \"eleven\" is erroneous test data."
+   ]
+  }
+ ],
+ "quest": "Sign-Up Screen Chaos",
+ "story": {
+  "hook": [
+   {
+    "who": "Krit",
+    "text": "One player's username is 300 characters long, and it broke the leaderboard!"
+   },
+   {
+    "who": "Fah",
+    "text": "Someone else typed -5 for their age, and another left the name box empty."
+   },
+   {
+    "who": "Ping",
+    "text": "Yip! How can the sign-up screen stop silly data, and how do we prove it works?",
+    "mood": "curious"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Fah",
+    "text": "A length check keeps usernames at 3 to 12 characters, and it catches empty names too.",
+    "mood": "excited"
+   },
+   {
+    "who": "Krit",
+    "text": "A range check plus a validation loop keeps asking until the age is from 8 to 18."
+   },
+   {
+    "who": "Ping",
+    "text": "And our test plan uses normal, boundary and erroneous data. Test 5 even caught a crash! Yip!",
+    "mood": "hype"
+   },
+   {
+    "who": "narrator",
+    "text": "The leaderboard is neat again. Every name fits, and every age makes sense.",
+    "mood": "hype"
+   },
+   {
+    "who": "teacher",
+    "text": "You tested the edges and the silly cases, not just the easy ones. That is professional work."
+   }
+  ]
+ },
+ "facts": [
+  "In 1999 NASA lost the Mars Climate Orbiter because one piece of software gave a value in imperial units while another expected metric units."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Week six. Lantern Rush opens sign-ups to a hundred test players.",
+   "mood": "excited"
+  },
+  {
+   "who": "Fah",
+   "text": "New players type a username and their age. Then they appear on the leaderboard.",
+   "mood": "excited"
+  },
+  {
+   "who": "Krit",
+   "text": "A hundred players! The leaderboard is going to look amazing!",
+   "mood": "hype"
+  },
+  {
+   "who": "Ping",
+   "text": "Yip! I'll watch the sign-ups come in. Snack in one paw, mouse in the other.",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "Names pour in. LanternLad. MazeQueen. Then something strange happens.",
+   "mood": "suspense"
+  },
+  {
+   "who": "narrator",
+   "text": "One name keeps going. And going. Right off the edge of the screen.",
+   "mood": "suspense",
+   "show": {
+    "type": "big",
+    "text": "AAAAAAAAAAAAAAAAAAAAAAAAAAAA..."
+   }
+  },
+  {
+   "who": "Krit",
+   "text": "This username is 300 characters long! It broke the whole leaderboard!",
+   "mood": "sad"
+  },
+  {
+   "who": "Fah",
+   "text": "And look here. Someone typed -5 for their age.",
+   "mood": "curious"
+  },
+  {
+   "who": "Ping",
+   "text": "Minus five? Not even born yet, and already playing? Yip!",
+   "mood": "curious"
+  },
+  {
+   "who": "Krit",
+   "text": "And here's an age of 250. Is that player a tortoise?",
+   "mood": "curious"
+  },
+  {
+   "who": "Fah",
+   "text": "And this player left the name box completely empty. The leaderboard shows a blank line.",
+   "mood": "curious"
+  },
+  {
+   "who": "Krit",
+   "text": "And someone typed the word ten for their age. The whole server crashed for a moment!",
+   "mood": "suspense"
+  },
+  {
+   "who": "teacher",
+   "text": "Players will type anything. Some by mistake, some just to see what happens.",
+   "mood": "calm"
+  },
+  {
+   "who": "Krit",
+   "text": "So we ask them nicely to type sensible things?",
+   "mood": "curious"
+  },
+  {
+   "who": "Ping",
+   "text": "I could read every sign-up myself! Only a hundred. Then a thousand. Then... oh no.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Fah",
+   "text": "Asking nicely won't stop a 300-character name. The program has to check.",
+   "mood": "calm"
+  },
+  {
+   "who": "Ping",
+   "text": "What counts as sensible, though? Is a 2-letter name okay? Is age 100 okay?",
+   "mood": "curious"
+  },
+  {
+   "who": "Krit",
+   "text": "And when we fix it, how do we know it really works? We can't wait for players to break it.",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "The sign-up counter ticks upward. More strange data is coming.",
+   "mood": "suspense"
+  },
+  {
+   "who": "teacher",
+   "text": "Good studios break their own programs on purpose, before the players do.",
+   "mood": "calm"
+  },
+  {
+   "who": "Krit",
+   "text": "Break it on purpose? That sounds like my favourite job ever!",
+   "mood": "hype"
+  },
+  {
+   "who": "Fah",
+   "text": "So we need rules for the input, and a plan for testing the rules.",
+   "mood": "curious"
+  },
+  {
+   "who": "Ping",
+   "text": "Yip! How can the sign-up screen stop silly data, and how do we prove it works?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Stopping bad data has a name, and so does proving your code works.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up, coders. Then let's tame this sign-up screen!",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Validation checks"
+  },
+  {
+   "who": "teacher",
+   "text": "**Validation** checks that input is sensible and allowed, before the program uses it."
+  },
+  {
+   "who": "teacher",
+   "text": "There are five common checks.",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Check",
+      "Example"
+     ],
+     "rows": [
+      [
+       "Range",
+       "level from 1 to 50"
+      ],
+      [
+       "Length",
+       "PIN of exactly 4 digits"
+      ],
+      [
+       "Presence",
+       "email box not empty"
+      ],
+      [
+       "Type",
+       "a whole number"
+      ],
+      [
+       "Format",
+       "a pattern like AB-123"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A box accepts a team size from 2 to 6. Which check is that?",
+   "options": [
+    "length check",
+    "range check",
+    "format check"
+   ],
+   "answer": 1,
+   "yes": "Yes! It checks a number lies between a lowest and highest value.",
+   "no": "Is it about the number of characters, a pattern, or the size of a number?"
+  },
+  {
+   "who": "Krit",
+   "text": "So a range check would stop my age of -5!",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "Right. A while loop can keep asking until the input passes.",
+   "show": {
+    "type": "big",
+    "text": "n = int(input())\nwhile n < 2 or n > 6:\n    n = int(input())"
+   }
+  },
+  {
+   "who": "Fah",
+   "ask": "The user types 9, then 1, then 4. How many numbers are read in total?",
+   "options": [
+    "1",
+    "2",
+    "3"
+   ],
+   "answer": 2,
+   "yes": "Correct! 9 and 1 fail, so the loop asks again until 4 passes: three inputs.",
+   "no": "Count the first input too, then one more each time the condition is still true."
+  },
+  {
+   "who": "teacher",
+   "text": "But validation can't check that data is **true**. A valid age might still be the wrong age."
+  },
+  {
+   "who": "Ping",
+   "text": "Yip! Typing a password twice catches typos. That's called **verification**.",
+   "mood": "excited"
+  },
+  {
+   "who": "Krit",
+   "text": "So validation asks: is it allowed? Verification asks: was it typed correctly?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Exactly right. Both help, and neither proves the data is true."
+  },
+  {
+   "part": "Power-up 2 · Testing with a plan"
+  },
+  {
+   "who": "teacher",
+   "text": "A **test plan** lists each test: the input, the expected result, and the actual result."
+  },
+  {
+   "who": "teacher",
+   "text": "Use three kinds of test data. Here, a level from 1 to 50 is allowed.",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Type",
+      "Example",
+      "Expected"
+     ],
+     "rows": [
+      [
+       "normal",
+       "23",
+       "accepted"
+      ],
+      [
+       "boundary",
+       "1 and 50",
+       "accepted"
+      ],
+      [
+       "erroneous",
+       "70 or \"six\"",
+       "rejected"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "For levels 1 to 50, which is boundary data?",
+   "options": [
+    "50",
+    "23",
+    "\"six\""
+   ],
+   "answer": 0,
+   "yes": "Yes! 50 sits at the very edge of the allowed range.",
+   "no": "Boundary data is right at the lowest or highest allowed value."
+  },
+  {
+   "who": "Krit",
+   "text": "Why test the edges? 23 works, so surely 50 works too.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Edges hide bugs. Writing < instead of <= wrongly rejects 50. Only a boundary test finds it."
+  },
+  {
+   "who": "Ping",
+   "ask": "Which input is erroneous data for levels 1 to 50?",
+   "options": [
+    "1",
+    "25",
+    "\"six\""
+   ],
+   "answer": 2,
+   "yes": "Yip, yes! It is text, not a number, so it must be rejected.",
+   "no": "Erroneous data is data the program should refuse."
+  },
+  {
+   "who": "Fah",
+   "text": "And after each test, we write down the actual result next to the expected one.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Yes. If they differ, you've found a bug. That's a win for the tester."
+  },
+  {
+   "who": "teacher",
+   "text": "Now you can validate input and test it properly. Back to the sign-up screen!",
+   "mood": "excited"
+  }
+ ],
+ "lecture": [
+  {
+   "part": "Part 1 · Five kinds of check",
+   "goals": [
+    1
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Programmers have a saying: garbage in, garbage out. If a program accepts silly data, it gives silly answers or crashes.",
+   "mood": "excited",
+   "show": {
+    "type": "big",
+    "text": "Garbage in, garbage out"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Validation means the program checks that input is sensible and allowed, before it uses it. There are five checks to learn.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Check",
+      "What it tests",
+      "Example"
+     ],
+     "rows": [
+      [
+       "Range",
+       "A number is between a lowest and highest value",
+       "Lives from 1 to 5"
+      ],
+      [
+       "Length",
+       "Text has an allowed number of characters",
+       "A team name of 3 to 10 characters"
+      ],
+      [
+       "Presence",
+       "Something has been typed at all",
+       "The nickname box is not empty"
+      ],
+      [
+       "Type",
+       "The data is the right kind",
+       "\"banana\" rejected for a number of coins"
+      ],
+      [
+       "Format",
+       "The data follows a pattern",
+       "A date written as DD/MM/YYYY"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "A range check looks at a number. A length check counts characters. A presence check only asks: is it empty?",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "A type check asks: is this the right kind of data, such as a whole number? A format check asks: does it follow the pattern?",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "A game lets players choose 1 to 4 lives. Which check rejects the number 9?",
+   "options": [
+    "range check",
+    "presence check",
+    "format check",
+    "length check"
+   ],
+   "answer": 0,
+   "yes": "Yes. 9 is a number outside the allowed range from 1 to 4.",
+   "no": "The value is a number, and it is too big. Which check tests a lowest and highest value?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Lives allowed: 1 to 4      typed: 9"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A shop box needs a number of coins. The player types the word banana. Which check rejects it?",
+   "options": [
+    "range check",
+    "presence check",
+    "type check"
+   ],
+   "answer": 2,
+   "yes": "Yes. Banana is not the right kind of data. A type check wants a number.",
+   "no": "Is banana a number at all? Which check tests the kind of data?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Coins box: the player types   banana"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Which check tests that a date is written as 31/12/2026, with slashes in the right places?",
+   "options": [
+    "format check",
+    "range check",
+    "presence check"
+   ],
+   "answer": 0,
+   "yes": "Yes. A format check tests that data follows a pattern.",
+   "no": "This is about the pattern of the characters, not their number or their value.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "31/12/2026"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "There is one thing validation cannot do. It cannot check that data is true. A player who is 13 might type 12.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Ages 8 to 18 are allowed. A player who is really 13 types 12. What does validation do?",
+   "options": [
+    "It accepts it, because 12 is in range",
+    "It rejects it",
+    "It changes it to 13"
+   ],
+   "answer": 0,
+   "yes": "Yes. 12 is a valid age, even though it is not true. Validation checks sensible, not true.",
+   "no": "Is 12 between 8 and 18? What does a range check really look at?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Ages allowed: 8 to 18      typed: 12  (really 13)"
+   }
+  },
+  {
+   "part": "Part 2 · The validation loop",
+   "goals": [
+    2
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "What if the player types something wrong? We keep asking until the input is valid. A while loop does that.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Look at this program. It asks for lives from 1 to 4, and the player types 9, then 0, then 3.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code",
+      "What happens"
+     ],
+     "rows": [
+      [
+       "1",
+       "lives = int(input(\"Lives (1 to 4): \"))",
+       "read the first value"
+      ],
+      [
+       "2",
+       "while lives < 1 or lives > 4:",
+       "is it out of range?"
+      ],
+      [
+       "3",
+       "    print(\"Choose 1 to 4\")",
+       "shown for each bad value"
+      ],
+      [
+       "4",
+       "    lives = int(input(\"Lives (1 to 4): \"))",
+       "read a new value"
+      ],
+      [
+       "5",
+       "print(\"Lives set\")",
+       "runs once the value is good"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "First, 9 is above 4, so the loop runs. The message is printed, and a new value is read.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Next, 0 is below 1, so the loop runs again. The message is printed again, and a new value is read.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Typed",
+      "Out of range?",
+      "What happens"
+     ],
+     "rows": [
+      [
+       "9",
+       "yes, above 4",
+       "message, read again"
+      ],
+      [
+       "0",
+       "yes, below 1",
+       "message, read again"
+      ],
+      [
+       "3",
+       "no",
+       "loop stops, Lives set"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Finally, 3 is in range, so the loop stops and Lives set is printed. The message appeared twice.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "The same input line is inside the loop. That is how a new value is read each time round.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Numbers from 10 to 20 are allowed. The player types 3, then 17, then 40. How many times is the error message shown?",
+   "options": [
+    "1",
+    "2",
+    "3"
+   ],
+   "answer": 0,
+   "yes": "Yes. 3 is rejected, then 17 is valid, so the loop stops. The 40 is never read.",
+   "no": "Trace each typed value in order. When does the loop stop?",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code",
+      "What happens"
+     ],
+     "rows": [
+      [
+       "1",
+       "n = int(input(\"10 to 20: \"))",
+       ""
+      ],
+      [
+       "2",
+       "while n < 10 or n > 20:",
+       ""
+      ],
+      [
+       "3",
+       "    print(\"Try again\")",
+       ""
+      ],
+      [
+       "4",
+       "    n = int(input(\"10 to 20: \"))",
+       ""
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Validation can be a function that returns True or False. This one checks the length of a team name.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code",
+      "What happens"
+     ],
+     "rows": [
+      [
+       "1",
+       "def valid_team(name):",
+       ""
+      ],
+      [
+       "2",
+       "    if len(name) < 3 or len(name) > 10:",
+       ""
+      ],
+      [
+       "3",
+       "        return False",
+       "too short or too long"
+      ],
+      [
+       "4",
+       "    return True",
+       "length is allowed"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Tigers has 6 characters, so it returns True. Ox has 2, so it returns False. Thunderbolt has 11, so it returns False.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "What does valid_team with the name Dragonfire return? Dragonfire has exactly 10 characters.",
+   "options": [
+    "True",
+    "False"
+   ],
+   "answer": 0,
+   "yes": "Yes. Ten is not more than ten, so the name is allowed. Edge values are allowed.",
+   "no": "Is 10 less than 3? Is 10 more than 10?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "valid_team(\"Dragonfire\")"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "One warning. This loop still crashes if the player types a word, because int cannot turn the word into a number. We need a type check as well.",
+   "mood": "calm"
+  },
+  {
+   "part": "Part 3 · Testing and test data",
+   "goals": [
+    3
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Testing shows whether a program works, and finds bugs before players do. A test plan lists each test.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Test",
+      "Input",
+      "Expected result",
+      "Actual result"
+     ],
+     "rows": [
+      [
+       "1",
+       "...",
+       "decided first",
+       "filled in after the run"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Each test has an input, an expected result, and later the actual result. You write the expected result before you run the test.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "When do you write the expected result in a test plan?",
+   "options": [
+    "Before running the test",
+    "After running it, copying what the program shows",
+    "Only if the test fails"
+   ],
+   "answer": 0,
+   "yes": "Yes. You decide what should happen first. Then you compare it with what really happens.",
+   "no": "If you copy what the program shows, could you ever catch a wrong answer?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Good testers use three kinds of test data. Normal data is typical and valid, so it should be accepted.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Kind of test data",
+      "What it is"
+     ],
+     "rows": [
+      [
+       "Normal",
+       "Typical and valid: accepted"
+      ],
+      [
+       "Boundary",
+       "Right at the edge of what is allowed"
+      ],
+      [
+       "Erroneous",
+       "Not allowed: rejected"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Boundary data is right at the edge of what is allowed. Erroneous data is not allowed, so it should be rejected.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Here is a test plan for a lives box that allows 1 to 5.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Test",
+      "Input",
+      "Type of data",
+      "Expected result"
+     ],
+     "rows": [
+      [
+       "1",
+       "3",
+       "normal",
+       "accepted"
+      ],
+      [
+       "2",
+       "1",
+       "boundary",
+       "accepted"
+      ],
+      [
+       "3",
+       "5",
+       "boundary",
+       "accepted"
+      ],
+      [
+       "4",
+       "9",
+       "erroneous",
+       "rejected with a message"
+      ],
+      [
+       "5",
+       "two",
+       "erroneous",
+       "rejected with a message"
+      ]
+     ],
+     "caption": "A test plan for a lives box from 1 to 5"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A username must be 3 to 10 characters. Which is erroneous test data?",
+   "options": [
+    "Mali",
+    "Kra",
+    "Anne-Marie-Elizabeth"
+   ],
+   "answer": 2,
+   "yes": "Yes. It has far more than 10 characters, so it must be rejected.",
+   "no": "Erroneous data should be rejected. Which name is too long or too short?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Username: 3 to 10 characters"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "The same username box. Which one is boundary data?",
+   "options": [
+    "Kra",
+    "Rowan",
+    "Mr"
+   ],
+   "answer": 0,
+   "yes": "Yes. Kra has exactly 3 characters, the shortest allowed length.",
+   "no": "Boundary data is right on the edge of what is allowed, and still accepted.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "In the lives box test plan, the tester types the word two. What expected result goes in the plan?",
+   "options": [
+    "accepted",
+    "rejected with a message",
+    "the program crashes"
+   ],
+   "answer": 1,
+   "yes": "Yes. A good program rejects bad data politely, so the plan expects a message.",
+   "no": "Should a good program accept it? And should it crash?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Lives box: 1 to 5      test 5: the player types   two"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Run every test, even ones you are sure about. Test five finds a real bug if int crashes on the word two. Finding it is a success for the tester!",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Test",
+      "Input",
+      "Type of data",
+      "Expected result"
+     ],
+     "rows": [
+      [
+       "1",
+       "3",
+       "normal",
+       "accepted"
+      ],
+      [
+       "2",
+       "1",
+       "boundary",
+       "accepted"
+      ],
+      [
+       "3",
+       "5",
+       "boundary",
+       "accepted"
+      ],
+      [
+       "4",
+       "9",
+       "erroneous",
+       "rejected with a message"
+      ],
+      [
+       "5",
+       "two",
+       "erroneous",
+       "rejected with a message"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "part": "Recap"
+  },
+  {
+   "who": "teacher",
+   "text": "Here is what to take away.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Idea",
+      "Key point",
+      "Usual mistake"
+     ],
+     "rows": [
+      [
+       "Five checks",
+       "range, length, presence, type, format",
+       "Mixing up length and range"
+      ],
+      [
+       "Validation loop",
+       "while the input is bad: show a message, ask again",
+       "Forgetting to ask again inside the loop"
+      ],
+      [
+       "Not true",
+       "Validation checks sensible data, not true data",
+       "Thinking validation proves the data is right"
+      ],
+      [
+       "Test data",
+       "normal, boundary, erroneous; write expected results first",
+       "Testing only normal data"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Now you can make programs that cope with silly input. Try the practice. You can do it!",
+   "mood": "hype"
+  }
+ ]
+}

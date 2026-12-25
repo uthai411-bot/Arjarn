@@ -1,0 +1,1133 @@
+{
+ "unit": "Algorithms: searching and sorting",
+ "id": "t07",
+ "title": "Linear search",
+ "goals": [
+  "Describe the steps of a linear search",
+  "Trace a linear search and count the comparisons it makes",
+  "Read a linear search function that returns an index or -1"
+ ],
+ "standard": "NC KS3 Computing: understand several key algorithms that reflect computational thinking (for example, ones for sorting and searching); use logical reasoning to compare the utility of alternative algorithms for the same problem (linear search)",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "**Searching** means finding out whether a value is in a list and, if it is, where. The value you are looking for is the **target**. The simplest method is **linear search**: start at the first item and compare each item with the target in turn. Stop as soon as you find it, or when you reach the end of the list without finding it. Linear search works on **any** list, sorted or not."
+  },
+  {
+   "type": "example",
+   "title": "Searching for 42",
+   "steps": [
+    "List: [17, 8, 42, 30, 5]. Target: 42.",
+    "Compare 17 with 42: not equal. Compare 8 with 42: not equal.",
+    "Compare 42 with 42: found, at index 2.",
+    "The search stops there. It made 3 comparisons."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "How long does it take? In the **best case** the target is the first item: 1 comparison. In the **worst case** the target is the last item, or is not in the list at all: every item must be checked, so a list of n items needs n comparisons. On average a linear search checks about half the list. That is fine for 20 items, but slow for a million."
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "Items in the list",
+     "Best case",
+     "Worst case"
+    ],
+    "rows": [
+     [
+      "10",
+      "1 comparison",
+      "10 comparisons"
+     ],
+     [
+      "1,000",
+      "1 comparison",
+      "1,000 comparisons"
+     ],
+     [
+      "1,000,000",
+      "1 comparison",
+      "1,000,000 comparisons"
+     ]
+    ]
+   }
+  },
+  {
+   "type": "example",
+   "title": "Linear search in Python",
+   "steps": [
+    "def linear_search(items, target):\n    for i in range(len(items)):\n        if items[i] == target:\n            return i\n    return -1",
+    "The loop visits the indexes 0, 1, 2 and so on, and compares each item with the target.",
+    "As soon as an item matches, return i sends back its index and ends the function, so the search stops early.",
+    "return -1 is **after** the loop. It runs only if the whole list was checked without a match; -1 is a signal for \"not found\", because no real index is -1 here.",
+    "linear_search([\"Ann\", \"Bo\", \"Cy\"], \"Cy\") returns 2, and searching for \"Dee\" returns -1."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Python's own in operator and the index method use a linear search behind the scenes. \"Cy\" in names gives True or False; it still has to look through the items one by one."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "search algorithm",
+     "meaning": "A set of steps for finding a target value in a collection of data."
+    },
+    {
+     "term": "linear search",
+     "meaning": "Checking each item in turn, from the start, until the target is found or the list ends."
+    },
+    {
+     "term": "target",
+     "meaning": "The value being searched for."
+    },
+    {
+     "term": "best case / worst case",
+     "meaning": "The fewest and the most steps an algorithm can need."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "A common bug is putting return -1 inside the loop in an else. Then the function gives up after checking only the first item. \"Not found\" can only be decided after the loop has checked everything."
+  },
+  {
+   "type": "think",
+   "text": "A library has 50,000 books on shelves in no order at all. How long might a linear search take to find one book? What would make finding books faster?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t07-p1",
+   "kind": "choice",
+   "stem": "Where does a linear search start?",
+   "options": [
+    "In the middle of the list",
+    "At the first item",
+    "At a random item"
+   ],
+   "answer": 1,
+   "hint": "Linear means going along in a line.",
+   "solution": [
+    "A linear search checks items one by one from the start.",
+    "It starts at the first item."
+   ]
+  },
+  {
+   "id": "t07-p2",
+   "kind": "number",
+   "stem": "How many comparisons does a linear search make to find 9 in [4, 9, 1, 7]?",
+   "answer": "2",
+   "hint": "Compare from the first item and stop when you find it.",
+   "solution": [
+    "4 is not 9 (1 comparison).",
+    "9 is 9 (2 comparisons). The search stops."
+   ],
+   "check": "[4, 9, 1, 7].index(9) + 1",
+   "value": "2"
+  },
+  {
+   "id": "t07-p3",
+   "kind": "number",
+   "stem": "How many comparisons does a linear search need to discover that 6 is NOT in [3, 8, 2, 5, 1]?",
+   "answer": "5",
+   "hint": "Can it stop before the end?",
+   "solution": [
+    "It can only say \"not found\" after checking every item.",
+    "There are 5 items, so 5 comparisons."
+   ],
+   "check": "len([3, 8, 2, 5, 1])",
+   "value": "5"
+  },
+  {
+   "id": "t07-p4",
+   "kind": "choice",
+   "stem": "Can a linear search be used on an unsorted list?",
+   "options": [
+    "Yes, because it checks every item in turn",
+    "No, the list must be sorted first",
+    "Only if the list contains numbers"
+   ],
+   "answer": 0,
+   "hint": "Does linear search use the order of the items?",
+   "solution": [
+    "Linear search simply compares each item with the target.",
+    "The order does not matter, so it works on unsorted lists of any type."
+   ]
+  },
+  {
+   "id": "t07-p5",
+   "kind": "number",
+   "stem": "A list has 250 items. What is the largest number of comparisons a linear search could need?",
+   "answer": "250",
+   "hint": "Think about the worst case.",
+   "solution": [
+    "The worst case is the target being last or missing.",
+    "Then all 250 items are checked: 250 comparisons."
+   ],
+   "check": "250",
+   "value": "250"
+  },
+  {
+   "id": "t07-p6",
+   "kind": "number",
+   "stem": "Using this function, what does the last line print?\ndef linear_search(items, target):\n    for i in range(len(items)):\n        if items[i] == target:\n            return i\n    return -1\nprint(linear_search([5, 3, 8, 3], 3))",
+   "answer": "1",
+   "hint": "The function returns as soon as it finds the first match.",
+   "solution": [
+    "Index 0 holds 5: no match.",
+    "Index 1 holds 3: match, so it returns 1 straight away.",
+    "It prints 1."
+   ],
+   "check": "[5, 3, 8, 3].index(3)",
+   "value": "1"
+  },
+  {
+   "id": "t07-p7",
+   "kind": "number",
+   "stem": "Using this function, what does the last line print?\ndef linear_search(items, target):\n    for i in range(len(items)):\n        if items[i] == target:\n            return i\n    return -1\nprint(linear_search([\"red\", \"blue\"], \"green\"))",
+   "answer": "-1",
+   "hint": "Is green in the list?",
+   "solution": [
+    "Neither item matches, so the loop ends.",
+    "The line after the loop returns -1.",
+    "It prints -1."
+   ]
+  },
+  {
+   "id": "t07-p8",
+   "kind": "number",
+   "stem": "This search function has a bug. What does find([2, 4, 6], 6) return?\ndef find(items, target):\n    for i in range(len(items) - 1):\n        if items[i] == target:\n            return i\n    return -1",
+   "answer": "-1",
+   "hint": "Which indexes does range(len(items) - 1) give for a list of 3 items?",
+   "solution": [
+    "len(items) - 1 is 2, so range(2) gives only 0 and 1.",
+    "Index 2, where 6 is, is never checked.",
+    "The loop ends and it returns -1, even though 6 is there."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t07-c1",
+   "kind": "number",
+   "stem": "How many comparisons does a linear search make to find \"kiwi\" in [\"fig\", \"lime\", \"kiwi\", \"plum\", \"date\"]?",
+   "answer": "3",
+   "hint": "Count from the first item until the target.",
+   "solution": [
+    "fig (1), lime (2), kiwi (3): found.",
+    "The search stops after 3 comparisons."
+   ],
+   "check": "['fig', 'lime', 'kiwi', 'plum', 'date'].index('kiwi') + 1",
+   "value": "3"
+  },
+  {
+   "id": "t07-c2",
+   "kind": "choice",
+   "stem": "A list has 80 items. What is the best case for a linear search?",
+   "options": [
+    "80 comparisons",
+    "40 comparisons",
+    "1 comparison"
+   ],
+   "answer": 2,
+   "hint": "Best case means the luckiest possible position of the target.",
+   "solution": [
+    "The luckiest case is the target being the very first item.",
+    "Then only 1 comparison is needed."
+   ]
+  },
+  {
+   "id": "t07-c3",
+   "kind": "number",
+   "stem": "A list has 7 items. A linear search looks for a value that is not in the list. How many comparisons does it make?",
+   "answer": "7",
+   "hint": "To be sure the value is missing, every item must be checked.",
+   "solution": [
+    "A linear search checks the items one after another.",
+    "If the value is not there, it checks all 7 items.",
+    "It makes 7 comparisons."
+   ],
+   "check": "7",
+   "value": "7"
+  },
+  {
+   "id": "t07-c4",
+   "kind": "number",
+   "stem": "What does the last line print?\ndef find(items, target):\n    for i in range(len(items)):\n        if items[i] == target:\n            return i\n    return -1\nprint(find([5, 8, 3, 8], 8))",
+   "answer": "1",
+   "hint": "The function returns as soon as it finds the first match.",
+   "solution": [
+    "It checks index 0: 5 is not 8.",
+    "Index 1 holds 8, so it returns 1 at once.",
+    "The second 8 is never reached. It prints 1."
+   ],
+   "check": "[5, 8, 3, 8].index(8)",
+   "value": "1"
+  },
+  {
+   "id": "t07-c5",
+   "kind": "choice",
+   "stem": "Why can a linear search be used on a list that is not in order?",
+   "options": [
+    "It jumps to the middle first",
+    "It checks the items one by one, so the order does not matter",
+    "It sorts the list first",
+    "It always finds the item in one comparison"
+   ],
+   "answer": 1,
+   "hint": "Think about how a linear search moves through the list.",
+   "solution": [
+    "A linear search does not use the order of the list.",
+    "It looks at every item in turn until it finds the target or reaches the end.",
+    "So it works on an unsorted list."
+   ]
+  }
+ ],
+ "quest": "The Friend Finder That Gave Up",
+ "story": {
+  "hook": [
+   {
+    "who": "Fah",
+    "text": "Lumi is online, but Find Friend says \"not found\"!"
+   },
+   {
+    "who": "Krit",
+    "text": "The search checks Zed, says not found, and stops. It never even looks at Lumi."
+   },
+   {
+    "who": "Ping",
+    "text": "Yip! Why does the search give up so early, and how should a search really work?",
+    "mood": "curious"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Fah",
+    "text": "The bug: return -1 was inside the loop, in an else. It gave up after the first name.",
+    "mood": "excited"
+   },
+   {
+    "who": "Krit",
+    "text": "Now the loop checks each name in turn, and return -1 comes after the loop."
+   },
+   {
+    "who": "Ping",
+    "text": "Zed, Mo, Lumi: found at index 2 after 3 comparisons. Yip!",
+    "mood": "hype"
+   },
+   {
+    "who": "narrator",
+    "text": "FRIEND FOUND! Lumi's lantern lights up on the map.",
+    "mood": "hype"
+   },
+   {
+    "who": "teacher",
+    "text": "You traced the loop step by step until the bug had nowhere to hide. Well done."
+   }
+  ]
+ },
+ "facts": [
+  "Linear search is also called sequential search, because it checks the items in sequence, one after another."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Week seven. Lantern Rush gets a new button: Find Friend.",
+   "mood": "excited"
+  },
+  {
+   "who": "Krit",
+   "text": "Type a friend's name, and the game shows where they are in the maze. Then you team up!",
+   "mood": "hype"
+  },
+  {
+   "who": "Fah",
+   "text": "I wrote the search function myself. It looks through the online list.",
+   "mood": "excited",
+   "show": {
+    "type": "big",
+    "text": "online = [\"Zed\", \"Mo\", \"Lumi\", \"Kai\"]"
+   }
+  },
+  {
+   "who": "Ping",
+   "text": "Yip! Let me try. I want to find Lumi. She always shares her snacks.",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "Ping types L-U-M-I and presses Find.",
+   "mood": "suspense"
+  },
+  {
+   "who": "narrator",
+   "text": "A grey box appears.",
+   "mood": "suspense",
+   "show": {
+    "type": "big",
+    "text": "Lumi: not found"
+   }
+  },
+  {
+   "who": "Ping",
+   "text": "Not found? But she's online! I can see her lantern bobbing about!",
+   "mood": "sad"
+  },
+  {
+   "who": "Krit",
+   "text": "Maybe Lumi is hiding. She does love hide-and-seek.",
+   "mood": "curious"
+  },
+  {
+   "who": "Fah",
+   "text": "The search doesn't care about hiding. Her name is right there in the list.",
+   "mood": "calm"
+  },
+  {
+   "who": "Fah",
+   "text": "That's weird. Let me try Zed.",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "Fah types Zed. FOUND! Zed's lantern flashes on the map.",
+   "mood": "excited"
+  },
+  {
+   "who": "Krit",
+   "text": "So Zed works, but Lumi doesn't? Try Mo.",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "Mo: not found. Kai: not found. Only Zed is ever found.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Krit",
+   "text": "Maybe the game only likes three-letter names?",
+   "mood": "curious"
+  },
+  {
+   "who": "Ping",
+   "text": "Mo has two letters. Kai has three. Theory busted. Yip.",
+   "mood": "calm"
+  },
+  {
+   "who": "Krit",
+   "text": "Okay, new theory: the game only likes me. No, wait, I'm not even online.",
+   "mood": "curious"
+  },
+  {
+   "who": "Fah",
+   "text": "Let me watch it run. It checks Zed first. Not Lumi...",
+   "mood": "curious"
+  },
+  {
+   "who": "Fah",
+   "text": "...then it says not found, and stops. It never even looks at Lumi.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Krit",
+   "text": "So the search quits after one name? That's like checking one shelf and giving up on the whole library.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "A search must decide two things: when it has found the target, and when it truly has not.",
+   "mood": "calm"
+  },
+  {
+   "who": "Fah",
+   "text": "And next week we'll have thousands of players online. Does checking one by one even scale?",
+   "mood": "curious"
+  },
+  {
+   "who": "Krit",
+   "text": "First, let's make it work at all. Lumi is waiting!",
+   "mood": "excited"
+  },
+  {
+   "who": "Ping",
+   "text": "Yip! Why does the search give up so early, and how should a search really work?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "The simplest search there is will answer that. Learn its steps exactly.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up, coders. Then let's find our friends!",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · How linear search works"
+  },
+  {
+   "who": "teacher",
+   "text": "**Linear search**: start at the first item and compare each item with the target in turn."
+  },
+  {
+   "who": "teacher",
+   "text": "Stop when you find it, or when you reach the end.",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Index",
+      "0",
+      "1",
+      "2",
+      "3",
+      "4"
+     ],
+     "rows": [
+      [
+       "Item",
+       "11",
+       "6",
+       "23",
+       "6",
+       "9"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Searching this list for 23, how many comparisons are made?",
+   "options": [
+    "2",
+    "3",
+    "5"
+   ],
+   "answer": 1,
+   "yes": "Yes! 11, 6, then 23: found on the third comparison.",
+   "no": "Start at index 0 and count every comparison up to and including the match."
+  },
+  {
+   "who": "Krit",
+   "text": "And searching for 6 stops at index 1, the first 6 it meets!",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "Right. Now search for 4, which is not there."
+  },
+  {
+   "who": "Ping",
+   "ask": "How many comparisons to find out 4 is missing?",
+   "options": [
+    "1",
+    "4",
+    "5"
+   ],
+   "answer": 2,
+   "yes": "Yip! Every item must be checked before you can say not found: 5 comparisons.",
+   "no": "Can the search stop early when the target isn't there?"
+  },
+  {
+   "who": "teacher",
+   "text": "Best case: 1 comparison. Worst case: every item, so n comparisons for n items."
+  },
+  {
+   "who": "Fah",
+   "text": "And it works even if the list is not sorted.",
+   "mood": "calm"
+  },
+  {
+   "who": "Krit",
+   "text": "On average, it checks about half the list. Fine for 20 items, slow for a million.",
+   "mood": "curious"
+  },
+  {
+   "part": "Power-up 2 · Linear search in Python"
+  },
+  {
+   "who": "teacher",
+   "text": "Here is the function. Read it line by line.",
+   "show": {
+    "type": "big",
+    "text": "def search(items, target):\n    for i in range(len(items)):\n        if items[i] == target:\n            return i\n    return -1"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "return i stops the function as soon as a match is found."
+  },
+  {
+   "who": "teacher",
+   "text": "return -1 is after the loop. It means not found."
+  },
+  {
+   "who": "Krit",
+   "ask": "What does search([\"ox\", \"elk\", \"yak\"], \"elk\") return?",
+   "options": [
+    "1",
+    "2",
+    "\"elk\""
+   ],
+   "answer": 0,
+   "yes": "Correct! elk is at index 1, and the function returns the index.",
+   "no": "The function returns a position, and positions start at 0."
+  },
+  {
+   "who": "Fah",
+   "text": "Why -1 for not found?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Because -1 can never be a real index found by this loop, so it's a clear signal."
+  },
+  {
+   "who": "teacher",
+   "ask": "If return -1 were moved inside the loop, in an else, what would happen?",
+   "options": [
+    "It would check every item twice",
+    "It would give up after checking only the first item",
+    "Nothing would change"
+   ],
+   "answer": 1,
+   "yes": "Yes! The first non-match would end the function straight away.",
+   "no": "Think about what happens on the very first item that doesn't match."
+  },
+  {
+   "who": "Ping",
+   "text": "Yip! That sounds very familiar.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Python's in operator does a linear search too: \"elk\" in animals gives True."
+  },
+  {
+   "who": "teacher",
+   "text": "Now you can trace a linear search. Back to Find Friend!",
+   "mood": "excited"
+  }
+ ],
+ "lecture": [
+  {
+   "part": "Part 1 · How a linear search works",
+   "goals": [
+    1
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Where did I put my keys? Programs lose things too, so they search. Today we learn the simplest search of all.",
+   "mood": "excited",
+   "show": {
+    "type": "big",
+    "text": "Linear search"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Searching means finding out whether a value is in a list and, if it is, where. The value you look for is the target.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "In a linear search, you start at the first item and compare each item with the target, in turn. You stop when you find it, or when the list ends.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Let us look for the target 9 in this list. We compare the items one by one, from the left.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Step",
+      "Item",
+      "Is it 9?"
+     ],
+     "rows": [
+      [
+       "1",
+       "14",
+       "no"
+      ],
+      [
+       "2",
+       "6",
+       "no"
+      ],
+      [
+       "3",
+       "21",
+       "no"
+      ],
+      [
+       "4",
+       "9",
+       "yes, found at index 3"
+      ],
+      [
+       "(not reached)",
+       "33",
+       "never looked at"
+      ]
+     ],
+     "caption": "List: [14, 6, 21, 9, 33]. Target: 9"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "The search stops at step four. The 33 is never looked at. And the list did not have to be sorted. Linear search works on any list.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Linear search looks for 21 in the list 14, 6, 21, 9, 33. When does it stop?",
+   "options": [
+    "As soon as it finds 21",
+    "After checking every item",
+    "After checking the middle item"
+   ],
+   "answer": 0,
+   "yes": "Yes. Once the target is found there is no need to look further.",
+   "no": "What should the search do once it has found what it wants?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "[14, 6, 21, 9, 33]      target: 21"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "What if the target is not there? Then the search compares every item and reaches the end of the list.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "When can a linear search be sure that the target is not in the list?",
+   "options": [
+    "After the last item has been compared",
+    "After the first item has been compared",
+    "After the middle item has been compared"
+   ],
+   "answer": 0,
+   "yes": "Yes. Only after every item is checked can it be sure.",
+   "no": "One item that does not match tells you nothing about the other items.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "Which of these lists can a linear search be used on?",
+   "options": [
+    "Only a list in order",
+    "Any list, in order or not",
+    "Only a list of numbers"
+   ],
+   "answer": 1,
+   "yes": "Yes. Linear search just checks items one at a time, so the order does not matter.",
+   "no": "Does the search need the items to be in any special order to check them one by one?",
+   "mood": "curious"
+  },
+  {
+   "part": "Part 2 · Counting comparisons",
+   "goals": [
+    2
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "A comparison is one check of an item against the target. We count them to see how much work a search does.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "Comparison = one check of an item against the target"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Look for Di in this list. Ann, no. Bo, no. Cy, no. Di, yes. Found at index 3, after four comparisons.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Comparison",
+      "Item",
+      "Match?"
+     ],
+     "rows": [
+      [
+       "1",
+       "\"Ann\"",
+       "no"
+      ],
+      [
+       "2",
+       "\"Bo\"",
+       "no"
+      ],
+      [
+       "3",
+       "\"Cy\"",
+       "no"
+      ],
+      [
+       "4",
+       "\"Di\"",
+       "yes, index 3"
+      ]
+     ],
+     "caption": "List: [\"Ann\", \"Bo\", \"Cy\", \"Di\", \"Ed\"]. Target: \"Di\""
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Notice: found at index 3 took 4 comparisons. The number of comparisons is always one more than the index, because the index starts at 0.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "How many comparisons does a linear search make to find 50 in this list?",
+   "options": [
+    "2",
+    "3",
+    "4"
+   ],
+   "answer": 1,
+   "yes": "Yes. 20, then 10, then 50. The third item matches, so three comparisons.",
+   "no": "Count each item you check, starting from the left, including the one that matches.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "[20, 10, 50, 70]"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Now the worst case. If the target is not in the list at all, every item is checked. A list of 5 items needs 5 comparisons.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "How many comparisons are needed to find out that 7 is NOT in this list?",
+   "options": [
+    "1",
+    "4",
+    "3"
+   ],
+   "answer": 1,
+   "yes": "Yes. There are 4 items, and all of them must be checked before we can be sure.",
+   "no": "To be sure 7 is missing, how many items must be checked?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "[2, 4, 9, 1]"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "So for a list of n items, the best case is 1 comparison, and the worst case is n. On average it checks about half the list.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Items in the list",
+      "Best case",
+      "Worst case"
+     ],
+     "rows": [
+      [
+       "10",
+       "1",
+       "10"
+      ],
+      [
+       "100",
+       "1",
+       "100"
+      ],
+      [
+       "1,000",
+       "1",
+       "1,000"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A list has 200 items. At most how many comparisons might a linear search need?",
+   "options": [
+    "100",
+    "200",
+    "199"
+   ],
+   "answer": 1,
+   "yes": "Yes. The worst case is that every item is checked, which is all 200.",
+   "no": "The worst case is the target in the last place, or missing altogether.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "That is fine for 20 items. But imagine 50,000 books on shelves with no order at all. Checking them one by one could take a very long time.",
+   "mood": "calm"
+  },
+  {
+   "part": "Part 3 · Linear search in Python",
+   "goals": [
+    3
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Here is a linear search as a function. It returns the index of the target, or minus 1 if the target is not found.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code",
+      "What happens"
+     ],
+     "rows": [
+      [
+       "1",
+       "def linear_search(items, target):",
+       ""
+      ],
+      [
+       "2",
+       "    for i in range(len(items)):",
+       "visit each index in turn"
+      ],
+      [
+       "3",
+       "        if items[i] == target:",
+       "compare the item with the target"
+      ],
+      [
+       "4",
+       "            return i",
+       "found: send back the index"
+      ],
+      [
+       "5",
+       "    return -1",
+       "checked everything: not found"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "The for loop visits the indexes 0, 1, 2 and so on. Each time, the item at that index is compared with the target.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "When an item matches, return i sends back the index and ends the function. So the search stops early, just as it should.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "The line return minus 1 comes after the loop. It runs only when nothing matched. Minus 1 is never a real index here, so it means not found.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Let us trace the search for 8 in the list 5, 8, 3.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "i",
+      "items[i]",
+      "Equal to 8?",
+      "Result"
+     ],
+     "rows": [
+      [
+       "0",
+       "5",
+       "no",
+       "keep going"
+      ],
+      [
+       "1",
+       "8",
+       "yes",
+       "return 1"
+      ]
+     ],
+     "caption": "linear_search([5, 8, 3], 8)"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "What does this call return?",
+   "options": [
+    "2",
+    "3",
+    "9"
+   ],
+   "answer": 0,
+   "yes": "Yes. Index 0 is 7, index 1 is 2, and index 2 is 9. It returns the index, 2.",
+   "no": "The function returns the index of the target, not the target itself. Number the items from 0.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "linear_search([7, 2, 9, 4], 9)"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "What does this second call return?",
+   "options": [
+    "-1",
+    "0",
+    "None"
+   ],
+   "answer": 0,
+   "yes": "Yes. The 5 is not in the list, so the loop ends and the function returns minus 1.",
+   "no": "Is 5 anywhere in the list? What does the function send back when nothing matches?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "linear_search([7, 2, 9, 4], 5)"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "A common bug: putting the not-found answer inside the loop. Look at this version.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code",
+      "What happens"
+     ],
+     "rows": [
+      [
+       "1",
+       "def broken_search(items, target):",
+       ""
+      ],
+      [
+       "2",
+       "    for i in range(len(items)):",
+       ""
+      ],
+      [
+       "3",
+       "        if items[i] == target:",
+       ""
+      ],
+      [
+       "4",
+       "            return i",
+       ""
+      ],
+      [
+       "5",
+       "        else:",
+       "runs for the first item that does not match"
+      ],
+      [
+       "6",
+       "            return -1",
+       "gives up far too early"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "This broken search looks for 8 in the list 5, 8, 3. What does it return?",
+   "options": [
+    "1",
+    "-1",
+    "8"
+   ],
+   "answer": 1,
+   "yes": "Yes. The first item, 5, does not match, so the else part runs at once and returns minus 1. It never reaches the 8.",
+   "no": "What happens at index 0? Does the loop get any further?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Not found can only be decided after the loop has checked everything. Keep return minus 1 outside the loop.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Python has built-in tools such as the word in and the method index. Behind the scenes, they use a linear search too.",
+   "mood": "calm"
+  },
+  {
+   "part": "Recap"
+  },
+  {
+   "who": "teacher",
+   "text": "Here is what to remember about linear search.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Idea",
+      "Key point",
+      "Usual mistake"
+     ],
+     "rows": [
+      [
+       "Steps",
+       "Compare each item in turn; stop when found or at the end",
+       "Looking at only the first item"
+      ],
+      [
+       "Comparisons",
+       "Found at index i takes i plus 1; worst case is n",
+       "Forgetting the index starts at 0"
+      ],
+      [
+       "The function",
+       "Returns the index, or minus 1 if not found",
+       "Putting the not-found return inside the loop"
+      ],
+      [
+       "Use",
+       "Works on any list, sorted or not; slow for huge lists",
+       "Thinking the list must be sorted"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Now you can write and read a real search. Go and try the practice. Great work!",
+   "mood": "hype"
+  }
+ ]
+}

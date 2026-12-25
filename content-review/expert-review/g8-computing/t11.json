@@ -1,0 +1,1416 @@
+{
+ "unit": "How the CPU and memory work",
+ "id": "t11",
+ "title": "The fetch–decode–execute cycle and CPU performance",
+ "goals": [
+  "Describe the fetch–decode–execute cycle step by step using the registers",
+  "Trace a short program written in a simple instruction set",
+  "Explain how clock speed, number of cores and cache size affect performance"
+ ],
+ "standard": "NC KS3 Computing: understand how instructions are stored and executed within a computer system (the fetch–decode–execute cycle and factors affecting CPU performance)",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "A CPU runs a program by repeating the **fetch–decode–execute cycle** over and over, billions of times every second. Each pass through the cycle handles one instruction, and the registers you met in the last level each play a part."
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "Stage",
+     "What happens"
+    ],
+    "rows": [
+     [
+      "Fetch",
+      "1. The address in the PC is copied into the MAR. 2. The PC goes up by 1, so it points to the next instruction. 3. The instruction at that address travels along the data bus into the MDR. 4. It is copied into the CIR."
+     ],
+     [
+      "Decode",
+      "The control unit works out what the instruction in the CIR means: which operation, and which address or value it uses."
+     ],
+     [
+      "Execute",
+      "The instruction is carried out. A value may be loaded from memory (using the MAR and MDR), the ALU may calculate a result into the ACC, or the ACC may be stored back in memory. Then the cycle starts again."
+     ]
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Our Foundry CPU understands five instructions. **LOAD n** copies the contents of address n into the ACC. **ADD n** adds the contents of address n to the ACC. **SUB n** subtracts the contents of address n from the ACC. **STORE n** copies the ACC into address n. **HALT** stops the program. Real CPUs have many more instructions, but they work in the same way."
+  },
+  {
+   "type": "example",
+   "title": "Tracing a program",
+   "steps": [
+    "Memory: address 0 LOAD 5, address 1 ADD 6, address 2 STORE 7, address 3 HALT. Address 5 holds 15, address 6 holds 9, address 7 holds 0.",
+    "PC = 0: fetch LOAD 5 (PC becomes 1). Execute: ACC = 15.",
+    "PC = 1: fetch ADD 6 (PC becomes 2). Execute: ACC = 15 + 9 = 24.",
+    "PC = 2: fetch STORE 7 (PC becomes 3). Execute: address 7 now holds 24.",
+    "PC = 3: fetch HALT. The program stops with 24 in the ACC and in address 7."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Three things affect how fast a CPU works. **Clock speed**: the clock sends out regular ticks, and each tick lets the CPU take a step. It is measured in hertz (ticks per second), so 3.2 GHz is 3,200,000,000 ticks a second. A faster clock gets through more cycles per second, but makes more heat. **Cores**: a core is a complete processing unit, so a quad-core CPU can work on four instruction sequences at the same time. This only helps if the software splits its work into separate tasks; doubling the cores rarely doubles the speed. **Cache**: a small amount of very fast memory inside the CPU that keeps instructions and data used often or recently. Reading from cache is much quicker than reading from RAM, so a bigger cache means less waiting. Cache comes in levels: L1 is the smallest and fastest, then L2 and L3."
+  },
+  {
+   "type": "example",
+   "title": "Counting cycles",
+   "steps": [
+    "A core runs at 2.5 GHz. Giga means 1,000,000,000 (a billion).",
+    "So it ticks 2.5 × 1,000,000,000 = 2,500,000,000 times every second.",
+    "In one thousandth of a second (a millisecond) that is 2,500,000 ticks."
+   ]
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "fetch–decode–execute cycle",
+     "meaning": "The repeated steps a CPU follows to run each instruction."
+    },
+    {
+     "term": "clock speed",
+     "meaning": "How many ticks the CPU's clock makes each second, measured in hertz (Hz)."
+    },
+    {
+     "term": "GHz",
+     "meaning": "Gigahertz: one billion ticks per second."
+    },
+    {
+     "term": "core",
+     "meaning": "A complete processing unit; a CPU may have several."
+    },
+    {
+     "term": "cache",
+     "meaning": "Small, very fast memory inside the CPU for instructions and data used often."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "The PC goes up during the fetch stage, before the instruction is executed. So while the CPU executes the instruction from address 2, the PC already holds 3. And LOAD 5 means \"the contents of address 5\", not the number 5."
+  },
+  {
+   "type": "think",
+   "text": "A game can only use one core. Would it run faster on a 2-core 4 GHz CPU or an 8-core 2 GHz CPU? What if it could share its work across all 8 cores?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t11-p1",
+   "kind": "choice",
+   "stem": "What is the correct order of the stages in the CPU's cycle?",
+   "options": [
+    "decode, fetch, execute",
+    "fetch, execute, decode",
+    "fetch, decode, execute",
+    "execute, fetch, decode"
+   ],
+   "answer": 2,
+   "hint": "The CPU must get an instruction before it can work out what it means.",
+   "solution": [
+    "First the instruction is fetched from memory.",
+    "Then it is decoded, then executed.",
+    "The order is fetch, decode, execute."
+   ]
+  },
+  {
+   "id": "t11-p2",
+   "kind": "number",
+   "stem": "The PC holds 14. The CPU fetches the instruction at address 14. What does the PC hold at the end of the fetch?",
+   "answer": "15",
+   "hint": "What happens to the PC during every fetch?",
+   "solution": [
+    "During the fetch, the PC goes up by 1.",
+    "14 + 1 = 15, so the PC points to the next instruction."
+   ],
+   "check": "14 + 1",
+   "value": "15"
+  },
+  {
+   "id": "t11-p3",
+   "kind": "choice",
+   "stem": "At the end of the fetch stage, which register holds the instruction, ready to be decoded?",
+   "options": [
+    "MAR",
+    "PC",
+    "CIR",
+    "ACC"
+   ],
+   "answer": 2,
+   "hint": "The instruction arrives in the MDR first. Where is it copied next?",
+   "solution": [
+    "The instruction travels into the MDR.",
+    "It is then copied into the current instruction register.",
+    "So it is in the CIR."
+   ]
+  },
+  {
+   "id": "t11-p4",
+   "kind": "number",
+   "stem": "The Foundry CPU runs the program in this memory, starting at address 0. What is in the ACC when it halts?",
+   "answer": "18",
+   "hint": "LOAD 6 means the contents of address 6, not the number 6.",
+   "solution": [
+    "LOAD 6: ACC = 10.",
+    "ADD 7: ACC = 10 + 4 = 14.",
+    "ADD 7 again: ACC = 14 + 4 = 18.",
+    "HALT. The ACC holds 18."
+   ],
+   "check": "10 + 4 + 4",
+   "value": "18",
+   "table": {
+    "header": [
+     "Address",
+     "Contents"
+    ],
+    "rows": [
+     [
+      "0",
+      "LOAD 6"
+     ],
+     [
+      "1",
+      "ADD 7"
+     ],
+     [
+      "2",
+      "ADD 7"
+     ],
+     [
+      "3",
+      "HALT"
+     ],
+     [
+      "6",
+      "10"
+     ],
+     [
+      "7",
+      "4"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t11-p5",
+   "kind": "number",
+   "stem": "A CPU has a clock speed of 3.5 GHz. How many ticks does its clock make each second?",
+   "answer": "3500000000",
+   "hint": "Giga means one billion (1,000,000,000).",
+   "solution": [
+    "3.5 GHz = 3.5 × 1,000,000,000.",
+    "That is 3,500,000,000 ticks per second."
+   ],
+   "unit": "ticks",
+   "check": "3.5 * 10**9",
+   "value": "3500000000"
+  },
+  {
+   "id": "t11-p6",
+   "kind": "number",
+   "stem": "The Foundry CPU runs this program from address 0. What is in the ACC when it halts?",
+   "answer": "28",
+   "hint": "Watch out: STORE changes what is in address 9 before the ADD.",
+   "solution": [
+    "LOAD 8: ACC = 20.",
+    "SUB 9: ACC = 20 - 6 = 14.",
+    "STORE 9: address 9 now holds 14.",
+    "ADD 9: ACC = 14 + 14 = 28. Then HALT."
+   ],
+   "check": "(20 - 6) * 2",
+   "value": "28",
+   "table": {
+    "header": [
+     "Address",
+     "Contents"
+    ],
+    "rows": [
+     [
+      "0",
+      "LOAD 8"
+     ],
+     [
+      "1",
+      "SUB 9"
+     ],
+     [
+      "2",
+      "STORE 9"
+     ],
+     [
+      "3",
+      "ADD 9"
+     ],
+     [
+      "4",
+      "HALT"
+     ],
+     [
+      "8",
+      "20"
+     ],
+     [
+      "9",
+      "6"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t11-p7",
+   "kind": "choice",
+   "stem": "What is cache memory?",
+   "options": [
+    "Slow storage that keeps files when the power is off",
+    "A small amount of very fast memory in the CPU, holding instructions and data used often",
+    "The part of the CPU that decodes instructions",
+    "Space on the hard disk used when RAM is full"
+   ],
+   "answer": 1,
+   "hint": "Think about why the CPU wants to avoid trips to RAM.",
+   "solution": [
+    "Cache is small, very fast memory inside the CPU.",
+    "It keeps instructions and data that are used often, so the CPU waits less."
+   ]
+  },
+  {
+   "id": "t11-p8",
+   "kind": "choice",
+   "stem": "A program can only run on one core. Which upgrade is least likely to make it faster?",
+   "options": [
+    "a higher clock speed",
+    "a bigger cache",
+    "more cores"
+   ],
+   "answer": 2,
+   "hint": "Can a program that uses one core make use of extra cores?",
+   "solution": [
+    "A faster clock means more cycles per second on the core it uses.",
+    "A bigger cache means fewer slow trips to RAM.",
+    "Extra cores would sit idle, so more cores is least likely to help."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t11-c1",
+   "kind": "number",
+   "stem": "The Foundry CPU runs this program from address 0. What value ends up in address 8?",
+   "answer": "26",
+   "hint": "Trace the ACC after each instruction, then see what STORE copies.",
+   "solution": [
+    "LOAD 6: ACC = 50.",
+    "SUB 7: ACC = 50 - 12 = 38.",
+    "SUB 7: ACC = 38 - 12 = 26.",
+    "STORE 8: address 8 now holds 26."
+   ],
+   "check": "50 - 12 - 12",
+   "value": "26",
+   "table": {
+    "header": [
+     "Address",
+     "Contents"
+    ],
+    "rows": [
+     [
+      "0",
+      "LOAD 6"
+     ],
+     [
+      "1",
+      "SUB 7"
+     ],
+     [
+      "2",
+      "SUB 7"
+     ],
+     [
+      "3",
+      "STORE 8"
+     ],
+     [
+      "4",
+      "HALT"
+     ],
+     [
+      "6",
+      "50"
+     ],
+     [
+      "7",
+      "12"
+     ],
+     [
+      "8",
+      "0"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t11-c2",
+   "kind": "choice",
+   "stem": "At the start of a fetch, the PC holds 9. Which is true at the end of that fetch?",
+   "options": [
+    "The MAR holds 9 and the PC holds 10",
+    "The MAR holds 10 and the PC holds 9",
+    "The MAR holds 9 and the PC holds 9",
+    "The MAR holds 10 and the PC holds 10"
+   ],
+   "answer": 0,
+   "hint": "The PC's value is copied somewhere first, then the PC changes.",
+   "solution": [
+    "The address in the PC, 9, is copied into the MAR.",
+    "Then the PC goes up by 1 to 10.",
+    "So the MAR holds 9 and the PC holds 10."
+   ]
+  },
+  {
+   "id": "t11-c3",
+   "kind": "number",
+   "stem": "The Foundry CPU runs this program from address 0. What value ends up in address 13?",
+   "answer": "50",
+   "hint": "Trace the ACC after each instruction.",
+   "solution": [
+    "LOAD 10: ACC = 40.",
+    "ADD 11: ACC = 40 + 25 = 65.",
+    "SUB 12: ACC = 65 - 15 = 50.",
+    "STORE 13: address 13 holds 50."
+   ],
+   "check": "40 + 25 - 15",
+   "value": "50",
+   "table": {
+    "header": [
+     "Address",
+     "Contents"
+    ],
+    "rows": [
+     [
+      "0",
+      "LOAD 10"
+     ],
+     [
+      "1",
+      "ADD 11"
+     ],
+     [
+      "2",
+      "SUB 12"
+     ],
+     [
+      "3",
+      "STORE 13"
+     ],
+     [
+      "4",
+      "HALT"
+     ],
+     [
+      "10",
+      "40"
+     ],
+     [
+      "11",
+      "25"
+     ],
+     [
+      "12",
+      "15"
+     ],
+     [
+      "13",
+      "0"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t11-c4",
+   "kind": "number",
+   "stem": "A CPU runs at 3 GHz (3 billion ticks per second). How many ticks happen in 2 milliseconds? (1 millisecond is one thousandth of a second.)",
+   "answer": "6000000",
+   "hint": "Find the ticks in one second, then take 2 thousandths of that.",
+   "solution": [
+    "3 GHz = 3,000,000,000 ticks per second.",
+    "2 milliseconds is 2/1000 of a second.",
+    "3,000,000,000 x 2 / 1000 = 6,000,000 ticks."
+   ],
+   "check": "3 * 1000000000 * 2 // 1000",
+   "value": "6000000"
+  },
+  {
+   "id": "t11-c5",
+   "kind": "choice",
+   "stem": "Which is the first thing that happens in the fetch stage?",
+   "options": [
+    "The ALU adds two numbers.",
+    "The address in the PC is copied into the MAR.",
+    "The ACC is stored in memory.",
+    "The control unit decodes the instruction."
+   ],
+   "answer": 1,
+   "hint": "Fetch begins by finding where the next instruction is.",
+   "solution": [
+    "The PC holds the address of the next instruction.",
+    "Fetch begins by copying that address into the MAR.",
+    "Decoding and calculating come later."
+   ]
+  }
+ ],
+ "quest": "Eight Cores, Zero Seconds Faster",
+ "story": {
+  "hook": [
+   {
+    "who": "Dev",
+    "text": "We swapped Rivet's one-core brain for an eight-core brain at the same 2 gigahertz."
+   },
+   {
+    "who": "Pim",
+    "text": "The bolt sort still took exactly 40 seconds, and cores 2 to 8 showed 0%."
+   },
+   {
+    "who": "Rivet",
+    "text": "Beep! Why didn't eight cores make Rivet any faster?",
+    "mood": "curious"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Pim",
+    "text": "Our sorting program was one sequence of instructions, so only one core could run it. The others had no work."
+   },
+   {
+    "who": "Dev",
+    "text": "For a one-core program, a faster clock or a bigger cache helps, not more cores."
+   },
+   {
+    "who": "Pim",
+    "text": "With our last coins we bought a bigger cache, and Dev split the sort into eight parts, one per core."
+   },
+   {
+    "who": "narrator",
+    "text": "Final Speed Trial: 6 seconds! Rivet takes the gold trophy.",
+    "mood": "hype"
+   },
+   {
+    "who": "teacher",
+    "text": "You matched the upgrade to how the program really runs. That's smart engineering."
+   }
+  ]
+ },
+ "facts": [
+  "In one tick of a 3 GHz clock, light travels only about 10 centimetres.",
+  "Most modern phones have CPUs with several cores, often six or eight, sharing the work of the apps you run."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Week eleven. Rivet's new brain works! Now the foundry enters the Speed Trials.",
+   "mood": "hype"
+  },
+  {
+   "who": "Pim",
+   "text": "The task: sort 10,000 bolts by size. The fastest robot brain wins the gold trophy.",
+   "mood": "excited"
+  },
+  {
+   "who": "Dev",
+   "text": "Rivet's brain has one core running at 2 gigahertz. Two billion ticks every second!",
+   "mood": "excited"
+  },
+  {
+   "who": "Rivet",
+   "text": "Rivet ticks two billion times a second? Rivet is basically a hummingbird.",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "First run. Rivet sorts all 10,000 bolts in 40 seconds.",
+   "mood": "calm"
+  },
+  {
+   "who": "Pim",
+   "text": "Not bad. But the rival foundry did it in 25.",
+   "mood": "calm"
+  },
+  {
+   "who": "Dev",
+   "text": "I've got the answer. The shop sells an eight-core brain! Eight cores, eight times faster!",
+   "mood": "hype"
+  },
+  {
+   "who": "Pim",
+   "text": "Same clock speed, though. 2 gigahertz per core.",
+   "mood": "calm"
+  },
+  {
+   "who": "Dev",
+   "text": "Who cares? Eight workers beat one worker. That's just maths!",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "The foundry spends almost all its coins on the eight-core brain.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Rivet",
+   "text": "Rivet feels… roomy. Rivet has seven new rooms in its head.",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "Second run. The timer starts. Bolts fly.",
+   "mood": "suspense"
+  },
+  {
+   "who": "narrator",
+   "text": "The timer stops.",
+   "mood": "suspense",
+   "show": {
+    "type": "big",
+    "text": "TIME: 40 seconds"
+   }
+  },
+  {
+   "who": "Dev",
+   "text": "Forty seconds?! Exactly the same! We paid for eight cores!",
+   "mood": "excited"
+  },
+  {
+   "who": "Pim",
+   "text": "Look at the core monitor. Core 1 is flat out. Cores 2 to 8 are doing… nothing.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Core 1: 100%\nCores 2–8: 0%"
+   }
+  },
+  {
+   "who": "Rivet",
+   "text": "Seven of Rivet's rooms are empty. Rivet is a little lonely.",
+   "mood": "sad"
+  },
+  {
+   "who": "Dev",
+   "text": "Maybe the new cores are broken? Should we ask for our coins back?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "The cores are fine. Think about how Rivet's sorting program was written.",
+   "mood": "calm"
+  },
+  {
+   "who": "Pim",
+   "text": "It's one long list of instructions. Fetch, decode, execute, again and again.",
+   "mood": "curious"
+  },
+  {
+   "who": "Dev",
+   "text": "The shop also sells bigger caches and faster clocks. Would those help instead?",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "The final Speed Trial is tomorrow. The foundry has just 200 coins left.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Pim",
+   "text": "This time we choose by understanding the CPU, not by counting cores.",
+   "mood": "hype"
+  },
+  {
+   "who": "Rivet",
+   "text": "So why didn't eight cores make Rivet even one second faster?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on the fetch–decode–execute cycle and CPU speed. Then choose wisely.",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Fetch, decode, execute"
+  },
+  {
+   "who": "teacher",
+   "text": "A CPU runs a program by repeating three steps: fetch, decode, execute. Billions of times a second."
+  },
+  {
+   "who": "teacher",
+   "text": "Fetch, step one: the address in the PC is copied into the MAR.",
+   "show": {
+    "type": "big",
+    "text": "PC  →  MAR"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Step two: the PC goes up by 1, ready for the next instruction."
+  },
+  {
+   "who": "teacher",
+   "text": "Then the instruction travels along the data bus into the MDR, and on into the CIR."
+  },
+  {
+   "who": "teacher",
+   "ask": "The PC holds 20 at the start of a fetch. What does it hold at the end?",
+   "options": [
+    "20",
+    "21",
+    "19"
+   ],
+   "answer": 1,
+   "yes": "Yes! The PC goes up during the fetch, so it already points to address 21.",
+   "no": "During every fetch, the PC is increased by 1 so it points to the next instruction."
+  },
+  {
+   "who": "teacher",
+   "text": "Decode: the control unit works out what the instruction in the CIR means."
+  },
+  {
+   "who": "teacher",
+   "text": "Execute: the instruction is carried out. The ALU might add, or a value is loaded or stored."
+  },
+  {
+   "who": "Dev",
+   "text": "Let's run a tiny program!",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Address",
+      "Contents"
+     ],
+     "rows": [
+      [
+       "0",
+       "LOAD 4"
+      ],
+      [
+       "1",
+       "ADD 5"
+      ],
+      [
+       "2",
+       "HALT"
+      ],
+      [
+       "4",
+       "30"
+      ],
+      [
+       "5",
+       "12"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "LOAD copies a value from memory into the accumulator. ADD adds a value from memory to it."
+  },
+  {
+   "who": "Pim",
+   "ask": "What is in the accumulator when the program halts?",
+   "options": [
+    "30",
+    "42",
+    "9"
+   ],
+   "answer": 1,
+   "yes": "Correct! LOAD 4 puts 30 in the ACC, then ADD 5 adds 12 to make 42.",
+   "no": "LOAD 4 copies the contents of address 4, not the number 4. Then ADD 5 adds the contents of address 5."
+  },
+  {
+   "part": "Power-up 2 · What makes a CPU fast?"
+  },
+  {
+   "who": "teacher",
+   "text": "The **clock** sends out regular ticks. Each tick lets the CPU take a step."
+  },
+  {
+   "who": "teacher",
+   "text": "Clock speed is measured in hertz: ticks per second. 1 GHz is one billion ticks per second."
+  },
+  {
+   "who": "teacher",
+   "ask": "How many ticks per second is 3 GHz?",
+   "options": [
+    "3 million",
+    "3 billion",
+    "3 thousand"
+   ],
+   "answer": 1,
+   "yes": "Right! Giga means billion, so 3 GHz is 3,000,000,000 ticks a second.",
+   "no": "Giga means a thousand million. So how many ticks is 3 GHz?"
+  },
+  {
+   "who": "teacher",
+   "text": "A **core** is a complete processing unit. A quad-core CPU can run four instruction sequences at once."
+  },
+  {
+   "who": "Rivet",
+   "text": "So four cores always means four times faster!",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "Only if the program splits its work into separate tasks. A program written as one sequence uses one core."
+  },
+  {
+   "who": "Dev",
+   "ask": "A program can only use one core. Which upgrade could speed it up?",
+   "options": [
+    "more cores",
+    "a faster clock",
+    "neither"
+   ],
+   "answer": 1,
+   "yes": "Yes! A faster clock means more cycles every second on that one core.",
+   "no": "Extra cores sit idle if the program can't share out its work. What would make the single core itself faster?"
+  },
+  {
+   "who": "teacher",
+   "text": "**Cache** is a small, super-fast memory inside the CPU. It keeps instructions and data used often."
+  },
+  {
+   "who": "Pim",
+   "text": "So the CPU makes fewer slow trips to RAM. More cache, less waiting!",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "Now you know how a CPU runs a program, and what makes it fast. Back to the Speed Trials!",
+   "mood": "excited"
+  }
+ ],
+ "lecture": [
+  {
+   "part": "Part 1 · Fetch, decode, execute",
+   "goals": [
+    1
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "A CPU runs a program by repeating three stages, billions of times every second. Fetch, decode, execute. Let us follow one lap.",
+   "mood": "excited",
+   "show": {
+    "type": "big",
+    "text": "Fetch  →  Decode  →  Execute"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Fetch means getting the next instruction from memory. It uses the registers you met last time. There are four small steps.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Step",
+      "What happens"
+     ],
+     "rows": [
+      [
+       "1",
+       "the address in the PC is copied into the MAR"
+      ],
+      [
+       "2",
+       "the PC goes up by 1, ready for the next instruction"
+      ],
+      [
+       "3",
+       "the instruction at that address comes along the data bus into the MDR"
+      ],
+      [
+       "4",
+       "it is copied into the CIR"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Notice step two. The PC goes up during the fetch, before the instruction is carried out. It already points at the next one.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Decode comes next. The control unit looks at the instruction in the CIR and works out what it means. Which operation? Which address or value?",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Execute is the last stage. The instruction is carried out: a value is loaded, the ALU calculates into the ACC, or the ACC is stored. Then the cycle starts again.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "The PC holds 9 and the CPU begins a fetch. What does the PC hold when the fetch ends?",
+   "options": [
+    "10",
+    "9",
+    "8",
+    "The instruction itself"
+   ],
+   "answer": 0,
+   "yes": "Yes. The PC is copied into the MAR, then goes up by one.",
+   "no": "The PC goes up during the fetch. By how much?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "PC = 9   →   fetch   →   PC = ?"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "In the first step of a fetch, where is the address copied from, and where to?",
+   "options": [
+    "From the PC to the MAR",
+    "From the MAR to the PC",
+    "From the ACC to the MDR",
+    "From the CIR to the PC"
+   ],
+   "answer": 0,
+   "yes": "Yes. The PC says where the next instruction is, and the MAR sends that address to memory.",
+   "no": "The PC holds the next address. The MAR is the register that asks memory for a box.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "fetch, step 1:  address copied from ?  to ?"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Which stage works out what the instruction means?",
+   "options": [
+    "Decode",
+    "Fetch",
+    "Execute",
+    "Store"
+   ],
+   "answer": 0,
+   "yes": "Yes. The control unit decodes the instruction held in the CIR.",
+   "no": "One stage gets it, one understands it, and one does it.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Fetch   Decode   Execute"
+   }
+  },
+  {
+   "part": "Part 2 · A tiny instruction set",
+   "goals": [
+    2
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Our Foundry CPU knows just five instructions. Real CPUs have many more, but they work the same way.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Instruction",
+      "What it does"
+     ],
+     "rows": [
+      [
+       "LOAD n",
+       "copies the contents of address n into the ACC"
+      ],
+      [
+       "ADD n",
+       "adds the contents of address n to the ACC"
+      ],
+      [
+       "SUB n",
+       "subtracts the contents of address n from the ACC"
+      ],
+      [
+       "STORE n",
+       "copies the ACC into address n"
+      ],
+      [
+       "HALT",
+       "stops the program"
+      ]
+     ],
+     "caption": "n is an address, not a number to use directly."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "A very common slip: LOAD 6 does not load the number six. It loads whatever is inside address six.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Here is a program in memory. The instructions are at addresses 0 to 4. The data is at addresses 6 to 9.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Address",
+      "Contents"
+     ],
+     "rows": [
+      [
+       "0",
+       "LOAD 6"
+      ],
+      [
+       "1",
+       "ADD 7"
+      ],
+      [
+       "2",
+       "SUB 8"
+      ],
+      [
+       "3",
+       "STORE 9"
+      ],
+      [
+       "4",
+       "HALT"
+      ],
+      [
+       "6",
+       "20"
+      ],
+      [
+       "7",
+       "15"
+      ],
+      [
+       "8",
+       "5"
+      ],
+      [
+       "9",
+       "0"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "We trace it, one instruction at a time. Remember, the PC goes up during the fetch.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Address fetched",
+      "Instruction",
+      "PC after fetch",
+      "ACC after",
+      "Address 9"
+     ],
+     "rows": [
+      [
+       "0",
+       "LOAD 6",
+       "1",
+       "20",
+       "0"
+      ],
+      [
+       "1",
+       "ADD 7",
+       "2",
+       "35",
+       "0"
+      ],
+      [
+       "2",
+       "SUB 8",
+       "3",
+       "30",
+       "0"
+      ],
+      [
+       "3",
+       "STORE 9",
+       "4",
+       "30",
+       "30"
+      ],
+      [
+       "4",
+       "HALT",
+       "5",
+       "30",
+       "30"
+      ]
+     ],
+     "caption": "At the end the ACC and address 9 both hold 30."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "LOAD 6 copies 20 into the ACC. ADD 7 makes it 35. SUB 8 takes off 5, giving 30. STORE 9 saves 30, and HALT stops.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Here is a different program. What does the ACC hold when it halts?",
+   "options": [
+    "31",
+    "49",
+    "37",
+    "40"
+   ],
+   "answer": 0,
+   "yes": "Yes. Load 40, take away 12 to get 28, then add 3 to get 31.",
+   "no": "Trace it: LOAD copies, SUB subtracts, ADD adds. Use the data in addresses 5, 6 and 7.",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Address",
+      "Contents"
+     ],
+     "rows": [
+      [
+       "0",
+       "LOAD 5"
+      ],
+      [
+       "1",
+       "SUB 6"
+      ],
+      [
+       "2",
+       "ADD 7"
+      ],
+      [
+       "3",
+       "STORE 8"
+      ],
+      [
+       "4",
+       "HALT"
+      ],
+      [
+       "5",
+       "40"
+      ],
+      [
+       "6",
+       "12"
+      ],
+      [
+       "7",
+       "3"
+      ],
+      [
+       "8",
+       "0"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "In the same program, what does address 8 hold at the end?",
+   "options": [
+    "31",
+    "0",
+    "3",
+    "40"
+   ],
+   "answer": 0,
+   "yes": "Yes. STORE 8 copies the ACC, 31, into address 8.",
+   "no": "Which instruction writes to address 8? What was in the ACC at that moment?",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Address",
+      "Contents"
+     ],
+     "rows": [
+      [
+       "0",
+       "LOAD 5"
+      ],
+      [
+       "1",
+       "SUB 6"
+      ],
+      [
+       "2",
+       "ADD 7"
+      ],
+      [
+       "3",
+       "STORE 8"
+      ],
+      [
+       "5",
+       "40"
+      ],
+      [
+       "6",
+       "12"
+      ],
+      [
+       "7",
+       "3"
+      ],
+      [
+       "8",
+       "0"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "part": "Part 3 · One more trace, and the PC",
+   "goals": [
+    2
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Another program. Address 4 holds 14 and address 5 holds 0. We load, add the same value, then store.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Address",
+      "Contents"
+     ],
+     "rows": [
+      [
+       "0",
+       "LOAD 4"
+      ],
+      [
+       "1",
+       "ADD 4"
+      ],
+      [
+       "2",
+       "STORE 5"
+      ],
+      [
+       "3",
+       "HALT"
+      ],
+      [
+       "4",
+       "14"
+      ],
+      [
+       "5",
+       "0"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "LOAD 4 puts 14 in the ACC. ADD 4 adds 14 again, so the ACC is 28. STORE 5 saves 28 at address 5.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "While the CPU executes STORE 5, which is at address 2, what does the PC hold?",
+   "options": [
+    "3",
+    "2",
+    "5",
+    "28"
+   ],
+   "answer": 0,
+   "yes": "Yes. The PC went up to 3 during the fetch, before the instruction ran.",
+   "no": "The PC increases in the fetch stage, before execute. What was it before, and what is it after?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "Why does the PC go up by one during every fetch?",
+   "options": [
+    "So it points to the next instruction",
+    "So it can hold the result",
+    "So the ALU can add",
+    "So the cycle can stop"
+   ],
+   "answer": 0,
+   "yes": "Yes. Programs run in order, so the PC is ready for the next lap.",
+   "no": "What does the PC always hold? Where should it point after this fetch?",
+   "mood": "curious"
+  },
+  {
+   "part": "Part 4 · What makes a CPU fast",
+   "goals": [
+    3
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Three things affect speed. First, clock speed. Each regular tick lets the CPU take a step. It is measured in hertz, which means ticks per second.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "A giga is a billion. So 3 gigahertz is 3 billion ticks every second.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Clock",
+      "Ticks per second",
+      "Ticks per millisecond"
+     ],
+     "rows": [
+      [
+       "3 GHz",
+       "3,000,000,000",
+       "3,000,000"
+      ]
+     ],
+     "caption": "A millisecond is one thousandth of a second."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "A faster clock gets through more cycles each second, but it also makes more heat.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "A CPU runs at 4 GHz. How many clock ticks is that every second?",
+   "options": [
+    "4 billion",
+    "4 million",
+    "4 thousand",
+    "400"
+   ],
+   "answer": 0,
+   "yes": "Yes. Giga means billion, so 4 GHz is 4 billion ticks a second.",
+   "no": "Giga is the prefix for a billion. Mega is a million.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Second, cores. A core is a complete processing unit. A quad-core CPU can work on four sets of instructions at once.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "More cores only help if the software splits its work into separate tasks. Doubling the cores rarely doubles the speed.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "A game can only use one core. Which gives the biggest speed-up?",
+   "options": [
+    "A faster clock",
+    "More cores, with the same clock",
+    "Cutting the cache to nothing"
+   ],
+   "answer": 0,
+   "yes": "Yes. The game cannot share its work, so extra cores sit idle, but each tick of the one core now comes faster.",
+   "no": "If the program can use only one core, what would help that single core finish its work sooner?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Third, cache. It is a small amount of very fast memory inside the CPU, holding instructions and data used often. Reading from it beats reading from RAM.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Why does a bigger cache usually make a CPU faster?",
+   "options": [
+    "More data is close by, so the CPU waits less for RAM",
+    "It lets the clock tick faster",
+    "It adds more cores",
+    "It makes the PC count faster"
+   ],
+   "answer": 0,
+   "yes": "Yes. Reading from cache is much quicker than reading from RAM, so there is less waiting.",
+   "no": "Cache keeps things used often. Is reading from it quicker or slower than reading from RAM?",
+   "mood": "curious"
+  },
+  {
+   "part": "Recap"
+  },
+  {
+   "who": "teacher",
+   "text": "The key ideas on one board.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Idea",
+      "Remember"
+     ],
+     "rows": [
+      [
+       "Fetch",
+       "PC to MAR, PC goes up by 1, instruction to MDR, then to CIR"
+      ],
+      [
+       "Decode",
+       "the control unit works out what the instruction means"
+      ],
+      [
+       "Execute",
+       "carry it out: load, calculate in the ALU, or store"
+      ],
+      [
+       "Instructions",
+       "LOAD, ADD, SUB, STORE use the contents of an address; HALT stops"
+      ],
+      [
+       "Clock speed",
+       "ticks per second; faster means more cycles and more heat"
+      ],
+      [
+       "Cores and cache",
+       "more cores help only if the work can be shared; bigger cache means less waiting"
+      ]
+     ],
+     "caption": "Common mistakes: forgetting the PC goes up in the fetch, and reading LOAD 5 as the number 5."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "You can now follow a program the way a CPU does. That is brilliant work!",
+   "mood": "hype"
+  }
+ ]
+}

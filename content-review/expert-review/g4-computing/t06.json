@@ -1,0 +1,2113 @@
+{
+ "unit": "Designing a game in Scratch",
+ "id": "t06",
+ "title": "Moving sprites: coordinates and keys",
+ "goals": [
+  "Use x and y coordinates to describe places on the stage",
+  "Predict where a sprite ends up after go to and change blocks",
+  "Control a sprite with arrow keys"
+ ],
+ "standard": "NC KS2 Computing: design, write and debug programs that accomplish specific goals; work with various forms of input (keyboard control and coordinates)",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "Every place on the Scratch stage has an address made of two numbers called **coordinates**. **x** tells you how far left or right. **y** tells you how far up or down. The centre of the stage is x: 0, y: 0."
+  },
+  {
+   "type": "figure",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 320 250\"><rect x=\"40\" y=\"20\" width=\"240\" height=\"180\" fill=\"#f4f8ff\" stroke=\"#333\" stroke-width=\"2\"/><line x1=\"40\" y1=\"110\" x2=\"280\" y2=\"110\" stroke=\"#7c4dff\" stroke-width=\"1.5\"/><line x1=\"160\" y1=\"20\" x2=\"160\" y2=\"200\" stroke=\"#7c4dff\" stroke-width=\"1.5\"/><circle cx=\"160\" cy=\"110\" r=\"4\" fill=\"#d32f2f\"/><text x=\"166\" y=\"126\" font-size=\"12\" fill=\"#d32f2f\">(0, 0)</text><text x=\"6\" y=\"114\" font-size=\"12\" fill=\"#333\">x: -240</text><text x=\"284\" y=\"114\" font-size=\"12\" fill=\"#333\">240</text><text x=\"140\" y=\"14\" font-size=\"12\" fill=\"#333\">y: 180</text><text x=\"140\" y=\"216\" font-size=\"12\" fill=\"#333\">y: -180</text><text x=\"70\" y=\"240\" font-size=\"12\" fill=\"#333\">x goes left to right, y goes bottom to top</text></svg>",
+   "alt": "The Scratch stage with the centre at (0, 0). x goes from -240 on the left to 240 on the right. y goes from -180 at the bottom to 180 at the top."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "coordinates",
+     "meaning": "A pair of numbers (x, y) that gives a position on the stage."
+    },
+    {
+     "term": "x",
+     "meaning": "Left and right. Bigger x is further right; negative x is left of the centre."
+    },
+    {
+     "term": "y",
+     "meaning": "Up and down. Bigger y is higher; negative y is below the centre."
+    },
+    {
+     "term": "event",
+     "meaning": "Something that starts a script, such as clicking the green flag or pressing a key."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "The stage is 480 steps wide and 360 steps tall, so x goes from -240 to 240 and y goes from -180 to 180. **go to x: 100 y: 50** jumps straight to that place. **change x by 10** moves 10 steps right; **change x by -10** moves 10 steps left. **change y by 10** moves up and **change y by -10** moves down."
+  },
+  {
+   "type": "example",
+   "title": "Where does the sprite end up?",
+   "steps": [
+    "go to x: 0 y: 0 → the sprite is at (0, 0).",
+    "change x by 30 → x is 0 + 30 = 30.",
+    "change y by -20 → y is 0 − 20 = -20.",
+    "change x by -50 → x is 30 − 50 = -20.",
+    "The sprite ends at x: -20, y: -20, a little left of and below the centre."
+   ]
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "Event",
+     "Block inside"
+    ],
+    "rows": [
+     [
+      "when right arrow key pressed",
+      "change x by 10"
+     ],
+     [
+      "when left arrow key pressed",
+      "change x by -10"
+     ],
+     [
+      "when up arrow key pressed",
+      "change y by 10"
+     ],
+     [
+      "when down arrow key pressed",
+      "change y by -10"
+     ]
+    ],
+    "caption": "Four scripts that let the player steer a sprite with the arrow keys."
+   }
+  },
+  {
+   "type": "tip",
+   "text": "**point in direction** uses angles: 90 faces right, -90 faces left, 0 faces up and 180 faces down. A common mistake is to think 0 means right."
+  },
+  {
+   "type": "example",
+   "title": "An easier trace: one block",
+   "steps": [
+    "go to x: 0 y: 0 → the sprite is in the centre.",
+    "change x by 50 → x is 0 + 50 = 50.",
+    "The sprite is at (50, 0): 50 steps to the right of the centre, still at the same height."
+   ]
+  },
+  {
+   "type": "example",
+   "title": "A harder trace: a loop that moves in two directions",
+   "steps": [
+    "go to x: -100 y: 50",
+    "repeat 4\n| change x by 25\n| change y by -10\nend",
+    "One time round: x goes up by 25 and y goes down by 10.",
+    "Four times: x changes by 100 and y changes by −40.",
+    "x is −100 + 100 = 0. y is 50 − 40 = 10.",
+    "The sprite ends at (0, 10)."
+   ]
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "x",
+     "y",
+     "Where on the stage"
+    ],
+    "rows": [
+     [
+      "positive",
+      "positive",
+      "top right"
+     ],
+     [
+      "negative",
+      "positive",
+      "top left"
+     ],
+     [
+      "negative",
+      "negative",
+      "bottom left"
+     ],
+     [
+      "positive",
+      "negative",
+      "bottom right"
+     ],
+     [
+      "0",
+      "0",
+      "the centre"
+     ]
+    ],
+    "caption": "The signs of x and y tell you the part of the stage."
+   }
+  },
+  {
+   "type": "tip",
+   "text": "Common mistakes: (1) mixing up x and y. x is across (like walking along a road) and y is up (like climbing stairs). (2) Thinking change y by 10 moves the sprite down. A positive y change moves up. (3) Thinking point in direction 0 means right. 0 faces up and 90 faces right. To check, draw a small cross on paper and mark the sprite after each block."
+  },
+  {
+   "type": "text",
+   "text": "Go further: Scratch will not let a sprite go completely off the stage. A small part of it always stays visible, so a sprite pushed to x: 1000 stops near the right edge. To make a sprite wrap round or bounce, you check its position, for example if (x position) > 230 then go to x: -230. There are also blocks called x position and y position that report where the sprite is."
+  },
+  {
+   "type": "think",
+   "text": "For smoother movement you can use: forever, if key right arrow pressed? then change x by 5. Why might this feel smoother than \"when right arrow key pressed\"?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t06-p1",
+   "kind": "choice",
+   "stem": "Which coordinates are the centre of the Scratch stage?",
+   "options": [
+    "x: 240, y: 180",
+    "x: -240, y: -180",
+    "x: 0, y: 0",
+    "x: 100, y: 100"
+   ],
+   "answer": 2,
+   "hint": "The centre is where the two lines cross.",
+   "solution": [
+    "x: 240, y: 180 is the top right corner.",
+    "x: -240, y: -180 is the bottom left corner.",
+    "The centre is x: 0, y: 0."
+   ]
+  },
+  {
+   "id": "t06-p2",
+   "kind": "number",
+   "stem": "A sprite is at x: 50. The block **change x by -20** runs three times. What is x now?",
+   "answer": "-10",
+   "hint": "How much is taken away altogether?",
+   "solution": [
+    "Three times −20 is −60.",
+    "50 − 60 = −10.",
+    "x is −10."
+   ],
+   "check": "50 - 3 * 20",
+   "value": "-10"
+  },
+  {
+   "id": "t06-p3",
+   "kind": "choice",
+   "stem": "Which block moves a sprite **up** the stage?",
+   "options": [
+    "change y by 10",
+    "change x by 10",
+    "change y by -10",
+    "change x by -10"
+   ],
+   "answer": 0,
+   "hint": "Up and down use y. Is up a bigger or smaller y?",
+   "solution": [
+    "Blocks with x move left and right.",
+    "change y by -10 moves down.",
+    "change y by 10 moves up."
+   ]
+  },
+  {
+   "id": "t06-p4",
+   "kind": "choice",
+   "stem": "A sprite is at x: -200, y: 150. Which part of the stage is it in?",
+   "options": [
+    "Top right",
+    "Top left",
+    "Bottom left",
+    "Bottom right"
+   ],
+   "answer": 1,
+   "hint": "Negative x is left. Positive y is up.",
+   "solution": [
+    "x is −200, which is on the left.",
+    "y is 150, which is near the top.",
+    "The sprite is at the top left."
+   ]
+  },
+  {
+   "id": "t06-p5",
+   "kind": "number",
+   "stem": "go to x: 0 y: 0\nchange y by 40\nchange x by 25\nchange y by -60\nWhat is the sprite's **y** position at the end?",
+   "answer": "-20",
+   "hint": "Only the y blocks change y. Ignore the x block.",
+   "solution": [
+    "y starts at 0.",
+    "0 + 40 = 40.",
+    "40 − 60 = −20.",
+    "y is −20."
+   ],
+   "check": "0 + 40 - 60",
+   "value": "-20"
+  },
+  {
+   "id": "t06-p6",
+   "kind": "number",
+   "stem": "point in direction ___\nWhich number makes the sprite face **right**?",
+   "answer": "90",
+   "hint": "Up is 0. Turn a quarter turn clockwise.",
+   "solution": [
+    "In Scratch, 0 is up.",
+    "A quarter turn clockwise from up is right.",
+    "A quarter turn is 90 degrees, so the number is 90."
+   ]
+  },
+  {
+   "id": "t06-p7",
+   "kind": "choice",
+   "stem": "when left arrow key pressed\n| change x by 10\nWhen the player presses the left arrow, the sprite moves right. How do you fix it?",
+   "options": [
+    "Change it to change x by -10",
+    "Change it to change y by 10",
+    "Change it to go to x: 0 y: 0",
+    "Change the event to when green flag clicked"
+   ],
+   "answer": 0,
+   "hint": "Which way does a positive change of x go?",
+   "solution": [
+    "change x by 10 makes x bigger, which moves right.",
+    "To move left, x must get smaller.",
+    "Fix it with change x by -10."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t06-c1",
+   "kind": "number",
+   "stem": "go to x: 10 y: -30\nchange x by 40\nchange y by 50\nWhat is the sprite's **x** position at the end?",
+   "answer": "50",
+   "hint": "Only the x blocks change x.",
+   "solution": [
+    "x starts at 10.",
+    "change x by 40: 10 + 40 = 50.",
+    "change y by 50 does not change x.",
+    "x is 50."
+   ],
+   "check": "10 + 40",
+   "value": "50"
+  },
+  {
+   "id": "t06-c2",
+   "kind": "choice",
+   "stem": "Which position is at the **bottom right** of the stage?",
+   "options": [
+    "x: 200, y: -150",
+    "x: -200, y: 150",
+    "x: 200, y: 150",
+    "x: -200, y: -150"
+   ],
+   "answer": 0,
+   "hint": "Right means positive x. Bottom means negative y.",
+   "solution": [
+    "Right of the centre needs a positive x: 200.",
+    "Below the centre needs a negative y: −150.",
+    "The bottom right is x: 200, y: −150."
+   ]
+  },
+  {
+   "id": "t06-c3",
+   "kind": "choice",
+   "stem": "Which position is on the left side of the stage, halfway up?",
+   "options": [
+    "x: 0, y: 150",
+    "x: -200, y: 150",
+    "x: 200, y: 0",
+    "x: -200, y: 0"
+   ],
+   "answer": 3,
+   "hint": "x tells left or right. y tells up or down. Halfway up means y is in the middle.",
+   "solution": [
+    "A negative x is on the left side.",
+    "Halfway up means y is 0, the middle height.",
+    "So the point is at x: −200, y: 0.",
+    "x: -200, y: 0."
+   ]
+  },
+  {
+   "id": "t06-c4",
+   "kind": "number",
+   "stem": "The sprite starts at y: -50. The script is: when [up arrow] key pressed / change y by 10. The up arrow is pressed 8 times. What is the sprite's y position?",
+   "answer": "30",
+   "hint": "Each press moves the sprite up by 10. Count the presses.",
+   "solution": [
+    "8 presses of +10 make 8 × 10 = 80.",
+    "The sprite starts at −50.",
+    "−50 + 80 = 30.",
+    "y is 30."
+   ],
+   "check": "-50 + 8 * 10",
+   "value": "30"
+  },
+  {
+   "id": "t06-c5",
+   "kind": "choice",
+   "stem": "Which script moves the sprite to the left when the left arrow key is pressed?",
+   "options": [
+    "when [left arrow] key pressed\nchange x by 10",
+    "when [left arrow] key pressed\nchange x by -10",
+    "when [left arrow] key pressed\nchange y by -10",
+    "when [left arrow] key pressed\nchange y by 10"
+   ],
+   "answer": 1,
+   "hint": "Left and right are changes to x. Which way does x go when you move left?",
+   "solution": [
+    "Moving left or right changes x. Moving up or down changes y.",
+    "Left means x gets smaller, so use a negative number.",
+    "change x by −10 moves the sprite left.",
+    "The first script is correct."
+   ]
+  }
+ ],
+ "quest": "Which Way Would You Fly?",
+ "story": {
+  "hook": [
+   {
+    "who": "Fah",
+    "text": "The cheese is in the top right corner of the maze."
+   },
+   {
+    "who": "Pip",
+    "text": "Which way is over there? Tell me in numbers, please!",
+    "mood": "sad"
+   },
+   {
+    "who": "teacher",
+    "text": "How do you tell a sprite exactly where to go?",
+    "mood": "curious"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Krit",
+    "text": "Numbers win! The cheese is at x: 200, y: 140.",
+    "mood": "excited"
+   },
+   {
+    "who": "Fah",
+    "text": "Positive x is right, and positive y is up.",
+    "mood": "excited"
+   },
+   {
+    "who": "narrator",
+    "text": "Pip flies to the top right and grabs the cheese."
+   },
+   {
+    "who": "Pip",
+    "text": "And the arrow keys can steer me from there!",
+    "mood": "excited"
+   },
+   {
+    "who": "teacher",
+    "text": "You chose the exact way and explained why. Nice map reading.",
+    "mood": "excited"
+   }
+  ]
+ },
+ "facts": [
+  "x and y coordinates are called Cartesian coordinates, after the French thinker René Descartes, who lived about 400 years ago."
+ ],
+ "teach": [
+  {
+   "part": "Part 1 · The map of the stage"
+  },
+  {
+   "who": "teacher",
+   "text": "Every spot has two numbers: **x** and **y**.",
+   "show": {
+    "type": "big",
+    "text": "centre = x: 0 y: 0\nx: -240 ← → 240\ny: -180 ↓ ↑ 180"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "x is left and right. y is down and up."
+  },
+  {
+   "who": "teacher",
+   "text": "A cinema seat works a bit like this: row and number."
+  },
+  {
+   "who": "teacher",
+   "ask": "Which spot is right of the centre and below it?",
+   "options": [
+    "x: 100, y: -50",
+    "x: -100, y: 50",
+    "x: -100, y: -50"
+   ],
+   "answer": 0,
+   "yes": "Yes. Positive x is right, and negative y is down.",
+   "no": "Right needs a positive x. Below needs a negative y."
+  },
+  {
+   "who": "Krit",
+   "text": "What does go to do?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "go to x y jumps straight to that place."
+  },
+  {
+   "who": "teacher",
+   "text": "change x by 10 takes a step from where you are."
+  },
+  {
+   "who": "teacher",
+   "text": "Trace it: start at 0, 0. Then two changes.",
+   "show": {
+    "type": "big",
+    "text": "go to x: 0 y: 0\nchange x by 30\nchange y by -20"
+   }
+  },
+  {
+   "who": "Fah",
+   "ask": "After those blocks, where is the sprite?",
+   "options": [
+    "x: 30, y: 20",
+    "x: -20, y: 30",
+    "x: 30, y: -20"
+   ],
+   "answer": 2,
+   "yes": "Right. 30 to the right and 20 down.",
+   "no": "Do x first, then y. Watch the minus sign."
+  },
+  {
+   "part": "Part 2 · Steer with keys"
+  },
+  {
+   "who": "teacher",
+   "text": "An **event** starts a script, like pressing a key."
+  },
+  {
+   "who": "teacher",
+   "text": "Give each arrow key its own small script.",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Key",
+      "Block"
+     ],
+     "rows": [
+      [
+       "right",
+       "change x by 10"
+      ],
+      [
+       "left",
+       "change x by -10"
+      ],
+      [
+       "up",
+       "change y by 10"
+      ],
+      [
+       "down",
+       "change y by -10"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "Pip",
+   "text": "Why is left negative?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Left makes x smaller, so we add a minus number."
+  },
+  {
+   "who": "Krit",
+   "ask": "You want Pip to move up when the up arrow is pressed. Which block?",
+   "options": [
+    "change x by 10",
+    "change y by 10",
+    "change y by -10"
+   ],
+   "answer": 1,
+   "yes": "Yes. Up means y gets bigger.",
+   "no": "Up and down belong to y."
+  },
+  {
+   "who": "teacher",
+   "text": "A common mistake: point in direction 0 is up, not right."
+  },
+  {
+   "who": "teacher",
+   "text": "Right is 90. Left is -90. Down is 180."
+  },
+  {
+   "who": "teacher",
+   "text": "Back to the maze. Give Pip good directions!"
+  }
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Would you rather? Pick fast, explorer!",
+   "mood": "calm",
+   "show": {
+    "type": "emoji",
+    "text": "🗺️🧀",
+    "label": "neon maze"
+   }
+  },
+  {
+   "who": "Fah",
+   "text": "Would you rather tell Pip: go up there, a bit that way?",
+   "mood": "excited"
+  },
+  {
+   "who": "Krit",
+   "text": "Or would you rather give him two exact numbers?",
+   "mood": "curious"
+  },
+  {
+   "who": "Krit",
+   "text": "Pointing! It is much faster. Pip, go over there!",
+   "mood": "hype"
+  },
+  {
+   "who": "Pip",
+   "text": "Zoom!",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "Pip flies straight into the bottom left corner.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Pip",
+   "text": "You said over there. I picked a there.",
+   "mood": "sad"
+  },
+  {
+   "who": "Fah",
+   "text": "The cheese is in the top right corner.",
+   "mood": "calm"
+  },
+  {
+   "who": "Krit",
+   "text": "Okay, numbers. But numbers from where?",
+   "mood": "suspense"
+  },
+  {
+   "who": "Krit",
+   "text": "Why did pointing not work? Pip has no finger to follow.",
+   "mood": "curious"
+  },
+  {
+   "who": "Fah",
+   "text": "Where is zero on the stage? A corner? The middle?",
+   "mood": "curious"
+  },
+  {
+   "who": "Pip",
+   "text": "And how do the arrow keys tell me which way to move?",
+   "mood": "curious"
+  },
+  {
+   "who": "Krit",
+   "text": "Can two numbers really find any spot on the screen?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Which two numbers would you give Pip, and why?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Let's unlock the map of the stage!",
+   "mood": "hype"
+  }
+ ],
+ "watch": {
+  "mission": "Watch for x and y: which one goes sideways, and which goes up and down?",
+  "questions": [
+   {
+    "ask": "Where is x: 0, y: 0 on the Scratch stage?",
+    "options": [
+     "Top left corner",
+     "The centre",
+     "The bottom"
+    ],
+    "answer": 1,
+    "yes": "Yes. The middle is zero for both.",
+    "no": "It is not a corner."
+   },
+   {
+    "ask": "change x by -10 moves the sprite which way?",
+    "options": [
+     "Left",
+     "Right",
+     "Up"
+    ],
+    "answer": 0,
+    "yes": "Right. x gets smaller, so it goes left.",
+    "no": "x is for sideways, and minus is smaller."
+   },
+   {
+    "ask": "Why are numbers better than saying over there?",
+    "options": [
+     "They give one exact spot",
+     "They sound longer"
+    ],
+    "answer": 0,
+    "yes": "Yes. The computer needs exact directions.",
+    "no": "Think about where Pip flew."
+   }
+  ],
+  "move": "Human sprite! Stand at zero. Step sideways for x. Reach up for plus y."
+ },
+ "levels": [
+  {
+   "practice": [
+    {
+     "id": "t06-L2-p1",
+     "kind": "number",
+     "stem": "go to x: -13 y: 26\nchange y by 20\nchange x by 30\nchange x by 50\nWhat is the sprite's x position at the end?",
+     "answer": "67",
+     "hint": "Only blocks that change x matter for the answer.",
+     "solution": [
+      "Start at (-13, 26).",
+      "change y by 20 → y is 46.",
+      "change x by 30 → x is 17.",
+      "change x by 50 → x is 67.",
+      "The x position is 67."
+     ]
+    },
+    {
+     "id": "t06-L2-p2",
+     "kind": "number",
+     "stem": "go to x: -35 y: 4\nchange y by 40\nchange y by -20\nchange x by -10\nWhat is the sprite's y position at the end?",
+     "answer": "24",
+     "hint": "Only blocks that change y matter for the answer.",
+     "solution": [
+      "Start at (-35, 4).",
+      "change y by 40 → y is 44.",
+      "change y by -20 → y is 24.",
+      "change x by -10 → x is -45.",
+      "The y position is 24."
+     ]
+    },
+    {
+     "id": "t06-L2-p3",
+     "kind": "number",
+     "stem": "go to x: -19 y: -50\nchange x by 30\nchange x by -30\nchange x by -30\nWhat is the sprite's x position at the end?",
+     "answer": "-49",
+     "hint": "Only blocks that change x matter for the answer.",
+     "solution": [
+      "Start at (-19, -50).",
+      "change x by 30 → x is 11.",
+      "change x by -30 → x is -19.",
+      "change x by -30 → x is -49.",
+      "The x position is -49."
+     ]
+    },
+    {
+     "id": "t06-L2-p4",
+     "kind": "number",
+     "stem": "go to x: 32 y: 37\nchange x by -40\nchange x by 30\nchange x by 10\nWhat is the sprite's y position at the end?",
+     "answer": "37",
+     "hint": "Only blocks that change y matter for the answer.",
+     "solution": [
+      "Start at (32, 37).",
+      "change x by -40 → x is -8.",
+      "change x by 30 → x is 22.",
+      "change x by 10 → x is 32.",
+      "The y position is 37."
+     ]
+    },
+    {
+     "id": "t06-L2-p5",
+     "kind": "choice",
+     "stem": "A sprite is at x: -138, y: -30. Which part of the stage is it in?",
+     "options": [
+      "top left",
+      "bottom left",
+      "top right",
+      "bottom right"
+     ],
+     "answer": 1,
+     "hint": "Is x left or right of 0? Is y above or below 0?",
+     "solution": [
+      "x is negative, so it is on the left.",
+      "y is negative, so it is below the centre.",
+      "The sprite is in the bottom left."
+     ]
+    },
+    {
+     "id": "t06-L2-p6",
+     "kind": "choice",
+     "stem": "A sprite is at x: 182, y: -32. Which part of the stage is it in?",
+     "options": [
+      "top left",
+      "bottom right",
+      "top right",
+      "bottom left"
+     ],
+     "answer": 1,
+     "hint": "Is x left or right of 0? Is y above or below 0?",
+     "solution": [
+      "x is positive, so it is on the right.",
+      "y is negative, so it is below the centre.",
+      "The sprite is in the bottom right."
+     ]
+    },
+    {
+     "id": "t06-L2-p7",
+     "kind": "choice",
+     "stem": "A sprite is at x: -133, y: 77. Which part of the stage is it in?",
+     "options": [
+      "top right",
+      "bottom left",
+      "bottom right",
+      "top left"
+     ],
+     "answer": 3,
+     "hint": "Is x left or right of 0? Is y above or below 0?",
+     "solution": [
+      "x is negative, so it is on the left.",
+      "y is positive, so it is above the centre.",
+      "The sprite is in the top left."
+     ]
+    },
+    {
+     "id": "t06-L2-p8",
+     "kind": "number",
+     "stem": "go to x: 0 y: -21\nrepeat 4\n| change x by 10\n| change y by -4\nend\nWhat is the sprite's x position at the end?",
+     "answer": "40",
+     "hint": "One time round first, then all the rounds.",
+     "solution": [
+      "Each time round changes x by 10.",
+      "4 times: 40.",
+      "0 + 40 = 40."
+     ]
+    },
+    {
+     "id": "t06-L2-p9",
+     "kind": "number",
+     "stem": "go to x: 26 y: -27\nrepeat 5\n| change x by 10\n| change y by 6\nend\nWhat is the sprite's y position at the end?",
+     "answer": "3",
+     "hint": "One time round first, then all the rounds.",
+     "solution": [
+      "Each time round changes y by 6.",
+      "5 times: 30.",
+      "-27 + 30 = 3."
+     ]
+    },
+    {
+     "id": "t06-L2-p10",
+     "kind": "number",
+     "stem": "A sprite starts at (0, 0). The script for the right arrow is change x by 10. The script for the up arrow is change y by 10. The player presses the right arrow 2 times and the up arrow 5 times. What is the sprite's x position?",
+     "answer": "20",
+     "hint": "Only the right arrow changes x.",
+     "solution": [
+      "2 presses × 10 = 20.",
+      "The x position is 20."
+     ]
+    },
+    {
+     "id": "t06-L2-p11",
+     "kind": "number",
+     "stem": "A sprite starts at (0, 0). The script for the right arrow is change x by 10. The script for the up arrow is change y by 10. The player presses the right arrow 6 times and the up arrow 3 times. What is the sprite's x position?",
+     "answer": "60",
+     "hint": "Only the right arrow changes x.",
+     "solution": [
+      "6 presses × 10 = 60.",
+      "The x position is 60."
+     ]
+    },
+    {
+     "id": "t06-L2-p12",
+     "kind": "number",
+     "stem": "To make a sprite face left, point in direction ___ . What number goes in the blank?",
+     "answer": "-90",
+     "hint": "90 faces right. What faces the opposite way?",
+     "solution": [
+      "90 is right.",
+      "Left is the opposite, so -90."
+     ]
+    },
+    {
+     "id": "t06-L2-p13",
+     "kind": "number",
+     "stem": "To make a sprite face up, point in direction ___ . What number goes in the blank?",
+     "answer": "0",
+     "hint": "Up is the start of the angles.",
+     "solution": [
+      "0 faces up.",
+      "The blank is 0."
+     ]
+    },
+    {
+     "id": "t06-L2-p14",
+     "kind": "choice",
+     "stem": "Which block makes a sprite move down the stage by 15?",
+     "options": [
+      "change y by -15",
+      "change y by 15",
+      "change x by -15",
+      "change x by 15"
+     ],
+     "answer": 0,
+     "hint": "Down means y gets smaller.",
+     "solution": [
+      "y is up and down.",
+      "Down is negative, so change y by -15."
+     ]
+    },
+    {
+     "id": "t06-L2-p15",
+     "kind": "choice",
+     "stem": "A sprite is at x: 0, y: 0. Where is it?",
+     "options": [
+      "At the top left",
+      "At the bottom right",
+      "In the centre of the stage",
+      "Off the stage"
+     ],
+     "answer": 2,
+     "hint": "Zero and zero.",
+     "solution": [
+      "(0, 0) is the middle of the stage."
+     ]
+    },
+    {
+     "id": "t06-L2-p16",
+     "kind": "word",
+     "stem": "Which letter stands for left and right on the stage, x or y? Type the letter.",
+     "answers": [
+      "x",
+      "X"
+     ],
+     "hint": "x goes across.",
+     "solution": [
+      "x is left and right.",
+      "y is up and down."
+     ]
+    }
+   ]
+  },
+  {
+   "practice": [
+    {
+     "id": "t06-L3-p1",
+     "kind": "number",
+     "stem": "go to x: -20 y: 26\nchange y by -20\nchange y by -30\nchange x by -30\nWhat is the sprite's x position at the end?",
+     "answer": "-50",
+     "hint": "Only blocks that change x matter for the answer.",
+     "solution": [
+      "Start at (-20, 26).",
+      "change y by -20 → y is 6.",
+      "change y by -30 → y is -24.",
+      "change x by -30 → x is -50.",
+      "The x position is -50."
+     ]
+    },
+    {
+     "id": "t06-L3-p2",
+     "kind": "number",
+     "stem": "go to x: -46 y: 22\nchange y by -10\nchange y by 20\nchange y by 30\nWhat is the sprite's y position at the end?",
+     "answer": "62",
+     "hint": "Only blocks that change y matter for the answer.",
+     "solution": [
+      "Start at (-46, 22).",
+      "change y by -10 → y is 12.",
+      "change y by 20 → y is 32.",
+      "change y by 30 → y is 62.",
+      "The y position is 62."
+     ]
+    },
+    {
+     "id": "t06-L3-p3",
+     "kind": "number",
+     "stem": "go to x: 24 y: 44\nchange y by -30\nchange y by 10\nchange y by -10\nWhat is the sprite's x position at the end?",
+     "answer": "24",
+     "hint": "Only blocks that change x matter for the answer.",
+     "solution": [
+      "Start at (24, 44).",
+      "change y by -30 → y is 14.",
+      "change y by 10 → y is 24.",
+      "change y by -10 → y is 14.",
+      "The x position is 24."
+     ]
+    },
+    {
+     "id": "t06-L3-p4",
+     "kind": "number",
+     "stem": "go to x: -1 y: 55\nchange x by 50\nchange x by -30\nchange x by 50\nWhat is the sprite's y position at the end?",
+     "answer": "55",
+     "hint": "Only blocks that change y matter for the answer.",
+     "solution": [
+      "Start at (-1, 55).",
+      "change x by 50 → x is 49.",
+      "change x by -30 → x is 19.",
+      "change x by 50 → x is 69.",
+      "The y position is 55."
+     ]
+    },
+    {
+     "id": "t06-L3-p5",
+     "kind": "number",
+     "stem": "go to x: 31 y: -31\nrepeat 5\n| change x by 10\n| change y by -3\nend\nWhat is the sprite's x position at the end?",
+     "answer": "81",
+     "hint": "One time round first, then all the rounds.",
+     "solution": [
+      "Each time round changes x by 10.",
+      "5 times: 50.",
+      "31 + 50 = 81."
+     ]
+    },
+    {
+     "id": "t06-L3-p6",
+     "kind": "number",
+     "stem": "go to x: -22 y: -47\nrepeat 7\n| change x by 15\n| change y by 6\nend\nWhat is the sprite's y position at the end?",
+     "answer": "-5",
+     "hint": "One time round first, then all the rounds.",
+     "solution": [
+      "Each time round changes y by 6.",
+      "7 times: 42.",
+      "-47 + 42 = -5."
+     ]
+    },
+    {
+     "id": "t06-L3-p7",
+     "kind": "number",
+     "stem": "go to x: 22 y: -39\nrepeat 7\n| change x by 5\n| change y by -8\nend\nWhat is the sprite's y position at the end?",
+     "answer": "-95",
+     "hint": "One time round first, then all the rounds.",
+     "solution": [
+      "Each time round changes y by -8.",
+      "7 times: -56.",
+      "-39 + -56 = -95."
+     ]
+    },
+    {
+     "id": "t06-L3-p8",
+     "kind": "number",
+     "stem": "go to x: 2 y: -41\nrepeat 6\n| change x by -10\n| change y by -3\nend\nWhat is the sprite's y position at the end?",
+     "answer": "-59",
+     "hint": "One time round first, then all the rounds.",
+     "solution": [
+      "Each time round changes y by -3.",
+      "6 times: -18.",
+      "-41 + -18 = -59."
+     ]
+    },
+    {
+     "id": "t06-L3-p9",
+     "kind": "number",
+     "stem": "A sprite starts at (0, 0). The script for the right arrow is change x by 10. The script for the up arrow is change y by 10. The player presses the right arrow 3 times and the up arrow 5 times. What is the sprite's y position?",
+     "answer": "50",
+     "hint": "Only the up arrow changes y.",
+     "solution": [
+      "5 presses × 10 = 50.",
+      "The y position is 50."
+     ]
+    },
+    {
+     "id": "t06-L3-p10",
+     "kind": "number",
+     "stem": "A sprite starts at (0, 0). The script for the right arrow is change x by 10. The script for the up arrow is change y by 5. The player presses the right arrow 5 times and the up arrow 4 times. What is the sprite's x position?",
+     "answer": "50",
+     "hint": "Only the right arrow changes x.",
+     "solution": [
+      "5 presses × 10 = 50.",
+      "The x position is 50."
+     ]
+    },
+    {
+     "id": "t06-L3-p11",
+     "kind": "number",
+     "stem": "A sprite starts at (0, 0). The script for the right arrow is change x by 5. The script for the up arrow is change y by 5. The player presses the right arrow 3 times and the up arrow 2 times. What is the sprite's y position?",
+     "answer": "10",
+     "hint": "Only the up arrow changes y.",
+     "solution": [
+      "2 presses × 5 = 10.",
+      "The y position is 10."
+     ]
+    },
+    {
+     "id": "t06-L3-p12",
+     "kind": "choice",
+     "stem": "A sprite is at x: -107, y: -80. Which part of the stage is it in?",
+     "options": [
+      "top left",
+      "top right",
+      "bottom left",
+      "bottom right"
+     ],
+     "answer": 2,
+     "hint": "Is x left or right of 0? Is y above or below 0?",
+     "solution": [
+      "x is negative, so it is on the left.",
+      "y is negative, so it is below the centre.",
+      "The sprite is in the bottom left."
+     ]
+    },
+    {
+     "id": "t06-L3-p13",
+     "kind": "choice",
+     "stem": "A sprite is at x: -119, y: -102. Which part of the stage is it in?",
+     "options": [
+      "bottom left",
+      "top left",
+      "top right",
+      "bottom right"
+     ],
+     "answer": 0,
+     "hint": "Is x left or right of 0? Is y above or below 0?",
+     "solution": [
+      "x is negative, so it is on the left.",
+      "y is negative, so it is below the centre.",
+      "The sprite is in the bottom left."
+     ]
+    },
+    {
+     "id": "t06-L3-p14",
+     "kind": "number",
+     "stem": "A sprite goes from x: -40 to x: 60 with one change x block. What amount is in the block?",
+     "answer": "100",
+     "hint": "Find how far x moves.",
+     "solution": [
+      "From −40 to 60 is 100 steps.",
+      "The amount is 100."
+     ]
+    },
+    {
+     "id": "t06-L3-p15",
+     "kind": "number",
+     "stem": "The stage is 480 steps wide. A sprite at x: 0 moves right until it touches the right edge. How many steps does it move?",
+     "answer": "240",
+     "hint": "Half the stage is on each side.",
+     "solution": [
+      "The stage runs from −240 to 240.",
+      "From 0 to 240 is 240 steps."
+     ],
+     "unit": "steps"
+    },
+    {
+     "id": "t06-L3-p16",
+     "kind": "word",
+     "stem": "A sprite has a negative y position. Is it above or below the centre of the stage? Type above or below.",
+     "answers": [
+      "below"
+     ],
+     "hint": "Down is negative.",
+     "solution": [
+      "Negative y means below the centre.",
+      "The answer is below."
+     ]
+    }
+   ]
+  },
+  {
+   "practice": [
+    {
+     "id": "t06-L4-p1",
+     "kind": "number",
+     "stem": "go to x: -15 y: 6\nchange y by -10\nchange x by -10\nchange x by -10\nWhat is the sprite's x position at the end?",
+     "answer": "-35",
+     "hint": "Only blocks that change x matter for the answer.",
+     "solution": [
+      "Start at (-15, 6).",
+      "change y by -10 → y is -4.",
+      "change x by -10 → x is -25.",
+      "change x by -10 → x is -35.",
+      "The x position is -35."
+     ]
+    },
+    {
+     "id": "t06-L4-p2",
+     "kind": "number",
+     "stem": "go to x: 60 y: -6\nchange y by 10\nchange x by -10\nchange x by -30\nWhat is the sprite's y position at the end?",
+     "answer": "4",
+     "hint": "Only blocks that change y matter for the answer.",
+     "solution": [
+      "Start at (60, -6).",
+      "change y by 10 → y is 4.",
+      "change x by -10 → x is 50.",
+      "change x by -30 → x is 20.",
+      "The y position is 4."
+     ]
+    },
+    {
+     "id": "t06-L4-p3",
+     "kind": "number",
+     "stem": "go to x: 48 y: -31\nrepeat 6\n| change x by 10\n| change y by -4\nend\nWhat is the sprite's x position at the end?",
+     "answer": "108",
+     "hint": "One time round first, then all the rounds.",
+     "solution": [
+      "Each time round changes x by 10.",
+      "6 times: 60.",
+      "48 + 60 = 108."
+     ]
+    },
+    {
+     "id": "t06-L4-p4",
+     "kind": "number",
+     "stem": "go to x: -16 y: 48\nrepeat 3\n| change x by 15\n| change y by -4\nend\nWhat is the sprite's y position at the end?",
+     "answer": "36",
+     "hint": "One time round first, then all the rounds.",
+     "solution": [
+      "Each time round changes y by -4.",
+      "3 times: -12.",
+      "48 + -12 = 36."
+     ]
+    },
+    {
+     "id": "t06-L4-p5",
+     "kind": "number",
+     "stem": "go to x: -18 y: -19\nrepeat 8\n| change x by -5\n| change y by 8\nend\nWhat is the sprite's x position at the end?",
+     "answer": "-58",
+     "hint": "One time round first, then all the rounds.",
+     "solution": [
+      "Each time round changes x by -5.",
+      "8 times: -40.",
+      "-18 + -40 = -58."
+     ]
+    },
+    {
+     "id": "t06-L4-p6",
+     "kind": "number",
+     "stem": "A sprite starts at (0, 0). The script for the right arrow is change x by 10. The script for the up arrow is change y by 10. The player presses the right arrow 5 times and the up arrow 4 times. What is the sprite's x position?",
+     "answer": "50",
+     "hint": "Only the right arrow changes x.",
+     "solution": [
+      "5 presses × 10 = 50.",
+      "The x position is 50."
+     ]
+    },
+    {
+     "id": "t06-L4-p7",
+     "kind": "number",
+     "stem": "A sprite starts at (0, 0). The script for the right arrow is change x by 10. The script for the up arrow is change y by 5. The player presses the right arrow 2 times and the up arrow 3 times. What is the sprite's y position?",
+     "answer": "15",
+     "hint": "Only the up arrow changes y.",
+     "solution": [
+      "3 presses × 5 = 15.",
+      "The y position is 15."
+     ]
+    },
+    {
+     "id": "t06-L4-p8",
+     "kind": "choice",
+     "stem": "A sprite is at x: -148, y: 105. Which part of the stage is it in?",
+     "options": [
+      "top right",
+      "bottom left",
+      "bottom right",
+      "top left"
+     ],
+     "answer": 3,
+     "hint": "Is x left or right of 0? Is y above or below 0?",
+     "solution": [
+      "x is negative, so it is on the left.",
+      "y is positive, so it is above the centre.",
+      "The sprite is in the top left."
+     ]
+    },
+    {
+     "id": "t06-L4-p9",
+     "kind": "word",
+     "stem": "Find the mistake:\nwhen left arrow key pressed\n| change x by 10\nThe sprite moves right when the player presses left. Which number should replace 10? Type it.",
+     "answers": [
+      "-10"
+     ],
+     "hint": "Left means x gets smaller.",
+     "solution": [
+      "Moving left makes x smaller.",
+      "The block should be change x by -10."
+     ]
+    },
+    {
+     "id": "t06-L4-p10",
+     "kind": "number",
+     "stem": "go to x: 20 y: 30\nrepeat 4\n| change x by -15\n| change y by 5\nend\nWhat is the value of x + y at the end?",
+     "answer": "10",
+     "hint": "Find x and y separately, then add.",
+     "solution": [
+      "x: 20 − 4 × 15 = −40.",
+      "y: 30 + 4 × 5 = 50.",
+      "−40 + 50 = 10."
+     ]
+    },
+    {
+     "id": "t06-L4-p11",
+     "kind": "choice",
+     "stem": "Which pair of blocks moves a sprite diagonally up and to the left?",
+     "options": [
+      "change x by 10 and change y by 10",
+      "change x by -10 and change y by 10",
+      "change x by -10 and change y by -10",
+      "change x by 10 and change y by -10"
+     ],
+     "answer": 1,
+     "hint": "Left means a smaller x. Up means a bigger y.",
+     "solution": [
+      "Left: x gets smaller, so −10.",
+      "Up: y gets bigger, so +10."
+     ]
+    },
+    {
+     "id": "t06-L4-p12",
+     "kind": "number",
+     "stem": "A sprite is at x: -90. The right arrow runs change x by 15. How many presses move the sprite to x: 0?",
+     "answer": "6",
+     "hint": "Divide the distance by the step.",
+     "solution": [
+      "The distance is 90.",
+      "90 ÷ 15 = 6."
+     ],
+     "unit": "presses"
+    },
+    {
+     "id": "t06-L4-p13",
+     "kind": "choice",
+     "stem": "Why does \"forever: if key right arrow pressed then change x by 5\" feel smoother than \"when right arrow key pressed\"?",
+     "options": [
+      "It makes the sprite bigger",
+      "It checks the key again and again, so movement continues while held",
+      "It changes the backdrop",
+      "It adds a variable"
+     ],
+     "answer": 1,
+     "hint": "Think about holding a key.",
+     "solution": [
+      "A forever loop keeps checking.",
+      "So the sprite keeps moving while the key is held."
+     ]
+    },
+    {
+     "id": "t06-L4-p14",
+     "kind": "number",
+     "stem": "go to x: -100 y: 80\nchange y by -140\nchange x by 50\nWhat is the y position at the end?",
+     "answer": "-60",
+     "hint": "Only the y block counts.",
+     "solution": [
+      "80 − 140 = −60."
+     ]
+    },
+    {
+     "id": "t06-L4-p15",
+     "kind": "word",
+     "stem": "What is the name for the pair of numbers (x, y) that tells a position? Type one word.",
+     "answers": [
+      "coordinates",
+      "coordinate"
+     ],
+     "hint": "It is on the stage grid.",
+     "solution": [
+      "A pair (x, y) is called coordinates."
+     ]
+    },
+    {
+     "id": "t06-L4-p16",
+     "kind": "number",
+     "stem": "The stage runs from y: -180 to y: 180. A sprite at y: 90 moves down by 10 each step. How many steps to reach y: -180?",
+     "answer": "27",
+     "hint": "Find the distance first.",
+     "solution": [
+      "The distance is 90 + 180 = 270.",
+      "270 ÷ 10 = 27."
+     ],
+     "unit": "steps"
+    }
+   ]
+  }
+ ],
+ "lecture": [
+  {
+   "part": "Part 1 · Addresses on the stage",
+   "goals": [
+    1
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Every place on the Scratch stage has an address, made of two numbers. Today you learn to read them!",
+   "mood": "excited",
+   "show": {
+    "type": "big",
+    "text": "(x, y)"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "The two numbers are called coordinates. The first one is x. The second one is y.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "x tells you how far left or right. Think of walking along a road.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "x is",
+      "Where the sprite is"
+     ],
+     "rows": [
+      [
+       "Positive",
+       "Right of the centre"
+      ],
+      [
+       "Zero",
+       "In the middle, left to right"
+      ],
+      [
+       "Negative",
+       "Left of the centre"
+      ]
+     ],
+     "caption": "x goes across."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "y tells you how far up or down. Think of climbing stairs.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "y is",
+      "Where the sprite is"
+     ],
+     "rows": [
+      [
+       "Positive",
+       "Above the centre"
+      ],
+      [
+       "Zero",
+       "In the middle, up and down"
+      ],
+      [
+       "Negative",
+       "Below the centre"
+      ]
+     ],
+     "caption": "y goes up and down."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "The middle of the stage is the point where both numbers are zero.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "The stage is 480 steps wide and 360 tall. So x runs from minus 240 to 240, and y from minus 180 to 180.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "",
+      "Smallest",
+      "Largest"
+     ],
+     "rows": [
+      [
+       "x",
+       "-240",
+       "240"
+      ],
+      [
+       "y",
+       "-180",
+       "180"
+      ]
+     ],
+     "caption": "The size of the stage."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "The signs tell you which part of the stage.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "x",
+      "y",
+      "Where on the stage"
+     ],
+     "rows": [
+      [
+       "positive",
+       "positive",
+       "top right"
+      ],
+      [
+       "negative",
+       "positive",
+       "top left"
+      ],
+      [
+       "negative",
+       "negative",
+       "bottom left"
+      ],
+      [
+       "positive",
+       "negative",
+       "bottom right"
+      ]
+     ],
+     "caption": "Read the signs."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A sprite is at x of minus 80 and y of 60. Where is it on the stage?",
+   "options": [
+    "Top left",
+    "Top right",
+    "Bottom left"
+   ],
+   "answer": 0,
+   "yes": "Yes. A negative x is left of the centre, and a positive y is above it.",
+   "no": "Look at each sign in turn. Is x left or right? Is y up or down?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "x = -80, y = 60"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A sprite is at x of 100 and y of minus 50. Where is it?",
+   "options": [
+    "Top right",
+    "Bottom left",
+    "Bottom right"
+   ],
+   "answer": 2,
+   "yes": "Yes. Positive x is right, and negative y is below the centre.",
+   "no": "Positive x is on one side. Negative y is above or below?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "x = 100, y = -50"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Mali says: a bigger y number puts the sprite higher on the stage. Is she right?",
+   "options": [
+    "Yes, bigger y is higher",
+    "No, bigger y is further right"
+   ],
+   "answer": 0,
+   "yes": "Yes. Up and down is y. Left and right is x.",
+   "no": "Which letter is for up and down, and which is for across?",
+   "mood": "curious"
+  },
+  {
+   "part": "Part 2 · Where does the sprite end up?",
+   "goals": [
+    2
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Two blocks move a sprite. Go to jumps straight to a place. Change moves it by an amount from where it is.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Block",
+      "What it does"
+     ],
+     "rows": [
+      [
+       "go to x: 100 y: 50",
+       "Jump straight to that place"
+      ],
+      [
+       "change x by 10",
+       "10 steps right"
+      ],
+      [
+       "change x by -10",
+       "10 steps left"
+      ],
+      [
+       "change y by 10",
+       "10 steps up"
+      ],
+      [
+       "change y by -10",
+       "10 steps down"
+      ]
+     ],
+     "caption": "Go to and change."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Start with an easy one. Go to the centre, then change x by 50.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code",
+      "Place"
+     ],
+     "rows": [
+      [
+       "1",
+       "go to x: 0 y: 0",
+       "(0, 0)"
+      ],
+      [
+       "2",
+       "change x by 50",
+       "(50, 0)"
+      ]
+     ],
+     "caption": "Fifty steps to the right."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Now a longer one, step by step. Go to the centre.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code",
+      "x",
+      "y"
+     ],
+     "rows": [
+      [
+       "1",
+       "go to x: 0 y: 0",
+       "0",
+       "0"
+      ]
+     ],
+     "caption": "Trace table."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Change x by 30. Zero plus thirty. Now x is thirty.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code",
+      "x",
+      "y"
+     ],
+     "rows": [
+      [
+       "1",
+       "go to x: 0 y: 0",
+       "0",
+       "0"
+      ],
+      [
+       "2",
+       "change x by 30",
+       "30",
+       "0"
+      ]
+     ],
+     "caption": "Trace table."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Change y by minus twenty. Zero minus twenty. Now y is minus twenty.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code",
+      "x",
+      "y"
+     ],
+     "rows": [
+      [
+       "1",
+       "go to x: 0 y: 0",
+       "0",
+       "0"
+      ],
+      [
+       "2",
+       "change x by 30",
+       "30",
+       "0"
+      ],
+      [
+       "3",
+       "change y by -20",
+       "30",
+       "-20"
+      ]
+     ],
+     "caption": "Trace table."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Change x by minus fifty. Thirty minus fifty is minus twenty. The sprite ends at (minus 20, minus 20).",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code",
+      "x",
+      "y"
+     ],
+     "rows": [
+      [
+       "1",
+       "go to x: 0 y: 0",
+       "0",
+       "0"
+      ],
+      [
+       "2",
+       "change x by 30",
+       "30",
+       "0"
+      ],
+      [
+       "3",
+       "change y by -20",
+       "30",
+       "-20"
+      ],
+      [
+       "4",
+       "change x by -50",
+       "-20",
+       "-20"
+      ]
+     ],
+     "caption": "A little left of and below the centre."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Your turn with me. The sprite goes to x 10, y 10, then changes x by 20. So x is thirty.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code",
+      "x",
+      "y"
+     ],
+     "rows": [
+      [
+       "1",
+       "go to x: 10 y: 10",
+       "10",
+       "10"
+      ],
+      [
+       "2",
+       "change x by 20",
+       "30",
+       "10"
+      ],
+      [
+       "3",
+       "change y by 15",
+       "30",
+       "?"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Next: change y by 15. What is the sprite y position now?",
+   "options": [
+    "15",
+    "-5",
+    "25"
+   ],
+   "answer": 2,
+   "yes": "Yes. Ten plus fifteen is twenty five, so the sprite is at (30, 25).",
+   "no": "Add fifteen to the ten you had.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "go to x: 40 y: -30. Then change x by -60. Then change y by 50. Where does it end up?",
+   "options": [
+    "(-20, -80)",
+    "(-20, 20)",
+    "(100, 20)"
+   ],
+   "answer": 1,
+   "yes": "Yes. Forty minus sixty is minus twenty. Minus thirty plus fifty is twenty.",
+   "no": "Do x and y separately. Write them down after each block.",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code"
+     ],
+     "rows": [
+      [
+       "1",
+       "go to x: 40 y: -30"
+      ],
+      [
+       "2",
+       "change x by -60"
+      ],
+      [
+       "3",
+       "change y by 50"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "A loop moves a sprite many times. The same change happens each round.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code"
+     ],
+     "rows": [
+      [
+       "1",
+       "go to x: -100 y: 50"
+      ],
+      [
+       "2",
+       "repeat 4"
+      ],
+      [
+       "3",
+       "| change x by 25"
+      ],
+      [
+       "4",
+       "| change y by -10"
+      ],
+      [
+       "5",
+       "end"
+      ]
+     ],
+     "caption": "A loop that moves two ways."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Each round, x goes up 25 and y goes down 10. Four rounds: x changes by 100 and y by minus 40.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "So x is minus 100 plus 100, which is zero. And y is 50 minus 40, which is ten. It ends at (0, 10).",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "go to x: 0 y: 0. Then repeat 5 times: change x by 10. Where does the sprite end?",
+   "options": [
+    "(50, 0)",
+    "(10, 0)",
+    "(0, 50)"
+   ],
+   "answer": 0,
+   "yes": "Yes. Five rounds of ten steps right makes x equal to fifty. y never changed.",
+   "no": "Which of x or y changes inside the loop? How many rounds?",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code"
+     ],
+     "rows": [
+      [
+       "1",
+       "go to x: 0 y: 0"
+      ],
+      [
+       "2",
+       "repeat 5"
+      ],
+      [
+       "3",
+       "| change x by 10"
+      ],
+      [
+       "4",
+       "end"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Ton wants a sprite to go down the stage. Which block should he use?",
+   "options": [
+    "change y by -10",
+    "change x by -10",
+    "change y by 10"
+   ],
+   "answer": 0,
+   "yes": "Yes. Down is a negative change in y.",
+   "no": "Down is the y direction. Is down positive or negative?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Ton wants the sprite to go DOWN the stage"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Common mistakes: mixing up x and y, and thinking a positive y change moves down. Draw a small cross on paper to check.",
+   "mood": "calm"
+  },
+  {
+   "part": "Part 3 · Arrow keys",
+   "goals": [
+    3
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Players steer with the arrow keys. Each key is an event that starts a script.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "An event is something that starts a script, such as a key press. Here are four scripts that steer a sprite.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Event",
+      "Block inside"
+     ],
+     "rows": [
+      [
+       "when right arrow key pressed",
+       "change x by 10"
+      ],
+      [
+       "when left arrow key pressed",
+       "change x by -10"
+      ],
+      [
+       "when up arrow key pressed",
+       "change y by 10"
+      ],
+      [
+       "when down arrow key pressed",
+       "change y by -10"
+      ]
+     ],
+     "caption": "Four scripts to steer."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Each press moves the sprite ten steps. Press right three times and x goes up thirty.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "The sprite is at (0, 0). The player presses the up arrow 4 times. Each press changes y by 10. Where is the sprite?",
+   "options": [
+    "(0, 40)",
+    "(40, 0)",
+    "(0, -40)"
+   ],
+   "answer": 0,
+   "yes": "Yes. Up is positive y, and four presses of ten make forty.",
+   "no": "Up changes y. Is the change positive or negative?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "The sprite starts at (0, 0). The player presses right twice, then down three times. Each press moves 10. Where does it end up?",
+   "options": [
+    "(20, 30)",
+    "(20, -30)",
+    "(30, -20)"
+   ],
+   "answer": 1,
+   "yes": "Yes. Right twice makes x equal to 20. Down three times makes y equal to minus 30.",
+   "no": "Count the right presses for x. Count the down presses for y, and remember down is negative.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "Which script makes the sprite move left?",
+   "options": [
+    "when left arrow key pressed: change x by -10",
+    "when left arrow key pressed: change y by -10",
+    "when left arrow key pressed: change x by 10"
+   ],
+   "answer": 0,
+   "yes": "Yes. Left is a negative change in x.",
+   "no": "Left changes x. Is left positive or negative?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Which script makes the sprite move LEFT?"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "For smoother movement, put an if inside a forever loop. The sprite keeps checking the key all the time.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code"
+     ],
+     "rows": [
+      [
+       "1",
+       "forever"
+      ],
+      [
+       "2",
+       "| if key right arrow pressed? then"
+      ],
+      [
+       "3",
+       "| | change x by 5"
+      ],
+      [
+       "4",
+       "| end"
+      ],
+      [
+       "5",
+       "end"
+      ]
+     ],
+     "caption": "Smooth movement."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "A tip: three or four steering scripts make a game feel like a real controller.",
+   "mood": "calm"
+  },
+  {
+   "part": "Recap"
+  },
+  {
+   "who": "teacher",
+   "text": "Here is everything.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Idea",
+      "Remember"
+     ],
+     "rows": [
+      [
+       "x",
+       "Left and right. Positive is right."
+      ],
+      [
+       "y",
+       "Up and down. Positive is up."
+      ],
+      [
+       "Centre",
+       "x zero, y zero."
+      ],
+      [
+       "go to",
+       "Jumps to a place."
+      ],
+      [
+       "change x or y",
+       "Moves from where you are."
+      ],
+      [
+       "Arrow keys",
+       "Four scripts, one for each direction."
+      ]
+     ],
+     "caption": "Moving sprites."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Common mistakes: mixing up x and y, and thinking a positive y change moves a sprite down.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "You can now steer anything around the stage. Brilliant work!",
+   "mood": "hype"
+  }
+ ]
+}

@@ -1,0 +1,1120 @@
+{
+ "unit": "Algorithms: searching and sorting",
+ "id": "t11",
+ "title": "Merge sort and comparing sorting algorithms",
+ "goals": [
+  "Describe merge sort: split the list into halves, then merge sorted lists back together",
+  "Merge two sorted lists step by step",
+  "Compare bubble, insertion and merge sort and choose a suitable one for a job"
+ ],
+ "standard": "NC KS3 Computing: understand several key algorithms that reflect computational thinking (for example, ones for sorting and searching); use logical reasoning to compare the utility of alternative algorithms for the same problem (merge sort and comparing the efficiency of algorithms)",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "**Merge sort** is a **divide and conquer** algorithm: it splits a big problem into smaller problems that are easy to solve, then combines the answers. First, split the list in half, then split each half in half again, and keep going until every list has just one item. A list of one item is already sorted. Then **merge** the lists back together in pairs, keeping each merged list in order, until one sorted list is left."
+  },
+  {
+   "type": "text",
+   "text": "Merging two sorted lists is the key step. Compare the **front** items of the two lists, take the smaller one and put it in the new list. Repeat. When one list runs out, copy the rest of the other list onto the end: it is already in order."
+  },
+  {
+   "type": "example",
+   "title": "Merging [2, 7, 9] and [3, 4, 10]",
+   "steps": [
+    "Compare 2 and 3: take 2. Compare 7 and 3: take 3.",
+    "Compare 7 and 4: take 4. Compare 7 and 10: take 7.",
+    "Compare 9 and 10: take 9. The left list is now empty.",
+    "Copy the rest: 10. Result: [2, 3, 4, 7, 9, 10], after 5 comparisons."
+   ]
+  },
+  {
+   "type": "example",
+   "title": "Merge sort on [6, 3, 8, 1, 5, 2, 7, 4]",
+   "steps": [
+    "Split: [6, 3, 8, 1] and [5, 2, 7, 4].",
+    "Split again: [6, 3], [8, 1], [5, 2], [7, 4]. Again: eight lists of one item.",
+    "Merge pairs: [3, 6], [1, 8], [2, 5], [4, 7].",
+    "Merge pairs again: [1, 3, 6, 8] and [2, 4, 5, 7].",
+    "Final merge: [1, 2, 3, 4, 5, 6, 7, 8]. There were 3 rounds of splitting and 3 rounds of merging."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Why bother? Each round of merging handles every item about once, and halving means there are only about log₂ n rounds: 3 rounds for 8 items, 20 for a million. So merge sort does roughly n × log₂ n work. For a million items in a jumbled order, bubble sort may need around 500,000,000,000 comparisons, while merge sort needs about 20,000,000. The cost is **memory**: merge sort needs extra space to hold the lists it is merging, and it is harder to code."
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "Algorithm",
+     "Strengths",
+     "Weaknesses"
+    ],
+    "rows": [
+     [
+      "Bubble sort",
+      "Very simple; spots an already sorted list in one pass",
+      "Very slow on long lists"
+     ],
+     [
+      "Insertion sort",
+      "Simple; fast for short or nearly sorted lists; little extra memory",
+      "Slow on long, jumbled lists"
+     ],
+     [
+      "Merge sort",
+      "Fast on long lists, whatever the order",
+      "Needs extra memory; harder to code"
+     ]
+    ]
+   }
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "merge sort",
+     "meaning": "A sort that splits a list into single items, then merges them back in order."
+    },
+    {
+     "term": "divide and conquer",
+     "meaning": "Solving a problem by splitting it into smaller problems and combining the answers."
+    },
+    {
+     "term": "merge",
+     "meaning": "Combine two sorted lists into one sorted list."
+    },
+    {
+     "term": "efficiency",
+     "meaning": "How much time (number of steps) and memory an algorithm needs."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "When merging, compare only the front items of the two lists. You never need to look further back, because each list is already sorted."
+  },
+  {
+   "type": "think",
+   "text": "A game must sort 5 million scores every night, and also add a few new scores to a sorted top-10 table during the day. Which algorithm would you choose for each job, and why?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t11-p1",
+   "kind": "choice",
+   "stem": "What does merge sort do first?",
+   "options": [
+    "Swaps the first two items",
+    "Splits the list into halves until each part has one item",
+    "Finds the largest item and moves it to the end"
+   ],
+   "answer": 1,
+   "hint": "It is a divide and conquer algorithm. What does divide mean here?",
+   "solution": [
+    "Merge sort begins by dividing the list.",
+    "It keeps splitting in half until every list has a single item."
+   ]
+  },
+  {
+   "id": "t11-p2",
+   "kind": "choice",
+   "stem": "What is the result of merging [1, 5] and [2, 3]?",
+   "options": [
+    "[1, 5, 2, 3]",
+    "[1, 2, 5, 3]",
+    "[1, 2, 3, 5]",
+    "[2, 3, 1, 5]"
+   ],
+   "answer": 2,
+   "hint": "Compare the front items each time and take the smaller.",
+   "solution": [
+    "1 vs 2: take 1. 5 vs 2: take 2. 5 vs 3: take 3.",
+    "Copy the rest: 5.",
+    "Result: [1, 2, 3, 5]."
+   ]
+  },
+  {
+   "id": "t11-p3",
+   "kind": "number",
+   "stem": "How many comparisons are needed to merge [1, 4] and [2, 3]?",
+   "answer": "3",
+   "hint": "Count each time two front items are compared. Stop comparing when one list is empty.",
+   "solution": [
+    "1 vs 2: take 1. 4 vs 2: take 2. 4 vs 3: take 3.",
+    "The right list is empty, so 4 is copied with no comparison.",
+    "3 comparisons."
+   ],
+   "check": "3",
+   "value": "3"
+  },
+  {
+   "id": "t11-p4",
+   "kind": "number",
+   "stem": "How many rounds of splitting in half turn a list of 16 items into single items?",
+   "answer": "4",
+   "hint": "Halve 16 until you reach 1, counting the halvings.",
+   "solution": [
+    "16 → 8 → 4 → 2 → 1.",
+    "That is 4 rounds of splitting."
+   ],
+   "check": "math.log2(16)",
+   "value": "4"
+  },
+  {
+   "id": "t11-p5",
+   "kind": "choice",
+   "stem": "Which algorithm is usually fastest for sorting 1,000,000 scores in a jumbled order?",
+   "options": [
+    "Bubble sort",
+    "Insertion sort",
+    "Merge sort"
+   ],
+   "answer": 2,
+   "hint": "Which one does about n × log₂ n work instead of about n × n?",
+   "solution": [
+    "Bubble sort and insertion sort slow down hugely on long, jumbled lists.",
+    "Merge sort does about n × log₂ n work, so it is the fastest here."
+   ]
+  },
+  {
+   "id": "t11-p6",
+   "kind": "choice",
+   "stem": "Which is a disadvantage of merge sort?",
+   "options": [
+    "It needs extra memory to hold the lists being merged",
+    "It cannot sort text",
+    "It only works on lists that are nearly sorted"
+   ],
+   "answer": 0,
+   "hint": "Think about where the merged lists are built.",
+   "solution": [
+    "Merge sort can sort text and works on any order.",
+    "Its cost is the extra memory for the lists it builds while merging."
+   ]
+  },
+  {
+   "id": "t11-p7",
+   "kind": "choice",
+   "stem": "Merge sort runs on [5, 2, 7, 4]. Which two lists are merged in the final step?",
+   "options": [
+    "[2, 5] and [4, 7]",
+    "[5, 2] and [7, 4]",
+    "[2, 4] and [5, 7]",
+    "[2] and [4, 5, 7]"
+   ],
+   "answer": 0,
+   "hint": "Split into halves, sort each half by merging its single items, then merge the halves.",
+   "solution": [
+    "Split: [5, 2] and [7, 4], then single items.",
+    "Merging the pairs gives [2, 5] and [4, 7].",
+    "The final step merges [2, 5] and [4, 7]."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t11-c1",
+   "kind": "choice",
+   "stem": "What is the result of merging [3, 8] and [1, 6, 9]?",
+   "options": [
+    "[3, 8, 1, 6, 9]",
+    "[1, 3, 6, 9, 8]",
+    "[1, 3, 6, 8, 9]",
+    "[1, 6, 9, 3, 8]"
+   ],
+   "answer": 2,
+   "hint": "Compare front items and take the smaller each time.",
+   "solution": [
+    "3 vs 1: take 1. 3 vs 6: take 3. 8 vs 6: take 6. 8 vs 9: take 8.",
+    "Copy the rest: 9.",
+    "Result: [1, 3, 6, 8, 9]."
+   ]
+  },
+  {
+   "id": "t11-c2",
+   "kind": "choice",
+   "stem": "A sorted top-20 leaderboard gets one new score added at the end. Which sort is most suitable?",
+   "options": [
+    "Merge sort, because it is always the best choice",
+    "Bubble sort, because it always finishes in one pass",
+    "Insertion sort, because only one item has to be slid into place"
+   ],
+   "answer": 2,
+   "hint": "The list is nearly sorted already.",
+   "solution": [
+    "Bubble sort may need many passes to move a small score from the end, and merge sort would redo all the work.",
+    "Insertion sort only has to insert the one new score."
+   ]
+  },
+  {
+   "id": "t11-c3",
+   "kind": "number",
+   "stem": "How many comparisons are needed to merge [2, 5, 9] and [3, 4, 10]?",
+   "answer": "5",
+   "hint": "Compare front items, and stop comparing when one list is empty.",
+   "solution": [
+    "2 v 3: take 2. 5 v 3: take 3. 5 v 4: take 4.",
+    "5 v 10: take 5. 9 v 10: take 9.",
+    "The left list is empty, so 10 is copied. That is 5 comparisons."
+   ],
+   "check": "5",
+   "value": "5"
+  },
+  {
+   "id": "t11-c4",
+   "kind": "number",
+   "stem": "How many rounds of splitting in half does merge sort need to turn a list of 64 items into lists of one item?",
+   "answer": "6",
+   "hint": "Halve 64 until you reach 1.",
+   "solution": [
+    "64 → 32 → 16 → 8 → 4 → 2 → 1.",
+    "That is 6 halvings.",
+    "It needs 6 rounds of splitting."
+   ],
+   "check": "int(math.log2(64))",
+   "value": "6"
+  },
+  {
+   "id": "t11-c5",
+   "kind": "choice",
+   "stem": "Why does merging two sorted lists need so few comparisons?",
+   "options": [
+    "Because only the front items of each list need to be compared",
+    "Because the lists are sorted again afterwards",
+    "Because every item is compared with all the others",
+    "Because the lists are always the same length"
+   ],
+   "answer": 0,
+   "hint": "What is special about the lists you are merging?",
+   "solution": [
+    "Both lists are already in order.",
+    "So the smallest remaining item is always at the front of one list.",
+    "Only the two front items need comparing each time."
+   ]
+  }
+ ],
+ "quest": "A Million Scores by Morning",
+ "story": {
+  "hook": [
+   {
+    "who": "Krit",
+    "text": "Season one ends tonight, and the final leaderboard has one million scores in a jumble."
+   },
+   {
+    "who": "Fah",
+    "text": "Bubble sort would take the server longer than the whole next season!"
+   },
+   {
+    "who": "Ping",
+    "text": "Yip! Is there any way to sort a million scores before the morning?",
+    "mood": "curious"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Fah",
+    "text": "Merge sort! Split the scores into halves, again and again, until each list holds one score.",
+    "mood": "excited"
+   },
+   {
+    "who": "Krit",
+    "text": "Then merge pairs, comparing only the front items. About 20 rounds of merging for a million!"
+   },
+   {
+    "who": "Ping",
+    "text": "Done before breakfast, and I even had time for a snack. Yip!",
+    "mood": "hype"
+   },
+   {
+    "who": "narrator",
+    "text": "At sunrise the final leaderboard glows, perfectly sorted. Season one: complete!",
+    "mood": "hype"
+   },
+   {
+    "who": "teacher",
+    "text": "You divided a huge problem into tiny ones and conquered them. Outstanding strategy."
+   }
+  ]
+ },
+ "facts": [
+  "Merge sort was invented by the mathematician John von Neumann in 1945."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Week eleven. The last night of Lantern Rush, season one.",
+   "mood": "excited"
+  },
+  {
+   "who": "Krit",
+   "text": "At sunrise we reveal the final leaderboard. Every player, every score. One million of them!",
+   "mood": "hype"
+  },
+  {
+   "who": "Fah",
+   "text": "And the scores are in a total jumble. They came from servers all over the world.",
+   "mood": "calm"
+  },
+  {
+   "who": "Ping",
+   "text": "Yip! I'll start the bubble sort. Go, little server, go!",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "The server begins. Compare, swap. Compare, swap.",
+   "mood": "suspense"
+  },
+  {
+   "who": "narrator",
+   "text": "One hour later, the progress bar has barely moved.",
+   "mood": "suspense",
+   "show": {
+    "type": "big",
+    "text": "Sorting... 0.01% done"
+   }
+  },
+  {
+   "who": "Krit",
+   "text": "At this speed it will take longer than the whole next season!",
+   "mood": "sad"
+  },
+  {
+   "who": "Fah",
+   "text": "Each pass of bubble sort looks at a million pairs. And it might need a million passes.",
+   "mood": "curious"
+  },
+  {
+   "who": "Ping",
+   "text": "A million times a million? My brain just did a backflip.",
+   "mood": "curious"
+  },
+  {
+   "who": "Krit",
+   "text": "Can we just sort the top hundred and guess the rest?",
+   "mood": "curious"
+  },
+  {
+   "who": "Fah",
+   "text": "No way. Every player wants to see their real rank.",
+   "mood": "calm"
+  },
+  {
+   "who": "Krit",
+   "text": "What about insertion sort? It was brilliant last week.",
+   "mood": "curious"
+  },
+  {
+   "who": "Fah",
+   "text": "Only because the board was nearly sorted. This list is a total jumble.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Each tool has a job it does best. Tonight you need a different tool.",
+   "mood": "calm"
+  },
+  {
+   "who": "Krit",
+   "text": "Okay, think. A million is too big. But a tiny list is easy to sort.",
+   "mood": "curious"
+  },
+  {
+   "who": "Fah",
+   "text": "A list of one score is already sorted! There's nothing to do.",
+   "mood": "excited"
+  },
+  {
+   "who": "Ping",
+   "text": "And two tiny sorted lists... could you join them together, still in order?",
+   "mood": "curious"
+  },
+  {
+   "who": "Krit",
+   "text": "Maybe. But how do you turn a million scores into tiny lists, and back again?",
+   "mood": "curious"
+  },
+  {
+   "who": "Fah",
+   "text": "Split it in half. Then split the halves. Keep going!",
+   "mood": "hype"
+  },
+  {
+   "who": "Krit",
+   "text": "And then what? A million lists of one. That's not a leaderboard, that's confetti!",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "The clock reads 11 p.m. Sunrise is at six.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Fah",
+   "text": "And which sort should we use next time? We need to compare them properly.",
+   "mood": "curious"
+  },
+  {
+   "who": "Ping",
+   "text": "Yip! Is there any way to sort a million scores before the morning?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Big problems often become easy when you divide them, and then conquer the pieces.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up, coders. Then let's beat the sunrise!",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Divide, then merge"
+  },
+  {
+   "who": "teacher",
+   "text": "**Merge sort** is divide and conquer: split the list in half, again and again, until each list has one item."
+  },
+  {
+   "who": "teacher",
+   "text": "A list of one item is already sorted. Then **merge** lists back together in order."
+  },
+  {
+   "who": "teacher",
+   "text": "To merge two sorted lists, compare the **front** items and take the smaller.",
+   "show": {
+    "type": "big",
+    "text": "[4, 9]   [1, 6, 8]"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Which item goes into the merged list first?",
+   "options": [
+    "4",
+    "1",
+    "9"
+   ],
+   "answer": 1,
+   "yes": "Yes! Compare 4 and 1: 1 is smaller.",
+   "no": "Compare only the two front items, 4 and 1."
+  },
+  {
+   "who": "Krit",
+   "text": "Then 4 vs 6: take 4. Then 9 vs 6: take 6. Then 9 vs 8: take 8.",
+   "mood": "excited"
+  },
+  {
+   "who": "Ping",
+   "ask": "The right list is now empty. What happens to 9?",
+   "options": [
+    "It is compared again",
+    "It is copied onto the end",
+    "It is thrown away"
+   ],
+   "answer": 1,
+   "yes": "Yip! The rest of a sorted list is already in order, so it is copied.",
+   "no": "There's nothing left to compare it with. Is 9 still needed?"
+  },
+  {
+   "who": "Fah",
+   "text": "So the result is [1, 4, 6, 8, 9].",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Right. Merging only ever compares the front items, because each list is already sorted."
+  },
+  {
+   "who": "teacher",
+   "ask": "A list of 8 items: how many rounds of splitting until all lists have one item?",
+   "options": [
+    "3",
+    "4",
+    "8"
+   ],
+   "answer": 0,
+   "yes": "Correct! 8 → 4 → 2 → 1: three rounds.",
+   "no": "Halve 8 until you reach 1, and count the halvings."
+  },
+  {
+   "part": "Power-up 2 · Choosing the right sort"
+  },
+  {
+   "who": "teacher",
+   "text": "Halving makes merge sort fast. About log₂ n rounds, and each round handles every item once."
+  },
+  {
+   "who": "teacher",
+   "text": "For a jumbled million, bubble sort may need hundreds of billions of comparisons. Merge sort, about 20 million.",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Sort",
+      "Best for"
+     ],
+     "rows": [
+      [
+       "Bubble",
+       "teaching; tiny lists"
+      ],
+      [
+       "Insertion",
+       "short or nearly sorted lists"
+      ],
+      [
+       "Merge",
+       "long, jumbled lists"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "Krit",
+   "text": "So merge sort always wins?",
+   "mood": "curious"
+  },
+  {
+   "who": "Ping",
+   "text": "Twenty million is still a lot! But the server can do that in a blink. Yip!",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "Not always. It needs extra memory for the merged lists, and it is harder to code."
+  },
+  {
+   "who": "Fah",
+   "ask": "Which sort suits a short list that's already almost in order?",
+   "options": [
+    "merge sort",
+    "insertion sort"
+   ],
+   "answer": 1,
+   "yes": "Yes! Insertion sort is very fast on nearly sorted lists and needs little extra memory.",
+   "no": "Which sort's best case is a list that's already nearly sorted?"
+  },
+  {
+   "who": "Ping",
+   "ask": "Which sort suits ten million scores in a total jumble?",
+   "options": [
+    "merge sort",
+    "bubble sort"
+   ],
+   "answer": 0,
+   "yes": "Yip! Merge sort stays fast on long, jumbled lists.",
+   "no": "Which sort's work grows like n × log₂ n instead of n × n?"
+  },
+  {
+   "who": "teacher",
+   "text": "Comparing algorithms like this is called thinking about **efficiency**: time and memory."
+  },
+  {
+   "who": "Krit",
+   "text": "So the best algorithm depends on the data and the job!",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "Now you can merge sort and choose wisely. Back to the race against sunrise!",
+   "mood": "excited"
+  }
+ ],
+ "lecture": [
+  {
+   "part": "Part 1 · Split, then merge",
+   "goals": [
+    1
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Imagine tidying a huge pile of homework by yourself. It would take ages! But what if you split the pile and shared it out?",
+   "mood": "excited",
+   "show": {
+    "type": "big",
+    "text": "Divide and conquer"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Merge sort works like that. It is a divide and conquer algorithm: split a big problem into smaller problems, solve those, then combine the answers.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Step one: split the list in half. Then split each half in half again. Keep going until every list has just one item.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "A list with one item is already sorted. That is the trick that makes everything else work.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Step two: merge the lists back together in pairs. Each merged list is kept in order. Keep merging until one sorted list is left.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Here is a list of four items going all the way down and all the way back up.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Stage",
+      "The lists"
+     ],
+     "rows": [
+      [
+       "Start",
+       "[8, 3, 5, 1]"
+      ],
+      [
+       "Split",
+       "[8, 3]  and  [5, 1]"
+      ],
+      [
+       "Split again",
+       "[8]  [3]  [5]  [1]"
+      ],
+      [
+       "Merge pairs",
+       "[3, 8]  and  [1, 5]"
+      ],
+      [
+       "Merge again",
+       "[1, 3, 5, 8]"
+      ]
+     ],
+     "caption": "Merge sort on [8, 3, 5, 1]"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Why is a list with just one item easy to sort?",
+   "options": [
+    "It is already sorted",
+    "It has no items to compare",
+    "It is always the smallest list"
+   ],
+   "answer": 0,
+   "yes": "Yes. One item cannot be out of order, so no work is needed. Merging builds the order back up.",
+   "no": "Can a single item be in the wrong order compared with its neighbours?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "A list of 8 items is split in half again and again until every list has one item. How many rounds of splitting is that?",
+   "options": [
+    "2",
+    "3",
+    "4"
+   ],
+   "answer": 1,
+   "yes": "Yes. Eight splits to 4, then 2, then 1. That is three rounds.",
+   "no": "Halve 8 again and again. Count the halvings until you reach 1.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "A list of 8 items"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "The usual mistake is thinking merge sort does the sorting while splitting. The splitting just makes tiny lists. The ordering happens while merging.",
+   "mood": "calm"
+  },
+  {
+   "part": "Part 2 · Merging two sorted lists",
+   "goals": [
+    2
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Merging two sorted lists is the key step. Compare the front items of the two lists. Take the smaller one and put it in the new list. Repeat.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "When one list runs out, copy the rest of the other list onto the end. It is already in order.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Let us merge 1, 6, 8 and 2, 3, 9. Compare 1 and 2: take 1. Compare 6 and 2: take 2. Compare 6 and 3: take 3.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "[1, 6, 8]   and   [2, 3, 9]"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Compare 6 and 9: take 6. Compare 8 and 9: take 8. The left list is empty, so copy the 9.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Compare",
+      "Take",
+      "New list"
+     ],
+     "rows": [
+      [
+       "1 and 2",
+       "1",
+       "[1]"
+      ],
+      [
+       "6 and 2",
+       "2",
+       "[1, 2]"
+      ],
+      [
+       "6 and 3",
+       "3",
+       "[1, 2, 3]"
+      ],
+      [
+       "6 and 9",
+       "6",
+       "[1, 2, 3, 6]"
+      ],
+      [
+       "8 and 9",
+       "8",
+       "[1, 2, 3, 6, 8]"
+      ],
+      [
+       "left is empty",
+       "copy 9",
+       "[1, 2, 3, 6, 8, 9]"
+      ]
+     ],
+     "caption": "Merging [1, 6, 8] and [2, 3, 9]: 5 comparisons"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Why do we only compare the front items of the two lists?",
+   "options": [
+    "Each list is in order, so its front item is its smallest",
+    "The other items are not important",
+    "The lists are always very short"
+   ],
+   "answer": 0,
+   "yes": "Yes. The smaller front item must be the smallest of everything left, so it goes next in the new list.",
+   "no": "Each list is already sorted. Where is the smallest item of each list?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "Your turn. We merge 3, 7 and 4, 5, 8. We have taken 3 and then 4. Which two items are compared next?",
+   "options": [
+    "7 and 5",
+    "7 and 8",
+    "3 and 5"
+   ],
+   "answer": 0,
+   "yes": "Yes. The fronts are now 7 and 5. Five is smaller, so we take 5.",
+   "no": "The 3 and the 4 are already in the new list. What is at the front of each list now?",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Compare",
+      "Take",
+      "New list"
+     ],
+     "rows": [
+      [
+       "3 and 4",
+       "3",
+       "[3]"
+      ],
+      [
+       "7 and 4",
+       "4",
+       "[3, 4]"
+      ],
+      [
+       "?",
+       "?",
+       "?"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "What is the result of merging the sorted lists 2, 6 and 1, 3, 7?",
+   "options": [
+    "[1, 2, 3, 6, 7]",
+    "[1, 2, 6, 3, 7]",
+    "[2, 6, 1, 3, 7]"
+   ],
+   "answer": 0,
+   "yes": "Yes. Take 1, then 2, then 3, then 6. The left list is empty, so copy the 7.",
+   "no": "Always compare the fronts and take the smaller. The new list must stay in order.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "[2, 6]   and   [1, 3, 7]"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Now a whole merge sort on eight items. We split three times, then merge three times.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Stage",
+      "The lists"
+     ],
+     "rows": [
+      [
+       "Start",
+       "[7, 2, 9, 4, 1, 8, 6, 3]"
+      ],
+      [
+       "Split",
+       "[7, 2, 9, 4]  [1, 8, 6, 3]"
+      ],
+      [
+       "Split again",
+       "[7, 2]  [9, 4]  [1, 8]  [6, 3]"
+      ],
+      [
+       "Split again",
+       "eight lists of one item"
+      ],
+      [
+       "Merge pairs",
+       "[2, 7]  [4, 9]  [1, 8]  [3, 6]"
+      ],
+      [
+       "Merge pairs",
+       "[2, 4, 7, 9]  [1, 3, 6, 8]"
+      ],
+      [
+       "Final merge",
+       "[1, 2, 3, 4, 6, 7, 8, 9]"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Check the first merge: 2 and 7 merged with 4 and 9. Take 2, then 4, then 7, then 9. That gives 2, 4, 7, 9.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "How many comparisons are needed to merge the sorted lists 1, 5 and 2, 3, 4?",
+   "options": [
+    "3",
+    "4",
+    "5"
+   ],
+   "answer": 1,
+   "yes": "Yes. Compare 1 and 2, then 5 and 2, then 5 and 3, then 5 and 4. After that the left list has only 5 left, so we copy it without comparing.",
+   "no": "Do the merge, comparing the fronts each time. Stop counting once one list is empty.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "[1, 5]   and   [2, 3, 4]"
+   }
+  },
+  {
+   "part": "Part 3 · Choosing a sort",
+   "goals": [
+    3
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Why bother with merge sort? Each round of merging handles every item about once. And halving means only a few rounds: 3 rounds for 8 items.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Items",
+      "Rounds of halving"
+     ],
+     "rows": [
+      [
+       "8",
+       "3"
+      ],
+      [
+       "1,000,000",
+       "about 20"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "A million items need only about 20 rounds. Jumbled, bubble sort may need hundreds of billions of comparisons. Merge sort needs about twenty million.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "The cost? Merge sort needs extra memory to hold the lists it is merging. It is also harder to code.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Here are the three sorts side by side.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Algorithm",
+      "Strengths",
+      "Weaknesses"
+     ],
+     "rows": [
+      [
+       "Bubble sort",
+       "Very simple; spots a sorted list in one pass",
+       "Very slow on long lists"
+      ],
+      [
+       "Insertion sort",
+       "Simple; fast for short or nearly sorted lists; little extra memory",
+       "Slow on long, jumbled lists"
+      ],
+      [
+       "Merge sort",
+       "Fast on long lists, whatever the order",
+       "Needs extra memory; harder to code"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A game must sort a very long list of scores every night. Which sort is the best choice?",
+   "options": [
+    "Merge sort",
+    "Bubble sort",
+    "Insertion sort"
+   ],
+   "answer": 0,
+   "yes": "Yes. Merge sort stays fast on long jumbled lists, and the extra memory is worth it.",
+   "no": "Which sort stays fast when the list is very long and jumbled?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "A very long list of scores, sorted every night"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "During the day, a few new scores are added to a short, sorted top-ten table. Which statement is true?",
+   "options": [
+    "Insertion sort is a good choice, because it is fast on nearly sorted lists",
+    "Merge sort is best, because it needs no extra memory",
+    "Bubble sort is best, because it is fastest on long jumbled lists"
+   ],
+   "answer": 0,
+   "yes": "Yes. Insertion sort only needs to place each new score, and it uses little extra memory.",
+   "no": "The table is short and nearly sorted. Which sort is happy with that?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "A short, sorted top-ten table, a few new scores each day"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Which one is a real downside of merge sort?",
+   "options": [
+    "It needs extra memory to hold the lists",
+    "It is very slow on long lists",
+    "It cannot sort a list that is already sorted"
+   ],
+   "answer": 0,
+   "yes": "Yes. Merging needs space for the new lists. That is the price of its speed.",
+   "no": "Merge sort is fast. So what might it cost?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Merge sort"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "No sort is best for every job. You choose by how long the list is, how sorted it already is, and how much memory you have.",
+   "mood": "calm"
+  },
+  {
+   "part": "Recap"
+  },
+  {
+   "who": "teacher",
+   "text": "Here is what to remember.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Idea",
+      "Key point",
+      "Usual mistake"
+     ],
+     "rows": [
+      [
+       "Merge sort",
+       "Split to single items, then merge in pairs",
+       "Thinking the sorting happens while splitting"
+      ],
+      [
+       "Merging",
+       "Compare the fronts, take the smaller; copy the rest when one list ends",
+       "Comparing items that are not at the front"
+      ],
+      [
+       "Speed",
+       "About n times log n work; fast on long lists",
+       "Forgetting that it needs extra memory"
+      ],
+      [
+       "Choosing",
+       "Long: merge. Short or nearly sorted: insertion. Bubble: easy to learn",
+       "Thinking one sort is best everywhere"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "You have met three sorting algorithms and can choose between them. Try the practice. Well done!",
+   "mood": "hype"
+  }
+ ]
+}

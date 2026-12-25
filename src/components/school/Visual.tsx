@@ -55,7 +55,7 @@ function Blocks({ h, t, o, color }: { h: number; t: number; o: number; color: st
   );
 }
 
-function NumberLine({ from, to, step, hops, color }: { from: number; to: number; step: number; hops?: number[]; color: string }) {
+function NumberLine({ from, to, step, hops, names, color }: { from: number; to: number; step: number; hops?: number[]; names?: string[]; color: string }) {
   const W = 320;
   const pad = 16;
   const pos = (n: number) => pad + ((n - from) / (to - from)) * (W - pad * 2);
@@ -70,7 +70,7 @@ function NumberLine({ from, to, step, hops, color }: { from: number; to: number;
           <line x1={pos(n)} x2={pos(n)} y1={39} y2={51} stroke="#1f2a44" strokeWidth={1.5} />
           {i % every === 0 && (
             <text x={pos(n)} y={65} fontSize={10} textAnchor="middle" fill="#1f2a44" fontWeight={700}>
-              {n}
+              {names?.[i] ?? n}
             </text>
           )}
         </g>
@@ -118,7 +118,7 @@ export default function Visual({ v, lang, color }: { v: V; lang: "en" | "th"; co
     case "line":
       return (
         <figure className={box} style={ring}>
-          <NumberLine from={v.from} to={v.to} step={v.step} hops={v.hops} color={color} />
+          <NumberLine from={v.from} to={v.to} step={v.step} hops={v.hops} names={v.names} color={color} />
           <Caption text={v.label} lang={lang} />
         </figure>
       );

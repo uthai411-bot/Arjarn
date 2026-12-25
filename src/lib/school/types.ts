@@ -156,8 +156,8 @@ export type Visual =
   | { type: "big"; text: RichText }
   /** Place-value blocks: hundreds squares, tens sticks, ones cubes. */
   | { type: "blocks"; h: number; t: number; o: number; label?: RichText }
-  /** A number line from..to with a mark every `step`; `hops` draws jumps between the listed numbers. */
-  | { type: "line"; from: number; to: number; step: number; hops?: number[]; label?: RichText }
+  /** A number line from..to with a mark every `step`; `hops` draws jumps between the listed numbers; `names` replaces the printed numbers, one per mark (e.g. fractions). */
+  | { type: "line"; from: number; to: number; step: number; hops?: number[]; names?: string[]; label?: RichText }
   | { type: "table"; table: Table }
   | { type: "emoji"; text: string; label?: RichText };
 

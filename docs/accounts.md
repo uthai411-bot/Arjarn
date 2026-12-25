@@ -48,7 +48,7 @@ time, journey progress...), so a parent changing schedule rules and a child play
 | Stored | Why |
 |---|---|
 | Username (lower case), nickname, picture emoji | signing in and showing who is who |
-| Age (a number 4-22, never a birth date) | picks the level and grade |
+| Age (a number: 4-22 in a family, 12-99 for an own account; never a birth date) | picks the level and grade |
 | Password: never stored or sent. The browser stretches it (PBKDF2-SHA256, 300,000 rounds, salted with the username) and sends only the result, which the server hashes again (PBKDF2-SHA256, 10,000 rounds, random 16-byte salt per user) | checking sign-ins |
 | Recovery code: only its SHA-256 hash | resetting a forgotten parent password |
 | Sessions: SHA-256 of the cookie token, coarse device label ("iPad · Safari"), times | staying signed in, the device list |
@@ -146,25 +146,24 @@ devices the next time they open the app (the session is gone, so they go back to
 "applyMe" also removes children a parent deleted). The owner can delete a family on request by signing
 in with them, or with a recovery code from the admin reset.
 
-## Independent accounts (prepared, switched OFF)
+## Own accounts (no parent), for the free English ladder
 
-For a later commercial version, an older player may sign up with no parent. This is built and tested
-(`npm run verify:accounts`) but **off**: the sign-up endpoint answers "not found" and the screen is hidden
-until the owner sets `ALLOW_INDEPENDENT_ACCOUNTS=true` (wrangler `vars`) and optionally
-`INDEPENDENT_MIN_AGE` (13-22, default 13).
+Owner's decision 2026-12-25: anyone aged **12 or older** (adults too, up to 99) may make their own account and
+learn Sky Bus English free, with no parent. Settings in `wrangler.jsonc` `vars`: `ALLOW_INDEPENDENT_ACCOUNTS`
+("true"; remove it to close sign-up, existing accounts keep working) and `INDEPENDENT_MIN_AGE` (12-22, "12").
 
-**Get legal advice before switching it on.** The age at which a child may agree to an online service
-on their own differs by country: COPPA (US) 13; GDPR (EU/UK) 13-16 depending on the country; Thailand's
-PDPA needs a guardian's consent for minors. The age is self-declared; a per-country minimum would need
-the country too, which we do not ask for yet.
-
-What an independent account is: a family with no guardians whose only child owns it (self-managed),
-with a recovery code at sign-up, the owner admin reset, and safer defaults: live voice is always off,
-the same chat filter and no-personal-info rules, rooms only with their own family (so in practice
-nobody, until cross-family invite codes are designed), and "Link a parent" in My settings, which adds
-a guardian and turns it into a normal family without losing progress (the teen stays self-managed until
-the parent switches that off). They can print a recovery sheet, sign out all devices and delete their
-account.
+- **What it opens:** `/home`, `/english`, the placement test and the five ladder courses, with cloud saving.
+- **What stays closed:** the AI teacher, quiz maker, server voice, play-together rooms and AI spend. The server
+  refuses them (`closedToOwnAccount` in `gate.ts`, used by `worker.ts`); the screens hide them (`soloLearner()` in
+  `src/lib/mode.ts`). Everything a stranger can sign up for therefore costs nothing in AI calls.
+- **What it is:** a family with no guardians whose only member owns it (self-managed), with a recovery code at
+  sign-up and the owner admin reset. "Link a parent" in My settings adds a guardian and turns it into a normal
+  family (everything opens, progress stays). They can print a recovery sheet, sign out all devices and delete
+  the account.
+- **Guest progress** on the same device can be moved into the new account at sign-up (`moveGuestProgress`).
+- **Age is self-declared** and the form asks people under 20 to tell a parent first. **Legal check still open:**
+  the age at which a child may agree alone differs by country (COPPA in the US: 13; GDPR: 13-16; Thailand's PDPA
+  has guardian-consent rules for minors). The minimum of 12 is the owner's choice, not legal advice.
 
 ## Membership (prepared, switched OFF)
 

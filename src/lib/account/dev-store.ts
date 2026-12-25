@@ -66,6 +66,7 @@ export function devIp(req: Request): string {
 export async function devGate(req: Request): Promise<Response | null> {
   if (process.env.AJARN_DEV_AUTH !== "1") return null;
   const s = await devAccounts().session(req.headers.get("cookie"));
+  if (s?.independent) return Response.json({ error: "family_only" }, { status: 403 });
   return s ? null : Response.json({ error: "signed_out" }, { status: 401 });
 }
 

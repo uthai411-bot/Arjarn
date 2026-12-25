@@ -7,12 +7,12 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
-import { getMode } from "@/lib/mode";
+import { getMode, ownAccount } from "@/lib/mode";
 import { useLang } from "./ui";
 import { api, applyMe, clearLocalAccount, localAccount, type Me } from "@/lib/account/client";
 import { flush, isQuietKey, lastChangedKeys, subscribeSync, syncNow, syncStatus, watchStorage, whenSignedOut, type SyncStatus } from "@/lib/account/sync";
 
-// pages a local-only guest may use: the English front door, the placement test and the ladder courses
+// pages a local-only guest or an own account may use: the English front door, the placement test and the ladder courses
 const GUEST_OK = (p: string) => p === "/english" || p.startsWith("/english/") || p === "/school/english-placement" || /^\/school\/en-(pre|a1|a2|b1|b2)(\/|$)/.test(p);
 const OPEN = (p: string) => p === "/" || p === "/english" || p === "/check" || p === "/parent" || p.startsWith("/parent/");
 // A level, class, practice set or game in progress: its state lives only in the page, so a reload would throw the child back to the start.
@@ -46,6 +46,8 @@ export default function AccountSync() {
     }
     if (m === "demo") return;
     if (!localAccount() && !OPEN(path)) window.location.replace("/");
+    // an own account (no family) is for the free English ladder: its home page and the ladder, nothing else
+    else if (ownAccount() && path !== "/" && path !== "/check" && path !== "/home" && !GUEST_OK(path)) window.location.replace("/english");
   }, [path]);
 
   useEffect(() => {

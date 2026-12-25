@@ -13,6 +13,7 @@ import { dummyVerify, hashKey, hashRecovery, newRecoveryCode, randomId, randomTo
 import {
   BACKUPS_KEPT,
   checkAge,
+  MAX_OWN_AGE,
   checkAvatar,
   checkName,
   checkUsername,
@@ -58,7 +59,7 @@ export interface Sql {
 export interface Config {
   /** owner-only admin reset (wrangler secret ADMIN_RESET_TOKEN); unset = admin endpoint off */
   adminToken?: string;
-  /** ALLOW_INDEPENDENT_ACCOUNTS: teens may sign up with no parent (off until the owner has legal advice) */
+  /** ALLOW_INDEPENDENT_ACCOUNTS: people may sign up with no parent, for the free English ladder (docs/accounts.md) */
   allowIndependent: boolean;
   /** INDEPENDENT_MIN_AGE: self-declared minimum age for an independent account (default 13) */
   independentMinAge: number;
@@ -574,11 +575,11 @@ export class AccountService {
     return Response.json({ ok: true, role: "parent", recoveryCode: code });
   }
 
-  /** A teen with no parent. Off unless ALLOW_INDEPENDENT_ACCOUNTS is set (see docs/accounts.md). */
+  /** Someone with no family (a teen or an adult), for the free English ladder. Off unless ALLOW_INDEPENDENT_ACCOUNTS is set (see docs/accounts.md). */
   private async signupIndependent(b: Record<string, unknown>, ip: string, req: Request, cookies: string[]) {
     if (!this.cfg.allowIndependent) fail(404, "not_found");
     this.checkLocks(`signup:${ip}`);
-    const age = checkAge(b.age);
+    const age = checkAge(b.age, MAX_OWN_AGE);
     if (age === null) fail(400, "bad_age");
     if ((age as number) < this.cfg.independentMinAge) fail(403, "too_young", { minAge: this.cfg.independentMinAge });
     const username = this.freeUsername(b.username);
@@ -767,7 +768,8 @@ export class AccountService {
     }
     if (b.age !== undefined) {
       if (!parent) fail(403, "parent_only");
-      const a = checkAge(b.age);
+      // an adult who linked a parent account keeps their age when the form is saved unchanged
+      const a = b.age === c.age ? c.age : checkAge(b.age);
       if (a === null) fail(400, "bad_age");
       sets.push("age = ?");
       vals.push(a);

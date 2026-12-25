@@ -2,7 +2,7 @@
 
 import { levelsOpenAll } from "@/lib/school/open-levels";
 import { bandFor, thaiHelpFor } from "@/lib/school/english";
-import { getMode } from "@/lib/mode";
+import { soloLearner } from "@/lib/mode";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { PASS, SCHOOL_HREF, TEACHERS, checkHref, courseLabel, courseTitle, familyName, findCourse, teacherName, thaiGrade } from "@/lib/school/catalog";
@@ -145,7 +145,7 @@ export default function CourseView({ courseId }: { courseId: string }) {
             </Link>
           </section>
 
-          {getMode() !== "guest" && <TeacherChat
+          {!soloLearner() && <TeacherChat
             profile={profile}
             context={{ courseId, done: done.map((x) => x.title), hard: hard.map((x) => x.title) }}
             starters={th ? ["วิชานี้เรียนอะไรบ้าง", "ควรเริ่มจากบทไหนดี", "ช่วยทบทวนบทที่ยากให้หน่อย"] : ["What will I learn in this course?", "Where should I start?", "Help me review a topic I found hard"]}

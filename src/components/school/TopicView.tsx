@@ -54,7 +54,7 @@ import { videosAllowed } from "@/lib/school/media";
 import PromptLab from "./PromptLab";
 import { levelsOpenAll } from "@/lib/school/open-levels";
 import { bandFor, micAllowed, setMicDevice, thaiHelpFor } from "@/lib/school/english";
-import { getMode } from "@/lib/mode";
+import { getMode, soloLearner } from "@/lib/mode";
 import { loadSave, saveKey, writeSave } from "@/lib/botopia/save";
 import { touchChain } from "@/lib/botopia/motivation";
 import { LadderContext } from "./QuestionCard";
@@ -850,7 +850,7 @@ function Level({
       )}
 
       {/* The class has its own "Ask" button, so the floating chat waits until class is over. */}
-      {step.kind !== "class" && getMode() !== "guest" && (
+      {step.kind !== "class" && !soloLearner() && (
         <TeacherChat
           profile={profile}
           context={chatContext}

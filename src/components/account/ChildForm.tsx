@@ -88,7 +88,7 @@ export function ChildForm({ lang, child, profile, onClose }: { lang: Language; c
             />
           </>
         )}
-        <AgePicker value={age} onChange={setAge} lang={lang} />
+        <AgePicker value={age} onChange={setAge} lang={lang} max={Math.max(22, child?.age ?? 0)} />
         <div>
           <p className="mb-1 text-base font-bold text-navy">{tx(lang, "รูปประจำตัว", "Picture")}</p>
           <AvatarPicker value={avatar} onChange={setAvatar} />

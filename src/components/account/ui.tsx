@@ -218,17 +218,18 @@ export function AvatarPicker({ value, onChange }: { value: string; onChange: (a:
 }
 
 /** Ages as the app uses them (only the age band is stored, never a birthday). */
-export function AgePicker({ value, onChange, lang, min = 4 }: { value: number; onChange: (a: number) => void; lang: Language; min?: number }) {
+export function AgePicker({ value, onChange, lang, min = 4, max = 22 }: { value: number; onChange: (a: number) => void; lang: Language; min?: number; max?: number }) {
   const id = useId();
   const grade = (a: number) =>
-    a <= 5 ? tx(lang, "อนุบาล", "Kindergarten") : a <= 11 ? tx(lang, `ป.${a - 5}`, `Grade ${a - 5}`) : a <= 17 ? tx(lang, `ม.${a - 11}`, `Grade ${a - 5}`) : tx(lang, "มหาวิทยาลัย", "university");
+    a <= 5 ? tx(lang, "อนุบาล", "Kindergarten") : a <= 11 ? tx(lang, `ป.${a - 5}`, `Grade ${a - 5}`) : a <= 17 ? tx(lang, `ม.${a - 11}`, `Grade ${a - 5}`) : a <= 22 ? tx(lang, "มหาวิทยาลัย", "university") : tx(lang, "ผู้ใหญ่", "adult");
   return (
     <div className="flex flex-col gap-1">
       <label htmlFor={id} className="text-base font-bold text-navy">
         {tx(lang, "อายุ (ใช้เลือกระดับบทเรียน)", "Age (picks the level)")}
       </label>
       <select id={id} value={value} onChange={(e) => onChange(Number(e.target.value))} className="h-14 rounded-2xl border-2 border-soft bg-white px-4 text-xl text-navy">
-        {Array.from({ length: 23 - min }, (_, i) => i + min).map((a) => (
+        {value < min && <option value={value}>{tx(lang, "เลือกอายุ", "Pick your age")}</option>}
+        {Array.from({ length: max + 1 - min }, (_, i) => i + min).map((a) => (
           <option key={a} value={a}>
             {tx(lang, `${a} ปี`, `${a} years`)} · {grade(a)}
           </option>

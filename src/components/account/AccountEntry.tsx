@@ -6,9 +6,10 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { api, errorText, forgetRecentKid, localAccount, makeKey, recentKids, usernameProblem, type RecentKid } from "@/lib/account/client";
-import { checkName, checkUsername, MIN_PARENT_PASSWORD } from "@/lib/account/rules";
+import { checkName, checkUsername, MAX_OWN_AGE, MIN_PARENT_PASSWORD } from "@/lib/account/rules";
 import { afterSignIn, signIn } from "@/lib/account/session";
 import { setMode } from "@/lib/mode";
+import { guestHasProgress, moveGuestProgress, setOwnLanguage } from "@/lib/school/guest";
 import { ensureDemoDataSeeded } from "@/lib/demoData";
 import type { Language } from "@/types";
 import { AgePicker, AvatarPicker, Big, Check, ErrorNote, Field, LangSwitch, PasswordField, passwordProblem, tx, useLang, AccountRules } from "./ui";
@@ -27,7 +28,12 @@ export default function AccountEntry() {
       window.location.replace(me.role === "child" ? "/home" : "/parent");
       return;
     }
-    void api<{ independent: boolean; minAge: number }>("GET", "features").then((r) => r.ok && setFeatures({ independent: r.independent, minAge: r.minAge }));
+    void api<{ independent: boolean; minAge: number }>("GET", "features").then((r) => {
+      if (!r.ok) return;
+      setFeatures({ independent: r.independent, minAge: r.minAge });
+      // links from the English page open the own-account form directly
+      if (r.independent && new URLSearchParams(window.location.search).has("own")) setView("independent");
+    });
   }, []);
 
   return (
@@ -85,7 +91,12 @@ export default function AccountEntry() {
         )}
         {features.independent && view !== "independent" && typeof view !== "object" && (
           <button type="button" onClick={() => setView("independent")} className="min-h-12 text-base font-bold text-navy underline">
-            {tx(lang, `อายุ ${features.minAge} ปีขึ้นไป? สร้างบัญชีของตัวเอง`, `${features.minAge} or older? Make your own account`)}
+            {tx(lang, `อายุ ${features.minAge} ปีขึ้นไป? สร้างบัญชีของตัวเอง เรียนอังกฤษฟรี`, `${features.minAge} or older? Make your own account and learn English free`)}
+          </button>
+        )}
+        {features.independent && view === "child" && (
+          <button type="button" onClick={() => setView("recover")} className="min-h-11 text-sm font-semibold text-muted underline">
+            {tx(lang, "บัญชีของตัวเอง: ลืมรหัสผ่าน ใช้รหัสกู้คืน", "Own account: forgot the password? Use the recovery code")}
           </button>
         )}
         <button
@@ -341,12 +352,18 @@ function Recover({ lang, onDone }: { lang: Language; onDone: (code: string, role
   );
 }
 
-/** Hidden unless the owner turned on independent accounts (see docs/accounts.md before doing that). */
+/** Own account, no parent (docs/accounts.md): free English ladder with cloud saving. Hidden when the owner switches it off. */
 function IndependentSignUp({ lang, minAge, onDone }: { lang: Language; minAge: number; onDone: (code: string) => void }) {
   const [username, setUsername] = useState("");
   const [name, setName] = useState("");
   const [avatar, setAvatar] = useState("🐧");
-  const [age, setAge] = useState(minAge);
+  const [age, setAge] = useState(0);
+  const [bring, setBring] = useState(true);
+  const [hasGuest, setHasGuest] = useState(false);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setHasGuest(guestHasProgress());
+  }, []);
   const [password, setPassword] = useState("");
   const [again, setAgain] = useState("");
   const [busy, setBusy] = useState(false);
@@ -356,6 +373,7 @@ function IndependentSignUp({ lang, minAge, onDone }: { lang: Language; minAge: n
     const u = checkUsername(username);
     if (!u.ok) return setErr(usernameProblem(u.problem, lang));
     if (!checkName(name)) return setErr(errorText({ error: "bad_name" }, lang));
+    if (age < minAge) return setErr(errorText({ error: "bad_age" }, lang));
     const p = passwordProblem(password, again, MIN_PARENT_PASSWORD, lang);
     if (p) return setErr(p);
     setBusy(true);
@@ -367,16 +385,25 @@ function IndependentSignUp({ lang, minAge, onDone }: { lang: Language; minAge: n
       return;
     }
     await afterSignIn(false);
+    setOwnLanguage(lang);
+    if (hasGuest && bring) moveGuestProgress();
     onDone(r.recoveryCode);
   };
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
       <h2 className="text-2xl font-extrabold text-navy">{tx(lang, "บัญชีของฉันเอง", "My own account")}</h2>
       <p className="text-base text-muted">{tx(lang, `สำหรับอายุ ${minAge} ปีขึ้นไป ใช้ชื่อเล่น ไม่ใช่ชื่อจริง และอย่าบอกข้อมูลส่วนตัวกับใคร`, `For ages ${minAge} and up. Use a nickname, not your real name, and never share personal info.`)}</p>
+      <p className="text-base text-muted">{tx(lang, "เรียน Sky Bus English ฟรี และเรียนต่อได้ทุกเครื่อง บัญชีนี้ไม่มีครู AI", "Learn Sky Bus English free and carry on from any device. This account has no AI teacher.")}</p>
+      <p className="rounded-2xl bg-[#FFF4D6] p-3 text-base font-bold text-[#8A5A00]">{tx(lang, "ถ้าอายุต่ำกว่า 20 ปี บอกผู้ปกครองก่อนสมัครนะ", "Under 20? Tell a parent or guardian before you sign up.")}</p>
       <Field label={tx(lang, "ชื่อผู้ใช้", "Username")} value={username} onChange={setUsername} autoComplete="username" lower maxLength={20} hint={tx(lang, "ใช้ชื่อเล่น ไม่ใช่ชื่อจริง", "Use a nickname, not your real name.")} />
       <Field label={tx(lang, "ชื่อเล่นที่แสดง", "Display nickname")} value={name} onChange={setName} maxLength={20} />
       <AvatarPicker value={avatar} onChange={setAvatar} />
-      <AgePicker value={age} onChange={setAge} lang={lang} min={minAge} />
+      <AgePicker value={age} onChange={setAge} lang={lang} min={minAge} max={MAX_OWN_AGE} />
+      {hasGuest && (
+        <Check checked={bring} onChange={setBring}>
+          {tx(lang, "ย้ายความก้าวหน้าที่เรียนไว้ในเครื่องนี้มาด้วย", "Bring the English progress saved on this device")}
+        </Check>
+      )}
       <PasswordField label={tx(lang, `รหัสผ่าน (อย่างน้อย ${MIN_PARENT_PASSWORD} ตัว)`, `Password (at least ${MIN_PARENT_PASSWORD} characters)`)} value={password} onChange={setPassword} lang={lang} autoComplete="new-password" />
       <PasswordField label={tx(lang, "พิมพ์รหัสผ่านอีกครั้ง", "Type the password again")} value={again} onChange={setAgain} lang={lang} autoComplete="new-password" />
       <ErrorNote text={err} />

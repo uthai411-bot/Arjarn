@@ -51,7 +51,8 @@ export default function MySettings({ me, profile, lang, onChanged }: { me: Me; p
 
       <ChangePassword me={me} lang={lang} min={minPw} />
 
-      <ScheduleCard
+      {/* an own account only has the English ladder: the subject and Botopia schedule does not apply */}
+      {!me.independent && <ScheduleCard
         profile={profile}
         language={lang}
         self
@@ -59,7 +60,7 @@ export default function MySettings({ me, profile, lang, onChanged }: { me: Me; p
           onChanged(p);
           refreshSchedule();
         }}
-      />
+      />}
 
       {me.independent && <LinkParent me={me} lang={lang} />}
 

@@ -10,3 +10,9 @@ export function needFor(path: string): Need {
   if (path.startsWith("/api/")) return "member";
   return "open";
 }
+
+/**
+ * Own accounts (no family) are for the free English ladder: sign-in and cloud saves only. Everything that
+ * costs money or belongs to a family (AI teacher, quiz maker, server voice, rooms) stays closed to them.
+ */
+export const closedToOwnAccount = (path: string): boolean => needFor(path) !== "open";

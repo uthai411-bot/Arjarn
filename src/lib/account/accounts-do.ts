@@ -24,7 +24,7 @@ export interface AccountsEnv {
 export const flagOn = (v: string | undefined): boolean => /^(1|true|yes|on)$/i.test(v ?? "");
 export const minAge = (v: string | undefined): number => {
   const n = Number(v);
-  return Number.isInteger(n) && n >= 13 && n <= 22 ? n : 13;
+  return Number.isInteger(n) && n >= 12 && n <= 22 ? n : 13;
 };
 
 export class Accounts {

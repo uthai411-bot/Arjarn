@@ -12,7 +12,7 @@ import { clearGuestData, leaveGuest, startGuest } from "@/lib/school/guest";
 import { micDeviceOn, setMicDevice } from "@/lib/school/english";
 import { topicsDone } from "@/lib/school/progress";
 import { tx } from "@/lib/i18n";
-import { getMode } from "@/lib/mode";
+import { getMode, ownAccount } from "@/lib/mode";
 import { loadProfiles, saveProfile } from "@/lib/storage";
 import type { Language } from "@/types";
 import { Bar, Page, useSchool } from "./shared";
@@ -82,13 +82,18 @@ export default function EnglishHome() {
           </button>
           <p className="mt-3 text-sm text-muted">
             {T(
-              "ความก้าวหน้าเก็บไว้ในเครื่องนี้เท่านั้น ไม่ส่งไปที่ไหน และไม่มีครู AI ในโหมดนี้ ถ้าต้องการเก็บในคลาวด์หรือใช้ครู AI ให้สมัครบัญชีครอบครัว",
-              "Your progress stays on this device only and is never sent anywhere. There is no AI teacher in this mode. For cloud saving or the AI teacher, use a family account.",
+              "ความก้าวหน้าเก็บไว้ในเครื่องนี้เท่านั้น ไม่ส่งไปที่ไหน และไม่มีครู AI ในโหมดนี้ ถ้าต้องการเรียนต่อได้ทุกเครื่อง อายุ 12 ปีขึ้นไปสร้างบัญชีของตัวเองได้ฟรี",
+              "Your progress stays on this device only and is never sent anywhere. There is no AI teacher in this mode. To carry on from any device, anyone 12 or older can make a free account of their own.",
             )}
           </p>
-          <Link href="/" className="mt-3 inline-flex min-h-11 items-center font-bold text-purple underline">
-            {T("มีบัญชีครอบครัวแล้ว เข้าสู่ระบบ", "I have a family account: sign in")}
-          </Link>
+          <div className="mt-3 flex flex-wrap gap-x-5">
+            <Link href="/?own=1" className="inline-flex min-h-11 items-center font-bold text-purple underline">
+              {T("สร้างบัญชีของฉันเอง (อายุ 12 ปีขึ้นไป)", "Make my own account (12 and up)")}
+            </Link>
+            <Link href="/" className="inline-flex min-h-11 items-center font-bold text-purple underline">
+              {T("มีบัญชีแล้ว เข้าสู่ระบบ", "I have an account: sign in")}
+            </Link>
+          </div>
         </section>
       </Page>
     );
@@ -104,7 +109,7 @@ export default function EnglishHome() {
   const allDone = stages.filter((s) => s.ready).length > 0 && !next;
 
   return (
-    <Page back={guest ? "/english" : "/school"} backLabel={T("กลับ", "Back")} kicker={`${profile.avatarEmoji} ${profile.name} · ${wren.emoji} Teacher Wren`} title={T("ภาษาอังกฤษตั้งแต่ศูนย์ · Sky Bus English", "English from zero · Sky Bus English")}>
+    <Page back={guest ? "/english" : ownAccount() ? "/home" : "/school"} backLabel={T("กลับ", "Back")} kicker={`${profile.avatarEmoji} ${profile.name} · ${wren.emoji} Teacher Wren`} title={T("ภาษาอังกฤษตั้งแต่ศูนย์ · Sky Bus English", "English from zero · Sky Bus English")}>
       <section className="rounded-3xl bg-white p-5 shadow-sm">
         <p className="font-extrabold text-navy">{T("เริ่มตรงไหนดี?", "Where do I start?")}</p>
         <p className="mt-1 text-sm text-muted">
@@ -192,6 +197,18 @@ export default function EnglishHome() {
             >
               {lang === "th" ? "Switch to English" : "เปลี่ยนเป็นภาษาไทย"}
             </button>
+            {profile.age >= 12 && (
+              <button
+                type="button"
+                onClick={() => {
+                  leaveGuest();
+                  location.href = "/?own=1";
+                }}
+                className="min-h-11 rounded-full bg-purple px-4 font-extrabold text-white shadow-sm"
+              >
+                {T("สร้างบัญชีของฉัน เก็บความก้าวหน้าไว้", "Make my own account and keep my progress")}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => {

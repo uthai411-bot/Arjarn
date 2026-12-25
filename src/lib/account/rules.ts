@@ -20,6 +20,8 @@ export const MIN_PARENT_PASSWORD = 8;
 export const MAX_PASSWORD = 128;
 export const MIN_AGE = 4;
 export const MAX_AGE = 22;
+/** People with their own account (no family) can be adults of any age. */
+export const MAX_OWN_AGE = 99;
 
 const RESERVED = new Set(["admin", "root", "botopia", "ajarn", "parent", "guest", "demo", "support", "system", "moderator", "owner", "help", "null", "undefined"]);
 // words that never appear inside everyday words are matched anywhere in a username; short ones
@@ -58,8 +60,8 @@ export function checkName(raw: unknown): string | null {
   return name;
 }
 
-export function checkAge(raw: unknown): number | null {
-  return typeof raw === "number" && Number.isInteger(raw) && raw >= MIN_AGE && raw <= MAX_AGE ? raw : null;
+export function checkAge(raw: unknown, max = MAX_AGE): number | null {
+  return typeof raw === "number" && Number.isInteger(raw) && raw >= MIN_AGE && raw <= max ? raw : null;
 }
 
 /** An avatar is one emoji (or a short emoji sequence). */

@@ -29,3 +29,16 @@ export function storageKey(base: string): string {
   const m = getMode();
   return m === "real" ? base : `${base}.${m}`;
 }
+
+/** Signed in with their own account (no family): the free English ladder with cloud saving, no AI teacher. */
+export function ownAccount(): boolean {
+  if (typeof window === "undefined" || getMode() !== "real") return false;
+  try {
+    return (JSON.parse(window.localStorage.getItem("ajarn.account") ?? "null") as { independent?: boolean } | null)?.independent === true;
+  } catch {
+    return false;
+  }
+}
+
+/** Learning without a family (guest or own account): English ladder only, and nothing that calls the AI or the server voice. */
+export const soloLearner = (): boolean => getMode() === "guest" || ownAccount();

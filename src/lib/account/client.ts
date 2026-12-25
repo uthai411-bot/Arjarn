@@ -67,7 +67,9 @@ export async function api<T = Record<string, unknown>>(method: string, path: str
     try {
       data = await r.json();
     } catch {
-      /* empty body */
+      // every good answer carries JSON: a cut-off one (the page was closing, bad Wi-Fi) counts as offline, never as an
+      // empty account, which would sign the child out and clear their data from this device
+      if (r.ok) return { ok: false, status: 0, error: "offline", offline: true };
     }
     if (r.ok) return { ok: true, ...(data as T) };
     return { ok: false, status: r.status, error: String(data.error ?? "server"), wait: typeof data.wait === "number" ? data.wait : undefined, problem: typeof data.problem === "string" ? data.problem : undefined };
@@ -191,6 +193,7 @@ export function wipeChildren(ids: string[]) {
  * picks the active child. A different family than last time: the old family's data is removed first.
  */
 export function applyMe(me: Me) {
+  if (!me.familyId || !me.user || !Array.isArray(me.children)) return; // not a whole account: keep what is here
   const ls = window.localStorage;
   const before = localAccount();
   if (before && before.familyId !== me.familyId) {
@@ -294,7 +297,7 @@ export function errorText(r: { error: string; wait?: number; problem?: string },
     case "bad_name":
       return th ? "ชื่อเล่นใช้ไม่ได้ (1-20 ตัวอักษร ไม่มีเบอร์โทร ลิงก์ หรือคำไม่สุภาพ)" : "That nickname can't be used (1-20 characters, no phone numbers, links or rude words).";
     case "bad_age":
-      return th ? "เลือกอายุ 4-22 ปี" : "Pick an age from 4 to 22.";
+      return th ? "เลือกอายุก่อนนะ" : "Please pick an age.";
     case "too_young":
       return th ? "บัญชีส่วนตัวสำหรับคนที่อายุถึงเกณฑ์เท่านั้น ขอให้ผู้ปกครองสร้างบัญชีครอบครัวนะ" : "Your own account is only for older players. Ask a parent to create a family account.";
     case "too_many_children":

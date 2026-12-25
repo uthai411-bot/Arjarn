@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { Profile } from "@/types";
-import { storageKey } from "@/lib/mode";
+import { soloLearner, storageKey } from "@/lib/mode";
 import { TEACHERS, findCourse, teacherName } from "@/lib/school/catalog";
 import { type Band, playful, themeById } from "@/lib/school/game";
 import type { CastMember, StoryLine } from "@/lib/school/types";
@@ -168,6 +168,8 @@ export function RetellButtons({ profile, themes, courseId, topicId, topicTitle, 
     }
   };
 
+  // retelling uses the AI teacher, which needs a family account
+  if (soloLearner()) return null;
   return (
     <div className="mt-3">
       <p className="text-sm font-bold text-muted">{th ? `ให้ ${teacherName(t, "th")} เล่าใหม่ในธีมที่ชอบ:` : `Ask ${teacherName(t, "en")} to tell it with your favourite things:`}</p>

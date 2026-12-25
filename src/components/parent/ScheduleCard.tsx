@@ -21,18 +21,21 @@ import {
 } from "@/lib/schedule/core";
 import { changeControl, childStatus, controlOf, rulesOf, saveRules } from "@/lib/schedule/engine";
 import { FAMILY_ORDER } from "@/lib/school/catalog";
+import type { Family } from "@/lib/school/types";
 import { getMode } from "@/lib/mode";
 import { loadProfiles } from "@/lib/storage";
 
 const tx = (lang: Language, th: string, en: string) => (lang === "th" ? th : en);
 
-const SUBJECTS: Record<string, { th: string; en: string }> = {
+// typed by Family: a new subject without a name here fails the type check instead of crashing the page
+const SUBJECTS: Record<Family, { th: string; en: string }> = {
   math: { th: "คณิตศาสตร์", en: "Maths" },
   english: { th: "ภาษาอังกฤษ", en: "English" },
   science: { th: "วิทยาศาสตร์", en: "Science" },
   computing: { th: "คอมพิวเตอร์", en: "Computing" },
   thai: { th: "ภาษาไทย", en: "Thai" },
   social: { th: "สังคมศึกษา", en: "Social studies" },
+  ai: { th: "ปัญญาประดิษฐ์ (AI)", en: "AI" },
 };
 
 const btn = "min-h-11 rounded-xl px-3 py-2 text-sm font-bold";

@@ -6,7 +6,7 @@
 import { handleQuiz } from "./src/lib/api/quiz";
 import { handleTutor } from "./src/lib/api/tutor";
 import type { ImageGate } from "./src/lib/api/board-check";
-import { needFor } from "./src/lib/account/gate";
+import { closedToOwnAccount, needFor } from "./src/lib/account/gate";
 import type { SessionInfo } from "./src/lib/account/service";
 import { can, type Access } from "./src/lib/account/membership";
 import { handleTts } from "./src/lib/api/tts";
@@ -126,6 +126,7 @@ const worker = {
     if (need !== "open") {
       ({ s: who, a: access } = await sessionOf(req, env));
       if (!who) return Response.json({ error: "signed_out" }, { status: 401 });
+      if (who.independent && closedToOwnAccount(path)) return Response.json({ error: "family_only" }, { status: 403 });
       if (need === "parent" && who.kind !== "parent") return Response.json({ error: "parent_only" }, { status: 403 });
     }
 

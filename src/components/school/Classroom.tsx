@@ -6,6 +6,7 @@ import { TEACHERS, findCourse, teacherName } from "@/lib/school/catalog";
 import type { Band } from "@/lib/school/game";
 import type { SchoolTutorContext } from "@/lib/school/tutor-prompt";
 import type { Beat, CastMember, Mood, RichText, StoryLine } from "@/lib/school/types";
+import { soloLearner } from "@/lib/mode";
 import { pastBreak } from "@/lib/session-break";
 import {
   SPEEDS,
@@ -595,14 +596,14 @@ export default function Classroom({
             )}
           </>
         )}
-        <button
+        {!soloLearner() && <button
           type="button"
           onClick={() => setAsking(!asking)}
           aria-expanded={asking}
           className="ml-auto min-h-12 rounded-2xl bg-white px-4 text-[15px] font-extrabold text-navy shadow-sm ring-2 ring-[#e2e5ee]"
         >
           ✋ {th ? `ถาม ${tn}` : `Ask ${tn}`}
-        </button>
+        </button>}
       </div>
     </section>
   );

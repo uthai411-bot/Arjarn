@@ -6,8 +6,9 @@
 
 import { DatabaseSync } from "node:sqlite";
 import { AccountService, readCookie } from "../src/lib/account/service.ts";
+import { minAge } from "../src/lib/account/accounts-do.ts";
 import { nodeSql } from "../src/lib/account/dev-store.ts";
-import { needFor } from "../src/lib/account/gate.ts";
+import { closedToOwnAccount, needFor } from "../src/lib/account/gate.ts";
 import { checkName, checkUsername, isItemKey, MAX_SAVE_BODY, MAX_ITEM } from "../src/lib/account/rules.ts";
 import { CLIENT_ITERATIONS, SERVER_ITERATIONS, clientKey, hashKey, hashRecovery, newRecoveryCode, normRecovery, sameText, verifyKey } from "../src/lib/account/crypto.ts";
 
@@ -398,6 +399,13 @@ console.log("independent accounts");
   check((await mum.call("GET", `save/${rec.json.childId}`)).json.items[0].v === '{"xp":99}', "progress kept after linking");
   check((await t2.call("GET", "me")).json.independent === false, "no longer independent");
   const del = await mum.call("POST", "delete-family", { key: await key("teen.mum", "parent password"), confirm: "DELETE" });
+  // the live setting (wrangler.jsonc): from 12, adults too; English only
+  const own = makeService({ allowIndependent: true, independentMinAge: 12 });
+  const sign = async (u, age) => (await device(own, "198.51.100." + age).call("POST", "signup-independent", { username: u, key: await key(u, "own password"), name: "Own", age })).status;
+  check((await sign("own11", 11)) === 403 && (await sign("own12", 12)) === 200, "own accounts start at 12");
+  check((await sign("own45", 45)) === 200 && (await sign("own99", 99)) === 200 && (await sign("own100", 100)) === 400, "adults up to 99 can have their own account");
+  check(minAge("12") === 12 && minAge("5") === 13 && minAge(undefined) === 13, "minimum age setting: 12 allowed, lower values fall back to 13");
+  check(["/api/tutor", "/api/quiz", "/api/tts", "/api/together", "/api/ai-usage"].every(closedToOwnAccount) && !closedToOwnAccount("/api/account/me"), "own accounts reach sign-in and saves only, never the AI, voice or rooms");
   check(del.status === 200 && del.json.deleted === 2, "delete my family's data removes everyone");
   check((await device(on).call("POST", "login", { username: "teen1", key: await key("teen1", "teen pass 3") })).status === 401, "deleted accounts can't sign in");
   check((await device(on).call("POST", "signup", { username: "teen1", key: await key("teen1", "x") })).status === 200, "a deleted username is free again");

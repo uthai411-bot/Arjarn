@@ -135,6 +135,26 @@ export interface Topic {
   watch?: Watch;
   /** Extra practice sets after the main one: [Round 2 core, Round 3 challenge, Round 4 exam style], 10–30 questions each. */
   levels?: PracticeLevel[];
+  /** Memory and exam tricks ("Trick time"): a page of the class, cards in the notes and beside the questions, and the course's trick book. */
+  tricks?: Trick[];
+}
+
+/** A quick way to remember or work something out. Source and proof sums: content-review/tricks/<course>.json (scripts/tricks.mjs). */
+export interface Trick {
+  /** Unique in the course, e.g. "Finger Nines". */
+  name: string;
+  emoji: string;
+  /** The short line or rhyme to remember. */
+  say: RichText;
+  /** 2–4 short steps. */
+  steps: RichText[];
+  example: { q: RichText; steps: RichText[] };
+  /** Finishes "Use it in a test when ...". */
+  when: RichText;
+  /** Why it works, so it is maths and not magic. */
+  why: RichText;
+  /** 3–6 class lines with a quick question. */
+  class: Beat[];
 }
 
 /** One extra practice set of a topic. Question ids: `tNN-L2-pK`, `tNN-L3-pK`, `tNN-L4-pK`. */

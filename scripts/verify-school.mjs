@@ -336,6 +336,22 @@ async function verifyCourse(id) {
         if (!t.teach) errs.push(`${w}: a lecture still needs the story class (teach)`);
       }
     }
+    if (t.tricks !== undefined) {
+      if (!Array.isArray(t.tricks) || t.tricks.length < 1 || t.tricks.length > 3) errs.push(`${w}: tricks needs 1–3 entries`);
+      else
+        for (const k of t.tricks) {
+          const at = `${w}/trick "${k?.name}"`;
+          for (const f of ["name", "emoji", "say", "when", "why"]) checkRich(k?.[f], `${at}/${f}`, errs);
+          if (!k?.example?.steps?.length || !(k?.steps?.length >= 2)) { errs.push(`${at}: needs steps and an example`); continue; }
+          for (const s of [...k.steps, k.example.q, ...k.example.steps]) checkRich(s, at, errs);
+          if (!Array.isArray(k.class) || !k.class.some((b) => b.ask)) { errs.push(`${at}: needs class lines with a question`); continue; }
+          for (const b of k.class) {
+            if (b.who !== "teacher") errs.push(`${at}: only the teacher speaks`);
+            checkRich(b.ask ?? b.text, at, errs);
+            if (b.ask && (!(b.options?.length >= 2 && b.options.length <= 4) || !Number.isInteger(b.answer) || b.answer < 0 || b.answer >= b.options.length || !b.yes || !b.no)) errs.push(`${at}: bad question`);
+          }
+        }
+    }
     const practice = Array.isArray(t.practice) ? t.practice : [];
     const check = Array.isArray(t.check) ? t.check : [];
     // From Grade 3 up a practice set may hold up to 15 questions (the parent's 10–15 per level).

@@ -10,6 +10,7 @@ import type { SchoolRecord } from "@/lib/school/progress";
 import type { CourseContent, Question, Topic } from "@/lib/school/types";
 import { PracticeQuestion } from "./QuestionCard";
 import { Bar, NoProfile, Page, Rich, useSchool } from "./shared";
+import { TrickBook } from "./Tricks";
 
 const shuffle = <T,>(a: T[]): T[] => {
   const x = [...a];
@@ -172,6 +173,8 @@ export default function ReviewView({ courseId }: { courseId: string }) {
             <p className="mt-2 text-sm font-bold text-muted">{th ? "เรียนอย่างน้อย 2 บทก่อนนะ" : "Learn at least 2 topics first."}</p>
           )}
         </section>
+
+        <TrickBook topics={topics} doneIds={doneIds} lang={content.lang} ui={ui} />
       </Page>
     );
 

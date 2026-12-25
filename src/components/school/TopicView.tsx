@@ -49,6 +49,8 @@ import { prefetchLines, setVoiceCast } from "@/lib/school/voice";
 import { RetellButtons, StoryPanel } from "./Story";
 import TeacherChat from "./TeacherChat";
 import WatchTalk from "./WatchTalk";
+import { TrickButton, TrickCard } from "./Tricks";
+import { classBeats, tricksText } from "@/lib/school/tricks";
 import LessonMedia, { MediaButton } from "./LessonMedia";
 import { videosAllowed } from "@/lib/school/media";
 import PromptLab from "./PromptLab";
@@ -314,6 +316,7 @@ function Level({
   const topics = allTopics(content);
   const step = steps[si];
   const cast = content.cast ?? [];
+  const beats = useMemo(() => classBeats(topic, lang), [topic, lang]);
   const fun = playful(band);
 
   const chatContext = {
@@ -322,7 +325,7 @@ function Level({
     topic: topic.title,
     goals: topic.goals,
     standard: topic.standard,
-    lesson: lessonText(topic.lesson),
+    lesson: lessonText(topic.lesson) + tricksText(topic.tricks),
     done: topics.filter((x) => stars(results[x.id]) > 0).map((x) => x.title),
     hard: topics
       .filter((x) => results[x.id] && stars(results[x.id]) === 0)
@@ -543,7 +546,7 @@ function Level({
           </section>
           <LessonMedia courseId={courseId} topicId={topic.id} ui={ui} color={t.color} videos={!topic.watch && videosAllowed(profile)} />
           <Classroom
-            beats={topic.lecture?.length ? topic.lecture : topic.teach}
+            beats={beats}
             courseId={courseId}
             cast={topic.lecture?.length ? [] : cast}
             sticky={!!topic.lecture?.length}
@@ -598,6 +601,7 @@ function Level({
                 teacher={`${t.emoji} ${teacherName(t, ui)}`}
               />
             ))}
+            {(step.notes || steps[si + 1]?.kind === "practice") && topic.tricks?.map((k) => <TrickCard key={k.name} k={k} lang={lang} ui={ui} />)}
           </div>
           {step.notes && <CodeLab courseId={courseId} topicId={topic.id} profile={profile} color={t.color} />}
           {step.notes && <PromptLab courseId={courseId} topicId={topic.id} topicTitle={topic.title} profile={profile} color={t.color} />}
@@ -706,6 +710,7 @@ function Level({
               />
             )}
           />
+          {!!topic.tricks?.length && <TrickButton tricks={topic.tricks} lang={lang} ui={ui} />}
         </section>
       )}
 

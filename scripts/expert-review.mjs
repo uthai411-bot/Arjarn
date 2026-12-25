@@ -25,6 +25,12 @@ if (SET === "ep2") {
     if (c.units && c.lang !== "th") COURSES.push(id);
   }
 }
+// REVIEW_SET=th: the Thai-medium courses never reviewed (Thai G1-12, Thai-programme maths and sciences, Thai AI G10-12).
+if (SET === "th") {
+  COURSES.length = 0;
+  for (let g = 1; g <= 12; g++) COURSES.push(`g${g}-thai`);
+  for (const g of [10, 11, 12]) COURSES.push(...["math", "physics", "chemistry", "biology"].map((f) => `g${g}-th-${f}`), `g${g}-ai-th`);
+}
 
 const readJson = (p) => JSON.parse(readFileSync(p, "utf8"));
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);

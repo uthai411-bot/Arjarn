@@ -5844,13 +5844,13 @@
             {
               "id": "t06-c1",
               "kind": "number",
-              "stem": "What is the second number in the result of the last line?\nSTOCK = {\"pencil\": 12, \"ruler\": 0}\n\ndef check_stock(item):\n    return STOCK.get(item, -1)\n\nTOOLS = {\"check_stock\": check_stock}\n\ndef run_call(call):\n    name = call[\"name\"]\n    if name not in TOOLS:\n        return \"error: unknown tool\"\n    return TOOLS[name](call[\"args\"][\"item\"])\ndef agent2(model, max_steps):\n    log = []\n    last = None\n    for step in range(max_steps):\n        decision = model(log)\n        if \"final\" in decision:\n            return \"done\", len(log)\n        if decision == last:\n            return \"stuck\", len(log)\n        last = decision\n        log.append(run_call(decision))\n    return \"step limit\", len(log)\ndef alt(log):\n    if len(log) >= 4:\n        return {\"final\": \"Both checked.\"}\n    item = [\"ruler\", \"pencil\"][len(log) % 2]\n    return {\"name\": \"check_stock\", \"args\": {\"item\": item}}\nprint(agent2(alt, 10))",
+              "stem": "What number is in the result that the last line prints?\nSTOCK = {\"pencil\": 12, \"ruler\": 0}\n\ndef check_stock(item):\n    return STOCK.get(item, -1)\n\nTOOLS = {\"check_stock\": check_stock}\n\ndef run_call(call):\n    name = call[\"name\"]\n    if name not in TOOLS:\n        return \"error: unknown tool\"\n    return TOOLS[name](call[\"args\"][\"item\"])\ndef agent2(model, max_steps):\n    log = []\n    last = None\n    for step in range(max_steps):\n        decision = model(log)\n        if \"final\" in decision:\n            return \"done\", len(log)\n        if decision == last:\n            return \"stuck\", len(log)\n        last = decision\n        log.append(run_call(decision))\n    return \"step limit\", len(log)\ndef alt(log):\n    if len(log) >= 4:\n        return {\"final\": \"Both checked.\"}\n    item = [\"ruler\", \"pencil\"][len(log) % 2]\n    return {\"name\": \"check_stock\", \"args\": {\"item\": item}}\nprint(agent2(alt, 10))",
               "answer": "4",
               "hint": "agent2 returns a text and the number of tool calls run. Trace the log length.",
               "solution": [
                 "alt asks for ruler, pencil, ruler, pencil, no repeats in a row.",
                 "After 4 results it returns final, so agent2 returns (\"done\", 4).",
-                "The second number is 4."
+                "The number in the result is 4."
               ],
               "check": "4",
               "value": "4"

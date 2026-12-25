@@ -98,6 +98,13 @@ if (mode === "extract") {
       if (n) byId[n[1]].title = x.s;
     }
   }
+  // values a reviewer set only in the Thai edition (units, titles, extra accepted answers): { t, p, v }
+  const ovr = join(dir, "_overrides.json");
+  if (existsSync(ovr))
+    for (const o of JSON.parse(readFileSync(ovr, "utf8"))) {
+      const t = out.units.flatMap((u) => u.topics).find((x) => x.id === o.t);
+      if (t) setAt(t, o.p, o.v);
+    }
   console.log(`${id}: ${errs.length} errors, ${warns.length} warnings`);
   errs.slice(0, 30).forEach((e) => console.log("ERR ", e));
   warns.slice(0, Number(process.env.WARN ?? 12)).forEach((e) => console.log("warn", e));

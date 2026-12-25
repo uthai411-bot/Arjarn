@@ -1,0 +1,578 @@
+{
+ "unit": "Data collections",
+ "id": "t14",
+ "title": "ArrayList",
+ "goals": [
+  "Create an ArrayList and use its methods",
+  "Traverse a list with indexes or an enhanced for loop",
+  "Remove elements safely while looping",
+  "Compare arrays with ArrayLists"
+ ],
+ "standard": "AP CSA: wrapper classes with ArrayList, ArrayList methods, traversals and algorithms",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "An **ArrayList** is a resizable list of object references, found in java.util. Declare it with the element type in angle brackets: ArrayList< String > names = new ArrayList< String >(); (the spaces inside the brackets are optional). Because it holds objects, numbers are stored as Integer or Double, with autoboxing doing the conversion."
+  },
+  {
+   "type": "text",
+   "text": "The key methods: **size()** gives the number of elements. **add(obj)** appends to the end and returns true. **add(index, obj)** inserts and shifts later elements right. **get(index)** returns an element. **set(index, obj)** replaces an element and returns the old one. **remove(index)** removes an element, shifts later ones left and returns the removed element."
+  },
+  {
+   "type": "text",
+   "text": "Valid indexes for get, set and remove run from 0 to size() - 1; add(index, obj) also allows index size(). Anything else throws an IndexOutOfBoundsException. To replace a value use set; calling add at that index instead would keep the old value and make the list one element longer. A list has size(), a method, while an array has length, a field. Mixing these up is a common compile error. You use get and set on a list instead of square brackets."
+  },
+  {
+   "type": "text",
+   "text": "**Removing while looping** needs care. When an element is removed, the next one slides into its place. A forward loop that then increases i skips it. Fix this by looping **backwards** from size() - 1, or by decreasing i after a removal, or by using a while loop that increases i only when nothing was removed. Do not add or remove inside an enhanced for loop: it throws a ConcurrentModificationException."
+  },
+  {
+   "type": "text",
+   "text": "Choose an array when the number of elements is fixed, and an ArrayList when it grows or shrinks. An empty list has size 0, so test the size before asking for get(0) when the data might be empty. A list variable holds a reference, so a method that receives a list can change its contents for the caller too. The standard algorithms (sum, maximum, counting, searching, inserting in order, reversing and comparing two lists) work on both, with size() and get(i) replacing length and brackets."
+  },
+  {
+   "type": "text",
+   "text": "To trace list code, redraw the list after every add or remove, and number the positions again from 0. Never rely on an old index after the list has changed. Pay attention to what a method returns: remove and set give back the element that was there before, which is often stored or printed. When two lists are processed together, check which has the smaller size before using the same index in both, or one of the calls to get will go past the end."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "dynamic size",
+     "meaning": "A size that can change while the program runs."
+    },
+    {
+     "term": "append",
+     "meaning": "To add at the end."
+    },
+    {
+     "term": "shift",
+     "meaning": "To move elements to a neighboring index."
+    },
+    {
+     "term": "type parameter",
+     "meaning": "The element type written inside angle brackets."
+    }
+   ]
+  },
+  {
+   "type": "example",
+   "title": "Watching a list change",
+   "steps": [
+    "ArrayList< String > a = new ArrayList< String >();",
+    "a.add(\"A\"); a.add(\"C\"); gives [A, C].",
+    "a.add(1, \"B\"); gives [A, B, C].",
+    "a.remove(0); returns \"A\" and leaves [B, C]."
+   ]
+  },
+  {
+   "type": "example",
+   "title": "Removing all zeros safely",
+   "steps": [
+    "List holds [0, 0, 5, 0].",
+    "for (int i = list.size() - 1; i >= 0; i--)\n{\n    if (list.get(i) == 0) { list.remove(i); }\n}",
+    "Going backwards, indexes not yet visited never move.",
+    "The result is [5]."
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "For a list of Integer, remove(2) removes the element at index 2, not the number 2."
+  },
+  {
+   "type": "think",
+   "text": "A playlist app removes songs while showing them on screen. What could go wrong, and how would you design around it?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t14-p1",
+   "kind": "word",
+   "stem": "Which ArrayList method gives the number of elements?",
+   "answers": [
+    "size",
+    "size()",
+    "list.size()"
+   ],
+   "hint": "It is not length.",
+   "solution": [
+    "The method is size()."
+   ]
+  },
+  {
+   "id": "t14-p2",
+   "kind": "number",
+   "stem": "What is list.size() after adding 4 items and removing 1?",
+   "answer": "3",
+   "hint": "Each removal shrinks the list.",
+   "solution": [
+    "4 - 1 = 3."
+   ],
+   "check": "4 - 1",
+   "value": "3"
+  },
+  {
+   "id": "t14-p3",
+   "kind": "choice",
+   "stem": "A list holds [10, 20, 30]. After list.add(1, 15), what is it?",
+   "options": [
+    "[10, 15, 30]",
+    "[15, 10, 20, 30]",
+    "[10, 20, 15, 30]",
+    "[10, 15, 20, 30]"
+   ],
+   "answer": 3,
+   "hint": "Insert at index 1 and shift the rest.",
+   "solution": [
+    "15 goes to index 1, and 20 and 30 move right."
+   ]
+  },
+  {
+   "id": "t14-p4",
+   "kind": "choice",
+   "stem": "A list holds [7, 8, 9]. What does list.remove(0) return?",
+   "options": [
+    "true",
+    "7",
+    "0",
+    "8"
+   ],
+   "answer": 1,
+   "hint": "remove gives back what it takes out.",
+   "solution": [
+    "The element at index 0 is 7."
+   ]
+  },
+  {
+   "id": "t14-p5",
+   "kind": "number",
+   "stem": "A list holds [2, 4, 6, 8]. What is t?\nint t = 0;\nfor (int i = 0; i < list.size(); i += 2)\n{\n    t += list.get(i);\n}",
+   "answer": "8",
+   "hint": "Which indexes are visited?",
+   "solution": [
+    "Indexes 0 and 2 hold 2 and 6.",
+    "t is 8."
+   ],
+   "check": "sum([2,4,6,8][0::2])",
+   "value": "8"
+  },
+  {
+   "id": "t14-p6",
+   "kind": "choice",
+   "stem": "A list holds [5, 5, 1]. A forward loop removes each 5 with list.remove(i), then i++ runs. What remains?",
+   "options": [
+    "[1]",
+    "[5, 5, 1]",
+    "[5, 1]",
+    "an empty list"
+   ],
+   "answer": 2,
+   "hint": "What slides into the removed spot?",
+   "solution": [
+    "Removing index 0 moves the second 5 to index 0, then i becomes 1.",
+    "That 5 is skipped."
+   ]
+  },
+  {
+   "id": "t14-p7",
+   "kind": "choice",
+   "stem": "Which declaration makes a list that can hold whole numbers?",
+   "options": [
+    "ArrayList< Integer > n;",
+    "ArrayList< int > n;",
+    "int< ArrayList > n;",
+    "ArrayList(int) n;"
+   ],
+   "answer": 0,
+   "hint": "Lists hold objects only.",
+   "solution": [
+    "The wrapper type Integer is needed."
+   ]
+  },
+  {
+   "id": "t14-p8",
+   "kind": "number",
+   "stem": "A list holds [1, 2, 3]. After list.set(2, list.get(0) + 10), what is list.get(2)?",
+   "answer": "11",
+   "hint": "set replaces the element.",
+   "solution": [
+    "get(0) is 1, so index 2 becomes 11."
+   ],
+   "check": "1 + 10",
+   "value": "11"
+  }
+ ],
+ "check": [
+  {
+   "id": "t14-c1",
+   "kind": "choice",
+   "stem": "Which statement about adding to an array and an ArrayList is true?",
+   "options": [
+    "Both can grow with add",
+    "Only the ArrayList can grow with add",
+    "Only the array can grow with add",
+    "Neither one can ever hold more"
+   ],
+   "answer": 1,
+   "hint": "Arrays have a fixed length.",
+   "solution": [
+    "ArrayList has add and resizes itself."
+   ]
+  },
+  {
+   "id": "t14-c2",
+   "kind": "choice",
+   "stem": "A list has size 3. Which call throws an IndexOutOfBoundsException?",
+   "options": [
+    "list.get(2)",
+    "list.add(3, x)",
+    "list.set(0, x)",
+    "list.get(3)"
+   ],
+   "answer": 3,
+   "hint": "get needs an existing element.",
+   "solution": [
+    "Indexes for get are 0 to 2."
+   ]
+  },
+  {
+   "id": "t14-c3",
+   "kind": "number",
+   "stem": "What does list.get(2) return at the end?\nArrayList< Integer > list = new ArrayList< Integer >();\nfor (int i = 1; i <= 5; i++) { list.add(i * i); }\nlist.remove(1);\nlist.add(0, 100);",
+   "answer": "9",
+   "hint": "Write the list after each step.",
+   "solution": [
+    "After the loop the list is [1, 4, 9, 16, 25].",
+    "remove(1) removes index 1, giving [1, 9, 16, 25].",
+    "add(0, 100) gives [100, 1, 9, 16, 25].",
+    "The element at index 2 is 9."
+   ],
+   "check": "[100, 1, 9, 16, 25][2]",
+   "value": "9"
+  },
+  {
+   "id": "t14-c4",
+   "kind": "number",
+   "stem": "How many elements remain in list afterwards?\nArrayList< Integer > list = new ArrayList< Integer >();\n(the list holds 4, 4, 7, 4, 8)\nfor (int i = list.size() - 1; i >= 0; i--)\n{\n    if (list.get(i) == 4) { list.remove(i); }\n}",
+   "answer": "2",
+   "hint": "Going backwards, removing an element does not shift the positions you have not checked yet.",
+   "solution": [
+    "Every 4 is checked and removed, from the end to the start.",
+    "Only 7 and 8 are left.",
+    "The list holds 2 elements."
+   ],
+   "check": "len([v for v in [4, 4, 7, 4, 8] if v != 4])",
+   "value": "2"
+  },
+  {
+   "id": "t14-c5",
+   "kind": "choice",
+   "stem": "Which is a good reason to choose an ArrayList instead of an array?",
+   "options": [
+    "The number of items changes while the program runs",
+    "An ArrayList can store int values directly without wrapper objects",
+    "An ArrayList is read with square brackets like list[2]",
+    "An ArrayList cannot be used with an enhanced for loop, so it is safer"
+   ],
+   "answer": 0,
+   "hint": "Think about what you can do with an ArrayList that an array cannot.",
+   "solution": [
+    "An array has a fixed length once it is created.",
+    "An ArrayList grows and shrinks with add and remove.",
+    "It stores objects, so ints are wrapped, it uses get(index), and it can be used with an enhanced for loop."
+   ]
+  }
+ ],
+ "quest": "Clear the Faulty Parts",
+ "story": {
+  "hook": [
+   {
+    "who": "narrator",
+    "text": "A parts list still holds two faulty chips after the clean-up loop has run."
+   },
+   {
+    "who": "Jordan",
+    "text": "My loop checked every index. How did a bad part survive?",
+    "mood": "curious"
+   },
+   {
+    "who": "Priya",
+    "text": "What happens to the next item when you remove one?",
+    "mood": "curious"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Priya",
+    "text": "After a removal the next item slides back, and the forward loop stepped past it."
+   },
+   {
+    "who": "Jordan",
+    "text": "I rewrote it to run from the last index down to zero."
+   },
+   {
+    "who": "Bolt",
+    "text": "Every faulty chip removed! The assembly line restarts.",
+    "mood": "hype"
+   },
+   {
+    "who": "teacher",
+    "text": "You followed the indexes after each removal and found the skip. Good detective work.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "ArrayList stores its elements in an internal array and creates a larger one when it runs out of room.",
+  "Java added generics, the angle-bracket element types, in version 5, released in 2004."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Assembly line. Chips stream into a sorting tray.",
+   "mood": "excited"
+  },
+  {
+   "who": "Bolt",
+   "text": "Faulty chips out! Bolt will cheer for each one!",
+   "mood": "hype"
+  },
+  {
+   "who": "Jordan",
+   "text": "One loop. If faulty, remove. Watch this.",
+   "mood": "hype"
+  },
+  {
+   "who": "Priya",
+   "text": "Which direction does it go?"
+  },
+  {
+   "who": "Jordan",
+   "text": "Forward, naturally."
+  },
+  {
+   "who": "narrator",
+   "text": "The list holds good, bad, bad, good, bad.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "The loop runs. The tray rattles.",
+   "mood": "calm"
+  },
+  {
+   "who": "Bolt",
+   "text": "One bad chip is still sitting there!",
+   "mood": "curious"
+  },
+  {
+   "who": "Jordan",
+   "text": "It checked everything. Index zero, one, two.",
+   "mood": "curious"
+  },
+  {
+   "who": "Priya",
+   "text": "Draw the list after the first removal.",
+   "mood": "curious"
+  },
+  {
+   "who": "Jordan",
+   "text": "Good, bad, good, bad."
+  },
+  {
+   "who": "teacher",
+   "text": "Where did the second bad chip move?",
+   "mood": "calm"
+  },
+  {
+   "who": "Jordan",
+   "text": "Into the spot I had already checked.",
+   "mood": "sad"
+  },
+  {
+   "who": "narrator",
+   "text": "A surviving chip is being soldered into the navigation board.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Bolt",
+   "text": "The robot arm is already descending!",
+   "mood": "suspense"
+  },
+  {
+   "who": "Jordan",
+   "text": "Run the loop twice!"
+  },
+  {
+   "who": "Priya",
+   "text": "With three bad chips in a row, would twice be enough?"
+  },
+  {
+   "who": "Jordan",
+   "text": "Then how do I remove without losing my place?",
+   "mood": "curious"
+  },
+  {
+   "who": "Bolt",
+   "text": "Would it matter which end we start from?",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "The solder tip glows orange above the board.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Bolt",
+   "text": "Five seconds!",
+   "mood": "suspense"
+  },
+  {
+   "who": "Jordan",
+   "text": "And why can the for-each loop not remove at all?",
+   "mood": "curious"
+  },
+  {
+   "who": "Priya",
+   "text": "And how is this list different from our old array?",
+   "mood": "curious"
+  },
+  {
+   "who": "Jordan",
+   "text": "I should have traced it.",
+   "mood": "sad"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on ArrayList, then stop that arm!",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Creating and changing lists"
+  },
+  {
+   "who": "teacher",
+   "text": "An ArrayList grows and shrinks. It holds objects, such as Integer or String."
+  },
+  {
+   "who": "teacher",
+   "text": "add appends, add at an index inserts, set replaces, get reads, remove takes out.",
+   "show": {
+    "type": "big",
+    "text": "add get set remove size"
+   }
+  },
+  {
+   "who": "Jordan",
+   "ask": "A list is [a, b]. After add(\"c\"), what is size()?",
+   "options": [
+    "3",
+    "2",
+    "4"
+   ],
+   "answer": 0,
+   "yes": "Yes, one more element.",
+   "no": "How many were there, and how many arrived?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Inserting shifts later elements right. Removing shifts them left."
+  },
+  {
+   "who": "Priya",
+   "ask": "In [x, y, z], after remove(0), what is at index 0?",
+   "options": [
+    "x",
+    "z",
+    "y"
+   ],
+   "answer": 2,
+   "yes": "Right, everything slid left.",
+   "no": "Which element moves up into the gap?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "remove and set return the element that was there before."
+  },
+  {
+   "who": "Bolt",
+   "text": "So we can keep the bad chip as evidence."
+  },
+  {
+   "part": "Power-up 2 · Traversing and removing"
+  },
+  {
+   "who": "teacher",
+   "text": "Use get(i) with i below size(), or an enhanced for loop to read."
+  },
+  {
+   "who": "teacher",
+   "text": "Never add or remove inside an enhanced for loop. It throws an exception."
+  },
+  {
+   "who": "teacher",
+   "text": "To remove while indexing, go from the back: i starts at size() - 1.",
+   "show": {
+    "type": "big",
+    "text": "for (i = size - 1; i >= 0; i--)"
+   }
+  },
+  {
+   "who": "Jordan",
+   "text": "Then the elements I have not checked never move.",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "Redraw the list after each removal when you trace it."
+  },
+  {
+   "who": "Bolt",
+   "ask": "Why is a backward loop safe for removal?",
+   "options": [
+    "Unchecked elements keep their index",
+    "It runs faster",
+    "It skips every other element"
+   ],
+   "answer": 0,
+   "yes": "Exactly.",
+   "no": "Which elements move after a removal, those before or after?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "A while loop also works, if i increases only when nothing was removed."
+  },
+  {
+   "who": "Jordan",
+   "ask": "An array uses length. What does a list use?",
+   "options": [
+    "length",
+    "size()",
+    "count()"
+   ],
+   "answer": 1,
+   "yes": "Correct.",
+   "no": "It is a method with parentheses.",
+   "mood": "curious"
+  },
+  {
+   "who": "Priya",
+   "text": "So arrays for fixed counts, lists for changing ones.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Exactly, and both use zero-based indexes."
+  },
+  {
+   "who": "teacher",
+   "text": "Mind the shift, engineers. Stop that arm!",
+   "mood": "excited"
+  }
+ ]
+}

@@ -1,0 +1,643 @@
+{
+ "unit": "Processors, logic and system software",
+ "id": "t05",
+ "title": "Boolean algebra, adders and flip-flops",
+ "goals": [
+  "Simplify Boolean expressions using laws and De Morgan's theorems",
+  "Simplify expressions with Karnaugh maps",
+  "Describe half adders and full adders",
+  "Explain how SR and JK flip-flops store a bit"
+ ],
+ "standard": "A2 9618: hardware — Boolean algebra, Karnaugh maps, adder circuits and flip-flops",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "**Boolean algebra** describes logic circuits with variables that are 0 or 1. We write A.B for AND, A+B for OR and A̅ (or NOT A) for NOT. Simplifying an expression means fewer gates, which saves space, power and money and can reduce delay. The truth table of the simplified version must match the original exactly."
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "Law",
+     "Form"
+    ],
+    "rows": [
+     [
+      "Identity",
+      "A + 0 = A and A.1 = A"
+     ],
+     [
+      "Null",
+      "A + 1 = 1 and A.0 = 0"
+     ],
+     [
+      "Complement",
+      "A + A̅ = 1 and A.A̅ = 0"
+     ],
+     [
+      "Absorption",
+      "A + A.B = A"
+     ],
+     [
+      "De Morgan",
+      "NOT(A.B) = A̅ + B̅ and NOT(A+B) = A̅.B̅"
+     ]
+    ]
+   }
+  },
+  {
+   "type": "example",
+   "title": "Simplifying with algebra",
+   "steps": [
+    "Q = A.B + A.B̅",
+    "Take out A: A.(B + B̅)",
+    "B + B̅ = 1, so A.1",
+    "Q = A"
+   ]
+  },
+  {
+   "type": "text",
+   "text": "A **Karnaugh map** (K-map) is a grid with one cell for each row of the truth table, laid out so that neighbouring cells differ in only one variable (**Gray code** order: 00, 01, 11, 10). Draw rectangular groups of 1s with sizes of 1, 2, 4 or 8, as large as possible, wrapping round the edges. Each group keeps only the variables that do not change inside it."
+  },
+  {
+   "type": "example",
+   "title": "Using a K-map",
+   "steps": [
+    "Q is 1 for A̅B, AB and AB̅.",
+    "In a 2 by 2 map, the row A = 1 holds two 1s, so one group gives A.",
+    "The column B = 1 holds two 1s, so another group gives B.",
+    "Q = A + B, a single OR gate."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "A **half adder** adds two bits, giving a **sum** S = A XOR B and a **carry** C = A AND B. A **full adder** adds three bits, including a carry in, and can be built from two half adders and an OR gate. Chaining full adders adds whole binary numbers, with each carry passing to the next column."
+  },
+  {
+   "type": "example",
+   "title": "Full adder with inputs 1, 1, 1",
+   "steps": [
+    "First half adder: 1 XOR 1 = 0 and carry 1.",
+    "Second half adder: 0 XOR 1 = 1 and carry 0.",
+    "OR the carries: 1.",
+    "Result: sum 1, carry 1, which is binary 11 = 3."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "A **flip-flop** is a circuit with feedback that can store one bit. In an **SR** flip-flop made of NOR gates, S = 1 sets Q to 1, R = 1 resets Q to 0, and S = R = 0 holds the previous value. S = R = 1 is not allowed, because the outputs would no longer be opposites. A **JK** flip-flop is clocked: it uses J like set and K like reset, but J = K = 1 **toggles** Q, removing the forbidden state. Flip-flops are used to build registers and static RAM."
+  },
+  {
+   "type": "text",
+   "text": "To build a truth table from a circuit, list every input combination in binary order, then work out each intermediate signal in its own column before the output. To go from a truth table to an expression, write one AND term for every row where the output is 1, inverting any input that is 0, and join the terms with OR. This **sum of products** is correct but usually not the simplest, which is where algebra or a K-map helps."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "De Morgan's theorem",
+     "meaning": "Inverting an AND gives an OR of the inverses, and vice versa."
+    },
+    {
+     "term": "Gray code",
+     "meaning": "An order in which neighbours differ in one bit."
+    },
+    {
+     "term": "half adder",
+     "meaning": "A circuit adding two bits."
+    },
+    {
+     "term": "flip-flop",
+     "meaning": "A circuit that stores one bit."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "Group 1s in powers of two only, never three. Groups may overlap, and larger groups give simpler terms."
+  },
+  {
+   "type": "think",
+   "text": "Why does a JK flip-flop's toggle behaviour make it useful for building counters?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t05-p1",
+   "kind": "choice",
+   "stem": "Which expression is equal to A + A.B?",
+   "options": [
+    "B",
+    "A.B",
+    "A + B",
+    "A"
+   ],
+   "answer": 3,
+   "hint": "Think of the absorption law.",
+   "solution": [
+    "A + A.B = A.(1 + B) = A."
+   ]
+  },
+  {
+   "id": "t05-p2",
+   "kind": "choice",
+   "stem": "By De Morgan's theorem, NOT(A + B) equals which?",
+   "options": [
+    "A̅.B̅",
+    "A̅ + B̅",
+    "A.B",
+    "NOT A + B"
+   ],
+   "answer": 0,
+   "hint": "Change the operator when breaking the bar.",
+   "solution": [
+    "The OR becomes AND of the inverses."
+   ]
+  },
+  {
+   "id": "t05-p3",
+   "kind": "number",
+   "stem": "How many cells does a Karnaugh map with 4 variables have?",
+   "answer": "16",
+   "unit": "cells",
+   "check": "2**4",
+   "value": "16",
+   "hint": "One cell for each row of the truth table.",
+   "solution": [
+    "2⁴ = 16"
+   ]
+  },
+  {
+   "id": "t05-p4",
+   "kind": "word",
+   "stem": "Name the gate that gives the sum output of a half adder.",
+   "answers": [
+    "XOR",
+    "exclusive OR",
+    "EOR",
+    "XOR gate"
+   ],
+   "hint": "It is true when the inputs differ.",
+   "solution": [
+    "It is an XOR gate."
+   ]
+  },
+  {
+   "id": "t05-p5",
+   "kind": "choice",
+   "stem": "A full adder has inputs A = 1, B = 0, carry in = 1. What are the sum and carry?",
+   "options": [
+    "sum 1, carry 0",
+    "sum 1, carry 1",
+    "sum 0, carry 1",
+    "sum 0, carry 0"
+   ],
+   "answer": 2,
+   "hint": "Add the three bits in denary.",
+   "solution": [
+    "1 + 0 + 1 = 2 = binary 10."
+   ]
+  },
+  {
+   "id": "t05-p6",
+   "kind": "choice",
+   "stem": "In a JK flip-flop, what happens when J = K = 1 at a clock pulse?",
+   "options": [
+    "the output stays at 0",
+    "the state is not allowed",
+    "the output stays the same",
+    "the output toggles"
+   ],
+   "answer": 3,
+   "hint": "This is the advantage over SR.",
+   "solution": [
+    "Q changes to its opposite."
+   ]
+  },
+  {
+   "id": "t05-p7",
+   "kind": "word",
+   "stem": "Name the circuit that can store one bit, using feedback.",
+   "answers": [
+    "flip-flop",
+    "a flip-flop",
+    "flipflop",
+    "bistable"
+   ],
+   "hint": "The name sounds like footwear.",
+   "solution": [
+    "It is a flip-flop."
+   ]
+  },
+  {
+   "id": "t05-p8",
+   "kind": "number",
+   "stem": "How many rows are in the truth table of a full adder?",
+   "answer": "8",
+   "unit": "rows",
+   "check": "2**3",
+   "value": "8",
+   "hint": "Count its inputs.",
+   "solution": [
+    "3 inputs give 2³ = 8 rows."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t05-c1",
+   "kind": "choice",
+   "stem": "Simplify A.B + A̅.B.",
+   "options": [
+    "A",
+    "A.B",
+    "B",
+    "A + B"
+   ],
+   "answer": 2,
+   "hint": "Take out the common variable.",
+   "solution": [
+    "B.(A + A̅) = B."
+   ]
+  },
+  {
+   "id": "t05-c2",
+   "kind": "choice",
+   "stem": "Which SR flip-flop input combination is not allowed?",
+   "options": [
+    "S = 0 and R = 0",
+    "S = 1 and R = 1",
+    "S = 1 and R = 0",
+    "S = 0 and R = 1"
+   ],
+   "answer": 1,
+   "hint": "What happens if you ask it to set and reset together?",
+   "solution": [
+    "Setting and resetting at once is invalid."
+   ]
+  },
+  {
+   "id": "t05-c3",
+   "kind": "choice",
+   "stem": "A Karnaugh map for X has 1s in the cells where A.B.C = 110, 111, 010 and 011, and 0s elsewhere. These four 1s form one group. What does X simplify to?",
+   "options": [
+    "B",
+    "A",
+    "A.B",
+    "A + B"
+   ],
+   "answer": 0,
+   "hint": "Look for the variable that stays the same in all four cells.",
+   "solution": [
+    "In all four cells B = 1.",
+    "A and C each take both values 0 and 1 in the group, so they drop out.",
+    "X = B."
+   ]
+  },
+  {
+   "id": "t05-c4",
+   "kind": "number",
+   "stem": "Four full adders are chained to add the 4-bit numbers 0110 and 0111. What is the 5-bit result, written as a denary number?",
+   "answer": "13",
+   "hint": "Convert both inputs to denary first, then add.",
+   "solution": [
+    "0110 = 6 and 0111 = 7.",
+    "The adders add the bits and pass the carry along, so the result equals 6 + 7.",
+    "6 + 7 = 13 (01101)."
+   ],
+   "check": "6+7",
+   "value": "13"
+  },
+  {
+   "id": "t05-c5",
+   "kind": "choice",
+   "stem": "A JK flip-flop stores Q = 1. At the next clock pulse J = 0 and K = 1. What is Q afterwards?",
+   "options": [
+    "Q = 1",
+    "Q = 0",
+    "Q toggles twice and ends unknown",
+    "the state is invalid and cannot be used"
+   ],
+   "answer": 1,
+   "hint": "J sets and K resets; look at which one is active.",
+   "solution": [
+    "J = 0 and K = 1 means reset.",
+    "The flip-flop is cleared on the clock pulse.",
+    "So Q = 0."
+   ]
+  }
+ ],
+ "quest": "The Lock Gate Circuit",
+ "story": {
+  "hook": [
+   {
+    "who": "Anya",
+    "text": "The lock gate controller uses far more gates than the job seems to need, and one keeps failing.",
+    "mood": "curious"
+   },
+   {
+    "who": "Kai",
+    "text": "Add more gates! Backup gates! Infinite gates!",
+    "mood": "excited"
+   },
+   {
+    "who": "Anya",
+    "text": "More parts means more to fail. Can the logic be said in a simpler way?",
+    "mood": "suspense"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Anya",
+    "text": "A K-map showed the whole expression reduced to a single OR.",
+    "mood": "calm"
+   },
+   {
+    "who": "Kai",
+    "text": "One gate instead of five, with exactly the same truth table.",
+    "mood": "curious"
+   },
+   {
+    "who": "Anya",
+    "text": "We checked every input combination before fitting it.",
+    "mood": "calm"
+   },
+   {
+    "who": "Clamp",
+    "text": "Clamp has tidied away a bucket of spare chips.",
+    "mood": "excited"
+   },
+   {
+    "who": "teacher",
+    "text": "You proved two circuits equal before swapping them. That is safe engineering.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "Every binary addition inside a processor is carried out by circuits built from simple gates like these.",
+  "Karnaugh maps were introduced in the early 1950s by Maurice Karnaugh, an engineer at Bell Labs."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Tidehaven's lock gate groans as a barge waits outside.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "The controller is a tangle of chips, and one of them is warm.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Kai",
+   "text": "Upgrade! I'll add a second tangle as backup!",
+   "mood": "hype"
+  },
+  {
+   "who": "Anya",
+   "text": "That doubles what can break.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "Okay, so what does the circuit actually have to do?",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "Open when sensor A or B says it is safe, in certain cases.",
+   "mood": "curious"
+  },
+  {
+   "who": "Clamp",
+   "text": "Clamp will count the chips! One, two, seven, lots!",
+   "mood": "excited"
+  },
+  {
+   "who": "Anya",
+   "text": "Lots is not a number, Clamp.",
+   "mood": "calm"
+  },
+  {
+   "who": "Clamp",
+   "text": "Clamp ran out of pincers.",
+   "mood": "sad"
+  },
+  {
+   "who": "Kai",
+   "text": "There are three terms here: not A and B, A and B, A and not B.",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "Do you notice anything about those three?",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "They cover... most of the cases?",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "Which case is missing?",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "Only when neither sensor says yes.",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "The warm chip clicks and the gate hesitates.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Anya",
+   "text": "If it sticks half open, the tide comes in.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Kai",
+   "text": "Time trial! Simplify before high water!",
+   "mood": "hype"
+  },
+  {
+   "who": "Anya",
+   "text": "Algebra works, but there is a picture method too.",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "A map of logic? With treasure?",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "With ones and zeros, and careful grouping.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "And how does the gate remember it was told to open?",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "Good question. Logic alone forgets as soon as the input changes.",
+   "mood": "suspense"
+  },
+  {
+   "who": "teacher",
+   "text": "Try both: the laws and the map. Then think about storing a bit.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on logic. Open that gate!",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Laws and maps"
+  },
+  {
+   "who": "teacher",
+   "text": "Boolean laws let us rewrite an expression with fewer gates.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "A K-map puts neighbours that differ by one variable side by side.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "A.B + A.B̅ = A"
+   }
+  },
+  {
+   "who": "Anya",
+   "text": "Group ones in ones, twos, fours or eights. Bigger is better.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "ask": "What does A + A̅ equal?",
+   "options": [
+    "1",
+    "0",
+    "A"
+   ],
+   "answer": 0,
+   "yes": "Yes, one of them is always true.",
+   "no": "Consider both values of A."
+  },
+  {
+   "who": "Kai",
+   "ask": "Which is equal to NOT(A.B)?",
+   "options": [
+    "A̅ + B̅",
+    "A̅.B̅",
+    "A + B"
+   ],
+   "answer": 0,
+   "yes": "Right, De Morgan.",
+   "no": "Break the bar and change the sign."
+  },
+  {
+   "who": "Kai",
+   "text": "So a group drops the variable that changes?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Exactly. Only the variables that stay constant remain.",
+   "mood": "calm"
+  },
+  {
+   "part": "Power-up 2 · Adders and memory"
+  },
+  {
+   "who": "teacher",
+   "text": "A half adder gives sum by XOR and carry by AND.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "A full adder also takes the carry from the column before.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "ask": "What is the carry from a half adder with inputs 1 and 0?",
+   "options": [
+    "1",
+    "0",
+    "2"
+   ],
+   "answer": 1,
+   "yes": "Correct, only the sum is 1.",
+   "no": "Carry is AND."
+  },
+  {
+   "who": "teacher",
+   "text": "Flip-flops feed their output back, so they can remember.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "SR sets and resets. JK also toggles when both inputs are 1.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "ask": "What does S = R = 0 do in an SR flip-flop?",
+   "options": [
+    "sets it to 1",
+    "keeps the stored value",
+    "resets it to 0"
+   ],
+   "answer": 1,
+   "yes": "Exactly, it holds.",
+   "no": "Neither set nor reset is requested."
+  },
+  {
+   "who": "Anya",
+   "text": "So memory is just logic with feedback.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "From a truth table, take each row with a one and write it as a product.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "Then join the products with OR and simplify.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Flip-flops are clocked or triggered so that they change only when told.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "And that is how a register holds a number!",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "A chain of flip-flops holds several bits together.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Now simplify that lock gate!",
+   "mood": "hype"
+  }
+ ]
+}

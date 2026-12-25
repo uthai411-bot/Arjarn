@@ -1,0 +1,1104 @@
+{
+ "unit": "Data",
+ "id": "t04",
+ "title": "Lossless and lossy compression",
+ "goals": [
+  "Explain why data is compressed",
+  "Compare lossless and lossy compression",
+  "Apply run-length encoding and a simple substitution scheme",
+  "Choose a suitable method for a situation"
+ ],
+ "standard": "AP CSP: data (data compression: lossless and lossy)",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "**Data compression** reduces the number of bits needed to store or send data. Smaller files take less storage, upload faster and use less bandwidth, the capacity of a network connection to carry data. How much a file shrinks depends on two things: how much **redundancy** (repeated or predictable content) the original has, and the method used."
+  },
+  {
+   "type": "text",
+   "text": "**Lossless** compression removes redundancy in a way that can be reversed exactly: decompressing gives back every original bit. Use it when nothing may change, for example for programs, bank records and text documents. **Lossy** compression throws away some detail, often detail people barely notice, so only an **approximation** can be rebuilt. It usually achieves much smaller files and suits many photos, music and videos."
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "",
+     "Lossless",
+     "Lossy"
+    ],
+    "rows": [
+     [
+      "Original fully restored?",
+      "Yes",
+      "No"
+     ],
+     [
+      "Typical size reduction",
+      "Moderate",
+      "Large"
+     ],
+     [
+      "Good for",
+      "Text, code, records",
+      "Streaming video, music, photos"
+     ]
+    ],
+    "caption": "Choose by what matters most: exactness or small size."
+   }
+  },
+  {
+   "type": "example",
+   "title": "Run-length encoding (lossless)",
+   "steps": [
+    "A row of pixels: WWWWWWBBBWWWW (6 white, 3 black, 4 white).",
+    "Store each run as a count and a color: 6W 3B 4W.",
+    "13 symbols become 6 symbols, and the row can be rebuilt exactly."
+   ]
+  },
+  {
+   "type": "example",
+   "title": "When runs make data bigger",
+   "steps": [
+    "The row WBWBWB changes color at every pixel.",
+    "Run-length encoding gives 1W 1B 1W 1B 1W 1B.",
+    "6 symbols become 12. The method only helps when there is repetition."
+   ]
+  },
+  {
+   "type": "example",
+   "title": "A dictionary substitution",
+   "steps": [
+    "Text: \"the cat and the hat and the bat\".",
+    "Replace \"the \" with # and \"and \" with &.",
+    "Result: #cat &#hat &#bat.",
+    "With the dictionary (# means \"the \", & means \"and \"), the original can be rebuilt exactly, so this is lossless. The dictionary must be stored too."
+   ]
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "compression",
+     "meaning": "Encoding data using fewer bits."
+    },
+    {
+     "term": "redundancy",
+     "meaning": "Repeated or predictable content that can be described more briefly."
+    },
+    {
+     "term": "lossless",
+     "meaning": "The original can be rebuilt exactly."
+    },
+    {
+     "term": "lossy",
+     "meaning": "Some information is permanently discarded."
+    },
+    {
+     "term": "bandwidth",
+     "meaning": "The amount of data a connection can carry in a given time."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Compression happens before storing or sending, and **decompression** rebuilds the data afterward. Both steps take processing time, so the best choice is not always the smallest file. A program that compresses must also record whatever is needed to reverse the process, such as the dictionary in a substitution scheme. For very short data, that extra information can cancel out the savings. Always compare the total size, including anything needed to decompress."
+  },
+  {
+   "type": "text",
+   "text": "Many everyday systems combine ideas. A video call may use lossy compression so that speech arrives quickly, while a file you attach during the same call is sent without losing anything. When you answer an exam question, name the method and then justify it with the situation: what must be preserved, how fast the data must travel, and how much storage is available. Repeatedly saving a picture with lossy compression can discard more detail each time, so keep an original copy when quality may matter later. Lossless compression does not have this problem, because every round trip returns exactly the same data."
+  },
+  {
+   "type": "tip",
+   "text": "On the exam, if **quality or exactness** matters most, pick lossless. If **small size or fast transmission** matters most, pick lossy."
+  },
+  {
+   "type": "think",
+   "text": "A hospital stores scan images and also sends previews to a phone. Which kind of compression would you use for each, and why?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t04-p1",
+   "kind": "choice",
+   "stem": "Which statement about lossless compression is correct?",
+   "options": [
+    "It always makes files smaller than lossy compression does",
+    "The original data can be rebuilt exactly",
+    "It permanently removes fine detail",
+    "It works only on pictures"
+   ],
+   "answer": 1,
+   "hint": "The name says that nothing is lost.",
+   "solution": [
+    "Lossless methods are fully reversible.",
+    "So every original bit can be rebuilt."
+   ]
+  },
+  {
+   "id": "t04-p2",
+   "kind": "choice",
+   "stem": "A team must send the source code of a program to a partner. Which method should they use?",
+   "options": [
+    "Lossy, because it gives the smallest file",
+    "Lossy, because people will not notice changes",
+    "Lossless, because every character must arrive unchanged",
+    "Neither, because text cannot be compressed"
+   ],
+   "answer": 2,
+   "hint": "What happens to a program if one character changes?",
+   "solution": [
+    "A single changed character can break code.",
+    "So the compression must be lossless."
+   ]
+  },
+  {
+   "id": "t04-p3",
+   "kind": "choice",
+   "stem": "Using run-length encoding, how is the row AAAABBBBBCC written?",
+   "options": [
+    "4A 5B 2C",
+    "4A 4B 3C",
+    "5A 4B 2C",
+    "3A 6B 2C"
+   ],
+   "answer": 0,
+   "hint": "Count each run of identical letters carefully.",
+   "solution": [
+    "There are 4 A's, then 5 B's, then 2 C's.",
+    "So it is written 4A 5B 2C."
+   ]
+  },
+  {
+   "id": "t04-p4",
+   "kind": "number",
+   "stem": "The encoded row 7W 2B 5W is decompressed. How many pixels are in the original row?",
+   "answer": "14",
+   "hint": "Each number says how long a run is.",
+   "solution": [
+    "7 + 2 + 5 = 14."
+   ],
+   "check": "7 + 2 + 5",
+   "value": "14"
+  },
+  {
+   "id": "t04-p5",
+   "kind": "choice",
+   "stem": "A video service needs the smallest files so films play on slow connections, and a little lost detail is acceptable. What should it use?",
+   "options": [
+    "Lossless compression",
+    "No compression",
+    "Lossy compression",
+    "A larger number of bits per pixel"
+   ],
+   "answer": 2,
+   "hint": "Which goal matters here: exactness or size?",
+   "solution": [
+    "Small size matters more than exact detail.",
+    "Lossy compression gives much smaller files."
+   ]
+  },
+  {
+   "id": "t04-p6",
+   "kind": "choice",
+   "stem": "Which data would run-length encoding shrink the most?",
+   "options": [
+    "A mostly blank white image with a few black lines",
+    "A photo of a gravel path with no repeated neighbors",
+    "A row that alternates black and white",
+    "A short string of random letters"
+   ],
+   "answer": 0,
+   "hint": "Look for long runs of the same value.",
+   "solution": [
+    "Run-length encoding replaces long runs with a count.",
+    "A mostly blank image has very long runs."
+   ]
+  },
+  {
+   "id": "t04-p7",
+   "kind": "number",
+   "stem": "A 2400 KB photo is compressed to one quarter of its size. How large is the compressed file, in KB?",
+   "answer": "600",
+   "hint": "Divide by four.",
+   "solution": [
+    "2400 ÷ 4 = 600 KB."
+   ],
+   "check": "2400 // 4",
+   "value": "600"
+  },
+  {
+   "id": "t04-p8",
+   "kind": "choice",
+   "stem": "A picture is saved with lossy compression and later decompressed. Which is true?",
+   "options": [
+    "The result is identical bit for bit",
+    "The result can never be displayed",
+    "The missing detail returns when the file is enlarged",
+    "The result is an approximation of the original"
+   ],
+   "answer": 3,
+   "hint": "Ask what happened to the discarded information.",
+   "solution": [
+    "Lossy compression discards information for good.",
+    "So only an approximation can be rebuilt."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t04-c1",
+   "kind": "choice",
+   "stem": "Which pair of factors most affects how much a file shrinks under compression?",
+   "options": [
+    "The color of the device and the file name",
+    "The redundancy in the data and the method used",
+    "The age of the file and the user's password",
+    "The screen size and the keyboard layout"
+   ],
+   "answer": 1,
+   "hint": "Think about what compression works on.",
+   "solution": [
+    "Compression exploits repetition, using a particular method.",
+    "So redundancy and the method decide the result."
+   ]
+  },
+  {
+   "id": "t04-c2",
+   "kind": "choice",
+   "stem": "An archive must keep a historical document image so that no detail is ever lost. Which choice is best?",
+   "options": [
+    "Lossless compression",
+    "Lossy compression at the smallest size",
+    "Deleting every second pixel",
+    "Saving only a text summary"
+   ],
+   "answer": 0,
+   "hint": "No detail may be lost.",
+   "solution": [
+    "Only a fully reversible method keeps every detail.",
+    "That is lossless compression."
+   ]
+  },
+  {
+   "id": "t04-c3",
+   "kind": "choice",
+   "stem": "Run-length encoding changes ABABABAB into 1A1B1A1B1A1B1A1B. What does this show?",
+   "options": [
+    "Run-length encoding always makes data smaller",
+    "Run-length encoding can make some data larger when there are few repeats",
+    "Run-length encoding is a lossy method",
+    "The data have been encrypted"
+   ],
+   "answer": 1,
+   "hint": "Compare the length of the original with the length of the encoded data.",
+   "solution": [
+    "The original has 8 characters; the encoded version has 16.",
+    "Run-length encoding only helps when there are long runs of the same value."
+   ]
+  },
+  {
+   "id": "t04-c4",
+   "kind": "choice",
+   "stem": "A compression scheme replaces every \"the\" in a text with the symbol #. What must be stored with the compressed text for it to be restored exactly?",
+   "options": [
+    "Nothing, since # is obviously \"the\"",
+    "A key that says # stands for \"the\"",
+    "A copy of the first page",
+    "The number of letters in the text"
+   ],
+   "answer": 1,
+   "hint": "How will a computer know what # means?",
+   "solution": [
+    "The decompressor must know what each symbol replaced.",
+    "So the key (a dictionary) must be kept with the data, and then the text is restored exactly."
+   ]
+  },
+  {
+   "id": "t04-c5",
+   "kind": "number",
+   "stem": "A file of 750 KB is compressed to 300 KB. By what percentage has its size been reduced?",
+   "answer": "60",
+   "unit": "%",
+   "hint": "Find the amount saved and divide by the original size.",
+   "solution": [
+    "Saved = 750 − 300 = 450 KB.",
+    "Percentage = 450 ÷ 750 × 100 = 60%."
+   ],
+   "check": "(750-300)/750*100",
+   "value": "60"
+  }
+ ],
+ "quest": "Squeeze Through the Storm",
+ "story": {
+  "hook": [
+   {
+    "who": "narrator",
+    "text": "A storm has thinned Skylink's radio link, and two files must reach the rescue base.",
+    "mood": "suspense"
+   },
+   {
+    "who": "Theo",
+    "text": "Both are too big. Can we just shrink everything as far as it goes?",
+    "mood": "curious"
+   },
+   {
+    "who": "Nia",
+    "text": "One is a medicine list, one a weather video. Can they be treated alike?",
+    "mood": "curious"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Nia",
+    "text": "The medicine list goes lossless, so every dose arrives exactly."
+   },
+   {
+    "who": "Theo",
+    "text": "The video goes lossy. A softer picture still shows the storm.",
+    "mood": "excited"
+   },
+   {
+    "who": "Pixel",
+    "text": "Both files delivered through the thin link!",
+    "mood": "hype"
+   },
+   {
+    "who": "Theo",
+    "text": "And the map's long blue runs shrank nicely with run-length encoding."
+   },
+   {
+    "who": "teacher",
+    "text": "You asked what had to stay exact before choosing. Excellent judgement.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "The MP3 format makes music files much smaller partly by discarding sounds that most listeners are unlikely to notice.",
+  "The PNG image format uses lossless compression, while JPEG photos are usually saved with lossy compression."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Night on Skylink. A storm rattles the antenna towers.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Pixel",
+   "text": "Chirp! Rescue base calling. They need two files right now.",
+   "mood": "hype"
+  },
+  {
+   "who": "Nia",
+   "text": "File one: the medicine list for the stranded hikers.",
+   "mood": "curious"
+  },
+  {
+   "who": "Nia",
+   "text": "File two: a video of the storm, so pilots can plan a route.",
+   "mood": "curious"
+  },
+  {
+   "who": "Theo",
+   "text": "Easy. I'll blast them both through.",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "The upload bar creeps forward, then crawls.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Pixel",
+   "text": "The link is tiny tonight. This will take an hour!",
+   "mood": "suspense"
+  },
+  {
+   "who": "Theo",
+   "text": "No problem. I have a super squeezer. It shrinks files to almost nothing!",
+   "mood": "hype"
+  },
+  {
+   "who": "Nia",
+   "text": "How does it make them so small?",
+   "mood": "curious"
+  },
+  {
+   "who": "Theo",
+   "text": "It throws away details you won't miss.",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "Which details, Theo, and who decides whether they will be missed?",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "Theo runs the squeezer on the medicine list and previews it.",
+   "mood": "calm"
+  },
+  {
+   "who": "Nia",
+   "text": "Look! The dose says 15 where it should say 75.",
+   "mood": "suspense",
+   "show": {
+    "type": "big",
+    "text": "75 mg → 15 mg ?"
+   }
+  },
+  {
+   "who": "Theo",
+   "text": "Oh no. That detail definitely mattered.",
+   "mood": "sad"
+  },
+  {
+   "who": "Pixel",
+   "text": "Do not send! Do not send!",
+   "mood": "suspense"
+  },
+  {
+   "who": "Nia",
+   "text": "Stop and check every preview before anything leaves.",
+   "mood": "calm"
+  },
+  {
+   "who": "Theo",
+   "text": "Okay, then no squeezing at all. Safety first."
+  },
+  {
+   "who": "Nia",
+   "text": "Then the video alone takes fifty minutes. The pilots cannot wait.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "Lightning flashes. The signal drops to a single bar.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Pixel",
+   "text": "One bar! My antenna is shivering!",
+   "mood": "suspense"
+  },
+  {
+   "who": "Nia",
+   "text": "There must be more than one way to shrink a file.",
+   "mood": "curious"
+  },
+  {
+   "who": "Theo",
+   "text": "The map picture is mostly one long stretch of blue sky and sea.",
+   "mood": "curious"
+  },
+  {
+   "who": "Nia",
+   "text": "Can repeats be described instead of copied? And which file may lose detail?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on compression, then get both files through the storm.",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Why compress, and without losing anything"
+  },
+  {
+   "who": "teacher",
+   "text": "Compression means using fewer bits, so files send faster and need less storage."
+  },
+  {
+   "who": "teacher",
+   "text": "Lossless compression can rebuild the original exactly. It works by describing redundancy more briefly."
+  },
+  {
+   "who": "teacher",
+   "text": "Run-length encoding stores each run as a count and a symbol.",
+   "show": {
+    "type": "big",
+    "text": "GGGGGRR → 5G 2R"
+   }
+  },
+  {
+   "who": "Theo",
+   "ask": "What is the run-length code for XXXYYYYYY?",
+   "options": [
+    "3X 6Y",
+    "6X 3Y",
+    "XY 9"
+   ],
+   "answer": 0,
+   "yes": "Yes: three X, then six Y.",
+   "no": "Count the X's first, then count the Y's.",
+   "mood": "curious"
+  },
+  {
+   "who": "Nia",
+   "text": "What if nothing repeats?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Then the counts add bulk and the file can grow."
+  },
+  {
+   "who": "Nia",
+   "ask": "Which row would grow under run-length encoding?",
+   "options": [
+    "KKKKKKKK",
+    "KMKMKMKM",
+    "KKKKMMMM"
+   ],
+   "answer": 1,
+   "yes": "Right. Every run has length one.",
+   "no": "Look for the row with the shortest runs.",
+   "mood": "curious"
+  },
+  {
+   "who": "Pixel",
+   "text": "So it loves long blue skies.",
+   "mood": "excited"
+  },
+  {
+   "part": "Power-up 2 · Lossy compression and choosing"
+  },
+  {
+   "who": "teacher",
+   "text": "Lossy compression discards detail permanently. Files get much smaller."
+  },
+  {
+   "who": "teacher",
+   "text": "Choose by need.",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Need",
+      "Method"
+     ],
+     "rows": [
+      [
+       "exact copy",
+       "lossless"
+      ],
+      [
+       "smallest size",
+       "lossy"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Music and video for streaming are usually lossy. Program files and records must be lossless."
+  },
+  {
+   "who": "Theo",
+   "text": "So I cannot get the discarded detail back later?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "No. From a lossy file you only rebuild an approximation."
+  },
+  {
+   "who": "Pixel",
+   "ask": "Which file must be lossless?",
+   "options": [
+    "A holiday video",
+    "A background song",
+    "A bank statement"
+   ],
+   "answer": 2,
+   "yes": "Yes. Every digit matters.",
+   "no": "In which file would one changed value cause real harm?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Compression also has limits. You cannot shrink a file forever with a lossless method."
+  },
+  {
+   "who": "Nia",
+   "text": "Because at some point there is no repetition left."
+  },
+  {
+   "who": "Theo",
+   "ask": "For a quick photo preview on a slow link, which fits best?",
+   "options": [
+    "Lossy",
+    "Lossless",
+    "No compression"
+   ],
+   "answer": 0,
+   "yes": "Correct. Speed matters more than every pixel.",
+   "no": "A preview needs to arrive fast. Is perfect detail required?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Choose with care, because exactness and size pull in different directions. Back to the storm!",
+   "mood": "excited"
+  }
+ ],
+ "lecture": [
+  {
+   "part": "Part 1 · Why compress data?",
+   "goals": [
+    1
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "A phone video can fill your storage in minutes. Compression is how streaming services send you a film in seconds instead of hours.",
+   "mood": "excited",
+   "show": {
+    "type": "big",
+    "text": "Smaller · Faster · Cheaper"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Data compression reduces the number of bits needed to store or send data.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Smaller files take less storage, upload faster, and use less bandwidth. Bandwidth is how much data a connection can carry in a given time.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Benefit",
+      "Why it helps"
+     ],
+     "rows": [
+      [
+       "Less storage",
+       "More files fit on the device"
+      ],
+      [
+       "Faster transfer",
+       "Uploads and downloads finish sooner"
+      ],
+      [
+       "Less bandwidth",
+       "Cheaper and smoother over slow connections"
+      ]
+     ],
+     "caption": "Why we compress."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "How much a file shrinks depends on two things. One is the method. The other is redundancy, which means repeated or predictable content.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Which file will probably shrink the most when compressed?",
+   "options": [
+    "A file with no repeated content",
+    "A file already as small as possible",
+    "A file of completely random characters",
+    "A text file that repeats the same phrase many times"
+   ],
+   "answer": 3,
+   "yes": "Yes. Repeated content is redundancy, and compression removes it.",
+   "no": "Compression exploits something that repeats or can be predicted. Which file has most of it?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Compression happens before storing or sending. Decompression rebuilds the data afterwards. Both take processing time.",
+   "mood": "calm"
+  },
+  {
+   "part": "Part 2 · Lossless and lossy",
+   "goals": [
+    2
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Lossless compression removes redundancy in a way that can be reversed exactly. Decompressing returns every original bit.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Lossy compression throws away some detail, often detail people barely notice. Only an approximation can be rebuilt. Files usually get much smaller.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "",
+      "Lossless",
+      "Lossy"
+     ],
+     "rows": [
+      [
+       "Original fully restored?",
+       "Yes",
+       "No"
+      ],
+      [
+       "Typical size reduction",
+       "Moderate",
+       "Large"
+      ],
+      [
+       "Good for",
+       "Text, code, records",
+       "Streaming video, music, photos"
+      ]
+     ],
+     "caption": "Choose by what matters most: exactness or small size."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "After decompressing, a file is identical to the original, bit for bit. Which kind of compression was used?",
+   "options": [
+    "Lossy",
+    "Neither, because compression always changes data",
+    "Lossless",
+    "Overflow"
+   ],
+   "answer": 2,
+   "yes": "Right. Lossless means the original can be rebuilt exactly.",
+   "no": "Was anything permanently thrown away?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "Which data should never be compressed lossily?",
+   "options": [
+    "A video call",
+    "A program's source code",
+    "A music clip for streaming",
+    "A holiday photo for social media"
+   ],
+   "answer": 1,
+   "yes": "Yes. One changed character could break a program, so nothing may be lost.",
+   "no": "Which of these would break if a few details disappeared?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Which data must never lose any detail?"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "A caution. If you save a picture again and again with lossy compression, more detail can vanish each time. Keep an original copy.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Lossless does not have this problem. Every round trip returns exactly the same data.",
+   "mood": "calm"
+  },
+  {
+   "part": "Part 3 · Run-length encoding and substitution",
+   "goals": [
+    3
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Run-length encoding replaces each run of the same symbol with a count and the symbol. It is lossless.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Take a row of pixels: six white, three black, four white. Store each run as a count and a colour.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Original (13 symbols)",
+      "Encoded (6 symbols)"
+     ],
+     "rows": [
+      [
+       "WWWWWWBBBWWWW",
+       "6W 3B 4W"
+      ]
+     ],
+     "caption": "The row can be rebuilt exactly."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Thirteen symbols became six, and every pixel can be rebuilt. Now you try one.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Encode the row RRRGGBBBB with run-length encoding.",
+   "options": [
+    "2R 3G 4B",
+    "3R 2G 3B",
+    "3R 2G 4B",
+    "4B 2G 3R"
+   ],
+   "answer": 2,
+   "yes": "Yes. Three reds, two greens, four blues, in the original order.",
+   "no": "Count each run carefully, and keep the runs in the order they appear.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "Decode 5W 2B 1W into the original row.",
+   "options": [
+    "WWWWWBW",
+    "WBBWWWWW",
+    "WWWWBBW",
+    "WWWWWBBW"
+   ],
+   "answer": 3,
+   "yes": "Right. Five whites, two blacks, one white.",
+   "no": "Expand each count and symbol in order, one run at a time.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "But watch out. Run-length encoding only helps when there is repetition.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "The row W B W B W B changes colour at every pixel. Encoding gives 1W 1B 1W 1B 1W 1B. Six symbols become twelve.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Row",
+      "Symbols before",
+      "Symbols after"
+     ],
+     "rows": [
+      [
+       "WBWBWB",
+       "6",
+       "12"
+      ],
+      [
+       "WWWBBB",
+       "6",
+       "4"
+      ]
+     ],
+     "caption": "Runs help. No runs makes it bigger."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Which row does run-length encoding make LONGEST compared with the original?",
+   "options": [
+    "BBBBWWWW",
+    "WBWBWBWB",
+    "WWWWBBBB",
+    "WWWWWWWW"
+   ],
+   "answer": 1,
+   "yes": "Yes. With no runs, every symbol needs a count as well. Eight symbols become sixteen.",
+   "no": "Which row has no repeated neighbours?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Which row grows the most when encoded?"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Next, a dictionary substitution. In the text the cat and the hat and the bat, replace the with a hash and and with an ampersand.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Original",
+      "Compressed"
+     ],
+     "rows": [
+      [
+       "the cat and the hat and the bat",
+       "#cat &#hat &#bat"
+      ]
+     ],
+     "caption": "Dictionary: # = the (with a space), & = and (with a space)."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "With the dictionary, the original can be rebuilt exactly, so this is lossless. But the dictionary must be stored too.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "For very short data, the dictionary can cost more than it saves. Always compare the total size, including whatever is needed to decompress.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "A short message is compressed with a dictionary scheme. The compressed text is smaller, but the dictionary is large. What should you do?",
+   "options": [
+    "Ignore the dictionary because it is not data",
+    "Compare the total size of text plus dictionary with the original",
+    "Compare only the compressed text",
+    "Assume it saved space"
+   ],
+   "answer": 1,
+   "yes": "Right. The dictionary is part of what must be stored or sent.",
+   "no": "What do you need in order to rebuild the original?",
+   "mood": "curious"
+  },
+  {
+   "part": "Part 4 · Choosing a method",
+   "goals": [
+    4
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "When you choose, name the method, then justify it with the situation. Ask what must be preserved, how fast data must travel, and how much storage is available.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "If quality or exactness matters most, choose lossless. If small size or fast transmission matters most, choose lossy.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Situation",
+      "Choice",
+      "Reason"
+     ],
+     "rows": [
+      [
+       "Bank records",
+       "Lossless",
+       "Every digit must be exact"
+      ],
+      [
+       "Live video call",
+       "Lossy",
+       "Speed matters more than perfect detail"
+      ],
+      [
+       "Program files",
+       "Lossless",
+       "One wrong bit can break it"
+      ],
+      [
+       "Music streaming",
+       "Lossy",
+       "Small files, detail barely noticed"
+      ]
+     ],
+     "caption": "Match the method to the situation."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A school archives scanned legal documents that must stay exactly as scanned. Which method fits?",
+   "options": [
+    "Lossy, with a very small file",
+    "Either, because it never matters",
+    "Lossy",
+    "Lossless"
+   ],
+   "answer": 3,
+   "yes": "Yes. The records must be preserved exactly, so lossless is right.",
+   "no": "What must be preserved here?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Scanned legal documents: must stay exactly as scanned"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A video call on a weak connection must keep going without freezing. Which choice is best and why?",
+   "options": [
+    "Lossless, because nothing may change",
+    "Neither, because compression slows calls",
+    "Lossy, because speed matters more than perfect detail",
+    "Lossless, because it always gives the smallest file"
+   ],
+   "answer": 2,
+   "yes": "Right. Lossy gives much smaller files so the call keeps moving.",
+   "no": "Which matters more in a live call: exact detail or speed?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Video call on a weak connection: must keep going"
+   }
+  },
+  {
+   "part": "Recap"
+  },
+  {
+   "who": "teacher",
+   "text": "Compression summary.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Idea",
+      "Key point"
+     ],
+     "rows": [
+      [
+       "Why compress",
+       "Less storage, faster sending, less bandwidth"
+      ],
+      [
+       "Redundancy",
+       "Repeated content makes shrinking possible"
+      ],
+      [
+       "Lossless",
+       "Rebuilds exactly: text, code, records"
+      ],
+      [
+       "Lossy",
+       "Approximation, much smaller: photos, music, video"
+      ],
+      [
+       "Run-length encoding",
+       "Count plus symbol; fails when there are no runs"
+      ],
+      [
+       "Choosing",
+       "Exactness: lossless. Small and fast: lossy"
+      ]
+     ],
+     "caption": "Mistake: ignoring the size of the dictionary."
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "You can now choose a method and defend it. That is exactly what a good exam answer does. Nicely done!",
+   "mood": "hype"
+  }
+ ]
+}

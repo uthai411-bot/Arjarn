@@ -1,0 +1,608 @@
+{
+ "unit": "Algorithms, data structures and AI",
+ "id": "t09",
+ "title": "Graphs and search: Dijkstra and A*",
+ "goals": [
+  "Represent problems with graphs",
+  "Trace Dijkstra's algorithm to find shortest paths",
+  "Explain the A* algorithm and its heuristic",
+  "Describe how graphs support artificial intelligence"
+ ],
+ "standard": "A2 9618: artificial intelligence — graph structures, Dijkstra's algorithm and A* search",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "**Artificial intelligence** (AI) is the study of systems that carry out tasks that normally need human intelligence, such as planning, recognising and deciding. Many problems can be modelled as a **graph**: a set of **nodes** (vertices) joined by **edges**. Edges may have **weights** such as distance, time or cost, and may be directed. A map, a social network and a game's positions can all be graphs."
+  },
+  {
+   "type": "text",
+   "text": "A graph can be stored as an **adjacency matrix**, a grid of weights between every pair of nodes, or as an **adjacency list**, which records only the neighbours of each node. A matrix is quick to check but wastes space when there are few edges; a list saves space in a sparse graph."
+  },
+  {
+   "type": "text",
+   "text": "**Dijkstra's algorithm** finds the shortest distance from a start node to every other node when weights are not negative. Set the start to 0 and all others to infinity. Repeatedly take the unvisited node with the smallest distance, mark it visited, and update its neighbours if the route through it is shorter, recording the previous node."
+  },
+  {
+   "type": "example",
+   "title": "Tracing Dijkstra",
+   "steps": [
+    "Edges: A–B 4, A–C 2, C–B 1, B–D 5, C–D 8.",
+    "Start: A = 0, others ∞.",
+    "Visit A: B = 4, C = 2.",
+    "Visit C (2): B = 2 + 1 = 3, D = 2 + 8 = 10.",
+    "Visit B (3): D = 3 + 5 = 8.",
+    "Shortest A to D is 8, by A → C → B → D."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "**A\\*** search finds a path to one goal, and is usually faster. Each node gets f = g + h, where **g** is the cost from the start so far and **h** is a **heuristic**, an estimate of the cost still to go, such as straight-line distance. The node with the smallest f is expanded next. If h never overestimates the true cost, A* finds a shortest path."
+  },
+  {
+   "type": "example",
+   "title": "Choosing with A*",
+   "steps": [
+    "Node P: g = 4, h = 7, so f = 11.",
+    "Node Q: g = 6, h = 3, so f = 9.",
+    "A* expands Q first, although Q is further from the start, because it looks closer to the goal."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Dijkstra searches evenly in all directions; A* is pulled towards the goal. With h = 0 everywhere, A* behaves like Dijkstra. Route planners, game characters and robot navigation use these ideas, and graphs also describe the connections inside a neural network."
+  },
+  {
+   "type": "text",
+   "text": "When you trace Dijkstra's algorithm in an exam, draw a table with one column for each node. In each row, mark the node being visited and write the new distances together with the previous node. Cross out nothing: older values show your working. At the end, rebuild the path by starting at the goal and following the previous nodes back to the start, then reverse the list."
+  },
+  {
+   "type": "text",
+   "text": "Graphs are useful well beyond maps. In a game, each node can be a board position and each edge a legal move. In a project plan, nodes can be tasks and edges their dependencies. Searching such graphs lets an AI system plan a series of actions before doing any of them, which is why graph search is a classic part of artificial intelligence. Very large graphs cannot be searched completely, so good heuristics and careful pruning are what make such problems practical to solve."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "node",
+     "meaning": "A point in a graph."
+    },
+    {
+     "term": "edge",
+     "meaning": "A connection between two nodes."
+    },
+    {
+     "term": "heuristic",
+     "meaning": "A rule of thumb that estimates how close a node is to the goal."
+    },
+    {
+     "term": "weight",
+     "meaning": "A value such as distance attached to an edge."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "In a trace table, never update a node that is already visited. Write the previous node beside each distance, so the path can be rebuilt."
+  },
+  {
+   "type": "think",
+   "text": "A heuristic that is too optimistic is safe but slow. What might go wrong if it overestimates?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t09-p1",
+   "kind": "word",
+   "stem": "Name the connections between nodes in a graph.",
+   "answers": [
+    "edges",
+    "edge",
+    "arcs",
+    "arc"
+   ],
+   "hint": "They join the dots.",
+   "solution": [
+    "They are edges."
+   ]
+  },
+  {
+   "id": "t09-p2",
+   "kind": "choice",
+   "stem": "Which value is given to all nodes except the start at the beginning of Dijkstra's algorithm?",
+   "options": [
+    "infinity",
+    "zero",
+    "one",
+    "the start node's weight"
+   ],
+   "answer": 0,
+   "hint": "We don't yet know any route to them.",
+   "solution": [
+    "All unknown distances start at infinity."
+   ]
+  },
+  {
+   "id": "t09-p3",
+   "kind": "number",
+   "stem": "Edges: S–T 7, S–U 3, U–T 2. What is the shortest distance from S to T?",
+   "answer": "5",
+   "check": "min(7,3+2)",
+   "value": "5",
+   "hint": "Compare both routes.",
+   "solution": [
+    "Direct 7; via U 3 + 2 = 5."
+   ]
+  },
+  {
+   "id": "t09-p4",
+   "kind": "number",
+   "stem": "In A*, node X has g = 12 and h = 8. What is f?",
+   "answer": "20",
+   "check": "12+8",
+   "value": "20",
+   "hint": "Add them.",
+   "solution": [
+    "12 + 8 = 20"
+   ]
+  },
+  {
+   "id": "t09-p5",
+   "kind": "choice",
+   "stem": "What is the heuristic in A*?",
+   "options": [
+    "the exact total cost that has already been travelled all the way from the start node",
+    "the number of edges joining every pair of nodes",
+    "a random number used to break the graph apart",
+    "an estimate of the cost remaining to the goal"
+   ],
+   "answer": 3,
+   "hint": "It looks forward.",
+   "solution": [
+    "h estimates the cost still to go."
+   ]
+  },
+  {
+   "id": "t09-p6",
+   "kind": "choice",
+   "stem": "Which representation saves space for a graph with few edges?",
+   "options": [
+    "a complete adjacency matrix",
+    "an adjacency list",
+    "a two-dimensional image",
+    "a text file of all pairs"
+   ],
+   "answer": 1,
+   "hint": "It stores only real neighbours.",
+   "solution": [
+    "An adjacency list stores only existing edges."
+   ]
+  },
+  {
+   "id": "t09-p7",
+   "kind": "number",
+   "stem": "An adjacency matrix for a graph with 7 nodes has how many cells?",
+   "answer": "49",
+   "unit": "cells",
+   "check": "7*7",
+   "value": "49",
+   "hint": "One row and one column per node.",
+   "solution": [
+    "7 × 7 = 49"
+   ]
+  },
+  {
+   "id": "t09-p8",
+   "kind": "choice",
+   "stem": "Dijkstra's algorithm does not work correctly if edges have what?",
+   "options": [
+    "very large positive weights only",
+    "negative weights",
+    "equal weights",
+    "no direction"
+   ],
+   "answer": 1,
+   "hint": "Once visited, a node is never changed.",
+   "solution": [
+    "Negative weights can make a visited distance wrong."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t09-c1",
+   "kind": "number",
+   "stem": "Edges: P–Q 5, P–R 1, R–Q 3, Q–S 2. What is the shortest distance from P to S?",
+   "answer": "6",
+   "check": "min(5,1+3)+2",
+   "value": "6",
+   "hint": "Find the best way to Q first.",
+   "solution": [
+    "P→R→Q = 4, then +2 = 6"
+   ]
+  },
+  {
+   "id": "t09-c2",
+   "kind": "choice",
+   "stem": "When does A* behave like Dijkstra's algorithm?",
+   "options": [
+    "when every edge is drawn in the same colour",
+    "when the goal node is exactly the same node as the start",
+    "when the graph has no nodes",
+    "when the heuristic is zero everywhere"
+   ],
+   "answer": 3,
+   "hint": "Which part is added to g?",
+   "solution": [
+    "With h = 0, f = g."
+   ]
+  },
+  {
+   "id": "t09-c3",
+   "kind": "number",
+   "stem": "Edges: A–B 4, A–C 2, C–B 1, B–D 5, C–D 8. What is the shortest distance from A to D?",
+   "answer": "8",
+   "hint": "Try each route to D and compare, or run Dijkstra from A.",
+   "solution": [
+    "Route A–C–D = 2 + 8 = 10. Route A–B–D = 4 + 5 = 9.",
+    "Route A–C–B–D = 2 + 1 + 5 = 8.",
+    "The shortest distance is 8."
+   ],
+   "check": "2+1+5",
+   "value": "8"
+  },
+  {
+   "id": "t09-c4",
+   "kind": "choice",
+   "stem": "A satnav uses A* to plan a route. Which is a suitable heuristic?",
+   "options": [
+    "the straight-line distance from a node to the destination",
+    "twice the straight-line distance to the destination",
+    "the distance already travelled from the start",
+    "the number of traffic lights on the road"
+   ],
+   "answer": 0,
+   "hint": "A heuristic must estimate the remaining cost without ever over-estimating it.",
+   "solution": [
+    "The straight-line distance can never be longer than any real road route, so it never over-estimates.",
+    "Doubling it could over-estimate, and the distance travelled is g, not h.",
+    "So straight-line distance is suitable."
+   ]
+  },
+  {
+   "id": "t09-c5",
+   "kind": "choice",
+   "stem": "A program solves a sliding-tile puzzle by searching a graph. What do the nodes of that graph represent?",
+   "options": [
+    "the tiles themselves",
+    "the possible arrangements of the tiles",
+    "the moves the player has already made",
+    "the colours on each tile"
+   ],
+   "answer": 1,
+   "hint": "Each move changes the puzzle from one situation to another.",
+   "solution": [
+    "A node is a state of the puzzle, that is, one arrangement of the tiles.",
+    "An edge is a move that changes one arrangement into another.",
+    "So nodes represent possible arrangements."
+   ]
+  }
+ ],
+ "quest": "The Supply Drone Route",
+ "story": {
+  "hook": [
+   {
+    "who": "Anya",
+    "text": "Our supply drone zigzags between platforms and often runs low on battery before arriving.",
+    "mood": "curious"
+   },
+   {
+    "who": "Kai",
+    "text": "Give it a bigger battery! Problem solved!",
+    "mood": "excited"
+   },
+   {
+    "who": "Anya",
+    "text": "Or a better route. Which way is actually shortest?",
+    "mood": "suspense"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Anya",
+    "text": "We modelled the platforms as a graph with battery cost on each edge.",
+    "mood": "calm"
+   },
+   {
+    "who": "Kai",
+    "text": "A* with straight-line distance found a cheaper route quickly.",
+    "mood": "curious"
+   },
+   {
+    "who": "Anya",
+    "text": "The drone now lands with plenty of charge to spare.",
+    "mood": "calm"
+   },
+   {
+    "who": "Clamp",
+    "text": "Clamp has drawn a map with very neat nodes.",
+    "mood": "excited"
+   },
+   {
+    "who": "teacher",
+    "text": "You turned a real problem into a graph and searched it with care. Superb.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "Edsger Dijkstra devised his shortest path algorithm in 1956 and published it in 1959.",
+  "A* was described in 1968 by researchers working on a mobile robot called Shakey."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "A supply drone wobbles over the harbour, its battery light blinking.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "It took the long way round again, past three platforms.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Kai",
+   "text": "Then charge it more! Mega battery!",
+   "mood": "hype"
+  },
+  {
+   "who": "Anya",
+   "text": "More battery means more weight and more cost.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "Why does it take the long way?",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "What information does it use to decide?",
+   "mood": "curious"
+  },
+  {
+   "who": "Clamp",
+   "text": "Clamp says it follows the seagulls!",
+   "mood": "excited"
+  },
+  {
+   "who": "Anya",
+   "text": "The drone does not follow seagulls.",
+   "mood": "calm"
+  },
+  {
+   "who": "Clamp",
+   "text": "Clamp saw it look at one.",
+   "mood": "sad"
+  },
+  {
+   "who": "Kai",
+   "text": "It just flies to the nearest platform, then the next.",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "Is the nearest first step always part of the best whole journey?",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "Um... maybe not. A short first hop might lead to a dead end.",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "The medicine on board must arrive before the battery dies.",
+   "mood": "suspense"
+  },
+  {
+   "who": "narrator",
+   "text": "The battery drops to thirty percent over open water.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Anya",
+   "text": "If it fails there, we lose the drone and the medicine.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Kai",
+   "text": "Emergency route recalculation!",
+   "mood": "hype"
+  },
+  {
+   "who": "Anya",
+   "text": "First, how do we even write the map down?",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "Platforms as dots, flight paths as lines, costs on the lines.",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "That is a graph. Now which route has the smallest total?",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "Try every route? There are loads.",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "There must be a smarter way than trying everything.",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "Teach it to guess which direction is promising!",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "The drone's beacon pings from platform four.",
+   "mood": "suspense"
+  },
+  {
+   "who": "teacher",
+   "text": "Think about costs so far, and an honest estimate of the cost still to go.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on graphs and search. Bring that drone home!",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Graphs and Dijkstra"
+  },
+  {
+   "who": "teacher",
+   "text": "A graph has nodes joined by edges, which can carry weights.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Dijkstra always expands the unvisited node with the smallest distance.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "A–B 4 · A–C 2 · C–B 1"
+   }
+  },
+  {
+   "who": "Anya",
+   "text": "So A to B is three through C, not four directly.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "ask": "In the graph shown, what is the shortest distance from A to B?",
+   "options": [
+    "4",
+    "7",
+    "3"
+   ],
+   "answer": 2,
+   "yes": "Yes, via C.",
+   "no": "Compare the direct edge with the route through C."
+  },
+  {
+   "who": "Kai",
+   "ask": "What does Dijkstra set the start node to?",
+   "options": [
+    "infinity",
+    "0",
+    "1"
+   ],
+   "answer": 1,
+   "yes": "Right.",
+   "no": "How far is the start from itself?"
+  },
+  {
+   "who": "Kai",
+   "text": "And when do we update a neighbour?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Only if the new route is shorter than what is recorded.",
+   "mood": "calm"
+  },
+  {
+   "part": "Power-up 2 · A* search"
+  },
+  {
+   "who": "teacher",
+   "text": "A* adds the cost so far, g, to a heuristic estimate, h.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "The smallest f is expanded first.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "Straight-line distance is a good estimate for a drone.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "ask": "A node has g = 5 and h = 4. What is f?",
+   "options": [
+    "9",
+    "1",
+    "20"
+   ],
+   "answer": 0,
+   "yes": "Correct.",
+   "no": "f is g plus h."
+  },
+  {
+   "who": "teacher",
+   "text": "If h never overestimates, the path A* finds is shortest.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "And if h is always zero?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Then it behaves just like Dijkstra.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "ask": "Why is A* often faster than Dijkstra?",
+   "options": [
+    "it ignores all the edge weights",
+    "it visits every node twice over",
+    "the heuristic steers it to the goal"
+   ],
+   "answer": 2,
+   "yes": "Exactly.",
+   "no": "What does h tell the search?"
+  },
+  {
+   "who": "Anya",
+   "text": "So it searches in a smarter direction.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "To rebuild a path, follow each node's previous node back to the start.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "Then flip it round, so it reads from the start.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Graphs can model game moves and task plans as well as maps.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Now plot the drone's route home!",
+   "mood": "hype"
+  }
+ ]
+}

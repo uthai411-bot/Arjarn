@@ -1,0 +1,612 @@
+{
+ "unit": "Problem solving and programming",
+ "id": "t13",
+ "title": "Data types, records, arrays and text files",
+ "goals": [
+  "Choose suitable data types and define a record type",
+  "Use one-dimensional and two-dimensional arrays",
+  "Read from, write to and append to a text file"
+ ],
+ "standard": "AS 9618: data types and structures (basic data types, records, one and two-dimensional arrays, and serial processing of text files)",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "A **data type** sets which values a variable can hold and which operations make sense. Cambridge pseudocode uses INTEGER, REAL, CHAR (one character), STRING, BOOLEAN and DATE. A telephone number is a STRING, because leading zeros matter and it is never added up."
+  },
+  {
+   "type": "text",
+   "text": "A **record** is a composite data type that groups fields of **different** types under one name. An **array** holds many elements of the **same** type, found by an index. Combining them gives an array of records, which keeps all the facts about one item together."
+  },
+  {
+   "type": "example",
+   "title": "Defining and using a record",
+   "steps": [
+    "TYPE Seal\n    DECLARE Name : STRING\n    DECLARE TagNumber : INTEGER\n    DECLARE Weight : REAL\n    DECLARE Healthy : BOOLEAN\nENDTYPE",
+    "DECLARE Pool : ARRAY[1:20] OF Seal",
+    "Pool[1].Name ← \"Bubbles\"\nPool[1].Weight ← 42.5",
+    "Swapping Pool[1] and Pool[2] moves every field together, so sorting cannot mix up the data."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "A **2D array** has two indexes, often thought of as row and column: DECLARE Feed : ARRAY[1:7, 1:3] OF REAL stores 3 feeds for each of 7 days, 21 elements. Nested loops visit every element. The **lower** and **upper bounds** are the smallest and largest index."
+  },
+  {
+   "type": "example",
+   "title": "Totalling one row of a 2D array",
+   "steps": [
+    "DECLARE Total : REAL",
+    "Total ← 0\nFOR Meal ← 1 TO 3\n    Total ← Total + Feed[Day, Meal]\nNEXT Meal",
+    "Only the column index changes, so this adds the three meals of one day."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Arrays and records are held in RAM and lost when the program ends. A **file** keeps data on secondary storage. A text file is processed line by line. Open it **FOR READ**, **FOR WRITE** (creates a new file or overwrites an existing one) or **FOR APPEND** (adds to the end), and always close it."
+  },
+  {
+   "type": "example",
+   "title": "Writing and then reading a file",
+   "steps": [
+    "OPENFILE \"seals.txt\" FOR APPEND\nWRITEFILE \"seals.txt\", \"Bubbles,42.5\"\nCLOSEFILE \"seals.txt\"",
+    "OPENFILE \"seals.txt\" FOR READ\nWHILE NOT EOF(\"seals.txt\") DO\n    READFILE \"seals.txt\", Line\n    OUTPUT Line\nENDWHILE\nCLOSEFILE \"seals.txt\"",
+    "**EOF** returns TRUE when there are no more lines, so an empty file is handled correctly."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "A record is often stored as one line, with fields separated by a character that cannot appear in the data, such as a comma. String functions such as **MID**, **LEFT**, **RIGHT** and **LENGTH** split the line again when it is read. MID(\"HARBOUR\", 2, 3) gives \"ARB\": start at position 2 and take 3 characters.\nWhen choosing a structure, ask two questions. Do the values share one type, which suggests an array? Do different facts describe one thing, which suggests a record? If the data must outlive the program, plan how each record is written to a file and read back in the same field order."
+  },
+  {
+   "type": "example",
+   "title": "Filling and searching an array of records",
+   "steps": [
+    "To find a seal by tag number, search one field of each record.",
+    "Found ← FALSE\nIndex ← 1\nWHILE Found = FALSE AND Index <= NumberOfSeals DO\n    IF Pool[Index].TagNumber = Target\n      THEN\n        Found ← TRUE\n      ELSE\n        Index ← Index + 1\n    ENDIF\nENDWHILE",
+    "If Found is TRUE, Index gives the position of the whole record, so every field of that seal is available."
+   ]
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "record",
+     "meaning": "A data structure holding fields that may have different types."
+    },
+    {
+     "term": "array",
+     "meaning": "A fixed-size collection of elements of one type, accessed by index."
+    },
+    {
+     "term": "EOF",
+     "meaning": "A function that is TRUE when the end of a file has been reached."
+    },
+    {
+     "term": "append",
+     "meaning": "To add data to the end of an existing file."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "FOR WRITE destroys the old contents. Use FOR APPEND when you are adding to a log."
+  },
+  {
+   "type": "think",
+   "text": "Why might a program copy a whole file into an array of records before searching it several times? Discuss it with Teacher Byte."
+  }
+ ],
+ "practice": [
+  {
+   "id": "t13-p1",
+   "kind": "choice",
+   "stem": "Which data type best stores whether a gate is open?",
+   "options": [
+    "BOOLEAN",
+    "REAL",
+    "STRING",
+    "CHAR"
+   ],
+   "answer": 0,
+   "hint": "There are only two possibilities.",
+   "solution": [
+    "Open or not open is TRUE or FALSE.",
+    "BOOLEAN fits."
+   ]
+  },
+  {
+   "id": "t13-p2",
+   "kind": "choice",
+   "stem": "Which best describes a record?",
+   "options": [
+    "Elements of one type found by index",
+    "A file that can only be read",
+    "Fields that may have different data types, grouped under one name",
+    "A list of instructions that returns a value"
+   ],
+   "answer": 2,
+   "hint": "Think of the seal's name, weight and flag.",
+   "solution": [
+    "A record groups related fields.",
+    "Their types may differ."
+   ]
+  },
+  {
+   "id": "t13-p3",
+   "kind": "number",
+   "stem": "DECLARE Grid : ARRAY[1:6, 1:4] OF INTEGER. How many elements does it have?",
+   "answer": "24",
+   "hint": "Multiply the sizes of the two dimensions.",
+   "solution": [
+    "6 × 4 = 24.",
+    "It has 24 elements."
+   ],
+   "check": "6*4",
+   "value": "24"
+  },
+  {
+   "id": "t13-p4",
+   "kind": "word",
+   "stem": "What does MID(\"TIDEHAVEN\", 5, 3) return?",
+   "answers": [
+    "HAV",
+    "\"HAV\""
+   ],
+   "hint": "Positions start at 1.",
+   "solution": [
+    "T is 1, I is 2, D is 3, E is 4, H is 5.",
+    "Three characters from position 5 are HAV."
+   ]
+  },
+  {
+   "id": "t13-p5",
+   "kind": "choice",
+   "stem": "A log file already has 50 lines. It is opened FOR WRITE and one line is written. How many lines does it have after closing?",
+   "options": [
+    "51",
+    "50",
+    "0",
+    "1"
+   ],
+   "answer": 3,
+   "hint": "What does WRITE do to old contents?",
+   "solution": [
+    "Opening for write starts the file afresh.",
+    "Only the new line remains."
+   ]
+  },
+  {
+   "id": "t13-p6",
+   "kind": "number",
+   "stem": "Array A holds 3, 8, 5, 9, 2 at indexes 1 to 5. What is output?\nBest ← A[1]\nFOR I ← 2 TO 5\n    IF A[I] > Best\n      THEN\n        Best ← A[I]\n    ENDIF\nNEXT I\nOUTPUT Best",
+   "answer": "9",
+   "hint": "Best keeps the largest value seen.",
+   "solution": [
+    "Best goes 3, 8, 8, 9, 9.",
+    "The output is 9."
+   ],
+   "check": "max([3,8,5,9,2])",
+   "value": "9"
+  },
+  {
+   "id": "t13-p7",
+   "kind": "choice",
+   "stem": "Which loop condition safely reads every line of a text file, including an empty file?",
+   "options": [
+    "REPEAT ... UNTIL EOF(\"log.txt\")",
+    "WHILE EOF(\"log.txt\") DO",
+    "WHILE NOT EOF(\"log.txt\") DO",
+    "FOR Line ← 1 TO EOF"
+   ],
+   "answer": 2,
+   "hint": "The test must come before the first read.",
+   "solution": [
+    "A REPEAT loop would try to read before testing.",
+    "WHILE NOT EOF tests first."
+   ]
+  },
+  {
+   "id": "t13-p8",
+   "kind": "choice",
+   "stem": "Which statement refers to the Weight field of the third record in array Pool?",
+   "options": [
+    "Pool[3].Weight",
+    "Pool.Weight[3]",
+    "Weight.Pool[3]",
+    "Pool[Weight].3"
+   ],
+   "answer": 0,
+   "hint": "Choose the element first, then the field.",
+   "solution": [
+    "Pool[3] is the third record.",
+    "Its field is Pool[3].Weight."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t13-c1",
+   "kind": "number",
+   "stem": "DECLARE Temps : ARRAY[0:11] OF REAL. How many elements are there?",
+   "answer": "12",
+   "hint": "Count both bounds.",
+   "solution": [
+    "11 − 0 + 1 = 12.",
+    "There are 12 elements."
+   ],
+   "check": "11-0+1",
+   "value": "12"
+  },
+  {
+   "id": "t13-c2",
+   "kind": "word",
+   "stem": "Which file mode adds new lines to the end of an existing file?",
+   "answers": [
+    "APPEND",
+    "FOR APPEND",
+    "append mode"
+   ],
+   "hint": "It is not READ and not WRITE.",
+   "solution": [
+    "The existing contents are kept.",
+    "The mode is APPEND."
+   ]
+  },
+  {
+   "id": "t13-c3",
+   "kind": "choice",
+   "stem": "Which data type is most suitable for storing a phone number such as 0812345678?",
+   "options": [
+    "INTEGER",
+    "REAL",
+    "STRING",
+    "BOOLEAN"
+   ],
+   "hint": "Do you do arithmetic with a phone number, and what happens to a leading 0?",
+   "solution": [
+    "A leading 0 would be lost in a number type.",
+    "Phone numbers are never added or averaged.",
+    "So store it as a STRING."
+   ],
+   "answer": 2
+  },
+  {
+   "id": "t13-c4",
+   "kind": "number",
+   "stem": "DECLARE Grid : ARRAY[1:3, 1:3] OF INTEGER\nFOR R ← 1 TO 3\n    FOR C ← 1 TO 3\n        Grid[R, C] ← R * C\n    NEXT C\nNEXT R\nWhat is the value of Grid[3, 2] + Grid[2, 3]?",
+   "answer": "12",
+   "hint": "Each element stores its row number times its column number.",
+   "solution": [
+    "Grid[3, 2] = 3 × 2 = 6.",
+    "Grid[2, 3] = 2 × 3 = 6.",
+    "6 + 6 = 12."
+   ],
+   "check": "(3*2)+(2*3)",
+   "value": "12"
+  },
+  {
+   "id": "t13-c5",
+   "kind": "word",
+   "stem": "Which pseudocode statement must be used after reading from a text file to release it?",
+   "answers": [
+    "CLOSEFILE",
+    "closefile"
+   ],
+   "hint": "Every OPENFILE has a matching statement.",
+   "solution": [
+    "A file opened with OPENFILE must be closed when finished.",
+    "This makes sure that data is saved and the file is released.",
+    "The statement is CLOSEFILE."
+   ]
+  }
+ ],
+ "quest": "The Mixed-Up Seals",
+ "story": {
+  "hook": [
+   {
+    "who": "Anya",
+    "text": "Sorting one array of names left the weights behind.",
+    "mood": "calm"
+   },
+   {
+    "who": "Kai",
+    "text": "And the power cut wiped everything held in memory.",
+    "mood": "calm"
+   },
+   {
+    "who": "Clamp",
+    "text": "How do we structure and save the seal records safely?",
+    "mood": "curious"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Kai",
+    "text": "I made a Seal record type and one array of seals. Sorting moves whole seals.",
+    "mood": "calm"
+   },
+   {
+    "who": "Anya",
+    "text": "Each weighing is appended to a text file, one seal per line.",
+    "mood": "calm"
+   },
+   {
+    "who": "Kai",
+    "text": "At start-up the program reads until EOF and rebuilds the array.",
+    "mood": "calm"
+   },
+   {
+    "who": "Clamp",
+    "text": "Baby seal is 24 kilos again! Diet cancelled!",
+    "mood": "hype"
+   },
+   {
+    "who": "teacher",
+    "text": "You fixed the structure, not just the symptom, and made the data persist. Well designed.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "Some early computers stored files on paper tape or punched cards.",
+  "CSV, a text format with comma-separated values, can be opened by most spreadsheet programs."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Mission thirteen. The seal sanctuary counts its visitors every morning.",
+   "mood": "excited"
+  },
+  {
+   "who": "Clamp",
+   "text": "Seals! They are like me, but smooth!",
+   "mood": "hype"
+  },
+  {
+   "who": "Anya",
+   "text": "Each seal has a name, a weight, a tag number and a health flag.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "I made four separate arrays. One for each thing. Genius.",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "Kai sorts the array of names into alphabetical order.",
+   "mood": "excited"
+  },
+  {
+   "who": "Kai",
+   "text": "Beautiful. Every name is exactly where it belongs.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "The vet reads the chart and frowns. The baby seal weighs two hundred kilos.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Kai",
+   "text": "The names moved, but the weights stayed where they were!",
+   "mood": "suspense"
+  },
+  {
+   "who": "Clamp",
+   "text": "So the baby has borrowed Grandpa's weight!",
+   "mood": "suspense"
+  },
+  {
+   "who": "Anya",
+   "text": "How could we keep all of one seal's facts together?",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "An array has to hold one data type, and these are all different.",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "Then perhaps we need a type of our own.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "The power cuts for a moment. When it returns, the arrays are empty.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Kai",
+   "text": "Every weighing from this week is gone!",
+   "mood": "suspense"
+  },
+  {
+   "who": "Anya",
+   "text": "Variables live in memory. Where could the data survive a restart?",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "In a file. But how do I write a whole seal into it, and read it back?",
+   "mood": "curious"
+  },
+  {
+   "who": "Clamp",
+   "text": "One line per seal! Line them up like sardines!",
+   "mood": "excited"
+  },
+  {
+   "who": "Kai",
+   "text": "How will the program know when the file has no more seals?",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "And what happens if we open it for writing when we only meant to add?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Design the shape of one item first, then decide where the collection lives.",
+   "mood": "calm"
+  },
+  {
+   "who": "Clamp",
+   "text": "Treasure chest of data! Lid open!",
+   "mood": "hype"
+  },
+  {
+   "who": "Anya",
+   "text": "How do we structure and save the seal records safely?",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "Before the vet puts the baby on a diet.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on records, arrays and files, then fix the chart.",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Records and arrays"
+  },
+  {
+   "who": "teacher",
+   "text": "Choose a type for what the value is and what you do with it.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "A record groups different types. An array repeats one type.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "An array of records keeps each item's facts together.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "ask": "Best type for a phone number?",
+   "options": [
+    "INTEGER",
+    "STRING",
+    "BOOLEAN"
+   ],
+   "answer": 1,
+   "yes": "Yes. Leading zeros survive.",
+   "no": "Would you ever add two phone numbers together?"
+  },
+  {
+   "who": "teacher",
+   "text": "A 2D array has row and column indexes. Nested loops visit them all.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "ask": "ARRAY[1:3, 1:5] holds how many items?",
+   "options": [
+    "8",
+    "5",
+    "15"
+   ],
+   "answer": 2,
+   "yes": "Correct: 3 × 5.",
+   "no": "Each row has five places."
+  },
+  {
+   "who": "Kai",
+   "text": "Could I put a record inside a 2D array instead?",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "An array still needs one type, but that type can be your record.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "And each field can be a different type inside it.",
+   "mood": "calm"
+  },
+  {
+   "who": "Clamp",
+   "text": "A lunchbox with compartments, stacked in a row!",
+   "mood": "excited"
+  },
+  {
+   "part": "Power-up 2 · Files"
+  },
+  {
+   "who": "teacher",
+   "text": "Open for read, write or append. Then close.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "WRITE replaces the old contents. APPEND keeps them.",
+   "mood": "calm"
+  },
+  {
+   "who": "Clamp",
+   "ask": "Which mode keeps last week's log?",
+   "options": [
+    "APPEND",
+    "WRITE",
+    "Neither"
+   ],
+   "answer": 0,
+   "yes": "Yes.",
+   "no": "One mode starts with an empty file."
+  },
+  {
+   "who": "teacher",
+   "text": "Read with WHILE NOT EOF, so that an empty file causes no error.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "ask": "What does EOF report?",
+   "options": [
+    "The number of fields",
+    "The file's name",
+    "Whether the end of the file is reached"
+   ],
+   "answer": 2,
+   "yes": "Right.",
+   "no": "The letters stand for end of file."
+  },
+  {
+   "who": "Kai",
+   "text": "Why close the file? The program ends anyway.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Closing makes sure buffered data is written and the file is released.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "Then another part of the program can open it safely.",
+   "mood": "calm"
+  },
+  {
+   "who": "Clamp",
+   "text": "Shut the lid on the treasure chest!",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "Now build the Seal record and save it properly!",
+   "mood": "hype"
+  }
+ ]
+}

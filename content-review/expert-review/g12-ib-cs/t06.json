@@ -1,0 +1,528 @@
+{
+ "unit": "Machine learning",
+ "id": "t06",
+ "title": "Learning algorithms: k-nearest neighbours, trees, clusters and lines",
+ "goals": [
+  "Classify a new point using k-nearest neighbours and Euclidean distance",
+  "Follow and describe a decision tree",
+  "Carry out one step of k-means clustering",
+  "Use a straight-line regression model to make a prediction"
+ ],
+ "standard": "IB DP Computer Science: machine learning: classification, clustering and regression algorithms, k-nearest neighbours, decision trees, k-means and linear regression",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "A learning algorithm is a procedure that uses data to set a model's parameters. This topic works through four standard algorithms with small numbers, so you can trace each one by hand."
+  },
+  {
+   "type": "text",
+   "text": "**k-nearest neighbours (k-NN)** classifies a new example by looking at the **k** labelled examples closest to it and taking a majority vote of their labels. 'Closest' needs a **distance**. For two features the **Euclidean distance** between (x₁, y₁) and (x₂, y₂) is √((x₂ − x₁)² + (y₂ − y₁)²). k-NN has no real training stage: it stores the data, which makes prediction slow on large data sets. Features on very different scales must be scaled first, or the largest-scale feature will dominate the distance."
+  },
+  {
+   "type": "example",
+   "title": "k-NN with k = 3",
+   "steps": [
+    "Training points (x, y, class): (1,1,Red), (2,3,Red), (6,5,Blue), (7,7,Blue), (5,4,Blue). New point: (4,3).",
+    "Distances: to (1,1) √13 ≈ 3.61; to (2,3) √4 = 2.00; to (6,5) √8 ≈ 2.83; to (7,7) √25 = 5.00; to (5,4) √2 ≈ 1.41.",
+    "The three nearest are (5,4) Blue, (2,3) Red and (6,5) Blue.",
+    "Votes: Blue 2, Red 1, so the new point is classified Blue."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "A **decision tree** classifies by asking a sequence of questions. Each internal **node** tests one feature, each **branch** is an answer, and each **leaf** gives a class. To classify, start at the root and follow the branches that match the example. Training chooses the questions that split the data into the purest groups, using measures such as information gain or the Gini impurity. Decision trees are easy to explain, which is valuable when people need to understand a decision, but a very deep tree can memorise the training data."
+  },
+  {
+   "type": "example",
+   "title": "Following a tree",
+   "steps": [
+    "Root: Is the hold sealed? If no → leaf 'Reject'.",
+    "If yes: Is the mass over 50 tonnes? If yes → leaf 'Heavy berth'; if no → leaf 'Light berth'.",
+    "A crate has a sealed hold and a mass of 35 tonnes: sealed → yes; over 50 → no.",
+    "It reaches the leaf 'Light berth'."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "**k-means clustering** is unsupervised. Choose k, then place k starting **centroids**. Repeat two steps: **assign** every point to its nearest centroid, then **update** each centroid to the mean of the points assigned to it. Stop when the assignments no longer change. The result depends on the starting centroids and on the choice of k."
+  },
+  {
+   "type": "example",
+   "title": "One k-means step in one dimension",
+   "steps": [
+    "Values: 2, 3, 4, 10, 11, 12. Choose k = 2 with starting centroids 2 and 10.",
+    "Assign: 2, 3 and 4 are closest to 2 (distances 0, 1, 2 against 8, 7, 6). 10, 11 and 12 are closest to 10.",
+    "Update: first centroid = (2 + 3 + 4) ÷ 3 = 3. Second centroid = (10 + 11 + 12) ÷ 3 = 11.",
+    "A second pass gives the same groups, so the algorithm stops."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "**Linear regression** fits a straight line y = mx + c to the training data, choosing the m and c that make the total error (usually the sum of squared differences between predicted and actual values) as small as possible. Then it predicts for a new x. If a model says score = 6 × hours + 40, a student who studies 5 hours is predicted to score 6 × 5 + 40 = 70. A prediction outside the range of the training data (**extrapolation**) is less reliable, because the pattern may not continue."
+  },
+  {
+   "type": "tip",
+   "text": "In k-NN use an odd k for two classes, to avoid ties, and never compare raw distances when one feature is in thousands and another is between 0 and 1."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "k-NN",
+     "meaning": "Classifies by majority vote of the k closest labelled examples."
+    },
+    {
+     "term": "centroid",
+     "meaning": "The mean position of a cluster."
+    },
+    {
+     "term": "leaf",
+     "meaning": "An end node of a decision tree that gives the class."
+    },
+    {
+     "term": "extrapolation",
+     "meaning": "Predicting outside the range of the training data."
+    }
+   ]
+  },
+  {
+   "type": "think",
+   "text": "A k-NN model uses ship length in metres and cargo value in baht as features. Why could the result be misleading, and what is the fix?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t06-p1",
+   "kind": "number",
+   "stem": "What is the Euclidean distance between (1, 2) and (4, 6)?",
+   "answer": "5",
+   "hint": "Find the differences in x and y, square them, add, then square root.",
+   "solution": [
+    "Differences: 3 and 4. 3² + 4² = 9 + 16 = 25. √25 = 5."
+   ],
+   "check": "math.sqrt((4-1)**2 + (6-2)**2)",
+   "value": "5"
+  },
+  {
+   "id": "t06-p2",
+   "kind": "choice",
+   "stem": "Which describes k-nearest neighbours?",
+   "options": [
+    "it groups unlabelled points by moving centroids",
+    "a majority vote of its nearest neighbours",
+    "it fits one straight line to the data",
+    "it learns by receiving rewards"
+   ],
+   "answer": 1,
+   "hint": "It looks at neighbours.",
+   "solution": [
+    "k-NN is a supervised algorithm: a new point takes the most common class among its k closest labelled neighbours."
+   ]
+  },
+  {
+   "id": "t06-p3",
+   "kind": "choice",
+   "stem": "In a decision tree, what does a leaf node give?",
+   "options": [
+    "a question about a feature",
+    "a distance between two points",
+    "the number of clusters",
+    "the final class or prediction"
+   ],
+   "answer": 3,
+   "hint": "It is where you stop.",
+   "solution": [
+    "Internal nodes ask questions; a leaf holds the final class."
+   ]
+  },
+  {
+   "id": "t06-p4",
+   "kind": "number",
+   "stem": "Training: (0,0,A), (1,0,A), (5,5,B), (6,5,B), (5,6,B). Classify (4,4) with k = 1. What is the distance to the nearest point? Give it to 2 decimal places.",
+   "answer": "1.41",
+   "hint": "Which point is nearest to (4,4)?",
+   "solution": [
+    "To (5,5): √(1 + 1) = √2 ≈ 1.41. To (5,6): √5 ≈ 2.24. To (6,5): √5. Nearest is (5,5), class B, at 1.41."
+   ],
+   "check": "round(math.sqrt(2), 2)",
+   "value": "1.41"
+  },
+  {
+   "id": "t06-p5",
+   "kind": "number",
+   "stem": "k-means in one dimension: values 1, 2, 3 are assigned to a cluster. What is that cluster's new centroid?",
+   "answer": "2",
+   "hint": "A centroid is the mean.",
+   "solution": [
+    "(1 + 2 + 3) ÷ 3 = 2."
+   ],
+   "check": "(1+2+3)/3",
+   "value": "2"
+  },
+  {
+   "id": "t06-p6",
+   "kind": "choice",
+   "stem": "Values 2, 4, 10, 12 with starting centroids 3 and 11. After assigning, what are the two new centroids?",
+   "options": [
+    "3 and 11",
+    "2 and 12",
+    "4 and 10",
+    "6 and 8"
+   ],
+   "answer": 0,
+   "hint": "Which values go to which centroid?",
+   "solution": [
+    "2 and 4 are nearer 3, and 10 and 12 are nearer 11. The means are (2 + 4) ÷ 2 = 3 and (10 + 12) ÷ 2 = 11, so they do not move."
+   ]
+  },
+  {
+   "id": "t06-p7",
+   "kind": "number",
+   "stem": "A regression model predicts score = 6 × hours + 40. What score does it predict for 7 hours?",
+   "answer": "82",
+   "hint": "Replace hours with 7.",
+   "solution": [
+    "6 × 7 = 42, and 42 + 40 = 82."
+   ],
+   "check": "6*7+40",
+   "value": "82"
+  },
+  {
+   "id": "t06-p8",
+   "kind": "choice",
+   "stem": "Why is predicting for 40 hours of study, when all training data was from 0 to 10 hours, risky?",
+   "options": [
+    "the model has no gradient to follow here",
+    "the data in the set is unlabelled",
+    "extrapolation outside the training range",
+    "the centroids have moved too far"
+   ],
+   "answer": 2,
+   "hint": "The model has never seen values like that.",
+   "solution": [
+    "Predicting outside the range of the training data is extrapolation, and the pattern may not continue there."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t06-c1",
+   "kind": "number",
+   "stem": "What is the Euclidean distance between (2, 1) and (5, 5)?",
+   "answer": "5",
+   "hint": "Differences are 3 and 4.",
+   "solution": [
+    "3² + 4² = 25 and √25 = 5."
+   ],
+   "check": "math.sqrt((5-2)**2 + (5-1)**2)",
+   "value": "5"
+  },
+  {
+   "id": "t06-c2",
+   "kind": "choice",
+   "stem": "A decision tree asks 'sealed?' then 'mass over 50?'. A crate is not sealed. What is the minimum number of questions needed to classify it, if the 'not sealed' branch is a leaf?",
+   "options": [
+    "2",
+    "3",
+    "0",
+    "1"
+   ],
+   "answer": 3,
+   "hint": "Follow the first branch only.",
+   "solution": [
+    "The first question already sends it to a leaf, so only 1 question is needed."
+   ]
+  },
+  {
+   "id": "t06-c3",
+   "kind": "word",
+   "stem": "Training points (x, y, class): (1, 1, A), (2, 2, A), (3, 4, A), (6, 5, B), (7, 7, B). A new point at (4, 4) is classified by k-nearest neighbours with k = 3. Which class does it get? Reply with the letter.",
+   "answer": "A",
+   "answers": [
+    "A",
+    "a",
+    "class A"
+   ],
+   "hint": "Find the three smallest distances, then take a majority vote.",
+   "solution": [
+    "Distances from (4, 4): (3, 4) is 1.00, (6, 5) is 2.24, (2, 2) is 2.83, (1, 1) is 4.24, (7, 7) is 4.24.",
+    "The three nearest are (3, 4) class A, (6, 5) class B and (2, 2) class A.",
+    "Two votes for A beat one for B, so the class is A."
+   ]
+  },
+  {
+   "id": "t06-c4",
+   "kind": "number",
+   "stem": "In one-dimensional k-means the values are 1, 3, 8, 10 and 12, with starting centroids 2 and 11. Each value joins its nearest centroid. What is the new centroid of the cluster that started at 11?",
+   "answer": "10",
+   "hint": "Assign each value to the closer centroid first.",
+   "solution": [
+    "Values 1 and 3 are closer to 2. Values 8, 10 and 12 are closer to 11.",
+    "New centroid = (8 + 10 + 12) ÷ 3 = 10."
+   ],
+   "check": "(8+10+12)/3",
+   "value": "10"
+  },
+  {
+   "id": "t06-c5",
+   "kind": "number",
+   "stem": "A taxi firm's regression model is: fare = 2.5 × distance + 4, with fare in hundreds of baht and distance in km. A fare of 18 is recorded. What distance in km does the model give?",
+   "answer": "5.6",
+   "hint": "Undo the model step by step: subtract the constant, then divide.",
+   "solution": [
+    "18 = 2.5 × d + 4, so 2.5 × d = 14.",
+    "d = 14 ÷ 2.5 = 5.6 km."
+   ],
+   "check": "round((18-4)/2.5,1)",
+   "value": "5.6",
+   "unit": "km"
+  }
+ ],
+ "quest": "Sort the Mystery Crates",
+ "story": {
+  "hook": [
+   {
+    "who": "Tao",
+    "text": "A new crate arrives with no label. It is 4 tall and 3 wide on the scanner's scale.",
+    "mood": "excited"
+   },
+   {
+    "who": "Mira",
+    "text": "We know the labelled crates around that size.",
+    "mood": "curious"
+   },
+   {
+    "who": "Pixel",
+    "text": "Hoot! Should we ask the nearest ones what they are?",
+    "mood": "suspense"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Mira",
+    "text": "Three nearest neighbours: two Blue, one Red. The new crate is Blue.",
+    "mood": "calm"
+   },
+   {
+    "who": "Tao",
+    "text": "I computed every distance first. √2 was the closest.",
+    "mood": "excited"
+   },
+   {
+    "who": "Pixel",
+    "text": "Pixel votes Blue. Hoot!",
+    "mood": "excited"
+   },
+   {
+    "who": "teacher",
+    "text": "You measured distance, took the vote and trusted the data. Sound reasoning.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "k-nearest neighbours dates from the 1950s, and it is still used as a simple baseline for classification.",
+  "The k-means idea is over 60 years old, and it is used today to compress images by grouping similar colours."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "A crate with no label rolls into the sorting hall.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Mira",
+   "text": "It looks like four units tall and three wide on the scanner.",
+   "mood": "curious"
+  },
+  {
+   "who": "Tao",
+   "text": "Open it!",
+   "mood": "excited"
+  },
+  {
+   "who": "Mira",
+   "text": "We cannot open every crate. Sealed means sealed.",
+   "mood": "calm"
+  },
+  {
+   "who": "Pixel",
+   "text": "Hoot! But we have a board of crates we already know.",
+   "mood": "excited"
+  },
+  {
+   "who": "Tao",
+   "text": "Red ones, blue ones. Which is this one like?",
+   "mood": "curious"
+  },
+  {
+   "who": "Mira",
+   "text": "The nearest ones are probably the same kind.",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "text": "How near is near? I can only eyeball it.",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "A buzzer sounds. The belt will carry the crate to the wrong dock in a minute.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Mira",
+   "text": "We need to measure the gap exactly.",
+   "mood": "curious"
+  },
+  {
+   "who": "Tao",
+   "text": "And what if the closest two disagree?",
+   "mood": "suspense"
+  },
+  {
+   "who": "Pixel",
+   "text": "Hoot! Then we ask more neighbours and count the votes.",
+   "mood": "excited"
+  },
+  {
+   "who": "Mira",
+   "text": "Or we could ask a chain of yes-or-no questions.",
+   "mood": "curious"
+  },
+  {
+   "who": "Tao",
+   "text": "Boss level: label the crate before the belt moves it.",
+   "mood": "hype"
+  },
+  {
+   "who": "teacher",
+   "text": "Measure distances, then let the neighbours vote.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on learning algorithms!",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Neighbours and trees"
+  },
+  {
+   "who": "teacher",
+   "text": "k-NN classifies a new point by a vote of its k nearest labelled neighbours.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "The distance is Euclidean: square the differences, add, take the square root.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "d = √((x₂−x₁)² + (y₂−y₁)²)"
+   }
+  },
+  {
+   "who": "Mira",
+   "ask": "What is the distance between (0, 0) and (3, 4)?",
+   "options": [
+    "5",
+    "7",
+    "25"
+   ],
+   "answer": 0,
+   "yes": "Yes, a 3-4-5 triangle.",
+   "no": "√(9 + 16) = √25 = 5. Do not stop at 25 or add the differences."
+  },
+  {
+   "who": "Tao",
+   "text": "And with k = 3, the three nearest vote.",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "ask": "Three nearest neighbours are Blue, Red, Blue. What is the class?",
+   "options": [
+    "Red",
+    "a tie",
+    "Blue"
+   ],
+   "answer": 2,
+   "yes": "Yes, two votes to one.",
+   "no": "Majority vote: Blue 2, Red 1."
+  },
+  {
+   "who": "teacher",
+   "text": "A decision tree asks questions at nodes and ends at a leaf with the class.",
+   "mood": "calm"
+  },
+  {
+   "who": "Pixel",
+   "text": "Easy to explain, but a very deep tree can memorise its training data.",
+   "mood": "calm"
+  },
+  {
+   "part": "Power-up 2 · Clusters and lines"
+  },
+  {
+   "who": "teacher",
+   "text": "k-means has no labels. Assign each point to the nearest centroid, then move each centroid to the mean.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "assign → update → repeat"
+   }
+  },
+  {
+   "who": "Mira",
+   "ask": "Points 4, 6 and 8 are in one cluster. New centroid?",
+   "options": [
+    "18",
+    "6",
+    "4"
+   ],
+   "answer": 1,
+   "yes": "Yes, the mean.",
+   "no": "(4 + 6 + 8) ÷ 3 = 6."
+  },
+  {
+   "who": "teacher",
+   "text": "Linear regression fits y = mx + c to the data to predict a number.",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "text": "So score = 6 × hours + 40 predicts 70 for 5 hours.",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "ask": "Using that line, what is the prediction for 2 hours?",
+   "options": [
+    "52",
+    "46",
+    "12"
+   ],
+   "answer": 0,
+   "yes": "Yes: 12 + 40.",
+   "no": "6 × 2 = 12, and 12 + 40 = 52."
+  },
+  {
+   "who": "Pixel",
+   "text": "Careful with extrapolation, far outside the data the line may fail.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mira",
+   "text": "Also scale features before measuring distances.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Now label that crate!",
+   "mood": "hype"
+  }
+ ]
+}

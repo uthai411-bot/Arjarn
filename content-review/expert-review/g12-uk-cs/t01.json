@@ -1,0 +1,608 @@
+{
+ "unit": "Data representation, communication and security",
+ "id": "t01",
+ "title": "User-defined data types and file organisation",
+ "goals": [
+  "Define enumerated, pointer, record, set and class types and say why they are useful",
+  "Compare serial, sequential and random file organisation",
+  "Compare sequential and direct access",
+  "Use a hashing algorithm and deal with collisions"
+ ],
+ "standard": "A2 9618: data representation — user-defined data types, file organisation and access",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "Built-in types such as INTEGER and STRING cannot describe everything. A **user-defined data type** is built by the programmer from existing types, which makes code clearer and lets the translator reject wrong values. A **non-composite** type does not combine other types: examples are **enumerated** and **pointer** types. A **composite** type does: examples are **record**, **set** and **class** types. You meet records at AS; here you choose among all of them."
+  },
+  {
+   "type": "text",
+   "text": "An **enumerated** type lists every allowed value, in order. A **pointer** type holds the address of a variable of a particular type, and is what lets programs build linked structures. A **set** holds an unordered collection with no duplicates and supports union and intersection. A **class** bundles data with the methods that work on it."
+  },
+  {
+   "type": "example",
+   "title": "Declaring types in pseudocode",
+   "steps": [
+    "TYPE TSeason = (Spring, Summer, Autumn, Winter)",
+    "TYPE TIntPointer = ^INTEGER",
+    "DECLARE Now : TSeason",
+    "DECLARE Where : TIntPointer",
+    "Now ← Summer",
+    "Where ← ^Count stores the address of Count, and Where^ means the value found there."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "**File organisation** is how records are arranged. A **serial** file keeps records in the order they arrive, such as a transaction log. A **sequential** file keeps them in order of a key field, such as a membership list updated in batches. A **random** file places each record at a position calculated from its key, so one record can be fetched at once. **Access** can be **sequential** (read from the start until found) or **direct** (jump straight to the record)."
+  },
+  {
+   "type": "example",
+   "title": "Hashing a record",
+   "steps": [
+    "A file has 100 home locations, numbered 0 to 99.",
+    "The hashing algorithm is address = key MOD 100.",
+    "Key 4527 gives 4527 MOD 100 = 27, so the record goes to location 27.",
+    "Key 1327 also gives 27: this is a **collision**."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "To handle a collision, a program may place the record in the **next free location** and search forward when reading it back, or keep it in a separate **overflow area** that is searched in order. A good hashing algorithm spreads keys evenly and is quick to calculate. If a file grows too full, collisions become frequent and reading slows, so the file is reorganised with more locations."
+  },
+  {
+   "type": "text",
+   "text": "Choosing an organisation depends on the **hit rate**, the share of records processed in a run. A payroll run touches almost every record, so a sequential file is efficient. A passport lookup needs just one record quickly, so a random file with direct access suits it better."
+  },
+  {
+   "type": "text",
+   "text": "**Record** and **set** types make programs easier to maintain. If a berth record holds a number, an owner reference and a length, the three values travel together and can be passed to a procedure as one item. A set is useful for questions such as which tags a boat has, because testing membership is simple and duplicates cannot creep in. A **class** goes further by hiding its data and offering only the methods the designer chooses."
+  },
+  {
+   "type": "text",
+   "text": "Why can a serial file be perfectly sensible? Adding a record is as quick as it can be, because it simply goes at the end. Logs of events, readings from sensors and temporary files that will be sorted later are all good examples. The price is paid when searching. A sequential file makes searching by key and merging with another sorted file easy, but inserting a record usually means writing a new copy of the file."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "enumerated type",
+     "meaning": "A type defined by listing all its possible values in order."
+    },
+    {
+     "term": "pointer",
+     "meaning": "A variable that holds a memory address."
+    },
+    {
+     "term": "collision",
+     "meaning": "Two keys hashing to the same location."
+    },
+    {
+     "term": "hit rate",
+     "meaning": "The proportion of records accessed in a processing run."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "A sequential file is ordered by key; a serial file is not ordered at all. Mixing these two words up is a very common mistake."
+  },
+  {
+   "type": "think",
+   "text": "A library wants both fast single look-ups and a monthly report of every member in order. How could one file design serve both?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t01-p1",
+   "kind": "word",
+   "stem": "Name the kind of type defined by listing all its possible values.",
+   "answers": [
+    "enumerated",
+    "enumerated type",
+    "enumeration"
+   ],
+   "hint": "Think of numbering items one by one.",
+   "solution": [
+    "It is an enumerated type."
+   ]
+  },
+  {
+   "id": "t01-p2",
+   "kind": "choice",
+   "stem": "Which of these is a non-composite user-defined type?",
+   "options": [
+    "record",
+    "set",
+    "pointer",
+    "class"
+   ],
+   "answer": 2,
+   "hint": "Which one does not group several items?",
+   "solution": [
+    "A pointer holds a single address."
+   ]
+  },
+  {
+   "id": "t01-p3",
+   "kind": "choice",
+   "stem": "A file stores transactions in the order they happen. What is this organisation?",
+   "options": [
+    "sequential",
+    "serial",
+    "random",
+    "indexed by name"
+   ],
+   "answer": 1,
+   "hint": "No key decides the order.",
+   "solution": [
+    "Records appended as they arrive make a serial file."
+   ]
+  },
+  {
+   "id": "t01-p4",
+   "kind": "number",
+   "stem": "A file uses address = key MOD 50. Which address does key 237 hash to?",
+   "answer": "37",
+   "check": "237%50",
+   "value": "37",
+   "hint": "Find the remainder after dividing by 50.",
+   "solution": [
+    "237 = 4 × 50 + 37"
+   ]
+  },
+  {
+   "id": "t01-p5",
+   "kind": "choice",
+   "stem": "What is a collision in hashing?",
+   "options": [
+    "two keys giving the same address",
+    "two files sharing the same name",
+    "one key giving two different addresses",
+    "a record too long for its location"
+   ],
+   "answer": 0,
+   "hint": "Think of two boats for one berth.",
+   "solution": [
+    "Different keys map to one location."
+   ]
+  },
+  {
+   "id": "t01-p6",
+   "kind": "choice",
+   "stem": "Which processing job suits a sequential file best?",
+   "options": [
+    "finding one passenger by booking code",
+    "adding one log entry as it happens",
+    "printing payslips for every employee",
+    "looking up a single word in seconds"
+   ],
+   "answer": 2,
+   "hint": "Which job has a high hit rate?",
+   "solution": [
+    "Nearly every record is used, in key order."
+   ]
+  },
+  {
+   "id": "t01-p7",
+   "kind": "word",
+   "stem": "Name the access method that jumps straight to a record without reading the others.",
+   "answers": [
+    "direct",
+    "direct access",
+    "random access"
+   ],
+   "hint": "The opposite of reading from the start.",
+   "solution": [
+    "It is direct access."
+   ]
+  },
+  {
+   "id": "t01-p8",
+   "kind": "number",
+   "stem": "Keys are placed with key MOD 10. Location 3 is taken, and the next free slot is used. If locations 4 and 5 are also taken but 6 is free, where does key 53 go?",
+   "answer": "6",
+   "hint": "Start at the home location and move forward.",
+   "solution": [
+    "53 MOD 10 = 3, taken, then 4 and 5 taken, so location 6."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t01-c1",
+   "kind": "choice",
+   "stem": "Which pseudocode declares a pointer type to a STRING?",
+   "options": [
+    "TYPE TPtr = ^STRING",
+    "TYPE TPtr = (STRING)",
+    "TYPE TPtr ← STRING^",
+    "DECLARE TPtr : STRING"
+   ],
+   "answer": 0,
+   "hint": "A caret marks a pointer.",
+   "solution": [
+    "The caret goes before the type: ^STRING."
+   ]
+  },
+  {
+   "id": "t01-c2",
+   "kind": "number",
+   "stem": "Calculate 7349 MOD 1000.",
+   "answer": "349",
+   "check": "7349%1000",
+   "value": "349",
+   "hint": "Take the remainder after dividing by 1000.",
+   "solution": [
+    "7349 = 7 × 1000 + 349"
+   ]
+  },
+  {
+   "id": "t01-c3",
+   "kind": "choice",
+   "stem": "A booking system holds millions of passenger records and must show any one record at once when an agent types its reference number. Which file organisation and access method suit this best?",
+   "options": [
+    "random organisation with direct access",
+    "serial organisation with sequential access",
+    "sequential organisation with sequential access",
+    "serial organisation with direct access"
+   ],
+   "answer": 0,
+   "hint": "Think about whether the system can afford to read through the other records first.",
+   "solution": [
+    "Reading millions of records one after another would be far too slow.",
+    "A random (hashed) file calculates the address from the key, and direct access jumps straight to it.",
+    "So random organisation with direct access suits it."
+   ]
+  },
+  {
+   "id": "t01-c4",
+   "kind": "number",
+   "stem": "Records are stored using address = key MOD 11. A collision is resolved by using the next free location, counting up by one. The keys 25, 36 and 47 are inserted, in that order, into an empty table with locations 0 to 10. At which location is key 47 stored?",
+   "answer": "5",
+   "hint": "Work out where each key hashes first, then note which locations are already taken.",
+   "solution": [
+    "25 MOD 11 = 3, so 25 goes in location 3.",
+    "36 MOD 11 = 3, which is taken, so 36 goes in location 4.",
+    "47 MOD 11 = 3, locations 3 and 4 are taken, so 47 goes in location 5.",
+    "The answer is 5."
+   ],
+   "check": "(47%11)+2",
+   "value": "5"
+  },
+  {
+   "id": "t01-c5",
+   "kind": "choice",
+   "stem": "A programmer writes: TYPE TWeekday = (Mon, Tue, Wed, Thu, Fri). Which statement about a variable of type TWeekday is correct?",
+   "options": [
+    "it can hold any string of letters",
+    "it stores the address of a weekday held elsewhere",
+    "it can hold only one of the five listed values",
+    "it holds all five weekday values at the same time"
+   ],
+   "answer": 2,
+   "hint": "Look at what the brackets list.",
+   "solution": [
+    "An enumerated type is defined by listing every value it may take.",
+    "A variable of this type holds just one of those listed values at a time.",
+    "So it can hold only one of the five listed values."
+   ]
+  }
+ ],
+ "quest": "The Lost Berth Records",
+ "story": {
+  "hook": [
+   {
+    "who": "Anya",
+    "text": "The harbour berth records are searched by boat number, and each look-up now takes nearly a minute.",
+    "mood": "curious"
+   },
+   {
+    "who": "Kai",
+    "text": "Just buy a faster disk! Problem solved!",
+    "mood": "excited"
+   },
+   {
+    "who": "Anya",
+    "text": "Maybe. But is the file built for finding one boat at all?",
+    "mood": "suspense"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Anya",
+    "text": "The file was serial, so every search read from the start.",
+    "mood": "calm"
+   },
+   {
+    "who": "Kai",
+    "text": "We made it a random file with a hash of the boat number, plus an overflow area.",
+    "mood": "curious"
+   },
+   {
+    "who": "Anya",
+    "text": "Look-ups now take one or two reads.",
+    "mood": "calm"
+   },
+   {
+    "who": "Clamp",
+    "text": "Clamp has stopped carrying record cards in its pincers.",
+    "mood": "excited"
+   },
+   {
+    "who": "teacher",
+    "text": "You picked the organisation from how the data is used. That is real design thinking.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "Pointer types let a program build structures such as trees whose size is not fixed when the program is written.",
+  "Hash tables are used inside many programming languages to implement dictionaries."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Morning in Tidehaven harbour. A queue of boats waits for berth numbers.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "The office screen takes forever to find one boat.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Kai",
+   "text": "Speed boss! I'll upgrade the computer!",
+   "mood": "hype"
+  },
+  {
+   "who": "Anya",
+   "text": "Before spending anything, how is the file laid out?",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "It's just a long list. New arrivals go on the end.",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "So to find one boat, what does the program have to do?",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "Read... from the very first record.",
+   "mood": "curious"
+  },
+  {
+   "who": "Clamp",
+   "text": "Clamp can read faster with two pincers!",
+   "mood": "excited"
+  },
+  {
+   "who": "Anya",
+   "text": "Clamp, you can't read binary with pincers.",
+   "mood": "calm"
+  },
+  {
+   "who": "Clamp",
+   "text": "Clamp was going to try anyway.",
+   "mood": "sad"
+  },
+  {
+   "who": "Kai",
+   "text": "Six thousand boats are in that list, and it grows daily.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Anya",
+   "text": "The harbour master says the queue will reach the channel by noon.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Kai",
+   "text": "Emergency refactor! Sort the whole file!",
+   "mood": "hype"
+  },
+  {
+   "who": "Anya",
+   "text": "Sorting helps some searches. What happens every time a boat arrives?",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "You'd have to squeeze it into the right place. Messy.",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "Is there any way to work out where a record should be, instead of hunting?",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "A magic formula? From the boat number?",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "Possibly. But what if two boats give the same answer?",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "Then they fight for the slot! Berth battle!",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "A tugboat horn sounds. The first impatient captain is calling.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Anya",
+   "text": "We need a design that finds a boat in a few reads.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Kai",
+   "text": "So we compare the ways of organising files.",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "And the kinds of types we'd use for each record, too.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Think about how each file type is searched, and which lets you jump straight in.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on types and files. The harbour is waiting!",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Your own types"
+  },
+  {
+   "who": "teacher",
+   "text": "A user-defined type is built from simpler ones to describe your problem.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "An enumerated type lists its values. A pointer holds an address.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "TYPE TDay = (Mon, Tue, Wed)"
+   }
+  },
+  {
+   "who": "Anya",
+   "text": "A record groups fields of different types, and a set holds values without repeats.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "ask": "Which type lists every allowed value in order?",
+   "options": [
+    "enumerated",
+    "pointer",
+    "record"
+   ],
+   "answer": 0,
+   "yes": "Yes.",
+   "no": "The name suggests counting them off."
+  },
+  {
+   "who": "Kai",
+   "text": "And a class?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "It bundles data together with the procedures that work on it.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "ask": "Which of these is a composite type?",
+   "options": [
+    "record",
+    "enumerated",
+    "pointer"
+   ],
+   "answer": 0,
+   "yes": "Right, it combines other types.",
+   "no": "Composite means made of parts."
+  },
+  {
+   "who": "teacher",
+   "text": "Choosing a good type lets the translator catch wrong values early.",
+   "mood": "calm"
+  },
+  {
+   "part": "Power-up 2 · Files and hashing"
+  },
+  {
+   "who": "teacher",
+   "text": "Serial files are in arrival order; sequential files are in key order.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "Random files compute a position from the key, so we jump straight to it.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "ask": "Which file type keeps records in key order?",
+   "options": [
+    "serial",
+    "random",
+    "sequential"
+   ],
+   "answer": 2,
+   "yes": "Correct.",
+   "no": "One of these is ordered, one is just appended."
+  },
+  {
+   "who": "teacher",
+   "text": "With key MOD one hundred, key 4527 lands at location 27.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "And if another key lands there too?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "That is a collision. Use the next free slot or an overflow area.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "ask": "What is 9815 MOD 100?",
+   "options": [
+    "15",
+    "98",
+    "815"
+   ],
+   "answer": 0,
+   "yes": "Exactly: the remainder after dividing by 100.",
+   "no": "MOD gives the remainder."
+  },
+  {
+   "who": "Anya",
+   "text": "So pick the design from how often and how you search.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "A record keeps related fields together, so they move as one item.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "A serial file is quick to add to but slow to search.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Sequential files make batch jobs easy, since both files are in key order.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Now redesign the berth file and clear that queue!",
+   "mood": "hype"
+  }
+ ]
+}

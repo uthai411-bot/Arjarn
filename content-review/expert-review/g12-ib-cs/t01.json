@@ -1,0 +1,569 @@
+{
+ "unit": "Databases",
+ "id": "t01",
+ "title": "Relational databases, keys and relationships",
+ "goals": [
+  "Describe a relational database in terms of tables, records and fields",
+  "Identify primary, foreign, composite and candidate keys",
+  "Draw and read an entity-relationship diagram with one-to-many and many-to-many links",
+  "Explain how referential integrity protects data"
+ ],
+ "standard": "IB DP Computer Science: databases: relational model, tables, keys, relationships and entity-relationship diagrams",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "A **database** is an organised collection of structured data that many users and programs can share. In a **relational database** the data is held in **tables** (also called relations). Each **row** is a **record** (a tuple) describing one thing, and each **column** is a **field** (an attribute) holding one kind of fact about it, with one data type such as integer, text, date or Boolean. Compared with keeping everything in one big flat file, a relational design avoids **redundancy** (the same fact stored many times), which in turn avoids **inconsistency**: if a customer's address is stored in 400 order rows, correcting it in 399 of them leaves the data contradicting itself."
+  },
+  {
+   "type": "text",
+   "text": "Every table needs a **primary key**: a field, or combination of fields, whose value is **unique** for every record and is never empty (NULL). A field that could serve as the key is a **candidate key**; the one chosen is the primary key. A key made of two or more fields is a **composite key**. A **foreign key** is a field in one table that holds the primary key value of a record in another table; it is how tables are linked."
+  },
+  {
+   "type": "example",
+   "title": "Finding the keys",
+   "steps": [
+    "Tables: Author(AuthorID, Name, Country) and Book(BookID, Title, Year, AuthorID).",
+    "AuthorID is unique for each author, so it is the primary key of Author. BookID is the primary key of Book.",
+    "AuthorID in Book is not unique there, because one author can write several books. It matches a primary key value in Author, so it is a foreign key.",
+    "ISBN, if stored, would also be unique, so it would be a candidate key; BookID was simply chosen as the primary key."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "The links between tables are **relationships**. In a **one-to-many** relationship one record on the first side relates to many on the other: one author to many books, with the foreign key stored on the 'many' side. In a **one-to-one** relationship each record matches at most one record in the other table (a citizen and a passport record, say). A **many-to-many** relationship, such as students and clubs, cannot be stored directly. It is resolved by adding a **junction table** (link table) that holds a foreign key to each side, usually combined into a composite primary key, which turns one many-to-many into two one-to-many relationships."
+  },
+  {
+   "type": "example",
+   "title": "Resolving students and clubs",
+   "steps": [
+    "A student can join many clubs and a club has many students, so the relationship is many-to-many.",
+    "Create Membership(StudentID, ClubID, DateJoined).",
+    "StudentID is a foreign key to Student and ClubID is a foreign key to Club.",
+    "The pair (StudentID, ClubID) is the composite primary key, so a student cannot join the same club twice.",
+    "Student 1-to-many Membership, and Club 1-to-many Membership."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "An **entity-relationship (ER) diagram** shows the design before any table is built. Each **entity** (a thing we store data about, such as Student) is drawn as a box with its **attributes**; lines between boxes show the relationships, with symbols such as crow's-foot ends marking the 'many' side. Drawing the ER diagram first helps the designer find the entities, spot many-to-many relationships and decide where each foreign key must go."
+  },
+  {
+   "type": "text",
+   "text": "**Referential integrity** is the rule that every foreign key value must match an existing primary key value in the table it points to (or be NULL if allowed). It stops **orphan records**: a Book row pointing at author 99 when no such author exists. The database management system (DBMS) enforces it, for example by refusing to delete an author who still has books. Other **integrity** tools include data types, validation rules such as a range check on Year, a NOT NULL constraint on required fields and a UNIQUE constraint. A **data dictionary** lists every table, field, type and rule so that the whole team uses the design in the same way."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "primary key",
+     "meaning": "A field or fields that uniquely identify each record; never NULL."
+    },
+    {
+     "term": "foreign key",
+     "meaning": "A field holding the primary key of a record in another table."
+    },
+    {
+     "term": "composite key",
+     "meaning": "A key formed from two or more fields together."
+    },
+    {
+     "term": "junction table",
+     "meaning": "A table that resolves a many-to-many relationship."
+    },
+    {
+     "term": "referential integrity",
+     "meaning": "Every foreign key value matches an existing primary key (or is NULL)."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "The foreign key goes on the 'many' side of a one-to-many relationship. Ask: which table can hold many matching rows? That table stores the link."
+  },
+  {
+   "type": "think",
+   "text": "A school keeps each student's form teacher's name in every student row. Which problems could that cause, and which table would you add?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t01-p1",
+   "kind": "choice",
+   "stem": "In a relational database, what does one row of a table represent?",
+   "options": [
+    "one field, a single type of fact",
+    "one record, describing one item",
+    "one relationship between two tables",
+    "one key, used to find records"
+   ],
+   "answer": 1,
+   "hint": "A row holds all the facts about one thing.",
+   "solution": [
+    "A row is a record (tuple) and a column is a field (attribute). So a row describes one item, such as one book."
+   ]
+  },
+  {
+   "id": "t01-p2",
+   "kind": "word",
+   "stem": "What name is given to a field that holds the primary key value of a record in another table?",
+   "answers": [
+    "foreign key",
+    "a foreign key",
+    "fk"
+   ],
+   "hint": "It links the two tables.",
+   "solution": [
+    "A field whose values match the primary key of another table is a foreign key."
+   ]
+  },
+  {
+   "id": "t01-p3",
+   "kind": "choice",
+   "stem": "Which field is the best primary key for a Pupil table?",
+   "options": [
+    "Surname, because every pupil always has one",
+    "Form, because it has few values",
+    "DateOfBirth, because it is a date",
+    "PupilID, a unique number for each pupil"
+   ],
+   "answer": 3,
+   "hint": "A primary key must be unique for every record.",
+   "solution": [
+    "Surnames, forms and birth dates can repeat. A unique generated PupilID cannot, so it is the best primary key."
+   ]
+  },
+  {
+   "id": "t01-p4",
+   "kind": "choice",
+   "stem": "One teacher teaches many classes and each class has one teacher. Where is the foreign key stored?",
+   "options": [
+    "in the Class table, holding TeacherID",
+    "in the Teacher table, holding ClassID",
+    "in a third table of subjects",
+    "in neither table; no key is needed"
+   ],
+   "answer": 0,
+   "hint": "The 'many' side stores the link.",
+   "solution": [
+    "One teacher to many classes is one-to-many. The Class table is the 'many' side, so it holds TeacherID as a foreign key."
+   ]
+  },
+  {
+   "id": "t01-p5",
+   "kind": "choice",
+   "stem": "Which relationship needs a junction table before it can be stored in a relational database?",
+   "options": [
+    "one-to-many",
+    "one-to-one",
+    "many-to-many",
+    "many-to-one"
+   ],
+   "answer": 2,
+   "hint": "One record cannot hold a variable list of keys in a single field.",
+   "solution": [
+    "A many-to-many relationship is resolved by a junction table with a foreign key to each side, giving two one-to-many relationships."
+   ]
+  },
+  {
+   "id": "t01-p6",
+   "kind": "number",
+   "stem": "A junction table Membership links Student and Club. There are 3 students, each in exactly 2 different clubs. How many records does Membership hold?",
+   "answer": "6",
+   "hint": "One row for each student-club pair.",
+   "solution": [
+    "Each student appears in 2 pairs. 3 × 2 = 6 records."
+   ],
+   "check": "3*2",
+   "value": "6"
+  },
+  {
+   "id": "t01-p7",
+   "kind": "choice",
+   "stem": "The Book table holds AuthorID values 1, 2 and 99. The Author table has only AuthorIDs 1 and 2. Which problem is this?",
+   "options": [
+    "a duplicate primary key in Author",
+    "a many-to-many relationship",
+    "a missing data dictionary",
+    "broken referential integrity"
+   ],
+   "answer": 3,
+   "hint": "Does every foreign key value match a primary key?",
+   "solution": [
+    "The foreign key value 99 matches no author, so it is an orphan record. Referential integrity has been broken."
+   ]
+  },
+  {
+   "id": "t01-p8",
+   "kind": "choice",
+   "stem": "Which statement about a composite key is true?",
+   "options": [
+    "it uses two or more fields, unique as a pair",
+    "it is a key that may contain NULL values freely",
+    "it is a foreign key shared by two tables",
+    "it is a primary key that is always one number"
+   ],
+   "answer": 0,
+   "hint": "Think of the pair (StudentID, ClubID).",
+   "solution": [
+    "A composite key combines fields, and the combination must be unique. The parts may repeat separately."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t01-c1",
+   "kind": "choice",
+   "stem": "A table Car(RegNo, Make, Colour, OwnerID) has OwnerID that matches Owner(OwnerID, Name). What is OwnerID in Car?",
+   "options": [
+    "a primary key",
+    "a composite key",
+    "a foreign key",
+    "a record"
+   ],
+   "answer": 2,
+   "hint": "It points at another table.",
+   "solution": [
+    "OwnerID in Car links to the primary key of Owner, so it is a foreign key."
+   ]
+  },
+  {
+   "id": "t01-c2",
+   "kind": "choice",
+   "stem": "Which is a benefit of a relational design over one big flat file?",
+   "options": [
+    "records never need a key",
+    "less redundancy, so fewer inconsistencies",
+    "every query runs faster in every case",
+    "fields no longer need a data type"
+   ],
+   "answer": 1,
+   "hint": "Think about storing a customer's address 400 times.",
+   "solution": [
+    "Splitting data into linked tables stores each fact once, which removes most redundancy and the inconsistency that comes with it."
+   ]
+  },
+  {
+   "id": "t01-c3",
+   "kind": "write",
+   "stem": "A school database has a Club table and a Member table. Each Member record holds a ClubID foreign key. The Member table enforces referential integrity. In two or three sentences, explain what happens when someone tries to delete a club that still has members, and why this protects the data.",
+   "hint": "Think about what a member's ClubID would point to if the club vanished.",
+   "solution": [
+    "Referential integrity means every foreign key value must match an existing primary key in the other table. Deleting a club that still has members would leave their ClubID values pointing at nothing, so the database refuses the deletion (or the members must be moved or removed first). This prevents orphan records and keeps the data consistent."
+   ],
+   "checklist": [
+    "I wrote complete sentences",
+    "I said that a foreign key must match an existing primary key",
+    "I said the deletion is blocked (or the members must be dealt with first)",
+    "I named the problem of records pointing at nothing (orphan records or inconsistent data)"
+   ],
+   "model": "A good answer could be: Referential integrity means each ClubID in Member must match a ClubID in Club. If a club with members were deleted, those members would point at a club that no longer exists, so the database blocks the delete until the members are moved or removed. This stops orphan records and keeps the data consistent.",
+   "minWords": 25
+  },
+  {
+   "id": "t01-c4",
+   "kind": "choice",
+   "stem": "A Flight table records FlightNo, Date, Gate and Pilot. The same FlightNo (for example TG210) is flown on many different dates, but never twice on the same date. Which is a suitable primary key?",
+   "options": [
+    "FlightNo alone",
+    "Date alone",
+    "the pair (FlightNo, Date) as a composite key",
+    "Pilot, because pilots are unique people"
+   ],
+   "answer": 2,
+   "hint": "Which field or fields together identify one record and never repeat?",
+   "solution": [
+    "FlightNo repeats on different dates, and Date repeats for different flights, so neither is unique alone. A pilot can fly many flights. The combination (FlightNo, Date) never repeats, so a composite key identifies each record. The answer is the composite key (FlightNo, Date)."
+   ]
+  },
+  {
+   "id": "t01-c5",
+   "kind": "number",
+   "stem": "A Student table has 7 fields and 25 records. The school adds one new field, Email, and enrols 5 new students. Every record has a value in every field. How many field values does the table hold now?",
+   "answer": "240",
+   "hint": "Work out the new number of fields and the new number of records first.",
+   "solution": [
+    "Fields: 7 + 1 = 8. Records: 25 + 5 = 30.",
+    "Values = 8 × 30 = 240."
+   ],
+   "check": "(7+1)*(25+5)",
+   "value": "240"
+  }
+ ],
+ "quest": "The Docking Ledger Mix-up",
+ "story": {
+  "hook": [
+   {
+    "who": "Mira",
+    "text": "Every ship is in the ledger twice, and the two entries disagree on which berth it uses.",
+    "mood": "curious"
+   },
+   {
+    "who": "Tao",
+    "text": "Just delete the old copy!",
+    "mood": "excited"
+   },
+   {
+    "who": "Mira",
+    "text": "Which copy is old? We need one fact in one place.",
+    "mood": "suspense"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Mira",
+    "text": "We split ships and berths into two tables and linked them with a foreign key.",
+    "mood": "calm"
+   },
+   {
+    "who": "Tao",
+    "text": "So a berth change is edited once and every ship sees it.",
+    "mood": "curious"
+   },
+   {
+    "who": "Pixel",
+    "text": "Pixel approves. No orphans in this ledger!",
+    "mood": "excited"
+   },
+   {
+    "who": "teacher",
+    "text": "You found the one place each fact belongs. That is relational design.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "The relational model was proposed by the computer scientist Edgar F. Codd in 1970.",
+  "A well-indexed database table can hold billions of rows."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Above the clouds, the Nimbus Harbour ledger room hums with paper and panic.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mira",
+   "text": "Every airship is written down twice. Look at ship Cirrus.",
+   "mood": "curious"
+  },
+  {
+   "who": "Tao",
+   "text": "Berth B1 here, berth B4 there. Which one is right?",
+   "mood": "suspense"
+  },
+  {
+   "who": "Pixel",
+   "text": "Hoot! The harbour master wants an answer before the evening fleet.",
+   "mood": "excited"
+  },
+  {
+   "who": "Tao",
+   "text": "Easy. Cross out one and carry on.",
+   "mood": "hype"
+  },
+  {
+   "who": "Mira",
+   "text": "But there are nine hundred ships, and each one is in many entries.",
+   "mood": "curious"
+  },
+  {
+   "who": "Tao",
+   "text": "Then I copy the fix into every entry!",
+   "mood": "excited"
+  },
+  {
+   "who": "Mira",
+   "text": "If we miss one copy, the ledger disagrees with itself again.",
+   "mood": "suspense"
+  },
+  {
+   "who": "narrator",
+   "text": "A bell rings. A cargo ship wants a berth, and nobody knows which entry to trust.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Pixel",
+   "text": "Hoot! What if each fact lived in exactly one place?",
+   "mood": "curious"
+  },
+  {
+   "who": "Tao",
+   "text": "Then there would be nothing to disagree with.",
+   "mood": "curious"
+  },
+  {
+   "who": "Mira",
+   "text": "But a ship still has to find its berth somehow.",
+   "mood": "curious"
+  },
+  {
+   "who": "Tao",
+   "text": "So the lists must point at each other. Safely.",
+   "mood": "excited"
+  },
+  {
+   "who": "Mira",
+   "text": "Like a ticket that names exactly one berth.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "The harbour clock ticks toward the evening fleet.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Pixel",
+   "text": "Hoot! A wrong pointer would send a ship to a berth that does not exist.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Tao",
+   "text": "Boss level: how do separate lists point at each other without ever breaking?",
+   "mood": "hype"
+  },
+  {
+   "who": "teacher",
+   "text": "Think about what makes a record unique, and how another list could refer to it.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on keys and relationships!",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Tables and keys"
+  },
+  {
+   "who": "teacher",
+   "text": "A relational database stores data in tables. A row is a record, a column is a field.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Each table needs a primary key: unique for every record and never empty.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "primary key = unique + never NULL"
+   }
+  },
+  {
+   "who": "Mira",
+   "text": "So Ship(ShipID, Name, Berth) can use ShipID. Two ships might share a name.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mira",
+   "ask": "Which field is the safest primary key for Ship?",
+   "options": [
+    "ShipID",
+    "Name",
+    "Berth"
+   ],
+   "answer": 0,
+   "yes": "Yes: unique by design.",
+   "no": "Names and berths can repeat, so they could not identify a single ship."
+  },
+  {
+   "who": "teacher",
+   "text": "A foreign key is a field that holds the primary key of a record in another table.",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "text": "So Berth in Ship could be a foreign key to a Berth table?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Exactly. Berth details are stored once; every ship only points to them.",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "ask": "In one berth, many ships dock over time. Which table holds the foreign key?",
+   "options": [
+    "Ship, the many side",
+    "Berth, the one side",
+    "neither"
+   ],
+   "answer": 0,
+   "yes": "Right, the many side stores the link.",
+   "no": "One berth to many ships: the Ship table is the many side, so it stores the berth link."
+  },
+  {
+   "who": "teacher",
+   "text": "A composite key uses two or more fields together to be unique.",
+   "mood": "calm"
+  },
+  {
+   "part": "Power-up 2 · Relationships and integrity"
+  },
+  {
+   "who": "teacher",
+   "text": "Many-to-many cannot be stored directly. Ships carry many cargos and each cargo travels on many ships.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Add a junction table, Load(ShipID, CargoID). Each row links one ship to one cargo.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "Ship 1—* Load *—1 Cargo"
+   }
+  },
+  {
+   "who": "Pixel",
+   "ask": "Four ships carry three cargos each, all different pairs. How many Load rows?",
+   "options": [
+    "7",
+    "12",
+    "3"
+   ],
+   "answer": 1,
+   "yes": "4 × 3 = 12 pairs, so 12 rows.",
+   "no": "Each ship-cargo pair is one row: 4 × 3 = 12."
+  },
+  {
+   "who": "Mira",
+   "text": "And what stops a Load row pointing at ship 99, which does not exist?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Referential integrity. The DBMS refuses a foreign key value with no matching primary key.",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "ask": "A Load row names ship 99 and no such ship exists. What do we call it?",
+   "options": [
+    "a composite key",
+    "a data dictionary",
+    "an orphan record"
+   ],
+   "answer": 2,
+   "yes": "Yes, it is an orphan.",
+   "no": "A record whose foreign key matches nothing is an orphan; referential integrity prevents it."
+  },
+  {
+   "who": "teacher",
+   "text": "Draw an ER diagram first: entities, attributes and the relationship lines.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mira",
+   "text": "Then every fact has one home, and the ledger cannot disagree with itself.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Back to the ledger room. Split the ships and berths!",
+   "mood": "hype"
+  }
+ ]
+}

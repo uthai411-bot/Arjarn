@@ -1,0 +1,613 @@
+{
+ "unit": "Processors, logic and system software",
+ "id": "t07",
+ "title": "Translators: compiling, BNF and Reverse Polish",
+ "goals": [
+  "Describe the stages of compilation",
+  "Read and write grammar using BNF and syntax diagrams",
+  "Convert expressions between infix and Reverse Polish notation",
+  "Evaluate Reverse Polish expressions using a stack"
+ ],
+ "standard": "A2 9618: system software — translation software, syntax notation and Reverse Polish notation",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "A **compiler** translates a whole high-level program into machine code (or an intermediate code) before it runs. An **interpreter** analyses and executes it statement by statement. Some languages, such as Java, compile to **bytecode** that a virtual machine then interprets, so the same program runs on many types of computer."
+  },
+  {
+   "type": "text",
+   "text": "Compilation happens in stages. **Lexical analysis** removes spaces and comments and turns characters into **tokens**, recording identifiers in a **symbol table**. **Syntax analysis** checks the tokens against the grammar, often building a **parse tree**, and reports syntax errors. **Code generation** produces object code, and **optimisation** makes it faster or smaller without changing what it does."
+  },
+  {
+   "type": "example",
+   "title": "Lexical then syntax analysis",
+   "steps": [
+    "Source: total ← price * 2",
+    "Tokens: identifier total, assignment ←, identifier price, operator *, number 2.",
+    "The names total and price go into the symbol table.",
+    "Syntax analysis checks that the order forms a valid assignment statement."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "**Backus–Naur form** (BNF) defines grammar precisely. The symbol ::= means \"is defined as\" and | means \"or\". Items being defined are written in angle brackets, shown here as ⟨ ⟩. A **syntax diagram** shows the same rules as paths that can be followed."
+  },
+  {
+   "type": "example",
+   "title": "A grammar for unsigned integers",
+   "steps": [
+    "⟨digit⟩ ::= 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9",
+    "⟨integer⟩ ::= ⟨digit⟩ | ⟨digit⟩⟨integer⟩",
+    "47 is valid: the digit 4 followed by the integer 7.",
+    "The rule uses itself: it is **recursive**, so any length is allowed."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "**Reverse Polish notation** (RPN), or postfix, puts each operator after its operands, so no brackets or priority rules are needed. The infix expression (a + b) × c becomes a b + c ×. To evaluate RPN, read from left to right: push each number on a **stack**; for an operator, pop the top two values, apply it (second popped first), and push the result."
+  },
+  {
+   "type": "example",
+   "title": "Evaluating 3 4 + 5 2 − ×",
+   "steps": [
+    "Push 3, push 4.",
+    "+ pops them and pushes 7.",
+    "Push 5, push 2.",
+    "− pops them and pushes 5 − 2 = 3.",
+    "× pops 7 and 3 and pushes 21."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "**Errors** appear at different stages. A misspelled keyword or a missing bracket is found by analysis. A **logic error** passes every stage because the grammar is correct, and shows only in wrong results. Dividing by zero may show up only at run time. Knowing which stage finds which error helps you to debug."
+  },
+  {
+   "type": "text",
+   "text": "An **interpreter** and a compiler suit different moments. While developing, an interpreter stops at the first error and lets you try a change at once. For release, a compiler produces code that runs quickly, can be distributed without the source and does not need the translator on the user's computer. Its error list may be long, and one early mistake can cause several later messages, so fix the first error first and compile again. Syntax diagrams show the same information as BNF in picture form. You follow the lines from left to right, passing through boxes for each item. A loop back means that the item may repeat, and a path that goes round a box means that the item is optional. To test a string, check that some route through the diagram produces exactly its symbols in order."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "token",
+     "meaning": "A meaningful unit such as a keyword, name or operator."
+    },
+    {
+     "term": "symbol table",
+     "meaning": "A record of identifiers and their attributes."
+    },
+    {
+     "term": "parse tree",
+     "meaning": "A tree showing how tokens fit the grammar."
+    },
+    {
+     "term": "RPN",
+     "meaning": "Notation in which operators follow their operands."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "In RPN subtraction and division depend on order: the first value popped is the right-hand operand."
+  },
+  {
+   "type": "think",
+   "text": "Why might a compiler's error message point to the line after the real mistake?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t07-p1",
+   "kind": "word",
+   "stem": "Name the first stage of compilation, which turns characters into tokens.",
+   "answers": [
+    "lexical analysis",
+    "lexical analyser",
+    "lexing"
+   ],
+   "hint": "It deals with words.",
+   "solution": [
+    "It is lexical analysis."
+   ]
+  },
+  {
+   "id": "t07-p2",
+   "kind": "choice",
+   "stem": "What is the symbol table used to record?",
+   "options": [
+    "the comments removed from the code",
+    "identifiers and their attributes",
+    "the times the program was opened",
+    "the operating system's page frames"
+   ],
+   "answer": 1,
+   "hint": "It is about names.",
+   "solution": [
+    "It stores identifiers with details such as type."
+   ]
+  },
+  {
+   "id": "t07-p3",
+   "kind": "word",
+   "stem": "In BNF, what does the symbol | mean?",
+   "answers": [
+    "or",
+    "OR"
+   ],
+   "hint": "It separates alternatives.",
+   "solution": [
+    "It means or."
+   ]
+  },
+  {
+   "id": "t07-p4",
+   "kind": "choice",
+   "stem": "Which string is valid for ⟨code⟩ ::= ⟨letter⟩⟨digit⟩ where letter is A or B and digit is 1 or 2?",
+   "options": [
+    "2B",
+    "B2",
+    "AB1",
+    "A3"
+   ],
+   "answer": 1,
+   "hint": "Follow the order exactly.",
+   "solution": [
+    "One letter A or B, then one digit 1 or 2."
+   ]
+  },
+  {
+   "id": "t07-p5",
+   "kind": "choice",
+   "stem": "Which is the RPN form of a + b × c?",
+   "options": [
+    "a b + c ×",
+    "a b × c +",
+    "+ a × b c",
+    "a b c × +"
+   ],
+   "answer": 3,
+   "hint": "Multiplication happens first.",
+   "solution": [
+    "b c × is done first, then added to a."
+   ]
+  },
+  {
+   "id": "t07-p6",
+   "kind": "number",
+   "stem": "Evaluate the RPN expression 6 3 − 4 ×.",
+   "answer": "12",
+   "check": "(6-3)*4",
+   "value": "12",
+   "hint": "Do the subtraction first.",
+   "solution": [
+    "6 − 3 = 3",
+    "3 × 4 = 12"
+   ]
+  },
+  {
+   "id": "t07-p7",
+   "kind": "number",
+   "stem": "Evaluate the RPN expression 20 4 ÷ 3 2 + +.",
+   "answer": "10",
+   "check": "20/4+(3+2)",
+   "value": "10",
+   "hint": "Push and pop step by step.",
+   "solution": [
+    "20 ÷ 4 = 5, 3 + 2 = 5",
+    "5 + 5 = 10"
+   ]
+  },
+  {
+   "id": "t07-p8",
+   "kind": "choice",
+   "stem": "Which error would pass compilation and only show in the results?",
+   "options": [
+    "a logic error",
+    "a missing bracket",
+    "a misspelled keyword",
+    "a missing END marker"
+   ],
+   "answer": 0,
+   "hint": "Which follows the grammar but is still wrong?",
+   "solution": [
+    "The compiler cannot know your intention."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t07-c1",
+   "kind": "number",
+   "stem": "Evaluate the RPN expression 5 1 2 + × 3 −.",
+   "answer": "12",
+   "check": "5*(1+2)-3",
+   "value": "12",
+   "hint": "Push until you meet an operator.",
+   "solution": [
+    "1 + 2 = 3, then 5 × 3 = 15",
+    "15 − 3 = 12"
+   ]
+  },
+  {
+   "id": "t07-c2",
+   "kind": "word",
+   "stem": "Name the kind of intermediate code that Java compiles to.",
+   "answers": [
+    "bytecode",
+    "byte code",
+    "Java bytecode"
+   ],
+   "hint": "Two words joined: a unit of memory and code.",
+   "solution": [
+    "It is bytecode."
+   ]
+  },
+  {
+   "id": "t07-c3",
+   "kind": "choice",
+   "stem": "Which is the Reverse Polish form of (a + b) × (c − d)?",
+   "options": [
+    "a b c d + − ×",
+    "a b + × c d −",
+    "a b + c d − ×",
+    "× + a b − c d"
+   ],
+   "answer": 2,
+   "hint": "Work out each bracket first, then apply the multiplication last.",
+   "solution": [
+    "(a + b) becomes a b +.",
+    "(c − d) becomes c d −.",
+    "Then × comes last: a b + c d − ×."
+   ]
+  },
+  {
+   "id": "t07-c4",
+   "kind": "choice",
+   "stem": "Given ⟨bin⟩ ::= ⟨bit⟩ | ⟨bit⟩⟨bin⟩ and ⟨bit⟩ ::= 0 | 1, which string cannot be produced?",
+   "options": [
+    "0",
+    "1101",
+    "1021",
+    "11"
+   ],
+   "answer": 2,
+   "hint": "Check every character is a bit.",
+   "solution": [
+    "The rule produces any non-empty string made only of 0 and 1.",
+    "The string 1021 contains the digit 2, which is not a ⟨bit⟩.",
+    "So 1021 cannot be produced."
+   ]
+  },
+  {
+   "id": "t07-c5",
+   "kind": "choice",
+   "stem": "Which stage of compilation checks that the tokens follow the rules of the language’s grammar?",
+   "options": [
+    "syntax analysis",
+    "lexical analysis",
+    "code generation",
+    "optimisation"
+   ],
+   "answer": 0,
+   "hint": "Lexical analysis makes the tokens; the next stage checks how they fit together.",
+   "solution": [
+    "Lexical analysis splits the code into tokens.",
+    "Syntax analysis checks them against the grammar, for example with BNF rules.",
+    "So the stage is syntax analysis."
+   ]
+  }
+ ],
+ "quest": "The Untranslatable Command",
+ "story": {
+  "hook": [
+   {
+    "who": "Anya",
+    "text": "Our old crane accepts typed commands, but it rejects some that look perfectly sensible.",
+    "mood": "curious"
+   },
+   {
+    "who": "Kai",
+    "text": "Just shout the command louder! Type it in capitals!",
+    "mood": "excited"
+   },
+   {
+    "who": "Anya",
+    "text": "Its grammar decides what is legal. Do we know the rules?",
+    "mood": "suspense"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Anya",
+    "text": "We wrote its grammar in BNF and saw that numbers needed at least one digit before the unit.",
+    "mood": "calm"
+   },
+   {
+    "who": "Kai",
+    "text": "Our commands now follow the rules, and the crane obeys.",
+    "mood": "curious"
+   },
+   {
+    "who": "Anya",
+    "text": "We also checked its calculator, which uses Reverse Polish order.",
+    "mood": "calm"
+   },
+   {
+    "who": "Clamp",
+    "text": "Clamp now speaks only in grammatically correct beeps.",
+    "mood": "excited"
+   },
+   {
+    "who": "teacher",
+    "text": "You made the grammar explicit, and that removed the guesswork. Nicely done.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "Reverse Polish notation is named in honour of the Polish logician Jan Łukasiewicz.",
+  "John Backus and Peter Naur developed the notation now called BNF while describing the language ALGOL."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "An old crane on the quay displays: COMMAND NOT RECOGNISED.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "We typed MOVE, then a distance, then the letter M.",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "Capital letters boss! MOVE!!!",
+   "mood": "hype"
+  },
+  {
+   "who": "Anya",
+   "text": "It was already in capitals.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "Then why does it reject MOVE M but accept MOVE 5 M?",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "What must come between the word and the unit?",
+   "mood": "curious"
+  },
+  {
+   "who": "Clamp",
+   "text": "A tiny fish! Clamp will add fish!",
+   "mood": "excited"
+  },
+  {
+   "who": "Anya",
+   "text": "No fish in the command, please.",
+   "mood": "calm"
+  },
+  {
+   "who": "Clamp",
+   "text": "The fish was small and polite.",
+   "mood": "sad"
+  },
+  {
+   "who": "Kai",
+   "text": "A number. It needs a number. But does it accept 12?",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "Try it.",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "It does. And 007. Funny grammar.",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "The manual is missing, so we must work out its rules ourselves.",
+   "mood": "suspense"
+  },
+  {
+   "who": "narrator",
+   "text": "A container swings in the wind on the crane's hook.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Anya",
+   "text": "We cannot leave it hanging. It has to be lowered today.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Kai",
+   "text": "Rescue quest: Decode the Crane!",
+   "mood": "hype"
+  },
+  {
+   "who": "Anya",
+   "text": "A grammar written as rules would show every legal command.",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "Like a recipe for sentences?",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "Exactly, and rules can even refer to themselves.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "The crane also adds distances oddly. Two, three, plus.",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "Operator after the numbers. Have you seen that order before?",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "It looks backwards to me!",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Think about how a translator breaks up a command and checks it against rules.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on translators. Speak crane!",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Compiling and grammar"
+  },
+  {
+   "who": "teacher",
+   "text": "Lexical analysis makes tokens and fills the symbol table.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Syntax analysis checks the order; then code is generated and optimised.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "characters → tokens → tree → code"
+   }
+  },
+  {
+   "who": "Anya",
+   "text": "In BNF, ::= means is defined as, and the bar means or.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "ask": "Which stage creates tokens?",
+   "options": [
+    "lexical analysis",
+    "syntax analysis",
+    "optimisation"
+   ],
+   "answer": 0,
+   "yes": "Yes.",
+   "no": "It is the first stage."
+  },
+  {
+   "who": "Kai",
+   "text": "How can a rule use itself?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "That is recursion, and it lets numbers be any length.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "ask": "Which stage reports a missing bracket?",
+   "options": [
+    "code generation",
+    "optimisation",
+    "syntax analysis"
+   ],
+   "answer": 2,
+   "yes": "Right.",
+   "no": "It checks the grammar."
+  },
+  {
+   "part": "Power-up 2 · Reverse Polish"
+  },
+  {
+   "who": "teacher",
+   "text": "In RPN the operator comes after its two operands.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "Push numbers, and when you meet an operator, pop two and push the answer.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "ask": "What is 8 2 3 + × equal to?",
+   "options": [
+    "40",
+    "19",
+    "48"
+   ],
+   "answer": 0,
+   "yes": "Correct: eight times five.",
+   "no": "Do the plus first, on 2 and 3."
+  },
+  {
+   "who": "teacher",
+   "text": "Order matters for minus and divide: the value popped first goes on the right.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "So no brackets at all?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "None. The order of symbols already says what happens first.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "ask": "Which is (p − q) × r in RPN?",
+   "options": [
+    "p q − r ×",
+    "p q r − ×",
+    "− p q × r"
+   ],
+   "answer": 0,
+   "yes": "Exactly.",
+   "no": "The subtraction is done first, so its operator appears first."
+  },
+  {
+   "who": "Anya",
+   "text": "Compilers can use RPN to evaluate expressions easily.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "A syntax diagram shows loops for repeating parts and bypasses for optional ones.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "So I trace a route to check if a command is legal.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Interpreters help while developing; compilers help when releasing.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "And fix the first error first, please.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Now decode the crane's grammar!",
+   "mood": "hype"
+  }
+ ]
+}

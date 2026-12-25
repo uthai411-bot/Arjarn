@@ -1,0 +1,561 @@
+{
+ "unit": "Using objects and methods",
+ "id": "t02",
+ "title": "Expressions, assignment and casting",
+ "goals": [
+  "Evaluate expressions with +, -, *, / and %",
+  "Trace assignment, compound assignment and increment statements",
+  "Use casts to control integer and decimal arithmetic",
+  "Read input with a Scanner and recognize int overflow"
+ ],
+ "standard": "AP CSA: expressions and output, assignment statements and input, casting and range of variables",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "An **arithmetic expression** combines values with operators: + add, - subtract, * multiply, / divide and % remainder. Java follows precedence: *, / and % happen before + and -, and operators of equal rank work from left to right. Parentheses change the order. When **both operands are int**, the result is an int. So 17 / 5 is 3, not 3.4: the decimal part is thrown away (truncated toward zero). The expression 17 % 5 is 2, the remainder. If at least one operand is a double, the result is a double, so 17 / 5.0 is 3.4."
+  },
+  {
+   "type": "text",
+   "text": "Remainder is very useful. n % 2 is 0 when n is even. For a non-negative whole number, n % 10 gives the last digit and n / 10 removes it. With a negative left operand the result of % is negative or zero: -7 % 3 is -1. Dividing an int by zero throws an **ArithmeticException**, and % by zero does too."
+  },
+  {
+   "type": "text",
+   "text": "The **assignment operator** = stores the value on the right in the variable on the left. It is not a statement of equality. The right side is worked out first, so x = x + 1 is sensible. Short forms exist: x += 5, x -= 2, x *= 3, x /= 4 and x %= 7. The statements x++ and x-- add or subtract one. On the AP exam, ++ and -- are used on their own line, not inside larger expressions."
+  },
+  {
+   "type": "text",
+   "text": "A **cast** converts a value to another type. (double) 7 / 2 changes 7 to 7.0 before dividing, giving 3.5. But (double) (7 / 2) divides first and then converts, giving 3.0. Casting a double to int drops the decimal part: (int) 4.9 is 4 and (int) -4.9 is -4. To round a non-negative double to the nearest int, use (int) (x + 0.5); for a negative one, use (int) (x - 0.5). Java automatically widens an int to a double when needed, but never narrows without a cast."
+  },
+  {
+   "type": "text",
+   "text": "To read input, create a **Scanner**: Scanner in = new Scanner(System.in); then int n = in.nextInt(); or double d = in.nextDouble();. An int uses 4 bytes and can only store values from Integer.MIN_VALUE (-2147483648) to Integer.MAX_VALUE (2147483647). Going past the limit is called **overflow**: the value wraps around and is wrong. A double has limited precision, so tiny **round-off errors** can appear."
+  },
+  {
+   "type": "text",
+   "text": "When you trace expressions, write the type beside each intermediate result. That one habit catches most mistakes: you see at once whether a division is between two int values or involves a double. The same habit helps with string joining: when one side of + is a String, the other side is turned into text, so \"Total: \" + 2 + 3 gives Total: 23, while 2 + 3 + \" points\" gives 5 points."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "operand",
+     "meaning": "A value that an operator works on."
+    },
+    {
+     "term": "truncation",
+     "meaning": "Removing the decimal part of a number."
+    },
+    {
+     "term": "cast",
+     "meaning": "An explicit conversion from one type to another."
+    },
+    {
+     "term": "overflow",
+     "meaning": "A result outside the range an int can store."
+    }
+   ]
+  },
+  {
+   "type": "example",
+   "title": "Splitting seconds into minutes",
+   "steps": [
+    "int total = 200;",
+    "int minutes = total / 60; gives 3 because int division truncates.",
+    "int seconds = total % 60; gives 20, the remainder.",
+    "Check: 3 * 60 + 20 = 200."
+   ]
+  },
+  {
+   "type": "example",
+   "title": "Tracing assignments",
+   "steps": [
+    "int x = 10;\nx += 5;\nx /= 4;\nx++;",
+    "After the first line x is 10, and after += 5 it is 15.",
+    "15 / 4 is 3 with int division, so x is 3.",
+    "x++ makes x equal 4."
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "To get a decimal average of int values, cast one operand before the division: (double) sum / count. Casting afterwards is too late."
+  },
+  {
+   "type": "think",
+   "text": "A video view counter stored as an int could one day pass 2147483647. What would users see, and how could a designer prevent it?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t02-p1",
+   "kind": "number",
+   "stem": "What is the value of 23 / 4 in Java?",
+   "answer": "5",
+   "hint": "Both operands are int.",
+   "solution": [
+    "23 divided by 4 is 5.75.",
+    "int division drops the decimal part, giving 5."
+   ],
+   "check": "23 // 4",
+   "value": "5"
+  },
+  {
+   "id": "t02-p2",
+   "kind": "number",
+   "stem": "What is the value of 23 % 4?",
+   "answer": "3",
+   "hint": "Find what is left after the groups of 4.",
+   "solution": [
+    "Five groups of 4 make 20.",
+    "The remainder is 3."
+   ],
+   "check": "23 % 4",
+   "value": "3"
+  },
+  {
+   "id": "t02-p3",
+   "kind": "number",
+   "stem": "What is the value of 2 + 3 * 4 - 1?",
+   "answer": "13",
+   "hint": "Which operation comes first?",
+   "solution": [
+    "3 * 4 = 12.",
+    "2 + 12 - 1 = 13."
+   ],
+   "check": "2 + 3 * 4 - 1",
+   "value": "13"
+  },
+  {
+   "id": "t02-p4",
+   "kind": "choice",
+   "stem": "Which expression evaluates to 4.5?",
+   "options": [
+    "(double) (9 / 2)",
+    "9 / 2",
+    "(double) 9 / 2",
+    "(int) 9.0 / 2"
+   ],
+   "answer": 2,
+   "hint": "The conversion must happen before dividing.",
+   "solution": [
+    "(double) 9 gives 9.0.",
+    "9.0 / 2 is 4.5."
+   ]
+  },
+  {
+   "id": "t02-p5",
+   "kind": "number",
+   "stem": "What is n after these lines?\nint n = 8;\nn *= 3;\nn -= 4;\nn %= 7;",
+   "answer": "6",
+   "hint": "Update n one line at a time.",
+   "solution": [
+    "n becomes 24, then 20.",
+    "20 % 7 is 6."
+   ],
+   "check": "(8 * 3 - 4) % 7",
+   "value": "6"
+  },
+  {
+   "id": "t02-p6",
+   "kind": "choice",
+   "stem": "For a non-negative double x, which gives the nearest int?",
+   "options": [
+    "(int) x + 0.5",
+    "(int) x - 0.5",
+    "(double) x + 0.5",
+    "(int) (x + 0.5)"
+   ],
+   "answer": 3,
+   "hint": "Casting truncates, so shift the value first.",
+   "solution": [
+    "Adding 0.5 pushes halves and above to the next whole number.",
+    "The cast must apply to the whole sum."
+   ]
+  },
+  {
+   "id": "t02-p7",
+   "kind": "word",
+   "stem": "What is the name for an int result that falls outside the storable range?",
+   "answers": [
+    "overflow",
+    "integer overflow",
+    "an overflow"
+   ],
+   "hint": "The number is too big for the box.",
+   "solution": [
+    "This is called integer overflow."
+   ]
+  },
+  {
+   "id": "t02-p8",
+   "kind": "number",
+   "stem": "What is displayed?\nint a = 7;\nint b = 2;\nSystem.out.println(a / b * b + a % b);",
+   "answer": "7",
+   "hint": "Work from left to right before adding.",
+   "solution": [
+    "7 / 2 is 3, and 3 * 2 is 6.",
+    "7 % 2 is 1, and 6 + 1 is 7."
+   ],
+   "check": "(7 // 2) * 2 + 7 % 2",
+   "value": "7"
+  }
+ ],
+ "check": [
+  {
+   "id": "t02-c1",
+   "kind": "number",
+   "stem": "What is the value of (int) 7.8 + 15 / 6?",
+   "answer": "9",
+   "hint": "Truncate each part as Java does.",
+   "solution": [
+    "(int) 7.8 is 7.",
+    "15 / 6 is 2, so the total is 9."
+   ],
+   "check": "int(7.8) + 15 // 6",
+   "value": "9"
+  },
+  {
+   "id": "t02-c2",
+   "kind": "choice",
+   "stem": "sum is an int equal to 17 and count is an int equal to 5. Which gives 3.4?",
+   "options": [
+    "(double) (sum / count)",
+    "(double) sum / count",
+    "sum / count",
+    "(int) sum / count"
+   ],
+   "answer": 1,
+   "hint": "Make one operand a double first.",
+   "solution": [
+    "Casting sum gives 17.0 / 5, which is 3.4."
+   ]
+  },
+  {
+   "id": "t02-c3",
+   "kind": "number",
+   "stem": "What is a + b after this code runs?\nint a = 9;\nint b = 4;\na %= b;\nb *= a + 1;\na++;\nSystem.out.println(a + b);",
+   "answer": "10",
+   "hint": "Do the statements one at a time and write down a and b after each.",
+   "solution": [
+    "a %= b makes a equal to 9 % 4, which is 1.",
+    "b *= a + 1 makes b equal to 4 * (1 + 1), which is 8.",
+    "a++ makes a equal to 2.",
+    "a + b is 2 + 8, which is 10."
+   ],
+   "check": "(9 % 4 + 1) + 4 * ((9 % 4) + 1)",
+   "value": "10"
+  },
+  {
+   "id": "t02-c4",
+   "kind": "choice",
+   "stem": "What happens when this code runs?\nint big = Integer.MAX_VALUE;\nbig = big + 1;\nSystem.out.println(big);",
+   "options": [
+    "An ArithmeticException is thrown at run time",
+    "A compile-time error is reported",
+    "A negative number is displayed because the value wraps around",
+    "2147483647 is displayed again because ints cannot grow"
+   ],
+   "answer": 2,
+   "hint": "Think about what an int does when a result is too large to store.",
+   "solution": [
+    "Integer.MAX_VALUE is the largest int value.",
+    "Adding 1 gives a result outside the range, so int overflow occurs without any exception.",
+    "The value wraps around to the most negative int, so a negative number is displayed."
+   ]
+  },
+  {
+   "id": "t02-c5",
+   "kind": "number",
+   "stem": "A program reads a number of minutes with a Scanner. The user types 135.\nint m = in.nextInt();\nSystem.out.println(m / 60 * 100 + m % 60);\nWhat number is displayed?",
+   "answer": "215",
+   "hint": "Work out m / 60 and m % 60 separately, then use the usual order of operations.",
+   "solution": [
+    "m / 60 is 135 / 60, which is 2 with integer division.",
+    "m % 60 is 15.",
+    "2 * 100 + 15 is 215."
+   ],
+   "check": "135 // 60 * 100 + 135 % 60",
+   "value": "215"
+  }
+ ],
+ "quest": "Split the Fuel Ration",
+ "story": {
+  "hook": [
+   {
+    "who": "narrator",
+    "text": "Seventeen fuel cells must be shared by five drones, and the log wants the average."
+   },
+   {
+    "who": "Jordan",
+    "text": "My code says each drone averages 3.0 cells. Where did 0.4 go?",
+    "mood": "curious"
+   },
+   {
+    "who": "Priya",
+    "text": "Which step threw the decimal away?",
+    "mood": "curious"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Priya",
+    "text": "Both values were int, so 17 / 5 was already 3 before any conversion."
+   },
+   {
+    "who": "Jordan",
+    "text": "I moved the cast: (double) cells / drones."
+   },
+   {
+    "who": "Bolt",
+    "text": "The log now reads 3.4. Fuel balanced!",
+    "mood": "hype"
+   },
+   {
+    "who": "teacher",
+    "text": "You tested the order of operations instead of guessing. That is careful tracing.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "In 2014 the view count of a hugely popular music video approached the limit of a 32-bit signed integer, and the site moved to a 64-bit counter.",
+  "A double cannot store 0.1 exactly, which is why 0.1 + 0.2 prints as 0.30000000000000004 in Java."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "The Foundry fuel bay hums. Seventeen glowing cells sit in a rack.",
+   "mood": "excited"
+  },
+  {
+   "who": "Bolt",
+   "text": "Five drones are hungry for power!",
+   "mood": "hype"
+  },
+  {
+   "who": "Jordan",
+   "text": "Easy. I will code the average and print it on the big board.",
+   "mood": "hype"
+  },
+  {
+   "who": "Priya",
+   "text": "Read the numbers carefully before you do."
+  },
+  {
+   "who": "Jordan",
+   "text": "int cells = 17; int drones = 5; then cells divided by drones."
+  },
+  {
+   "who": "narrator",
+   "text": "The board flashes: 3.0.",
+   "mood": "calm"
+  },
+  {
+   "who": "Bolt",
+   "text": "Five drones times three cells is fifteen. What about the other two?",
+   "mood": "curious"
+  },
+  {
+   "who": "Jordan",
+   "text": "But I even made it a double. Look, the cast is right there.",
+   "mood": "curious"
+  },
+  {
+   "who": "Priya",
+   "text": "Where exactly is it? Before the division, or after?",
+   "mood": "curious"
+  },
+  {
+   "who": "Jordan",
+   "text": "Around the whole division. Does that matter?"
+  },
+  {
+   "who": "teacher",
+   "text": "Java finishes the inside of parentheses first.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "A warning chimes. The log and the rack do not match.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Bolt",
+   "text": "The safety system will lock the fuel bay in two minutes!",
+   "mood": "suspense"
+  },
+  {
+   "who": "Jordan",
+   "text": "Without the average, the launch is cancelled.",
+   "mood": "sad"
+  },
+  {
+   "who": "Priya",
+   "text": "Forget the board for a second. What type are 17 and 5?"
+  },
+  {
+   "who": "Jordan",
+   "text": "Both int."
+  },
+  {
+   "who": "Priya",
+   "text": "Then what does int divided by int give?",
+   "mood": "curious"
+  },
+  {
+   "who": "Bolt",
+   "text": "Bolt counts three whole cells per drone and two cells left over."
+  },
+  {
+   "who": "Jordan",
+   "text": "Leftover two. Is there an operator that finds that?",
+   "mood": "curious"
+  },
+  {
+   "who": "Priya",
+   "text": "There is. And there is a way to keep the decimal too."
+  },
+  {
+   "who": "narrator",
+   "text": "One minute. The bay doors begin to slide.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Jordan",
+   "text": "So where do I put the cast, and why does the spot matter?",
+   "mood": "curious"
+  },
+  {
+   "who": "Priya",
+   "text": "And how would we change a fuel count after a drone takes one?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on expressions and casting, then balance that rack!",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Arithmetic and remainder"
+  },
+  {
+   "who": "teacher",
+   "text": "With two int operands, the answer is an int. 19 / 4 is 4, because the fraction is dropped."
+  },
+  {
+   "who": "teacher",
+   "text": "The % operator gives the remainder. 19 % 4 is 3.",
+   "show": {
+    "type": "big",
+    "text": "19 = 4 × 4 + 3"
+   }
+  },
+  {
+   "who": "Jordan",
+   "ask": "What is 26 % 6?",
+   "options": [
+    "4",
+    "6",
+    "2"
+   ],
+   "answer": 2,
+   "yes": "Yes. 24 is used, and 2 remain.",
+   "no": "Take away as many sixes as you can. What is left?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Multiplication, division and remainder come before addition and subtraction, left to right."
+  },
+  {
+   "who": "Priya",
+   "ask": "What is 10 - 6 / 4?",
+   "options": [
+    "9",
+    "1",
+    "8.5"
+   ],
+   "answer": 0,
+   "yes": "Right. 6 / 4 is 1 first.",
+   "no": "Do the division first, and remember both are int.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Dividing an int by zero throws an ArithmeticException while the program runs."
+  },
+  {
+   "part": "Power-up 2 · Assignment, casting and range"
+  },
+  {
+   "who": "teacher",
+   "text": "x = x + 2 reads the old x, adds 2 and stores the result back. x += 2 does the same."
+  },
+  {
+   "who": "teacher",
+   "text": "A cast converts a value. (double) 9 / 4 is 2.25, but (double) (9 / 4) is 2.0."
+  },
+  {
+   "who": "Bolt",
+   "ask": "Which gives 2.5?",
+   "options": [
+    "(double) (5 / 2)",
+    "(double) 5 / 2",
+    "5 / 2"
+   ],
+   "answer": 1,
+   "yes": "Yes. 5 became 5.0 first.",
+   "no": "Which version converts before it divides?",
+   "mood": "curious"
+  },
+  {
+   "who": "Jordan",
+   "text": "So the parentheses decide when the decimal is lost.",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "Casting to int truncates. (int) 9.99 is 9."
+  },
+  {
+   "who": "Jordan",
+   "ask": "After int k = 4; k *= 5; k++; what is k?",
+   "options": [
+    "21",
+    "20",
+    "25"
+   ],
+   "answer": 0,
+   "yes": "Correct. 20, then one more.",
+   "no": "Do the multiplication, then the increment.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "An int stops at 2147483647. Adding past that overflows and wraps to a negative value."
+  },
+  {
+   "who": "teacher",
+   "text": "To read a number, make a Scanner and call nextInt or nextDouble."
+  },
+  {
+   "who": "Priya",
+   "text": "And a double can carry tiny round-off errors, so we should not expect perfect decimals."
+  },
+  {
+   "who": "Jordan",
+   "text": "And if a result surprises me?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Write each step with its type. The mistake usually shows itself."
+  },
+  {
+   "who": "teacher",
+   "text": "Exactly. Back to the fuel bay, engineers!",
+   "mood": "excited"
+  }
+ ]
+}

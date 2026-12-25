@@ -78,7 +78,8 @@ function* texts(t, w) {
     for (const f of ["stem", "hint", "model", "audio", "say"]) if (x[f]) yield [`${at}/${f}`, x[f]];
     for (const [i, s] of (x.solution ?? []).entries()) yield [`${at}/solution${i + 1}`, s];
     for (const [i, s] of (x.options ?? []).entries()) yield [`${at}/option${i + 1}`, s];
-    for (const [i, s] of (x.answers ?? []).entries()) yield [`${at}/answer${i + 1}`, s];
+    // only the first answer is shown to a learner; the others are extra typed forms the marker accepts
+    for (const [i, s] of (x.answers ?? []).slice(0, 1).entries()) yield [`${at}/answer${i + 1}`, s];
     for (const [i, s] of (x.checklist ?? []).entries()) yield [`${at}/check${i + 1}`, s];
     if (x.table) for (const [i, r] of [x.table.header, ...x.table.rows].entries()) for (const c of r) yield [`${at}/table${i}`, c];
   };

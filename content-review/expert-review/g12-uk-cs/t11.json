@@ -1,0 +1,626 @@
+{
+ "unit": "Algorithms, data structures and AI",
+ "id": "t11",
+ "title": "Searching, sorting and Big O",
+ "goals": [
+  "Write and trace linear search and binary search",
+  "Write and trace bubble sort and insertion sort",
+  "Compare algorithms using Big O notation",
+  "Explain what affects the performance of sorting and searching"
+ ],
+ "standard": "A2 9618: computational thinking and problem solving — searching, sorting and comparing algorithms",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "A **linear search** checks items one by one until it finds the target or reaches the end. It works on any list. A **binary search** needs a **sorted** list: it looks at the middle item and discards the half that cannot contain the target, repeating until found or nothing is left."
+  },
+  {
+   "type": "example",
+   "title": "Binary search for 41",
+   "steps": [
+    "List (index 0 to 6): 5, 12, 19, 27, 33, 41, 58",
+    "Low 0, high 6, middle 3: value 27. 41 is bigger, so low = 4.",
+    "Middle of 4 to 6 is 5: value 41. Found at index 5 after 2 comparisons."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Binary search in pseudocode keeps two pointers, Low and High, and calculates Mid ← (Low + High) DIV 2 inside a loop WHILE Low <= High. If the item at Mid is smaller than the target, Low ← Mid + 1; if larger, High ← Mid − 1. When Low passes High, the item is not present."
+  },
+  {
+   "type": "text",
+   "text": "**Bubble sort** compares neighbours and swaps them if they are in the wrong order; after each pass the largest remaining value has moved to the end. A flag can stop it early when a pass makes no swaps. **Insertion sort** takes each item in turn and shifts larger items right to insert it into its place in the sorted part on the left."
+  },
+  {
+   "type": "example",
+   "title": "One pass of bubble sort",
+   "steps": [
+    "Start: 7, 3, 9, 2",
+    "Compare 7 and 3: swap → 3, 7, 9, 2",
+    "Compare 7 and 9: no swap.",
+    "Compare 9 and 2: swap → 3, 7, 2, 9",
+    "9 is now in its final place."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "**Big O notation** describes how the time or memory an algorithm needs grows as the input size n grows, ignoring constants. **O(1)** is constant, **O(log n)** grows slowly, **O(n)** linear and **O(n²)** quadratic. Linear search is O(n); binary search is O(log n); bubble and insertion sorts are O(n²) in the worst case, though insertion sort is O(n) on data that is already sorted."
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "n",
+     "log₂ n (rounded up)",
+     "n",
+     "n²"
+    ],
+    "rows": [
+     [
+      "16",
+      "4",
+      "16",
+      "256"
+     ],
+     [
+      "1024",
+      "10",
+      "1024",
+      "about a million"
+     ]
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Performance depends on the size of the data and on how **ordered** it already is. Sorting costs time, so for one search on unsorted data a linear search may be cheaper than sorting first. When many searches will follow, sorting once and then using binary search pays off."
+  },
+  {
+   "type": "text",
+   "text": "Watch for the edge cases when you write a search: an empty list, a target smaller than the first item or larger than the last, and a list of one item. In binary search, updating Low to Mid + 1 and High to Mid − 1 matters; leaving either at Mid can make the loop run for ever. Trace your code with a small list to check the pointers move as you expect.\nMemory matters too. Bubble and insertion sort work within the original array and need only a few extra variables. Some faster sorting methods need additional space. Choosing an algorithm is therefore a trade-off between time, memory and how simple the code is to write and test. For a tiny list, a simple method is perfectly reasonable."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "linear search",
+     "meaning": "Checking each item in turn."
+    },
+    {
+     "term": "binary search",
+     "meaning": "Repeatedly halving a sorted list."
+    },
+    {
+     "term": "pass",
+     "meaning": "One sweep through the list in a sort."
+    },
+    {
+     "term": "Big O",
+     "meaning": "A description of how cost grows with input size."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "Binary search only works on sorted data. State that condition in any answer about it."
+  },
+  {
+   "type": "think",
+   "text": "If a list of one million items doubles in size, how many extra steps does binary search need in the worst case?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t11-p1",
+   "kind": "word",
+   "stem": "Name the search that requires the data to be sorted.",
+   "answers": [
+    "binary search",
+    "binary",
+    "a binary search"
+   ],
+   "hint": "It halves the list.",
+   "solution": [
+    "It is binary search."
+   ]
+  },
+  {
+   "id": "t11-p2",
+   "kind": "number",
+   "stem": "A sorted list has 1000 items. What is the maximum number of comparisons binary search needs?",
+   "answer": "10",
+   "check": "math.ceil(math.log2(1001))",
+   "value": "10",
+   "hint": "Keep halving until one is left.",
+   "solution": [
+    "2⁹ = 512 is not enough; 2¹⁰ = 1024 covers 1000, so 10."
+   ]
+  },
+  {
+   "id": "t11-p3",
+   "kind": "choice",
+   "stem": "What is the Big O of linear search?",
+   "options": [
+    "O(n)",
+    "O(1)",
+    "O(log n)",
+    "O(n²)"
+   ],
+   "answer": 0,
+   "hint": "Time grows in step with n.",
+   "solution": [
+    "Each item may need checking."
+   ]
+  },
+  {
+   "id": "t11-p4",
+   "kind": "choice",
+   "stem": "What is the list 4, 8, 2 after one full pass of bubble sort into ascending order?",
+   "options": [
+    "2, 4, 8",
+    "8, 4, 2",
+    "4, 2, 8",
+    "4, 8, 2"
+   ],
+   "answer": 2,
+   "hint": "Compare neighbours from left to right.",
+   "solution": [
+    "4 and 8 stay; 8 and 2 swap."
+   ]
+  },
+  {
+   "id": "t11-p5",
+   "kind": "number",
+   "stem": "How many comparisons does one pass of bubble sort make on 8 items?",
+   "answer": "7",
+   "check": "8-1",
+   "value": "7",
+   "hint": "Count neighbouring pairs.",
+   "solution": [
+    "There are 8 − 1 = 7 pairs."
+   ]
+  },
+  {
+   "id": "t11-p6",
+   "kind": "choice",
+   "stem": "Which algorithm has constant time O(1)?",
+   "options": [
+    "reading the item at a given array index",
+    "searching an unsorted list for a name",
+    "sorting a list using bubble sort",
+    "printing every element of an array"
+   ],
+   "answer": 0,
+   "hint": "It does not depend on n.",
+   "solution": [
+    "Indexing takes the same time for any size."
+   ]
+  },
+  {
+   "id": "t11-p7",
+   "kind": "number",
+   "stem": "For an O(n²) algorithm, n is doubled. By what factor does the time roughly grow?",
+   "answer": "4",
+   "check": "2**2",
+   "value": "4",
+   "hint": "Square the change in n.",
+   "solution": [
+    "2² = 4"
+   ]
+  },
+  {
+   "id": "t11-p8",
+   "kind": "choice",
+   "stem": "Which statement about insertion sort is correct?",
+   "options": [
+    "it needs the list to be sorted before starting",
+    "it always takes the same time for any input",
+    "it discards half of the list at every step",
+    "it builds a sorted part one item at a time"
+   ],
+   "answer": 3,
+   "hint": "Think of playing cards.",
+   "solution": [
+    "Each new item is inserted into the sorted part."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t11-c1",
+   "kind": "number",
+   "stem": "What is the maximum number of comparisons for binary search on 100 sorted items?",
+   "answer": "7",
+   "check": "math.ceil(math.log2(101))",
+   "value": "7",
+   "hint": "Find the first power of 2 above the number of items.",
+   "solution": [
+    "2⁶ = 64 is too small; 2⁷ = 128, so 7."
+   ]
+  },
+  {
+   "id": "t11-c2",
+   "kind": "choice",
+   "stem": "Which is the fastest-growing cost as n increases?",
+   "options": [
+    "O(n)",
+    "O(n²)",
+    "O(log n)",
+    "O(1)"
+   ],
+   "answer": 1,
+   "hint": "Compare for large n.",
+   "solution": [
+    "Quadratic grows fastest."
+   ]
+  },
+  {
+   "id": "t11-c3",
+   "kind": "number",
+   "stem": "The sorted list 3, 8, 12, 15, 21, 27, 34 is searched for 27 with binary search. The midpoint is taken as (low + high) DIV 2 using positions 1 to 7. How many items are compared with 27?",
+   "answer": "2",
+   "hint": "Find the middle item first, then decide which half to keep.",
+   "solution": [
+    "Positions 1 to 7: the midpoint is position 4 (15). 27 is larger, so low becomes 5.",
+    "Positions 5 to 7: the midpoint is position 6 (27). It matches.",
+    "Two items were compared."
+   ],
+   "check": "(lambda L,t:(lambda f:f(f,1,len(L),1))(lambda f,lo,hi,n:n if L[(lo+hi)//2-1]==t else f(f,(lo+hi)//2+1,hi,n+1) if L[(lo+hi)//2-1]<t else f(f,lo,(lo+hi)//2-1,n+1)))([3,8,12,15,21,27,34],27)",
+   "value": "2"
+  },
+  {
+   "id": "t11-c4",
+   "kind": "choice",
+   "stem": "The list 6, 3, 8, 2 is sorted into ascending order with bubble sort. What does the list look like after two complete passes?",
+   "options": [
+    "3, 6, 2, 8",
+    "3, 2, 6, 8",
+    "2, 3, 6, 8",
+    "3, 6, 8, 2"
+   ],
+   "answer": 1,
+   "hint": "Do one pass at a time, swapping neighbours that are in the wrong order.",
+   "solution": [
+    "Pass 1: 6 and 3 swap, 6 and 8 stay, 8 and 2 swap, giving 3, 6, 2, 8.",
+    "Pass 2: 3 and 6 stay, 6 and 2 swap, 6 and 8 stay, giving 3, 2, 6, 8.",
+    "After two passes the list is 3, 2, 6, 8."
+   ]
+  },
+  {
+   "id": "t11-c5",
+   "kind": "choice",
+   "stem": "A bubble sort that stops as soon as a pass makes no swaps is run on lists of the same length. Which list makes it finish fastest?",
+   "options": [
+    "a list that is already sorted",
+    "a list in reverse order",
+    "a list in random order",
+    "a list whose largest item is first"
+   ],
+   "answer": 0,
+   "hint": "Think about how many passes are needed before a pass makes no swaps.",
+   "solution": [
+    "On an already sorted list the first pass makes no swaps.",
+    "The algorithm stops after one pass, about n comparisons.",
+    "Other orders need several passes."
+   ]
+  }
+ ],
+ "quest": "The Cargo Manifest Race",
+ "story": {
+  "hook": [
+   {
+    "who": "Anya",
+    "text": "The cargo list has fifty thousand entries, and finding one crate takes ages while a ship waits.",
+    "mood": "curious"
+   },
+   {
+    "who": "Kai",
+    "text": "Hire a hundred people to read it!",
+    "mood": "excited"
+   },
+   {
+    "who": "Anya",
+    "text": "Or use the order. Is the list sorted?",
+    "mood": "suspense"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Anya",
+    "text": "We sorted it once, then used binary search on the crate number.",
+    "mood": "calm"
+   },
+   {
+    "who": "Kai",
+    "text": "At most sixteen comparisons instead of fifty thousand.",
+    "mood": "curious"
+   },
+   {
+    "who": "Anya",
+    "text": "The ship left on time, and new crates are inserted in order.",
+    "mood": "calm"
+   },
+   {
+    "who": "Clamp",
+    "text": "Clamp now files things alphabetically, mostly.",
+    "mood": "excited"
+   },
+   {
+    "who": "teacher",
+    "text": "You chose the algorithm by looking at the data and the number of searches. Excellent.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "Looking up a name in a list of a billion sorted entries takes at most about 30 comparisons with binary search.",
+  "Insertion sort is how many people arrange playing cards in their hand."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "On the cargo dock, a clerk scrolls through fifty thousand entries.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "The ship's captain is waiting for crate number thirty-one thousand.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Kai",
+   "text": "Speed run! I'll scroll faster!",
+   "mood": "hype"
+  },
+  {
+   "who": "Anya",
+   "text": "Scrolling faster is still one item at a time.",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "The computer does it. Computers are quick.",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "Quick at what, though? Checking every single one?",
+   "mood": "curious"
+  },
+  {
+   "who": "Clamp",
+   "text": "Clamp will open every crate!",
+   "mood": "excited"
+  },
+  {
+   "who": "Anya",
+   "text": "Please do not open the crates.",
+   "mood": "calm"
+  },
+  {
+   "who": "Clamp",
+   "text": "Clamp only opened three.",
+   "mood": "sad"
+  },
+  {
+   "who": "Kai",
+   "text": "Fifty thousand checks in the worst case... that's a lot.",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "And there are two hundred crates to find today.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Kai",
+   "text": "So ten million checks. Ouch.",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "What do you do in a dictionary to find a word?",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "Open the middle, see if I went too far...",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "Say that again, slowly.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "The ship's horn sounds. The tide will not wait.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Anya",
+   "text": "If it misses the tide, it waits twelve hours.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Kai",
+   "text": "Boss: the Giant Manifest!",
+   "mood": "hype"
+  },
+  {
+   "who": "Anya",
+   "text": "But the dictionary trick only works for one reason.",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "Because the words are... in order!",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "And how do we put fifty thousand items in order?",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "Sort them all! But how long does sorting take?",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "The clerk's coffee goes cold as the horn sounds again.",
+   "mood": "suspense"
+  },
+  {
+   "who": "teacher",
+   "text": "Compare how the number of steps grows as the list gets bigger.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on searching and sorting. Beat the tide!",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Searching"
+  },
+  {
+   "who": "teacher",
+   "text": "Linear search checks one by one. Binary search halves a sorted list.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Find the middle, then keep the half that can contain the target.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "sorted list → halve → halve"
+   }
+  },
+  {
+   "who": "Anya",
+   "text": "So sixty-four items need at most about seven comparisons.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "ask": "What must be true before using binary search?",
+   "options": [
+    "the list is short",
+    "the items are all numbers",
+    "the list is sorted"
+   ],
+   "answer": 2,
+   "yes": "Yes.",
+   "no": "How else would you know which half to keep?"
+  },
+  {
+   "who": "Kai",
+   "ask": "Linear search on 1000 items needs at most how many comparisons?",
+   "options": [
+    "1000",
+    "10",
+    "500"
+   ],
+   "answer": 0,
+   "yes": "Right.",
+   "no": "In the worst case the target is last or missing."
+  },
+  {
+   "who": "Kai",
+   "text": "And the number grows like what?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Linear is O(n). Binary is O(log n).",
+   "mood": "calm"
+  },
+  {
+   "part": "Power-up 2 · Sorting"
+  },
+  {
+   "who": "teacher",
+   "text": "Bubble sort swaps neighbours, pass after pass.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Insertion sort slides each item into the sorted part.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "Both are O(n²) in the worst case.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "ask": "After one pass of bubble sort, which value is in place?",
+   "options": [
+    "the smallest",
+    "the middle one",
+    "the largest"
+   ],
+   "answer": 2,
+   "yes": "Correct.",
+   "no": "Which value keeps being swapped to the right?"
+  },
+  {
+   "who": "teacher",
+   "text": "Stop bubble sort early if a pass makes no swaps.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "And when is sorting worth it?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "When you will search many times afterwards.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "ask": "Which sort is O(n) on already sorted data?",
+   "options": [
+    "a plain bubble sort with no flag",
+    "insertion sort",
+    "neither can ever be"
+   ],
+   "answer": 1,
+   "yes": "Exactly, nothing needs to shift.",
+   "no": "Which one only shifts when needed?"
+  },
+  {
+   "who": "Anya",
+   "text": "So the data's state matters as well as the size.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Test an empty list and a target outside the range.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "And check that the pointers really move.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "For a tiny list, a simple sort is fine.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Now find that crate!",
+   "mood": "hype"
+  }
+ ]
+}

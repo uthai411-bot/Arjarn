@@ -1,0 +1,569 @@
+{
+ "unit": "Selection and iteration",
+ "id": "t09",
+ "title": "String algorithms and nested loops",
+ "goals": [
+  "Traverse a String one character at a time",
+  "Count and build strings inside loops",
+  "Trace nested for loops",
+  "Compare algorithms by counting statement executions"
+ ],
+ "standard": "AP CSA: developing algorithms using strings, nested iteration, informal run-time analysis",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "Many text problems use one pattern: visit every character in turn. The loop for (int i = 0; i < s.length(); i++) with s.substring(i, i + 1) gives each one-character string. Inside the loop you can **count** matches with equals, **search** for a character, or **build** a new string by concatenating onto an accumulator that starts as the empty string \"\"."
+  },
+  {
+   "type": "text",
+   "text": "To **reverse** a string, add each new character to the **front**: r = s.substring(i, i + 1) + r. Adding to the end would copy the original. To look at neighboring pairs, stop one position early: the condition i < s.length() - 1 keeps substring(i, i + 2) inside the string. To count every place where a longer piece occurs, use i <= s.length() - piece.length() so that the last possible start is included."
+  },
+  {
+   "type": "text",
+   "text": "A **nested loop** is a loop inside another loop. For **each** pass of the outer loop, the inner loop runs from start to finish. If the outer loop runs 3 times and the inner loop runs 4 times each, the inner body runs 3 × 4 = 12 times. Nested loops are natural for rows and columns, for tables and for comparing every item with every other item."
+  },
+  {
+   "type": "text",
+   "text": "The inner loop's bounds may depend on the outer variable. With for (int c = 0; c <= r; c++) inside a loop where r runs from 0 to 3, the inner body runs 1, 2, 3 and then 4 times, 10 in total. Add the counts row by row instead of multiplying."
+  },
+  {
+   "type": "text",
+   "text": "**Run-time analysis** compares algorithms by counting how many times statements execute as the input grows. A single loop over n items runs about n times, so doubling n about doubles the work. Two full nested loops run about n × n times, so doubling n gives about four times the work. This count ignores the speed of a particular computer and focuses on the method."
+  },
+  {
+   "type": "text",
+   "text": "When a traversal goes wrong, check three things. First, the **start**: is the accumulator given a sensible first value, and does the index begin at the right position? Second, the **end**: does the last pass stay inside the string, and does it reach the final possible position? Third, the **update**: does each pass add the right thing, in the right order? Test with a very short string, such as one of length 1 or the empty string, because edge cases often reveal the mistake at once."
+  },
+  {
+   "type": "text",
+   "text": "Design questions on the exam give a description and examples, and ask for a complete class. Work in order: write the class header, declare a private variable for every piece of information that must be remembered between calls, write the constructor, then write each method with the exact name, return type and parameters given. Compare your method results with the examples one call at a time, updating the field values on paper. If a method's answer depends on earlier calls, that history must be stored in a field, because local variables disappear when a method ends."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "traversal",
+     "meaning": "Visiting every element or character in turn."
+    },
+    {
+     "term": "accumulator",
+     "meaning": "A variable that collects a result during a loop."
+    },
+    {
+     "term": "nested loop",
+     "meaning": "A loop placed inside another loop."
+    },
+    {
+     "term": "statement execution count",
+     "meaning": "The number of times a statement runs."
+    }
+   ]
+  },
+  {
+   "type": "example",
+   "title": "Counting a letter",
+   "steps": [
+    "String s = \"mississippi\"; int n = 0;",
+    "for (int i = 0; i < s.length(); i++)\n{\n    if (s.substring(i, i + 1).equals(\"s\")) { n++; }\n}",
+    "The letter s is at indexes 2, 3, 5 and 6.",
+    "n ends as 4."
+   ]
+  },
+  {
+   "type": "example",
+   "title": "A nested loop",
+   "steps": [
+    "for (int r = 1; r <= 3; r++)\n{\n    for (int c = 1; c <= r; c++) { System.out.print(\"*\"); }\n    System.out.println();\n}",
+    "Row 1 prints one star, row 2 two stars, row 3 three stars.",
+    "The inner body runs 1 + 2 + 3 = 6 times."
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "Give the outer and inner loop variables different, meaningful names such as row and col. Reusing i in both will not compile or will confuse you."
+  },
+  {
+   "type": "think",
+   "text": "A program compares every pair of 10000 photos. About how many comparisons is that, and why might a designer look for a better method?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t09-p1",
+   "kind": "number",
+   "stem": "How many times does the inner body run?\nfor (int r = 0; r < 4; r++)\n{\n    for (int c = 0; c < 6; c++) { }\n}",
+   "answer": "24",
+   "hint": "Count the passes of each loop.",
+   "solution": [
+    "The outer loop runs 4 times and the inner 6 times each.",
+    "4 × 6 = 24."
+   ],
+   "check": "4 * 6",
+   "value": "24"
+  },
+  {
+   "id": "t09-p2",
+   "kind": "word",
+   "stem": "What is the word for a variable that collects a result across loop passes?",
+   "answers": [
+    "accumulator",
+    "an accumulator"
+   ],
+   "hint": "It accumulates.",
+   "solution": [
+    "It is called an accumulator."
+   ]
+  },
+  {
+   "id": "t09-p3",
+   "kind": "choice",
+   "stem": "What is displayed?\nString r = \"\";\nString s = \"cat\";\nfor (int i = 0; i < s.length(); i++)\n{\n    r = s.substring(i, i + 1) + r;\n}\nSystem.out.println(r);",
+   "options": [
+    "cat",
+    "ccatt",
+    "atc",
+    "tac"
+   ],
+   "answer": 3,
+   "hint": "Each new letter goes in front.",
+   "solution": [
+    "r is c, then ac, then tac."
+   ]
+  },
+  {
+   "id": "t09-p4",
+   "kind": "number",
+   "stem": "What is n after this code?\nString s = \"aaaa\";\nint n = 0;\nfor (int i = 0; i < s.length() - 1; i++)\n{\n    if (s.substring(i, i + 2).equals(\"aa\")) { n++; }\n}",
+   "answer": "3",
+   "hint": "Pairs may overlap.",
+   "solution": [
+    "The starts are 0, 1 and 2.",
+    "Each pair is aa, so n is 3."
+   ],
+   "check": "sum(1 for i in range(3) if \"aaaa\"[i:i+2] == \"aa\")",
+   "value": "3"
+  },
+  {
+   "id": "t09-p5",
+   "kind": "number",
+   "stem": "What is total after this code?\nint total = 0;\nfor (int r = 0; r < 4; r++)\n{\n    for (int c = 0; c <= r; c++) { total++; }\n}",
+   "answer": "10",
+   "hint": "Find the count for each row, then add.",
+   "solution": [
+    "The rows give 1, 2, 3 and 4.",
+    "The total is 10."
+   ],
+   "check": "sum(r + 1 for r in range(4))",
+   "value": "10"
+  },
+  {
+   "id": "t09-p6",
+   "kind": "choice",
+   "stem": "Which bound lets a loop check substring(i, i + 3) without error at every pass?",
+   "options": [
+    "i <= s.length() - 3",
+    "i < s.length()",
+    "i <= s.length()",
+    "i < s.length() + 3"
+   ],
+   "answer": 0,
+   "hint": "The last start must leave room for three characters.",
+   "solution": [
+    "The largest valid start is length - 3."
+   ]
+  },
+  {
+   "id": "t09-p7",
+   "kind": "choice",
+   "stem": "A loop over n items has one inner loop over all n items. Doubling n makes the work about",
+   "options": [
+    "twice as large",
+    "the same",
+    "four times as large",
+    "eight times as large"
+   ],
+   "answer": 2,
+   "hint": "Both loop counts double.",
+   "solution": [
+    "(2n) × (2n) = 4n², about four times as much."
+   ]
+  },
+  {
+   "id": "t09-p8",
+   "kind": "number",
+   "stem": "What number is displayed?\nString s = \"banana\";\nint k = 0;\nfor (int i = 0; i < s.length(); i += 2)\n{\n    if (s.substring(i, i + 1).equals(\"a\")) { k++; }\n}\nSystem.out.println(k);",
+   "answer": "0",
+   "hint": "Which indexes are visited?",
+   "solution": [
+    "i takes 0, 2 and 4.",
+    "Those hold b, n and n, so k is 0."
+   ],
+   "check": "sum(1 for i in range(0, 6, 2) if \"banana\"[i] == \"a\")",
+   "value": "0"
+  }
+ ],
+ "check": [
+  {
+   "id": "t09-c1",
+   "kind": "number",
+   "stem": "How many stars are printed?\nfor (int r = 1; r <= 5; r++)\n{\n    for (int c = r; c <= 5; c++) { System.out.print(\"*\"); }\n}",
+   "answer": "15",
+   "hint": "Count row by row.",
+   "solution": [
+    "The rows print 5, 4, 3, 2 and 1 stars.",
+    "That is 15."
+   ],
+   "check": "sum(len(range(r, 6)) for r in range(1, 6))",
+   "value": "15"
+  },
+  {
+   "id": "t09-c2",
+   "kind": "choice",
+   "stem": "Which statement builds a copy of s in the same order inside the loop?",
+   "options": [
+    "out = s.substring(i, i + 1) + out;",
+    "out = s.substring(i);",
+    "out = out + s.substring(0, i);",
+    "out = out + s.substring(i, i + 1);"
+   ],
+   "answer": 3,
+   "hint": "New characters must go at the end.",
+   "solution": [
+    "Appending each character after out keeps the order."
+   ]
+  },
+  {
+   "id": "t09-c3",
+   "kind": "number",
+   "stem": "What is n?\nString s = \"committee\";\nint n = 0;\nfor (int i = 0; i < s.length() - 1; i++)\n{\n    if (s.substring(i, i + 1).equals(s.substring(i + 1, i + 2))) { n++; }\n}",
+   "answer": "3",
+   "hint": "The loop compares each letter with the one after it. Write the word out with its pairs.",
+   "solution": [
+    "The word is c o m m i t t e e.",
+    "The neighbouring equal pairs are mm, tt and ee.",
+    "n is 3."
+   ],
+   "check": "len([i for i in range(8) if 'committee'[i] == 'committee'[i + 1]])",
+   "value": "3"
+  },
+  {
+   "id": "t09-c4",
+   "kind": "number",
+   "stem": "Method A has two nested loops that each run n times, with one counter increment in the inner body. Method B has a single loop that runs n times with one counter increment. For n = 50, how many more increments does A make than B?",
+   "answer": "2450",
+   "hint": "Count the increments of each method for n = 50.",
+   "solution": [
+    "Method A runs the inner body 50 * 50 = 2500 times.",
+    "Method B runs it 50 times.",
+    "The difference is 2450."
+   ],
+   "check": "50 * 50 - 50",
+   "value": "2450"
+  },
+  {
+   "id": "t09-c5",
+   "kind": "word",
+   "stem": "What is displayed?\nString r = \"\";\nString s = \"java\";\nfor (int i = 0; i < s.length(); i++)\n{\n    r = s.substring(i, i + 1) + r;\n}\nSystem.out.println(r);",
+   "answers": [
+    "avaj"
+   ],
+   "hint": "Each new letter is placed in front of what r already holds.",
+   "solution": [
+    "The letters j, a, v, a are added one at a time to the front.",
+    "r goes j, aj, vaj, avaj.",
+    "The output is avaj."
+   ]
+  }
+ ],
+ "quest": "Unscramble the Beacon Code",
+ "story": {
+  "hook": [
+   {
+    "who": "narrator",
+    "text": "A rescue beacon sends its message backwards, and the decoder prints it unchanged."
+   },
+   {
+    "who": "Jordan",
+    "text": "I loop over every letter and join them up. Why is nothing reversed?",
+    "mood": "curious"
+   },
+   {
+    "who": "Priya",
+    "text": "Where does each new letter go, the front or the back?",
+    "mood": "curious"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Priya",
+    "text": "Adding to the back copies the text; adding to the front reverses it."
+   },
+   {
+    "who": "Jordan",
+    "text": "I swapped the order in the concatenation: new letter, then the result."
+   },
+   {
+    "who": "Bolt",
+    "text": "The beacon now reads DOCK SEVEN. Rescue team launched!",
+    "mood": "hype"
+   },
+   {
+    "who": "teacher",
+    "text": "You traced three letters by hand and saw the pattern. That small test proved the fix.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "The palindrome check, testing whether a word reads the same both ways, is a classic first string algorithm.",
+  "Comparing every pair among 1,000 items takes 499,500 comparisons, which is why efficient methods matter."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Signal room. A faint beacon pulses through the static.",
+   "mood": "excited"
+  },
+  {
+   "who": "Bolt",
+   "text": "A lost probe is calling! Bolt can hear it!",
+   "mood": "hype"
+  },
+  {
+   "who": "Jordan",
+   "text": "Its message arrives backwards. Ten lines of code and we read it.",
+   "mood": "hype"
+  },
+  {
+   "who": "Priya",
+   "text": "Loop through, collect each letter into a new string."
+  },
+  {
+   "who": "Jordan",
+   "text": "Collect equals collect plus letter."
+  },
+  {
+   "who": "narrator",
+   "text": "The decoder runs. The screen shows NEVES KCOD.",
+   "mood": "calm"
+  },
+  {
+   "who": "Bolt",
+   "text": "Neves? Is that a planet?",
+   "mood": "curious"
+  },
+  {
+   "who": "Jordan",
+   "text": "That is exactly what came in. My loop changed nothing.",
+   "mood": "sad"
+  },
+  {
+   "who": "Priya",
+   "text": "So the loop worked, but not the way we wanted.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "A loop does the same small step many times. Choose that step with care.",
+   "mood": "calm"
+  },
+  {
+   "who": "Jordan",
+   "text": "Maybe I should loop backwards instead."
+  },
+  {
+   "who": "Priya",
+   "text": "That could work. But there is also a change to one line."
+  },
+  {
+   "who": "Jordan",
+   "text": "Which line?",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "The beacon's battery icon drops to one bar.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Bolt",
+   "text": "The probe is going silent!",
+   "mood": "suspense"
+  },
+  {
+   "who": "Priya",
+   "text": "Trace with three letters. C, then A, then T."
+  },
+  {
+   "who": "Jordan",
+   "text": "After the first pass I have C. Where should A go?",
+   "mood": "curious"
+  },
+  {
+   "who": "Bolt",
+   "text": "In front of C, or behind it?",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "A second message arrives: coordinates, hidden in a grid of rows.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Bolt",
+   "text": "Every row is backwards too!",
+   "mood": "suspense"
+  },
+  {
+   "who": "Jordan",
+   "text": "So I need a loop inside a loop? How many times would that run?",
+   "mood": "curious"
+  },
+  {
+   "who": "Priya",
+   "text": "And how much slower is it if the grid doubles?",
+   "mood": "curious"
+  },
+  {
+   "who": "Jordan",
+   "text": "I never thought about counting steps.",
+   "mood": "sad"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on string loops and nested loops, then rescue that probe!",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Walking through a String"
+  },
+  {
+   "who": "teacher",
+   "text": "A traversal uses i from 0 while i < s.length(), reading s.substring(i, i + 1)."
+  },
+  {
+   "who": "teacher",
+   "text": "An accumulator starts empty, such as \"\" for text or 0 for a count.",
+   "show": {
+    "type": "big",
+    "text": "out = \"\""
+   }
+  },
+  {
+   "who": "Jordan",
+   "ask": "What should a counter start at?",
+   "options": [
+    "1",
+    "0",
+    "s.length()"
+   ],
+   "answer": 1,
+   "yes": "Yes, nothing has been counted yet.",
+   "no": "How many have you found before looking?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "To copy, append at the end. To reverse, put the new character in front."
+  },
+  {
+   "who": "Priya",
+   "ask": "With out = \"om\" and next letter x, what is x + out?",
+   "options": [
+    "omx",
+    "oxm",
+    "xom"
+   ],
+   "answer": 2,
+   "yes": "Right, x goes first.",
+   "no": "Join in the order written.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "For pairs, stop one early so the second letter exists."
+  },
+  {
+   "who": "Bolt",
+   "text": "So the loop never falls off the end of the string."
+  },
+  {
+   "part": "Power-up 2 · Nested loops and counting"
+  },
+  {
+   "who": "teacher",
+   "text": "The inner loop completes fully for each pass of the outer loop."
+  },
+  {
+   "who": "teacher",
+   "text": "Outer 5 and inner 2 gives 10 inner executions.",
+   "show": {
+    "type": "big",
+    "text": "5 × 2 = 10"
+   }
+  },
+  {
+   "who": "Bolt",
+   "ask": "Outer runs 3 times and inner 7 times. How many inner passes?",
+   "options": [
+    "21",
+    "10",
+    "7"
+   ],
+   "answer": 0,
+   "yes": "Yes, seven for each of three.",
+   "no": "Does the inner loop run only once?",
+   "mood": "curious"
+  },
+  {
+   "who": "Jordan",
+   "text": "And if the inner bound depends on the outer variable?",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "Then add up each row: for example 1 + 2 + 3."
+  },
+  {
+   "who": "Jordan",
+   "ask": "Rows run 1, 2 and 3 times. What is the total?",
+   "options": [
+    "9",
+    "6",
+    "3"
+   ],
+   "answer": 1,
+   "yes": "Correct.",
+   "no": "Add the three counts.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Run-time analysis counts executions as the input grows."
+  },
+  {
+   "who": "teacher",
+   "text": "One loop grows in proportion to n. Two nested full loops grow like n squared."
+  },
+  {
+   "who": "Priya",
+   "text": "So ten times the data means about a hundred times the work."
+  },
+  {
+   "who": "Jordan",
+   "text": "Even on a fast computer?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "A faster computer helps, but the growth pattern stays the same."
+  },
+  {
+   "who": "teacher",
+   "text": "Front or back, and how many times. To the beacon!",
+   "mood": "excited"
+  }
+ ]
+}

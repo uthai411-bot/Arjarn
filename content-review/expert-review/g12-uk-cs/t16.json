@@ -1,0 +1,619 @@
+{
+ "unit": "Programming paradigms and robust programs",
+ "id": "t16",
+ "title": "File processing and exception handling",
+ "goals": [
+  "Read, write and update random-access files in pseudocode",
+  "Explain exceptions and when exception handling is needed",
+  "Write code that handles errors safely",
+  "Plan robust programs"
+ ],
+ "standard": "A2 9618: further programming — file processing and exception handling",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "At AS you read and wrote text files line by line. A **random-access file** holds records at numbered positions, so one can be read or changed without reading the rest. In pseudocode: OPENFILE with the file name FOR RANDOM, then SEEK the position, then GETRECORD or PUTRECORD, and CLOSEFILE when done."
+  },
+  {
+   "type": "example",
+   "title": "Updating record 12",
+   "steps": [
+    "OPENFILE \"boats.dat\" FOR RANDOM",
+    "SEEK \"boats.dat\", 12",
+    "GETRECORD \"boats.dat\", Boat",
+    "Boat.Berth ← 7",
+    "SEEK \"boats.dat\", 12",
+    "PUTRECORD \"boats.dat\", Boat",
+    "CLOSEFILE \"boats.dat\""
+   ]
+  },
+  {
+   "type": "text",
+   "text": "The second SEEK matters: reading moves the file pointer on, so you must go back before writing. For sequential files, the end is detected with EOF, and changing a record usually means writing a new file with the change and replacing the old one."
+  },
+  {
+   "type": "text",
+   "text": "An **exception** is an unexpected event while a program runs that stops normal flow, such as a missing file, dividing by zero, text where a number was expected, an index out of range or a lost connection. **Exception handling** catches it and responds, instead of crashing: inform the user, retry, use a default or close files safely."
+  },
+  {
+   "type": "example",
+   "title": "Handling errors in Python",
+   "steps": [
+    "try:",
+    "    file = open(\"boats.txt\")",
+    "    count = int(file.readline())",
+    "    file.close()",
+    "except FileNotFoundError:",
+    "    print(\"No boat file found\")",
+    "except ValueError:",
+    "    print(\"The first line is not a number\")"
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Catch **specific** exceptions where you can, so that unrelated mistakes are not hidden. A finally block runs whether or not an error happened, which is useful for closing files or releasing resources. Validation of input prevents many problems, but cannot prevent all of them, for instance a disk failing."
+  },
+  {
+   "type": "text",
+   "text": "Robust programs combine validation, exception handling, testing and clear messages. Test with normal, boundary and erroneous data, including a missing file. Messages should help users without revealing private details of the system. Logging what went wrong helps developers find the cause later."
+  },
+  {
+   "type": "text",
+   "text": "Where should handling go? Put it around the operation that can fail, where you know what a sensible response is. A function that reads one record might report a problem to its caller, and the caller decides whether to retry, skip the record or stop. Handling too early can hide information, and handling too late may leave a file open or data half changed."
+  },
+  {
+   "type": "text",
+   "text": "A safe way to replace an important file is to write the new version to a temporary file, check that it is complete and only then rename it over the old one. If the program or power fails part way, the original is still there. Keeping backups and a log of changes adds further protection against mistakes.\nErrors come in three families. Syntax errors stop translation. Logic errors give wrong results without complaint. Run-time errors happen while the program executes, and these are what exception handling deals with. Good design reduces all three: clear structure, careful testing with a variety of data and code that fully expects things to go wrong. When something does fail in use, record enough detail to reproduce the problem, fix the cause and add a test so that it cannot return unnoticed."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "random-access file",
+     "meaning": "A file whose records can be reached directly by position."
+    },
+    {
+     "term": "exception",
+     "meaning": "An unexpected event that interrupts a program."
+    },
+    {
+     "term": "exception handling",
+     "meaning": "Code that responds to exceptions."
+    },
+    {
+     "term": "finally",
+     "meaning": "Code that runs whether or not an error occurs."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "Do not catch every error and ignore it. A silent failure is harder to find than a crash."
+  },
+  {
+   "type": "think",
+   "text": "A program saves boat records while the power fails. How could you design it so the file is not left half written?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t16-p1",
+   "kind": "word",
+   "stem": "Name the pseudocode command that moves to a given record position in a random file.",
+   "answers": [
+    "SEEK"
+   ],
+   "hint": "Four letters; to look for.",
+   "solution": [
+    "It is SEEK."
+   ]
+  },
+  {
+   "id": "t16-p2",
+   "kind": "choice",
+   "stem": "Which mode opens a file for direct access to records?",
+   "options": [
+    "APPEND",
+    "READ",
+    "RANDOM",
+    "WRITE"
+   ],
+   "answer": 2,
+   "hint": "Think of jumping about.",
+   "solution": [
+    "RANDOM access."
+   ]
+  },
+  {
+   "id": "t16-p3",
+   "kind": "choice",
+   "stem": "What is an exception?",
+   "options": [
+    "an event that interrupts normal execution",
+    "a comment that is ignored by the compiler",
+    "a kind of loop that never terminates",
+    "a record stored at the end of a file"
+   ],
+   "answer": 0,
+   "hint": "Something unexpected happens.",
+   "solution": [
+    "It disrupts normal flow at run time."
+   ]
+  },
+  {
+   "id": "t16-p4",
+   "kind": "word",
+   "stem": "Name the function that returns TRUE when the end of a file has been reached.",
+   "answers": [
+    "EOF",
+    "EOF()"
+   ],
+   "hint": "End Of File.",
+   "solution": [
+    "It is EOF."
+   ]
+  },
+  {
+   "id": "t16-p5",
+   "kind": "choice",
+   "stem": "Which Python exception is raised by int(\"abc\")?",
+   "options": [
+    "IndexError",
+    "KeyError",
+    "ZeroDivisionError",
+    "ValueError"
+   ],
+   "answer": 3,
+   "hint": "The value is not a number.",
+   "solution": [
+    "int cannot convert it, raising ValueError."
+   ]
+  },
+  {
+   "id": "t16-p6",
+   "kind": "number",
+   "stem": "A random file uses records of 50 bytes starting at position 1. At which byte offset does record 12 start, counting from 0?",
+   "answer": "550",
+   "unit": "bytes",
+   "check": "(12-1)*50",
+   "value": "550",
+   "hint": "Count the records before it.",
+   "solution": [
+    "11 × 50 = 550"
+   ]
+  },
+  {
+   "id": "t16-p7",
+   "kind": "choice",
+   "stem": "Why is it poor practice to catch every exception and do nothing?",
+   "options": [
+    "it makes the program run far too quickly",
+    "it hides errors that are hard to find later",
+    "it deletes the files the program has opened",
+    "it prevents any user from typing input"
+   ],
+   "answer": 1,
+   "hint": "Silence is not safety.",
+   "solution": [
+    "Hidden failures are hard to debug."
+   ]
+  },
+  {
+   "id": "t16-p8",
+   "kind": "choice",
+   "stem": "Which data would test a missing-file handler?",
+   "options": [
+    "running it with a very large number",
+    "running it with the file removed",
+    "running it with a correct file twice",
+    "running it on a faster computer"
+   ],
+   "answer": 1,
+   "hint": "Create the failure on purpose.",
+   "solution": [
+    "Remove the file and check the response."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t16-c1",
+   "kind": "choice",
+   "stem": "After GETRECORD at position 5, what must be done before rewriting that record?",
+   "options": [
+    "CLOSEFILE and delete the file",
+    "OPENFILE FOR APPEND",
+    "GETRECORD position 6",
+    "SEEK to position 5 again"
+   ],
+   "answer": 3,
+   "hint": "The pointer moved.",
+   "solution": [
+    "Seek back before writing."
+   ]
+  },
+  {
+   "id": "t16-c2",
+   "kind": "word",
+   "stem": "Name the Python block that always runs, whether or not an exception happens.",
+   "answers": [
+    "finally",
+    "finally block"
+   ],
+   "hint": "It comes at the end.",
+   "solution": [
+    "It is finally."
+   ]
+  },
+  {
+   "id": "t16-c3",
+   "kind": "choice",
+   "stem": "What does this Python code print when the user types 7.5?\n\ntry:\n    n = int(input())\n    print(n * 2)\nexcept ValueError:\n    print(\"Please enter a whole number\")",
+   "options": [
+    "Please enter a whole number",
+    "15",
+    "15.0",
+    "nothing, because the program crashes"
+   ],
+   "answer": 0,
+   "hint": "Think about whether int() accepts the text 7.5.",
+   "solution": [
+    "int(\"7.5\") cannot convert text with a decimal point, so it raises ValueError.",
+    "The except ValueError block runs.",
+    "So it prints Please enter a whole number."
+   ]
+  },
+  {
+   "id": "t16-c4",
+   "kind": "choice",
+   "stem": "Which sequence correctly changes record 3 of a random-access file?",
+   "options": [
+    "OPENFILE, SEEK 3, GETRECORD, change it, SEEK 3, PUTRECORD, CLOSEFILE",
+    "OPENFILE, GETRECORD, change it, PUTRECORD, CLOSEFILE",
+    "OPENFILE, SEEK 3, GETRECORD, change it, PUTRECORD, CLOSEFILE",
+    "OPENFILE, SEEK 3, PUTRECORD, GETRECORD, CLOSEFILE"
+   ],
+   "answer": 0,
+   "hint": "Reading moves the file pointer on.",
+   "solution": [
+    "Go to record 3 and read it, then change the data.",
+    "Reading moved the pointer on, so SEEK 3 again.",
+    "Write the record with PUTRECORD, then close the file."
+   ]
+  },
+  {
+   "id": "t16-c5",
+   "kind": "write",
+   "stem": "In two or three sentences, explain why a program that reads a data file should handle the case where the file does not exist, and say what it could do.",
+   "hint": "Think about what the user would see if the program simply crashed.",
+   "solution": [
+    "A model answer: Without handling, a missing file crashes the program and the user sees a confusing error. With exception handling the program can show a clear message, ask for another file name or use default data, and carry on safely."
+   ],
+   "checklist": [
+    "I explained what happens if the error is not handled",
+    "I gave a sensible action the program could take, such as a clear message or another file name",
+    "I wrote at least two full sentences"
+   ],
+   "model": "A good answer could be: If the file is missing and nothing handles it, the program crashes with a confusing error. By catching the exception, the program can show a clear message and ask for another file name, so the user can carry on.",
+   "minWords": 20
+  }
+ ],
+ "quest": "The Midnight Crash",
+ "story": {
+  "hook": [
+   {
+    "who": "Anya",
+    "text": "Our night logger crashes at midnight, and we lose the readings until someone restarts it.",
+    "mood": "curious"
+   },
+   {
+    "who": "Kai",
+    "text": "Set an alarm! Restart it every night at midnight!",
+    "mood": "excited"
+   },
+   {
+    "who": "Anya",
+    "text": "That treats the symptom. What is it trying to do at midnight?",
+    "mood": "suspense"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Anya",
+    "text": "It tried to open tomorrow's log file before it existed, and nothing caught the error.",
+    "mood": "calm"
+   },
+   {
+    "who": "Kai",
+    "text": "Now it handles the missing file by creating a new one.",
+    "mood": "curious"
+   },
+   {
+    "who": "Anya",
+    "text": "We also log the error and tested it with the file deleted.",
+    "mood": "calm"
+   },
+   {
+    "who": "Clamp",
+    "text": "Clamp has set up a safety net under its own shelf.",
+    "mood": "excited"
+   },
+   {
+    "who": "teacher",
+    "text": "You found the exception and handled it specifically. That is robust programming.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "In 1947 a moth found in a relay of the Harvard Mark II computer was taped into the logbook as a \"bug\".",
+  "Python's with statement closes a file automatically, even if an error happens inside it."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Midnight on Tidehaven. The logger screen freezes with a red message.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "Third night in a row. We lose all readings until morning.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Kai",
+   "text": "Night boss! I'll stay up and fight it!",
+   "mood": "hype"
+  },
+  {
+   "who": "Anya",
+   "text": "Before fighting, what does the message say?",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "FileNotFoundError. Something about a file.",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "Which file does it want at midnight?",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "The new day's log... which doesn't exist yet!",
+   "mood": "curious"
+  },
+  {
+   "who": "Clamp",
+   "text": "Clamp will invent a file out of seaweed!",
+   "mood": "excited"
+  },
+  {
+   "who": "Anya",
+   "text": "Files are not made of seaweed.",
+   "mood": "calm"
+  },
+  {
+   "who": "Clamp",
+   "text": "Clamp had already collected some.",
+   "mood": "sad"
+  },
+  {
+   "who": "Kai",
+   "text": "So the program just gives up when something's missing?",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "It was never told what to do in that case.",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "Can't we make sure nothing ever goes wrong?",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "Can you promise a disk will never fail?",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "Fine. So we plan for surprises.",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "The wind picks up. Readings are being lost right now.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Anya",
+   "text": "The storm data are exactly what the lifeboat crew needs.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Kai",
+   "text": "Protect the storm log!",
+   "mood": "hype"
+  },
+  {
+   "who": "Anya",
+   "text": "Catch the right error, do something sensible, and carry on.",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "And if it's a different error, don't hide it.",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "Yes. Handle what you expect; report what you don't.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "Also update a berth without rewriting the whole file.",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "The clock ticks past midnight again.",
+   "mood": "suspense"
+  },
+  {
+   "who": "teacher",
+   "text": "Think about what can fail, how to catch it and how to update one record safely.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on files and exceptions. Keep the logger alive!",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Random files"
+  },
+  {
+   "who": "teacher",
+   "text": "In a random file, SEEK moves to a record's position.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "GETRECORD reads it and PUTRECORD writes it.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "SEEK → GET → change → SEEK → PUT"
+   }
+  },
+  {
+   "who": "Anya",
+   "text": "Seek again before writing, since reading moves the pointer.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "ask": "What does SEEK do?",
+   "options": [
+    "moves to a record position",
+    "deletes the whole file",
+    "sorts the records"
+   ],
+   "answer": 0,
+   "yes": "Yes.",
+   "no": "Think of searching for a spot."
+  },
+  {
+   "who": "Kai",
+   "ask": "Why seek again before PUTRECORD?",
+   "options": [
+    "the file was deleted by reading",
+    "writing needs a new file name",
+    "reading moved the file pointer"
+   ],
+   "answer": 2,
+   "yes": "Right.",
+   "no": "Where does the pointer sit after a read?"
+  },
+  {
+   "who": "Kai",
+   "text": "And then close it?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Always close files when you have finished.",
+   "mood": "calm"
+  },
+  {
+   "part": "Power-up 2 · Exceptions"
+  },
+  {
+   "who": "teacher",
+   "text": "An exception is a run-time event that would stop the program.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "try and except catch it and respond.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "A finally block runs either way.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "ask": "Which exception fits opening a file that is not there?",
+   "options": [
+    "ZeroDivisionError",
+    "FileNotFoundError",
+    "IndexError"
+   ],
+   "answer": 1,
+   "yes": "Correct.",
+   "no": "The name describes the problem."
+  },
+  {
+   "who": "teacher",
+   "text": "Catch specific errors and do not hide the others.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "So validation isn't enough on its own?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "No, hardware and networks can still fail.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "ask": "Which block runs whether or not an error happens?",
+   "options": [
+    "finally",
+    "except",
+    "else"
+   ],
+   "answer": 0,
+   "yes": "Exactly.",
+   "no": "Its name means in the end."
+  },
+  {
+   "who": "Anya",
+   "text": "So plan for the unexpected.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Handle an error where you know the sensible response.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "Write a new file first, then swap it in.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Run-time errors are the ones exceptions deal with.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Now mend that midnight logger!",
+   "mood": "hype"
+  }
+ ]
+}

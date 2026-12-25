@@ -1,0 +1,663 @@
+{
+ "unit": "Hardware, processors and system software",
+ "id": "t06",
+ "title": "The processor: registers, register transfer notation and interrupts",
+ "goals": [
+  "Describe the roles of the special and general purpose registers, the control unit, ALU, clock and buses",
+  "Write the fetch stage in register transfer notation",
+  "Explain how interrupts are detected and handled, and what affects processor performance"
+ ],
+ "standard": "AS 9618: processor fundamentals (Von Neumann model, registers, buses, the fetch–execute cycle in register transfer notation, interrupts and factors affecting performance)",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "You met the Von Neumann model at IGCSE: instructions and data share one memory, and the processor fetches, decodes and executes. At AS you must name each register precisely and describe every transfer in **register transfer notation (RTN)**."
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "Register",
+     "Purpose"
+    ],
+    "rows": [
+     [
+      "Program Counter (PC)",
+      "Address of the next instruction to be fetched"
+     ],
+     [
+      "Memory Address Register (MAR)",
+      "Address of the location about to be read or written"
+     ],
+     [
+      "Memory Data Register (MDR)",
+      "Data or instruction just read, or about to be written"
+     ],
+     [
+      "Current Instruction Register (CIR)",
+      "The instruction being decoded and executed"
+     ],
+     [
+      "Accumulator (ACC)",
+      "A general purpose register holding results from the ALU"
+     ],
+     [
+      "Index Register (IX)",
+      "A value added to an address in indexed addressing"
+     ],
+     [
+      "Status Register",
+      "Flags such as carry, negative, overflow and zero"
+     ]
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "The **control unit** coordinates the other parts using control signals, the **ALU** performs arithmetic and logic, the **system clock** times the operations, and the **Immediate Access Store** is main memory. The **address bus** carries addresses one way, from the processor; the **data bus** carries data and instructions both ways; the **control bus** carries signals such as read and write."
+  },
+  {
+   "type": "example",
+   "title": "The fetch stage in register transfer notation",
+   "steps": [
+    "MAR ← [PC]  (copy the contents of PC into MAR)",
+    "PC ← [PC] + 1  (PC now points to the next instruction)",
+    "MDR ← [ [MAR] ]  (copy the contents of the address held in MAR)",
+    "CIR ← [MDR]  (the instruction is ready to be decoded)"
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Single brackets mean **the contents of** a register. Double brackets (spaced here to keep them clear) mean the contents of the location whose address is in that register. In the execute stage the MAR may be used again, for the address of an operand. For a load from address 350: MAR ← 350, MDR ← [ [MAR] ], then ACC ← [MDR]."
+  },
+  {
+   "type": "text",
+   "text": "An **interrupt** is a signal asking for the processor's attention, for example from a hardware fault, a finished input or output operation, a timer, or a software error such as division by zero. The processor checks for interrupts at the **end of each fetch–execute cycle**."
+  },
+  {
+   "type": "example",
+   "title": "Handling an interrupt",
+   "steps": [
+    "At the end of a cycle, the processor finds an interrupt flag set with a high enough priority.",
+    "It saves the contents of the PC and other registers, usually on a stack.",
+    "It loads the address of the matching **interrupt service routine (ISR)** into the PC and runs it.",
+    "It restores the saved registers and continues the interrupted program."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Performance depends on the **processor type**, **clock speed** (cycles per second), **bus width** (a wider data bus moves more bits at once; a wider address bus reaches more locations: n lines give 2ⁿ addresses), **cache** size (fast memory for frequently used items) and the **number of cores**. **Ports** such as USB, HDMI and VGA connect peripherals."
+  },
+  {
+   "type": "text",
+   "text": "Factors interact. A second core helps only if the work can be split between cores, and a faster clock produces more heat. A larger cache helps because frequently used instructions and data can be reused without fetching them again from the much slower main memory."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "register",
+     "meaning": "A very fast storage location inside the processor."
+    },
+    {
+     "term": "register transfer notation",
+     "meaning": "A way of writing the movement of data between registers and memory."
+    },
+    {
+     "term": "interrupt",
+     "meaning": "A signal that requests the processor's attention."
+    },
+    {
+     "term": "ISR",
+     "meaning": "The interrupt service routine: the code run to deal with a particular interrupt."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "Write MDR ← [ [MAR] ] with two pairs of brackets. MDR ← [MAR] would copy the address itself into the MDR."
+  },
+  {
+   "type": "think",
+   "text": "Why must the registers be saved before an interrupt service routine runs? What could go wrong otherwise? Discuss it with Teacher Byte."
+  }
+ ],
+ "practice": [
+  {
+   "id": "t06-p1",
+   "kind": "choice",
+   "stem": "Which register holds the address of the next instruction to be fetched?",
+   "options": [
+    "Current Instruction Register",
+    "Accumulator",
+    "Memory Data Register",
+    "Program Counter"
+   ],
+   "answer": 3,
+   "hint": "Its name says it counts through the program.",
+   "solution": [
+    "The PC is copied to the MAR at the start of a fetch.",
+    "It holds the next instruction's address."
+   ]
+  },
+  {
+   "id": "t06-p2",
+   "kind": "choice",
+   "stem": "What does MDR ← [ [MAR] ] mean?",
+   "options": [
+    "Copy the address held in the MAR into the MDR",
+    "Copy the contents of the address held in the MAR into the MDR",
+    "Copy the contents of the MDR into the MAR",
+    "Add one to the MAR and store it in the MDR"
+   ],
+   "answer": 1,
+   "hint": "One pair gives what is in the register. What does a second pair do?",
+   "solution": [
+    "One pair of brackets gives the address held in the MAR.",
+    "The second pair gives what is stored at that address, which goes into the MDR."
+   ]
+  },
+  {
+   "id": "t06-p3",
+   "kind": "number",
+   "stem": "The PC holds 517. What does it hold immediately after the fetch stage of that instruction, if no jump is involved?",
+   "answer": "518",
+   "hint": "The PC is incremented during the fetch.",
+   "solution": [
+    "PC ← [PC] + 1.",
+    "It holds 518."
+   ],
+   "check": "517+1",
+   "value": "518"
+  },
+  {
+   "id": "t06-p4",
+   "kind": "number",
+   "stem": "A processor has a 16-line address bus. How many different memory locations can it address?",
+   "answer": "65536",
+   "hint": "Each line can carry 0 or 1.",
+   "solution": [
+    "2¹⁶ = 65 536.",
+    "It can address 65 536 locations."
+   ],
+   "check": "2**16",
+   "value": "65536"
+  },
+  {
+   "id": "t06-p5",
+   "kind": "choice",
+   "stem": "At what point does the processor normally check for interrupts?",
+   "options": [
+    "Only when the program ends",
+    "At the end of each fetch–execute cycle",
+    "Between the MAR and MDR transfers",
+    "Once every time the computer is switched on"
+   ],
+   "answer": 1,
+   "hint": "The current instruction is allowed to finish.",
+   "solution": [
+    "The processor completes the cycle first.",
+    "Then it checks for pending interrupts."
+   ]
+  },
+  {
+   "id": "t06-p6",
+   "kind": "word",
+   "stem": "What is the three-letter abbreviation for the routine that runs to deal with an interrupt?",
+   "answers": [
+    "ISR"
+   ],
+   "hint": "Interrupt ... routine.",
+   "solution": [
+    "It is the interrupt service routine.",
+    "The abbreviation is ISR."
+   ]
+  },
+  {
+   "id": "t06-p7",
+   "kind": "choice",
+   "stem": "Which bus is one-way, from the processor to memory?",
+   "options": [
+    "Data bus",
+    "Control bus",
+    "Universal Serial Bus",
+    "Address bus"
+   ],
+   "answer": 3,
+   "hint": "Memory never tells the processor which address to use.",
+   "solution": [
+    "The processor places addresses on it.",
+    "The address bus is one-way."
+   ]
+  },
+  {
+   "id": "t06-p8",
+   "kind": "choice",
+   "stem": "Which change lets more data be transferred in a single bus operation?",
+   "options": [
+    "A wider data bus",
+    "A longer program",
+    "A smaller cache",
+    "A lower clock speed"
+   ],
+   "answer": 0,
+   "hint": "Think about lanes on a road.",
+   "solution": [
+    "The data bus width is the number of bits carried together.",
+    "A wider data bus moves more bits at once."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t06-c1",
+   "kind": "choice",
+   "stem": "Which register receives the instruction from the MDR during the fetch stage?",
+   "options": [
+    "PC",
+    "IX",
+    "CIR",
+    "Status Register"
+   ],
+   "answer": 2,
+   "hint": "It holds the current instruction.",
+   "solution": [
+    "CIR ← [MDR].",
+    "The CIR receives the instruction."
+   ]
+  },
+  {
+   "id": "t06-c2",
+   "kind": "word",
+   "stem": "Which register in the processor holds flags such as carry, zero and overflow?",
+   "answers": [
+    "status register",
+    "the status register",
+    "SR"
+   ],
+   "hint": "Its name describes the state of the last result.",
+   "solution": [
+    "Flags are individual bits.",
+    "They are held in the status register."
+   ]
+  },
+  {
+   "id": "t06-c3",
+   "kind": "number",
+   "stem": "A processor has a clock speed of 2 GHz and needs 4 clock cycles to complete each instruction. How many instructions does it complete per second?",
+   "answer": "500000000",
+   "hint": "Clock cycles per second divided by cycles per instruction.",
+   "solution": [
+    "2 GHz means 2 000 000 000 clock cycles per second.",
+    "Each instruction takes 4 cycles.",
+    "2 000 000 000 ÷ 4 = 500 000 000 instructions per second."
+   ],
+   "check": "2*10**9//4",
+   "value": "500000000"
+  },
+  {
+   "id": "t06-c4",
+   "kind": "choice",
+   "stem": "Which register transfer statement increments the program counter during the fetch stage?",
+   "options": [
+    "PC ← [PC] + 1",
+    "MAR ← [PC] + 1",
+    "PC ← [MAR]",
+    "CIR ← [PC] + 1"
+   ],
+   "hint": "The result is stored in the register that points at the next instruction.",
+   "solution": [
+    "The destination of the change is the program counter.",
+    "Its new value is its old contents plus 1.",
+    "So the statement is PC ← [PC] + 1."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "t06-c5",
+   "kind": "choice",
+   "stem": "Why are the contents of the registers saved before an interrupt service routine runs?",
+   "options": [
+    "So the interrupt service routine can delete the old program",
+    "So the clock speed can be reduced while the routine runs",
+    "So the interrupt can be ignored until the program ends",
+    "So the interrupted program can resume later with the same values"
+   ],
+   "hint": "What would be lost if the routine used the registers freely?",
+   "solution": [
+    "An interrupt stops the running program part way through.",
+    "The routine will use the registers for its own work.",
+    "The saved values let the processor restore the state and carry on correctly afterwards."
+   ],
+   "answer": 3
+  }
+ ],
+ "quest": "Freeze Frame at the Harbour",
+ "story": {
+  "hook": [
+   {
+    "who": "Anya",
+    "text": "The PC started at 200, and address 200 says load from address 350.",
+    "mood": "calm"
+   },
+   {
+    "who": "Kai",
+    "text": "After one fetch the PC already reads 201, and later the MAR reads 350.",
+    "mood": "calm"
+   },
+   {
+    "who": "Clamp",
+    "text": "Are these faults, and when will the gate sensor's warning be handled?",
+    "mood": "curious"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Kai",
+    "text": "Both readings are normal. The PC is incremented during the fetch.",
+    "mood": "calm"
+   },
+   {
+    "who": "Anya",
+    "text": "Then MAR takes 350 because the execute stage needs the operand's address.",
+    "mood": "calm"
+   },
+   {
+    "who": "Kai",
+    "text": "The sensor raised an interrupt, which is checked at the end of the cycle.",
+    "mood": "calm"
+   },
+   {
+    "who": "Anya",
+    "text": "The ISR ran, the gate opened, and the saved registers were restored.",
+    "mood": "calm"
+   },
+   {
+    "who": "Clamp",
+    "text": "Three boats through! Honk if you love interrupts!",
+    "mood": "hype"
+   },
+   {
+    "who": "teacher",
+    "text": "You traced each transfer before calling anything a fault. Very disciplined debugging.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "The idea of storing programs in the same memory as data was described in a 1945 report by John von Neumann, building on work with others.",
+  "A 3 GHz clock ticks three thousand million times every second."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Mission six. The harbour gate computer is behaving very strangely.",
+   "mood": "excited"
+  },
+  {
+   "who": "Clamp",
+   "text": "Open sesame! No? Open please, sesame!",
+   "mood": "hype"
+  },
+  {
+   "who": "Anya",
+   "text": "It runs one tiny program. We can step through it one stage at a time.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "I love stepping through things. It is like slow-motion replay.",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "Anya freezes the processor and reads out the registers.",
+   "mood": "excited"
+  },
+  {
+   "who": "Anya",
+   "text": "The program counter holds 200. Address 200 holds an instruction to load.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "PC = 200\nAddress 200: load from 350"
+   }
+  },
+  {
+   "who": "Kai",
+   "text": "So the gate should fetch from 200 and then move to 201.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "She presses step. A boat horn sounds outside the closed gate.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Kai",
+   "text": "Look! The MAR says 200, but the program counter already says 201.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Clamp",
+   "text": "The computer is ahead of itself! It is from the future!",
+   "mood": "suspense"
+  },
+  {
+   "who": "Kai",
+   "text": "Is that the bug? Why would it count before it finishes?",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "What else happens during a fetch, and in what order?",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "A second boat arrives, and then a third.",
+   "mood": "excited"
+  },
+  {
+   "who": "Kai",
+   "text": "The instruction said load from address 350. Now the MAR says 350.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "So one register can hold two different kinds of address at different times.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "And where did the gate sensor's warning go while all this happened?",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "The sensor light is flashing, but the program carries on regardless.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Anya",
+   "text": "When is the processor allowed to notice it?",
+   "mood": "curious"
+  },
+  {
+   "who": "Clamp",
+   "text": "Raise your hand! Or claw! Interrupting is polite if you wait!",
+   "mood": "excited"
+  },
+  {
+   "who": "Kai",
+   "text": "So is this computer broken, or is it doing exactly what it should?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Trace it register by register, and write each transfer in order.",
+   "mood": "calm"
+  },
+  {
+   "who": "Clamp",
+   "text": "Slow-motion boss fight! Clamp is ready!",
+   "mood": "hype"
+  },
+  {
+   "who": "Anya",
+   "text": "Which of these readings are normal, and where does the warning get handled?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on the processor, then free those boats.",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Registers and RTN"
+  },
+  {
+   "who": "teacher",
+   "text": "The PC holds the next instruction's address. The MAR holds the address being accessed.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "The MDR holds what travels to or from memory. The CIR holds the instruction being executed.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Fetch: MAR ← [PC], PC ← [PC] + 1, MDR ← [ [MAR] ], CIR ← [MDR].",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "ask": "What does [PC] mean?",
+   "options": [
+    "The contents of the PC",
+    "The address of the PC",
+    "The next register"
+   ],
+   "answer": 0,
+   "yes": "Yes. Square brackets mean contents of.",
+   "no": "Read the bracket as two words about what is inside."
+  },
+  {
+   "who": "teacher",
+   "text": "The address bus carries addresses, the data bus carries values, the control bus carries signals.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "ask": "Which bus carries the fetched instruction back?",
+   "options": [
+    "Address bus",
+    "Control bus",
+    "Data bus"
+   ],
+   "answer": 2,
+   "yes": "Correct. Instructions travel as data.",
+   "no": "Instructions are moved the same way as any stored value."
+  },
+  {
+   "who": "Kai",
+   "text": "Why copy the address into the MAR at all? The PC already has it.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "The MAR is the register connected to the address bus.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "And the MDR is the one connected to the data bus.",
+   "mood": "calm"
+  },
+  {
+   "who": "Clamp",
+   "text": "Two doors to memory: one for where, one for what!",
+   "mood": "excited"
+  },
+  {
+   "part": "Power-up 2 · Interrupts and speed"
+  },
+  {
+   "who": "teacher",
+   "text": "At the end of each cycle the processor checks for interrupts.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "It saves the registers, runs the service routine, restores them and carries on.",
+   "mood": "calm"
+  },
+  {
+   "who": "Clamp",
+   "ask": "Why save the PC first?",
+   "options": [
+    "So the program can continue from the right place",
+    "So the clock runs faster",
+    "So the ISR is deleted"
+   ],
+   "answer": 0,
+   "yes": "Yes. Otherwise the return point is lost.",
+   "no": "The PC is about to be overwritten. What did it remember?"
+  },
+  {
+   "who": "teacher",
+   "text": "Speed depends on clock, cores, cache, bus width and processor design.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "n address lines give 2 to the power n locations.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "ask": "How many locations can 8 address lines reach?",
+   "options": [
+    "16",
+    "256",
+    "8"
+   ],
+   "answer": 1,
+   "yes": "Right: 2 to the power 8.",
+   "no": "Each extra line doubles the number of locations."
+  },
+  {
+   "who": "Kai",
+   "text": "What if a second, more urgent interrupt arrives during the first?",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "A higher priority interrupt can be serviced first, then the earlier one resumes.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "Using a stack, the saved values come back in the reverse order.",
+   "mood": "calm"
+  },
+  {
+   "who": "Clamp",
+   "text": "Last saved, first restored!",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "Four cores do not always mean four times the speed.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Now trace the harbour gate and free those boats!",
+   "mood": "hype"
+  }
+ ]
+}

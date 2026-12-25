@@ -1,0 +1,534 @@
+{
+ "unit": "Machine learning",
+ "id": "t07",
+ "title": "Neural networks and deep learning",
+ "goals": [
+  "Describe an artificial neuron with weights, a bias and an activation function",
+  "Calculate the output of a neuron",
+  "Explain how a network learns by gradient descent and backpropagation",
+  "Describe deep learning and name an architecture such as a convolutional network"
+ ],
+ "standard": "IB DP Computer Science: machine learning: artificial neural networks, activation, training by backpropagation and gradient descent, and deep learning",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "An **artificial neural network** is a model loosely inspired by the brain. It is built from simple units called **neurons**, arranged in **layers**: an **input layer** that receives the features, one or more **hidden layers**, and an **output layer** that gives the prediction. Each connection has a **weight**, a number saying how strongly one neuron affects the next. A neural network is a mathematical function; its 'knowledge' is stored in its weights."
+  },
+  {
+   "type": "text",
+   "text": "A single neuron calculates the **weighted sum** of its inputs, adds a **bias**, and passes the total through an **activation function**: output = f(w₁x₁ + w₂x₂ + … + b). The activation introduces **non-linearity**, which lets a network model curved, complex relationships. A **step** function outputs 1 if the sum is above a threshold (here, 0) and otherwise 0. **ReLU** outputs max(0, z), so negative sums become 0 and positive ones pass through unchanged. The **sigmoid** squashes any sum to a value between 0 and 1, useful for probabilities."
+  },
+  {
+   "type": "example",
+   "title": "One neuron",
+   "steps": [
+    "Inputs x = (1, 0, 1). Weights w = (0.5, −0.4, 0.3). Bias b = −0.2.",
+    "Weighted sum: 1 × 0.5 + 0 × (−0.4) + 1 × 0.3 = 0.8.",
+    "Add the bias: z = 0.8 − 0.2 = 0.6.",
+    "ReLU(0.6) = 0.6. A step function (threshold 0) would output 1."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Training starts with small random weights. For each training example the network makes a prediction (**forward pass**), and a **loss function** measures how wrong it is, for instance the squared difference between the prediction and the label. **Backpropagation** works backwards from the output, calculating how much each weight contributed to the error. **Gradient descent** then nudges every weight a small step in the direction that reduces the loss. The size of the step is the **learning rate**: too large and the loss may bounce around or grow, too small and training takes very long. One full pass through the training data is an **epoch**, and training usually runs for many epochs."
+  },
+  {
+   "type": "example",
+   "title": "Counting parameters",
+   "steps": [
+    "A fully connected network has 3 inputs, one hidden layer of 4 neurons and 2 outputs.",
+    "Weights: 3 × 4 = 12 between input and hidden, and 4 × 2 = 8 between hidden and output, so 20 weights.",
+    "Biases: 4 in the hidden layer and 2 in the output, so 6 biases.",
+    "Total parameters: 20 + 6 = 26."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "**Deep learning** uses networks with many hidden layers. Early layers learn simple features and later layers combine them into complex ones: in an image network the first layers might detect edges, the next shapes, and the last whole objects. A **convolutional neural network (CNN)** applies small shared filters across an image, which suits pictures. **Recurrent** networks and **transformers** are designed for sequences such as speech and text. Deep learning needs very large data sets and a lot of computing power, usually on GPUs, and its results can be hard to explain because the knowledge is spread across millions of weights."
+  },
+  {
+   "type": "text",
+   "text": "A network can also **overfit**: it fits the training data so closely that it fails on new data. Ways to reduce this include more varied data, stopping training when validation loss rises, and **regularisation** methods such as dropout, which randomly switches some neurons off during training."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "weight",
+     "meaning": "A number that scales the effect of one neuron's output on the next."
+    },
+    {
+     "term": "bias",
+     "meaning": "A number added to a neuron's weighted sum."
+    },
+    {
+     "term": "activation function",
+     "meaning": "A function applied to a neuron's sum, adding non-linearity."
+    },
+    {
+     "term": "backpropagation",
+     "meaning": "Working backwards to find each weight's contribution to the error."
+    },
+    {
+     "term": "epoch",
+     "meaning": "One full pass through the training data."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "Remember the order: weighted sum, add bias, then activation. A common slip is to apply the activation before adding the bias."
+  },
+  {
+   "type": "think",
+   "text": "A hospital wants a deep network to help screen scans. Why might doctors want an explanation as well as an accurate score?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t07-p1",
+   "kind": "number",
+   "stem": "A neuron has inputs (2, 3) and weights (0.5, 1). Its bias is −1. What is the weighted sum plus bias, z?",
+   "answer": "3",
+   "hint": "Multiply each input by its weight, add, then add the bias.",
+   "solution": [
+    "2 × 0.5 = 1 and 3 × 1 = 3. The sum is 4, and 4 − 1 = 3."
+   ],
+   "check": "2*0.5 + 3*1 - 1",
+   "value": "3"
+  },
+  {
+   "id": "t07-p2",
+   "kind": "number",
+   "stem": "A ReLU neuron has z = −2.5. What is its output?",
+   "answer": "0",
+   "hint": "ReLU gives max(0, z).",
+   "solution": [
+    "The larger of 0 and −2.5 is 0."
+   ],
+   "check": "max(0, -2.5)",
+   "value": "0"
+  },
+  {
+   "id": "t07-p3",
+   "kind": "choice",
+   "stem": "What is the job of an activation function?",
+   "options": [
+    "to store the training labels",
+    "to add non-linearity",
+    "to count the epochs",
+    "to split the data into sets"
+   ],
+   "answer": 1,
+   "hint": "Without it, layers would collapse into one straight-line calculation.",
+   "solution": [
+    "The activation introduces non-linearity, which lets the network model complex relationships."
+   ]
+  },
+  {
+   "id": "t07-p4",
+   "kind": "choice",
+   "stem": "In training, what does gradient descent do?",
+   "options": [
+    "removes neurons that have a negative bias",
+    "adds more labelled data to the test set",
+    "converts every output to 0 or 1",
+    "adjusts weights to reduce the loss"
+   ],
+   "answer": 3,
+   "hint": "Think of walking downhill.",
+   "solution": [
+    "Gradient descent changes the weights by small steps that reduce the loss."
+   ]
+  },
+  {
+   "id": "t07-p5",
+   "kind": "number",
+   "stem": "A network has 2 inputs, a hidden layer of 3 neurons and 1 output, fully connected. How many weights does it have (not counting biases)?",
+   "answer": "9",
+   "hint": "Count the connections in each layer pair.",
+   "solution": [
+    "Input to hidden: 2 × 3 = 6. Hidden to output: 3 × 1 = 3. Total 9 weights."
+   ],
+   "check": "2*3 + 3*1",
+   "value": "9"
+  },
+  {
+   "id": "t07-p6",
+   "kind": "choice",
+   "stem": "A learning rate is far too large. What is the most likely effect?",
+   "options": [
+    "the loss bounces around or even grows",
+    "training becomes very slow but steady",
+    "the network stops using weights",
+    "the test set becomes labelled"
+   ],
+   "answer": 0,
+   "hint": "The steps overshoot.",
+   "solution": [
+    "Large steps can jump past the minimum of the loss, so the loss may oscillate or increase."
+   ]
+  },
+  {
+   "id": "t07-p7",
+   "kind": "choice",
+   "stem": "Which network type is designed for images?",
+   "options": [
+    "a one-question decision stump",
+    "a k-means clustering routine",
+    "a convolutional network",
+    "a relational database table"
+   ],
+   "answer": 2,
+   "hint": "It applies small shared filters.",
+   "solution": [
+    "CNNs slide small filters over an image to detect edges, shapes and objects."
+   ]
+  },
+  {
+   "id": "t07-p8",
+   "kind": "choice",
+   "stem": "A network scores 99% on its training data and 70% on new data. What problem is this?",
+   "options": [
+    "underfitting",
+    "perfect generalisation",
+    "a biased label",
+    "overfitting"
+   ],
+   "answer": 3,
+   "hint": "It memorised the training set.",
+   "solution": [
+    "A large gap between training and test performance means the model has overfit."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t07-c1",
+   "kind": "number",
+   "stem": "A neuron has inputs (1, 2) and weights (0.4, 0.3) with bias 0.1. A step function outputs 1 if z > 0, otherwise 0. What is the output?",
+   "answer": "1",
+   "hint": "Find z first.",
+   "solution": [
+    "z = 1 × 0.4 + 2 × 0.3 + 0.1 = 1.1. Since 1.1 > 0, the output is 1."
+   ],
+   "check": "1 if 1*0.4 + 2*0.3 + 0.1 > 0 else 0",
+   "value": "1"
+  },
+  {
+   "id": "t07-c2",
+   "kind": "choice",
+   "stem": "What is an epoch?",
+   "options": [
+    "one pass through all the data",
+    "the output of one single neuron",
+    "one prediction the model got wrong",
+    "one hidden layer of the network"
+   ],
+   "answer": 0,
+   "hint": "Training repeats it many times.",
+   "solution": [
+    "An epoch is one complete pass through all the training examples."
+   ]
+  },
+  {
+   "id": "t07-c3",
+   "kind": "number",
+   "stem": "A ReLU neuron has inputs (3, −1, 2), weights (0.5, 2, −0.25) and bias 2. ReLU outputs z if z > 0, otherwise 0. What is its output?",
+   "answer": "1",
+   "hint": "Compute z = w1x1 + w2x2 + w3x3 + bias first.",
+   "solution": [
+    "z = 3 × 0.5 + (−1) × 2 + 2 × (−0.25) + 2 = 1.5 − 2 − 0.5 + 2 = 1.",
+    "z is positive, so ReLU outputs 1."
+   ],
+   "check": "3*0.5+(-1)*2+2*(-0.25)+2",
+   "value": "1"
+  },
+  {
+   "id": "t07-c4",
+   "kind": "choice",
+   "stem": "What does backpropagation calculate?",
+   "options": [
+    "the number of epochs needed to finish training",
+    "how much each weight contributed to the error, so the weights can be adjusted",
+    "the accuracy of the model on the test set",
+    "the best number of layers for the network"
+   ],
+   "answer": 1,
+   "hint": "It works backwards from the output error.",
+   "solution": [
+    "Backpropagation passes the error backwards through the network and finds the gradient of the error for each weight.",
+    "Gradient descent then uses these gradients to update the weights."
+   ]
+  },
+  {
+   "id": "t07-c5",
+   "kind": "choice",
+   "stem": "In a convolutional neural network for images, what does a convolutional layer's filter do?",
+   "options": [
+    "it slides across the image to detect local patterns such as edges",
+    "it removes the labels from the training images",
+    "it counts how many epochs have passed",
+    "it joins every pixel to a single output neuron only"
+   ],
+   "answer": 0,
+   "hint": "A small window moves across the picture.",
+   "solution": [
+    "A filter is a small grid of weights that slides across the image.",
+    "Where the pixels match its pattern (for example an edge) it gives a strong output, so the layer detects local features."
+   ]
+  }
+ ],
+ "quest": "Wake the Harbour Brain",
+ "story": {
+  "hook": [
+   {
+    "who": "Pixel",
+    "text": "Hoot! My new eyes see a crate as a grid of numbers. How do I tell it is damaged?",
+    "mood": "curious"
+   },
+   {
+    "who": "Mira",
+    "text": "We can combine the numbers with weights, but who sets the weights?",
+    "mood": "curious"
+   },
+   {
+    "who": "Tao",
+    "text": "Not me, there are millions.",
+    "mood": "excited"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Mira",
+    "text": "We started with random weights and let gradient descent adjust them after every mistake.",
+    "mood": "calm"
+   },
+   {
+    "who": "Tao",
+    "text": "Each epoch the loss fell a little, until it spotted the dents.",
+    "mood": "excited"
+   },
+   {
+    "who": "Pixel",
+    "text": "Pixel's eyes work! Hoot!",
+    "mood": "excited"
+   },
+   {
+    "who": "teacher",
+    "text": "You followed the signal forward and the error backward. That is how a network learns.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "The perceptron, an early artificial neuron, was demonstrated by Frank Rosenblatt in the late 1950s.",
+  "Large modern neural networks can have billions of parameters, and training them takes specialised hardware such as GPUs."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "In the workshop, Pixel the owl is getting a new pair of camera eyes.",
+   "mood": "calm"
+  },
+  {
+   "who": "Pixel",
+   "text": "Hoot! I can see a million little numbers.",
+   "mood": "excited"
+  },
+  {
+   "who": "Mira",
+   "text": "Each number is how bright one dot is.",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "text": "How does Pixel turn a million numbers into 'dented crate'?",
+   "mood": "curious"
+  },
+  {
+   "who": "Mira",
+   "text": "Maybe each dot gets a weight for how much it matters.",
+   "mood": "curious"
+  },
+  {
+   "who": "Tao",
+   "text": "Then add them up and decide.",
+   "mood": "excited"
+  },
+  {
+   "who": "Pixel",
+   "text": "Hoot! But which weights?",
+   "mood": "suspense"
+  },
+  {
+   "who": "narrator",
+   "text": "The lamp flickers. Pixel's first guesses are wild: every crate is called a banana.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Tao",
+   "text": "Maybe I should set the weights by hand!",
+   "mood": "excited"
+  },
+  {
+   "who": "Mira",
+   "text": "A million weights, by hand? And simple sums cannot see curved patterns.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Pixel",
+   "text": "Hoot! The edges in a picture are tricky.",
+   "mood": "excited"
+  },
+  {
+   "who": "Tao",
+   "text": "Then it must fix its own mistakes, a little at a time.",
+   "mood": "curious"
+  },
+  {
+   "who": "Mira",
+   "text": "Like walking downhill in fog, feeling which way is lower.",
+   "mood": "calm"
+  },
+  {
+   "who": "Pixel",
+   "text": "Hoot! Walk too far, and I overshoot the valley.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Tao",
+   "text": "Boss level: tune a million weights without touching one.",
+   "mood": "hype"
+  },
+  {
+   "who": "teacher",
+   "text": "Follow the signal forward, then the error backward.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on neural networks!",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · One neuron"
+  },
+  {
+   "who": "teacher",
+   "text": "A neuron takes inputs, multiplies each by a weight, adds them, adds a bias, then applies an activation.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "f( w₁x₁ + w₂x₂ + b )"
+   }
+  },
+  {
+   "who": "Mira",
+   "text": "ReLU gives 0 for negatives. Step gives 0 or 1. Sigmoid squashes to between 0 and 1.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mira",
+   "ask": "A neuron has x = (2, 1), w = (1, 3), b = −1. What is z?",
+   "options": [
+    "5",
+    "6",
+    "4"
+   ],
+   "answer": 2,
+   "yes": "Yes: 2 + 3 − 1.",
+   "no": "2 × 1 + 1 × 3 = 5, and 5 − 1 = 4."
+  },
+  {
+   "who": "Tao",
+   "text": "And ReLU of 4?",
+   "mood": "curious"
+  },
+  {
+   "who": "Tao",
+   "ask": "What is ReLU(−3)?",
+   "options": [
+    "−3",
+    "0",
+    "3"
+   ],
+   "answer": 1,
+   "yes": "Right, negatives become 0.",
+   "no": "ReLU outputs max(0, z), so −3 becomes 0."
+  },
+  {
+   "who": "teacher",
+   "text": "Layers of neurons make a network: input, hidden, output.",
+   "mood": "calm"
+  },
+  {
+   "who": "Pixel",
+   "text": "The knowledge is stored in the weights.",
+   "mood": "calm"
+  },
+  {
+   "part": "Power-up 2 · Learning"
+  },
+  {
+   "who": "teacher",
+   "text": "Forward pass: predict. Loss: measure the error. Backpropagation: assign blame. Gradient descent: nudge the weights.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "predict → loss → backprop → update"
+   }
+  },
+  {
+   "who": "Mira",
+   "ask": "What does the learning rate set?",
+   "options": [
+    "the size of each weight step",
+    "the number of layers",
+    "the number of labels"
+   ],
+   "answer": 0,
+   "yes": "Yes, the step size.",
+   "no": "A learning rate scales how far the weights move each update."
+  },
+  {
+   "who": "Tao",
+   "text": "One full pass over the data is an epoch.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Deep learning means many hidden layers. A CNN uses shared filters, so it suits images.",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "ask": "Training accuracy 99% and test accuracy 70%. What happened?",
+   "options": [
+    "overfitting",
+    "underfitting",
+    "success"
+   ],
+   "answer": 0,
+   "yes": "Yes, memorised the training data.",
+   "no": "A big gap between training and test performance signals overfitting."
+  },
+  {
+   "who": "Pixel",
+   "text": "More varied data and regularisation help.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mira",
+   "text": "And deep networks are hard to explain, so we must be careful.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Now wake the harbour brain!",
+   "mood": "hype"
+  }
+ ]
+}

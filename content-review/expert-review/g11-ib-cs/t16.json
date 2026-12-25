@@ -1,0 +1,622 @@
+{
+ "unit": "Data structures, algorithms and files",
+ "id": "t16",
+ "title": "File processing",
+ "goals": [
+  "Read, write and append to text files",
+  "Process records stored as comma-separated values",
+  "Handle missing files and bad data safely"
+ ],
+ "standard": "IB DP: file processing: opening, reading, writing, appending and closing text files",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "Variables and lists live in RAM and disappear when a program ends. To keep data, a program writes it to a **file** on secondary storage. A **text file** holds characters arranged in lines; each line ends with a newline character, written \\n."
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "Mode",
+     "Meaning",
+     "If the file exists",
+     "If it does not"
+    ],
+    "rows": [
+     [
+      "\"r\"",
+      "Read",
+      "Opens it at the start",
+      "Raises FileNotFoundError"
+     ],
+     [
+      "\"w\"",
+      "Write",
+      "Erases the old contents",
+      "Creates it"
+     ],
+     [
+      "\"a\"",
+      "Append",
+      "Adds to the end",
+      "Creates it"
+     ]
+    ],
+    "caption": "File modes in Python"
+   }
+  },
+  {
+   "type": "text",
+   "text": "open() returns a file object. Use it in a **with** statement, which closes the file automatically, even if an error occurs. Closing makes sure that written data is saved and the file is released. read() returns the whole file as one string, readline() returns one line, and looping with for gives one line at a time, which suits large files. write() writes a string and does not add a newline for you."
+  },
+  {
+   "type": "example",
+   "title": "Writing and appending",
+   "steps": [
+    "with open(\"log.txt\", \"w\") as f:\n    f.write(\"Kestrel\\n\")\n\nwith open(\"log.txt\", \"a\") as f:\n    f.write(\"Heron\\n\")",
+    "The first block creates the file, or empties it, and writes one line.",
+    "The second adds a line at the end.",
+    "The file now has two lines: Kestrel, then Heron."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "A simple way to store **records** is **comma-separated values (CSV)**: one record per line, with a comma between fields. line.strip().split(\",\") turns a line into a list of strings. Number fields must be converted before calculating. Real CSV data can contain commas inside quoted fields, which Python's csv module handles."
+  },
+  {
+   "type": "example",
+   "title": "Totalling a CSV file",
+   "steps": [
+    "The file cargo.csv has the lines tea,12 and rice,30.",
+    "total = 0\nwith open(\"cargo.csv\") as f:\n    for line in f:\n        name, mass = line.strip().split(\",\")\n        total = total + int(mass)",
+    "The first line adds 12 and the second adds 30, so total is 42."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Files come from outside the program, so never assume they are correct. Catch FileNotFoundError, skip or report lines with missing fields, and catch ValueError when converting. To change one record in a text file, read all the records, change the one in memory and write the whole file again. Keep a backup before overwriting important data."
+  },
+  {
+   "type": "example",
+   "title": "Surviving a missing file",
+   "steps": [
+    "try:\n    with open(\"cargo.csv\") as f:\n        data = f.read()\nexcept FileNotFoundError:\n    data = \"\"\n    print(\"No cargo file yet\")",
+    "The program continues with empty data instead of crashing."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Files that contain personal data must be protected: store only what is needed, restrict who can read it and follow data protection law.\n**Exam approach:** open in the right mode, process line by line, strip and split, convert types and close the file (or use with).\nTest file code with an empty file, a missing file and a line with a field left out. These cases are easy to forget, and they are exactly the ones that appear after a program has been in use for a while. Use copies of files while testing."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "append",
+     "meaning": "To add data to the end without removing what is there."
+    },
+    {
+     "term": "record",
+     "meaning": "A set of related fields about one item."
+    },
+    {
+     "term": "field",
+     "meaning": "One piece of data within a record."
+    },
+    {
+     "term": "CSV",
+     "meaning": "A text format with one record per line and fields separated by commas."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "Opening a file in \"w\" mode erases it at once, even if you then write nothing. Use \"a\" to add to a log. When reading line by line, use strip() to remove the newline at the end of each line."
+  },
+  {
+   "type": "think",
+   "text": "When would a database be a better choice than a text file? Think about many users and discuss it with Teacher Byte."
+  }
+ ],
+ "practice": [
+  {
+   "id": "t16-p1",
+   "kind": "choice",
+   "stem": "Which mode adds new data to the end of an existing file?",
+   "options": [
+    "\"a\"",
+    "\"r\"",
+    "\"w\"",
+    "\"x\""
+   ],
+   "answer": 0,
+   "hint": "Think of the word append.",
+   "solution": [
+    "Append mode writes after the existing data."
+   ]
+  },
+  {
+   "id": "t16-p2",
+   "kind": "choice",
+   "stem": "What happens when an existing file is opened in \"w\" mode?",
+   "options": [
+    "Its old contents are kept and locked",
+    "New text is added after the last line",
+    "An error is raised because it exists",
+    "Its old contents are erased"
+   ],
+   "answer": 3,
+   "hint": "Write mode starts afresh.",
+   "solution": [
+    "The file is emptied as soon as it is opened."
+   ]
+  },
+  {
+   "id": "t16-p3",
+   "kind": "word",
+   "stem": "Which string method removes the newline from the end of a line?",
+   "answers": [
+    "strip",
+    "strip()",
+    ".strip()",
+    "rstrip",
+    "rstrip()",
+    ".rstrip()"
+   ],
+   "hint": "It trims whitespace.",
+   "solution": [
+    "strip() (or rstrip()) removes it."
+   ]
+  },
+  {
+   "id": "t16-p4",
+   "kind": "number",
+   "stem": "What does this program print?\nline = \"tea,12,island\\n\"\nparts = line.strip().split(\",\")\nprint(len(parts))",
+   "answer": "3",
+   "hint": "Count the fields between commas.",
+   "solution": [
+    "The fields are tea, 12 and island.",
+    "There are 3."
+   ],
+   "check": "3",
+   "value": "3"
+  },
+  {
+   "id": "t16-p5",
+   "kind": "number",
+   "stem": "These lines stand for the lines of a file. What does the program print?\nlines = [\"tea,12\\n\", \"rice,30\\n\", \"salt,8\\n\"]\ntotal = 0\nfor line in lines:\n    name, mass = line.strip().split(\",\")\n    if int(mass) > 10:\n        total += int(mass)\nprint(total)",
+   "answer": "42",
+   "hint": "Only masses above 10 are added.",
+   "solution": [
+    "12 and 30 qualify; 8 does not.",
+    "The total is 42."
+   ],
+   "check": "42",
+   "value": "42"
+  },
+  {
+   "id": "t16-p6",
+   "kind": "choice",
+   "stem": "Which exception is raised when a file opened for reading does not exist?",
+   "options": [
+    "ZeroDivisionError",
+    "IndexError",
+    "FileNotFoundError",
+    "TypeError"
+   ],
+   "answer": 2,
+   "hint": "The name says what went wrong.",
+   "solution": [
+    "Python raises FileNotFoundError."
+   ]
+  },
+  {
+   "id": "t16-p7",
+   "kind": "choice",
+   "stem": "Why is a with statement recommended for files?",
+   "options": [
+    "It makes the file read-only",
+    "It closes the file automatically",
+    "It converts every field to a number",
+    "It copies the file to the cloud"
+   ],
+   "answer": 1,
+   "hint": "Think about what happens at the end of the block.",
+   "solution": [
+    "The file is closed even if an error occurs."
+   ]
+  },
+  {
+   "id": "t16-p8",
+   "kind": "number",
+   "stem": "A file is opened in \"w\" mode and two lines are written. It is then opened in \"a\" mode and three lines are written. How many lines does it hold?",
+   "answer": "5",
+   "hint": "Append keeps what was there.",
+   "solution": [
+    "2 + 3 = 5."
+   ],
+   "check": "2+3",
+   "value": "5"
+  }
+ ],
+ "check": [
+  {
+   "id": "t16-c1",
+   "kind": "choice",
+   "stem": "Which call returns the next single line of an open file f?",
+   "options": [
+    "f.read()",
+    "f.write()",
+    "f.readline()",
+    "f.close()"
+   ],
+   "answer": 2,
+   "hint": "The name says what it reads.",
+   "solution": [
+    "readline() reads one line."
+   ]
+  },
+  {
+   "id": "t16-c2",
+   "kind": "number",
+   "stem": "What does this program print?\nrecord = \"Heron,7,3\"\nfields = record.split(\",\")\nprint(int(fields[1]) * int(fields[2]))",
+   "answer": "21",
+   "hint": "Convert the second and third fields.",
+   "solution": [
+    "The fields are \"7\" and \"3\".",
+    "7 × 3 = 21."
+   ],
+   "check": "21",
+   "value": "21"
+  },
+  {
+   "id": "t16-c3",
+   "kind": "number",
+   "stem": "A log file already holds 100 lines. A program opens it in \"a\" mode and writes one more line. How many lines does the file hold afterwards?",
+   "answer": "101",
+   "hint": "Append mode keeps the old data.",
+   "solution": [
+    "\"a\" adds to the end.",
+    "100 + 1 = 101."
+   ],
+   "check": "100 + 1",
+   "value": "101"
+  },
+  {
+   "id": "t16-c4",
+   "kind": "number",
+   "stem": "What does this program print?\nlines = [\"Tern,4,10\", \"Gull,6,5\", \"Puffin,3,12\"]\ntotal = 0\nfor line in lines:\n    f = line.split(\",\")\n    total = total + int(f[1]) * int(f[2])\nprint(total)",
+   "answer": "106",
+   "hint": "Multiply fields 1 and 2 of each record.",
+   "solution": [
+    "Tern: 4 × 10 = 40.",
+    "Gull: 6 × 5 = 30.",
+    "Puffin: 3 × 12 = 36.",
+    "40 + 30 + 36 = 106."
+   ],
+   "check": "4*10 + 6*5 + 3*12",
+   "value": "106"
+  },
+  {
+   "id": "t16-c5",
+   "kind": "choice",
+   "stem": "A program reads numbers from a file, one per line, and one line says \"n/a\". Which is the safest design?",
+   "options": [
+    "Ignore the problem and hope it works",
+    "Put int() in try with except ValueError, skip or report the bad line and carry on",
+    "Convert the whole file with float()",
+    "Open the file in \"w\" mode"
+   ],
+   "answer": 1,
+   "hint": "The program should not crash on bad data.",
+   "solution": [
+    "int(\"n/a\") raises ValueError.",
+    "Catching it lets the program report the line and continue."
+   ]
+  }
+ ],
+ "quest": "The Vanishing Logbook",
+ "story": {
+  "hook": [
+   {
+    "who": "Mira",
+    "text": "Every morning the harbour logbook holds only one entry: the latest one.",
+    "mood": "suspense"
+   },
+   {
+    "who": "Tao",
+    "text": "My program saves each arrival, I promise.",
+    "mood": "calm"
+   },
+   {
+    "who": "Pixel",
+    "text": "Where do the earlier entries go?",
+    "mood": "curious"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Tao",
+    "text": "I opened the file in write mode, so each save erased the one before.",
+    "mood": "excited"
+   },
+   {
+    "who": "Mira",
+    "text": "Append mode keeps the history and adds each arrival to the end.",
+    "mood": "calm"
+   },
+   {
+    "who": "Pixel",
+    "text": "The logbook remembers! Pixel is in it twice!",
+    "mood": "hype"
+   },
+   {
+    "who": "teacher",
+    "text": "You looked at what opening the file did, not only what writing did. Precise.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "CSV files can be opened by most spreadsheet programs.",
+  "Punched cards were used to store data and programs for much of the twentieth century."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Final level. The harbour logbook records every ship that docks.",
+   "mood": "excited"
+  },
+  {
+   "who": "Mira",
+   "text": "Finish this one and we are full members of the crew!",
+   "mood": "excited"
+  },
+  {
+   "who": "Pixel",
+   "text": "Final boss! Pixel is ready!",
+   "mood": "hype"
+  },
+  {
+   "who": "Tao",
+   "text": "I wrote the logging program yesterday. Each arrival gets saved.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "The Heron docks. Saved. The Swift docks. Saved.",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "text": "See? Flawless.",
+   "mood": "excited"
+  },
+  {
+   "who": "Mira",
+   "text": "Show me the whole logbook.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "It contains one line: the Swift.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Mira",
+   "text": "Where is the Heron?",
+   "mood": "suspense"
+  },
+  {
+   "who": "Pixel",
+   "text": "The Heron is missing! Call the search party!",
+   "mood": "suspense"
+  },
+  {
+   "who": "Tao",
+   "text": "The ship is right there. Only its record is gone.",
+   "mood": "curious"
+  },
+  {
+   "who": "Tao",
+   "text": "I will keep the log in a list instead!",
+   "mood": "excited"
+  },
+  {
+   "who": "Mira",
+   "text": "And when the program closes tonight?",
+   "mood": "curious"
+  },
+  {
+   "who": "Tao",
+   "text": "The list is gone too.",
+   "mood": "sad"
+  },
+  {
+   "who": "teacher",
+   "text": "So it must be a file. What happens each time your program opens it?",
+   "mood": "calm"
+  },
+  {
+   "who": "Mira",
+   "text": "Opening is a step of its own, with a choice in it.",
+   "mood": "curious"
+  },
+  {
+   "who": "Tao",
+   "text": "I chose w, for write. I am writing.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "What else does that choice do?",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "The harbour officer asks for last week's arrivals for a safety inspection.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Tao",
+   "text": "There is nothing to show her!",
+   "mood": "suspense"
+  },
+  {
+   "who": "Mira",
+   "text": "We must rebuild them from paper notes, and keep them safe this time.",
+   "mood": "curious"
+  },
+  {
+   "who": "Tao",
+   "text": "Then I need to read them back and total the cargo too.",
+   "mood": "curious"
+  },
+  {
+   "who": "Pixel",
+   "text": "Can a computer read its own diary?",
+   "mood": "curious"
+  },
+  {
+   "who": "Mira",
+   "text": "How should the program save so that nothing is lost?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on file processing, then rescue the logbook!",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Opening and writing"
+  },
+  {
+   "who": "teacher",
+   "text": "Data in variables disappears. Files on storage remain.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Read mode reads. Write mode starts fresh. Append mode adds at the end.",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "ask": "Which mode should a daily diary use?",
+   "options": [
+    "Write",
+    "Read",
+    "Append"
+   ],
+   "answer": 2,
+   "yes": "Yes. Earlier entries stay.",
+   "no": "Which mode keeps what is already there and adds to it?"
+  },
+  {
+   "who": "teacher",
+   "text": "Use with, so the file is closed for you.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "write does not add a new line. You include it yourself.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mira",
+   "ask": "What happens to a full file opened in write mode?",
+   "options": [
+    "It is emptied",
+    "It is extended",
+    "It is sorted"
+   ],
+   "answer": 0,
+   "yes": "Correct. That happens at the moment of opening.",
+   "no": "Think about what starting fresh means for old contents."
+  },
+  {
+   "who": "Pixel",
+   "text": "Pixel wants to read it back!",
+   "mood": "curious"
+  },
+  {
+   "part": "Power-up 2 · Reading records"
+  },
+  {
+   "who": "teacher",
+   "text": "Loop over the file to get one line at a time.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "strip removes the newline, and split breaks the line at commas.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mira",
+   "text": "Each part is still a string until we convert it.",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "ask": "What does \"a,b,c\".split(\",\") give?",
+   "options": [
+    "One joined string",
+    "The number three",
+    "A list of three strings"
+   ],
+   "answer": 2,
+   "yes": "Right. Each field becomes an item.",
+   "no": "The method cuts at every comma. What do you have afterwards?"
+  },
+  {
+   "who": "teacher",
+   "text": "Expect trouble: a missing file or a badly formed line.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mira",
+   "text": "Catch FileNotFoundError and ValueError.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "To change one record, read all, edit, and write all back.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mira",
+   "ask": "Which field type must be converted before adding masses?",
+   "options": [
+    "The strings holding digits",
+    "The newline character",
+    "The file name"
+   ],
+   "answer": 0,
+   "yes": "Yes. Text digits are not yet numbers.",
+   "no": "What type does split give you?"
+  },
+  {
+   "who": "Tao",
+   "text": "And back up anything important first.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Protect personal data too: keep only what is needed.",
+   "mood": "calm"
+  },
+  {
+   "who": "Pixel",
+   "text": "The diary survives the night!",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "Back to the logbook. Save every arrival for good!",
+   "mood": "hype"
+  }
+ ]
+}

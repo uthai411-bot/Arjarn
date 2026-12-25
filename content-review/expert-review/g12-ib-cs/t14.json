@@ -1,0 +1,522 @@
+{
+ "unit": "Abstract data structures and recursion",
+ "id": "t14",
+ "title": "Recursion",
+ "goals": [
+  "Define recursion and identify the base case and the recursive case",
+  "Trace a recursive function using the call stack",
+  "Write simple recursive functions",
+  "Compare recursion with iteration and describe merge sort"
+ ],
+ "standard": "IB DP Computer Science: programming algorithms: recursion, the call stack, comparing recursion with iteration, and merge sort",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "A function is **recursive** if it calls itself. It solves a problem by solving a smaller version of the same problem. Every correct recursive function needs two parts: a **base case**, which gives the answer directly without a further call, and a **recursive case**, which calls the function again with a **smaller** input that moves towards the base case. Without a base case, or with a call that does not get smaller, the function never stops and eventually the program crashes with a stack overflow."
+  },
+  {
+   "type": "example",
+   "title": "Factorial",
+   "steps": [
+    "def fact(n):\n    if n == 0:\n        return 1\n    return n * fact(n - 1)",
+    "The base case is n == 0, which returns 1. The recursive case multiplies n by fact(n − 1).",
+    "fact(4) = 4 × fact(3) = 4 × 3 × fact(2) = 4 × 3 × 2 × fact(1) = 4 × 3 × 2 × 1 × fact(0).",
+    "Now fact(0) = 1, so the results return back up: 1, 1, 2, 6, 24. fact(4) = 24."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Each call gets its own set of local variables, stored in a **stack frame** on the **call stack**. The calls are pushed one on top of another until the base case is reached; then they return in reverse order (last in, first out), each using the value returned by the call above it. The **depth** of recursion is the number of calls waiting at once. Very deep recursion needs a lot of memory and can cause a **stack overflow**, an error when the call stack runs out of space."
+  },
+  {
+   "type": "example",
+   "title": "Recursion on a list",
+   "steps": [
+    "def total(a):\n    if len(a) == 0:\n        return 0\n    return a[0] + total(a[1:])",
+    "total([4, 7, 2]) = 4 + total([7, 2]) = 4 + 7 + total([2]) = 4 + 7 + 2 + total([]).",
+    "The base case total([]) returns 0, so the answer is 4 + 7 + 2 + 0 = 13."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Compare **recursion** with **iteration** (loops). Recursion is often shorter and clearer for problems that are naturally self-similar, such as traversing a tree, searching a sorted list by halving, or splitting a problem in two. Iteration usually uses less memory and is faster, because there is no cost for each call. Anything that can be written recursively can be written with a loop, sometimes with a stack of your own. Simple recursive Fibonacci, fib(n) = fib(n − 1) + fib(n − 2), is a famous warning: it repeats the same sub-problems many times and makes about 2ⁿ calls."
+  },
+  {
+   "type": "example",
+   "title": "Counting calls",
+   "steps": [
+    "def fib(n):\n    if n < 2:\n        return n\n    return fib(n - 1) + fib(n - 2)",
+    "fib(0) = 0 and fib(1) = 1 are the base cases.",
+    "fib(4) = fib(3) + fib(2) = (fib(2) + fib(1)) + (fib(1) + fib(0)) = ((1 + 0) + 1) + (1 + 0) = 3.",
+    "The number of calls to compute fib(4) is 9."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "**Merge sort** is a recursive sorting algorithm that uses divide and conquer. If the list has 0 or 1 items it is already sorted (the base case). Otherwise **split** it into two halves, **sort each half recursively**, then **merge** the two sorted halves into one by repeatedly taking the smaller front item. Merging takes O(n), and the list can be halved about log₂ n times, so merge sort takes **O(n log n)** time in every case, much better than the O(n²) of bubble or insertion sort for large lists, but it needs extra memory for the merged lists."
+  },
+  {
+   "type": "example",
+   "title": "Merging two sorted halves",
+   "steps": [
+    "Left half [3, 8] and right half [4, 5].",
+    "Compare 3 and 4: take 3. Compare 8 and 4: take 4. Compare 8 and 5: take 5.",
+    "The right half is empty, so add the remaining 8.",
+    "Merged: [3, 4, 5, 8]."
+   ]
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "base case",
+     "meaning": "The input for which a recursive function returns an answer directly."
+    },
+    {
+     "term": "recursive case",
+     "meaning": "The part where the function calls itself on a smaller problem."
+    },
+    {
+     "term": "call stack",
+     "meaning": "The memory area that holds the waiting function calls."
+    },
+    {
+     "term": "stack overflow",
+     "meaning": "An error when too many calls exhaust the stack."
+    },
+    {
+     "term": "divide and conquer",
+     "meaning": "Splitting a problem into smaller ones, solving them and combining the results."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "When you trace a recursive function, write each call on its own line and fill in the returned value only when the base case has been reached."
+  },
+  {
+   "type": "think",
+   "text": "A recursive function has no base case, but a loop version does. What does each one do when it is run, and which is easier to spot as a mistake?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t14-p1",
+   "kind": "choice",
+   "stem": "What must every recursive function have to avoid running for ever?",
+   "options": [
+    "a loop inside the function",
+    "a base case that can be reached",
+    "a global variable shared by all calls",
+    "two or more parameters"
+   ],
+   "answer": 1,
+   "hint": "It needs a way to stop.",
+   "solution": [
+    "A base case gives an answer without another call, and each call must move towards it."
+   ]
+  },
+  {
+   "id": "t14-p2",
+   "kind": "number",
+   "stem": "def fact(n):\n    if n == 0:\n        return 1\n    return n * fact(n - 1)\nprint(fact(5))\nWhat does this program print?",
+   "answer": "120",
+   "hint": "Multiply 5 × 4 × 3 × 2 × 1.",
+   "solution": [
+    "fact(5) = 5 × 4 × 3 × 2 × 1 = 120."
+   ]
+  },
+  {
+   "id": "t14-p3",
+   "kind": "number",
+   "stem": "def f(n):\n    if n <= 0:\n        return 0\n    return n + f(n - 2)\nprint(f(7))\nWhat does this program print?",
+   "answer": "16",
+   "hint": "n goes 7, 5, 3, 1, then -1.",
+   "solution": [
+    "f(7) = 7 + f(5) = 7 + 5 + f(3) = 7 + 5 + 3 + f(1) = 7 + 5 + 3 + 1 + f(−1). f(−1) = 0, so 16."
+   ]
+  },
+  {
+   "id": "t14-p4",
+   "kind": "number",
+   "stem": "def total(a):\n    if len(a) == 0:\n        return 0\n    return a[0] + total(a[1:])\nprint(total([4, 7, 2, 5]))\nWhat does this program print?",
+   "answer": "18",
+   "hint": "Add the first item to the total of the rest.",
+   "solution": [
+    "4 + 7 + 2 + 5 + 0 = 18."
+   ]
+  },
+  {
+   "id": "t14-p5",
+   "kind": "number",
+   "stem": "def fib(n):\n    if n < 2:\n        return n\n    return fib(n - 1) + fib(n - 2)\nprint(fib(6))\nWhat does this program print?",
+   "answer": "8",
+   "hint": "The sequence is 0, 1, 1, 2, 3, 5, 8.",
+   "solution": [
+    "fib(0) = 0, fib(1) = 1, fib(2) = 1, fib(3) = 2, fib(4) = 3, fib(5) = 5, fib(6) = 8."
+   ]
+  },
+  {
+   "id": "t14-p6",
+   "kind": "number",
+   "stem": "def count_down(n):\n    if n == 0:\n        return 0\n    return 1 + count_down(n - 1)\nprint(count_down(6))\nWhat does this program print?",
+   "answer": "6",
+   "hint": "Each call adds 1.",
+   "solution": [
+    "There are six calls that add 1, plus the base case 0: 6."
+   ]
+  },
+  {
+   "id": "t14-p7",
+   "kind": "choice",
+   "stem": "Which is a disadvantage of recursion compared with iteration?",
+   "options": [
+    "it cannot solve problems that loops solve",
+    "it cannot be used with lists",
+    "it never needs a base case",
+    "every call uses stack space"
+   ],
+   "answer": 3,
+   "hint": "Think about the call stack.",
+   "solution": [
+    "Each active call stores a stack frame, so deep recursion uses more memory and can overflow the stack."
+   ]
+  },
+  {
+   "id": "t14-p8",
+   "kind": "choice",
+   "stem": "What is the result of merging the sorted lists [2, 9] and [4, 6]?",
+   "options": [
+    "[2, 4, 6, 9]",
+    "[2, 9, 4, 6]",
+    "[2, 4, 9, 6]",
+    "[9, 6, 4, 2]"
+   ],
+   "answer": 0,
+   "hint": "Repeatedly take the smaller front item.",
+   "solution": [
+    "Compare front items: 2, then 4, then 6, then the remaining 9."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t14-c1",
+   "kind": "number",
+   "stem": "def f(n):\n    if n == 1:\n        return 2\n    return 2 * f(n - 1)\nprint(f(4))\nWhat does this program print?",
+   "answer": "16",
+   "hint": "f(1) = 2 and each step doubles.",
+   "solution": [
+    "f(1) = 2, f(2) = 4, f(3) = 8, f(4) = 16."
+   ]
+  },
+  {
+   "id": "t14-c2",
+   "kind": "choice",
+   "stem": "What is the time complexity of merge sort on n items?",
+   "options": [
+    "O(n²), like bubble sort",
+    "O(n), a single pass",
+    "O(n log n)",
+    "O(log n), like binary search"
+   ],
+   "answer": 2,
+   "hint": "It halves about log n times and merges in n steps each time.",
+   "solution": [
+    "Merge sort has about log₂ n levels and does O(n) work on each, giving O(n log n)."
+   ]
+  },
+  {
+   "id": "t14-c3",
+   "kind": "choice",
+   "stem": "A function must return 1 + 2 + … + n.\ndef s(n):\n    if n == 0:\n        return 0\n    return ___\nWhich expression completes the recursive case?",
+   "options": [
+    "n * s(n - 1)",
+    "s(n - 1)",
+    "n + s(n - 1)",
+    "n + s(n + 1)"
+   ],
+   "answer": 2,
+   "hint": "Each call adds its own n to the answer for a smaller problem.",
+   "solution": [
+    "The sum to n is n plus the sum to n − 1, with 0 as the base case.",
+    "So the recursive case is n + s(n - 1). Multiplying would give a factorial, and n + 1 would never reach the base case."
+   ]
+  },
+  {
+   "id": "t14-c4",
+   "kind": "number",
+   "stem": "What does this program print?\ndef f(n):\n    if n <= 0:\n        return 0\n    return n + f(n - 2)\nprint(f(7))",
+   "answer": "16",
+   "hint": "List each call: f(7), then f(5), and so on, until the base case.",
+   "solution": [
+    "Calls: f(7) → f(5) → f(3) → f(1) → f(−1), which returns 0.",
+    "Unwinding: f(1) = 1 + 0 = 1, f(3) = 4, f(5) = 9 and f(7) = 16."
+   ]
+  },
+  {
+   "id": "t14-c5",
+   "kind": "write",
+   "stem": "Explain in three or four sentences how merge sort sorts a list of 8 numbers. Use the ideas of divide, sort and merge.",
+   "hint": "The list keeps splitting until the pieces are tiny, then they are joined in order.",
+   "solution": [
+    "Merge sort splits the list in half again and again until each piece has one item, which is already sorted. It then merges pairs of sorted pieces into larger sorted pieces, repeatedly comparing the front items. After merging back up, the whole list is sorted. It is recursive and takes O(n log n) time."
+   ],
+   "checklist": [
+    "I wrote at least three sentences",
+    "I said the list is split in halves repeatedly until single items remain",
+    "I said sorted pieces are merged back together in order",
+    "I said the process is recursive or gave its time O(n log n)"
+   ],
+   "model": "A good answer could be: Merge sort splits the list into halves again and again until each piece holds one item, which counts as sorted. Then it merges pairs of sorted pieces, always taking the smaller front item, until one sorted list remains. Because it calls itself on each half, it is recursive and runs in O(n log n).",
+   "minWords": 30
+  }
+ ],
+ "quest": "The Mirror Corridor",
+ "story": {
+  "hook": [
+   {
+    "who": "Tao",
+    "text": "The old hangar has a door that leads to a smaller copy of the same hangar, and so on.",
+    "mood": "excited"
+   },
+   {
+    "who": "Mira",
+    "text": "To count the doors we only need to know how to count one door and what the last room looks like.",
+    "mood": "curious"
+   },
+   {
+    "who": "Pixel",
+    "text": "Hoot! What if there is no last room?",
+    "mood": "suspense"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Mira",
+    "text": "Each hangar passed the question to the next, smaller one, and the smallest answered 'zero doors'.",
+    "mood": "calm"
+   },
+   {
+    "who": "Tao",
+    "text": "Then every room added one on the way back out.",
+    "mood": "excited"
+   },
+   {
+    "who": "Pixel",
+    "text": "Pixel counts nine doors. Hoot!",
+    "mood": "excited"
+   },
+   {
+    "who": "teacher",
+    "text": "A base case and a smaller step made the whole corridor solvable. That is recursion.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "Many everyday structures are recursive: a folder can contain folders, which in turn contain more folders.",
+  "Merge sort was invented by John von Neumann in 1945."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "In the old hangar, a door opens onto a smaller hangar. Another door leads to a still smaller one.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Tao",
+   "text": "How many doors until the end?",
+   "mood": "curious"
+  },
+  {
+   "who": "Mira",
+   "text": "I can open one door and ask the next room the same question.",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "text": "And that room asks the next?",
+   "mood": "excited"
+  },
+  {
+   "who": "Pixel",
+   "text": "Hoot! Echoes of the same question.",
+   "mood": "suspense"
+  },
+  {
+   "who": "narrator",
+   "text": "Each room is smaller. The air smells of old paint.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mira",
+   "text": "If I just keep asking and there is no last room, we never finish.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Tao",
+   "text": "Then there must be a last room that answers directly.",
+   "mood": "curious"
+  },
+  {
+   "who": "Mira",
+   "text": "Where the answer needs no more asking.",
+   "mood": "calm"
+  },
+  {
+   "who": "Pixel",
+   "text": "Hoot! And after the answer, each room adds one on the way back.",
+   "mood": "excited"
+  },
+  {
+   "who": "Tao",
+   "text": "But what if the corridor is a million rooms long?",
+   "mood": "suspense"
+  },
+  {
+   "who": "Mira",
+   "text": "Then the stack of waiting questions might be too tall.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Tao",
+   "text": "And in the harbour sorting hall, the pile of crates halves again and again.",
+   "mood": "curious"
+  },
+  {
+   "who": "Mira",
+   "text": "Split, sort each half, then merge.",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "text": "Boss level: count the doors without losing track.",
+   "mood": "hype"
+  },
+  {
+   "who": "teacher",
+   "text": "Find the smallest case first, then how each room hands the rest on.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on recursion!",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Base case and recursive case"
+  },
+  {
+   "who": "teacher",
+   "text": "A recursive function calls itself on a smaller problem.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "base case + smaller call"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Factorial: fact(0) is 1. Otherwise fact(n) is n times fact(n − 1).",
+   "mood": "calm"
+  },
+  {
+   "who": "Mira",
+   "ask": "What is fact(3)?",
+   "options": [
+    "6",
+    "3",
+    "9"
+   ],
+   "answer": 0,
+   "yes": "Yes: 3 × 2 × 1.",
+   "no": "fact(3) = 3 × fact(2) = 3 × 2 × fact(1) = 3 × 2 × 1 × 1 = 6."
+  },
+  {
+   "who": "Tao",
+   "text": "And without the base case it never stops.",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "ask": "What happens with no base case?",
+   "options": [
+    "a stack overflow",
+    "it returns 0",
+    "it runs once"
+   ],
+   "answer": 0,
+   "yes": "Yes, the stack fills up.",
+   "no": "Calls keep stacking until the call stack runs out of space."
+  },
+  {
+   "who": "teacher",
+   "text": "Each call has its own stack frame. They return in reverse order.",
+   "mood": "calm"
+  },
+  {
+   "who": "Pixel",
+   "text": "total([4, 7]) is 4 + total([7]), which is 4 + 7 + total([]), so 11.",
+   "mood": "calm"
+  },
+  {
+   "part": "Power-up 2 · Recursion and merge sort"
+  },
+  {
+   "who": "teacher",
+   "text": "Recursion suits self-similar problems, like trees and halving. Loops use less memory.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mira",
+   "text": "Simple recursive Fibonacci repeats work and makes about 2ⁿ calls.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mira",
+   "ask": "What is fib(5), with fib(0) = 0 and fib(1) = 1?",
+   "options": [
+    "8",
+    "3",
+    "5"
+   ],
+   "answer": 2,
+   "yes": "Yes, 0, 1, 1, 2, 3, 5.",
+   "no": "The sequence is 0, 1, 1, 2, 3, 5, so fib(5) = 5."
+  },
+  {
+   "who": "teacher",
+   "text": "Merge sort: split, sort each half recursively, merge by taking the smaller front item.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "split · sort · merge → O(n log n)"
+   }
+  },
+  {
+   "who": "Tao",
+   "ask": "Merge [1, 5] and [2, 3]. What is the result?",
+   "options": [
+    "[1, 5, 2, 3]",
+    "[1, 2, 3, 5]",
+    "[1, 2, 5, 3]"
+   ],
+   "answer": 1,
+   "yes": "Yes, smaller front each time.",
+   "no": "Take 1, then 2, then 3, then the remaining 5."
+  },
+  {
+   "who": "Pixel",
+   "text": "It needs extra memory for the merged lists.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Now count the doors of the hangar!",
+   "mood": "hype"
+  }
+ ]
+}

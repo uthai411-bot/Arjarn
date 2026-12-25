@@ -1,0 +1,658 @@
+{
+ "unit": "Security, ethics and databases",
+ "id": "t10",
+ "title": "Relational databases and normalisation",
+ "goals": [
+  "Explain the limitations of a file-based approach and the features of a DBMS",
+  "Use relational database terms and draw entity-relationship links",
+  "Normalise data to third normal form"
+ ],
+ "standard": "AS 9618: databases (file-based limitations, the relational model, keys and referential integrity, entity-relationship diagrams, normalisation to 3NF and DBMS features)",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "In a **file-based approach** each application keeps its own files. This causes **data redundancy** (the same data stored many times), **inconsistency** (copies that disagree), **program-data dependence** (changing a file structure means changing programs) and difficulty sharing data. A **relational database** stores data in linked tables to reduce these problems."
+  },
+  {
+   "type": "text",
+   "text": "Normalisation reduces redundancy, so a fact is updated in one place only. The cost is that answering a question may need several tables to be joined. A table that has a single-attribute primary key and is in 1NF is automatically in 2NF, because there is no part of the key to depend on."
+  },
+  {
+   "type": "example",
+   "title": "Spotting anomalies",
+   "steps": [
+    "**Update anomaly:** a phone number stored in many rows may be changed in only some of them.",
+    "**Insertion anomaly:** a new item cannot be recorded until somebody borrows it.",
+    "**Deletion anomaly:** removing the only loan of an item also removes its price.",
+    "Separating DIVER, ITEM and LOAN removes all three problems."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "An entity-relationship diagram is drawn before the tables are built. It shows each entity once, with lines marking how many of one can be linked to the other."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "entity",
+     "meaning": "Something about which data is stored, such as Diver."
+    },
+    {
+     "term": "attribute",
+     "meaning": "A property of an entity: a column, or field."
+    },
+    {
+     "term": "tuple",
+     "meaning": "One row of a table: one record."
+    },
+    {
+     "term": "primary key",
+     "meaning": "An attribute, or group of attributes, that uniquely identifies each tuple."
+    },
+    {
+     "term": "candidate key",
+     "meaning": "A possible choice for primary key: unique, with no unnecessary attribute."
+    },
+    {
+     "term": "secondary key",
+     "meaning": "An attribute indexed to give another way of searching."
+    },
+    {
+     "term": "foreign key",
+     "meaning": "An attribute that refers to the primary key of another table."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "**Referential integrity** means every foreign key value must match an existing primary key in the related table (or be empty where allowed), so there are no loans for divers who do not exist. **Indexing** speeds up searches on a chosen attribute. An **entity-relationship (E-R) diagram** shows relationships as one-to-one, one-to-many or many-to-many. A many-to-many relationship is resolved with a **link table** holding two foreign keys."
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "Form",
+     "Rule"
+    ],
+    "rows": [
+     [
+      "1NF",
+      "No repeating groups; each field holds one atomic value; there is a primary key"
+     ],
+     [
+      "2NF",
+      "In 1NF, and no non-key attribute depends on only part of a composite key"
+     ],
+     [
+      "3NF",
+      "In 2NF, and no non-key attribute depends on another non-key attribute"
+     ]
+    ]
+   }
+  },
+  {
+   "type": "example",
+   "title": "Normalising a loan record",
+   "steps": [
+    "Unnormalised: LOAN(LoanID, Date, DiverID, DiverName, {ItemID, ItemName, Quantity}). The braces show a repeating group.",
+    "1NF: one row for each item on a loan, with composite key (LoanID, ItemID).",
+    "2NF: remove partial dependencies: LOAN(LoanID, Date, DiverID, DiverName), ITEM(ItemID, ItemName), LOANLINE(LoanID, ItemID, Quantity).",
+    "3NF: DiverName depends on DiverID, not on the key, so move it: DIVER(DiverID, DiverName) and LOAN(LoanID, Date, DiverID)."
+   ]
+  },
+  {
+   "type": "example",
+   "title": "Checking the links",
+   "steps": [
+    "DIVER to LOAN is one-to-many: one diver can have many loans.",
+    "LOAN to ITEM is many-to-many, resolved by LOANLINE.",
+    "In LOANLINE, LoanID and ItemID are foreign keys, and together they form the primary key."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "A **database management system (DBMS)** provides **data management** including a **data dictionary** (data about the data: tables, types, constraints), **data modelling**, a **logical schema** (the overall design, independent of physical storage), **data integrity** rules, and **data security** through backups and access rights. Its tools include a **developer interface** for creating tables, forms and reports, and a **query processor** that runs queries."
+  },
+  {
+   "type": "tip",
+   "text": "For 3NF, ask of every non-key attribute: does it depend on the key, the whole key, and nothing but the key?"
+  },
+  {
+   "type": "think",
+   "text": "A shop stores the item's current price in ITEM. Why might it also store the price charged in LOANLINE, and is that redundancy? Discuss it with Teacher Byte."
+  }
+ ],
+ "practice": [
+  {
+   "id": "t10-p1",
+   "kind": "choice",
+   "stem": "What is a primary key?",
+   "options": [
+    "An attribute, or set of attributes, that uniquely identifies each tuple",
+    "The first column typed into a table",
+    "A password that protects a table",
+    "Any attribute that is often searched"
+   ],
+   "answer": 0,
+   "hint": "No two rows may share it.",
+   "solution": [
+    "It identifies one row only.",
+    "So it uniquely identifies each tuple."
+   ]
+  },
+  {
+   "id": "t10-p2",
+   "kind": "choice",
+   "stem": "LOAN(LoanID, DiverID, Date) and DIVER(DiverID, Name). What is DiverID in LOAN?",
+   "options": [
+    "The primary key of LOAN",
+    "A repeating group",
+    "A data dictionary",
+    "A foreign key"
+   ],
+   "answer": 3,
+   "hint": "It points to another table.",
+   "solution": [
+    "DiverID is the primary key of DIVER.",
+    "In LOAN it is a foreign key."
+   ]
+  },
+  {
+   "id": "t10-p3",
+   "kind": "choice",
+   "stem": "Which problem does referential integrity prevent?",
+   "options": [
+    "A table with more than ten columns",
+    "A loan that refers to a diver who does not exist",
+    "Two divers with the same first name",
+    "A query that returns no rows"
+   ],
+   "answer": 1,
+   "hint": "It concerns foreign key values.",
+   "solution": [
+    "Every foreign key must match an existing primary key.",
+    "So orphan records are prevented."
+   ]
+  },
+  {
+   "id": "t10-p4",
+   "kind": "choice",
+   "stem": "A table has the composite key (StudentID, CourseID) and the attribute CourseTitle, which depends only on CourseID. Which normal form does this break?",
+   "options": [
+    "1NF",
+    "2NF",
+    "3NF only, not 2NF",
+    "No normal form"
+   ],
+   "answer": 1,
+   "hint": "CourseTitle depends on part of the key.",
+   "solution": [
+    "This is a partial dependency.",
+    "2NF does not allow it."
+   ]
+  },
+  {
+   "id": "t10-p5",
+   "kind": "choice",
+   "stem": "BOOK(BookID, Title, PublisherID, PublisherCity), where PublisherCity depends on PublisherID. What should be done to reach 3NF?",
+   "options": [
+    "Make Title the primary key",
+    "Store PublisherCity twice",
+    "Delete PublisherID from BOOK",
+    "Move PublisherID and PublisherCity into a PUBLISHER table, keeping PublisherID in BOOK"
+   ],
+   "answer": 3,
+   "hint": "A non-key attribute depends on another non-key attribute.",
+   "solution": [
+    "This is a transitive dependency.",
+    "Put the publisher facts in their own table and keep the foreign key."
+   ]
+  },
+  {
+   "id": "t10-p6",
+   "kind": "word",
+   "stem": "What kind of relationship between two entities is resolved by adding a link table?",
+   "answers": [
+    "many-to-many",
+    "many to many",
+    "M:N",
+    "many-many"
+   ],
+   "hint": "Each side can have several of the other.",
+   "solution": [
+    "A single foreign key cannot hold many values.",
+    "It is many-to-many."
+   ]
+  },
+  {
+   "id": "t10-p7",
+   "kind": "choice",
+   "stem": "What is held in a data dictionary?",
+   "options": [
+    "Information about the tables, attributes, types and constraints",
+    "Definitions of English words",
+    "Only the users' passwords",
+    "A second copy of every record"
+   ],
+   "answer": 0,
+   "hint": "It is data about data.",
+   "solution": [
+    "The DBMS needs to know the structure.",
+    "The dictionary stores that metadata."
+   ]
+  },
+  {
+   "id": "t10-p8",
+   "kind": "choice",
+   "stem": "Which is a limitation of a file-based approach?",
+   "options": [
+    "It cannot store any numbers",
+    "Every file must have a foreign key",
+    "The same data may be stored in several files and become inconsistent",
+    "It automatically keeps all copies up to date"
+   ],
+   "answer": 2,
+   "hint": "Think about each application having its own copy.",
+   "solution": [
+    "Repeated copies need separate updates.",
+    "They can easily disagree."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t10-c1",
+   "kind": "word",
+   "stem": "What is the term for one row of a table in the relational model?",
+   "answers": [
+    "tuple",
+    "a tuple",
+    "record",
+    "a record"
+   ],
+   "hint": "A column is an attribute.",
+   "solution": [
+    "A row holds the values for one instance.",
+    "It is a tuple, also called a record."
+   ]
+  },
+  {
+   "id": "t10-c2",
+   "kind": "choice",
+   "stem": "Which normal form requires that there are no repeating groups?",
+   "options": [
+    "2NF",
+    "3NF",
+    "None of the normal forms",
+    "1NF"
+   ],
+   "answer": 3,
+   "hint": "It is the first rule to apply.",
+   "solution": [
+    "Repeating groups are removed at the first stage.",
+    "That is 1NF."
+   ]
+  },
+  {
+   "id": "t10-c3",
+   "kind": "word",
+   "stem": "A foreign key in one table must match values of the ___ key in another table.",
+   "answers": [
+    "primary",
+    "primary key"
+   ],
+   "hint": "A foreign key points at the unique identifier of a row elsewhere.",
+   "solution": [
+    "A foreign key links two tables.",
+    "It refers to the field that uniquely identifies each row in the other table.",
+    "That field is the primary key."
+   ]
+  },
+  {
+   "id": "t10-c4",
+   "kind": "choice",
+   "stem": "Which DBMS feature controls which users may view or change which data?",
+   "options": [
+    "Access rights",
+    "A data dictionary",
+    "Referential integrity",
+    "A composite key"
+   ],
+   "hint": "Think about user accounts and permissions.",
+   "solution": [
+    "The DBMS gives each user a set of permissions.",
+    "These decide what each user can read or change.",
+    "This feature is access rights."
+   ],
+   "answer": 0
+  },
+  {
+   "id": "t10-c5",
+   "kind": "choice",
+   "stem": "PUPIL(PupilID, Name, ClubID, ClubName, ClubRoom). To reach third normal form, what should be moved to a new table?",
+   "options": [
+    "PupilID and Name, with ClubID as the primary key",
+    "ClubID only, with ClubName as the primary key",
+    "Name and ClubName, with PupilID as the primary key",
+    "ClubName and ClubRoom, with ClubID as the primary key of the new table"
+   ],
+   "hint": "Which attributes depend on ClubID and not on PupilID?",
+   "solution": [
+    "ClubName and ClubRoom depend on ClubID, not on the key PupilID.",
+    "This is a dependency on a non-key attribute, so the table is not in 3NF.",
+    "Move them to a CLUB table with ClubID as its key and keep ClubID in PUPIL as a foreign key."
+   ],
+   "answer": 3
+  }
+ ],
+ "quest": "The Spreadsheet Monster",
+ "story": {
+  "hook": [
+   {
+    "who": "Anya",
+    "text": "One sheet repeats a diver's phone number in every loan row.",
+    "mood": "calm"
+   },
+   {
+    "who": "Kai",
+    "text": "Deleting old rows would also lose divers and item prices.",
+    "mood": "calm"
+   },
+   {
+    "who": "Clamp",
+    "text": "Which tables do we need, and what connects them?",
+    "mood": "curious"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Kai",
+    "text": "DIVER, ITEM, LOAN, and LOANLINE to link loans with items.",
+    "mood": "calm"
+   },
+   {
+    "who": "Anya",
+    "text": "LOAN holds DiverID as a foreign key, so Mina's number lives in one place.",
+    "mood": "calm"
+   },
+   {
+    "who": "Kai",
+    "text": "I changed it once, and every loan now finds the right number.",
+    "mood": "calm"
+   },
+   {
+    "who": "Clamp",
+    "text": "The wetsuit is found! It was hanging in my cupboard. Oh.",
+    "mood": "hype"
+   },
+   {
+    "who": "teacher",
+    "text": "You asked where each fact really belongs. That is what normalisation is for.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "Edgar F. Codd of IBM described the relational model in a paper published in 1970.",
+  "Many websites and phone apps store their data in relational databases."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Mission ten. The dive shop lends equipment from one giant spreadsheet.",
+   "mood": "excited"
+  },
+  {
+   "who": "Clamp",
+   "text": "Flippers for everyone! I need sixteen!",
+   "mood": "hype"
+  },
+  {
+   "who": "Anya",
+   "text": "Every loan is one row: diver name, phone, item and item price.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "One sheet. Very tidy. I see no problem at all.",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "A diver named Mina changes her phone number.",
+   "mood": "excited"
+  },
+  {
+   "who": "Kai",
+   "text": "I updated it. Well, I updated the first row I found.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "The next morning a wetsuit goes missing, and the alarm sounds.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Kai",
+   "text": "The sheet shows two different phone numbers for the same diver!",
+   "mood": "suspense"
+  },
+  {
+   "who": "Clamp",
+   "text": "Which Mina do we call? Is there a second Mina? Is Mina a ghost?",
+   "mood": "suspense"
+  },
+  {
+   "who": "Anya",
+   "text": "There is one Mina. Her number was stored again in every loan row.",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "Why did we store it so many times?",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "Because each row mixes facts about divers, items and loans together.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "Then I delete Mina's old rows and keep the newest.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "If she has returned everything and you delete her rows, what else disappears?",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "Her contact details. And the only record of that item's price.",
+   "mood": "curious"
+  },
+  {
+   "who": "Clamp",
+   "text": "The spreadsheet eats information! Feed it nothing!",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "Forty rows now disagree with each other, and the insurer wants a list.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Kai",
+   "text": "How many tables should there be, then?",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "And how would a loan know which diver it belongs to?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Put each fact in one place, and link the places with keys.",
+   "mood": "calm"
+  },
+  {
+   "who": "Clamp",
+   "text": "Database dungeon! Each table is a room!",
+   "mood": "hype"
+  },
+  {
+   "who": "Anya",
+   "text": "Which tables do we need, and what connects them?",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "Ideally a design that survives me.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on relational databases, then rebuild the shop's records.",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Tables and keys"
+  },
+  {
+   "who": "teacher",
+   "text": "A flat file repeats facts. Repeated facts drift apart.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "A table holds one entity. A row is a tuple and a column is an attribute.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "A primary key identifies a row. A foreign key points to another table's primary key.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "ask": "In PET(PetID, OwnerID, Name), what is OwnerID?",
+   "options": [
+    "The primary key",
+    "A foreign key",
+    "A tuple"
+   ],
+   "answer": 1,
+   "yes": "Yes. It links to the owner's table.",
+   "no": "The table is about pets. Which table does OwnerID belong to?"
+  },
+  {
+   "who": "teacher",
+   "text": "Referential integrity: no foreign key may point at nothing.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "ask": "Authors and books: an author writes many, a book has many. Which relationship?",
+   "options": [
+    "One-to-one",
+    "One-to-many",
+    "Many-to-many"
+   ],
+   "answer": 2,
+   "yes": "Correct. A link table resolves it.",
+   "no": "Ask the question from both sides."
+  },
+  {
+   "who": "Kai",
+   "text": "Why not just use the diver's name as the key?",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Two divers can share a name, so it may not be unique.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "A DiverID made for the purpose never clashes.",
+   "mood": "calm"
+  },
+  {
+   "who": "Clamp",
+   "text": "My ID is number one, naturally.",
+   "mood": "excited"
+  },
+  {
+   "part": "Power-up 2 · Normal forms"
+  },
+  {
+   "who": "teacher",
+   "text": "1NF: no repeating groups. 2NF: nothing depends on part of the key.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "3NF: non-key attributes depend on nothing but the key.",
+   "mood": "calm"
+  },
+  {
+   "who": "Clamp",
+   "ask": "A single-column key: can a partial dependency exist?",
+   "options": [
+    "No",
+    "Yes",
+    "Only in SQL"
+   ],
+   "answer": 0,
+   "yes": "Yes, there is no part of the key to depend on.",
+   "no": "A partial dependency needs a key made of parts."
+  },
+  {
+   "who": "teacher",
+   "text": "The DBMS keeps a data dictionary and schema, enforces integrity, controls access and runs queries.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "ask": "Which part runs a query?",
+   "options": [
+    "The data dictionary",
+    "The E-R diagram",
+    "The query processor"
+   ],
+   "answer": 2,
+   "yes": "Right.",
+   "no": "The name of the part says what it processes."
+  },
+  {
+   "who": "Kai",
+   "text": "More tables sounds like more work.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "A little more when reading, far less when keeping the data correct.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "And access rights can protect a sensitive table on its own.",
+   "mood": "calm"
+  },
+  {
+   "who": "Clamp",
+   "text": "Lock the treasure room, leave the snack room open!",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "Now split that giant sheet into proper tables!",
+   "mood": "hype"
+  }
+ ]
+}

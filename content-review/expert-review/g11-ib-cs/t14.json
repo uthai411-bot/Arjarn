@@ -1,0 +1,587 @@
+{
+ "unit": "Data structures, algorithms and files",
+ "id": "t14",
+ "title": "Lists, stacks and queues",
+ "goals": [
+  "Use one- and two-dimensional lists",
+  "Explain and code stack and queue operations",
+  "Choose a suitable data structure for a problem"
+ ],
+ "standard": "IB DP: data structures: one- and two-dimensional arrays and lists, stacks and queues",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "A **data structure** organises data so that it can be used efficiently. An **array** holds items of one type in a fixed number of numbered places. A Python **list** is similar but can grow and shrink and can mix types. Items are reached by **index**, starting at 0, so a list of 5 items has indexes 0 to 4."
+  },
+  {
+   "type": "example",
+   "title": "Working with a list",
+   "steps": [
+    "masses = [12, 7, 30]",
+    "masses[0] is 12 and masses[2] is 30.",
+    "masses.append(5) adds 5 to the end, giving [12, 7, 30, 5].",
+    "len(masses) is now 4 and sum(masses) is 54."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "A **two-dimensional list** is a list of rows, like a table. grid[row][column] picks one item, row first. Nested loops visit every item: the outer loop goes through rows and the inner loop through the items in each row."
+  },
+  {
+   "type": "example",
+   "title": "Reading a grid",
+   "steps": [
+    "bays = [ [1, 0, 1], [0, 0, 1] ]",
+    "bays[0] is the first row, [1, 0, 1].",
+    "bays[1][2] is row 1, column 2, which is 1.",
+    "There are 2 rows of 3, so 6 items, of which three are 1."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "A **stack** is **last in, first out (LIFO)**. **push** adds to the top, **pop** removes from the top, **peek** looks at the top without removing it and **isEmpty** tests for no items. Stacks are used for undo, for the back button and for keeping track of function calls. In Python, append() pushes and pop() pops from the end of a list."
+  },
+  {
+   "type": "example",
+   "title": "Following a stack",
+   "steps": [
+    "Start empty. push A, push B, push C.",
+    "pop returns C, the last one in.",
+    "push D.",
+    "pop returns D, then pop returns B. Only A remains."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "A **queue** is **first in, first out (FIFO)**. **enqueue** adds at the rear and **dequeue** removes from the front. Queues are used for print jobs, keyboard input and processes waiting for the CPU. In Python, collections.deque has append() to add at the rear and popleft() to remove from the front efficiently."
+  },
+  {
+   "type": "example",
+   "title": "Following a queue",
+   "steps": [
+    "from collections import deque\nq = deque()\nq.append(\"A\")\nq.append(\"B\")\nq.append(\"C\")",
+    "q.popleft() returns \"A\", the first one in.",
+    "q.append(\"D\") leaves B, C, D.",
+    "The next popleft() returns \"B\"."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Removing from an empty stack or queue is **underflow**; adding to a full fixed-size one is **overflow**. Check before you remove. A fixed-size queue is often made **circular**: the front and rear positions wrap round to the start of the array, so freed spaces are reused.\n**Exam approach:** ask which item must come out next. Newest first means a stack; longest waiting means a queue; any position means a list or array.\nA structure can also be described by what you are allowed to do with it, without saying how it is stored. This is an **abstract data type**. The same stack could be built from a list or an array, and a program using only push and pop would not need to change. It separates what a structure does from how."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "index",
+     "meaning": "The position number of an item, starting at 0 in Python."
+    },
+    {
+     "term": "stack",
+     "meaning": "A structure where the last item added is the first removed."
+    },
+    {
+     "term": "queue",
+     "meaning": "A structure where the first item added is the first removed."
+    },
+    {
+     "term": "underflow",
+     "meaning": "Trying to remove an item from an empty structure."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "In grid[r][c] the row comes first. Swapping the two is a common cause of \"index out of range\" errors."
+  },
+  {
+   "type": "think",
+   "text": "A hospital waiting room is not a simple queue. What rule does it follow instead, and how might you store it? Discuss it with Teacher Byte."
+  }
+ ],
+ "practice": [
+  {
+   "id": "t14-p1",
+   "kind": "number",
+   "stem": "What does this program print?\na = [4, 9, 2, 7]\nprint(a[1])",
+   "answer": "9",
+   "hint": "Count from 0.",
+   "solution": [
+    "a[0] is 4, so a[1] is 9."
+   ],
+   "check": "9",
+   "value": "9"
+  },
+  {
+   "id": "t14-p2",
+   "kind": "number",
+   "stem": "What does this program print?\ng = [ [1, 2, 3], [4, 5, 6] ]\nprint(g[1][0])",
+   "answer": "4",
+   "hint": "Row first, then column.",
+   "solution": [
+    "g[1] is [4, 5, 6].",
+    "Its item 0 is 4."
+   ],
+   "check": "4",
+   "value": "4"
+  },
+  {
+   "id": "t14-p3",
+   "kind": "number",
+   "stem": "What does this program print?\ns = []\ns.append(3)\ns.append(8)\ns.pop()\ns.append(5)\nprint(s.pop() + s.pop())",
+   "answer": "8",
+   "hint": "Keep a picture of the stack.",
+   "solution": [
+    "After the first pop only 3 is left, then 5 is pushed.",
+    "5 + 3 = 8."
+   ],
+   "check": "8",
+   "value": "8"
+  },
+  {
+   "id": "t14-p4",
+   "kind": "choice",
+   "stem": "Which structure suits an undo button?",
+   "options": [
+    "Queue",
+    "Two-dimensional grid",
+    "Fixed constant",
+    "Stack"
+   ],
+   "answer": 3,
+   "hint": "The latest change is undone first.",
+   "solution": [
+    "Undo needs last in, first out."
+   ]
+  },
+  {
+   "id": "t14-p5",
+   "kind": "choice",
+   "stem": "Print jobs should be done in the order they arrive. Which structure is best?",
+   "options": [
+    "Queue",
+    "Stack",
+    "Boolean",
+    "A single variable"
+   ],
+   "answer": 0,
+   "hint": "Who has waited longest?",
+   "solution": [
+    "A queue is first in, first out."
+   ]
+  },
+  {
+   "id": "t14-p6",
+   "kind": "word",
+   "stem": "What is the name of the stack operation that removes the top item?",
+   "answers": [
+    "pop"
+   ],
+   "hint": "Its partner is push.",
+   "solution": [
+    "The operation is pop."
+   ]
+  },
+  {
+   "id": "t14-p7",
+   "kind": "number",
+   "stem": "What does this program print?\nfrom collections import deque\nq = deque([10, 20, 30])\nq.popleft()\nq.append(40)\nprint(q.popleft())",
+   "answer": "20",
+   "hint": "popleft removes from the front.",
+   "solution": [
+    "The first popleft removes 10.",
+    "The next front item is 20."
+   ],
+   "check": "20",
+   "value": "20"
+  },
+  {
+   "id": "t14-p8",
+   "kind": "number",
+   "stem": "What does this program print?\ng = [ [2, 2], [3, 3], [4, 4] ]\nt = 0\nfor row in g:\n    for x in row:\n        t = t + x\nprint(t)",
+   "answer": "18",
+   "hint": "Add every item once.",
+   "solution": [
+    "The rows total 4, 6 and 8.",
+    "4 + 6 + 8 = 18."
+   ],
+   "check": "18",
+   "value": "18"
+  }
+ ],
+ "check": [
+  {
+   "id": "t14-c1",
+   "kind": "choice",
+   "stem": "A, B and C are pushed in that order. Which is popped first?",
+   "options": [
+    "A",
+    "B",
+    "C",
+    "None of them can be"
+   ],
+   "answer": 2,
+   "hint": "The top of the stack.",
+   "solution": [
+    "C was added last, so it leaves first."
+   ]
+  },
+  {
+   "id": "t14-c2",
+   "kind": "number",
+   "stem": "A list has 12 items. What is the index of the last item?",
+   "answer": "11",
+   "hint": "Indexes start at 0.",
+   "solution": [
+    "12 − 1 = 11."
+   ],
+   "check": "12-1",
+   "value": "11"
+  },
+  {
+   "id": "t14-c3",
+   "kind": "number",
+   "stem": "What does this program print?\ng = [ [1, 2, 3], [4, 5, 6], [7, 8, 9] ]\nprint(g[1][2] + sum(g[0]))",
+   "answer": "12",
+   "hint": "Row first, then column; indexes start at 0.",
+   "solution": [
+    "g[1][2] is 6.",
+    "sum(g[0]) is 1 + 2 + 3 = 6.",
+    "6 + 6 = 12."
+   ],
+   "check": "6 + (1+2+3)",
+   "value": "12"
+  },
+  {
+   "id": "t14-c4",
+   "kind": "number",
+   "stem": "A stack starts empty. The operations are push(4), push(7), pop(), push(2), push(9), pop(), push(5). What is the sum of the values left in the stack?",
+   "answer": "11",
+   "hint": "Keep a list of the stack after each step.",
+   "solution": [
+    "push 4, push 7: [4, 7].",
+    "pop: [4]. push 2, push 9: [4, 2, 9].",
+    "pop: [4, 2]. push 5: [4, 2, 5].",
+    "4 + 2 + 5 = 11."
+   ],
+   "check": "4 + 2 + 5",
+   "value": "11"
+  },
+  {
+   "id": "t14-c5",
+   "kind": "choice",
+   "stem": "A call centre answers callers in the order in which they rang. Which structure fits, and which end is served next?",
+   "options": [
+    "A stack, from the top",
+    "A queue, from the front",
+    "A queue, from the back",
+    "A stack, from the bottom"
+   ],
+   "answer": 1,
+   "hint": "First in, first out.",
+   "solution": [
+    "Callers are served in arrival order, so a queue.",
+    "The next caller is at the front."
+   ]
+  }
+ ],
+ "quest": "The Landing Line",
+ "story": {
+  "hook": [
+   {
+    "who": "Mira",
+    "text": "Ships are landing in the wrong order, and the one that waited longest is still circling.",
+    "mood": "suspense"
+   },
+   {
+    "who": "Tao",
+    "text": "The program takes the newest request from the end of the list every time.",
+    "mood": "calm"
+   },
+   {
+    "who": "Pixel",
+    "text": "Which way should items come out so that waiting is fair?",
+    "mood": "curious"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Tao",
+    "text": "The program was using a stack, so the newest ship jumped ahead.",
+    "mood": "excited"
+   },
+   {
+    "who": "Mira",
+    "text": "A queue adds at the rear and removes from the front, so the longest waiting lands first.",
+    "mood": "calm"
+   },
+   {
+    "who": "Pixel",
+    "text": "Fair landing! The tired ship is down! Pixel salutes!",
+    "mood": "hype"
+   },
+   {
+    "who": "teacher",
+    "text": "You chose the structure by asking what must come out next. Exactly the right question.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "The programs you run use a call stack to remember where to return after each function call.",
+  "Keyboard presses are held in a buffer that behaves as a queue, so letters appear in the order typed."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Level fourteen. Five airships are circling Nimbus Harbour, asking to land.",
+   "mood": "excited"
+  },
+  {
+   "who": "Pixel",
+   "text": "Sky traffic! Pixel counts ships!",
+   "mood": "hype"
+  },
+  {
+   "who": "Tao",
+   "text": "My landing program takes each request and adds it to a list.",
+   "mood": "excited"
+  },
+  {
+   "who": "Mira",
+   "text": "Good. Then it picks the next ship to land.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "The first request comes in from the Kestrel.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "Then the Heron, then the Swift.",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "text": "The pad is free. Landing the next one!",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "The program calls the Swift.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Mira",
+   "text": "The Swift arrived last. Why does it land first?",
+   "mood": "curious"
+  },
+  {
+   "who": "Tao",
+   "text": "It was at the end of the list. Easy to grab.",
+   "mood": "calm"
+  },
+  {
+   "who": "Pixel",
+   "text": "What about the Kestrel?",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "Every new arrival lands before it. The Kestrel keeps circling.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Pixel",
+   "text": "Kestrel fuel is low!",
+   "mood": "suspense"
+  },
+  {
+   "who": "Mira",
+   "text": "It could circle all day if ships keep coming.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Tao",
+   "text": "Then I will just pick at random!",
+   "mood": "excited"
+  },
+  {
+   "who": "Mira",
+   "text": "And hope the Kestrel is lucky?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Which ship ought to be next, and why?",
+   "mood": "calm"
+  },
+  {
+   "who": "Mira",
+   "text": "The one that has waited longest.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "So where do new ships join, and where do ships leave?",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "text": "Same end or opposite ends?",
+   "mood": "curious"
+  },
+  {
+   "who": "Mira",
+   "text": "The kind of structure depends on that one choice.",
+   "mood": "curious"
+  },
+  {
+   "who": "Tao",
+   "text": "And there is also a grid of landing bays to keep track of.",
+   "mood": "curious"
+  },
+  {
+   "who": "Mira",
+   "text": "How would a program remember which bay in which row is free?",
+   "mood": "curious"
+  },
+  {
+   "who": "Tao",
+   "text": "How should the list behave so the Kestrel lands next?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on data structures, then bring the Kestrel home!",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Lists and grids"
+  },
+  {
+   "who": "teacher",
+   "text": "A list holds items in order, reached by index from zero.",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "ask": "In [8, 6, 4], what is at index 0?",
+   "options": [
+    "6",
+    "8",
+    "4"
+   ],
+   "answer": 1,
+   "yes": "Yes. Counting starts at zero.",
+   "no": "Which item is the very first?"
+  },
+  {
+   "who": "teacher",
+   "text": "A two-dimensional list is a list of rows. Row first, then column.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mira",
+   "text": "So bays[2][0] is the third row, first column.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mira",
+   "ask": "In [ [1, 2], [3, 4] ], what is item [1][1]?",
+   "options": [
+    "1",
+    "4",
+    "3"
+   ],
+   "answer": 1,
+   "yes": "Correct. Second row, second item.",
+   "no": "Pick the row first, counting from zero."
+  },
+  {
+   "who": "Pixel",
+   "text": "Pixel wants a tower of plates!",
+   "mood": "curious"
+  },
+  {
+   "part": "Power-up 2 · Stacks and queues"
+  },
+  {
+   "who": "teacher",
+   "text": "A stack is last in, first out. Push on top, pop from the top.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Undo and function calls work this way.",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "ask": "Push 1, push 2, pop. What came out?",
+   "options": [
+    "1",
+    "Nothing",
+    "2"
+   ],
+   "answer": 2,
+   "yes": "Right. The top item is the newest.",
+   "no": "Which item is sitting on top?"
+  },
+  {
+   "who": "teacher",
+   "text": "A queue is first in, first out. Join at the rear, leave from the front.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mira",
+   "text": "Like a fair line at a counter.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "In Python, a deque gives append and popleft.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mira",
+   "ask": "Join A, then B. Dequeue once. What is left?",
+   "options": [
+    "B",
+    "A",
+    "A and B"
+   ],
+   "answer": 0,
+   "yes": "Yes. A was first, so it left.",
+   "no": "Who has been waiting longest?"
+  },
+  {
+   "who": "teacher",
+   "text": "Removing from an empty structure is underflow, so check first.",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "text": "A circular queue reuses the spaces at the start.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Choose by asking which item must come out next.",
+   "mood": "calm"
+  },
+  {
+   "who": "Pixel",
+   "text": "Fair lines for everyone!",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "Back to the sky. Put those ships in the right structure!",
+   "mood": "hype"
+  }
+ ]
+}

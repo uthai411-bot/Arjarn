@@ -1,0 +1,571 @@
+{
+ "unit": "Databases",
+ "id": "t02",
+ "title": "SQL: querying with SELECT, joins and aggregates",
+ "goals": [
+  "Write SELECT queries with WHERE, ORDER BY and logical conditions",
+  "Use aggregate functions with GROUP BY and HAVING",
+  "Combine two tables with an INNER JOIN",
+  "Predict the result of a query on a given table"
+ ],
+ "standard": "IB DP Computer Science: databases: structured query language (SQL) queries, conditions, sorting, aggregation and joins",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "**SQL** (Structured Query Language) is the standard language for asking a relational database for data. A query chooses **fields** with SELECT, names the table with FROM and filters **records** with WHERE. The clauses always appear in the same order: SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY. SELECT * means every field. Text values go in single quotes; numbers do not."
+  },
+  {
+   "type": "text",
+   "text": "Use these tables for the examples. Ship(ShipID, Name, Type, Capacity, Berth): (1, Zephyr, Cargo, 40, B3), (2, Cirrus, Passenger, 120, B1), (3, Stratus, Cargo, 65, B2), (4, Nimbus, Passenger, 90, B1), (5, Cumulus, Cargo, 25, B3), (6, Alto, Tug, 10, B2). Berth(Berth, Zone): (B1, North), (B2, South), (B3, South)."
+  },
+  {
+   "type": "example",
+   "title": "Filtering and sorting",
+   "steps": [
+    "SELECT Name, Capacity FROM Ship WHERE Type = 'Cargo' AND Capacity > 30 ORDER BY Capacity DESC;",
+    "Cargo ships are Zephyr 40, Stratus 65 and Cumulus 25. Only capacities over 30 stay: Zephyr and Stratus.",
+    "ORDER BY Capacity DESC puts the biggest first.",
+    "Result: (Stratus, 65), (Zephyr, 40)."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "WHERE conditions use =, <> (not equal), <, >, <=, >=, combined with AND, OR and NOT. BETWEEN 20 AND 70 includes both ends. IN ('B1','B2') matches any listed value. LIKE matches patterns, where % stands for any run of characters: Name LIKE 'C%' finds names starting with C. ORDER BY is ascending (ASC) unless you write DESC."
+  },
+  {
+   "type": "text",
+   "text": "**Aggregate functions** summarise many records into one value: COUNT, SUM, AVG, MIN and MAX. SELECT COUNT(*) FROM Ship WHERE Type = 'Cargo' returns 3. With **GROUP BY**, the aggregate is calculated once for each group. **HAVING** filters groups after they are formed, whereas WHERE filters records before grouping."
+  },
+  {
+   "type": "example",
+   "title": "Grouping",
+   "steps": [
+    "SELECT Berth, SUM(Capacity) FROM Ship GROUP BY Berth;",
+    "B1 holds Cirrus 120 and Nimbus 90, so 210.",
+    "B2 holds Stratus 65 and Alto 10, so 75.",
+    "B3 holds Zephyr 40 and Cumulus 25, so 65.",
+    "Adding HAVING SUM(Capacity) > 70 would keep only B1 (210) and B2 (75)."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "A **join** combines records from two tables by matching a foreign key to a primary key. SELECT Ship.Name, Berth.Zone FROM Ship INNER JOIN Berth ON Ship.Berth = Berth.Berth; returns one row for each ship with the zone of its berth. Prefix a field with its table name (Ship.Berth) whenever two tables share a field name. An INNER JOIN returns only pairs that match, so a berth with no ships does not appear."
+  },
+  {
+   "type": "example",
+   "title": "A join with a condition",
+   "steps": [
+    "SELECT Ship.Name FROM Ship INNER JOIN Berth ON Ship.Berth = Berth.Berth WHERE Berth.Zone = 'South';",
+    "Zone South covers berths B2 and B3.",
+    "Ships in B2 or B3: Zephyr, Stratus, Cumulus and Alto.",
+    "Result: 4 names."
+   ]
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "Clause",
+     "Purpose"
+    ],
+    "rows": [
+     [
+      "SELECT",
+      "chooses the fields (or an aggregate)"
+     ],
+     [
+      "FROM / JOIN",
+      "names the table(s) and how they match"
+     ],
+     [
+      "WHERE",
+      "filters records before grouping"
+     ],
+     [
+      "GROUP BY / HAVING",
+      "forms groups, then filters groups"
+     ],
+     [
+      "ORDER BY",
+      "sorts the final result"
+     ]
+    ]
+   }
+  },
+  {
+   "type": "tip",
+   "text": "Do not put an aggregate such as SUM in WHERE. WHERE runs before grouping, so use HAVING for conditions on aggregates."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "query",
+     "meaning": "A request to the database for data."
+    },
+    {
+     "term": "aggregate function",
+     "meaning": "A function that summarises many values, such as COUNT or AVG."
+    },
+    {
+     "term": "INNER JOIN",
+     "meaning": "Returns only the pairs of records that satisfy the ON condition."
+    },
+    {
+     "term": "alias",
+     "meaning": "A temporary name given with AS, such as COUNT(*) AS Total."
+    }
+   ]
+  },
+  {
+   "type": "think",
+   "text": "Why can a query that runs correctly in a tiny test table be slow on a table of fifty million rows, and what could a designer add to help?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t02-p1",
+   "kind": "number",
+   "stem": "How many records does this query return?\nSELECT * FROM Ship WHERE Type = 'Cargo';",
+   "answer": "3",
+   "hint": "Count the cargo ships in the table in the lesson.",
+   "solution": [
+    "Zephyr, Stratus and Cumulus are cargo ships, so 3 records."
+   ]
+  },
+  {
+   "id": "t02-p2",
+   "kind": "choice",
+   "stem": "Which query lists every ship name in alphabetical order?",
+   "options": [
+    "SELECT Name FROM Ship GROUP BY Name DESC;",
+    "SELECT Name FROM Ship ORDER BY Name;",
+    "SELECT Name FROM Ship WHERE Name ASC;",
+    "ORDER BY Name SELECT Name FROM Ship;"
+   ],
+   "answer": 1,
+   "hint": "Sorting is done by one specific clause, placed last.",
+   "solution": [
+    "ORDER BY sorts the result, and ascending is the default. The clauses must be in order, with ORDER BY at the end."
+   ]
+  },
+  {
+   "id": "t02-p3",
+   "kind": "number",
+   "stem": "What does this query return?\nSELECT SUM(Capacity) FROM Ship WHERE Type = 'Passenger';",
+   "answer": "210",
+   "hint": "Find the passenger ships first.",
+   "solution": [
+    "Cirrus 120 and Nimbus 90 are passenger ships. 120 + 90 = 210."
+   ],
+   "check": "120 + 90",
+   "value": "210"
+  },
+  {
+   "id": "t02-p4",
+   "kind": "choice",
+   "stem": "What is the first name returned by this query?\nSELECT Name FROM Ship WHERE Capacity BETWEEN 20 AND 70 ORDER BY Capacity DESC;",
+   "options": [
+    "Zephyr",
+    "Cirrus",
+    "Cumulus",
+    "Stratus"
+   ],
+   "answer": 3,
+   "hint": "BETWEEN includes both ends; then sort the biggest first.",
+   "solution": [
+    "Capacities from 20 to 70 are Zephyr 40, Stratus 65 and Cumulus 25. Descending order starts with the largest, Stratus 65."
+   ]
+  },
+  {
+   "id": "t02-p5",
+   "kind": "number",
+   "stem": "How many rows does this query return?\nSELECT Berth, COUNT(*) FROM Ship GROUP BY Berth;",
+   "answer": "3",
+   "hint": "One row for each different group value.",
+   "solution": [
+    "Ships use berths B1, B2 and B3, so there are 3 groups and 3 result rows."
+   ]
+  },
+  {
+   "id": "t02-p6",
+   "kind": "choice",
+   "stem": "Which query returns only the berths whose ships have a total capacity above 70?",
+   "options": [
+    "SELECT Berth FROM Ship GROUP BY Berth HAVING SUM(Capacity) > 70;",
+    "SELECT Berth FROM Ship WHERE SUM(Capacity) > 70 GROUP BY Ship.Berth;",
+    "SELECT Berth FROM Ship GROUP BY SUM(Capacity) > 70;",
+    "SELECT SUM(Berth) FROM Ship HAVING Capacity > 70;"
+   ],
+   "answer": 0,
+   "hint": "A condition on an aggregate cannot go in WHERE.",
+   "solution": [
+    "HAVING filters groups after GROUP BY. WHERE cannot use aggregate functions because it runs before grouping."
+   ]
+  },
+  {
+   "id": "t02-p7",
+   "kind": "number",
+   "stem": "How many rows does this query return?\nSELECT Ship.Name, Berth.Zone FROM Ship INNER JOIN Berth ON Ship.Berth = Berth.Berth WHERE Berth.Zone = 'North';",
+   "answer": "2",
+   "hint": "Which berths are in the North zone?",
+   "solution": [
+    "Only berth B1 is North. Cirrus and Nimbus use B1, so 2 rows."
+   ]
+  },
+  {
+   "id": "t02-p8",
+   "kind": "choice",
+   "stem": "What does this query return?\nSELECT AVG(Capacity) FROM Ship WHERE Berth = 'B3';",
+   "options": [
+    "65",
+    "40",
+    "32.5",
+    "25"
+   ],
+   "answer": 2,
+   "hint": "Add the two capacities, then divide by how many ships.",
+   "solution": [
+    "B3 holds Zephyr 40 and Cumulus 25. (40 + 25) ÷ 2 = 32.5."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t02-c1",
+   "kind": "number",
+   "stem": "How many rows does this query return?\nSELECT Name FROM Ship WHERE Type <> 'Cargo' AND Capacity > 15;",
+   "answer": "2",
+   "hint": "<> means not equal; check both conditions for each ship.",
+   "solution": [
+    "Non-cargo ships: Cirrus 120, Nimbus 90 and Alto 10. Only capacities over 15 stay: Cirrus and Nimbus, so 2."
+   ]
+  },
+  {
+   "id": "t02-c2",
+   "kind": "choice",
+   "stem": "Which keyword filters groups after GROUP BY has formed them?",
+   "options": [
+    "WHERE",
+    "ORDER BY",
+    "SELECT",
+    "HAVING"
+   ],
+   "answer": 3,
+   "hint": "WHERE works earlier, on single records.",
+   "solution": [
+    "HAVING applies conditions to groups, usually on aggregates. WHERE filters records before grouping."
+   ]
+  },
+  {
+   "id": "t02-c3",
+   "kind": "number",
+   "stem": "Pupil table (PupilID, Name, ClassID): (1, Ann, C1), (2, Bo, C2), (3, Cy, C1), (4, Di, C4). Class table (ClassID, Room): (C1, Lab), (C2, Hall), (C3, Gym).\nHow many rows does this query return?\nSELECT Name, Room FROM Pupil INNER JOIN Class ON Pupil.ClassID = Class.ClassID;",
+   "answer": "3",
+   "hint": "An inner join keeps only rows where the ClassID matches in both tables.",
+   "solution": [
+    "Ann (C1) matches Lab, Bo (C2) matches Hall and Cy (C1) matches Lab.",
+    "Di has C4, which is not in Class, so Di is dropped.",
+    "The query returns 3 rows."
+   ]
+  },
+  {
+   "id": "t02-c4",
+   "kind": "number",
+   "stem": "Table Sale(Item, Qty) holds: (Pen, 4), (Ink, 7), (Pen, 9), (Cap, 3), (Ink, 2), (Cap, 12).\nHow many rows does this query return?\nSELECT Item, SUM(Qty) FROM Sale GROUP BY Item HAVING SUM(Qty) > 10;",
+   "answer": "2",
+   "hint": "Add up the quantities for each item before applying HAVING.",
+   "solution": [
+    "Pen: 4 + 9 = 13. Ink: 7 + 2 = 9. Cap: 3 + 12 = 15.",
+    "HAVING keeps groups with a sum over 10: Pen and Cap.",
+    "The query returns 2 rows."
+   ],
+   "check": "sum(1 for s in (4+9, 7+2, 3+12) if s > 10)",
+   "value": "2"
+  },
+  {
+   "id": "t02-c5",
+   "kind": "choice",
+   "stem": "A Staff table has fields Name, Department and Salary. Which query lists the names of Art staff who earn more than 30000, with the highest salary first?",
+   "options": [
+    "SELECT Name FROM Staff WHERE Department = 'Art' AND Salary > 30000 ORDER BY Salary DESC;",
+    "SELECT Name FROM Staff WHERE Department = 'Art' OR Salary > 30000 ORDER BY Salary DESC;",
+    "SELECT Name FROM Staff WHERE Department = 'Art' AND Salary > 30000 ORDER BY Salary ASC;",
+    "SELECT Name FROM Staff ORDER BY Salary DESC WHERE Department = 'Art' AND Salary > 30000;"
+   ],
+   "answer": 0,
+   "hint": "Both conditions must be true, and ORDER BY comes last.",
+   "solution": [
+    "Both conditions must hold, so AND is needed, not OR. Highest first means DESC. ORDER BY must come after WHERE.",
+    "The correct query uses WHERE with AND, then ORDER BY Salary DESC."
+   ]
+  }
+ ],
+ "quest": "Query the Berth Board",
+ "story": {
+  "hook": [
+   {
+    "who": "Tao",
+    "text": "The harbour master asks: which south-zone ships can carry more than 20 tonnes? Right now.",
+    "mood": "excited"
+   },
+   {
+    "who": "Mira",
+    "text": "That is two tables and two conditions. We cannot read it by eye in time.",
+    "mood": "curious"
+   },
+   {
+    "who": "Pixel",
+    "text": "Hoot! Can we simply ask the database?",
+    "mood": "suspense"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Mira",
+    "text": "SELECT with an INNER JOIN on the berth, then WHERE zone and capacity.",
+    "mood": "calm"
+   },
+   {
+    "who": "Tao",
+    "text": "A list in a blink. I checked the clauses were in order.",
+    "mood": "excited"
+   },
+   {
+    "who": "Pixel",
+    "text": "Pixel counts the names and hoots proudly.",
+    "mood": "excited"
+   },
+   {
+    "who": "teacher",
+    "text": "You built the query clause by clause and traced it on the data. That is how to be sure.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "SQL was first developed at IBM in the 1970s and became an international standard in the 1980s.",
+  "The percent sign in LIKE is a wildcard: 'C%' matches Cirrus and Cumulus."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "The berth board flickers. The harbour master taps it impatiently.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Mira",
+   "text": "Two tables: ships and berths. One question: which south-zone ships carry over twenty tonnes?",
+   "mood": "curious"
+  },
+  {
+   "who": "Tao",
+   "text": "I can scan the rows. Cirrus, Stratus, Zephyr...",
+   "mood": "excited"
+  },
+  {
+   "who": "Pixel",
+   "text": "Hoot! The board has two thousand rows by now.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Mira",
+   "text": "And the zone lives in the other table.",
+   "mood": "curious"
+  },
+  {
+   "who": "Tao",
+   "text": "Then I look up every berth by hand?",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "A clock above the board starts counting down.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Mira",
+   "text": "We need to ask the database in its own language.",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "text": "Which words do we say, and in which order?",
+   "mood": "curious"
+  },
+  {
+   "who": "Pixel",
+   "text": "Hoot! The harbour computer only accepts clauses in the right order.",
+   "mood": "excited"
+  },
+  {
+   "who": "Mira",
+   "text": "And we must combine two tables without mixing up the rows.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Tao",
+   "text": "What if the answer comes back with the wrong ships?",
+   "mood": "suspense"
+  },
+  {
+   "who": "Mira",
+   "text": "Then a heavy freighter docks at a tiny berth.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Pixel",
+   "text": "Hoot! The master is coming this way.",
+   "mood": "excited"
+  },
+  {
+   "who": "Tao",
+   "text": "Final boss: one command that answers the master's question exactly.",
+   "mood": "hype"
+  },
+  {
+   "who": "Mira",
+   "text": "Pick the fields, name the tables, say how they match, then filter.",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "text": "And somehow count and sort at the end?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Build it one clause at a time, then trace it on a few rows.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on SQL!",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · SELECT, WHERE and aggregates"
+  },
+  {
+   "who": "teacher",
+   "text": "SELECT picks fields, FROM names the table, WHERE filters records.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "SELECT … FROM … WHERE … ORDER BY"
+   }
+  },
+  {
+   "who": "Mira",
+   "text": "Text goes in single quotes. Numbers do not.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mira",
+   "ask": "Which clause sorts the result?",
+   "options": [
+    "ORDER BY",
+    "GROUP BY",
+    "WHERE"
+   ],
+   "answer": 0,
+   "yes": "Yes, ORDER BY, and it comes last.",
+   "no": "WHERE filters and GROUP BY forms groups. Sorting is ORDER BY."
+  },
+  {
+   "who": "teacher",
+   "text": "Aggregates summarise many records: COUNT, SUM, AVG, MIN, MAX.",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "text": "Three ships hold 10, 20 and 30 tonnes. What is the AVG?",
+   "mood": "curious"
+  },
+  {
+   "who": "Tao",
+   "ask": "What does AVG give for 10, 20 and 30?",
+   "options": [
+    "60",
+    "30",
+    "20"
+   ],
+   "answer": 2,
+   "yes": "Yes, 60 divided by 3.",
+   "no": "AVG adds the values and divides by how many: 60 ÷ 3 = 20."
+  },
+  {
+   "who": "teacher",
+   "text": "GROUP BY makes one result for each group. HAVING filters those groups afterwards.",
+   "mood": "calm"
+  },
+  {
+   "who": "Pixel",
+   "text": "So WHERE goes before grouping, and HAVING goes after.",
+   "mood": "calm"
+  },
+  {
+   "part": "Power-up 2 · Joins"
+  },
+  {
+   "who": "teacher",
+   "text": "A join matches a foreign key to a primary key.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "Ship.Berth = Berth.Berth"
+   }
+  },
+  {
+   "who": "Mira",
+   "text": "INNER JOIN keeps only the pairs that match.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "So Ship INNER JOIN Berth ON Ship.Berth = Berth.Berth gives each ship with its zone.",
+   "mood": "calm"
+  },
+  {
+   "who": "Pixel",
+   "ask": "A berth has no ships. Does an INNER JOIN show it?",
+   "options": [
+    "Yes, with blanks",
+    "No, it has no matching pair",
+    "Yes, as a duplicate"
+   ],
+   "answer": 1,
+   "yes": "Right, only matching pairs appear.",
+   "no": "An inner join returns only pairs where the ON condition is true, so an unused berth is left out."
+  },
+  {
+   "who": "Tao",
+   "text": "And WHERE goes after the join, to filter on the zone.",
+   "mood": "curious"
+  },
+  {
+   "who": "Mira",
+   "ask": "Which condition belongs in WHERE rather than HAVING?",
+   "options": [
+    "Zone = 'South'",
+    "SUM(Capacity) > 70",
+    "COUNT(*) > 2"
+   ],
+   "answer": 0,
+   "yes": "Yes, a plain field condition.",
+   "no": "Conditions on aggregates need HAVING. A condition on one record's field belongs in WHERE."
+  },
+  {
+   "who": "teacher",
+   "text": "Trace a query on a small table by hand to check it.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Now ask the board your question!",
+   "mood": "hype"
+  }
+ ]
+}

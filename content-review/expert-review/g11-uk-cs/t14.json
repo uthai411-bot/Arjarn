@@ -1,0 +1,633 @@
+{
+ "unit": "Data structures and software development",
+ "id": "t14",
+ "title": "Abstract data types: stacks, queues and linked lists",
+ "goals": [
+  "Describe a stack, a queue and a linked list and choose between them",
+  "Trace the pointers as items are added and removed",
+  "Implement these structures using arrays"
+ ],
+ "standard": "AS 9618: data types and structures (abstract data types: stack, queue and linked list, their operations and implementation using arrays)",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "An **abstract data type (ADT)** is a collection of data together with the operations allowed on it, described without saying how it is built. You can implement an ADT with arrays and **pointers**, which are variables holding a position."
+  },
+  {
+   "type": "text",
+   "text": "A **stack** is **last in, first out (LIFO)**. Items are added (**push**) and removed (**pop**) at the top only. Uses include undo, and saving return addresses when procedures are called or interrupts are handled. Pushing to a full stack is **overflow**; popping an empty one is **underflow**."
+  },
+  {
+   "type": "example",
+   "title": "Push and pop with an array",
+   "steps": [
+    "The stack is in Items[1:10]. Top holds the index of the top item, and 0 when empty.",
+    "Push:\nIF Top < 10\n  THEN\n    Top ← Top + 1\n    Items[Top] ← NewItem\n  ELSE\n    OUTPUT \"Stack full\"\nENDIF",
+    "Pop:\nIF Top > 0\n  THEN\n    Item ← Items[Top]\n    Top ← Top - 1\n  ELSE\n    OUTPUT \"Stack empty\"\nENDIF"
+   ]
+  },
+  {
+   "type": "text",
+   "text": "A **queue** is **first in, first out (FIFO)**. Items join at the **rear** and leave from the **front**. Uses include print jobs and keyboard buffers. In a **circular queue**, a pointer that passes the last index wraps round to the first, so freed places are reused. Keeping a count of items makes it easy to tell full from empty."
+  },
+  {
+   "type": "example",
+   "title": "A circular queue of size 5",
+   "steps": [
+    "Indexes 1 to 5. Front = 4, Rear = 5, Count = 2.",
+    "Enqueue X: Rear is 5, the last index, so it wraps to 1. Count becomes 3.",
+    "Dequeue: the item at index 4 is removed and Front moves to 5. Count becomes 2.",
+    "No items had to be shifted."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "A **linked list** is a chain of **nodes**. Each node holds data and a pointer to the next node. A **start pointer** gives the first, and a **null pointer** (often -1) marks the end. Unused nodes form a **free list**. Items can be inserted or deleted by changing pointers, without moving the other items, but finding an item means following the chain from the start.\nIn exam questions, draw the array with its indexes and write the pointer values beside it. Update the drawing after every operation, one operation at a time. An item that has been popped or dequeued may still be visible in the array, but it is no longer part of the structure because no pointer includes it."
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "Index",
+     "Data",
+     "Pointer"
+    ],
+    "rows": [
+     [
+      "1",
+      "Cho",
+      "3"
+     ],
+     [
+      "2",
+      "Ali",
+      "1"
+     ],
+     [
+      "3",
+      "Dee",
+      "-1"
+     ]
+    ],
+    "caption": "Start pointer = 2 gives Ali, Cho, Dee."
+   }
+  },
+  {
+   "type": "example",
+   "title": "Inserting into an ordered linked list",
+   "steps": [
+    "Add Ben between Ali and Cho, using free node 4.",
+    "Store Ben in node 4.",
+    "Set node 4's pointer to 1, so Ben points to Cho.",
+    "Set Ali's pointer (node 2) to 4. The order is now Ali, Ben, Cho, Dee."
+   ]
+  },
+  {
+   "type": "example",
+   "title": "Tracing a stack",
+   "steps": [
+    "Start with an empty stack. Push 5, push 8, pop, push 3.",
+    "After the two pushes, Top = 2 and the items are 5, 8.",
+    "Pop returns 8 and Top becomes 1.",
+    "Push 3 sets Top to 2. From bottom to top the stack holds 5, 3."
+   ]
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "LIFO",
+     "meaning": "Last in, first out: the order of a stack."
+    },
+    {
+     "term": "FIFO",
+     "meaning": "First in, first out: the order of a queue."
+    },
+    {
+     "term": "pointer",
+     "meaning": "A value giving the position of an item."
+    },
+    {
+     "term": "null pointer",
+     "meaning": "A special value meaning there is no next item."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "When inserting into a linked list, set the new node's pointer first. If you change the previous pointer first, you lose the rest of the list."
+  },
+  {
+   "type": "think",
+   "text": "Which structure would you use for the back button in a browser, and which for a ticket line? Explain your choices to Teacher Byte."
+  }
+ ],
+ "practice": [
+  {
+   "id": "t14-p1",
+   "kind": "choice",
+   "stem": "Which ADT follows last in, first out?",
+   "options": [
+    "Queue",
+    "Stack",
+    "Record",
+    "Text file"
+   ],
+   "answer": 1,
+   "hint": "Think of a pile of plates.",
+   "solution": [
+    "The newest item is removed first.",
+    "That is a stack."
+   ]
+  },
+  {
+   "id": "t14-p2",
+   "kind": "word",
+   "stem": "A, B and C are pushed onto an empty stack in that order. One item is popped. Which item is it?",
+   "answers": [
+    "C",
+    "item C"
+   ],
+   "hint": "Only the top is available.",
+   "solution": [
+    "C was pushed last.",
+    "C is popped."
+   ]
+  },
+  {
+   "id": "t14-p3",
+   "kind": "word",
+   "stem": "A, B and C join an empty queue in that order. One item is removed. Which item is it?",
+   "answers": [
+    "A",
+    "item A"
+   ],
+   "hint": "The first to arrive leaves first.",
+   "solution": [
+    "A is at the front.",
+    "A is removed."
+   ]
+  },
+  {
+   "id": "t14-p4",
+   "kind": "number",
+   "stem": "A stack is empty. The operations are: push 4, push 7, pop, push 2, push 9, pop. What value is now at the top?",
+   "answer": "2",
+   "hint": "Draw the stack after each step.",
+   "solution": [
+    "After the first three steps the stack holds 4. Then 2 and 9 are pushed.",
+    "Popping removes 9, leaving 2 on top."
+   ],
+   "check": "2",
+   "value": "2"
+  },
+  {
+   "id": "t14-p5",
+   "kind": "number",
+   "stem": "A circular queue uses indexes 1 to 8. Rear is 8 and there is space. At which index is the next item stored?",
+   "answer": "1",
+   "hint": "The pointer wraps round.",
+   "solution": [
+    "8 is the last index.",
+    "The next position is 1."
+   ],
+   "check": "(8%8)+1",
+   "value": "1"
+  },
+  {
+   "id": "t14-p6",
+   "kind": "choice",
+   "stem": "A linked list uses -1 as the null pointer. What does a node with pointer -1 mean?",
+   "options": [
+    "It is the first node in the list",
+    "The node holds the number -1",
+    "It is the last node in the list",
+    "The list is sorted in reverse"
+   ],
+   "answer": 2,
+   "hint": "Null means there is no next node.",
+   "solution": [
+    "The chain ends there.",
+    "It is the last node."
+   ]
+  },
+  {
+   "id": "t14-p7",
+   "kind": "choice",
+   "stem": "Which is an advantage of a linked list over an array kept in order?",
+   "options": [
+    "Items can be inserted by changing pointers, without shifting data",
+    "Any item can be reached directly by its position",
+    "It needs no memory for pointers",
+    "It can only hold numbers"
+   ],
+   "answer": 0,
+   "hint": "Think about inserting in the middle.",
+   "solution": [
+    "An ordered array must shift later items.",
+    "A linked list only changes pointers."
+   ]
+  },
+  {
+   "id": "t14-p8",
+   "kind": "choice",
+   "stem": "What is stack underflow?",
+   "options": [
+    "Pushing onto a full stack",
+    "Removing from the rear of a queue",
+    "Running out of file space",
+    "Trying to pop from an empty stack"
+   ],
+   "answer": 3,
+   "hint": "Under means there is too little.",
+   "solution": [
+    "There is nothing to remove.",
+    "Popping an empty stack is underflow."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t14-c1",
+   "kind": "word",
+   "stem": "What is the name of the operation that adds an item to a stack?",
+   "answers": [
+    "push",
+    "pushing"
+   ],
+   "hint": "The opposite operation is pop.",
+   "solution": [
+    "The item goes on top.",
+    "It is push."
+   ]
+  },
+  {
+   "id": "t14-c2",
+   "kind": "number",
+   "stem": "A circular queue holds 3 items. Two are dequeued and four are enqueued, and there is room. How many items are in it now?",
+   "answer": "5",
+   "hint": "Adjust the count for each operation.",
+   "solution": [
+    "3 − 2 = 1.",
+    "1 + 4 = 5."
+   ],
+   "check": "3-2+4",
+   "value": "5"
+  },
+  {
+   "id": "t14-c3",
+   "kind": "choice",
+   "stem": "A print server must print documents in the order they were sent. Which data structure is most suitable?",
+   "options": [
+    "A stack",
+    "A linked list that is always sorted",
+    "A binary tree",
+    "A queue"
+   ],
+   "hint": "Which item should leave first: the newest or the oldest?",
+   "solution": [
+    "The first document sent should be printed first.",
+    "That is first in, first out.",
+    "A queue behaves this way."
+   ],
+   "answer": 3
+  },
+  {
+   "id": "t14-c4",
+   "kind": "number",
+   "stem": "A stack is held in the array Stack[1:10] with the pointer TopOfStack, which is 0 when the stack is empty. Starting empty, 5 items are pushed, 2 are popped and then 1 is pushed. What is TopOfStack at the end?",
+   "answer": "4",
+   "hint": "Each push adds 1 to the pointer and each pop takes 1 off.",
+   "solution": [
+    "After 5 pushes the pointer is 5.",
+    "After 2 pops it is 3.",
+    "After one more push it is 4."
+   ],
+   "check": "5-2+1",
+   "value": "4"
+  },
+  {
+   "id": "t14-c5",
+   "kind": "number",
+   "stem": "A linked list stores names in arrays Data and Next, with Start = 1 and -1 as the null pointer. Index 1: Ali, Next 3. Index 3: Cat, Next 2. Index 2: Eve, Next -1. Bea is stored at index 4 and must go between Ali and Cat. What Next pointer value must Ali have afterwards?",
+   "answer": "4",
+   "hint": "Ali must now point at the new node.",
+   "solution": [
+    "The order is Ali, Cat, Eve.",
+    "To insert Bea after Ali, Bea's Next becomes 3 (Cat's index).",
+    "Ali's Next is changed to point at Bea, which is stored at index 4."
+   ],
+   "check": "4",
+   "value": "4"
+  }
+ ],
+ "quest": "Board the Ferry",
+ "story": {
+  "hook": [
+   {
+    "who": "Anya",
+    "text": "Passengers must leave in arrival order, but the queue array is full at the back.",
+    "mood": "calm"
+   },
+   {
+    "who": "Kai",
+    "text": "Crates come off from the top, and names must stay sorted as people come and go.",
+    "mood": "calm"
+   },
+   {
+    "who": "Clamp",
+    "text": "Which structure fits each job, and how do the pointers move?",
+    "mood": "curious"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Kai",
+    "text": "Passengers use a circular queue. The rear wraps to the empty places at the front.",
+    "mood": "calm"
+   },
+   {
+    "who": "Anya",
+    "text": "Crates are a stack. To reach the medicine we pop the crates above it one by one.",
+    "mood": "calm"
+   },
+   {
+    "who": "Kai",
+    "text": "The surname list is a linked list, so we only change pointers.",
+    "mood": "calm"
+   },
+   {
+    "who": "Clamp",
+    "text": "Scarf lady boards first! She has earned it!",
+    "mood": "hype"
+   },
+   {
+    "who": "teacher",
+    "text": "You picked each structure by the order it must serve. That is exactly the right test.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "Your web browser's back button behaves much like popping a stack of pages.",
+  "Keyboard input is usually held in a queue called a keyboard buffer until the program reads it."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Mission fourteen. The harbour ferry takes passengers in a very particular way.",
+   "mood": "excited"
+  },
+  {
+   "who": "Clamp",
+   "text": "All aboard! No pushing! Pinching is also pushing!",
+   "mood": "hype"
+  },
+  {
+   "who": "Anya",
+   "text": "People wait in line, and the ferry's cargo hold loads crates in a pile.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "I will use one ordinary array for both and treat them the same.",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "Kai serves the newest passenger first.",
+   "mood": "excited"
+  },
+  {
+   "who": "Kai",
+   "text": "The lady who has waited an hour is still waiting!",
+   "mood": "suspense"
+  },
+  {
+   "who": "Clamp",
+   "text": "She has knitted an entire scarf.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Anya",
+   "text": "In a queue, who should be served first?",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "The first to arrive. And the crates?",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "Unload them and see. The top crate comes off first.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "A crate at the bottom is marked urgent medicine.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Kai",
+   "text": "I can just pull it out from the middle, right?",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "Do that and the whole pile comes down. A stack only opens at the top.",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "The queue now reaches the end of the pier, and the array is full at the back.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Kai",
+   "text": "There are empty places at the front! Why can nobody join?",
+   "mood": "suspense"
+  },
+  {
+   "who": "Clamp",
+   "text": "The line walked off the edge of its own array!",
+   "mood": "excited"
+  },
+  {
+   "who": "Kai",
+   "text": "Do I shuffle every passenger forward each time?",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "Is there a way to reuse those places without moving anyone?",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "Also the captain wants passengers kept in order of surname, with people leaving midway.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "Inserting into an array means shifting everyone. Is there a better chain?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Choose the structure by the order things must leave, then track it with pointers.",
+   "mood": "calm"
+  },
+  {
+   "who": "Clamp",
+   "text": "Pointer power! Follow the arrows!",
+   "mood": "hype"
+  },
+  {
+   "who": "Anya",
+   "text": "Which structure fits each job, and how do the pointers move?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on stacks, queues and linked lists, then board that ferry.",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Stacks and queues"
+  },
+  {
+   "who": "teacher",
+   "text": "A stack is last in, first out. Push and pop at the top.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "A queue is first in, first out. Join at the rear, leave from the front.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "ask": "Which structure suits print jobs sent in turn?",
+   "options": [
+    "Queue",
+    "Stack",
+    "Record"
+   ],
+   "answer": 0,
+   "yes": "Yes. First sent, first printed.",
+   "no": "Who should be served first?"
+  },
+  {
+   "who": "teacher",
+   "text": "A circular queue wraps the pointers, so freed places are used again.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "ask": "Indexes 0 to 4, Rear = 4. Next index?",
+   "options": [
+    "5",
+    "0",
+    "3"
+   ],
+   "answer": 1,
+   "yes": "Correct. It wraps to the start.",
+   "no": "There is no index 5. Where is the next free end of the circle?"
+  },
+  {
+   "who": "Kai",
+   "text": "What happens to a popped item in the array?",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Its value may remain, but Top no longer counts it, so it can be overwritten.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "So the pointer defines what is really in the stack.",
+   "mood": "calm"
+  },
+  {
+   "who": "Clamp",
+   "text": "Out of the list, out of mind!",
+   "mood": "excited"
+  },
+  {
+   "part": "Power-up 2 · Linked lists"
+  },
+  {
+   "who": "teacher",
+   "text": "Each node holds data and a pointer. A start pointer finds the first node.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "The last node has a null pointer. Spare nodes form a free list.",
+   "mood": "calm"
+  },
+  {
+   "who": "Clamp",
+   "ask": "To delete a middle node, what changes?",
+   "options": [
+    "Every item is shifted",
+    "The previous node's pointer",
+    "The data is sorted again"
+   ],
+   "answer": 1,
+   "yes": "Yes. It skips over the removed node.",
+   "no": "How can the chain go round the node you no longer want?"
+  },
+  {
+   "who": "teacher",
+   "text": "When inserting, point the new node onwards first, then point the previous node at it.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "ask": "How do you find an item in a linked list?",
+   "options": [
+    "Jump straight to its position",
+    "Pop the list",
+    "Follow pointers from the start"
+   ],
+   "answer": 2,
+   "yes": "Right.",
+   "no": "The only known position is the start."
+  },
+  {
+   "who": "Kai",
+   "text": "When is an array better than a linked list?",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "When you need to jump straight to a position by its index.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "And arrays need no extra space for pointers.",
+   "mood": "calm"
+  },
+  {
+   "who": "Clamp",
+   "text": "Different tools for different jobs, like my two claws.",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "Test empty and full cases whenever you write these operations.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Now organise the ferry: queue, stack and list!",
+   "mood": "hype"
+  }
+ ]
+}

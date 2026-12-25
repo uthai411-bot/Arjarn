@@ -1,0 +1,631 @@
+{
+ "unit": "Inside the computer",
+ "id": "t02",
+ "title": "Memory, cache, cores and the GPU",
+ "goals": [
+  "Compare registers, cache, RAM, ROM and secondary storage",
+  "Explain how cache improves performance",
+  "Compare the design and uses of CPUs, multi-core processors and GPUs"
+ ],
+ "standard": "IB DP: computer hardware and operation: primary memory, the memory hierarchy, cache, multi-core processing and the GPU",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "A fast processor is useless if it spends its time waiting for data. Computers therefore use a **memory hierarchy**. Near the top are stores that are very fast, very small and expensive for each byte. Further down are stores that are slower, larger and cheaper. The design keeps the data needed soonest as close to the processor as possible."
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "Store",
+     "Typical size",
+     "Volatile?"
+    ],
+    "rows": [
+     [
+      "Registers",
+      "A few bytes each",
+      "Yes"
+     ],
+     [
+      "Cache (L1, L2, L3)",
+      "Kilobytes to megabytes",
+      "Yes"
+     ],
+     [
+      "RAM",
+      "Gigabytes",
+      "Yes"
+     ],
+     [
+      "Secondary storage (SSD, hard disk)",
+      "Hundreds of gigabytes or more",
+      "No"
+     ]
+    ],
+    "caption": "The memory hierarchy, fastest first"
+   }
+  },
+  {
+   "type": "text",
+   "text": "**RAM** holds the programs and data in use now. It can be read and written, and it is **volatile**: its contents are lost when power goes. **ROM** is non-volatile and is normally only read. It holds start-up instructions, often called firmware, which run when the computer is switched on."
+  },
+  {
+   "type": "text",
+   "text": "**Cache** is a small amount of very fast memory on or close to the processor. It keeps copies of instructions and data that are likely to be needed again. When the CPU finds what it wants there, that is a **cache hit**. When it does not, that is a **cache miss** and the slower RAM must be used. Cache works because programs show **locality**: they often reuse the same items, such as the instructions in a loop, or use items stored next to each other, such as the elements of an array. L1 is the smallest and fastest level; L2 and L3 are larger and slower."
+  },
+  {
+   "type": "example",
+   "title": "Why a high hit rate matters",
+   "steps": [
+    "Suppose a cache access takes 2 ns and a miss costs 50 ns in total.",
+    "With 9 hits and 1 miss, the total is 9 × 2 + 50 = 68 ns.",
+    "The same 10 accesses straight from RAM, at 50 ns each, take 500 ns.",
+    "The average with cache is 6.8 ns per access instead of 50 ns."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "A **multi-core** processor contains two or more processing units, called cores, on one chip. Each core can run its own instruction stream, so several tasks really do run at the same time. Four cores do not make every program four times faster. Some steps depend on earlier results and must be done in order, cores must share memory, and the software has to be written to split its work.\n**HL extension:** **pipelining** overlaps the stages of the cycle, so one instruction is decoded while the next is being fetched. A jump can force the pipeline to be emptied and refilled."
+  },
+  {
+   "type": "text",
+   "text": "A **graphics processing unit (GPU)** has a very large number of simpler cores. It is built to apply the same operation to many pieces of data at once, which is called **data parallelism**. Drawing millions of pixels, processing video, scientific simulation and training machine learning models all fit this pattern. A CPU has a few powerful cores and is better at varied work with many decisions, where each step depends on the last."
+  },
+  {
+   "type": "example",
+   "title": "Choosing the processor for a job",
+   "steps": [
+    "Task A: brighten every pixel of a large photograph. Each pixel is independent, so a GPU suits it.",
+    "Task B: follow a chain where each result decides the next instruction. The work is sequential, so a fast CPU core suits it.",
+    "Task C: run a video call while downloading a file. Separate tasks can go to separate CPU cores."
+   ]
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "volatile",
+     "meaning": "Losing its contents when the power is switched off."
+    },
+    {
+     "term": "cache hit",
+     "meaning": "Finding the required item in cache."
+    },
+    {
+     "term": "core",
+     "meaning": "A processing unit that can execute instructions on its own."
+    },
+    {
+     "term": "data parallelism",
+     "meaning": "Applying one operation to many data items at the same time."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "Do not say that cache \"increases clock speed\". It reduces the time the processor waits for data and instructions."
+  },
+  {
+   "type": "think",
+   "text": "If cache is so fast, why not build all of a computer's memory out of it? Talk about cost and size with Teacher Byte."
+  }
+ ],
+ "practice": [
+  {
+   "id": "t02-p1",
+   "kind": "choice",
+   "stem": "Which list is in order from fastest to slowest access?",
+   "options": [
+    "Registers, cache, RAM, SSD",
+    "Cache, registers, RAM, SSD",
+    "RAM, cache, registers, SSD",
+    "Registers, RAM, cache, SSD"
+   ],
+   "answer": 0,
+   "hint": "Start inside the CPU.",
+   "solution": [
+    "Registers are inside the CPU, then cache, then RAM, then storage."
+   ]
+  },
+  {
+   "id": "t02-p2",
+   "kind": "choice",
+   "stem": "Which type of memory keeps the start-up instructions when the power is off?",
+   "options": [
+    "RAM",
+    "L1 cache",
+    "ROM",
+    "The accumulator"
+   ],
+   "answer": 2,
+   "hint": "It must be non-volatile.",
+   "solution": [
+    "ROM keeps its contents without power."
+   ]
+  },
+  {
+   "id": "t02-p3",
+   "kind": "word",
+   "stem": "What word describes memory that loses its contents when power is removed?",
+   "answers": [
+    "volatile"
+   ],
+   "hint": "It begins with v.",
+   "solution": [
+    "Such memory is volatile."
+   ]
+  },
+  {
+   "id": "t02-p4",
+   "kind": "choice",
+   "stem": "What is a cache miss?",
+   "options": [
+    "The cache is deleting a damaged file",
+    "The processor has skipped an instruction",
+    "The wanted item is not on any disk",
+    "The wanted item is not in cache"
+   ],
+   "answer": 3,
+   "hint": "It concerns where the CPU looked first.",
+   "solution": [
+    "A miss means the CPU must go to slower memory."
+   ]
+  },
+  {
+   "id": "t02-p5",
+   "kind": "number",
+   "stem": "A cache hit takes 2 ns. A miss takes 40 ns in total. For 8 hits and 2 misses, what is the total time?",
+   "answer": "96",
+   "unit": "ns",
+   "hint": "Work out hits and misses separately.",
+   "solution": [
+    "8 × 2 = 16 and 2 × 40 = 80.",
+    "16 + 80 = 96 ns."
+   ],
+   "check": "8*2+2*40",
+   "value": "96"
+  },
+  {
+   "id": "t02-p6",
+   "kind": "number",
+   "stem": "Out of 200 memory accesses, 170 are found in cache. What is the hit rate as a percentage?",
+   "answer": "85",
+   "unit": "%",
+   "hint": "Hits divided by all accesses.",
+   "solution": [
+    "170 ÷ 200 = 0.85.",
+    "That is 85%."
+   ],
+   "check": "170/200*100",
+   "value": "85"
+  },
+  {
+   "id": "t02-p7",
+   "kind": "choice",
+   "stem": "Which task benefits most from a GPU?",
+   "options": [
+    "Waiting for one key to be pressed",
+    "Changing the colour of millions of pixels",
+    "Following a list where each item points to the next",
+    "Reading the start-up instructions once from ROM"
+   ],
+   "answer": 1,
+   "hint": "Look for the same operation on lots of independent data.",
+   "solution": [
+    "Each pixel can be processed at the same time as the others."
+   ]
+  },
+  {
+   "id": "t02-p8",
+   "kind": "choice",
+   "stem": "Why can a quad-core CPU be less than four times as fast as one core?",
+   "options": [
+    "Some steps must run one after another",
+    "Only one core can ever be switched on",
+    "Each extra core lowers the screen resolution",
+    "Secondary storage is shared between users"
+   ],
+   "answer": 0,
+   "hint": "Think about results that depend on earlier results.",
+   "solution": [
+    "Sequential parts of a task cannot be split between cores."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t02-c1",
+   "kind": "choice",
+   "stem": "Why does keeping a loop's instructions in cache help?",
+   "options": [
+    "They become non-volatile",
+    "They take no space in memory",
+    "They are used again and again",
+    "They no longer need decoding"
+   ],
+   "answer": 2,
+   "hint": "Think about locality.",
+   "solution": [
+    "Reused instructions are found quickly in cache."
+   ]
+  },
+  {
+   "id": "t02-c2",
+   "kind": "number",
+   "stem": "A task has 20 ms of work that must run in order and 60 ms of work that splits perfectly over 4 cores. What is the shortest total time?",
+   "answer": "35",
+   "unit": "ms",
+   "hint": "Only one part is divided by 4.",
+   "solution": [
+    "60 ÷ 4 = 15.",
+    "20 + 15 = 35 ms."
+   ],
+   "check": "20+60/4",
+   "value": "35"
+  },
+  {
+   "id": "t02-c3",
+   "kind": "choice",
+   "stem": "Which statement about RAM and ROM is correct?",
+   "options": [
+    "RAM keeps its contents when the power is off, ROM does not",
+    "RAM is volatile and holds running programs, ROM is non-volatile",
+    "ROM is the fastest memory because it sits inside the CPU",
+    "RAM is used only to store the start-up instructions"
+   ],
+   "answer": 1,
+   "hint": "Ask which one loses data when the computer is switched off.",
+   "solution": [
+    "RAM is volatile: it holds programs and data in use and loses them without power.",
+    "ROM is non-volatile, so it keeps start-up instructions."
+   ]
+  },
+  {
+   "id": "t02-c4",
+   "kind": "number",
+   "stem": "A cache hit takes 3 ns and a miss takes 53 ns in total. 90% of accesses are hits. What is the average access time in nanoseconds?",
+   "answer": "8",
+   "hint": "Weight each time by how often it happens.",
+   "solution": [
+    "Hits: 0.9 × 3 = 2.7.",
+    "Misses: 0.1 × 53 = 5.3.",
+    "Total = 8."
+   ],
+   "check": "0.9*3 + 0.1*53",
+   "value": "8",
+   "unit": "ns"
+  },
+  {
+   "id": "t02-c5",
+   "kind": "choice",
+   "stem": "Why is a GPU well suited to changing the brightness of every pixel in a large photo?",
+   "options": [
+    "It has a faster clock speed than any CPU core",
+    "It has thousands of simple cores that apply the same operation to many pixels at once",
+    "It stores the photo in ROM so it cannot be lost",
+    "It runs the operating system more efficiently"
+   ],
+   "answer": 1,
+   "hint": "Think about doing the same small job many times at once.",
+   "solution": [
+    "Each pixel needs the same simple calculation.",
+    "A GPU has very many simple cores working in parallel, so it finishes sooner."
+   ]
+  }
+ ],
+ "quest": "The Slow Weather Wall",
+ "story": {
+  "hook": [
+   {
+    "who": "Tao",
+    "text": "The harbour's storm map takes a whole minute to redraw.",
+    "mood": "suspense"
+   },
+   {
+    "who": "Mira",
+    "text": "The processor is new and fast, yet it spends most of its time waiting.",
+    "mood": "calm"
+   },
+   {
+    "who": "Pixel",
+    "text": "Would more of something make it quicker, or something different?",
+    "mood": "curious"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Mira",
+    "text": "Colouring each map square is independent, so the GPU can do thousands together.",
+    "mood": "calm"
+   },
+   {
+    "who": "Tao",
+    "text": "And keeping the reused wind table in cache stops the long trips to RAM.",
+    "mood": "excited"
+   },
+   {
+    "who": "Pixel",
+    "text": "Storm map in two seconds! Pixel is dazzled!",
+    "mood": "hype"
+   },
+   {
+    "who": "teacher",
+    "text": "You matched each part of the work to the hardware that suits it. Good engineering.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "GPUs were developed for drawing graphics and are now widely used for scientific computing and machine learning.",
+  "Many modern processors have separate level 1 caches for instructions and for data."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Level two. A storm is forming east of Nimbus Harbour.",
+   "mood": "excited"
+  },
+  {
+   "who": "Tao",
+   "text": "The weather wall! I love this thing. Giant screen, giant map.",
+   "mood": "excited"
+  },
+  {
+   "who": "Mira",
+   "text": "It should redraw every few seconds so pilots can see the storm move.",
+   "mood": "calm"
+  },
+  {
+   "who": "Pixel",
+   "text": "Storm chasing! Pixel is in!",
+   "mood": "hype"
+  },
+  {
+   "who": "narrator",
+   "text": "The screen freezes. A minute passes before the map changes.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Tao",
+   "text": "The processor is brand new. How can it be slow?",
+   "mood": "curious"
+  },
+  {
+   "who": "Mira",
+   "text": "Brand new and fast. So what is it doing all that time?",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "Tao opens the monitor. The processor is mostly waiting.",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "text": "Then we buy a faster processor! Problem solved!",
+   "mood": "excited"
+  },
+  {
+   "who": "Mira",
+   "text": "A faster processor would only wait faster.",
+   "mood": "calm"
+  },
+  {
+   "who": "Pixel",
+   "text": "Pixel is confused. How do you wait faster?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Data has to travel to the processor. How far, and how often?",
+   "mood": "calm"
+  },
+  {
+   "who": "Mira",
+   "text": "So some memory is closer than other memory?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Much closer, and much smaller.",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "text": "The program reads the same wind table for every square of the map.",
+   "mood": "curious"
+  },
+  {
+   "who": "Mira",
+   "text": "And there are two million squares on that wall.",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "Lightning appears on the old map. The real storm has already moved on.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Tao",
+   "text": "A pilot is asking where it is now!",
+   "mood": "suspense"
+  },
+  {
+   "who": "Pixel",
+   "text": "Pixel does not like old lightning!",
+   "mood": "suspense"
+  },
+  {
+   "who": "Mira",
+   "text": "Each square's colour does not depend on the square beside it.",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "text": "So why are we colouring them one after another?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Which piece of hardware likes doing one thing to lots of data?",
+   "mood": "curious"
+  },
+  {
+   "who": "Mira",
+   "text": "And where should that wind table live?",
+   "mood": "curious"
+  },
+  {
+   "who": "Tao",
+   "text": "What do we change to make the wall fast enough?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on memory and processors, then rescue that storm map!",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Fast, small and close"
+  },
+  {
+   "who": "teacher",
+   "text": "Memory forms a hierarchy. Faster stores are smaller and cost more per byte.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Registers sit inside the CPU, then cache, then RAM, then secondary storage.",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "ask": "Which is faster to read?",
+   "options": [
+    "RAM",
+    "Cache",
+    "SSD"
+   ],
+   "answer": 1,
+   "yes": "Yes. It is small and very close to the cores.",
+   "no": "Think about which one sits nearest the processor."
+  },
+  {
+   "who": "teacher",
+   "text": "RAM and cache are volatile. ROM and storage keep their contents.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mira",
+   "text": "So the start-up instructions cannot live only in RAM.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mira",
+   "ask": "Where are a computer's start-up instructions kept?",
+   "options": [
+    "RAM",
+    "ROM",
+    "Registers"
+   ],
+   "answer": 1,
+   "yes": "Correct. ROM survives a power cut.",
+   "no": "Which of these still holds its contents after switching off?"
+  },
+  {
+   "who": "teacher",
+   "text": "Cache holds copies of things likely to be used again.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "A hit is fast. A miss means a slower trip to RAM.",
+   "mood": "calm"
+  },
+  {
+   "who": "Pixel",
+   "text": "Pixel wants to know how cache guesses!",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Locality. Loops repeat instructions, and arrays sit side by side.",
+   "mood": "calm"
+  },
+  {
+   "part": "Power-up 2 · Many hands"
+  },
+  {
+   "who": "teacher",
+   "text": "A multi-core chip can run several instruction streams at the same time.",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "text": "Eight cores, eight times faster!",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "Only for work that splits. Steps that depend on each other must queue.",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "ask": "Which work cannot be shared between cores easily?",
+   "options": [
+    "Independent photos to be resized",
+    "Separate programs running together",
+    "Steps that each need the previous result"
+   ],
+   "answer": 2,
+   "yes": "Yes. Each must wait its turn.",
+   "no": "Which of these forces one thing to finish before the next starts?"
+  },
+  {
+   "who": "teacher",
+   "text": "A GPU has many simple cores for the same operation on lots of data.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mira",
+   "text": "Like shading every pixel on a screen.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mira",
+   "ask": "Why is a GPU good at shading pixels?",
+   "options": [
+    "Many pixels can be done at once",
+    "Each pixel must wait for the last",
+    "Pixels are stored in ROM"
+   ],
+   "answer": 0,
+   "yes": "Right. That is data parallelism.",
+   "no": "Does one pixel need another pixel's result first?"
+  },
+  {
+   "who": "teacher",
+   "text": "A CPU core is better for complicated, decision-heavy sequences.",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "text": "So use both, each for what it does well.",
+   "mood": "calm"
+  },
+  {
+   "who": "Pixel",
+   "text": "Teamwork! Big brain and many little brains!",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "Back to the weather wall. Speed up that storm map!",
+   "mood": "hype"
+  }
+ ]
+}

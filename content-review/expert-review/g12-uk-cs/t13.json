@@ -1,0 +1,618 @@
+{
+ "unit": "Algorithms, data structures and AI",
+ "id": "t13",
+ "title": "Recursion",
+ "goals": [
+  "Explain what recursion is and identify the base case",
+  "Trace recursive algorithms including the unwinding",
+  "Write recursive functions",
+  "Compare recursion with iteration and explain stack use"
+ ],
+ "standard": "A2 9618: computational thinking — recursion",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "A **recursive** routine calls itself. It needs a **base case**, where it returns without calling again, and a **general case**, which moves closer to the base case. Without a base case the calls never stop. Problems with a self-similar structure, such as trees or nested folders, suit recursion well."
+  },
+  {
+   "type": "example",
+   "title": "Factorial",
+   "steps": [
+    "FUNCTION Fact(n : INTEGER) RETURNS INTEGER",
+    "    IF n <= 1 THEN",
+    "        RETURN 1",
+    "    ELSE",
+    "        RETURN n * Fact(n - 1)",
+    "    ENDIF",
+    "ENDFUNCTION"
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Each call gets its own copy of the parameters and local variables, held in a **stack frame** on the **call stack**. Calls pile up until the base case is reached; then the stack **unwinds**, each returning a value to the caller. So the results are combined on the way back."
+  },
+  {
+   "type": "example",
+   "title": "Tracing Fact(4)",
+   "steps": [
+    "Fact(4) calls Fact(3), which calls Fact(2), which calls Fact(1).",
+    "Fact(1) returns 1.",
+    "Fact(2) returns 2 × 1 = 2.",
+    "Fact(3) returns 3 × 2 = 6.",
+    "Fact(4) returns 4 × 6 = 24."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Recursion can express tree traversal in a few lines: an in-order traversal calls itself on the left child, prints the node, then calls itself on the right child. A recursive binary search calls itself with the lower or upper half of the list."
+  },
+  {
+   "type": "text",
+   "text": "Anything recursive can also be written **iteratively** with loops, sometimes using your own stack. Recursion is often shorter and closer to the definition of the problem, but each call uses memory and time. Too many levels cause a **stack overflow**. Compilers manage the stack automatically by saving the return address, parameters and registers for each call."
+  },
+  {
+   "type": "example",
+   "title": "An iterative version",
+   "steps": [
+    "Result ← 1",
+    "FOR i ← 2 TO n",
+    "    Result ← Result * i",
+    "NEXT i",
+    "RETURN Result",
+    "It gives the same answer using one set of variables."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "To design a recursive routine, ask three questions. What is the smallest case that can be answered at once? How can a bigger case be reduced to a smaller one of the same kind? How are the results combined on the way back? For adding the numbers in a list, the answers are: an empty list totals zero; otherwise remove the first item; then add that item to the total of the rest."
+  },
+  {
+   "type": "text",
+   "text": "A recursive binary search shows the pattern well. The function receives the list, the target, Low and High. If Low is greater than High, it returns not found. It then finds Mid. If the item there is the target, it returns Mid; otherwise it calls itself with either the lower or the upper half. Both kinds of base case, success and failure, are needed.\nNot every recursion is wise. Computing Fibonacci numbers by calling both F(n − 1) and F(n − 2) repeats the same work many times, so the number of calls grows very fast as n increases. Storing results that have already been found, or using a simple loop, avoids this. Think about cost as well as elegance, and test the routine with small values first so that you can follow every single call by hand."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "base case",
+     "meaning": "The condition that stops the recursion."
+    },
+    {
+     "term": "general case",
+     "meaning": "The part that calls itself."
+    },
+    {
+     "term": "call stack",
+     "meaning": "Memory holding the frames of active calls."
+    },
+    {
+     "term": "unwinding",
+     "meaning": "Returning from calls in reverse order."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "When tracing, write a new line for every call, and do not fill in return values until the base case is reached."
+  },
+  {
+   "type": "think",
+   "text": "Fibonacci defined recursively repeats the same calls many times. How could you avoid the waste?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t13-p1",
+   "kind": "word",
+   "stem": "Name the condition that stops a recursive routine calling itself.",
+   "answers": [
+    "base case",
+    "the base case",
+    "stopping condition",
+    "terminating case"
+   ],
+   "hint": "Two words; the first means foundation.",
+   "solution": [
+    "It is the base case."
+   ]
+  },
+  {
+   "id": "t13-p2",
+   "kind": "number",
+   "stem": "A function returns 1 if n = 0, otherwise n × F(n − 1). What is F(5)?",
+   "answer": "120",
+   "check": "math.factorial(5)",
+   "value": "120",
+   "hint": "Work down to 0 first.",
+   "solution": [
+    "5 × 4 × 3 × 2 × 1 × 1 = 120"
+   ]
+  },
+  {
+   "id": "t13-p3",
+   "kind": "number",
+   "stem": "S(1) = 1 and S(n) = n + S(n − 1). What is S(4)?",
+   "answer": "10",
+   "check": "4+3+2+1",
+   "value": "10",
+   "hint": "Trace down to S(1).",
+   "solution": [
+    "4 + 3 + 2 + 1 = 10"
+   ]
+  },
+  {
+   "id": "t13-p4",
+   "kind": "choice",
+   "stem": "Which data structure manages recursive calls?",
+   "options": [
+    "a queue",
+    "a binary tree",
+    "a stack",
+    "a random file"
+   ],
+   "answer": 2,
+   "hint": "Last call returns first.",
+   "solution": [
+    "The call stack is last in, first out."
+   ]
+  },
+  {
+   "id": "t13-p5",
+   "kind": "choice",
+   "stem": "What happens if a recursive function has no base case?",
+   "options": [
+    "it returns zero on the first call made",
+    "it eventually causes a stack overflow",
+    "it is converted into a loop by itself",
+    "it runs exactly once and then stops"
+   ],
+   "answer": 1,
+   "hint": "Calls never end.",
+   "solution": [
+    "Frames keep being added until memory runs out."
+   ]
+  },
+  {
+   "id": "t13-p6",
+   "kind": "number",
+   "stem": "P(n) returns 2 × P(n − 1) with P(0) = 1. What is P(6)?",
+   "answer": "64",
+   "check": "2**6",
+   "value": "64",
+   "hint": "Double six times.",
+   "solution": [
+    "2⁶ = 64"
+   ]
+  },
+  {
+   "id": "t13-p7",
+   "kind": "choice",
+   "stem": "Which is a benefit of iteration over recursion?",
+   "options": [
+    "it usually uses less memory",
+    "it can never contain an error",
+    "it needs no variables at all",
+    "it always needs less code"
+   ],
+   "answer": 0,
+   "hint": "Think of the stack.",
+   "solution": [
+    "Loops do not add a frame for every step."
+   ]
+  },
+  {
+   "id": "t13-p8",
+   "kind": "number",
+   "stem": "A function M(n) returns 0 if n < 2, else 1 + M(n DIV 2). What is M(16)?",
+   "answer": "4",
+   "check": "1+1+1+1",
+   "value": "4",
+   "hint": "Halve repeatedly.",
+   "solution": [
+    "16 → 8 → 4 → 2 → 1, four additions.",
+    "4"
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t13-c1",
+   "kind": "number",
+   "stem": "R(0) = 0 and R(n) = R(n − 1) + 2. What is R(7)?",
+   "answer": "14",
+   "check": "7*2",
+   "value": "14",
+   "hint": "Count the number of additions.",
+   "solution": [
+    "7 × 2 = 14"
+   ]
+  },
+  {
+   "id": "t13-c2",
+   "kind": "choice",
+   "stem": "Which part of a recursive algorithm must move towards the stopping condition?",
+   "options": [
+    "the base case",
+    "the return type",
+    "the general case",
+    "the variable names"
+   ],
+   "answer": 2,
+   "hint": "It makes the recursive call.",
+   "solution": [
+    "The general case reduces the problem."
+   ]
+  },
+  {
+   "id": "t13-c3",
+   "kind": "choice",
+   "stem": "PROCEDURE Show(n : INTEGER)\n    IF n > 0 THEN\n        OUTPUT n\n        Show(n - 1)\n        OUTPUT n\n    ENDIF\nENDPROCEDURE\n\nWhat is output by the call Show(3)?",
+   "options": [
+    "3 2 1 1 2 3",
+    "3 2 1",
+    "1 2 3 3 2 1",
+    "3 3 2 2 1 1"
+   ],
+   "answer": 0,
+   "hint": "The second OUTPUT only happens after the inner call has finished.",
+   "solution": [
+    "Show(3) outputs 3 and calls Show(2), which outputs 2 and calls Show(1), which outputs 1.",
+    "Show(0) does nothing, so Show(1) now outputs its second 1, then Show(2) outputs 2, then Show(3) outputs 3.",
+    "Output: 3 2 1 1 2 3."
+   ]
+  },
+  {
+   "id": "t13-c4",
+   "kind": "choice",
+   "stem": "A correct recursive function for finding a factorial works for Fact(10) but crashes with a stack overflow error for Fact(1 000 000). Why?",
+   "options": [
+    "the base case has been left out",
+    "each call adds a stack frame, and far too many frames are needed",
+    "the answer is too large to be a negative number",
+    "recursion cannot be used with whole numbers"
+   ],
+   "answer": 1,
+   "hint": "Think about what each call of the function stores.",
+   "solution": [
+    "Every call stores its parameters and return address in a stack frame.",
+    "A million nested calls need a million frames, more than the stack can hold.",
+    "The logic is right; the memory runs out."
+   ]
+  },
+  {
+   "id": "t13-c5",
+   "kind": "write",
+   "stem": "Write pseudocode for a recursive function Sum(n) that returns 1 + 2 + … + n for n ≥ 1.",
+   "hint": "Decide the simplest case you can answer at once, then reduce a larger case to a smaller one.",
+   "solution": [
+    "A model answer: FUNCTION Sum(n : INTEGER) RETURNS INTEGER; IF n = 1 THEN RETURN 1 ELSE RETURN n + Sum(n - 1) ENDIF; ENDFUNCTION."
+   ],
+   "checklist": [
+    "I wrote a function header that returns an INTEGER and ends with ENDFUNCTION",
+    "I included a base case that returns 1 when n = 1",
+    "I made the function call itself with n - 1",
+    "I returned n added to the result of the recursive call"
+   ],
+   "model": "A good answer could be: FUNCTION Sum(n : INTEGER) RETURNS INTEGER, then IF n = 1 THEN RETURN 1, ELSE RETURN n + Sum(n - 1), then ENDIF and ENDFUNCTION.",
+   "minWords": 12
+  }
+ ],
+ "quest": "The Endless Echo",
+ "story": {
+  "hook": [
+   {
+    "who": "Anya",
+    "text": "Our folder scanner stops with a stack overflow on the old archive, but works on new folders.",
+    "mood": "curious"
+   },
+   {
+    "who": "Kai",
+    "text": "The computer is just tired. Give it a nap!",
+    "mood": "excited"
+   },
+   {
+    "who": "Anya",
+    "text": "Something makes it call itself forever. What stops the calls?",
+    "mood": "suspense"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Anya",
+    "text": "A shortcut folder pointed back to a parent, so the base case was never reached.",
+    "mood": "calm"
+   },
+   {
+    "who": "Kai",
+    "text": "We now keep a list of visited folders and skip repeats.",
+    "mood": "curious"
+   },
+   {
+    "who": "Anya",
+    "text": "The scan finishes, and we tested it on tricky examples.",
+    "mood": "calm"
+   },
+   {
+    "who": "Clamp",
+    "text": "Clamp has stopped looking at its reflection's reflection.",
+    "mood": "excited"
+   },
+   {
+    "who": "teacher",
+    "text": "You found the missing stopping rule by tracing calls. Very sharp.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "The Towers of Hanoi puzzle has a short recursive solution, and needs 2ⁿ − 1 moves for n discs.",
+  "Fractal shapes such as the Koch snowflake can be drawn with simple recursive procedures."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "The archive room. A program scanning old logs crashes with STACK OVERFLOW.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "It works on small folders, then dies on this one.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Kai",
+   "text": "Make the stack bigger! Infinite stack!",
+   "mood": "hype"
+  },
+  {
+   "who": "Anya",
+   "text": "A bigger stack only delays a routine that never stops.",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "But the code says: open folder, then scan each thing inside.",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "And if a thing inside is another folder?",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "It scans that folder too. It calls itself.",
+   "mood": "curious"
+  },
+  {
+   "who": "Clamp",
+   "text": "Clamp is inside Clamp!",
+   "mood": "excited"
+  },
+  {
+   "who": "Anya",
+   "text": "Please stay outside yourself.",
+   "mood": "calm"
+  },
+  {
+   "who": "Clamp",
+   "text": "Clamp was hoping to meet himself.",
+   "mood": "sad"
+  },
+  {
+   "who": "Kai",
+   "text": "So it just keeps going deeper and deeper.",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "What should stop it?",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "An empty folder, I suppose. Or a plain file.",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "And if a folder leads back to itself?",
+   "mood": "suspense"
+  },
+  {
+   "who": "Kai",
+   "text": "A loop-de-loop! Time paradox!",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "The fans spin up as the program tries again and fails.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Anya",
+   "text": "We need the logs for tomorrow's safety inspection.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Kai",
+   "text": "Boss fight: the Never-Ending Folder!",
+   "mood": "hype"
+  },
+  {
+   "who": "Anya",
+   "text": "Let's trace the calls on paper, one at a time.",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "How much memory does each call need?",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "Every waiting call keeps its own variables.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "So it's like a pile of plates that only grows.",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "The printer spits out a very long list of the same folder name.",
+   "mood": "suspense"
+  },
+  {
+   "who": "teacher",
+   "text": "Look for what makes the problem smaller, and what stops it.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on recursion. Close the loop!",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Base and general cases"
+  },
+  {
+   "who": "teacher",
+   "text": "A recursive routine calls itself and must have a base case.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "The general case must move towards it.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "Fact(n) = n × Fact(n−1)"
+   }
+  },
+  {
+   "who": "Anya",
+   "text": "With n at one or below, we return one and stop.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "ask": "What stops a recursion?",
+   "options": [
+    "the base case",
+    "the general case",
+    "the call stack being read"
+   ],
+   "answer": 0,
+   "yes": "Yes.",
+   "no": "Which part does not call again?"
+  },
+  {
+   "who": "Kai",
+   "ask": "What is Fact(3)?",
+   "options": [
+    "6",
+    "3",
+    "9"
+   ],
+   "answer": 0,
+   "yes": "Right.",
+   "no": "Multiply three by two by one."
+  },
+  {
+   "who": "Kai",
+   "text": "When do the multiplications happen?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "As the stack unwinds, on the way back.",
+   "mood": "calm"
+  },
+  {
+   "part": "Power-up 2 · Memory and design"
+  },
+  {
+   "who": "teacher",
+   "text": "Every call adds a stack frame with parameters and a return address.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Too deep a chain gives a stack overflow.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "A loop can do the same job with less memory.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "ask": "What is stored in a stack frame?",
+   "options": [
+    "the whole program's source code",
+    "the list of all saved files",
+    "the call's variables and return address"
+   ],
+   "answer": 2,
+   "yes": "Correct.",
+   "no": "What must be remembered to resume?"
+  },
+  {
+   "who": "teacher",
+   "text": "Recursion shines on trees and nested folders.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "So folders that loop back are a trap?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Yes, so record what you have visited.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "ask": "When a recursive call chain grows too long, what occurs?",
+   "options": [
+    "stack overflow",
+    "underflow",
+    "a collision"
+   ],
+   "answer": 0,
+   "yes": "Exactly.",
+   "no": "The call stack runs out of space."
+  },
+  {
+   "who": "Anya",
+   "text": "So design your base case first.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Ask for the smallest case, the step towards it and how to combine results.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "A recursive search needs a base case for found and for not found.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Watch out for repeated work, as in a naive Fibonacci.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Now rescue that scanner!",
+   "mood": "hype"
+  }
+ ]
+}

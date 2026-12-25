@@ -1,0 +1,581 @@
+{
+ "unit": "Data collections",
+ "id": "t13",
+ "title": "Text files and wrapper classes",
+ "goals": [
+  "Read data from a text file with File and Scanner",
+  "Use hasNext, nextInt and nextLine",
+  "Use Integer and Double wrapper objects and autoboxing",
+  "Convert text to numbers and split lines"
+ ],
+ "standard": "AP CSA: using text files, wrapper classes (Integer and Double)",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "Variables disappear when a program ends. A **file** keeps data on storage so it can be read later. To read a text file, import java.io.File, java.io.IOException and java.util.Scanner, create File f = new File(\"scores.txt\"); and then Scanner in = new Scanner(f);. Because the file may be missing, the method header must say **throws IOException**."
+  },
+  {
+   "type": "text",
+   "text": "A Scanner reads from front to back and does not go backwards. in.nextInt() reads the next integer, in.nextDouble() the next double, in.nextBoolean() the next boolean, in.next() the next word and in.nextLine() the rest of the current line. **in.hasNext()** returns true while there is more to read, so while (in.hasNext()) processes the whole file. Call in.close() when finished."
+  },
+  {
+   "type": "text",
+   "text": "Calling nextLine after nextInt often returns an empty string, because nextInt leaves the line break behind and nextLine reads just that. Each call consumes what it reads, so calling nextInt twice in one pass reads two different numbers, not the same number twice. Read once, store the value in a variable, and use the variable. A line of comma-separated values can be broken apart with String[] parts = line.split(\",\");. Then Integer.parseInt(parts[1]) or Double.parseDouble(parts[2]) converts text to a number."
+  },
+  {
+   "type": "text",
+   "text": "**Wrapper classes** turn primitive values into objects: Integer for int and Double for double. Java converts automatically: **autoboxing** wraps a primitive when an object is needed, and **unboxing** takes it out for arithmetic. Integer.MIN_VALUE and Integer.MAX_VALUE give the int limits. Unboxing a null reference throws a NullPointerException."
+  },
+  {
+   "type": "text",
+   "text": "Compare wrapper objects with equals rather than ==, because == checks references. When reading data, think about what could be wrong: a missing file, a blank line or a word where a number was expected, which causes an InputMismatchException with nextInt. Real files about people need care; collect and share only what is necessary. Test your reading code with a tiny file whose answer you can work out by hand, then with an empty file, and only then with the real data."
+  },
+  {
+   "type": "text",
+   "text": "A reliable pattern for processing a file has four steps. First, create the Scanner. Second, set up the variables that will collect the results, such as a count, a total or an array with a separate counter for how many places are filled. Third, loop while there is more input, read one item and update the results. Fourth, close the Scanner and then report. Never divide by the count without first checking that it is greater than zero, because an empty file is possible. If the file starts with a number that says how many items follow, you can use a for loop instead, and size an array from that number."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "file",
+     "meaning": "Named data kept in storage after a program ends."
+    },
+    {
+     "term": "wrapper class",
+     "meaning": "A class whose objects hold a primitive value."
+    },
+    {
+     "term": "autoboxing",
+     "meaning": "Automatic conversion from a primitive to its wrapper."
+    },
+    {
+     "term": "parse",
+     "meaning": "To read text and convert it to a value."
+    }
+   ]
+  },
+  {
+   "type": "example",
+   "title": "Totalling a file",
+   "steps": [
+    "File scores.txt holds: 12 7 20",
+    "Scanner in = new Scanner(new File(\"scores.txt\"));\nint total = 0;\nwhile (in.hasNext())\n{\n    total += in.nextInt();\n}\nin.close();",
+    "The loop reads 12, 7 and 20.",
+    "total ends as 39."
+   ]
+  },
+  {
+   "type": "example",
+   "title": "Splitting a record",
+   "steps": [
+    "String line = \"Kite,3,4.5\";",
+    "String[] p = line.split(\",\");",
+    "p[0] is \"Kite\". Integer.parseInt(p[1]) is 3.",
+    "Double.parseDouble(p[2]) is 4.5."
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "Integer.parseInt changes text into an int. It cannot read \"3.5\" or \"three\"; those cause a NumberFormatException."
+  },
+  {
+   "type": "think",
+   "text": "A file of student marks is copied to a shared drive. What risks does that create, and what should the program and its users do about them?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t13-p1",
+   "kind": "word",
+   "stem": "Which Scanner method tells whether more input remains?",
+   "answers": [
+    "hasNext",
+    "hasNext()",
+    "in.hasNext()"
+   ],
+   "hint": "It asks a question and returns a boolean.",
+   "solution": [
+    "The method is hasNext."
+   ]
+  },
+  {
+   "id": "t13-p2",
+   "kind": "choice",
+   "stem": "What must a method that opens a file with a Scanner declare on the AP exam?",
+   "options": [
+    "returns File",
+    "a static final Scanner",
+    "extends Scanner",
+    "throws IOException"
+   ],
+   "answer": 3,
+   "hint": "The file might not exist.",
+   "solution": [
+    "The header includes throws IOException."
+   ]
+  },
+  {
+   "id": "t13-p3",
+   "kind": "number",
+   "stem": "What is Integer.parseInt(\"42\") + 8?",
+   "answer": "50",
+   "hint": "The text becomes a number first.",
+   "solution": [
+    "parseInt gives 42, and 42 + 8 = 50."
+   ],
+   "check": "int(\"42\") + 8",
+   "value": "50"
+  },
+  {
+   "id": "t13-p4",
+   "kind": "number",
+   "stem": "How many parts does \"a,b,c,d\".split(\",\") produce?",
+   "answer": "4",
+   "hint": "Count the pieces between commas.",
+   "solution": [
+    "The pieces are a, b, c and d."
+   ],
+   "check": "len(\"a,b,c,d\".split(\",\"))",
+   "value": "4"
+  },
+  {
+   "id": "t13-p5",
+   "kind": "choice",
+   "stem": "Which class wraps a double value in an object?",
+   "options": [
+    "Float",
+    "Double",
+    "Decimal",
+    "Number"
+   ],
+   "answer": 1,
+   "hint": "It starts with a capital letter.",
+   "solution": [
+    "The wrapper for double is Double."
+   ]
+  },
+  {
+   "id": "t13-p6",
+   "kind": "number",
+   "stem": "A file holds 5 9 2 9. What is m?\nint m = 0;\nwhile (in.hasNext())\n{\n    int v = in.nextInt();\n    if (v > m) { m = v; }\n}",
+   "answer": "9",
+   "hint": "Track the largest value read.",
+   "solution": [
+    "m becomes 5, then 9, and stays 9."
+   ],
+   "check": "max(5, 9, 2, 9)",
+   "value": "9"
+  },
+  {
+   "id": "t13-p7",
+   "kind": "choice",
+   "stem": "Converting int 7 to an Integer automatically is called",
+   "options": [
+    "casting down",
+    "parsing",
+    "autoboxing",
+    "unboxing"
+   ],
+   "answer": 2,
+   "hint": "The value is put into a box.",
+   "solution": [
+    "Wrapping a primitive automatically is autoboxing."
+   ]
+  },
+  {
+   "id": "t13-p8",
+   "kind": "number",
+   "stem": "A file holds: 3 10 20 30. The program reads the first number as n, then loops n times adding the next values. What is the sum?",
+   "answer": "60",
+   "hint": "The first number is a count, not data.",
+   "solution": [
+    "n is 3, so it adds 10, 20 and 30.",
+    "The sum is 60."
+   ],
+   "check": "10 + 20 + 30",
+   "value": "60"
+  }
+ ],
+ "check": [
+  {
+   "id": "t13-c1",
+   "kind": "choice",
+   "stem": "Integer x = null; int y = x; What happens?",
+   "options": [
+    "A NullPointerException",
+    "y is quietly set to 0",
+    "y is quietly set to null",
+    "The code prints the word null"
+   ],
+   "answer": 0,
+   "hint": "Unboxing needs an object.",
+   "solution": [
+    "There is no value inside null, so unboxing throws."
+   ]
+  },
+  {
+   "id": "t13-c2",
+   "kind": "number",
+   "stem": "What is (int) (Double.parseDouble(\"6.8\") * 10)?",
+   "answer": "68",
+   "hint": "Convert the text, multiply, then cast.",
+   "solution": [
+    "6.8 × 10 is 68, so the result is 68."
+   ],
+   "check": "int(6.8 * 10)",
+   "value": "68"
+  },
+  {
+   "id": "t13-c3",
+   "kind": "number",
+   "stem": "The file nums.txt holds the three lines below. The program uses a Scanner named in on that file.\n8 15\n4\n23\nint total = 0;\nwhile (in.hasNextInt()) { total += in.nextInt(); }\nWhat is total?",
+   "answer": "50",
+   "hint": "hasNextInt and nextInt skip line breaks between numbers.",
+   "solution": [
+    "Scanner treats spaces and line breaks the same way as separators.",
+    "The numbers read are 8, 15, 4 and 23.",
+    "Their sum is 50."
+   ],
+   "check": "8 + 15 + 4 + 23",
+   "value": "50"
+  },
+  {
+   "id": "t13-c4",
+   "kind": "number",
+   "stem": "What is displayed?\nString line = \"Mia,14,9.5\";\nString[] p = line.split(\",\");\nint age = Integer.parseInt(p[1]);\ndouble sc = Double.parseDouble(p[2]);\nSystem.out.println(age + sc);",
+   "answer": "23.5",
+   "hint": "split returns an array of the pieces between the commas. Which piece is at index 1 and which at index 2?",
+   "solution": [
+    "The pieces are Mia, 14 and 9.5.",
+    "age is 14 and sc is 9.5.",
+    "14 + 9.5 is 23.5."
+   ],
+   "check": "14 + 9.5",
+   "value": "23.5"
+  },
+  {
+   "id": "t13-c5",
+   "kind": "choice",
+   "stem": "A program runs int n = in.nextInt(); and then String rest = in.nextLine(); The user types 5 and presses Enter. What is rest?",
+   "options": [
+    "An empty string, because nextLine reads what is left of the first line",
+    "The next line the user types",
+    "The text 5",
+    "A NoSuchElementException is thrown"
+   ],
+   "answer": 0,
+   "hint": "After nextInt, where is the Scanner positioned in the input?",
+   "solution": [
+    "nextInt reads 5 but leaves the end-of-line marker unread.",
+    "nextLine then returns the rest of that same line, which is nothing.",
+    "So rest is an empty string."
+   ]
+  }
+ ],
+ "quest": "Recover the Flight Log",
+ "story": {
+  "hook": [
+   {
+    "who": "narrator",
+    "text": "The old flight log is saved in a file, and the program must total the distances in it."
+   },
+   {
+    "who": "Jordan",
+    "text": "I read three numbers. What if the file has three hundred?",
+    "mood": "curious"
+   },
+   {
+    "who": "Priya",
+    "text": "How can a loop know when the file has ended?",
+    "mood": "curious"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Priya",
+    "text": "while (in.hasNext()) keeps reading until nothing is left."
+   },
+   {
+    "who": "Jordan",
+    "text": "The first line of each record was text, so I split it and parsed the number."
+   },
+   {
+    "who": "Bolt",
+    "text": "Total distance recovered! The pilot can file her report.",
+    "mood": "hype"
+   },
+   {
+    "who": "teacher",
+    "text": "You planned for a file of any length. That makes code useful beyond one test.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "The wrapper Integer provides MAX_VALUE, which equals 2147483647, the largest int.",
+  "Many spreadsheet programs can export tables as comma-separated text files, often called CSV files."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Archive deck. Rows of memory cores glow a soft amber.",
+   "mood": "excited"
+  },
+  {
+   "who": "Bolt",
+   "text": "The lost flight log! Bolt found the file!",
+   "mood": "hype"
+  },
+  {
+   "who": "Jordan",
+   "text": "Three reads and a sum. Archive work is easy.",
+   "mood": "hype"
+  },
+  {
+   "who": "Priya",
+   "text": "How many entries does the log hold?"
+  },
+  {
+   "who": "Jordan",
+   "text": "Three. I assume."
+  },
+  {
+   "who": "narrator",
+   "text": "The program prints a total: 39 kilometers.",
+   "mood": "calm"
+  },
+  {
+   "who": "Bolt",
+   "text": "The pilot says she flew for weeks. Only 39?",
+   "mood": "curious"
+  },
+  {
+   "who": "Jordan",
+   "text": "It read the first three and stopped.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "A program that assumes a size will fail when the data grows.",
+   "mood": "calm"
+  },
+  {
+   "who": "Priya",
+   "text": "Then we need to keep reading while there is more."
+  },
+  {
+   "who": "Jordan",
+   "text": "I will copy the read line a hundred times."
+  },
+  {
+   "who": "Priya",
+   "text": "And if there are a hundred and one?",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "The archive computer asks for the verified total before it unlocks the pilot's record.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Bolt",
+   "text": "It will purge unverified logs at midnight!",
+   "mood": "suspense"
+  },
+  {
+   "who": "Jordan",
+   "text": "That is in two minutes.",
+   "mood": "sad"
+  },
+  {
+   "who": "Bolt",
+   "text": "Can a Scanner tell us whether anything is left?",
+   "mood": "curious"
+  },
+  {
+   "who": "Jordan",
+   "text": "If it can, where does that question go?",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "Jordan opens one line of the file: a name, a comma, then numbers.",
+   "mood": "calm"
+  },
+  {
+   "who": "Jordan",
+   "text": "That is not a number at all. How do I pull the distance out?",
+   "mood": "curious"
+  },
+  {
+   "who": "Priya",
+   "text": "It is text until we convert it.",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "A red bar fills across the screen as the purge begins.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Bolt",
+   "text": "The first cores are fading!",
+   "mood": "suspense"
+  },
+  {
+   "who": "Jordan",
+   "text": "And can I even put these values in a list of objects later?",
+   "mood": "curious"
+  },
+  {
+   "who": "Priya",
+   "text": "A number would need to travel as an object for that."
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on files and wrappers, then save that log!",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Reading a file"
+  },
+  {
+   "who": "teacher",
+   "text": "Create a File, then a Scanner on it. The method declares throws IOException."
+  },
+  {
+   "who": "teacher",
+   "text": "A Scanner moves forward only. nextInt, nextDouble, next and nextLine read pieces."
+  },
+  {
+   "who": "teacher",
+   "text": "Use while (in.hasNext()) to read everything.",
+   "show": {
+    "type": "big",
+    "text": "while (in.hasNext())"
+   }
+  },
+  {
+   "who": "Jordan",
+   "ask": "Which loop reads a file of unknown length?",
+   "options": [
+    "for i from 0 to 2",
+    "while (in.hasNext())",
+    "if (in.hasNext())"
+   ],
+   "answer": 1,
+   "yes": "Yes, it repeats until nothing remains.",
+   "no": "An if runs only once, and a fixed count assumes a size.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Close the Scanner when you are done."
+  },
+  {
+   "who": "Priya",
+   "text": "And check for a count of zero before dividing."
+  },
+  {
+   "who": "teacher",
+   "text": "nextLine after nextInt may return the leftover line break as an empty string."
+  },
+  {
+   "who": "Priya",
+   "ask": "After nextInt, what may the first nextLine give?",
+   "options": [
+    "An empty string",
+    "The next number",
+    "An error every time"
+   ],
+   "answer": 0,
+   "yes": "Right, it reads the rest of that line.",
+   "no": "What is left on the line after the number?",
+   "mood": "curious"
+  },
+  {
+   "who": "Bolt",
+   "text": "So we read once more to move on?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Yes, when that leftover is expected."
+  },
+  {
+   "part": "Power-up 2 · Text to numbers and wrappers"
+  },
+  {
+   "who": "teacher",
+   "text": "split(\",\") turns a line into an array of pieces."
+  },
+  {
+   "who": "teacher",
+   "text": "Integer.parseInt and Double.parseDouble convert text into numbers."
+  },
+  {
+   "who": "Bolt",
+   "ask": "What is Integer.parseInt(\"5\") + 1?",
+   "options": [
+    "6",
+    "51",
+    "5"
+   ],
+   "answer": 0,
+   "yes": "Yes, it is a number now.",
+   "no": "After parsing, is it still text?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Integer and Double are classes. Autoboxing wraps, unboxing unwraps.",
+   "show": {
+    "type": "big",
+    "text": "int ↔ Integer"
+   }
+  },
+  {
+   "who": "Jordan",
+   "text": "So I can add two Integer values and Java unwraps them.",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "It does. But compare them with equals, not ==."
+  },
+  {
+   "who": "Priya",
+   "text": "And a null Integer?"
+  },
+  {
+   "who": "Jordan",
+   "ask": "What happens when null is unboxed?",
+   "options": [
+    "It becomes 0",
+    "It becomes -1",
+    "NullPointerException"
+   ],
+   "answer": 2,
+   "yes": "Correct.",
+   "no": "Is there any number inside null?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Finally, treat files about people with care, and keep only what you need."
+  },
+  {
+   "who": "Jordan",
+   "text": "So an empty file is something to test too?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Read to the end, engineers. Save that log!",
+   "mood": "excited"
+  }
+ ]
+}

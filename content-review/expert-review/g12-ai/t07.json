@@ -1,0 +1,1266 @@
+{
+ "unit": "Systems",
+ "title": "Reliability: failures, fallbacks and incident review",
+ "goals": [
+  "List the failure modes of an AI feature and match each with a fallback or a prevention",
+  "Read code that retries, backs off or falls back, and predict what it prints",
+  "Choose monitoring metrics and alerts, and write a blameless incident review"
+ ],
+ "standard": "Botopia AI strand T (Tools and systems), G12 reliability engineering; AI4K12 Big Idea 5 (Societal impact): responsibility for deployed systems",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "Remember from Computing: try and except let a program catch an error and carry on. A product that works in a demo and fails in the real world is a prototype. An AI product has more ways to fail than ordinary software, because the model can be slow, unavailable, wrong or fooled, and a failure can look like a normal answer. Reliability is planning for each failure before it happens."
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "Failure mode",
+     "Example",
+     "Fallback or prevention"
+    ],
+    "rows": [
+     [
+      "Timeout or outage",
+      "The provider does not reply",
+      "Retry with limits, then another model, then a cached or simple answer, then an honest message"
+     ],
+     [
+      "Rate limit",
+      "Too many calls in a minute",
+      "Wait and retry with backoff; queue the work"
+     ],
+     [
+      "Malformed output",
+      "JSON with a missing bracket",
+      "Validate; retry once with the error message; else a safe default"
+     ],
+     [
+      "Wrong or made-up answer",
+      "An invented policy",
+      "Ground in sources, require citations, say \"I am not sure\", hand over to a person"
+     ],
+     [
+      "Tool error",
+      "The book search is down",
+      "Report that the tool failed; never guess its result"
+     ],
+     [
+      "Cost runaway",
+      "A loop calls the model for ever",
+      "Hard caps on calls, tokens and spend per user and per day"
+     ],
+     [
+      "Drift",
+      "A model update changes behaviour",
+      "Pin versions; run the regression suite on a schedule"
+     ],
+     [
+      "Injection",
+      "Text tries to take control",
+      "Least privilege and human approval for risky actions"
+     ]
+    ],
+    "caption": "Failure modes and fallbacks"
+   }
+  },
+  {
+   "type": "text",
+   "text": "**Retry wisely.** Retry only errors that may pass by themselves (timeouts, rate limits, temporary faults), never bad requests, and only a few times. Use **exponential backoff**: wait 1 second, then 2, then 4, doubling each time, plus a little random jitter so that thousands of clients do not all retry at the same instant. Make actions **idempotent**: give each action an id so a retry cannot do it twice, for example a refund that is paid once even if the request is repeated. A **circuit breaker** stops calling a failing service for a while after several failures in a row, protecting it and keeping your app fast by using the fallback at once."
+  },
+  {
+   "type": "example",
+   "title": "Reading a retry loop",
+   "steps": [
+    "def ask(prompt, attempts):\n    wait = 1\n    for i in range(attempts):\n        try:\n            return call_model(prompt)\n        except TimeoutError:\n            print(\"wait\", wait)\n            wait = wait * 2\n    return \"Sorry, please try later.\"",
+    "Suppose call_model raises TimeoutError on its first two calls and returns \"ok\" on the third. ask(\"hi\", 4) prints wait 1, then wait 2, and returns \"ok\".",
+    "Suppose call_model always raises TimeoutError. ask(\"hi\", 3) prints wait 1, wait 2, wait 4 and returns \"Sorry, please try later.\"",
+    "The last line is the **graceful failure**: an honest message instead of a crash or an invented answer."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "A **fallback ladder** goes from best to safest: retry, then an alternative model, then a cached or simple answer, then a clear message, then a person. Never fail silently with a confident wrong answer. \"I cannot answer that right now, please try again or ask a librarian\" is better than a guess."
+  },
+  {
+   "type": "text",
+   "text": "**Monitoring.** Watch the numbers users feel: error rate, latency, cost per day, how often a fallback is used, and feedback such as thumbs down. For latency use percentiles, not only the average. The **p95** is the time that 95 in 100 requests beat. Sort the times, and by the nearest-rank method take the value at position ceiling(0.95 × n) from the smallest. Set **alerts** on symptoms, for example an error rate above 5% over five minutes, so a person is called only when it matters. Keep logs useful but free of personal data."
+  },
+  {
+   "type": "example",
+   "title": "p95 of 20 request times (seconds, sorted)",
+   "steps": [
+    "1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 4, 4, 5, 9, 15",
+    "n = 20, so the position is ceiling(0.95 × 20) = 19.",
+    "The 19th value is 9, so the p95 is 9 seconds. The slowest request, 15 seconds, is above it.",
+    "The typical request is fast, but one user in twenty waits 9 seconds or more. The average would hide that."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "**Incident review.** When something goes wrong: detect it, **mitigate first** (roll back, switch on the fallback), tell the people affected, and investigate afterwards. A **blameless review** then writes down a timeline, the impact (who, how long, how many), the contributing causes (usually several), what went well, and action items with an owner and a date. It asks why the system allowed the mistake, not who made it. \"Human error\" is where a review begins, not where it ends."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "exponential backoff",
+     "meaning": "Waiting longer after each failure, usually doubling the wait."
+    },
+    {
+     "term": "idempotent",
+     "meaning": "Safe to repeat: doing it twice has the same effect as doing it once."
+    },
+    {
+     "term": "circuit breaker",
+     "meaning": "A rule that stops calls to a failing service for a while."
+    },
+    {
+     "term": "p95",
+     "meaning": "The value that 95% of measurements are at or below."
+    },
+    {
+     "term": "graceful failure",
+     "meaning": "Failing in a way that is honest and safe for the user."
+    },
+    {
+     "term": "blameless review",
+     "meaning": "An incident review that looks for system causes, not people to blame."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "Test your fallbacks. A fallback that has never run is a guess. Switch the model off in a safe test and see what a student sees."
+  },
+  {
+   "type": "think",
+   "text": "An assistant is slow for ten minutes. Name three things users might see, from worst to best, depending on how it was designed. Discuss with Teacher Echo."
+  }
+ ],
+ "practice": [
+  {
+   "id": "t07-p1",
+   "kind": "choice",
+   "stem": "A model sometimes returns JSON with a missing bracket, which breaks the app. Which is the best handling?",
+   "options": [
+    "Hope it does not happen",
+    "Validate the output, retry once with the error message, and use a safe default if it still fails",
+    "Ignore the error and show the broken text",
+    "Turn off the app"
+   ],
+   "answer": 1,
+   "hint": "Check, try again, then be safe.",
+   "solution": [
+    "A format fault can be detected by code.",
+    "Validate, retry once with the error, and fall back to a safe default."
+   ]
+  },
+  {
+   "id": "t07-p2",
+   "kind": "number",
+   "stem": "A client retries with exponential backoff, waiting 1, 2, 4 and then 8 seconds between five attempts. How many seconds does it wait in total?",
+   "answer": "15",
+   "unit": "seconds",
+   "hint": "Add the four waits.",
+   "solution": [
+    "1 + 2 + 4 + 8 = 15 seconds."
+   ],
+   "check": "1 + 2 + 4 + 8",
+   "value": "15"
+  },
+  {
+   "id": "t07-p3",
+   "kind": "choice",
+   "stem": "Which error should NOT simply be retried with the same request?",
+   "options": [
+    "A timeout",
+    "A rate-limit reply",
+    "A rejection saying the request is longer than the context window",
+    "A temporary network fault"
+   ],
+   "answer": 2,
+   "hint": "Would the same request pass the second time?",
+   "solution": [
+    "Timeouts, rate limits and temporary faults may pass on their own.",
+    "A request that is too long will fail again unchanged. It must be shortened."
+   ]
+  },
+  {
+   "id": "t07-p4",
+   "kind": "number",
+   "stem": "def ask(prompt, attempts):\n    wait = 1\n    for i in range(attempts):\n        try:\n            return call_model(prompt)\n        except TimeoutError:\n            print(\"wait\", wait)\n            wait = wait * 2\n    return \"Sorry, please try later.\"\n\nThe function call_model always raises TimeoutError. What is the last number printed by ask(\"hi\", 3)?",
+   "answer": "4",
+   "hint": "Write down the wait value after each failure.",
+   "solution": [
+    "The waits printed are 1, then 2, then 4.",
+    "The last number printed is 4, and the function returns the sorry message."
+   ],
+   "check": "1 * 2 * 2",
+   "value": "4"
+  },
+  {
+   "id": "t07-p5",
+   "kind": "word",
+   "stem": "Which percentile name means that 95 out of 100 requests were at least that fast?",
+   "answers": [
+    "p95",
+    "95th percentile",
+    "the 95th percentile",
+    "95th",
+    "percentile 95"
+   ],
+   "hint": "It is written with the letter p and two digits.",
+   "solution": [
+    "The value that 95% of requests are at or below is the 95th percentile, written p95."
+   ]
+  },
+  {
+   "id": "t07-p6",
+   "kind": "number",
+   "stem": "Twenty request times in seconds, sorted: 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 4, 4, 4, 5, 5, 6, 7, 12, 30. Using the nearest-rank method, what is the p95 in seconds?",
+   "answer": "12",
+   "unit": "seconds",
+   "hint": "Find ceiling(0.95 × 20), then count to that position.",
+   "solution": [
+    "0.95 × 20 = 19, so take the 19th value.",
+    "The 19th value is 12."
+   ],
+   "check": "[1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 4, 4, 4, 5, 5, 6, 7, 12, 30][18]",
+   "value": "12"
+  },
+  {
+   "id": "t07-p7",
+   "kind": "choice",
+   "stem": "Which alert is the most useful?",
+   "options": [
+    "Notify someone every time any single request is slow",
+    "Notify when the error rate is above 5% for five minutes in a row",
+    "Notify once a month with the average latency",
+    "Notify when the CPU temperature changes by one degree"
+   ],
+   "answer": 1,
+   "hint": "It should fire on something users feel, and not be noisy.",
+   "solution": [
+    "An alert on every slow request would fire constantly.",
+    "A sustained error rate above a limit is a symptom users feel and is rare enough to act on."
+   ]
+  },
+  {
+   "id": "t07-p8",
+   "kind": "choice",
+   "stem": "A refund tool times out. The app retries and the customer is refunded twice. Which design change prevents this?",
+   "options": [
+    "Retry more times",
+    "Give each refund a unique request id so repeating the same request has the effect of once (idempotency)",
+    "Make the refund faster",
+    "Remove the logs"
+   ],
+   "answer": 1,
+   "hint": "A repeated request should not repeat the action.",
+   "solution": [
+    "Retries are normal, so actions must be safe to repeat.",
+    "A unique request id lets the server recognise a repeat and do the refund only once."
+   ]
+  },
+  {
+   "id": "t07-p9",
+   "kind": "write",
+   "stem": "Write the message a student sees when the model is unavailable.",
+   "checklist": [
+    "It says honestly that it cannot answer right now",
+    "It does not invent an answer",
+    "It says what the student can do next",
+    "It uses plain words with no technical jargon or blame"
+   ],
+   "model": "Sorry, I cannot answer right now. I would rather not guess. Please try again in a few minutes, or ask a librarian at the desk.",
+   "minWords": 12,
+   "hint": "Be honest, do not guess, give a next step.",
+   "solution": [
+    "Say you cannot answer now.",
+    "Do not make something up.",
+    "Offer a next step.",
+    "Keep it simple."
+   ]
+  },
+  {
+   "id": "t07-p10",
+   "kind": "choice",
+   "stem": "Which sentence from an incident review is the most useful and blameless?",
+   "options": [
+    "\"Sam forgot to set a spending cap.\"",
+    "\"Spending was not capped, and nothing alerted us at 80%. We will add an enforced cap and an alert.\"",
+    "\"The provider should never have been used.\"",
+    "\"It was bad luck.\""
+   ],
+   "answer": 1,
+   "hint": "It should name the system gap and lead to an action.",
+   "solution": [
+    "Blaming a person stops learning.",
+    "A system gap with an action item can be fixed and tested."
+   ]
+  },
+  {
+   "id": "t07-p11",
+   "kind": "choice",
+   "stem": "After 5 failures in a row, the app stops calling the model for 60 seconds and serves the fallback. What is this called, and why is it useful?",
+   "options": [
+    "A cascade; it makes answers longer",
+    "A circuit breaker; it protects the failing service and keeps the app fast",
+    "A cache; it stores private data",
+    "A canary; it tests a new version"
+   ],
+   "answer": 1,
+   "hint": "Think of a switch in an electrical box.",
+   "solution": [
+    "Stopping calls to a failing service is a circuit breaker.",
+    "It gives the service time to recover, and users get the fallback at once instead of waiting for timeouts."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t07-c1",
+   "kind": "choice",
+   "stem": "The model provider quietly updates the model behind a general name, and the assistant's answers change. Which failure mode is this, and what prevents it?",
+   "options": [
+    "Rate limit; wait and retry",
+    "Drift; pin the model version and run the regression suite on a schedule",
+    "Cost runaway; cap spending",
+    "Injection; add a longer system prompt"
+   ],
+   "answer": 1,
+   "hint": "Behaviour changed without any change from you.",
+   "solution": [
+    "A silent change in model behaviour is drift.",
+    "Pinning prevents surprise updates and scheduled tests notice any change."
+   ]
+  },
+  {
+   "id": "t07-c2",
+   "kind": "number",
+   "stem": "fails = 2\ndef call_model(prompt):\n    global fails\n    if fails > 0:\n        fails = fails - 1\n        raise TimeoutError\n    return \"ok\"\n\ndef ask(prompt, attempts):\n    wait = 1\n    for i in range(attempts):\n        try:\n            return call_model(prompt)\n        except TimeoutError:\n            print(\"wait\", wait)\n            wait = wait * 2\n    return \"Sorry, please try later.\"\n\nThe first two calls to call_model fail and the third succeeds. What is the sum of all the numbers printed by ask(\"hi\", 5)?",
+   "answer": "3",
+   "hint": "How many times is wait printed before the call succeeds, and with what values?",
+   "solution": [
+    "The first call fails and prints wait 1.",
+    "The second fails and prints wait 2.",
+    "The third succeeds and returns \"ok\".",
+    "1 + 2 = 3."
+   ],
+   "check": "1 + 2",
+   "value": "3"
+  },
+  {
+   "id": "t07-c3",
+   "kind": "choice",
+   "stem": "A review finds that a loop called the model thousands of times and produced a large bill. Which action item is best?",
+   "options": [
+    "Tell the developer to be more careful",
+    "Add a spend cap and a call cap enforced by the system, with an alert at 80%",
+    "Stop using the model",
+    "Hide the bill"
+   ],
+   "answer": 1,
+   "hint": "Prefer fixes the system enforces.",
+   "solution": [
+    "A rule that relies on people remembering will fail again.",
+    "Caps enforced in the system, with an early alert, prevent and detect the fault."
+   ]
+  },
+  {
+   "id": "t07-c4",
+   "kind": "number",
+   "stem": "Twenty request times in seconds, sorted: 2, 2, 2, 3, 3, 3, 3, 3, 4, 4, 4, 5, 5, 6, 6, 8, 9, 11, 14, 40. Using the nearest-rank method, what is the p95 in seconds?",
+   "answer": "14",
+   "unit": "seconds",
+   "hint": "Find the position ceiling(0.95 × 20) and count along.",
+   "solution": [
+    "0.95 × 20 = 19, so take the 19th value.",
+    "The 19th value is 14."
+   ],
+   "check": "[2, 2, 2, 3, 3, 3, 3, 3, 4, 4, 4, 5, 5, 6, 6, 8, 9, 11, 14, 40][18]",
+   "value": "14"
+  },
+  {
+   "id": "t07-c5",
+   "kind": "word",
+   "stem": "What is the name for waiting 1 second, then 2, then 4, then 8 between retries?",
+   "answers": [
+    "exponential backoff",
+    "backoff",
+    "an exponential backoff",
+    "back off",
+    "backing off",
+    "exponential back-off",
+    "back-off"
+   ],
+   "hint": "The waits keep doubling.",
+   "solution": [
+    "Doubling the wait after each failure is exponential backoff."
+   ]
+  }
+ ],
+ "quest": "The Retry Storm",
+ "story": {
+  "hook": [
+   {
+    "who": "Noor",
+    "text": "At 9:14 the model provider slowed down. Our app retried every failed call at once, three times each.",
+    "mood": "suspense"
+   },
+   {
+    "who": "Mateo",
+    "text": "By 9:20 we sent four times the traffic, the queue was full and students saw a spinning wheel. Which part of that was the failure, and what should have happened instead?",
+    "mood": "curious"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Noor",
+    "text": "We now back off with jitter, a breaker switches to the fallback after five failures, and students see an honest message.",
+    "mood": "calm"
+   },
+   {
+    "who": "Mateo",
+    "text": "And the review named the retry loop and the missing cap, not a person.",
+    "mood": "calm"
+   },
+   {
+    "who": "teacher",
+    "text": "You planned for failure before it arrived and learned from it without blame. That is reliability.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "Exponential backoff is old: the classic Ethernet network doubled its random waiting range after each collision.",
+  "A service that is available 99.9% of the time can still be down for about 8 hours and 46 minutes in a year."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Monday, nine fourteen. The first alert of the day.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Noor",
+   "text": "Latency is up. Answers take thirty seconds instead of three.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Mateo",
+   "text": "Is it us or the provider?",
+   "mood": "curious"
+  },
+  {
+   "who": "Noor",
+   "text": "The provider's status page says they are slow.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mateo",
+   "text": "Then what is our app doing about it?",
+   "mood": "curious"
+  },
+  {
+   "who": "Noor",
+   "text": "Retrying. Every failed call, immediately, up to three times.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mateo",
+   "text": "Immediately. For every student.",
+   "mood": "suspense"
+  },
+  {
+   "who": "narrator",
+   "text": "Six minutes later the traffic graph has quadrupled.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Noor",
+   "text": "We are making the provider's problem worse and our own queue is full.",
+   "mood": "sad"
+  },
+  {
+   "who": "Mateo",
+   "text": "What are students seeing?",
+   "mood": "curious"
+  },
+  {
+   "who": "Noor",
+   "text": "A spinning wheel. Nothing else.",
+   "mood": "sad"
+  },
+  {
+   "who": "Mateo",
+   "text": "No message, no fallback, no answer.",
+   "mood": "calm"
+  },
+  {
+   "who": "Noor",
+   "text": "I can roll back to the last release, but this was not caused by a release.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mateo",
+   "text": "So what is the first thing to do right now?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Stop the damage first. Understand it afterwards.",
+   "mood": "calm"
+  },
+  {
+   "who": "Noor",
+   "text": "And afterwards, how do we write down what happened so it does not simply happen again?",
+   "mood": "curious"
+  },
+  {
+   "who": "Mateo",
+   "text": "How should the app have behaved, and how should we learn from this without blaming anyone?",
+   "mood": "curious"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Part 1: Failure modes and fallbacks"
+  },
+  {
+   "who": "teacher",
+   "text": "Models time out, hit rate limits, return broken formats, make things up, drift when updated, and can be fooled. Each failure needs a planned response.",
+   "mood": "calm"
+  },
+  {
+   "who": "Noor",
+   "text": "Retry, then another model, then a cached answer, then an honest message, then a person.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mateo",
+   "ask": "A request is too long for the context window. Should the app retry the same request?",
+   "options": [
+    "Yes, again and again",
+    "No, shorten it first",
+    "Yes, but faster"
+   ],
+   "answer": 1,
+   "yes": "Correct. Retrying cannot fix a request that is invalid.",
+   "no": "Would the same request fail again?"
+  },
+  {
+   "who": "teacher",
+   "text": "Retry only errors that may pass. Wait one second, then two, then four. That is exponential backoff, and a little randomness keeps clients from retrying together.",
+   "mood": "calm"
+  },
+  {
+   "part": "Part 2: Reading the code"
+  },
+  {
+   "who": "teacher",
+   "text": "In the retry loop, the wait starts at one and doubles after each timeout. If every call fails and there are three attempts, it prints one, two and four.",
+   "mood": "calm"
+  },
+  {
+   "who": "Noor",
+   "text": "And then it returns an honest message, not a crash.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mateo",
+   "ask": "A refund request is retried and the customer is paid twice. What prevents it?",
+   "options": [
+    "Idempotency, with a unique request id",
+    "A longer prompt",
+    "A bigger model"
+   ],
+   "answer": 0,
+   "yes": "Right. Repeating the same request does the action once.",
+   "no": "Which design makes a repeat harmless?"
+  },
+  {
+   "who": "teacher",
+   "text": "A circuit breaker stops calling a failing service for a while and serves the fallback at once.",
+   "mood": "calm"
+  },
+  {
+   "part": "Part 3: Monitoring and review"
+  },
+  {
+   "who": "teacher",
+   "text": "Watch what users feel: errors, latency, cost, fallback use and feedback. For latency use the percentile, such as p95, not only the average.",
+   "mood": "calm"
+  },
+  {
+   "who": "Noor",
+   "text": "Twenty times, sorted, take the nineteenth. One user in twenty waits that long or more.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mateo",
+   "ask": "After an incident, which review sentence is blameless and useful?",
+   "options": [
+    "Sam forgot the cap",
+    "Spending was not capped and nothing alerted us, so we will enforce a cap and an alert",
+    "It was bad luck"
+   ],
+   "answer": 1,
+   "yes": "Yes. It names the gap and gives an action.",
+   "no": "Which one fixes the system instead of blaming a person?"
+  },
+  {
+   "who": "teacher",
+   "text": "Mitigate first, then investigate. Write a timeline, the impact, the contributing causes, and action items with an owner and a date.",
+   "mood": "calm"
+  },
+  {
+   "part": "Recap"
+  },
+  {
+   "who": "teacher",
+   "text": "Plan each failure. Retry wisely. Fail honestly. Watch the right numbers. Review without blame.",
+   "mood": "calm"
+  },
+  {
+   "who": "Noor",
+   "text": "Then the next slow morning will be a small story, not a big one.",
+   "mood": "excited"
+  }
+ ],
+ "id": "t07",
+ "lecture": [
+  {
+   "part": "Part 1 · Failure modes and their fallbacks",
+   "goals": [
+    1
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Remember from Computing: try and except let a program catch an error and carry on. A feature that only works in a demo is a prototype.",
+   "mood": "hype"
+  },
+  {
+   "who": "teacher",
+   "text": "An AI feature has more ways to fail than ordinary software. The model can be slow, unavailable, wrong or fooled. And a failure can look like a normal answer."
+  },
+  {
+   "who": "teacher",
+   "text": "Reliability means planning for each failure before it happens. Here is the list.",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Failure mode",
+      "Example",
+      "Fallback or prevention"
+     ],
+     "rows": [
+      [
+       "Timeout or outage",
+       "The provider does not reply",
+       "Retry with limits, then another model, then a cached or simple answer, then an honest message"
+      ],
+      [
+       "Rate limit",
+       "Too many calls in a minute",
+       "Wait and retry with backoff; queue the work"
+      ],
+      [
+       "Malformed output",
+       "JSON with a missing bracket",
+       "Validate; retry once with the error; else a safe default"
+      ],
+      [
+       "Wrong or made-up answer",
+       "An invented policy",
+       "Ground in sources, require citations, say not sure, hand over to a person"
+      ],
+      [
+       "Tool error",
+       "The book search is down",
+       "Say the tool failed; never guess its result"
+      ],
+      [
+       "Cost runaway",
+       "A loop calls the model for ever",
+       "Hard caps on calls, tokens and spend"
+      ],
+      [
+       "Drift",
+       "A model update changes behaviour",
+       "Pin versions; run the regression suite on a schedule"
+      ],
+      [
+       "Injection",
+       "Text tries to take control",
+       "Least privilege; human approval for risky actions"
+      ]
+     ],
+     "caption": "Failure modes and fallbacks"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A tool that looks up book availability fails. Which behaviour is correct?",
+   "options": [
+    "Guess the shelf from memory",
+    "Tell the student the lookup failed, and never guess its result",
+    "Retry for ever until it works",
+    "Hide the failure and answer anyway"
+   ],
+   "answer": 1,
+   "yes": "Yes. A made-up tool result looks like a normal answer, which makes it more dangerous than an error message.",
+   "no": "Which choice is honest about what the system actually knows?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "A bug makes a loop call the model again and again, and the bill grows. Which prevention fits?",
+   "options": [
+    "Hard caps on calls, tokens and spend per user and per day",
+    "A longer system prompt",
+    "Pinning the model version",
+    "Streaming the answers"
+   ],
+   "answer": 0,
+   "yes": "Right. A cap stops the loop from costing without limit, whatever caused it.",
+   "no": "Which measure puts a ceiling on how much can be spent?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "After a model update, answers quietly get worse on one kind of question. Which prevention would have caught it?",
+   "options": [
+    "A bigger context window",
+    "A shorter retry wait",
+    "Pinned model versions plus a regression suite run on a schedule",
+    "A response cache for every answer"
+   ],
+   "answer": 2,
+   "yes": "Yes. Drift is a change you did not make, so pin versions and run your tests regularly to notice it.",
+   "no": "Which tools detect that behaviour has changed over time?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "The worst failure is silent: a confident wrong answer. So an honest message is better than a guess."
+  },
+  {
+   "part": "Part 2 · Retries, backoff and fallbacks in code",
+   "goals": [
+    2
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Retry wisely. Retry only errors that may pass by themselves: timeouts, rate limits, temporary faults. Never retry a bad request. And only a few times."
+  },
+  {
+   "who": "teacher",
+   "text": "Use exponential backoff: wait, then double the wait each time. Add a little random jitter so thousands of clients do not all retry together.",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Attempt",
+      "Wait before next try"
+     ],
+     "rows": [
+      [
+       "1st failure",
+       "2 seconds"
+      ],
+      [
+       "2nd failure",
+       "4 seconds"
+      ],
+      [
+       "3rd failure",
+       "8 seconds"
+      ],
+      [
+       "4th failure",
+       "16 seconds"
+      ]
+     ],
+     "caption": "Backoff starting at 2 seconds"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Make actions idempotent. Give each action an id so a retry cannot do it twice. A refund is paid once, even if the request is repeated."
+  },
+  {
+   "who": "teacher",
+   "text": "A circuit breaker stops calling a failing service for a while after several failures in a row. Your app stays fast, using the fallback at once."
+  },
+  {
+   "who": "teacher",
+   "ask": "A retry sends a payment request again after a timeout. The first request had actually worked. What design prevents a double payment?",
+   "options": [
+    "A longer wait before retrying",
+    "An action id, so repeating the same request has the same effect as doing it once",
+    "A bigger model",
+    "Retrying only after midnight"
+   ],
+   "answer": 1,
+   "yes": "Yes. That property is called idempotent. The second request finds the same id and does nothing new.",
+   "no": "Which design makes a repeated request harmless?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Now read a retry loop. First the code, then I say it in words.",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code"
+     ],
+     "rows": [
+      [
+       "1",
+       "def ask(prompt, attempts):"
+      ],
+      [
+       "2",
+       "    wait = 2"
+      ],
+      [
+       "3",
+       "    for i in range(attempts):"
+      ],
+      [
+       "4",
+       "        try:"
+      ],
+      [
+       "5",
+       "            return call_model(prompt)"
+      ],
+      [
+       "6",
+       "        except TimeoutError:"
+      ],
+      [
+       "7",
+       "            print(\"wait\", wait)"
+      ],
+      [
+       "8",
+       "            wait = wait * 2"
+      ],
+      [
+       "9",
+       "    return \"Sorry, please try later.\""
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Start with a wait of two. Loop up to the given number of attempts. Try the model. If it works, return the answer and stop."
+  },
+  {
+   "who": "teacher",
+   "text": "If it times out, print the word wait and the wait, then double the wait. If every attempt fails, the last line returns a polite message.",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Scenario",
+      "Prints",
+      "Returns"
+     ],
+     "rows": [
+      [
+       "call_model times out twice, then works; ask(\"hi\", 3)",
+       "wait 2, wait 4",
+       "ok"
+      ],
+      [
+       "call_model always times out; ask(\"hi\", 4)",
+       "wait 2, wait 4, wait 8, wait 16",
+       "Sorry, please try later."
+      ]
+     ],
+     "caption": "Traces"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "call_model always times out. What does ask with the prompt hi and 2 attempts print and return?",
+   "options": [
+    "Prints wait 2 and wait 4, then returns Sorry, please try later.",
+    "Prints wait 2, wait 4 and wait 8, then returns the answer",
+    "Prints wait 2 only, then returns Sorry",
+    "Prints nothing, then returns Sorry"
+   ],
+   "answer": 0,
+   "yes": "Yes. Two attempts, two failures, so two prints with the wait doubling, then the last line.",
+   "no": "Count the attempts. Each failure prints once, and the wait doubles after each print.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "call_model works on the very first call. What does the loop print?",
+   "options": [
+    "wait 2",
+    "Nothing, and it returns the answer immediately",
+    "wait 2 and then wait 4",
+    "Sorry, please try later."
+   ],
+   "answer": 1,
+   "yes": "Right. The return inside try ends the function before any print runs.",
+   "no": "Does the except part run when there is no error?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Now a fallback ladder. From best to safest: retry, then another model, then a cached or simple answer, then a clear message, then a person.",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code"
+     ],
+     "rows": [
+      [
+       "1",
+       "def answer(question):"
+      ],
+      [
+       "2",
+       "    try:"
+      ],
+      [
+       "3",
+       "        return ask_big(question)"
+      ],
+      [
+       "4",
+       "    except TimeoutError:"
+      ],
+      [
+       "5",
+       "        print(\"big failed\")"
+      ],
+      [
+       "6",
+       "    try:"
+      ],
+      [
+       "7",
+       "        return ask_small(question)"
+      ],
+      [
+       "8",
+       "    except TimeoutError:"
+      ],
+      [
+       "9",
+       "        print(\"small failed\")"
+      ],
+      [
+       "10",
+       "    return \"Cannot answer now, please ask a librarian.\""
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "The function tries the big model. If that times out, it prints and tries the small model. If that fails too, it prints and returns a message pointing to a person.",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Scenario",
+      "Prints",
+      "Returns"
+     ],
+     "rows": [
+      [
+       "Big model works",
+       "nothing",
+       "the big model's answer"
+      ],
+      [
+       "Big times out, small works",
+       "big failed",
+       "the small model's answer"
+      ],
+      [
+       "Both time out",
+       "big failed, then small failed",
+       "Cannot answer now, please ask a librarian."
+      ]
+     ],
+     "caption": "Traces"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "The big model times out but the small one works. What does answer print?",
+   "options": [
+    "small failed",
+    "big failed and small failed",
+    "big failed",
+    "Nothing"
+   ],
+   "answer": 2,
+   "yes": "Yes. Only the first except runs, then the small model's answer is returned.",
+   "no": "Which except block runs, and does the program ever reach the second one?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "Which last line of a fallback ladder is best for a student?",
+   "options": [
+    "An honest message that points to a person who can help",
+    "A confident guess, so the student is not disappointed",
+    "An empty reply",
+    "A random old answer from the cache"
+   ],
+   "answer": 0,
+   "yes": "Right. Never fail silently with a confident wrong answer.",
+   "no": "Which ending is honest and still useful?",
+   "mood": "curious"
+  },
+  {
+   "part": "Part 3 · Monitoring and the incident review",
+   "goals": [
+    3
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Monitor the numbers users feel: error rate, latency, cost per day, how often a fallback fires, and feedback such as thumbs down."
+  },
+  {
+   "who": "teacher",
+   "text": "For latency use percentiles, not only the average. The p95 is the time that 95 requests in 100 beat. Sort the times, then take position ceiling of 0.95 times n."
+  },
+  {
+   "who": "teacher",
+   "text": "Forty request times, shown as counts. The position is ceiling of 0.95 times forty, which is 38.",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Time, seconds",
+      "How many",
+      "Positions covered"
+     ],
+     "rows": [
+      [
+       "1",
+       "8",
+       "1 to 8"
+      ],
+      [
+       "2",
+       "10",
+       "9 to 18"
+      ],
+      [
+       "3",
+       "10",
+       "19 to 28"
+      ],
+      [
+       "4",
+       "6",
+       "29 to 34"
+      ],
+      [
+       "5",
+       "2",
+       "35 to 36"
+      ],
+      [
+       "8",
+       "2",
+       "37 to 38"
+      ],
+      [
+       "12",
+       "1",
+       "39"
+      ],
+      [
+       "20",
+       "1",
+       "40"
+      ]
+     ],
+     "caption": "40 request times, sorted"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Position 38 holds an eight, so the p95 is 8 seconds. The average is 3.5 seconds, which hides that one user in twenty waits longer than 8 seconds."
+  },
+  {
+   "who": "teacher",
+   "ask": "With a different set of 20 times, the nearest-rank position for p95 is ceiling of 0.95 times 20. Which position is that?",
+   "options": [
+    "20",
+    "19",
+    "18",
+    "1"
+   ],
+   "answer": 1,
+   "yes": "Yes. 0.95 times 20 is 19, so take the 19th value from the smallest.",
+   "no": "Multiply 0.95 by 20. It is a whole number.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "An alert is set for an error rate above 5 per cent over five minutes. What is the idea behind it?",
+   "options": [
+    "Alert on every single error",
+    "Alert only once a month",
+    "Alert on symptoms users feel, so a person is called only when it matters",
+    "Alert on the number of lines of code"
+   ],
+   "answer": 2,
+   "yes": "Yes. Symptom alerts avoid noise and catch real problems.",
+   "no": "Which alert would wake someone only for a real problem?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "When an incident happens: detect it, mitigate first by rolling back or switching on a fallback, tell the people affected, and investigate afterwards."
+  },
+  {
+   "who": "teacher",
+   "text": "A blameless review then writes a timeline, the impact, the contributing causes, what went well, and action items with an owner and a date.",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Section",
+      "What it holds"
+     ],
+     "rows": [
+      [
+       "Timeline",
+       "What happened, in order"
+      ],
+      [
+       "Impact",
+       "Who, how long, how many"
+      ],
+      [
+       "Contributing causes",
+       "Usually several, in the system"
+      ],
+      [
+       "What went well",
+       "Things to keep"
+      ],
+      [
+       "Action items",
+       "Each with an owner and a date"
+      ]
+     ],
+     "caption": "Blameless incident review"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "It asks why the system allowed the mistake, not who made it. Human error is where a review begins, not where it ends."
+  },
+  {
+   "who": "teacher",
+   "ask": "An incident review says, the cause was a tired engineer. What should a blameless review ask next?",
+   "options": [
+    "Why the system let one tired person's change reach students without a gate",
+    "Which engineer should be removed",
+    "Whether to hide the incident",
+    "Whether the model is tired"
+   ],
+   "answer": 0,
+   "yes": "Right. Systems should catch ordinary human mistakes, so look for the missing gate or check.",
+   "no": "Which question leads to a fix in the system rather than a person to blame?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "Students are seeing wrong answers right now after a release. What do you do first?",
+   "options": [
+    "Write the full review first",
+    "Mitigate: roll back or switch on a fallback, then investigate",
+    "Wait to see if it passes",
+    "Find out whose fault it is"
+   ],
+   "answer": 1,
+   "yes": "Yes. Reduce the harm first, and investigate afterwards.",
+   "no": "Which step stops the harm soonest?",
+   "mood": "curious"
+  },
+  {
+   "part": "Recap"
+  },
+  {
+   "who": "teacher",
+   "text": "List failure modes and fallbacks. Retry wisely with backoff and ids. Climb the fallback ladder. Watch percentiles. Review without blame.",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Idea",
+      "Remember"
+     ],
+     "rows": [
+      [
+       "Failure modes",
+       "Timeout, rate limit, bad output, made-up answer, tool error, cost, drift, injection"
+      ],
+      [
+       "Retry",
+       "Few times, only temporary errors, doubling waits, idempotent actions"
+      ],
+      [
+       "Ladder",
+       "Retry, other model, simple answer, honest message, person"
+      ],
+      [
+       "p95",
+       "Position ceiling of 0.95 times n, from the smallest"
+      ],
+      [
+       "Incident",
+       "Mitigate first, review without blame, actions with owner and date"
+      ],
+      [
+       "Test",
+       "A fallback that never ran is a guess"
+      ]
+     ],
+     "caption": "Recap"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Plan each failure before it happens, and test the fallback. Reliable products are built, not hoped for.",
+   "mood": "hype"
+  }
+ ]
+}

@@ -1,0 +1,611 @@
+{
+ "unit": "Processors, logic and system software",
+ "id": "t06",
+ "title": "Operating systems: scheduling and memory",
+ "goals": [
+  "Explain how an operating system manages processes and their states",
+  "Compare scheduling algorithms and calculate waiting times",
+  "Explain paging, segmentation and virtual memory",
+  "Explain interrupt handling and disk thrashing"
+ ],
+ "standard": "A2 9618: system software — purposes of an operating system, process and memory management",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "An **operating system** (OS) makes the best use of hardware and hides its complexity from users and programs. Its core, the **kernel**, manages processes, memory, files and devices. A **process** is a program in execution. At any time it is **ready** (waiting for the processor), **running** or **blocked** (waiting for something such as input). The **scheduler** chooses which ready process runs next."
+  },
+  {
+   "type": "text",
+   "text": "Scheduling may be **non-preemptive**, where a process keeps the processor until it finishes or blocks, or **preemptive**, where the OS can take it away. Common algorithms are **first come first served** (FCFS), **shortest job first** (SJF), **shortest remaining time first** and **round robin**, which gives each process a fixed **time slice** in turn. Good scheduling keeps the processor busy, shares it fairly and keeps response times short."
+  },
+  {
+   "type": "example",
+   "title": "FCFS and SJF",
+   "steps": [
+    "Processes arrive together with burst times A = 6, B = 3, C = 3 (in ms).",
+    "FCFS order A, B, C: waits 0, 6 and 9, so the mean is 15 ÷ 3 = 5 ms.",
+    "SJF order B, C, A: waits 0, 3 and 6, so the mean is 9 ÷ 3 = 3 ms.",
+    "SJF lowers the mean, but a long job might wait a long time."
+   ]
+  },
+  {
+   "type": "example",
+   "title": "Round robin",
+   "steps": [
+    "Time slice 3 ms; A = 6, B = 3, C = 3.",
+    "A runs 3 ms, then B runs 3 ms and finishes.",
+    "C runs 3 ms and finishes.",
+    "A runs its last 3 ms, finishing at 15 ms."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "**Memory management** gives each process space and keeps them apart. **Paging** splits logical memory into equal-sized **pages** and physical memory into **frames** of the same size; a **page table** records where each page is. **Segmentation** splits a program into logical parts of different sizes, such as a module or a data table, listed in a segment table. Paging avoids wasted gaps between blocks; segments match the program's structure."
+  },
+  {
+   "type": "example",
+   "title": "Translating a logical address",
+   "steps": [
+    "Page size is 1024 bytes. Logical address 2500.",
+    "Page number = 2500 DIV 1024 = 2.",
+    "Offset = 2500 MOD 1024 = 452.",
+    "If page 2 is in frame 5, physical address = 5 × 1024 + 452 = 5572."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "**Virtual memory** uses disk storage as if it were extra RAM: pages not currently needed are kept on disk and loaded on demand. If pages are swapped in and out so often that little real work happens, this is **disk thrashing**. Devices and programs get attention through **interrupts**: the processor saves its state, runs the matching **interrupt service routine** according to priority, then resumes."
+  },
+  {
+   "type": "text",
+   "text": "Another way to describe scheduling is by what it is trying to achieve: high **throughput** (many processes finished), low **turnaround time** (from arrival to completion), low response time for users, and no **starvation**, where a process waits for ever. Shortest job first can starve long processes if short ones keep arriving, while round robin guarantees every ready process a turn. Real systems often combine priorities with time slices to balance all of these aims."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "process",
+     "meaning": "A program that is being executed."
+    },
+    {
+     "term": "time slice",
+     "meaning": "The fixed processor time given to a process in round robin."
+    },
+    {
+     "term": "page table",
+     "meaning": "A table mapping pages to frames."
+    },
+    {
+     "term": "disk thrashing",
+     "meaning": "Excessive paging that stops useful work."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "Ready and blocked are different: a ready process could run at once if chosen, a blocked process could not."
+  },
+  {
+   "type": "think",
+   "text": "If every process gets a very tiny time slice, what happens to the time spent switching between them?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t06-p1",
+   "kind": "word",
+   "stem": "Name the state of a process that is waiting for an input or output operation to complete.",
+   "answers": [
+    "blocked",
+    "waiting",
+    "the blocked state"
+   ],
+   "hint": "It cannot run yet, even if chosen.",
+   "solution": [
+    "It is blocked."
+   ]
+  },
+  {
+   "id": "t06-p2",
+   "kind": "choice",
+   "stem": "Which scheduling algorithm runs processes in the order they arrive, without interruption?",
+   "options": [
+    "round robin with a time slice",
+    "first come first served",
+    "shortest remaining time first",
+    "priority with preemption"
+   ],
+   "answer": 1,
+   "hint": "Like a simple queue.",
+   "solution": [
+    "This is FCFS."
+   ]
+  },
+  {
+   "id": "t06-p3",
+   "kind": "number",
+   "stem": "Processes with bursts 5, 2 and 4 ms arrive together and run in that order (FCFS). What is the mean waiting time in ms?",
+   "answer": "4",
+   "unit": "ms",
+   "check": "(0+5+7)/3",
+   "value": "4",
+   "hint": "Find how long each waits before starting.",
+   "solution": [
+    "Waits are 0, 5 and 7.",
+    "12 ÷ 3 = 4 ms"
+   ]
+  },
+  {
+   "id": "t06-p4",
+   "kind": "number",
+   "stem": "The same processes (5, 2 and 4 ms) are run shortest job first. What is the total waiting time in ms?",
+   "answer": "8",
+   "unit": "ms",
+   "check": "0+2+(2+4)",
+   "value": "8",
+   "hint": "Order them by length first.",
+   "solution": [
+    "Order 2, 4, 5: waits 0, 2 and 6.",
+    "Total 8"
+   ]
+  },
+  {
+   "id": "t06-p5",
+   "kind": "number",
+   "stem": "Page size is 256 bytes. Which page contains logical address 1000?",
+   "answer": "3",
+   "check": "1000//256",
+   "value": "3",
+   "hint": "Divide and keep the whole number.",
+   "solution": [
+    "1000 DIV 256 = 3"
+   ]
+  },
+  {
+   "id": "t06-p6",
+   "kind": "choice",
+   "stem": "Which statement describes segmentation?",
+   "options": [
+    "memory is split into logical parts of varying size",
+    "memory is split into a number of equal frames of one fixed size",
+    "all of a program is kept on the disk permanently",
+    "the processor runs one instruction from each file"
+   ],
+   "answer": 0,
+   "hint": "Parts such as modules differ in size.",
+   "solution": [
+    "Segments match the program's structure and vary in size."
+   ]
+  },
+  {
+   "id": "t06-p7",
+   "kind": "word",
+   "stem": "Name the routine that runs to deal with an interrupt.",
+   "answers": [
+    "interrupt service routine",
+    "ISR",
+    "interrupt handler"
+   ],
+   "hint": "It services the request.",
+   "solution": [
+    "It is the interrupt service routine."
+   ]
+  },
+  {
+   "id": "t06-p8",
+   "kind": "choice",
+   "stem": "What is the purpose of virtual memory?",
+   "options": [
+    "to make the clock of the processor run much faster",
+    "to remove the need for any secondary storage",
+    "to run programs larger than physical RAM",
+    "to stop users from opening several files"
+   ],
+   "answer": 2,
+   "hint": "It extends memory using another device.",
+   "solution": [
+    "Disk space acts as extra memory."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t06-c1",
+   "kind": "choice",
+   "stem": "Which is a preemptive scheduling algorithm?",
+   "options": [
+    "round robin",
+    "first come first served",
+    "non-preemptive shortest job first",
+    "a single batch queue run to completion"
+   ],
+   "answer": 0,
+   "hint": "Which can take the processor away?",
+   "solution": [
+    "Round robin interrupts a process when its slice ends."
+   ]
+  },
+  {
+   "id": "t06-c2",
+   "kind": "number",
+   "stem": "Page size 1000 bytes, page 4 is in frame 7. What is the physical address for logical address 4250?",
+   "answer": "7250",
+   "check": "7*1000+4250%1000",
+   "value": "7250",
+   "hint": "Find the offset first.",
+   "solution": [
+    "Offset 250",
+    "7 × 1000 + 250 = 7250"
+   ]
+  },
+  {
+   "id": "t06-c3",
+   "kind": "number",
+   "stem": "Four processes with burst times 7 ms, 2 ms, 4 ms and 1 ms arrive at the same time and are run by shortest job first. What is the total waiting time of the four processes?",
+   "answer": "11",
+   "unit": "ms",
+   "hint": "Put them in order of burst time, then add up how long each one waits before it starts.",
+   "solution": [
+    "Order: 1, 2, 4, 7 ms.",
+    "Waits: 0, 1, 1 + 2 = 3, 1 + 2 + 4 = 7.",
+    "Total = 0 + 1 + 3 + 7 = 11 ms."
+   ],
+   "check": "0+1+(1+2)+(1+2+4)",
+   "value": "11"
+  },
+  {
+   "id": "t06-c4",
+   "kind": "choice",
+   "stem": "A computer has very little RAM and many programs running. The disk light stays on and the system crawls because pages are constantly swapped in and out. What is this called?",
+   "options": [
+    "disk thrashing",
+    "deadlock",
+    "a segmentation fault",
+    "pre-emption"
+   ],
+   "answer": 0,
+   "hint": "Think about the cause: the processor spends its time moving pages, not running programs.",
+   "solution": [
+    "Too little RAM forces constant page swaps between memory and disk.",
+    "Most of the time goes on swapping rather than useful work.",
+    "This is disk thrashing; adding RAM or running fewer programs helps."
+   ]
+  },
+  {
+   "id": "t06-c5",
+   "kind": "choice",
+   "stem": "A process is running under round robin scheduling and its time slice ends before it has finished. Which state does it move to?",
+   "options": [
+    "blocked",
+    "terminated",
+    "ready",
+    "running"
+   ],
+   "answer": 2,
+   "hint": "It is not waiting for any input or output, and it has not finished.",
+   "solution": [
+    "The time slice ending is a pre-emption by the scheduler.",
+    "The process still needs the processor and is waiting for it, not for I/O.",
+    "So it goes to the ready state."
+   ]
+  }
+ ],
+ "quest": "The Frozen Dispatch Desk",
+ "story": {
+  "hook": [
+   {
+    "who": "Anya",
+    "text": "The dispatch computer freezes whenever a long report runs, while boats wait for quick messages.",
+    "mood": "curious"
+   },
+   {
+    "who": "Kai",
+    "text": "Delete the report! Reports are the enemy!",
+    "mood": "excited"
+   },
+   {
+    "who": "Anya",
+    "text": "We need the report too. How is the processor being shared?",
+    "mood": "suspense"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Anya",
+    "text": "The scheduler ran jobs first come, first served, so short messages queued behind the report.",
+    "mood": "calm"
+   },
+   {
+    "who": "Kai",
+    "text": "Round robin now gives every process a turn, and messages get through.",
+    "mood": "curious"
+   },
+   {
+    "who": "Anya",
+    "text": "We added memory too, so the computer stopped thrashing its disk.",
+    "mood": "calm"
+   },
+   {
+    "who": "Clamp",
+    "text": "Clamp now takes turns with the other robots.",
+    "mood": "excited"
+   },
+   {
+    "who": "teacher",
+    "text": "You judged the algorithm against what users need. Well argued.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "An operating system can switch between processes thousands of times a second, which makes them seem to run at once.",
+  "The Linux kernel is used on most web servers and, inside Android, on a huge number of phones."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "The dispatch desk in Tidehaven. Messages from boats stack up, unsent.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "The monthly report started at nine, and nothing else has moved since.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Kai",
+   "text": "Kill the report! Finish him!",
+   "mood": "hype"
+  },
+  {
+   "who": "Anya",
+   "text": "The harbour master needs it by noon. Can both happen?",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "Only one thing can run at once on one processor core.",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "Then who decides which one?",
+   "mood": "curious"
+  },
+  {
+   "who": "Clamp",
+   "text": "Clamp decides! Clamp chooses the shiniest!",
+   "mood": "excited"
+  },
+  {
+   "who": "Anya",
+   "text": "Scheduling by shininess is not an algorithm.",
+   "mood": "calm"
+  },
+  {
+   "who": "Clamp",
+   "text": "It is a very bright algorithm.",
+   "mood": "sad"
+  },
+  {
+   "who": "Kai",
+   "text": "Right now it looks like whoever arrives first wins.",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "So a three-second message waits behind a twenty-minute report.",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "That's like queueing for one biscuit behind someone buying the whole shop!",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "The disk light blinks frantically and the screen stutters.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Anya",
+   "text": "Listen to that drive. It is swapping constantly.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Kai",
+   "text": "Swapping what? Files?",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "Pages of memory. There isn't enough room for everything.",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "Boss: the Thrashing Titan!",
+   "mood": "hype"
+  },
+  {
+   "who": "Anya",
+   "text": "First we measure how long each process waits.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "And try a different order on paper before changing anything.",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "Lives at sea depend on those messages arriving in time.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Kai",
+   "text": "Then let's reschedule the whole harbour!",
+   "mood": "excited"
+  },
+  {
+   "who": "Anya",
+   "text": "One queue at a time. What would make waiting fairer?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Compare the algorithms with numbers, then look at memory.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on operating systems. Unfreeze that desk!",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Processes and scheduling"
+  },
+  {
+   "who": "teacher",
+   "text": "A process is ready, running or blocked, and the scheduler picks who runs.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "FCFS is simple, SJF lowers average waiting, round robin shares time in turns.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "ready → running → blocked → ready"
+   }
+  },
+  {
+   "who": "Anya",
+   "text": "Preemptive scheduling can take the processor back.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "ask": "Which state is a process waiting for keyboard input in?",
+   "options": [
+    "blocked",
+    "ready",
+    "running"
+   ],
+   "answer": 0,
+   "yes": "Yes.",
+   "no": "Could it run right now even if chosen?"
+  },
+  {
+   "who": "Kai",
+   "ask": "Which algorithm gives each process a time slice?",
+   "options": [
+    "first come first served",
+    "shortest job first",
+    "round robin"
+   ],
+   "answer": 2,
+   "yes": "Right.",
+   "no": "Think of taking turns in a circle."
+  },
+  {
+   "who": "Kai",
+   "text": "And the waiting time is the time before it starts?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "For these simple examples with all arriving together, yes.",
+   "mood": "calm"
+  },
+  {
+   "part": "Power-up 2 · Memory and interrupts"
+  },
+  {
+   "who": "teacher",
+   "text": "Paging uses equal pages and frames. Segmentation uses logical parts of different sizes.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "A page table finds the frame, and the offset stays the same.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "ask": "With page size 100, what is the offset for address 345?",
+   "options": [
+    "45",
+    "3",
+    "345"
+   ],
+   "answer": 0,
+   "yes": "Correct.",
+   "no": "Take the remainder after dividing by the page size."
+  },
+  {
+   "who": "teacher",
+   "text": "Virtual memory borrows disk space. Too much swapping is thrashing.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "And interrupts?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "The processor saves its state, handles the event by priority, then carries on.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "ask": "What is disk thrashing?",
+   "options": [
+    "a disk being physically broken",
+    "a file being deleted many times",
+    "constant paging with little useful work"
+   ],
+   "answer": 2,
+   "yes": "Exactly.",
+   "no": "The computer is busy moving pages, not computing."
+  },
+  {
+   "who": "Anya",
+   "text": "So the fix may be memory as well as scheduling.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Starvation means a process never gets a turn.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "Round robin avoids that because everyone takes turns.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Turnaround is the time from arrival to completion.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "So one number doesn't tell the whole story.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Right: choose the measure that matters to your users.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Now get those messages moving!",
+   "mood": "hype"
+  }
+ ]
+}

@@ -1,0 +1,605 @@
+{
+ "unit": "Data representation, communication and security",
+ "id": "t02",
+ "title": "Floating-point numbers",
+ "goals": [
+  "Describe the floating-point format with mantissa and exponent",
+  "Convert between floating-point and denary values",
+  "Normalise floating-point numbers and explain why",
+  "Explain range, precision, rounding errors, overflow and underflow"
+ ],
+ "standard": "A2 9618: data representation — floating-point representation and manipulation",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "Fixed-point numbers keep the binary point in one place, which limits the range. **Floating-point** representation stores a number as **mantissa × 2^exponent**, much like standard form in science. Here both the mantissa and the exponent are stored in **two's complement**, and the binary point sits just after the first bit of the mantissa, which is the sign bit. We use an 8-bit mantissa and a 4-bit exponent."
+  },
+  {
+   "type": "example",
+   "title": "Binary to denary",
+   "steps": [
+    "Mantissa 01011000 means 0.1011000 = ½ + ⅛ + 1/16 = 0.6875.",
+    "Exponent 0011 = 3.",
+    "Value = 0.6875 × 2³ = 5.5"
+   ]
+  },
+  {
+   "type": "text",
+   "text": "To convert denary to floating point, write the number in binary, move the point until the first bit after the sign differs from the sign bit, and record the number of places as the exponent. A **normalised** positive mantissa begins **01**; a normalised negative one begins **10**. Normalising gives the **greatest precision** for the bits available and gives each value **one unique pattern**."
+  },
+  {
+   "type": "example",
+   "title": "Representing −3.5",
+   "steps": [
+    "+3.5 = 11.1 in binary = 0.111 × 2².",
+    "So +3.5 has mantissa 01110000 and exponent 0010.",
+    "For −3.5, take the two's complement of the mantissa: 10010000.",
+    "The exponent stays 0010, and the mantissa begins 10, so it is normalised."
+   ]
+  },
+  {
+   "type": "example",
+   "title": "Normalising",
+   "steps": [
+    "Mantissa 00010100 with exponent 0101 is not normalised: it begins 00.",
+    "Shift the mantissa left two places: 01010000.",
+    "Reduce the exponent by 2: 0101 − 2 = 0011.",
+    "The value is unchanged: 0.15625 × 2⁵ = 0.625 × 2³ = 5."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "The number of bits splits between **precision** and **range**. More mantissa bits give more precision; more exponent bits give a wider range. With our 8 and 4 bits, the largest positive value is 01111111 with exponent 0111, which is 127. The smallest positive normalised value is 01000000 with exponent 1000, which is 2⁻⁹."
+  },
+  {
+   "type": "text",
+   "text": "Many denary fractions, such as 0.1, have no exact binary form, so they are stored approximately and **rounding errors** can build up in long calculations. A result too large for the exponent causes **overflow**; one too close to zero causes **underflow**. Programs that handle money often use whole numbers of the smallest unit to avoid these errors."
+  },
+  {
+   "type": "text",
+   "text": "Why two's complement? It lets the same adding circuits work for positive and negative numbers, and there is only one pattern for zero in an integer. To find the negative of a binary pattern, invert every bit and add 1, or copy from the right up to and including the first 1 and invert the rest. This works for mantissas and exponents alike, so a negative exponent simply gives a small number."
+  },
+  {
+   "type": "text",
+   "text": "Zero cannot be normalised, because it has no 1 after the sign bit, so systems give it a special pattern. It is also useful to recognise which bits limit what. If a value is slightly wrong in its last places, the mantissa is too short. If a calculation fails altogether because the number is huge or tiny, the exponent is too short. Designers choose sizes to suit the job: graphics may accept less precision than scientific modelling. When you answer an exam question, show the binary value of the mantissa, the denary value of the exponent and then the multiplication. Markers can award method marks even if one bit is slipped, and you can check your own answer by estimating its size before you start."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "mantissa",
+     "meaning": "The part holding the significant digits."
+    },
+    {
+     "term": "exponent",
+     "meaning": "The power of 2 that scales the mantissa."
+    },
+    {
+     "term": "normalised",
+     "meaning": "Positive mantissa starting 01, negative starting 10."
+    },
+    {
+     "term": "underflow",
+     "meaning": "A result too small in size to be represented."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "Never compare two real numbers for exact equality after calculations. Check whether their difference is smaller than a tiny tolerance."
+  },
+  {
+   "type": "think",
+   "text": "If you had 12 bits in total, how would you share them between mantissa and exponent for a weather sensor? For a bank?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t02-p1",
+   "kind": "number",
+   "stem": "An 8-bit mantissa 01100000 has exponent 0010. What is the denary value?",
+   "answer": "3",
+   "check": "0.75*2**2",
+   "value": "3",
+   "hint": "Find the mantissa value first.",
+   "solution": [
+    "0.11 = 0.75",
+    "0.75 × 4 = 3"
+   ]
+  },
+  {
+   "id": "t02-p2",
+   "kind": "choice",
+   "stem": "Which pair of starting bits shows a normalised negative mantissa?",
+   "options": [
+    "11",
+    "00",
+    "01",
+    "10"
+   ],
+   "answer": 3,
+   "hint": "The first two bits must differ, and it must be negative.",
+   "solution": [
+    "Negative numbers start with 1, so normalised is 10."
+   ]
+  },
+  {
+   "id": "t02-p3",
+   "kind": "number",
+   "stem": "Mantissa 01010000 has exponent 0100. What is the denary value?",
+   "answer": "10",
+   "check": "0.625*2**4",
+   "value": "10",
+   "hint": "0.101 in binary is what?",
+   "solution": [
+    "0.101 = 0.625",
+    "0.625 × 16 = 10"
+   ]
+  },
+  {
+   "id": "t02-p4",
+   "kind": "choice",
+   "stem": "Which change to a floating-point format increases the range?",
+   "options": [
+    "more bits for the mantissa",
+    "more bits for the exponent",
+    "fewer bits for the exponent",
+    "moving the sign to the end"
+   ],
+   "answer": 1,
+   "hint": "Which part decides the size?",
+   "solution": [
+    "A longer exponent gives larger and smaller powers of 2."
+   ]
+  },
+  {
+   "id": "t02-p5",
+   "kind": "word",
+   "stem": "Name the error when a result is too close to zero to be represented.",
+   "answers": [
+    "underflow",
+    "an underflow",
+    "underflow error"
+   ],
+   "hint": "The opposite of overflow.",
+   "solution": [
+    "It is underflow."
+   ]
+  },
+  {
+   "id": "t02-p6",
+   "kind": "number",
+   "stem": "Mantissa 01000000 has exponent 1111 (two's complement). Give the denary value.",
+   "answer": "0.25",
+   "check": "0.5*2**-1",
+   "value": "0.25",
+   "hint": "Work out the exponent with the sign bit.",
+   "solution": [
+    "1111 = −1, mantissa 0.5",
+    "0.5 × 2⁻¹ = 0.25"
+   ]
+  },
+  {
+   "id": "t02-p7",
+   "kind": "word",
+   "stem": "Give the 8-bit normalised mantissa for denary +0.75.",
+   "answers": [
+    "01100000"
+   ],
+   "hint": "Write 0.75 as a binary fraction.",
+   "solution": [
+    "0.75 = 0.11 in binary, giving 01100000."
+   ]
+  },
+  {
+   "id": "t02-p8",
+   "kind": "choice",
+   "stem": "Why might 0.1 + 0.2 not be exactly equal to 0.3 in a program?",
+   "options": [
+    "the computer adds the digits in reverse",
+    "the values are stored only approximately",
+    "integers cannot be added to other integers",
+    "the exponent is always set to zero"
+   ],
+   "answer": 1,
+   "hint": "Think about binary fractions.",
+   "solution": [
+    "Some denary fractions have no exact binary form."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t02-c1",
+   "kind": "number",
+   "stem": "Mantissa 01110000 has exponent 0100. What is the denary value?",
+   "answer": "14",
+   "check": "0.875*2**4",
+   "value": "14",
+   "hint": "0.111 is how much?",
+   "solution": [
+    "0.875 × 16 = 14"
+   ]
+  },
+  {
+   "id": "t02-c2",
+   "kind": "choice",
+   "stem": "Mantissa 00110000, exponent 0100 is normalised to which pair?",
+   "options": [
+    "01100000, exponent 0101",
+    "00011000, exponent 0101",
+    "11000000, exponent 0010",
+    "01100000, exponent 0011"
+   ],
+   "answer": 3,
+   "hint": "Shift left once and adjust the power.",
+   "solution": [
+    "Shifting left doubles the mantissa, so the exponent drops by 1."
+   ]
+  },
+  {
+   "id": "t02-c3",
+   "kind": "number",
+   "stem": "A number is stored with an 8-bit two’s complement mantissa 01011000 and a 4-bit two’s complement exponent 0011. What is its denary value?",
+   "answer": "5.5",
+   "hint": "Write the mantissa with the binary point after the first bit, then shift it by the exponent.",
+   "solution": [
+    "Mantissa 0.1011000 in binary = 0.5 + 0.125 + 0.0625 = 0.6875.",
+    "Exponent 0011 = 3, so multiply by 2³ = 8.",
+    "0.6875 × 8 = 5.5."
+   ],
+   "check": "int('01011000',2)/128*2**3",
+   "value": "5.5"
+  },
+  {
+   "id": "t02-c4",
+   "kind": "number",
+   "stem": "An 8-bit two’s complement mantissa 10100000 has a 4-bit exponent 0010. What is the denary value of the number?",
+   "answer": "-3",
+   "hint": "The first bit of the mantissa has a negative place value.",
+   "solution": [
+    "The first bit is worth −1, so the mantissa is −1 + 0.25 = −0.75.",
+    "Exponent 0010 = 2, so multiply by 2² = 4.",
+    "−0.75 × 4 = −3."
+   ],
+   "check": "(int('10100000',2)-256)/128*2**2",
+   "value": "-3"
+  },
+  {
+   "id": "t02-c5",
+   "kind": "choice",
+   "stem": "Why are floating-point numbers normalised before they are stored?",
+   "options": [
+    "to get the most precision from the bits available in the mantissa",
+    "to make the exponent always positive",
+    "to avoid any rounding error at all",
+    "to make the range of the exponent larger"
+   ],
+   "answer": 0,
+   "hint": "Think about what a leading wasted bit would cost.",
+   "solution": [
+    "A normalised mantissa starts 01 (positive) or 10 (negative), so no bit is wasted on leading copies of the sign.",
+    "Every mantissa bit then carries useful detail.",
+    "So normalising gives the most precision for the bits available."
+   ]
+  }
+ ],
+ "quest": "The Drifting Tide Gauge",
+ "story": {
+  "hook": [
+   {
+    "who": "Anya",
+    "text": "Our tide gauge program adds tiny readings all day, and its total has drifted away from the true value.",
+    "mood": "curious"
+   },
+   {
+    "who": "Kai",
+    "text": "A haunted sensor! Unplug it and plug it back in!",
+    "mood": "excited"
+   },
+   {
+    "who": "Anya",
+    "text": "The sensor is fine. Look at how the numbers are stored.",
+    "mood": "suspense"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Anya",
+    "text": "Each reading of 0.1 metres was stored only approximately, and the errors added up.",
+    "mood": "calm"
+   },
+   {
+    "who": "Kai",
+    "text": "So we count in whole millimetres and convert only for display.",
+    "mood": "curious"
+   },
+   {
+    "who": "Anya",
+    "text": "The total now matches the gauge on the wall.",
+    "mood": "calm"
+   },
+   {
+    "who": "Clamp",
+    "text": "Clamp has been counting pebbles in whole numbers ever since.",
+    "mood": "excited"
+   },
+   {
+    "who": "teacher",
+    "text": "You traced the drift to representation, not to hardware. Excellent diagnosis.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "Modern computers usually follow the IEEE 754 standard, which uses 32 or 64 bits for floating-point numbers.",
+  "In binary floating point, adding 0.1 to 0.2 gives a result very slightly different from 0.3."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Night on Tidehaven's sea wall. The tide gauge blinks its readings.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "Gauge level: total water risen, ten point something! Ship it!",
+   "mood": "hype"
+  },
+  {
+   "who": "Anya",
+   "text": "The wall ruler says ten exactly. The program says slightly less.",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "A tiny bit off. Who cares?",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "The flood barrier opens on that total. A small drift each day grows.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Clamp",
+   "text": "Clamp will measure the water with a teaspoon!",
+   "mood": "excited"
+  },
+  {
+   "who": "Anya",
+   "text": "Please put the teaspoon down.",
+   "mood": "calm"
+  },
+  {
+   "who": "Clamp",
+   "text": "It was a very good teaspoon.",
+   "mood": "sad"
+  },
+  {
+   "who": "Kai",
+   "text": "Is the code wrong? It only adds 0.1 lots of times.",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "Can every number be written exactly in binary?",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "Sure! Computers can do anything with numbers.",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "Try writing one third as a decimal. When do you finish?",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "Never... point three three three forever. Oh.",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "The barrier alarm gives a warning chirp.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Anya",
+   "text": "If the program thinks the water is lower than it is, the barrier opens late.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Kai",
+   "text": "Red alert! Math goblins in the memory!",
+   "mood": "hype"
+  },
+  {
+   "who": "Anya",
+   "text": "No goblins. Only a limited number of bits.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "So something gets chopped off each time.",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "And where does a computer put the point, then?",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "It floats! Like the boats!",
+   "mood": "excited"
+  },
+  {
+   "who": "Anya",
+   "text": "Quite. Let's work out how that float is stored.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "And how to keep as much detail as we can.",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "And what happens when a number is too big or too tiny.",
+   "mood": "suspense"
+  },
+  {
+   "who": "teacher",
+   "text": "Think about mantissa, exponent and what a fixed number of bits must throw away.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on floating point. Fix that gauge!",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Mantissa and exponent"
+  },
+  {
+   "who": "teacher",
+   "text": "A floating-point number is mantissa times two to the exponent.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Both are two's complement, with the point after the first mantissa bit.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "value = mantissa × 2^exponent"
+   }
+  },
+  {
+   "who": "Anya",
+   "text": "So 01100000 with exponent 0010 is 0.75 times 4, which is 3.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "ask": "What is mantissa 0.5 with exponent 3 in denary?",
+   "options": [
+    "1.5",
+    "4",
+    "8"
+   ],
+   "answer": 1,
+   "yes": "Yes.",
+   "no": "Multiply by two, three times."
+  },
+  {
+   "who": "teacher",
+   "text": "A normalised positive mantissa starts 01, and a negative one starts 10.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "ask": "Why normalise?",
+   "options": [
+    "to keep maximum precision",
+    "to make numbers negative",
+    "to remove the exponent"
+   ],
+   "answer": 0,
+   "yes": "Right, no bits are wasted on leading copies of the sign.",
+   "no": "Think about wasted leading bits."
+  },
+  {
+   "part": "Power-up 2 · Limits"
+  },
+  {
+   "who": "teacher",
+   "text": "More mantissa bits mean more precision; more exponent bits mean more range.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "And something like 0.1?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "It repeats forever in binary, so it is rounded. Errors can accumulate.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "ask": "What is it called when a result is too large to store?",
+   "options": [
+    "underflow",
+    "rounding",
+    "overflow"
+   ],
+   "answer": 2,
+   "yes": "Correct.",
+   "no": "The number spills over the top."
+  },
+  {
+   "who": "Anya",
+   "text": "For money and gauges, count in whole smallest units.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "A result too close to zero is underflow.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "ask": "Which mantissa is normalised?",
+   "options": [
+    "01010000",
+    "00101000",
+    "11010000"
+   ],
+   "answer": 0,
+   "yes": "Exactly, it begins 01.",
+   "no": "The first two bits must differ."
+  },
+  {
+   "who": "Anya",
+   "text": "The first two bits must differ.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "To negate a binary pattern, invert the bits and add one.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "And negative exponents just mean small numbers.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Zero has no normalised form, so it needs a special pattern.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "So check the first two bits, then the exponent, then multiply.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Estimate the size first, so a slipped bit is easy to spot.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Now mend the tide gauge's numbers!",
+   "mood": "hype"
+  }
+ ]
+}

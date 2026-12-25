@@ -1,0 +1,627 @@
+{
+ "unit": "Selection and iteration",
+ "id": "t07",
+ "title": "Compound Boolean logic",
+ "goals": [
+  "Evaluate expressions using !, && and ||",
+  "Apply precedence and short-circuit evaluation",
+  "Rewrite conditions with De Morgan's laws",
+  "Compare objects with == and equals"
+ ],
+ "standard": "AP CSA: compound Boolean expressions, equivalent Boolean expressions, comparing Boolean expressions and objects",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "Three **logical operators** combine Boolean values. ! means **not** and reverses a value. && means **and**: it is true only when both sides are true. || means **or**: it is true when at least one side is true, including when both are. In order of precedence, ! is evaluated first, then &&, then ||. Parentheses make your meaning clear and are worth adding."
+  },
+  {
+   "type": "text",
+   "text": "Java uses **short-circuit evaluation**. In a && b, if a is false the result must be false, so b is never evaluated. In a || b, if a is true, b is skipped. This lets you guard a risky operation: (n != 0 && total / n > 5) cannot divide by zero, and (s != null && s.length() > 0) cannot throw a NullPointerException. Swapping the order would remove the protection."
+  },
+  {
+   "type": "text",
+   "text": "A **truth table** lists every combination of inputs and the result. Two Boolean expressions are **equivalent** if they give the same result for every combination. **De Morgan's laws** say that !(a && b) is equivalent to !a || !b, and !(a || b) is equivalent to !a && !b. When you push a ! inside parentheses, && and || swap. Relational operators flip too: !(x < 5) is x >= 5, and !(x == y) is x != y."
+  },
+  {
+   "type": "text",
+   "text": "To test whether x lies between 1 and 10 inclusive, write x >= 1 && x <= 10. Java does not allow 1 <= x <= 10. The opposite, x outside the range, is x < 1 || x > 10. Notice how that follows from De Morgan's laws."
+  },
+  {
+   "type": "text",
+   "text": "For objects, == and != compare **references**: are these the same object? The **equals** method is meant to compare contents, as it does for String. Two different objects can be equal in content yet not the same object. You can also compare a reference with null using == or !=, which is the correct way to check whether there is an object at all."
+  },
+  {
+   "type": "text",
+   "text": "Good Boolean code reads clearly. Instead of writing if (ready == false), write if (!ready). Instead of an if-else that returns true in one branch and false in the other, return the condition itself: return age >= 16 && hasPermit;. When a condition grows long, give its parts names with boolean variables, such as boolean inRange and boolean isMember, and then combine the names. To prove two versions match, make a truth table with a row for every combination: two inputs need four rows, three inputs need eight."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "logical operator",
+     "meaning": "An operator that combines or reverses Boolean values."
+    },
+    {
+     "term": "short-circuit",
+     "meaning": "Skipping the right side when the result is already decided."
+    },
+    {
+     "term": "truth table",
+     "meaning": "A table of all input combinations and results."
+    },
+    {
+     "term": "equivalent",
+     "meaning": "Giving the same result in every case."
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "a",
+     "b",
+     "a && b",
+     "a ",
+     "",
+     " b"
+    ],
+    "rows": [
+     [
+      "true",
+      "true",
+      "true",
+      "true"
+     ],
+     [
+      "true",
+      "false",
+      "false",
+      "true"
+     ],
+     [
+      "false",
+      "true",
+      "false",
+      "true"
+     ],
+     [
+      "false",
+      "false",
+      "false",
+      "false"
+     ]
+    ],
+    "caption": "Truth table for and, or"
+   }
+  },
+  {
+   "type": "example",
+   "title": "Applying De Morgan",
+   "steps": [
+    "Start: !(age >= 13 && hasPass)",
+    "Negate each part: !(age >= 13) and !hasPass.",
+    "Swap && for ||.",
+    "Result: age < 13 || !hasPass."
+   ]
+  },
+  {
+   "type": "example",
+   "title": "Short-circuit guard",
+   "steps": [
+    "String s = null;",
+    "if (s != null && s.length() > 3)",
+    "s != null is false, so s.length() is never called.",
+    "No exception occurs, and the block is skipped."
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "!a && b is not the same as !(a && b). The ! applies only to what comes immediately after it."
+  },
+  {
+   "type": "think",
+   "text": "A door system unlocks if a card is valid OR a code is correct. When might AND be safer, and what would that cost the users?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t07-p1",
+   "kind": "choice",
+   "stem": "With a true and b false, what is a && b?",
+   "options": [
+    "false",
+    "true",
+    "null",
+    "a syntax error"
+   ],
+   "answer": 0,
+   "hint": "Both sides must be true for and.",
+   "solution": [
+    "One side is false, so the result is false."
+   ]
+  },
+  {
+   "id": "t07-p2",
+   "kind": "choice",
+   "stem": "With a true and b false, what is !a || !b?",
+   "options": [
+    "false",
+    "true",
+    "null",
+    "a syntax error"
+   ],
+   "answer": 1,
+   "hint": "Apply each ! first.",
+   "solution": [
+    "!a is false and !b is true.",
+    "false || true is true."
+   ]
+  },
+  {
+   "id": "t07-p3",
+   "kind": "choice",
+   "stem": "Which is equivalent to !(x > 3 || y == 0)?",
+   "options": [
+    "x <= 3 || y != 0",
+    "x < 3 && y != 0",
+    "x > 3 && y == 0",
+    "x <= 3 && y != 0"
+   ],
+   "answer": 3,
+   "hint": "Negate both parts and swap the operator.",
+   "solution": [
+    "The opposite of x > 3 is x <= 3, and of y == 0 is y != 0.",
+    "|| becomes &&."
+   ]
+  },
+  {
+   "id": "t07-p4",
+   "kind": "choice",
+   "stem": "Which condition is true only when n is from 5 to 9 inclusive?",
+   "options": [
+    "n >= 5 && n <= 9",
+    "n >= 5 || n <= 9",
+    "5 <= n <= 9",
+    "n > 5 && n < 9"
+   ],
+   "answer": 0,
+   "hint": "Both ends are included and both must hold.",
+   "solution": [
+    "&& requires n to be at least 5 and at most 9."
+   ]
+  },
+  {
+   "id": "t07-p5",
+   "kind": "number",
+   "stem": "What is count after this code?\nint count = 0;\nint d = 0;\nif (d != 0 && 10 / d > 1) { count = 1; }\nelse { count = 2; }",
+   "answer": "2",
+   "hint": "Is the right side ever evaluated?",
+   "solution": [
+    "d != 0 is false, so the division is skipped.",
+    "The else sets count to 2."
+   ],
+   "check": "1 if (0 != 0 and 10 // 0 > 1) else 2",
+   "value": "2"
+  },
+  {
+   "id": "t07-p6",
+   "kind": "word",
+   "stem": "What is it called when Java skips the right side because the result is already known?",
+   "answers": [
+    "short-circuit evaluation",
+    "short circuit evaluation",
+    "short-circuit",
+    "short circuit",
+    "short-circuiting"
+   ],
+   "hint": "Think of an electrical term.",
+   "solution": [
+    "This is short-circuit evaluation."
+   ]
+  },
+  {
+   "id": "t07-p7",
+   "kind": "choice",
+   "stem": "What does a || b && c mean in Java?",
+   "options": [
+    "(a || b) && c",
+    "(a && b) || c",
+    "a || (b && c)",
+    "a && (b || c)"
+   ],
+   "answer": 2,
+   "hint": "Which of the two operators binds more tightly?",
+   "solution": [
+    "&& has higher precedence than ||, so b && c is grouped first."
+   ]
+  },
+  {
+   "id": "t07-p8",
+   "kind": "choice",
+   "stem": "p and q refer to two different objects with equal contents, and the class compares contents in equals. What is true?",
+   "options": [
+    "p == q is true, p.equals(q) is false",
+    "Both comparisons give false",
+    "Both comparisons give true",
+    "p == q is false, p.equals(q) is true"
+   ],
+   "answer": 3,
+   "hint": "One compares references and the other compares contents.",
+   "solution": [
+    "Different objects give false for ==.",
+    "Equal contents give true for equals."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t07-c1",
+   "kind": "choice",
+   "stem": "Which is equivalent to !(isOpen && !isFull)?",
+   "options": [
+    "!isOpen && isFull",
+    "!isOpen || isFull",
+    "isOpen || !isFull",
+    "!isOpen || !isFull"
+   ],
+   "answer": 1,
+   "hint": "Negating !isFull gives back isFull.",
+   "solution": [
+    "De Morgan turns && into || and negates each side."
+   ]
+  },
+  {
+   "id": "t07-c2",
+   "kind": "choice",
+   "stem": "Which check safely tests the first letter of a String that may be null or empty?",
+   "options": [
+    "s.substring(0, 1).equals(\"A\") && s != null",
+    "s.length() > 0 && s != null && s.substring(0, 1).equals(\"A\")",
+    "s != null && s.length() > 0 && s.substring(0, 1).equals(\"A\")",
+    "s != null || s.length() > 0 && s.substring(0, 1).equals(\"A\")"
+   ],
+   "answer": 2,
+   "hint": "The guard must come before the risky call.",
+   "solution": [
+    "Test for null first, then length, then read the letter."
+   ]
+  },
+  {
+   "id": "t07-c3",
+   "kind": "number",
+   "stem": "What is count after this code?\nint x = 0;\nint count = 0;\nif (x != 0 && 10 / x > 1) { count++; }\nif (x == 0 || 10 / x > 1) { count += 5; }",
+   "answer": "5",
+   "hint": "Does Java evaluate the right side when the left side already decides the result?",
+   "solution": [
+    "In the first test x != 0 is false, so && skips the division and no error occurs. count stays 0.",
+    "In the second test x == 0 is true, so || skips the division as well.",
+    "count becomes 5."
+   ],
+   "check": "5",
+   "value": "5"
+  },
+  {
+   "id": "t07-c4",
+   "kind": "choice",
+   "stem": "Point p = new Point(1, 2);\nPoint q = new Point(1, 2);\nPoint r = p;\nWhich expression is true?",
+   "options": [
+    "p == r",
+    "p == q",
+    "q == r",
+    "new Point(1, 2) == new Point(1, 2)"
+   ],
+   "answer": 0,
+   "hint": "== on object references asks whether both refer to the very same object.",
+   "solution": [
+    "p and q come from two separate uses of new, so they are different objects.",
+    "r was copied from p, so r and p refer to the same object.",
+    "Only p == r is true."
+   ]
+  },
+  {
+   "id": "t07-c5",
+   "kind": "choice",
+   "stem": "What is displayed?\nboolean f = true || false && false;\nboolean g = (true || false) && false;\nSystem.out.println(f + \" \" + g);",
+   "options": [
+    "true true",
+    "true false",
+    "false false",
+    "false true"
+   ],
+   "answer": 1,
+   "hint": "&& binds more tightly than ||, and parentheses change the order.",
+   "solution": [
+    "In f, false && false is evaluated first and gives false, then true || false gives true.",
+    "In g, the brackets give true, then true && false gives false.",
+    "The output is true false."
+   ]
+  }
+ ],
+ "quest": "Program the Airlock",
+ "story": {
+  "hook": [
+   {
+    "who": "narrator",
+    "text": "The airlock must open only when pressure is equal and the hatch is not already open."
+   },
+   {
+    "who": "Jordan",
+    "text": "My condition lets it open when just one of those is true. Why?",
+    "mood": "curious"
+   },
+   {
+    "who": "Priya",
+    "text": "Did you want and, or did you write or?",
+    "mood": "curious"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Priya",
+    "text": "Or needs only one side to be true; an airlock needs both."
+   },
+   {
+    "who": "Jordan",
+    "text": "I changed it to pressureEqual && !hatchOpen and checked all four rows."
+   },
+   {
+    "who": "Bolt",
+    "text": "All four cases behave. Airlock certified!",
+    "mood": "hype"
+   },
+   {
+    "who": "teacher",
+    "text": "You made a truth table instead of trusting your first guess. That is how safety code is checked.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "Augustus De Morgan was a nineteenth-century British mathematician whose laws about not, and, and or are still used to simplify code.",
+  "Claude Shannon showed in 1937 that electrical switching circuits can carry out Boolean logic."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "The airlock bay. A round steel door waits with two warning lamps.",
+   "mood": "excited"
+  },
+  {
+   "who": "Bolt",
+   "text": "Bolt wants to go outside and wave at a comet!",
+   "mood": "hype"
+  },
+  {
+   "who": "Jordan",
+   "text": "One line of code and the door is ours.",
+   "mood": "hype"
+  },
+  {
+   "who": "Jordan",
+   "text": "If pressure is equal or the hatch is not open, unlock."
+  },
+  {
+   "who": "Priya",
+   "text": "Say that slowly. Or?",
+   "mood": "curious"
+  },
+  {
+   "who": "Jordan",
+   "text": "Sure. Or sounds friendly."
+  },
+  {
+   "who": "teacher",
+   "text": "In safety systems, engineers, friendly is not the goal.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "The test harness sets pressure unequal, hatch closed.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "The unlock lamp turns green.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Bolt",
+   "text": "Green? The air pressure does not match!",
+   "mood": "suspense"
+  },
+  {
+   "who": "Jordan",
+   "text": "But the hatch was closed. That made it true.",
+   "mood": "sad"
+  },
+  {
+   "who": "Priya",
+   "text": "One true side was enough."
+  },
+  {
+   "who": "Jordan",
+   "text": "Then I will add an exclamation mark in front of everything."
+  },
+  {
+   "who": "Priya",
+   "text": "In front of everything, or in front of one part?",
+   "mood": "curious"
+  },
+  {
+   "who": "Bolt",
+   "text": "Does the little mark flip just the word beside it?",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "Jordan edits and runs the harness again.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "Now the door stays locked even when it is safe.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Bolt",
+   "text": "The repair crew outside cannot get back in!",
+   "mood": "suspense"
+  },
+  {
+   "who": "Jordan",
+   "text": "I flipped it, and both things flipped differently?",
+   "mood": "curious"
+  },
+  {
+   "who": "Priya",
+   "text": "There are rules for moving a not inside brackets."
+  },
+  {
+   "who": "Jordan",
+   "text": "And what if the sensor reading is missing altogether?",
+   "mood": "curious"
+  },
+  {
+   "who": "Priya",
+   "text": "Then asking it anything could crash the whole airlock.",
+   "mood": "curious"
+  },
+  {
+   "who": "Bolt",
+   "text": "Bolt votes we do not crash the airlock."
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on compound logic, then bring that crew home!",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Not, and, or"
+  },
+  {
+   "who": "teacher",
+   "text": "! reverses a value. && needs both sides true. || needs at least one."
+  },
+  {
+   "who": "Jordan",
+   "ask": "With rain true and warm false, what is rain && warm?",
+   "options": [
+    "false",
+    "true",
+    "unknown"
+   ],
+   "answer": 0,
+   "yes": "Yes, and needs both.",
+   "no": "Is each side true?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "A truth table tries every combination. Two inputs give four rows.",
+   "show": {
+    "type": "big",
+    "text": "TT, TF, FT, FF"
+   }
+  },
+  {
+   "who": "Priya",
+   "ask": "When is x || y false?",
+   "options": [
+    "When either is false",
+    "Only when both are false",
+    "Never"
+   ],
+   "answer": 1,
+   "yes": "Right. Any true side makes it true.",
+   "no": "Or needs just one true side.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "! is applied first, then &&, then ||. Parentheses remove all doubt."
+  },
+  {
+   "who": "teacher",
+   "text": "Short-circuit: if the left side settles the answer, the right side is skipped."
+  },
+  {
+   "who": "Bolt",
+   "text": "So the computer stops reading once it knows."
+  },
+  {
+   "who": "teacher",
+   "text": "Exactly. That is why the guard, such as n != 0, goes on the left."
+  },
+  {
+   "part": "Power-up 2 · De Morgan and objects"
+  },
+  {
+   "who": "teacher",
+   "text": "!(a && b) equals !a || !b. !(a || b) equals !a && !b."
+  },
+  {
+   "who": "Jordan",
+   "text": "So the operator swaps when the not goes inside.",
+   "mood": "excited"
+  },
+  {
+   "who": "Jordan",
+   "ask": "Which equals !(cold || wet)?",
+   "options": [
+    "!cold && !wet",
+    "!cold || !wet",
+    "!cold && wet"
+   ],
+   "answer": 0,
+   "yes": "Correct: negate both and swap.",
+   "no": "What happens to the operator?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Relational operators flip too: !(t <= 9) is t > 9."
+  },
+  {
+   "who": "teacher",
+   "text": "For objects, == asks whether it is the very same object."
+  },
+  {
+   "who": "teacher",
+   "text": "equals is designed to compare contents, as String does."
+  },
+  {
+   "who": "Bolt",
+   "ask": "Which checks whether a variable holds no object?",
+   "options": [
+    "pod == null",
+    "pod.equals(null)",
+    "pod = null"
+   ],
+   "answer": 0,
+   "yes": "Yes, compare the reference itself.",
+   "no": "Calling a method on null would fail.",
+   "mood": "curious"
+  },
+  {
+   "who": "Priya",
+   "text": "And a test like 0 < x < 5?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Java rejects it. Write x > 0 && x < 5."
+  },
+  {
+   "who": "Jordan",
+   "text": "And for outside that range, x <= 0 || x >= 5."
+  },
+  {
+   "who": "teacher",
+   "text": "Truth table first, then code. To the airlock!",
+   "mood": "excited"
+  }
+ ]
+}

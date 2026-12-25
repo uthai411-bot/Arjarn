@@ -1,0 +1,649 @@
+{
+ "unit": "Processors, logic and system software",
+ "id": "t04",
+ "title": "Processors: RISC, pipelining and virtual machines",
+ "goals": [
+  "Compare RISC and CISC processors",
+  "Explain pipelining and calculate the clock cycles saved",
+  "Describe the four parallel architectures and massively parallel computers",
+  "Explain the uses, benefits and limits of virtual machines"
+ ],
+ "standard": "A2 9618: hardware and virtual machines — processors, parallel processing and virtual machines",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "At AS you followed the fetch–execute cycle. Processor designers choose between two philosophies. A **CISC** (complex instruction set computer) has many instructions, some complex, with several addressing modes and variable length; one instruction may take several clock cycles. A **RISC** (reduced instruction set computer) has fewer, simpler instructions of fixed length, most completing in one cycle, with many registers and memory reached only by load and store instructions."
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "Feature",
+     "RISC",
+     "CISC"
+    ],
+    "rows": [
+     [
+      "Instructions",
+      "few, simple",
+      "many, complex"
+     ],
+     [
+      "Instruction length",
+      "fixed",
+      "variable"
+     ],
+     [
+      "Registers",
+      "many",
+      "fewer"
+     ],
+     [
+      "Pipelining",
+      "easier",
+      "harder"
+     ],
+     [
+      "Work done mostly by",
+      "compiler and software",
+      "hardware"
+     ]
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "**Pipelining** overlaps the stages of different instructions, like an assembly line. A common five-stage pipeline is instruction fetch, instruction decode, operand fetch, instruction execute and result write-back. It does not make a single instruction faster; it increases the number completed each second. Fixed-length, simple instructions make each stage take about the same time, which is why RISC suits it."
+  },
+  {
+   "type": "example",
+   "title": "Counting clock cycles",
+   "steps": [
+    "5 stages, 6 instructions, one stage per clock cycle.",
+    "Without pipelining: 6 × 5 = 30 cycles.",
+    "With pipelining: the first instruction takes 5 cycles, then one finishes each cycle: 5 + (6 − 1) = 10 cycles.",
+    "Saved: 20 cycles."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "A pipeline has **hazards**. An instruction may need a result not yet written, or a **branch** may change which instruction comes next, so partly processed ones are discarded. When an **interrupt** occurs, the processor can finish or **flush** the instructions in the pipeline, or save the contents of every stage, then restore them afterwards. RISC processors have many registers, which makes saving work quickly."
+  },
+  {
+   "type": "text",
+   "text": "**Flynn's taxonomy** groups computers by instruction and data streams. **SISD** is one instruction on one data item. **SIMD** applies one instruction to many data items at once, as in graphics processing. **MISD** applies different instructions to the same data and is rare. **MIMD** has many processors running different instructions on different data, as in multicore machines. A **massively parallel** computer joins very many processors with their own memory, communicating through a fast network, and needs programs written to split the work."
+  },
+  {
+   "type": "text",
+   "text": "A **virtual machine** is software that behaves like a computer. A **guest** operating system runs inside it on a **host** computer, and virtual machine software (a **hypervisor**) shares out the real processor, memory and devices. Uses include testing software on other operating systems, running old programs and hosting several servers on one machine."
+  },
+  {
+   "type": "example",
+   "title": "Weighing up a virtual machine",
+   "steps": [
+    "Benefit: a crash or malware inside the guest is contained and can be rolled back from a snapshot.",
+    "Benefit: one physical computer can run several operating systems.",
+    "Limit: it shares hardware, so it runs more slowly than the real machine.",
+    "Limit: some special hardware may not be available to the guest."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Emulation and virtual machines are related but not identical. An **emulator** imitates different hardware so that software written for it can run, which is slower because every instruction must be translated. A system virtual machine usually gives the guest the same type of processor as the host. A **process virtual machine**, such as the one that runs Java bytecode, lets one compiled program run on many platforms."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "pipelining",
+     "meaning": "Overlapping the stages of several instructions."
+    },
+    {
+     "term": "SIMD",
+     "meaning": "Single instruction applied to multiple data."
+    },
+    {
+     "term": "hypervisor",
+     "meaning": "Software that runs and manages virtual machines."
+    },
+    {
+     "term": "flush",
+     "meaning": "To empty the pipeline of partly completed instructions."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "Say pipelining raises throughput. It does not shorten the time taken by one individual instruction."
+  },
+  {
+   "type": "think",
+   "text": "Why is brightening every pixel of an image a good job for SIMD, but sorting a list much harder to split?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t04-p1",
+   "kind": "word",
+   "stem": "Name the technique that overlaps the stages of different instructions.",
+   "answers": [
+    "pipelining",
+    "instruction pipelining",
+    "pipeline"
+   ],
+   "hint": "Think of a production line.",
+   "solution": [
+    "It is pipelining."
+   ]
+  },
+  {
+   "id": "t04-p2",
+   "kind": "choice",
+   "stem": "Which is a feature of RISC processors?",
+   "options": [
+    "many complex instructions of varying lengths",
+    "most instructions taking many clock cycles",
+    "many registers and fixed-length instructions",
+    "a memory access built into most instructions"
+   ],
+   "answer": 2,
+   "hint": "R stands for reduced.",
+   "solution": [
+    "RISC uses simple fixed-length instructions and many registers."
+   ]
+  },
+  {
+   "id": "t04-p3",
+   "kind": "number",
+   "stem": "A 5-stage pipeline processes 20 instructions with no hazards. How many clock cycles are needed?",
+   "answer": "24",
+   "unit": "cycles",
+   "check": "5+20-1",
+   "value": "24",
+   "hint": "The first takes all the stages.",
+   "solution": [
+    "5 + 19 = 24"
+   ]
+  },
+  {
+   "id": "t04-p4",
+   "kind": "number",
+   "stem": "Without pipelining, how many cycles do 20 instructions of 5 stages need?",
+   "answer": "100",
+   "unit": "cycles",
+   "check": "20*5",
+   "value": "100",
+   "hint": "Each instruction runs alone.",
+   "solution": [
+    "20 × 5 = 100"
+   ]
+  },
+  {
+   "id": "t04-p5",
+   "kind": "choice",
+   "stem": "Which describes SIMD?",
+   "options": [
+    "one instruction on many data items",
+    "many instructions on one data item",
+    "one instruction on one data item",
+    "many instructions on many data"
+   ],
+   "answer": 0,
+   "hint": "Read the letters.",
+   "solution": [
+    "Single instruction, multiple data."
+   ]
+  },
+  {
+   "id": "t04-p6",
+   "kind": "word",
+   "stem": "Name the software that creates and manages virtual machines.",
+   "answers": [
+    "hypervisor",
+    "a hypervisor",
+    "virtual machine monitor"
+   ],
+   "hint": "It sits over the host's hardware.",
+   "solution": [
+    "It is the hypervisor."
+   ]
+  },
+  {
+   "id": "t04-p7",
+   "kind": "choice",
+   "stem": "Which is a limitation of a virtual machine?",
+   "options": [
+    "it can never run a second, different operating system",
+    "it cannot be copied or saved as a file",
+    "it stops the host from using any memory",
+    "it usually runs more slowly than real hardware"
+   ],
+   "answer": 3,
+   "hint": "Sharing has a cost.",
+   "solution": [
+    "Sharing and translation add overheads."
+   ]
+  },
+  {
+   "id": "t04-p8",
+   "kind": "choice",
+   "stem": "Why might a pipeline be flushed?",
+   "options": [
+    "the registers are holding far too many separate values",
+    "a branch changes which instruction comes next",
+    "the clock has completed exactly one cycle",
+    "the program is stored in secondary memory"
+   ],
+   "answer": 1,
+   "hint": "Which instruction was already fetched?",
+   "solution": [
+    "Instructions fetched after a taken branch are the wrong ones."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t04-c1",
+   "kind": "choice",
+   "stem": "Which architecture is a single processor executing one instruction on one data item at a time?",
+   "options": [
+    "SIMD",
+    "SISD",
+    "MISD",
+    "MIMD"
+   ],
+   "answer": 1,
+   "hint": "Single and single.",
+   "solution": [
+    "It is SISD."
+   ]
+  },
+  {
+   "id": "t04-c2",
+   "kind": "number",
+   "stem": "A 4-stage pipeline runs 13 instructions without hazards. How many cycles?",
+   "answer": "16",
+   "unit": "cycles",
+   "check": "4+13-1",
+   "value": "16",
+   "hint": "Stages plus instructions minus one.",
+   "solution": [
+    "4 + 12 = 16"
+   ]
+  },
+  {
+   "id": "t04-c3",
+   "kind": "choice",
+   "stem": "Which feature is typical of a CISC processor when compared with a RISC processor?",
+   "options": [
+    "a large instruction set including complex instructions of different lengths",
+    "all instructions are the same length and take one cycle",
+    "a very large number of general-purpose registers",
+    "only load and store instructions can reach memory"
+   ],
+   "answer": 0,
+   "hint": "The C stands for complex.",
+   "solution": [
+    "CISC processors offer many instructions, some doing several steps.",
+    "Instruction lengths and execution times vary.",
+    "Fixed length, many registers and load-store design are RISC features."
+   ]
+  },
+  {
+   "id": "t04-c4",
+   "kind": "number",
+   "stem": "A 5-stage pipeline runs 30 instructions with no hazards. Without pipelining each instruction would take all 5 cycles in turn. How many clock cycles does pipelining save?",
+   "answer": "116",
+   "unit": "cycles",
+   "hint": "Find the pipelined total first: fill the pipeline, then one instruction finishes per cycle.",
+   "solution": [
+    "Without pipelining: 30 × 5 = 150 cycles.",
+    "With pipelining: 5 + (30 − 1) = 34 cycles.",
+    "Saved: 150 − 34 = 116 cycles."
+   ],
+   "check": "5*30-(5+30-1)",
+   "value": "116"
+  },
+  {
+   "id": "t04-c5",
+   "kind": "choice",
+   "stem": "A developer tests software that might crash the system by running it inside a virtual machine. What is the main benefit?",
+   "options": [
+    "the software runs faster than on the real hardware",
+    "the virtual machine needs no memory of its own",
+    "a crash or malware in the virtual machine cannot damage the host system",
+    "it removes the need for an operating system in the guest"
+   ],
+   "answer": 2,
+   "hint": "Think about how the virtual machine is separated from the host.",
+   "solution": [
+    "A virtual machine is isolated from the host and from other virtual machines.",
+    "If the test software crashes it, only the virtual machine is affected.",
+    "So the main benefit is protection of the host."
+   ]
+  }
+ ],
+ "quest": "The Slow Sonar Screen",
+ "story": {
+  "hook": [
+   {
+    "who": "Anya",
+    "text": "The sonar screen lags, although the processor's clock speed is high.",
+    "mood": "curious"
+   },
+   {
+    "who": "Kai",
+    "text": "Crank up the clock! Overclock the submarine!",
+    "mood": "excited"
+   },
+   {
+    "who": "Anya",
+    "text": "Faster ticks are not the only route. How are instructions being processed?",
+    "mood": "suspense"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Anya",
+    "text": "Each instruction was finished before the next began, so most of the chip sat idle.",
+    "mood": "calm"
+   },
+   {
+    "who": "Kai",
+    "text": "With a pipelined processor, and SIMD for the sonar image, it now keeps up.",
+    "mood": "curious"
+   },
+   {
+    "who": "Anya",
+    "text": "We tested the new system first in a virtual machine.",
+    "mood": "calm"
+   },
+   {
+    "who": "Clamp",
+    "text": "Clamp has stopped waving its pincers one at a time.",
+    "mood": "excited"
+   },
+   {
+    "who": "teacher",
+    "text": "You looked at how work is organised, not just how fast the clock ticks. Excellent.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "Graphics processing units contain thousands of small processing units that carry out the same operation on many data items.",
+  "Most smartphone processors are based on RISC designs, which tend to use less power."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "The harbour control room. A sonar picture draws slowly, line by line.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "That picture is eight seconds old. A boat moves a long way in eight seconds.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Kai",
+   "text": "Turbo mode! I'll overclock everything!",
+   "mood": "hype"
+  },
+  {
+   "who": "Anya",
+   "text": "And melt the board? Let's ask why it is slow first.",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "Because the processor is slow?",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "Is every part of it busy?",
+   "mood": "curious"
+  },
+  {
+   "who": "Clamp",
+   "text": "Clamp checked! Clamp is very busy!",
+   "mood": "excited"
+  },
+  {
+   "who": "Anya",
+   "text": "The chip, Clamp. Not you.",
+   "mood": "calm"
+  },
+  {
+   "who": "Clamp",
+   "text": "Clamp was busy for nothing.",
+   "mood": "sad"
+  },
+  {
+   "who": "Kai",
+   "text": "Well, it fetches, then decodes, then runs... one instruction at a time.",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "So while it decodes, what is the fetch part doing?",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "Nothing. Just... waiting.",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "Like a kitchen where one cook waits while another chops.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "Then everyone should cook at once! Parallel chefs!",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "A second contact appears on the screen, stuttering.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Anya",
+   "text": "If we miss it, a fishing boat might cross its path.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Kai",
+   "text": "Sonar boss fight, phase two!",
+   "mood": "hype"
+  },
+  {
+   "who": "Anya",
+   "text": "The image has thousands of points that all need the same sum done to them.",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "The same operation on lots of data. That sounds important.",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "It is. And what if one instruction depends on the previous one?",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "Then you can't just run them at once. Hmm.",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "We need a safe place to try a new setup without breaking the live system.",
+   "mood": "suspense"
+  },
+  {
+   "who": "teacher",
+   "text": "Think about stages that can overlap, data that can be processed together, and a safe sandbox.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on processors. The sonar is counting on you!",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · RISC and pipelines"
+  },
+  {
+   "who": "teacher",
+   "text": "RISC has few simple, fixed-length instructions; CISC has many complex ones.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Pipelining overlaps fetch, decode, operand fetch, execute and write-back.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "cycles = stages + instructions − 1"
+   }
+  },
+  {
+   "who": "Anya",
+   "text": "With five stages and six instructions, that's ten cycles instead of thirty.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "ask": "Which design suits pipelining better?",
+   "options": [
+    "RISC",
+    "CISC",
+    "neither"
+   ],
+   "answer": 0,
+   "yes": "Yes, instructions take similar time.",
+   "no": "Think of fixed lengths."
+  },
+  {
+   "who": "Kai",
+   "text": "What happens at a branch?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "The wrong instructions already in the pipeline get flushed.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "ask": "With 4 stages, how many cycles do 5 instructions take when pipelined?",
+   "options": [
+    "20",
+    "9",
+    "8"
+   ],
+   "answer": 2,
+   "yes": "Right: four plus four.",
+   "no": "Use stages plus instructions minus one."
+  },
+  {
+   "who": "Anya",
+   "text": "Branches and dependencies are the hazards to watch.",
+   "mood": "calm"
+  },
+  {
+   "part": "Power-up 2 · Parallel and virtual"
+  },
+  {
+   "who": "teacher",
+   "text": "SIMD does one operation on many data items at once. MIMD runs different work on many processors.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "A sonar image suits SIMD.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "ask": "Which category is a multicore processor running different programs?",
+   "options": [
+    "SIMD",
+    "MIMD",
+    "SISD"
+   ],
+   "answer": 1,
+   "yes": "Correct.",
+   "no": "Multiple instructions and multiple data."
+  },
+  {
+   "who": "teacher",
+   "text": "A virtual machine is a computer made of software, run by a hypervisor.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "So I can break it and nothing else breaks?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Mostly, and a snapshot lets you roll back. But it runs slower than real hardware.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "ask": "What is the operating system inside a virtual machine called?",
+   "options": [
+    "guest",
+    "host",
+    "hypervisor"
+   ],
+   "answer": 0,
+   "yes": "Exactly.",
+   "no": "It is the visitor on the machine."
+  },
+  {
+   "who": "Anya",
+   "text": "So test new ideas in a virtual machine first.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "A multicore processor can run different instructions on different data at once.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "A massively parallel computer links many processors that each have memory.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Its programs must be written to share the work out.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "Then a slow sonar isn't just about clock speed.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Exactly: organisation matters as much as speed.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Now speed up that sonar!",
+   "mood": "hype"
+  }
+ ]
+}

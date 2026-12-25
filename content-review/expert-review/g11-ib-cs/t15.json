@@ -1,0 +1,622 @@
+{
+ "unit": "Data structures, algorithms and files",
+ "id": "t15",
+ "title": "Searching, sorting and efficiency",
+ "goals": [
+  "Trace linear and binary search",
+  "Trace bubble sort and selection sort",
+  "Compare efficiency with Big O notation and recognise recursion"
+ ],
+ "standard": "IB DP: programming algorithms: linear and binary search, bubble and selection sort, Big O efficiency and recursion",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "**Linear search** checks items one at a time from the start until the target is found or the list ends. It works on any list. **Binary search** works only on a **sorted** list: look at the middle item; if it is the target, stop; if the target is smaller, discard the upper half; otherwise discard the lower half; repeat."
+  },
+  {
+   "type": "example",
+   "title": "Binary search for 23",
+   "steps": [
+    "The list is 3, 8, 11, 15, 23, 31, 42 with indexes 0 to 6.",
+    "The middle index is 3, holding 15. 23 is larger, so keep indexes 4 to 6.",
+    "The middle of those is index 5, holding 31. 23 is smaller, so keep index 4.",
+    "Index 4 holds 23. Found after 3 checks."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "**Bubble sort** compares neighbouring items and swaps them if they are in the wrong order. After one full pass the largest item is at the end. Passes repeat until one makes no swaps. **Selection sort** finds the smallest item in the unsorted part and swaps it into the next position."
+  },
+  {
+   "type": "example",
+   "title": "One pass of bubble sort",
+   "steps": [
+    "Start: 5, 2, 8, 1.",
+    "Compare 5 and 2: swap, giving 2, 5, 8, 1.",
+    "Compare 5 and 8: no swap.",
+    "Compare 8 and 1: swap, giving 2, 5, 1, 8. The largest is now last."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "**Big O notation** describes how the work grows as the number of items n grows, ignoring constant factors. **O(1)** is constant, such as reading a[i]. **O(log n)** grows very slowly, as in binary search, which halves the list each step. **O(n)** grows in proportion, as in linear search. **O(n²)** appears with nested loops over the data, as in bubble and selection sort: ten times the data means about a hundred times the work."
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "Algorithm",
+     "Time",
+     "Needs sorted data?"
+    ],
+    "rows": [
+     [
+      "Linear search",
+      "O(n)",
+      "No"
+     ],
+     [
+      "Binary search",
+      "O(log n)",
+      "Yes"
+     ],
+     [
+      "Bubble sort",
+      "O(n²)",
+      "No"
+     ],
+     [
+      "Selection sort",
+      "O(n²)",
+      "No"
+     ]
+    ],
+    "caption": "Comparing the algorithms (worst case)"
+   }
+  },
+  {
+   "type": "text",
+   "text": "Efficiency is also about memory and about the real data. A bubble sort that stops after a pass with no swaps is fast on a nearly sorted list. Sorting once can be worthwhile if the list will then be searched many times. For small lists, simple code may matter more than speed."
+  },
+  {
+   "type": "text",
+   "text": "**HL extension:** **recursion** is when a function calls itself on a smaller version of the problem. It needs a **base case** that stops the calls, and a recursive case that moves towards it. Each call waits on the call stack until the one it made returns.\nTo measure an algorithm fairly, count its key operations, such as comparisons, and not the seconds taken, because timing depends on the computer used. Also say which case you mean: a linear search that finds its target first needs only one check, while the worst case needs n."
+  },
+  {
+   "type": "example",
+   "title": "A recursive total",
+   "steps": [
+    "def total(n):\n    if n == 0:\n        return 0\n    return n + total(n - 1)",
+    "total(3) is 3 + total(2).",
+    "total(2) is 2 + total(1), and total(1) is 1 + total(0).",
+    "total(0) is the base case, 0, so the answers return: 1, 3, 6."
+   ]
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "linear search",
+     "meaning": "Checking each item in turn."
+    },
+    {
+     "term": "binary search",
+     "meaning": "Repeatedly halving a sorted list to find an item."
+    },
+    {
+     "term": "Big O",
+     "meaning": "A description of how running time or memory grows with input size."
+    },
+    {
+     "term": "base case",
+     "meaning": "The condition under which a recursive function stops calling itself."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "Binary search on an unsorted list gives wrong results without any error message. Check that the data is sorted first."
+  },
+  {
+   "type": "think",
+   "text": "If you will search a list only once, is it worth sorting it first? Argue your case to Teacher Byte."
+  }
+ ],
+ "practice": [
+  {
+   "id": "t15-p1",
+   "kind": "number",
+   "stem": "A linear search looks for 9 in the list 4, 7, 1, 9, 6. How many items are checked?",
+   "answer": "4",
+   "hint": "Count from the start until you find it.",
+   "solution": [
+    "4, 7, 1, then 9.",
+    "That is 4 checks."
+   ],
+   "check": "[4,7,1,9,6].index(9)+1",
+   "value": "4"
+  },
+  {
+   "id": "t15-p2",
+   "kind": "choice",
+   "stem": "What must be true before a binary search can be used?",
+   "options": [
+    "The list has an odd length",
+    "The list holds only text",
+    "The list has no more than ten items",
+    "The list is sorted"
+   ],
+   "answer": 3,
+   "hint": "It decides which half to throw away.",
+   "solution": [
+    "Halving only makes sense if the order is known."
+   ]
+  },
+  {
+   "id": "t15-p3",
+   "kind": "number",
+   "stem": "A binary search looks for 70 in this list, taking the middle index as (low + high) // 2. What does the program print?\na = [10, 20, 30, 40, 50, 60, 70]\nlow = 0\nhigh = 6\nchecks = 0\nwhile low <= high:\n    mid = (low + high) // 2\n    checks += 1\n    if a[mid] == 70:\n        break\n    elif a[mid] < 70:\n        low = mid + 1\n    else:\n        high = mid - 1\nprint(checks)",
+   "answer": "3",
+   "hint": "Write low, high and mid for each pass.",
+   "solution": [
+    "The middle items checked are 40, 60 and 70.",
+    "It prints 3."
+   ],
+   "check": "3",
+   "value": "3"
+  },
+  {
+   "id": "t15-p4",
+   "kind": "word",
+   "stem": "After one pass of bubble sort on 6, 3, 9, 2 (ascending), what is the list? Type the four numbers separated by commas.",
+   "answers": [
+    "3,6,2,9",
+    "3, 6, 2, 9",
+    "3 6 2 9"
+   ],
+   "hint": "Compare each neighbouring pair once, left to right.",
+   "solution": [
+    "6 and 3 swap; 6 and 9 stay; 9 and 2 swap.",
+    "The list is 3, 6, 2, 9."
+   ]
+  },
+  {
+   "id": "t15-p5",
+   "kind": "choice",
+   "stem": "What is the worst-case time complexity of a linear search?",
+   "options": [
+    "O(1)",
+    "O(n)",
+    "O(log n)",
+    "O(n²)"
+   ],
+   "answer": 1,
+   "hint": "Every item may need to be checked.",
+   "solution": [
+    "The work grows in proportion to n."
+   ]
+  },
+  {
+   "id": "t15-p6",
+   "kind": "choice",
+   "stem": "Which has O(log n) time?",
+   "options": [
+    "Binary search",
+    "Linear search",
+    "Bubble sort",
+    "Selection sort"
+   ],
+   "answer": 0,
+   "hint": "Which one halves the data each step?",
+   "solution": [
+    "Binary search halves the remaining items."
+   ]
+  },
+  {
+   "id": "t15-p7",
+   "kind": "number",
+   "stem": "Two nested loops each run n times. How many times does the inner statement run when n = 30?",
+   "answer": "900",
+   "hint": "Multiply the two counts.",
+   "solution": [
+    "30 × 30 = 900."
+   ],
+   "check": "30*30",
+   "value": "900"
+  },
+  {
+   "id": "t15-p8",
+   "kind": "number",
+   "stem": "What does this program print?\ndef f(n):\n    if n == 1:\n        return 1\n    return n * f(n - 1)\n\nprint(f(4))",
+   "answer": "24",
+   "hint": "Expand until the base case.",
+   "solution": [
+    "4 × 3 × 2 × 1.",
+    "It prints 24."
+   ],
+   "check": "24",
+   "value": "24"
+  }
+ ],
+ "check": [
+  {
+   "id": "t15-c1",
+   "kind": "number",
+   "stem": "What is the largest number of checks a binary search can need on a sorted list of 15 items?",
+   "answer": "4",
+   "hint": "See how many items remain after each check.",
+   "solution": [
+    "15 items become 7, then 3, then 1.",
+    "At most 4 checks."
+   ],
+   "check": "int(math.log2(15))+1",
+   "value": "4"
+  },
+  {
+   "id": "t15-c2",
+   "kind": "choice",
+   "stem": "What does every correct recursive function need?",
+   "options": [
+    "A global variable",
+    "A for loop",
+    "A base case",
+    "A sorted list"
+   ],
+   "answer": 2,
+   "hint": "Something must stop the calls.",
+   "solution": [
+    "Without a base case the calls never end."
+   ]
+  },
+  {
+   "id": "t15-c3",
+   "kind": "choice",
+   "stem": "Selection sort is applied to the list 5, 8, 3, 6, 2 (ascending). What is the list after the first pass?",
+   "options": [
+    "2, 8, 3, 6, 5",
+    "3, 5, 6, 8, 2",
+    "5, 3, 6, 2, 8",
+    "2, 3, 5, 6, 8"
+   ],
+   "answer": 0,
+   "hint": "Find the smallest item and swap it with the first.",
+   "solution": [
+    "The smallest item is 2.",
+    "Swap it with the first item, 5.",
+    "Result: 2, 8, 3, 6, 5."
+   ]
+  },
+  {
+   "id": "t15-c4",
+   "kind": "number",
+   "stem": "Bubble sort sorts 4, 3, 2, 1 into ascending order. How many swaps does it make altogether?",
+   "answer": "6",
+   "hint": "Each swap fixes exactly one out-of-order pair.",
+   "solution": [
+    "Pass 1: 3 swaps gives 3, 2, 1, 4.",
+    "Pass 2: 2 swaps gives 2, 1, 3, 4.",
+    "Pass 3: 1 swap gives 1, 2, 3, 4.",
+    "3 + 2 + 1 = 6."
+   ],
+   "check": "sum(1 for i in range(4) for j in range(i+1,4) if [4,3,2,1][i] > [4,3,2,1][j])",
+   "value": "6"
+  },
+  {
+   "id": "t15-c5",
+   "kind": "choice",
+   "stem": "A program has two nested loops that each run n times, followed by one separate loop that runs n times. What is its time complexity?",
+   "options": [
+    "O(n)",
+    "O(n²)",
+    "O(n³)",
+    "O(log n)"
+   ],
+   "answer": 1,
+   "hint": "Keep the fastest-growing term only.",
+   "solution": [
+    "Nested loops give n × n = n².",
+    "The separate loop adds n.",
+    "n² + n is O(n²)."
+   ]
+  }
+ ],
+ "quest": "The Missing Passenger List",
+ "story": {
+  "hook": [
+   {
+    "who": "Tao",
+    "text": "There are a million cargo records, and the captain needs one of them in a minute.",
+    "mood": "suspense"
+   },
+   {
+    "who": "Mira",
+    "text": "Checking them one by one could take all afternoon on this old terminal.",
+    "mood": "calm"
+   },
+   {
+    "who": "Pixel",
+    "text": "The records are in order of number. Can that help?",
+    "mood": "curious"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Mira",
+    "text": "The records are sorted, so binary search halves them each time.",
+    "mood": "calm"
+   },
+   {
+    "who": "Tao",
+    "text": "About twenty checks for a million records, instead of up to a million.",
+    "mood": "excited"
+   },
+   {
+    "who": "Pixel",
+    "text": "Found it! Captain smiling! Pixel counted to twenty!",
+    "mood": "hype"
+   },
+   {
+    "who": "teacher",
+    "text": "You used what you knew about the data to choose the algorithm. Smart work.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "Binary search can find an item among a million sorted items in at most 20 comparisons.",
+  "The sorting algorithm quicksort was developed by Tony Hoare around 1960."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Level fifteen. A captain runs onto the deck, waving his hat.",
+   "mood": "excited"
+  },
+  {
+   "who": "Mira",
+   "text": "He needs the record for one crate out of a million, right now.",
+   "mood": "calm"
+  },
+  {
+   "who": "Pixel",
+   "text": "Treasure hunt! Pixel loves treasure!",
+   "mood": "hype"
+  },
+  {
+   "who": "Tao",
+   "text": "No problem. My search starts at record one and checks every single one.",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "The counter climbs. One hundred. Two hundred.",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "text": "It is going beautifully.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mira",
+   "text": "How fast is this terminal?",
+   "mood": "curious"
+  },
+  {
+   "who": "Tao",
+   "text": "Very old. About a hundred records a second.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mira",
+   "text": "A million records at a hundred a second is nearly three hours.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Pixel",
+   "text": "The captain has one minute!",
+   "mood": "suspense"
+  },
+  {
+   "who": "Tao",
+   "text": "I will run it on two screens!",
+   "mood": "excited"
+  },
+  {
+   "who": "Mira",
+   "text": "The screens are not doing the searching.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Look at the records. Do you know anything about their order?",
+   "mood": "calm"
+  },
+  {
+   "who": "Mira",
+   "text": "They are sorted by crate number.",
+   "mood": "curious"
+  },
+  {
+   "who": "Tao",
+   "text": "So? I still start at the start.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "When you look up a word in a paper dictionary, do you read every page?",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "text": "No. I open it somewhere in the middle.",
+   "mood": "sad"
+  },
+  {
+   "who": "Mira",
+   "text": "And then you know which half to ignore.",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "The captain's ship begins to pull away from the dock.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Pixel",
+   "text": "Hurry! Hat man is leaving!",
+   "mood": "suspense"
+  },
+  {
+   "who": "Tao",
+   "text": "How many times could we halve a million?",
+   "mood": "curious"
+  },
+  {
+   "who": "Mira",
+   "text": "It cannot be that many. Can it?",
+   "mood": "curious"
+  },
+  {
+   "who": "Mira",
+   "text": "And what if the records were not sorted at all?",
+   "mood": "curious"
+  },
+  {
+   "who": "Tao",
+   "text": "Which method do we use, and how much faster is it really?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on searching and sorting, then find that crate!",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Finding things"
+  },
+  {
+   "who": "teacher",
+   "text": "Linear search checks each item in turn. Any list will do.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Binary search needs sorted data and halves what is left.",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "ask": "Which search works on an unsorted list?",
+   "options": [
+    "Binary",
+    "Neither one",
+    "Linear"
+   ],
+   "answer": 2,
+   "yes": "Yes. It checks everything, so order does not matter.",
+   "no": "Which one relies on knowing which half to discard?"
+  },
+  {
+   "who": "Mira",
+   "text": "Look at the middle, then keep the half that could hold the target.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mira",
+   "ask": "In 2, 5, 9, 12, 20, which item is checked first by binary search?",
+   "options": [
+    "9",
+    "2",
+    "20"
+   ],
+   "answer": 0,
+   "yes": "Correct. The middle one.",
+   "no": "Where does this search begin, at an end or elsewhere?"
+  },
+  {
+   "who": "Pixel",
+   "text": "Pixel wants things in order!",
+   "mood": "curious"
+  },
+  {
+   "part": "Power-up 2 · Ordering and measuring"
+  },
+  {
+   "who": "teacher",
+   "text": "Bubble sort swaps neighbours, pass after pass.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Selection sort picks the smallest remaining item and puts it in place.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Big O says how the work grows as the data grows.",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "ask": "Double the data in a bubble sort. Roughly how does the work change?",
+   "options": [
+    "About twice",
+    "About four times",
+    "No change"
+   ],
+   "answer": 1,
+   "yes": "Right. It is n squared.",
+   "no": "Two nested loops both get longer. Think about both."
+  },
+  {
+   "who": "teacher",
+   "text": "Constant, logarithmic, linear, quadratic: from gentlest to steepest here.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mira",
+   "text": "So binary search is logarithmic and linear search is linear.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Recursion means a function calling itself, with a base case to stop.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mira",
+   "ask": "What stops a recursive function?",
+   "options": [
+    "A longer name",
+    "Its base case",
+    "A second screen"
+   ],
+   "answer": 1,
+   "yes": "Yes. That branch makes no further call.",
+   "no": "Which part returns without calling again?"
+  },
+  {
+   "who": "Tao",
+   "text": "And sorting once pays off if we search many times.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Good judgement: consider the data, not only the formula.",
+   "mood": "calm"
+  },
+  {
+   "who": "Pixel",
+   "text": "Halve it! Halve it again!",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "Back to the deck. Find that crate before the captain sails!",
+   "mood": "hype"
+  }
+ ]
+}

@@ -1,0 +1,645 @@
+{
+ "unit": "Security, ethics and databases",
+ "id": "t11",
+ "title": "SQL: defining and manipulating data",
+ "goals": [
+  "Write DDL statements to create and alter tables with keys",
+  "Write SELECT queries with conditions, ordering, grouping, joins and aggregate functions",
+  "Use INSERT, UPDATE and DELETE safely"
+ ],
+ "standard": "AS 9618: databases (SQL as data definition language and data manipulation language)",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "**SQL** is the standard language for relational databases. Its **data definition language (DDL)** creates and changes structure. Its **data manipulation language (DML)** reads and changes the data inside."
+  },
+  {
+   "type": "example",
+   "title": "DDL: creating two related tables",
+   "steps": [
+    "CREATE TABLE Dish (\n    DishID CHARACTER(3),\n    DishName VARCHAR(30),\n    Price REAL,\n    PRIMARY KEY (DishID));",
+    "CREATE TABLE Orders (\n    OrderID INTEGER,\n    DishID CHARACTER(3),\n    OrderDate DATE,\n    Quantity INTEGER,\n    PRIMARY KEY (OrderID),\n    FOREIGN KEY (DishID) REFERENCES Dish(DishID));",
+    "To add a column later: ALTER TABLE Dish ADD Vegetarian BOOLEAN;"
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Common data types are CHARACTER(n), VARCHAR(n), BOOLEAN, INTEGER, REAL, DATE and TIME. A query is built from clauses. **SELECT** chooses the fields, **FROM** the table, **WHERE** the rows, **GROUP BY** collects rows with the same value, and **ORDER BY** sorts the result (ascending unless DESC is given)."
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "DishID",
+     "DishName",
+     "Price"
+    ],
+    "rows": [
+     [
+      "D01",
+      "Soup",
+      "40"
+     ],
+     [
+      "D02",
+      "Rice",
+      "55"
+     ],
+     [
+      "D03",
+      "Salad",
+      "35"
+     ]
+    ],
+    "caption": "Table Dish (prices in ฿)."
+   }
+  },
+  {
+   "type": "example",
+   "title": "Selecting and sorting",
+   "steps": [
+    "SELECT DishName, Price\nFROM Dish\nWHERE Price < 50\nORDER BY Price;",
+    "Rows with a price under 50 are Soup (40) and Salad (35).",
+    "Sorted ascending: Salad 35, then Soup 40."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "**Aggregate functions** summarise rows: **SUM** adds a numeric field, **COUNT** counts rows and **AVG** finds a mean. With GROUP BY, the function gives one result for each group."
+  },
+  {
+   "type": "example",
+   "title": "Joining and grouping",
+   "steps": [
+    "SELECT Dish.DishName, SUM(Orders.Quantity)\nFROM Dish INNER JOIN Orders\nON Dish.DishID = Orders.DishID\nWHERE Orders.OrderDate = '2026-03-09'\nGROUP BY Dish.DishName;",
+    "The INNER JOIN pairs each order with the dish that has the same DishID.",
+    "WHERE keeps one day's orders, and SUM totals the quantity for each dish."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "DML also changes data. **INSERT INTO** adds a row, **UPDATE ... SET** changes values and **DELETE FROM** removes rows. Without a WHERE clause, UPDATE and DELETE affect **every** row, so check the condition first, for example by running it in a SELECT."
+  },
+  {
+   "type": "example",
+   "title": "Changing data",
+   "steps": [
+    "INSERT INTO Dish (DishID, DishName, Price) VALUES ('D04', 'Noodles', 45);",
+    "UPDATE Dish SET Price = 42 WHERE DishID = 'D01';",
+    "DELETE FROM Orders WHERE OrderID = 118;"
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Conditions can be combined with AND, OR and NOT, and compared with =, <>, <, >, <= and >=. Every field in a SELECT that is not inside an aggregate function should appear in the GROUP BY clause, so that each result row describes exactly one group. A foreign key declared in the DDL lets the database reject an order for a dish that does not exist.\n**Exam approach:** underline what must be shown (SELECT), where it is stored (FROM and any JOIN), which rows are wanted (WHERE) and whether the answer is per group (GROUP BY) or sorted (ORDER BY). Then write the clauses in that order. Use the exact table and field names given in the question, and check that every text value is in quotes and the statement ends with a semicolon."
+  },
+  {
+   "type": "example",
+   "title": "Counting and averaging",
+   "steps": [
+    "SELECT COUNT(OrderID)\nFROM Orders\nWHERE DishID = 'D01';",
+    "This returns how many orders were placed for dish D01, not how many meals. Use SUM(Quantity) for meals.",
+    "SELECT AVG(Price)\nFROM Dish;",
+    "With prices 40, 55 and 35, the average is 130 ÷ 3, about ฿43.33."
+   ]
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "DDL",
+     "meaning": "Statements that define or change the structure of a database."
+    },
+    {
+     "term": "DML",
+     "meaning": "Statements that query or change the data."
+    },
+    {
+     "term": "INNER JOIN",
+     "meaning": "Combines rows from two tables where the join condition matches."
+    },
+    {
+     "term": "aggregate function",
+     "meaning": "A function that returns one value from many rows."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "Text and date values go in single quotes; numbers do not. End each statement with a semicolon."
+  },
+  {
+   "type": "think",
+   "text": "Why is it useful to test the WHERE condition with SELECT before using it in DELETE? Discuss it with Teacher Byte."
+  }
+ ],
+ "practice": [
+  {
+   "id": "t11-p1",
+   "kind": "choice",
+   "stem": "Which statement belongs to DDL?",
+   "options": [
+    "SELECT",
+    "UPDATE",
+    "CREATE TABLE",
+    "INSERT INTO"
+   ],
+   "answer": 2,
+   "hint": "DDL works on structure.",
+   "solution": [
+    "The other three read or change data.",
+    "CREATE TABLE defines structure."
+   ]
+  },
+  {
+   "id": "t11-p2",
+   "kind": "number",
+   "stem": "Table Dish has prices 40, 55 and 35. How many rows does this return?\nSELECT * FROM Dish WHERE Price > 36;",
+   "answer": "2",
+   "unit": "rows",
+   "hint": "Test each price against the condition.",
+   "solution": [
+    "40 > 36 and 55 > 36 are true; 35 is not.",
+    "2 rows are returned."
+   ],
+   "check": "sum(p>36 for p in [40,55,35])",
+   "value": "2"
+  },
+  {
+   "id": "t11-p3",
+   "kind": "number",
+   "stem": "Orders has rows with Quantity 3, 1, 4 and 2. What value does SELECT SUM(Quantity) FROM Orders; return?",
+   "answer": "10",
+   "hint": "SUM adds the values.",
+   "solution": [
+    "3 + 1 + 4 + 2 = 10.",
+    "It returns 10."
+   ],
+   "check": "3+1+4+2",
+   "value": "10"
+  },
+  {
+   "id": "t11-p4",
+   "kind": "word",
+   "stem": "Which clause sorts the results of a query?",
+   "answers": [
+    "ORDER BY",
+    "ORDER"
+   ],
+   "hint": "It is two words.",
+   "solution": [
+    "The clause states the field to sort on.",
+    "It is ORDER BY."
+   ]
+  },
+  {
+   "id": "t11-p5",
+   "kind": "choice",
+   "stem": "Which statement raises only the price of dish D02 to 60?",
+   "options": [
+    "UPDATE Dish SET Price = 60 WHERE DishID = 'D02';",
+    "UPDATE Dish SET Price = 60;",
+    "INSERT INTO Dish SET Price = 60 WHERE DishID = 'D02';",
+    "SELECT Price = 60 FROM Dish WHERE DishID = 'D02';"
+   ],
+   "answer": 0,
+   "hint": "You need to change one existing row.",
+   "solution": [
+    "UPDATE changes values and WHERE limits the rows.",
+    "Without WHERE every price would change."
+   ]
+  },
+  {
+   "id": "t11-p6",
+   "kind": "choice",
+   "stem": "What does DELETE FROM Orders; do?",
+   "options": [
+    "Removes the table structure",
+    "Removes every row but keeps the table",
+    "Removes only the newest row",
+    "Removes the database"
+   ],
+   "answer": 1,
+   "hint": "There is no WHERE clause.",
+   "solution": [
+    "DELETE removes rows.",
+    "With no condition, all rows go; the empty table remains."
+   ]
+  },
+  {
+   "id": "t11-p7",
+   "kind": "number",
+   "stem": "Orders holds (DishID, Quantity): (D01, 2), (D02, 1), (D01, 3), (D03, 1). How many result rows does this give?\nSELECT DishID, SUM(Quantity) FROM Orders GROUP BY DishID;",
+   "answer": "3",
+   "unit": "rows",
+   "hint": "There is one result for each different DishID.",
+   "solution": [
+    "The groups are D01, D02 and D03.",
+    "3 rows are returned."
+   ],
+   "check": "len({'D01','D02','D01','D03'})",
+   "value": "3"
+  },
+  {
+   "id": "t11-p8",
+   "kind": "choice",
+   "stem": "In an INNER JOIN of Dish and Orders on DishID, what happens to a dish that has never been ordered?",
+   "options": [
+    "It appears with a quantity of 100",
+    "It is deleted from Dish",
+    "It does not appear in the result",
+    "It is added to Orders"
+   ],
+   "answer": 2,
+   "hint": "An inner join keeps only matching pairs.",
+   "solution": [
+    "There is no matching order row.",
+    "So the dish is left out of the result."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t11-c1",
+   "kind": "word",
+   "stem": "Which SQL keyword is used with FOREIGN KEY to name the table being referred to?",
+   "answers": [
+    "REFERENCES"
+   ],
+   "hint": "The key refers to another table.",
+   "solution": [
+    "FOREIGN KEY (field) ... Table(field).",
+    "The keyword is REFERENCES."
+   ]
+  },
+  {
+   "id": "t11-c2",
+   "kind": "number",
+   "stem": "Table T has 5 rows; 2 of them have Paid = TRUE. What does SELECT COUNT(*) FROM T WHERE Paid = FALSE; return?",
+   "answer": "3",
+   "hint": "WHERE is applied before counting.",
+   "solution": [
+    "5 − 2 = 3 rows have Paid = FALSE.",
+    "The count is 3."
+   ],
+   "check": "5-2",
+   "value": "3"
+  },
+  {
+   "id": "t11-c3",
+   "kind": "word",
+   "stem": "Complete the statement that adds a column to an existing table: ALTER TABLE Dish ___ Calories INTEGER;",
+   "answers": [
+    "ADD",
+    "add"
+   ],
+   "hint": "You are adding something new.",
+   "solution": [
+    "ALTER TABLE changes the structure of a table.",
+    "The keyword that adds a new column is ADD.",
+    "The statement is ALTER TABLE Dish ADD Calories INTEGER;"
+   ]
+  },
+  {
+   "id": "t11-c4",
+   "kind": "number",
+   "stem": "Table Pupil has Score values 60, 75, 90, 45 and 80. What does SELECT AVG(Score) FROM Pupil WHERE Score >= 60; return?",
+   "answer": "76.25",
+   "hint": "First decide which rows the WHERE clause keeps.",
+   "solution": [
+    "Rows with Score at least 60 are 60, 75, 90 and 80.",
+    "Their sum is 305.",
+    "305 ÷ 4 = 76.25."
+   ],
+   "check": "(60+75+90+80)/4",
+   "value": "76.25"
+  },
+  {
+   "id": "t11-c5",
+   "kind": "choice",
+   "stem": "Which statement raises the Price of only the dishes with Category = 'Drink' by 5?",
+   "options": [
+    "UPDATE Dish SET Price = Price + 5;",
+    "UPDATE Dish SET Price = Price + 5 WHERE Category = 'Drink';",
+    "SELECT Price + 5 FROM Dish WHERE Category = 'Drink';",
+    "INSERT INTO Dish SET Price = Price + 5 WHERE Category = 'Drink';"
+   ],
+   "hint": "Which statement changes stored data, and which clause limits the rows?",
+   "solution": [
+    "UPDATE changes existing rows; SELECT only shows data.",
+    "Without WHERE, every row would be changed.",
+    "So use UPDATE with SET and a WHERE for the drinks."
+   ],
+   "answer": 1
+  }
+ ],
+ "quest": "Lunch Rush Query",
+ "story": {
+  "hook": [
+   {
+    "who": "Anya",
+    "text": "The cook needs today's total quantity of each dish.",
+    "mood": "calm"
+   },
+   {
+    "who": "Kai",
+    "text": "The dish names and the order quantities are in two different tables.",
+    "mood": "calm"
+   },
+   {
+    "who": "Clamp",
+    "text": "What exact query gives her the totals?",
+    "mood": "curious"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Kai",
+    "text": "SELECT DishName and SUM of Quantity, from Dish INNER JOIN Orders on DishID.",
+    "mood": "calm"
+   },
+   {
+    "who": "Anya",
+    "text": "Add WHERE OrderDate is today, then GROUP BY DishName.",
+    "mood": "calm"
+   },
+   {
+    "who": "Kai",
+    "text": "And nothing in it deletes anything. I checked twice.",
+    "mood": "calm"
+   },
+   {
+    "who": "Clamp",
+    "text": "Totals delivered! Soup is winning! Lunch is served!",
+    "mood": "hype"
+   },
+   {
+    "who": "teacher",
+    "text": "You built the query clause by clause and tested it safely. That is how to work with live data.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "SQL grew from a language called SEQUEL, developed at IBM in the 1970s.",
+  "Forgetting a WHERE clause is such a well-known mistake that some database tools warn you before running it."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Mission eleven. The canteen database is in place, and lunch is in one hour.",
+   "mood": "excited"
+  },
+  {
+   "who": "Clamp",
+   "text": "Lunch! The most important database query of all!",
+   "mood": "hype"
+  },
+  {
+   "who": "Anya",
+   "text": "The cook needs the orders for today, sorted by table number.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "I can write SQL. Watch and admire.",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "Kai types a query and presses run.",
+   "mood": "excited"
+  },
+  {
+   "who": "Kai",
+   "text": "DELETE FROM Orders. There, now we have a clean start for today.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "Kai, did that have a WHERE line?",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "The screen blinks. Every order, from every day, is gone.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Kai",
+   "text": "Two hundred orders! Vanished! The cook is sharpening a spoon!",
+   "mood": "suspense"
+  },
+  {
+   "who": "Clamp",
+   "text": "You cannot sharpen a spoon. She is trying anyway.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Anya",
+   "text": "Calm down. We restore from this morning's backup first.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "The records return, and the clock shows forty minutes.",
+   "mood": "excited"
+  },
+  {
+   "who": "Kai",
+   "text": "So how do I ask for only today's orders without destroying anything?",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "Which command reads data, and which changes it?",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "Also the cook wants the number of meals for each dish.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "Do I count them by hand?",
+   "mood": "curious"
+  },
+  {
+   "who": "Clamp",
+   "text": "Count them with claws! One, two, many!",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "Thirty minutes. The soup pot is beginning to bubble.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Kai",
+   "text": "The dish names are in one table and the orders in another.",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "How do we bring two tables together in one result?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Say what you want, from where, on which rows, grouped and ordered how.",
+   "mood": "calm"
+  },
+  {
+   "who": "Clamp",
+   "text": "Query quest! Build it one clause at a time!",
+   "mood": "hype"
+  },
+  {
+   "who": "Anya",
+   "text": "What exact query gives the cook today's totals for each dish?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on SQL, then feed the town.",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Structure and simple queries"
+  },
+  {
+   "who": "teacher",
+   "text": "DDL builds tables. DML reads and changes the rows.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "CREATE TABLE names each field and type, then the keys.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "SELECT fields FROM a table WHERE a condition ORDER BY a field.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "ask": "Which clause filters rows?",
+   "options": [
+    "WHERE",
+    "ORDER BY",
+    "FROM"
+   ],
+   "answer": 0,
+   "yes": "Yes.",
+   "no": "It states a condition each row must pass."
+  },
+  {
+   "who": "teacher",
+   "text": "SUM, COUNT and AVG summarise many rows into one value.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "ask": "Which counts how many orders exist?",
+   "options": [
+    "SUM",
+    "COUNT",
+    "AVG"
+   ],
+   "answer": 1,
+   "yes": "Correct.",
+   "no": "One adds values and one counts rows."
+  },
+  {
+   "who": "Kai",
+   "text": "What does the star in SELECT * mean?",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "All the fields. Name the ones you need when you want a tidy result.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "And DESC puts the largest value first.",
+   "mood": "calm"
+  },
+  {
+   "who": "Clamp",
+   "text": "Biggest lunch first! Obviously!",
+   "mood": "excited"
+  },
+  {
+   "part": "Power-up 2 · Joins and changes"
+  },
+  {
+   "who": "teacher",
+   "text": "INNER JOIN matches rows across tables using ON.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "GROUP BY gives one summary per group.",
+   "mood": "calm"
+  },
+  {
+   "who": "Clamp",
+   "ask": "What goes after ON?",
+   "options": [
+    "The sort order",
+    "The matching condition between the keys",
+    "The table's data types"
+   ],
+   "answer": 1,
+   "yes": "Yes. It says which rows belong together.",
+   "no": "ON tells the database how to pair rows."
+  },
+  {
+   "who": "teacher",
+   "text": "INSERT adds, UPDATE changes, DELETE removes. Watch the WHERE clause.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "ask": "UPDATE with no WHERE changes what?",
+   "options": [
+    "No rows",
+    "One random row",
+    "Every row"
+   ],
+   "answer": 2,
+   "yes": "Right. That is why we check twice.",
+   "no": "With no condition, which rows pass?"
+  },
+  {
+   "who": "Kai",
+   "text": "So COUNT of orders and SUM of quantity are different?",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Yes. One order for three soups counts once but adds three.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "The question's wording tells you which one it wants.",
+   "mood": "calm"
+  },
+  {
+   "who": "Clamp",
+   "text": "Count the bowls, not the slips of paper!",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "Now write the cook's query and serve lunch!",
+   "mood": "hype"
+  }
+ ]
+}

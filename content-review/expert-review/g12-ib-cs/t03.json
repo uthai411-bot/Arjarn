@@ -1,0 +1,555 @@
+{
+ "unit": "Databases",
+ "id": "t03",
+ "title": "Changing data, constraints and normalisation",
+ "goals": [
+  "Use INSERT, UPDATE and DELETE and describe CREATE TABLE with keys and constraints",
+  "Recognise insertion, update and deletion anomalies",
+  "Normalise a table to first, second and third normal form",
+  "Explain why normalisation reduces redundancy"
+ ],
+ "standard": "IB DP Computer Science: databases: data definition and manipulation in SQL, normalisation to third normal form and database design",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "SQL also changes data. INSERT INTO Ship VALUES (7, 'Mist', 'Tug', 12, 'B2') adds a record. UPDATE Ship SET Berth = 'B1' WHERE ShipID = 4 changes fields in the records that match. DELETE FROM Ship WHERE ShipID = 6 removes records. **Always include WHERE** with UPDATE and DELETE: without it, every record in the table is changed or removed."
+  },
+  {
+   "type": "text",
+   "text": "The **data definition language (DDL)** builds the structure. CREATE TABLE Ship (ShipID INTEGER PRIMARY KEY, Name TEXT NOT NULL, Capacity INTEGER CHECK (Capacity > 0), Berth TEXT REFERENCES Berth(Berth)) names each field, its data type and its **constraints**: PRIMARY KEY, NOT NULL, UNIQUE, CHECK for a validation rule and a FOREIGN KEY or REFERENCES clause for referential integrity. The commands that change records are the **data manipulation language (DML)**."
+  },
+  {
+   "type": "text",
+   "text": "**Normalisation** is the process of organising tables to remove redundancy and avoid **anomalies**. An **update anomaly** means one fact stored in many rows must be changed in all of them. An **insertion anomaly** means you cannot store a fact without storing an unrelated one (you cannot add a new berth until a ship uses it). A **deletion anomaly** means deleting one record also destroys another fact (removing the last ship in a berth erases the berth's zone)."
+  },
+  {
+   "type": "text",
+   "text": "**First normal form (1NF)**: every field holds one atomic (indivisible) value, there are no repeating groups of fields, and each record has a primary key. A field holding 'Mist, Alto' breaks it. **Second normal form (2NF)**: the table is in 1NF and there is no **partial dependency**, meaning no non-key field depends on only part of a composite key. **Third normal form (3NF)**: the table is in 2NF and there is no **transitive dependency**, meaning no non-key field depends on another non-key field. A useful memory line is that every non-key field depends on the key, the whole key and nothing but the key."
+  },
+  {
+   "type": "example",
+   "title": "Normalising an order table",
+   "steps": [
+    "Unnormalised: Order(OrderID, CustomerName, CustomerCity, Items) with Items as a list 'rope, sail, rope'. Items is not atomic, so it fails 1NF.",
+    "1NF: make one row for each item, giving OrderLine(OrderID, ItemNo, ItemName, Quantity, CustomerName, CustomerCity) with the composite key (OrderID, ItemNo).",
+    "2NF: CustomerName depends on OrderID alone, which is only part of the key. Move it to Order(OrderID, CustomerName, CustomerCity) and keep OrderLine(OrderID, ItemNo, ItemName, Quantity).",
+    "3NF: CustomerCity depends on CustomerName, a non-key field. Create Customer(CustomerID, Name, City) and put CustomerID in Order as a foreign key.",
+    "Each fact is now stored once."
+   ]
+  },
+  {
+   "type": "example",
+   "title": "Spotting the dependency",
+   "steps": [
+    "Table: Enrolment(StudentID, CourseID, StudentName, Grade) with the composite key (StudentID, CourseID).",
+    "Grade depends on both StudentID and CourseID, so it is fine.",
+    "StudentName depends only on StudentID, which is part of the key: a partial dependency.",
+    "The table is in 1NF but not 2NF. Move StudentName into Student(StudentID, StudentName)."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Normalisation is a trade-off. Joining many small tables can make queries slower and more complicated, so some designers deliberately **denormalise** a read-heavy database (for example in a reporting system), accepting some redundancy to gain speed. Normalisation benefits include less storage, one place to correct each fact and easier enforcement of integrity. The cost is more tables and more joins."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "atomic",
+     "meaning": "Cannot be divided into smaller meaningful values."
+    },
+    {
+     "term": "partial dependency",
+     "meaning": "A non-key field depends on only part of a composite key."
+    },
+    {
+     "term": "transitive dependency",
+     "meaning": "A non-key field depends on another non-key field."
+    },
+    {
+     "term": "anomaly",
+     "meaning": "A problem caused by redundancy when data is added, changed or deleted."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "A table whose primary key is a single field cannot have a partial dependency, so a 1NF table with a one-field key is automatically in 2NF."
+  },
+  {
+   "type": "think",
+   "text": "A designer keeps a customer's total spend as a stored field. Why might this risk inconsistency, and when might it still be worth storing?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t03-p1",
+   "kind": "choice",
+   "stem": "Which command removes records from a table?",
+   "options": [
+    "UPDATE",
+    "DELETE",
+    "DROP VALUE",
+    "REMOVE"
+   ],
+   "answer": 1,
+   "hint": "SQL has a command named for removing rows.",
+   "solution": [
+    "DELETE FROM table WHERE … removes the matching records."
+   ]
+  },
+  {
+   "id": "t03-p2",
+   "kind": "choice",
+   "stem": "What is the danger of this command?\nUPDATE Ship SET Berth = 'B1';",
+   "options": [
+    "no record is changed",
+    "it will create a new table",
+    "it will delete the table",
+    "all records get Berth B1"
+   ],
+   "answer": 3,
+   "hint": "Look for the missing clause.",
+   "solution": [
+    "With no WHERE clause, UPDATE applies to all records in the table."
+   ]
+  },
+  {
+   "id": "t03-p3",
+   "kind": "choice",
+   "stem": "A field holds the list 'rope, sail, lamp'. Which normal form does this break?",
+   "options": [
+    "first normal form",
+    "second normal form",
+    "third normal form",
+    "all forms are already met"
+   ],
+   "answer": 0,
+   "hint": "Is each value atomic?",
+   "solution": [
+    "A field holding several values is not atomic, so the table fails first normal form."
+   ]
+  },
+  {
+   "id": "t03-p4",
+   "kind": "choice",
+   "stem": "In Enrolment(StudentID, CourseID, StudentName, Grade) with composite key (StudentID, CourseID), StudentName depends on StudentID only. What is this called?",
+   "options": [
+    "a transitive dependency",
+    "a foreign key",
+    "a partial dependency",
+    "a repeating group"
+   ],
+   "answer": 2,
+   "hint": "It depends on part of the key.",
+   "solution": [
+    "A non-key field depending on only part of a composite key is a partial dependency, which breaks second normal form."
+   ]
+  },
+  {
+   "id": "t03-p5",
+   "kind": "choice",
+   "stem": "In Employee(EmpID, Name, DeptID, DeptName), DeptName depends on DeptID, not on EmpID. Which problem must be fixed for third normal form?",
+   "options": [
+    "a partial dependency",
+    "a missing primary key",
+    "a non-atomic field",
+    "a transitive dependency"
+   ],
+   "answer": 3,
+   "hint": "A non-key field depends on another non-key field.",
+   "solution": [
+    "EmpID determines DeptID, and DeptID determines DeptName. This chain is a transitive dependency; move department data to its own table."
+   ]
+  },
+  {
+   "id": "t03-p6",
+   "kind": "choice",
+   "stem": "A school deletes the last student of a club and the club's name disappears too. Which anomaly is this?",
+   "options": [
+    "a deletion anomaly",
+    "an insertion anomaly",
+    "an update anomaly",
+    "a referential integrity rule"
+   ],
+   "answer": 0,
+   "hint": "A delete removed another fact.",
+   "solution": [
+    "Losing the club's details when its last record is deleted is a deletion anomaly."
+   ]
+  },
+  {
+   "id": "t03-p7",
+   "kind": "word",
+   "stem": "Name the SQL constraint that prevents a field from being left empty.",
+   "answers": [
+    "not null",
+    "NOT NULL"
+   ],
+   "hint": "Two words, and one of them is NULL.",
+   "solution": [
+    "The NOT NULL constraint forces every record to have a value in that field."
+   ]
+  },
+  {
+   "id": "t03-p8",
+   "kind": "choice",
+   "stem": "Which is a valid reason to denormalise a table?",
+   "options": [
+    "to remove the need for a primary key",
+    "to make every field non-atomic",
+    "to speed up reads, accepting redundancy",
+    "to prevent any join from ever being needed"
+   ],
+   "answer": 2,
+   "hint": "Trade-offs: speed against redundancy.",
+   "solution": [
+    "Denormalising adds some redundancy deliberately so that fewer joins are needed, which can speed up reads."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t03-c1",
+   "kind": "choice",
+   "stem": "A table is in 1NF and its primary key is a single field. Which must be true?",
+   "options": [
+    "it is automatically in 3NF",
+    "it must already be in 2NF",
+    "it has a repeating group",
+    "it needs a junction table"
+   ],
+   "answer": 1,
+   "hint": "Partial dependencies need a composite key.",
+   "solution": [
+    "A partial dependency requires part of a composite key, and a single-field key has no parts, so the table is in 2NF."
+   ]
+  },
+  {
+   "id": "t03-c2",
+   "kind": "choice",
+   "stem": "Which statement adds a new record to the Ship table?",
+   "options": [
+    "INSERT INTO Ship VALUES (8, 'Gale', 'Tug', 9, 'B3');",
+    "ADD NEW RECORD Ship VALUES (8, 'Gale', 'Tug', 9, 'B3');",
+    "UPDATE Ship NEW (8, 'Gale');",
+    "SELECT INTO Ship (8, 'Gale');"
+   ],
+   "answer": 0,
+   "hint": "The command begins with the word for putting data in.",
+   "solution": [
+    "INSERT INTO table VALUES (...) adds one new record."
+   ]
+  },
+  {
+   "id": "t03-c3",
+   "kind": "choice",
+   "stem": "In a Booking(BookingID, Guest, RoomNo, RoomPrice) table, the price of room 12 is stored in every booking of that room. The hotel changes the price of room 12, but only some of its records are updated. Which problem has occurred?",
+   "options": [
+    "an insertion anomaly",
+    "an update anomaly",
+    "a deletion anomaly",
+    "a referential integrity failure"
+   ],
+   "answer": 1,
+   "hint": "The same fact is stored in many places and the copies no longer agree.",
+   "solution": [
+    "The price of one room is repeated in many records, so changing it in some records leaves inconsistent copies.",
+    "That is an update anomaly."
+   ]
+  },
+  {
+   "id": "t03-c4",
+   "kind": "number",
+   "stem": "Table Stock(Item, Qty) holds: (Pen, 10), (Ink, 4), (Cap, 0), (Pad, 7). These commands run in order:\nUPDATE Stock SET Qty = Qty + 5 WHERE Qty < 8;\nDELETE FROM Stock WHERE Qty < 6;\nWhat does SELECT SUM(Qty) FROM Stock; return afterwards?",
+   "answer": "31",
+   "hint": "Apply the UPDATE to the matching records only, then check the DELETE on the new values.",
+   "solution": [
+    "Qty below 8: Ink 4 becomes 9, Cap 0 becomes 5, Pad 7 becomes 12. Pen stays 10.",
+    "DELETE removes Qty below 6: Cap (5) is deleted.",
+    "Remaining: 10 + 9 + 12 = 31."
+   ],
+   "check": "10+(4+5)+(7+5)",
+   "value": "31"
+  },
+  {
+   "id": "t03-c5",
+   "kind": "write",
+   "stem": "A café stores every order as Order(OrderID, Item, ItemPrice, Quantity), so the price of each item is repeated in many rows. In two or three sentences, explain how moving the item prices into a separate Item table would reduce redundancy and the risk of errors.",
+   "hint": "Think about how many places a price has to be changed after the move.",
+   "solution": [
+    "Each price would be stored once in the Item table, and Order would hold only an ItemID that refers to it. A price change then needs one update, so the copies cannot disagree. Less repeated data also saves space and avoids update anomalies."
+   ],
+   "checklist": [
+    "I wrote complete sentences",
+    "I said each price is stored once instead of many times",
+    "I said a price change needs only one update",
+    "I linked this to fewer inconsistencies or anomalies"
+   ],
+   "model": "A good answer could be: In the new design each price is stored only once in the Item table, and orders just point to the item with a key. When a price changes it is edited in one place, so no two rows can disagree. This removes repeated data and prevents update anomalies.",
+   "minWords": 25
+  }
+ ],
+ "quest": "The One-Fact Rule",
+ "story": {
+  "hook": [
+   {
+    "who": "Mira",
+    "text": "The new order table lists items as 'rope, sail, lamp' in one box, and the customer's city in every row.",
+    "mood": "curious"
+   },
+   {
+    "who": "Tao",
+    "text": "It all fits on one page, so it must be fine.",
+    "mood": "excited"
+   },
+   {
+    "who": "Mira",
+    "text": "Then why did one customer's move break forty rows?",
+    "mood": "suspense"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Mira",
+    "text": "We split items out, moved the customer into their own table and linked it.",
+    "mood": "calm"
+   },
+   {
+    "who": "Tao",
+    "text": "Now a move is a single UPDATE with a WHERE clause.",
+    "mood": "excited"
+   },
+   {
+    "who": "Pixel",
+    "text": "Pixel files one fact per drawer.",
+    "mood": "excited"
+   },
+   {
+    "who": "teacher",
+    "text": "Each fact in one place, depending on the key, the whole key and nothing but the key. Good design.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "Edgar Codd defined the first three normal forms in the early 1970s.",
+  "Many large online shops keep a normalised database for orders and copy a denormalised version into a separate system for reports."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "The supply office is a hive of paper orders. One is scribbled with a list in a single box.",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "text": "Rope, sail, lamp: all in one cell. Neat!",
+   "mood": "excited"
+  },
+  {
+   "who": "Mira",
+   "text": "How do we count how many lamps we sold?",
+   "mood": "curious"
+  },
+  {
+   "who": "Tao",
+   "text": "I read each cell and count. Slowly.",
+   "mood": "excited"
+  },
+  {
+   "who": "Mira",
+   "text": "And the customer's city is repeated on every row.",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "A customer calls: they have moved to another city.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Pixel",
+   "text": "Hoot! Forty orders hold the old city.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Tao",
+   "text": "Then I change forty rows by hand.",
+   "mood": "excited"
+  },
+  {
+   "who": "Mira",
+   "text": "If we miss one, the table says the customer lives in two cities.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Tao",
+   "text": "Can the table be reorganised so nothing can disagree?",
+   "mood": "curious"
+  },
+  {
+   "who": "Pixel",
+   "text": "Hoot! The rule has a name, and it comes in three levels.",
+   "mood": "excited"
+  },
+  {
+   "who": "Mira",
+   "text": "But we also cannot lose any orders while we rebuild it.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Tao",
+   "text": "And if someone deletes a row by mistake?",
+   "mood": "suspense"
+  },
+  {
+   "who": "narrator",
+   "text": "Rain starts to drum on the glass roof of the supply office.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mira",
+   "text": "Each fact needs exactly one home.",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "text": "Boss level: how do we find the right home for every field?",
+   "mood": "hype"
+  },
+  {
+   "who": "Pixel",
+   "text": "Hoot! Ask what each field depends on.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Move each field to the table where it belongs, then link the tables with keys.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on normal forms!",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Changing data and anomalies"
+  },
+  {
+   "who": "teacher",
+   "text": "INSERT adds a record, UPDATE changes records, DELETE removes records.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Always use WHERE with UPDATE and DELETE.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "no WHERE = every row"
+   }
+  },
+  {
+   "who": "Mira",
+   "ask": "UPDATE Ship SET Type = 'Tug' has no WHERE. What happens?",
+   "options": [
+    "every ship becomes a Tug",
+    "nothing changes",
+    "the first ship changes"
+   ],
+   "answer": 0,
+   "yes": "Yes, every record changes.",
+   "no": "Without WHERE the command applies to every record in the table."
+  },
+  {
+   "who": "teacher",
+   "text": "Repeated facts cause anomalies: update, insertion and deletion.",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "ask": "A customer's city is stored in 40 rows. Which anomaly can follow?",
+   "options": [
+    "an insertion anomaly",
+    "an update anomaly",
+    "a foreign key"
+   ],
+   "answer": 1,
+   "yes": "Right: one fact, many places.",
+   "no": "Changing one fact stored in many rows risks missing some, which is an update anomaly."
+  },
+  {
+   "who": "Pixel",
+   "text": "And CREATE TABLE sets the types and constraints, like NOT NULL and CHECK.",
+   "mood": "calm"
+  },
+  {
+   "part": "Power-up 2 · Normal forms"
+  },
+  {
+   "who": "teacher",
+   "text": "1NF: atomic values, no repeating groups, a primary key.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "1NF atomic · 2NF whole key · 3NF nothing but the key"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "2NF: no field depends on only part of a composite key.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mira",
+   "ask": "Key is (OrderID, ItemNo). ItemName depends on ItemNo only. Which form is broken?",
+   "options": [
+    "first normal form",
+    "third normal form",
+    "second normal form"
+   ],
+   "answer": 2,
+   "yes": "Yes, a partial dependency.",
+   "no": "A field depending on part of a composite key breaks 2NF."
+  },
+  {
+   "who": "teacher",
+   "text": "3NF: no field depends on another non-key field.",
+   "mood": "calm"
+  },
+  {
+   "who": "Pixel",
+   "text": "So customer city goes with the customer, not with the order.",
+   "mood": "calm"
+  },
+  {
+   "who": "Pixel",
+   "ask": "Which table should hold CustomerCity?",
+   "options": [
+    "OrderLine",
+    "Customer",
+    "Ship"
+   ],
+   "answer": 1,
+   "yes": "Yes, it depends on the customer.",
+   "no": "City depends on the customer, so it belongs in the Customer table."
+  },
+  {
+   "who": "Tao",
+   "text": "More tables and more joins, but each fact lives in one place.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mira",
+   "text": "Sometimes a designer denormalises on purpose, to make reports faster.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Now fix the supply office tables!",
+   "mood": "hype"
+  }
+ ]
+}

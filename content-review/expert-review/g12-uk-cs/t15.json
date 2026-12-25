@@ -1,0 +1,606 @@
+{
+ "unit": "Programming paradigms and robust programs",
+ "id": "t15",
+ "title": "Declarative programming",
+ "goals": [
+  "Explain the declarative paradigm and how it differs from imperative programming",
+  "Write facts and rules in a Prolog-style language",
+  "Answer goals using variables and matching",
+  "Use recursion in rules"
+ ],
+ "standard": "A2 9618: further programming — programming paradigms: declarative programming",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "In **declarative** programming you describe what is true, and the system works out how to answer. In a **logic** language such as **Prolog**, a program is a **knowledge base** of **facts** and **rules**. A query, called a **goal**, is answered by searching the knowledge base for ways to make it true."
+  },
+  {
+   "type": "example",
+   "title": "Facts",
+   "steps": [
+    "parent(somsak, nida).",
+    "parent(somsak, chai).",
+    "parent(nida, ploy).",
+    "The predicate is parent, the items in brackets are arguments, and each fact ends with a full stop.",
+    "Names starting with small letters are constants."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Names starting with a **capital letter** are **variables**. A query parent(somsak, X). asks for every value of X that makes it true. The system matches the query against facts, here giving X = nida, then X = chai. This matching is called **unification**, and the search can go back to try other options, called **backtracking**."
+  },
+  {
+   "type": "text",
+   "text": "A **rule** says something is true if other things are. The symbol :- means \"if\", and a comma means \"and\". So grandparent(X, Z) :- parent(X, Y), parent(Y, Z). says X is a grandparent of Z if X is a parent of some Y who is a parent of Z."
+  },
+  {
+   "type": "example",
+   "title": "Answering grandparent(somsak, Who)",
+   "steps": [
+    "Try parent(somsak, Y): first Y = nida.",
+    "Look for parent(nida, Who): Who = ploy.",
+    "Try Y = chai: parent(chai, Who) has no facts, so backtrack.",
+    "The only answer is Who = ploy."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Rules can be **recursive**. ancestor(X, Y) :- parent(X, Y). is the base case, and ancestor(X, Y) :- parent(X, Z), ancestor(Z, Y). is the general case, so relationships of any length are found. A rule can also exclude things with not."
+  },
+  {
+   "type": "text",
+   "text": "Declarative programs can be short for reasoning problems such as diagnosis, puzzles or querying relationships. SQL is also declarative: you say which data you want, not how to scan it. The cost is less control over how the computer searches, so performance can be harder to predict."
+  },
+  {
+   "type": "text",
+   "text": "Order matters to a logic system. It tries facts and rules from top to bottom, and the conditions in a rule from left to right. Putting the base case first and making sure each recursive step gets closer to it helps a query finish. If the recursive rule calls itself before doing any other check, the search can loop for ever, just like a procedural routine with no base case."
+  },
+  {
+   "type": "text",
+   "text": "A query with no variables, such as parent(nida, ploy)., has a yes or no answer. A query with a variable returns every value that works, one at a time. The answer \"no\" means only that the fact cannot be proved from the knowledge base; it does not show that it is false in the world. That is why the facts entered need to be complete and correct.\nCompare this with imperative code. To find grandchildren in a procedural language you write loops that step through a list of parent pairs, then loop again for each match, and keep a list of results. In the logic program you state the relationship once, and the same rule can answer who a person's grandchildren are, or who their grandparents are."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "fact",
+     "meaning": "A statement held to be true."
+    },
+    {
+     "term": "rule",
+     "meaning": "A statement that is true if its conditions are true."
+    },
+    {
+     "term": "goal",
+     "meaning": "A question put to the knowledge base."
+    },
+    {
+     "term": "backtracking",
+     "meaning": "Going back to try another choice."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "Commas in a rule body mean \"and\". Keep constants in lower case and variables capitalised."
+  },
+  {
+   "type": "think",
+   "text": "What would happen if the recursive rule for ancestor were listed with no base case?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t15-p1",
+   "kind": "word",
+   "stem": "Name a question asked of a Prolog knowledge base.",
+   "answers": [
+    "goal",
+    "query",
+    "a goal",
+    "a query"
+   ],
+   "hint": "You want to reach it.",
+   "solution": [
+    "It is a goal (query)."
+   ]
+  },
+  {
+   "id": "t15-p2",
+   "kind": "choice",
+   "stem": "Which of these is a variable in Prolog?",
+   "options": [
+    "somsak",
+    "nida",
+    "Person",
+    "parent"
+   ],
+   "answer": 2,
+   "hint": "Check the first letter.",
+   "solution": [
+    "Variables begin with a capital."
+   ]
+  },
+  {
+   "id": "t15-p3",
+   "kind": "choice",
+   "stem": "Given parent(a, b). parent(b, c). which query gives Z = c for grandparent(a, Z)?",
+   "options": [
+    "parent(Z, a), parent(a, Y)",
+    "parent(Y, Z), parent(Z, a)",
+    "parent(c, b), parent(b, a)",
+    "parent(a, Y), parent(Y, Z)"
+   ],
+   "answer": 3,
+   "hint": "Follow two steps down from a.",
+   "solution": [
+    "a is parent of b, and b is parent of c."
+   ]
+  },
+  {
+   "id": "t15-p4",
+   "kind": "number",
+   "stem": "Facts: pet(mia, cat). pet(mia, fish). pet(tom, dog). How many answers does pet(mia, X) give?",
+   "answer": "2",
+   "hint": "Count matching facts.",
+   "solution": [
+    "X = cat and X = fish.",
+    "2"
+   ]
+  },
+  {
+   "id": "t15-p5",
+   "kind": "choice",
+   "stem": "Which is true of declarative programming?",
+   "options": [
+    "it lists every machine instruction in order",
+    "it requires loops for every single task",
+    "it describes what is true, not the steps",
+    "it stores all data in objects with methods"
+   ],
+   "answer": 2,
+   "hint": "The word declare gives a clue.",
+   "solution": [
+    "You declare facts and rules."
+   ]
+  },
+  {
+   "id": "t15-p6",
+   "kind": "word",
+   "stem": "Name the process of matching a query to facts by assigning values to variables.",
+   "answers": [
+    "unification",
+    "unifying",
+    "pattern matching"
+   ],
+   "hint": "Making two things one.",
+   "solution": [
+    "It is unification."
+   ]
+  },
+  {
+   "id": "t15-p7",
+   "kind": "number",
+   "stem": "Facts: edge(a,b). edge(a,c). edge(c,d). How many answers does edge(a, Y) give?",
+   "answer": "2",
+   "hint": "Only first argument a.",
+   "solution": [
+    "Y = b and Y = c.",
+    "2"
+   ]
+  },
+  {
+   "id": "t15-p8",
+   "kind": "choice",
+   "stem": "Which language is declarative?",
+   "options": [
+    "assembly",
+    "SQL",
+    "pseudocode with loops",
+    "machine code"
+   ],
+   "answer": 1,
+   "hint": "You describe the data wanted.",
+   "solution": [
+    "SQL states the result, not the method."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t15-c1",
+   "kind": "number",
+   "stem": "Facts: likes(ann, tea). likes(bo, tea). likes(cy, milk). How many answers does likes(Who, tea) give?",
+   "answer": "2",
+   "hint": "Match the second argument.",
+   "solution": [
+    "Who = ann and Who = bo.",
+    "2"
+   ]
+  },
+  {
+   "id": "t15-c2",
+   "kind": "choice",
+   "stem": "What does this rule need to be true: uncle(X, Y) :- brother(X, P), parent(P, Y).",
+   "options": [
+    "X is a brother of a parent of Y",
+    "Y is a brother of a parent of X",
+    "X is a parent of a brother of Y",
+    "P is a child of both X and Y"
+   ],
+   "answer": 0,
+   "hint": "Read the body in order.",
+   "solution": [
+    "X is brother of P, and P is parent of Y."
+   ]
+  },
+  {
+   "id": "t15-c3",
+   "kind": "number",
+   "stem": "Facts: parent(ann, bob). parent(bob, cy). parent(cy, dee). Rules: ancestor(X, Y) :- parent(X, Y). and ancestor(X, Y) :- parent(X, Z), ancestor(Z, Y). How many answers does the query ancestor(ann, W) give?",
+   "answer": "3",
+   "hint": "Find who is a child of ann directly, then who is reached through each of them.",
+   "solution": [
+    "Directly: bob.",
+    "Through bob: cy. Through cy: dee.",
+    "The answers are bob, cy and dee, so there are 3."
+   ],
+   "check": "3",
+   "value": "3"
+  },
+  {
+   "id": "t15-c4",
+   "kind": "choice",
+   "stem": "A programmer writes a query that says which rows of a database are wanted instead of writing loops that search for them. Which programming paradigm does this show?",
+   "options": [
+    "imperative",
+    "declarative",
+    "object-oriented",
+    "low-level"
+   ],
+   "answer": 1,
+   "hint": "Is the programmer stating what is wanted or how to get it?",
+   "solution": [
+    "The query states what result is wanted.",
+    "The system works out how to find it.",
+    "That is the declarative paradigm."
+   ]
+  },
+  {
+   "id": "t15-c5",
+   "kind": "choice",
+   "stem": "Which rule says that X is a grandchild of Z?",
+   "options": [
+    "grandchild(X, Z) :- parent(Z, Y), parent(Y, X).",
+    "grandchild(X, Z) :- parent(X, Y), parent(Y, Z).",
+    "grandchild(X, Z) :- parent(Z, Y), parent(Z, X).",
+    "grandchild(X, Z) :- parent(Y, Z), parent(Y, X)."
+   ],
+   "answer": 0,
+   "hint": "Z is the older generation, so Z must be at the start of the chain of parents.",
+   "solution": [
+    "Z is a parent of someone, Y, who is a parent of X.",
+    "So parent(Z, Y) and parent(Y, X) must both be true.",
+    "The first rule is the correct one."
+   ]
+  }
+ ],
+ "quest": "The Harbour Family Archive",
+ "story": {
+  "hook": [
+   {
+    "who": "Anya",
+    "text": "We have old records of harbour families, and finding who descends from whom takes hours of looking.",
+    "mood": "curious"
+   },
+   {
+    "who": "Kai",
+    "text": "Just ask someone who's been here forever!",
+    "mood": "excited"
+   },
+   {
+    "who": "Anya",
+    "text": "What if we tell the computer the facts, and let it reason?",
+    "mood": "suspense"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Anya",
+    "text": "We entered parent facts and one rule for ancestor.",
+    "mood": "calm"
+   },
+   {
+    "who": "Kai",
+    "text": "A single query now lists every descendant in moments.",
+    "mood": "curious"
+   },
+   {
+    "who": "Anya",
+    "text": "We kept only historical records, shared with the families' permission.",
+    "mood": "calm"
+   },
+   {
+    "who": "Clamp",
+    "text": "Clamp has a family tree of one crab, with a very short rule.",
+    "mood": "excited"
+   },
+   {
+    "who": "teacher",
+    "text": "You declared the truths and let the search do the work. A different way to think.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "Prolog was created in France in the early 1970s by Alain Colmerauer and colleagues.",
+  "SQL queries are declarative: the database decides the best way to fetch the rows."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "The harbour museum, where a box of family records waits.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "Visitors ask who their great-grandparents' children were.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Kai",
+   "text": "Quest: the Great Family Puzzle!",
+   "mood": "hype"
+  },
+  {
+   "who": "Anya",
+   "text": "I've been checking each page by hand. Hours.",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "Could write loops through the list, comparing names.",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "For great-grandchildren you'd nest three loops. And for any depth?",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "Er. Loops inside loops inside loops...",
+   "mood": "curious"
+  },
+  {
+   "who": "Clamp",
+   "text": "Clamp will loop around the box!",
+   "mood": "excited"
+  },
+  {
+   "who": "Anya",
+   "text": "Please stop circling the box.",
+   "mood": "calm"
+  },
+  {
+   "who": "Clamp",
+   "text": "Clamp was not dizzy.",
+   "mood": "sad"
+  },
+  {
+   "who": "Kai",
+   "text": "Is there a way to just say what a grandparent is?",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "Describe it, and let the machine search?",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "Is that even programming?",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "It is a different kind. You state facts and relationships.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Kai",
+   "text": "Like teaching it the family, not the method!",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "The museum opens to a school group in an hour.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Anya",
+   "text": "They will ask questions we can't answer by hand in time.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Kai",
+   "text": "Time pressure! Knowledge base, activate!",
+   "mood": "hype"
+  },
+  {
+   "who": "Anya",
+   "text": "We must get the facts right, or every answer will be wrong.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "So who is a parent of whom, one line each.",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "Then a rule that uses itself for any generation.",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "Recursion again! It's following me.",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "A visitor at the desk asks about a family from long ago.",
+   "mood": "suspense"
+  },
+  {
+   "who": "teacher",
+   "text": "Think about facts, rules, variables and how a search tries each choice.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on logic programming. Question the archive!",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Facts and queries"
+  },
+  {
+   "who": "teacher",
+   "text": "A fact states something true, like parent(somsak, nida).",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "A query with a capital-letter variable asks for matching values.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "parent(somsak, X)."
+   }
+  },
+  {
+   "who": "Anya",
+   "text": "Here X can be nida, then chai.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "ask": "In parent(X, ploy), what is X?",
+   "options": [
+    "a constant",
+    "a variable",
+    "a predicate"
+   ],
+   "answer": 1,
+   "yes": "Yes.",
+   "no": "Capital letters mark it."
+  },
+  {
+   "who": "Kai",
+   "ask": "What does :- mean in a rule?",
+   "options": [
+    "or",
+    "if",
+    "not"
+   ],
+   "answer": 1,
+   "yes": "Right.",
+   "no": "The head is true if the body is."
+  },
+  {
+   "who": "Kai",
+   "text": "And the comma?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "It means and, so all conditions must be true.",
+   "mood": "calm"
+  },
+  {
+   "part": "Power-up 2 · Rules and search"
+  },
+  {
+   "who": "teacher",
+   "text": "A rule builds new relationships from existing ones.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "The system tries choices and backtracks when one fails.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "A recursive rule follows any number of generations.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "ask": "What is going back to try another choice called?",
+   "options": [
+    "backtracking",
+    "pipelining",
+    "compiling"
+   ],
+   "answer": 0,
+   "yes": "Correct.",
+   "no": "It goes back along the track."
+  },
+  {
+   "who": "teacher",
+   "text": "Every recursive rule needs a base case.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "So SQL is declarative too?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Yes. You say what you want, not how to scan.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "ask": "Which is a base case for ancestor?",
+   "options": [
+    "ancestor(X, Y) :- parent(X, Y).",
+    "ancestor(X, Y) :- ancestor(X, Y).",
+    "ancestor(X) :- true or false."
+   ],
+   "answer": 0,
+   "yes": "Exactly.",
+   "no": "Which one stops without calling itself?"
+  },
+  {
+   "who": "Anya",
+   "text": "So declare the truth and query it.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "The order of rules affects how the search proceeds.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "A no answer means it cannot be proved, not that it is untrue.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "The same rule can be queried in either direction.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Now answer the visitors' questions!",
+   "mood": "hype"
+  }
+ ]
+}

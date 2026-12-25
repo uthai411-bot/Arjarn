@@ -1,0 +1,1496 @@
+{
+ "unit": "Programming and algorithms",
+ "id": "t13",
+ "title": "Two-dimensional arrays in depth",
+ "goals": [
+  "Declare a 2D array and refer to an element by row and column in pseudocode and Python",
+  "Use nested loops to total rows, total columns and process every element",
+  "Find the maximum value in a 2D array and its position, and spot index errors"
+ ],
+ "standard": "IGCSE 0478: arrays (declaring and using two-dimensional arrays, and using nested iteration to read, write, total and search their elements)",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "In Grade 9 you met **two-dimensional (2D) arrays**: tables of values with rows and columns, all of the same data type. In the exam year you need to process them fluently. Cambridge pseudocode declares a 2D array with the range of rows first, then the range of columns: DECLARE Deliveries : ARRAY[1:3, 1:4] OF INTEGER has 3 rows and 4 columns, so 3 × 4 = 12 elements. Deliveries[2, 4] means **row 2, column 4**."
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "Drone",
+     "Day 1",
+     "Day 2",
+     "Day 3",
+     "Day 4"
+    ],
+    "rows": [
+     [
+      "Drone 1 (row 1)",
+      "5",
+      "8",
+      "6",
+      "7"
+     ],
+     [
+      "Drone 2 (row 2)",
+      "9",
+      "4",
+      "7",
+      "10"
+     ],
+     [
+      "Drone 3 (row 3)",
+      "3",
+      "6",
+      "8",
+      "5"
+     ]
+    ],
+    "caption": "The array Deliveries: parcels delivered by each drone on each day."
+   }
+  },
+  {
+   "type": "example",
+   "title": "Totalling each row",
+   "steps": [
+    "FOR Row ← 1 TO 3\n    RowTotal ← 0\n    FOR Column ← 1 TO 4\n        RowTotal ← RowTotal + Deliveries[Row, Column]\n    NEXT Column\n    OUTPUT \"Drone \", Row, \": \", RowTotal\nNEXT Row",
+    "The outer loop picks a row; the inner loop visits every column in that row.",
+    "RowTotal is reset to 0 **inside** the outer loop, so each drone's total starts fresh.",
+    "Output: Drone 1: 26, Drone 2: 30, Drone 3: 22."
+   ]
+  },
+  {
+   "type": "example",
+   "title": "Totalling one column",
+   "steps": [
+    "DayTotal ← 0\nFOR Row ← 1 TO 3\n    DayTotal ← DayTotal + Deliveries[Row, 3]\nNEXT Row\nOUTPUT DayTotal",
+    "Here the column is fixed at 3 and only the row changes.",
+    "6 + 7 + 8 = 21 parcels were delivered on day 3.",
+    "To total every column, put this inside another loop, FOR Column ← 1 TO 4, and use Deliveries[Row, Column]."
+   ]
+  },
+  {
+   "type": "example",
+   "title": "Finding the maximum and where it is",
+   "steps": [
+    "Max ← Deliveries[1, 1]\nMaxRow ← 1\nMaxCol ← 1\nFOR Row ← 1 TO 3\n    FOR Column ← 1 TO 4\n        IF Deliveries[Row, Column] > Max\n          THEN\n            Max ← Deliveries[Row, Column]\n            MaxRow ← Row\n            MaxCol ← Column\n        ENDIF\n    NEXT Column\nNEXT Row",
+    "Every element is compared with the largest so far, and its row and column are remembered.",
+    "Max ends as 10, at row 2, column 4: Drone 2 on day 4."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "In Python, a 2D array is a **list of lists**: grid = [ [5, 8, 6, 7], [9, 4, 7, 10], [3, 6, 8, 5] ]. An element is written grid[row][col], and both indexes start at **0**, so grid[1][3] is 10, the same element as Deliveries[2, 4] in pseudocode. len(grid) gives the number of rows and len(grid[0]) the number of columns, so for row in range(len(grid)): and for col in range(len(grid[0])): visit every element. Filling a 2D array works the same way: nested loops with an INPUT (or input() in Python) in the inner loop store one value in each element."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "two-dimensional array",
+     "meaning": "An array whose elements are arranged in rows and columns and reached with two indexes."
+    },
+    {
+     "term": "nested loop",
+     "meaning": "A loop inside another loop; the inner loop runs completely for each pass of the outer loop."
+    },
+    {
+     "term": "row-major order",
+     "meaning": "Visiting a 2D array row by row, with the column changing fastest."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "Two classic 2D bugs: swapping the indexes (Deliveries[Column, Row]) and resetting a row total in the wrong place. If a total is reset before the outer loop, each row's total includes all the rows before it."
+  },
+  {
+   "type": "think",
+   "text": "A seating plan for a 20-row, 30-seat hall is stored in a 2D array of BOOLEAN. How would you count the empty seats in row 5, and in the whole hall? Talk it over with Teacher Byte."
+  }
+ ],
+ "practice": [
+  {
+   "id": "t13-p1",
+   "kind": "number",
+   "stem": "Grid is a pseudocode array ARRAY[1:3, 1:3] holding the values in the table. What is Grid[2, 3]?",
+   "table": {
+    "header": [
+     "Grid",
+     "Column 1",
+     "Column 2",
+     "Column 3"
+    ],
+    "rows": [
+     [
+      "Row 1",
+      "4",
+      "7",
+      "2"
+     ],
+     [
+      "Row 2",
+      "9",
+      "1",
+      "6"
+     ],
+     [
+      "Row 3",
+      "3",
+      "8",
+      "5"
+     ]
+    ]
+   },
+   "answer": "6",
+   "hint": "The first index is the row, the second the column. Count from 1.",
+   "solution": [
+    "Row 2 is 9, 1, 6.",
+    "Column 3 of that row is 6.",
+    "Grid[2, 3] = 6."
+   ],
+   "check": "6",
+   "value": "6"
+  },
+  {
+   "id": "t13-p2",
+   "kind": "number",
+   "stem": "How many elements does DECLARE Map : ARRAY[1:4, 1:6] OF CHAR have?",
+   "answer": "24",
+   "hint": "Multiply the number of rows by the number of columns.",
+   "solution": [
+    "There are 4 rows and 6 columns.",
+    "4 × 6 = 24 elements."
+   ],
+   "check": "4 * 6",
+   "value": "24"
+  },
+  {
+   "id": "t13-p3",
+   "kind": "number",
+   "stem": "What does this Python print?\ngrid = [\n    [2, 5, 1],\n    [7, 3, 8]\n]\nprint(grid[1][2] - grid[0][1])",
+   "answer": "3",
+   "hint": "Python counts rows and columns from 0.",
+   "solution": [
+    "grid[1] is [7, 3, 8], so grid[1][2] = 8.",
+    "grid[0] is [2, 5, 1], so grid[0][1] = 5.",
+    "8 − 5 = 3."
+   ],
+   "check": "8 - 5",
+   "value": "3"
+  },
+  {
+   "id": "t13-p4",
+   "kind": "number",
+   "stem": "Grid is the ARRAY[1:3, 1:3] in the table. What does this output?\nTotal ← 0\nFOR Column ← 1 TO 3\n    Total ← Total + Grid[3, Column]\nNEXT Column\nOUTPUT Total",
+   "table": {
+    "header": [
+     "Grid",
+     "Column 1",
+     "Column 2",
+     "Column 3"
+    ],
+    "rows": [
+     [
+      "Row 1",
+      "4",
+      "7",
+      "2"
+     ],
+     [
+      "Row 2",
+      "9",
+      "1",
+      "6"
+     ],
+     [
+      "Row 3",
+      "3",
+      "8",
+      "5"
+     ]
+    ]
+   },
+   "answer": "16",
+   "hint": "The row is fixed at 3; only the column changes.",
+   "solution": [
+    "Row 3 is 3, 8, 5.",
+    "3 + 8 + 5 = 16.",
+    "It outputs 16."
+   ],
+   "check": "3 + 8 + 5",
+   "value": "16"
+  },
+  {
+   "id": "t13-p5",
+   "kind": "number",
+   "stem": "Grid is the ARRAY[1:3, 1:3] in the table. What does this output?\nTotal ← 0\nFOR Row ← 1 TO 3\n    Total ← Total + Grid[Row, 3]\nNEXT Row\nOUTPUT Total",
+   "table": {
+    "header": [
+     "Grid",
+     "Column 1",
+     "Column 2",
+     "Column 3"
+    ],
+    "rows": [
+     [
+      "Row 1",
+      "4",
+      "7",
+      "2"
+     ],
+     [
+      "Row 2",
+      "9",
+      "1",
+      "6"
+     ],
+     [
+      "Row 3",
+      "3",
+      "8",
+      "5"
+     ]
+    ]
+   },
+   "answer": "13",
+   "hint": "Now the column is fixed at 3 and the row changes.",
+   "solution": [
+    "Column 3 holds 2 (row 1), 6 (row 2) and 5 (row 3).",
+    "2 + 6 + 5 = 13.",
+    "It outputs 13."
+   ],
+   "check": "2 + 6 + 5",
+   "value": "13"
+  },
+  {
+   "id": "t13-p6",
+   "kind": "choice",
+   "stem": "Which pseudocode correctly adds up every element of Scores, declared as ARRAY[1:5, 1:4]?",
+   "options": [
+    "FOR R ← 1 TO 5, then FOR C ← 1 TO 4, adding Scores[R, C]",
+    "FOR R ← 1 TO 4, then FOR C ← 1 TO 5, adding Scores[R, C]",
+    "FOR R ← 1 TO 5, adding Scores[R, R]",
+    "FOR C ← 1 TO 4, adding Scores[1, C]"
+   ],
+   "answer": 0,
+   "hint": "There are 5 rows and 4 columns. Which loop needs to go to 5?",
+   "solution": [
+    "Rows run from 1 to 5 and columns from 1 to 4.",
+    "Scores[R, R] visits only a diagonal, and Scores[1, C] only row 1.",
+    "So R goes 1 to 5 and C goes 1 to 4, adding Scores[R, C]."
+   ]
+  },
+  {
+   "id": "t13-p7",
+   "kind": "number",
+   "stem": "Grid is the ARRAY[1:3, 1:3] in the table. How many of its elements are greater than 5?",
+   "table": {
+    "header": [
+     "Grid",
+     "Column 1",
+     "Column 2",
+     "Column 3"
+    ],
+    "rows": [
+     [
+      "Row 1",
+      "4",
+      "7",
+      "2"
+     ],
+     [
+      "Row 2",
+      "9",
+      "1",
+      "6"
+     ],
+     [
+      "Row 3",
+      "3",
+      "8",
+      "5"
+     ]
+    ]
+   },
+   "answer": "4",
+   "hint": "Check all nine values.",
+   "solution": [
+    "The values are 4, 7, 2, 9, 1, 6, 3, 8, 5.",
+    "7, 9, 6 and 8 are greater than 5.",
+    "There are 4."
+   ],
+   "check": "len([v for v in [4, 7, 2, 9, 1, 6, 3, 8, 5] if v > 5])",
+   "value": "4"
+  },
+  {
+   "id": "t13-p8",
+   "kind": "choice",
+   "stem": "Grid is the ARRAY[1:3, 1:3] in the table. A program outputs the total of each row, but the programmer has moved RowTotal ← 0 to **before** the outer loop. What is output now?",
+   "table": {
+    "header": [
+     "Grid",
+     "Column 1",
+     "Column 2",
+     "Column 3"
+    ],
+    "rows": [
+     [
+      "Row 1",
+      "4",
+      "7",
+      "2"
+     ],
+     [
+      "Row 2",
+      "9",
+      "1",
+      "6"
+     ],
+     [
+      "Row 3",
+      "3",
+      "8",
+      "5"
+     ]
+    ]
+   },
+   "options": [
+    "13, 16, 16",
+    "45, 45, 45",
+    "13, 29, 45",
+    "13, 3, 0"
+   ],
+   "answer": 2,
+   "hint": "RowTotal is never reset, so it keeps adding on.",
+   "solution": [
+    "The correct row totals are 13, 16 and 16.",
+    "Without a reset, row 2 adds onto 13 to give 29, and row 3 adds onto 29 to give 45.",
+    "It outputs 13, 29, 45."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t13-c1",
+   "kind": "number",
+   "stem": "What does this Python print?\ngrid = [\n    [6, 0, 4],\n    [1, 9, 2],\n    [5, 3, 7]\n]\ntotal = 0\nfor i in range(3):\n    total = total + grid[i][i]\nprint(total)",
+   "answer": "22",
+   "hint": "grid[i][i] uses the same number for row and column.",
+   "solution": [
+    "i = 0: grid[0][0] = 6. i = 1: grid[1][1] = 9. i = 2: grid[2][2] = 7.",
+    "6 + 9 + 7 = 22."
+   ],
+   "check": "6 + 9 + 7",
+   "value": "22"
+  },
+  {
+   "id": "t13-c2",
+   "kind": "choice",
+   "stem": "In Cambridge pseudocode, what does Seats[3, 2] refer to?",
+   "options": [
+    "Rows 2 to 3",
+    "The element in row 2, column 3",
+    "The third and second elements added together",
+    "The element in row 3, column 2"
+   ],
+   "answer": 3,
+   "hint": "Which index comes first?",
+   "solution": [
+    "The first index is the row and the second is the column.",
+    "Seats[3, 2] is the element in row 3, column 2."
+   ]
+  },
+  {
+   "id": "t13-c3",
+   "kind": "number",
+   "stem": "Grid is ARRAY[1:3, 1:3].\nRow 1: 12 7 9\nRow 2: 3 15 8\nRow 3: 14 6 10\nWhat is output?\nHighest ← Grid[1, 1]\nBestRow ← 1\nFOR Row ← 1 TO 3\n    FOR Col ← 1 TO 3\n        IF Grid[Row, Col] > Highest\n          THEN\n            Highest ← Grid[Row, Col]\n            BestRow ← Row\n        ENDIF\n    NEXT Col\nNEXT Row\nOUTPUT BestRow",
+   "answer": "2",
+   "hint": "Find the largest value in the grid, then see which row it is in.",
+   "solution": [
+    "Highest starts at 12 in row 1.",
+    "15 is bigger, so Highest becomes 15 and BestRow becomes 2.",
+    "No later value is bigger than 15, so it outputs 2."
+   ],
+   "check": "1 + [max(r) for r in [[12, 7, 9], [3, 15, 8], [14, 6, 10]]].index(15)",
+   "value": "2"
+  },
+  {
+   "id": "t13-c4",
+   "kind": "number",
+   "stem": "What does this Python print?\ngrid = [\n    [3, 8, 1],\n    [4, 2, 9],\n    [6, 5, 7]\n]\ntotal = 0\nfor row in grid:\n    total = total + row[2]\nprint(total)",
+   "answer": "17",
+   "hint": "row[2] means the same position in every row.",
+   "solution": [
+    "row[2] is the third item in each row (Python counts from 0).",
+    "The values are 1, 9 and 7.",
+    "1 + 9 + 7 = 17."
+   ],
+   "check": "1 + 9 + 7",
+   "value": "17"
+  },
+  {
+   "id": "t13-c5",
+   "kind": "choice",
+   "stem": "Scores is declared as ARRAY[1:3, 1:4] OF INTEGER. Which reference causes an index error?",
+   "options": [
+    "Scores[4, 1]",
+    "Scores[3, 4]",
+    "Scores[1, 4]",
+    "Scores[2, 2]"
+   ],
+   "answer": 0,
+   "hint": "Check each index against its range: rows first, then columns.",
+   "solution": [
+    "The array has rows 1 to 3 and columns 1 to 4.",
+    "Scores[3, 4], Scores[1, 4] and Scores[2, 2] are all inside those ranges.",
+    "Scores[4, 1] asks for row 4, which does not exist."
+   ]
+  }
+ ],
+ "quest": "Drone 2's Missing Parcels",
+ "story": {
+  "hook": [
+   {
+    "who": "Nok",
+    "text": "Drone 2 delivered 9, 4, 7 and 10 parcels this week. That's 30."
+   },
+   {
+    "who": "Theo",
+    "text": "But the dashboard says Drone 2's total is 18. The array data is correct, I checked it.",
+    "mood": "curious"
+   },
+   {
+    "who": "Rotor",
+    "text": "Where did twelve of Drone 2's parcels go?",
+    "mood": "curious"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Nok",
+    "text": "The code uses Deliveries[Row, 2] and loops over the rows. That fixes the column at 2, not the row!"
+   },
+   {
+    "who": "Theo",
+    "text": "So it added day 2 for every drone: 8 + 4 + 6 = 18. It should loop over the days with Deliveries[2, Day].",
+    "mood": "excited"
+   },
+   {
+    "who": "narrator",
+    "text": "The indexes are swapped back. The dashboard now shows Drone 2: 30 parcels.",
+    "mood": "hype"
+   },
+   {
+    "who": "Rotor",
+    "text": "Drone 2's honour is restored! Top of the leaderboard!",
+    "mood": "hype"
+   },
+   {
+    "who": "teacher",
+    "text": "You checked which index was moving and which was fixed. That is exactly how to debug a 2D array."
+   }
+  ]
+ },
+ "facts": [
+  "A digital photo is stored as a 2D array of pixels: a 1920 × 1080 image holds more than two million values in its rows and columns."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Weekly leaderboard day. Each drone's parcel total goes up on the big screen.",
+   "mood": "excited"
+  },
+  {
+   "who": "Rotor",
+   "text": "Leaderboard! Rotor is not on it this week. Rotor was on holiday. Rotor is still excited!",
+   "mood": "hype"
+  },
+  {
+   "who": "Nok",
+   "text": "The delivery data is stored in a 2D array. One row per drone, one column per day.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "The array appears on the screen.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Drone",
+      "Day 1",
+      "Day 2",
+      "Day 3",
+      "Day 4"
+     ],
+     "rows": [
+      [
+       "Drone 1",
+       "5",
+       "8",
+       "6",
+       "7"
+      ],
+      [
+       "Drone 2",
+       "9",
+       "4",
+       "7",
+       "10"
+      ],
+      [
+       "Drone 3",
+       "3",
+       "6",
+       "8",
+       "5"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "Theo",
+   "text": "Drone 2 had a great week. 9, 4, 7, 10. That's 30. Top score!",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "The leaderboard lights up. DRONE 2: 18 PARCELS. Last place.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Theo",
+   "text": "Eighteen? No way. I just added it up myself!",
+   "mood": "excited"
+  },
+  {
+   "who": "Rotor",
+   "text": "Drone 2 is Rotor's best friend. Drone 2 is very upset.",
+   "mood": "sad"
+  },
+  {
+   "who": "Nok",
+   "text": "Is the data wrong? Maybe someone typed a value into the wrong cell.",
+   "mood": "curious"
+  },
+  {
+   "who": "Theo",
+   "text": "I checked every cell. The array is exactly right.",
+   "mood": "calm"
+  },
+  {
+   "who": "Rotor",
+   "text": "Rotor checked too. Rotor counted with all four propellers.",
+   "mood": "excited"
+  },
+  {
+   "who": "Nok",
+   "text": "Then the data is fine and the code that reads it isn't. Show me the total loop.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "The code appears.",
+   "mood": "calm"
+  },
+  {
+   "who": "Theo",
+   "text": "FOR Row ← 1 TO 3, Total ← Total + Deliveries[Row, 2]. Two, for Drone 2. Looks right!",
+   "mood": "excited"
+  },
+  {
+   "who": "Nok",
+   "text": "Hmm. Which number is the row and which is the column?",
+   "mood": "curious"
+  },
+  {
+   "who": "Theo",
+   "text": "Er… the first one is the drone? Or is it the day?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "A 2D array has two indexes. Which one is moving, and which one is fixed?",
+   "mood": "calm"
+  },
+  {
+   "who": "Rotor",
+   "text": "Rotor is not sure, but 18 looks like some numbers from somewhere else.",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "Drone 2's operators are already writing a complaint.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Nok",
+   "text": "So which parcels did the loop actually add up?",
+   "mood": "curious"
+  },
+  {
+   "who": "Theo",
+   "text": "And how do we make it add up Drone 2's whole week?",
+   "mood": "curious"
+  },
+  {
+   "who": "Rotor",
+   "text": "Quick, before Drone 2 refuses to fly on Monday!",
+   "mood": "excited"
+  },
+  {
+   "who": "Theo",
+   "text": "Rows and columns. Let's get them straight!",
+   "mood": "hype"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on 2D arrays, team. Then fix that leaderboard.",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Rows, columns and indexes"
+  },
+  {
+   "who": "teacher",
+   "text": "A 2D array is a table. DECLARE Temps : ARRAY[1:2, 1:5] OF REAL has 2 rows and 5 columns."
+  },
+  {
+   "who": "teacher",
+   "text": "Row first, then column. Temps[2, 4] is row 2, column 4."
+  },
+  {
+   "who": "Rotor",
+   "ask": "How many elements are in ARRAY[1:6, 1:3]?",
+   "options": [
+    "9",
+    "18",
+    "63"
+   ],
+   "answer": 1,
+   "yes": "Yes! 6 rows × 3 columns = 18.",
+   "no": "Picture a table: how many rows, how many columns? Multiply them."
+  },
+  {
+   "who": "teacher",
+   "text": "In Python it's a list of lists. grid[r][c], and both start at 0."
+  },
+  {
+   "who": "teacher",
+   "text": "Here's a small one.",
+   "show": {
+    "type": "big",
+    "text": "grid = [\n    [4, 2, 9],\n    [7, 5, 1]\n]"
+   }
+  },
+  {
+   "who": "Nok",
+   "ask": "What is grid[1][0]?",
+   "options": [
+    "2",
+    "7",
+    "4"
+   ],
+   "answer": 1,
+   "yes": "Correct! Row 1 is the second row, and column 0 is its first value: 7.",
+   "no": "Python counts from 0. So which row is row 1, and which value is column 0?"
+  },
+  {
+   "who": "Theo",
+   "text": "So grid[1][0] in Python is the same element as Grid[2, 1] in pseudocode!",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "Yes. Pseudocode here counts from 1, Python from 0. Always check which you're using."
+  },
+  {
+   "part": "Power-up 2 · Nested loops"
+  },
+  {
+   "who": "teacher",
+   "text": "To visit every element, use nested loops: outer for rows, inner for columns."
+  },
+  {
+   "who": "teacher",
+   "text": "To total each row, reset the row total inside the outer loop, before the inner loop."
+  },
+  {
+   "who": "Theo",
+   "ask": "Totalling one column: which index stays fixed?",
+   "options": [
+    "The row index",
+    "The column index",
+    "Neither"
+   ],
+   "answer": 1,
+   "yes": "Exactly! The column stays the same while the row changes.",
+   "no": "In a column, you move up and down. Which index changes when you move down?"
+  },
+  {
+   "who": "teacher",
+   "text": "To find the maximum, compare every element with the best so far, and save its row and column."
+  },
+  {
+   "who": "Nok",
+   "text": "Start Max at the first element, Grid[1, 1], so it's always a real value.",
+   "mood": "calm"
+  },
+  {
+   "who": "Rotor",
+   "ask": "A row total is reset only once, before the outer loop. Rows total 5, 6 and 4. What is output?",
+   "options": [
+    "5, 6, 4",
+    "5, 11, 15",
+    "15, 15, 15"
+   ],
+   "answer": 1,
+   "yes": "Woohoo! Without a reset, each total adds onto the last: 5, 11, 15.",
+   "no": "If the total is never set back to 0, what is it holding when row 2 starts?"
+  },
+  {
+   "who": "teacher",
+   "text": "Swapped indexes are the other classic bug. Always ask: is this the row or the column?"
+  },
+  {
+   "who": "Theo",
+   "text": "So Deliveries[Row, 2] keeps column 2 fixed. Interesting…",
+   "mood": "curious"
+  },
+  {
+   "who": "Rotor",
+   "text": "Rows across, columns down. Rotor will never mix them up again!",
+   "mood": "hype"
+  },
+  {
+   "who": "teacher",
+   "text": "Now check which index that leaderboard loop is moving. Back to the big screen!",
+   "mood": "excited"
+  }
+ ],
+ "lecture": [
+  {
+   "part": "Part 1 · Declaring and reaching elements",
+   "goals": [
+    1
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "A two-dimensional array is a table of values with rows and columns. In the exam year you must process them fluently, so let us do it step by step.",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "All elements share one data type. Cambridge pseudocode gives the rows first, then the columns. This one has 3 rows and 4 columns.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Code"
+     ],
+     "rows": [
+      [
+       "DECLARE Deliveries : ARRAY[1:3, 1:4] OF INTEGER"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "That is 3 times 4, so twelve elements. Deliveries[2, 4] means row 2, column 4. Row first, always.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Drone",
+      "Day 1",
+      "Day 2",
+      "Day 3",
+      "Day 4"
+     ],
+     "rows": [
+      [
+       "Drone 1 (row 1)",
+       "5",
+       "8",
+       "6",
+       "7"
+      ],
+      [
+       "Drone 2 (row 2)",
+       "9",
+       "4",
+       "7",
+       "10"
+      ],
+      [
+       "Drone 3 (row 3)",
+       "3",
+       "6",
+       "8",
+       "5"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Using the table, what is stored in Deliveries[3, 2]?",
+   "options": [
+    "4",
+    "6",
+    "3",
+    "8"
+   ],
+   "answer": 1,
+   "yes": "Yes. Row 3 is Drone 3, and column 2 is Day 2, which holds 6.",
+   "no": "Row first: go to row 3, then across to column 2.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "How many elements does ARRAY[1:5, 1:6] OF INTEGER hold?",
+   "options": [
+    "30",
+    "36",
+    "11",
+    "6"
+   ],
+   "answer": 0,
+   "yes": "Yes. Five rows times six columns is 30.",
+   "no": "Multiply the number of rows by the number of columns.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "In Python, a 2D array is a list of lists. Each inner list is a row. Both indexes start at zero.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Code"
+     ],
+     "rows": [
+      [
+       "grid = [ [5, 8, 6, 7], [9, 4, 7, 10], [3, 6, 8, 5] ]"
+      ],
+      [
+       "print(grid[1][3])    # prints 10"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "So grid[1][3] is row index 1, which is the second row, and column index 3, which is the fourth column. It is the same element as Deliveries[2, 4].",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "len of grid gives the number of rows. len of grid[0] gives the number of columns. Here those are 3 and 4.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Expression",
+      "Value"
+     ],
+     "rows": [
+      [
+       "len(grid)",
+       "3"
+      ],
+      [
+       "len(grid[0])",
+       "4"
+      ],
+      [
+       "grid[0][0]",
+       "5"
+      ],
+      [
+       "grid[2][1]",
+       "6"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "In pseudocode an element is Deliveries[3, 4]. What is the matching Python index in grid?",
+   "options": [
+    "grid[2][3]",
+    "grid[4][3]",
+    "grid[3][3]",
+    "grid[3][4]"
+   ],
+   "answer": 0,
+   "yes": "Yes. Subtract one from each index, because Python starts at zero. Row 3 becomes 2, column 4 becomes 3.",
+   "no": "Python counts from 0, so each pseudocode index needs adjusting.",
+   "mood": "curious"
+  },
+  {
+   "part": "Part 2 · Nested loops for totals",
+   "goals": [
+    2
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "To visit every element, use nested loops. The outer loop picks a row. The inner loop visits every column in that row.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "To total each row, reset RowTotal to zero inside the outer loop, before the inner loop. Each row then starts fresh.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Code"
+     ],
+     "rows": [
+      [
+       "FOR Row ← 1 TO 3"
+      ],
+      [
+       "    RowTotal ← 0"
+      ],
+      [
+       "    FOR Column ← 1 TO 4"
+      ],
+      [
+       "        RowTotal ← RowTotal + Deliveries[Row, Column]"
+      ],
+      [
+       "    NEXT Column"
+      ],
+      [
+       "    OUTPUT \"Drone \", Row, \": \", RowTotal"
+      ],
+      [
+       "NEXT Row"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "For row 1: 5 plus 8 plus 6 plus 7 is 26. Row 2 gives 30. Row 3 gives 22.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Row",
+      "RowTotal"
+     ],
+     "rows": [
+      [
+       "1",
+       "26"
+      ],
+      [
+       "2",
+       "30"
+      ],
+      [
+       "3",
+       "22"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "To total one column, fix the column and let the row change. For column 3, add 6, 7 and 8, which is 21.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Code"
+     ],
+     "rows": [
+      [
+       "DayTotal ← 0"
+      ],
+      [
+       "FOR Row ← 1 TO 3"
+      ],
+      [
+       "    DayTotal ← DayTotal + Deliveries[Row, 3]"
+      ],
+      [
+       "NEXT Row"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "To total every column, wrap that code in another loop over Column, and use the loop variable instead of the fixed 3.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Code"
+     ],
+     "rows": [
+      [
+       "FOR Column ← 1 TO 4"
+      ],
+      [
+       "    DayTotal ← 0"
+      ],
+      [
+       "    FOR Row ← 1 TO 3"
+      ],
+      [
+       "        DayTotal ← DayTotal + Deliveries[Row, Column]"
+      ],
+      [
+       "    NEXT Row"
+      ],
+      [
+       "    OUTPUT DayTotal"
+      ],
+      [
+       "NEXT Column"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Now a new grid for you. Sales has 3 rows for stalls and 4 columns for days.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Stall",
+      "Day 1",
+      "Day 2",
+      "Day 3",
+      "Day 4"
+     ],
+     "rows": [
+      [
+       "Stall 1",
+       "4",
+       "7",
+       "2",
+       "9"
+      ],
+      [
+       "Stall 2",
+       "6",
+       "3",
+       "8",
+       "5"
+      ],
+      [
+       "Stall 3",
+       "1",
+       "10",
+       "4",
+       "6"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "What is the total for Stall 2, which is row 2?",
+   "options": [
+    "20",
+    "6",
+    "23",
+    "22"
+   ],
+   "answer": 3,
+   "yes": "Yes. 6 plus 3 plus 8 plus 5 is 22.",
+   "no": "Add every number across row 2.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "What is the total for Day 4, which is column 4?",
+   "options": [
+    "20",
+    "9",
+    "18",
+    "22"
+   ],
+   "answer": 0,
+   "yes": "Yes. 9 plus 5 plus 6 is 20.",
+   "no": "Add down column 4: three numbers, one from each row.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "A programmer sets RowTotal to 0 once, before the outer loop. What does the output show for Stall 2?",
+   "options": [
+    "22",
+    "6",
+    "65",
+    "44"
+   ],
+   "answer": 3,
+   "yes": "Yes. The total keeps growing. Row 1 gives 22, so row 2 shows 22 plus 22, which is 44.",
+   "no": "RowTotal is not reset, so row 2's total still includes row 1.",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Code"
+     ],
+     "rows": [
+      [
+       "RowTotal ← 0"
+      ],
+      [
+       "FOR Row ← 1 TO 3"
+      ],
+      [
+       "    FOR Column ← 1 TO 4"
+      ],
+      [
+       "        RowTotal ← RowTotal + Sales[Row, Column]"
+      ],
+      [
+       "    NEXT Column"
+      ],
+      [
+       "    OUTPUT \"Stall \", Row, \": \", RowTotal"
+      ],
+      [
+       "NEXT Row"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A student writes Sales[Column, Row] instead of Sales[Row, Column] in the loops above. What kind of error is likely?",
+   "options": [
+    "No error at all",
+    "A logic error only, with the right answers",
+    "A runtime error, because Column goes up to 4 but there are only 3 rows",
+    "A syntax error"
+   ],
+   "answer": 2,
+   "yes": "Yes. A first index of 4 does not exist, so the program crashes. Always write row first.",
+   "no": "The first index must stay inside the row range. What happens when Column is 4?",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Code"
+     ],
+     "rows": [
+      [
+       "FOR Row ← 1 TO 3"
+      ],
+      [
+       "    RowTotal ← 0"
+      ],
+      [
+       "    FOR Column ← 1 TO 4"
+      ],
+      [
+       "        RowTotal ← RowTotal + Sales[Row, Column]"
+      ],
+      [
+       "    NEXT Column"
+      ],
+      [
+       "NEXT Row"
+      ],
+      [
+       "(student writes Sales[Column, Row] in the inner line)"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "With the outer loop on Row and the inner loop on Column, the elements are visited row by row. This is called row-major order, and the column changes fastest.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "In row-major order over a grid with 3 rows and 4 columns, which element comes straight after row 1, column 4?",
+   "options": [
+    "Row 2, column 1",
+    "Row 2, column 4",
+    "Row 4, column 1",
+    "Row 1, column 1"
+   ],
+   "answer": 0,
+   "yes": "Yes. Row 1 is finished, so the loop moves to row 2 and the column restarts at 1.",
+   "no": "The inner loop finishes a whole row before the outer loop moves on.",
+   "mood": "curious"
+  },
+  {
+   "part": "Part 3 · Maximum and position, and index errors",
+   "goals": [
+    3
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "To find the maximum and where it is, start with the first element, and remember its row and column. Update all three when a bigger value appears.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Code"
+     ],
+     "rows": [
+      [
+       "Max ← Sales[1, 1]"
+      ],
+      [
+       "MaxRow ← 1"
+      ],
+      [
+       "MaxCol ← 1"
+      ],
+      [
+       "FOR Row ← 1 TO 3"
+      ],
+      [
+       "    FOR Column ← 1 TO 4"
+      ],
+      [
+       "        IF Sales[Row, Column] > Max"
+      ],
+      [
+       "          THEN"
+      ],
+      [
+       "            Max ← Sales[Row, Column]"
+      ],
+      [
+       "            MaxRow ← Row"
+      ],
+      [
+       "            MaxCol ← Column"
+      ],
+      [
+       "        ENDIF"
+      ],
+      [
+       "    NEXT Column"
+      ],
+      [
+       "NEXT Row"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "With the Deliveries grid, Max ends as 10 at row 2, column 4. That is Drone 2 on day 4.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "For the Sales grid, what are Max, MaxRow and MaxCol at the end?",
+   "options": [
+    "10, 2, 3",
+    "9, 1, 4",
+    "10, 3, 2",
+    "10, 2, 4"
+   ],
+   "answer": 2,
+   "yes": "Yes. The largest value is 10, in row 3, column 2.",
+   "no": "Find the biggest number in the table, then read its row and column.",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Stall",
+      "Day 1",
+      "Day 2",
+      "Day 3",
+      "Day 4"
+     ],
+     "rows": [
+      [
+       "Stall 1",
+       "4",
+       "7",
+       "2",
+       "9"
+      ],
+      [
+       "Stall 2",
+       "6",
+       "3",
+       "8",
+       "5"
+      ],
+      [
+       "Stall 3",
+       "1",
+       "10",
+       "4",
+       "6"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Why must the inner loop use Column, and not the number 4, as the column index?",
+   "options": [
+    "To save memory",
+    "Because Column changes through every column in the row",
+    "Because the outer loop needs it",
+    "Because 4 is not allowed"
+   ],
+   "answer": 1,
+   "yes": "Yes. Column takes each value from 1 to 4, so every element is visited.",
+   "no": "The index must change as the loop runs, or the same element is read every time.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "A classic index error is going outside the declared range. Reading Sales[4, 1] in a 3-row grid fails, because row 4 does not exist.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "In Python, grid has 3 rows and 4 columns. Which expression causes an index error?",
+   "options": [
+    "grid[2][3]",
+    "grid[3][0]",
+    "grid[1][2]",
+    "grid[0][0]"
+   ],
+   "answer": 1,
+   "yes": "Yes. Valid row indexes are 0, 1 and 2, so grid[3][0] does not exist.",
+   "no": "With three rows counted from 0, what is the last valid row index?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "To fill a 2D array, use the same nested loops, with an INPUT inside the inner loop. Each input is stored in one element.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Code"
+     ],
+     "rows": [
+      [
+       "FOR Row ← 1 TO 3"
+      ],
+      [
+       "    FOR Column ← 1 TO 4"
+      ],
+      [
+       "        INPUT Sales[Row, Column]"
+      ],
+      [
+       "    NEXT Column"
+      ],
+      [
+       "NEXT Row"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "part": "Recap"
+  },
+  {
+   "who": "teacher",
+   "text": "The key ideas.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Idea",
+      "Remember"
+     ],
+     "rows": [
+      [
+       "Declare",
+       "ARRAY[1:rows, 1:columns] OF type"
+      ],
+      [
+       "Element",
+       "Row first, then column"
+      ],
+      [
+       "Python",
+       "List of lists, both indexes start at 0"
+      ],
+      [
+       "Row total",
+       "Reset to 0 inside the outer loop"
+      ],
+      [
+       "Column total",
+       "Fix the column, change the row"
+      ],
+      [
+       "Maximum",
+       "Start with the first element and remember its position"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "For a seating plan with 20 rows and 30 seats, the same nested loops work, with an IF inside that counts the empty seats.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Two bugs to hunt: swapped indexes, and a row total reset in the wrong place.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "You can now process any table of data with confidence. Excellent!",
+   "mood": "hype"
+  }
+ ]
+}

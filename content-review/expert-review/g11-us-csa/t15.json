@@ -1,0 +1,589 @@
+{
+ "unit": "Data collections",
+ "id": "t15",
+ "title": "2D arrays",
+ "goals": [
+  "Create and index a 2D array by row and column",
+  "Traverse in row-major and column-major order",
+  "Find sums and searches by row or column",
+  "Trace nested loops over a grid"
+ ],
+ "standard": "AP CSA: 2D array creation and access, 2D array traversals, implementing 2D array algorithms",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "A **2D array** is an array of arrays, pictured as a table of **rows** and **columns**. int[][] g = new int[3][4]; creates 3 rows of 4 ints, all 0. An initializer list shows the rows: int[][] m = { {1, 2, 3}, {4, 5, 6} };. Access an element with m[row][col], so m[1][0] is 4. Row and column indexes start at 0."
+  },
+  {
+   "type": "text",
+   "text": "m.length is the number of **rows**. m[0].length is the number of **columns**. On the AP exam, 2D arrays are rectangular, so every row has the same length. An index outside either range throws an ArrayIndexOutOfBoundsException. One whole row, m[r], is itself a 1D array, which you can pass to a method that expects int[]."
+  },
+  {
+   "type": "text",
+   "text": "**Row-major** traversal uses an outer loop over rows and an inner loop over columns, visiting each row in turn. **Column-major** traversal puts the column loop outside. Both visit every element but in a different order. An enhanced loop works too: for (int[] row : m) then for (int v : row)."
+  },
+  {
+   "type": "text",
+   "text": "To total a row, keep r fixed and loop over columns. To total a column, keep c fixed and loop over rows. Start a new accumulator **inside** the outer loop if you want a separate result for each row. To compare a cell with its neighbor, stop one early in that direction."
+  },
+  {
+   "type": "text",
+   "text": "Grids model seating plans, images, game boards and maps. A picture is a grid of pixel values, so changing every value changes the whole image. To look at neighbors safely, test that r - 1, r + 1, c - 1 or c + 1 is still inside the grid before using it. Diagonal elements of a square grid are m[i][i]; the other diagonal is m[i][n - 1 - i]."
+  },
+  {
+   "type": "text",
+   "text": "When you write a grid algorithm, decide first what one result belongs to: the whole grid, each row or each column. That decides where the accumulator is declared. A count for the whole grid is declared before both loops; a count for each row is declared inside the outer loop and used after the inner loop ends. A search can return as soon as a match is found. When the question asks for a position, store both the row and the column. A check that every cell satisfies a rule should return false at the first failure and true only after both loops finish."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "row",
+     "meaning": "A horizontal line of cells."
+    },
+    {
+     "term": "column",
+     "meaning": "A vertical line of cells."
+    },
+    {
+     "term": "row-major order",
+     "meaning": "Visiting all of one row before the next."
+    },
+    {
+     "term": "column-major order",
+     "meaning": "Visiting all of one column before the next."
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "",
+     "col 0",
+     "col 1",
+     "col 2"
+    ],
+    "rows": [
+     [
+      "row 0",
+      "1",
+      "2",
+      "3"
+     ],
+     [
+      "row 1",
+      "4",
+      "5",
+      "6"
+     ]
+    ],
+    "caption": "The grid m"
+   }
+  },
+  {
+   "type": "example",
+   "title": "Sum of each row",
+   "steps": [
+    "Grid m is {{1, 2, 3}, {4, 5, 6}}.",
+    "for (int r = 0; r < m.length; r++)\n{\n    int s = 0;\n    for (int c = 0; c < m[0].length; c++) { s += m[r][c]; }\n    System.out.println(s);\n}",
+    "Row 0 gives 6.",
+    "Row 1 gives 15."
+   ]
+  },
+  {
+   "type": "example",
+   "title": "Column-major order",
+   "steps": [
+    "The same grid m.",
+    "Outer loop c from 0 to 2; inner loop r from 0 to 1.",
+    "Values are visited as 1, 4, 2, 5, 3, 6.",
+    "Row-major order would be 1, 2, 3, 4, 5, 6."
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "Write m[row][col] in that order every time. Swapping them often runs past the end of a grid that is not square."
+  },
+  {
+   "type": "think",
+   "text": "A photo filter changes every pixel value in a 2D array. How might a filter designed with only some kinds of photo in mind treat other people unfairly?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t15-p1",
+   "kind": "number",
+   "stem": "For int[][] a = new int[5][7];, what is a.length?",
+   "answer": "5",
+   "hint": "The first number gives the rows.",
+   "solution": [
+    "a.length is the number of rows, 5."
+   ],
+   "check": "5",
+   "value": "5"
+  },
+  {
+   "id": "t15-p2",
+   "kind": "number",
+   "stem": "For the same array a, what is a[0].length?",
+   "answer": "7",
+   "hint": "Look at one row.",
+   "solution": [
+    "Each row has 7 columns."
+   ],
+   "check": "7",
+   "value": "7"
+  },
+  {
+   "id": "t15-p3",
+   "kind": "number",
+   "stem": "For m = {{3, 1}, {8, 6}, {2, 9}}, what is m[1][0]?",
+   "answer": "8",
+   "hint": "Row first, then column.",
+   "solution": [
+    "Row 1 is {8, 6}.",
+    "Column 0 is 8."
+   ],
+   "check": "[[3,1],[8,6],[2,9]][1][0]",
+   "value": "8"
+  },
+  {
+   "id": "t15-p4",
+   "kind": "number",
+   "stem": "How many elements does new int[4][6] have?",
+   "answer": "24",
+   "hint": "Multiply rows by columns.",
+   "solution": [
+    "4 × 6 = 24."
+   ],
+   "check": "4 * 6",
+   "value": "24"
+  },
+  {
+   "id": "t15-p5",
+   "kind": "choice",
+   "stem": "What is the column-major order of {{1, 2}, {3, 4}}?",
+   "options": [
+    "1, 2, 3, 4",
+    "4, 3, 2, 1",
+    "1, 3, 2, 4",
+    "2, 4, 1, 3"
+   ],
+   "answer": 2,
+   "hint": "Finish a whole column first.",
+   "solution": [
+    "Column 0 is 1, 3 and column 1 is 2, 4."
+   ]
+  },
+  {
+   "id": "t15-p6",
+   "kind": "number",
+   "stem": "For m = {{3, 1}, {8, 6}, {2, 9}}, what is s?\nint s = 0;\nfor (int r = 0; r < m.length; r++) { s += m[r][1]; }",
+   "answer": "16",
+   "hint": "The column is fixed at 1.",
+   "solution": [
+    "The values are 1, 6 and 9.",
+    "s is 16."
+   ],
+   "check": "1 + 6 + 9",
+   "value": "16"
+  },
+  {
+   "id": "t15-p7",
+   "kind": "choice",
+   "stem": "Which expression is the last element of a rectangular grid g?",
+   "options": [
+    "g[g.length - 1][g[0].length - 1]",
+    "g[g.length][g[0].length]",
+    "g[g[0].length - 1][g.length - 1]",
+    "g[g.length - 1][g.length]"
+   ],
+   "answer": 0,
+   "hint": "Subtract 1 from each size, rows first.",
+   "solution": [
+    "The last row is g.length - 1 and the last column is g[0].length - 1."
+   ]
+  },
+  {
+   "id": "t15-p8",
+   "kind": "word",
+   "stem": "In a row-major traversal, which loop is outside: the row loop or the column loop?",
+   "answers": [
+    "row",
+    "the row loop",
+    "row loop",
+    "rows"
+   ],
+   "hint": "Read the name of the order.",
+   "solution": [
+    "The row loop is outside."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t15-c1",
+   "kind": "number",
+   "stem": "For m = {{5, 2, 7}, {1, 9, 4}, {6, 3, 8}}, what is the sum of m[i][i]?",
+   "answer": "22",
+   "hint": "Use matching row and column indexes.",
+   "solution": [
+    "The diagonal is 5, 9 and 8.",
+    "The sum is 22."
+   ],
+   "check": "5 + 9 + 8",
+   "value": "22"
+  },
+  {
+   "id": "t15-c2",
+   "kind": "number",
+   "stem": "For the same m, what is count after counting all values greater than 5?",
+   "answer": "4",
+   "hint": "Check each cell.",
+   "solution": [
+    "7, 9, 6 and 8 are greater than 5.",
+    "count is 4."
+   ],
+   "check": "sum(1 for v in [5,2,7,1,9,4,6,3,8] if v > 5)",
+   "value": "4"
+  },
+  {
+   "id": "t15-c3",
+   "kind": "number",
+   "stem": "What is the sum of column 2 (the third column, index 2) of g?\nint[][] g = {{2, 4, 6, 8}, {1, 3, 5, 7}, {9, 8, 7, 6}};",
+   "answer": "18",
+   "hint": "Take the element at index 2 of every row.",
+   "solution": [
+    "The values at index 2 are 6, 5 and 7.",
+    "Their sum is 18."
+   ],
+   "check": "6 + 5 + 7",
+   "value": "18"
+  },
+  {
+   "id": "t15-c4",
+   "kind": "number",
+   "stem": "int[][] g = new int[3][5];\nfor (int r = 0; r < g.length; r++)\n{\n    for (int c = 0; c < g[r].length; c++) { g[r][c] = r * c; }\n}\nHow many elements of g equal 0?",
+   "answer": "7",
+   "hint": "r * c is 0 when r is 0 or when c is 0.",
+   "solution": [
+    "Row 0 has 5 zeros.",
+    "In rows 1 and 2, only column 0 gives 0, which adds 2 zeros.",
+    "5 + 2 is 7."
+   ],
+   "check": "len([1 for r in range(3) for c in range(5) if r * c == 0])",
+   "value": "7"
+  },
+  {
+   "id": "t15-c5",
+   "kind": "choice",
+   "stem": "int[][] grid = new int[4][6]; Which loop header visits every column of row r?",
+   "options": [
+    "for (int c = 0; c < grid[r].length; c++)",
+    "for (int c = 0; c < grid.length; c++)",
+    "for (int c = 0; c <= grid[r].length; c++)",
+    "for (int c = 1; c < grid[r].length; c++)"
+   ],
+   "answer": 0,
+   "hint": "grid.length counts rows. Which expression counts the columns?",
+   "solution": [
+    "grid[r].length is the number of columns in row r, which is 6.",
+    "grid.length is 4, the number of rows, so it would miss columns.",
+    "Using <= goes past the last index, and starting at 1 skips column 0."
+   ]
+  }
+ ],
+ "quest": "Map the Asteroid Grid",
+ "story": {
+  "hook": [
+   {
+    "who": "narrator",
+    "text": "The mapping grid has three rows and five columns, and the scan crashes halfway."
+   },
+   {
+    "who": "Jordan",
+    "text": "I looped rows up to five and columns up to three. Is that backwards?",
+    "mood": "curious"
+   },
+   {
+    "who": "Priya",
+    "text": "Which length counts rows, and which counts columns?",
+    "mood": "curious"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Priya",
+    "text": "grid.length gives rows and grid[0].length gives columns."
+   },
+   {
+    "who": "Jordan",
+    "text": "I used those two instead of typed numbers, with row first inside the brackets."
+   },
+   {
+    "who": "Bolt",
+    "text": "The whole field is mapped! A safe route is glowing green.",
+    "mood": "hype"
+   },
+   {
+    "who": "teacher",
+    "text": "You replaced guesses with the array's own sizes. The code now fits any grid.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "A digital photograph can be stored as a grid of pixels, each holding numbers for color.",
+  "A standard chessboard is an 8 by 8 grid, a natural example of a two-dimensional array."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Navigation bridge. A holographic grid floats over the asteroid field.",
+   "mood": "excited"
+  },
+  {
+   "who": "Bolt",
+   "text": "Fifteen squares of space! Bolt wants to see them all!",
+   "mood": "hype"
+  },
+  {
+   "who": "Jordan",
+   "text": "Two loops and the map is done.",
+   "mood": "hype"
+  },
+  {
+   "who": "Priya",
+   "text": "What are the grid's dimensions?"
+  },
+  {
+   "who": "Jordan",
+   "text": "Three by five. Or five by three. Same thing."
+  },
+  {
+   "who": "Priya",
+   "text": "Is it the same thing?",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "The scan starts. Squares light one at a time.",
+   "mood": "calm"
+  },
+  {
+   "who": "Jordan",
+   "text": "Look at them go!",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "The fourth row is requested. The program stops with an exception.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Bolt",
+   "text": "The map is frozen with the fleet inside the field!",
+   "mood": "suspense"
+  },
+  {
+   "who": "Jordan",
+   "text": "ArrayIndexOutOfBounds. There is no fourth row.",
+   "mood": "sad"
+  },
+  {
+   "who": "teacher",
+   "text": "A grid has two sizes. Ask the array for them instead of remembering.",
+   "mood": "calm"
+  },
+  {
+   "who": "Jordan",
+   "text": "What does grid dot length give, then?",
+   "mood": "curious"
+  },
+  {
+   "who": "Priya",
+   "text": "And what about the other direction?",
+   "mood": "curious"
+  },
+  {
+   "who": "Bolt",
+   "text": "Can Bolt read one whole row by itself?",
+   "mood": "curious"
+  },
+  {
+   "who": "Jordan",
+   "text": "I will fix the numbers to three and five."
+  },
+  {
+   "who": "Priya",
+   "text": "And when the next map is bigger?"
+  },
+  {
+   "who": "narrator",
+   "text": "A large asteroid drifts into an unscanned square.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Bolt",
+   "text": "It is heading for the lead ship!",
+   "mood": "suspense"
+  },
+  {
+   "who": "Jordan",
+   "text": "If I scan by columns, do I reach it sooner?",
+   "mood": "curious"
+  },
+  {
+   "who": "Priya",
+   "text": "It depends on the order in which the loops visit cells.",
+   "mood": "curious"
+  },
+  {
+   "who": "Jordan",
+   "text": "And how do I find the total danger in just one lane?",
+   "mood": "curious"
+  },
+  {
+   "who": "Priya",
+   "text": "One index stays still while the other moves."
+  },
+  {
+   "who": "Jordan",
+   "text": "I need to see this properly."
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on 2D arrays, then clear a path for the fleet!",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Rows and columns"
+  },
+  {
+   "who": "teacher",
+   "text": "A 2D array is an array of rows. Access a cell with grid[row][col].",
+   "show": {
+    "type": "big",
+    "text": "grid[row][col]"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "new int[2][6] makes two rows of six."
+  },
+  {
+   "who": "Jordan",
+   "ask": "For int[][] g = new int[2][6], what is g.length?",
+   "options": [
+    "6",
+    "2",
+    "12"
+   ],
+   "answer": 1,
+   "yes": "Yes, the number of rows.",
+   "no": "Which number comes first in the brackets?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "g[0].length gives the number of columns."
+  },
+  {
+   "who": "teacher",
+   "text": "Indexes start at zero in both directions."
+  },
+  {
+   "who": "Priya",
+   "ask": "In {{4, 5}, {6, 7}}, what is at [1][0]?",
+   "options": [
+    "6",
+    "5",
+    "7"
+   ],
+   "answer": 0,
+   "yes": "Right, second row, first column.",
+   "no": "Choose the row first.",
+   "mood": "curious"
+  },
+  {
+   "who": "Bolt",
+   "text": "And grid[1] alone?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "That is the whole second row, a 1D array."
+  },
+  {
+   "part": "Power-up 2 · Traversal and totals"
+  },
+  {
+   "who": "teacher",
+   "text": "Row-major: rows outside, columns inside. Column-major swaps them."
+  },
+  {
+   "who": "teacher",
+   "text": "For a row total, fix the row and move the column. For a column total, do the reverse."
+  },
+  {
+   "who": "Jordan",
+   "text": "So the fixed index is the thing I am totalling.",
+   "mood": "excited"
+  },
+  {
+   "who": "Bolt",
+   "ask": "To add column 2, which index changes?",
+   "options": [
+    "The row index",
+    "The column index",
+    "Neither one"
+   ],
+   "answer": 0,
+   "yes": "Correct, the column stays at 2.",
+   "no": "What varies as you go down a column?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Declare a row's accumulator inside the outer loop, so it restarts."
+  },
+  {
+   "who": "Jordan",
+   "ask": "Where should a per-row count start at zero?",
+   "options": [
+    "Before both loops",
+    "After both loops",
+    "Inside the outer loop"
+   ],
+   "answer": 2,
+   "yes": "Yes, fresh for each row.",
+   "no": "How often must it reset?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Use the array's own lengths, never typed guesses."
+  },
+  {
+   "who": "Bolt",
+   "text": "Bolt will ask the grid how big it is."
+  },
+  {
+   "who": "Priya",
+   "text": "Then the same code fits any map."
+  },
+  {
+   "who": "Jordan",
+   "text": "And diagonals use matching indexes like grid[i][i].",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "Row first, column second. To the bridge!",
+   "mood": "excited"
+  }
+ ]
+}

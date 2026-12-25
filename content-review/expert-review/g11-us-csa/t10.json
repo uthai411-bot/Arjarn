@@ -1,0 +1,575 @@
+{
+ "unit": "Class creation",
+ "id": "t10",
+ "title": "Designing classes",
+ "goals": [
+  "Design a class with private instance variables",
+  "Write constructors that initialize every field",
+  "Write accessor and mutator methods",
+  "Weigh the social and ethical impact of a program"
+ ],
+ "standard": "AP CSA: abstraction and program design, anatomy of a class, constructors, how to write methods, impact of program design",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "**Data abstraction** means using something without needing its details. A class bundles data and the methods that work on it. When you design one, ask two questions: what must each object **know** (its attributes) and what must it **do** (its behaviors)? A design can be shown as a diagram or a list before any code is written."
+  },
+  {
+   "type": "text",
+   "text": "In Java, attributes are stored in **instance variables**, declared inside the class but outside any method. On this exam they are declared **private**, so only code in the class can use them directly. This is **encapsulation**: outside code must go through public methods, and the class can keep its data sensible. Classes and constructors are normally **public**."
+  },
+  {
+   "type": "text",
+   "text": "A **constructor** has the same name as the class and no return type. It gives every instance variable a starting value, usually from its parameters. If you write no constructor, Java supplies one with no parameters that leaves numbers at 0, booleans at false and references at null. Once you write any constructor, that default is no longer provided."
+  },
+  {
+   "type": "text",
+   "text": "An **accessor** (getter) returns information without changing the object. It has a non-void return type. A **mutator** (setter) changes instance variables and is usually void. A mutator can protect the object by checking its argument, for example refusing a negative amount. Inside a method, a **local variable** exists only there. If a local variable or parameter has the same name as a field, the name refers to the local one; this.name refers to the field."
+  },
+  {
+   "type": "text",
+   "text": "Programs affect people. A design can collect more data than it needs, work badly for some users or be misused. Responsible programmers consider **privacy**, **accessibility**, **fairness** and **reliability**, test with varied users, and respect **intellectual property**: check the license before reusing code, and give credit. A program can also have effects its authors did not intend, both helpful and harmful, so it is worth asking who might be affected and how the result could be checked after release."
+  },
+  {
+   "type": "text",
+   "text": "Good methods are short and do one job. Before writing one, state its purpose, its parameters, what it returns and any preconditions. Then trace a call: copy each argument value into a parameter box, run the body, and write the returned value at the place of the call. For static variables, draw a single box beside the class, separate from the boxes for individual objects, and update that one box whenever any object or method changes it. Keeping the two kinds of box apart prevents confusion between shared and individual data."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "instance variable",
+     "meaning": "Data stored separately by each object."
+    },
+    {
+     "term": "encapsulation",
+     "meaning": "Keeping data private behind public methods."
+    },
+    {
+     "term": "accessor",
+     "meaning": "A method that reports information without changing it."
+    },
+    {
+     "term": "mutator",
+     "meaning": "A method that changes the state of an object."
+    }
+   ]
+  },
+  {
+   "type": "example",
+   "title": "A small class",
+   "steps": [
+    "public class Battery\n{\n    private int level;",
+    "    public Battery(int start) { level = start; }",
+    "    public int getLevel() { return level; }",
+    "    public void charge(int amount)\n    {\n        if (amount > 0) { level += amount; }\n    }\n}"
+   ]
+  },
+  {
+   "type": "example",
+   "title": "Using the class",
+   "steps": [
+    "Battery b = new Battery(40);",
+    "b.charge(25); raises level to 65.",
+    "b.charge(-10); changes nothing, because of the check.",
+    "b.getLevel() returns 65."
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "Do not write a type in front of a field name inside the constructor. int level = start; creates a new local variable and leaves the field at 0."
+  },
+  {
+   "type": "think",
+   "text": "An attendance app could record where every student is all day. Which data does it really need, and who should be able to see it?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t10-p1",
+   "kind": "word",
+   "stem": "Which access keyword should instance variables normally use on this exam?",
+   "answers": [
+    "private"
+   ],
+   "hint": "It keeps data inside the class.",
+   "solution": [
+    "Instance variables are declared private."
+   ]
+  },
+  {
+   "id": "t10-p2",
+   "kind": "choice",
+   "stem": "Which is true of a constructor?",
+   "options": [
+    "It must be declared void and static",
+    "It returns an int showing success",
+    "It can be named anything you like",
+    "It has the class name and no return type"
+   ],
+   "answer": 3,
+   "hint": "Look at how it is written.",
+   "solution": [
+    "A constructor shares the class name and declares no return type."
+   ]
+  },
+  {
+   "id": "t10-p3",
+   "kind": "choice",
+   "stem": "A method returns the current balance and changes nothing. What kind is it?",
+   "options": [
+    "An accessor",
+    "A mutator",
+    "A constructor",
+    "A local variable"
+   ],
+   "answer": 0,
+   "hint": "It only reports.",
+   "solution": [
+    "A method that reports without changing is an accessor."
+   ]
+  },
+  {
+   "id": "t10-p4",
+   "kind": "number",
+   "stem": "Using the Battery class shown in the lesson, what is b.getLevel()?\nBattery b = new Battery(10);\nb.charge(5);\nb.charge(-3);\nb.charge(20);",
+   "answer": "35",
+   "hint": "Check which calls pass the test.",
+   "solution": [
+    "The negative amount is ignored.",
+    "10 + 5 + 20 = 35."
+   ],
+   "check": "10 + 5 + 20",
+   "value": "35"
+  },
+  {
+   "id": "t10-p5",
+   "kind": "choice",
+   "stem": "A class has field private int x; and constructor public T(int v) { int x = v; }. After new T(8), what is the field x?",
+   "options": [
+    "8",
+    "null",
+    "0",
+    "It does not compile"
+   ],
+   "answer": 2,
+   "hint": "Is the field or a new local variable being set?",
+   "solution": [
+    "The declaration creates a local x.",
+    "The field keeps its default value, 0."
+   ]
+  },
+  {
+   "id": "t10-p6",
+   "kind": "choice",
+   "stem": "A class has only public Dog(String n). Which line fails to compile?",
+   "options": [
+    "Dog d = new Dog(\"Bo\");",
+    "Dog d = null;",
+    "Dog d;",
+    "Dog d = new Dog();"
+   ],
+   "answer": 3,
+   "hint": "Which constructors exist?",
+   "solution": [
+    "Writing a constructor removes the free no-parameter one."
+   ]
+  },
+  {
+   "id": "t10-p7",
+   "kind": "word",
+   "stem": "What is the principle of hiding data behind public methods called?",
+   "answers": [
+    "encapsulation",
+    "data encapsulation"
+   ],
+   "hint": "Think of a capsule.",
+   "solution": [
+    "This is encapsulation."
+   ]
+  },
+  {
+   "id": "t10-p8",
+   "kind": "choice",
+   "stem": "A team reuses code found online. What should they do first?",
+   "options": [
+    "Remove the author's name from the code",
+    "Check its license and give credit",
+    "Assume that anything online is free to use",
+    "Claim that the team wrote all of it"
+   ],
+   "answer": 1,
+   "hint": "Think about ownership.",
+   "solution": [
+    "Code has owners; the license says how it may be used."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t10-c1",
+   "kind": "choice",
+   "stem": "Why are fields usually private?",
+   "options": [
+    "So the whole program always runs much faster",
+    "So no object can ever be created",
+    "So the class controls how its data changes",
+    "So methods cannot read them"
+   ],
+   "answer": 2,
+   "hint": "Think about protecting the values.",
+   "solution": [
+    "Private fields force changes through methods that can check them."
+   ]
+  },
+  {
+   "id": "t10-c2",
+   "kind": "number",
+   "stem": "A Jar starts with count 0. add(k) does count += k. What is count after add(4), add(4), add(1)?",
+   "answer": "9",
+   "hint": "Accumulate each argument.",
+   "solution": [
+    "0 + 4 + 4 + 1 = 9."
+   ],
+   "check": "0 + 4 + 4 + 1",
+   "value": "9"
+  },
+  {
+   "id": "t10-c3",
+   "kind": "write",
+   "stem": "A school uses a program to suggest which students join an advanced class, based on past test scores only. Write two or three sentences: name one possible harm to some students and one thing the programmers could do to reduce it.",
+   "hint": "Think about who might be treated unfairly if the program only looks at past scores.",
+   "solution": [
+    "A model answer: Students who had a hard year, or who had less help at home, could be left out unfairly. The programmers could include teacher recommendations and let students appeal, and they should test the program on different groups."
+   ],
+   "checklist": [
+    "I named a specific harm to a group of students",
+    "I explained why it could happen",
+    "I gave a realistic way to reduce the harm",
+    "I wrote in full sentences"
+   ],
+   "model": "A good answer could be: Students who were unwell or had little support earlier could be wrongly left out, so the program would be unfair to them. The developers could add teacher recommendations and test the program on many groups of students.",
+   "minWords": 25
+  },
+  {
+   "id": "t10-c4",
+   "kind": "choice",
+   "stem": "public class Account\n{\n    private String owner;\n    private double balance;\n    public Account(String o) { owner = o; }\n}\nWhat is the balance of new Account(\"Mai\")?",
+   "options": [
+    "0.0",
+    "null",
+    "0",
+    "The code does not compile"
+   ],
+   "answer": 0,
+   "hint": "The constructor never assigns balance. Which default does a double field get?",
+   "solution": [
+    "The constructor sets only owner.",
+    "An instance variable that is not assigned gets a default value.",
+    "For double the default is 0.0."
+   ]
+  },
+  {
+   "id": "t10-c5",
+   "kind": "choice",
+   "stem": "A class has the field private int level;. Which method is a mutator for level?",
+   "options": [
+    "public int getLevel() { return level; }",
+    "public void setLevel() { level = level; }",
+    "public void setLevel(int newLevel) { int level = newLevel; }",
+    "public void setLevel(int newLevel) { level = newLevel; }"
+   ],
+   "answer": 3,
+   "hint": "A mutator changes the field. Check that the new value really reaches the field.",
+   "solution": [
+    "getLevel only returns the value, so it is an accessor.",
+    "The version with no parameter cannot receive a new value.",
+    "The version that declares int level creates a local variable and does not change the field.",
+    "The method that assigns the parameter straight to the field level is the mutator."
+   ]
+  }
+ ],
+ "quest": "Blueprint the Rescue Pod",
+ "story": {
+  "hook": [
+   {
+    "who": "narrator",
+    "text": "The rescue pod's oxygen reading jumps to minus thirty, which cannot happen."
+   },
+   {
+    "who": "Jordan",
+    "text": "Any part of the program can write to my oxygen variable. Is that a problem?",
+    "mood": "curious"
+   },
+   {
+    "who": "Priya",
+    "text": "How could the class stop a bad value getting in?",
+    "mood": "curious"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Priya",
+    "text": "We made the field private, so outside code cannot assign it directly."
+   },
+   {
+    "who": "Jordan",
+    "text": "The mutator now rejects any amount that would take oxygen below zero."
+   },
+   {
+    "who": "Bolt",
+    "text": "Readings stable. The pod is cleared for launch!",
+    "mood": "hype"
+   },
+   {
+    "who": "teacher",
+    "text": "You designed the class around what could go wrong. That is responsible engineering.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "The Therac-25 radiation machine accidents in the 1980s are widely studied as a warning about software safety.",
+  "Barbara Liskov, a Turing Award winner, did pioneering work on data abstraction in programming languages."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Design studio. A half-built rescue pod rests on a lit platform.",
+   "mood": "excited"
+  },
+  {
+   "who": "Bolt",
+   "text": "The pod will carry real passengers one day!",
+   "mood": "hype"
+  },
+  {
+   "who": "Jordan",
+   "text": "My first class! One public variable for oxygen, and done.",
+   "mood": "hype"
+  },
+  {
+   "who": "Priya",
+   "text": "Public? Who can change it?"
+  },
+  {
+   "who": "Jordan",
+   "text": "Anyone. That is convenient.",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "Convenient for whom, engineer?",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "Three teams connect their code to the pod.",
+   "mood": "calm"
+  },
+  {
+   "who": "Bolt",
+   "text": "The lighting team is writing to oxygen. Is that right?",
+   "mood": "curious"
+  },
+  {
+   "who": "Jordan",
+   "text": "They probably typed the wrong name."
+  },
+  {
+   "who": "narrator",
+   "text": "The gauge drops to minus thirty.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Bolt",
+   "text": "Alarms everywhere! The pod thinks it has no air!",
+   "mood": "suspense"
+  },
+  {
+   "who": "Jordan",
+   "text": "Minus thirty is not even possible.",
+   "mood": "sad"
+  },
+  {
+   "who": "Priya",
+   "text": "Then why did the program allow it?",
+   "mood": "curious"
+  },
+  {
+   "who": "Jordan",
+   "text": "Because an int will hold any number you give it."
+  },
+  {
+   "who": "Priya",
+   "text": "So the class has to do the guarding."
+  },
+  {
+   "who": "Jordan",
+   "text": "How does a class guard its own data?",
+   "mood": "curious"
+  },
+  {
+   "who": "Bolt",
+   "text": "Can it lock the variable and still let people read it?",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "The inspector arrives. A pod with open fields will be scrapped.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Bolt",
+   "text": "He is uncapping the red stamp!",
+   "mood": "suspense"
+  },
+  {
+   "who": "Jordan",
+   "text": "I will hide oxygen. But then how does anyone set it?"
+  },
+  {
+   "who": "Priya",
+   "text": "And how should the pod start, before anyone sets anything?",
+   "mood": "curious"
+  },
+  {
+   "who": "Jordan",
+   "text": "Also, it records passenger names. Should it?",
+   "mood": "curious"
+  },
+  {
+   "who": "Priya",
+   "text": "Good question. What does a rescue pod truly need to know?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on class design, then make this pod safe!",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Fields and constructors"
+  },
+  {
+   "who": "teacher",
+   "text": "List what an object knows and what it does before writing code."
+  },
+  {
+   "who": "teacher",
+   "text": "Attributes become private instance variables.",
+   "show": {
+    "type": "big",
+    "text": "private int oxygen;"
+   }
+  },
+  {
+   "who": "Jordan",
+   "ask": "Who can assign a private field directly?",
+   "options": [
+    "Code inside its class",
+    "Any code anywhere",
+    "Nobody at all"
+   ],
+   "answer": 0,
+   "yes": "Yes, the class is in charge.",
+   "no": "Private limits access to one place.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "A constructor shares the class name, has no return type and sets every field."
+  },
+  {
+   "who": "Priya",
+   "ask": "Which header is a constructor for class Pod?",
+   "options": [
+    "public void Pod(int seats)",
+    "public Pod(int seats)",
+    "public int Pod()"
+   ],
+   "answer": 1,
+   "yes": "Right, no return type.",
+   "no": "Constructors never declare a return type.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Do not redeclare a field in the constructor, or you create a local variable instead."
+  },
+  {
+   "who": "Bolt",
+   "text": "So level = start, with no int in front."
+  },
+  {
+   "part": "Power-up 2 · Methods and responsibility"
+  },
+  {
+   "who": "teacher",
+   "text": "An accessor returns a value. A mutator changes state and can check its argument."
+  },
+  {
+   "who": "teacher",
+   "text": "For example, public void use(int n) can ignore n if it exceeds what is left."
+  },
+  {
+   "who": "Bolt",
+   "ask": "Which method is a mutator?",
+   "options": [
+    "void refill(int n)",
+    "int getAir()",
+    "boolean isFull()"
+   ],
+   "answer": 0,
+   "yes": "Yes, it changes the object.",
+   "no": "Which one is meant to change something?",
+   "mood": "curious"
+  },
+  {
+   "who": "Jordan",
+   "text": "So the check lives in one place for every team.",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "That is encapsulation: one guarded door."
+  },
+  {
+   "who": "teacher",
+   "text": "Design also affects people. Collect only the data the task needs."
+  },
+  {
+   "who": "Priya",
+   "text": "And test with different users?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Yes, for fairness, accessibility and reliability."
+  },
+  {
+   "who": "Jordan",
+   "ask": "A game stores players' home addresses for no reason. What is wrong?",
+   "options": [
+    "It collects data it does not need",
+    "The variable name is long",
+    "It uses a constructor"
+   ],
+   "answer": 0,
+   "yes": "Exactly. Extra data is extra risk.",
+   "no": "Think about privacy and purpose.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "And respect licenses when you reuse code."
+  },
+  {
+   "who": "teacher",
+   "text": "Guard the data, engineers. To the rescue pod!",
+   "mood": "excited"
+  }
+ ]
+}

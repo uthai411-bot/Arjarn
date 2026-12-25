@@ -1,0 +1,653 @@
+{
+ "unit": "Representing and communicating information",
+ "id": "t01",
+ "title": "Number systems: two's complement, hexadecimal, BCD and character codes",
+ "goals": [
+  "Convert between binary, denary, hexadecimal and Binary Coded Decimal",
+  "Represent positive and negative integers in two's complement and add or subtract them",
+  "Explain binary and decimal prefixes and how characters are coded"
+ ],
+ "standard": "AS 9618: information representation (number bases, binary prefixes, two's complement, binary arithmetic and overflow, BCD, hexadecimal, ASCII and Unicode)",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "At IGCSE you converted unsigned binary, denary and hexadecimal. At AS you must also say **which representation** a bit pattern uses, because the same byte can stand for different values. The byte 10010110 is 150 as an unsigned integer, -106 in two's complement, 96 as Binary Coded Decimal and 96 in hexadecimal."
+  },
+  {
+   "type": "text",
+   "text": "**Two's complement** stores signed integers by giving the most significant bit a **negative** place value. In 8 bits the place values are -128, 64, 32, 16, 8, 4, 2 and 1, so the range is -128 to +127. To negate a number, invert every bit and add 1. **One's complement** is simply the inverted pattern, without the added 1."
+  },
+  {
+   "type": "example",
+   "title": "Writing -44 in 8-bit two's complement",
+   "steps": [
+    "Write +44 in binary: 00101100.",
+    "Invert every bit (the one's complement): 11010011.",
+    "Add 1: 11010100.",
+    "Check with place values: -128 + 64 + 16 + 4 = -44."
+   ]
+  },
+  {
+   "type": "example",
+   "title": "Subtracting by adding a negative: 60 − 44",
+   "steps": [
+    "60 is 00111100 and -44 is 11010100.",
+    "Add them: 00111100 + 11010100 = 1 00010000.",
+    "The carry out of the eighth bit is discarded, leaving 00010000 = 16."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "**Overflow** happens when the true result will not fit in the available bits. In two's complement, adding two positive numbers and getting a negative pattern (or two negatives giving a positive one) shows overflow. A discarded carry by itself does **not** mean the signed answer is wrong."
+  },
+  {
+   "type": "text",
+   "text": "In **Binary Coded Decimal (BCD)** each denary digit is stored separately in 4 bits, so 59 is 0101 1001. It wastes some patterns, but it is easy to convert for digit displays and avoids rounding errors when exact decimal digits matter, such as money. **Hexadecimal** uses one digit for every 4 bits, so it is a compact, readable form of binary used for MAC addresses, colour codes and memory dumps."
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "Decimal prefix",
+     "Value",
+     "Binary prefix",
+     "Value"
+    ],
+    "rows": [
+     [
+      "kilo (k)",
+      "1000",
+      "kibi (Ki)",
+      "1024"
+     ],
+     [
+      "mega (M)",
+      "1000²",
+      "mebi (Mi)",
+      "1024²"
+     ],
+     [
+      "giga (G)",
+      "1000³",
+      "gibi (Gi)",
+      "1024³"
+     ],
+     [
+      "tera (T)",
+      "1000⁴",
+      "tebi (Ti)",
+      "1024⁴"
+     ]
+    ],
+    "caption": "Decimal and binary prefixes are different sizes."
+   }
+  },
+  {
+   "type": "text",
+   "text": "Characters are stored as codes from a **character set**. **ASCII** uses 7 bits (128 codes); extended ASCII uses 8 bits (256 codes). **Unicode** covers far more characters, including Thai and emoji, using more bits per character. The first 128 Unicode codes match ASCII. Digits and letters have consecutive codes: 'A' is 65, so 'D' is 68.\n**Exam approach:** first write down the representation and the number of bits, then show your place values or your invert-and-add-1 steps. After an addition or subtraction, check the sign of the result against what you expect. This quick check reveals most overflow and place value mistakes before you move on."
+  },
+  {
+   "type": "example",
+   "title": "Overflow in action",
+   "steps": [
+    "Add 01110000 (112) and 00110000 (48) in 8-bit two's complement.",
+    "The sum is 10100000.",
+    "Read as two's complement that is -128 + 32 = -96, although both numbers were positive.",
+    "The true total, 160, is above 127, so **overflow** has occurred and the result must not be used."
+   ]
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "most significant bit",
+     "meaning": "The leftmost bit; in two's complement it has a negative place value."
+    },
+    {
+     "term": "overflow",
+     "meaning": "A result too large or too small to be held in the number of bits available."
+    },
+    {
+     "term": "BCD",
+     "meaning": "A code storing each denary digit in its own group of 4 bits."
+    },
+    {
+     "term": "character set",
+     "meaning": "The characters a computer can represent, each with a unique binary code."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "Keep the stated number of bits, including leading zeros. An answer of 101 is not an 8-bit answer: write 00000101."
+  },
+  {
+   "type": "think",
+   "text": "Why might a designer choose BCD for a till display but two's complement for a physics simulation? Talk it through with Teacher Byte."
+  }
+ ],
+ "practice": [
+  {
+   "id": "t01-p1",
+   "kind": "number",
+   "stem": "What is the denary value of the 8-bit two's complement integer 11100110?",
+   "answer": "-26",
+   "hint": "The leftmost bit is worth -128.",
+   "solution": [
+    "-128 + 64 + 32 + 4 + 2 = -26.",
+    "The value is -26."
+   ],
+   "check": "-128+64+32+4+2",
+   "value": "-26"
+  },
+  {
+   "id": "t01-p2",
+   "kind": "choice",
+   "stem": "Which is the 8-bit two's complement representation of -20?",
+   "options": [
+    "11101011",
+    "10010100",
+    "11101100",
+    "00010100"
+   ],
+   "answer": 2,
+   "hint": "Write +20, invert, then add 1.",
+   "solution": [
+    "+20 is 00010100; inverted it is 11101011.",
+    "Adding 1 gives 11101100."
+   ]
+  },
+  {
+   "id": "t01-p3",
+   "kind": "number",
+   "stem": "The byte 0111 0100 holds a Binary Coded Decimal value. What denary number is it?",
+   "answer": "74",
+   "hint": "Read each group of 4 bits as one digit.",
+   "solution": [
+    "0111 is 7 and 0100 is 4.",
+    "The number is 74."
+   ],
+   "check": "7*10+4",
+   "value": "74"
+  },
+  {
+   "id": "t01-p4",
+   "kind": "word",
+   "stem": "Write the denary number 189 in hexadecimal.",
+   "answers": [
+    "BD",
+    "0xBD",
+    "&BD"
+   ],
+   "hint": "How many 16s are in 189, and what is left over?",
+   "solution": [
+    "189 = 11 × 16 + 13.",
+    "11 is B and 13 is D, giving BD."
+   ]
+  },
+  {
+   "id": "t01-p5",
+   "kind": "number",
+   "stem": "How many bytes are in 3 KiB?",
+   "answer": "3072",
+   "unit": "bytes",
+   "hint": "Kibi is a binary prefix.",
+   "solution": [
+    "1 KiB = 1024 bytes.",
+    "3 × 1024 = 3072."
+   ],
+   "check": "3*1024",
+   "value": "3072"
+  },
+  {
+   "id": "t01-p6",
+   "kind": "choice",
+   "stem": "Which addition of 8-bit two's complement integers causes overflow?",
+   "options": [
+    "01100100 + 00110010",
+    "00000101 + 11111101",
+    "11111111 + 11111111",
+    "01000000 + 11000000"
+   ],
+   "answer": 0,
+   "hint": "Work out each true result and compare it with -128 to 127.",
+   "solution": [
+    "100 + 50 = 150, which is above 127.",
+    "The other sums give 2, -2 and 0, which all fit."
+   ]
+  },
+  {
+   "id": "t01-p7",
+   "kind": "number",
+   "stem": "The ASCII code for 'A' is 65. What is the ASCII code for 'J'?",
+   "answer": "74",
+   "hint": "Capital letters have consecutive codes.",
+   "solution": [
+    "J is the 10th letter, 9 places after A.",
+    "65 + 9 = 74."
+   ],
+   "check": "65+9",
+   "value": "74"
+  },
+  {
+   "id": "t01-p8",
+   "kind": "choice",
+   "stem": "Why is Unicode used instead of 8-bit extended ASCII in a messaging app used worldwide?",
+   "options": [
+    "It always uses fewer bits for each character",
+    "It removes the need to store text in binary",
+    "It encrypts the messages as they are stored",
+    "It can represent the characters of many more languages and symbols"
+   ],
+   "answer": 3,
+   "hint": "Think about how many codes 8 bits can give.",
+   "solution": [
+    "8 bits give only 256 codes.",
+    "Unicode has codes for far more characters, so many languages can be shown."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t01-c1",
+   "kind": "number",
+   "stem": "What is the smallest integer that can be stored in 8-bit two's complement?",
+   "answer": "-128",
+   "hint": "Set only the bit with the negative place value.",
+   "solution": [
+    "10000000 is the most negative pattern.",
+    "It is -128."
+   ],
+   "check": "-(2**7)",
+   "value": "-128"
+  },
+  {
+   "id": "t01-c2",
+   "kind": "word",
+   "stem": "Write the 12-bit Binary Coded Decimal representation of 305.",
+   "answers": [
+    "001100000101",
+    "0011 0000 0101"
+   ],
+   "hint": "Code each digit separately in 4 bits.",
+   "solution": [
+    "3 is 0011, 0 is 0000 and 5 is 0101.",
+    "The answer is 0011 0000 0101."
+   ]
+  },
+  {
+   "id": "t01-c3",
+   "kind": "choice",
+   "stem": "A disk maker advertises a drive as 500 GB. The operating system reports its size as about 466 GiB. What best explains the difference?",
+   "options": [
+    "GiB counts bits and GB counts bytes, so the numbers differ",
+    "GB means a power of 10 (10⁹ bytes) while GiB means a power of 2 (2³⁰ bytes), so the same capacity gives a smaller number in GiB",
+    "Part of the drive was erased when it was tested, so less space is left",
+    "The drive is faulty and is only 466 GiB in size"
+   ],
+   "hint": "Compare the prefix systems: one is decimal and one is binary.",
+   "solution": [
+    "The prefix GB is decimal: 1 GB = 1 000 000 000 bytes, so the drive holds 500 000 000 000 bytes.",
+    "The prefix GiB is binary: 1 GiB = 2³⁰ = 1 073 741 824 bytes.",
+    "500 000 000 000 ÷ 1 073 741 824 is about 466, so the two prefix systems explain the gap."
+   ],
+   "answer": 1
+  },
+  {
+   "id": "t01-c4",
+   "kind": "word",
+   "stem": "Add the 8-bit two's complement integers 00110010 and 11100110. Give the 8-bit result.",
+   "answers": [
+    "00011000",
+    "0001 1000"
+   ],
+   "hint": "Work from the right and ignore any carry out of the leftmost bit.",
+   "solution": [
+    "00110010 is 50 and 11100110 is −26.",
+    "Adding the bits gives a 9-bit result 1 00011000; the carry out of the left end is discarded.",
+    "The 8-bit result is 00011000, which is 24."
+   ]
+  },
+  {
+   "id": "t01-c5",
+   "kind": "number",
+   "stem": "Convert the hexadecimal number B7 to denary.",
+   "answer": "183",
+   "hint": "Each hex digit is worth 16 times more than the one to its right.",
+   "solution": [
+    "B is 11, so B7 = 11 × 16 + 7.",
+    "176 + 7 = 183."
+   ],
+   "check": "int('B7',16)",
+   "value": "183"
+  }
+ ],
+ "quest": "The Boiling Sea",
+ "story": {
+  "hook": [
+   {
+    "who": "Anya",
+    "text": "The sea probe reports 251 degrees under solid ice.",
+    "mood": "calm"
+   },
+   {
+    "who": "Kai",
+    "text": "It sent the byte 11111011, and the arithmetic says 251.",
+    "mood": "calm"
+   },
+   {
+    "who": "Clamp",
+    "text": "So what temperature did it really mean?",
+    "mood": "curious"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Kai",
+    "text": "The probe's manual says it sends two's complement, not unsigned binary.",
+    "mood": "calm"
+   },
+   {
+    "who": "Anya",
+    "text": "Then the first bit is worth -128: -128 + 64 + 32 + 16 + 8 + 2 + 1 = -5.",
+    "mood": "calm"
+   },
+   {
+    "who": "Clamp",
+    "text": "Minus five! Cold sea, happy claws, soup cancelled!",
+    "mood": "hype"
+   },
+   {
+    "who": "Kai",
+    "text": "I changed the display setting and the alarms are clearing.",
+    "mood": "calm"
+   },
+   {
+    "who": "teacher",
+    "text": "You checked the representation before blaming the hardware. That is careful engineering.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "Python integers can grow as large as memory allows, but many languages use fixed-size integers that can overflow.",
+  "The first 128 Unicode code points are the same as ASCII, so plain English text in UTF-8 looks identical to ASCII."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Tidehaven, a floating research town. Season one of your engineering shift begins.",
+   "mood": "excited"
+  },
+  {
+   "who": "Clamp",
+   "text": "Checkpoint one! Clamp reporting for duty, both pincers polished!",
+   "mood": "hype"
+  },
+  {
+   "who": "Anya",
+   "text": "Every sensor in town sends raw bits to this control room.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "And we have to turn those bits into something a person can read?",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "That is the job. Start with the deep-water temperature probe.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "The probe is lowered through the ice hatch into the freezing sea.",
+   "mood": "excited"
+  },
+  {
+   "who": "Clamp",
+   "text": "Down she goes! Brave little probe! I would never.",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "Then every alarm in the control room turns red at once.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Kai",
+   "text": "The screen says the sea is two hundred and fifty-one degrees!",
+   "mood": "suspense"
+  },
+  {
+   "who": "Clamp",
+   "text": "Soup! The ocean is soup! Abandon claws!",
+   "mood": "hype"
+  },
+  {
+   "who": "Anya",
+   "text": "The probe is under an ice sheet. It cannot possibly be boiling.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "So is the probe broken? Should we swap it for the spare?",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "Check the raw byte before blaming the hardware. What did it send?",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "It sent one byte: 11111011.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "11111011"
+   }
+  },
+  {
+   "who": "Clamp",
+   "text": "I add up the place values and I get two hundred and fifty-one.",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "Same here. The arithmetic is right.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "Yet the reading is nonsense. So something we assumed must be wrong.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Kai",
+   "text": "Could one bit have flipped on the way up the cable?",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "The same byte has arrived thirty times in a row.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "Outside, the divers wait. Nobody may enter until the reading is trusted.",
+   "mood": "suspense"
+  },
+  {
+   "who": "teacher",
+   "text": "A byte is only a pattern. Ask what rule the sender used to write it.",
+   "mood": "calm"
+  },
+  {
+   "who": "Clamp",
+   "text": "A secret rule! Loot chest of knowledge, open up!",
+   "mood": "excited"
+  },
+  {
+   "who": "Anya",
+   "text": "What temperature did the probe really mean by 11111011?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on number representation, then read that byte properly.",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Signed numbers"
+  },
+  {
+   "who": "teacher",
+   "text": "A bit pattern means nothing until you know its representation.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "In 8-bit two's complement the leftmost place is worth -128.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Read 11110000 as -128 + 64 + 32 + 16, which is -16.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "ask": "What is 11111110 in two's complement?",
+   "options": [
+    "254",
+    "-2",
+    "-126"
+   ],
+   "answer": 1,
+   "yes": "Yes. -128 plus 126 leaves -2.",
+   "no": "Give the leftmost bit a negative value, then add the other places."
+  },
+  {
+   "who": "teacher",
+   "text": "To make -9: write 00001001, invert to 11110110, add 1 to get 11110111.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "And to subtract, I just add the negative number.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Overflow is when the true answer lies outside -128 to 127.",
+   "mood": "calm"
+  },
+  {
+   "who": "Clamp",
+   "ask": "Does 90 + 60 fit in 8-bit two's complement?",
+   "options": [
+    "Yes, it fits",
+    "Only if the carry is kept",
+    "No, it overflows"
+   ],
+   "answer": 2,
+   "yes": "Correct. 150 is bigger than 127.",
+   "no": "Compare the true total with the largest value the byte can hold."
+  },
+  {
+   "who": "Kai",
+   "text": "So the same eight switches can mean different numbers?",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Yes. 10000001 is 129 unsigned, but -127 in two's complement.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "So a program must be told which representation each value uses.",
+   "mood": "calm"
+  },
+  {
+   "who": "Clamp",
+   "text": "Read the label before opening the box!",
+   "mood": "excited"
+  },
+  {
+   "part": "Power-up 2 · BCD, hex and characters"
+  },
+  {
+   "who": "teacher",
+   "text": "BCD stores one denary digit in every 4 bits. 27 becomes 0010 0111.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "Hexadecimal is different. It is just a short way of writing binary.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "ask": "What is the byte 0010 1111 in hexadecimal?",
+   "options": [
+    "2F",
+    "215",
+    "47F"
+   ],
+   "answer": 0,
+   "yes": "Yes. 0010 is 2 and 1111 is F.",
+   "no": "Split the byte into two groups of 4 and convert each group."
+  },
+  {
+   "who": "teacher",
+   "text": "Binary prefixes go up in 1024s. Decimal prefixes go up in 1000s.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "ASCII uses 7 bits, extended ASCII 8 bits, and Unicode covers far more characters.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "ask": "Which is larger, 1 MB or 1 MiB?",
+   "options": [
+    "1 MB",
+    "They are equal",
+    "1 MiB"
+   ],
+   "answer": 2,
+   "yes": "Right. 1 MiB is 1024 × 1024 bytes.",
+   "no": "Compare 1000 × 1000 with 1024 × 1024."
+  },
+  {
+   "who": "Kai",
+   "text": "Where would I even meet BCD?",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "In devices that show decimal digits, such as some clocks and meters.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "And hex shows up in MAC addresses and memory dumps.",
+   "mood": "calm"
+  },
+  {
+   "who": "Clamp",
+   "text": "Short codes! Easier on my little eyes!",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "Now you can name the representation. Back to that probe byte!",
+   "mood": "hype"
+  }
+ ]
+}

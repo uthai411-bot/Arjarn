@@ -1,0 +1,554 @@
+{
+ "unit": "Abstract data structures and recursion",
+ "id": "t12",
+ "title": "Linked lists",
+ "goals": [
+  "Describe a linked list using nodes, data fields and pointers",
+  "Trace insertion and deletion by changing pointers",
+  "Compare a linked list with an array",
+  "Recognise doubly linked and circular lists"
+ ],
+ "standard": "IB DP Computer Science: abstract data structures: linked lists, nodes, pointers, insertion, deletion and traversal",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "An **array** stores items in a block of adjacent memory, so the item at position i can be reached at once, but inserting or deleting in the middle means shifting everything after it. A **linked list** stores items in separate **nodes**, which can be anywhere in memory. Each node holds a **data** field and a **pointer** (a reference) to the next node. The list is reached through a **head** pointer to the first node, and the last node's pointer is **null** (None in Python), which marks the end."
+  },
+  {
+   "type": "figure",
+   "svg": "<svg viewBox=\"0 0 520 90\" xmlns=\"http://www.w3.org/2000/svg\"><text x=\"6\" y=\"20\" font-size=\"14\" font-family=\"sans-serif\">head</text><line x1=\"36\" y1=\"26\" x2=\"36\" y2=\"44\" stroke=\"black\"/><polygon points=\"36,48 31,40 41,40\" fill=\"black\"/><rect x=\"10\" y=\"48\" width=\"70\" height=\"34\" fill=\"#eef\" stroke=\"black\"/><line x1=\"52\" y1=\"48\" x2=\"52\" y2=\"82\" stroke=\"black\"/><text x=\"26\" y=\"70\" font-size=\"14\" font-family=\"sans-serif\">8</text><line x1=\"66\" y1=\"65\" x2=\"120\" y2=\"65\" stroke=\"black\"/><polygon points=\"126,65 118,60 118,70\" fill=\"black\"/><rect x=\"130\" y=\"48\" width=\"70\" height=\"34\" fill=\"#eef\" stroke=\"black\"/><line x1=\"172\" y1=\"48\" x2=\"172\" y2=\"82\" stroke=\"black\"/><text x=\"146\" y=\"70\" font-size=\"14\" font-family=\"sans-serif\">5</text><line x1=\"186\" y1=\"65\" x2=\"240\" y2=\"65\" stroke=\"black\"/><polygon points=\"246,65 238,60 238,70\" fill=\"black\"/><rect x=\"250\" y=\"48\" width=\"70\" height=\"34\" fill=\"#eef\" stroke=\"black\"/><line x1=\"292\" y1=\"48\" x2=\"292\" y2=\"82\" stroke=\"black\"/><text x=\"266\" y=\"70\" font-size=\"14\" font-family=\"sans-serif\">3</text><text x=\"296\" y=\"70\" font-size=\"12\" font-family=\"sans-serif\">null</text></svg>",
+   "alt": "A linked list: head points to a node holding 8, which points to a node holding 5, which points to a node holding 3, whose pointer is null."
+  },
+  {
+   "type": "text",
+   "text": "**Traversal** starts at the head and follows pointers until null: set cur to head; while cur is not null, process cur.data, then set cur to cur.next. Searching a linked list is therefore a linear search that costs O(n); there is no way to jump straight to the i-th node. **Insertion at the front** is quick: create a node, set its next to the old head, then point head at it. Order matters: if you moved head first, you would lose the rest of the list."
+  },
+  {
+   "type": "example",
+   "title": "Building a list at the front",
+   "steps": [
+    "Start with an empty list: head = None.",
+    "add_front(3): list is 3.",
+    "add_front(5): new node 5 points to 3, head moves to 5: list is 5 → 3.",
+    "add_front(8): list is 8 → 5 → 3.",
+    "to_list() visits the nodes from the head, so it returns [8, 5, 3]."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "**Deletion** needs the node **before** the one being removed, called prev. To delete value v, walk the list keeping prev and cur. When cur holds v: if prev is None, v is the head, so set head to cur.next; otherwise set prev.next to cur.next, which bypasses the node. No data is shifted, so deletion by pointer change is O(1) once the node has been found. If v is not found the list is unchanged."
+  },
+  {
+   "type": "example",
+   "title": "Deleting from the middle",
+   "steps": [
+    "The list is 9 → 8 → 5 → 3. Delete 5.",
+    "Walk: cur = 9 (no), cur = 8 (no), cur = 5 (found). At that point prev is the node 8.",
+    "Set prev.next to cur.next, so 8 now points to 3.",
+    "The list is 9 → 8 → 3, and the node holding 5 is unreachable."
+   ]
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "Feature",
+     "Array",
+     "Linked list"
+    ],
+    "rows": [
+     [
+      "Access item i",
+      "direct, O(1)",
+      "follow pointers, O(n)"
+     ],
+     [
+      "Insert or delete in the middle",
+      "shift items, O(n)",
+      "change pointers, O(1) once found"
+     ],
+     [
+      "Size",
+      "usually fixed in advance",
+      "grows and shrinks easily"
+     ],
+     [
+      "Memory",
+      "no pointers needed",
+      "extra memory for each pointer"
+     ]
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "Variations exist. In a **doubly linked list** each node also has a pointer to the previous node, so you can traverse both ways and delete a node without tracking prev, at the cost of more memory. In a **circular linked list** the last node points back to the first. Linked lists are also the usual way to build stacks and queues of varying length. A queue implemented with a head and a tail pointer can add at the tail and remove at the head in O(1)."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "node",
+     "meaning": "One element of a linked list, with a data field and a pointer."
+    },
+    {
+     "term": "pointer",
+     "meaning": "A reference to the location of another node."
+    },
+    {
+     "term": "head",
+     "meaning": "A pointer to the first node of the list."
+    },
+    {
+     "term": "null",
+     "meaning": "A pointer value meaning 'no node', marking the end of the list."
+    },
+    {
+     "term": "traversal",
+     "meaning": "Visiting each node in turn by following the pointers."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "When you change pointers, draw boxes and arrows and make the changes in the right order. Re-point the new node first, then move the head; otherwise the rest of the list is lost."
+  },
+  {
+   "type": "think",
+   "text": "A music app lets users insert songs into the middle of a long playlist all day. Would you choose an array or a linked list, and what would the app lose?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t12-p1",
+   "kind": "choice",
+   "stem": "In a linked list, what does the last node's pointer contain?",
+   "options": [
+    "the address of the head",
+    "null",
+    "the data of the first node",
+    "the number of nodes"
+   ],
+   "answer": 1,
+   "hint": "It marks the end.",
+   "solution": [
+    "The last node has a null pointer, which shows that no node follows."
+   ]
+  },
+  {
+   "id": "t12-p2",
+   "kind": "choice",
+   "stem": "What is the head of a linked list?",
+   "options": [
+    "the largest data item",
+    "the node that holds null",
+    "the last node",
+    "points to the first node"
+   ],
+   "answer": 3,
+   "hint": "It is where traversal begins.",
+   "solution": [
+    "The head is a pointer to the first node; traversal starts there."
+   ]
+  },
+  {
+   "id": "t12-p3",
+   "kind": "number",
+   "stem": "What does this program print? Reply with the first number in the printed list.\nclass Node:\n    def __init__(self, data):\n        self.data = data\n        self.next = None\nclass LinkedList:\n    def __init__(self):\n        self.head = None\n    def add_front(self, v):\n        n = Node(v)\n        n.next = self.head\n        self.head = n\n    def delete(self, v):\n        cur = self.head\n        prev = None\n        while cur is not None:\n            if cur.data == v:\n                if prev is None:\n                    self.head = cur.next\n                else:\n                    prev.next = cur.next\n                return True\n            prev = cur\n            cur = cur.next\n        return False\n    def to_list(self):\n        out = []\n        cur = self.head\n        while cur is not None:\n            out.append(cur.data)\n            cur = cur.next\n        return out\n    def count(self):\n        return len(self.to_list())\ns = LinkedList()\ns.add_front(3)\ns.add_front(5)\ns.add_front(8)\nprint(s.to_list())",
+   "answer": "8",
+   "hint": "Each add_front goes before the old head.",
+   "solution": [
+    "The nodes were added 3, 5, 8, each at the front, so the list is [8, 5, 3] and the first number is 8."
+   ]
+  },
+  {
+   "id": "t12-p4",
+   "kind": "choice",
+   "stem": "What does this program print?\nclass Node:\n    def __init__(self, data):\n        self.data = data\n        self.next = None\nclass LinkedList:\n    def __init__(self):\n        self.head = None\n    def add_front(self, v):\n        n = Node(v)\n        n.next = self.head\n        self.head = n\n    def delete(self, v):\n        cur = self.head\n        prev = None\n        while cur is not None:\n            if cur.data == v:\n                if prev is None:\n                    self.head = cur.next\n                else:\n                    prev.next = cur.next\n                return True\n            prev = cur\n            cur = cur.next\n        return False\n    def to_list(self):\n        out = []\n        cur = self.head\n        while cur is not None:\n            out.append(cur.data)\n            cur = cur.next\n        return out\n    def count(self):\n        return len(self.to_list())\ns = LinkedList()\nfor v in [3, 5, 8, 9]:\n    s.add_front(v)\ns.delete(5)\nprint(s.to_list())",
+   "options": [
+    "[9, 8, 3]",
+    "[9, 8, 5]",
+    "[3, 8, 9]",
+    "[8, 3]"
+   ],
+   "answer": 0,
+   "hint": "Build the list first, then remove 5.",
+   "solution": [
+    "After adding 3, 5, 8, 9 at the front the list is 9, 8, 5, 3. Deleting 5 leaves [9, 8, 3]."
+   ]
+  },
+  {
+   "id": "t12-p5",
+   "kind": "number",
+   "stem": "What does this program print?\nclass Node:\n    def __init__(self, data):\n        self.data = data\n        self.next = None\nclass LinkedList:\n    def __init__(self):\n        self.head = None\n    def add_front(self, v):\n        n = Node(v)\n        n.next = self.head\n        self.head = n\n    def delete(self, v):\n        cur = self.head\n        prev = None\n        while cur is not None:\n            if cur.data == v:\n                if prev is None:\n                    self.head = cur.next\n                else:\n                    prev.next = cur.next\n                return True\n            prev = cur\n            cur = cur.next\n        return False\n    def to_list(self):\n        out = []\n        cur = self.head\n        while cur is not None:\n            out.append(cur.data)\n            cur = cur.next\n        return out\n    def count(self):\n        return len(self.to_list())\ns = LinkedList()\nfor v in [4, 6, 2]:\n    s.add_front(v)\ns.delete(2)\nprint(s.head.data)",
+   "answer": "6",
+   "hint": "Which node is the head after deleting 2?",
+   "solution": [
+    "The list after the adds is 2 → 6 → 4. Deleting 2 removes the head, so the new head is the node holding 6."
+   ]
+  },
+  {
+   "id": "t12-p6",
+   "kind": "number",
+   "stem": "What does this program print?\nclass Node:\n    def __init__(self, data):\n        self.data = data\n        self.next = None\nclass LinkedList:\n    def __init__(self):\n        self.head = None\n    def add_front(self, v):\n        n = Node(v)\n        n.next = self.head\n        self.head = n\n    def delete(self, v):\n        cur = self.head\n        prev = None\n        while cur is not None:\n            if cur.data == v:\n                if prev is None:\n                    self.head = cur.next\n                else:\n                    prev.next = cur.next\n                return True\n            prev = cur\n            cur = cur.next\n        return False\n    def to_list(self):\n        out = []\n        cur = self.head\n        while cur is not None:\n            out.append(cur.data)\n            cur = cur.next\n        return out\n    def count(self):\n        return len(self.to_list())\ns = LinkedList()\nfor v in [1, 2, 3, 4, 5]:\n    s.add_front(v)\ns.delete(9)\ns.delete(3)\nprint(s.count())",
+   "answer": "4",
+   "hint": "One delete finds nothing, the other removes a node.",
+   "solution": [
+    "The list has 5 nodes. delete(9) finds nothing and delete(3) removes a node, leaving 4."
+   ]
+  },
+  {
+   "id": "t12-p7",
+   "kind": "choice",
+   "stem": "Which is an advantage of a linked list over an array?",
+   "options": [
+    "any item can be reached in one step",
+    "it needs less memory for each item",
+    "no items are shifted on insertion",
+    "it never uses pointers"
+   ],
+   "answer": 2,
+   "hint": "Think about moving items.",
+   "solution": [
+    "An insertion only changes pointers, so no items are shifted, whereas an array must move every later item."
+   ]
+  },
+  {
+   "id": "t12-p8",
+   "kind": "choice",
+   "stem": "Why does searching a linked list take O(n) time?",
+   "options": [
+    "the data is always unsorted",
+    "nodes are stored in reverse",
+    "the head stores the whole list",
+    "you must follow every pointer"
+   ],
+   "answer": 3,
+   "hint": "You cannot jump to the middle.",
+   "solution": [
+    "There is no direct access, so you traverse from the head until you find the item or reach null."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t12-c1",
+   "kind": "number",
+   "stem": "What does this program print?\nclass Node:\n    def __init__(self, data):\n        self.data = data\n        self.next = None\nclass LinkedList:\n    def __init__(self):\n        self.head = None\n    def add_front(self, v):\n        n = Node(v)\n        n.next = self.head\n        self.head = n\n    def delete(self, v):\n        cur = self.head\n        prev = None\n        while cur is not None:\n            if cur.data == v:\n                if prev is None:\n                    self.head = cur.next\n                else:\n                    prev.next = cur.next\n                return True\n            prev = cur\n            cur = cur.next\n        return False\n    def to_list(self):\n        out = []\n        cur = self.head\n        while cur is not None:\n            out.append(cur.data)\n            cur = cur.next\n        return out\n    def count(self):\n        return len(self.to_list())\ns = LinkedList()\nfor v in [7, 1, 4]:\n    s.add_front(v)\ns.delete(4)\nprint(s.count())",
+   "answer": "2",
+   "hint": "Which values remain?",
+   "solution": [
+    "The list is 4 → 1 → 7. Deleting 4 removes the head, leaving 2 nodes."
+   ]
+  },
+  {
+   "id": "t12-c2",
+   "kind": "choice",
+   "stem": "Which structure lets you move backwards as well as forwards through its nodes?",
+   "options": [
+    "a doubly linked list",
+    "a singly linked list",
+    "a queue with one pointer",
+    "a one-dimensional array of pointers only"
+   ],
+   "answer": 0,
+   "hint": "Each node needs two pointers.",
+   "solution": [
+    "A doubly linked list stores both next and previous pointers, so traversal can go either way."
+   ]
+  },
+  {
+   "id": "t12-c3",
+   "kind": "number",
+   "stem": "What does this program print?\nclass Node:\n    def __init__(self, data):\n        self.data = data\n        self.next = None\na = Node(5)\nb = Node(9)\nc = Node(12)\na.next = b\nb.next = c\nn = Node(7)\nn.next = b.next\nb.next = n\ntotal = 0\ncur = a\nwhile cur is not None:\n    total = total + cur.data\n    cur = cur.next\nprint(total)",
+   "answer": "33",
+   "hint": "Draw the chain of nodes after the two pointer changes, then add the values you meet.",
+   "solution": [
+    "Start: 5 → 9 → 12. The new node 7 gets next = 12 (b.next), then b.next = 7.",
+    "The list is now 5 → 9 → 7 → 12.",
+    "Total = 5 + 9 + 7 + 12 = 33."
+   ]
+  },
+  {
+   "id": "t12-c4",
+   "kind": "choice",
+   "stem": "Which operation is usually faster in an array than in a linked list?",
+   "options": [
+    "inserting a new item at the front",
+    "reading the item at position 500 directly",
+    "inserting in the middle without moving other items",
+    "growing the structure by one item"
+   ],
+   "answer": 1,
+   "hint": "An array knows exactly where item number i is stored.",
+   "solution": [
+    "An array reaches position i in one step using its index.",
+    "A linked list must follow pointers from the head. Direct access by index is faster in an array."
+   ]
+  },
+  {
+   "id": "t12-c5",
+   "kind": "choice",
+   "stem": "In a circular singly linked list of 4 nodes, what does the last node's next pointer hold?",
+   "options": [
+    "None",
+    "the address of the first node",
+    "the address of the node before it",
+    "the address of itself only"
+   ],
+   "answer": 1,
+   "hint": "Circular means the list loops round.",
+   "solution": [
+    "In an ordinary singly linked list the last pointer is None. In a circular list it points back to the start.",
+    "So the last node points to the first node."
+   ]
+  }
+ ],
+ "quest": "The Cargo Train Coupling",
+ "story": {
+  "hook": [
+   {
+    "who": "Mira",
+    "text": "The cargo train has to add a carriage in the middle, and shifting the whole line takes hours.",
+    "mood": "curious"
+   },
+   {
+    "who": "Tao",
+    "text": "Why not link each carriage to the next one?",
+    "mood": "excited"
+   },
+   {
+    "who": "Mira",
+    "text": "Then we only change two couplings. But in which order?",
+    "mood": "suspense"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Mira",
+    "text": "We pointed the new carriage at the next one first, then the previous carriage at the new one.",
+    "mood": "calm"
+   },
+   {
+    "who": "Tao",
+    "text": "Nothing moved, only two couplings changed. The rest of the train stayed put.",
+    "mood": "excited"
+   },
+   {
+    "who": "Pixel",
+    "text": "Pixel rides in the new carriage. Hoot!",
+    "mood": "excited"
+   },
+   {
+    "who": "teacher",
+    "text": "You changed pointers in the right order, so nothing was lost. Well done.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "Linked lists were used in some of the earliest artificial intelligence programs in the 1950s.",
+  "Many programming languages build their stacks, queues and hash table buckets from linked lists."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "The cargo train stretches along the pier, forty carriages long.",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "text": "A tanker carriage must join in the middle.",
+   "mood": "curious"
+  },
+  {
+   "who": "Mira",
+   "text": "The line is fixed to the rails in order, so we would have to shift every carriage after it.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Tao",
+   "text": "Push them all along?",
+   "mood": "excited"
+  },
+  {
+   "who": "Pixel",
+   "text": "Hoot! Fifteen carriages is a lot to push.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Mira",
+   "text": "What if every carriage only knew which carriage comes next?",
+   "mood": "curious"
+  },
+  {
+   "who": "Tao",
+   "text": "Then I can drop the new one in and change just two couplings.",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "The harbour whistle blows. The train must leave in ten minutes.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Mira",
+   "text": "But which coupling do I change first?",
+   "mood": "suspense"
+  },
+  {
+   "who": "Tao",
+   "text": "If I unhook first, the back half of the train is lost.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Pixel",
+   "text": "Hoot! The front carriage must know where to start.",
+   "mood": "curious"
+  },
+  {
+   "who": "Mira",
+   "text": "And the last one needs a sign saying 'no more'.",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "text": "How would I count the carriages, then?",
+   "mood": "curious"
+  },
+  {
+   "who": "Mira",
+   "text": "Walk along, following each coupling to the next.",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "text": "Boss level: add and remove carriages without losing a single one.",
+   "mood": "hype"
+  },
+  {
+   "who": "teacher",
+   "text": "Draw the boxes and arrows, and decide the order of each change.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on linked lists!",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Nodes and traversal"
+  },
+  {
+   "who": "teacher",
+   "text": "A linked list is made of nodes. Each node has data and a pointer to the next node.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "head → [8|•] → [5|•] → [3|null]"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "The head points to the first node. The last node's pointer is null.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mira",
+   "ask": "How do you reach the third node?",
+   "options": [
+    "jump straight to index 3",
+    "start at the last node",
+    "start at head and follow two pointers"
+   ],
+   "answer": 2,
+   "yes": "Yes, from the head.",
+   "no": "There is no direct access, so traverse from the head, following the pointers."
+  },
+  {
+   "who": "teacher",
+   "text": "To add at the front: new node points to old head, then head points to the new node.",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "text": "If I move the head first, I lose the rest of the list.",
+   "mood": "curious"
+  },
+  {
+   "who": "Tao",
+   "ask": "List is 5 → 3. After add_front(8), what is the list?",
+   "options": [
+    "5 → 3 → 8",
+    "8 → 5 → 3",
+    "3 → 5 → 8"
+   ],
+   "answer": 1,
+   "yes": "Yes, in front.",
+   "no": "add_front puts the new node before the old head."
+  },
+  {
+   "part": "Power-up 2 · Deleting and comparing"
+  },
+  {
+   "who": "teacher",
+   "text": "To delete a node, make the previous node point past it.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "prev.next = cur.next"
+   }
+  },
+  {
+   "who": "Mira",
+   "ask": "The list is 9 → 8 → 5 → 3. After deleting 5, what does 8 point to?",
+   "options": [
+    "3",
+    "5",
+    "null"
+   ],
+   "answer": 0,
+   "yes": "Right, it skips 5.",
+   "no": "prev.next becomes cur.next, so 8 now points to 3."
+  },
+  {
+   "who": "teacher",
+   "text": "If the node is the head, move the head to the next node instead.",
+   "mood": "calm"
+  },
+  {
+   "who": "Pixel",
+   "text": "Arrays access items directly but must shift items to insert.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mira",
+   "text": "Linked lists insert by changing pointers but cost O(n) to search.",
+   "mood": "calm"
+  },
+  {
+   "who": "Pixel",
+   "ask": "Which operation is slower in a linked list than in an array?",
+   "options": [
+    "reading the item at position 500",
+    "inserting after a known node",
+    "deleting after finding it"
+   ],
+   "answer": 0,
+   "yes": "Yes, no direct access.",
+   "no": "Reading by position needs traversal; array indexing is immediate."
+  },
+  {
+   "who": "teacher",
+   "text": "A doubly linked list has a previous pointer too. A circular list loops back.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Now couple that tanker carriage!",
+   "mood": "hype"
+  }
+ ]
+}

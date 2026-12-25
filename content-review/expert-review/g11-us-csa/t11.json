@@ -1,0 +1,568 @@
+{
+ "unit": "Class creation",
+ "id": "t11",
+ "title": "Methods, static members and references",
+ "goals": [
+  "Write methods with parameters and return values",
+  "Explain passing primitive values and object references",
+  "Use static variables and methods",
+  "Determine scope and use the keyword this"
+ ],
+ "standard": "AP CSA: methods (passing and returning references), class variables and methods, scope and access, this keyword",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "A method with a return type must return a value of that type on every path. A **return** statement ends the method immediately and hands the value back; code after it in the same block never runs. In a void method, return; with no value may be used to leave early. A method can call other methods of the same object without a dot."
+  },
+  {
+   "type": "text",
+   "text": "Java always **passes by value**. For a primitive argument, the parameter gets a copy of the number, so changing the parameter has no effect on the caller's variable. For an object, the value copied is the **reference**. The parameter then refers to the same object, so calling a mutator through it changes that object. Assigning the parameter to a new object changes only the local copy. Good practice is not to modify a mutable argument unless the method is meant to."
+  },
+  {
+   "type": "text",
+   "text": "A method can also **return a reference**, for example to one of two objects passed in. No copy of the object is made. Code inside a class can access the private fields of **other objects of the same class**, which is useful in methods such as boolean sameSize(Box other)."
+  },
+  {
+   "type": "text",
+   "text": "A **static** (class) variable belongs to the class itself: there is one copy shared by all objects. It is often used to count how many objects have been created. A **static method** is called with the class name and has no particular object, so it cannot directly use instance variables or call instance methods without a reference to an object. **final** static variables make constants, such as public static final int MAX = 100;. A static variable can be public or private; when it is public, outside code reads it through the class name, such as Bot.MAX."
+  },
+  {
+   "type": "text",
+   "text": "**Scope** is the part of a program where a name can be used. A local variable or parameter is visible only inside its method or block. Fields are visible throughout the class. Inside an instance method or constructor, **this** refers to the current object. this.speed means the field even when a parameter is also named speed, and this can be passed to another method."
+  },
+  {
+   "type": "text",
+   "text": "Arrays of objects deserve care. new Drone[4] creates four places that each hold null, not four drones. You must still create each object, usually in an indexed loop, before calling methods on it."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "pass by value",
+     "meaning": "The parameter receives a copy of the argument value."
+    },
+    {
+     "term": "static",
+     "meaning": "Belonging to the class rather than to one object."
+    },
+    {
+     "term": "scope",
+     "meaning": "The region where a name is visible."
+    },
+    {
+     "term": "this",
+     "meaning": "A reference to the current object."
+    }
+   ]
+  },
+  {
+   "type": "example",
+   "title": "Primitive against reference",
+   "steps": [
+    "void change(int n, Counter c) { n = 99; c.add(); }",
+    "int x = 1; Counter k = new Counter(0);\nchange(x, k);",
+    "x is still 1, because only the copy changed.",
+    "k now holds 1, because c and k refer to one object."
+   ]
+  },
+  {
+   "type": "example",
+   "title": "A static counter",
+   "steps": [
+    "public class Bot\n{\n    private static int made = 0;\n    private int id;",
+    "    public Bot()\n    {\n        made++;\n        id = made;\n    }\n}",
+    "Creating three Bot objects gives ids 1, 2 and 3.",
+    "made is 3 and is shared by all of them."
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "A static method such as main cannot use an instance variable by name alone. Create an object first, or ask whether the data should be static."
+  },
+  {
+   "type": "think",
+   "text": "When should a value be shared by every object (static), and when should each object have its own copy? Give one example of each from a game."
+  }
+ ],
+ "practice": [
+  {
+   "id": "t11-p1",
+   "kind": "number",
+   "stem": "What is displayed?\npublic static void bump(int n) { n += 10; }\n// in main:\nint a = 5;\nbump(a);\nSystem.out.println(a);",
+   "answer": "5",
+   "hint": "What does the parameter receive?",
+   "solution": [
+    "n is a copy of a.",
+    "Changing n leaves a at 5."
+   ],
+   "check": "5",
+   "value": "5"
+  },
+  {
+   "id": "t11-p2",
+   "kind": "word",
+   "stem": "Which keyword refers to the current object?",
+   "answers": [
+    "this"
+   ],
+   "hint": "It points to yourself.",
+   "solution": [
+    "The keyword is this."
+   ]
+  },
+  {
+   "id": "t11-p3",
+   "kind": "choice",
+   "stem": "How many copies of a static variable exist if ten objects are created?",
+   "options": [
+    "Ten, one per object",
+    "None until a method runs",
+    "One, shared by the class",
+    "Eleven"
+   ],
+   "answer": 2,
+   "hint": "Static belongs to the class.",
+   "solution": [
+    "There is a single shared copy."
+   ]
+  },
+  {
+   "id": "t11-p4",
+   "kind": "choice",
+   "stem": "A void method receives a Counter reference c and runs c = new Counter(50);. What happens to the caller's object?",
+   "options": [
+    "It becomes 50",
+    "It becomes null",
+    "It is deleted at once",
+    "It is unchanged"
+   ],
+   "answer": 3,
+   "hint": "Only the local copy of the reference is reassigned.",
+   "solution": [
+    "The parameter now points elsewhere; the caller's variable still refers to the old object."
+   ]
+  },
+  {
+   "id": "t11-p5",
+   "kind": "number",
+   "stem": "What is displayed?\npublic static int f(int x)\n{\n    if (x > 10) { return x; }\n    return f2(x);\n}\npublic static int f2(int x) { return x * 3; }\n// System.out.println(f(4) + f(12));",
+   "answer": "24",
+   "hint": "Work out each call separately.",
+   "solution": [
+    "f(4) returns 12, and f(12) returns 12.",
+    "The sum is 24."
+   ],
+   "check": "4 * 3 + 12",
+   "value": "24"
+  },
+  {
+   "id": "t11-p6",
+   "kind": "choice",
+   "stem": "Which can a static method use directly by name?",
+   "options": [
+    "An instance variable of no object",
+    "A static variable of the class",
+    "The keyword this",
+    "An instance method with no object"
+   ],
+   "answer": 1,
+   "hint": "Static code has no current object.",
+   "solution": [
+    "Only class-level members are available without an object."
+   ]
+  },
+  {
+   "id": "t11-p7",
+   "kind": "number",
+   "stem": "A class has static int total = 0; and its constructor runs total += 2;. What is total after three objects are made?",
+   "answer": "6",
+   "hint": "Every constructor call updates the shared value.",
+   "solution": [
+    "3 × 2 = 6."
+   ],
+   "check": "3 * 2",
+   "value": "6"
+  },
+  {
+   "id": "t11-p8",
+   "kind": "choice",
+   "stem": "Inside public void setName(String name), which line stores the parameter in the field name?",
+   "options": [
+    "name = name;",
+    "name = this.name;",
+    "this.name = name;",
+    "String name = name;"
+   ],
+   "answer": 2,
+   "hint": "The parameter hides the field.",
+   "solution": [
+    "this.name is the field, and name is the parameter."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t11-c1",
+   "kind": "choice",
+   "stem": "A method is int sign(int n) { if (n > 0) { return 1; } if (n < 0) { return -1; } }. Why does it fail to compile?",
+   "options": [
+    "Not every path returns a value",
+    "Two return statements are not allowed",
+    "n cannot be compared with zero",
+    "An int method cannot return -1"
+   ],
+   "answer": 0,
+   "hint": "What happens when n is 0?",
+   "solution": [
+    "For n equal to 0, no return is reached."
+   ]
+  },
+  {
+   "id": "t11-c2",
+   "kind": "number",
+   "stem": "What is displayed?\nint v = 7;\nint w = v;\nw += 3;\nSystem.out.println(v);",
+   "answer": "7",
+   "hint": "Primitives are copied.",
+   "solution": [
+    "w gets its own copy, so v stays 7."
+   ],
+   "check": "7",
+   "value": "7"
+  },
+  {
+   "id": "t11-c3",
+   "kind": "number",
+   "stem": "A Counter has inc() which adds 1 to its value, get() which returns it, and a constructor Counter(int start).\npublic static void bump(Counter k) { k.inc(); }\npublic static void fresh(Counter k) { k = new Counter(0); }\nCounter c = new Counter(5);\nbump(c);\nfresh(c);\nSystem.out.println(c.get());\nWhat is displayed?",
+   "answer": "6",
+   "hint": "Does the method change the object the caller holds, or only its own copy of the reference?",
+   "solution": [
+    "bump receives a copy of the reference to the same object, so inc() changes c's object to 6.",
+    "fresh points its own parameter k at a new object; the caller's c still refers to the old one.",
+    "c.get() is 6."
+   ],
+   "check": "5 + 1",
+   "value": "6"
+  },
+  {
+   "id": "t11-c4",
+   "kind": "number",
+   "stem": "public class Ticket\n{\n    private static int issued = 0;\n    private int number;\n    public Ticket() { issued++; number = issued; }\n    public int getNumber() { return number; }\n    public static int getIssued() { return issued; }\n}\nTicket a = new Ticket();\nTicket b = new Ticket();\nTicket c = new Ticket();\nSystem.out.println(b.getNumber() + Ticket.getIssued());\nWhat is displayed?",
+   "answer": "5",
+   "hint": "Each object has its own number, but issued is shared by the whole class.",
+   "solution": [
+    "b was the second ticket made, so its number is 2.",
+    "issued is static and counted all three objects, so it is 3.",
+    "2 + 3 is 5."
+   ],
+   "check": "2 + 3",
+   "value": "5"
+  },
+  {
+   "id": "t11-c5",
+   "kind": "choice",
+   "stem": "public class Gauge\n{\n    private int level;\n    public Gauge(int level) { level = level; }\n    public int getLevel() { return this.level; }\n}\nWhat does new Gauge(7).getLevel() return?",
+   "options": [
+    "0",
+    "7",
+    "null",
+    "The code does not compile"
+   ],
+   "answer": 0,
+   "hint": "Inside the constructor, which variable does the name level refer to?",
+   "solution": [
+    "The parameter level hides the field with the same name.",
+    "level = level assigns the parameter to itself, so the field is never set.",
+    "The field keeps its default value 0; the line should be this.level = level."
+   ]
+  }
+ ],
+ "quest": "Trace the Phantom Upgrade",
+ "story": {
+  "hook": [
+   {
+    "who": "narrator",
+    "text": "Jordan's upgrade method raised the drone's armor but never raised the score."
+   },
+   {
+    "who": "Jordan",
+    "text": "Both went into the same method. Why did only one change?",
+    "mood": "curious"
+   },
+   {
+    "who": "Priya",
+    "text": "Which was a number and which was an object?",
+    "mood": "curious"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Priya",
+    "text": "The int was copied, but the drone reference led back to the same drone."
+   },
+   {
+    "who": "Jordan",
+    "text": "I made the method return the new score and stored the result."
+   },
+   {
+    "who": "Bolt",
+    "text": "Armor up and score up! The mission board is correct.",
+    "mood": "hype"
+   },
+   {
+    "who": "teacher",
+    "text": "You asked what was actually copied. That question settles most parameter puzzles.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "The main method is declared static so that Java can start it before any object of the class exists.",
+  "Java has no way to pass a primitive variable itself to a method; only its value is copied."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Upgrade station. A drone sits under three humming tool arms.",
+   "mood": "excited"
+  },
+  {
+   "who": "Bolt",
+   "text": "Upgrade day! Bolt loves shiny armor.",
+   "mood": "hype"
+  },
+  {
+   "who": "Jordan",
+   "text": "One method does it all. Send in the drone and the score.",
+   "mood": "hype"
+  },
+  {
+   "who": "Priya",
+   "text": "The method adds armor and adds fifty points?"
+  },
+  {
+   "who": "Jordan",
+   "text": "Exactly. Watch."
+  },
+  {
+   "who": "narrator",
+   "text": "The arms whirl. The armor plate clicks into place.",
+   "mood": "calm"
+  },
+  {
+   "who": "Bolt",
+   "text": "Armor is up! So shiny.",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "The mission board still shows the old score.",
+   "mood": "calm"
+  },
+  {
+   "who": "Jordan",
+   "text": "Where did my fifty points go?",
+   "mood": "curious"
+  },
+  {
+   "who": "Priya",
+   "text": "Did the method print anything about them?",
+   "mood": "curious"
+  },
+  {
+   "who": "Jordan",
+   "text": "Inside the method the score was fifty higher. I checked."
+  },
+  {
+   "who": "teacher",
+   "text": "Inside is one place, engineer. The caller is another.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "The fleet commander needs the score to unlock the next mission.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Bolt",
+   "text": "The mission gate is closing!",
+   "mood": "suspense"
+  },
+  {
+   "who": "Jordan",
+   "text": "So the method is haunted.",
+   "mood": "sad"
+  },
+  {
+   "who": "Priya",
+   "text": "Not haunted. The armor changed and the score did not. What differs?"
+  },
+  {
+   "who": "Jordan",
+   "text": "One is a drone. One is a plain int.",
+   "mood": "curious"
+  },
+  {
+   "who": "Bolt",
+   "text": "Does a method get the real thing or a photocopy?",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "A second bug: every new drone claims to be drone number one.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Bolt",
+   "text": "Three drones all answering to the same name!",
+   "mood": "suspense"
+  },
+  {
+   "who": "Jordan",
+   "text": "Each object has its own id. So who keeps the count?",
+   "mood": "curious"
+  },
+  {
+   "who": "Priya",
+   "text": "It must be something they all share.",
+   "mood": "curious"
+  },
+  {
+   "who": "Jordan",
+   "text": "And inside a method, how does a drone talk about itself?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on parameters and static, then fix both bugs!",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Returns and passing values"
+  },
+  {
+   "who": "teacher",
+   "text": "return ends the method and sends the value back to the call."
+  },
+  {
+   "who": "teacher",
+   "text": "Java copies argument values into parameters. A copied int cannot change the original."
+  },
+  {
+   "who": "Jordan",
+   "ask": "After tweak(score) changes its parameter, what is score?",
+   "options": [
+    "Doubled",
+    "Unchanged",
+    "Zero"
+   ],
+   "answer": 1,
+   "yes": "Yes, only the copy changed.",
+   "no": "What did the method actually receive?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "For objects, the reference is copied, and both lead to the same object.",
+   "show": {
+    "type": "big",
+    "text": "one object, two references"
+   }
+  },
+  {
+   "who": "Priya",
+   "ask": "A method calls drone.addArmor() on its parameter. Does the caller see it?",
+   "options": [
+    "Yes, it is the same object",
+    "No, it was a copy of the object",
+    "Only if static"
+   ],
+   "answer": 0,
+   "yes": "Right.",
+   "no": "Was the object itself copied?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "To get a new number out, return it and store it."
+  },
+  {
+   "who": "Bolt",
+   "text": "So score = upgrade(drone, score)."
+  },
+  {
+   "part": "Power-up 2 · Static, scope and this"
+  },
+  {
+   "who": "teacher",
+   "text": "A static variable is shared by all objects of the class."
+  },
+  {
+   "who": "teacher",
+   "text": "Count objects with made++ in the constructor.",
+   "show": {
+    "type": "big",
+    "text": "private static int made;"
+   }
+  },
+  {
+   "who": "Bolt",
+   "ask": "Which suits a count of all drones built?",
+   "options": [
+    "A static variable",
+    "A local variable",
+    "A parameter"
+   ],
+   "answer": 0,
+   "yes": "Yes, one shared value.",
+   "no": "Which one is shared and lasts?",
+   "mood": "curious"
+  },
+  {
+   "who": "Jordan",
+   "text": "And a local variable vanishes when the method ends.",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "Correct. That is its scope. Fields last as long as the object."
+  },
+  {
+   "who": "teacher",
+   "text": "this means the current object. this.id is its own field."
+  },
+  {
+   "who": "Priya",
+   "text": "Can a static method use this?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "No. A static method has no current object."
+  },
+  {
+   "who": "Jordan",
+   "ask": "Where can a local variable be used?",
+   "options": [
+    "In every class",
+    "In any object",
+    "Only in its method or block"
+   ],
+   "answer": 2,
+   "yes": "Exactly.",
+   "no": "Think about where it was declared.",
+   "mood": "curious"
+  },
+  {
+   "who": "Jordan",
+   "text": "So the drone I see in the method is the real one?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Copy, share, return. Now fix that upgrade station!",
+   "mood": "excited"
+  }
+ ]
+}

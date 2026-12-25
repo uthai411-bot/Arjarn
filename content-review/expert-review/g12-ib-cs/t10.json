@@ -1,0 +1,530 @@
+{
+ "unit": "Object-oriented programming",
+ "id": "t10",
+ "title": "Encapsulation, inheritance and polymorphism",
+ "goals": [
+  "Explain and apply encapsulation using private attributes and methods",
+  "Create a subclass that inherits from a superclass and overrides a method",
+  "Explain polymorphism with an example",
+  "Decide between inheritance (is-a) and composition (has-a)"
+ ],
+ "standard": "IB DP Computer Science: object-oriented programming: encapsulation, inheritance, polymorphism, overriding and composition",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "**Encapsulation** means bundling data and the methods that use it inside a class, and hiding the data so that other code can reach it only through the class's methods. In Python, an attribute whose name starts with two underscores, such as `self.__level`, is **private** to the class. Hiding data protects it: a Tank can refuse to be filled above its capacity, because only its own `fill` method can change the level. If the internal design changes later, the rest of the program need not change, because it only uses the public methods."
+  },
+  {
+   "type": "example",
+   "title": "A protected tank",
+   "steps": [
+    "class Tank:\n    def __init__(self, capacity):\n        self.__capacity = capacity\n        self.__level = 0\n    def fill(self, amount):\n        if self.__level + amount <= self.__capacity:\n            self.__level = self.__level + amount\n            return True\n        return False\n    def level(self):\n        return self.__level",
+    "t = Tank(100). The level starts at 0.",
+    "t.fill(70): 0 + 70 ≤ 100, so the level becomes 70 and True is returned.",
+    "t.fill(40): 70 + 40 = 110 > 100, so nothing changes and False is returned.",
+    "t.level() returns 70. Code outside the class cannot set the level directly, so it can never exceed the capacity."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "**Inheritance** lets a new class reuse an existing one. The existing class is the **superclass** (parent, base class) and the new one is the **subclass** (child). The subclass receives all the attributes and methods of the superclass and may add new ones or **override** (replace) some. In Python you write `class Tug(Vessel):`. A subclass constructor can call `super().__init__(...)` to run the parent's constructor first. Inheritance expresses an **is-a** relationship: a Tug is a Vessel."
+  },
+  {
+   "type": "example",
+   "title": "Inheritance and overriding",
+   "steps": [
+    "class Vessel:\n    def __init__(self, name):\n        self.name = name\n    def sound(self):\n        return \"horn\"\n    def describe(self):\n        return self.name + \" says \" + self.sound()\nclass Tug(Vessel):\n    def sound(self):\n        return \"toot\"\nclass Liner(Vessel):\n    def __init__(self, name, decks):\n        super().__init__(name)\n        self.decks = decks\n    def describe(self):\n        return super().describe() + \" on \" + str(self.decks) + \" decks\"",
+    "Tug(\"Alto\").describe(): Tug has no describe, so it uses Vessel's. Inside it, self.sound() is Tug's overridden sound, which returns \"toot\". Result: Alto says toot.",
+    "Liner(\"Cirrus\", 4).describe(): the Liner version calls super().describe() first, which gives Cirrus says horn, then adds \" on 4 decks\".",
+    "Result: Cirrus says horn on 4 decks."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "**Polymorphism** ('many forms') means that the same method call can behave differently depending on the object it is called on. A loop over a list of Vessel objects can call `v.sound()` on each; the Tug returns \"toot\" and the plain Vessel returns \"horn\", yet the loop does not need to check each object's type. This makes programs easier to extend: a new subclass with its own `sound` works with existing code without any change to it."
+  },
+  {
+   "type": "example",
+   "title": "Polymorphism in a loop",
+   "steps": [
+    "fleet = [Vessel(\"A\"), Tug(\"B\"), Tug(\"C\")]",
+    "For each v the call v.sound() returns \"horn\" for A and \"toot\" for B and C.",
+    "Counting the \"toot\" results gives 2."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Not every relationship is inheritance. **Composition** expresses a **has-a** relationship: an object contains other objects as attributes. A Ship has a Tank and several Cabins; a Ship is not a kind of Tank. Choosing inheritance for a has-a relationship produces confusing designs. Inheritance also **couples** the subclass to its parent, so a change in the parent can affect every child. Prefer composition when the objects are separate parts, and inheritance when the subclass is truly a specialised kind of the superclass."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "encapsulation",
+     "meaning": "Hiding data inside a class and exposing it only through methods."
+    },
+    {
+     "term": "inheritance",
+     "meaning": "A subclass reusing the attributes and methods of a superclass."
+    },
+    {
+     "term": "override",
+     "meaning": "To replace an inherited method in the subclass."
+    },
+    {
+     "term": "polymorphism",
+     "meaning": "The same method call behaving differently for different objects."
+    },
+    {
+     "term": "composition",
+     "meaning": "An object containing other objects as parts (a has-a relationship)."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "To decide between the two, say it aloud: 'a Tug is a Vessel' (inheritance), but 'a Ship has a Tank' (composition)."
+  },
+  {
+   "type": "think",
+   "text": "A bank class hides its balance behind deposit and withdraw methods. Which mistakes does this prevent, and what could a careless public attribute allow?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t10-p1",
+   "kind": "choice",
+   "stem": "Which feature of OOP is demonstrated by keeping the attribute __level private and changing it only through methods?",
+   "options": [
+    "class inheritance",
+    "encapsulation",
+    "polymorphism",
+    "recursion"
+   ],
+   "answer": 1,
+   "hint": "Hiding data behind methods.",
+   "solution": [
+    "Bundling data with methods and restricting direct access is encapsulation."
+   ]
+  },
+  {
+   "id": "t10-p2",
+   "kind": "choice",
+   "stem": "A class Tug is defined as class Tug(Vessel). What is Vessel?",
+   "options": [
+    "the subclass",
+    "an object",
+    "a class constructor",
+    "the superclass"
+   ],
+   "answer": 3,
+   "hint": "Tug inherits from it.",
+   "solution": [
+    "The class being inherited from is the superclass (parent); Tug is the subclass."
+   ]
+  },
+  {
+   "id": "t10-p3",
+   "kind": "number",
+   "stem": "What does this program print? Reply with the number of characters in the first printed word.\nclass Vessel:\n    def __init__(self, name):\n        self.name = name\n    def sound(self):\n        return \"horn\"\n    def describe(self):\n        return self.name + \" says \" + self.sound()\nclass Tug(Vessel):\n    def sound(self):\n        return \"toot\"\nclass Liner(Vessel):\n    def __init__(self, name, decks):\n        super().__init__(name)\n        self.decks = decks\n    def describe(self):\n        return super().describe() + \" on \" + str(self.decks) + \" decks\"\nprint(Tug(\"Alto\").describe())",
+   "answer": "4",
+   "hint": "Run describe: Tug does not define it, so Vessel's version is used.",
+   "solution": [
+    "The program prints \"Alto says toot\". The first word is Alto, which has 4 characters."
+   ]
+  },
+  {
+   "id": "t10-p4",
+   "kind": "choice",
+   "stem": "What does this program print?\nclass Vessel:\n    def __init__(self, name):\n        self.name = name\n    def sound(self):\n        return \"horn\"\n    def describe(self):\n        return self.name + \" says \" + self.sound()\nclass Tug(Vessel):\n    def sound(self):\n        return \"toot\"\nclass Liner(Vessel):\n    def __init__(self, name, decks):\n        super().__init__(name)\n        self.decks = decks\n    def describe(self):\n        return super().describe() + \" on \" + str(self.decks) + \" decks\"\nprint(Liner(\"Cirrus\", 4).describe())",
+   "options": [
+    "Cirrus says horn on 4 decks",
+    "Cirrus says toot on 4 decks",
+    "Cirrus says horn",
+    "Cirrus on 4 decks"
+   ],
+   "answer": 0,
+   "hint": "Liner's describe calls the parent's describe first.",
+   "solution": [
+    "super().describe() gives \"Cirrus says horn\" because Liner does not override sound. Then \" on 4 decks\" is added."
+   ]
+  },
+  {
+   "id": "t10-p5",
+   "kind": "number",
+   "stem": "What does this program print?\nclass Vessel:\n    def __init__(self, name):\n        self.name = name\n    def sound(self):\n        return \"horn\"\n    def describe(self):\n        return self.name + \" says \" + self.sound()\nclass Tug(Vessel):\n    def sound(self):\n        return \"toot\"\nclass Liner(Vessel):\n    def __init__(self, name, decks):\n        super().__init__(name)\n        self.decks = decks\n    def describe(self):\n        return super().describe() + \" on \" + str(self.decks) + \" decks\"\nfleet = [Vessel(\"A\"), Tug(\"B\"), Tug(\"C\")]\nn = 0\nfor v in fleet:\n    if v.sound() == \"toot\":\n        n = n + 1\nprint(n)",
+   "answer": "2",
+   "hint": "Count the Tug objects in the list.",
+   "solution": [
+    "A is a Vessel (\"horn\"). B and C are Tugs (\"toot\"). So n = 2."
+   ]
+  },
+  {
+   "id": "t10-p6",
+   "kind": "number",
+   "stem": "What does this program print?\nclass Tank:\n    def __init__(self, capacity):\n        self.__capacity = capacity\n        self.__level = 0\n    def fill(self, amount):\n        if self.__level + amount <= self.__capacity:\n            self.__level = self.__level + amount\n            return True\n        return False\n    def level(self):\n        return self.__level\nt = Tank(100)\nt.fill(70)\nt.fill(40)\nprint(t.level())",
+   "answer": "70",
+   "hint": "The second fill would pass the capacity.",
+   "solution": [
+    "The first fill makes the level 70. For the second, 70 + 40 = 110 is more than 100, so it is rejected. The level is 70."
+   ]
+  },
+  {
+   "id": "t10-p7",
+   "kind": "choice",
+   "stem": "What does this program print?\nclass Tank:\n    def __init__(self, capacity):\n        self.__capacity = capacity\n        self.__level = 0\n    def fill(self, amount):\n        if self.__level + amount <= self.__capacity:\n            self.__level = self.__level + amount\n            return True\n        return False\n    def level(self):\n        return self.__level\nt = Tank(100)\nprint(t.fill(60), t.fill(60))",
+   "options": [
+    "True True",
+    "False False",
+    "True False",
+    "False True"
+   ],
+   "answer": 2,
+   "hint": "Fill 60, then try to fill another 60.",
+   "solution": [
+    "The first fill gives 60 ≤ 100, so True. The second would give 120 > 100, so False."
+   ]
+  },
+  {
+   "id": "t10-p8",
+   "kind": "choice",
+   "stem": "Which relationship is best modelled by composition rather than inheritance?",
+   "options": [
+    "a Tug is a Vessel",
+    "a Liner is a Vessel",
+    "a Cargo ship is a Vessel",
+    "a Ship has an Engine"
+   ],
+   "answer": 3,
+   "hint": "Use the phrase 'has a'.",
+   "solution": [
+    "A ship contains an engine as a part, a has-a relationship. The others are is-a relationships."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t10-c1",
+   "kind": "choice",
+   "stem": "A list holds objects of different subclasses that all define draw(). The program loops and calls item.draw() on each. Which concept is this?",
+   "options": [
+    "polymorphism",
+    "encapsulation",
+    "composition",
+    "iteration only"
+   ],
+   "answer": 0,
+   "hint": "One call, many behaviours.",
+   "solution": [
+    "The same method call produces different behaviour depending on the object's class, which is polymorphism."
+   ]
+  },
+  {
+   "id": "t10-c2",
+   "kind": "choice",
+   "stem": "What does it mean to override a method?",
+   "options": [
+    "a method is made private",
+    "a method is deleted from the program",
+    "a subclass supplies its own version",
+    "an object is copied"
+   ],
+   "answer": 2,
+   "hint": "The subclass replaces the parent's version.",
+   "solution": [
+    "Overriding means the subclass defines a method with the same name, which is used instead of the superclass version."
+   ]
+  },
+  {
+   "id": "t10-c3",
+   "kind": "word",
+   "stem": "What does this program print? Reply with the exact text printed.\nclass Animal:\n    def __init__(self, name):\n        self.name = name\n    def sound(self):\n        return \"...\"\n    def speak(self):\n        return self.name + \" says \" + self.sound()\nclass Cow(Animal):\n    def sound(self):\n        return \"moo\"\nprint(Cow(\"Bess\").speak())",
+   "answer": "Bess says moo",
+   "answers": [
+    "Bess says moo"
+   ],
+   "hint": "speak() is inherited, but which sound() does it call for a Cow?",
+   "solution": [
+    "Cow does not define speak(), so it uses the one inherited from Animal.",
+    "Inside speak(), self.sound() calls the Cow version, which overrides Animal's.",
+    "The program prints: Bess says moo."
+   ]
+  },
+  {
+   "id": "t10-c4",
+   "kind": "choice",
+   "stem": "A BankAccount class keeps its balance private and only changes it through a deposit(amount) method that rejects negative amounts. What is the main benefit of this encapsulation?",
+   "options": [
+    "it makes the program run faster",
+    "other code cannot put the balance into an invalid state by changing it directly",
+    "it lets every subclass delete the balance",
+    "it removes the need for a constructor"
+   ],
+   "answer": 1,
+   "hint": "Who is allowed to change the data, and who checks the changes?",
+   "solution": [
+    "Encapsulation hides the data and exposes controlled methods.",
+    "The method can check every change, so the balance cannot be set to an invalid value from outside the class."
+   ]
+  },
+  {
+   "id": "t10-c5",
+   "kind": "write",
+   "stem": "Explain the difference between an is-a relationship and a has-a relationship. Give one example of each from a school system.",
+   "hint": "One uses inheritance and the other uses an object stored inside another.",
+   "solution": [
+    "An is-a relationship means one class is a special kind of another, so it can inherit from it: a Teacher is a Person. A has-a relationship means one object contains another as a part, which is composition: a Classroom has a list of Desk objects."
+   ],
+   "checklist": [
+    "I wrote complete sentences",
+    "I explained that is-a means a subclass is a kind of its superclass (inheritance)",
+    "I explained that has-a means an object contains another object (composition)",
+    "I gave one example of each that is correct"
+   ],
+   "model": "A good answer could be: Is-a means a class is a special type of another, for example a Teacher is a Person, so it can inherit from Person. Has-a means an object contains another as a part, for example a Classroom has Desks, which is composition.",
+   "minWords": 25
+  }
+ ],
+ "quest": "The Fleet That Speaks",
+ "story": {
+  "hook": [
+   {
+    "who": "Tao",
+    "text": "Every vessel can make a sound, but tugs toot, liners boom and the old barge only clanks.",
+    "mood": "excited"
+   },
+   {
+    "who": "Mira",
+    "text": "I do not want a long if-else chain that grows with each new vessel type.",
+    "mood": "curious"
+   },
+   {
+    "who": "Pixel",
+    "text": "Hoot! What if the vessels decided for themselves?",
+    "mood": "suspense"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Mira",
+    "text": "A Vessel class with sound, and subclasses that override it.",
+    "mood": "calm"
+   },
+   {
+    "who": "Tao",
+    "text": "The loop just calls sound on each one. No type checks.",
+    "mood": "excited"
+   },
+   {
+    "who": "Pixel",
+    "text": "Pixel adds a new sound and nothing else changes. Hoot!",
+    "mood": "excited"
+   },
+   {
+    "who": "teacher",
+    "text": "Inheritance reused the parent, overriding changed one part, and polymorphism did the rest.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "Many programming languages let a class have only one direct parent class, to avoid confusing designs.",
+  "Encapsulation is why you can drive a car without knowing how its engine works."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "At dawn, the harbour fleet assembles for the sound check.",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "text": "Tugs toot, liners boom, and the old barge clanks.",
+   "mood": "excited"
+  },
+  {
+   "who": "Mira",
+   "text": "My code has an if for every vessel type.",
+   "mood": "curious"
+  },
+  {
+   "who": "Tao",
+   "text": "Then a new submarine arrives and I add another if.",
+   "mood": "excited"
+  },
+  {
+   "who": "Pixel",
+   "text": "Hoot! The list of ifs is longer than the pier.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Mira",
+   "text": "Also, a hacker could set a tank to a million litres.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Tao",
+   "text": "Hide the level, then. Only the fill button can change it.",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "A foghorn sounds, and the fleet answers in different voices.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mira",
+   "text": "All vessels share a name and a describe action.",
+   "mood": "curious"
+  },
+  {
+   "who": "Tao",
+   "text": "But each one decides its own sound.",
+   "mood": "excited"
+  },
+  {
+   "who": "Pixel",
+   "text": "Hoot! Can children reuse their parent's code?",
+   "mood": "curious"
+  },
+  {
+   "who": "Mira",
+   "text": "Yes, and change only the parts that differ.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "The fog thickens. Somewhere a bell clangs out of tune.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Tao",
+   "text": "But a ship is not a kind of tank. How do I show that a ship contains one?",
+   "mood": "suspense"
+  },
+  {
+   "who": "Mira",
+   "text": "Boss level: build a fleet that reuses, protects and adapts.",
+   "mood": "hype"
+  },
+  {
+   "who": "teacher",
+   "text": "Hide the data, inherit the common parts, override the differences.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on OOP principles!",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Encapsulation and inheritance"
+  },
+  {
+   "who": "teacher",
+   "text": "Encapsulation: keep data private and change it only through methods.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "self.__level is private"
+   }
+  },
+  {
+   "who": "Mira",
+   "ask": "Why can a Tank refuse to overfill?",
+   "options": [
+    "Python forbids numbers over 100",
+    "only its own fill method changes the level",
+    "the level is not stored"
+   ],
+   "answer": 1,
+   "yes": "Yes, that is encapsulation.",
+   "no": "Because outside code cannot change the level directly, fill can enforce the capacity rule."
+  },
+  {
+   "who": "teacher",
+   "text": "Inheritance: a subclass gets everything from its superclass, and can add or override.",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "text": "class Tug(Vessel) means a Tug is a Vessel.",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "ask": "A Tug overrides sound(). A Tug object calls sound(). Which version runs?",
+   "options": [
+    "the Tug version",
+    "the Vessel version",
+    "both"
+   ],
+   "answer": 0,
+   "yes": "Yes, the most specific one.",
+   "no": "The subclass's overriding method is the one that runs."
+  },
+  {
+   "who": "teacher",
+   "text": "super().__init__(...) runs the parent's constructor.",
+   "mood": "calm"
+  },
+  {
+   "part": "Power-up 2 · Polymorphism and composition"
+  },
+  {
+   "who": "teacher",
+   "text": "Polymorphism: the same call, different behaviour, depending on the object.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "v.sound() → horn / toot / boom"
+   }
+  },
+  {
+   "who": "Mira",
+   "ask": "A loop calls v.sound() on a list of mixed vessels. What is that called?",
+   "options": [
+    "polymorphism",
+    "encapsulation",
+    "composition"
+   ],
+   "answer": 0,
+   "yes": "Yes.",
+   "no": "One call giving different behaviour for different objects is polymorphism."
+  },
+  {
+   "who": "Pixel",
+   "text": "Add a new subclass and the loop needs no changes.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Composition is has-a. Inheritance is is-a.",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "ask": "Which pair is has-a?",
+   "options": [
+    "Tug and Vessel",
+    "Ship and Tank",
+    "Liner and Vessel"
+   ],
+   "answer": 1,
+   "yes": "Yes, a ship contains a tank.",
+   "no": "A ship contains a tank as a part; the other pairs are is-a."
+  },
+  {
+   "who": "Mira",
+   "text": "Inheritance couples child to parent, so use it only for true specialisation.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Now build the fleet that speaks!",
+   "mood": "hype"
+  }
+ ]
+}

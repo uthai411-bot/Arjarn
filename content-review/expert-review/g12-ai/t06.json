@@ -1,0 +1,1036 @@
+{
+ "unit": "Systems",
+ "title": "Privacy by design",
+ "goals": [
+  "Identify personal data (including sensitive and pseudonymised data) and apply data minimisation",
+  "Set purpose, consent and retention for each piece of data an AI product handles",
+  "Outline the principles and rights in Thailand's PDPA and the EU GDPR, and say when to ask a qualified person"
+ ],
+ "standard": "Botopia AI strand S (Safe, honest, fair), G12 privacy by design; Thailand's Personal Data Protection Act B.E. 2562 (2019) and EU GDPR, in outline only; AI4K12 Big Idea 5 (Societal impact)",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "Remember from Grade 8 AI: personal data, consent and consequences, when you audited a made-up app. Now you are the designer. **Privacy by design** means building privacy in from the first sketch, not adding it after launch. This lesson is an outline for engineers and is not legal advice. For a real product, ask a qualified person."
+  },
+  {
+   "type": "text",
+   "text": "**Personal data** is any information that can identify a person, alone or when combined with other information: a name, phone number, email, photo, voice, student number, device id, location, and a chat log in which someone describes themselves. **Sensitive** categories, such as health, beliefs or biometric data, get stronger rules. **Pseudonymised** data, where a name is swapped for a code but a table can link it back, is still personal data. Only **anonymous** data, which cannot be traced back to anyone, is outside the rules. In an AI product personal data hides in many places: prompts, retrieved documents, chat history, error logs, analytics, caches, evaluation sets, fine-tuning data and the systems of every vendor you send text to."
+  },
+  {
+   "type": "text",
+   "text": "**Design principles.** Minimise: collect only what the feature needs. State a purpose and use the data only for it. Have a lawful basis, such as the person's consent. Set a retention period and delete automatically afterwards. Limit access to the people who need it. Secure it in transit and at rest. Be transparent in plain words. Make it possible to find and delete one person's data everywhere it was copied. For children, take extra care and involve a parent or guardian."
+  },
+  {
+   "type": "example",
+   "title": "A data map for the library assistant (made-up data)",
+   "steps": [
+    "Student name: not needed for answering. Decision: do not collect it; use a random account id.",
+    "Question text: needed to answer, and useful for fixing bugs. Decision: keep 30 days, then delete automatically.",
+    "Year group: needed to choose the reading level. Decision: keep until the account is deleted.",
+    "Photo: not needed. Decision: do not collect it at all.",
+    "Steady state check: 250 chats a day kept for 30 days means about 250 × 30 = 7,500 stored chats at any time, and no more."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "**PDPA and GDPR in outline.** Thailand's **Personal Data Protection Act B.E. 2562 (2019)**, the PDPA, generally requires a lawful basis, often consent, to collect, use or disclose personal data. People must be told the purposes, data must be kept secure, and people have rights over their data, such as to access it, correct it, have it deleted and object to its use. There are extra rules for sensitive data and for sending data abroad. The EU's **General Data Protection Regulation (GDPR)**, in force since 25 May 2018, applies to organisations that offer services to people in the EU or monitor them, even when the organisation is elsewhere. Its principles: lawfulness, fairness and transparency; purpose limitation; data minimisation; accuracy; storage limitation; integrity and confidentiality; accountability. Its rights include access, correction, erasure, restriction, portability and objection. Where a breach risks people's rights, the authority usually has to be told within 72 hours. The laws differ in detail (exceptions, penalties, ages of consent), so details need a qualified person."
+  },
+  {
+   "type": "text",
+   "text": "**AI-specific habits.** Do not put personal data in a prompt unless the task needs it, and **redact** it first when it does not: replace names and numbers with labels such as [PERSON] and [PHONE]. Read each vendor's terms on how long they store text and whether they train on it. Keep logs short-lived and free of names. Be careful about fine-tuning on personal data. Deleting one person's data from a trained model is hard, so it is better not to put it there in the first place. And plan the deletion path before a request arrives: list every place the data is copied, including logs, caches, search indexes, analytics and vendor systems."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "personal data",
+     "meaning": "Information that can identify a person, alone or combined with other data."
+    },
+    {
+     "term": "data minimisation",
+     "meaning": "Collecting and keeping only what the feature really needs."
+    },
+    {
+     "term": "pseudonymisation",
+     "meaning": "Replacing identifiers with codes while a key can still link them back."
+    },
+    {
+     "term": "retention period",
+     "meaning": "How long data is kept before it is deleted."
+    },
+    {
+     "term": "redaction",
+     "meaning": "Removing or masking personal details before text is processed or sent on."
+    },
+    {
+     "term": "data subject",
+     "meaning": "The person the data is about."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "\"We never look at the logs\" is not a retention policy. A policy has a number of days and a job that deletes the data."
+  },
+  {
+   "type": "think",
+   "text": "List three places in a chat app where a person's name might be stored without anyone meaning to. How would you find them all if asked to delete one person's data? Discuss with Teacher Echo."
+  }
+ ],
+ "practice": [
+  {
+   "id": "t06-p1",
+   "kind": "choice",
+   "stem": "A company stores a random user code for each student in its logs, and keeps a separate table that links each code to a student name. How should the log data be treated?",
+   "options": [
+    "As anonymous, because the name is not in the log",
+    "As personal data, because the table can link the code back to a person",
+    "As public data",
+    "As non-data, because it is only a code"
+   ],
+   "answer": 1,
+   "hint": "Can anyone with access to the table identify the person?",
+   "solution": [
+    "If a code can be linked back to a person, it identifies that person.",
+    "That is pseudonymised data, and it is still personal data."
+   ]
+  },
+  {
+   "id": "t06-p2",
+   "kind": "choice",
+   "stem": "A homework helper's sign-up form asks for name, home address, date of birth and year group. The helper only needs the year group to choose a reading level. What does data minimisation say to do?",
+   "options": [
+    "Keep all four in case they are useful later",
+    "Collect only the year group",
+    "Collect the address but not the name",
+    "Collect everything but delete it after a year"
+   ],
+   "answer": 1,
+   "hint": "Collect what the feature needs, and no more.",
+   "solution": [
+    "Minimisation means collecting only what a stated purpose needs.",
+    "Only the year group supports the reading-level feature."
+   ]
+  },
+  {
+   "id": "t06-p3",
+   "kind": "word",
+   "stem": "What is the name for replacing names with codes while a separate key can still link them back?",
+   "answers": [
+    "pseudonymisation",
+    "pseudonymization",
+    "pseudonymised",
+    "pseudonymized",
+    "pseudonymising",
+    "pseudonymizing"
+   ],
+   "hint": "It sounds like pretending to have a different name.",
+   "solution": [
+    "Swapping identifiers for codes that can be re-linked is pseudonymisation."
+   ]
+  },
+  {
+   "id": "t06-p4",
+   "kind": "number",
+   "stem": "An assistant handles 250 chats a day and deletes each one after 30 days. About how many chats are stored at any time once it has been running for a while?",
+   "answer": "7500",
+   "unit": "chats",
+   "hint": "Each day's chats stay for 30 days.",
+   "solution": [
+    "At steady state the store holds 30 days of chats.",
+    "250 × 30 = 7,500."
+   ],
+   "check": "250 * 30",
+   "value": "7500"
+  },
+  {
+   "id": "t06-p5",
+   "kind": "choice",
+   "stem": "Which statement describes a real retention policy?",
+   "options": [
+    "\"We keep chat logs as long as we like\"",
+    "\"We never look at the logs\"",
+    "\"Chat logs are deleted automatically after 30 days\"",
+    "\"Logs are important to us\""
+   ],
+   "answer": 2,
+   "hint": "A policy has a number and a mechanism.",
+   "solution": [
+    "A retention policy states how long and makes deletion happen.",
+    "Only the 30-day statement does that."
+   ]
+  },
+  {
+   "id": "t06-p6",
+   "kind": "number",
+   "stem": "Under the GDPR, a breach that risks people's rights usually has to be reported to the authority within how many hours?",
+   "answer": "72",
+   "unit": "hours",
+   "hint": "It is a fixed number of hours, three days' worth.",
+   "solution": [
+    "The GDPR sets a period of 72 hours after becoming aware of the breach, where reporting is required."
+   ]
+  },
+  {
+   "id": "t06-p7",
+   "kind": "choice",
+   "stem": "Which is one of the rights that Thailand's PDPA and the EU GDPR both give people, in outline?",
+   "options": [
+    "To see a company's source code",
+    "To ask for access to their own personal data",
+    "To choose the company's prices",
+    "To read other customers' files"
+   ],
+   "answer": 1,
+   "hint": "The rights are about the person's own data.",
+   "solution": [
+    "Both laws give people rights over data about themselves.",
+    "Access to their own personal data is one of them."
+   ]
+  },
+  {
+   "id": "t06-p8",
+   "kind": "choice",
+   "stem": "A support tool sends whole customer emails to a model provider, including phone numbers such as 000-000-0000, only to summarise the topic. What is the best change?",
+   "options": [
+    "Send them as they are, because the provider is trusted",
+    "Redact names and numbers (for example [PERSON], [PHONE]) before sending, since the task does not need them",
+    "Send the emails twice",
+    "Send only the phone numbers"
+   ],
+   "answer": 1,
+   "hint": "Does the summary need the number?",
+   "solution": [
+    "The task is to summarise the topic, so identifying details are unnecessary.",
+    "Redacting them before sending minimises the personal data that leaves your system."
+   ]
+  },
+  {
+   "id": "t06-p9",
+   "kind": "write",
+   "stem": "Write a short privacy note for students using the library assistant (three or four sentences, in plain words).",
+   "checklist": [
+    "It says what data is collected",
+    "It says why it is collected",
+    "It says how long it is kept",
+    "It says how to ask for deletion or who to ask"
+   ],
+   "model": "We collect your year group and the questions you type so that we can give answers at the right level and fix mistakes. Questions are deleted automatically after 30 days. We do not collect your name. You can ask your teacher or a parent to request deletion of your account at any time.",
+   "minWords": 20,
+   "hint": "Answer four questions a student would ask: what, why, how long, how do I stop it.",
+   "solution": [
+    "Name the data you collect.",
+    "Give the purpose.",
+    "Give the retention period.",
+    "Say who to ask for deletion."
+   ]
+  },
+  {
+   "id": "t06-p10",
+   "kind": "choice",
+   "stem": "A parent asks the team to delete everything about their daughter. Where should the team look?",
+   "options": [
+    "Only the accounts table",
+    "Everywhere the data was copied: database, logs, caches, search indexes, analytics and vendor systems",
+    "Only the chat window",
+    "Nowhere, because logs are private"
+   ],
+   "answer": 1,
+   "hint": "Think about every place text can be copied.",
+   "solution": [
+    "Personal data is copied into many stores in an AI product.",
+    "A data map lists every one, so each can be searched and cleared."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t06-c1",
+   "kind": "choice",
+   "stem": "Which field would a team practising data minimisation drop from a homework helper's sign-up form?",
+   "options": [
+    "Year group (used for reading level)",
+    "Home address (not used by any feature)",
+    "A password (needed to log in)",
+    "A random account id"
+   ],
+   "answer": 1,
+   "hint": "Which one has no purpose in the product?",
+   "solution": [
+    "Year group and password have clear purposes.",
+    "A home address serves no feature, so it should not be collected."
+   ]
+  },
+  {
+   "id": "t06-c2",
+   "kind": "number",
+   "stem": "An assistant handles 120 chats a day and keeps each one for 14 days. About how many chats are stored at any time?",
+   "answer": "1680",
+   "unit": "chats",
+   "hint": "Multiply the daily number by the days kept.",
+   "solution": [
+    "The store holds 14 days of chats.",
+    "120 × 14 = 1,680."
+   ],
+   "check": "120 * 14",
+   "value": "1680"
+  },
+  {
+   "id": "t06-c3",
+   "kind": "choice",
+   "stem": "In the GDPR, the principle of storage limitation means which of the following?",
+   "options": [
+    "Data must be kept as long as possible",
+    "Personal data should be kept no longer than needed for its purpose",
+    "Only 1 gigabyte may be stored",
+    "Data may only be stored in one building"
+   ],
+   "answer": 1,
+   "hint": "Think about a retention period.",
+   "solution": [
+    "Storage limitation is about time, not size or place.",
+    "Data is kept only as long as the purpose needs, then deleted."
+   ]
+  },
+  {
+   "id": "t06-c4",
+   "kind": "choice",
+   "stem": "A team wants to fine-tune a model on students' chat logs. What is the best first step?",
+   "options": [
+    "Start training, then ask the students",
+    "Ask: what is the purpose, is there a lawful basis such as consent, can personal details be removed first, and can we honour deletion later?",
+    "Upload the logs to a vendor to see what happens",
+    "Make the logs public so they can be checked"
+   ],
+   "answer": 1,
+   "hint": "Think about purpose, basis and deletion before collecting more use.",
+   "solution": [
+    "Reusing personal data needs a purpose and a lawful basis.",
+    "Removing personal details and planning for deletion come before training, because deleting data from a trained model is hard."
+   ]
+  },
+  {
+   "id": "t06-c5",
+   "kind": "word",
+   "stem": "Which Thai law, dated B.E. 2562 (2019), covers the protection of personal data? Give its short name.",
+   "answers": [
+    "pdpa",
+    "the pdpa",
+    "personal data protection act",
+    "the personal data protection act",
+    "personal data protection act b.e. 2562"
+   ],
+   "hint": "It has four letters.",
+   "solution": [
+    "Thailand's Personal Data Protection Act B.E. 2562 (2019) is known as the PDPA."
+   ]
+  }
+ ],
+ "quest": "Delete Everything",
+ "story": {
+  "hook": [
+   {
+    "who": "Mateo",
+    "text": "A parent has written: \"Please delete everything about my daughter.\"",
+    "mood": "suspense"
+   },
+   {
+    "who": "Noor",
+    "text": "Her name is in the accounts table. Her questions are in the logs, the search cache, the analytics tool and the debug dumps we send to a vendor. Do we even know all the places?",
+    "mood": "curious"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Noor",
+    "text": "We built a data map. We no longer store names, chats expire after 30 days, and deletion works by one random id in five places.",
+    "mood": "calm"
+   },
+   {
+    "who": "Mateo",
+    "text": "Next time the answer takes an hour, not a week.",
+    "mood": "excited"
+   },
+   {
+    "who": "teacher",
+    "text": "You designed for the request before it arrived. That is privacy by design.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "The GDPR has applied across the European Union since 25 May 2018.",
+  "Thailand's Personal Data Protection Act was enacted in 2019, which is B.E. 2562 in the Thai calendar."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Friday morning. The assistant has been live for two weeks.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mateo",
+   "text": "An email from a parent. She asks us to delete everything about her daughter.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Noor",
+   "text": "That should be easy. Find the account and delete it.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mateo",
+   "text": "Start with the accounts table. Done?",
+   "mood": "curious"
+  },
+  {
+   "who": "Noor",
+   "text": "Done. The name and the year group are gone.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mateo",
+   "text": "What about her questions?",
+   "mood": "curious"
+  },
+  {
+   "who": "Noor",
+   "text": "They are in the chat logs.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mateo",
+   "text": "And the cache? You added a response cache last month.",
+   "mood": "curious"
+  },
+  {
+   "who": "Noor",
+   "text": "Yes. Some of her questions are probably in there too.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Mateo",
+   "text": "The analytics tool records every question.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Noor",
+   "text": "And the debug dumps. We sent a batch to the vendor to help with a bug.",
+   "mood": "sad"
+  },
+  {
+   "who": "Mateo",
+   "text": "So her data is in five places and we remembered one.",
+   "mood": "calm"
+  },
+  {
+   "who": "Noor",
+   "text": "I am not sure it is only five.",
+   "mood": "sad"
+  },
+  {
+   "who": "teacher",
+   "text": "At what point could this problem have been avoided?",
+   "mood": "calm"
+  },
+  {
+   "who": "Mateo",
+   "text": "On the first day, when we decided what to collect.",
+   "mood": "calm"
+  },
+  {
+   "who": "Noor",
+   "text": "Did we need her name at all? Did we need to keep every question for ever?",
+   "mood": "curious"
+  },
+  {
+   "who": "Mateo",
+   "text": "What would a design look like where this request takes an hour and nothing is forgotten?",
+   "mood": "curious"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Part 1: What counts as personal data"
+  },
+  {
+   "who": "teacher",
+   "text": "Personal data is anything that can identify a person, alone or combined. A name, a phone number, a photo, a student number, and a chat log where someone describes themselves.",
+   "mood": "calm"
+  },
+  {
+   "who": "Noor",
+   "text": "And a code is still personal data if a table can link it back to a name.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mateo",
+   "ask": "What is the best first rule for a sign-up form?",
+   "options": [
+    "Collect only what a feature needs",
+    "Collect everything in case it is useful",
+    "Collect the address only"
+   ],
+   "answer": 0,
+   "yes": "Yes. That is data minimisation.",
+   "no": "Which choice collects less?"
+  },
+  {
+   "who": "teacher",
+   "text": "In an AI product the data hides in prompts, logs, caches, indexes, analytics and vendor systems. Find them all.",
+   "mood": "calm"
+  },
+  {
+   "part": "Part 2: Purpose, consent and retention"
+  },
+  {
+   "who": "teacher",
+   "text": "For each piece of data write down why you have it, the basis for having it, and how long you keep it. Then make deletion automatic.",
+   "mood": "calm"
+  },
+  {
+   "who": "Noor",
+   "text": "Two hundred fifty chats a day, thirty days, so seven thousand five hundred stored at any time, and no more.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mateo",
+   "ask": "Which of these is a real retention policy?",
+   "options": [
+    "We never look at the logs",
+    "Chats are deleted after thirty days by a scheduled job",
+    "Logs are important"
+   ],
+   "answer": 1,
+   "yes": "Right. A number and a mechanism.",
+   "no": "Which one gives a number of days and an action?"
+  },
+  {
+   "who": "teacher",
+   "text": "Redact personal details before text goes to a model provider, unless the task needs them. Read the vendor's terms on storage and training.",
+   "mood": "calm"
+  },
+  {
+   "part": "Part 3: The laws in outline"
+  },
+  {
+   "who": "teacher",
+   "text": "Thailand has the Personal Data Protection Act of B.E. 2562, which is 2019. The EU has the GDPR, in force since 2018. Both ask for a lawful basis, a stated purpose, security, and rights for people over their own data.",
+   "mood": "calm"
+  },
+  {
+   "who": "Noor",
+   "text": "Rights such as access, correction, deletion and objection.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mateo",
+   "ask": "Under the GDPR, a risky breach usually has to be reported within how long?",
+   "options": [
+    "Seventy-two hours",
+    "Seventy-two days",
+    "One year"
+   ],
+   "answer": 0,
+   "yes": "Correct. Seventy-two hours, where reporting is required.",
+   "no": "It is a matter of days, not weeks."
+  },
+  {
+   "who": "teacher",
+   "text": "This is an outline, not legal advice. Exceptions, penalties and ages of consent differ, so ask a qualified person for a real product.",
+   "mood": "calm"
+  },
+  {
+   "part": "Recap"
+  },
+  {
+   "who": "teacher",
+   "text": "Minimise, state a purpose, set a retention number, redact before sending, and plan the deletion path in advance.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mateo",
+   "text": "Let us draw the data map before the next request arrives.",
+   "mood": "excited"
+  }
+ ],
+ "id": "t06",
+ "lecture": [
+  {
+   "part": "Part 1 · What counts as personal data",
+   "goals": [
+    1
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Remember from Grade 8 AI: you audited a made-up app for personal data. Now you are the designer. Privacy by design means building privacy in from the first sketch.",
+   "mood": "hype"
+  },
+  {
+   "who": "teacher",
+   "text": "A note first. This class is an outline for engineers. It is not legal advice. For a real product, ask a qualified person."
+  },
+  {
+   "who": "teacher",
+   "text": "Personal data is any information that can identify a person, alone or when combined with other information.",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Examples of personal data"
+     ],
+     "rows": [
+      [
+       "Name, phone number, email address"
+      ],
+      [
+       "Photo or voice recording"
+      ],
+      [
+       "Student number or device id"
+      ],
+      [
+       "Location"
+      ],
+      [
+       "A chat log in which someone describes themselves"
+      ]
+     ],
+     "caption": "Personal data"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Some categories are sensitive, such as health, beliefs or biometric data. They get stronger rules."
+  },
+  {
+   "who": "teacher",
+   "text": "Pseudonymised data swaps a name for a code, but a table somewhere can link it back. It is still personal data.",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Kind",
+      "Can it be traced to a person?",
+      "Inside the rules?"
+     ],
+     "rows": [
+      [
+       "Personal data",
+       "Yes",
+       "Yes"
+      ],
+      [
+       "Pseudonymised",
+       "Yes, through a linking table",
+       "Yes, still personal data"
+      ],
+      [
+       "Anonymous",
+       "No, it cannot be traced back",
+       "No"
+      ]
+     ],
+     "caption": "Three kinds"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A school replaces each student's name with a code, but keeps a table that links codes to names. How is the data best described?",
+   "options": [
+    "Anonymous, so the rules do not apply",
+    "Pseudonymised, so it is still personal data",
+    "Sensitive, because it uses codes",
+    "Not data, because the names are gone"
+   ],
+   "answer": 1,
+   "yes": "Yes. If a table can link the code back to a person, it is still personal data.",
+   "no": "Can anyone, using that table, work out who a code belongs to?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "Which item is personal data?",
+   "options": [
+    "A student number that is linked to one student's account",
+    "The number of books in the library",
+    "The text of a public rule",
+    "The word library"
+   ],
+   "answer": 0,
+   "yes": "Right. A student number identifies one person, even without a name.",
+   "no": "Which item points to one particular person?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "In an AI product, personal data hides in many places. Prompts, retrieved documents, chat history, error logs, analytics, caches and evaluation sets. Also fine-tuning data and vendors' systems."
+  },
+  {
+   "who": "teacher",
+   "ask": "An error log records the full text of failed requests, and some requests contain a student describing a health worry. What is true?",
+   "options": [
+    "Logs are exempt from privacy rules",
+    "Only the chat history can hold personal data",
+    "The log holds personal, and possibly sensitive, data and must be handled as such",
+    "It is anonymous, because it is only a log"
+   ],
+   "answer": 2,
+   "yes": "Yes. Personal data can sit in logs, and health information is a sensitive category.",
+   "no": "Does a log stop being about a person just because it is a log?",
+   "mood": "curious"
+  },
+  {
+   "part": "Part 2 · Minimise, purpose, consent and retention",
+   "goals": [
+    2
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Design principles. Minimise: collect only what the feature needs. State a purpose, and use the data only for it."
+  },
+  {
+   "who": "teacher",
+   "text": "Have a lawful basis, such as consent. Set a retention period and delete automatically afterwards. Limit access to the people who need it."
+  },
+  {
+   "who": "teacher",
+   "text": "Secure the data in transit and at rest. Be transparent in plain words. Make it possible to delete one person's data everywhere. For children, involve a parent or guardian."
+  },
+  {
+   "who": "teacher",
+   "text": "Make a data map for each piece of data: is it needed, why, and for how long? Here is one for the library assistant. All data is made up.",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Data",
+      "Needed?",
+      "Decision"
+     ],
+     "rows": [
+      [
+       "Student's name",
+       "Not needed to answer",
+       "Do not collect; use a random account id"
+      ],
+      [
+       "Question text",
+       "Needed to answer and to fix bugs",
+       "Keep 14 days, then delete automatically"
+      ],
+      [
+       "Year group",
+       "Needed to choose reading level",
+       "Keep until the account is deleted"
+      ],
+      [
+       "Photo",
+       "Not needed",
+       "Do not collect at all"
+      ]
+     ],
+     "caption": "Data map"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "The assistant works fine without a student's home address. What does data minimisation say to do?",
+   "options": [
+    "Collect it, and delete it later",
+    "Do not collect the address at all",
+    "Collect it, but encrypt it",
+    "Collect it, in case it is useful"
+   ],
+   "answer": 1,
+   "yes": "Yes. Minimisation means collecting only what the feature really needs, which here is nothing.",
+   "no": "Is the best way to protect data you do not need to avoid having it?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Retention needs a number. Questions are kept for 14 days. 400 chats a day, kept 14 days, means about 400 times 14 stored chats at any time.",
+   "show": {
+    "type": "big",
+    "text": "400 × 14 = 5,600 chats stored at any time, and no more"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "The team changes retention from 14 days to 30 days for the same 400 chats a day. How many chats are now stored at any time?",
+   "options": [
+    "12,000",
+    "5,600",
+    "400",
+    "16,800"
+   ],
+   "answer": 0,
+   "yes": "Yes. 400 times 30 is 12,000. A longer retention period means more data at risk.",
+   "no": "Multiply chats per day by days kept.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "Which sentence is a real retention policy?",
+   "options": [
+    "We never look at the logs",
+    "We delete data when we have time",
+    "Questions are deleted after 14 days by an automatic job",
+    "Only the manager can see the logs, so there is no need to delete"
+   ],
+   "answer": 2,
+   "yes": "Right. A policy has a number of days and a job that deletes the data.",
+   "no": "Which sentence has both a number and something that makes it happen?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Now AI-specific habits. Do not put personal data in a prompt unless the task needs it. When it does not, redact it first.",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Before redaction",
+      "After redaction"
+     ],
+     "rows": [
+      [
+       "Nok Test asked on 000 000 0000 about her loan",
+       "[PERSON] asked on [PHONE] about her loan"
+      ]
+     ],
+     "caption": "Redaction replaces details with labels"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Read each vendor's terms: how long they store text, and whether they train on it. Keep logs short-lived and free of names."
+  },
+  {
+   "who": "teacher",
+   "ask": "A developer wants to send a support ticket to a model to be summarised. The summary does not need the sender's name or phone number. What is the best step?",
+   "options": [
+    "Send everything, because the vendor is trusted",
+    "Redact the name and phone number first, replacing them with labels",
+    "Keep the ticket in the prompt, then delete the log",
+    "Ask the model to ignore the personal details"
+   ],
+   "answer": 1,
+   "yes": "Yes. Remove personal data before it leaves your system, and do not rely on the model to ignore it.",
+   "no": "What happens to the details if they are never sent?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Fine-tuning needs care. Deleting one person's data from a trained model is hard, so do not put it there. Plan deletion early: list every copy, in logs, caches, indexes and vendors."
+  },
+  {
+   "who": "teacher",
+   "ask": "A parent asks you to delete all data about their child. Which preparation would have helped most?",
+   "options": [
+    "A list of every place the data is copied, made before any request arrived",
+    "A bigger context window",
+    "A faster model",
+    "A longer system prompt"
+   ],
+   "answer": 0,
+   "yes": "Right. You can only delete what you can find, so map the copies in advance.",
+   "no": "What must you know before you can delete data from everywhere?",
+   "mood": "curious"
+  },
+  {
+   "part": "Part 3 · PDPA and GDPR in outline",
+   "goals": [
+    3
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Thailand's Personal Data Protection Act, B.E. 2562, which is 2019, is called the PDPA. It generally requires a lawful basis, often consent, to collect, use or disclose personal data."
+  },
+  {
+   "who": "teacher",
+   "text": "People must be told the purposes, and data must be kept secure. People have rights: to access their data, correct it, have it deleted and object to its use.",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "PDPA in outline",
+      "Meaning"
+     ],
+     "rows": [
+      [
+       "Lawful basis, often consent",
+       "A reason that allows you to use the data"
+      ],
+      [
+       "Purposes told",
+       "People are told what the data is for"
+      ],
+      [
+       "Security",
+       "Data is kept safe"
+      ],
+      [
+       "Rights",
+       "Access, correction, deletion, objection"
+      ],
+      [
+       "Extra rules",
+       "Sensitive data, and sending data abroad"
+      ]
+     ],
+     "caption": "Thai PDPA, outline only"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "The European Union's GDPR has applied since 25 May 2018. It covers organisations that offer services to people in the EU, or monitor them, wherever the organisation is."
+  },
+  {
+   "who": "teacher",
+   "text": "Its principles: lawfulness, fairness and transparency. Purpose limitation. Data minimisation. Accuracy. Storage limitation. Integrity and confidentiality. Accountability.",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "GDPR principle",
+      "In plain words"
+     ],
+     "rows": [
+      [
+       "Lawfulness, fairness, transparency",
+       "Have a basis, be fair, be open"
+      ],
+      [
+       "Purpose limitation",
+       "Use it only for the stated purpose"
+      ],
+      [
+       "Data minimisation",
+       "Only what is needed"
+      ],
+      [
+       "Accuracy",
+       "Keep it correct"
+      ],
+      [
+       "Storage limitation",
+       "Do not keep it longer than needed"
+      ],
+      [
+       "Integrity and confidentiality",
+       "Keep it secure"
+      ],
+      [
+       "Accountability",
+       "Be able to show you comply"
+      ]
+     ],
+     "caption": "GDPR principles"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Its rights include access, correction, erasure, restriction, portability and objection. Where a breach risks people's rights, the authority usually has to be told within 72 hours."
+  },
+  {
+   "who": "teacher",
+   "ask": "Which GDPR principle says data should not be kept longer than needed?",
+   "options": [
+    "Accuracy",
+    "Purpose limitation",
+    "Storage limitation",
+    "Accountability"
+   ],
+   "answer": 2,
+   "yes": "Yes. It matches the retention period you set in your data map.",
+   "no": "Which principle is about how long data is kept?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "A company in another country offers an app to people in the EU. What is true?",
+   "options": [
+    "The GDPR can apply to it, even though the company is elsewhere",
+    "The GDPR never applies outside the EU",
+    "Only the Thai PDPA can apply",
+    "Nothing applies, because it is a model"
+   ],
+   "answer": 0,
+   "yes": "Right. The GDPR applies to organisations that offer services to, or monitor, people in the EU.",
+   "no": "Does the law follow the company's address, or the people it serves?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "Two laws differ in details such as exceptions, penalties and ages of consent. What should an engineer do for a real product?",
+   "options": [
+    "Treat the outline as complete legal advice",
+    "Ask a qualified person, using this outline only as a starting point",
+    "Copy the rules of one country everywhere",
+    "Skip the question until a complaint arrives"
+   ],
+   "answer": 1,
+   "yes": "Yes. This outline helps you design well, but details need a qualified person.",
+   "no": "Is a short class enough to settle every detail of a law?",
+   "mood": "curious"
+  },
+  {
+   "part": "Recap"
+  },
+  {
+   "who": "teacher",
+   "text": "Personal data. Minimise, purpose, lawful basis, retention. Redact before you send. Plan deletion. Know the laws in outline.",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Idea",
+      "Remember"
+     ],
+     "rows": [
+      [
+       "Personal data",
+       "Identifies a person, alone or combined; pseudonymised is still personal"
+      ],
+      [
+       "Minimise",
+       "Collect only what the feature needs"
+      ],
+      [
+       "Retention",
+       "A number of days and a job that deletes"
+      ],
+      [
+       "Redact",
+       "Replace names and numbers with labels before sending"
+      ],
+      [
+       "Deletion",
+       "List every copy, before the request arrives"
+      ],
+      [
+       "Laws",
+       "PDPA B.E. 2562 (2019) and GDPR (since 2018): outline, then ask a qualified person"
+      ]
+     ],
+     "caption": "Recap"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Design privacy in from the first sketch. The best data to protect is the data you never collected.",
+   "mood": "hype"
+  }
+ ]
+}

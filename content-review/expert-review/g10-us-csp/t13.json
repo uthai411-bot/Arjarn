@@ -1,0 +1,1238 @@
+{
+ "unit": "Computer systems and networks",
+ "id": "t13",
+ "title": "Parallel and distributed computing",
+ "goals": [
+  "Compare sequential, parallel and distributed computing",
+  "Calculate the time and speedup of a parallel solution",
+  "Explain why speedup has a limit",
+  "Give benefits and costs of distributing work"
+ ],
+ "standard": "AP CSP: computer systems and networks (parallel and distributed computing, speedup)",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "In **sequential computing**, operations run one after another. In **parallel computing**, a program is split into parts that run **at the same time** on multiple processors. In **distributed computing**, multiple devices, often in different places, work together on a task, communicating over a network."
+  },
+  {
+   "type": "text",
+   "text": "A **sequential solution** takes as long as the **sum** of all its steps. A **parallel solution** takes as long as its sequential parts plus the time of the longest set of parallel tasks, because everything must finish before the result is ready. Splitting work evenly therefore matters."
+  },
+  {
+   "type": "text",
+   "text": "**Speedup** = time of the sequential solution ÷ time of the parallel solution. A speedup of 2 means the job finishes twice as fast. Speedup rarely equals the number of processors, since some work cannot be split and coordination takes time."
+  },
+  {
+   "type": "example",
+   "title": "Three tasks, two processors",
+   "steps": [
+    "Tasks take 50 s, 30 s and 20 s and do not depend on each other.",
+    "Sequential time: 50 + 30 + 20 = 100 s.",
+    "Best split: one processor does 50 s; the other does 30 + 20 = 50 s.",
+    "Parallel time is 50 s, so the speedup is 100 ÷ 50 = 2."
+   ]
+  },
+  {
+   "type": "example",
+   "title": "A part that cannot be split",
+   "steps": [
+    "A job has 20 s of setup that must run alone, then tasks of 40 s and 40 s that can run together.",
+    "Sequential: 20 + 40 + 40 = 100 s.",
+    "Two processors: 20 + 40 = 60 s. Speedup: 100 ÷ 60, about 1.67."
+   ]
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "Processors",
+     "Time",
+     "Speedup"
+    ],
+    "rows": [
+     [
+      "1",
+      "100 s",
+      "1"
+     ],
+     [
+      "2",
+      "60 s",
+      "about 1.67"
+     ],
+     [
+      "4",
+      "40 s",
+      "2.5"
+     ],
+     [
+      "very many",
+      "close to 20 s",
+      "close to 5"
+     ]
+    ],
+    "caption": "20 s must run alone; the other 80 s splits perfectly."
+   }
+  },
+  {
+   "type": "text",
+   "text": "The sequential part sets a limit: in the table, speedup can never exceed 5, however many processors are added. Parallel and distributed computing still allow problems to be solved that are too large or slow for one machine, and they **scale** by adding devices. Costs include more hardware, the time spent communicating, and more complex programs. Projects where volunteers lend idle computers to research are one form of distributed computing."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "sequential computing",
+     "meaning": "Running operations one at a time, in order."
+    },
+    {
+     "term": "parallel computing",
+     "meaning": "Running parts of a program at the same time."
+    },
+    {
+     "term": "distributed computing",
+     "meaning": "Several networked devices cooperating on a task."
+    },
+    {
+     "term": "speedup",
+     "meaning": "Sequential time divided by parallel time."
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "text": "To solve a timing question, first mark which tasks can run together and which must wait. Add the times of the steps that run alone. For the shared tasks, hand them out so the processors finish as close together as possible, then take the longest total. With two processors, a good first try is to give the longest task to one and pile the shorter ones on the other."
+  },
+  {
+   "type": "text",
+   "text": "A task that depends on the result of another cannot run at the same time as it. Cutting a job into more pieces therefore helps only when the pieces are independent. Distributed systems also pay a price for sending data between devices, so very tiny tasks may not be worth shipping out at all."
+  },
+  {
+   "type": "tip",
+   "text": "The parallel time is set by the **slowest** processor, not by the average."
+  },
+  {
+   "type": "think",
+   "text": "Think of cooking a meal with friends. Which jobs can happen at the same time, and which must wait for others?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t13-p1",
+   "kind": "number",
+   "stem": "Four tasks of 10 s each are run one after another. What is the total time in seconds?",
+   "answer": "40",
+   "hint": "Sequential time is a sum.",
+   "solution": [
+    "4 × 10 = 40 s."
+   ],
+   "check": "4 * 10",
+   "value": "40"
+  },
+  {
+   "id": "t13-p2",
+   "kind": "number",
+   "stem": "The same four 10-second tasks run on 4 processors, one each, at the same time. What is the time in seconds?",
+   "answer": "10",
+   "hint": "They all run together.",
+   "solution": [
+    "Each processor takes 10 s, so the job takes 10 s."
+   ],
+   "check": "max([10,10,10,10])",
+   "value": "10"
+  },
+  {
+   "id": "t13-p3",
+   "kind": "number",
+   "stem": "A job takes 120 s sequentially and 40 s in parallel. What is the speedup?",
+   "answer": "3",
+   "hint": "Divide sequential time by parallel time.",
+   "solution": [
+    "120 ÷ 40 = 3."
+   ],
+   "check": "120 / 40",
+   "value": "3"
+  },
+  {
+   "id": "t13-p4",
+   "kind": "number",
+   "stem": "Independent tasks of 60 s, 35 s and 25 s are shared between 2 processors as well as possible. What is the parallel time in seconds?",
+   "answer": "60",
+   "hint": "Try giving the longest task its own processor.",
+   "solution": [
+    "One processor runs 60 s.",
+    "The other runs 35 + 25 = 60 s.",
+    "The job takes 60 s."
+   ],
+   "check": "max(60, 35 + 25)",
+   "value": "60"
+  },
+  {
+   "id": "t13-p5",
+   "kind": "number",
+   "stem": "A program needs 15 s of steps that must run alone, then tasks of 30 s and 50 s that run at the same time on 2 processors. What is the total time in seconds?",
+   "answer": "65",
+   "hint": "Add the lone part to the longer of the two tasks.",
+   "solution": [
+    "The parallel section takes 50 s.",
+    "15 + 50 = 65 s."
+   ],
+   "check": "15 + max(30, 50)",
+   "value": "65"
+  },
+  {
+   "id": "t13-p6",
+   "kind": "choice",
+   "stem": "Why can speedup not grow without limit as processors are added?",
+   "options": [
+    "Some parts of the program must still run sequentially",
+    "Processors become slower when there are more of them",
+    "Parallel programs cannot use more than two processors",
+    "The sum of the tasks increases to infinity"
+   ],
+   "answer": 0,
+   "hint": "Think about the part that cannot be shared.",
+   "solution": [
+    "The sequential portion takes the same time regardless of processors.",
+    "It caps the speedup."
+   ]
+  },
+  {
+   "id": "t13-p7",
+   "kind": "choice",
+   "stem": "Which is an example of distributed computing?",
+   "options": [
+    "One processor adding a list of numbers in order",
+    "A person saving a file on a single laptop",
+    "Many volunteers' computers analyzing parts of one research data set over the Internet",
+    "A calculator showing one multiplication"
+   ],
+   "answer": 2,
+   "hint": "Look for several networked devices sharing one task.",
+   "solution": [
+    "Volunteers' machines are separate devices that cooperate over a network."
+   ]
+  },
+  {
+   "id": "t13-p8",
+   "kind": "choice",
+   "stem": "Which is a likely **cost** of using a parallel solution?",
+   "options": [
+    "Extra hardware and time spent coordinating the parts",
+    "Results that can never be combined",
+    "A total time that is always longer than sequential",
+    "No ability to handle larger problems"
+   ],
+   "answer": 0,
+   "hint": "What is needed besides the work itself?",
+   "solution": [
+    "Parallel solutions need more processors and communication.",
+    "These are real costs, even when the job finishes sooner."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t13-c1",
+   "kind": "number",
+   "stem": "A sequential program takes 90 s. A parallel version takes 30 s. What is the speedup?",
+   "answer": "3",
+   "hint": "Sequential divided by parallel.",
+   "solution": [
+    "90 ÷ 30 = 3."
+   ],
+   "check": "90 / 30",
+   "value": "3"
+  },
+  {
+   "id": "t13-c2",
+   "kind": "number",
+   "stem": "Tasks of 45 s, 20 s and 20 s are independent. With 2 processors and the best split, what is the parallel time in seconds?",
+   "answer": "45",
+   "hint": "Put the two short tasks together.",
+   "solution": [
+    "One processor does 45 s.",
+    "The other does 20 + 20 = 40 s.",
+    "The job takes 45 s."
+   ],
+   "check": "max(45, 20 + 20)",
+   "value": "45"
+  },
+  {
+   "id": "t13-c3",
+   "kind": "number",
+   "stem": "A program has an 8 s set-up that must run first, then four independent tasks of 30 s, 18 s, 12 s and 12 s. With 2 processors and the best split of the four tasks, what is the total parallel time in seconds?",
+   "answer": "50",
+   "hint": "The set-up runs alone. Then try to balance the four tasks between two processors.",
+   "solution": [
+    "The tasks total 30 + 18 + 12 + 12 = 72 s, so the best split is at least 36 s.",
+    "The best split is 30 + 12 = 42 s on one processor and 18 + 12 = 30 s on the other, so the tasks take 42 s.",
+    "Total = 8 + 42 = 50 s."
+   ],
+   "check": "8 + 42",
+   "value": "50"
+  },
+  {
+   "id": "t13-c4",
+   "kind": "number",
+   "stem": "A job has 20 s of steps that must run alone, and 80 s of work that can be split among any number of processors. No matter how many processors are used, the time can never be less than how many seconds?",
+   "answer": "20",
+   "hint": "Which part of the job does not get faster when processors are added?",
+   "solution": [
+    "The 80 s of work can be shared out and made small.",
+    "The 20 s sequential part cannot be shared, so the time can never be less than 20 s."
+   ],
+   "check": "20",
+   "value": "20"
+  },
+  {
+   "id": "t13-c5",
+   "kind": "choice",
+   "stem": "A research team splits a huge simulation across thousands of volunteers' computers. What is the main benefit of this distributed approach?",
+   "options": [
+    "It removes all network delays",
+    "It can solve a problem too big for one computer by using many computers' resources",
+    "It makes the answer always more accurate",
+    "It needs no coordination between computers"
+   ],
+   "answer": 1,
+   "hint": "Think about what one computer alone cannot do.",
+   "solution": [
+    "Distributed computing shares one problem over many machines.",
+    "This allows work that would be too large or too slow for a single computer."
+   ]
+  }
+ ],
+ "quest": "Render the Sunrise Show",
+ "story": {
+  "hook": [
+   {
+    "who": "narrator",
+    "text": "The festival's light show must be rendered in one hour, but one computer needs three.",
+    "mood": "suspense"
+   },
+   {
+    "who": "Theo",
+    "text": "Three computers, then one hour exactly, right?",
+    "mood": "curious"
+   },
+   {
+    "who": "Nia",
+    "text": "What about the steps that cannot be split?",
+    "mood": "curious"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Nia",
+    "text": "Twelve minutes of setup must run alone; the frames can be shared."
+   },
+   {
+    "who": "Theo",
+    "text": "So we used four machines and balanced their loads.",
+    "mood": "excited"
+   },
+   {
+    "who": "Pixel",
+    "text": "Show rendered with three minutes to spare!",
+    "mood": "hype"
+   },
+   {
+    "who": "Theo",
+    "text": "I counted the slowest machine, not the average."
+   },
+   {
+    "who": "teacher",
+    "text": "You found the sequential bottleneck first. That is efficient parallel thinking.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "Many modern phones have processors with several cores that can work on different tasks at the same time.",
+  "In the distributed computing project SETI@home, volunteers' computers helped analyze radio telescope data."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Festival eve on Skylink. The sunrise light show needs thousands of frames.",
+   "mood": "excited"
+  },
+  {
+   "who": "Pixel",
+   "text": "Chirp! Show starts in exactly one hour!",
+   "mood": "hype"
+  },
+  {
+   "who": "Nia",
+   "text": "Our estimate says one computer needs 180 minutes.",
+   "mood": "curious"
+  },
+  {
+   "who": "Theo",
+   "text": "Then use three computers. Sixty minutes. Sorted!",
+   "mood": "hype"
+  },
+  {
+   "who": "teacher",
+   "text": "Are you sure every minute of that work can be shared?",
+   "mood": "calm"
+  },
+  {
+   "who": "Theo",
+   "text": "Work is work. Split it three ways!",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "Theo connects three machines and presses start.",
+   "mood": "calm"
+  },
+  {
+   "who": "Nia",
+   "text": "Wait. First one machine loads the scene. That takes twelve minutes.",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Step",
+      "Minutes"
+     ],
+     "rows": [
+      [
+       "load scene (alone)",
+       "12"
+      ],
+      [
+       "render frames",
+       "168"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "Pixel",
+   "text": "Two machines are waiting and twiddling their fans.",
+   "mood": "calm"
+  },
+  {
+   "who": "Theo",
+   "text": "So we lose twelve minutes while they nap.",
+   "mood": "sad"
+  },
+  {
+   "who": "narrator",
+   "text": "After loading, Theo gives one machine most of the frames by mistake.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "Two finish early. One is still crunching.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Pixel",
+   "text": "Machine three is sweating! Sweating a lot!",
+   "mood": "suspense"
+  },
+  {
+   "who": "Theo",
+   "text": "The others are done. Why isn't the show done?",
+   "mood": "curious"
+  },
+  {
+   "who": "Nia",
+   "text": "Because the show waits for the last frame.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "The clock shows thirty minutes, and the sky is getting light.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Theo",
+   "text": "Give me ten more computers and it'll be instant!",
+   "mood": "hype"
+  },
+  {
+   "who": "Nia",
+   "text": "Will loading get faster with ten more computers?",
+   "mood": "curious"
+  },
+  {
+   "who": "Theo",
+   "text": "No... one machine still does that alone.",
+   "mood": "sad"
+  },
+  {
+   "who": "narrator",
+   "text": "The festival crowd gathers on the platform below.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Pixel",
+   "text": "The mayor is looking at her watch!",
+   "mood": "suspense"
+  },
+  {
+   "who": "Nia",
+   "text": "So we need to share the frames evenly and know our limit.",
+   "mood": "curious"
+  },
+  {
+   "who": "Theo",
+   "text": "How fast can it really get, and how do we measure the gain?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on parallel computing, then light up that sunrise.",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Sequential, parallel, distributed"
+  },
+  {
+   "who": "teacher",
+   "text": "Sequential computing does one operation after another. The time is the sum."
+  },
+  {
+   "who": "teacher",
+   "text": "Parallel computing runs parts at the same time on several processors."
+  },
+  {
+   "who": "Nia",
+   "text": "But only parts that do not depend on each other, right?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Tasks of 6 and 4 minutes: compare.",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Way",
+      "Minutes"
+     ],
+     "rows": [
+      [
+       "sequential",
+       "10"
+      ],
+      [
+       "parallel, 2 processors",
+       "6"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "Theo",
+   "ask": "Three tasks of 5 minutes on three processors take how long?",
+   "options": [
+    "15 minutes",
+    "5 minutes",
+    "3 minutes"
+   ],
+   "answer": 1,
+   "yes": "Yes. They run together.",
+   "no": "If all start at the same moment, when does the last one end?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "The parallel time is set by the longest branch."
+  },
+  {
+   "who": "Nia",
+   "ask": "One processor gets 9 minutes of work, another 3. Total time?",
+   "options": [
+    "9 minutes",
+    "6 minutes",
+    "12 minutes"
+   ],
+   "answer": 0,
+   "yes": "Right. You wait for the slowest.",
+   "no": "The job is complete only when every processor has finished.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Distributed computing uses networked devices, possibly far apart, to share one task."
+  },
+  {
+   "who": "Pixel",
+   "text": "Like a flock of helpers!",
+   "mood": "hype"
+  },
+  {
+   "part": "Power-up 2 · Speedup and its limit"
+  },
+  {
+   "who": "teacher",
+   "text": "Speedup is sequential time divided by parallel time."
+  },
+  {
+   "who": "teacher",
+   "text": "Example: 100 seconds becomes 25 seconds.",
+   "show": {
+    "type": "big",
+    "text": "100 ÷ 25 = speedup 4"
+   }
+  },
+  {
+   "who": "Pixel",
+   "ask": "Sequential 80 s, parallel 20 s. Speedup?",
+   "options": [
+    "4",
+    "60",
+    "100"
+   ],
+   "answer": 0,
+   "yes": "Correct. Four times as fast.",
+   "no": "Divide the old time by the new time.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Any part that must run alone stays the same, however many processors you add."
+  },
+  {
+   "who": "Nia",
+   "text": "So it puts a ceiling on the speedup.",
+   "mood": "curious"
+  },
+  {
+   "who": "Theo",
+   "ask": "A job has 10 s that cannot be split. Can it finish in 5 s?",
+   "options": [
+    "No",
+    "Yes, with enough processors",
+    "Only on Mondays"
+   ],
+   "answer": 0,
+   "yes": "Right. The lone part already takes 10 s.",
+   "no": "Extra processors cannot shorten the part that runs alone.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Benefits: bigger problems, faster results. Costs: hardware and coordination."
+  },
+  {
+   "who": "Theo",
+   "text": "So balance the load and count the coordination."
+  },
+  {
+   "who": "teacher",
+   "text": "Find the bottleneck first. Back to the sunrise show!",
+   "mood": "excited"
+  }
+ ],
+ "lecture": [
+  {
+   "part": "Part 1 · Sequential, parallel and distributed",
+   "goals": [
+    1
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Welcome! Today we ask how to make a big job finish sooner by sharing it out. There are three styles of computing to compare.",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "In sequential computing, operations run one after another, in order.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "In parallel computing, a program is split into parts that run at the same time on multiple processors.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "In distributed computing, multiple devices, often in different places, work together on a task and communicate over a network.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Style",
+      "How the work runs"
+     ],
+     "rows": [
+      [
+       "Sequential",
+       "One operation after another"
+      ],
+      [
+       "Parallel",
+       "Parts at the same time on several processors"
+      ],
+      [
+       "Distributed",
+       "Several networked devices cooperate"
+      ]
+     ],
+     "caption": "Three styles"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Think of cooking a meal. One cook doing every job in turn is sequential. Friends chopping and boiling at the same time is parallel.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Volunteers lend idle computers in many cities to help a research project over the network. What style is this?",
+   "options": [
+    "Only one processor",
+    "Sequential",
+    "Distributed",
+    "A single device"
+   ],
+   "answer": 2,
+   "yes": "Yes. Many networked devices cooperate on one task, so it is distributed.",
+   "no": "The computers are in different places and communicate. Which style fits?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "A program splits a job into two parts that run at the same time on two processors in one machine. What is this?",
+   "options": [
+    "Sequential computing",
+    "A library",
+    "A network protocol",
+    "Parallel computing"
+   ],
+   "answer": 3,
+   "yes": "Yes. Parts run at the same time on multiple processors.",
+   "no": "Which style means at the same time?",
+   "mood": "curious"
+  },
+  {
+   "part": "Part 2 · Time and speedup",
+   "goals": [
+    2
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "A sequential solution takes as long as the sum of all its steps. Add them up.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "A parallel solution takes as long as its sequential parts plus the time of the longest set of parallel tasks. Everything must finish before the result is ready.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Here is the lesson example. Three independent tasks take fifty, thirty and twenty seconds. We have two processors.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Task",
+      "Time"
+     ],
+     "rows": [
+      [
+       "A",
+       "50 s"
+      ],
+      [
+       "B",
+       "30 s"
+      ],
+      [
+       "C",
+       "20 s"
+      ]
+     ],
+     "caption": "Independent tasks"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Sequential time is fifty plus thirty plus twenty, which is one hundred seconds.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "50 + 30 + 20 = 100 s"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "For the best split, give the longest task to one processor. The other takes the rest: thirty plus twenty is fifty.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Processor",
+      "Tasks",
+      "Total"
+     ],
+     "rows": [
+      [
+       "1",
+       "A (50 s)",
+       "50 s"
+      ],
+      [
+       "2",
+       "B + C (30 + 20 s)",
+       "50 s"
+      ]
+     ],
+     "caption": "Best split"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Parallel time is the longest total, fifty seconds. Both finish together, so nothing is wasted.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Speedup is sequential time divided by parallel time. Here that is one hundred over fifty, which is two.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "speedup = 100 ÷ 50 = 2"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Independent tasks take 30, 30, 20 and 20 seconds. Two processors share them equally. What is the parallel time?",
+   "options": [
+    "25 seconds",
+    "30 seconds",
+    "50 seconds",
+    "100 seconds"
+   ],
+   "answer": 2,
+   "yes": "Yes. Each processor gets 50 seconds of work: for example 30 plus 20.",
+   "no": "The sequential time is 100. Two equal processors split it. What does each one have?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Four independent tasks: 30 s, 30 s, 20 s, 20 s · two processors"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Using the same four tasks, what is the speedup?",
+   "options": [
+    "2",
+    "1",
+    "4",
+    "50"
+   ],
+   "answer": 0,
+   "yes": "Yes. One hundred divided by fifty is two.",
+   "no": "Divide the sequential time by the parallel time.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Splitting badly wastes the benefit. If one processor takes fifty and thirty, it needs eighty seconds. The other, with twenty, sits idle.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Processor",
+      "Tasks",
+      "Total"
+     ],
+     "rows": [
+      [
+       "1",
+       "A + B (50 + 30 s)",
+       "80 s"
+      ],
+      [
+       "2",
+       "C (20 s)",
+       "20 s"
+      ]
+     ],
+     "caption": "A poor split"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "With that poor split, what is the parallel time?",
+   "options": [
+    "20 seconds",
+    "80 seconds",
+    "100 seconds",
+    "50 seconds"
+   ],
+   "answer": 1,
+   "yes": "Yes. The slowest processor decides: eighty seconds.",
+   "no": "The result is ready only when every processor has finished. Which total is bigger?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "Same tasks, poor split. What is the speedup, a little more than one?",
+   "options": [
+    "0.8",
+    "2",
+    "1.25",
+    "5"
+   ],
+   "answer": 2,
+   "yes": "Yes. One hundred divided by eighty is one point two five.",
+   "no": "Divide one hundred by the parallel time you just found.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Now some work cannot be split. A job has twenty seconds of setup that must run alone. Then two tasks of forty seconds can run together.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Sequential is twenty plus forty plus forty, one hundred seconds. With two processors, it is twenty plus forty, sixty seconds.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Version",
+      "Calculation",
+      "Time"
+     ],
+     "rows": [
+      [
+       "Sequential",
+       "20 + 40 + 40",
+       "100 s"
+      ],
+      [
+       "Two processors",
+       "20 + 40",
+       "60 s"
+      ]
+     ],
+     "caption": "Setup runs alone"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "The speedup is one hundred over sixty, about one point six seven.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "A job has ten seconds of setup that runs alone. Then two tasks of thirty seconds each run together on two processors. What is the parallel time?",
+   "options": [
+    "60 seconds",
+    "70 seconds",
+    "30 seconds",
+    "40 seconds"
+   ],
+   "answer": 3,
+   "yes": "Yes. Ten for the setup, then thirty for the two parallel tasks together, makes forty.",
+   "no": "Add the part that runs alone to the longest of the parallel tasks.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "10 s setup alone, then two 30 s tasks together · two processors"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "For that same job, what is the speedup? The sequential time is seventy seconds.",
+   "options": [
+    "1.75",
+    "3",
+    "2.33",
+    "1.4"
+   ],
+   "answer": 0,
+   "yes": "Yes. Seventy divided by forty is one point seven five.",
+   "no": "Speedup is sequential time divided by parallel time.",
+   "mood": "curious"
+  },
+  {
+   "part": "Part 3 · Why speedup has a limit",
+   "goals": [
+    3
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Speedup rarely equals the number of processors. Some work cannot be split, and coordination takes time.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Look at a job with twenty seconds of setup and eighty seconds of work that splits evenly, as we add processors.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Processors",
+      "Time",
+      "Speedup"
+     ],
+     "rows": [
+      [
+       "1",
+       "100 s",
+       "1"
+      ],
+      [
+       "2",
+       "60 s",
+       "about 1.67"
+      ],
+      [
+       "4",
+       "40 s",
+       "2.5"
+      ],
+      [
+       "very many",
+       "close to 20 s",
+       "close to 5"
+      ]
+     ],
+     "caption": "The sequential part sets a limit"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Even with endless processors, the twenty-second setup still takes twenty seconds. So the speedup can never exceed one hundred over twenty, which is five.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "A job has a 15-second part that cannot be split, and 85 seconds of perfectly splittable work. About what is the greatest possible speedup?",
+   "options": [
+    "100",
+    "15",
+    "About 5.7",
+    "About 6.7"
+   ],
+   "answer": 3,
+   "yes": "Yes. The time can never fall below 15 seconds, so the limit is one hundred over fifteen.",
+   "no": "The time cannot go below the part that cannot be split. Divide the total by that.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "15 s cannot be split · 85 s splits perfectly"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Another limit is dependence. A task that needs the result of another cannot run at the same time as it.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Task B needs the output of task A before it can start. Can they run at the same time?",
+   "options": [
+    "Yes, always",
+    "No, B must wait for A",
+    "Only in distributed computing",
+    "Yes, if there are enough processors"
+   ],
+   "answer": 1,
+   "yes": "Yes. Dependent tasks must run in order, whatever the hardware.",
+   "no": "Can B begin without the data it needs from A?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "So cutting a job into more pieces helps only when the pieces are independent.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Which statement about parallel time is correct?",
+   "options": [
+    "It is the sum of all tasks",
+    "It is the shortest task",
+    "It is set by the slowest processor",
+    "It is the average of the processors times"
+   ],
+   "answer": 2,
+   "yes": "Yes. Everything must finish before the result is ready.",
+   "no": "The result needs all processors to finish. Which one decides when?",
+   "mood": "curious"
+  },
+  {
+   "part": "Part 4 · Benefits and costs of distributing work",
+   "goals": [
+    4
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Parallel and distributed computing allow problems to be solved that are too large or too slow for one machine.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "They also scale: you can add more devices when the problem grows.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "But there are costs. Compare benefits and costs side by side.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Benefits",
+      "Costs"
+     ],
+     "rows": [
+      [
+       "Solve problems too big for one machine",
+       "More hardware"
+      ],
+      [
+       "Scale by adding devices",
+       "Time spent communicating"
+      ],
+      [
+       "Share the load",
+       "More complex programs"
+      ]
+     ],
+     "caption": "Distributing work"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Distributed systems pay a price for sending data between devices. Very tiny tasks may not be worth shipping out at all.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "Which is a cost of distributing work?",
+   "options": [
+    "Fewer devices are needed",
+    "Time is spent sending data between devices",
+    "The program becomes simpler",
+    "The job always finishes sooner"
+   ],
+   "answer": 1,
+   "yes": "Yes. Communication takes time and can cancel the gain on small tasks.",
+   "no": "Which choice is a downside, not an advantage?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Benefit or cost of distributing work?"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A task takes one second to do, but two seconds to send to another device. What is sensible?",
+   "options": [
+    "Wait for more devices",
+    "Send it twice",
+    "Always distribute it",
+    "Do it locally; distributing would be slower"
+   ],
+   "answer": 3,
+   "yes": "Yes. The communication cost is more than the time saved.",
+   "no": "Compare the time to send with the time to do the work.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "Which is a benefit of distributed computing?",
+   "options": [
+    "It makes every task faster",
+    "It never needs a network",
+    "It removes all coordination",
+    "It can solve problems too large for one machine"
+   ],
+   "answer": 3,
+   "yes": "Yes. Combining many devices lets us attempt huge problems.",
+   "no": "Which choice is an advantage, with no catch?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Which is a benefit of distributed computing?"
+   }
+  },
+  {
+   "part": "Recap"
+  },
+  {
+   "who": "teacher",
+   "text": "Let us collect the key points.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Idea",
+      "Key point"
+     ],
+     "rows": [
+      [
+       "Sequential time",
+       "Sum of all steps"
+      ],
+      [
+       "Parallel time",
+       "Sequential parts plus the longest parallel total"
+      ],
+      [
+       "Speedup",
+       "Sequential time ÷ parallel time"
+      ],
+      [
+       "Limit",
+       "The part that cannot be split caps the speedup"
+      ],
+      [
+       "Distributed",
+       "Networked devices; costs of communication and complexity"
+      ]
+     ],
+     "caption": "Parallel and distributed computing"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Common mistakes: using the average instead of the slowest processor, and forgetting the part that runs alone.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Mark the parts that run together, add the rest, and take the longest. You can do this. Go for it!",
+   "mood": "hype"
+  }
+ ]
+}

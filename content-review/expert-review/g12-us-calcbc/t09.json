@@ -1,0 +1,642 @@
+{
+ "unit": "The Workshop: more ways to integrate",
+ "id": "t09",
+ "title": "Euler's method, separable equations and logistic growth",
+ "goals": [
+  "Approximate solutions of dy/dx = f(x, y) with Euler's method",
+  "Solve separable differential equations with initial conditions",
+  "Analyze logistic growth: carrying capacity, fastest growth and the closed-form solution"
+ ],
+ "standard": "AP Calculus BC: Euler's method, separation of variables and logistic differential equations",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "A differential equation relates a function to its derivative. Often you cannot find a formula for the solution, but you can approximate it. **Euler's method** follows the tangent line in small steps. Starting at (x₀, y₀) with step size h, repeat: yₙ₊₁ = yₙ + h·f(xₙ, yₙ) and xₙ₊₁ = xₙ + h. Each step uses the slope at the current point as if it stayed constant. Smaller steps are more accurate. When the solution is concave up, the tangent line lies below it, so Euler's method underestimates; when concave down, it overestimates."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "Euler's method",
+     "meaning": "A numerical method that steps along tangent lines: new y = old y + h × slope."
+    },
+    {
+     "term": "separable equation",
+     "meaning": "A differential equation that can be written g(y) dy = f(x) dx."
+    },
+    {
+     "term": "carrying capacity",
+     "meaning": "The population size M that a logistic model approaches and cannot exceed."
+    }
+   ]
+  },
+  {
+   "type": "example",
+   "title": "Two Euler steps",
+   "steps": [
+    "dy/dx = x + y with y(0) = 1. Use Euler's method with h = 0.5 to estimate y(1).",
+    "Step 1: slope at (0, 1) is 0 + 1 = 1, so y₁ = 1 + 0.5(1) = 1.5 at x = 0.5.",
+    "Step 2: slope at (0.5, 1.5) is 2, so y₂ = 1.5 + 0.5(2) = 2.5 at x = 1.",
+    "The estimate is y(1) ≈ 2.5."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "A **separable** equation has the form dy/dx = f(x)·g(y). Separate the variables, putting all y's with dy and all x's with dx: ∫ dy/g(y) = ∫ f(x) dx. Integrate both sides, include a single constant C, and then use the initial condition to find C. Solve for y if you can. Never skip the constant: it is the reason a differential equation has a family of solutions. Exponential growth dy/dt = ky is the simplest separable equation, with solution y = y₀eᵏᵗ."
+  },
+  {
+   "type": "example",
+   "title": "A separable equation",
+   "steps": [
+    "Solve dy/dx = e^(x − y) with y(0) = ln 2.",
+    "Write e^(x − y) = eˣ/eʸ, so eʸ dy = eˣ dx.",
+    "Integrate: eʸ = eˣ + C. At x = 0: e^(ln 2) = 2 = 1 + C, so C = 1.",
+    "Then eʸ = eˣ + 1 and y = ln(eˣ + 1).",
+    "So y(1) = ln(e + 1) ≈ 1.313."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Real populations cannot grow exponentially forever. The **logistic** model is dP/dt = kP(1 − P/M). The population grows nearly exponentially when P is small, then slows as P nears the carrying capacity M. The equilibrium solutions are P = 0 (unstable) and P = M (stable). The growth rate dP/dt is largest when P = M/2, and the maximum rate is kM/4. At that moment, the graph of P(t) has an inflection point. Solving by partial fractions gives P(t) = M/(1 + Ae^(−kt)), where A = (M − P₀)/P₀."
+  },
+  {
+   "type": "example",
+   "title": "Logistic prediction",
+   "steps": [
+    "dP/dt = 0.1P(1 − P/500) with P(0) = 100. Find the carrying capacity, the maximum growth rate and P(10).",
+    "Carrying capacity M = 500. Maximum rate = kM/4 = 0.1(500)/4 = 12.5, reached when P = 250.",
+    "A = (500 − 100)/100 = 4, so P(t) = 500/(1 + 4e^(−0.1t)).",
+    "P(10) = 500/(1 + 4e⁻¹) ≈ 500/2.4715 ≈ 202.3."
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "In a logistic equation, the limit of P(t) is M regardless of the starting value, as long as P(0) > 0. Do not confuse the carrying capacity M with the growth constant k."
+  },
+  {
+   "type": "text",
+   "text": "On the free-response section, you may be asked to read a slope field and sketch a solution, to apply Euler's method from a table or equation, or to solve a logistic equation. Always write the formula you use at each Euler step and keep a table of x, y and slope. State the final answer to three decimal places unless told otherwise."
+  },
+  {
+   "type": "think",
+   "text": "In a logistic model, the population is at 40% of the carrying capacity. Is it growing faster or slower than when it is at 60%? What is the shape of the graph at each point?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t09-p1",
+   "kind": "number",
+   "stem": "dy/dx = x + y with y(0) = 1. Use Euler's method with two steps of h = 0.5 to estimate y(1).",
+   "answer": "2.5",
+   "hint": "Slope at the start is 0 + 1.",
+   "solution": [
+    "Step 1: y = 1 + 0.5(1) = 1.5 at x = 0.5.",
+    "Step 2: slope = 0.5 + 1.5 = 2, so y = 1.5 + 0.5(2) = 2.5."
+   ],
+   "check": "(lambda y1: y1+0.5*(0.5+y1))(1+0.5*(0+1))",
+   "value": "2.5"
+  },
+  {
+   "id": "t09-p2",
+   "kind": "number",
+   "stem": "dy/dx = y with y(0) = 2. Use four Euler steps of h = 0.25 to estimate y(1), to three decimal places.",
+   "answer": "4.883",
+   "hint": "Each step multiplies y by 1 + h.",
+   "solution": [
+    "The factor per step is 1 + 0.25 = 1.25.",
+    "After four steps: 2 × 1.25⁴ ≈ 4.883."
+   ],
+   "check": "round(2*1.25**4, 3)",
+   "value": "4.883"
+  },
+  {
+   "id": "t09-p3",
+   "kind": "choice",
+   "stem": "What is the general solution of dy/dx = xy?",
+   "options": [
+    "y = Ce^(x²)",
+    "y = x²/2 + C",
+    "y = Ceˣ",
+    "y = Ce^(x²/2)"
+   ],
+   "answer": 3,
+   "hint": "Separate to dy/y = x dx.",
+   "solution": [
+    "Integrate: ln|y| = x²/2 + C₁.",
+    "So y = Ce^(x²/2)."
+   ]
+  },
+  {
+   "id": "t09-p4",
+   "kind": "number",
+   "stem": "dy/dx = 2y with y(0) = 3. Find y(1), to three decimal places.",
+   "answer": "22.167",
+   "hint": "Exponential growth with y₀ = 3 and k = 2.",
+   "solution": [
+    "y = 3e^(2x).",
+    "y(1) = 3e² ≈ 22.167."
+   ],
+   "check": "round(3*math.e**2, 3)",
+   "value": "22.167"
+  },
+  {
+   "id": "t09-p5",
+   "kind": "number",
+   "stem": "dy/dx = x/y with y(0) = 2 and y > 0. Find y(2), to three decimal places.",
+   "answer": "2.828",
+   "hint": "Separate: y dy = x dx.",
+   "solution": [
+    "y²/2 = x²/2 + C, and y(0) = 2 gives C = 2.",
+    "So y² = x² + 4, and y(2) = √8 ≈ 2.828."
+   ],
+   "check": "round(math.sqrt(8), 3)",
+   "value": "2.828"
+  },
+  {
+   "id": "t09-p6",
+   "kind": "choice",
+   "stem": "For dP/dt = 0.1P(1 − P/500), what is the carrying capacity?",
+   "options": [
+    "50",
+    "0.1",
+    "500",
+    "5000"
+   ],
+   "answer": 2,
+   "hint": "The population stops growing when the bracket is zero.",
+   "solution": [
+    "1 − P/500 = 0 gives P = 500.",
+    "So the carrying capacity is 500."
+   ]
+  },
+  {
+   "id": "t09-p7",
+   "kind": "number",
+   "stem": "For dP/dt = 0.1P(1 − P/500), find the maximum value of dP/dt.",
+   "answer": "12.5",
+   "hint": "The rate is largest at P = M/2.",
+   "solution": [
+    "At P = 250: 0.1(250)(1 − 0.5) = 12.5.",
+    "Equivalent to kM/4."
+   ],
+   "check": "0.1*500/4",
+   "value": "12.5"
+  },
+  {
+   "id": "t09-p8",
+   "kind": "number",
+   "stem": "A population satisfies dP/dt = 0.1P(1 − P/500) with P(0) = 100. Find P(10), to one decimal place.",
+   "answer": "202.3",
+   "hint": "Use P(t) = M/(1 + Ae^(−kt)) with A = (M − P₀)/P₀.",
+   "solution": [
+    "A = 400/100 = 4.",
+    "P(10) = 500/(1 + 4e⁻¹) ≈ 202.3."
+   ],
+   "check": "round(500/(1+4*math.exp(-1)), 1)",
+   "value": "202.3"
+  },
+  {
+   "id": "t09-p9",
+   "kind": "choice",
+   "stem": "For a logistic population, at what population size is the growth rate greatest?",
+   "options": [
+    "Half the carrying capacity",
+    "The carrying capacity",
+    "Zero",
+    "A quarter of the carrying capacity"
+   ],
+   "answer": 0,
+   "hint": "Look at the parabola kP(1 − P/M).",
+   "solution": [
+    "The expression kP(1 − P/M) is a downward parabola in P.",
+    "Its maximum is at P = M/2."
+   ]
+  },
+  {
+   "id": "t09-p10",
+   "kind": "number",
+   "stem": "Solve dy/dx = e^(x − y) with y(0) = ln 2. Find y(1), to three decimal places.",
+   "answer": "1.313",
+   "hint": "Rewrite as eʸ dy = eˣ dx.",
+   "solution": [
+    "eʸ = eˣ + C, and C = 1 from y(0) = ln 2.",
+    "y = ln(eˣ + 1), so y(1) = ln(e + 1) ≈ 1.313."
+   ],
+   "check": "round(math.log(math.e+1), 3)",
+   "value": "1.313"
+  },
+  {
+   "id": "t09-p11",
+   "kind": "number",
+   "stem": "A cup of coffee cools by dT/dt = −0.2(T − 20) with T(0) = 80. Find T(5) to three decimal places.",
+   "answer": "42.073",
+   "hint": "Let u = T − 20, which satisfies du/dt = −0.2u.",
+   "solution": [
+    "u(0) = 60 and u(t) = 60e^(−0.2t).",
+    "T(5) = 20 + 60e⁻¹ ≈ 42.073."
+   ],
+   "check": "round(20+60*math.exp(-1), 3)",
+   "value": "42.073"
+  },
+  {
+   "id": "t09-p12",
+   "kind": "number",
+   "stem": "dP/dt = 0.1P(1 − P/500) with P(0) = 100. Use two Euler steps of h = 1 to estimate P(2), to three decimal places.",
+   "answer": "116.467",
+   "hint": "Compute the slope at each new value of P.",
+   "solution": [
+    "Step 1: slope = 0.1(100)(0.8) = 8, so P = 108.",
+    "Step 2: slope = 0.1(108)(1 − 0.216) = 8.4672, so P = 116.467."
+   ],
+   "check": "round((lambda p: p+0.1*p*(1-p/500))(100+0.1*100*(1-100/500)), 3)",
+   "value": "116.467"
+  }
+ ],
+ "check": [
+  {
+   "id": "t09-c1",
+   "kind": "number",
+   "stem": "dy/dx = x − y with y(0) = 1. Use Euler's method with two steps of h = 0.5 to estimate y(1).",
+   "answer": "0.5",
+   "hint": "Recompute the slope at each new point.",
+   "solution": [
+    "Step 1: slope −1, so y = 1 − 0.5 = 0.5 at x = 0.5.",
+    "Step 2: slope 0.5 − 0.5 = 0, so y stays 0.5."
+   ],
+   "check": "(lambda y1: y1+0.5*(0.5-y1))(1+0.5*(0-1))",
+   "value": "0.5"
+  },
+  {
+   "id": "t09-c2",
+   "kind": "choice",
+   "stem": "Which differential equation models logistic growth with carrying capacity 200 and growth constant 0.3?",
+   "options": [
+    "dP/dt = 0.3P(1 − P/0.3)",
+    "dP/dt = 0.3P(1 − P/200)",
+    "dP/dt = 200P(1 − P/0.3)",
+    "dP/dt = 0.3(200 − P²)"
+   ],
+   "answer": 1,
+   "hint": "The factor 1 − P/M should be zero at the carrying capacity.",
+   "solution": [
+    "Writing kP(1 − P/M) with k = 0.3 and M = 200 gives the first form.",
+    "Check: P = 200 makes the bracket zero."
+   ]
+  },
+  {
+   "id": "t09-c3",
+   "kind": "number",
+   "stem": "dy/dx = xy with y(1) = 2. Use Euler's method with two steps of h = 0.5 to estimate y(2).",
+   "answer": "5.25",
+   "unit": "",
+   "hint": "Each step: new y = old y + h·(x·y at the old point).",
+   "solution": [
+    "Step 1: y(1.5) ≈ 2 + 0.5(1·2) = 3.",
+    "Step 2: y(2) ≈ 3 + 0.5(1.5·3) = 3 + 2.25.",
+    "y(2) ≈ 5.25."
+   ],
+   "check": "(2+0.5*(1*2))+0.5*(1.5*(2+0.5*(1*2)))",
+   "value": "5.25"
+  },
+  {
+   "id": "t09-c4",
+   "kind": "number",
+   "stem": "dy/dx = x²/y² with y(0) = 1 and y > 0. Find y(2), to three decimal places.",
+   "answer": "2.08",
+   "unit": "",
+   "hint": "Separate variables: y² dy = x² dx.",
+   "solution": [
+    "Integrating: y³/3 = x³/3 + C, and y(0) = 1 gives C = 1/3.",
+    "So y³ = x³ + 1 and y = (x³ + 1)^(1/3).",
+    "y(2) = 9^(1/3) = 2.08."
+   ],
+   "check": "round(9**(1/3),3)",
+   "value": "2.08"
+  },
+  {
+   "id": "t09-c5",
+   "kind": "number",
+   "stem": "dP/dt = 0.2P(1 − P/400) with P(0) = 40. Find P(5), to three decimal places.",
+   "answer": "92.788",
+   "unit": "",
+   "hint": "Use the logistic solution P = K/(1 + Ae^(−kt)) with A = (K − P₀)/P₀.",
+   "solution": [
+    "K = 400, k = 0.2 and A = (400 − 40)/40 = 9.",
+    "P(t) = 400/(1 + 9e^(−0.2t)).",
+    "P(5) = 400/(1 + 9e⁻¹) = 92.788."
+   ],
+   "check": "round(400/(1+9*math.exp(-1)),3)",
+   "value": "92.788"
+  }
+ ],
+ "quest": "The Algae Tank Forecast",
+ "story": {
+  "hook": [
+   {
+    "who": "Anya",
+    "text": "The garden's algae tank holds 100 units today and can feed at most 500 units.",
+    "mood": "calm"
+   },
+   {
+    "who": "Dev",
+    "text": "Growth is ten percent per day. In three months we'll have a trillion units!",
+    "mood": "excited"
+   },
+   {
+    "who": "Kilo",
+    "text": "The tank cannot hold that. What is a better model, and how do we predict day-by-day?",
+    "mood": "curious"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Anya",
+    "text": "Growth slows as the tank fills: that is the logistic model, with 500 as the ceiling.",
+    "mood": "calm"
+   },
+   {
+    "who": "Dev",
+    "text": "Euler's steps show the next days, and the formula shows the long run.",
+    "mood": "excited"
+   },
+   {
+    "who": "Kilo",
+    "text": "Peak growth rate: twelve and a half units per day, when the tank is half full.",
+    "mood": "excited"
+   },
+   {
+    "who": "teacher",
+    "text": "You replaced a runaway model with one that fits the real limit. Strong modelling.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "Leonhard Euler described his stepping method in 1768.",
+  "Logistic curves model spreading ideas, epidemics and the growth of yeast in a dish."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "The Ring's gardens run on algae, grown in glass tanks along the Workshop wall.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "Level nine! The algae tank holds one hundred units today and feeds the garden.",
+   "mood": "hype"
+  },
+  {
+   "who": "Dev",
+   "text": "It grows ten percent per day. So we can predict it exactly with an exponential.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kilo",
+   "text": "The exponential says five hundred units by day sixteen and a trillion by day ninety.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "A trillion? The tank is smaller than a garden shed.",
+   "mood": "curious"
+  },
+  {
+   "who": "Dev",
+   "text": "The model is simple. Where does it go wrong?",
+   "mood": "curious"
+  },
+  {
+   "who": "Kilo",
+   "text": "My sensors say the growth is slowing as the tank gets crowded.",
+   "mood": "sad"
+  },
+  {
+   "who": "Anya",
+   "text": "So the growth rate depends on how full the tank is.",
+   "mood": "curious"
+  },
+  {
+   "who": "Dev",
+   "text": "That makes it a differential equation. But we cannot solve it by hand today.",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "The water in the tank turns a deeper green.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Kilo",
+   "text": "Euler's way would tell us the next few days one step at a time.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "How do we step when the rate depends on the current size?",
+   "mood": "curious"
+  },
+  {
+   "who": "Dev",
+   "text": "And what is the largest the tank can ever reach?",
+   "mood": "curious"
+  },
+  {
+   "who": "Kilo",
+   "text": "Feeding time is in four minutes.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Anya",
+   "text": "And when is the algae growing fastest? That is when we must watch most closely.",
+   "mood": "curious"
+  },
+  {
+   "who": "Dev",
+   "text": "At half full? At the very start? Or right at the end?",
+   "mood": "excited"
+  },
+  {
+   "who": "Kilo",
+   "text": "My records contradict each other. I cannot tell.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "Then we study the logistic model and settle it.",
+   "mood": "excited"
+  },
+  {
+   "who": "Dev",
+   "text": "Predict the tank before the gardens run dry!",
+   "mood": "hype"
+  },
+  {
+   "who": "narrator",
+   "text": "A bubble rises through the green water.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Kilo",
+   "text": "Three minutes.",
+   "mood": "suspense"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on differential equations, then forecast the tank.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "Forecast time!",
+   "mood": "hype"
+  },
+  {
+   "who": "Dev",
+   "text": "Power-up time!",
+   "mood": "excited"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Euler's method and separation"
+  },
+  {
+   "who": "teacher",
+   "text": "Euler's method steps along tangent lines. New y equals old y plus step size times slope.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "yₙ₊₁ = yₙ + h·f(xₙ, yₙ)"
+   }
+  },
+  {
+   "who": "Anya",
+   "text": "For dy/dx = y, y(0) = 1, h = 1: y₁ = 1 + 1·1 = 2, then y₂ = 2 + 1·2 = 4.",
+   "mood": "calm"
+  },
+  {
+   "who": "Dev",
+   "mood": "curious",
+   "ask": "dy/dx = x, y(0) = 0, h = 1. What is the Euler estimate for y(2)?",
+   "options": [
+    "1",
+    "2",
+    "0"
+   ],
+   "answer": 0,
+   "yes": "Yes: y₁ = 0 + 1·0 = 0, then y₂ = 0 + 1·1 = 1.",
+   "no": "The slope at the second step uses x = 1."
+  },
+  {
+   "who": "teacher",
+   "text": "A separable equation can be rearranged so that y's and x's are on opposite sides, then integrated.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "dy/g(y) = f(x) dx"
+   }
+  },
+  {
+   "who": "Kilo",
+   "mood": "curious",
+   "ask": "What do you get after separating dy/dx = xy?",
+   "options": [
+    "dy/y = x dx",
+    "y dy = x dx",
+    "dy = xy dx"
+   ],
+   "answer": 0,
+   "yes": "Yes, then integrate both sides.",
+   "no": "Divide by y and multiply by dx."
+  },
+  {
+   "who": "Anya",
+   "text": "Remember the constant of integration and use the initial condition to find it.",
+   "mood": "calm"
+  },
+  {
+   "part": "Power-up 2 · The logistic model"
+  },
+  {
+   "who": "teacher",
+   "text": "Logistic growth is exponential when small and levels off at the carrying capacity M.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "dP/dt = kP(1 − P/M)"
+   }
+  },
+  {
+   "who": "Dev",
+   "mood": "curious",
+   "ask": "In dP/dt = 0.2P(1 − P/80), what is the carrying capacity?",
+   "options": [
+    "80",
+    "0.2",
+    "16"
+   ],
+   "answer": 0,
+   "yes": "Yes. The bracket is zero at P = 80.",
+   "no": "When does 1 − P/80 equal 0?"
+  },
+  {
+   "who": "Anya",
+   "text": "Growth is fastest at M/2, where the rate is kM/4. There the curve has its inflection point.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kilo",
+   "mood": "curious",
+   "ask": "What is the maximum growth rate in dP/dt = 0.2P(1 − P/80)?",
+   "options": [
+    "4",
+    "16",
+    "8"
+   ],
+   "answer": 0,
+   "yes": "Yes: 0.2 × 80/4 = 4.",
+   "no": "Use kM/4."
+  },
+  {
+   "who": "teacher",
+   "text": "The solution is P(t) = M/(1 + Ae^(−kt)) with A = (M − P₀)/P₀.",
+   "mood": "calm"
+  },
+  {
+   "who": "Dev",
+   "text": "As t grows, e to the minus kt shrinks to zero, so P approaches M.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "And Euler's method with a logistic rate shows the curve flattening step by step.",
+   "mood": "excited"
+  },
+  {
+   "who": "Kilo",
+   "text": "I will keep a table: x, y, slope, and next y.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "Example: dy/dx = y with y(0) = 1 has solution y = eˣ, so one Euler step of size 1 gives 2, below the true value e.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kilo",
+   "text": "Euler underestimates here because the solution is concave up.",
+   "mood": "calm"
+  },
+  {
+   "who": "Dev",
+   "text": "For logistic growth, the equilibrium at P = M is stable and the one at P = 0 is unstable.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Go forecast that tank.",
+   "mood": "hype"
+  }
+ ]
+}

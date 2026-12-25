@@ -1,0 +1,618 @@
+{
+ "unit": "Data representation, communication and security",
+ "id": "t08",
+ "title": "Encryption, certificates and digital signatures",
+ "goals": [
+  "Compare symmetric and asymmetric encryption",
+  "Explain how digital signatures and digital certificates work",
+  "Describe the purpose and use of SSL and TLS",
+  "Outline quantum cryptography with its benefits and drawbacks"
+ ],
+ "standard": "A2 9618: security — encryption, encryption protocols and digital certificates",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "**Encryption** turns **plaintext** into **ciphertext** that is unreadable without a key. In **symmetric** encryption the same secret key encrypts and decrypts. It is fast, but the key must somehow reach the other person safely. In **asymmetric** encryption each user has a mathematically linked pair: a **public key** that anyone may know and a **private key** kept secret. What one key locks, only the other can unlock."
+  },
+  {
+   "type": "text",
+   "text": "To send a **confidential** message to Ana, encrypt it with **Ana's public key**; only her private key opens it. To **prove who sent** a message, the sender encrypts with their own private key: anyone with the public key can check it. A **digital signature** does this efficiently by encrypting a short **hash** (message digest) of the message rather than the whole message."
+  },
+  {
+   "type": "example",
+   "title": "Signing a message",
+   "steps": [
+    "The sender runs a hashing algorithm on the message to get a digest.",
+    "The sender encrypts the digest with their private key: this is the signature.",
+    "The receiver decrypts the signature with the sender's public key.",
+    "The receiver hashes the received message again.",
+    "If the two digests match, the message came from the key holder and was not altered."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "But how do you know a public key really belongs to Ana? A **certificate authority** (CA) checks the owner's identity and issues a **digital certificate** containing the owner's name, their public key, a serial number, an expiry date, and the CA's digital signature. Your browser already trusts a list of CAs, so it can check that signature."
+  },
+  {
+   "type": "text",
+   "text": "**SSL** (Secure Sockets Layer) and its successor **TLS** (Transport Layer Security) protect data between client and server, as in HTTPS. They are used for online banking, shopping, email and virtual private networks."
+  },
+  {
+   "type": "example",
+   "title": "A simplified TLS handshake",
+   "steps": [
+    "The client asks for a secure connection and lists the methods it supports.",
+    "The server replies with its choice and its certificate.",
+    "The client checks the certificate with the CA's public key.",
+    "The two sides use asymmetric methods to agree a shared **session key**.",
+    "The rest of the data is encrypted with fast symmetric encryption."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "**Quantum cryptography** sends a key using single photons whose polarisation carries the bits (**quantum key distribution**). Measuring a photon can change it, so an eavesdropper causes errors that the two sides can detect. Benefits: tampering is revealed and security rests on physics. Drawbacks: special equipment, limited distance, high cost and sensitivity to noise. A hashing algorithm, by contrast, is one-way: the digest cannot be turned back into the message."
+  },
+  {
+   "type": "text",
+   "text": "Both methods are often combined. Asymmetric encryption is slow for large amounts of data, so it is used at the start to share a secret safely, and symmetric encryption does the heavy work afterwards. No method protects against everything: a stolen private key, a weak password or a careless user can defeat good mathematics. That is why certificates expire and can be revoked, and why all keys must be stored very carefully. Security is a chain, and it is only as strong as its weakest link."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "plaintext",
+     "meaning": "A message before it is encrypted."
+    },
+    {
+     "term": "hash",
+     "meaning": "A short fixed-length value calculated from data."
+    },
+    {
+     "term": "certificate authority",
+     "meaning": "A trusted body that issues digital certificates."
+    },
+    {
+     "term": "session key",
+     "meaning": "A temporary symmetric key used for one connection."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "Confidentiality: encrypt with the recipient's public key. Signature: encrypt the digest with the sender's private key. Mixing these up is the most common error."
+  },
+  {
+   "type": "think",
+   "text": "A signature proves who sent a message. Does it also keep the message secret?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t08-p1",
+   "kind": "word",
+   "stem": "What is the name for a message before it is encrypted?",
+   "answers": [
+    "plaintext",
+    "plain text"
+   ],
+   "hint": "The opposite of ciphertext.",
+   "solution": [
+    "It is plaintext."
+   ]
+  },
+  {
+   "id": "t08-p2",
+   "kind": "choice",
+   "stem": "Which key does a sender use to create a digital signature?",
+   "options": [
+    "the sender's public key",
+    "the receiver's public key",
+    "the receiver's private key",
+    "the sender's private key"
+   ],
+   "answer": 3,
+   "hint": "Only one person can do this.",
+   "solution": [
+    "Signing uses the private key of the sender."
+   ]
+  },
+  {
+   "id": "t08-p3",
+   "kind": "choice",
+   "stem": "Who issues a digital certificate?",
+   "options": [
+    "the router in your home",
+    "the receiver of the message",
+    "a certificate authority",
+    "the operating system's scheduler"
+   ],
+   "answer": 2,
+   "hint": "A trusted third party.",
+   "solution": [
+    "A CA issues certificates after checking identity."
+   ]
+  },
+  {
+   "id": "t08-p4",
+   "kind": "word",
+   "stem": "Name the successor to SSL used to secure web connections.",
+   "answers": [
+    "TLS",
+    "Transport Layer Security"
+   ],
+   "hint": "Three letters.",
+   "solution": [
+    "It is TLS."
+   ]
+  },
+  {
+   "id": "t08-p5",
+   "kind": "choice",
+   "stem": "Which is true of a hashing algorithm?",
+   "options": [
+    "it always gives an output that is exactly as long as the input",
+    "it is one-way, so the input cannot be recovered",
+    "it uses the receiver's private key to decrypt",
+    "it makes the same digest for every message"
+   ],
+   "answer": 1,
+   "hint": "Think about turning a digest back.",
+   "solution": [
+    "Hashing is one-way."
+   ]
+  },
+  {
+   "id": "t08-p6",
+   "kind": "number",
+   "stem": "A symmetric key is 8 bits long. How many different keys are possible?",
+   "answer": "256",
+   "unit": "keys",
+   "check": "2**8",
+   "value": "256",
+   "hint": "Each bit can be two values.",
+   "solution": [
+    "2⁸ = 256"
+   ]
+  },
+  {
+   "id": "t08-p7",
+   "kind": "choice",
+   "stem": "What happens if a signed message is changed in transit?",
+   "options": [
+    "the two digests will not match",
+    "the sender's private key will be deleted straight away",
+    "the certificate becomes a session key",
+    "the message is automatically repaired"
+   ],
+   "answer": 0,
+   "hint": "What do you compare?",
+   "solution": [
+    "The recalculated digest differs from the decrypted one."
+   ]
+  },
+  {
+   "id": "t08-p8",
+   "kind": "choice",
+   "stem": "What can quantum key distribution detect?",
+   "options": [
+    "the name of the person listening in",
+    "the plaintext of any stored message",
+    "that someone has measured the photons",
+    "whether a certificate has expired"
+   ],
+   "answer": 2,
+   "hint": "Measuring disturbs.",
+   "solution": [
+    "Interception changes photons and creates errors."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t08-c1",
+   "kind": "choice",
+   "stem": "Which pair correctly describes asymmetric encryption?",
+   "options": [
+    "public key to encrypt, private key to decrypt",
+    "one single shared key both to encrypt and to decrypt",
+    "no key to encrypt, a password to decrypt",
+    "a private key to hash, no key to decrypt"
+   ],
+   "answer": 0,
+   "hint": "This is for confidentiality.",
+   "solution": [
+    "Encrypt with the public key, decrypt with the private key."
+   ]
+  },
+  {
+   "id": "t08-c2",
+   "kind": "number",
+   "stem": "A key has 16 bits. How many possible keys are there?",
+   "answer": "65536",
+   "unit": "keys",
+   "check": "2**16",
+   "value": "65536",
+   "hint": "Raise 2 to the number of bits.",
+   "solution": [
+    "2¹⁶ = 65 536"
+   ]
+  },
+  {
+   "id": "t08-c3",
+   "kind": "choice",
+   "stem": "Aisha sends Ben a message with a digital signature. Which is the correct way to create it?",
+   "options": [
+    "hash the message, then encrypt the digest with Ben’s public key",
+    "hash the message, then encrypt the digest with Aisha’s private key",
+    "encrypt the whole message with Aisha’s public key",
+    "hash the message, then encrypt the digest with Ben’s private key"
+   ],
+   "answer": 1,
+   "hint": "Only Aisha should be able to produce the signature, but anyone should be able to check it.",
+   "solution": [
+    "Aisha hashes the message to get a digest.",
+    "She encrypts the digest with her own private key, which only she holds.",
+    "Ben decrypts it with her public key and compares it with his own hash."
+   ]
+  },
+  {
+   "id": "t08-c4",
+   "kind": "choice",
+   "stem": "During a TLS handshake a browser and a server agree a session key, and then all web page data is sent using that single shared key. Why is symmetric encryption used for the data?",
+   "options": [
+    "it is much faster than asymmetric encryption for large amounts of data",
+    "it needs no key to be shared at all",
+    "it cannot be broken however short the key",
+    "it proves who the server is"
+   ],
+   "answer": 0,
+   "hint": "Compare how much work each kind of encryption needs.",
+   "solution": [
+    "Asymmetric encryption is used for the handshake because the keys need not be shared in secret.",
+    "It is slow, so it is used only to set up a shared session key.",
+    "Symmetric encryption is far faster for bulk data, so it carries the page."
+   ]
+  },
+  {
+   "id": "t08-c5",
+   "kind": "choice",
+   "stem": "Which is a drawback of quantum cryptography?",
+   "options": [
+    "it cannot detect anyone listening in",
+    "it needs special equipment and works only over limited distances",
+    "it uses keys that can be copied without trace",
+    "it is weaker than a 16-bit key"
+   ],
+   "answer": 1,
+   "hint": "Think about the practical limits rather than the security idea.",
+   "solution": [
+    "Quantum key distribution can detect eavesdropping, which is its main benefit.",
+    "It needs specialised hardware such as fibre links and single-photon equipment.",
+    "Signals weaken over distance, so range is limited."
+   ]
+  }
+ ],
+ "quest": "The Forged Harbour Order",
+ "story": {
+  "hook": [
+   {
+    "who": "Anya",
+    "text": "An order to open the sea gate arrived with the harbour master's name on it. She says she never sent it.",
+    "mood": "curious"
+   },
+   {
+    "who": "Kai",
+    "text": "Then delete it and pretend it never happened!",
+    "mood": "excited"
+   },
+   {
+    "who": "Anya",
+    "text": "Delete later. First, how could the system have known it was fake?",
+    "mood": "suspense"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Anya",
+    "text": "The message had no signature that matched her private key, so it failed the check.",
+    "mood": "calm"
+   },
+   {
+    "who": "Kai",
+    "text": "Now every gate order must be signed, and we verify it with her certificate.",
+    "mood": "curious"
+   },
+   {
+    "who": "Anya",
+    "text": "We also reported the forgery to the security officer.",
+    "mood": "calm"
+   },
+   {
+    "who": "Clamp",
+    "text": "Clamp now signs everything, even its lunch list.",
+    "mood": "excited"
+   },
+   {
+    "who": "teacher",
+    "text": "You separated secrecy from proof of identity. That is the heart of security.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "The best-known public-key method, RSA, is named after its inventors Rivest, Shamir and Adleman.",
+  "The padlock in a browser shows that the connection is encrypted, not that the website itself is honest."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "A message pings in the gate office: OPEN SEA GATE AT TEN.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "It carries the harbour master's name, but she is standing next to me.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Kai",
+   "text": "A villain! A digital pirate!",
+   "mood": "hype"
+  },
+  {
+   "who": "Anya",
+   "text": "Someone typed her name. Typing a name is not proof.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "What would be proof, then? A selfie?",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "Something only she can do, which everyone else can check.",
+   "mood": "curious"
+  },
+  {
+   "who": "Clamp",
+   "text": "Clamp can check by sniffing the message!",
+   "mood": "excited"
+  },
+  {
+   "who": "Anya",
+   "text": "You can't sniff a signature.",
+   "mood": "calm"
+  },
+  {
+   "who": "Clamp",
+   "text": "Clamp sniffed anyway. It smelled of electrons.",
+   "mood": "sad"
+  },
+  {
+   "who": "Kai",
+   "text": "What if we lock every message with a password?",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "And how do we get the password to everyone safely?",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "Send it... in a message? Oh. That's silly.",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "If the key can be stolen on the way, so can the gate.",
+   "mood": "suspense"
+  },
+  {
+   "who": "narrator",
+   "text": "The tide is rising. A real order may need to be sent within the hour.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Anya",
+   "text": "We need to trust messages again, quickly.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Kai",
+   "text": "Mission: unbreakable orders!",
+   "mood": "hype"
+  },
+  {
+   "who": "Anya",
+   "text": "What if there were two keys, one public and one private?",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "Two keys? Which one locks?",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "That depends on what you want to protect.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "Secrecy, or proof of who sent it?",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "Precisely. Those are different jobs.",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "And how do we know her public key is really hers?",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "Another message arrives, with the same forged name.",
+   "mood": "suspense"
+  },
+  {
+   "who": "teacher",
+   "text": "Ask what only one person could have created, and who vouches for the public key.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on encryption. Guard that gate!",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Keys and signatures"
+  },
+  {
+   "who": "teacher",
+   "text": "Symmetric uses one shared key. Asymmetric uses a public and private pair.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "For secrecy, encrypt with the recipient's public key.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "For proof, sign a hash of the message with your private key.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "secret: their public · proof: your private"
+   }
+  },
+  {
+   "who": "Anya",
+   "text": "The receiver checks by comparing two digests.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "ask": "To send a secret to Mai, which key do you encrypt with?",
+   "options": [
+    "your private key",
+    "Mai's public key",
+    "Mai's private key"
+   ],
+   "answer": 1,
+   "yes": "Yes, only her private key opens it.",
+   "no": "Which of her keys do you actually have?"
+  },
+  {
+   "who": "Kai",
+   "ask": "What does a certificate prove?",
+   "options": [
+    "who owns a public key",
+    "how long a message is",
+    "which colour a site uses"
+   ],
+   "answer": 0,
+   "yes": "Right, checked by a CA.",
+   "no": "It binds a name to something."
+  },
+  {
+   "who": "Kai",
+   "text": "And the CA signs the certificate?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Yes, and your browser trusts the CA's public key.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "So the chain of trust starts with the CA.",
+   "mood": "calm"
+  },
+  {
+   "part": "Power-up 2 · TLS and quantum keys"
+  },
+  {
+   "who": "teacher",
+   "text": "TLS uses certificates and asymmetric methods to agree a session key.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Then the bulk of the data uses fast symmetric encryption.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "ask": "Why use symmetric encryption after the handshake?",
+   "options": [
+    "it is much faster",
+    "it needs no key at all",
+    "it works without any software"
+   ],
+   "answer": 0,
+   "yes": "Correct.",
+   "no": "Think about speed for large amounts of data."
+  },
+  {
+   "who": "Anya",
+   "text": "Quantum key distribution uses photons, and listening changes them.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "So an eavesdropper gets noticed?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Yes, through errors, but the equipment is costly and limited in distance.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "ask": "What is a drawback of quantum cryptography?",
+   "options": [
+    "it cannot detect listening",
+    "it uses no physics at all",
+    "specialised costly equipment"
+   ],
+   "answer": 2,
+   "yes": "Exactly.",
+   "no": "Think about what you would need to buy."
+  },
+  {
+   "who": "Anya",
+   "text": "So each tool has its job.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "If a private key is stolen, the certificate can be revoked.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "So keep private keys private.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "Very private. Like the last biscuit.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Now protect those gate orders!",
+   "mood": "hype"
+  }
+ ]
+}

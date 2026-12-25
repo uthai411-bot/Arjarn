@@ -1,0 +1,561 @@
+{
+ "unit": "Databases",
+ "id": "t04",
+ "title": "Transactions, NoSQL, warehouses and data mining",
+ "goals": [
+  "Explain a transaction and the ACID properties",
+  "Compare relational databases with NoSQL databases",
+  "Describe a data warehouse and data mining",
+  "Discuss privacy and the ethical use of stored personal data"
+ ],
+ "standard": "IB DP Computer Science: databases: transactions and ACID, alternative databases, data warehouses, data mining and data protection",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "A **transaction** is a group of database operations that must succeed or fail as one unit. Moving 500 baht between two accounts needs two steps: subtract from one account and add to the other. If the system fails between the steps, money would vanish. The **ACID** properties describe how a reliable DBMS prevents this."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "Atomicity",
+     "meaning": "All the steps of a transaction happen, or none of them do."
+    },
+    {
+     "term": "Consistency",
+     "meaning": "A transaction takes the database from one valid state to another, obeying all rules."
+    },
+    {
+     "term": "Isolation",
+     "meaning": "Transactions running together do not interfere with each other's results."
+    },
+    {
+     "term": "Durability",
+     "meaning": "Once a transaction is committed, its effects survive crashes."
+    }
+   ]
+  },
+  {
+   "type": "example",
+   "title": "A transfer with rollback",
+   "steps": [
+    "Account A holds ฿1,000 and account B holds ฿200. Transfer ฿300 from A to B.",
+    "Step 1: A = 1000 − 300 = 700. Step 2: B = 200 + 300 = 500.",
+    "If the power fails after step 1, atomicity requires a **rollback**: A returns to 1,000 and B stays 200.",
+    "If both steps succeed the system issues a **commit**, and durability keeps the new balances (700 and 500) even after a crash. The total, ฿1,200, is unchanged, which is consistency."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Isolation matters when many users work at once. Without it, two clerks might each read a balance of 700, add 100 and save, so one update is lost. A DBMS uses **locks** or similar methods to make concurrent transactions behave as if they ran one after another. Locks can cause a **deadlock**, where two transactions each wait for a record the other holds; the DBMS detects this and cancels one."
+  },
+  {
+   "type": "text",
+   "text": "Relational databases suit structured data and strong consistency, but not every job fits. **NoSQL** databases store data in other ways: **key-value** stores (a key looks up a value), **document** stores (flexible JSON-like documents), **column** stores and **graph** databases (nodes and links, good for social networks and routes). They often spread data over many servers, handle huge or changing data (volume, velocity and variety, the three Vs of big data) and have no fixed schema. Some trade strict consistency for speed and scale."
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "Feature",
+     "Relational",
+     "NoSQL (typical)"
+    ],
+    "rows": [
+     [
+      "Structure",
+      "fixed tables and a schema",
+      "flexible documents, pairs or graphs"
+     ],
+     [
+      "Query language",
+      "SQL",
+      "varies by system"
+     ],
+     [
+      "Strength",
+      "integrity and complex joins",
+      "scale and flexible data"
+     ],
+     [
+      "Consistency",
+      "ACID by default",
+      "often relaxed for speed"
+     ]
+    ]
+   }
+  },
+  {
+   "type": "text",
+   "text": "A **data warehouse** gathers data from many operational databases into one large store designed for analysis and reports, not for daily transactions. Data is extracted, transformed to a common format, cleaned and loaded (**ETL**). It is mostly read-only and keeps history, so a manager can compare this year with the last ten. **Data mining** applies algorithms to find patterns in such data, for example **classification** (predict a category), **clustering** (find natural groups) and **association** (items often bought together). Data mining finds correlations; it does not prove cause."
+  },
+  {
+   "type": "text",
+   "text": "Stored personal data brings duties. Laws such as Thailand's Personal Data Protection Act (PDPA) and the EU's GDPR require lawful purposes, consent where needed, limited collection, security, and the right of people to access and correct their data. Organisations should collect only what they need, protect it with access control and encryption, and delete it when it is no longer needed. Combining datasets can re-identify people, even when names are removed."
+  },
+  {
+   "type": "tip",
+   "text": "When comparing databases, never say NoSQL is 'better'. Name the need: flexible and huge data points to NoSQL, strict integrity and complex joins point to relational."
+  },
+  {
+   "type": "think",
+   "text": "A shop's loyalty data suggests that customers who buy A also buy B. What would you need to know before you decided that A causes B, and what privacy checks would you make?"
+  }
+ ],
+ "practice": [
+  {
+   "id": "t04-p1",
+   "kind": "choice",
+   "stem": "A transaction transfers money and fails after the first step. Which ACID property requires the first step to be undone?",
+   "options": [
+    "durability",
+    "atomicity",
+    "isolation",
+    "consistency"
+   ],
+   "answer": 1,
+   "hint": "All steps or none.",
+   "solution": [
+    "Atomicity means the transaction is all-or-nothing, so a partial transaction is rolled back."
+   ]
+  },
+  {
+   "id": "t04-p2",
+   "kind": "choice",
+   "stem": "Which ACID property means committed data survives a power cut?",
+   "options": [
+    "atomicity",
+    "isolation",
+    "scalability",
+    "durability"
+   ],
+   "answer": 3,
+   "hint": "Durable means lasting.",
+   "solution": [
+    "Durability guarantees that once a transaction is committed its changes are permanent, even after a crash."
+   ]
+  },
+  {
+   "id": "t04-p3",
+   "kind": "number",
+   "stem": "Account A has ฿1,000 and B has ฿200. A transfer of ฿300 from A to B commits. What is B's balance in baht?",
+   "answer": "500",
+   "hint": "Add the amount received.",
+   "solution": [
+    "B receives 300, so 200 + 300 = 500."
+   ],
+   "check": "200 + 300",
+   "value": "500"
+  },
+  {
+   "id": "t04-p4",
+   "kind": "choice",
+   "stem": "Two users each read a balance of 700, add 100 and save. The final balance is 800, not 900. Which property was broken?",
+   "options": [
+    "isolation",
+    "durability",
+    "atomicity",
+    "referential integrity"
+   ],
+   "answer": 0,
+   "hint": "Concurrent transactions interfered.",
+   "solution": [
+    "The transactions ran together and overwrote each other. Isolation should make them behave as if they ran one after another."
+   ]
+  },
+  {
+   "id": "t04-p5",
+   "kind": "choice",
+   "stem": "Which database type stores nodes and the links between them, and suits a social network?",
+   "options": [
+    "a key-value store",
+    "a relational table",
+    "a graph database",
+    "a flat text file"
+   ],
+   "answer": 2,
+   "hint": "Think of friends as links.",
+   "solution": [
+    "A graph database stores entities as nodes and relationships as edges, so it fits network data."
+   ]
+  },
+  {
+   "id": "t04-p6",
+   "kind": "choice",
+   "stem": "What is the main purpose of a data warehouse?",
+   "options": [
+    "processing everyday card payments",
+    "storing a single user's settings",
+    "running the operating system",
+    "analysing combined historical data"
+   ],
+   "answer": 3,
+   "hint": "It is built for reporting, not for daily transactions.",
+   "solution": [
+    "A data warehouse collects data from many sources, keeps history, and supports analysis and reports."
+   ]
+  },
+  {
+   "id": "t04-p7",
+   "kind": "word",
+   "stem": "Which stage prepares data for a warehouse: extract, transform and ___?",
+   "answers": [
+    "load",
+    "load it"
+   ],
+   "hint": "The last letter of ETL.",
+   "solution": [
+    "ETL stands for extract, transform, load."
+   ]
+  },
+  {
+   "id": "t04-p8",
+   "kind": "choice",
+   "stem": "A supermarket finds that customers who buy bread often buy butter. Which data mining task is this?",
+   "options": [
+    "association",
+    "classification",
+    "encryption",
+    "normalisation"
+   ],
+   "answer": 0,
+   "hint": "Items that occur together.",
+   "solution": [
+    "Finding items that are often bought together is association (market-basket) analysis."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t04-c1",
+   "kind": "choice",
+   "stem": "Which is a valid reason to choose a document-store NoSQL database?",
+   "options": [
+    "every field needs strict foreign keys",
+    "all data is a small fixed table",
+    "records have different, changing fields",
+    "SQL joins are the main task"
+   ],
+   "answer": 2,
+   "hint": "Think flexible schema.",
+   "solution": [
+    "Document stores hold flexible records, so they suit data whose fields vary or change."
+   ]
+  },
+  {
+   "id": "t04-c2",
+   "kind": "choice",
+   "stem": "A record is deleted after the purpose of collecting it has ended. Which principle of data protection does this follow?",
+   "options": [
+    "collect as much data as possible",
+    "keep data only as long as needed",
+    "share data with any organisation",
+    "store data without access control"
+   ],
+   "answer": 1,
+   "hint": "Good practice limits time as well as amount.",
+   "solution": [
+    "Data protection laws expect organisations to collect only what they need and keep it no longer than necessary."
+   ]
+  },
+  {
+   "id": "t04-c3",
+   "kind": "choice",
+   "stem": "A stock database has the rule that the quantity of an item can never be negative. A transaction that would leave an item at −3 is cancelled and every change it made is undone. Which ACID property does this protect?",
+   "options": [
+    "atomicity",
+    "isolation",
+    "durability",
+    "consistency"
+   ],
+   "answer": 3,
+   "hint": "The database must always stay in a state that obeys its rules.",
+   "solution": [
+    "The rule 'quantity is never negative' is a validity rule. Rejecting a transaction that breaks it keeps the database in a valid state.",
+    "This is consistency."
+   ]
+  },
+  {
+   "id": "t04-c4",
+   "kind": "choice",
+   "stem": "Why do analysts usually run large reports on a data warehouse rather than on the live operational database?",
+   "options": [
+    "the warehouse stores only the current day's records",
+    "the warehouse holds integrated historical data and heavy queries do not slow down daily transactions",
+    "the warehouse needs no cleaning or transformation",
+    "the operational database cannot store numbers"
+   ],
+   "answer": 1,
+   "hint": "Think about what the live system must keep doing while reports run.",
+   "solution": [
+    "A warehouse gathers cleaned data from several sources over many years, built for analysis.",
+    "Running big queries there leaves the operational system free for everyday transactions."
+   ]
+  },
+  {
+   "id": "t04-c5",
+   "kind": "write",
+   "stem": "A shop wants to keep every customer's full purchase history for ever to target advertising. In three or four sentences, discuss one privacy concern and one safeguard the shop should use.",
+   "hint": "Think about what could go wrong if the data is lost or kept too long, and what rules limit that.",
+   "solution": [
+    "Keeping a full history for ever means the shop holds sensitive personal information longer than needed, and a data breach would expose it. A safeguard is to delete or anonymise records once the purpose ends and to store them securely, with customers able to see and correct their data."
+   ],
+   "checklist": [
+    "I wrote at least three sentences",
+    "I named a clear privacy concern (for example breach, misuse or keeping data too long)",
+    "I named a safeguard (for example deleting data, encryption, consent or anonymising)",
+    "I linked my safeguard to my concern"
+   ],
+   "model": "A good answer could be: One concern is that keeping everything for ever builds a detailed picture of people, and a breach would expose it. A safeguard is to keep data only as long as needed and delete or anonymise it afterwards, while storing it securely. Customers should also be told what is kept and be able to ask for it to be removed.",
+   "minWords": 30
+  }
+ ],
+ "quest": "Save the Transfer",
+ "story": {
+  "hook": [
+   {
+    "who": "Tao",
+    "text": "The fuel account lost ฿300 in a power cut, and the engine account never got it.",
+    "mood": "excited"
+   },
+   {
+    "who": "Mira",
+    "text": "A transfer is two steps, and the power failed between them.",
+    "mood": "suspense"
+   },
+   {
+    "who": "Pixel",
+    "text": "Hoot! Who gets the money back?",
+    "mood": "curious"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Mira",
+    "text": "The DBMS treated both steps as one transaction, then rolled back on the failure.",
+    "mood": "calm"
+   },
+   {
+    "who": "Tao",
+    "text": "So the total was still ฿1,200, and nothing vanished.",
+    "mood": "curious"
+   },
+   {
+    "who": "Pixel",
+    "text": "Pixel counts every coin twice, just in case.",
+    "mood": "excited"
+   },
+   {
+    "who": "teacher",
+    "text": "All or nothing, then durable once committed. You explained it with ACID.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "Banks process millions of transactions a day, and each one must obey the ACID rules.",
+  "NoSQL is often read as 'not only SQL', because many such systems also offer SQL-like queries."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "A storm cuts the power in the harbour office for two seconds.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Mira",
+   "text": "The fuel fund shows three hundred baht less than it should.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Tao",
+   "text": "And the engine fund did not get the three hundred?",
+   "mood": "curious"
+  },
+  {
+   "who": "Pixel",
+   "text": "Hoot! The money is nowhere.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Tao",
+   "text": "Maybe the computer will remember which step it was on.",
+   "mood": "excited"
+  },
+  {
+   "who": "Mira",
+   "text": "Memory is not enough. The two steps ran as separate jobs.",
+   "mood": "curious"
+  },
+  {
+   "who": "Tao",
+   "text": "Then we do both steps together, or neither?",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "The lights flicker back. The screen is blank.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Mira",
+   "text": "And what if two clerks use the same account at once?",
+   "mood": "curious"
+  },
+  {
+   "who": "Pixel",
+   "text": "Hoot! The totals might not add up.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Tao",
+   "text": "Or the fuel records might not survive another outage.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Mira",
+   "text": "Meanwhile, the harbour also wants to study ten years of fuel data.",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "text": "Can the same system do that and also take payments?",
+   "mood": "curious"
+  },
+  {
+   "who": "Pixel",
+   "text": "Hoot! Different jobs may need different kinds of database.",
+   "mood": "excited"
+  },
+  {
+   "who": "Tao",
+   "text": "Boss level: how can a database promise nothing goes missing?",
+   "mood": "hype"
+  },
+  {
+   "who": "teacher",
+   "text": "A database groups steps into transactions, with four promises.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on ACID and alternatives!",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Transactions and ACID"
+  },
+  {
+   "who": "teacher",
+   "text": "A transaction is a group of steps that succeed or fail as one unit.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "ACID: Atomicity, Consistency, Isolation, Durability.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "A · C · I · D"
+   }
+  },
+  {
+   "who": "Mira",
+   "ask": "A failure after step 1 means step 1 must be undone. Which property?",
+   "options": [
+    "atomicity",
+    "durability",
+    "isolation"
+   ],
+   "answer": 0,
+   "yes": "Yes, all or nothing.",
+   "no": "Atomicity is all-or-nothing, so partial work is rolled back."
+  },
+  {
+   "who": "Tao",
+   "text": "And once it is committed, even a crash cannot lose it?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "That is durability. Isolation keeps simultaneous transactions from interfering, often with locks.",
+   "mood": "calm"
+  },
+  {
+   "who": "Tao",
+   "ask": "Two transactions each wait for a record the other holds. What is this called?",
+   "options": [
+    "a deadlock",
+    "a rollback",
+    "normalisation"
+   ],
+   "answer": 0,
+   "yes": "Yes, neither can continue.",
+   "no": "Mutual waiting is a deadlock; the DBMS cancels one transaction to break it."
+  },
+  {
+   "who": "Pixel",
+   "text": "Consistency means every rule still holds afterwards, like the total staying the same.",
+   "mood": "calm"
+  },
+  {
+   "part": "Power-up 2 · Other databases and mining"
+  },
+  {
+   "who": "teacher",
+   "text": "NoSQL stores data as key-value pairs, documents, columns or graphs, often on many servers.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mira",
+   "text": "It suits large, fast or changing data. Relational suits strict integrity and joins.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mira",
+   "ask": "Which need points to a relational database?",
+   "options": [
+    "a flexible, changing structure",
+    "strict integrity and complex joins",
+    "billions of simple lookups"
+   ],
+   "answer": 1,
+   "yes": "Right.",
+   "no": "Relational databases are strongest where integrity and joins matter."
+  },
+  {
+   "who": "teacher",
+   "text": "A data warehouse collects data from many sources for analysis, using ETL.",
+   "mood": "calm"
+  },
+  {
+   "who": "Pixel",
+   "text": "And data mining finds patterns in it: classification, clustering, association.",
+   "mood": "calm"
+  },
+  {
+   "who": "Pixel",
+   "ask": "Mining finds that two things occur together. What does that show?",
+   "options": [
+    "that one causes the other",
+    "that the data is wrong",
+    "a correlation, not proven cause"
+   ],
+   "answer": 2,
+   "yes": "Yes, correlation only.",
+   "no": "Mining finds patterns; to claim cause you need more evidence."
+  },
+  {
+   "who": "Tao",
+   "text": "And we protect people's data: only keep what we need.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Back to the fuel fund. Make the transfer safe!",
+   "mood": "hype"
+  }
+ ]
+}

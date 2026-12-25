@@ -1,0 +1,647 @@
+{
+ "unit": "Hardware, processors and system software",
+ "id": "t07",
+ "title": "Assembly language, addressing modes and bit manipulation",
+ "goals": [
+  "Trace simple assembly language programs and describe the two-pass assembler",
+  "Apply immediate, direct, indirect, indexed and relative addressing",
+  "Use logical, arithmetic and cyclic shifts and masks to manipulate bits"
+ ],
+ "standard": "AS 9618: processor fundamentals (assembly language and machine code, the two-pass assembler, instruction groups, addressing modes and bit manipulation)",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "**Assembly language** uses mnemonics for machine code instructions, so each instruction usually becomes one machine code instruction. An instruction has an **opcode** (what to do) and often an **operand** (what to do it to). Instruction groups include data movement, input and output, arithmetic, unconditional and conditional jumps, and compare."
+  },
+  {
+   "type": "text",
+   "text": "A **two-pass assembler** reads the program twice. On **pass 1** it builds a **symbol table** of labels and their addresses, removes comments and notes errors. On **pass 2** it uses the table to turn each instruction into machine code. Two passes are needed because a jump may refer to a label that appears later (a **forward reference**)."
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "Instruction",
+     "Effect"
+    ],
+    "rows": [
+     [
+      "LDM #n",
+      "Immediate: load the number n into ACC"
+     ],
+     [
+      "LDD address",
+      "Direct: load the contents of address into ACC"
+     ],
+     [
+      "LDI address",
+      "Indirect: the address holds another address; load its contents"
+     ],
+     [
+      "LDX address",
+      "Indexed: load the contents of address + IX"
+     ],
+     [
+      "STO address",
+      "Store ACC at address"
+     ],
+     [
+      "ADD address / ADD #n",
+      "Add to ACC"
+     ],
+     [
+      "CMP #n then JPE / JPN address",
+      "Compare, then jump if equal / not equal"
+     ]
+    ],
+    "caption": "A typical AS instruction set. ACC is the accumulator and IX the index register."
+   }
+  },
+  {
+   "type": "example",
+   "title": "One operand, three meanings",
+   "steps": [
+    "Memory: address 40 holds 75 and address 75 holds 12. IX holds 3, and address 43 holds 8.",
+    "LDM #40 loads 40.",
+    "LDD 40 loads 75, the contents of address 40.",
+    "LDI 40 loads 12: address 40 points to address 75.",
+    "LDX 40 loads 8, the contents of address 40 + 3 = 43."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "**Relative addressing** gives a position as an offset from a base, such as the current instruction, so code can be moved in memory. **Shifts** move bits left or right. In a **logical** shift, 0s fill the gap. An **arithmetic** right shift copies the sign bit, so a two's complement number keeps its sign. In a **cyclic** shift, bits leaving one end come back at the other. A logical left shift by one place doubles an unsigned value if no 1 is lost."
+  },
+  {
+   "type": "example",
+   "title": "Masks",
+   "steps": [
+    "Start with the byte 01010010. Bit 0 is the rightmost bit.",
+    "Set bit 0 with OR 00000001: the result is 01010011.",
+    "Clear bit 1 with AND 11111101: the result is 01010000.",
+    "Toggle the top four bits with XOR 11110000: the result is 10100010.",
+    "Test bit 4 with AND 00010000: a non-zero result means the bit is 1."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Masks matter in control systems because each bit of a byte can stand for one device. AND keeps or clears bits, OR sets them and XOR flips them, without changing the bits matched by the neutral value in the mask."
+  },
+  {
+   "type": "example",
+   "title": "Tracing a loop",
+   "steps": [
+    "Start: LDM #0, then STO 200 sets the total in address 200 to 0.",
+    "LOOP: LDD 200, ADD #5, STO 200 adds 5 to the total.",
+    "CMP #15 then JPN LOOP: jump back while ACC is not 15.",
+    "ACC takes the values 5, 10 and 15, so the loop runs three times and address 200 finishes holding 15."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "When tracing, keep a table with one column for ACC, one for IX and one for each memory location that changes."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "opcode",
+     "meaning": "The part of an instruction that states the operation."
+    },
+    {
+     "term": "operand",
+     "meaning": "The part of an instruction giving the value or address to use."
+    },
+    {
+     "term": "symbol table",
+     "meaning": "The assembler's list of labels and the addresses they stand for."
+    },
+    {
+     "term": "mask",
+     "meaning": "A bit pattern used with a logical operation to act on chosen bits."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "A # in front of the operand means the number itself. Without it, the number is an address."
+  },
+  {
+   "type": "think",
+   "text": "Why can an instruction with indexed addressing and a loop step through a whole array? Explain it to Teacher Byte."
+  }
+ ],
+ "practice": [
+  {
+   "id": "t07-p1",
+   "kind": "number",
+   "stem": "Address 100 holds 45. What is in ACC after LDM #100?",
+   "answer": "100",
+   "hint": "The # means immediate addressing.",
+   "solution": [
+    "The operand is the value itself.",
+    "ACC holds 100."
+   ],
+   "check": "100",
+   "value": "100"
+  },
+  {
+   "id": "t07-p2",
+   "kind": "number",
+   "stem": "Address 20 holds 31 and address 31 holds 64. What is in ACC after LDI 20?",
+   "answer": "64",
+   "hint": "Follow the address found at 20.",
+   "solution": [
+    "Address 20 points to 31.",
+    "Address 31 holds 64."
+   ],
+   "check": "{20:31,31:64}[{20:31,31:64}[20]]",
+   "value": "64"
+  },
+  {
+   "id": "t07-p3",
+   "kind": "number",
+   "stem": "IX holds 4. Address 60 holds 9 and address 64 holds 27. What is in ACC after LDX 60?",
+   "answer": "27",
+   "hint": "Add the index to the address first.",
+   "solution": [
+    "60 + 4 = 64.",
+    "Address 64 holds 27."
+   ],
+   "check": "{60:9,64:27}[60+4]",
+   "value": "27"
+  },
+  {
+   "id": "t07-p4",
+   "kind": "number",
+   "stem": "Trace this program. What number is shown at the end?\nLDM #7\nSTO 90\nADD 90\nADD #3\nOUT\n(Treat OUT here as showing the number in ACC.)",
+   "answer": "17",
+   "hint": "Keep a note of ACC after each line.",
+   "solution": [
+    "ACC = 7, and 7 is stored at address 90.",
+    "ADD 90 gives 14, then ADD #3 gives 17."
+   ],
+   "check": "7+7+3",
+   "value": "17"
+  },
+  {
+   "id": "t07-p5",
+   "kind": "word",
+   "stem": "Apply a logical shift left by 2 places to 00010110. Give the 8-bit result.",
+   "answers": [
+    "01011000",
+    "0101 1000"
+   ],
+   "hint": "Move every bit two places left and fill with zeros.",
+   "solution": [
+    "The two leftmost bits are lost.",
+    "The result is 01011000."
+   ]
+  },
+  {
+   "id": "t07-p6",
+   "kind": "choice",
+   "stem": "Apply an arithmetic shift right by 1 place to the two's complement value 11101000. What is the result?",
+   "options": [
+    "01110100",
+    "11010000",
+    "00111010",
+    "11110100"
+   ],
+   "answer": 3,
+   "hint": "The sign bit is copied.",
+   "solution": [
+    "The bits move right and the leftmost 1 is repeated.",
+    "The result is 11110100, which is -12, half of -24."
+   ]
+  },
+  {
+   "id": "t07-p7",
+   "kind": "choice",
+   "stem": "Which operation sets bit 3 of a byte to 1 without changing any other bit? (Bit 0 is rightmost.)",
+   "options": [
+    "AND 00001000",
+    "XOR 11111111",
+    "OR 00001000",
+    "ADD 00001000"
+   ],
+   "answer": 2,
+   "hint": "Which operation gives 1 whenever the mask has a 1, and copies the bit otherwise?",
+   "solution": [
+    "OR with 0 leaves a bit unchanged; OR with 1 sets it.",
+    "ADD could carry into other bits, so OR is used."
+   ]
+  },
+  {
+   "id": "t07-p8",
+   "kind": "choice",
+   "stem": "Why does an assembler often make two passes through the source code?",
+   "options": [
+    "To record label addresses before translating jumps that refer to them",
+    "To run the program twice and compare the results",
+    "To turn each instruction into two machine code instructions",
+    "To compress the source code"
+   ],
+   "answer": 0,
+   "hint": "Think about a jump to a label further down.",
+   "solution": [
+    "The address of a later label is not yet known on first reading.",
+    "Pass 1 builds the symbol table; pass 2 translates."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t07-c1",
+   "kind": "number",
+   "stem": "Address 15 holds 80. What is in ACC after LDD 15?",
+   "answer": "80",
+   "hint": "There is no # in front of the operand.",
+   "solution": [
+    "Direct addressing loads the contents of the address.",
+    "ACC holds 80."
+   ],
+   "check": "80",
+   "value": "80"
+  },
+  {
+   "id": "t07-c2",
+   "kind": "word",
+   "stem": "Give the result of 10110110 AND 00001111 as 8 bits.",
+   "answers": [
+    "00000110",
+    "0000 0110"
+   ],
+   "hint": "AND keeps only the bits where the mask is 1.",
+   "solution": [
+    "The top four bits become 0.",
+    "The result is 00000110."
+   ]
+  },
+  {
+   "id": "t07-c3",
+   "kind": "number",
+   "stem": "Trace this program. What is in ACC when it reaches END?\nLDM #0\nLOOP: ADD #7\nCMP #28\nJPN LOOP\nSTO 50\nADD 50\nEND",
+   "answer": "56",
+   "hint": "First find the value of ACC when the loop stops.",
+   "solution": [
+    "ACC goes 7, 14, 21, 28; at 28 the compare shows equal, so the jump is not taken.",
+    "STO 50 stores 28 at address 50.",
+    "ADD 50 adds 28 to ACC: 28 + 28 = 56."
+   ],
+   "check": "28+28",
+   "value": "56"
+  },
+  {
+   "id": "t07-c4",
+   "kind": "word",
+   "stem": "During pass 1, a two-pass assembler builds a table of labels and the addresses they stand for. What is this table called?",
+   "answers": [
+    "symbol table",
+    "a symbol table"
+   ],
+   "hint": "It lists the symbols (labels) used in the program.",
+   "solution": [
+    "Pass 1 records each label with its address.",
+    "Pass 2 uses it to replace labels in jump instructions.",
+    "The table is the symbol table."
+   ]
+  },
+  {
+   "id": "t07-c5",
+   "kind": "choice",
+   "stem": "Which operation clears the lower four bits of a byte to 0 and leaves the upper four bits unchanged?",
+   "options": [
+    "AND 00001111",
+    "AND 11110000",
+    "OR 11110000",
+    "XOR 00001111"
+   ],
+   "hint": "AND with a 0 clears a bit and AND with a 1 keeps it.",
+   "solution": [
+    "We want the lower four bits to become 0 and the upper four to stay the same.",
+    "The mask needs 0 in the lower four positions (to clear) and 1 in the upper four (to keep).",
+    "The mask is 11110000 with AND."
+   ],
+   "answer": 1
+  }
+ ],
+ "quest": "Save the Ship",
+ "story": {
+  "hook": [
+   {
+    "who": "Anya",
+    "text": "Address 60 holds 90, and address 90 holds 15.",
+    "mood": "calm"
+   },
+   {
+    "who": "Kai",
+    "text": "The delay should be 90, but its line reads LDI 60. One lamp bit is off too.",
+    "mood": "calm"
+   },
+   {
+    "who": "Clamp",
+    "text": "What does each load, and how do we switch on just that bit?",
+    "mood": "curious"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Kai",
+    "text": "LDM #60 loads 60. LDD 60 loads 90. LDI 60 follows the pointer and loads 15.",
+    "mood": "calm"
+   },
+   {
+    "who": "Anya",
+    "text": "The faulty line loaded 15. Changing it to LDD 60 gives the delay of 90.",
+    "mood": "calm"
+   },
+   {
+    "who": "Kai",
+    "text": "Then OR with a mask switches on the lamp bit and leaves the others alone.",
+    "mood": "calm"
+   },
+   {
+    "who": "Clamp",
+    "text": "Steady flashes! The captain turns away from the reef!",
+    "mood": "hype"
+   },
+   {
+    "who": "teacher",
+    "text": "You asked whether each operand was a value or an address. That question solves most traces.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "Grace Hopper's team wrote one of the first compilers in the early 1950s, so people would not have to write every instruction by hand.",
+  "Assembly language is still used where speed or tiny memory matters, for example in parts of operating systems and device drivers."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Mission seven. The lighthouse lamp runs on a very old, very small computer.",
+   "mood": "excited"
+  },
+  {
+   "who": "Clamp",
+   "text": "Lighthouse! My favourite tall thing!",
+   "mood": "hype"
+  },
+  {
+   "who": "Anya",
+   "text": "Nobody has the high-level source. We only have the assembly listing.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "Assembly! Each line does one tiny thing. How hard can it be?",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "Kai reads the listing aloud, line by line.",
+   "mood": "excited"
+  },
+  {
+   "who": "Kai",
+   "text": "LDM hash 60. That loads 60 into the accumulator. Or does it load address 60?",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "One of those is right, and the hash sign matters.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "The lamp starts flashing far too fast. A ship reports a false signal.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Kai",
+   "text": "The captain thinks we are a different lighthouse! She is turning towards the rocks!",
+   "mood": "suspense"
+  },
+  {
+   "who": "Clamp",
+   "text": "Too many blinks! Stop blinking!",
+   "mood": "suspense"
+  },
+  {
+   "who": "Anya",
+   "text": "The log says the delay should be 90, but the delay line reads LDI 60.",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "Address 60 holds 90. Address 90 holds 15.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "Address 60 → 90\nAddress 90 → 15"
+   }
+  },
+  {
+   "who": "Kai",
+   "text": "So is the delay 60, 90 or 15?",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "It depends entirely on the addressing mode.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "There is also an LDD 60 further down. Same number, one letter different.",
+   "mood": "curious"
+  },
+  {
+   "who": "Clamp",
+   "text": "One number, three meanings! It is a shapeshifter!",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "The ship is now four hundred metres from the reef.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Anya",
+   "text": "We also need to switch on just one lamp bit without disturbing the others.",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "Can we add to the byte? Or does that change the neighbours?",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "Which operation sets a single bit safely?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Ask of every operand: is this the value, or where to find the value?",
+   "mood": "calm"
+  },
+  {
+   "who": "Clamp",
+   "text": "Treasure map logic! X marks the address!",
+   "mood": "hype"
+  },
+  {
+   "who": "Anya",
+   "text": "What does each instruction load, and how do we switch on that one bit?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on assembly language, then save the ship.",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Addressing modes"
+  },
+  {
+   "who": "teacher",
+   "text": "Each instruction has an opcode and usually an operand.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Immediate uses the number. Direct looks in that address. Indirect follows a pointer.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Indexed adds IX to the address before looking.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "Say address 5 holds 8, and address 8 holds 30.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "ask": "With that memory, what does LDI 5 load?",
+   "options": [
+    "8",
+    "30",
+    "5"
+   ],
+   "answer": 1,
+   "yes": "Yes. Address 5 points to 8, and 8 holds 30.",
+   "no": "Look in address 5, then treat what you find as another address."
+  },
+  {
+   "who": "teacher",
+   "text": "A two-pass assembler builds the symbol table first, then translates.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "ask": "What goes in the symbol table?",
+   "options": [
+    "The program's outputs",
+    "Every register's history",
+    "Labels and their addresses"
+   ],
+   "answer": 2,
+   "yes": "Correct. That resolves forward references.",
+   "no": "What would the assembler need before translating a jump?"
+  },
+  {
+   "who": "Kai",
+   "text": "Is LDR the same as LDD?",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "No. LDR puts a value into the index register, ready for indexed addressing.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "Then I can add one to IX and load the next item in a list.",
+   "mood": "calm"
+  },
+  {
+   "who": "Clamp",
+   "text": "Step, step, step through the list!",
+   "mood": "excited"
+  },
+  {
+   "part": "Power-up 2 · Bits and masks"
+  },
+  {
+   "who": "teacher",
+   "text": "Logical shifts fill with zeros. Arithmetic right shifts keep the sign bit. Cyclic shifts wrap round.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "AND clears, OR sets, XOR flips.",
+   "mood": "calm"
+  },
+  {
+   "who": "Clamp",
+   "ask": "Which mask operation flips chosen bits?",
+   "options": [
+    "XOR",
+    "OR",
+    "AND"
+   ],
+   "answer": 0,
+   "yes": "Yes. 1 flips, 0 leaves alone.",
+   "no": "Which gate gives the opposite bit when the mask bit is 1?"
+  },
+  {
+   "who": "teacher",
+   "text": "Testing a bit: AND with a mask that has a single 1, then compare with zero.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "ask": "00000101 shifted left one place gives?",
+   "options": [
+    "00000010",
+    "10000001",
+    "00001010"
+   ],
+   "answer": 2,
+   "yes": "Right. The value doubles from 5 to 10.",
+   "no": "Every bit moves one place to the left and a 0 enters."
+  },
+  {
+   "who": "Kai",
+   "text": "When would I want a cyclic shift instead of a logical one?",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "When no bit may be lost, such as moving one lit lamp round a ring.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "And an arithmetic shift is for signed numbers.",
+   "mood": "calm"
+  },
+  {
+   "who": "Clamp",
+   "text": "Choose your shift like a tool from my belly drawer.",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "Now read the listing and steady that lamp!",
+   "mood": "hype"
+  }
+ ]
+}

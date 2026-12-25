@@ -1,0 +1,1121 @@
+{
+ "unit": "Context engineering",
+ "title": "Versioning and release",
+ "goals": [
+  "Treat the prompt, tools, retrieval settings, model and parameters as one versioned release with a changelog",
+  "Release safely with a regression gate, a staged rollout (canary) and a rollback plan",
+  "Read short Python that implements a release gate or a rollout and predict what it does"
+ ],
+ "standard": "Botopia AI strand T (Tools and systems), G12 release engineering; AI4K12 Big Idea 5 (Societal impact): responsibility for deployed systems",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "Remember from Computing: version control records every change to a program, who made it and why, so you can compare versions and go back. An AI product has more to version than code. The **prompt**, the tool descriptions, the retrieval settings, the **model name and version**, the sampling parameters and the checks around the output all change behaviour. Together they are one **release**, and a release needs a number."
+  },
+  {
+   "type": "text",
+   "text": "Why this matters: change one sentence in a prompt and a different case may break. If prompts live in an admin page that anyone edits, you cannot say what changed, who changed it or why. So keep prompts and settings as files in the repository with the code, review changes like code, and give each release an id such as **2.4.1**: a change in MAJOR when the behaviour or output format changes, in MINOR when you add an ability, in PATCH for a small fix. Log the release id, the model identifier and the settings with every answer, so you can reproduce what a user saw last week. Where a provider allows it, **pin** a specific model version, because a model that changes underneath you is a change you did not make."
+  },
+  {
+   "type": "example",
+   "title": "A changelog entry",
+   "steps": [
+    "2.4.0: added the find_book tool; rewrote the borrowing rule in the system prompt; temperature unchanged at 0.2.",
+    "Why: students asked about shelf locations, and the old rule text was ambiguous.",
+    "Regression suite: 0.93 overall (was 0.92); worst category 0.85 (was 0.84).",
+    "Model: the pinned version recorded in the config file. Rollback: set prompt_version back to 2.3.2."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "**The release process.** (1) Make the change on a branch. (2) A second person reviews the difference, as with code. (3) Run the regression suite. (4) A **gate** decides: the pass rate must reach a threshold, must not fall much below the old one, and no category may drop below its limit. (5) Release first as a **canary**: a small share of users, for example 5%, gets the new version while you watch error rate, latency, cost and feedback. (6) Widen to 25%, then 100%. (7) Keep the old version ready so you can **roll back** in minutes. Plan the rollback before you release, not during the emergency."
+  },
+  {
+   "type": "example",
+   "title": "Reading a canary rule",
+   "steps": [
+    "def pick_version(user_id, canary_percent):\n    bucket = user_id % 100\n    if bucket < canary_percent:\n        return \"v2.4\"\n    return \"v2.3\"",
+    "pick_version(1234, 10): the bucket is 1234 % 100 = 34. 34 is not below 10, so the user gets v2.3.",
+    "pick_version(1205, 10): the bucket is 5, which is below 10, so the user gets v2.4.",
+    "The same user always has the same bucket, so each person sees one version. Raising canary_percent from 10 to 25 adds users without removing anyone from v2.4."
+   ]
+  },
+  {
+   "type": "example",
+   "title": "Reading a release gate",
+   "steps": [
+    "def can_release(new_rate, old_rate, worst_category):\n    if new_rate < 0.90:\n        return False\n    if new_rate < old_rate - 0.02:\n        return False\n    if worst_category < 0.80:\n        return False\n    return True",
+    "can_release(0.93, 0.92, 0.85): 0.93 is at least 0.90, it is not below 0.92 - 0.02 = 0.90, and 0.85 is at least 0.80. It returns True.",
+    "can_release(0.95, 0.93, 0.75): the first two tests pass, but the worst category 0.75 is below 0.80, so it returns False.",
+    "A gate is a rule written down in code, so a rushed human cannot skip it by accident."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Canaries and A/B tests need enough users to say anything. A 5% group of 40 people is too small to show a real difference in a metric. A **feature flag** is a switch in configuration that turns a version on or off without a new deployment, which is what makes fast rollback possible."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "release",
+     "meaning": "A numbered bundle of prompt, tools, settings, model and checks that ships together."
+    },
+    {
+     "term": "changelog",
+     "meaning": "A dated record of what changed in each release and why."
+    },
+    {
+     "term": "regression gate",
+     "meaning": "A rule that blocks a release unless the test results meet set limits."
+    },
+    {
+     "term": "canary release",
+     "meaning": "Showing a new version to a small share of users first."
+    },
+    {
+     "term": "feature flag",
+     "meaning": "A configuration switch that turns a version on or off without redeploying."
+    },
+    {
+     "term": "rollback",
+     "meaning": "Returning to the previous known-good version."
+    },
+    {
+     "term": "pinning",
+     "meaning": "Fixing a specific model version so it cannot change unseen."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "A rollback only works if the old version still exists and the switch has been tested. \"We can always revert\" is not a plan until you have practised it once."
+  },
+  {
+   "type": "think",
+   "text": "What is the smallest change to a prompt that could make an assistant worse? How would your process catch it? Discuss with Teacher Echo."
+  }
+ ],
+ "practice": [
+  {
+   "id": "t04-p1",
+   "kind": "choice",
+   "stem": "Which of these should be stored and versioned together as one release?",
+   "options": [
+    "The prompt only",
+    "The prompt, tool descriptions, retrieval settings, model name and sampling parameters",
+    "The user's chat messages",
+    "The marketing page"
+   ],
+   "answer": 1,
+   "hint": "Anything that changes the answers belongs in the release.",
+   "solution": [
+    "Prompts, tools, retrieval, model and parameters all change behaviour.",
+    "They are one release and are recorded together."
+   ]
+  },
+  {
+   "id": "t04-p2",
+   "kind": "word",
+   "stem": "What is the name for a release that is first shown to a small share of users while you watch the results?",
+   "answers": [
+    "canary",
+    "canary release",
+    "a canary release",
+    "a canary"
+   ],
+   "hint": "It is named after a small bird in a mine.",
+   "solution": [
+    "Showing a new version to a few users first is a canary release."
+   ]
+  },
+  {
+   "id": "t04-p3",
+   "kind": "word",
+   "stem": "def pick_version(user_id, canary_percent):\n    bucket = user_id % 100\n    if bucket < canary_percent:\n        return \"v2.4\"\n    return \"v2.3\"\n\nWhat does print(pick_version(2057, 10)) print?",
+   "answers": [
+    "v2.3",
+    "2.3",
+    "\"v2.3\""
+   ],
+   "hint": "Find the bucket first: the remainder when divided by 100.",
+   "solution": [
+    "2057 % 100 is 57.",
+    "57 is not below 10, so the function returns \"v2.3\"."
+   ]
+  },
+  {
+   "id": "t04-p4",
+   "kind": "number",
+   "stem": "A canary release goes to 5% of 20,000 daily users. How many users get the new version?",
+   "answer": "1000",
+   "unit": "users",
+   "hint": "Find 5% of 20,000.",
+   "solution": [
+    "5% of 20,000 = 20,000 × 5 ÷ 100.",
+    "That is 1,000 users."
+   ],
+   "check": "20000 * 5 // 100",
+   "value": "1000"
+  },
+  {
+   "id": "t04-p5",
+   "kind": "choice",
+   "stem": "A change makes the assistant return JSON instead of plain text, and other code reads that output. Which part of a MAJOR.MINOR.PATCH number should change?",
+   "options": [
+    "PATCH",
+    "MINOR",
+    "MAJOR",
+    "None, because the prompt is not code"
+   ],
+   "answer": 2,
+   "hint": "Think about whether other code could break.",
+   "solution": [
+    "Changing the output format can break whatever reads it.",
+    "A change that can break users of the output is a MAJOR change."
+   ]
+  },
+  {
+   "id": "t04-p6",
+   "kind": "choice",
+   "stem": "Which is true about a rollback?",
+   "options": [
+    "It needs the previous version to still exist, and a switch that has been tested",
+    "It happens automatically when anyone complains",
+    "It is only possible for code, not prompts",
+    "It removes the need for a regression suite"
+   ],
+   "answer": 0,
+   "hint": "What must still exist to go back to?",
+   "solution": [
+    "Going back needs the earlier version kept and a working switch.",
+    "It does not happen by itself and it applies to prompts and settings too."
+   ]
+  },
+  {
+   "id": "t04-p7",
+   "kind": "word",
+   "stem": "def can_release(new_rate, old_rate, worst_category):\n    if new_rate < 0.90:\n        return False\n    if new_rate < old_rate - 0.02:\n        return False\n    if worst_category < 0.80:\n        return False\n    return True\n\nWhat does print(can_release(0.88, 0.85, 0.90)) print?",
+   "answers": [
+    "False",
+    "false"
+   ],
+   "hint": "Read the first test.",
+   "solution": [
+    "The new rate 0.88 is below 0.90.",
+    "The first test returns False before the others run."
+   ]
+  },
+  {
+   "id": "t04-p8",
+   "kind": "choice",
+   "stem": "This gate is meant to block releases whose pass rate is below 0.90.\ndef can_release(new_rate):\n    if new_rate > 0.90:\n        return False\n    return True\nWhat is wrong?",
+   "options": [
+    "The comparison is reversed: it blocks good releases and lets weak ones through",
+    "The function should print instead of return",
+    "0.90 is not a valid number",
+    "Nothing, it is correct"
+   ],
+   "answer": 0,
+   "hint": "Try new_rate = 0.95 and new_rate = 0.50.",
+   "solution": [
+    "For 0.95 it returns False, blocking a good release.",
+    "For 0.50 it returns True, allowing a poor one.",
+    "The test should be new_rate < 0.90."
+   ]
+  },
+  {
+   "id": "t04-p9",
+   "kind": "write",
+   "stem": "Write a changelog entry and release note for a new version of the assistant (invent plausible details).",
+   "checklist": [
+    "It gives a new version number",
+    "It says in one sentence what changed",
+    "It says why",
+    "It gives the regression result",
+    "It says how to roll back"
+   ],
+   "model": "3.0.0: output is now JSON with an answer and a source field. Why: the app needs to show citations. Regression suite: 0.92 overall, worst category 0.84. Roll back by setting prompt_version to 2.4.1.",
+   "minWords": 12,
+   "hint": "Think of the five things a person on call would want to read at 2 a.m.",
+   "solution": [
+    "Number the release.",
+    "State the change and the reason.",
+    "Give the test result.",
+    "Say exactly how to go back."
+   ]
+  },
+  {
+   "id": "t04-p10",
+   "kind": "choice",
+   "stem": "Without warning, the model behind a general model name is updated and the assistant's answers change. Which practice would have helped most?",
+   "options": [
+    "Pin a specific model version, log it with every answer and run the regression suite on a schedule",
+    "Make the system prompt longer",
+    "Turn off the canary",
+    "Stop logging model names"
+   ],
+   "answer": 0,
+   "hint": "You want to know what changed and to notice it quickly.",
+   "solution": [
+    "An unpinned model can change without any change from you.",
+    "Pinning prevents surprise changes, logging explains behaviour, and scheduled tests detect drift."
+   ]
+  },
+  {
+   "id": "t04-p11",
+   "kind": "number",
+   "stem": "def pick_version(user_id, canary_percent):\n    bucket = user_id % 100\n    if bucket < canary_percent:\n        return \"v2.4\"\n    return \"v2.3\"\n\nUsers have ids 1 to 200. With canary_percent = 25, how many of them get v2.4?",
+   "answer": "50",
+   "unit": "users",
+   "hint": "Count the ids in each block of 100 whose remainder is below 25.",
+   "solution": [
+    "Ids 1 to 24 give buckets 1 to 24, so 24 users.",
+    "Ids 100 to 124 give buckets 0 to 24, so 25 users.",
+    "Id 200 has bucket 0, so 1 user.",
+    "24 + 25 + 1 = 50."
+   ],
+   "check": "sum(1 for i in range(1, 201) if i % 100 < 25)",
+   "value": "50"
+  }
+ ],
+ "check": [
+  {
+   "id": "t04-c1",
+   "kind": "choice",
+   "stem": "A student asks why last week's answer was different from today's. Which record lets you reproduce what they saw?",
+   "options": [
+    "The user's name",
+    "The release id, model identifier, settings and the input that were logged with the answer",
+    "The date only",
+    "The browser the student used"
+   ],
+   "answer": 1,
+   "hint": "To rerun a call you need the same recipe and the same input.",
+   "solution": [
+    "Behaviour depends on the release, the model, the settings and the input.",
+    "Logging them with each answer lets you rebuild the call."
+   ]
+  },
+  {
+   "id": "t04-c2",
+   "kind": "number",
+   "stem": "def pick_version(user_id, canary_percent):\n    bucket = user_id % 100\n    if bucket < canary_percent:\n        return \"v2.4\"\n    return \"v2.3\"\n\nUsers have ids 1 to 100. With canary_percent = 20, how many get v2.4?",
+   "answer": "20",
+   "unit": "users",
+   "hint": "Which remainders (0 to 99) are below 20?",
+   "solution": [
+    "Ids 1 to 19 have buckets 1 to 19, so 19 users.",
+    "Id 100 has bucket 0, so 1 more.",
+    "19 + 1 = 20."
+   ],
+   "check": "sum(1 for i in range(1, 101) if i % 100 < 20)",
+   "value": "20"
+  },
+  {
+   "id": "t04-c3",
+   "kind": "word",
+   "stem": "def can_release(new_rate, old_rate, worst_category):\n    if new_rate < 0.90:\n        return False\n    if new_rate < old_rate - 0.02:\n        return False\n    if worst_category < 0.80:\n        return False\n    return True\n\nWhat does print(can_release(0.95, 0.93, 0.75)) print?",
+   "answers": [
+    "False",
+    "false"
+   ],
+   "hint": "Check all three tests in order.",
+   "solution": [
+    "0.95 is at least 0.90, and not below 0.93 - 0.02 = 0.91.",
+    "But the worst category 0.75 is below 0.80, so it returns False."
+   ]
+  },
+  {
+   "id": "t04-c4",
+   "kind": "choice",
+   "stem": "Which order is best for releasing a change to the system prompt?",
+   "options": [
+    "Full rollout, then review, then tests",
+    "Review the change, run the regression suite, canary at 5%, watch the metrics, then widen",
+    "Canary first, then write the changelog next week",
+    "Run the suite only if users complain"
+   ],
+   "answer": 1,
+   "hint": "Cheap checks come before exposing users.",
+   "solution": [
+    "Review and tests protect users before anyone sees the change.",
+    "The canary limits harm while you watch real results, and only then do you widen."
+   ]
+  },
+  {
+   "id": "t04-c5",
+   "kind": "choice",
+   "stem": "A release adds a new tool but leaves the output format and existing behaviour unchanged. Under MAJOR.MINOR.PATCH, which number changes?",
+   "options": [
+    "MAJOR",
+    "MINOR",
+    "PATCH",
+    "Nothing"
+   ],
+   "answer": 1,
+   "hint": "It adds an ability without breaking anything.",
+   "solution": [
+    "A new ability that does not break existing behaviour is a MINOR change.",
+    "MAJOR is for breaking changes and PATCH is for small fixes."
+   ]
+  }
+ ],
+ "quest": "What Changed On Wednesday?",
+ "story": {
+  "hook": [
+   {
+    "who": "Mateo",
+    "text": "On Tuesday the assistant gave the right essay deadline. On Wednesday it gave the wrong one, and nobody can tell me what changed.",
+    "mood": "suspense"
+   },
+   {
+    "who": "Noor",
+    "text": "Someone edited the prompt in the admin page. There is no history and no test. How do we ship changes so we can always say what changed, prove it is not worse, and go back in minutes?",
+    "mood": "curious"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Noor",
+    "text": "Prompts now live in the repository with a version number. The gate blocks anything below the limits, and every release starts as a five percent canary.",
+    "mood": "calm"
+   },
+   {
+    "who": "Mateo",
+    "text": "And rolling back is one flag, which we practised.",
+    "mood": "excited"
+   },
+   {
+    "who": "teacher",
+    "text": "You made change safe, not rare. That is what release engineering means.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "Semantic versioning uses a MAJOR.MINOR.PATCH number, so a reader can tell from the number whether an update might break things.",
+  "Git, the version control system most software teams use, was created in 2005."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Wednesday, ten past nine. A message arrives from the teachers' group.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Mateo",
+   "text": "A teacher says the assistant gave a student the wrong essay deadline.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Noor",
+   "text": "It was right on Tuesday. I tested it myself.",
+   "mood": "curious"
+  },
+  {
+   "who": "Mateo",
+   "text": "Then something changed. What changed?",
+   "mood": "curious"
+  },
+  {
+   "who": "Noor",
+   "text": "I do not know. Someone edited the prompt in the admin page.",
+   "mood": "sad"
+  },
+  {
+   "who": "Mateo",
+   "text": "Who? When? What did they change?",
+   "mood": "curious"
+  },
+  {
+   "who": "Noor",
+   "text": "There is no history. The page just shows the current text.",
+   "mood": "sad"
+  },
+  {
+   "who": "Mateo",
+   "text": "And the model? Did the provider update it?",
+   "mood": "suspense"
+  },
+  {
+   "who": "Noor",
+   "text": "We call it by a general name, so it might have. I cannot tell.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mateo",
+   "text": "So we have a wrong deadline and four things that might be the cause.",
+   "mood": "calm"
+  },
+  {
+   "who": "Noor",
+   "text": "Five, if the retrieval settings changed too.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Mateo",
+   "text": "We cannot undo anything, because we do not know what to undo to.",
+   "mood": "curious"
+  },
+  {
+   "who": "Noor",
+   "text": "And even if we fix it, how do we know the fix does not break something else?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "In ordinary software this problem was solved long ago. Which parts of that solution carry over?",
+   "mood": "calm"
+  },
+  {
+   "who": "Mateo",
+   "text": "A version number. A record of what changed. A test before release.",
+   "mood": "calm"
+  },
+  {
+   "who": "Noor",
+   "text": "And a way to try a change on a few users before everyone.",
+   "mood": "curious"
+  },
+  {
+   "who": "Mateo",
+   "text": "How would we set that up for prompts and models, not just code?",
+   "mood": "curious"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Part 1: One release, one number"
+  },
+  {
+   "who": "teacher",
+   "text": "The prompt, the tool descriptions, the retrieval settings, the model and its parameters all change behaviour. Together they are one release.",
+   "mood": "calm"
+  },
+  {
+   "who": "Noor",
+   "text": "So they live as files with the code, get reviewed, and get a number like two point four point one.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mateo",
+   "ask": "A change makes the assistant return a new format that other code reads. Which part of the number changes?",
+   "options": [
+    "Patch",
+    "Minor",
+    "Major"
+   ],
+   "answer": 2,
+   "yes": "Yes. A change that can break users of the output is major.",
+   "no": "Think about whether other code could stop working."
+  },
+  {
+   "who": "teacher",
+   "text": "Log the release id, the model and the settings with every answer. Then you can rebuild what any user saw. And pin the model version where you can.",
+   "mood": "calm"
+  },
+  {
+   "part": "Part 2: Gate, canary, rollback"
+  },
+  {
+   "who": "teacher",
+   "text": "Before release, the regression suite runs and a gate decides. The pass rate must reach a threshold, must not fall much, and no category may drop too far.",
+   "mood": "calm"
+  },
+  {
+   "who": "Noor",
+   "text": "The gate is a few lines of code, so nobody can skip it by accident.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mateo",
+   "ask": "Why release to five percent of users first?",
+   "options": [
+    "To limit the harm while we watch real results",
+    "To make the answers shorter",
+    "To save the changelog"
+   ],
+   "answer": 0,
+   "yes": "Right. A canary limits the blast radius.",
+   "no": "What do you gain by showing it to few people first?"
+  },
+  {
+   "who": "teacher",
+   "text": "Then widen to twenty-five percent, then everyone. And keep the old version ready with a tested switch, so rollback takes minutes.",
+   "mood": "calm"
+  },
+  {
+   "part": "Part 3: Reading the code"
+  },
+  {
+   "who": "teacher",
+   "text": "A canary rule often uses the remainder after dividing by one hundred. A user with id twelve oh five has bucket five.",
+   "mood": "calm"
+  },
+  {
+   "who": "Noor",
+   "text": "With a ten percent canary, bucket five is below ten, so that user gets the new version.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mateo",
+   "ask": "Id twenty fifty-seven has bucket fifty-seven. With a ten percent canary, which version?",
+   "options": [
+    "The new one",
+    "The old one",
+    "Neither"
+   ],
+   "answer": 1,
+   "yes": "Correct. Fifty-seven is not below ten.",
+   "no": "Is the bucket below the canary percent?"
+  },
+  {
+   "who": "teacher",
+   "text": "The same user always lands in the same bucket, so each person sees one version, and raising the percent only adds users.",
+   "mood": "calm"
+  },
+  {
+   "part": "Recap"
+  },
+  {
+   "who": "teacher",
+   "text": "Version everything that shapes behaviour. Test before release. Release to few, then many. Practise the rollback.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mateo",
+   "text": "Then the next time a deadline is wrong, we can say exactly what changed.",
+   "mood": "excited"
+  }
+ ],
+ "id": "t04",
+ "lecture": [
+  {
+   "part": "Part 1 · One release, one number",
+   "goals": [
+    1
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Remember from Computing: version control records every change, who made it and why. An AI product has more to version than code.",
+   "mood": "hype"
+  },
+  {
+   "who": "teacher",
+   "text": "These things all change behaviour: the prompt, the tool descriptions, the retrieval settings, the model, the sampling settings, and the checks on the output.",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Part of a release",
+      "Example"
+     ],
+     "rows": [
+      [
+       "Prompt",
+       "The system prompt text"
+      ],
+      [
+       "Tool descriptions",
+       "find_book and what it takes"
+      ],
+      [
+       "Retrieval settings",
+       "How many passages, and from which sources"
+      ],
+      [
+       "Model and parameters",
+       "Which model version, which temperature"
+      ],
+      [
+       "Output checks",
+       "Format and citation checks"
+      ]
+     ],
+     "caption": "What a release contains"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Together they are one release, and a release needs a number. Change one sentence of a prompt and a different case may break."
+  },
+  {
+   "who": "teacher",
+   "text": "So keep prompts and settings as files in the repository with the code. Review changes like code. Never leave them in an admin page anyone can edit."
+  },
+  {
+   "who": "teacher",
+   "ask": "A prompt lives in an admin page that any staff member can edit. Last week answers got worse. What can the team NOT do?",
+   "options": [
+    "Run the regression suite",
+    "Say what changed, who changed it and why",
+    "Read the current prompt",
+    "Ask users for feedback"
+   ],
+   "answer": 1,
+   "yes": "Yes. Without a versioned record, nobody can answer what changed. Files and review fix that.",
+   "no": "Which question needs a history of changes to answer?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Give each release an id with three numbers, such as 3.4.1. MAJOR changes when behaviour or output format changes. MINOR when you add an ability. PATCH for a small fix.",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Change",
+      "Number that rises",
+      "From 3.4.1 to"
+     ],
+     "rows": [
+      [
+       "Output format changes from text to JSON",
+       "MAJOR",
+       "4.0.0"
+      ],
+      [
+       "A new tool is added",
+       "MINOR",
+       "3.5.0"
+      ],
+      [
+       "A typo fixed in a rule",
+       "PATCH",
+       "3.4.2"
+      ]
+     ],
+     "caption": "Release ids"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Notice that lower numbers reset to zero when a bigger one rises. Adding a tool takes 3.4.1 to 3.5.0, not 3.5.1."
+  },
+  {
+   "who": "teacher",
+   "ask": "Release 3.4.1 is live. The team adds a new tool for renewing loans. What is the next release id?",
+   "options": [
+    "3.5.0",
+    "4.0.0",
+    "3.4.2",
+    "3.5.1"
+   ],
+   "answer": 0,
+   "yes": "Yes. A new ability is a MINOR change, so the middle number rises and PATCH resets to zero.",
+   "no": "Is a new tool a format change, a new ability, or a small fix?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Log the release id, the model identifier and the settings with every answer. Then you can reproduce what a user saw last week."
+  },
+  {
+   "who": "teacher",
+   "text": "And where a provider allows it, pin a specific model version. A model that changes underneath you is a change you did not make."
+  },
+  {
+   "who": "teacher",
+   "ask": "Why should a team pin the model version?",
+   "options": [
+    "So the model answers faster",
+    "So the prompt never needs updating",
+    "So the behaviour cannot change unseen when the model changes",
+    "So the cost drops automatically"
+   ],
+   "answer": 2,
+   "yes": "Right. A silent model change would alter behaviour with nothing in your changelog.",
+   "no": "What goes wrong if the model changes and your own files do not?",
+   "mood": "curious"
+  },
+  {
+   "part": "Part 2 · Gates, canaries and rollback",
+   "goals": [
+    2
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "A safe release follows a process. Branch, review, run the regression suite, pass a gate, release to a canary, widen, keep rollback ready.",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Step",
+      "What happens"
+     ],
+     "rows": [
+      [
+       "1",
+       "Make the change on a branch"
+      ],
+      [
+       "2",
+       "A second person reviews the difference"
+      ],
+      [
+       "3",
+       "Run the regression suite"
+      ],
+      [
+       "4",
+       "A gate decides pass or block"
+      ],
+      [
+       "5",
+       "Canary: a small share of users, for example 5 per cent"
+      ],
+      [
+       "6",
+       "Widen to 25 per cent, then 100 per cent"
+      ],
+      [
+       "7",
+       "Keep the old version ready to roll back"
+      ]
+     ],
+     "caption": "The release process"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "The gate blocks a release unless the results meet set limits. The pass rate must reach a threshold, must not fall much, and no category may drop too low."
+  },
+  {
+   "who": "teacher",
+   "ask": "Which order is right?",
+   "options": [
+    "Release to everyone, then run the regression suite",
+    "Pass the regression gate, release to a small canary, then widen",
+    "Widen to 100 per cent, then try a canary",
+    "Release to a canary, then write the gate"
+   ],
+   "answer": 1,
+   "yes": "Yes. Test first, then expose few users, then more. The old version stays ready throughout.",
+   "no": "Which step protects users before any of them see the new version?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "The canary is a small group that gets the new version first, while you watch error rate, latency, cost and feedback."
+  },
+  {
+   "who": "teacher",
+   "text": "If something breaks, you roll back: go back to the previous known-good version. Plan this before the release, not during the emergency."
+  },
+  {
+   "who": "teacher",
+   "text": "A feature flag makes it fast. It is a configuration switch that turns a version on or off without a new deployment."
+  },
+  {
+   "who": "teacher",
+   "ask": "A canary group of 40 users shows a small drop in a quality score. What is the sensible reading?",
+   "options": [
+    "The group is too small to prove a real difference, so keep watching or widen carefully",
+    "The drop proves the new version is worse, so stop forever",
+    "The drop proves nothing at all, ignore all canary results",
+    "Make the canary smaller, so the score is clearer"
+   ],
+   "answer": 0,
+   "yes": "Yes. Small groups are noisy. Canary results need enough users to say anything.",
+   "no": "Would forty people show a trustworthy trend in a quality score?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "A team says, we can always revert. They have never tried it. What is the missing step?",
+   "options": [
+    "Delete the old version to save space",
+    "Release to everyone first, then test the switch",
+    "Practise the rollback once, so you know the old version and the switch work",
+    "Pin the next model"
+   ],
+   "answer": 2,
+   "yes": "Right. A rollback is only a plan once it has been practised.",
+   "no": "What turns we can always revert into a known fact?",
+   "mood": "curious"
+  },
+  {
+   "part": "Part 3 · Reading release code",
+   "goals": [
+    3
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Two short Python functions. The first decides which version a user sees. Read it, then I walk through it.",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code"
+     ],
+     "rows": [
+      [
+       "1",
+       "def pick_version(user_id, canary_percent):"
+      ],
+      [
+       "2",
+       "    bucket = user_id % 100"
+      ],
+      [
+       "3",
+       "    if bucket < canary_percent:"
+      ],
+      [
+       "4",
+       "        return \"v3.1\""
+      ],
+      [
+       "5",
+       "    return \"v3.0\""
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Line two takes the remainder when the user id is divided by one hundred. So every user lands in a bucket from zero to ninety-nine."
+  },
+  {
+   "who": "teacher",
+   "text": "If the bucket is below the canary percent, the user gets the new version. Otherwise the user gets the old one."
+  },
+  {
+   "who": "teacher",
+   "text": "Take user 2047 and a canary of 10. The bucket is 47. Forty-seven is not below ten, so the user gets v3.0.",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Call",
+      "Bucket",
+      "Is bucket below percent?",
+      "Returns"
+     ],
+     "rows": [
+      [
+       "pick_version(2047, 10)",
+       "47",
+       "No",
+       "v3.0"
+      ],
+      [
+       "pick_version(3008, 10)",
+       "8",
+       "Yes",
+       "v3.1"
+      ],
+      [
+       "pick_version(2047, 50)",
+       "47",
+       "Yes",
+       "v3.1"
+      ]
+     ],
+     "caption": "Traces"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "What does pick_version(5100, 5) return?",
+   "options": [
+    "v3.1, because the bucket is 0, which is below 5",
+    "v3.0, because 5100 is much larger than 5",
+    "v3.1, because the bucket is 51",
+    "v3.0, because the bucket is 0 and 0 is not below 5"
+   ],
+   "answer": 0,
+   "yes": "Yes. 5100 divided by 100 leaves remainder 0. Zero is below five, so the canary version.",
+   "no": "Find the remainder of 5100 divided by 100 first, then compare it with 5.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Notice two useful facts. The same user always has the same bucket, so each person sees one version. And raising the percent only adds users."
+  },
+  {
+   "who": "teacher",
+   "ask": "The canary percent is raised from 10 to 50. User 2047 had v3.0 before. What happens now?",
+   "options": [
+    "They stay on v3.0, because buckets change",
+    "They switch to v3.1, because their bucket 47 is now below 50",
+    "They are removed from the system",
+    "They get a different bucket, 50"
+   ],
+   "answer": 1,
+   "yes": "Right. The bucket stays 47, but the threshold moved above it.",
+   "no": "The bucket does not change. What changed is the percent they are compared with.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Now the second function: a release gate. It has three tests, and any one failing blocks the release.",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Line",
+      "Code"
+     ],
+     "rows": [
+      [
+       "1",
+       "def can_release(new_rate, old_rate, worst):"
+      ],
+      [
+       "2",
+       "    if new_rate < 0.85:"
+      ],
+      [
+       "3",
+       "        return False"
+      ],
+      [
+       "4",
+       "    if new_rate < old_rate - 0.03:"
+      ],
+      [
+       "5",
+       "        return False"
+      ],
+      [
+       "6",
+       "    if worst < 0.70:"
+      ],
+      [
+       "7",
+       "        return False"
+      ],
+      [
+       "8",
+       "    return True"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Test one: overall rate at least 0.85. Test two: no more than 0.03 below the old rate. Test three: worst category at least 0.70."
+  },
+  {
+   "who": "teacher",
+   "text": "Try 0.88 for new, 0.90 for old, 0.72 for worst. The first test passes. 0.88 is not below 0.87. The third passes. The function returns True.",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Call",
+      "Test 1",
+      "Test 2",
+      "Test 3",
+      "Returns"
+     ],
+     "rows": [
+      [
+       "can_release(0.88, 0.90, 0.72)",
+       "0.88 ≥ 0.85, pass",
+       "0.88 ≥ 0.87, pass",
+       "0.72 ≥ 0.70, pass",
+       "True"
+      ],
+      [
+       "can_release(0.86, 0.92, 0.80)",
+       "pass",
+       "0.86 < 0.89, blocked",
+       "not reached",
+       "False"
+      ]
+     ],
+     "caption": "Traces"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "What does can_release(0.95, 0.94, 0.65) return?",
+   "options": [
+    "True, because the overall rate rose",
+    "True, because 0.95 is above 0.85",
+    "False, because the worst category is below 0.70",
+    "False, because 0.95 is above 0.94"
+   ],
+   "answer": 2,
+   "yes": "Yes. The first two tests pass, but the third blocks the release. Overall success can hide a weak category.",
+   "no": "Check all three tests in order. Which one does 0.65 fail?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "Why write the gate as code instead of relying on a manager to check the numbers?",
+   "options": [
+    "A written rule cannot be skipped by accident when people are in a rush",
+    "Code is always more accurate than people",
+    "A gate makes the model faster",
+    "Managers are not allowed to read numbers"
+   ],
+   "answer": 0,
+   "yes": "Right. The rule is the same every time, even on a busy day.",
+   "no": "What does code do that a tired person might not?",
+   "mood": "curious"
+  },
+  {
+   "part": "Recap"
+  },
+  {
+   "who": "teacher",
+   "text": "A release is prompt, tools, retrieval, model, settings and checks, with one number. Test, gate, canary, widen, and be ready to roll back.",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Idea",
+      "Remember"
+     ],
+     "rows": [
+      [
+       "Release",
+       "Everything that changes behaviour, versioned together"
+      ],
+      [
+       "Release id",
+       "MAJOR format change, MINOR new ability, PATCH small fix"
+      ],
+      [
+       "Pin",
+       "Fix the model version so it cannot change unseen"
+      ],
+      [
+       "Process",
+       "Branch, review, regression, gate, canary, widen, rollback"
+      ],
+      [
+       "Bucket",
+       "user id % 100; below canary percent gets the new version"
+      ],
+      [
+       "Gate",
+       "Any failed test blocks the release"
+      ]
+     ],
+     "caption": "Recap"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "A rollback you have practised is a plan. One you have not is a hope. Release like an engineer.",
+   "mood": "hype"
+  }
+ ]
+}

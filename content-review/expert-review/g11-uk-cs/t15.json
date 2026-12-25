@@ -1,0 +1,612 @@
+{
+ "unit": "Problem solving and programming",
+ "id": "t15",
+ "title": "Structured programming: procedures, functions and parameters",
+ "goals": [
+  "Use procedures and functions with parameters and return values",
+  "Explain passing parameters by value and by reference",
+  "Use CASE, loops and built-in string and number routines appropriately"
+ ],
+ "standard": "AS 9618: programming (constructs including CASE and loops, built-in functions, and structured programming with procedures, functions and parameters)",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "**Structured programming** builds a program from small **modules**, each with one job. This makes code easier to read, test, reuse and change. A **procedure** carries out a task and is run with **CALL**. A **function** returns a single value and is used inside an expression."
+  },
+  {
+   "type": "example",
+   "title": "A function and a procedure",
+   "steps": [
+    "FUNCTION Fee(Length : REAL) RETURNS INTEGER\n    IF Length < 8\n      THEN\n        RETURN 100\n      ELSE\n        RETURN 180\n    ENDIF\nENDFUNCTION",
+    "Bill ← Fee(6.5) + Fee(10.0)   // 100 + 180 = 280",
+    "PROCEDURE ShowBill(Name : STRING, Amount : INTEGER)\n    OUTPUT Name, \" owes \", Amount\nENDPROCEDURE",
+    "CALL ShowBill(\"Blue Gull\", Bill)"
+   ]
+  },
+  {
+   "type": "text",
+   "text": "A **parameter** is a name in the routine's header. An **argument** is the value or variable given when calling it. Passing **by value** (BYVAL, the default) gives the routine a copy, so the caller's variable is not changed. Passing **by reference** (BYREF) gives access to the caller's variable itself, so changes remain after the routine ends."
+  },
+  {
+   "type": "example",
+   "title": "By value and by reference",
+   "steps": [
+    "PROCEDURE Change(BYVAL A : INTEGER, BYREF B : INTEGER)\n    A ← A + 10\n    B ← B + 10\nENDPROCEDURE",
+    "X ← 1\nY ← 1\nCALL Change(X, Y)\nOUTPUT X, \" \", Y",
+    "The output is 1 11: only Y was passed by reference."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "A **local variable** is declared inside a routine and exists only while it runs. A **global variable** is visible throughout the program. Prefer local variables and parameters, so one module cannot accidentally change another's data."
+  },
+  {
+   "type": "text",
+   "text": "Use **CASE OF** when one variable is compared with many values. Use a **count-controlled** FOR loop when the number of repeats is known, a **pre-condition** WHILE loop when it may need to run zero times, and a **post-condition** REPEAT loop when it must run at least once."
+  },
+  {
+   "type": "example",
+   "title": "CASE with a default",
+   "steps": [
+    "CASE OF Size\n    \"S\" : Charge ← 100\n    \"M\" : Charge ← 150\n    \"L\" : Charge ← 180\n    OTHERWISE Charge ← 0\nENDCASE",
+    "OTHERWISE handles any value not listed, such as a typing mistake."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "Useful built-in routines include LENGTH, LEFT, RIGHT, MID, UCASE, LCASE, INT (the whole-number part), RAND (a random real number), MOD and DIV. The **&** operator joins strings. DIV(17, 5) is 3 and MOD(17, 5) is 2."
+  },
+  {
+   "type": "text",
+   "text": "Parameters make the **interface** of a module visible: a reader can see what it needs without reading its body. Meaningful identifier names, indentation and comments also make code maintainable, and a routine that has been tested once can be trusted wherever it is called."
+  },
+  {
+   "type": "example",
+   "title": "A procedure that swaps two values",
+   "steps": [
+    "PROCEDURE Swap(BYREF A : INTEGER, BYREF B : INTEGER)\n    DECLARE Temp : INTEGER\n    Temp ← A\n    A ← B\n    B ← Temp\nENDPROCEDURE",
+    "Temp is local: it exists only while Swap runs.",
+    "Both parameters are BYREF, so the caller's two variables really are exchanged."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "When you choose between a procedure and a function, ask what the caller needs. If the answer is one value, such as a fee or a check result, write a function and name it after that value. If the job is an action, such as printing a receipt or updating several variables, write a procedure."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "procedure",
+     "meaning": "A named block that performs a task."
+    },
+    {
+     "term": "function",
+     "meaning": "A named block that returns a value."
+    },
+    {
+     "term": "parameter",
+     "meaning": "A variable in a routine header that receives an argument."
+    },
+    {
+     "term": "BYREF",
+     "meaning": "Passing a reference, so the routine can change the caller's variable."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "A function call must be used: write Total ← Fee(7), not CALL Fee(7)."
+  },
+  {
+   "type": "think",
+   "text": "When is BYREF the right choice, and what risk does it bring? Discuss it with Teacher Byte."
+  }
+ ],
+ "practice": [
+  {
+   "id": "t15-p1",
+   "kind": "choice",
+   "stem": "Which statement about a function is correct?",
+   "options": [
+    "It can never have parameters",
+    "It returns a value that can be used in an expression",
+    "It must be run with CALL on its own line",
+    "It cannot contain a loop"
+   ],
+   "answer": 1,
+   "hint": "Think about what RETURN does.",
+   "solution": [
+    "A function gives a value back to the caller.",
+    "It is used in expressions."
+   ]
+  },
+  {
+   "id": "t15-p2",
+   "kind": "number",
+   "stem": "What is output?\nFUNCTION Twice(N : INTEGER) RETURNS INTEGER\n    RETURN N * 2\nENDFUNCTION\nOUTPUT Twice(Twice(3)) + 1",
+   "answer": "13",
+   "hint": "Work from the inside out.",
+   "solution": [
+    "Twice(3) is 6 and Twice(6) is 12.",
+    "12 + 1 = 13."
+   ],
+   "check": "(3*2)*2+1",
+   "value": "13"
+  },
+  {
+   "id": "t15-p3",
+   "kind": "number",
+   "stem": "What is output?\nPROCEDURE Add(BYVAL N : INTEGER)\n    N ← N + 5\nENDPROCEDURE\nX ← 2\nCALL Add(X)\nOUTPUT X",
+   "answer": "2",
+   "hint": "Which way was N passed?",
+   "solution": [
+    "N is a copy of X.",
+    "X is unchanged, so 2 is output."
+   ],
+   "check": "2",
+   "value": "2"
+  },
+  {
+   "id": "t15-p4",
+   "kind": "number",
+   "stem": "What is output?\nPROCEDURE Add(BYREF N : INTEGER)\n    N ← N + 5\nENDPROCEDURE\nY ← 4\nCALL Add(Y)\nOUTPUT Y",
+   "answer": "9",
+   "hint": "BYREF changes the original.",
+   "solution": [
+    "N refers to Y.",
+    "4 + 5 = 9."
+   ],
+   "check": "4+5",
+   "value": "9"
+  },
+  {
+   "id": "t15-p5",
+   "kind": "number",
+   "stem": "What is the value of DIV(29, 4) + MOD(29, 4)?",
+   "answer": "8",
+   "hint": "DIV is the whole-number quotient and MOD the remainder.",
+   "solution": [
+    "DIV(29, 4) = 7 and MOD(29, 4) = 1.",
+    "7 + 1 = 8."
+   ],
+   "check": "29//4+29%4",
+   "value": "8"
+  },
+  {
+   "id": "t15-p6",
+   "kind": "choice",
+   "stem": "A menu choice must be asked for and then checked, repeating until it is valid. Which loop is most suitable?",
+   "options": [
+    "FOR ... NEXT with 3 passes",
+    "REPEAT ... UNTIL",
+    "A loop with no condition",
+    "CASE OF"
+   ],
+   "answer": 1,
+   "hint": "The question must be asked at least once.",
+   "solution": [
+    "A post-condition loop runs the body first.",
+    "REPEAT ... UNTIL suits it."
+   ]
+  },
+  {
+   "id": "t15-p7",
+   "kind": "word",
+   "stem": "What does LEFT(\"MOORING\", 4) return?",
+   "answers": [
+    "MOOR",
+    "\"MOOR\""
+   ],
+   "hint": "Take characters from the start.",
+   "solution": [
+    "The first four letters are M, O, O, R.",
+    "It returns MOOR."
+   ]
+  },
+  {
+   "id": "t15-p8",
+   "kind": "choice",
+   "stem": "Why are local variables usually preferred to global variables?",
+   "options": [
+    "They keep their values after the program closes",
+    "They can be read by every module",
+    "They need no data type",
+    "Other modules cannot accidentally change them"
+   ],
+   "answer": 3,
+   "hint": "Think about where they can be seen.",
+   "solution": [
+    "A local variable exists only inside its routine.",
+    "That protects it from other code."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t15-c1",
+   "kind": "choice",
+   "stem": "Which keyword in a CASE statement handles values that are not listed?",
+   "options": [
+    "OTHERWISE",
+    "ELSE IF",
+    "UNTIL",
+    "RETURNS"
+   ],
+   "answer": 0,
+   "hint": "It is the default branch.",
+   "solution": [
+    "Unmatched values need somewhere to go.",
+    "OTHERWISE handles them."
+   ]
+  },
+  {
+   "id": "t15-c2",
+   "kind": "number",
+   "stem": "What is the value of LENGTH(\"TIDE\" & \"BOARD\")?",
+   "answer": "9",
+   "hint": "Join the strings first.",
+   "solution": [
+    "The joined string is TIDEBOARD.",
+    "It has 9 characters."
+   ],
+   "check": "len('TIDE'+'BOARD')",
+   "value": "9"
+  },
+  {
+   "id": "t15-c3",
+   "kind": "number",
+   "stem": "FUNCTION Double(N : INTEGER) RETURNS INTEGER\n    RETURN N * 2\nENDFUNCTION\nWhat is the output of OUTPUT Double(Double(3) + 1)?",
+   "answer": "14",
+   "hint": "Work out the inner call first.",
+   "solution": [
+    "Double(3) = 6.",
+    "6 + 1 = 7, so the outer call is Double(7).",
+    "Double(7) = 14."
+   ],
+   "check": "(3*2+1)*2",
+   "value": "14"
+  },
+  {
+   "id": "t15-c4",
+   "kind": "number",
+   "stem": "PROCEDURE Change(BYREF A : INTEGER, BYVAL B : INTEGER)\n    A ← A + B\n    B ← B * 10\nENDPROCEDURE\nX ← 2\nY ← 3\nCALL Change(X, Y)\nOUTPUT X + Y\nWhat is output?",
+   "answer": "8",
+   "hint": "Which parameter changes the caller's variable?",
+   "solution": [
+    "BYREF A refers to X, so X becomes 2 + 3 = 5.",
+    "BYVAL B is only a copy of Y, so Y stays 3.",
+    "X + Y = 5 + 3 = 8."
+   ],
+   "check": "(2+3)+3",
+   "value": "8"
+  },
+  {
+   "id": "t15-c5",
+   "kind": "number",
+   "stem": "What is the value of INT(7.9) + ROUND(2.46, 1)?",
+   "answer": "9.5",
+   "hint": "INT removes the decimal part; ROUND keeps the given number of decimal places.",
+   "solution": [
+    "INT(7.9) = 7.",
+    "ROUND(2.46, 1) = 2.5.",
+    "7 + 2.5 = 9.5."
+   ],
+   "check": "int(7.9)+round(2.46,1)",
+   "value": "9.5"
+  }
+ ],
+ "quest": "Five Copies, One Bill",
+ "story": {
+  "hook": [
+   {
+    "who": "Anya",
+    "text": "The fee calculation is copied in five places, and only one was updated.",
+    "mood": "calm"
+   },
+   {
+    "who": "Kai",
+    "text": "My new routine works inside, but the caller's total stays at zero.",
+    "mood": "calm"
+   },
+   {
+    "who": "Clamp",
+    "text": "How should the routines be written and called?",
+    "mood": "curious"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Kai",
+    "text": "One function, Fee, takes the boat size and returns the charge. CASE picks the price.",
+    "mood": "calm"
+   },
+   {
+    "who": "Anya",
+    "text": "Each of the five places now calls it, so one edit updates them all.",
+    "mood": "calm"
+   },
+   {
+    "who": "Kai",
+    "text": "The total stayed zero because it was passed by value. Returning the fee fixes that cleanly.",
+    "mood": "calm"
+   },
+   {
+    "who": "Clamp",
+    "text": "Matching bills! The chant has stopped! Mostly.",
+    "mood": "hype"
+   },
+   {
+    "who": "teacher",
+    "text": "You removed the duplication and made data flow visible. That is maintainable code.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "Margaret Hamilton, who led software work for the Apollo missions, helped popularise the term 'software engineering'.",
+  "Code that is copied and pasted is a common source of bugs, because a fix may be made in one copy only."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Mission fifteen. The town's tide board calculates fees for moored boats.",
+   "mood": "excited"
+  },
+  {
+   "who": "Clamp",
+   "text": "Boats! Parking tickets for boats!",
+   "mood": "hype"
+  },
+  {
+   "who": "Anya",
+   "text": "The fee depends on the boat size, and we calculate it in five places.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "I copied the same twelve lines five times. Very consistent.",
+   "mood": "excited",
+   "show": {
+    "type": "big",
+    "text": "Same 12 lines × 5"
+   }
+  },
+  {
+   "who": "narrator",
+   "text": "This morning the harbour master raises the fee for small boats.",
+   "mood": "excited"
+  },
+  {
+   "who": "Kai",
+   "text": "Easy. I changed it. In one of the five places.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "Two identical boats get two different bills.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Kai",
+   "text": "The captains are comparing receipts on the dock!",
+   "mood": "suspense"
+  },
+  {
+   "who": "Clamp",
+   "text": "One of them has a very loud voice and a very small boat.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Anya",
+   "text": "How could we write the calculation just once?",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "A procedure? A function? I never know which.",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "Does the caller need a value back, or just an action done?",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "Kai wraps the code in a routine and calls it.",
+   "mood": "excited"
+  },
+  {
+   "who": "Kai",
+   "text": "It calculates the fee inside, but outside the total is still zero!",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "text": "I passed Total in. Why did it not change?",
+   "mood": "curious"
+  },
+  {
+   "who": "Anya",
+   "text": "What exactly did the routine receive: the variable, or a copy?",
+   "mood": "curious"
+  },
+  {
+   "who": "Clamp",
+   "text": "A copy! Like my twin, but not!",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "The captains have started a chant, and it rhymes with refund.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Kai",
+   "text": "And the five boat sizes need five nested IFs. Is there a neater way?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Decide what each routine takes in, what it gives back, and what it may change.",
+   "mood": "calm"
+  },
+  {
+   "who": "Clamp",
+   "text": "Refactor raid! Delete the copies!",
+   "mood": "hype"
+  },
+  {
+   "who": "Anya",
+   "text": "How should the routines be written and called?",
+   "mood": "curious"
+  },
+  {
+   "who": "Kai",
+   "text": "And which way of passing stops me breaking things by accident?",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on structured programming, then fix those bills.",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Procedures and functions"
+  },
+  {
+   "who": "teacher",
+   "text": "Give each module one job.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "A procedure does something and is CALLed. A function returns a value.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "ask": "Which should calculate and hand back an area?",
+   "options": [
+    "A function",
+    "A procedure with no parameters",
+    "A global variable"
+   ],
+   "answer": 0,
+   "yes": "Yes.",
+   "no": "The caller wants an answer back."
+  },
+  {
+   "who": "teacher",
+   "text": "By value passes a copy. By reference passes the original variable.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "ask": "A routine must swap two of the caller's variables. How pass them?",
+   "options": [
+    "BYVAL",
+    "As constants",
+    "BYREF"
+   ],
+   "answer": 2,
+   "yes": "Correct. The originals must change.",
+   "no": "Would changing copies be any use?"
+  },
+  {
+   "who": "Kai",
+   "text": "So the header tells me how to call it?",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Yes: the name, the parameters in order and, for a function, the return type.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "Arguments are matched to parameters by their position.",
+   "mood": "calm"
+  },
+  {
+   "who": "Clamp",
+   "text": "Order matters! Socks, then shoes!",
+   "mood": "excited"
+  },
+  {
+   "part": "Power-up 2 · Choosing constructs"
+  },
+  {
+   "who": "teacher",
+   "text": "CASE compares one value with many. OTHERWISE catches the rest.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "FOR for a known count, WHILE to test first, REPEAT to run at least once.",
+   "mood": "calm"
+  },
+  {
+   "who": "Clamp",
+   "ask": "Which loop may run zero times?",
+   "options": [
+    "WHILE",
+    "REPEAT",
+    "Neither"
+   ],
+   "answer": 0,
+   "yes": "Yes. It tests before the body.",
+   "no": "Which one checks its condition first?"
+  },
+  {
+   "who": "teacher",
+   "text": "Built-ins such as MID, LENGTH, DIV and MOD save you writing your own.",
+   "mood": "calm"
+  },
+  {
+   "who": "Kai",
+   "ask": "MOD(20, 6) is?",
+   "options": [
+    "3",
+    "2",
+    "14"
+   ],
+   "answer": 1,
+   "yes": "Right. 20 is three sixes and 2 over.",
+   "no": "MOD asks for what is left over."
+  },
+  {
+   "who": "Kai",
+   "text": "Why not make everything global and skip the parameters?",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Then any line could change any value, and faults become hard to trace.",
+   "mood": "calm"
+  },
+  {
+   "who": "Anya",
+   "text": "With local variables, I only have to check one routine.",
+   "mood": "calm"
+  },
+  {
+   "who": "Clamp",
+   "text": "Small rooms are easier to clean!",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "A constant is useful for a price that appears in many places.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Now write one good Fee function and send fair bills!",
+   "mood": "hype"
+  }
+ ]
+}

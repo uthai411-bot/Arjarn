@@ -13,11 +13,23 @@ const OUT = join(ROOT, "content-review", "expert-review");
 const FAMILIES = ["math", "science", "english", "computing", "ai"];
 const COURSES = [];
 for (let g = 1; g <= 9; g++) for (const f of FAMILIES) if (existsSync(join(ROOT, "public", "school", `g${g}-${f}.json`))) COURSES.push(`g${g}-${f}`);
+// REVIEW_SET=ep2: every other English-medium course (Social, G10-12 UK/US/IB and AI, the Sky Bus English ladder).
+const SET = process.env.REVIEW_SET ?? "";
+if (SET === "ep2") {
+  const first = new Set(COURSES);
+  COURSES.length = 0;
+  for (const f of readdirSync(join(ROOT, "public", "school")).filter((f) => f.endsWith(".json")).sort()) {
+    const id = f.slice(0, -5);
+    if (first.has(id) || id === "index" || id === "en-placement") continue;
+    const c = JSON.parse(readFileSync(join(ROOT, "public", "school", f), "utf8"));
+    if (c.units && c.lang !== "th") COURSES.push(id);
+  }
+}
 
 const readJson = (p) => JSON.parse(readFileSync(p, "utf8"));
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const FIX = process.env.FIX_EXT ?? "fix"; // FIX_EXT=fix2 for a second round
-const LOCKED = new Set(["id", "kind", "figure", "who", "mood", "look", "icon", "land", "unit"]);
+const LOCKED = new Set(["id", "kind", "figure", "who", "mood", "look", "icon", "land"]);
 
 function at(obj, path) {
   let cur = obj;
@@ -88,7 +100,7 @@ if (cmd === "extract") {
       }
     flush();
   }
-  writeFileSync(join(OUT, "batches.json"), JSON.stringify(batches));
+  writeFileSync(join(OUT, SET ? `batches-${SET}.json` : "batches.json"), JSON.stringify(batches));
   console.log(`${COURSES.length} courses, ${batches.length} batches`);
 } else if (cmd === "check") {
   const [course, tid] = process.argv.slice(3);

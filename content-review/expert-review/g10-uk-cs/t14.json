@@ -1,0 +1,1253 @@
+{
+ "unit": "Programming and algorithms",
+ "id": "t14",
+ "title": "Writing and correcting algorithms for a scenario",
+ "goals": [
+  "Identify syntax, logic and runtime errors and suggest corrections",
+  "Use trace tables and test data to find errors in a given algorithm",
+  "Write a complete, commented algorithm for a scenario using arrays, validation, standard methods and output messages"
+ ],
+ "standard": "IGCSE 0478: algorithm design and problem-solving and programming (identifying and correcting errors in algorithms, writing and amending algorithms for a given scenario, and using trace tables)",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "Paper 2 asks you to **find and fix errors** in a given algorithm, to **complete** or **amend** one, and to **write** a longer program for a scenario. These questions combine everything in this course: variables, arrays, validation, selection, loops, the standard methods and clear output."
+  },
+  {
+   "type": "text",
+   "text": "Errors come in three kinds. A **syntax error** breaks the rules of the language, such as a misspelt keyword (OUTPT) or a missing ENDIF, so the program cannot be translated. A **logic error** lets the program run but gives the wrong result, such as using > where >= is needed. A **runtime error** happens while the program is running and makes it crash, such as dividing by zero or using an array index that does not exist. Logic errors are the hardest to find, because nothing tells you they are there: you must trace the algorithm with test data and compare the actual output with the expected output."
+  },
+  {
+   "type": "example",
+   "title": "Correcting a range check",
+   "steps": [
+    "This should accept a battery level from 0 to 100 only:\nREPEAT\n    OUTPUT \"Enter battery level (0 to 100)\"\n    INPUT Level\nUNTIL Level >= 0 OR Level <= 100",
+    "Test with 150: 150 >= 0 is TRUE, so the OR is TRUE and the loop ends. 150 is accepted.",
+    "With OR, any number is either at least 0 or at most 100, so every value is accepted: a logic error.",
+    "Correction: UNTIL Level >= 0 AND Level <= 100. Now 150 fails the second test and is rejected; 0, 57 and 100 are accepted."
+   ]
+  },
+  {
+   "type": "example",
+   "title": "Spotting more errors",
+   "steps": [
+    "Count ← 0\nFOR I ← 1 TO 10\n    Total ← 0\n    Total ← Total + Times[I]\n    IF Times[I] > 30\n      THEN\n        Count ← Count + 1\nNEXT I\nOUTPUT Total / 10",
+    "Error 1: Total ← 0 is inside the loop, so Total is reset every pass. Move it above the FOR.",
+    "Error 2: the IF has no ENDIF, a syntax error. Add ENDIF before NEXT I.",
+    "Error 3: Count is calculated but never output. Add OUTPUT Count if the task asks for it."
+   ]
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "Scenario requirement",
+     "How the algorithm meets it"
+    ],
+    "rows": [
+     [
+      "Store data for each charging slot",
+      "A 1D array Booked[1:6] OF BOOLEAN"
+     ],
+     [
+      "Input a slot number from 1 to 6",
+      "A REPEAT … UNTIL range check with an error message"
+     ],
+     [
+      "Book a free slot, or report it is taken",
+      "IF Booked[Slot] = FALSE … ELSE …"
+     ],
+     [
+      "Report how many slots are still free",
+      "Counting over the array after booking"
+     ]
+    ]
+   }
+  },
+  {
+   "type": "example",
+   "title": "A complete scenario answer",
+   "steps": [
+    "// Book one charging slot and report free slots\nREPEAT\n    OUTPUT \"Enter slot number (1 to 6)\"\n    INPUT Slot\n    IF Slot < 1 OR Slot > 6\n      THEN\n        OUTPUT \"Invalid slot, try again\"\n    ENDIF\nUNTIL Slot >= 1 AND Slot <= 6",
+    "IF Booked[Slot] = FALSE\n  THEN\n    Booked[Slot] ← TRUE\n    OUTPUT \"Slot \", Slot, \" booked\"\n  ELSE\n    OUTPUT \"Slot taken\"\nENDIF",
+    "Free ← 0\nFOR I ← 1 TO 6\n    IF Booked[I] = FALSE\n      THEN\n        Free ← Free + 1\n    ENDIF\nNEXT I\nOUTPUT Free, \" slots still free\"",
+    "It validates the input, uses the array, counts with the standard method, and every output has a message."
+   ]
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "syntax error",
+     "meaning": "An error that breaks the grammar rules of the language, so the code cannot be translated."
+    },
+    {
+     "term": "logic error",
+     "meaning": "An error that lets the program run but produces an incorrect result."
+    },
+    {
+     "term": "runtime error",
+     "meaning": "An error that occurs while the program is running and causes it to crash."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "In a long scenario answer: use the exact identifiers given in the question, initialise every total and counter, validate every input, add a comment for each section, and make every output say what it is. Marks are given for each of these."
+  },
+  {
+   "type": "think",
+   "text": "Why can a program that passes all its normal test data still contain a logic error? Which kinds of test data are most likely to reveal it? Discuss it with Teacher Byte."
+  }
+ ],
+ "practice": [
+  {
+   "id": "t14-p1",
+   "kind": "choice",
+   "stem": "Which of these is a logic error?",
+   "options": [
+    "Writing OUTPT instead of OUTPUT",
+    "Using > 50 when values of exactly 50 should also be counted",
+    "Leaving out ENDIF",
+    "Dividing by a variable that holds 0, so the program crashes"
+   ],
+   "answer": 1,
+   "hint": "A logic error lets the program run but gives the wrong answer.",
+   "solution": [
+    "Misspelt keywords and a missing ENDIF are syntax errors; dividing by zero is a runtime error.",
+    "Using > instead of >= runs fine but gives a wrong count: a logic error."
+   ]
+  },
+  {
+   "id": "t14-p2",
+   "kind": "choice",
+   "stem": "Which of these causes a runtime error?",
+   "options": [
+    "A missing closing quotation mark",
+    "Using the wrong variable name in an OUTPUT, which shows a wrong value",
+    "Calculating Average ← Total / Count when Count is 0",
+    "Counting from 2 instead of 1"
+   ],
+   "answer": 2,
+   "hint": "Runtime errors make a running program crash.",
+   "solution": [
+    "A missing quotation mark is a syntax error; the others give wrong results, which are logic errors.",
+    "Dividing by zero crashes the program while it runs: a runtime error."
+   ]
+  },
+  {
+   "id": "t14-p3",
+   "kind": "word",
+   "stem": "A line of pseudocode reads OUTPT \"Booked\". What type of error is this?",
+   "answers": [
+    "syntax error",
+    "syntax",
+    "a syntax error"
+   ],
+   "hint": "The keyword is spelled wrongly, so the code breaks the language's rules.",
+   "solution": [
+    "OUTPT is not a keyword, so the line cannot be translated.",
+    "It is a syntax error."
+   ]
+  },
+  {
+   "id": "t14-p4",
+   "kind": "number",
+   "stem": "This should output the total of five inputs. The inputs are 4, 6, 3, 8 and 2. What does it actually output?\nFOR I ← 1 TO 5\n    Total ← 0\n    INPUT Value\n    Total ← Total + Value\nNEXT I\nOUTPUT Total",
+   "answer": "2",
+   "hint": "Trace Total carefully: what happens at the start of each pass?",
+   "solution": [
+    "Total is reset to 0 at the start of every pass.",
+    "On the last pass, Total = 0 + 2 = 2.",
+    "It outputs 2. The fix is to move Total ← 0 above the FOR loop."
+   ],
+   "check": "0 + 2",
+   "value": "2"
+  },
+  {
+   "id": "t14-p5",
+   "kind": "choice",
+   "stem": "A parcel weight must be more than 0 kg and at most 20 kg. Which UNTIL line correctly ends this validation loop?",
+   "options": [
+    "UNTIL Weight > 0 AND Weight <= 20",
+    "UNTIL Weight > 0 OR Weight <= 20",
+    "UNTIL Weight >= 0 AND Weight < 20",
+    "UNTIL Weight < 0 AND Weight > 20"
+   ],
+   "answer": 0,
+   "hint": "Both conditions must be true at the same time. Check the boundaries 0 and 20.",
+   "solution": [
+    "With OR, every number is accepted.",
+    "Weight >= 0 accepts 0 and Weight < 20 rejects 20, both wrong; no number is both below 0 and above 20.",
+    "UNTIL Weight > 0 AND Weight <= 20 is correct."
+   ]
+  },
+  {
+   "id": "t14-p6",
+   "kind": "number",
+   "stem": "Times[1:10] holds 3, 8, 6, 1, 9, 4, 7, 2, 5, 10. This should total all ten values. What does it actually output?\nTotal ← 0\nFOR I ← 2 TO 10\n    Total ← Total + Times[I]\nNEXT I\nOUTPUT Total",
+   "answer": "52",
+   "hint": "Which element does the loop miss?",
+   "solution": [
+    "The loop starts at 2, so Times[1] = 3 is never added.",
+    "All ten values total 55.",
+    "55 − 3 = 52, so it outputs 52. The fix is FOR I ← 1 TO 10."
+   ],
+   "check": "8 + 6 + 1 + 9 + 4 + 7 + 2 + 5 + 10",
+   "value": "52"
+  },
+  {
+   "id": "t14-p7",
+   "kind": "choice",
+   "stem": "This should count the free slots in Booked[1:6] (FALSE means free). Which line completes it?\nFree ← 0\nFOR I ← 1 TO 6\n    ___\n      THEN\n        Free ← Free + 1\n    ENDIF\nNEXT I",
+   "options": [
+    "IF Booked[I] = TRUE",
+    "IF Booked[6] = FALSE",
+    "IF Booked[I] = FALSE",
+    "IF Free = FALSE"
+   ],
+   "answer": 2,
+   "hint": "Free slots hold FALSE, and the loop must check each slot in turn.",
+   "solution": [
+    "Booked[I] = TRUE would count booked slots, and Booked[6] checks the same slot six times.",
+    "IF Booked[I] = FALSE checks each slot and counts the free ones."
+   ]
+  },
+  {
+   "id": "t14-p8",
+   "kind": "number",
+   "stem": "What does this Python print?\nbooked = [True, False, True, True, False, False]\nfree = 0\nfor slot in booked:\n    if not slot:\n        free = free + 1\nprint(free)",
+   "answer": "3",
+   "hint": "not slot is True when the slot is False.",
+   "solution": [
+    "The False values are in positions 2, 5 and 6 of the list.",
+    "Each one adds 1 to free.",
+    "It prints 3."
+   ],
+   "check": "[True, False, True, True, False, False].count(False)",
+   "value": "3"
+  }
+ ],
+ "check": [
+  {
+   "id": "t14-c1",
+   "kind": "choice",
+   "stem": "An algorithm should find the average of 5 values, but its last line is Average ← Total / 4. What type of error is this?",
+   "options": [
+    "Syntax error",
+    "Logic error",
+    "Runtime error"
+   ],
+   "answer": 1,
+   "hint": "Does the program crash, refuse to run, or run with a wrong answer?",
+   "solution": [
+    "The line follows the language's rules and does not crash.",
+    "It runs but gives the wrong average, so it is a logic error."
+   ]
+  },
+  {
+   "id": "t14-c2",
+   "kind": "number",
+   "stem": "This is run on the values 50, 49, 75 and 50. What does it output?\nCount ← 0\nFOR I ← 1 TO 4\n    INPUT Mark\n    IF Mark >= 50\n      THEN\n        Count ← Count + 1\n    ENDIF\nNEXT I\nOUTPUT Count",
+   "answer": "3",
+   "hint": "Is 50 counted by >= 50?",
+   "solution": [
+    "50: yes. 49: no. 75: yes. 50: yes.",
+    "It outputs 3."
+   ],
+   "check": "len([m for m in [50, 49, 75, 50] if m >= 50])",
+   "value": "3"
+  },
+  {
+   "id": "t14-c3",
+   "kind": "choice",
+   "stem": "A mark must be accepted if it is between 0 and 100 inclusive. Which test data is extreme data?",
+   "options": [
+    "50",
+    "0 and 100",
+    "101",
+    "-5 and 105"
+   ],
+   "answer": 1,
+   "hint": "Extreme data is at the very edges of what is accepted.",
+   "solution": [
+    "Normal data is a typical value such as 50.",
+    "101 and -5 and 105 are outside the range, so they are abnormal.",
+    "The largest and smallest accepted values, 0 and 100, are extreme."
+   ]
+  },
+  {
+   "id": "t14-c4",
+   "kind": "number",
+   "stem": "What does this algorithm output when the inputs are 7, 2, 9 and 4?\nTotal ← 0\nFOR I ← 1 TO 4\n    INPUT N\n    IF N MOD 2 = 1\n      THEN\n        Total ← Total + N\n    ENDIF\nNEXT I\nOUTPUT Total",
+   "answer": "16",
+   "hint": "Build a trace table: which numbers leave a remainder of 1 when divided by 2?",
+   "solution": [
+    "7 MOD 2 = 1, so Total = 7.",
+    "2 MOD 2 = 0, so it is skipped. 9 MOD 2 = 1, so Total = 16.",
+    "4 is skipped, so 16 is output."
+   ],
+   "check": "sum(n for n in [7, 2, 9, 4] if n % 2 == 1)",
+   "value": "16"
+  },
+  {
+   "id": "t14-c5",
+   "kind": "write",
+   "stem": "Write an algorithm, in pseudocode or numbered steps, for a parcel depot. It inputs the weights of 10 parcels, rejects any weight that is not between 0.1 and 30 kg by asking for it again, and outputs the heaviest weight.",
+   "hint": "You need a loop inside a loop, or a loop that repeats until the weight is valid.",
+   "solution": [
+    "Use a FOR loop for the 10 parcels.",
+    "Inside it, repeat the input until the weight is valid.",
+    "Compare each valid weight with Heaviest and replace it if it is greater, then output Heaviest at the end."
+   ],
+   "checklist": [
+    "I used a loop that repeats for 10 parcels",
+    "I checked each weight is between 0.1 and 30 and asked again if it was not",
+    "I kept track of the heaviest weight so far and updated it when a heavier one was entered",
+    "I output the heaviest weight after the loop has finished"
+   ],
+   "model": "A good answer could be:\nHeaviest ← 0\nFOR Parcel ← 1 TO 10\n    REPEAT\n        INPUT Weight\n    UNTIL Weight >= 0.1 AND Weight <= 30\n    IF Weight > Heaviest\n      THEN\n        Heaviest ← Weight\n    ENDIF\nNEXT Parcel\nOUTPUT Heaviest",
+   "minWords": 25
+  }
+ ],
+ "quest": "The Battery Level That Broke the Rules",
+ "story": {
+  "hook": [
+   {
+    "who": "Nok",
+    "text": "Drones book a charging slot by entering their battery level, which must be from 0 to 100."
+   },
+   {
+    "who": "Theo",
+    "text": "The validation loop just accepted a battery level of 150. And then minus 5!",
+    "mood": "curious"
+   },
+   {
+    "who": "Rotor",
+    "text": "The check is right there in the code: Level >= 0 OR Level <= 100. Why does it let everything through?",
+    "mood": "curious"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Nok",
+    "text": "Trace it with 150. 150 >= 0 is TRUE, so the whole OR is TRUE, and the loop ends."
+   },
+   {
+    "who": "Theo",
+    "text": "With OR, every number passes one of the tests! It needs AND: UNTIL Level >= 0 AND Level <= 100.",
+    "mood": "excited"
+   },
+   {
+    "who": "narrator",
+    "text": "The fix goes in. 150 is rejected, minus 5 is rejected, and 0, 64 and 100 are accepted.",
+    "mood": "hype"
+   },
+   {
+    "who": "Rotor",
+    "text": "No more impossible batteries! Rotor's charging slot is safe.",
+    "mood": "hype"
+   },
+   {
+    "who": "teacher",
+    "text": "You tested with abnormal data and traced the condition exactly. That is how logic errors are caught."
+   }
+  ]
+ },
+ "facts": [
+  "In 1947, engineers working on the Harvard Mark II computer found a moth trapped in a relay and taped it into their logbook as the \"first actual case of bug being found\"."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "The charging station opens its new booking system. Six slots, first come, first served.",
+   "mood": "excited"
+  },
+  {
+   "who": "Rotor",
+   "text": "Rotor is first in the queue! Rotor camped out overnight!",
+   "mood": "hype"
+  },
+  {
+   "who": "Nok",
+   "text": "Each drone enters its battery level. The system must only accept 0 to 100.",
+   "mood": "calm"
+  },
+  {
+   "who": "Theo",
+   "text": "And I added a validation loop. Nothing silly can get in. Watch.",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "A test drone sends its battery level.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "Battery level: 150"
+   }
+  },
+  {
+   "who": "narrator",
+   "text": "The screen flashes green. ACCEPTED.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Nok",
+   "text": "150 percent? That's impossible.",
+   "mood": "curious"
+  },
+  {
+   "who": "Theo",
+   "text": "Okay, weird. Let's try a negative number.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "Minus 5. ACCEPTED.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Rotor",
+   "text": "Rotor once had minus 5 percent battery. Rotor was asleep. In a puddle.",
+   "mood": "excited"
+  },
+  {
+   "who": "Theo",
+   "text": "This makes no sense! Look, the check is right there.",
+   "mood": "excited"
+  },
+  {
+   "who": "narrator",
+   "text": "The code appears on the screen.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "REPEAT\n    INPUT Level\nUNTIL Level >= 0 OR Level <= 100"
+   }
+  },
+  {
+   "who": "Theo",
+   "text": "Level at least 0. Level at most 100. Both limits are there!",
+   "mood": "calm"
+  },
+  {
+   "who": "Nok",
+   "text": "Both numbers are right. Both comparison signs look right too.",
+   "mood": "calm"
+  },
+  {
+   "who": "Theo",
+   "text": "So it's a syntax error? No, it runs perfectly.",
+   "mood": "curious"
+  },
+  {
+   "who": "Nok",
+   "text": "It runs. It just gives the wrong answer. What kind of error is that?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Test the condition with a real value. Work out each part, then the whole line.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "Meanwhile, the queue of drones grows longer.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Rotor",
+   "text": "If a drone books with a fake battery level, it might hog a slot it doesn't need!",
+   "mood": "suspense"
+  },
+  {
+   "who": "Theo",
+   "text": "So why does this check let every number through?",
+   "mood": "curious"
+  },
+  {
+   "who": "Nok",
+   "text": "And what exactly should it say instead?",
+   "mood": "curious"
+  },
+  {
+   "who": "Rotor",
+   "text": "Fix it fast, team. Rotor has been camping all night!",
+   "mood": "excited"
+  },
+  {
+   "who": "Theo",
+   "text": "Bug hunt time. Let's go!",
+   "mood": "hype"
+  },
+  {
+   "who": "teacher",
+   "text": "Power up on writing and correcting algorithms. Then test that condition.",
+   "mood": "hype"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Power-up 1 · Three kinds of error"
+  },
+  {
+   "who": "teacher",
+   "text": "Syntax errors break the language's rules. The code can't be translated."
+  },
+  {
+   "who": "teacher",
+   "text": "Logic errors run, but give the wrong result. Runtime errors crash a running program."
+  },
+  {
+   "who": "Rotor",
+   "ask": "A program tries to read Scores[11] from an array declared ARRAY[1:10]. What kind of error?",
+   "options": [
+    "Syntax",
+    "Runtime",
+    "Logic"
+   ],
+   "answer": 1,
+   "yes": "Yes! Index 11 doesn't exist, so the program crashes while it runs.",
+   "no": "The code is written correctly, but something goes wrong while it's running. Which kind is that?"
+  },
+  {
+   "who": "teacher",
+   "text": "To find logic errors, trace with test data and compare actual output with expected output."
+  },
+  {
+   "who": "Nok",
+   "text": "Normal, abnormal, extreme and boundary data. Abnormal data catches a lot of validation bugs.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Let's test a condition: is Age >= 13 OR Age <= 19 a good range check for teenagers?"
+  },
+  {
+   "who": "Theo",
+   "ask": "Try Age = 40. Is the condition TRUE or FALSE?",
+   "options": [
+    "TRUE, because 40 >= 13",
+    "FALSE, because 40 > 19"
+   ],
+   "answer": 0,
+   "yes": "Right! 40 >= 13 is TRUE, so the OR is TRUE. The check accepts 40. That's the bug.",
+   "no": "With OR, only one part needs to be TRUE. Check 40 >= 13 on its own."
+  },
+  {
+   "who": "teacher",
+   "text": "For a range, both limits must hold at once. That needs AND."
+  },
+  {
+   "part": "Power-up 2 · Writing a scenario answer"
+  },
+  {
+   "who": "teacher",
+   "text": "Read the scenario and list every requirement first."
+  },
+  {
+   "who": "teacher",
+   "text": "Then choose the data structure, often an array, and the standard methods you need."
+  },
+  {
+   "who": "teacher",
+   "text": "Validate every input with a loop and an error message."
+  },
+  {
+   "who": "Nok",
+   "ask": "A slot number must be 1 to 8. Which condition ends the validation loop?",
+   "options": [
+    "UNTIL Slot >= 1 AND Slot <= 8",
+    "UNTIL Slot >= 1 OR Slot <= 8",
+    "UNTIL Slot = 8"
+   ],
+   "answer": 0,
+   "yes": "Correct! Both limits must be true together.",
+   "no": "Test 20 in each condition. Which one rejects it?"
+  },
+  {
+   "who": "teacher",
+   "text": "Initialise totals and counters, comment each section, and label every output."
+  },
+  {
+   "who": "teacher",
+   "text": "And use the exact identifiers from the question."
+  },
+  {
+   "who": "Nok",
+   "text": "And for logic errors, say what is wrong and write the corrected line.",
+   "mood": "calm"
+  },
+  {
+   "who": "Theo",
+   "ask": "A scenario says \"store the six names in the array Names\". What should your code use?",
+   "options": [
+    "An array called Names",
+    "Six separate variables called N1 to N6",
+    "An array called MyList"
+   ],
+   "answer": 0,
+   "yes": "Exactly! Use the identifier the question gives you.",
+   "no": "Examiners look for the names in the question. Which option uses them?"
+  },
+  {
+   "who": "Rotor",
+   "text": "Validate, trace, comment, label. Rotor's code is exam-ready!",
+   "mood": "hype"
+  },
+  {
+   "who": "teacher",
+   "text": "Now trace that battery check with 150. Back to the charging station!",
+   "mood": "excited"
+  }
+ ],
+ "lecture": [
+  {
+   "part": "Part 1 · Three kinds of error",
+   "goals": [
+    1
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Paper 2 asks you to find and fix errors, to complete algorithms, and to write a longer program. First, you must know the three kinds of error.",
+   "mood": "excited"
+  },
+  {
+   "who": "teacher",
+   "text": "A syntax error breaks the grammar of the language, so the code cannot be translated. A misspelt keyword or a missing ENDIF is a syntax error.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Error",
+      "What happens",
+      "Example"
+     ],
+     "rows": [
+      [
+       "Syntax",
+       "Code cannot be translated",
+       "OUTPT instead of OUTPUT; missing ENDIF"
+      ],
+      [
+       "Logic",
+       "Runs, but gives the wrong result",
+       "> where >= is needed"
+      ],
+      [
+       "Runtime",
+       "Crashes while running",
+       "Divide by zero; array index that does not exist"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "A logic error lets the program run, but the answer is wrong. Nothing warns you, so you must trace the program with test data.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "A runtime error happens while the program is running, and it crashes. Dividing by zero is one. Using an array index that does not exist is another.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "ask": "A program for ten times is Times[1:10]. A loop runs from 1 to 11 reading Times[I]. What kind of error is this?",
+   "options": [
+    "Syntax error",
+    "Logic error",
+    "Runtime error",
+    "No error"
+   ],
+   "answer": 2,
+   "yes": "Yes. Times[11] does not exist, so the program crashes when I reaches 11.",
+   "no": "The program can be translated, but what happens when the loop reaches 11?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Times[1:10]  ·  loop from 1 to 11 reading Times[I]"
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "The pass mark is 50 or more, but the test uses only greater than 50. The program runs, and a mark of 50 is missed. What kind of error?",
+   "options": [
+    "Hardware error",
+    "Syntax error",
+    "Runtime error",
+    "Logic error"
+   ],
+   "answer": 3,
+   "yes": "Yes. The program runs, but the result is wrong for 50. That is a logic error.",
+   "no": "The program runs without crashing, but the answer is wrong.",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Pass mark: 50 or more. Test used: mark > 50. A mark of 50 is missed."
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "The line FOR I ← 1 TO 5 is written, but NEXT I is missing at the end. What kind of error is this?",
+   "options": [
+    "Logic error",
+    "Syntax error",
+    "Boundary error",
+    "Runtime error"
+   ],
+   "answer": 1,
+   "yes": "Yes. The loop is incomplete, so the code cannot be translated.",
+   "no": "The structure is broken. Could the program even be translated?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "FOR I ← 1 TO 5 … (no NEXT I)"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Examiners give marks for naming the kind of error and for the correction, so practise saying both.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Here is a quick rule. If it cannot even start, think syntax. If it crashes, think runtime. If it runs and is wrong, think logic.",
+   "mood": "calm"
+  },
+  {
+   "part": "Part 2 · Finding errors with trace tables and test data",
+   "goals": [
+    2
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Logic errors are the hardest to find. The method is to trace the algorithm with test data and compare actual output with expected output.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Here is an algorithm meant to output the average of four marks.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Code"
+     ],
+     "rows": [
+      [
+       "Total ← 0"
+      ],
+      [
+       "FOR I ← 1 TO 4"
+      ],
+      [
+       "    INPUT Mark"
+      ],
+      [
+       "    Total ← Total + Mark"
+      ],
+      [
+       "NEXT I"
+      ],
+      [
+       "OUTPUT Total / 3"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Test with 10, 20, 30 and 40. Expected output is 100 divided by 4, which is 25. The actual output is 100 divided by 3, which is 33.3.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "I",
+      "Mark",
+      "Total"
+     ],
+     "rows": [
+      [
+       "",
+       "",
+       "0"
+      ],
+      [
+       "1",
+       "10",
+       "10"
+      ],
+      [
+       "2",
+       "20",
+       "30"
+      ],
+      [
+       "3",
+       "30",
+       "60"
+      ],
+      [
+       "4",
+       "40",
+       "100"
+      ]
+     ],
+     "caption": "Expected 25, actual 33.3"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "What is the error, and how is it corrected?",
+   "options": [
+    "INPUT should be before the FOR",
+    "It divides by 3 instead of 4, so divide by 4",
+    "The loop should go to 3, so change 4 to 3",
+    "Total starts at the wrong value, so set it to 1"
+   ],
+   "answer": 1,
+   "yes": "Yes. Four marks were added, so the divisor must be 4.",
+   "no": "Compare the number of marks added with the number used in the division.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Now a range check. It should accept an age from 12 to 18 only. The first test is age 15, which is accepted. So far, so good.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Code"
+     ],
+     "rows": [
+      [
+       "REPEAT"
+      ],
+      [
+       "    INPUT Age"
+      ],
+      [
+       "UNTIL Age >= 12 OR Age <= 18"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "But test with 7. Seven is at most 18, so the OR is true, and 7 is accepted. Every number passes: a logic error.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Age",
+      "Age >= 12",
+      "Age <= 18",
+      "OR",
+      "AND"
+     ],
+     "rows": [
+      [
+       "7",
+       "False",
+       "True",
+       "True",
+       "False"
+      ],
+      [
+       "15",
+       "True",
+       "True",
+       "True",
+       "True"
+      ],
+      [
+       "20",
+       "True",
+       "False",
+       "True",
+       "False"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Which correction fixes the range check?",
+   "options": [
+    "UNTIL Age >= 12 AND Age <= 18",
+    "UNTIL Age >= 12 OR Age >= 18",
+    "UNTIL Age <= 12 AND Age >= 18",
+    "UNTIL Age > 12 AND Age < 18"
+   ],
+   "answer": 0,
+   "yes": "Yes. Both conditions must be true, so use AND. The last option wrongly rejects 12 and 18.",
+   "no": "Both tests must pass together. Also check that 12 and 18 are still accepted.",
+   "mood": "curious",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Code"
+     ],
+     "rows": [
+      [
+       "REPEAT"
+      ],
+      [
+       "    INPUT Age"
+      ],
+      [
+       "UNTIL Age >= 12 OR Age <= 18"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "The corrected check uses AND with the limits 12 and 18. Which test value would best reveal greater than used in place of at least?",
+   "options": [
+    "A normal value such as 14",
+    "50",
+    "15",
+    "12"
+   ],
+   "answer": 3,
+   "yes": "Yes. A boundary value, exactly on the edge of the range, shows whether the edge is included.",
+   "no": "Which value lies exactly on the edge of the allowed range?",
+   "mood": "curious",
+   "show": {
+    "type": "big",
+    "text": "Range check: 12 to 18 only. Corrected test uses AND."
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Here is another algorithm. It should count how many of ten times are over 30, and output the average. It has three errors. Can you find them?",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Code"
+     ],
+     "rows": [
+      [
+       "Count ← 0"
+      ],
+      [
+       "FOR I ← 1 TO 10"
+      ],
+      [
+       "    Total ← 0"
+      ],
+      [
+       "    Total ← Total + Times[I]"
+      ],
+      [
+       "    IF Times[I] > 30"
+      ],
+      [
+       "      THEN"
+      ],
+      [
+       "        Count ← Count + 1"
+      ],
+      [
+       "NEXT I"
+      ],
+      [
+       "OUTPUT Total / 10"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Which line makes Total reset every pass?",
+   "options": [
+    "Count ← 0",
+    "Total ← 0, inside the loop",
+    "OUTPUT Total / 10",
+    "NEXT I"
+   ],
+   "answer": 1,
+   "yes": "Yes. Move Total ← 0 above the FOR, so it is set once.",
+   "no": "Look for an initialisation that sits inside the loop body.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "What is the syntax error in that algorithm?",
+   "options": [
+    "The loop starts at 1",
+    "The IF has no ENDIF",
+    "Times is an array",
+    "OUTPUT is spelt correctly"
+   ],
+   "answer": 1,
+   "yes": "Yes. Every IF needs an ENDIF before NEXT. The third error: Count is never output.",
+   "no": "Look at the structure keywords. Is every IF closed?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Test data helps. Normal data should be accepted, abnormal data rejected, and extreme and boundary data show whether the edges are handled correctly.",
+   "mood": "calm"
+  },
+  {
+   "part": "Part 3 · Writing a complete scenario answer",
+   "goals": [
+    3
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "The long question gives a scenario, and you write the program. Marks go for identifiers, initialising, validation, the standard methods, comments and clear output.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Scenario: a teacher enters five quiz scores from 0 to 10. The program must validate each score, output the average, and report how many scores are 5 or more.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Requirement",
+      "How the algorithm meets it"
+     ],
+     "rows": [
+      [
+       "Store five scores",
+       "Array Scores[1:5] OF INTEGER"
+      ],
+      [
+       "Scores must be 0 to 10",
+       "REPEAT UNTIL with an error message"
+      ],
+      [
+       "Average",
+       "Total, then Total / 5"
+      ],
+      [
+       "How many 5 or more",
+       "Counter Pass, with an IF"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Start with comments and initialising. Then the validation loop, which needs AND in the UNTIL, and a message if the score is wrong.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Code"
+     ],
+     "rows": [
+      [
+       "// Input five quiz scores, validate, output average and passes"
+      ],
+      [
+       "Total ← 0"
+      ],
+      [
+       "Pass ← 0"
+      ],
+      [
+       "FOR I ← 1 TO 5"
+      ],
+      [
+       "    REPEAT"
+      ],
+      [
+       "        OUTPUT \"Enter score (0 to 10)\""
+      ],
+      [
+       "        INPUT Scores[I]"
+      ],
+      [
+       "        IF Scores[I] < 0 OR Scores[I] > 10"
+      ],
+      [
+       "          THEN"
+      ],
+      [
+       "            OUTPUT \"Invalid score, try again\""
+      ],
+      [
+       "        ENDIF"
+      ],
+      [
+       "    UNTIL Scores[I] >= 0 AND Scores[I] <= 10"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Then the standard methods and the output, each with a clear message.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Code"
+     ],
+     "rows": [
+      [
+       "    Total ← Total + Scores[I]"
+      ],
+      [
+       "    IF Scores[I] >= 5"
+      ],
+      [
+       "      THEN"
+      ],
+      [
+       "        Pass ← Pass + 1"
+      ],
+      [
+       "    ENDIF"
+      ],
+      [
+       "NEXT I"
+      ],
+      [
+       "OUTPUT \"Average score: \", Total / 5"
+      ],
+      [
+       "OUTPUT Pass, \" scores were 5 or more\""
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "The scores entered are 8, 5, 3, 10 and 4. What is the output for the average?",
+   "options": [
+    "30",
+    "6",
+    "5",
+    "7"
+   ],
+   "answer": 1,
+   "yes": "Yes. The total is 30, and 30 divided by 5 is 6.",
+   "no": "Add all five scores, then divide by five.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "With the same scores, how many scores are 5 or more?",
+   "options": [
+    "3",
+    "4",
+    "2",
+    "5"
+   ],
+   "answer": 0,
+   "yes": "Yes. 8, 5 and 10 are 5 or more. Remember, 5 itself counts.",
+   "no": "Check each score against 5, and include 5 itself.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "A student outputs only Total / 5 with no message. Which good-practice rule is broken?",
+   "options": [
+    "Initialise every total",
+    "Add a comment",
+    "Use AND in the check",
+    "Make every output say what it is"
+   ],
+   "answer": 3,
+   "yes": "Yes. A bare number has no label. Examiners reward output messages that say what the value is.",
+   "no": "A reader seeing just a number cannot tell what it means.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "The question says to use the identifier Scores. Which is the best way to follow this?",
+   "options": [
+    "Use Scores exactly as given",
+    "Use S instead",
+    "Use Marks, it means the same",
+    "Use any name"
+   ],
+   "answer": 0,
+   "yes": "Yes. Use the exact identifiers in the question.",
+   "no": "Examiners look for the names that were given.",
+   "mood": "curious"
+  },
+  {
+   "part": "Recap"
+  },
+  {
+   "who": "teacher",
+   "text": "Remember these.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Skill",
+      "Key point"
+     ],
+     "rows": [
+      [
+       "Syntax error",
+       "Cannot be translated"
+      ],
+      [
+       "Logic error",
+       "Runs but wrong. Find it by tracing test data."
+      ],
+      [
+       "Runtime error",
+       "Crashes while running"
+      ],
+      [
+       "Range check",
+       "Use AND, test the boundaries"
+      ],
+      [
+       "Scenario answer",
+       "Given names, initialise, validate, comment, label every output"
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Common slips: Total reset inside the loop, OR where AND is needed, and bare outputs with no message.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Error hunting and scenario writing are marks you can win. You are ready for them!",
+   "mood": "hype"
+  }
+ ]
+}

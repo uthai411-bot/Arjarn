@@ -1,0 +1,1131 @@
+{
+ "unit": "Retrieval and grounding (RAG)",
+ "id": "t01",
+ "title": "Why RAG: knowledge the model does not have",
+ "goals": [
+  "Explain why a model alone cannot answer questions about private, new or changing information",
+  "Describe the three steps of retrieval-augmented generation: retrieve, augment, generate",
+  "Choose between relying on memory, pasting everything into the prompt and using RAG"
+ ],
+ "standard": "Botopia AI strand T (Tools and systems): grounding a model with retrieved text; AI4K12 Big Idea 3 (Learning): a model only reflects its training data",
+ "lesson": [
+  {
+   "type": "text",
+   "text": "Remember from Computing: a program can only work with data it is given. A language model is the same. It learned patterns from a large but **fixed** set of training text, and it never saw your school's timetable, your company's price list or last week's news. Asked about them, it does not say \"I have no data\". It produces the most plausible-sounding answer, and that can be a **hallucination**: fluent, confident and unsupported."
+  },
+  {
+   "type": "example",
+   "title": "A recorded answer with no source",
+   "steps": [
+    "Question to the school help desk assistant: \"What time does the library close on Fridays?\"",
+    "A model answered: \"The library closes at 6 pm on Fridays.\"",
+    "Nothing in the prompt contained the library hours, and the model never saw this school's timetable. The time is a plausible guess, not a fact.",
+    "The fix is not a cleverer question. The model needs the missing text in front of it."
+   ]
+  },
+  {
+   "type": "text",
+   "text": "**Retrieval-augmented generation (RAG)** supplies that text at question time. The program does three jobs around the model. **Retrieve**: search your own documents and pick the few passages most likely to contain the answer. **Augment**: build a prompt that contains the instructions, the retrieved passages and the user's question. **Generate**: the model writes an answer using those passages. The model is not retrained. It is only handed better evidence."
+  },
+  {
+   "type": "example",
+   "title": "The same question with RAG",
+   "steps": [
+    "Retrieve: the search finds the passage \"Library hours: Monday to Thursday 8:00 to 17:00, Friday 8:00 to 15:30.\"",
+    "Augment: the prompt says \"Answer only from the passage below. If the answer is not there, say you do not know.\" then the passage, then the question.",
+    "Generate: a model answered: \"The library closes at 15:30 on Fridays (source: Library hours).\"",
+    "The answer can now be checked against the passage. That is called being **grounded**."
+   ]
+  },
+  {
+   "type": "table",
+   "table": {
+    "header": [
+     "Approach",
+     "What it does",
+     "Weakness"
+    ],
+    "rows": [
+     [
+      "Rely on memory",
+      "Model answers from training only",
+      "No private or new facts; may hallucinate"
+     ],
+     [
+      "Paste everything",
+      "Put all documents in every prompt",
+      "Limited by the context window; slower and costlier; details can be missed"
+     ],
+     [
+      "RAG",
+      "Retrieve only the relevant passages",
+      "Search can miss the right passage; needs evaluation"
+     ],
+     [
+      "Further training (fine-tuning)",
+      "Train the model more on your texts",
+      "Changes habits more than it reliably stores facts; costly to update"
+     ]
+    ],
+    "caption": "Four ways to give a model knowledge"
+   }
+  },
+  {
+   "type": "text",
+   "text": "RAG has practical advantages. To update the knowledge you **edit the documents**, with no retraining. You can show **sources**, so a reader can check. You can keep private documents on your side and send the model only the few passages it needs. RAG does not make a model infallible: if the search returns the wrong passage, or the model ignores the passage, the answer is still wrong. Topics 2 to 4 deal with exactly those two failures."
+  },
+  {
+   "type": "terms",
+   "terms": [
+    {
+     "term": "hallucination",
+     "meaning": "A fluent answer that is not supported by facts or by the supplied text."
+    },
+    {
+     "term": "retrieval",
+     "meaning": "Finding the passages most relevant to a question in your own collection of documents."
+    },
+    {
+     "term": "grounded",
+     "meaning": "Based on, and checkable against, supplied source text."
+    },
+    {
+     "term": "context window",
+     "meaning": "The most text (measured in tokens) a model can read in one prompt, including its own answer."
+    }
+   ]
+  },
+  {
+   "type": "tip",
+   "text": "A retrieved passage is evidence, not an order. Tell the model to use it as information only, and treat the answer as unchecked until you compare it with the passage."
+  },
+  {
+   "type": "think",
+   "text": "Name one question your own school could ask where a plain model would guess, and one where it would be reliable. What is different about them? Talk it over with Teacher Echo."
+  }
+ ],
+ "practice": [
+  {
+   "id": "t01-p1",
+   "kind": "choice",
+   "stem": "A model that was never given your school's library hours is asked when the library closes. What is the main reason it cannot answer reliably?",
+   "options": [
+    "That information was never in its training data or its prompt",
+    "The question is too short for a model to read",
+    "Models cannot answer questions about time",
+    "The model is too slow to look it up"
+   ],
+   "answer": 0,
+   "hint": "Where would the model have learned the library hours?",
+   "solution": [
+    "Model knowledge comes from training text plus whatever is in the prompt.",
+    "Neither contains this school's hours.",
+    "So whatever it says is a guess."
+   ]
+  },
+  {
+   "id": "t01-p2",
+   "kind": "choice",
+   "stem": "Which list gives the three steps of RAG in the correct order?",
+   "options": [
+    "Generate the answer, retrieve passages, add them to the prompt",
+    "Retrieve passages, add them to the prompt, generate the answer",
+    "Add the question to the training data, retrain, generate the answer",
+    "Retrieve passages, generate the answer, then retrain the model"
+   ],
+   "answer": 1,
+   "hint": "Evidence has to arrive before the answer is written.",
+   "solution": [
+    "The program searches first (retrieve).",
+    "It then builds a prompt containing the passages (augment).",
+    "Only then does the model write the answer (generate)."
+   ]
+  },
+  {
+   "id": "t01-p3",
+   "kind": "number",
+   "stem": "A RAG prompt contains 80 tokens of instructions, a question of 20 tokens and three retrieved passages of 150 tokens each. How many tokens does the prompt contain before the model starts its answer?",
+   "answer": "550",
+   "hint": "Add the instructions, the question and the three passages.",
+   "solution": [
+    "Three passages: 3 × 150 = 450.",
+    "Add instructions and question: 450 + 80 + 20 = 550.",
+    "The prompt holds 550 tokens."
+   ],
+   "check": "80 + 20 + 3*150",
+   "value": "550",
+   "unit": "tokens"
+  },
+  {
+   "id": "t01-p4",
+   "kind": "choice",
+   "stem": "A model answered: \"Recycling bins at our school are emptied every Tuesday by Mr Somchai.\" No document was supplied. What is the best description of this answer?",
+   "options": [
+    "Correct, because it contains a specific name and a specific day",
+    "Correct, because models always know local facts",
+    "Unsupported: it may be a hallucination until it is checked against a source",
+    "Wrong, because models are not allowed to name days"
+   ],
+   "answer": 2,
+   "hint": "A specific detail is not the same as a true detail.",
+   "solution": [
+    "The prompt held no document about bins.",
+    "A model can produce specific, plausible details with no source.",
+    "So it is unsupported and must be checked."
+   ]
+  },
+  {
+   "id": "t01-p5",
+   "kind": "word",
+   "stem": "What is the word for a fluent model answer that is not supported by facts or by the supplied text?",
+   "answers": [
+    "hallucination",
+    "a hallucination",
+    "hallucinations"
+   ],
+   "hint": "It begins with h.",
+   "solution": [
+    "Such an answer sounds confident but has no support.",
+    "This is called a hallucination."
+   ]
+  },
+  {
+   "id": "t01-p6",
+   "kind": "choice",
+   "stem": "Which question is best answered with RAG rather than by a plain model alone?",
+   "options": [
+    "\"What does our school handbook say about late homework?\"",
+    "\"Explain in two sentences what a noun is.\"",
+    "\"Write a four-line poem about rain.\"",
+    "\"What is 12 multiplied by 12?\""
+   ],
+   "answer": 0,
+   "hint": "Look for the question that depends on a specific document.",
+   "solution": [
+    "The handbook is private and specific to this school.",
+    "A plain model has not seen it, so it would guess.",
+    "Retrieval can put the right passage in front of the model."
+   ]
+  },
+  {
+   "id": "t01-p7",
+   "kind": "choice",
+   "stem": "The school changes its homework rules on Monday. Which statement describes the advantage of RAG here?",
+   "options": [
+    "The model must be retrained from scratch before it can notice",
+    "Staff edit the handbook document and the next answers use the new text",
+    "The model automatically senses the change without any document",
+    "The old rules stay in force because models never forget"
+   ],
+   "answer": 1,
+   "hint": "Where does the RAG system get its facts at question time?",
+   "solution": [
+    "RAG reads the documents when each question arrives.",
+    "Changing the document changes what is retrieved.",
+    "No retraining is needed."
+   ]
+  },
+  {
+   "id": "t01-p8",
+   "kind": "write",
+   "stem": "Write the instruction lines you would put at the top of a RAG prompt so that the model stays grounded in the retrieved passage.",
+   "checklist": [
+    "It tells the model to use only the supplied passage",
+    "It says what to do when the passage does not contain the answer",
+    "It asks for the source passage to be named or quoted",
+    "It contains no personal details"
+   ],
+   "model": "Answer using only the passage below. If the passage does not contain the answer, reply \"I do not know from the provided text.\" Quote the sentence you used and name the passage title.",
+   "minWords": 12,
+   "hint": "Think about what you want when the passage is silent.",
+   "solution": [
+    "Say the model must use only the passage.",
+    "Give a safe fallback such as \"I do not know\".",
+    "Ask for the source so a person can check.",
+    "The model answer shows one wording."
+   ]
+  }
+ ],
+ "check": [
+  {
+   "id": "t01-c1",
+   "kind": "choice",
+   "stem": "RAG is mainly designed to fix which kind of problem?",
+   "options": [
+    "The model's answers are written in the wrong language",
+    "The model lacks the specific or current facts needed for the question",
+    "The model's computer is too slow",
+    "The model cannot read questions longer than a sentence"
+   ],
+   "answer": 1,
+   "hint": "RAG changes what the model is given, not how fast it runs.",
+   "solution": [
+    "RAG adds retrieved text to the prompt.",
+    "That helps when facts are missing or out of date.",
+    "It does not change speed or language."
+   ]
+  },
+  {
+   "id": "t01-c2",
+   "kind": "number",
+   "stem": "A model's context window holds 1000 tokens, including its answer. The instructions and question use 150 tokens and four retrieved passages of 120 tokens each are added. How many tokens are left for the answer?",
+   "answer": "370",
+   "hint": "Add the used tokens, then subtract from 1000.",
+   "solution": [
+    "Four passages: 4 × 120 = 480.",
+    "Used: 150 + 480 = 630.",
+    "Left: 1000 − 630 = 370 tokens."
+   ],
+   "check": "1000 - 150 - 4*120",
+   "value": "370",
+   "unit": "tokens"
+  },
+  {
+   "id": "t01-c3",
+   "kind": "choice",
+   "stem": "In the RAG pipeline, which step builds the final prompt from the instructions, passages and question?",
+   "options": [
+    "Retrieve",
+    "Generate",
+    "Augment",
+    "Train"
+   ],
+   "answer": 2,
+   "hint": "The three steps are retrieve, augment and generate.",
+   "solution": [
+    "Retrieve finds passages.",
+    "Augment combines instructions, passages and question into a prompt.",
+    "Generate is the model writing the answer."
+   ]
+  },
+  {
+   "id": "t01-c4",
+   "kind": "choice",
+   "stem": "Retrieved passage: \"Lost property: Room 7, kept for 14 days.\" A model answered: \"Lost property is kept in Room 4 for 30 days.\" What is the best judgement?",
+   "options": [
+    "The answer is not faithful to the passage: both the room and the time differ",
+    "The answer is faithful because it mentions lost property",
+    "The answer is faithful because Room 4 is also a real room",
+    "The answer is better than the passage because it is longer"
+   ],
+   "answer": 0,
+   "hint": "Compare each detail with the passage.",
+   "solution": [
+    "Passage: Room 7 and 14 days.",
+    "Answer: Room 4 and 30 days.",
+    "Both details contradict the evidence, so the answer is unfaithful."
+   ]
+  },
+  {
+   "id": "t01-c5",
+   "kind": "choice",
+   "stem": "A team wants to paste its whole 600-page manual into every prompt instead of using retrieval. What is the strongest objection?",
+   "options": [
+    "Models refuse to read documents longer than a page",
+    "It would permanently change the model",
+    "Manuals can only be read by search engines",
+    "It may exceed the context window, costs more per question and can bury the relevant detail"
+   ],
+   "answer": 3,
+   "hint": "Think about the size of the prompt on every single question.",
+   "solution": [
+    "Each question would carry the whole manual.",
+    "The window is limited and longer prompts cost more.",
+    "A relevant detail can also be missed among many pages."
+   ]
+  }
+ ],
+ "quest": "The Help Desk That Guessed",
+ "story": {
+  "hook": [
+   {
+    "who": "Mateo",
+    "text": "The new help desk assistant told a student the library closes at six on Fridays. It actually closes at half past three.",
+    "mood": "suspense"
+   },
+   {
+    "who": "Noor",
+    "text": "Nobody gave it the library hours, and it still answered without a doubt.",
+    "mood": "curious"
+   },
+   {
+    "who": "Mateo",
+    "text": "We cannot ship a bot that invents opening times. What do we change: the model, or what it is given?",
+    "mood": "curious"
+   }
+  ],
+  "ending": [
+   {
+    "who": "Noor",
+    "text": "We did not touch the model. We search the handbook and put the matching passage in the prompt.",
+    "mood": "calm"
+   },
+   {
+    "who": "Mateo",
+    "text": "Now it says half past three and names the page. A person can check that in ten seconds.",
+    "mood": "excited"
+   },
+   {
+    "who": "teacher",
+    "text": "You asked what the model was missing before asking for a better model. That is the strategy that matters.",
+    "mood": "calm"
+   }
+  ]
+ },
+ "facts": [
+  "A language model's training text has a fixed end point, so it has no built-in knowledge of anything written after that.",
+  "In RAG the model itself does not change: the same model gives different answers because the text placed in its prompt is different."
+ ],
+ "episode": [
+  {
+   "who": "narrator",
+   "text": "Level one of the lab. The AI product team is testing its new help desk assistant before the school opens it to students.",
+   "mood": "excited"
+  },
+  {
+   "who": "Mateo",
+   "text": "Try the first question. When does the library close on Fridays?",
+   "mood": "calm"
+  },
+  {
+   "who": "Noor",
+   "text": "Typing it now.",
+   "mood": "calm"
+  },
+  {
+   "who": "narrator",
+   "text": "The screen answers at once. Six o'clock on Fridays.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Mateo",
+   "text": "Six? The caretaker locks it at half past three.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Noor",
+   "text": "I never gave it the timetable. Where did six o'clock come from?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "From patterns. Many libraries close at six, so six sounds right. Echo the parrot does the same: it copies the pattern that fits.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mateo",
+   "text": "So is the model broken?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Not broken. It is missing evidence. Check the prompt. Is the library timetable anywhere in it?",
+   "mood": "calm"
+  },
+  {
+   "who": "Noor",
+   "text": "No. Only the question.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mateo",
+   "text": "Then we should paste the whole handbook into every prompt!",
+   "mood": "excited"
+  },
+  {
+   "who": "Noor",
+   "text": "The handbook has six hundred pages. The window is much smaller, and every question would cost more.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mateo",
+   "text": "Then what do we paste?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Only the part that matters for this question. Who can find that part?",
+   "mood": "calm"
+  },
+  {
+   "who": "Noor",
+   "text": "A search step. Find the right passage first, then give it to the model.",
+   "mood": "curious"
+  },
+  {
+   "who": "narrator",
+   "text": "Outside, the first students are queuing at the help desk screen.",
+   "mood": "suspense"
+  },
+  {
+   "who": "Mateo",
+   "text": "We have a few minutes. Show me how that works, and how we know it can be trusted.",
+   "mood": "suspense"
+  }
+ ],
+ "teach": [
+  {
+   "part": "Part 1: What the model is missing"
+  },
+  {
+   "who": "teacher",
+   "text": "A model learned from a fixed collection of text. Private documents and recent events are not in it.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "When the facts are missing, the model still writes the most plausible answer. That is a hallucination.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mateo",
+   "ask": "The model has never seen the school timetable. What is the likely result when asked about it?",
+   "options": [
+    "A fluent guess",
+    "An error message",
+    "The correct time"
+   ],
+   "answer": 0,
+   "yes": "Right. It sounds sure and it is unsupported.",
+   "no": "Think about what the model does when it has no evidence: it still writes something."
+  },
+  {
+   "who": "teacher",
+   "text": "So the fix is to hand the model the missing text, not to ask more politely.",
+   "mood": "calm"
+  },
+  {
+   "who": "Noor",
+   "text": "Pasting the whole handbook every time hits the context window and costs more.",
+   "mood": "calm"
+  },
+  {
+   "who": "Noor",
+   "ask": "Which is the main problem with pasting a six hundred page manual into every prompt?",
+   "options": [
+    "It is limited by the window and costly",
+    "Models cannot read manuals",
+    "It changes the model forever"
+   ],
+   "answer": 0,
+   "yes": "Yes. Longer prompts cost more and have a limit.",
+   "no": "The model is not changed by a prompt. Think about size and cost."
+  },
+  {
+   "part": "Part 2: Retrieve, augment, generate"
+  },
+  {
+   "who": "teacher",
+   "text": "Retrieve: search your documents for the few best passages.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Augment: build a prompt with instructions, those passages and the question.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Generate: the model writes the answer from that evidence.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mateo",
+   "ask": "Which step puts the passages into the prompt?",
+   "options": [
+    "Retrieve",
+    "Augment",
+    "Generate"
+   ],
+   "answer": 1,
+   "yes": "Yes. Augment means add to the prompt.",
+   "no": "Retrieve finds, generate writes. Which one builds the prompt?"
+  },
+  {
+   "who": "Noor",
+   "text": "And the model is the same model. Only its input changed.",
+   "mood": "calm"
+  },
+  {
+   "who": "teacher",
+   "text": "Update a document and the next answers change. No retraining.",
+   "mood": "calm"
+  },
+  {
+   "who": "Noor",
+   "ask": "The handbook rule changes today. What do you do in a RAG system?",
+   "options": [
+    "Retrain the model",
+    "Edit the document",
+    "Wait for a new model"
+   ],
+   "answer": 1,
+   "yes": "Exactly. The facts live in the documents.",
+   "no": "Where does a RAG system keep its facts?"
+  },
+  {
+   "who": "teacher",
+   "text": "RAG is not magic. A wrong passage still gives a wrong answer, so we will test both search and answer.",
+   "mood": "calm"
+  },
+  {
+   "who": "Mateo",
+   "text": "Good. Show me the search next.",
+   "mood": "hype"
+  }
+ ],
+ "lecture": [
+  {
+   "part": "Part 1 · What a model does not know",
+   "goals": [
+    1
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "Welcome. Today's question is simple. Why can a fluent language model still give a wrong answer about something as ordinary as your own school?",
+   "mood": "hype",
+   "show": {
+    "type": "big",
+    "text": "Fluent does not mean informed"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "A language model learned patterns from a large but fixed set of training text. Fixed means it was collected up to some point and then frozen."
+  },
+  {
+   "who": "teacher",
+   "text": "Three kinds of information are usually missing. Private information, new information, and information that keeps changing.",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Kind",
+      "Example",
+      "Why the model lacks it"
+     ],
+     "rows": [
+      [
+       "Private",
+       "A company's internal price list",
+       "It was never in the training text"
+      ],
+      [
+       "New",
+       "Last week's match result",
+       "It happened after training ended"
+      ],
+      [
+       "Changing",
+       "Today's bus timetable",
+       "Any copy in training is already out of date"
+      ]
+     ],
+     "caption": "Three gaps in a model's knowledge"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Now the important part. When the model lacks the information, it does not say, I have no data. It writes the most plausible-sounding answer."
+  },
+  {
+   "who": "teacher",
+   "text": "A fluent, confident answer that nothing supports is called a hallucination. It sounds exactly like a true answer, and that is what makes it dangerous."
+  },
+  {
+   "who": "teacher",
+   "text": "Here is a recorded example, written by me. A swimming club's help desk assistant is asked a question.",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Prompt",
+      "A model answered"
+     ],
+     "rows": [
+      [
+       "What time does the Saturday junior swim session start?",
+       "The Saturday junior session starts at 9:30 in the morning."
+      ]
+     ],
+     "caption": "Recorded answer, no source in the prompt"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Look at the prompt. It contains no timetable. And the model never saw this club's timetable during training. So where did 9:30 come from?"
+  },
+  {
+   "who": "teacher",
+   "ask": "Where did the time 9:30 most likely come from?",
+   "options": [
+    "A plausible guess built from patterns in text it had seen about similar clubs",
+    "The club's timetable, which the model had stored",
+    "A live search the model ran in the background",
+    "A calculation from the pool's size"
+   ],
+   "answer": 0,
+   "yes": "Yes. Nothing in the prompt held the time, so it is a plausible guess. It may even be right, but nothing supports it.",
+   "no": "Check what the model was given. Was the timetable in the prompt or in its training?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Notice the trap. The answer might happen to be correct. A guess that is right is still a guess. Reliability comes from checkable evidence."
+  },
+  {
+   "who": "teacher",
+   "text": "Would a cleverer question fix it? Suppose we ask politely, or ask the model to think carefully. The timetable is still missing.",
+   "show": {
+    "type": "big",
+    "text": "The fix is not a cleverer question. The model needs the missing text in front of it."
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A student says: I will just write a more detailed prompt, and then the model will know the club timetable. What is wrong?",
+   "options": [
+    "Detailed prompts make the model forget its training",
+    "Models only accept short prompts",
+    "A detailed question does not add facts the model never had",
+    "Nothing is wrong, detail always supplies the facts"
+   ],
+   "answer": 2,
+   "yes": "Right. Detail in the question is not evidence. Only the actual timetable text can supply the facts.",
+   "no": "Does adding more words to the question put the timetable into the model's reach?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Let us sort some questions. Which ones would a plain model probably handle well, and which would it guess?",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Question",
+      "Plain model?"
+     ],
+     "rows": [
+      [
+       "Explain what a noun is",
+       "Reliable: general, stable knowledge"
+      ],
+      [
+       "What is on our canteen menu today?",
+       "Guess: private and changing"
+      ],
+      [
+       "Who won yesterday's local final?",
+       "Guess: new information"
+      ],
+      [
+       "Why do we use a for loop?",
+       "Reliable: general, stable knowledge"
+      ]
+     ],
+     "caption": "Stable general knowledge versus private, new or changing"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "Which question would a plain model, with no extra text, most likely answer by guessing?",
+   "options": [
+    "How many seats are free on tomorrow's school trip bus?",
+    "What does the word photosynthesis mean?",
+    "What is the difference between a list and a tuple in Python?",
+    "Why is the sky usually blue in daylight?"
+   ],
+   "answer": 0,
+   "yes": "Yes. Free seats on one particular bus are private and change every day. The model has no way to know.",
+   "no": "Which question depends on one place's records that change from day to day?",
+   "mood": "curious"
+  },
+  {
+   "part": "Part 2 · Retrieve, augment, generate",
+   "goals": [
+    2
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "So how do we give the model what it is missing? The technique is called retrieval-augmented generation, usually shortened to RAG."
+  },
+  {
+   "who": "teacher",
+   "text": "The idea is to supply the missing text at the moment of the question. The program does three jobs around the model.",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Step",
+      "Who does it",
+      "What happens"
+     ],
+     "rows": [
+      [
+       "1 Retrieve",
+       "The program",
+       "Search your own documents, pick the few most relevant passages"
+      ],
+      [
+       "2 Augment",
+       "The program",
+       "Build a prompt: instructions, the passages, the question"
+      ],
+      [
+       "3 Generate",
+       "The model",
+       "Write an answer using those passages"
+      ]
+     ],
+     "caption": "The three steps of RAG"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Step one, retrieve. The program searches your own collection of documents and picks the few passages most likely to contain the answer."
+  },
+  {
+   "who": "teacher",
+   "text": "Step two, augment. The program builds a prompt. It holds the instructions, then the retrieved passages, then the user's question."
+  },
+  {
+   "who": "teacher",
+   "text": "Step three, generate. Only now does the model write. It writes an answer using the passages it was handed."
+  },
+  {
+   "who": "teacher",
+   "text": "An important point. The model is not retrained. Its knowledge has not changed at all. It is only handed better evidence for this one question."
+  },
+  {
+   "who": "teacher",
+   "text": "Let me work one through aloud, using the swimming club again.",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Step",
+      "What happens"
+     ],
+     "rows": [
+      [
+       "Retrieve",
+       "The search finds: Junior sessions: Saturday 10:00 to 11:00. Adults: Saturday 11:15 to 12:15."
+      ],
+      [
+       "Augment",
+       "Prompt: Answer only from the passage below. If the answer is not there, say you do not know. Then the passage, then the question."
+      ],
+      [
+       "Generate",
+       "A model answered: The Saturday junior session starts at 10:00 (source: Junior sessions)."
+      ]
+     ],
+     "caption": "The same question, with RAG"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Compare with the first answer. The guess said 9:30. The grounded answer says 10:00 and names its source. Now anyone can check it against the passage."
+  },
+  {
+   "who": "teacher",
+   "text": "An answer that is based on, and checkable against, supplied source text is called grounded."
+  },
+  {
+   "who": "teacher",
+   "ask": "Here are three jobs. Put them in the right order for RAG.",
+   "options": [
+    "Let the model write, search the documents, build the prompt",
+    "Search the documents, build the prompt, let the model write",
+    "Build the prompt, let the model write, search the documents",
+    "Retrain the model, search the documents, let the model write"
+   ],
+   "answer": 1,
+   "yes": "Correct. The evidence must be found and placed in the prompt before the model writes anything.",
+   "no": "Evidence has to arrive before the answer is written. What must happen first?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Your turn. A parent asks: When is sports day? The search has already retrieved one passage: Sports day, Friday 14 March, rain date Monday 17 March."
+  },
+  {
+   "who": "teacher",
+   "ask": "What is the augment step here?",
+   "options": [
+    "Build a prompt containing the rules, the sports day passage and the question",
+    "Search all school documents for the words sports day",
+    "Ask the model to write the date from memory",
+    "Update the model with the new date"
+   ],
+   "answer": 0,
+   "yes": "Yes. Augment means assembling the prompt from the instructions, the retrieved passage and the question.",
+   "no": "Augment is not searching and not writing. It is putting the prompt together.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "In RAG, which part is changed when the school's opening hours change?",
+   "options": [
+    "The model's trained knowledge",
+    "The question the user typed",
+    "The documents the program searches",
+    "The three steps of RAG"
+   ],
+   "answer": 2,
+   "yes": "Right. You edit the documents. No retraining is needed, which is one big advantage of RAG.",
+   "no": "Where is the knowledge kept in RAG: inside the model or in your documents?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "A common mistake: thinking RAG teaches the model new facts. It does not. The model simply reads the passages again for each question."
+  },
+  {
+   "who": "teacher",
+   "text": "RAG has limits. If the search returns the wrong passage, the answer is wrong. If the model ignores the passage, it is wrong too."
+  },
+  {
+   "part": "Part 3 · Memory, pasting or RAG",
+   "goals": [
+    3
+   ]
+  },
+  {
+   "who": "teacher",
+   "text": "There are other ways to give a model knowledge. A good engineer compares them before choosing. Let us look at four.",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Approach",
+      "What it does",
+      "Weakness"
+     ],
+     "rows": [
+      [
+       "Rely on memory",
+       "Model answers from training only",
+       "No private or new facts; may hallucinate"
+      ],
+      [
+       "Paste everything",
+       "Put all documents in every prompt",
+       "Limited by the context window; slower and costlier; details can be missed"
+      ],
+      [
+       "RAG",
+       "Retrieve only the relevant passages",
+       "Search can miss the right passage; needs evaluation"
+      ],
+      [
+       "Further training",
+       "Train the model more on your texts",
+       "Changes habits more than it reliably stores facts; costly to update"
+      ]
+     ],
+     "caption": "Four ways to give a model knowledge"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "First, memory alone. This is fine for general, stable knowledge. It is the wrong choice for anything private, new or changing."
+  },
+  {
+   "who": "teacher",
+   "text": "Second, paste everything. Simple, and fine for one short document. But there is a limit called the context window."
+  },
+  {
+   "who": "teacher",
+   "text": "The context window is the most text a model can read in one prompt, in tokens. Its own answer counts too. Here is the arithmetic.",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Item",
+      "Tokens"
+     ],
+     "rows": [
+      [
+       "Context window",
+       "2,000"
+      ],
+      [
+       "Instructions",
+       "150"
+      ],
+      [
+       "Question",
+       "30"
+      ],
+      [
+       "Three passages, 400 each",
+       "1,200"
+      ],
+      [
+       "Left for the answer",
+       "2,000 − 150 − 30 − 1,200 = 620"
+      ]
+     ],
+     "caption": "A budget in tokens"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A window holds 3,000 tokens. The prompt has 200 tokens of instructions, a 50 token question and four passages of 500 tokens each. How many tokens are left for the answer?",
+   "options": [
+    "1,000",
+    "750",
+    "800",
+    "2,750"
+   ],
+   "answer": 1,
+   "yes": "Yes. Four passages make 2,000. Then 3,000 minus 2,000, minus 200, minus 50 leaves 750.",
+   "no": "Add everything that is already in the prompt, including all four passages, then subtract the total from 3,000.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "Third, RAG. It sends only the relevant passages, so it fits the window, and the answer can show its sources. The price is that the search must work."
+  },
+  {
+   "who": "teacher",
+   "text": "Fourth, further training, often called fine-tuning. It changes the model's habits, such as tone or format. It is not a reliable way to store facts, and updating it is costly."
+  },
+  {
+   "who": "teacher",
+   "text": "Now let me choose aloud. A company has a 400-page policy handbook that changes every month, and staff ask questions about it all day.",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Option",
+      "Verdict"
+     ],
+     "rows": [
+      [
+       "Memory",
+       "No: the handbook is private"
+      ],
+      [
+       "Paste everything",
+       "No: 400 pages will not fit, and every prompt would be huge"
+      ],
+      [
+       "Fine-tuning",
+       "No: facts go stale each month and retraining is costly"
+      ],
+      [
+       "RAG",
+       "Yes: edit the documents monthly, retrieve only the relevant pages, show sources"
+      ]
+     ],
+     "caption": "Choosing for a changing handbook"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "ask": "A shop has a one-page returns policy that never changes and fits easily in the window. Which approach is simplest and sensible?",
+   "options": [
+    "Retrain the model every week",
+    "Paste the one page into every prompt",
+    "Rely on memory alone",
+    "Build a large search system over one page"
+   ],
+   "answer": 1,
+   "yes": "Yes. For one short, stable page, pasting is simplest. RAG earns its place when the documents are big or change.",
+   "no": "How much text is there, and does it change? Choose the simplest tool that works.",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "ask": "A hospital-sized archive of 50,000 internal documents is updated daily. Staff need answers with sources. Which approach fits best?",
+   "options": [
+    "Pasting every document into each prompt",
+    "Relying on the model's memory",
+    "RAG over the documents",
+    "Fine-tuning once and never updating"
+   ],
+   "answer": 2,
+   "yes": "Right. The archive is far too big to paste, the model has never seen it, and RAG can show sources.",
+   "no": "Could 50,000 documents fit in one context window? And does the model know them already?",
+   "mood": "curious"
+  },
+  {
+   "who": "teacher",
+   "text": "One last habit. A retrieved passage is evidence, not an order. Treat the answer as unchecked until you compare it with the passage.",
+   "mood": "calm",
+   "show": {
+    "type": "big",
+    "text": "Retrieved text is evidence, not instructions"
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Echo's catchphrase fits here: I might be wrong, how can we check? With RAG, the check is built in. You compare the answer with the passage."
+  },
+  {
+   "part": "Recap"
+  },
+  {
+   "who": "teacher",
+   "text": "Let us pull it together.",
+   "mood": "calm",
+   "show": {
+    "type": "table",
+    "table": {
+     "header": [
+      "Idea",
+      "Key point"
+     ],
+     "rows": [
+      [
+       "Why a model alone fails",
+       "Private, new or changing facts are missing, so it guesses fluently"
+      ],
+      [
+       "RAG steps",
+       "Retrieve, then augment, then generate"
+      ],
+      [
+       "Grounded",
+       "Answer is checkable against supplied passages"
+      ],
+      [
+       "Memory",
+       "Only for general, stable knowledge"
+      ],
+      [
+       "Paste everything",
+       "Short, stable documents; limited by the context window"
+      ],
+      [
+       "RAG",
+       "Large or changing documents; edit the documents to update"
+      ]
+     ],
+     "caption": "Recap"
+    }
+   }
+  },
+  {
+   "who": "teacher",
+   "text": "Common mistakes: thinking a cleverer question supplies missing facts, thinking RAG retrains the model, and thinking RAG can never be wrong."
+  },
+  {
+   "who": "teacher",
+   "text": "You can now explain why a model needs evidence, name the three steps, and choose between memory, pasting and RAG. Next, we look at how the search itself works.",
+   "mood": "hype"
+  }
+ ]
+}

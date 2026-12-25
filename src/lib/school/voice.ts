@@ -88,6 +88,8 @@ export function speakable(s: string): string {
   return s
     // English ladder: inline Thai help {{th: ...}} is for the eyes only (the English voice must not read Thai)
     .replace(/\{\{th:[^}]*\}\}/g, "")
+    // small drawings {{pic: towel}} are silent, like emoji
+    .replace(/\{\{pic:[^}]*\}\}/g, "")
     .replace(/\[\[(-?\d+ )?([\w.-]+)\/([\w.]+)\]\]/g, (_, w, n, d) => {
       const nice: Record<string, string> = { "1/2": "one half", "1/3": "one third", "2/3": "two thirds", "1/4": "one quarter", "3/4": "three quarters" };
       const f = nice[`${n}/${d}`] ?? `${n} over ${d}`;

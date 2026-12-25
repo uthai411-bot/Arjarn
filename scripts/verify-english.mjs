@@ -57,7 +57,7 @@ function allowedFor(course, unitIds, unitIndex) {
 const THAI = /[\u0E00-\u0E7F]/;
 const stripMarks = (s) =>
   String(s)
-    .replace(/\{\{th:[^}]*\}\}/g, " ")
+    .replace(/\{\{(?:th|pic):[^}]*\}\}/g, " ")
     .replace(/\[\[[^\]]*\]\]/g, " ")
     .replace(/\*\*|__/g, " ")
     .replace(/_{3,}/g, " ");

@@ -3,6 +3,7 @@
 import { Fragment, createContext, useContext, useState, type ReactNode } from "react";
 import type { PrepTable, RichText as RichTextValue } from "@/lib/prep/types";
 import { type PrepLang, prepText } from "@/lib/prep/ui";
+import { wordPic } from "@/lib/school/word-pics";
 
 /** UI language for the screen-reader labels below; EP pages provide "en". */
 export const PrepLangContext = createContext<PrepLang>("th");
@@ -24,7 +25,7 @@ function Fraction({ whole, num, den }: { whole?: string; num: string; den: strin
 
 // Order matters: a run of 3+ underscores is an answer blank, `__word__` (no underscores inside)
 // is an underlined word.
-const TOKEN = /\[\[(-?\d+ )?(-?[\w.]+)\/([\w.]+)\]\]|\*\*(.+?)\*\*|(_{3,})|__([^_]+?)__|\{\{th:\s*([^}]+?)\s*\}\}/g;
+const TOKEN = /\[\[(-?\d+ )?(-?[\w.]+)\/([\w.]+)\]\]|\*\*(.+?)\*\*|(_{3,})|__([^_]+?)__|\{\{th:\s*([^}]+?)\s*\}\}|\{\{pic:\s*([a-z-]+)\s*\}\}/g;
 
 /**
  * Inline Thai help for the English ladder: `{{th: คำแปล}}`. "on" shows it next to the English, "tap" shows a small button,
@@ -50,6 +51,14 @@ function ThaiNote({ text }: { text: string }) {
   );
 }
 
+/** A small drawing in the line, the size of an emoji: `{{pic: towel}}` (word-pics.ts). */
+function WordPic({ name }: { name: string }) {
+  const src = wordPic(name);
+  if (!src) return <>{name}</>;
+  // eslint-disable-next-line @next/next/no-img-element -- inline data-URI SVG; next/image adds nothing here
+  return <img src={src} alt={name} className="mx-0.5 inline-block h-[1.35em] w-[1.35em] align-[-0.3em]" />;
+}
+
 function Blank() {
   const t = prepText(useContext(PrepLangContext));
   return (
@@ -72,6 +81,7 @@ function inline(text: string, keyBase: string): ReactNode[] {
     else if (m[5] !== undefined) out.push(<Blank key={key} />);
     else if (m[6] !== undefined) out.push(<u key={key} className="decoration-2 underline-offset-4">{m[6]}</u>);
     else if (m[7] !== undefined) out.push(<ThaiNote key={key} text={m[7]} />);
+    else if (m[8] !== undefined) out.push(<WordPic key={key} name={m[8]} />);
     last = at + m[0].length;
   }
   if (last < text.length) out.push(text.slice(last));

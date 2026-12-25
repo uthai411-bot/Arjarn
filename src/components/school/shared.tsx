@@ -101,7 +101,7 @@ export function Bar({ value, color }: { value: number; color: string }) {
 
 /** Plain text of lesson blocks, for read-aloud and for the teacher's context. */
 export function lessonText(blocks: LessonBlock[]): string {
-  const strip = (s: string) => s.replace(/\{\{th:[^}]*\}\}/g, "").replace(/\[\[(-?\d+ )?([\w.-]+)\/([\w.]+)\]\]/g, (_, w, n, d) => `${w ?? ""}${n}/${d}`).replace(/\*\*|__/g, "").replace(/_{3,}/g, "___");
+  const strip = (s: string) => s.replace(/\{\{th:[^}]*\}\}/g, "").replace(/\{\{pic:\s*([a-z-]+)\s*\}\}/g, "($1)").replace(/\[\[(-?\d+ )?([\w.-]+)\/([\w.]+)\]\]/g, (_, w, n, d) => `${w ?? ""}${n}/${d}`).replace(/\*\*|__/g, "").replace(/_{3,}/g, "___");
   return blocks
     .map((b) => {
       switch (b.type) {

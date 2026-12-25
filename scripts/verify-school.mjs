@@ -66,8 +66,15 @@ const words = (s) => {
   return n;
 };
 
+// names of the small drawings that lesson text may use as {{pic: name}}
+const PICS = new Set([...readFileSync(join(ROOT, "src", "lib", "school", "word-pics.ts"), "utf8").matchAll(/^  "?([a-z-]+)"?: '/gm)].map((m) => m[1]));
+
 function checkRich(text, where, errs) {
   if (typeof text !== "string" || !text.trim()) return errs.push(`${where}: empty text`);
+  text = text.replace(/\{\{pic:\s*([^}]*?)\s*\}\}/g, (_, n) => {
+    if (!PICS.has(n)) errs.push(`${where}: no drawing called "${n}" in word-pics.ts`);
+    return "picture";
+  });
   // English ladder: inline Thai help {{th: ...}} must be closed, hold Thai letters, and not nest markup
   if (text.includes("{{th:")) {
     const marks = [...text.matchAll(/\{\{th:\s*([^}]*)\}\}/g)];

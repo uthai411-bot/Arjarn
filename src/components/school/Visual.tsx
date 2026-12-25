@@ -104,7 +104,9 @@ export default function Visual({ v, lang, color }: { v: V; lang: "en" | "th"; co
     case "emoji":
       return (
         <figure className={box} style={ring}>
-          <div className="text-center text-4xl leading-snug tracking-wider">{v.text}</div>
+          <div className="text-center text-4xl leading-snug tracking-wider">
+            <Rich text={v.text} lang={lang} />
+          </div>
           <Caption text={v.label} lang={lang} />
         </figure>
       );

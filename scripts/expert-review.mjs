@@ -16,7 +16,8 @@ for (let g = 1; g <= 9; g++) for (const f of FAMILIES) if (existsSync(join(ROOT,
 
 const readJson = (p) => JSON.parse(readFileSync(p, "utf8"));
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-const LOCKED = new Set(["id", "kind", "figure", "figureAlt", "who", "mood", "look", "icon", "land", "unit"]);
+const FIX = process.env.FIX_EXT ?? "fix"; // FIX_EXT=fix2 for a second round
+const LOCKED = new Set(["id", "kind", "figure", "who", "mood", "look", "icon", "land", "unit"]);
 
 function at(obj, path) {
   let cur = obj;
@@ -92,14 +93,14 @@ if (cmd === "extract") {
 } else if (cmd === "check") {
   const [course, tid] = process.argv.slice(3);
   const topic = readJson(join(OUT, course, `${tid}.json`));
-  const errs = checkFix(topic, readJson(join(OUT, course, `${tid}.fix.json`)));
+  const errs = checkFix(topic, readJson(join(OUT, course, `${tid}.${FIX}.json`)));
   console.log(errs.length ? errs.join("\n") : "ok");
   process.exit(errs.length ? 1 : 0);
 } else if (cmd === "status") {
   for (const id of COURSES) {
     const dir = join(OUT, id);
     const all = readdirSync(dir).filter((f) => /^t\d+\.json$/.test(f)).map((f) => f.slice(0, -5));
-    const missing = all.filter((t) => !existsSync(join(dir, `${t}.fix.json`)));
+    const missing = all.filter((t) => !existsSync(join(dir, `${t}.${FIX}.json`)));
     console.log(`${id}: ${all.length - missing.length}/${all.length}${missing.length ? " missing " + missing.join(" ") : ""}`);
   }
 } else if (cmd === "apply") {
@@ -113,7 +114,7 @@ if (cmd === "extract") {
     const kinds = {};
     for (const u of course.units)
       for (const t of u.topics) {
-        const fp = join(OUT, id, `${t.id}.fix.json`);
+        const fp = join(OUT, id, `${t.id}.${FIX}.json`);
         if (!existsSync(fp)) continue;
         let fix;
         try { fix = readJson(fp); } catch { console.log(`  ${id}/${t.id}: fix file is not JSON, skipped`); continue; }

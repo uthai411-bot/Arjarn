@@ -24,6 +24,10 @@ import {
   createTranscriptSession,
 } from "@/lib/transcripts";
 import { Rich } from "./shared";
+import { order } from "./WatchTalk";
+
+// A question whose words point at an option by its place ("the last option", "ข้อแรก") keeps its written order.
+const POSITIONAL = /\b(first|second|third|fourth|last|top|bottom|middle) (option|one|answer|choice|button)\b|ข้อแรก|ข้อสุดท้าย|ข้อที่(หนึ่ง|สอง|สาม|สี่)|ตัวเลือก(แรก|สุดท้าย|ที่)/i;
 import Scene from "./Scene";
 import { VOICE_KEY } from "./Episode";
 import { readPos, savePos } from "@/lib/school/resume";
@@ -416,7 +420,9 @@ export default function Classroom({
       {/* Check-in question: answer buttons under the stage */}
       {isAsk(beat) && (
         <div className="mt-3 flex flex-wrap justify-center gap-2">
-          {beat.options.map((o, k) => {
+          {/* shown in a fixed shuffled order, so the right answer is not always the first button */}
+          {(POSITIONAL.test(`${beat.ask} ${beat.yes ?? ""} ${beat.no ?? ""}`) ? beat.options.map((_, i) => i) : order(`${courseId}/${cur}/${beat.ask}`, beat.options.length)).map((k) => {
+            const o = beat.options[k];
             const tried = tries.includes(k);
             const right = k === beat.answer;
             return (

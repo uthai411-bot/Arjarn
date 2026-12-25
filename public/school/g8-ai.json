@@ -2553,7 +2553,7 @@
             },
             {
               "type": "tip",
-              "text": "Chatting with a model does not train it. While you talk, its internal numbers stay the same; your messages are just input that it reads. Some services may later use conversations to improve future versions, which is one more reason never to type personal details."
+              "text": "Chatting with a model does not train it. While you talk, its internal numbers stay the same; your messages are just input that it reads. Some apps can save short notes about you and put them into a later chat; that is still input, and the numbers have not changed. Some services may later use conversations to improve future versions, which is one more reason never to type personal details."
             },
             {
               "type": "think",
@@ -2703,7 +2703,7 @@
             {
               "id": "t03-p9",
               "kind": "choice",
-              "stem": "Omar tells a chat model a new fact. Later, in a new chat, it does not know the fact. Why?",
+              "stem": "Omar tells a chat model a new fact. The app has no memory feature. Later, in a new chat, it does not know the fact. Why?",
               "options": [
                 "Models forget on purpose to protect privacy",
                 "The fact was too short to be learned",
@@ -10401,7 +10401,7 @@
                 "Repeated code: both branches compute t and return it. The else branch even subtracts a * 0, which does nothing.",
                 "Magic number: 0.1 is the member discount, but nothing says so.",
                 "Write the tests first: calc(200, \"member\") gives 180.0 and calc(200, \"guest\") gives 200. Keep them.",
-                "Refactor:\nMEMBER_DISCOUNT = 0.1\n\ndef price_after_discount(price, customer_type):\n    if customer_type == \"member\":\n        return price * (1 - MEMBER_DISCOUNT)\n    return price",
+                "Refactor:\nMEMBER_DISCOUNT = 0.1\n\ndef price_after_discount(price, customer_type):\n    if customer_type == \"member\":\n        return price - price * MEMBER_DISCOUNT\n    return price",
                 "Run the same tests: price_after_discount(200, \"member\") gives 180.0 and price_after_discount(200, \"guest\") gives 200. Same results, so the behaviour is unchanged and the code is now easy to explain."
               ]
             },
@@ -10590,15 +10590,15 @@
             {
               "id": "t10-p10",
               "kind": "number",
-              "stem": "Use the refactored function. What does it print?\nMEMBER_DISCOUNT = 0.1\ndef price_after_discount(price, customer_type):\n    if customer_type == \"member\":\n        return price * (1 - MEMBER_DISCOUNT)\n    return price\nprint(price_after_discount(200, \"member\"))",
+              "stem": "Use the refactored function. What does it print?\nMEMBER_DISCOUNT = 0.1\ndef price_after_discount(price, customer_type):\n    if customer_type == \"member\":\n        return price - price * MEMBER_DISCOUNT\n    return price\nprint(price_after_discount(200, \"member\"))",
               "answer": "180",
-              "hint": "1 - 0.1 is the share the member pays.",
+              "hint": "Work out the discount first: 200 * 0.1.",
               "solution": [
-                "The member pays 1 - 0.1 = 0.9 of the price.",
-                "200 * 0.9 = 180.",
+                "The discount is 200 * 0.1 = 20.0.",
+                "200 - 20.0 = 180.0.",
                 "It prints 180.0, which is 180."
               ],
-              "check": "200 * (1 - 0.1)",
+              "check": "200 - 200 * 0.1",
               "value": "180"
             }
           ],
@@ -11213,7 +11213,7 @@
                       "    if customer_type == \"member\":"
                     ],
                     [
-                      "        return price * (1 - MEMBER_DISCOUNT)"
+                      "        return price - price * MEMBER_DISCOUNT"
                     ],
                     [
                       "    return price"
@@ -11716,11 +11716,11 @@
             {
               "id": "t11-p7",
               "kind": "choice",
-              "stem": "The clean data gives rice 22, noodles 23 and daily totals Monday 20, Tuesday 15, Wednesday 10. A model answered: \"Noodles sold more than rice. Sales fell each day. Monday was the busiest day.\" Which claim is NOT supported by the data?",
+              "stem": "The clean rows give rice 22, noodles 23 and daily totals Monday 20, Tuesday 15, Wednesday 10. A model answered: \"In the clean rows, noodles sold more than rice. The daily totals fell each day. Monday was the busiest day.\" Which claim, if any, is NOT supported by the clean rows?",
               "options": [
                 "Noodles sold more than rice",
-                "None of the three: all three claims match the data",
-                "Sales fell each day",
+                "None of the three: all three claims match the clean rows",
+                "The daily totals fell each day",
                 "Monday was the busiest day"
               ],
               "answer": 1,
@@ -12887,7 +12887,7 @@
                 },
                 {
                   "term": "observed data",
-                  "meaning": "What the app records about what you do: your location, taps, time spent, voice recordings."
+                  "meaning": "What the app records about what you do: your location, taps, time spent, sound recorded in the background."
                 },
                 {
                   "term": "inferred data",
@@ -12915,12 +12915,12 @@
               "type": "example",
               "title": "Auditing FitTrail, a made-up running-club app",
               "steps": [
-                "FitTrail asks for: name, birth date, photo, location every minute, heart rate, voice notes and the phone's contact list. It has one pre-ticked box: \"I agree to everything\". It keeps data forever, and says it may share \"anonymous\" data with advertising partners. Its AI coach sends your notes to an outside service.",
-                "Types: name, birth date, photo are given data. Location every minute and voice notes are observed. \"Likes running\" would be inferred. Heart rate is sensitive health data.",
+                "FitTrail asks for: name, birth date, photo, location every minute, heart rate, voice notes and the phone's contact list. It has one pre-ticked box: \"I agree to everything\". It keeps data forever, and says it may share \"anonymous\" data with advertising partners. Its AI coach sends your notes to an outside service. It does have a settings page where you can see, correct and delete your data.",
+                "Types: name, birth date, photo and voice notes are given data, because you add them on purpose. Location every minute is observed. \"Likes running\" would be inferred. Heart rate is sensitive health data.",
                 "Purpose and minimum: a running app needs distance and time. It does not need the contact list, the voice notes or the photo. Those fail questions 1 and 2.",
-                "Consent: a pre-ticked box for everything is not a clear, separate yes. Fails question 3.",
-                "Sharing and time: sharing with advertisers and keeping data forever fail questions 5 and 6.",
-                "Fixes: collect distance and time only; ask separately for anything extra; let users and parents delete; delete after a set time; do not send personal notes to the AI service."
+                "Consent: a pre-ticked box for everything is not a clear, separate yes. Fails question 3. Control: the settings page lets you see, correct and delete your data, so question 4 passes.",
+                "Sharing and time: \"advertising partners\" does not say who receives the data, and advertising is not part of running. Keeping data forever is far longer than needed. These fail questions 5 and 6.",
+                "Fixes: collect distance and time only; ask separately for anything extra; name who receives the data and stop sharing with advertisers; delete after a set time; do not send personal notes to the AI service."
               ]
             },
             {
@@ -13521,7 +13521,7 @@
                     ],
                     [
                       "Sharing",
-                      "fails: advertising partners"
+                      "fails: unnamed advertising partners"
                     ],
                     [
                       "Safety and time",
@@ -13647,7 +13647,7 @@
                     [
                       "Observed",
                       "The app records what you do",
-                      "Location, taps, time spent, voice recordings"
+                      "Location, taps, time spent, background sound"
                     ],
                     [
                       "Inferred",
@@ -13786,11 +13786,11 @@
                   ],
                   "rows": [
                     [
-                      "Name, birth date, photo",
+                      "Name, birth date, photo, voice notes",
                       "Given"
                     ],
                     [
-                      "Location every minute, voice notes",
+                      "Location every minute",
                       "Observed"
                     ],
                     [
@@ -13840,7 +13840,7 @@
                     ],
                     [
                       "5 Sharing",
-                      "Advertising partners",
+                      "Unnamed advertising partners",
                       "Fail"
                     ],
                     [
@@ -13849,13 +13849,13 @@
                       "Fail"
                     ]
                   ],
-                  "caption": "Question four, control, also needs a look."
+                  "caption": "Question four, control, passes: a settings page lets you see, correct and delete your data."
                 }
               }
             },
             {
               "who": "teacher",
-              "text": "Fixes are practical: collect distance and time only, ask separately for anything extra, let users and parents delete, and delete data after a set time.",
+              "text": "Fixes are practical: collect distance and time only, ask separately for anything extra, stop sharing with advertisers, and delete data after a set time.",
               "mood": "calm"
             },
             {

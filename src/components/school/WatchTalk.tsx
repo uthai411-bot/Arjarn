@@ -12,7 +12,7 @@ import { VideoModal } from "./LessonMedia";
 import { ReadAloud, Rich } from "./shared";
 
 /** A fixed shuffle per question, so the right answer is not always in the same place. */
-function order(seed: string, n: number): number[] {
+export function order(seed: string, n: number): number[] {
   let h = 0;
   for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   const out = Array.from({ length: n }, (_, i) => i);

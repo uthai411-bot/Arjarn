@@ -62,7 +62,14 @@ const norm = (s: string) =>
   s
     .toLowerCase()
     .normalize("NFC")
-    .replace(/[.!?,;:'"“”‘’]/g, "")
+    .replace(/[‘’ʼ`´]/g, "'")
+    // Quote marks around a word or phrase go; an apostrophe that belongs to a word stays (don't, Mali's, the dogs'),
+    // so "dont" is not accepted where the answer is "don't".
+    .replace(/(^|\s)'([^']*)'(?=\s|[.!?,;:]|$)/g, "$1$2")
+    .replace(/(?<![a-z0-9\u0E00-\u0E7F])'/g, "")
+    // a full stop between two digits is part of the answer (10.0 is not 100)
+    .replace(/\.(?!\d)|(?<!\d)\./g, "")
+    .replace(/[!?,;:"“”]/g, "")
     .replace(/\s+/g, " ")
     .trim();
 

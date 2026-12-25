@@ -50,7 +50,7 @@
    "type": "example",
    "title": "Tracing the page",
    "steps": [
-    "The page loads. total is 0 and the label shows 0. Nothing in the handler has run yet, because nobody has clicked.",
+    "The page loads. total is 0, and the label shows the 0 that is written in the HTML. Nothing in the handler has run yet, because nobody has clicked.",
     "The user types 20 and clicks Add. box.value is the text \"20\". Number(\"20\") turns it into the number 20.",
     "total = 0 + 20 = 20, and label.textContent = 20, so the page shows 20.",
     "The user types 5 and clicks Add. total = 20 + 5 = 25. The page shows 25."
@@ -69,14 +69,14 @@
    "title": "Testing with three kinds of input",
    "steps": [
     "Normal: type 20, then 5. Expect 25.",
-    "Empty: click Add with nothing typed. The spec says show a message and keep the total.",
-    "Odd: type the word seven. Number(\"seven\") is NaN, which means not a number, and total + NaN is NaN, so the page would show NaN. A fix: if (Number.isNaN(n)) { show a message; return; } before adding.",
+    "Empty: click Add with nothing typed. The spec says show a message and keep the total. But Number(\"\") is 0, so this code quietly adds 0 and shows no message. It needs a check for an empty box.",
+    "Odd: type the word seven. Number(\"seven\") is NaN, which means not a number, and total + NaN is NaN, so the page would show NaN. A fix for both cases: if (box.value === \"\" || Number.isNaN(n)) { show a message; return; } before adding.",
     "Write down what you expected for each test, then compare. A mismatch is a bug to understand, not to hide."
    ]
   },
   {
    "type": "tip",
-   "text": "Run an AI page with only normal input and it will look perfect. Bugs live in empty, odd and extreme inputs."
+   "text": "Run an AI page with only normal input and it will often look perfect. Bugs live in empty, odd and extreme inputs."
   },
   {
    "type": "think",
@@ -109,7 +109,10 @@
    "answers": [
     "textContent",
     "textcontent",
-    ".textContent"
+    ".textContent",
+    "innerText",
+    "innertext",
+    ".innerText"
    ],
    "hint": "It has the word text in it.",
    "solution": [
@@ -1004,7 +1007,7 @@
   },
   {
    "who": "teacher",
-   "text": "AI writes pages that look perfect when you test them once with normal input. Bugs live in empty, odd and extreme inputs. So we test three kinds.",
+   "text": "AI often writes pages that look perfect when you test them once with normal input. Bugs live in empty, odd and extreme inputs. So we test three kinds.",
    "mood": "calm"
   },
   {
@@ -1102,7 +1105,7 @@
   },
   {
    "who": "teacher",
-   "text": "The fix: after reading n, check if Number.isNaN of n. If it is, show a message and return before adding. Test again with all three inputs.",
+   "text": "The fix: after reading n, check if the box is empty or Number.isNaN of n is true. If so, show a message and return before adding. Test all three inputs again.",
    "mood": "calm"
   },
   {

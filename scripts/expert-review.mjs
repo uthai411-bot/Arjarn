@@ -32,6 +32,12 @@ if (SET === "th") {
   for (const g of [10, 11, 12]) COURSES.push(...["math", "physics", "chemistry", "biology"].map((f) => `g${g}-th-${f}`), `g${g}-ai-th`);
 }
 
+// REVIEW_SET=th-ai: the Thai edition of the AI courses G3-9 (translated from the reviewed English).
+if (SET === "th-ai") {
+  COURSES.length = 0;
+  for (let g = 3; g <= 9; g++) COURSES.push(`g${g}-ai-th`);
+}
+
 const readJson = (p) => JSON.parse(readFileSync(p, "utf8"));
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const FIX = process.env.FIX_EXT ?? "fix"; // FIX_EXT=fix2 for a second round

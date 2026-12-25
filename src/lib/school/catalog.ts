@@ -265,3 +265,14 @@ export const courseFile = (id: string) => `/school/${id}.json`;
 
 /** Check-test pass mark. */
 export const PASS = 0.8;
+
+/** One edition of the AI subject at a time. Grades 3–9 follow the child's app language (the TH/EN button);
+ *  Grades 10–12 follow the system: Thai system → Thai edition, UK/US/IB → English. */
+export function aiInThai(grade: number, track: Track | undefined, lang: "en" | "th"): boolean {
+  return grade >= 10 ? track === "th" : lang === "th";
+}
+
+/** "g5-ai" ↔ "g5-ai-th" */
+export function otherAiEdition(id: string): string {
+  return id.endsWith("-ai-th") ? id.slice(0, -3) : `${id}-th`;
+}

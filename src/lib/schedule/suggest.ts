@@ -3,7 +3,7 @@
 // else the next unfinished level in the child's grade, in the subjects the parent picked: one that is open
 // (its real prerequisites have a star, see game.levelOpen) and, with membership on, in the family's plan.
 import { levelsOpenAll } from "@/lib/school/open-levels";
-import { FAMILY_ORDER, coursesOf, courseHref, findCourse, topicHref, SCHOOL_HREF } from "@/lib/school/catalog";
+import { FAMILY_ORDER, aiInThai, coursesOf, courseHref, findCourse, topicHref, SCHOOL_HREF } from "@/lib/school/catalog";
 import { allTopics, loadCourse, loadIndex } from "@/lib/school/content";
 import { loadSchool, startGrade } from "@/lib/school/progress";
 import { aiAllowed } from "@/lib/school/ai-switch";
@@ -42,8 +42,8 @@ export async function suggestLevel(profileId: string, age: number, subjects: str
   // the next unfinished level: the subject with the fewest levels done goes first
   const grade = startGrade(rec, age);
   const courses = coursesOf(grade, rec.track)
-    // one edition of the AI subject, as on the School shelf (Grade 10-12: by system, otherwise the child's pick)
-    .filter((c) => allowed(c.family) && index.courses[c.id] && (c.family !== "ai" || c.id.endsWith("-ai-th") === (grade >= 10 ? rec.track === "th" : rec.aiEdition === "th")))
+    // one edition of the AI subject, as on the School shelf (aiInThai)
+    .filter((c) => allowed(c.family) && index.courses[c.id] && (c.family !== "ai" || c.id.endsWith("-ai-th") === aiInThai(grade, rec.track, prof?.language === "en" ? "en" : "th")))
     .sort((a, b) => done(a.id) - done(b.id) || FAMILY_ORDER.indexOf(a.family) - FAMILY_ORDER.indexOf(b.family));
   function done(id: string) {
     return Object.values(rec.topics[id] ?? {}).filter((r) => stars(r) > 0).length;

@@ -6,12 +6,14 @@ import { useEffect, useState } from "react";
 import { careersData } from "@/lib/careers";
 import { BADGES, type BotopiaSave, peekSave } from "@/lib/botopia/save";
 import { tx } from "@/lib/i18n";
-import { allStars, learnedDays, moreStars, myCourses, schoolStars } from "@/lib/my-progress";
+import { allStars, learnedDays, moreStars, myCourses } from "@/lib/my-progress";
 import { isStageComplete } from "@/lib/progress";
 import { courseHref, playHref, topicHref } from "@/lib/school/catalog";
+import { type SchoolRecord, ymd } from "@/lib/school/progress";
+import { activity, weekSummary } from "@/lib/school/report";
 import { deriveTierKey } from "@/lib/tiers";
-import { emojiOf, titleOf, useNames, useRecord } from "@/components/parent/LearningReportCard";
-import { pointsOf } from "@/lib/school/points";
+import { CourseRow, Score, Tile, dateText, emojiOf, minutes, titleOf, useNames, useRecord } from "@/components/parent/LearningReportCard";
+import { pointsOf, weekPoints } from "@/lib/school/points";
 import type { Language, Profile } from "@/types";
 import { FamilyRanking, LevelBar } from "./Points";
 
@@ -44,6 +46,107 @@ function Week({ profile, lang, days }: { profile: Profile; lang: Language; days:
   );
 }
 
+/** The last 7 days in numbers. */
+function WeekTiles({ rec, lang }: { rec: SchoolRecord; lang: Language }) {
+  const w = weekSummary(rec);
+  if (w.activeDays === 0) return null;
+  return (
+    <div className="mt-4 grid grid-cols-3 gap-2">
+      <Tile label={tx(lang, "เวลาเรียน", "Study time")} value={w.secs ? minutes(w.secs, lang) : "–"} />
+      <Tile label={tx(lang, "แบบฝึกหัด", "Sets finished")} value={String(w.tries)} />
+      <Tile label={tx(lang, "ตอบถูก", "Right answers")} value={w.average === null ? "–" : `${w.average}%`} />
+    </div>
+  );
+}
+
+/** Every finished set, the latest first. */
+function Latest({ rec, lang, what, count }: { rec: SchoolRecord; lang: Language; what: ReturnType<typeof useNames>["what"]; count: number }) {
+  const [all, setAll] = useState(false);
+  const acts = activity(rec);
+  if (!acts.length) return null;
+  return (
+    <section className={card}>
+      <h2 className="text-lg font-extrabold text-navy">🕘 {tx(lang, "ทำอะไรไปแล้วบ้าง", "What I did")}</h2>
+      <ul className="mt-1 divide-y divide-soft">
+        {acts.slice(0, all ? 60 : count).map((e) => (
+          <li key={e.c + e.k + e.at} className="flex items-center justify-between gap-3 py-2">
+            <div className="min-w-0">
+              <p className="font-bold text-navy">
+                <span aria-hidden>{emojiOf(e.c)}</span> {what(e)}
+              </p>
+              <p className="text-sm text-muted">
+                {titleOf(e.c, lang)} · {dateText(e.at, lang)}
+              </p>
+            </div>
+            <Score s={e.s} pre={e.k.startsWith("pre:")} note={e.exact ? undefined : tx(lang, "ดีที่สุด", "best")} />
+          </li>
+        ))}
+      </ul>
+      {acts.length > count && (
+        <button type="button" onClick={() => setAll(!all)} className="min-h-11 text-sm font-bold text-purple underline underline-offset-4">
+          {all ? tx(lang, "ย่อ", "Show less") : tx(lang, "ดูเพิ่ม", "Show more")}
+        </button>
+      )}
+    </section>
+  );
+}
+
+/** Subjects with the score of every topic; tap one to open it. */
+function Subjects({ profile, rec, lang, names, limit }: { profile: Profile; rec: SchoolRecord; lang: Language; names: ReturnType<typeof useNames>; limit?: number }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const courses = myCourses(profile, rec);
+  return (
+    <>
+      <p className="text-sm text-muted">{tx(lang, "แตะวิชาเพื่อดูดาวและคะแนนทุกบท", "Tap a subject for the stars and score of every topic.")}</p>
+      <ul className="mt-2 space-y-2">
+        {courses.slice(0, limit).map((c) => (
+          <CourseRow
+            key={c.id}
+            c={c}
+            total={names.index?.courses[c.id]?.topics}
+            open={open === c.id}
+            onToggle={() => setOpen(open === c.id ? null : c.id)}
+            rec={rec}
+            map={names.maps[c.id]}
+            language={lang}
+            action={
+              <Link href={courseHref(c.id)} className="flex min-h-12 items-center justify-center rounded-2xl bg-purple px-4 font-extrabold text-white">
+                ▶ {tx(lang, "ไปเรียนวิชานี้", "Go to this subject")}
+              </Link>
+            }
+          />
+        ))}
+      </ul>
+    </>
+  );
+}
+
+/** Front page, under the big buttons: ranking, subjects and the latest work. */
+export function ProgressDetails({ profile }: { profile: Profile }) {
+  const lang = profile.language;
+  const { rec } = useRecord(profile.id);
+  const courses = rec ? myCourses(profile, rec) : [];
+  const names = useNames(courses.map((c) => c.id), lang);
+  if (!rec) return null;
+  return (
+    <>
+      <FamilyRanking selfId={profile.id} lang={lang} />
+      {courses.length > 0 && (
+        <section className={card}>
+          <h2 className="text-lg font-extrabold text-navy">📚 {tx(lang, "วิชาของฉัน", "My subjects")}</h2>
+          <Subjects profile={profile} rec={rec} lang={lang} names={names} limit={3} />
+          {courses.length > 3 && (
+            <Link href="/trophies" className="mt-3 flex min-h-12 items-center justify-center rounded-2xl bg-soft px-4 font-extrabold text-navy">
+              {tx(lang, `ดูครบทั้ง ${courses.length} วิชา`, `See all ${courses.length} subjects`)}
+            </Link>
+          )}
+        </section>
+      )}
+      <Latest rec={rec} lang={lang} what={names.what} count={3} />
+    </>
+  );
+}
+
 /** Front page: the week, all stars, and one button back into the last subject. */
 export function ProgressCard({ profile }: { profile: Profile }) {
   const lang = profile.language;
@@ -59,6 +162,7 @@ export function ProgressCard({ profile }: { profile: Profile }) {
         <LevelBar points={pointsOf(rec)} lang={lang} />
       </div>
       <Week profile={profile} lang={lang} days={learnedDays(profile.id, rec)} />
+      <WeekTiles rec={rec} lang={lang} />
       <div className="mt-4 flex flex-col gap-2 sm:flex-row">
         {next && (
           <Link href={playHref(next.id)} className="flex min-h-12 items-center sm:flex-1 justify-center rounded-2xl bg-purple px-4 text-center font-extrabold text-white">
@@ -84,7 +188,8 @@ export default function MyProgress({ profile, solo }: { profile: Profile; solo: 
     setSave(peekSave(profile.id));
   }, [profile.id]);
   const courses = rec ? myCourses(profile, rec) : [];
-  const { index, topicName } = useNames(courses.map((c) => c.id), lang);
+  const names = useNames(courses.map((c) => c.id), lang);
+  const { index, topicName } = names;
   if (!rec) return null;
 
   const st = allStars(profile);
@@ -125,6 +230,10 @@ export default function MyProgress({ profile, solo }: { profile: Profile; solo: 
 
       <section className={card}>
         <Week profile={profile} lang={lang} days={learnedDays(profile.id, rec)} />
+        <WeekTiles rec={rec} lang={lang} />
+        <p className="mt-3 text-sm text-navy">
+          💎 {tx(lang, "แต้มสัปดาห์นี้", "Points this week")}: <b>{weekPoints(pointsOf(rec).days, ymd(new Date()))}</b>
+        </p>
       </section>
 
       <section className="rounded-3xl bg-[#FFF4D6] p-5 text-[#7a5a00]">
@@ -152,27 +261,7 @@ export default function MyProgress({ profile, solo }: { profile: Profile; solo: 
             </Link>
           </p>
         ) : (
-          <ul className="mt-2 space-y-2">
-            {courses.map((c) => {
-              const total = index?.courses[c.id]?.topics;
-              return (
-                <li key={c.id}>
-                  <Link href={courseHref(c.id)} className="block rounded-2xl bg-soft p-3">
-                    <span className="flex items-baseline justify-between gap-3 text-navy">
-                      <span className="font-extrabold">
-                        <span aria-hidden>{emojiOf(c.id)}</span> {titleOf(c.id, lang)}
-                      </span>
-                      <span className="shrink-0 text-sm font-bold">⭐ {schoolStars(rec, c.id)}</span>
-                    </span>
-                    <span className="mt-2 block h-3 overflow-hidden rounded-full bg-white">
-                      <span className="block h-full rounded-full bg-purple" style={{ width: `${total ? Math.min(100, (c.done / total) * 100) : 0}%` }} />
-                    </span>
-                    <span className="mt-1 block text-sm text-navy">{tx(lang, `ผ่านแล้ว ${c.done}${total ? ` จาก ${total}` : ""} บท`, `${c.done}${total ? ` of ${total}` : ""} topics done`)}</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+          <Subjects profile={profile} rec={rec} lang={lang} names={names} />
         )}
       </section>
 
@@ -196,6 +285,8 @@ export default function MyProgress({ profile, solo }: { profile: Profile; solo: 
           </ul>
         </section>
       )}
+
+      <Latest rec={rec} lang={lang} what={names.what} count={6} />
 
       <section className={card}>
         <h2 className="text-lg font-extrabold text-navy">🏆 {tx(lang, "ถ้วยรางวัล", "Trophies")}</h2>

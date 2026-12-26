@@ -188,7 +188,7 @@ export function Tile({ label, value }: { label: string; value: string }) {
   );
 }
 
-function Score({ s, note, pre }: { s: [number, number]; note?: string; /** a pre-test: no praise and no worry sign */ pre?: boolean }) {
+export function Score({ s, note, pre }: { s: [number, number]; note?: string; /** a pre-test: no praise and no worry sign */ pre?: boolean }) {
   const ok = s[1] > 0 && s[0] / s[1] >= 0.6;
   return (
     <p className="shrink-0 text-right text-sm font-extrabold text-navy">
@@ -245,7 +245,7 @@ function DayChart({ rec, language }: { rec: SchoolRecord; language: Language }) 
   );
 }
 
-function CourseRow({
+export function CourseRow({
   c,
   total,
   open,
@@ -253,6 +253,7 @@ function CourseRow({
   rec,
   map,
   language,
+  action,
 }: {
   c: CourseReport;
   total: number | undefined;
@@ -261,6 +262,8 @@ function CourseRow({
   rec: SchoolRecord;
   map: CourseMap | null | undefined;
   language: Language;
+  /** Shown above the topics when open (the child's "go on" button). */
+  action?: React.ReactNode;
 }) {
   const share = total ? Math.min(100, Math.round((c.done / total) * 100)) : 0;
   return (
@@ -296,6 +299,7 @@ function CourseRow({
             .join(" · ")}
         </span>
       </button>
+      {open && action && <div className="px-3 pb-2">{action}</div>}
       {open && <CourseDetail id={c.id} rec={rec} map={map} language={language} />}
     </li>
   );

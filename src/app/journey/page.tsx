@@ -8,7 +8,7 @@ import { deriveTierKey } from "@/lib/tiers";
 import { allStars } from "@/lib/my-progress";
 import { missionProgress } from "@/lib/progress";
 import { getActiveProfile, saveProfile } from "@/lib/storage";
-import { ProgressCard } from "@/components/child/MyProgress";
+import { ProgressCard, ProgressDetails } from "@/components/child/MyProgress";
 import TopBar from "@/components/TopBar";
 import TutorChat from "@/components/tutor/TutorChat";
 import { useActivityHeartbeat } from "@/hooks/useActivityHeartbeat";
@@ -177,6 +177,9 @@ export default function JourneyPage() {
             </span>
           </Link>
         )}
+        <div className="flex w-full flex-col gap-4">
+          <ProgressDetails profile={profile} />
+        </div>
       </main>
 
 

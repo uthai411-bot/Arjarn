@@ -11,7 +11,7 @@ import { getMode } from "@/lib/mode";
 import { localAccount, type Me } from "@/lib/account/client";
 import { signOut } from "@/lib/account/session";
 import { subscribeSync, syncVersion } from "@/lib/account/sync";
-import { ProgressCard } from "@/components/child/MyProgress";
+import { ProgressCard, ProgressDetails } from "@/components/child/MyProgress";
 import MySettings from "@/components/account/MySettings";
 import { tx } from "@/components/account/ui";
 import { useDocTitle } from "@/hooks/useDocTitle";
@@ -83,6 +83,8 @@ export default function ChildHome() {
             </Link>
           ))}
         </div>
+
+        <ProgressDetails profile={profile} />
 
         {/* Trophies are part of "My progress", opened from the card above */}
         {!me.independent && prep && (

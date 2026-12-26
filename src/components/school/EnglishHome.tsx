@@ -12,7 +12,7 @@ import { clearGuestData, leaveGuest, startGuest } from "@/lib/school/guest";
 import { micDeviceOn, setMicDevice } from "@/lib/school/english";
 import { topicsDone } from "@/lib/school/progress";
 import { tx } from "@/lib/i18n";
-import { getMode, ownAccount } from "@/lib/mode";
+import { getMode } from "@/lib/mode";
 import { loadProfiles, saveProfile } from "@/lib/storage";
 import type { Language } from "@/types";
 import { Bar, Page, useSchool } from "./shared";
@@ -109,7 +109,7 @@ export default function EnglishHome() {
   const allDone = stages.filter((s) => s.ready).length > 0 && !next;
 
   return (
-    <Page back={guest ? "/english" : ownAccount() ? "/home" : "/school"} backLabel={T("กลับ", "Back")} kicker={`${profile.avatarEmoji} ${profile.name} · ${wren.emoji} Teacher Wren`} title={T("ภาษาอังกฤษตั้งแต่ศูนย์ · Sky Bus English", "English from zero · Sky Bus English")}>
+    <Page back={guest ? "/english" : getMode() === "demo" || window.location.search.includes("from=journey") ? "/journey" : "/home"} backLabel={T("กลับ", "Back")} kicker={`${profile.avatarEmoji} ${profile.name} · ${wren.emoji} Teacher Wren`} title={T("ภาษาอังกฤษตั้งแต่ศูนย์ · Sky Bus English", "English from zero · Sky Bus English")}>
       <section className="rounded-3xl bg-white p-5 shadow-sm">
         <p className="font-extrabold text-navy">{T("เริ่มตรงไหนดี?", "Where do I start?")}</p>
         <p className="mt-1 text-sm text-muted">

@@ -105,17 +105,6 @@ export default function SchoolHome() {
         </div>
       </section>
 
-      <Link href="/english" className="mt-4 flex min-h-16 w-full items-center gap-3 rounded-3xl bg-gradient-to-r from-[#4f8ef7] to-[#7c4dff] px-5 py-3 font-extrabold text-white shadow-sm active:scale-[0.99]">
-        <span className="text-3xl" aria-hidden>
-          🐦
-        </span>
-        <span className="flex-1">
-          {tx(lang, "ภาษาอังกฤษตั้งแต่ศูนย์ (Sky Bus English)", "English from zero (Sky Bus English)")}
-          <span className="block text-sm font-bold opacity-90">{tx(lang, "สำหรับทุกวัย ตั้งแต่คำแรก ๆ ถึงระดับ B2", "For every age, from the first word to B2")}</span>
-        </span>
-        <span aria-hidden>▶</span>
-      </Link>
-
       <div className="mt-5 flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-xl font-extrabold text-navy">
           {lang === "th" ? `ชั้น ${thaiGrade(grade)}` : `G.${grade}`} <span className="text-base font-bold text-muted">· UK Year {ukYear(grade)}</span>

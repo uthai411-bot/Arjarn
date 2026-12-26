@@ -110,6 +110,25 @@ export default function JourneyPage() {
           </Link>
         )}
 
+        {/* Sky Bus English: from the first word to B2, any age and grade, so it sits beside School, not inside a grade. */}
+        <Link
+          href="/english?from=journey"
+          className="mb-4 flex w-full items-center gap-4 rounded-3xl bg-gradient-to-r from-[#2e6fd8] to-[#4f8ef7] p-4 text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+        >
+          <span className="text-4xl" aria-hidden>
+            🐦
+          </span>
+          <span className="flex-1">
+            <span className="block font-extrabold">{lang === "th" ? "ภาษาอังกฤษตั้งแต่ศูนย์ · Sky Bus English" : "English from zero · Sky Bus English"}</span>
+            <span className="block text-sm text-white/90">
+              {lang === "th" ? "สำหรับทุกวัย ตั้งแต่คำแรก ๆ ถึงระดับ B2" : "For every age, from the first word to B2"}
+            </span>
+          </span>
+          <span className="text-xl" aria-hidden>
+            ▶
+          </span>
+        </Link>
+
         {/* Satit M.1 entrance practice: for children in Grade 4–6 (about age 9–12). */}
         {profile.age >= 9 && profile.age <= 12 && (
           <Link

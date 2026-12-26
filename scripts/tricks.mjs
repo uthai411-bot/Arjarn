@@ -37,7 +37,7 @@ const proofErrors = (proof) => {
   return out;
 };
 /** The exam coach part of a topic: how to spot the question, traps, a quick check, three questions to try. */
-function examErrors(e, trickNames) {
+function examErrors(e, trickNames, young) {
   const out = [];
   const str = (v) => typeof v === "string" && v.trim();
   if (!(e?.spot?.length >= 2 && e.spot.length <= 5) || !e.spot.every((x) => str(x.see) && str(x.use))) out.push("spot needs 2–5 { see, use }");
@@ -45,7 +45,7 @@ function examErrors(e, trickNames) {
   if (!str(e?.check)) out.push("needs check");
   if (e?.try?.length !== 3) out.push("try needs 3 questions");
   for (const [i, x] of (e?.try ?? []).entries()) {
-    if (!str(x.q) || x.options?.length !== 4 || new Set(x.options).size !== 4 || !Number.isInteger(x.answer) || x.answer < 0 || x.answer > 3) out.push(`try ${i + 1}: needs q, 4 different options and an answer 0–3`);
+    if (!str(x.q) || !(x.options?.length === 4 || (young && x.options?.length === 3)) || new Set(x.options).size !== x.options.length || !Number.isInteger(x.answer) || x.answer < 0 || x.answer >= x.options.length) out.push(`try ${i + 1}: needs q, ${young ? "3 or 4" : 4} different options and an answer index`);
     if (!(x.steps?.length >= 2 && x.steps.length <= 4)) out.push(`try ${i + 1}: needs 2–4 steps`);
     if (x.trick && !trickNames.includes(x.trick)) out.push(`try ${i + 1}: no trick called "${x.trick}"`);
   }
@@ -58,13 +58,40 @@ function examErrors(e, trickNames) {
 const examFile = (id, tid) => join(DIR, "exam", id, `${tid}.json`);
 const plain = (s) => s.replace(/\[\[(-?\d+ )?([\w.-]+)\/([\w.]+)\]\]/g, "$1$2 over $3").replace(/\*\*|__/g, "");
 const words = (s) => plain(s).split(/\s+/).filter(Boolean).length;
+/** One trick on its own: every part is there, the spoken lines are short and without signs, the sums are right. */
+function trickErrors(k, limit, lang) {
+  const out = [];
+  const bad = (m) => out.push(`"${k.name}": ${m}`);
+  for (const f of ["name", "emoji", "say", "when", "why"]) if (typeof k[f] !== "string" || !k[f].trim()) bad(`needs ${f}`);
+  if (!Array.isArray(k.steps) || k.steps.length < 2 || k.steps.length > 4) bad("needs 2–4 steps");
+  if (!k.example?.q || !k.example?.steps?.length) bad("needs an example with steps");
+  if (!Array.isArray(k.class) || k.class.length < 3 || k.class.length > 6) bad("class needs 3–6 lines");
+  else {
+    if (!k.class.some((b) => b.ask)) bad("class needs a quick question");
+    if (!k.class.some((b) => b.show)) bad("class needs a board (show)");
+    for (const b of k.class) {
+      if (b.who !== "teacher") bad("only the teacher speaks in class");
+      if (b.ask && (!(b.options?.length >= 2 && b.options.length <= 4) || !(b.answer >= 0 && b.answer < b.options.length) || !b.yes || !b.no)) bad("class question needs 2–4 options, answer, yes and no");
+      for (const s of [b.text, b.ask, b.yes, b.no]) {
+        if (!s) continue;
+        if (lang === "en" && words(s) > limit + 4) bad(`${words(s)} words in one spoken line (limit ${limit + 4}): ${s.slice(0, 50)}`);
+        if (/[×÷=<>%²³√+−]/.test(plain(s))) bad(`a sign in a spoken line, write the word: ${s.slice(0, 60)}`);
+      }
+    }
+  }
+  const frac = /\[\[(?!(-?\d+ )?-?[\w.]+\/[\w.]+\]\])/.exec(JSON.stringify({ ...k, proof: 0, class: k.class?.map((b) => ({ ...b, show: 0 })) }));
+  if (frac) bad("a fraction is not written [[a/b]]");
+  if (!Array.isArray(k.proof) || !k.proof.length) bad("needs proof sums");
+  for (const m of proofErrors(k.proof)) bad(m);
+  return out;
+}
 let errors = 0;
 for (const id of ids) {
   const file = join(ROOT, "public", "school", `${id}.json`);
   const raw = readFileSync(file, "utf8");
   const course = JSON.parse(raw);
   const topics = new Map(course.units.flatMap((u) => u.topics).map((t) => [t.id, t]));
-  const data = JSON.parse(readFileSync(join(DIR, `${id}.json`), "utf8"));
+  const data = existsSync(join(DIR, `${id}.json`)) ? JSON.parse(readFileSync(join(DIR, `${id}.json`), "utf8")) : {};
   const grade = Number(/^g(\d+)/.exec(id)[1]);
   const limit = grade <= 2 ? 20 : grade <= 4 ? 24 : 30;
   if (cmd === "exam") {
@@ -72,15 +99,17 @@ for (const id of ids) {
       if (!existsSync(examFile(id, tid))) { errors++; console.log(`✗ ${id} ${tid}: no exam file`); continue; }
       let f;
       try { f = JSON.parse(readFileSync(examFile(id, tid), "utf8")); } catch (e) { errors++; console.log(`✗ ${id} ${tid}: ${e.message}`); continue; }
-      const list = examErrors(f.exam, [...data[tid].map((k) => k.name), ...(f.newTricks ?? []).map((k) => k.name)]);
+      const now = data[tid] ?? [];
+      const list = topics.has(tid) ? examErrors(f.exam, [...now.map((k) => k.name), ...(f.newTricks ?? []).map((k) => k.name)], grade <= 2) : ["no such topic"];
       for (const x of f.edits ?? []) {
-        const k = data[tid].find((t) => t.name === x.trick);
+        const k = now.find((t) => t.name === x.trick);
         const at = String(x.path).split(".").reduce((o, key) => o?.[key], k);
         if (!k) list.push(`edit: no trick "${x.trick}"`);
         else if (x.old === null ? !Array.isArray(at) : at !== x.old && at !== x.new) list.push(`edit ${x.trick} ${x.path}: old text does not match`);
       }
-      for (const k of f.newTricks ?? []) list.push(...proofErrors(k.proof));
-      if (data[tid].length + (f.newTricks ?? []).filter((k) => !k.replaces).length > 3) list.push("more than 3 tricks");
+      for (const k of f.newTricks ?? []) list.push(...trickErrors(k, limit, course.lang));
+      const total = now.length + (f.newTricks ?? []).filter((k) => !k.replaces && !now.some((t) => t.name === k.name)).length;
+      if (total < 1 || total > 3) list.push(`${total} tricks: a topic needs 1–3`);
       for (const m of list) { errors++; console.log(`✗ ${id} ${tid}: ${m}`); }
     }
     continue;
@@ -93,28 +122,11 @@ for (const id of ids) {
     if (!Array.isArray(tricks) || tricks.length < 1 || tricks.length > 3) { bad("needs 1–3 tricks"); continue; }
     for (const k of tricks) {
       n++;
-      const at = `"${k.name}"`;
-      for (const f of ["name", "emoji", "say", "when", "why"]) if (typeof k[f] !== "string" || !k[f].trim()) bad(`${at}: needs ${f}`);
-      if (names.has(k.name)) bad(`${at}: name used twice in the course`);
+      if (names.has(k.name)) bad(`"${k.name}": name used twice in the course`);
       names.add(k.name);
-      if (!Array.isArray(k.steps) || k.steps.length < 2 || k.steps.length > 4) bad(`${at}: needs 2–4 steps`);
-      if (!k.example?.q || !k.example?.steps?.length) bad(`${at}: needs an example with steps`);
-      if (!Array.isArray(k.class) || k.class.length < 3 || k.class.length > 6) bad(`${at}: class needs 3–6 lines`);
-      else {
-        if (!k.class.some((b) => b.ask)) bad(`${at}: class needs a quick question`);
-        if (!k.class.some((b) => b.show)) bad(`${at}: class needs a board (show)`);
-        for (const b of k.class) {
-          for (const s of [b.text, b.ask, b.yes, b.no]) {
-            if (!s) continue;
-            if (course.lang === "en" && words(s) > limit + 4) bad(`${at}: ${words(s)} words in one spoken line (limit ${limit + 4}): ${s.slice(0, 50)}`);
-            if (/[×÷=<>%²³√+−]/.test(plain(s))) bad(`${at}: a sign in a spoken line, write the word: ${s.slice(0, 60)}`);
-          }
-        }
-      }
-      if (!Array.isArray(k.proof) || !k.proof.length) bad(`${at}: needs proof sums`);
-      for (const m of proofErrors(k.proof)) bad(`${at}: ${m}`);
+      for (const m of trickErrors(k, limit, course.lang)) bad(m);
     }
-    if (existsSync(examFile(id, tid))) for (const m of examErrors(JSON.parse(readFileSync(examFile(id, tid), "utf8")).exam, tricks.map((k) => k.name))) bad(`exam: ${m}`);
+    if (existsSync(examFile(id, tid))) for (const m of examErrors(JSON.parse(readFileSync(examFile(id, tid), "utf8")).exam, tricks.map((k) => k.name), grade <= 2)) bad(`exam: ${m}`);
   }
   if (cmd === "merge" && !errors) {
     for (const [tid, tricks] of Object.entries(data)) topics.get(tid).tricks = tricks.map(({ proof, ...k }) => k);

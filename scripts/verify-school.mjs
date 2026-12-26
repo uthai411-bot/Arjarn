@@ -342,7 +342,7 @@ async function verifyCourse(id) {
       if (e.try?.length !== 3) errs.push(`${w}/exam: needs 3 questions to try`);
       for (const x of e.try ?? []) {
         for (const s of [x.q, ...x.options, ...x.steps]) checkRich(s, `${w}/exam/try`, errs);
-        if (x.options.length !== 4 || !(x.answer >= 0 && x.answer < 4)) errs.push(`${w}/exam/try: needs 4 options and an answer`);
+        if (!(x.options.length === 4 || (course.grade <= 2 && x.options.length === 3)) || !(x.answer >= 0 && x.answer < x.options.length)) errs.push(`${w}/exam/try: needs 4 options and an answer`);
         if (x.trick && !t.tricks?.some((k) => k.name === x.trick)) errs.push(`${w}/exam/try: no trick called "${x.trick}"`);
       }
     }

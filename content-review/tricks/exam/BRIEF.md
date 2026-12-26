@@ -42,3 +42,27 @@ Never name a real exam board or claim a question comes from a real exam.
 4. Check: `node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/tricks.mjs exam <course> <tid> [<tid> …]` must print no ✗ for your topics.
 
 Do not edit any other file. Do not run git, builds or servers.
+
+## Topics that have no tricks yet
+
+Write them all in `newTricks` (1–3 per topic; usually 2 or 3). Put the exam coach part in `exam` as above. A topic that already has tricks (dump shows them): keep them unless they are weak, use `edits`, and add new ones up to 3.
+
+Model of the quality and the shape: `content-review/tricks/g4-math.json` (for example t06, t28, t11). Read three topics of it first. Do not copy its tricks word for word into another grade; the same idea at another level may come back in new words with its own name.
+
+A good trick:
+- solves a question type that is COMMON in this topic (read all the questions first, then choose);
+- is fun: a rhyme, a gesture, a story, an animal, food, a body part. `say` is one line a child can chant;
+- is true maths. `why` explains it honestly at the child's level. A pure memory aid may say that it is a memory aid;
+- states its limit in `when` or in the steps ("only when …", "not for …"). Try to break it with the topic's own questions before you keep it;
+- handles both directions if the topic asks both, ends with the unit or the simplest form if the topic wants it;
+- never says "always" when there is an exception.
+
+`class`: 3–6 lines, `{ "who": "teacher", "text": "...", "mood": "excited|hype|calm|curious|suspense", "show": … }`, one line with `ask`, `options` (2–4), `answer`, `yes`, `no` (the `no` hint must not give the answer). `show` is `{ "type": "big", "text": "…" }`, `{ "type": "table", "table": { "header": […], "rows": [[…]] } }` or `{ "type": "line", "from": 0, "to": 10, "step": 1 }`.
+Spoken lines: Grades 1–2 at most 24 words, Grades 3–4 at most 28, Grades 5–6 at most 34. No maths signs in them.
+
+Trick names must be unique in the course and other teachers are writing other topics at the same time: give a name that belongs to this topic.
+
+Grades 1–2 (age 6–7): the child is just learning to read. Very short sentences, easy words, things to touch, count and clap. `try` may have 3 options. "Exam" is friendly here: no pressure, no hurry.
+Grades 5–6: more exam craft (estimating, crossing out choices, multi-step order, units, simplest form).
+
+If a topic is mostly recognition or plain practice, one good trick is enough; put the rest in `spot`. Never force a weak trick.

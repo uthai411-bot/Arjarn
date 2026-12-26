@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { TEACHERS, courseHref, courseTitle, findCourse, topicHref } from "@/lib/school/catalog";
 import { tx } from "@/lib/i18n";
 import { type Answer, isCorrect, loadCourse } from "@/lib/school/content";
+import { PointsEarned } from "@/components/child/Points";
 import { thaiHelpFor } from "@/lib/school/english";
 import { buildPretest, isScope, needToSkip, scopeTopics, testSize } from "@/lib/school/pretest";
 import { addSeconds, courseOpen, savePretest } from "@/lib/school/progress";
@@ -212,6 +213,7 @@ export default function TestOutView({ courseId }: { courseId: string }) {
               )}
             </div>
           </section>
+          <PointsEarned lang={ui} />
           {score < test.length && <h2 className="mt-6 px-1 text-lg font-extrabold text-navy">{th ? "ข้อที่ยังไม่ถูก" : "Questions to look at"}</h2>}
           <div className="mt-2 space-y-3">
             {test.map((x, k) =>

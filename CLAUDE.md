@@ -74,4 +74,7 @@ tablet browser. Celebrations on every completed mission. No dark patterns.
 The parent decides how strongly the game pulls a child back (decision 2026-12-18): the default is gentle (no
 streak, no timers, break suggestion after 20 min). Stronger rewards (daily chest, days-in-a-row chain, bigger
 mini-game rewards) and the break length are optional per-child switches on the parent page (save.motivation,
-src/lib/botopia/motivation.ts). Never add real-money purchases, random-paid loot or pressure timers.
+src/lib/botopia/motivation.ts). Learning points and a family ranking are on by default (parent's decision 2026-12-26;
+rules in src/lib/school/points.ts, family switch settings.ranking): points only go up, every grade earns the same, the
+week starts again on Monday, siblings see points only. A ranking beyond one family needs consent rules and server-side
+counting first. Never add real-money purchases, random-paid loot or pressure timers.

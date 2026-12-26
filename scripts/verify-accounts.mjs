@@ -251,6 +251,23 @@ console.log("cloud saves");
     return f.call("GET", "family/botopia");
   })();
   check(fam.status === 200 && fam.json.members.length === 1 && fam.json.members[0].v === '{"xp":15}', "siblings see each other's Botopia save only");
+
+  // family ranking: points only, and only while the family switch is on
+  const f = device(svc, "203.0.113.4");
+  await f.call("POST", "login", { username: "fah", key: await key("fah", "fox1") });
+  const mine = (await f.call("GET", "me")).json.user.id;
+  const day = new Date(clock).toISOString().slice(0, 10);
+  const school = { topics: { "g4-math": { t01: { best: [3, 12], at: "x", missed: ["secret-question"] } } }, checks: {}, pts: { total: 70, days: { [day]: 70, bad: 5 } } };
+  await f.call("PUT", `save/${mine}`, { items: [{ k: "@store:ajarn.school.v1", v: JSON.stringify(school), base: 0, at: clock }] });
+  const rk = await f.call("GET", "family/ranking");
+  const row = rk.json.members.find((m) => m.id === mine);
+  check(rk.status === 200 && rk.json.members.length >= 2 && row.pts.total === 70 && JSON.stringify(row.pts.days) === JSON.stringify({ [day]: 70 }), "family ranking gives every child's points");
+  check(!/secret-question|topics|best/.test(JSON.stringify(rk.json)), "family ranking never shows scores or mistakes");
+  check((await f.call("PUT", "settings", { ranking: false })).status === 403, "a child cannot switch the ranking");
+  await dad.call("PUT", "settings", { ranking: false });
+  check((await f.call("GET", "family/ranking")).json.members.length === 0, "ranking off: no points are shared");
+  await dad.call("PUT", "settings", { ranking: true });
+  check((await device(svc, "203.0.113.5").call("GET", "family/ranking")).status === 401, "ranking needs a sign-in");
 }
 
 // ------------------------------------------------------------------ recovery, guardians, admin reset

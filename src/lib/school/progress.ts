@@ -3,6 +3,7 @@
 import { storageKey } from "@/lib/mode";
 import { COURSES, PASS, ageGrade, findCourse } from "./catalog";
 import type { Family, Track } from "./types";
+import { type PointLine, type Points, type SetKind, addPoints, pointsOf, pretestPoints, setPoints, sum } from "./points";
 import { reportDone } from "@/lib/schedule/events";
 
 const KEY = "ajarn.school.v1";
@@ -42,6 +43,8 @@ export interface SchoolRecord {
   mix?: Record<string, Record<string, TopicResult>>;
   /** Pre-tests taken: course → "all" | "u2" | "t05" → the latest score. */
   pre?: Record<string, Record<string, { s: [number, number]; at: string }>>;
+  /** Learning points (points.ts); missing until the first set after points were added. */
+  pts?: Points;
   /** Every finished try, oldest first (the last LOG_MAX), for the parent's learning report. */
   log?: LogEntry[];
   /** Learning seconds per local day (YYYY-MM-DD) and course, the last DAYS_KEPT days. */
@@ -61,6 +64,22 @@ const LOG_MAX = 300;
 const DAYS_KEPT = 60;
 function log(r: SchoolRecord, at: string, c: string, k: string, correct: number, total: number) {
   r.log = [...(r.log ?? []), { at, c, k, s: [correct, total] as [number, number] }].slice(-LOG_MAX);
+}
+
+// ---- learning points: call before the new result is written, so "best before" and "done today" are still the old ones
+let award: { at: number; lines: PointLine[] } = { at: 0, lines: [] };
+/** The points of the set saved a moment ago, for its result page. */
+export const lastAward = (): PointLine[] => (Date.now() - award.at < 10_000 ? award.lines : []);
+
+const isToday = (at: string | undefined) => !!at && ymd(new Date(at)) === ymd(new Date());
+function give(r: SchoolRecord, lines: PointLine[]) {
+  award = { at: Date.now(), lines };
+  r.pts = addPoints(pointsOf(r), ymd(new Date()), sum(lines));
+}
+const firstToday = (r: SchoolRecord) => !(pointsOf(r).days[ymd(new Date())] > 0);
+function givePoints(r: SchoolRecord, kind: SetKind, course: string, k: string, score: [number, number], prev: [number, number] | null, passedNow = false) {
+  const doneToday = (r.log ?? []).some((e) => e.c === course && e.k === k && isToday(e.at));
+  give(r, setPoints({ kind, score, prev, doneToday, firstToday: firstToday(r), passedNow }));
 }
 
 type Store = Record<string, SchoolRecord>;
@@ -112,6 +131,7 @@ export function saveTopic(course: string, topic: string, correct: number, total:
     const byCourse = (r.topics[course] ??= {});
     const prev = byCourse[topic];
     const better = !prev || correct / total >= prev.best[0] / prev.best[1];
+    givePoints(r, "lesson", course, topic, [correct, total], prev?.best ?? null);
     const at = new Date().toISOString();
     byCourse[topic] = { best: better ? [correct, total] : prev.best, at, missed };
     log(r, at, course, topic, correct, total);
@@ -123,6 +143,8 @@ export function saveTopic(course: string, topic: string, correct: number, total:
 export function savePretest(course: string, scope: string, topics: string[], correct: number, total: number, passed: boolean) {
   updateSchool((r) => {
     const at = new Date().toISOString();
+    const before = r.pre?.[course]?.[scope];
+    give(r, pretestPoints({ scope, passed, passedBefore: topics.every((t) => r.topics[course]?.[t]), doneToday: isToday(before?.at), firstToday: firstToday(r) }));
     ((r.pre ??= {})[course] ??= {})[scope] = { s: [correct, total], at };
     if (!passed) log(r, at, course, `pre:${scope}`, correct, total);
   });
@@ -167,6 +189,7 @@ export function saveLevel(course: string, topic: string, level: number, correct:
     const byLevel = (byTopic[topic] ??= {});
     const prev = byLevel[String(level)];
     const better = !prev || correct / total >= prev.best[0] / prev.best[1];
+    givePoints(r, "extra", course, `${topic}-L${level}`, [correct, total], prev?.best ?? null);
     const at = new Date().toISOString();
     byLevel[String(level)] = { best: better ? [correct, total] : prev.best, at, missed };
     log(r, at, course, `${topic}-L${level}`, correct, total);
@@ -201,6 +224,7 @@ export function saveCheck(course: string, correct: number, total: number) {
     const passed = correct / total >= PASS || !!prev?.passed;
     const better = !prev || correct / total >= prev.best[0] / prev.best[1];
     const at = new Date().toISOString();
+    givePoints(r, "check", course, "check", [correct, total], prev?.best ?? null, passed && !prev?.passed);
     r.checks[course] = { best: better ? [correct, total] : prev.best, passed, at };
     log(r, at, course, "check", correct, total);
   });
@@ -288,6 +312,7 @@ export function saveMix(course: string, key: string, correct: number, total: num
     const m = ((r.mix ??= {})[course] ??= {});
     const prev = m[key];
     const better = !prev || correct / total >= prev.best[0] / prev.best[1];
+    givePoints(r, "review", course, `mix:${key}`, [correct, total], prev?.best ?? null);
     m[key] = { best: better ? [correct, total] : prev.best, at: now.toISOString(), missed: [] };
     log(r, now.toISOString(), course, `mix:${key}`, correct, total);
   });

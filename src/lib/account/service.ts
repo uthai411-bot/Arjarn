@@ -29,6 +29,7 @@ import {
   MAX_ITEMS,
   MAX_SAVE_BODY,
 } from "./rules.ts";
+import { type Points, pointsOf } from "../school/points.ts";
 import { PLANS, isPlanId, type PlanId } from "./plans.ts";
 import {
   NO_ENTITLEMENT,
@@ -114,7 +115,7 @@ const fail = (status: number, error: string, extra?: Record<string, unknown>): n
   throw new HttpError(status, error, extra);
 };
 
-export const DEFAULT_SETTINGS = { together: true, liveVoice: false, readAloud: true };
+export const DEFAULT_SETTINGS = { together: true, liveVoice: false, readAloud: true, ranking: true };
 export type FamilySettings = typeof DEFAULT_SETTINGS;
 
 const SCHEMA = [
@@ -264,6 +265,7 @@ export class AccountService {
       if (m === "PUT") return Response.json(this.push(parts[1], await this.body(req, MAX_SAVE_BODY), s));
     }
     if (path === "family/botopia" && m === "GET") return Response.json(this.familyBotopia(s));
+    if (path === "family/ranking" && m === "GET") return Response.json(this.familyRanking(s));
     if (path === "password" && m === "POST") return this.changeOwnPassword(s, await this.body(req));
     if (path === "recovery-code" && m === "POST") return this.newRecovery(s, await this.body(req));
     if (path === "sessions" && m === "GET") return Response.json(this.listSessions(s));
@@ -481,6 +483,29 @@ export class AccountService {
     const c = this.user(childId);
     if (!c || c.kind !== "child" || c.family_id !== s.familyId) fail(404, "no_child");
     return c as UserRow;
+  }
+
+  /** Learning points of the family's children, and only the points: never a sibling's scores or mistakes. */
+  private familyRanking(s: SessionInfo) {
+    if (s.independent || !this.settings(s.familyId).ranking) return { ok: true, members: [] };
+    const rows = this.sql.all<{ id: string; v: string | null }>(
+      `SELECT u.id AS id, i.v AS v FROM users u LEFT JOIN save_items i ON i.child_id = u.id AND i.k = '@store:ajarn.school.v1' WHERE u.family_id = ? AND u.kind = 'child' ORDER BY u.created`,
+      s.familyId,
+    );
+    const members = rows.map((r) => {
+      let pts: Points = { total: 0, days: {} };
+      try {
+        const p = pointsOf(JSON.parse(r.v ?? "{}") ?? {});
+        if (Number.isFinite(p.total) && p.days && typeof p.days === "object") {
+          const recent = Object.entries(p.days).filter(([d, n]) => /^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isFinite(n)).sort(([a], [b]) => (a < b ? -1 : 1)).slice(-14);
+          pts = { total: p.total, days: Object.fromEntries(recent) };
+        }
+      } catch {
+        /* unreadable save: no points */
+      }
+      return { id: r.id, pts };
+    });
+    return { ok: true, members };
   }
 
   /** Re-check the signed-in person's password before anything sensitive (shared tablets). */

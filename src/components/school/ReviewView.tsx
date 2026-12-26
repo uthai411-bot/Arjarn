@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { TEACHERS, courseHref, courseTitle, findCourse, topicHref } from "@/lib/school/catalog";
 import { tx } from "@/lib/i18n";
 import { allTopics, loadCourse } from "@/lib/school/content";
+import { PointsEarned } from "@/components/child/Points";
 import { REVIEW_DAYS, addSeconds, courseOpen, dueTopics, reviewState, saveMix } from "@/lib/school/progress";
 import type { SchoolRecord } from "@/lib/school/progress";
 import type { CourseContent, Question, Topic } from "@/lib/school/types";
@@ -257,6 +258,7 @@ function Session({ courseId, content, mode, rec, reload, ui, back, backLabel, co
             {weak.length === 0 ? (th ? "จำได้ดีมาก! ทุกบทจะกลับมาทบทวนห่างขึ้น" : "You remember it well! Every topic will wait longer before it comes back.") : th ? "บทที่ยังไม่แน่นจะกลับมาให้ลองใหม่พรุ่งนี้" : "Topics that are still shaky come back tomorrow."}
           </p>
         </section>
+        <PointsEarned lang={ui} />
         {weak.length > 0 && (
           <section className="mt-4 rounded-3xl bg-white p-5 shadow-sm">
             <p className="font-extrabold text-navy">{th ? "ลองดูบทเหล่านี้อีกครั้ง" : "Look at these topics again"}</p>

@@ -47,6 +47,7 @@ import Classroom from "./Classroom";
 import Episode from "./Episode";
 import { prefetchLines, setVoiceCast } from "@/lib/school/voice";
 import { StoryPanel } from "./Story";
+import { PointsEarned } from "@/components/child/Points";
 import PretestGate from "./PretestGate";
 import TeacherChat from "./TeacherChat";
 import WatchTalk from "./WatchTalk";
@@ -746,6 +747,7 @@ function Level({
             </p>
             <p className="mt-1 text-muted">{praise(right / quiz.length, th)}</p>
           </section>
+          <PointsEarned lang={ui} />
           {topic.story && earned > 0 && lv === 1 && topic.episode && (
             <div className="mt-4">
               <Episode

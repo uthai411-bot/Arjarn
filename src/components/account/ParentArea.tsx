@@ -16,6 +16,7 @@ import { loadProfiles, resetProfileProgress } from "@/lib/storage";
 import { setMode } from "@/lib/mode";
 import { ensureDemoDataSeeded } from "@/lib/demoData";
 import type { ChatLogEntry } from "@/lib/together/client";
+import { FamilyRanking } from "@/components/child/Points";
 import ChildPanel from "@/components/parent/ChildPanel";
 import { ChildPicker, Fold } from "@/components/parent/parts";
 import { Big, Check, ErrorNote, Field, LangSwitch, Modal, PasswordField, passwordProblem, Small, tx, useLang } from "./ui";
@@ -309,7 +310,14 @@ function Family({ lang, setLang, me, setMe }: { lang: Language; setLang: (l: Lan
                 label={tx(lang, "🔊 อ่านออกเสียงใน Little Bots", "🔊 Read-aloud in Little Bots")}
                 desc={tx(lang, "ด่าน ป.1-ป.3 อ่านภารกิจและคำใบ้ออกเสียง", "Grade 1-3 levels read the mission and hints aloud.")}
               />
+              <Toggle
+                on={me.settings.ranking !== false}
+                onChange={(v) => void setSetting("ranking", v)}
+                label={tx(lang, "🏅 อันดับในบ้าน", "🏅 Family ranking")}
+                desc={tx(lang, "ลูกๆ เห็นแต้มสะสมของกันและกัน เริ่มนับใหม่ทุกวันจันทร์ เห็นเฉพาะแต้ม ไม่เห็นคะแนนหรือข้อที่ผิด ถ้าปิด แต่ละคนยังสะสมแต้มของตัวเองได้", "Your children see each other's points, counted again from every Monday. Only points, never scores or mistakes. When off, each child still collects their own points.")}
+              />
             </Section>
+            <FamilyRanking key={String(me.settings.ranking)} lang={lang} />
             <ChatLogs lang={lang} me={me} />
             <Section title={tx(lang, "ผู้ปกครอง", "Guardians")}>
               <Guardians lang={lang} me={me} askKey={recheck.ask} onChanged={() => void refreshMe().then(reload)} onError={fail} />

@@ -11,7 +11,9 @@ import { isStageComplete } from "@/lib/progress";
 import { courseHref, playHref, topicHref } from "@/lib/school/catalog";
 import { deriveTierKey } from "@/lib/tiers";
 import { emojiOf, titleOf, useNames, useRecord } from "@/components/parent/LearningReportCard";
+import { pointsOf } from "@/lib/school/points";
 import type { Language, Profile } from "@/types";
+import { FamilyRanking, LevelBar } from "./Points";
 
 const card = "rounded-3xl bg-white p-5 shadow-sm";
 
@@ -53,6 +55,9 @@ export function ProgressCard({ profile }: { profile: Profile }) {
   const next = courses.find((c) => c.done < (index?.courses[c.id]?.topics ?? Infinity));
   return (
     <section className={card} aria-label={tx(lang, "ความก้าวหน้าของฉัน", "My progress")}>
+      <div className="mb-4">
+        <LevelBar points={pointsOf(rec)} lang={lang} />
+      </div>
       <Week profile={profile} lang={lang} days={learnedDays(profile.id, rec)} />
       <div className="mt-4 flex flex-col gap-2 sm:flex-row">
         {next && (
@@ -102,6 +107,22 @@ export default function MyProgress({ profile, solo }: { profile: Profile; solo: 
 
   return (
     <div className="flex flex-col gap-4">
+      <section className={card}>
+        <LevelBar points={pointsOf(rec)} lang={lang} />
+        <details className="mt-1">
+          <summary className="min-h-11 cursor-pointer py-2.5 text-sm font-bold text-purple">{tx(lang, "ได้แต้มจากอะไรบ้าง", "How to earn points")}</summary>
+          <ul className="list-disc space-y-1 pl-5 text-sm text-navy">
+            <li>{tx(lang, "ทำแบบฝึกหัดจบหนึ่งชุด: 10 แต้ม และตอบถูกได้อีกถึง 20", "Finish a set: 10 points, and up to 20 more for right answers")}</li>
+            <li>{tx(lang, "ดาวดวงใหม่: ดวงละ 10", "Each new star: 10")}</li>
+            <li>{tx(lang, "⚡ Extra: ฝึกเพิ่มหรือทบทวน 15 · ดีกว่าเดิม 10 · ถูกทุกข้อ 10 · ชุดแรกของวัน 10", "⚡ Extra: more practice or review 15 · better than before 10 · all right 10 · first set today 10")}</li>
+            <li>{tx(lang, "ผ่านแบบทดสอบประจำชั้นครั้งแรก: 50", "Pass a grade check for the first time: 50")}</li>
+            <li>{tx(lang, "แต้มไม่มีวันลด ทำชุดเดิมซ้ำในวันเดียวกันได้แต้มเฉพาะเมื่อทำได้ดีขึ้น", "Points never go down. The same set again on the same day pays only when you do better.")}</li>
+          </ul>
+        </details>
+      </section>
+
+      <FamilyRanking selfId={profile.id} lang={lang} />
+
       <section className={card}>
         <Week profile={profile} lang={lang} days={learnedDays(profile.id, rec)} />
       </section>

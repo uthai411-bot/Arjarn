@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { PASS, SCHOOL_HREF, TEACHERS, courseHref, courseTitle, familyName, findCourse, thaiGrade } from "@/lib/school/catalog";
 import { tx } from "@/lib/i18n";
+import { PointsEarned } from "@/components/child/Points";
 import { type Answer, allTopics, isCorrect, loadCourse } from "@/lib/school/content";
 import { courseOpen, saveCheck } from "@/lib/school/progress";
 import type { CourseContent, Question } from "@/lib/school/types";
@@ -183,6 +184,7 @@ export default function CheckView({ courseId }: { courseId: string }) {
               )}
             </div>
           </section>
+          <PointsEarned lang={ui} />
           <h2 className="mt-6 px-1 text-lg font-extrabold text-navy">{th ? "ข้อที่ผิด" : "Questions to review"}</h2>
           <div className="mt-2 space-y-3">
             {qs.map((x, k) =>

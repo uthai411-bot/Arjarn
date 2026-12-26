@@ -68,13 +68,15 @@ export function buildModel(opts: {
   const { course, content, map, results, band, uiLang, access, openAll } = opts;
   const byId: Record<string, Spot> = {};
   let index = 0;
+  // Never a mix of Thai and English names on one map: Thai ones only when every topic has one.
+  const allThai = content.units.every((u) => u.topics.every((t) => map?.topics[t.id]?.labelTh));
   const units: MapUnit[] = content.units.map((u, ui) => {
     const ua = map?.units?.[u.id];
     const spots = u.topics.map((t) => {
       const art = map?.topics[t.id] ?? {};
       const needs = needsOf(map, content, t.id);
       const missing = missingNeeds(band, t.id, results, needs, openAll);
-      const label = (uiLang === "th" && art.labelTh) || art.label || plain(t.title);
+      const label = (uiLang === "th" && allThai && art.labelTh) || art.label || plain(t.title);
       const s: Spot = {
         id: t.id,
         index,

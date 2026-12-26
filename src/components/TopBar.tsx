@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Profile } from "@/types";
-import { t } from "@/lib/i18n";
+import { t, tx } from "@/lib/i18n";
 
 interface TopBarProps {
   profile: Profile;
@@ -36,13 +36,21 @@ export default function TopBar({ profile, totalStars, onToggleLanguage }: TopBar
           <span>{totalStars}</span>
         </Link>
 
-        <button
-          type="button"
-          onClick={onToggleLanguage}
-          className="rounded-full bg-soft px-3 py-2 text-sm font-bold text-navy hover:bg-purple/20 sm:px-4"
-        >
-          {lang === "th" ? "TH" : "EN"}
-        </button>
+        {/* Both languages are on the button, so it shows which one is on and which one a tap gives. */}
+        <div role="group" aria-label={tx(lang, "ภาษาของเมนู", "Menu language")} className="flex rounded-full bg-soft p-1">
+          {(["th", "en"] as const).map((l) => (
+            <button
+              key={l}
+              type="button"
+              lang={l}
+              aria-pressed={lang === l}
+              onClick={() => lang !== l && onToggleLanguage()}
+              className={`min-h-9 rounded-full px-2.5 text-sm font-bold sm:px-4 ${lang === l ? "bg-purple text-white" : "text-navy hover:bg-purple/20"}`}
+            >
+              {l === "th" ? "ไทย" : "English"}
+            </button>
+          ))}
+        </div>
 
         <Link
           href="/parent"

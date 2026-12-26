@@ -63,10 +63,14 @@ export interface Course {
   title: string;
   /** English title of a Thai-language course (the Thai subject, the Thai-system science track). */
   titleEn?: string;
+  /** Thai title of an English-language course, for Thai mode (`title` stays English: the AI teacher's prompt uses it). */
+  titleTh?: string;
   /** Exam / standard label, e.g. "IGCSE 0580" or "AP Calculus AB". */
   label?: string;
   /** English label, when label is Thai. */
   labelEn?: string;
+  /** Thai label, when label is English. */
+  labelTh?: string;
   lang: "en" | "th";
   /**
    * The English ladder (Sky Bus English, Pre-A1 to B2): open to every age and grade, hidden from the grade shelves,
@@ -75,10 +79,10 @@ export interface Course {
   ladder?: boolean;
 }
 
-// Course titles: English courses keep their English (EP-style) name in both languages; Thai-language
-// courses show their Thai name in Thai mode and titleEn in English mode.
-export const courseTitle = (c: Course, lang: "th" | "en") => (lang === "en" && c.titleEn ? c.titleEn : c.title);
-export const courseLabel = (c: Course, lang: "th" | "en") => (lang === "en" && c.labelEn ? c.labelEn : c.label);
+// Course titles follow the child's app language; exam courses (IGCSE, AP, IB …) keep their proper English name.
+// The language a course is TAUGHT in is `lang`, shown as a badge on its card.
+export const courseTitle = (c: Course, lang: "th" | "en") => (lang === "en" ? c.titleEn : c.titleTh) ?? c.title;
+export const courseLabel = (c: Course, lang: "th" | "en") => (lang === "en" ? c.labelEn : c.labelTh) ?? c.label;
 export const teacherName = (t: Teacher, lang: "th" | "en") => (lang === "en" && t.nameEn ? t.nameEn : t.name);
 export const trackDetail = (k: Exclude<Track, "core">, lang: "th" | "en") => (lang === "th" && TRACKS[k].detailTh ? TRACKS[k].detailTh! : TRACKS[k].detail);
 
@@ -92,6 +96,8 @@ export const ukYear = (g: number) => g + 1;
 const thaiTitle = (grade: number) => `ภาษาไทย ${thaiGrade(grade)}`;
 const coreLabelTh = (grade: number) => `หลักสูตรแกนกลางฯ ${thaiGrade(grade)}`;
 
+const AI_LABEL_TH = "รู้จัก ใช้ และสร้าง AI";
+
 function core(grade: number): Course[] {
   const label = grade <= 8 ? `UK Year ${ukYear(grade)}` : "IGCSE year 1";
   // The AI subject starts in Grade 3 (Grades 10–12 use the shared course from sharedUpper).
@@ -102,6 +108,8 @@ function core(grade: number): Course[] {
     track: "core" as Track,
     title: family === "thai" ? thaiTitle(grade) : `${FAMILY_NAME[family]} · Grade ${grade}`,
     titleEn: family === "thai" ? `Thai Language · Grade ${grade}` : undefined,
+    titleTh: family === "thai" ? undefined : `${FAMILY_NAME_TH[family]} ${thaiGrade(grade)}`,
+    labelTh: family === "ai" ? AI_LABEL_TH : undefined,
     label: family === "thai" || family === "social" ? coreLabelTh(grade) : family === "ai" ? "AI literacy and building" : label,
     labelEn: family === "thai" || family === "social" ? `Thai core curriculum · Grade ${grade}` : undefined,
     lang: family === "thai" ? "th" : "en",
@@ -128,8 +136,8 @@ function courseTh(grade: number, slug: string, family: Family, titleTh: string, 
 function sharedUpper(grade: number): Course[] {
   return [
     { id: `g${grade}-thai`, grade, family: "thai", track: "core", title: thaiTitle(grade), titleEn: `Thai Language · Grade ${grade}`, label: "หลักสูตรแกนกลางฯ", labelEn: "Thai core curriculum", lang: "th" },
-    { id: `g${grade}-social`, grade, family: "social", track: "core", title: `Social Studies · Grade ${grade}`, label: `Thai core curriculum · Grade ${grade}`, lang: "en" },
-    { id: `g${grade}-ai`, grade, family: "ai", track: "core", title: `AI · Grade ${grade}`, label: "AI literacy and building", lang: "en" },
+    { id: `g${grade}-social`, grade, family: "social", track: "core", title: `Social Studies · Grade ${grade}`, titleTh: `${FAMILY_NAME_TH.social} ${thaiGrade(grade)}`, label: `Thai core curriculum · Grade ${grade}`, labelTh: coreLabelTh(grade), lang: "en" },
+    { id: `g${grade}-ai`, grade, family: "ai", track: "core", title: `AI · Grade ${grade}`, titleTh: `${FAMILY_NAME_TH.ai} ${thaiGrade(grade)}`, label: "AI literacy and building", labelTh: AI_LABEL_TH, lang: "en" },
     aiThai(grade),
   ];
 }
@@ -249,6 +257,18 @@ export const coursesOf = (grade: number, track?: Track) =>
   COURSES.filter((c) => !c.ladder && c.grade === grade && (grade < 10 || !track || c.track === track || c.track === "core"));
 export const tracksAt = (grade: number): Exclude<Track, "core">[] =>
   grade < 10 ? [] : grade === 10 ? ["uk", "us", "th"] : ["uk", "ib", "us", "th"];
+
+/**
+ * The Grade 10–12 system on the shelf: the one the child chose; before a choice, the Thai system in Thai mode and UK in
+ * English mode. A child who already started UK courses without choosing keeps them.
+ */
+export function trackFor(grade: number, rec: { track?: Track; topics: Record<string, unknown> }, lang: "en" | "th"): Exclude<Track, "core"> | undefined {
+  const tracks = tracksAt(grade);
+  const chosen = tracks.find((k) => k === rec.track);
+  if (chosen || !tracks.length) return chosen;
+  const started = Object.keys(rec.topics).some((id) => /^g1[0-2]-uk-/.test(id));
+  return lang === "th" && !started ? "th" : tracks[0];
+}
 
 export const GRADES = Array.from({ length: 12 }, (_, i) => i + 1);
 

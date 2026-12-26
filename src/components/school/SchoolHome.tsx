@@ -17,6 +17,7 @@ import {
   teacherName,
   thaiGrade,
   trackDetail,
+  trackFor,
   tracksAt,
   ukYear,
 } from "@/lib/school/catalog";
@@ -44,7 +45,7 @@ export default function SchoolHome() {
   const start = startGrade(rec, profile.age);
   const grade = rec.viewing ?? start;
   const tracks = tracksAt(grade);
-  const track: Exclude<Track, "core"> | undefined = tracks.length ? (rec.track && tracks.includes(rec.track) ? rec.track : tracks[0]) : undefined;
+  const track: Exclude<Track, "core"> | undefined = tracks.length ? trackFor(grade, rec, lang) : undefined;
   const aiThai = aiInThai(grade, track, lang);
   const courses = coursesOf(grade, track).filter((c) => c.family !== "ai" || (aiAllowed(profile) && c.id.endsWith("-ai-th") === aiThai));
   const anyOpen = (g: number) => (["math", "english", "science", "computing", "thai", "social", "ai"] as const).some((f) => isOpen(rec, profile.age, g, f));
@@ -149,7 +150,11 @@ export default function SchoolHome() {
         </div>
       )}
 
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+      <p className="mt-3 px-1 text-sm text-muted">
+        {tx(lang, "ปุ่ม ไทย/English ที่หน้าเส้นทางเปลี่ยนภาษาของเมนู บทเรียนแต่ละวิชาสอนเป็นภาษาตามป้ายบนการ์ด", "The language button on the journey page changes the menus. The badge on each card shows the language of its lessons.")}
+        {grade >= 3 && grade < 10 && <> {tx(lang, "วิชา AI มีสองภาษา และเปลี่ยนตามปุ่มนี้", "The AI subject comes in both languages and follows the button.")}</>}
+      </p>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
         {courses.map((c) => (
           <CourseCard key={c.id} lang={lang} course={c} otherDone={c.family === "ai" && grade < 10 ? topicsDone(rec, otherAiEdition(c.id)) : 0} open={isOpen(rec, profile.age, c.grade, c.family)} ready={index?.courses[c.id]} done={topicsDone(rec, c.id)} passed={!!rec.checks[c.id]?.passed} />
         ))}
@@ -180,6 +185,9 @@ function CourseCard({ lang, course, open, ready, done, passed, otherDone }: {
         </p>
         <p className="font-extrabold leading-snug text-navy">{courseTitle(course, lang)}</p>
         {course.label && <p className="text-xs text-muted">{courseLabel(course, lang)}</p>}
+        <p className={`mt-1.5 inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${course.lang === "th" ? "bg-[#e8f7ee] text-[#1e6b3a]" : "bg-[#eef0fb] text-[#3c4bb0]"}`}>
+          {course.lang === "th" ? tx(lang, "สอนเป็นภาษาไทย", "Taught in Thai") : tx(lang, "สอนเป็นภาษาอังกฤษ", "Taught in English")}
+        </p>
         <div className="mt-2">
           {!open ? (
             <p className="text-xs font-bold text-muted">
@@ -204,8 +212,8 @@ function CourseCard({ lang, course, open, ready, done, passed, otherDone }: {
                 <p className="mt-1.5 text-xs font-bold text-muted">
                   {tx(
                     lang,
-                    `เรียนฉบับอังกฤษไปแล้ว ${otherDone} บท เปลี่ยนปุ่ม TH เป็น EN ที่หน้าเส้นทางเพื่อเรียนต่อ`,
-                    `${otherDone} topics done in the Thai edition. Change EN to TH on the journey page to go on with it.`,
+                    `เรียนฉบับอังกฤษไปแล้ว ${otherDone} บท เปลี่ยนภาษาที่หน้าเส้นทางเพื่อเรียนต่อ`,
+                    `${otherDone} topics done in the Thai edition. Change the language on the journey page to go on with it.`,
                   )}
                 </p>
               )}

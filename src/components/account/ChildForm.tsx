@@ -104,12 +104,16 @@ export function ChildForm({ lang, child, profile, onClose }: { lang: Language; c
           </div>
           <p className="mt-1 text-sm text-muted">{t("careerHint", lang)}</p>
         </div>
-        <div className="grid grid-cols-2 gap-2">
-          {(["th", "en"] as Language[]).map((l) => (
-            <button key={l} type="button" onClick={() => setLanguage(l)} aria-pressed={language === l} className={`min-h-12 rounded-xl text-sm font-bold ${language === l ? "bg-purple text-white" : "bg-soft text-navy"}`}>
-              {l === "th" ? "ไทย" : "English"}
-            </button>
-          ))}
+        <div>
+          <p className="mb-1 text-base font-bold text-navy">{tx(lang, "ภาษาของเมนู", "Menu language")}</p>
+          <div className="grid grid-cols-2 gap-2">
+            {(["th", "en"] as Language[]).map((l) => (
+              <button key={l} type="button" onClick={() => setLanguage(l)} aria-pressed={language === l} className={`min-h-12 rounded-xl text-sm font-bold ${language === l ? "bg-purple text-white" : "bg-soft text-navy"}`}>
+                {l === "th" ? "ไทย" : "English"}
+              </button>
+            ))}
+          </div>
+          <p className="mt-1 text-sm text-muted">{tx(lang, "วิชา AI ของ ป.3–ม.3 เปลี่ยนตามปุ่มนี้ด้วย วิชาอื่นสอนเป็นภาษาตามป้ายบนการ์ดวิชา", "The AI subject in Grades 3–9 follows it too. Other subjects are taught in the language on their card.")}</p>
         </div>
         {!isNew && (
           <Check checked={selfManaged} onChange={setSelfManaged}>

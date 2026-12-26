@@ -101,7 +101,7 @@ export default function JourneyPage() {
             <span className="flex-1">
               <span className="block font-extrabold">{lang === "th" ? "โรงเรียน Botopia · ป.1–ม.6" : "Botopia School · Grade 1–12"}</span>
               <span className="block text-sm text-white/90">
-                {lang === "th" ? "เรียนครบ 6 วิชาตามชั้น · มีครู AI ประจำแต่ละวิชา" : "Six subjects for every grade, each with its own AI teacher"}
+                {lang === "th" ? "วิชาหลักครบทุกชั้น · มีครู AI ประจำแต่ละวิชา" : "The main subjects for every grade, each with its own AI teacher"}
               </span>
             </span>
             <span className="text-xl" aria-hidden>

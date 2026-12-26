@@ -77,7 +77,7 @@ export default function ChildPanel({
       )}
       {tab === "school" && (
         <>
-          <LearningReportCard profileId={p.id} name={p.name} language={lang} first={course} />
+          <LearningReportCard profile={p} language={lang} first={course} />
           <PrepResultsCard profileId={p.id} name={p.name} language={lang} />
         </>
       )}
@@ -91,7 +91,7 @@ export default function ChildPanel({
       {tab === "chat" && <ChatHistory profile={p} language={lang} />}
       {tab === "settings" && (
         <>
-          <Fold title={`📚 ${tx(lang, "บทเรียน", "Lessons")}`} hint={tx(lang, "ชั้นเริ่มต้น วิดีโอ วิชา AI ไมค์", "Starting grade, videos, AI subject, microphone")}>
+          <Fold title={`📚 ${tx(lang, "บทเรียน", "Lessons")}`} hint={tx(lang, "ชั้นเริ่มต้น วิดีโอ Prompt Lab ไมค์", "Starting grade, videos, Prompt Lab, microphone")}>
             <SchoolParentCard profileId={p.id} name={p.name} age={p.age} language={lang} />
           </Fold>
           <Fold title={`☕ ${tx(lang, "เกม รางวัล และเวลาพัก", "Game, rewards and breaks")}`} hint={tx(lang, "ชั้นในเกม รางวัล เตือนให้พัก", "Game grade, rewards, break reminder")}>

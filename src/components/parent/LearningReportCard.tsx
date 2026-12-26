@@ -5,16 +5,17 @@
 import { useCallback, useEffect, useState } from "react";
 import { subscribeSync } from "@/lib/account/sync";
 import { tx } from "@/lib/i18n";
-import { TEACHERS, courseTitle, findCourse } from "@/lib/school/catalog";
+import { TEACHERS, aiInThai, courseTitle, coursesOf, findCourse, trackFor, tracksAt } from "@/lib/school/catalog";
 import { allTopics, loadCourse, loadIndex, type SchoolIndex } from "@/lib/school/content";
 import { stars } from "@/lib/school/game";
 import { type CourseMap, loadMap } from "@/lib/school/map";
-import { type SchoolRecord, loadSchool } from "@/lib/school/progress";
+import { type SchoolRecord, loadSchool, startGrade } from "@/lib/school/progress";
 import { type Activity, type CourseReport, activity, courseReports, daySeconds, isDone, pct } from "@/lib/school/report";
 import type { CourseContent, Question } from "@/lib/school/types";
 import { expectedOf } from "@/components/school/QuestionCard";
 import { Rich } from "@/components/school/shared";
-import type { Language } from "@/types";
+import { aiAllowed } from "@/lib/school/ai-switch";
+import type { Language, Profile } from "@/types";
 
 export const minutes = (secs: number, lang: Language) => {
   const m = Math.round(secs / 60);
@@ -56,16 +57,22 @@ export function useNames(ids: string[], language: Language) {
   const what = (e: Activity) => {
     const level = /^(t\d+)-L(\d)$/.exec(e.k);
     if (level) return `${topicName(e.c, level[1])} · ${tx(language, `ฝึกเพิ่ม ชุด ${level[2]}`, `extra practice ${level[2]}`)}`;
+    if (e.k.startsWith("pre:")) {
+      const scope = e.k.slice(4);
+      const of = scope === "all" ? tx(language, "ทั้งวิชา", "whole subject") : scope[0] === "u" ? tx(language, `หน่วย ${scope.slice(1)}`, `unit ${scope.slice(1)}`) : topicName(e.c, scope);
+      return `${tx(language, "ข้อสอบก่อนเรียน", "Pre-test")} · ${of}`;
+    }
     if (e.k === "check") return tx(language, "แบบทดสอบประจำชั้น", "Grade check");
     if (e.k.startsWith("mix:")) return tx(language, "ทบทวนรวม", "Mixed review");
-    if (e.k.startsWith("out:")) return tx(language, `สอบข้าม ${e.k.slice(4).split(",").length} บท`, `Tested out of ${e.k.slice(4).split(",").length} topics`);
+    if (e.k.startsWith("out:")) return tx(language, `ผ่านข้อสอบก่อนเรียน ข้ามได้ ${e.k.slice(4).split(",").length} บท`, `Passed the pre-test, skipped ${e.k.slice(4).split(",").length} topics`);
     return topicName(e.c, e.k);
   };
   return { index, maps, topicName, what };
 }
 
 /** The Subjects tab: every score. The week at a glance is in ChildOverview. */
-export default function LearningReportCard({ profileId, name, language, first = null }: { profileId: string; name: string; language: Language; /** the course to open at the start */ first?: string | null }) {
+export default function LearningReportCard({ profile, language, first = null }: { profile: Profile; language: Language; /** the course to open at the start */ first?: string | null }) {
+  const { id: profileId, name } = profile;
   const { rec } = useRecord(profileId);
   const [open, setOpen] = useState<string | null>(first);
   const [all, setAll] = useState(false);
@@ -73,12 +80,18 @@ export default function LearningReportCard({ profileId, name, language, first = 
   const courses = rec ? courseReports(rec) : [];
   const { index, maps, what } = useNames(courses.map((c) => c.id), language);
   if (!rec) return null;
+  // the same shelf the child sees, AI included, so a subject not opened yet is on the list too
+  const grade = rec.viewing ?? startGrade(rec, profile.age);
+  const track = tracksAt(grade).length ? trackFor(grade, rec, profile.language) : undefined;
+  const aiThai = aiInThai(grade, track, profile.language);
+  const waiting = coursesOf(grade, track).filter((c) => (c.family !== "ai" || (aiAllowed(profile) && c.id.endsWith("-ai-th") === aiThai)) && !courses.some((x) => x.id === c.id));
   const total = Object.values(rec.secs ?? {}).reduce((a, b) => a + b, 0);
 
   return (
     <section className="rounded-3xl bg-white p-5 shadow-sm" aria-label={tx(language, `ผลการเรียนของ ${name}`, `${name}'s learning report`)}>
       <h3 className="text-lg font-extrabold text-navy">{tx(language, "คะแนนแต่ละวิชา", "Scores by subject")}</h3>
       {acts.length === 0 && total === 0 ? (
+        <>
         <p className="mt-3 rounded-2xl bg-soft p-4 text-sm text-navy">
           {tx(
             language,
@@ -86,6 +99,8 @@ export default function LearningReportCard({ profileId, name, language, first = 
             `${name} has not started Botopia School yet. After the first topic, scores and progress appear here.`,
           )}
         </p>
+        <Waiting list={waiting.map((c) => c.id)} language={language} />
+        </>
       ) : (
         <>
           <p className="text-xs text-muted">{tx(language, "แตะวิชาเพื่อดูคะแนนทุกบทและข้อที่ตอบผิด", "Tap a subject for the score of every topic and the questions missed.")}</p>
@@ -94,6 +109,8 @@ export default function LearningReportCard({ profileId, name, language, first = 
               <CourseRow key={c.id} c={c} total={index?.courses[c.id]?.topics} open={open === c.id} onToggle={() => setOpen(open === c.id ? null : c.id)} rec={rec} map={maps[c.id]} language={language} />
             ))}
           </ul>
+
+          <Waiting list={waiting.map((c) => c.id)} language={language} />
 
           <DayChart rec={rec} language={language} />
           {total > 0 && <p className="mt-2 text-sm text-navy">{tx(language, "เวลาเรียนรวมทั้งหมด", "Total study time")}: <b>{minutes(total, language)}</b></p>}
@@ -112,7 +129,7 @@ export default function LearningReportCard({ profileId, name, language, first = 
                         {titleOf(e.c, language)} · {timeText(e.at, language)}
                       </p>
                     </div>
-                    <Score s={e.s} note={e.exact ? undefined : tx(language, "ดีที่สุด", "best")} />
+                    <Score s={e.s} pre={e.k.startsWith("pre:")} note={e.exact ? undefined : tx(language, "ดีที่สุด", "best")} />
                   </li>
                 ))}
               </ul>
@@ -136,6 +153,23 @@ export default function LearningReportCard({ profileId, name, language, first = 
   );
 }
 
+/** Subjects of the child's grade with nothing done yet. */
+function Waiting({ list, language }: { list: string[]; language: Language }) {
+  if (!list.length) return null;
+  return (
+    <div className="mt-3">
+      <p className="text-sm font-bold text-navy">{tx(language, "ยังไม่ได้เริ่ม", "Not started yet")}</p>
+      <ul className="mt-1 flex flex-wrap gap-2">
+        {list.map((id) => (
+          <li key={id} className="rounded-full bg-soft px-3 py-1.5 text-sm text-navy">
+            <span aria-hidden>{emojiOf(id)}</span> {titleOf(id, language)}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export const titleOf = (id: string, language: Language) => {
   const c = findCourse(id);
   return c ? courseTitle(c, language) : id;
@@ -154,11 +188,11 @@ export function Tile({ label, value }: { label: string; value: string }) {
   );
 }
 
-function Score({ s, note }: { s: [number, number]; note?: string }) {
+function Score({ s, note, pre }: { s: [number, number]; note?: string; /** a pre-test: no praise and no worry sign */ pre?: boolean }) {
   const ok = s[1] > 0 && s[0] / s[1] >= 0.6;
   return (
     <p className="shrink-0 text-right text-sm font-extrabold text-navy">
-      <span aria-hidden>{ok ? "✅" : "💪"}</span> {s[0]}/{s[1]}
+      <span aria-hidden>{pre ? "📝" : ok ? "✅" : "💪"}</span> {s[0]}/{s[1]}
       <span className="block text-xs font-normal text-muted">
         {pct(s)}%{note ? ` · ${note}` : ""}
       </span>
@@ -302,7 +336,7 @@ function CourseDetail({ id, rec, map, language }: { id: string; rec: SchoolRecor
                 </p>
                 <p className="text-xs text-muted">
                   {r?.via === "testout"
-                    ? tx(language, "ผ่านด้วยการสอบข้าม", "Tested out")
+                    ? tx(language, "ผ่านข้อสอบก่อนเรียน", "Passed the pre-test")
                     : r?.via === "placement"
                       ? tx(language, "ข้ามตามผลวัดระดับ", "Skipped by the placement test")
                       : r

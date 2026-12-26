@@ -294,7 +294,7 @@ export default function Classroom({
         content: reply,
         timestamp: new Date().toISOString(),
       });
-      if (voice) say(reply.replace(/\*\*/g, ""), lang);
+      // the answer stays on screen to read: it is not read aloud (the parent's choice, 2026-12-26)
     } catch (e) {
       // "you can keep asking" would be wrong next to "no questions left today"
       if (e instanceof TutorError) setRest(null);

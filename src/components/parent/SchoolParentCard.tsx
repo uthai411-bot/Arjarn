@@ -20,6 +20,8 @@ export default function SchoolParentCard({ profileId, name, age, language }: { p
   const [rec, setRec] = useState<SchoolRecord | null>(null);
   const [videos, setVideos] = useState(true);
   const [ai, setAi] = useState(true);
+  // AI is a normal subject with no switch of its own; the switch only shows for a parent who had turned it off
+  const [aiWasOff, setAiWasOff] = useState(false);
   const [lab, setLab] = useState(true);
   const [openAll, setOpenAll] = useState(false);
   const [eng, setEng] = useState<EnglishSwitch>({});
@@ -29,6 +31,7 @@ export default function SchoolParentCard({ profileId, name, age, language }: { p
     setRec(loadSchool(profileId));
     setVideos(videosAllowed(loadProfiles().find((p) => p.id === profileId)));
     setAi(aiAllowed(loadProfiles().find((p) => p.id === profileId)));
+    setAiWasOff(!aiAllowed(loadProfiles().find((p) => p.id === profileId)));
     setLab(labAllowed(loadProfiles().find((p) => p.id === profileId)));
     setOpenAll(levelsOpenAll(loadProfiles().find((p) => p.id === profileId)));
     setEng(loadProfiles().find((p) => p.id === profileId)?.english ?? {});
@@ -92,7 +95,7 @@ export default function SchoolParentCard({ profileId, name, age, language }: { p
           <span className={`absolute top-1 h-6 w-6 rounded-full shadow transition ${videos ? "left-7 bg-white" : "left-1 bg-navy/30"}`} />
         </button>
       </div>
-      <div className="mt-3 flex items-center justify-between gap-4 rounded-2xl bg-soft p-3">
+      {aiWasOff && <div className="mt-3 flex items-center justify-between gap-4 rounded-2xl bg-soft p-3">
         <div>
           <p className="text-sm font-bold text-navy">🦜 {th ? "วิชา AI (ปัญญาประดิษฐ์)" : "AI subject"}</p>
           <Explain lang={language} short={th ? "บทเรียนเรื่อง AI ป.3 ถึง ม.6" : "Lessons about AI, Grades 3 to 12."}>
@@ -114,7 +117,7 @@ export default function SchoolParentCard({ profileId, name, age, language }: { p
         >
           <span className={`absolute top-1 h-6 w-6 rounded-full shadow transition ${ai ? "left-7 bg-white" : "left-1 bg-navy/30"}`} />
         </button>
-      </div>
+      </div>}
       <div className="mt-3 flex items-center justify-between gap-4 rounded-2xl bg-soft p-3">
         <div>
           <p className="text-sm font-bold text-navy">🧪 {th ? "Prompt Lab (AI ตอบจริง)" : "Prompt Lab (a real AI answers)"}</p>

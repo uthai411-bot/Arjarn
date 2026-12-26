@@ -57,7 +57,9 @@ export function weekSummary(rec: SchoolRecord, now = new Date()) {
   const from = days[0].day;
   const list = activity(rec).filter((e) => ymd(new Date(e.at)) >= from);
   const active = new Set([...days.filter((d) => d.secs > 0).map((d) => d.day), ...list.map((e) => ymd(new Date(e.at)))]);
-  return { secs: days.reduce((a, d) => a + d.secs, 0), tries: list.length, average: average(list), activeDays: active.size };
+  // a pre-test is taken before the lesson: it is a day of study, but not practice and not part of the average
+  const practice = list.filter((e) => !/^(pre|out):/.test(e.k));
+  return { secs: days.reduce((a, d) => a + d.secs, 0), tries: practice.length, average: average(practice), activeDays: active.size };
 }
 
 export interface CourseReport {

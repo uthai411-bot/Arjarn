@@ -42,6 +42,8 @@ export interface SchoolRecord {
   rev?: Record<string, Record<string, { box: number; due: string }>>;
   /** Best result of the mixed rounds: course → "r5:u1" (Round 5, one unit) | "r6" (Round 6, whole course) | "today". */
   mix?: Record<string, Record<string, TopicResult>>;
+  /** Pre-tests taken: course → "all" | "u2" | "t05" → the latest score. */
+  pre?: Record<string, Record<string, { s: [number, number]; at: string }>>;
   /** Every finished try, oldest first (the last LOG_MAX), for the parent's learning report. */
   log?: LogEntry[];
   /** Learning seconds per local day (YYYY-MM-DD) and course, the last DAYS_KEPT days. */
@@ -50,7 +52,7 @@ export interface SchoolRecord {
   placement?: { band: number; at: string; version: number; seen: string[]; start: { course: string; topic: string }; self?: string; thaiAll?: boolean };
 }
 
-/** One finished try. `k`: "t03" | "t03-L2" | "check" | "mix:r5:u1" | "out:t01,t02" (a unit test-out). */
+/** One finished try. `k`: "t03" | "t03-L2" | "check" | "mix:r5:u1" | "out:t01,t02" (skipped by a pre-test) | "pre:t05" (a pre-test below the pass mark). */
 export interface LogEntry {
   at: string;
   c: string;
@@ -119,6 +121,16 @@ export function saveTopic(course: string, topic: string, correct: number, total:
 }
 
 /** Test-out of a unit: passing marks every topic of the unit done with the test score. */
+/** A finished pre-test. Passed: its topics count as done. Not passed: only the score is kept, nothing is lost. */
+export function savePretest(course: string, scope: string, topics: string[], correct: number, total: number, passed: boolean) {
+  updateSchool((r) => {
+    const at = new Date().toISOString();
+    ((r.pre ??= {})[course] ??= {})[scope] = { s: [correct, total], at };
+    if (!passed) log(r, at, course, `pre:${scope}`, correct, total);
+  });
+  if (passed) saveTestOut(course, topics, correct, total);
+}
+
 export function saveTestOut(course: string, topics: string[], correct: number, total: number) {
   return updateSchool((r) => {
     const byCourse = (r.topics[course] ??= {});

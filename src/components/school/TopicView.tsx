@@ -47,6 +47,7 @@ import Classroom from "./Classroom";
 import Episode from "./Episode";
 import { prefetchLines, setVoiceCast } from "@/lib/school/voice";
 import { RetellButtons, StoryPanel } from "./Story";
+import PretestGate from "./PretestGate";
 import TeacherChat from "./TeacherChat";
 import WatchTalk from "./WatchTalk";
 import { ExamCard, TrickButton, TrickCard } from "./Tricks";
@@ -305,6 +306,8 @@ function Level({
     // never resume on the last (finished) page or past the end
     return p !== null && p < steps.length - 1 ? p : 0;
   });
+  // a level the child has not touched yet starts with the choice: pre-test or lesson
+  const [gate, setGate] = useState(() => !rec.topics[courseId]?.[topic.id] && !rec.pre?.[courseId]?.[topic.id] && (typeof window === "undefined" || readPos(posId) === null));
   const [qi, setQi] = useState(0);
   const [right, setRight] = useState(0);
   const [missed, setMissed] = useState<string[]>([]);
@@ -445,6 +448,19 @@ function Level({
         )
       }
     >
+      {gate && (
+        <PretestGate
+          href={`/school/${courseId}/testout#${topic.id}`}
+          color={t.color}
+          ui={ui}
+          onStart={() => {
+            savePos(posId, 0);
+            setGate(false);
+          }}
+        />
+      )}
+      {!gate && (
+        <>
       {/* step progress */}
       <div
         className="mb-4 flex gap-1.5"
@@ -881,6 +897,8 @@ function Level({
                   ]
           }
         />
+      )}
+        </>
       )}
     </Page>,
   );

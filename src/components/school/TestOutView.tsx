@@ -1,98 +1,108 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
-import { PASS, TEACHERS, courseHref, courseTitle, findCourse } from "@/lib/school/catalog";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { TEACHERS, courseHref, courseTitle, findCourse, topicHref } from "@/lib/school/catalog";
 import { tx } from "@/lib/i18n";
 import { type Answer, isCorrect, loadCourse } from "@/lib/school/content";
-import { courseOpen, saveTestOut } from "@/lib/school/progress";
-import type { CourseContent, Question, Topic, Unit } from "@/lib/school/types";
+import { thaiHelpFor } from "@/lib/school/english";
+import { buildPretest, isScope, needToSkip, scopeTopics, testSize } from "@/lib/school/pretest";
+import { addSeconds, courseOpen, savePretest } from "@/lib/school/progress";
+import type { CourseContent } from "@/lib/school/types";
 import { AnswerInput, QuestionBody, Solution } from "./QuestionCard";
-import { NoProfile, Page, Rich, useSchool } from "./shared";
+import { NoProfile, Page, Rich, ThaiHelpScope, useSchool } from "./shared";
 
-const TEST_SIZE = 10;
-const shuffle = <T,>(a: T[]): T[] => {
-  const x = [...a];
-  for (let i = x.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [x[i], x[j]] = [x[j], x[i]];
-  }
-  return x;
-};
-
-/** Hardest first: the topic's check questions, then Round 4, Round 3, Round 2, then practice. */
-const pool = (t: Topic): Question[] => [...shuffle(t.check), ...shuffle(t.levels?.[2]?.practice ?? []), ...shuffle(t.levels?.[1]?.practice ?? []), ...shuffle(t.levels?.[0]?.practice ?? []), ...shuffle(t.practice)];
-
-/** 10 mixed questions across the unit's topics: one from each topic in turn, until there are 10. */
-function buildTest(unit: Unit): { q: Question; topic: Topic }[] {
-  const topics = shuffle(unit.topics);
-  const lists = topics.map((t) => ({ t, qs: pool(t) }));
-  const out: { q: Question; topic: Topic }[] = [];
-  for (let round = 0; out.length < TEST_SIZE && round < 20; round++)
-    for (const { t, qs } of lists) {
-      if (out.length >= TEST_SIZE) break;
-      if (qs[round]) out.push({ q: qs[round], topic: t });
-    }
-  return out;
-}
-
-/** /school/<course>/testout#u1: a 10-question test for a whole unit; 80% marks every topic of the unit done. */
+/**
+ * The pre-test: /school/<course>/testout#all (the whole subject), #u1 (one unit) or #t05 (one level).
+ * 90% or more marks every topic in it done, so the child can skip it.
+ */
 export default function TestOutView({ courseId }: { courseId: string }) {
   const course = findCourse(courseId)!;
   const t = TEACHERS[course.family];
   const { profile, rec, ready, reload, lang: ui } = useSchool();
   const th = ui === "th";
   const [content, setContent] = useState<CourseContent | null | undefined>(undefined);
-  const [unitId, setUnitId] = useState<string | null>(null);
+  const [scope, setScope] = useState<string | null>(null);
+  // a new test each time: other questions, no answers yet
+  const [round, setRound] = useState(0);
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [i, setI] = useState(0);
   const [submitted, setSubmitted] = useState(false);
 
+  const began = useRef(0);
+  const restart = () => {
+    began.current = Date.now();
+    setRound((n) => n + 1);
+    setAnswers([]);
+    setI(0);
+    setSubmitted(false);
+    window.scrollTo({ top: 0 });
+  };
+
   useEffect(() => {
     loadCourse(courseId).then(setContent);
-    const read = () => setUnitId(/^#(u\d+)$/.exec(window.location.hash)?.[1] ?? "");
+    const read = () => {
+      const s = window.location.hash.slice(1);
+      setScope(isScope(s) ? s : "");
+      restart();
+    };
     read();
     window.addEventListener("hashchange", read);
     return () => window.removeEventListener("hashchange", read);
   }, [courseId]);
 
-  const unit = content?.units.find((u) => u.id === unitId);
-  const test = useMemo(() => (unit ? buildTest(unit) : []), [unit]);
+  const topics = useMemo(() => (content && scope ? scopeTopics(content, scope) : []), [content, scope]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const test = useMemo(() => (scope && topics.length ? buildPretest(topics, testSize(scope, topics.length)) : []), [topics, scope, round]);
 
   if (!ready) return null;
   if (!profile) return <NoProfile />;
   const back = courseHref(courseId);
   const backLabel = tx(ui, "กลับหน้าวิชา", "Back to the course");
-  if (!courseOpen(rec, profile.age, courseId) || content === null || (content && unitId !== null && !unit))
+  if (!courseOpen(rec, profile.age, courseId) || content === null || (content && scope !== null && !topics.length))
     return (
       <Page back={back} backLabel={backLabel} title={courseTitle(course, ui)}>
         <p className="rounded-3xl bg-white p-6 text-center font-bold text-navy shadow-sm">{tx(ui, "ข้อสอบนี้ยังไม่เปิดนะ", "This test isn't open yet.")}</p>
       </Page>
     );
-  if (!content || !unit) return null;
+  if (!content || !scope || !topics.length) return null;
   const lang = content.lang;
   const q = test[i]?.q;
   const score = test.filter((x, k) => isCorrect(x.q, answers[k] ?? null)).length;
-  const need = Math.ceil(PASS * test.length);
+  const need = needToSkip(test.length);
   const passed = score >= need;
   const answered = answers.filter((a) => a !== null && a !== undefined && a !== "").length;
   const missedTopics = [...new Set(test.filter((x, k) => !isCorrect(x.q, answers[k] ?? null)).map((x) => x.topic))];
 
   const submit = () => {
-    if (passed) saveTestOut(courseId, unit.topics.map((x) => x.id), score, test.length);
+    // time on the test, at most a minute per question so an open page left alone adds little
+    addSeconds(courseId, Math.min(60 * test.length, (Date.now() - began.current) / 1000));
+    savePretest(courseId, scope, topics.map((x) => x.id), score, test.length, passed);
     reload();
     setSubmitted(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  return (
-    <Page back={back} backLabel={backLabel} color={t.color} kicker={courseTitle(course, ui)} title={`⏩ ${th ? "ข้ามหน่วยนี้" : "Test out"}: ${unit.title}`}>
+  const one = scope[0] === "t" ? topics[0] : null;
+  const all = content.units.flatMap((u) => u.topics);
+  const next = one ? all[all.indexOf(one) + 1] : undefined;
+  const name = scope === "all" ? courseTitle(course, ui) : one ? one.title : (content.units.find((u) => u.id === scope)?.title ?? "");
+  const wrap = (page: React.ReactNode) => (course.ladder ? <ThaiHelpScope mode={thaiHelpFor(profile, rec, courseId)}>{page}</ThaiHelpScope> : page);
+
+  return wrap(
+    <Page
+      back={back}
+      backLabel={backLabel}
+      color={t.color}
+      kicker={`📝 ${tx(ui, "ข้อสอบก่อนเรียน", "Pre-test")} · ${courseTitle(course, ui)}`}
+      title={<Rich text={name} lang={lang} />}
+    >
       {!submitted ? (
         <section className="rounded-3xl bg-white p-5 shadow-sm">
           <p className="mb-3 text-sm font-bold text-muted">
             {th
-              ? `ตอบถูก ${need} ใน ${test.length} ข้อ เพื่อข้ามทุกบทในหน่วยนี้ ไม่ผ่านก็ไม่เสียอะไร ลองใหม่ได้ ข้อสอบจะสุ่มข้อใหม่`
-              : `Get ${need} of ${test.length} right to skip every topic in this unit. If you don't pass, nothing is lost: try again for a fresh mix.`}
+              ? `มาดูกันว่ารู้อะไรแล้วบ้าง ตอบถูก ${need} จาก ${test.length} ข้อ ข้ามไปได้เลย ข้อไหนยังไม่รู้ ข้ามไปก่อนได้ ไม่เสียอะไร`
+              : `Let's see what you know already. Get ${need} of ${test.length} right and you can skip it. Leave out anything you don't know yet: nothing is lost.`}
           </p>
           <div className="mb-3 flex flex-wrap gap-1.5">
             {test.map((_, k) => {
@@ -153,13 +163,23 @@ export default function TestOutView({ courseId }: { courseId: string }) {
             <p className="mt-1 font-bold text-muted">
               {passed
                 ? th
-                  ? `ผ่าน! ข้ามหน่วยนี้แล้ว (${unit.topics.length} บท)`
-                  : `Passed! You skipped this unit (${unit.topics.length} topics).`
+                  ? one
+                    ? "รู้เรื่องนี้ดีแล้ว! ไม่ต้องเรียนด่านนี้ ไปต่อได้เลย"
+                    : `รู้เรื่องนี้ดีแล้ว! ไม่ต้องเรียน ${topics.length} บทนี้ ไปต่อได้เลย`
+                  : one
+                    ? "You know this already! No need to study this level: move on."
+                    : `You know this already! No need to study these ${topics.length} topics: move on.`
                 : th
-                  ? `ต้องได้ ${need} ข้อขึ้นไป ลองบทที่พลาดด้านล่าง แล้วกลับมาสอบใหม่ได้`
-                  : `You need ${need}. Try the topics you missed below, then test again whenever you like.`}
+                  ? one
+                    ? "ตอนนี้รู้แล้วว่าจะเรียนอะไรเพิ่ม ไปเรียนกันเลย!"
+                    : "ตอนนี้รู้แล้วว่าจะเรียนอะไรเพิ่ม เริ่มจากบทด้านล่างได้เลย"
+                  : one
+                    ? "Now you know what there is to learn. Let's go!"
+                    : "Now you know what there is to learn. Start with a topic below."}
             </p>
-            {!passed && missedTopics.length > 0 && (
+            {!one && missedTopics.length > 0 && (
+              <>
+                {passed && <p className="mt-3 text-sm font-bold text-muted">{tx(ui, "บทที่ยังพลาดอยู่ อยากทบทวนก็เปิดได้", "Topics with a miss, if you want a quick look")}</p>}
               <ul className="mt-3 space-y-1 text-left text-sm font-bold text-navy">
                 {missedTopics.map((x) => (
                   <li key={x.id}>
@@ -169,19 +189,30 @@ export default function TestOutView({ courseId }: { courseId: string }) {
                   </li>
                 ))}
               </ul>
+              </>
             )}
             <div className="mt-4 flex flex-wrap justify-center gap-2">
               <Link href={back} className="flex min-h-14 items-center rounded-2xl bg-white px-6 font-extrabold text-navy ring-2 ring-[#e2e5ee]">
                 {th ? "กลับหน้าวิชา" : "Back to the course"}
               </Link>
+              {one && !passed && (
+                <Link href={topicHref(courseId, one.id)} className="flex min-h-14 items-center rounded-2xl px-6 font-extrabold text-white" style={{ background: t.color }}>
+                  {th ? "เริ่มเรียนด่านนี้ →" : "Start this level →"}
+                </Link>
+              )}
+              {passed && next && (
+                <Link href={topicHref(courseId, next.id)} className="flex min-h-14 items-center rounded-2xl px-6 font-extrabold text-white" style={{ background: t.color }}>
+                  {th ? "ไปด่านต่อไป →" : "Next level →"}
+                </Link>
+              )}
               {!passed && (
-                <button type="button" onClick={() => window.location.reload()} className="min-h-14 rounded-2xl px-6 font-extrabold text-white" style={{ background: t.color }}>
-                  {th ? "สอบใหม่" : "Test again"}
+                <button type="button" onClick={restart} className="min-h-14 rounded-2xl bg-white px-6 font-extrabold text-navy ring-2 ring-[#e2e5ee]">
+                  {th ? "ลองข้อสอบชุดใหม่" : "Try new questions"}
                 </button>
               )}
             </div>
           </section>
-          <h2 className="mt-6 px-1 text-lg font-extrabold text-navy">{th ? "ข้อที่ผิด" : "Questions to review"}</h2>
+          {score < test.length && <h2 className="mt-6 px-1 text-lg font-extrabold text-navy">{th ? "ข้อที่ยังไม่ถูก" : "Questions to look at"}</h2>}
           <div className="mt-2 space-y-3">
             {test.map((x, k) =>
               isCorrect(x.q, answers[k] ?? null) ? null : (

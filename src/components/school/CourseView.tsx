@@ -10,6 +10,7 @@ import { tx } from "@/lib/i18n";
 import { useDocTitle } from "@/hooks/useDocTitle";
 import { allTopics, loadCourse } from "@/lib/school/content";
 import { band as bandOf, playful, stars } from "@/lib/school/game";
+import { testSize } from "@/lib/school/pretest";
 import { courseOpen, dueTopics } from "@/lib/school/progress";
 import LevelMap from "./LevelMap";
 import type { CourseContent } from "@/lib/school/types";
@@ -32,6 +33,7 @@ export default function CourseView({ courseId }: { courseId: string }) {
   if (!profile) return <NoProfile />;
   const results = rec.topics[courseId] ?? {};
   const check = rec.checks[courseId];
+  const preAll = rec.pre?.[courseId]?.all;
   const topics = content ? allTopics(content) : [];
   const done = topics.filter((x) => stars(results[x.id]) > 0);
   const hard = topics.filter((x) => results[x.id] && stars(results[x.id]) === 0);
@@ -87,15 +89,41 @@ export default function CourseView({ courseId }: { courseId: string }) {
             </div>
           </section>
 
+          {done.length === 0 && !course.ladder && (
+            <section className="mt-6 rounded-3xl bg-white p-5 shadow-sm">
+              <p className="text-lg font-extrabold text-navy">📝 {tx(ui, "ข้อสอบก่อนเรียน", "Pre-test")}</p>
+              <p className="mt-1 text-sm text-muted">
+                {tx(
+                  ui,
+                  `${testSize("all", topics.length)} ข้อ จากทุกบทของวิชานี้ ถูก 90% ขึ้นไป ข้ามทั้งวิชาได้เลย ถ้าไม่ถึง จะได้รู้ว่าควรเริ่มเรียนบทไหน`,
+                  `${testSize("all", topics.length)} questions from every topic. Get 90% or more and you can skip the whole subject. If not, you'll know which topics to start with.`,
+                )}
+              </p>
+              {preAll && (
+                <p className="mt-2 text-sm font-bold text-navy">
+                  {tx(ui, "ครั้งล่าสุด", "Last time")}: {preAll.s[0]}/{preAll.s[1]}
+                </p>
+              )}
+              <Link href={`/school/${courseId}/testout#all`} className="mt-3 inline-flex min-h-12 items-center rounded-2xl px-5 font-extrabold text-white" style={{ background: t.color }}>
+                {preAll ? tx(ui, "ลองอีกครั้ง", "Try again") : tx(ui, "เริ่มทำ", "Start")}
+              </Link>
+            </section>
+          )}
+
           <LevelMap uiLang={ui} course={course} content={content} results={results} band={b} openAll={levelsOpenAll(profile)} />
 
           {content.units.some((u) => u.topics.some((x) => stars(results[x.id]) === 0)) && (
             <section className="mt-6 rounded-3xl bg-white p-5 shadow-sm">
               <p className="font-extrabold text-navy">⏩ {th ? "รู้แล้วใช่ไหม? ข้ามได้ทั้งหน่วย" : "Know it already? Skip a whole unit"}</p>
               <p className="mt-1 text-sm text-muted">
-                {th ? "ทำข้อสอบ 10 ข้อของหน่วย ถ้าได้ 80% ขึ้นไปจะข้ามทุกบทในหน่วยนั้น ไม่ผ่านก็ไม่เสียอะไร" : "Take a 10-question test on a unit. Score 80% or more and every topic in it counts as done. Missing it costs nothing."}
+                {th ? "ทำข้อสอบ 10 ข้อของหน่วย ถ้าได้ 90% ขึ้นไปจะข้ามทุกบทในหน่วยนั้น ไม่ผ่านก็ไม่เสียอะไร" : "Take a 10-question test on a unit. Score 90% or more and every topic in it counts as done. Missing it costs nothing."}
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
+                {done.length > 0 && !course.ladder && (
+                  <Link href={`/school/${courseId}/testout#all`} className="min-h-11 rounded-full bg-soft px-4 py-2.5 text-sm font-bold text-navy">
+                    📝 {tx(ui, `ทั้งวิชา (${testSize("all", topics.length)} ข้อ)`, `Whole subject (${testSize("all", topics.length)} questions)`)}
+                  </Link>
+                )}
                 {content.units
                   .filter((u) => u.topics.some((x) => stars(results[x.id]) === 0))
                   .map((u) => (

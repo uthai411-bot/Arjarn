@@ -29,7 +29,6 @@ import { isOpen, startGrade, topicsDone, updateSchool } from "@/lib/school/progr
 import type { Track } from "@/lib/school/types";
 import { aiAllowed } from "@/lib/school/ai-switch";
 import { Bar, NoProfile, Page, useSchool } from "./shared";
-import ThemePicker from "./ThemePicker";
 
 /** /school: pick a grade (and, from Grade 10, a system), then a subject. */
 export default function SchoolHome() {
@@ -116,8 +115,6 @@ export default function SchoolHome() {
         </span>
         <span aria-hidden>▶</span>
       </Link>
-
-      <ThemePicker initial={rec.themes ?? []} onChange={reload} lang={lang} />
 
       <div className="mt-5 flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-xl font-extrabold text-navy">

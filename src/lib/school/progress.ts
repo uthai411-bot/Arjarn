@@ -32,8 +32,6 @@ export interface SchoolRecord {
   grade?: number;
   /** Last grade the child looked at, so /school reopens there. */
   viewing?: number;
-  /** Favourite themes the child picked (ids from game.THEMES), for story retelling. */
-  themes?: string[];
   /** Extra practice levels: course → topic → "2" | "3" → best result. */
   levels?: Record<string, Record<string, Record<string, TopicResult>>>;
   /** Real time spent learning, in seconds: course → seconds (capped per step, only while the page is visible). */

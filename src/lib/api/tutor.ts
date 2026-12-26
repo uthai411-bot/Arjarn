@@ -4,7 +4,7 @@ import { aiBase } from "@/lib/school/ai-base";
 import { buildTutorSystemPrompt, TutorContext, TutorProfileInfo } from "@/lib/tutor-prompt";
 import { CareerId } from "@/types";
 import { type OnUsage, costUsd } from "./usage";
-import { buildRetellPrompt, buildSchoolPrompt, cleanContext } from "@/lib/school/tutor-prompt";
+import { buildSchoolPrompt, cleanContext } from "@/lib/school/tutor-prompt";
 import { findCourse } from "@/lib/school/catalog";
 import { LABS, labMaxChars, labMaxTokens, labSystem, looksPersonal } from "@/lib/school/lab-core";
 import { type ImageGate, MAX_TUTOR_BODY, buildCheckRules, buildPrepPersona, checkUserText, cleanPrep, prepareCheck } from "./board-check";
@@ -72,19 +72,11 @@ export async function handleTutor(
 
   let systemPrompt: string;
   let maxTokens = 500;
-  let turns = messages;
   if (body.school !== undefined) {
     const ctx = cleanContext(body.school);
     if (!ctx) return Response.json({ error: "unknown_course" }, { status: 400 });
-    if (ctx.retell) {
-      // One short creative reply; no chat history needed.
-      systemPrompt = buildRetellPrompt(ctx);
-      maxTokens = 450;
-      turns = [{ role: "user", content: "Tell the story now." }];
-    } else {
-      systemPrompt = buildSchoolPrompt(ctx);
-      maxTokens = 900;
-    }
+    systemPrompt = buildSchoolPrompt(ctx);
+    maxTokens = 900;
   } else {
     const career = getCareer(body.profile?.career);
     if (!career) {
@@ -93,7 +85,7 @@ export async function handleTutor(
     systemPrompt = buildTutorSystemPrompt(body.profile, career, body.context);
   }
 
-  return streamReply(apiKey, systemPrompt, maxTokens, turns, body.profile?.language, onUsage);
+  return streamReply(apiKey, systemPrompt, maxTokens, messages, body.profile?.language, onUsage);
 }
 
 /** Prompt Lab: only levels listed in lab.ts, one prompt of at most labMaxChars(), no history, a short locked reply. */
@@ -121,7 +113,7 @@ async function handleCheck(body: TutorRequestBody, apiKey: string, onUsage: OnUs
   } else {
     const ctx = cleanContext(body.school);
     if (!ctx) return Response.json({ error: "unknown_course" }, { status: 400 });
-    persona = buildSchoolPrompt({ ...ctx, question: undefined, retell: undefined });
+    persona = buildSchoolPrompt({ ...ctx, question: undefined });
     grade = findCourse(ctx.courseId)!.grade;
   }
   const prep = await prepareCheck(body as unknown as Record<string, unknown>, gate);

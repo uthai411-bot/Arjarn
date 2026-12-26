@@ -1,4 +1,4 @@
-// Game layer for Botopia School: age bands, stars, level unlocking and favourite themes.
+// Game layer for Botopia School: age bands, stars, and level unlocking.
 // Design notes (see AUTHORING.md "Stories"): progress feedback, not rewards to chase — no lives, no timers,
 // no streak loss. Stars show how well a level went; levels are open unless they truly build on another.
 import type { TopicResult } from "./progress";
@@ -44,24 +44,6 @@ export function levelOpen(b: Band, id: string, results: Record<string, TopicResu
 export function missingNeeds(b: Band, id: string, results: Record<string, TopicResult>, needs: string[] = [], openAll = false): string[] {
   return levelOpen(b, id, results, needs, openAll) ? [] : needs.filter((n) => stars(results[n]) === 0);
 }
-
-/** Things a child can pick as favourites; the AI teacher retells a level's story in one of them. */
-export const THEMES: { id: string; emoji: string; en: string; th: string }[] = [
-  { id: "space", emoji: "🚀", en: "Space", th: "อวกาศ" },
-  { id: "dinosaurs", emoji: "🦕", en: "Dinosaurs", th: "ไดโนเสาร์" },
-  { id: "animals", emoji: "🐘", en: "Animals", th: "สัตว์" },
-  { id: "ocean", emoji: "🐠", en: "Ocean", th: "ใต้ทะเล" },
-  { id: "robots", emoji: "🤖", en: "Robots", th: "หุ่นยนต์" },
-  { id: "art", emoji: "🎨", en: "Art", th: "ศิลปะ" },
-  { id: "music", emoji: "🎵", en: "Music", th: "ดนตรี" },
-  { id: "sport", emoji: "⚽", en: "Sport", th: "กีฬา" },
-  { id: "fairy-tales", emoji: "🏰", en: "Fairy tales", th: "เทพนิยาย" },
-  { id: "food", emoji: "🍜", en: "Cooking", th: "ทำอาหาร" },
-  { id: "nature", emoji: "🌳", en: "Nature", th: "ธรรมชาติ" },
-  { id: "detectives", emoji: "🔎", en: "Detectives", th: "นักสืบ" },
-];
-
-export const themeById = (id: string) => THEMES.find((t) => t.id === id);
 
 /** Effort-focused praise (Mueller & Dweck): praise the strategy, never "clever". */
 export function praise(p: number, th: boolean): string {

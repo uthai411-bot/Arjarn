@@ -46,7 +46,7 @@ import { questionText } from "@/lib/board/question";
 import Classroom from "./Classroom";
 import Episode from "./Episode";
 import { prefetchLines, setVoiceCast } from "@/lib/school/voice";
-import { RetellButtons, StoryPanel } from "./Story";
+import { StoryPanel } from "./Story";
 import PretestGate from "./PretestGate";
 import TeacherChat from "./TeacherChat";
 import WatchTalk from "./WatchTalk";
@@ -507,17 +507,6 @@ function Level({
                   : "The problem"
             }
           />
-          {fun && (
-            <RetellButtons
-              profile={profile}
-              themes={rec.themes ?? []}
-              courseId={courseId}
-              topicId={topic.id}
-              topicTitle={topic.title}
-              hook={topic.story.hook}
-              lang={lang}
-            />
-          )}
           <div className="mt-5">
             {nextBtn(
               fun

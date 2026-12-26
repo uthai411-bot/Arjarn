@@ -19,6 +19,12 @@ export function TrickCard({ k, lang, ui }: { k: Trick } & Props) {
       <p className="mt-2 rounded-2xl bg-white px-4 py-3 text-[17px] font-extrabold leading-relaxed text-[#8a5200]">
         “<Rich text={k.say} lang={lang} />”
       </p>
+      {k.figure && (
+        <figure className="mt-3 rounded-2xl bg-white p-1.5">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`data:image/svg+xml;utf8,${encodeURIComponent(k.figure.svg)}`} alt={k.figure.alt} className="mx-auto max-h-96" />
+        </figure>
+      )}
       <ol className="mt-3 list-decimal space-y-1 pl-5 text-[15px]">
         {k.steps.map((s, i) => (
           <li key={i}>

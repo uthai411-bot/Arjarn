@@ -110,6 +110,13 @@ export default function Visual({ v, lang, color }: { v: V; lang: "en" | "th"; co
           <Caption text={v.label} lang={lang} />
         </figure>
       );
+    case "figure":
+      return (
+        <figure className={box} style={ring}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`data:image/svg+xml;utf8,${encodeURIComponent(v.svg)}`} alt={v.alt} className="mx-auto max-h-80" />
+        </figure>
+      );
     case "blocks":
       return (
         <figure className={box} style={ring}>

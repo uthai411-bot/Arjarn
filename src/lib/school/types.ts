@@ -160,6 +160,8 @@ export interface Trick {
   emoji: string;
   /** The short line or rhyme to remember. */
   say: RichText;
+  /** Optional SVG drawing of the shape to look for, shown as an image. */
+  figure?: { svg: string; alt: string };
   /** 2–4 short steps. */
   steps: RichText[];
   example: { q: RichText; steps: RichText[] };
@@ -187,6 +189,8 @@ export interface Watch {
 
 /** A picture shown inside a class line. */
 export type Visual =
+  /** A simple SVG drawing, shown as an image (never run as code). */
+  | { type: "figure"; svg: string; alt: string }
   | { type: "big"; text: RichText }
   /** Place-value blocks: hundreds squares, tens sticks, ones cubes. */
   | { type: "blocks"; h: number; t: number; o: number; label?: RichText }

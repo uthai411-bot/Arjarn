@@ -86,6 +86,12 @@ function checkRich(text, where, errs) {
   if (/<\/?[a-z][^>]*>|\$\$|\\frac|\\\(|^#{1,6} /im.test(text)) errs.push(`${where}: HTML, LaTeX or Markdown heading`);
 }
 
+/** An SVG drawing with its description, on the class board or on a trick card. */
+function checkFigure(f, where, errs) {
+  checkSvg(f.svg, where, errs);
+  if (typeof f.alt !== "string" || f.alt.length < 5) errs.push(`${where}: figure needs alt text`);
+}
+
 function checkSvg(svg, where, errs) {
   if (typeof svg !== "string" || !/^\s*<svg[\s>]/.test(svg)) errs.push(`${where}: figure must start with <svg`);
   else {
@@ -263,7 +269,7 @@ async function verifyCourse(id) {
     if (t.teach === undefined) warns.push(`${w}: no class yet`);
     else if (!Array.isArray(t.teach) || t.teach.length < 15 || t.teach.length > 45) errs.push(`${w}: class needs 15–45 beats`);
     else {
-      const VIS = new Set(["big", "blocks", "line", "table", "emoji"]);
+      const VIS = new Set(["big", "blocks", "line", "table", "emoji", "figure"]);
       let asks = 0;
       if (!("part" in (t.teach[0] ?? {}))) errs.push(`${w}/class: should start with a part`);
       t.teach.forEach((b, k) => {
@@ -280,6 +286,7 @@ async function verifyCourse(id) {
         } else checkRich(b?.text, at, errs);
         if (b?.mood !== undefined && !MOODS.has(b.mood)) errs.push(`${at}: unknown mood "${b.mood}"`);
         if (b?.show && !VIS.has(b.show.type)) errs.push(`${at}: unknown picture type "${b.show.type}"`);
+        if (b?.show?.type === "figure") checkFigure(b.show, at, errs);
         if (b?.show?.type === "table" && !(b.show.table?.header?.length && b.show.table?.rows?.length)) errs.push(`${at}: table picture needs table.header and table.rows`);
         if (b?.show?.type === "blocks" && ![b.show.h, b.show.t, b.show.o].every((x) => Number.isInteger(x) && x >= 0 && x <= 20)) errs.push(`${at}: blocks need whole numbers 0–20`);
         if (b?.show?.type === "line" && !(b.show.to > b.show.from && b.show.step > 0 && (b.show.to - b.show.from) / b.show.step <= 60)) errs.push(`${at}: bad number line`);
@@ -290,7 +297,7 @@ async function verifyCourse(id) {
       const L = t.lecture;
       if (!Array.isArray(L) || L.length < 30 || L.length > 80) errs.push(`${w}: lecture needs 30–80 beats`);
       else {
-        const VIS2 = new Set(["big", "blocks", "line", "table", "emoji"]);
+        const VIS2 = new Set(["big", "blocks", "line", "table", "emoji", "figure"]);
         if (!("part" in L[0])) errs.push(`${w}/lecture: should start with a part`);
         const partIdx = L.map((b, k) => ("part" in b ? k : -1)).filter((k) => k >= 0);
         if (partIdx.length < 3 || partIdx.length > 6) errs.push(`${w}/lecture: needs 3–6 parts (has ${partIdx.length})`);
@@ -328,6 +335,7 @@ async function verifyCourse(id) {
           } else checkRich(b.text, at, errs);
           if (b.mood !== undefined && !MOODS.has(b.mood)) errs.push(`${at}: unknown mood "${b.mood}"`);
           if (b.show && !VIS2.has(b.show.type)) errs.push(`${at}: unknown picture type "${b.show.type}"`);
+          if (b.show?.type === "figure") checkFigure(b.show, at, errs);
           if (b.show?.type === "table" && !(b.show.table?.header?.length && b.show.table?.rows?.length)) errs.push(`${at}: table picture needs table.header and table.rows`);
           if (b.show?.type === "blocks" && ![b.show.h, b.show.t, b.show.o].every((x) => Number.isInteger(x) && x >= 0 && x <= 20)) errs.push(`${at}: blocks need whole numbers 0–20`);
           if (b.show?.type === "line" && !(b.show.to > b.show.from && b.show.step > 0 && (b.show.to - b.show.from) / b.show.step <= 60)) errs.push(`${at}: bad number line`);
@@ -355,7 +363,9 @@ async function verifyCourse(id) {
           if (!k?.example?.steps?.length || !(k?.steps?.length >= 2)) { errs.push(`${at}: needs steps and an example`); continue; }
           for (const s of [...k.steps, k.example.q, ...k.example.steps]) checkRich(s, at, errs);
           if (!Array.isArray(k.class) || !k.class.some((b) => b.ask)) { errs.push(`${at}: needs class lines with a question`); continue; }
+          if (k.figure) checkFigure(k.figure, `${at}/figure`, errs);
           for (const b of k.class) {
+            if (b.show?.type === "figure") checkFigure(b.show, `${at}/class`, errs);
             if (b.who !== "teacher") errs.push(`${at}: only the teacher speaks`);
             checkRich(b.ask ?? b.text, at, errs);
             if (b.ask && (!(b.options?.length >= 2 && b.options.length <= 4) || !Number.isInteger(b.answer) || b.answer < 0 || b.answer >= b.options.length || !b.yes || !b.no)) errs.push(`${at}: bad question`);

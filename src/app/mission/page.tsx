@@ -76,7 +76,7 @@ function MissionPageInner() {
         <p className="text-lg font-semibold text-navy">
           {profile.language === "th" ? "ไม่พบภารกิจนี้" : "Mission not found"}
         </p>
-        <Link href="/journey" className="rounded-full bg-purple px-6 py-3 font-bold text-white">
+        <Link href="/journey/path" className="rounded-full bg-purple px-6 py-3 font-bold text-white">
           {t("backToJourney", profile.language)}
         </Link>
       </div>
@@ -111,7 +111,7 @@ function MissionPageInner() {
 
       <header className="flex items-center justify-between px-4 py-4 sm:px-8">
         <Link
-          href="/journey"
+          href="/journey/path"
           className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-xl shadow-sm"
           aria-label={t("backToJourney", lang)}
         >
@@ -178,7 +178,7 @@ function MissionPageInner() {
                 {t("playAgain", lang)}
               </button>
               <Link
-                href="/journey"
+                href="/journey/path"
                 className="rounded-full bg-purple px-6 py-3 font-bold text-white shadow-md"
               >
                 {t("backToJourney", lang)}

@@ -1,0 +1,162 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { careersData } from "@/lib/careers";
+import { Profile, Stage, TIER_ORDER, TierKey } from "@/types";
+import { deriveTierKey, TIER_AGE_RANGE_LABEL, TIER_LABEL } from "@/lib/tiers";
+import { stageStatus, totalStars } from "@/lib/progress";
+import { getActiveProfile, saveProfile } from "@/lib/storage";
+import TopBar from "@/components/TopBar";
+import StageNode from "@/components/StageNode";
+import FutureMilestoneNode from "@/components/FutureMilestoneNode";
+import TutorChat from "@/components/tutor/TutorChat";
+import { useActivityHeartbeat } from "@/hooks/useActivityHeartbeat";
+import { t } from "@/lib/i18n";
+import Link from "next/link";
+
+const ALIGN_CYCLE: Array<"start" | "center" | "end"> = ["center", "start", "end"];
+
+/** The career path: missions stage by stage, up to university level. Opened from the card on the front page. */
+export default function JourneyPathPage() {
+  const router = useRouter();
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [ready, setReady] = useState(false);
+  const [expandedStageId, setExpandedStageId] = useState<string | null>(null);
+  useActivityHeartbeat(profile?.id ?? null);
+
+  useEffect(() => {
+    const active = getActiveProfile();
+    if (!active) {
+      router.replace("/");
+      return;
+    }
+    // localStorage isn't available during SSR, so the profile must load post-mount.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setProfile(active);
+    setReady(true);
+  }, [router]);
+
+  if (!ready || !profile) {
+    return (
+      <div className="flex flex-1 items-center justify-center text-navy">
+        <p className="text-lg font-semibold">…</p>
+      </div>
+    );
+  }
+
+  const career = careersData[profile.career];
+  const tierKey = deriveTierKey(profile.age);
+  const lang = profile.language;
+
+  // The roadmap shows the child's current tier through the last playable
+  // tier — one continuous path toward actually becoming that career.
+  // `roadmapStages` stays one flat sequence (unlock logic needs a single
+  // continuous array); `segments` groups the same stages by tier purely
+  // for rendering a header between subject groups.
+  const startIndex = TIER_ORDER.indexOf(tierKey);
+  const tiersFromCurrent = TIER_ORDER.slice(startIndex);
+  const roadmapStages = tiersFromCurrent.flatMap((tk) => career.tiers[tk].stages);
+
+  const segments = tiersFromCurrent.reduce<
+    Array<{ tierKey: TierKey; stages: Array<{ stage: Stage; globalIndex: number }> }>
+  >((acc, tk) => {
+    const precedingCount = acc.reduce((sum, seg) => sum + seg.stages.length, 0);
+    const stagesWithIndex = career.tiers[tk].stages.map((stage, i) => ({
+      stage,
+      globalIndex: precedingCount + i,
+    }));
+    return [...acc, { tierKey: tk, stages: stagesWithIndex }];
+  }, []);
+
+  const handleToggleLanguage = () => {
+    const next: Profile = { ...profile, language: profile.language === "th" ? "en" : "th" };
+    saveProfile(next);
+    setProfile(next);
+  };
+
+  return (
+    <div className="flex min-h-screen flex-col" style={{ background: `linear-gradient(180deg, ${career.color}14, transparent 40%)` }}>
+      <TopBar profile={profile} totalStars={totalStars(profile)} onToggleLanguage={handleToggleLanguage} />
+
+      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center px-4 pb-16 pt-6 sm:px-8">
+        <Link href="/journey" className="mb-2 flex min-h-11 items-center self-start rounded-full bg-white px-4 text-sm font-bold text-navy shadow-sm">
+          ← {lang === "th" ? "หน้าแรก" : "Front page"}
+        </Link>
+        <div className="mb-8 flex flex-col items-center text-center">
+          <span className="text-5xl">{career.emoji}</span>
+          <h1 className="mt-2 text-2xl font-extrabold text-navy sm:text-3xl">
+            {lang === "th" ? career.name_th : career.name_en}
+          </h1>
+          <p className="text-sm font-medium text-muted sm:text-base">
+            {lang === "th" ? career.tagline_th : career.tagline_en}
+          </p>
+        </div>
+
+        <div className="flex w-full flex-col gap-8">
+          {segments.map((segment) => (
+            <section key={segment.tierKey} className="flex w-full flex-col gap-4">
+              <div className="flex flex-col items-center text-center">
+                <span className="rounded-full bg-white px-4 py-1 text-sm font-extrabold text-navy shadow-sm">
+                  {TIER_LABEL[segment.tierKey][lang]}
+                </span>
+                <span className="mt-1 text-xs font-semibold text-navy/40">
+                  {TIER_AGE_RANGE_LABEL[segment.tierKey][lang]}
+                </span>
+              </div>
+
+              <div className="relative flex w-full flex-col gap-10 py-2">
+                <div
+                  aria-hidden
+                  className="absolute left-1/2 top-4 h-[calc(100%-2rem)] w-1 -translate-x-1/2 rounded-full"
+                  style={{
+                    backgroundImage: `repeating-linear-gradient(to bottom, ${career.color}55 0, ${career.color}55 10px, transparent 10px, transparent 20px)`,
+                  }}
+                />
+                {segment.stages.map(({ stage, globalIndex }) => {
+                  const status = stageStatus(profile, profile.career, roadmapStages, globalIndex);
+                  return (
+                    <StageNode
+                      key={stage.id}
+                      careerId={profile.career}
+                      stage={stage}
+                      status={status}
+                      profile={profile}
+                      align={ALIGN_CYCLE[globalIndex % ALIGN_CYCLE.length]}
+                      color={career.color}
+                      language={lang}
+                      expanded={expandedStageId === stage.id}
+                      onToggle={() =>
+                        setExpandedStageId((current) => (current === stage.id ? null : stage.id))
+                      }
+                    />
+                  );
+                })}
+              </div>
+            </section>
+          ))}
+        </div>
+
+        {career.futurePath.length > 0 && (
+          <div className="mt-10 flex w-full flex-col items-center gap-4">
+            <p className="text-sm font-bold text-navy/50">{t("roadmapContinues", lang)}</p>
+            <div className="flex w-full flex-col gap-8">
+              {career.futurePath.map((milestone, index) => (
+                <FutureMilestoneNode
+                  key={milestone.label_en}
+                  milestone={milestone}
+                  language={lang}
+                  align={ALIGN_CYCLE[(roadmapStages.length + index) % ALIGN_CYCLE.length]}
+                />
+              ))}
+            </div>
+            <p className="text-xs font-semibold text-navy/40">{t("comingWhenOlder", lang)}</p>
+          </div>
+        )}
+      </main>
+
+
+      <TutorChat profile={profile} context={{}} />
+    </div>
+  );
+}

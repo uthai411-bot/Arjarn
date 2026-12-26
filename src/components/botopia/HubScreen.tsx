@@ -695,7 +695,7 @@ export default function HubScreen() {
                 </div>
                 <div className="mt-3 rounded-2xl bg-[#1d2a36] px-4 py-2.5 text-center text-sm font-extrabold text-white">{nextGoal(save)}</div>
                 <Link href="/journey" className="mt-2 flex min-h-11 items-center justify-center rounded-2xl bg-[#eef2f6] text-sm font-extrabold text-[#1d2a36]">
-                  {tx(lang, "← เส้นทางของฉัน", "← My journey")}
+                  {tx(lang, "← หน้าแรก", "← Front page")}
                 </Link>
               </div>
             </div>

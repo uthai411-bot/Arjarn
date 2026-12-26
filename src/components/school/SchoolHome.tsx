@@ -59,7 +59,7 @@ export default function SchoolHome() {
   return (
     <Page
       back="/journey"
-      backLabel={tx(lang, "กลับไปที่เส้นทาง", "Back to my journey")}
+      backLabel={tx(lang, "กลับหน้าแรก", "Back to the front page")}
       kicker={`${profile.avatarEmoji} ${profile.name} · ${tx(lang, "โรงเรียน Botopia", "Botopia School")}`}
       title={tx(lang, "โรงเรียนของฉัน", "My School")}
     >
@@ -137,7 +137,7 @@ export default function SchoolHome() {
       )}
 
       <p className="mt-3 px-1 text-sm text-muted">
-        {tx(lang, "ปุ่ม ไทย/English ที่หน้าเส้นทางเปลี่ยนภาษาของเมนู บทเรียนแต่ละวิชาสอนเป็นภาษาตามป้ายบนการ์ด", "The language button on the journey page changes the menus. The badge on each card shows the language of its lessons.")}
+        {tx(lang, "ปุ่ม ไทย/English ที่หน้าแรกเปลี่ยนภาษาของเมนู บทเรียนแต่ละวิชาสอนเป็นภาษาตามป้ายบนการ์ด", "The language button on the front page changes the menus. The badge on each card shows the language of its lessons.")}
         {grade >= 3 && grade < 10 && <> {tx(lang, "วิชา AI มีสองภาษา และเปลี่ยนตามปุ่มนี้", "The AI subject comes in both languages and follows the button.")}</>}
       </p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -198,8 +198,8 @@ function CourseCard({ lang, course, open, ready, done, passed, otherDone }: {
                 <p className="mt-1.5 text-xs font-bold text-muted">
                   {tx(
                     lang,
-                    `เรียนฉบับอังกฤษไปแล้ว ${otherDone} บท เปลี่ยนภาษาที่หน้าเส้นทางเพื่อเรียนต่อ`,
-                    `${otherDone} topics done in the Thai edition. Change the language on the journey page to go on with it.`,
+                    `เรียนฉบับอังกฤษไปแล้ว ${otherDone} บท เปลี่ยนภาษาที่หน้าแรกเพื่อเรียนต่อ`,
+                    `${otherDone} topics done in the Thai edition. Change the language on the front page to go on with it.`,
                   )}
                 </p>
               )}

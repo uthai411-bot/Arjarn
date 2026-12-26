@@ -27,7 +27,7 @@ export default function SubjectPicker() {
       <header className="mx-auto flex max-w-4xl items-center gap-3 px-4 py-5 sm:px-6">
         <Link
           href="/journey"
-          aria-label={tx(lang, "กลับไปหน้าเส้นทางเรียน", "Back to my journey")}
+          aria-label={tx(lang, "กลับหน้าแรก", "Back to the front page")}
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-xl shadow-sm"
         >
           ←

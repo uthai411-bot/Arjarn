@@ -79,7 +79,7 @@ export default function ChildHome() {
         </div>
 
         {!me.independent && <div className="grid grid-cols-2 gap-3">
-          <Link href="/journey" className="flex min-h-20 items-center gap-3 rounded-2xl bg-white p-4 text-lg font-extrabold text-navy shadow-sm">
+          <Link href="/journey/path" className="flex min-h-20 items-center gap-3 rounded-2xl bg-white p-4 text-lg font-extrabold text-navy shadow-sm">
             <span className="text-3xl">🗺️</span> {tx(lang, "เส้นทางอาชีพ", "My journey")}
           </Link>
           <Link href="/trophies" className="flex min-h-20 items-center gap-3 rounded-2xl bg-white p-4 text-lg font-extrabold text-navy shadow-sm">

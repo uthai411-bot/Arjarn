@@ -6,6 +6,7 @@ import { careersData } from "@/lib/careers";
 import { Profile, Stage, TIER_ORDER, TierKey } from "@/types";
 import { deriveTierKey, TIER_AGE_RANGE_LABEL, TIER_LABEL } from "@/lib/tiers";
 import { stageStatus, totalStars } from "@/lib/progress";
+import { getMode } from "@/lib/mode";
 import { getActiveProfile, saveProfile } from "@/lib/storage";
 import TopBar from "@/components/TopBar";
 import StageNode from "@/components/StageNode";
@@ -80,7 +81,7 @@ export default function JourneyPathPage() {
       <TopBar profile={profile} totalStars={totalStars(profile)} onToggleLanguage={handleToggleLanguage} />
 
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center px-4 pb-16 pt-6 sm:px-8">
-        <Link href="/journey" className="mb-2 flex min-h-11 items-center self-start rounded-full bg-white px-4 text-sm font-bold text-navy shadow-sm">
+        <Link href={getMode() === "real" ? "/home" : "/journey"} className="mb-2 flex min-h-11 items-center self-start rounded-full bg-white px-4 text-sm font-bold text-navy shadow-sm">
           ← {lang === "th" ? "หน้าแรก" : "Front page"}
         </Link>
         <div className="mb-8 flex flex-col items-center text-center">

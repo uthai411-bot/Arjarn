@@ -12,7 +12,7 @@ import TutorChat from "@/components/tutor/TutorChat";
 import { useActivityHeartbeat } from "@/hooks/useActivityHeartbeat";
 import Link from "next/link";
 
-/** The child's front page: School, English, entrance practice, the game and the career path, one card each. */
+/** The child's front page: School, the game, the dream job, English and entrance practice, one card each. */
 export default function JourneyPage() {
   const router = useRouter();
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -87,6 +87,49 @@ export default function JourneyPage() {
           </Link>
         )}
 
+        {/* Botopia: 3D robot-coding game (EP, English) from Grade 1 (Little Bots, picture-first and read
+            aloud) up to university level, so every child sees it. */}
+        {profile.age >= 5 && (
+          <Link
+            href="/botopia"
+            className="mb-4 flex w-full items-center gap-4 rounded-3xl bg-gradient-to-r from-[#7ed957] to-[#38b6ff] p-4 text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+          >
+            <span className="text-4xl" aria-hidden>
+              🤖
+            </span>
+            <span className="flex-1">
+              <span className="block font-extrabold">{lang === "th" ? "Botopia · นักสร้างหุ่นยนต์ (EP)" : "Botopia · Robot Builders (EP)"}</span>
+              <span className="block text-sm text-white/90">
+                {lang === "th" ? "เกม 3D เขียนโปรแกรมสั่งหุ่นยนต์ · เรียนรู้ AI ระหว่างเล่น" : "3D game: code robots, learn about AI as you play"}
+              </span>
+            </span>
+            <span className="text-xl" aria-hidden>
+              ▶
+            </span>
+          </Link>
+        )}
+
+        {/* The career path is one card here; the stages are on their own page. */}
+        <Link
+          href="/journey/path"
+          className="mb-4 flex w-full items-center gap-4 rounded-3xl bg-gradient-to-r from-[#C2410C] to-[#9A3412] p-4 text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+        >
+          <span className="text-4xl" aria-hidden>
+            {career.emoji}
+          </span>
+          <span className="flex-1">
+            <span className="block font-extrabold">
+              {lang === "th" ? `อาชีพในฝัน · ${career.name_th}` : `My Dream Job · ${career.name_en}`}
+            </span>
+            <span className="block text-sm text-white/90">
+              {lang === "th" ? `ภารกิจพาไปให้ถึงฝัน · ทำแล้ว ${done}/${missions.length}` : `Missions that take you there · ${done}/${missions.length} done`}
+            </span>
+          </span>
+          <span className="text-xl" aria-hidden>
+            ▶
+          </span>
+        </Link>
+
         {/* Sky Bus English: from the first word to B2, any age and grade, so it sits beside School, not inside a grade. */}
         <Link
           href="/english?from=journey"
@@ -110,7 +153,7 @@ export default function JourneyPage() {
         {profile.age >= 9 && profile.age <= 12 && (
           <Link
             href="/prep"
-            className="mb-8 flex w-full items-center gap-4 rounded-3xl bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+            className="mb-4 flex w-full items-center gap-4 rounded-3xl bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
           >
             <span className="text-4xl" aria-hidden>
               📝
@@ -128,50 +171,6 @@ export default function JourneyPage() {
             </span>
           </Link>
         )}
-
-        {/* Botopia: 3D robot-coding game (EP, English) from Grade 1 (Little Bots, picture-first and read
-            aloud) up to university level, so every child sees it. It tucks under the prep card for ages
-            9-12 (the only ages with a prep card above it). */}
-        {profile.age >= 5 && (
-          <Link
-            href="/botopia"
-            className={`${profile.age >= 9 && profile.age <= 12 ? "-mt-4 " : ""}mb-4 flex w-full items-center gap-4 rounded-3xl bg-gradient-to-r from-[#7ed957] to-[#38b6ff] p-4 text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md`}
-          >
-            <span className="text-4xl" aria-hidden>
-              🤖
-            </span>
-            <span className="flex-1">
-              <span className="block font-extrabold">{lang === "th" ? "Botopia · นักสร้างหุ่นยนต์ (EP)" : "Botopia · Robot Builders (EP)"}</span>
-              <span className="block text-sm text-white/90">
-                {lang === "th" ? "เกม 3D เขียนโปรแกรมสั่งหุ่นยนต์ · เรียนรู้ AI ระหว่างเล่น" : "3D game: code robots, learn about AI as you play"}
-              </span>
-            </span>
-            <span className="text-xl" aria-hidden>
-              ▶
-            </span>
-          </Link>
-        )}
-
-        {/* The career path is one card here; the stages are on their own page. */}
-        <Link
-          href="/journey/path"
-          className="flex w-full items-center gap-4 rounded-3xl bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
-        >
-          <span className="text-4xl" aria-hidden>
-            {career.emoji}
-          </span>
-          <span className="flex-1">
-            <span className="block font-extrabold text-navy">
-              {lang === "th" ? `เส้นทางอาชีพ · ${career.name_th}` : `Career path · ${career.name_en}`}
-            </span>
-            <span className="block text-sm text-muted">
-              {lang === "th" ? `ภารกิจสู่อาชีพในฝัน · ทำแล้ว ${done}/${missions.length}` : `Missions toward your dream job · ${done}/${missions.length} done`}
-            </span>
-          </span>
-          <span className="text-xl text-purple" aria-hidden>
-            ▶
-          </span>
-        </Link>
       </main>
 
 

@@ -51,12 +51,15 @@ export default function ChildHome() {
   if (!me || !profile) return <div className="min-h-screen bg-background" />;
   const lang = profile.language;
   const allTiles = [
-    { href: "/botopia", emoji: "🤖", label: "Botopia", sub: tx(lang, "เกมเขียนโค้ดหุ่นยนต์", "Robot coding game"), color: "from-[#6C5CE7] to-[#5B4FCF]" },
-    { href: "/english", emoji: "🐦", label: tx(lang, "อังกฤษจากศูนย์", "English from zero"), sub: tx(lang, "Sky Bus English ทุกวัย", "Sky Bus English, every age"), color: "from-[#4f8ef7] to-[#2e6fd8]" },
     { href: "/school", emoji: "🏫", label: tx(lang, "โรงเรียน", "School"), sub: tx(lang, "บทเรียนทุกวิชา", "Lessons for every subject"), color: "from-[#00B894] to-[#00967A]" },
+    { href: "/botopia", emoji: "🤖", label: "Botopia", sub: tx(lang, "เกมเขียนโค้ดหุ่นยนต์", "Robot coding game"), color: "from-[#6C5CE7] to-[#5B4FCF]" },
+    { href: "/journey/path", emoji: "🗺️", label: tx(lang, "อาชีพในฝัน", "My Dream Job"), sub: tx(lang, "ภารกิจพาไปให้ถึงฝัน", "Missions that take you there"), color: "from-[#C2410C] to-[#9A3412]" },
+    { href: "/english", emoji: "🐦", label: tx(lang, "อังกฤษจากศูนย์", "English from zero"), sub: tx(lang, "Sky Bus English ทุกวัย", "Sky Bus English, every age"), color: "from-[#4f8ef7] to-[#2e6fd8]" },
   ];
   // an own account (no family) is for the free English ladder only
   const tiles = me.independent ? allTiles.filter((t) => t.href === "/english") : allTiles;
+  // entrance practice is for Grades 4–6, the same ages as on /journey
+  const prep = profile.age >= 9 && profile.age <= 12;
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#EEF2FF] to-[#FFF7E6] px-4 pb-16 pt-8">
       <div className="mx-auto flex max-w-2xl flex-col gap-6">
@@ -78,10 +81,12 @@ export default function ChildHome() {
           ))}
         </div>
 
-        {!me.independent && <div className="grid grid-cols-2 gap-3">
-          <Link href="/journey/path" className="flex min-h-20 items-center gap-3 rounded-2xl bg-white p-4 text-lg font-extrabold text-navy shadow-sm">
-            <span className="text-3xl">🗺️</span> {tx(lang, "เส้นทางอาชีพ", "My journey")}
-          </Link>
+        {!me.independent && <div className={`grid gap-3 ${prep ? "sm:grid-cols-2" : ""}`}>
+          {prep && (
+            <Link href="/prep" className="flex min-h-20 items-center gap-3 rounded-2xl bg-white p-4 text-lg font-extrabold text-navy shadow-sm">
+              <span className="text-3xl">📝</span> {tx(lang, "ฝึกสอบเข้า ม.1 สาธิต", "Satit M.1 practice")}
+            </Link>
+          )}
           <Link href="/trophies" className="flex min-h-20 items-center gap-3 rounded-2xl bg-white p-4 text-lg font-extrabold text-navy shadow-sm">
             <span className="text-3xl">🏆</span> {tx(lang, "ถ้วยรางวัล", "Trophies")}
           </Link>

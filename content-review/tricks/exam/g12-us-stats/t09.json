@@ -1,0 +1,177 @@
+{
+ "exam": {
+  "spot": [
+   {
+    "see": "A fixed number of trials (“in 8 attempts”), or “until the first …”",
+    "use": "Fixed or First: a fixed n is binomial, “until the first” is geometric."
+   },
+   {
+    "see": "“Exactly k”, “at most”, “at least” with X ~ B(n, p)",
+    "use": "Ways, Wins, Misses: C(n, k)·pᵏ·(1 − p)ⁿ⁻ᵏ. Add the values of k you need, or do 1 − the rest."
+   },
+   {
+    "see": "“The first make is on shot 4” or “more than 3 shots are needed”",
+    "use": "Miss, Miss, Hit: 0.8³ × 0.2 for “on shot 4”, only 0.8³ for “more than 3”."
+   },
+   {
+    "see": "“Mean” or “standard deviation”",
+    "use": "Binomial: μ = np and σ = √(np(1 − p)). Geometric: mean = 1/p."
+   },
+   {
+    "see": "“Use the normal approximation”",
+    "use": "First write np ≥ 10 and n(1 − p) ≥ 10, with the numbers. Then z = (x − np)/√(np(1 − p)). Keep z unrounded in the calculator."
+   }
+  ],
+  "traps": [
+   {
+    "wrong": "X ~ B(5, 0.4), so P(X = 3) = 0.4³ × 0.6² = 0.023",
+    "fix": "That is one order only, like hit-hit-hit-miss-miss. There are C(5, 3) = 10 orders: 10 × 0.02304 = 0.230."
+   },
+   {
+    "wrong": "p = 0.2 and geometric, so P(X > 3) = 1 − P(X = 3)",
+    "fix": "“More than 3” means the first 3 trials all fail: 0.8³ = 0.512."
+   },
+   {
+    "wrong": "X ~ B(40, 0.2): n is at least 30, so the normal approximation is fine",
+    "fix": "The 30 rule is for sample means. Here you need np and n(1 − p) both at least 10, and np is only 8."
+   }
+  ],
+  "check": "Binomial: the powers of p and 1 − p must add to n. Then find np: values of k near np are the likely ones, values far away get small probabilities. Geometric: the power is one less than the shot number for “on shot n”, and exactly n for “more than n”.",
+  "try": [
+   {
+    "q": "A spinner lands on red with probability 0.3 on every spin. The spins are independent. What is the probability that the first red comes on spin 3?",
+    "options": [
+     "0.441",
+     "0.147",
+     "0.343",
+     "0.027"
+    ],
+    "answer": 1,
+    "steps": [
+     "“First red”: geometric. The order is miss, miss, hit.",
+     "0.7 × 0.7 × 0.3",
+     "The answer is 0.147."
+    ],
+    "trick": "Miss, Miss, Hit"
+   },
+   {
+    "q": "X ~ B(6, 0.25). Find P(X = 2), to three decimal places.",
+    "options": [
+     "0.020",
+     "0.831",
+     "0.033",
+     "0.297"
+    ],
+    "answer": 3,
+    "steps": [
+     "Ways: C(6, 2) = 15",
+     "Wins 0.25², misses 0.75⁴. The powers add to 6.",
+     "15 × 0.0625 × 0.3164. The answer is 0.297."
+    ],
+    "trick": "Ways, Wins, Misses"
+   },
+   {
+    "q": "Each seed in a packet fails to grow with probability 0.1, independently. 8 seeds are planted. Find the probability that at least 2 fail, to three decimal places.",
+    "options": [
+     "0.187",
+     "0.149",
+     "0.570",
+     "0.813"
+    ],
+    "answer": 0,
+    "steps": [
+     "“At least 2” is a long list, so take 1 − P(0) − P(1).",
+     "P(0) = 0.9⁸ = 0.4305 and P(1) = 8 × 0.1 × 0.9⁷ = 0.3826",
+     "1 − 0.4305 − 0.3826. The answer is 0.187."
+    ],
+    "trick": "Ways, Wins, Misses"
+   }
+  ],
+  "proof": [
+   [
+    "0.7**2*0.3",
+    "0.147"
+   ],
+   [
+    "3*0.3*0.7**2",
+    "0.441"
+   ],
+   [
+    "round(__import__('math').comb(6,2)*0.25**2*0.75**4,3)",
+    "0.297"
+   ],
+   [
+    "round(sum(__import__('math').comb(6,k)*0.25**k*0.75**(6-k) for k in range(3)),3)",
+    "0.831"
+   ],
+   [
+    "round(__import__('math').comb(6,2)*0.25**4*0.75**2,3)",
+    "0.033"
+   ],
+   [
+    "round(1-0.9**8-8*0.1*0.9**7,3)",
+    "0.187"
+   ],
+   [
+    "round(28*0.1**2*0.9**6,3)",
+    "0.149"
+   ],
+   [
+    "round(1-0.9**8,3)",
+    "0.57"
+   ],
+   [
+    "round(10*0.4**3*0.6**2,3)",
+    "0.23"
+   ],
+   [
+    "round(0.4**3*0.6**2,3)",
+    "0.023"
+   ],
+   [
+    "0.8**3",
+    "0.512"
+   ],
+   [
+    "40*0.2",
+    "8"
+   ]
+  ]
+ },
+ "coverage": {
+  "questions": 17,
+  "types": [
+   {
+    "type": "which model, or why a model fails",
+    "count": 3,
+    "trick": "Fixed or First",
+    "works": true
+   },
+   {
+    "type": "binomial probability: exactly, at most, at least",
+    "count": 5,
+    "trick": "Ways, Wins, Misses",
+    "works": true
+   },
+   {
+    "type": "geometric: on trial n, more than n, mean",
+    "count": 4,
+    "trick": "Miss, Miss, Hit",
+    "works": true
+   },
+   {
+    "type": "binomial mean and standard deviation",
+    "count": 2,
+    "trick": "none",
+    "works": false
+   },
+   {
+    "type": "normal approximation and its condition",
+    "count": 3,
+    "trick": "none",
+    "works": false
+   }
+  ],
+  "notes": "Tricks solve 12 of 17. Mean, standard deviation and the normal approximation are one-line methods in spot; the np ≥ 10 mistake is in traps."
+ }
+}

@@ -76,3 +76,19 @@ Grades 7–9 (age 12–15): the pupil is a teenager. Keep it fun but not babyish
 - Writing maths: `[[a/b]]` takes only simple parts (letters, digits, a point: `[[3/4]]`, `[[1/x]]`). Write longer fractions on one line with brackets: (x + 2)/(x − 3). Powers: x², x³, x⁻², or 8^(2/3) as the topic's own questions do. Roots: √12.
 - `proof` runs as one Python expression each: `12**0.5`, `__import__('math').sin(__import__('math').radians(30))`. For algebra, prove an identity at two test numbers.
 - The four options in `try` must stay different in value, not only in form: 2√3 and √12 cannot both be options.
+
+## Grades 10–12 (age 15–18; Thai, British, American and IB courses)
+
+All the Grades 7–9 rules hold. Also:
+- The student is nearly an adult preparing for a serious exam. Keep the memorable line, the picture and a little humour; nothing babyish. Most topics deserve 2–3 tricks: a way to recognise the type, a fast and safe method, a check.
+- The class has no `lecture`: read the topic's `lesson` and `teach` in `public/school/<course>.json` and use the same notation, method names and formulas. Never contradict the lesson.
+- The topics have 17 questions each. Also cover the standard question types of the goals at this level.
+- Prefer real exam craft: which method for which form (integrals, limits, series tests, significance tests, trig equations), the first line that earns method marks, the condition that must be written down (domain, continuity, convergence, independence, "n large enough"), the extra solution to reject, radians or degrees, the constant of integration, exact or rounded form, what a calculator may and may not replace, the reason or conclusion in words.
+- Known shortcuts (L'Hospital, tabular integration, cover-up for partial fractions, Vieta, Pascal, symmetry, complementary counting …) are welcome only with every condition of use, only where the course allows the method, and with the working that a "show that" or free-response question still needs. If a shortcut is outside the course, say it is only for checking.
+- Statistics: exact words matter (confidence, p-value, "do not reject", association is not causation). Mechanics: say which way is positive, and the value of g the course uses.
+- Look for the special case that breaks the trick: a = 0, equal roots, a negative base, a zero denominator, n = 1, obtuse angles, wrong quadrant, dependent events, an interval that crosses an asymptote.
+- British spelling in Thai-free UK and IB courses; the `-us-` courses use American spelling and terms (center, slope, factoring, "L'Hospital" as the lesson writes it).
+- Spoken lines: at most 34 words, no signs (× ÷ = < > % ² ³ √ + −). Say "x squared", "the integral of", "minus". Any `ask` must be answerable by ear or have a `show` board; the board must not show the answer.
+- `proof`: Python with no imports except `__import__('math')`. A definite integral, a limit or a derivative can be proved by a numeric sum, e.g. `sum(((i+0.5)/1000)**2/1000 for i in range(1000))` needs a value that agrees to 1 part in a million, so prefer the antiderivative at the limits, or a difference quotient rounded with `round(…, 4)`.
+
+Courses `g10-th-math`, `g11-th-math`, `g12-th-math` are in THAI: write every string in natural Thai for a ม.ปลาย student, with the terms of สสวท. that the lesson uses (ตัวผกผัน, ค่าสัมบูรณ์, ภาวะน่าจะเป็น as the lesson has it). Trick names in Thai, short and catchy; `say` is a คำคล้องจอง or a short line in Thai; no English chant. Do not translate English rhymes or puns. Write `ตัวเลือกที่ถูก` positions as varied as in English. Style of exam: entrance-type questions of the Thai ม.ปลาย level, without naming an exam. Thai spoken lines: about 25 Thai words at most, same rule on signs.

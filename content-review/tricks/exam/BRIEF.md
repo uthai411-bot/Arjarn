@@ -66,3 +66,13 @@ Grades 1–2 (age 6–7): the child is just learning to read. Very short sentenc
 Grades 5–6: more exam craft (estimating, crossing out choices, multi-step order, units, simplest form).
 
 If a topic is mostly recognition or plain practice, one good trick is enough; put the rest in `spot`. Never force a weak trick.
+
+Grades 7–9 (age 12–15): the pupil is a teenager. Keep it fun but not babyish: short memorable lines, a little humour, a picture in the mind. Spoken lines at most 34 words.
+- The topics have only about 17 questions each. Also cover the standard question types of the topic's goals at this level, not just those 17.
+- Exam craft matters more here: show the first line of working that earns marks, estimate, substitute an option back in, test a number in an algebra answer, sketch, watch the sign, the calculator mode, the rounding and the units, reject an impossible answer.
+- Checking choices by substitution or by a test number is good maths. Say its limit: a test number can prove two expressions different, it cannot prove them equal; avoid 0, 1 and 2 as test numbers.
+- A shortcut must show why it works (`why` gives the short algebra or geometry) and must not replace working where a question says "show that".
+- Never use the "cross out", "move it to the other side" or "two minuses make a plus" kind of line without the rule behind it and its limit.
+- Writing maths: `[[a/b]]` takes only simple parts (letters, digits, a point: `[[3/4]]`, `[[1/x]]`). Write longer fractions on one line with brackets: (x + 2)/(x − 3). Powers: x², x³, x⁻², or 8^(2/3) as the topic's own questions do. Roots: √12.
+- `proof` runs as one Python expression each: `12**0.5`, `__import__('math').sin(__import__('math').radians(30))`. For algebra, prove an identity at two test numbers.
+- The four options in `try` must stay different in value, not only in form: 2√3 and √12 cannot both be options.

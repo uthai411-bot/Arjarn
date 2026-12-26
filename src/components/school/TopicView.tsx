@@ -49,8 +49,8 @@ import { prefetchLines, setVoiceCast } from "@/lib/school/voice";
 import { RetellButtons, StoryPanel } from "./Story";
 import TeacherChat from "./TeacherChat";
 import WatchTalk from "./WatchTalk";
-import { TrickButton, TrickCard } from "./Tricks";
-import { classBeats, tricksText } from "@/lib/school/tricks";
+import { ExamCard, TrickButton, TrickCard } from "./Tricks";
+import { classBeats, examText, tricksText } from "@/lib/school/tricks";
 import LessonMedia, { MediaButton } from "./LessonMedia";
 import { videosAllowed } from "@/lib/school/media";
 import PromptLab from "./PromptLab";
@@ -325,7 +325,7 @@ function Level({
     topic: topic.title,
     goals: topic.goals,
     standard: topic.standard,
-    lesson: lessonText(topic.lesson) + tricksText(topic.tricks),
+    lesson: lessonText(topic.lesson) + tricksText(topic.tricks) + examText(topic.exam),
     done: topics.filter((x) => stars(results[x.id]) > 0).map((x) => x.title),
     hard: topics
       .filter((x) => results[x.id] && stars(results[x.id]) === 0)
@@ -602,6 +602,7 @@ function Level({
               />
             ))}
             {(step.notes || steps[si + 1]?.kind === "practice") && topic.tricks?.map((k) => <TrickCard key={k.name} k={k} lang={lang} ui={ui} />)}
+            {(step.notes || steps[si + 1]?.kind === "practice") && topic.exam && <ExamCard exam={topic.exam} lang={lang} ui={ui} />}
           </div>
           {step.notes && <CodeLab courseId={courseId} topicId={topic.id} profile={profile} color={t.color} />}
           {step.notes && <PromptLab courseId={courseId} topicId={topic.id} topicTitle={topic.title} profile={profile} color={t.color} />}
@@ -710,7 +711,7 @@ function Level({
               />
             )}
           />
-          {!!topic.tricks?.length && <TrickButton tricks={topic.tricks} lang={lang} ui={ui} />}
+          {!!topic.tricks?.length && <TrickButton tricks={topic.tricks} exam={topic.exam} lang={lang} ui={ui} />}
         </section>
       )}
 

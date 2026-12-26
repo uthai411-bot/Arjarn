@@ -1,9 +1,12 @@
 // Memory and exam tricks for maths topics ("🪄 Trick time").
 //   node scripts/tricks.mjs check [course ...]    validates content-review/tricks/<course>.json
 //   node scripts/tricks.mjs merge [course ...]    validates, then writes each topic's `tricks` into public/school/<course>.json
+//   node scripts/tricks.mjs dump <course> <topic>  prints a topic's goals, tricks and every question with its answer
+//   node scripts/tricks.mjs exam <course> [topic …] validates the exam coach files content-review/tricks/exam/<course>/<topic>.json
+// merge also writes each topic's `exam` (spot, traps, check, try) when its file is there. Brief: content-review/tricks/exam/BRIEF.md
 // File: { "t05": [ { name, emoji, say, steps[2-4], example {q, steps}, when, why, class: Beat[], proof: [[python, value], ...] } ] }
 // `proof` holds the sums behind the trick; every one is worked out here and it is not published.
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadPyodide } from "pyodide";
@@ -11,9 +14,48 @@ import { loadPyodide } from "pyodide";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DIR = join(ROOT, "content-review", "tricks");
 const [cmd, ...want] = process.argv.slice(2);
-if (!["check", "merge"].includes(cmd)) throw new Error("usage: tricks.mjs check|merge [course ...]");
+if (!["check", "merge", "exam", "dump"].includes(cmd)) throw new Error("usage: tricks.mjs check|merge [course ...] | exam <course> [topic ...] | dump <course> <topic>");
+if (cmd === "dump") {
+  const [id, tid] = want;
+  const t = JSON.parse(readFileSync(join(ROOT, "public", "school", `${id}.json`), "utf8")).units.flatMap((u) => u.topics).find((x) => x.id === tid);
+  const cut = (s) => String(s ?? "").replace(/<svg[\s\S]*?<\/svg>/g, "[picture]").replace(/\s+/g, " ");
+  const q = (x) => `- ${cut(x.stem)}${x.figure || x.svg ? " [has a picture]" : ""}${x.choices || x.options ? ` {${(x.choices ?? x.options).map(cut).join(" | ")}}` : ""} → ${cut([].concat(x.answer ?? x.accept ?? x.accepted ?? x.answers ?? []).join(" / "))}`;
+  console.log(`${t.id} ${t.title}\nGOALS\n${t.goals.join("\n")}\nTRICKS\n${JSON.stringify((t.tricks ?? []).map(({ class: c, ...k }) => ({ ...k, class: c.map((b) => b.text ?? { ask: b.ask, options: b.options, answer: b.answer, yes: b.yes, no: b.no }) })), null, 1)}\nQUESTIONS`);
+  for (const x of [...t.practice, ...t.check, ...(t.levels ?? []).flatMap((l) => l.practice ?? [])]) console.log(q(x));
+  process.exit(0);
+}
+const only = cmd === "exam" ? want.splice(1) : [];
 const ids = want.length ? want : readdirSync(DIR).filter((f) => /^g\d+-.*\.json$/.test(f)).map((f) => f.slice(0, -5));
 const py = await loadPyodide();
+const proofErrors = (proof) => {
+  const out = [];
+  for (const [sum, value] of proof ?? []) {
+    let got;
+    try { got = Number(py.runPython(`float(${sum})`)); } catch { out.push(`proof ${sum} does not run`); continue; }
+    if (Math.abs(got - Number(value)) > 1e-6 * Math.max(1, Math.abs(got))) out.push(`proof ${sum} is ${got}, not ${value}`);
+  }
+  return out;
+};
+/** The exam coach part of a topic: how to spot the question, traps, a quick check, three questions to try. */
+function examErrors(e, trickNames) {
+  const out = [];
+  const str = (v) => typeof v === "string" && v.trim();
+  if (!(e?.spot?.length >= 2 && e.spot.length <= 5) || !e.spot.every((x) => str(x.see) && str(x.use))) out.push("spot needs 2–5 { see, use }");
+  if (!(e?.traps?.length >= 2 && e.traps.length <= 3) || !e.traps.every((x) => str(x.wrong) && str(x.fix))) out.push("traps needs 2–3 { wrong, fix }");
+  if (!str(e?.check)) out.push("needs check");
+  if (e?.try?.length !== 3) out.push("try needs 3 questions");
+  for (const [i, x] of (e?.try ?? []).entries()) {
+    if (!str(x.q) || x.options?.length !== 4 || new Set(x.options).size !== 4 || !Number.isInteger(x.answer) || x.answer < 0 || x.answer > 3) out.push(`try ${i + 1}: needs q, 4 different options and an answer 0–3`);
+    if (!(x.steps?.length >= 2 && x.steps.length <= 4)) out.push(`try ${i + 1}: needs 2–4 steps`);
+    if (x.trick && !trickNames.includes(x.trick)) out.push(`try ${i + 1}: no trick called "${x.trick}"`);
+  }
+  if (new Set((e?.try ?? []).map((x) => x.answer)).size < 2) out.push("try: put the answers in different positions");
+  if (!(e?.proof?.length >= 3)) out.push("proof needs a sum for each try question");
+  const bad = /\[\[(?!(-?\d+ )?-?[\w.]+\/[\w.]+\]\])/.exec(JSON.stringify({ ...e, proof: 0 }));
+  if (bad) out.push(`a fraction is not written [[a/b]]: ${JSON.stringify({ ...e, proof: 0 }).slice(bad.index, bad.index + 25)}`);
+  return [...out, ...proofErrors(e?.proof)];
+}
+const examFile = (id, tid) => join(DIR, "exam", id, `${tid}.json`);
 const plain = (s) => s.replace(/\[\[(-?\d+ )?([\w.-]+)\/([\w.]+)\]\]/g, "$1$2 over $3").replace(/\*\*|__/g, "");
 const words = (s) => plain(s).split(/\s+/).filter(Boolean).length;
 let errors = 0;
@@ -25,6 +67,24 @@ for (const id of ids) {
   const data = JSON.parse(readFileSync(join(DIR, `${id}.json`), "utf8"));
   const grade = Number(/^g(\d+)/.exec(id)[1]);
   const limit = grade <= 2 ? 20 : grade <= 4 ? 24 : 30;
+  if (cmd === "exam") {
+    for (const tid of only.length ? only : Object.keys(data)) {
+      if (!existsSync(examFile(id, tid))) { errors++; console.log(`✗ ${id} ${tid}: no exam file`); continue; }
+      let f;
+      try { f = JSON.parse(readFileSync(examFile(id, tid), "utf8")); } catch (e) { errors++; console.log(`✗ ${id} ${tid}: ${e.message}`); continue; }
+      const list = examErrors(f.exam, [...data[tid].map((k) => k.name), ...(f.newTricks ?? []).map((k) => k.name)]);
+      for (const x of f.edits ?? []) {
+        const k = data[tid].find((t) => t.name === x.trick);
+        const at = String(x.path).split(".").reduce((o, key) => o?.[key], k);
+        if (!k) list.push(`edit: no trick "${x.trick}"`);
+        else if (x.old === null ? !Array.isArray(at) : at !== x.old && at !== x.new) list.push(`edit ${x.trick} ${x.path}: old text does not match`);
+      }
+      for (const k of f.newTricks ?? []) list.push(...proofErrors(k.proof));
+      if (data[tid].length + (f.newTricks ?? []).filter((k) => !k.replaces).length > 3) list.push("more than 3 tricks");
+      for (const m of list) { errors++; console.log(`✗ ${id} ${tid}: ${m}`); }
+    }
+    continue;
+  }
   const names = new Set();
   let n = 0;
   for (const [tid, tricks] of Object.entries(data)) {
@@ -52,15 +112,17 @@ for (const id of ids) {
         }
       }
       if (!Array.isArray(k.proof) || !k.proof.length) bad(`${at}: needs proof sums`);
-      for (const [sum, value] of k.proof ?? []) {
-        let got;
-        try { got = Number(py.runPython(`float(${sum})`)); } catch (e) { bad(`${at}: proof ${sum} does not run`); continue; }
-        if (Math.abs(got - Number(value)) > 1e-6 * Math.max(1, Math.abs(got))) bad(`${at}: proof ${sum} is ${got}, not ${value}`);
-      }
+      for (const m of proofErrors(k.proof)) bad(`${at}: ${m}`);
     }
+    if (existsSync(examFile(id, tid))) for (const m of examErrors(JSON.parse(readFileSync(examFile(id, tid), "utf8")).exam, tricks.map((k) => k.name))) bad(`exam: ${m}`);
   }
   if (cmd === "merge" && !errors) {
     for (const [tid, tricks] of Object.entries(data)) topics.get(tid).tricks = tricks.map(({ proof, ...k }) => k);
+    for (const tid of Object.keys(data))
+      if (existsSync(examFile(id, tid))) {
+        const { proof, ...exam } = JSON.parse(readFileSync(examFile(id, tid), "utf8")).exam;
+        topics.get(tid).exam = exam;
+      }
     let out = JSON.stringify(course, null, 2);
     if (raw.includes("\r\n")) out = out.replace(/\n/g, "\r\n");
     writeFileSync(file, out);

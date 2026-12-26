@@ -77,7 +77,7 @@ function inline(text: string, keyBase: string): ReactNode[] {
     if (at > last) out.push(text.slice(last, at));
     const key = `${keyBase}-${i++}`;
     if (m[3] !== undefined) out.push(<Fraction key={key} whole={m[1]?.trim()} num={m[2]} den={m[3]} />);
-    else if (m[4] !== undefined) out.push(<strong key={key}>{m[4]}</strong>);
+    else if (m[4] !== undefined) out.push(<strong key={key}>{inline(m[4], key)}</strong>);
     else if (m[5] !== undefined) out.push(<Blank key={key} />);
     else if (m[6] !== undefined) out.push(<u key={key} className="decoration-2 underline-offset-4">{m[6]}</u>);
     else if (m[7] !== undefined) out.push(<ThaiNote key={key} text={m[7]} />);

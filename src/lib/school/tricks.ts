@@ -1,4 +1,4 @@
-import type { Beat, Topic, Trick } from "./types";
+import type { Beat, ExamCoach, Topic, Trick } from "./types";
 
 /** The class with its "Trick time" page: just before the recap, or at the end when the class has no recap page. */
 export function classBeats(topic: Topic, lang: "en" | "th"): Beat[] {
@@ -7,6 +7,22 @@ export function classBeats(topic: Topic, lang: "en" | "th"): Beat[] {
   const page: Beat[] = [{ part: lang === "th" ? "🪄 เวลาเคล็ดลับ" : "🪄 Trick time" }, ...topic.tricks.flatMap((k) => k.class)];
   const recap = beats.findLastIndex((b) => "part" in b && /recap|สรุป|ทบทวน/i.test(b.part));
   return recap > 0 ? [...beats.slice(0, recap), ...page, ...beats.slice(recap)] : [...beats, ...page];
+}
+
+/** Six habits for any maths test, shown at the top of the trick book. */
+export const EXAM_MOVES: { emoji: string; name: string; text: string }[] = [
+  { emoji: "🔍", name: "Read it two times", text: "Underline what the question asks for. It is often in the last sentence. Circle small words such as NOT, left, altogether and more than." },
+  { emoji: "🚦", name: "Two rounds", text: "Round 1: do every question you can do quickly. Put a star beside the hard ones. Round 2: go back to the stars." },
+  { emoji: "🎯", name: "Guess the size first", text: "Round the numbers and make a quick guess. If your answer is far from the guess, look for the mistake." },
+  { emoji: "✂️", name: "Cross out, then choose", text: "In a multiple-choice question, cross out answers that are too big, too small or have the wrong unit. Then work out which one is right." },
+  { emoji: "📏", name: "Finish the job", text: "Is the unit right? Does the question want simplest form, a decimal or a whole number? Did you do every step?" },
+  { emoji: "⏰", name: "Save time to check", text: "Keep the last few minutes. Look for empty boxes first. Then use the 10-second checks on the answers you are not sure of." },
+];
+
+/** The exam coach's advice as plain text for the AI teacher (without the questions to try). */
+export function examText(exam: ExamCoach | undefined): string {
+  if (!exam) return "";
+  return `\n\nExam advice for this topic:\n${exam.spot.map((x) => `- See ${x.see} → ${x.use}`).join("\n")}\nCommon mistakes:\n${exam.traps.map((x) => `- ${x.wrong} → ${x.fix}`).join("\n")}\nQuick check: ${exam.check}`;
 }
 
 /** The tricks as plain text for the AI teacher, so its hints use the same ones the class taught. */

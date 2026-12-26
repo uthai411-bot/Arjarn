@@ -336,6 +336,16 @@ async function verifyCourse(id) {
         if (!t.teach) errs.push(`${w}: a lecture still needs the story class (teach)`);
       }
     }
+    if (t.exam !== undefined) {
+      const e = t.exam;
+      for (const s of [...(e.spot ?? []).flatMap((x) => [x.see, x.use]), ...(e.traps ?? []).flatMap((x) => [x.wrong, x.fix]), e.check]) checkRich(s, `${w}/exam`, errs);
+      if (e.try?.length !== 3) errs.push(`${w}/exam: needs 3 questions to try`);
+      for (const x of e.try ?? []) {
+        for (const s of [x.q, ...x.options, ...x.steps]) checkRich(s, `${w}/exam/try`, errs);
+        if (x.options.length !== 4 || !(x.answer >= 0 && x.answer < 4)) errs.push(`${w}/exam/try: needs 4 options and an answer`);
+        if (x.trick && !t.tricks?.some((k) => k.name === x.trick)) errs.push(`${w}/exam/try: no trick called "${x.trick}"`);
+      }
+    }
     if (t.tricks !== undefined) {
       if (!Array.isArray(t.tricks) || t.tricks.length < 1 || t.tricks.length > 3) errs.push(`${w}: tricks needs 1–3 entries`);
       else

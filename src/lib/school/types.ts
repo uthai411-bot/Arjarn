@@ -137,6 +137,20 @@ export interface Topic {
   levels?: PracticeLevel[];
   /** Memory and exam tricks ("Trick time"): a page of the class, cards in the notes and beside the questions, and the course's trick book. */
   tricks?: Trick[];
+  /** Exam coach: how to spot the question types, traps, a ten-second check and three exam-style questions to try. */
+  exam?: ExamCoach;
+}
+
+/** Source and proof sums: content-review/tricks/exam/<course>/<topic>.json (scripts/tricks.mjs). */
+export interface ExamCoach {
+  /** What the child sees in the question, and what to do. */
+  spot: { see: RichText; use: RichText }[];
+  /** Mistakes that lose marks: a wrong answer and why it is wrong. */
+  traps: { wrong: RichText; fix: RichText }[];
+  /** A way to check the answer in about ten seconds. */
+  check: RichText;
+  /** Three new exam-style questions, easy to hard. `trick` is the name of the trick that helps. */
+  try: { q: RichText; options: RichText[]; answer: number; steps: RichText[]; trick?: string }[];
 }
 
 /** A quick way to remember or work something out. Source and proof sums: content-review/tricks/<course>.json (scripts/tricks.mjs). */

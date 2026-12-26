@@ -1,9 +1,10 @@
 "use client";
 
-// Botopia School for parents: the child's starting grade (default from age) and progress per course.
+// Botopia School settings for parents: the child's starting grade (default from age) and the subject switches.
+// Scores and progress are in LearningReportCard.
 import { useEffect, useState } from "react";
-import { COURSES, GRADES, TEACHERS, ageGrade, courseTitle, thaiGrade } from "@/lib/school/catalog";
-import { type SchoolRecord, hoursStudied, loadSchool, startGrade, topicsDone, updateSchool } from "@/lib/school/progress";
+import { GRADES, ageGrade, thaiGrade } from "@/lib/school/catalog";
+import { type SchoolRecord, loadSchool, startGrade, updateSchool } from "@/lib/school/progress";
 import { setVideosAllowed, videosAllowed } from "@/lib/school/media";
 import { aiAllowed, setAiAllowed } from "@/lib/school/ai-switch";
 import { labAllowed, setLabAllowed } from "@/lib/school/lab";
@@ -34,13 +35,9 @@ export default function SchoolParentCard({ profileId, name, age, language }: { p
   if (!rec) return null;
 
   const start = startGrade(rec, age);
-  const active = COURSES.filter((c) => rec.topics[c.id] || rec.checks[c.id] || rec.secs?.[c.id]);
-  const total = hoursStudied(rec);
-  const fmt = (h: number) => (h >= 1 ? `${h.toFixed(1)} ${th ? "ชม." : "h"}` : `${Math.round(h * 60)} ${th ? "นาที" : "min"}`);
-
   return (
     <div className="rounded-3xl bg-white p-4 shadow-sm">
-      <p className="font-extrabold text-navy">🏫 {th ? `Botopia School · ${name}` : `Botopia School · ${name}`}</p>
+      <p className="font-extrabold text-navy">⚙️ {th ? `ตั้งค่า Botopia School · ${name}` : `Botopia School settings · ${name}`}</p>
       <label className="mt-2 flex flex-wrap items-center gap-2 text-sm text-navy">
         <span className="font-bold">{th ? "ชั้นเริ่มต้น" : "Starting grade"}</span>
         <select
@@ -69,36 +66,6 @@ export default function SchoolParentCard({ profileId, name, age, language }: { p
           ? "ทุกชั้นเปิดให้ลูกเลือกเรียนได้เลย ตามความเก่งของแต่ละคน ภายในแต่ละคอร์สยังต้องผ่านด่านก่อนหน้าก่อนเปิดด่านถัดไป และลูกข้ามด้วยการสอบข้ามได้"
           : "Every grade is open, so a child can follow their own pace. Inside a course, a level opens after the one before it, and the child can test out."}
       </p>
-      {total > 0 && (
-        <p className="mt-2 rounded-2xl bg-soft px-3 py-2 text-sm font-bold text-navy">
-          ⏱️ {th ? "เวลาเรียนจริงทั้งหมด" : "Real learning time so far"}: {fmt(total)}
-          <span className="block text-xs font-normal text-muted">
-            {th ? "นับเฉพาะตอนหน้าจอเปิดอยู่ และไม่เกิน 5 นาทีต่อหนึ่งขั้น" : "Counted only while the page is open, at most 5 minutes per step."}
-          </span>
-        </p>
-      )}
-      {active.length === 0 ? (
-        <p className="mt-3 text-sm text-muted">{th ? "ยังไม่ได้เริ่มเรียน" : "Not started yet."}</p>
-      ) : (
-        <ul className="mt-3 space-y-1.5">
-          {active.map((c) => {
-            const check = rec.checks[c.id];
-            const hard = Object.entries(rec.topics[c.id] ?? {}).filter(([, r]) => r.best[0] / r.best[1] < 0.6).length;
-            return (
-              <li key={c.id} className="flex flex-wrap items-center gap-x-2 text-sm text-navy">
-                <span aria-hidden>{TEACHERS[c.family].emoji}</span>
-                <span className="font-bold">{courseTitle(c, language)}</span>
-                <span className="text-muted">
-                  · {th ? "เรียนแล้ว" : "done"} {topicsDone(rec, c.id)} {th ? "บท" : "topics"}
-                  {rec.secs?.[c.id] ? ` · ⏱️ ${fmt(hoursStudied(rec, c.id))}` : ""}
-                  {hard ? ` · ${th ? "ยังต้องฝึก" : "needs practice"} ${hard}` : ""}
-                  {check ? ` · ${th ? "ทดสอบ" : "check"} ${check.best[0]}/${check.best[1]}${check.passed ? " ✓" : ""}` : ""}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-      )}
       <div className="mt-3 flex items-center justify-between gap-4 rounded-2xl bg-soft p-3">
         <div>
           <p className="text-sm font-bold text-navy">🎬 {th ? "วิดีโอในบทเรียน" : "Videos in lessons"}</p>

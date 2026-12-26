@@ -22,6 +22,7 @@ import PrepResultsCard from "@/components/parent/PrepResultsCard";
 import BotopiaParentCard from "@/components/parent/BotopiaParentCard";
 import JobsParentCard from "@/components/parent/JobsParentCard";
 import SchoolParentCard from "@/components/parent/SchoolParentCard";
+import LearningReportCard, { WeekLine } from "@/components/parent/LearningReportCard";
 import { Big, Check, ErrorNote, Field, LangSwitch, Modal, PasswordField, passwordProblem, Small, tx, useLang } from "./ui";
 import { useRecheck } from "./Recheck";
 import { ChildForm, ResetChildPassword } from "./ChildForm";
@@ -243,11 +244,12 @@ function Family({ lang, setLang, me, setMe }: { lang: Language; setLang: (l: Lan
                         </p>
                       </div>
                     </div>
+                    <WeekLine profileId={c.id} language={lang} />
                     <div className="mt-3 flex flex-wrap gap-2">
+                      <Small tone="purple" onClick={() => setOpen(open === c.id ? null : c.id)}>📊 {open === c.id ? tx(lang, "ซ่อนผลการเรียน", "Hide the report") : tx(lang, "ดูผลการเรียนและตั้งค่า", "Learning report and settings")}</Small>
                       <Small onClick={() => setEdit(c)}>✏️ {tx(lang, "แก้ไข", "Edit")}</Small>
                       <Small onClick={() => setReset(c)}>🔑 {tx(lang, "ตั้งรหัสผ่านใหม่", "Reset password")}</Small>
                       <Small onClick={() => void handOver(c)}>📲 {tx(lang, `ส่งเครื่องให้ ${c.name}`, `Hand device to ${c.name}`)}</Small>
-                      <Small onClick={() => setOpen(open === c.id ? null : c.id)}>📊 {open === c.id ? tx(lang, "ซ่อนความคืบหน้า", "Hide progress") : tx(lang, "ความคืบหน้าและเวลา", "Progress and time")}</Small>
                       <Small tone="red" onClick={() => void removeChild(c)}>
                         🗑️ {tx(lang, "ลบ", "Remove")}
                       </Small>
@@ -255,6 +257,7 @@ function Family({ lang, setLang, me, setMe }: { lang: Language; setLang: (l: Lan
                   </div>
                   {open === c.id && p && (
                     <>
+                      <LearningReportCard profileId={p.id} name={p.name} language={lang} />
                       <ChildDashboardCard
                         profile={p}
                         language={lang}

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { tx } from "@/lib/i18n";
-import { EXAM_MOVES } from "@/lib/school/tricks";
+import { examMoves } from "@/lib/school/tricks";
 import type { ExamCoach, Trick } from "@/lib/school/types";
 import type { Language } from "@/types";
 import { Rich } from "./shared";
@@ -191,11 +191,11 @@ export function TrickBook({ topics, doneIds, lang, ui }: { topics: { id: string;
           ? tx(ui, "เคล็ดลับจากบทที่เรียนแล้ว อ่านทวนก่อนสอบได้เลย", "Tricks from the topics you have learned. Read them again before a test.")
           : tx(ui, "เรียนจบบทที่มีเคล็ดลับ แล้วเคล็ดลับจะมาอยู่ที่นี่", "Finish a topic that has tricks and they will be kept here.")}
       </p>
-      {lang === "en" && all.some((x) => x.exam) && (
+      {all.some((x) => x.exam) && (
         <details className="mt-3 rounded-2xl bg-[#f3f5ff] px-4 py-3">
           <summary className="min-h-8 cursor-pointer font-extrabold text-navy">🎓 {tx(ui, "6 นิสัยดีในห้องสอบ", "6 habits for any maths test")}</summary>
           <ul className="mt-2 space-y-2 text-[15px] text-navy">
-            {EXAM_MOVES.map((m) => (
+            {examMoves(lang).map((m) => (
               <li key={m.name} className="rounded-2xl bg-white px-4 py-2">
                 <span className="font-extrabold">
                   {m.emoji} {m.name}.

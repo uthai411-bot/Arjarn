@@ -42,8 +42,25 @@ export interface SchoolRecord {
   rev?: Record<string, Record<string, { box: number; due: string }>>;
   /** Best result of the mixed rounds: course → "r5:u1" (Round 5, one unit) | "r6" (Round 6, whole course) | "today". */
   mix?: Record<string, Record<string, TopicResult>>;
+  /** Every finished try, oldest first (the last LOG_MAX), for the parent's learning report. */
+  log?: LogEntry[];
+  /** Learning seconds per local day (YYYY-MM-DD) and course, the last DAYS_KEPT days. */
+  days?: Record<string, Record<string, number>>;
   /** English ladder: the placement test result and where the learner starts. */
   placement?: { band: number; at: string; version: number; seen: string[]; start: { course: string; topic: string }; self?: string; thaiAll?: boolean };
+}
+
+/** One finished try. `k`: "t03" | "t03-L2" | "check" | "mix:r5:u1" | "out:t01,t02" (a unit test-out). */
+export interface LogEntry {
+  at: string;
+  c: string;
+  k: string;
+  s: [number, number];
+}
+const LOG_MAX = 300;
+const DAYS_KEPT = 60;
+function log(r: SchoolRecord, at: string, c: string, k: string, correct: number, total: number) {
+  r.log = [...(r.log ?? []), { at, c, k, s: [correct, total] as [number, number] }].slice(-LOG_MAX);
 }
 
 type Store = Record<string, SchoolRecord>;
@@ -95,7 +112,9 @@ export function saveTopic(course: string, topic: string, correct: number, total:
     const byCourse = (r.topics[course] ??= {});
     const prev = byCourse[topic];
     const better = !prev || correct / total >= prev.best[0] / prev.best[1];
-    byCourse[topic] = { best: better ? [correct, total] : prev.best, at: new Date().toISOString(), missed };
+    const at = new Date().toISOString();
+    byCourse[topic] = { best: better ? [correct, total] : prev.best, at, missed };
+    log(r, at, course, topic, correct, total);
   });
 }
 
@@ -103,10 +122,12 @@ export function saveTopic(course: string, topic: string, correct: number, total:
 export function saveTestOut(course: string, topics: string[], correct: number, total: number) {
   return updateSchool((r) => {
     const byCourse = (r.topics[course] ??= {});
+    const at = new Date().toISOString();
+    log(r, at, course, `out:${topics.join(",")}`, correct, total);
     for (const id of topics) {
       const prev = byCourse[id];
       if (prev && prev.best[0] / prev.best[1] >= correct / total) continue;
-      byCourse[id] = { best: [correct, total], at: new Date().toISOString(), missed: [], via: "testout" };
+      byCourse[id] = { best: [correct, total], at, missed: [], via: "testout" };
     }
   });
 }
@@ -136,7 +157,9 @@ export function saveLevel(course: string, topic: string, level: number, correct:
     const byLevel = (byTopic[topic] ??= {});
     const prev = byLevel[String(level)];
     const better = !prev || correct / total >= prev.best[0] / prev.best[1];
-    byLevel[String(level)] = { best: better ? [correct, total] : prev.best, at: new Date().toISOString(), missed };
+    const at = new Date().toISOString();
+    byLevel[String(level)] = { best: better ? [correct, total] : prev.best, at, missed };
+    log(r, at, course, `${topic}-L${level}`, correct, total);
   });
 }
 
@@ -146,6 +169,11 @@ export function addSeconds(course: string, secs: number) {
   updateSchool((r) => {
     const s = (r.secs ??= {});
     s[course] = Math.round((s[course] ?? 0) + secs);
+    const days = (r.days ??= {});
+    const day = (days[ymd(new Date())] ??= {});
+    day[course] = Math.round((day[course] ?? 0) + secs);
+    const oldest = ymd(addDays(new Date(), -DAYS_KEPT));
+    for (const d of Object.keys(days)) if (d < oldest) delete days[d];
   });
 }
 
@@ -162,7 +190,9 @@ export function saveCheck(course: string, correct: number, total: number) {
     const prev = r.checks[course];
     const passed = correct / total >= PASS || !!prev?.passed;
     const better = !prev || correct / total >= prev.best[0] / prev.best[1];
-    r.checks[course] = { best: better ? [correct, total] : prev.best, passed, at: new Date().toISOString() };
+    const at = new Date().toISOString();
+    r.checks[course] = { best: better ? [correct, total] : prev.best, passed, at };
+    log(r, at, course, "check", correct, total);
   });
 }
 
@@ -206,8 +236,8 @@ export function topicsDone(rec: SchoolRecord, course: string): number {
 /** Days until a topic comes back for review, by Leitner box: right answers move it up, misses send it to tomorrow. */
 export const REVIEW_DAYS = [1, 3, 7, 14, 30, 60];
 
-const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-const addDays = (d: Date, n: number) => {
+export const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+export const addDays = (d: Date, n: number) => {
   const x = new Date(d);
   x.setDate(x.getDate() + n);
   return x;
@@ -249,5 +279,6 @@ export function saveMix(course: string, key: string, correct: number, total: num
     const prev = m[key];
     const better = !prev || correct / total >= prev.best[0] / prev.best[1];
     m[key] = { best: better ? [correct, total] : prev.best, at: now.toISOString(), missed: [] };
+    log(r, now.toISOString(), course, `mix:${key}`, correct, total);
   });
 }

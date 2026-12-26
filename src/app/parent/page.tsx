@@ -16,6 +16,7 @@ import PrepResultsCard from "@/components/parent/PrepResultsCard";
 import BotopiaParentCard from "@/components/parent/BotopiaParentCard";
 import JobsParentCard from "@/components/parent/JobsParentCard";
 import SchoolParentCard from "@/components/parent/SchoolParentCard";
+import LearningReportCard from "@/components/parent/LearningReportCard";
 import { type ChatLogEntry, clearChatLog, readChatLog, setTogetherAllowed, togetherAllowed } from "@/lib/together/client";
 import { setVoiceOn, voiceOn } from "@/lib/botopia/voice";
 import { liveVoiceAllowed, setLiveVoiceAllowed } from "@/lib/together/voice";
@@ -331,6 +332,7 @@ function DemoParentPage() {
             </h2>
             {profiles.map((profile) => (
               <div key={profile.id} className="flex flex-col gap-2">
+                <LearningReportCard profileId={profile.id} name={profile.name} language={language} />
                 <ChildDashboardCard
                   profile={profile}
                   language={language}

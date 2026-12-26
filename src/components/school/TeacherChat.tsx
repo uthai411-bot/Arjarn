@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import type { Profile } from "@/types";
 import { TEACHERS, courseTitle, findCourse, teacherName } from "@/lib/school/catalog";
 import type { SchoolTutorContext } from "@/lib/school/tutor-prompt";
-import { pastBreak } from "@/lib/session-break";
+import BreakNote from "@/components/tutor/BreakNote";
+import { breakMinutes } from "@/lib/session-break";
+import { TutorError, checkTutorReply, tutorProblem } from "@/lib/tutor-problem";
 import { appendTranscriptMessage, createTranscriptSession } from "@/lib/transcripts";
 
 interface Msg {
@@ -73,14 +75,14 @@ function Sheet({
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
-  const [softEnd, setSoftEnd] = useState(false);
+  const [rest, setRest] = useState<number | null>(null);
   const session = useRef<string | null>(null);
   const scroll = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     session.current = createTranscriptSession(profile.id, `School · ${course.title}${context.topic ? ` · ${context.topic}` : ""}`).id;
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setSoftEnd(pastBreak(profile.id));
+    setRest(breakMinutes(profile.id));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -103,7 +105,7 @@ function Sheet({
     setBusy(true);
     const sid = session.current;
     if (sid) appendTranscriptMessage(profile.id, sid, { role: "user", content, timestamp: new Date().toISOString() });
-    if (pastBreak(profile.id)) setSoftEnd(true);
+    setRest(breakMinutes(profile.id));
     let reply = "";
     try {
       const res = await fetch("/api/tutor", {
@@ -111,8 +113,8 @@ function Sheet({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ school: context, profile: { age: profile.age, language: profile.language }, context: {}, messages: next }),
       });
-      if (!res.ok || !res.body) throw new Error("tutor failed");
-      const reader = res.body.getReader();
+      await checkTutorReply(res);
+      const reader = res.body!.getReader();
       const dec = new TextDecoder();
       for (;;) {
         const { done, value } = await reader.read();
@@ -122,10 +124,10 @@ function Sheet({
         setMessages((m) => [...m.slice(0, -1), { role: "assistant", content: snap }]);
       }
       if (sid && reply) appendTranscriptMessage(profile.id, sid, { role: "assistant", content: reply, timestamp: new Date().toISOString() });
-    } catch {
-      const msg = th
-        ? `${tn} ยังตอบไม่ได้ตอนนี้ ลองใหม่อีกครั้งนะ หรือถามคุณพ่อคุณแม่ก่อนก็ได้`
-        : `${tn} can't answer right now. Try again in a moment, or ask a grown-up.`;
+    } catch (e) {
+      // "you can keep asking" would be wrong next to "no questions left today"
+      if (e instanceof TutorError) setRest(null);
+      const msg = tutorProblem(e, tn, th ? "th" : "en");
       setMessages((m) => [...m.slice(0, -1), { role: "assistant", content: reply || msg }]);
     } finally {
       setBusy(false);
@@ -166,11 +168,7 @@ function Sheet({
               {m.role === "assistant" ? <ChatText text={m.content} /> : m.content || "…"}
             </Bubble>
           ))}
-          {softEnd && (
-            <p className="rounded-2xl bg-[#fff6dd] px-4 py-3 text-sm font-bold text-[#7a5a00]">
-              {th ? "เรียนมาเยอะแล้ว เป็นจุดพักที่ดีนะ ไปยืดเส้นยืดสาย ดื่มน้ำ แล้วค่อยกลับมา" : "You've been learning for a while. This is a good stopping point! Stretch, drink some water, and come back later."}
-            </p>
-          )}
+          {rest !== null && <BreakNote profileId={profile.id} minutes={rest} lang={th ? "th" : "en"} onClose={() => setRest(null)} />}
         </div>
 
         {messages.length === 0 && (

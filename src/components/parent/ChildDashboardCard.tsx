@@ -5,69 +5,48 @@ import { Language, Profile } from "@/types";
 import { careersData } from "@/lib/careers";
 import { deriveTierKey } from "@/lib/tiers";
 import { stageStatus, totalMissionsCompleted, totalStars } from "@/lib/progress";
-import { currentStreak } from "@/lib/streaks";
 import { getMinutesThisWeek } from "@/lib/activity";
 import { getProfileSessions } from "@/lib/transcripts";
 import { t, tx } from "@/lib/i18n";
 import { getThumb } from "@/lib/board/thumbs";
 
-interface ChildDashboardCardProps {
-  profile: Profile;
-  language: Language;
-  onResetProgress: (profileId: string) => void;
-}
-
-export default function ChildDashboardCard({
-  profile,
-  language,
-  onResetProgress,
-}: ChildDashboardCardProps) {
-  const [expandedSessionId, setExpandedSessionId] = useState<string | null>(null);
-  const [confirmingReset, setConfirmingReset] = useState(false);
-
+/** The career missions (Doctor, IT Engineer, Scientist ...): one card in the Games tab. */
+export function JourneyCard({ profile, language }: { profile: Profile; language: Language }) {
   const career = careersData[profile.career];
   const tierKey = deriveTierKey(profile.age);
   const stages = career.tiers[tierKey].stages;
-  const currentStageIndex = stages.findIndex(
-    (stage, i) => stageStatus(profile, profile.career, stages, i) !== "completed"
-  );
+  const currentStageIndex = stages.findIndex((stage, i) => stageStatus(profile, profile.career, stages, i) !== "completed");
   const currentStage = stages[currentStageIndex === -1 ? stages.length - 1 : currentStageIndex];
-
-  const sessions = getProfileSessions(profile.id).slice(-10).reverse();
-
   return (
     <div className="rounded-3xl bg-white p-5 shadow-sm">
-      <div className="flex items-center gap-3">
-        <span
-          className="flex h-14 w-14 items-center justify-center rounded-full text-3xl"
-          style={{ backgroundColor: career.color + "22" }}
-        >
-          {profile.avatarEmoji}
-        </span>
-        <div>
-          <p className="text-lg font-extrabold text-navy">{profile.name}</p>
-          <p className="text-sm text-muted">
-            {career.emoji} {language === "th" ? career.name_th : career.name_en}
-          </p>
-        </div>
-      </div>
-
-      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <p className="font-extrabold text-navy">
+        {career.emoji} {tx(language, `เส้นทางอาชีพ: ${career.name_th}`, `Career Journey: ${career.name_en}`)}
+      </p>
+      <div className="mt-3 grid grid-cols-3 gap-2">
         <Stat label={t("minutesThisWeek", language)} value={getMinutesThisWeek(profile.id).toString()} />
         <Stat label={t("missionsCompleted", language)} value={totalMissionsCompleted(profile).toString()} />
         <Stat label={t("stars", language)} value={totalStars(profile).toString()} />
-        <Stat label={t("streak", language)} value={`${currentStreak(profile)}🔥`} />
       </div>
+      <p className="mt-3 text-sm text-navy">
+        {t("currentStage", language)}: <b>{currentStage.emoji} {language === "th" ? currentStage.title_th : currentStage.title_en}</b>
+      </p>
+    </div>
+  );
+}
 
-      <div className="mt-4 rounded-xl bg-soft px-4 py-3">
-        <p className="text-xs font-semibold text-muted">{t("currentStage", language)}</p>
-        <p className="text-sm font-bold text-navy">
-          {currentStage.emoji} {language === "th" ? currentStage.title_th : currentStage.title_en}
-        </p>
-      </div>
-
-      <div className="mt-4">
-        <p className="mb-2 text-sm font-bold text-navy">{t("recentTopics", language)}</p>
+/** Every chat with an AI teacher, newest first. */
+export function ChatHistory({ profile, language }: { profile: Profile; language: Language }) {
+  const [expandedSessionId, setExpandedSessionId] = useState<string | null>(null);
+  const [shown, setShown] = useState(10);
+  // opening a chat without writing anything leaves an empty one: not worth a line here
+  const all = getProfileSessions(profile.id)
+    .filter((s) => s.messages.length > 0)
+    .reverse();
+  const sessions = all.slice(0, shown);
+  return (
+    <div className="rounded-3xl bg-white p-5 shadow-sm">
+      <h3 className="text-lg font-extrabold text-navy">{tx(language, `${profile.name} ถามครู AI เรื่องอะไรบ้าง`, `What ${profile.name} asked the AI teachers`)}</h3>
+      <p className="mb-3 text-sm text-muted">{tx(language, "แตะเพื่ออ่านบทสนทนาทั้งหมด", "Tap one to read the whole chat.")}</p>
         {sessions.length === 0 ? (
           <p className="text-sm text-muted">{t("noTranscriptsYet", language)}</p>
         ) : (
@@ -79,11 +58,11 @@ export default function ChildDashboardCard({
                   onClick={() =>
                     setExpandedSessionId((cur) => (cur === session.id ? null : session.id))
                   }
-                  className="flex w-full items-center justify-between px-3 py-2 text-left"
+                  className="flex min-h-12 w-full items-center justify-between gap-3 px-3 py-2 text-left"
                 >
                   <span className="text-sm font-semibold text-navy">{session.topic}</span>
                   <span className="text-xs text-muted">
-                    {new Date(session.startedAt).toLocaleDateString()}
+                    {new Date(session.startedAt).toLocaleDateString(language === "th" ? "th-TH" : "en-GB", { day: "numeric", month: "short" })}
                   </span>
                 </button>
                 {expandedSessionId === session.id && (
@@ -92,7 +71,7 @@ export default function ChildDashboardCard({
                       <div key={i}>
                         {message.board && <BoardThumb childId={profile.id} id={message.board} language={language} />}
                         <p
-                          className={`whitespace-pre-wrap text-xs ${
+                          className={`whitespace-pre-wrap text-sm ${
                             message.role === "user" ? "font-semibold text-navy" : "text-muted"
                           }`}
                         >
@@ -107,9 +86,21 @@ export default function ChildDashboardCard({
             ))}
           </div>
         )}
-      </div>
+      {all.length > shown && (
+        <button type="button" onClick={() => setShown(shown + 20)} className="mt-3 min-h-11 rounded-xl bg-soft px-4 text-sm font-bold text-navy">
+          {tx(language, `ดูเพิ่ม (เหลือ ${all.length - shown})`, `Show more (${all.length - shown} left)`)}
+        </button>
+      )}
+    </div>
+  );
+}
 
-      <div className="mt-4">
+/** Clears the career missions of one child, after a second tap. */
+export function ResetProgress({ profileId, language, onResetProgress }: { profileId: string; language: Language; onResetProgress: (profileId: string) => void }) {
+  const [confirmingReset, setConfirmingReset] = useState(false);
+  return (
+    <div>
+      <p className="mb-2 text-sm text-muted">{tx(language, "ลบเฉพาะภารกิจในเส้นทางอาชีพ คะแนนในโรงเรียนและเกมไม่หาย", "Only the Career Journey missions are deleted. School scores and the game stay.")}</p>
         {confirmingReset ? (
           <div className="flex flex-col gap-2 rounded-xl bg-red-50 p-3 text-center">
             <p className="text-xs font-semibold text-red-600">{t("resetConfirm", language)}</p>
@@ -124,7 +115,7 @@ export default function ChildDashboardCard({
               <button
                 type="button"
                 onClick={() => {
-                  onResetProgress(profile.id);
+                  onResetProgress(profileId);
                   setConfirmingReset(false);
                 }}
                 className="flex-1 rounded-full bg-red-500 px-3 py-2 text-xs font-bold text-white"
@@ -137,12 +128,11 @@ export default function ChildDashboardCard({
           <button
             type="button"
             onClick={() => setConfirmingReset(true)}
-            className="text-xs font-semibold text-red-500 hover:underline"
+            className="min-h-11 rounded-xl bg-[#fff0f0] px-4 text-sm font-bold text-[#c0262a]"
           >
             {t("resetProfile", language)}
           </button>
         )}
-      </div>
     </div>
   );
 }
@@ -151,7 +141,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-xl bg-soft px-3 py-2 text-center">
       <p className="text-lg font-extrabold text-navy">{value}</p>
-      <p className="text-[10px] font-semibold text-muted">{label}</p>
+      <p className="text-xs font-semibold text-muted">{label}</p>
     </div>
   );
 }

@@ -13,6 +13,7 @@ import { type EnglishSwitch, setEnglishSwitch } from "@/lib/school/english";
 import { loadProfiles } from "@/lib/storage";
 import { Modal } from "@/components/account/ui";
 import VideoReviewList from "./VideoReviewList";
+import { Explain } from "./parts";
 
 export default function SchoolParentCard({ profileId, name, age, language }: { profileId: string; name: string; age: number; language: "th" | "en" }) {
   const th = language === "th";
@@ -37,7 +38,6 @@ export default function SchoolParentCard({ profileId, name, age, language }: { p
   const start = startGrade(rec, age);
   return (
     <div className="rounded-3xl bg-white p-4 shadow-sm">
-      <p className="font-extrabold text-navy">⚙️ {th ? `ตั้งค่า Botopia School · ${name}` : `Botopia School settings · ${name}`}</p>
       <label className="mt-2 flex flex-wrap items-center gap-2 text-sm text-navy">
         <span className="font-bold">{th ? "ชั้นเริ่มต้น" : "Starting grade"}</span>
         <select
@@ -69,11 +69,11 @@ export default function SchoolParentCard({ profileId, name, age, language }: { p
       <div className="mt-3 flex items-center justify-between gap-4 rounded-2xl bg-soft p-3">
         <div>
           <p className="text-sm font-bold text-navy">🎬 {th ? "วิดีโอในบทเรียน" : "Videos in lessons"}</p>
-          <p className="text-xs text-muted">
+          <Explain lang={language} short={th ? "คลิปสั้นจากช่องที่เชื่อถือได้ เล่นในแอป" : "Short clips from trusted channels, inside the app."}>
             {th
               ? `คลิปสั้นจากช่องที่เชื่อถือได้ (เช่น NASA, SciShow Kids, Crash Course Kids) เล่นในแอป ${name} เปลี่ยนเองไม่ได้ รูปภาพยังแสดงตามปกติ`
               : `Short clips from trusted channels (e.g. NASA, SciShow Kids, Crash Course Kids), played inside the app. ${name} can't change this. Photos always show.`}
-          </p>
+          </Explain>
           <button type="button" onClick={() => setReview(true)} className="mt-1 text-xs font-bold text-purple underline">
             {th ? "ดูรายการวิดีโอทั้งหมด" : "Review the video list"}
           </button>
@@ -95,11 +95,11 @@ export default function SchoolParentCard({ profileId, name, age, language }: { p
       <div className="mt-3 flex items-center justify-between gap-4 rounded-2xl bg-soft p-3">
         <div>
           <p className="text-sm font-bold text-navy">🦜 {th ? "วิชา AI (ปัญญาประดิษฐ์)" : "AI subject"}</p>
-          <p className="text-xs text-muted">
+          <Explain lang={language} short={th ? "บทเรียนเรื่อง AI ป.3 ถึง ม.6" : "Lessons about AI, Grades 3 to 12."}>
             {th
               ? `ตั้งแต่ป.3 ถึง ม.6: เรียนว่า AI ทำงานอย่างไร เขียนคำสั่งให้ชัด ตรวจคำตอบที่ผิด และใช้อย่างปลอดภัย เป็นบทเรียนในแอป (AI ตอบจริงเฉพาะใน Prompt Lab ด้านล่าง ซึ่งมีสวิตช์แยก) ม.1 ขึ้นไปมีห้อง Code Lab ให้รันโค้ดไพทอนหรือ JavaScript จริงบนเครื่องของลูก ไม่ต่ออินเทอร์เน็ต หยุดเองใน 5 วินาที ปิดวิชา AI เมื่อไหร่ก็ได้ ${name} เปลี่ยนเองไม่ได้`
               : `Grades 3–12: how AI works, writing clear prompts, checking wrong answers and staying safe. It is lessons inside the app (a real AI answers only in the Prompt Lab below, which has its own switch). From Grade 7 there is a Code Lab where the child runs real Python or JavaScript on their own device, with no internet, stopped after 5 seconds. Turn the AI subject off any time. ${name} can't change this.`}
-          </p>
+          </Explain>
         </div>
         <button
           type="button"
@@ -118,11 +118,11 @@ export default function SchoolParentCard({ profileId, name, age, language }: { p
       <div className="mt-3 flex items-center justify-between gap-4 rounded-2xl bg-soft p-3">
         <div>
           <p className="text-sm font-bold text-navy">🧪 {th ? "Prompt Lab (AI ตอบจริง)" : "Prompt Lab (a real AI answers)"}</p>
-          <p className="text-xs text-muted">
+          <Explain lang={language} short={th ? "ลูกเขียนคำสั่งสั้น ๆ แล้ว AI ตอบจริง" : "Your child writes a short prompt and a real AI answers."}>
             {th
               ? `ในวิชา AI เด็กเขียนคำสั่งสั้น ๆ (ไม่เกิน 300 ตัวอักษร ป.4–6, 600 ม.1–2, 800 ม.3–6) แล้ว AI ตอบจริง ระบบกันข้อมูลส่วนตัว ไม่มีแชทต่อเนื่อง ลองได้รอบละ 6 ครั้ง ทุกครั้งอ่านได้ในประวัติแชท ${name} เปลี่ยนเองไม่ได้`
               : `In the AI subject, a child writes a short prompt (up to 300 characters in Grades 4–6, 600 in 7–8, 800 in 9–12) and a real AI answers. Private details are blocked, there is no ongoing chat, 6 tries per visit, and every try is in the chat history. ${name} can't change this.`}
-          </p>
+          </Explain>
         </div>
         <button
           type="button"
@@ -141,11 +141,11 @@ export default function SchoolParentCard({ profileId, name, age, language }: { p
       <div className="mt-3 flex items-center justify-between gap-4 rounded-2xl bg-soft p-3">
         <div>
           <p className="text-sm font-bold text-navy">🔓 {th ? "เปิดทุกด่านในแต่ละคอร์ส" : "Open every level in a course"}</p>
-          <p className="text-xs text-muted">
+          <Explain lang={language} short={th ? "เลือกเรียนด่านไหนก่อนก็ได้" : "Any level can be opened first."}>
             {th
               ? `ปกติบางด่านเปิดเมื่อผ่านด่านที่ต้องรู้ก่อน (ในชั้นเด็กเล็ก) ถ้าเปิดสวิตช์นี้ ${name} จะเปิดด่านไหนก็ได้ทันที เหมาะกับเด็กที่เก่งกว่าชั้น ${name} เปลี่ยนเองไม่ได้`
               : `Normally some levels open after the level they build on (in the younger grades). Switch this on and ${name} can open any level straight away, which suits a child who is ahead. ${name} can't change this.`}
-          </p>
+          </Explain>
         </div>
         <button
           type="button"
@@ -201,7 +201,7 @@ export default function SchoolParentCard({ profileId, name, age, language }: { p
           </button>
         </div>
       </div>
-      <p className="mt-2 text-xs text-muted">{th ? "บทสนทนากับครู AI ทุกวิชาดูได้ในประวัติแชท" : "Every chat with the AI teachers appears in the chat history."}</p>
+      <p className="mt-2 text-xs text-muted">{th ? "บทสนทนากับครู AI ทุกวิชาดูได้ในแท็บแชตครู" : "Every chat with the AI teachers is in the Chats tab."}</p>
       {review && (
         <Modal wide onClose={() => setReview(false)}>
           <div className="mb-2 flex items-center justify-between gap-2">

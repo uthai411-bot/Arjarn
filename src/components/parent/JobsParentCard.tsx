@@ -54,6 +54,7 @@ export default function JobsParentCard({
   }, [profileId]);
   if (!st) return null;
   const th = language === "th";
+  // jobs the child has not tried yet stay out of the list
   const any = JOBS.some((j) => jobStats(st, j).done > 0);
   const fav = career !== undefined ? favourite(st) : null;
   const suggest = fav ? journeyCareerForJob(fav.id) : undefined;
@@ -91,7 +92,7 @@ export default function JobsParentCard({
         </div>
       )}
       {!any && <p className="mt-3 text-sm text-muted">{th ? "ยังไม่ได้เล่นเคสใด" : "No cases played yet."}</p>}
-      {JOBS.map((j) => {
+      {JOBS.filter((j) => jobStats(st, j).done > 0).map((j) => {
         const s = jobStats(st, j);
         const done = j.cases.filter((c) => recOf(st, c.id).done);
         return (

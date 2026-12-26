@@ -50,14 +50,6 @@ const dict = {
   typeMessage: { th: "พิมพ์คำถามของหนู...", en: "Type your question..." },
   send: { th: "ส่ง", en: "Send" },
   ajarnThinking: { th: "AJARN กำลังคิดอยู่...", en: "AJARN is thinking..." },
-  ajarnNapping: {
-    th: "AJARN กำลังงีบอยู่ ลองใหม่อีกครั้งนะ 😴",
-    en: "AJARN is napping, try again in a moment 😴",
-  },
-  softSessionEnd: {
-    th: "หนูเรียนมานานแล้ว นี่เป็นจุดพักที่ดีเลยนะ! 🌟",
-    en: "You've been learning for a while, this is a great stopping point! 🌟",
-  },
   closeChat: { th: "ปิด", en: "Close" },
   trophyShelf: { th: "ชั้นวางถ้วยรางวัล", en: "Trophy shelf" },
   streak: { th: "เล่นต่อเนื่อง", en: "Streak" },

@@ -3,30 +3,30 @@
 // The parent's learning report: what a child did in Botopia School, the scores and how far they are.
 // Everything comes from the saved School record (lib/school/report.ts), which the cloud sync keeps up to date.
 import { useCallback, useEffect, useState } from "react";
-import { subscribeSync, syncNow } from "@/lib/account/sync";
+import { subscribeSync } from "@/lib/account/sync";
 import { tx } from "@/lib/i18n";
 import { TEACHERS, courseTitle, findCourse } from "@/lib/school/catalog";
 import { allTopics, loadCourse, loadIndex, type SchoolIndex } from "@/lib/school/content";
 import { stars } from "@/lib/school/game";
 import { type CourseMap, loadMap } from "@/lib/school/map";
 import { type SchoolRecord, loadSchool } from "@/lib/school/progress";
-import { type Activity, type CourseReport, activity, courseReports, daySeconds, isDone, pct, weekSummary } from "@/lib/school/report";
+import { type Activity, type CourseReport, activity, courseReports, daySeconds, isDone, pct } from "@/lib/school/report";
 import type { CourseContent, Question } from "@/lib/school/types";
 import { expectedOf } from "@/components/school/QuestionCard";
 import { Rich } from "@/components/school/shared";
 import type { Language } from "@/types";
 
-const minutes = (secs: number, lang: Language) => {
+export const minutes = (secs: number, lang: Language) => {
   const m = Math.round(secs / 60);
   if (m < 60) return tx(lang, `${m} นาที`, `${m} min`);
   return tx(lang, `${Math.floor(m / 60)} ชม. ${m % 60} นาที`, `${Math.floor(m / 60)} h ${m % 60} min`);
 };
-const dateText = (at: string, lang: Language) => new Date(at).toLocaleDateString(lang === "th" ? "th-TH" : "en-GB", { day: "numeric", month: "short" });
+export const dateText = (at: string, lang: Language) => new Date(at).toLocaleDateString(lang === "th" ? "th-TH" : "en-GB", { day: "numeric", month: "short" });
 const timeText = (at: string, lang: Language) =>
   new Date(at).toLocaleString(lang === "th" ? "th-TH" : "en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 /** The child's School record, read again whenever the cloud brings something new. */
-function useRecord(profileId: string) {
+export function useRecord(profileId: string) {
   const [rec, setRec] = useState<SchoolRecord | null>(null);
   const read = useCallback(() => setRec(loadSchool(profileId)), [profileId]);
   useEffect(() => {
@@ -38,46 +38,17 @@ function useRecord(profileId: string) {
   return { rec, read };
 }
 
-/** One line for the closed child card: the last 7 days at a glance. */
-export function WeekLine({ profileId, language }: { profileId: string; language: Language }) {
-  const { rec } = useRecord(profileId);
-  if (!rec) return null;
-  const w = weekSummary(rec);
-  return (
-    <p className="mt-3 rounded-2xl bg-soft px-3 py-2 text-sm font-bold text-navy">
-      📚 {tx(language, "7 วันนี้", "Last 7 days")}:{" "}
-      {w.activeDays === 0
-        ? tx(language, "ยังไม่มีการเรียนในโรงเรียน", "no School lessons yet")
-        : [
-            tx(language, `เรียน ${w.activeDays} วัน`, `${w.activeDays} active day${w.activeDays === 1 ? "" : "s"}`),
-            tx(language, `ทำ ${w.tries} ชุด`, `${w.tries} set${w.tries === 1 ? "" : "s"} finished`),
-            ...(w.average === null ? [] : [tx(language, `ตอบถูก ${w.average}%`, `${w.average}% right`)]),
-          ].join(" · ")}
-    </p>
-  );
-}
-
-export default function LearningReportCard({ profileId, name, language }: { profileId: string; name: string; language: Language }) {
-  const { rec, read } = useRecord(profileId);
+/** Topic names of these courses in the parent's language, and the words for one finished try. */
+export function useNames(ids: string[], language: Language) {
   const [index, setIndex] = useState<SchoolIndex | null>(null);
   const [maps, setMaps] = useState<Record<string, CourseMap | null>>({});
-  const [open, setOpen] = useState<string | null>(null);
-  const [all, setAll] = useState(false);
-  const [busy, setBusy] = useState(false);
   useEffect(() => {
     void loadIndex().then(setIndex);
   }, []);
-
-  const acts = rec ? activity(rec) : [];
-  const courses = rec ? courseReports(rec) : [];
-  const key = courses.map((c) => c.id).join(",");
+  const key = ids.join(",");
   useEffect(() => {
     for (const id of key ? key.split(",") : []) void loadMap(id).then((m) => setMaps((old) => (id in old ? old : { ...old, [id]: m })));
   }, [key]);
-  if (!rec) return null;
-
-  const w = weekSummary(rec);
-  const total = Object.values(rec.secs ?? {}).reduce((a, b) => a + b, 0);
   const topicName = (course: string, id: string) => {
     const a = maps[course]?.topics[id];
     return (language === "th" ? a?.labelTh : undefined) ?? a?.label ?? tx(language, `บท ${Number(id.slice(1))}`, `Topic ${Number(id.slice(1))}`);
@@ -90,30 +61,23 @@ export default function LearningReportCard({ profileId, name, language }: { prof
     if (e.k.startsWith("out:")) return tx(language, `สอบข้าม ${e.k.slice(4).split(",").length} บท`, `Tested out of ${e.k.slice(4).split(",").length} topics`);
     return topicName(e.c, e.k);
   };
-  const weak = courses.flatMap((c) => c.weak.map((t) => ({ c: c.id, t })));
+  return { index, maps, topicName, what };
+}
+
+/** The Subjects tab: every score. The week at a glance is in ChildOverview. */
+export default function LearningReportCard({ profileId, name, language, first = null }: { profileId: string; name: string; language: Language; /** the course to open at the start */ first?: string | null }) {
+  const { rec } = useRecord(profileId);
+  const [open, setOpen] = useState<string | null>(first);
+  const [all, setAll] = useState(false);
+  const acts = rec ? activity(rec) : [];
+  const courses = rec ? courseReports(rec) : [];
+  const { index, maps, what } = useNames(courses.map((c) => c.id), language);
+  if (!rec) return null;
+  const total = Object.values(rec.secs ?? {}).reduce((a, b) => a + b, 0);
 
   return (
-    <section className="rounded-3xl bg-white p-4 shadow-sm" aria-label={tx(language, `ผลการเรียนของ ${name}`, `${name}'s learning report`)}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-lg font-extrabold text-navy">📈 {tx(language, `ผลการเรียนของ ${name}`, `${name}'s learning report`)}</h3>
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => {
-            setBusy(true);
-            void syncNow()
-              .catch(() => false)
-              .then(() => {
-                read();
-                setBusy(false);
-              });
-          }}
-          className="min-h-11 rounded-xl bg-soft px-4 text-sm font-bold text-navy disabled:opacity-60"
-        >
-          🔄 {busy ? tx(language, "กำลังโหลด…", "Loading…") : tx(language, "อัปเดต", "Refresh")}
-        </button>
-      </div>
-
+    <section className="rounded-3xl bg-white p-5 shadow-sm" aria-label={tx(language, `ผลการเรียนของ ${name}`, `${name}'s learning report`)}>
+      <h3 className="text-lg font-extrabold text-navy">{tx(language, "คะแนนแต่ละวิชา", "Scores by subject")}</h3>
       {acts.length === 0 && total === 0 ? (
         <p className="mt-3 rounded-2xl bg-soft p-4 text-sm text-navy">
           {tx(
@@ -124,17 +88,6 @@ export default function LearningReportCard({ profileId, name, language }: { prof
         </p>
       ) : (
         <>
-          <p className="mt-3 text-sm font-bold text-muted">{tx(language, "7 วันที่ผ่านมา", "Last 7 days")}</p>
-          <div className="mt-1 grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <Tile label={tx(language, "วันที่เรียน", "Active days")} value={`${w.activeDays}/7`} />
-            <Tile label={tx(language, "แบบฝึกหัดที่ทำจบ", "Practice sets finished")} value={String(w.tries)} />
-            <Tile label={tx(language, "ตอบถูก", "Right answers")} value={w.average === null ? "–" : `${w.average}%`} />
-            <Tile label={tx(language, "เวลาเรียนทั้งหมด", "Total learning time")} value={minutes(total, language)} />
-          </div>
-
-          <DayChart rec={rec} language={language} />
-
-          <h4 className="mt-5 font-extrabold text-navy">{tx(language, "แต่ละวิชา", "Subjects")}</h4>
           <p className="text-xs text-muted">{tx(language, "แตะวิชาเพื่อดูคะแนนทุกบทและข้อที่ตอบผิด", "Tap a subject for the score of every topic and the questions missed.")}</p>
           <ul className="mt-2 space-y-2">
             {courses.map((c) => (
@@ -142,19 +95,8 @@ export default function LearningReportCard({ profileId, name, language }: { prof
             ))}
           </ul>
 
-          {weak.length > 0 && (
-            <div className="mt-4 rounded-2xl bg-[#fff8e1] p-3 text-sm text-[#5c4300]">
-              <p className="font-extrabold">💪 {tx(language, "บทที่ควรฝึกเพิ่ม (ถูกไม่ถึง 60%)", "Topics to practise more (under 60% right)")}</p>
-              <ul className="mt-1 list-disc pl-5">
-                {weak.slice(0, 6).map((x) => (
-                  <li key={x.c + x.t}>
-                    {topicName(x.c, x.t)} · {titleOf(x.c, language)}
-                  </li>
-                ))}
-              </ul>
-              {weak.length > 6 && <p className="mt-1">{tx(language, `และอีก ${weak.length - 6} บท`, `and ${weak.length - 6} more`)}</p>}
-            </div>
-          )}
+          <DayChart rec={rec} language={language} />
+          {total > 0 && <p className="mt-2 text-sm text-navy">{tx(language, "เวลาเรียนรวมทั้งหมด", "Total study time")}: <b>{minutes(total, language)}</b></p>}
 
           {acts.length > 0 && (
             <>
@@ -194,16 +136,16 @@ export default function LearningReportCard({ profileId, name, language }: { prof
   );
 }
 
-const titleOf = (id: string, language: Language) => {
+export const titleOf = (id: string, language: Language) => {
   const c = findCourse(id);
   return c ? courseTitle(c, language) : id;
 };
-const emojiOf = (id: string) => {
+export const emojiOf = (id: string) => {
   const c = findCourse(id);
   return c ? TEACHERS[c.family].emoji : "📘";
 };
 
-function Tile({ label, value }: { label: string; value: string }) {
+export function Tile({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-2xl bg-soft px-3 py-2">
       <p className="text-xs text-muted">{label}</p>

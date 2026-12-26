@@ -16,13 +16,8 @@ import { loadProfiles, resetProfileProgress } from "@/lib/storage";
 import { setMode } from "@/lib/mode";
 import { ensureDemoDataSeeded } from "@/lib/demoData";
 import type { ChatLogEntry } from "@/lib/together/client";
-import ChildDashboardCard from "@/components/parent/ChildDashboardCard";
-import ScheduleCard from "@/components/parent/ScheduleCard";
-import PrepResultsCard from "@/components/parent/PrepResultsCard";
-import BotopiaParentCard from "@/components/parent/BotopiaParentCard";
-import JobsParentCard from "@/components/parent/JobsParentCard";
-import SchoolParentCard from "@/components/parent/SchoolParentCard";
-import LearningReportCard, { WeekLine } from "@/components/parent/LearningReportCard";
+import ChildPanel from "@/components/parent/ChildPanel";
+import { ChildPicker, Fold } from "@/components/parent/parts";
 import { Big, Check, ErrorNote, Field, LangSwitch, Modal, PasswordField, passwordProblem, Small, tx, useLang } from "./ui";
 import { useRecheck } from "./Recheck";
 import { ChildForm, ResetChildPassword } from "./ChildForm";
@@ -127,7 +122,8 @@ function Family({ lang, setLang, me, setMe }: { lang: Language; setLang: (l: Lan
   );
   const [edit, setEdit] = useState<MeChild | "new" | null>(null);
   const [reset, setReset] = useState<MeChild | null>(null);
-  const [open, setOpen] = useState<string | null>(null);
+  const [picked, setPicked] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [sheet, setSheet] = useState<string | null>(null);
   const [, setTick] = useState(0);
@@ -183,6 +179,9 @@ function Family({ lang, setLang, me, setMe }: { lang: Language; setLang: (l: Lan
     reload();
   };
 
+  const maxChildren = Math.min(8, me.membership?.enabled && me.membership.maxChildren ? me.membership.maxChildren : 8);
+  const child = me.children.find((c) => c.id === picked) ?? me.children[0];
+  const childProfile = child && profiles.find((x) => x.id === child.id);
   const tabs = [
     ["children", tx(lang, "👧 ลูกๆ", "👧 Children")],
     ["family", tx(lang, "🏠 ครอบครัว", "🏠 Family")],
@@ -201,6 +200,26 @@ function Family({ lang, setLang, me, setMe }: { lang: Language; setLang: (l: Lan
             </p>
           </div>
           <div className="flex gap-2">
+            <button
+              type="button"
+              disabled={busy}
+              aria-label={tx(lang, "โหลดข้อมูลล่าสุดของลูก", "Load the children's latest data")}
+              title={tx(lang, "โหลดข้อมูลล่าสุดของลูก", "Load the children's latest data")}
+              onClick={() => {
+                setBusy(true);
+                void syncNow()
+                  .catch(() => false)
+                  .then(() => {
+                    reload();
+                    setBusy(false);
+                  });
+              }}
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-soft text-lg disabled:opacity-60"
+            >
+              <span aria-hidden className={busy ? "animate-spin" : ""}>
+                🔄
+              </span>
+            </button>
             <LangSwitch lang={lang} setLang={setLang} />
             <Small onClick={() => void signOut()}>{tx(lang, "ออกจากระบบ", "Sign out")}</Small>
           </div>
@@ -229,55 +248,35 @@ function Family({ lang, setLang, me, setMe }: { lang: Language; setLang: (l: Lan
                 <p className="text-sm text-muted">{tx(lang, "แต่ละคนมีชื่อผู้ใช้และรหัสผ่านของตัวเอง", "Each child gets their own username and password.")}</p>
               </div>
             )}
-            {me.children.map((c) => {
-              const p = profiles.find((x) => x.id === c.id);
-              return (
-                <div key={c.id} className="flex flex-col gap-2">
-                  <div className="rounded-3xl bg-white p-4 shadow-sm">
-                    <div className="flex items-center gap-3">
-                      <span className="flex h-14 w-14 items-center justify-center rounded-full bg-soft text-3xl">{c.avatar}</span>
-                      <div className="flex-1">
-                        <p className="text-lg font-extrabold text-navy">{c.name}</p>
-                        <p className="text-sm text-muted">
-                          @{c.username} · {tx(lang, `${c.age} ปี`, `age ${c.age}`)}
-                          {c.selfManaged ? ` · ${tx(lang, "ดูแลตัวเอง", "self-managed")}` : ""}
-                        </p>
-                      </div>
-                    </div>
-                    <WeekLine profileId={c.id} language={lang} />
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      <Small tone="purple" onClick={() => setOpen(open === c.id ? null : c.id)}>📊 {open === c.id ? tx(lang, "ซ่อนผลการเรียน", "Hide the report") : tx(lang, "ดูผลการเรียนและตั้งค่า", "Learning report and settings")}</Small>
-                      <Small onClick={() => setEdit(c)}>✏️ {tx(lang, "แก้ไข", "Edit")}</Small>
-                      <Small onClick={() => setReset(c)}>🔑 {tx(lang, "ตั้งรหัสผ่านใหม่", "Reset password")}</Small>
-                      <Small onClick={() => void handOver(c)}>📲 {tx(lang, `ส่งเครื่องให้ ${c.name}`, `Hand device to ${c.name}`)}</Small>
-                      <Small tone="red" onClick={() => void removeChild(c)}>
-                        🗑️ {tx(lang, "ลบ", "Remove")}
+            {me.children.length > 0 && <ChildPicker items={me.children} value={child?.id ?? null} onPick={setPicked} onAdd={me.children.length < maxChildren ? () => setEdit("new") : undefined} lang={lang} />}
+            {child && childProfile && (
+              <ChildPanel
+                key={child.id}
+                profile={childProfile}
+                language={lang}
+                onChange={() => reload()}
+                onResetProgress={(id) => {
+                  resetProfileProgress(id);
+                  reload();
+                }}
+                account={
+                  <Fold title={`🔑 ${tx(lang, "บัญชีและเครื่องของลูก", "Account and device")}`} hint={`@${child.username} · ${tx(lang, `${child.age} ปี`, `age ${child.age}`)}${child.selfManaged ? ` · ${tx(lang, "ดูแลตัวเอง", "self-managed")}` : ""}`}>
+                    <div className="flex flex-wrap gap-2">
+                      <Small onClick={() => setEdit(child)}>✏️ {tx(lang, "แก้ไขชื่อ อายุ รูป", "Edit name, age, picture")}</Small>
+                      <Small onClick={() => setReset(child)}>🔑 {tx(lang, "ตั้งรหัสผ่านใหม่", "Reset password")}</Small>
+                      <Small onClick={() => void handOver(child)}>📲 {tx(lang, `ส่งเครื่องให้ ${child.name}`, `Hand device to ${child.name}`)}</Small>
+                      <Small tone="red" onClick={() => void removeChild(child)}>
+                        🗑️ {tx(lang, "ลบโปรไฟล์", "Remove profile")}
                       </Small>
                     </div>
-                  </div>
-                  {open === c.id && p && (
-                    <>
-                      <LearningReportCard profileId={p.id} name={p.name} language={lang} />
-                      <ChildDashboardCard
-                        profile={p}
-                        language={lang}
-                        onResetProgress={(id) => {
-                          resetProfileProgress(id);
-                          reload();
-                        }}
-                      />
-                      <SchoolParentCard profileId={p.id} name={p.name} age={p.age} language={lang} />
-                      <PrepResultsCard profileId={p.id} name={p.name} language={lang} />
-                      <BotopiaParentCard profileId={p.id} name={p.name} language={lang} />
-                      <JobsParentCard profileId={p.id} language={lang} name={p.name} career={p.career} onCareerSet={() => reload()} />
-                      <ScheduleCard profile={p} language={lang} onChange={() => reload()} />
-                      <Backups lang={lang} child={c} onRestored={() => void syncNow().then(reload)} />
-                    </>
-                  )}
-                </div>
-              );
-            })}
-            {me.children.length < Math.min(8, me.membership?.enabled && me.membership.maxChildren ? me.membership.maxChildren : 8) && (
+                    <div className="mt-3">
+                      <Backups lang={lang} child={child} onRestored={() => void syncNow().then(reload)} />
+                    </div>
+                  </Fold>
+                }
+              />
+            )}
+            {me.children.length === 0 && (
               <Big type="button" onClick={() => setEdit("new")}>
                 ➕ {tx(lang, "เพิ่มโปรไฟล์ลูก", "Add a child")}
               </Big>

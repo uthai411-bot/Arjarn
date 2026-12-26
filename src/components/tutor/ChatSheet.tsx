@@ -7,7 +7,9 @@ import { getCareer } from "@/lib/careers";
 import { deriveTierKey } from "@/lib/tiers";
 import { TutorContext } from "@/lib/tutor-prompt";
 import { buildSuggestionChips } from "@/lib/tutorChips";
-import { pastBreak } from "@/lib/session-break";
+import BreakNote from "./BreakNote";
+import { breakMinutes } from "@/lib/session-break";
+import { TutorError, checkTutorReply, tutorProblem } from "@/lib/tutor-problem";
 import { appendTranscriptMessage, createTranscriptSession } from "@/lib/transcripts";
 
 interface ChatMessage {
@@ -32,7 +34,7 @@ export default function ChatSheet({ profile, context, onClose }: ChatSheetProps)
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
-  const [showSoftEnd, setShowSoftEnd] = useState(false);
+  const [rest, setRest] = useState<number | null>(null);
   const sessionIdRef = useRef<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -41,7 +43,7 @@ export default function ChatSheet({ profile, context, onClose }: ChatSheetProps)
     const session = createTranscriptSession(profile.id, topic);
     sessionIdRef.current = session.id;
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setShowSoftEnd(pastBreak(profile.id));
+    setRest(breakMinutes(profile.id));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -66,9 +68,7 @@ export default function ChatSheet({ profile, context, onClose }: ChatSheetProps)
       });
     }
 
-    if (pastBreak(profile.id)) {
-      setShowSoftEnd(true);
-    }
+    setRest(breakMinutes(profile.id));
 
     try {
       const response = await fetch("/api/tutor", {
@@ -81,11 +81,8 @@ export default function ChatSheet({ profile, context, onClose }: ChatSheetProps)
         }),
       });
 
-      if (!response.ok || !response.body) {
-        throw new Error("tutor request failed");
-      }
-
-      const reader = response.body.getReader();
+      await checkTutorReply(response);
+      const reader = response.body!.getReader();
       const decoder = new TextDecoder();
       let assistantText = "";
       for (;;) {
@@ -107,8 +104,10 @@ export default function ChatSheet({ profile, context, onClose }: ChatSheetProps)
           timestamp: new Date().toISOString(),
         });
       }
-    } catch {
-      const fallback = t("ajarnNapping", lang);
+    } catch (e) {
+      // "you can keep asking" would be wrong next to "no questions left today"
+      if (e instanceof TutorError) setRest(null);
+      const fallback = tutorProblem(e, "AJARN", lang);
       setMessages((prev) => {
         const copy = [...prev];
         copy[copy.length - 1] = { role: "assistant", content: fallback };
@@ -159,11 +158,7 @@ export default function ChatSheet({ profile, context, onClose }: ChatSheetProps)
             ))}
           </div>
 
-          {showSoftEnd && (
-            <div className="mt-4 rounded-2xl bg-[#FFF4D6] p-4 text-center text-sm font-semibold text-[#B8860B]">
-              {t("softSessionEnd", lang)}
-            </div>
-          )}
+          {rest !== null && <BreakNote profileId={profile.id} minutes={rest} lang={lang} onClose={() => setRest(null)} />}
         </div>
 
         <div className="border-t border-soft px-5 py-4">

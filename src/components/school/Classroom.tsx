@@ -7,7 +7,9 @@ import type { Band } from "@/lib/school/game";
 import type { SchoolTutorContext } from "@/lib/school/tutor-prompt";
 import type { Beat, CastMember, Mood, RichText, StoryLine } from "@/lib/school/types";
 import { soloLearner } from "@/lib/mode";
-import { pastBreak } from "@/lib/session-break";
+import BreakNote from "@/components/tutor/BreakNote";
+import { breakMinutes } from "@/lib/session-break";
+import { TutorError, checkTutorReply, tutorProblem } from "@/lib/tutor-problem";
 import {
   SPEEDS,
   getSpeed,
@@ -105,7 +107,7 @@ export default function Classroom({
     if (posId) savePos(posId, cur);
   }, [posId, cur]);
   const [playing, setPlaying] = useState(true);
-  const [breakNote, setBreakNote] = useState(false);
+  const [rest, setRest] = useState<number | null>(null);
   useEffect(() => {
     const stop = () => {
       token.current++;
@@ -277,8 +279,8 @@ export default function Classroom({
           messages: nextChat,
         }),
       });
-      if (!res.ok || !res.body) throw new Error("tutor failed");
-      const reader = res.body.getReader();
+      await checkTutorReply(res);
+      const reader = res.body!.getReader();
       const dec = new TextDecoder();
       for (;;) {
         const { done, value } = await reader.read();
@@ -293,13 +295,10 @@ export default function Classroom({
         timestamp: new Date().toISOString(),
       });
       if (voice) say(reply.replace(/\*\*/g, ""), lang);
-    } catch {
-      put(
-        reply ||
-          (th
-            ? `${tn} ยังตอบไม่ได้ตอนนี้ ลองใหม่อีกครั้งนะ`
-            : `${t.name} can't answer right now. Try again in a moment.`),
-      );
+    } catch (e) {
+      // "you can keep asking" would be wrong next to "no questions left today"
+      if (e instanceof TutorError) setRest(null);
+      put(reply || tutorProblem(e, tn, th ? "th" : "en"));
     } finally {
       setBusy(false);
     }
@@ -491,11 +490,7 @@ export default function Classroom({
         </div>
       )}
 
-      {breakNote && (
-        <p className="mt-2 rounded-2xl bg-[#fff6dd] px-4 py-3 text-sm font-bold text-[#7a5a00]">
-          {th ? "เรียนมานานแล้ว เป็นจุดพักที่ดีนะ ไปยืดเส้นยืดสาย ดื่มน้ำ แล้วค่อยกลับมาเรียนต่อ 😊" : "You've been learning for a while. This is a good stopping point! Have a stretch and some water, then come back. 😊"}
-        </p>
-      )}
+      {rest !== null && <BreakNote profileId={profile.id} minutes={rest} lang={th ? "th" : "en"} onClose={() => setRest(null)} />}
 
       {asking && (
         <form
@@ -507,7 +502,7 @@ export default function Classroom({
             if (!q || busy) return;
             setInput("");
             // a gentle suggestion only (the parent sets the time): the teacher still answers
-            setBreakNote(pastBreak(profile.id));
+            setRest(breakMinutes(profile.id));
             talk(q);
           }}
         >

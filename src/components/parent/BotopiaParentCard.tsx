@@ -113,7 +113,7 @@ function starters(s: BotopiaSave, th: boolean, lastLevel: BotLevel | null): stri
   return out.slice(0, 3);
 }
 
-export default function BotopiaParentCard({ profileId, name, language }: { profileId: string; name: string; language: "th" | "en" }) {
+export default function BotopiaParentCard({ part, profileId, name, language }: { part: "report" | "settings"; profileId: string; name: string; language: "th" | "en" }) {
   const [save, setSave] = useState<BotopiaSave | null>(null);
   useEffect(() => {
     // localStorage only exists in the browser.
@@ -122,8 +122,11 @@ export default function BotopiaParentCard({ profileId, name, language }: { profi
   }, [profileId]);
   const lastN = save ? lastPlayed(save) : null;
   const lastLevel = useFullLevels(lastN ? [lastN] : [])[0] ?? null;
-  if (!save) return null;
   const th = language === "th";
+  if (!save)
+    return part === "settings" ? (
+      <p className="text-sm text-muted">{th ? `ตั้งค่าได้หลัง ${name} เปิดเกม Botopia ครั้งแรก ระหว่างนี้ระบบจะชวนพักทุก 20 นาที` : `You can change these after ${name} opens the Botopia game for the first time. Until then a break is suggested every 20 minutes.`}</p>
+    ) : null;
 
   const days = Array.from({ length: 7 }, (_, i) => dayKey(6 - i));
   const mins = (d: string) => Math.round((save.log?.[d]?.ms ?? 0) / 60000);
@@ -146,68 +149,9 @@ export default function BotopiaParentCard({ profileId, name, language }: { profi
   const arenas = Object.values(save.arena ?? {}).filter((a) => a.done).length;
   const weekday = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(th ? "th-TH" : "en-GB", { weekday: "short" });
 
-  return (
-    <div className="rounded-3xl bg-white p-5 shadow-sm">
-      <p className="font-extrabold text-navy">🤖 {th ? `Botopia เกมเขียนโปรแกรม · ${name}` : `Botopia coding game · ${name}`}</p>
-
-      <div className="mt-3 grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
-        {[
-          [th ? "ด่านที่ผ่าน" : "Levels", `${done}/${ALL_LEVELS.length}`],
-          [th ? "ดาว" : "Stars", String(totalStars(save) + arenaStars(save))],
-          [th ? "Arena ที่ชนะ" : "Arenas won", String(arenas)],
-          [th ? "ด่าน / เกมที่สร้างเอง" : "Levels / games built", `${save.made?.length ?? 0} / ${save.games?.length ?? 0}`],
-        ].map(([k, v]) => (
-          <div key={k} className="rounded-2xl bg-soft p-2">
-            <p className="text-lg font-extrabold text-navy">{v}</p>
-            <p className="text-xs text-muted">{k}</p>
-          </div>
-        ))}
-      </div>
-
-      <p className="mt-4 text-sm font-bold text-navy">
-        {th ? `เวลาเล่น 7 วันล่าสุด: ${week} นาที` : `Play time, last 7 days: ${week} min`}
-        {lastWeek > 0 && <span className="font-normal text-muted">{th ? ` (สัปดาห์ก่อน ${lastWeek} นาที)` : ` (week before: ${lastWeek} min)`}</span>}
-      </p>
-      <div className="mt-2 flex h-24 items-end gap-2" role="img" aria-label={days.map((d) => `${weekday(d)} ${mins(d)}`).join(", ")}>
-        {days.map((d) => (
-          <div key={d} className="flex flex-1 flex-col items-center gap-1">
-            <span className="text-[10px] text-muted">{mins(d) || ""}</span>
-            <div className="w-full rounded-t-md bg-purple/70" style={{ height: `${(mins(d) / top) * 64}px`, minHeight: mins(d) ? 3 : 0 }} />
-            <span className="text-[10px] text-muted">{weekday(d)}</span>
-          </div>
-        ))}
-      </div>
-      {more && (
-        <p className="mt-2 rounded-2xl bg-soft p-3 text-sm text-navy">
-          {th
-            ? "💬 สัปดาห์นี้ลูกเล่นมากกว่าสัปดาห์ก่อนพอสมควร อาจเป็นเพราะสนุกกับด่านใหม่ ลองชวนคุยเบา ๆ ว่าช่วงนี้เป็นอย่างไรบ้าง ทั้งที่โรงเรียนและกับเพื่อน (เป็นข้อสังเกต ไม่ใช่สัญญาณอันตราย)"
-            : "💬 Your child played quite a bit more than last week. It may just be an exciting new level. A gentle chat about how school and friends are going can help. (An observation, not a warning sign.)"}
-        </p>
-      )}
-
-      <p className="mt-4 text-sm font-bold text-navy">{th ? "ความคืบหน้าแต่ละชั้น" : "Progress by grade"}</p>
-      <p className="text-xs text-muted">
-        {th
-          ? "ตัวเลขคือจำนวนเกาะที่ผ่านด่านบอสแล้ว เกาะที่ยังสร้างไม่เสร็จจะแสดงเป็น 'เร็ว ๆ นี้'"
-          : "Islands whose boss is beaten. Islands still being built show as coming soon."}
-      </p>
-      <ul className="mt-1 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-        {gradeProgress(save).map(({ grade, ready, cleared, total }) => (
-          <li key={grade.id} className={`rounded-xl p-2 text-xs ${grade.id === plan.startGrade ? "bg-purple/15 ring-2 ring-purple" : "bg-soft"}`}>
-            <div className="flex justify-between font-bold text-navy">
-              <span>{gName(grade.id)}</span>
-              <span>
-                {cleared}/{total}
-              </span>
-            </div>
-            <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white">
-              <div className="h-full rounded-full bg-purple" style={{ width: `${(cleared / total) * 100}%` }} />
-            </div>
-            {ready < total && <p className="mt-0.5 text-[10px] text-muted">{th ? `เร็ว ๆ นี้ ${total - ready} เกาะ` : `${total - ready} coming soon`}</p>}
-          </li>
-        ))}
-      </ul>
-
+  if (part === "settings")
+    return (
+      <div className="rounded-3xl bg-white p-5 shadow-sm">
       <div className="mt-3 grid gap-3 rounded-2xl bg-soft p-3 sm:grid-cols-2">
         <label className="text-sm font-bold text-navy">
           {th ? "ชั้นเริ่มต้น" : "Start grade"}
@@ -272,7 +216,7 @@ export default function BotopiaParentCard({ profileId, name, language }: { profi
           </span>
         </label>
         <label className="mt-3 block text-sm font-bold text-navy">
-          {th ? "เตือนให้พักหลังเล่น" : "Break reminder after"}
+          {th ? "ชวนพักหลังเรียนหรือเล่น" : "Suggest a break after"}
           <select
             value={mot.breakMin}
             onChange={(e) => setMot({ ...mot, breakMin: Number(e.target.value) })}
@@ -286,12 +230,89 @@ export default function BotopiaParentCard({ profileId, name, language }: { profi
             <option value={0}>{th ? "ไม่เตือน" : "Off"}</option>
           </select>
           <span className="mt-1 block text-xs font-normal text-muted">
-            {th ? "ข้อความชวนพักเบา ๆ ในแต่ละวัน ค่าเริ่มต้นคือ 20 นาที" : "A gentle suggestion to take a break each day. The default is 20 minutes."}
+            {th ? "เป็นข้อความชวนพักเท่านั้น ลูกยังเรียน เล่น และถามครูต่อได้ พักเกิน 10 นาทีแล้วเริ่มนับใหม่" : "Only a friendly suggestion: your child can go on learning, playing and asking the teacher. After a 10-minute break the count starts again."}
           </span>
         </label>
       </div>
 
-      <p className="mt-4 text-sm font-bold text-navy">{th ? "ทักษะ" : "Skills"}</p>
+      </div>
+    );
+
+  return (
+    <div className="rounded-3xl bg-white p-5 shadow-sm">
+      <p className="font-extrabold text-navy">🤖 {th ? `เกมเขียนโปรแกรม Botopia ของ ${name}` : `${name} in the Botopia coding game`}</p>
+
+      <div className="mt-3 grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
+        {[
+          [th ? "ด่านที่ผ่าน" : "Levels", `${done}/${ALL_LEVELS.length}`],
+          [th ? "ดาว" : "Stars", String(totalStars(save) + arenaStars(save))],
+          [th ? "Arena ที่ชนะ" : "Arenas won", String(arenas)],
+          [th ? "ด่าน / เกมที่สร้างเอง" : "Levels / games built", `${save.made?.length ?? 0} / ${save.games?.length ?? 0}`],
+        ].map(([k, v]) => (
+          <div key={k} className="rounded-2xl bg-soft p-2">
+            <p className="text-lg font-extrabold text-navy">{v}</p>
+            <p className="text-xs text-muted">{k}</p>
+          </div>
+        ))}
+      </div>
+
+      <p className="mt-4 text-sm font-bold text-navy">
+        {th ? `เวลาเล่น 7 วันล่าสุด: ${week} นาที` : `Play time, last 7 days: ${week} min`}
+        {lastWeek > 0 && <span className="font-normal text-muted">{th ? ` (สัปดาห์ก่อน ${lastWeek} นาที)` : ` (week before: ${lastWeek} min)`}</span>}
+      </p>
+      <div className="mt-2 flex h-24 items-end gap-2" role="img" aria-label={days.map((d) => `${weekday(d)} ${mins(d)}`).join(", ")}>
+        {days.map((d) => (
+          <div key={d} className="flex flex-1 flex-col items-center gap-1">
+            <span className="text-[10px] text-muted">{mins(d) || ""}</span>
+            <div className="w-full rounded-t-md bg-purple/70" style={{ height: `${(mins(d) / top) * 64}px`, minHeight: mins(d) ? 3 : 0 }} />
+            <span className="text-[10px] text-muted">{weekday(d)}</span>
+          </div>
+        ))}
+      </div>
+      {more && (
+        <p className="mt-2 rounded-2xl bg-soft p-3 text-sm text-navy">
+          {th
+            ? "💬 สัปดาห์นี้ลูกเล่นมากกว่าสัปดาห์ก่อนพอสมควร อาจเป็นเพราะสนุกกับด่านใหม่ ลองชวนคุยเบา ๆ ว่าช่วงนี้เป็นอย่างไรบ้าง ทั้งที่โรงเรียนและกับเพื่อน (เป็นข้อสังเกต ไม่ใช่สัญญาณอันตราย)"
+            : "💬 Your child played quite a bit more than last week. It may just be an exciting new level. A gentle chat about how school and friends are going can help. (An observation, not a warning sign.)"}
+        </p>
+      )}
+
+      <p className="mt-4 text-sm font-bold text-navy">{th ? "ชวนลูกคุย" : "Things to talk about"}</p>
+      <ul className="mt-1 space-y-1.5">
+        {starters(save, th, lastLevel).map((t) => (
+          <li key={t} className="rounded-2xl bg-soft p-2.5 text-sm text-navy">
+            💬 {t}
+          </li>
+        ))}
+      </ul>
+
+      <details className="mt-4">
+        <summary className="min-h-11 cursor-pointer py-2.5 text-sm font-bold text-purple">{th ? "ดูความคืบหน้าแต่ละชั้น" : "Progress by grade"}</summary>
+      <p className="text-xs text-muted">
+        {th
+          ? "ตัวเลขคือจำนวนเกาะที่ผ่านด่านบอสแล้ว เกาะที่ยังสร้างไม่เสร็จจะแสดงเป็น 'เร็ว ๆ นี้'"
+          : "Islands whose boss is beaten. Islands still being built show as coming soon."}
+      </p>
+      <ul className="mt-1 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+        {gradeProgress(save).map(({ grade, ready, cleared, total }) => (
+          <li key={grade.id} className={`rounded-xl p-2 text-xs ${grade.id === plan.startGrade ? "bg-purple/15 ring-2 ring-purple" : "bg-soft"}`}>
+            <div className="flex justify-between font-bold text-navy">
+              <span>{gName(grade.id)}</span>
+              <span>
+                {cleared}/{total}
+              </span>
+            </div>
+            <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white">
+              <div className="h-full rounded-full bg-purple" style={{ width: `${(cleared / total) * 100}%` }} />
+            </div>
+            {ready < total && <p className="mt-0.5 text-[10px] text-muted">{th ? `เร็ว ๆ นี้ ${total - ready} เกาะ` : `${total - ready} coming soon`}</p>}
+          </li>
+        ))}
+      </ul>
+
+      </details>
+      <details className="mt-4">
+        <summary className="min-h-11 cursor-pointer py-2.5 text-sm font-bold text-purple">{th ? "ดูทักษะทั้งหมด" : "All skills"}</summary>
       <ul className="mt-1 grid gap-1.5 sm:grid-cols-2">
         {skillScores(save.levels).filter((k) => !k.skill.soon).map(({ skill, pct }) => (
           <li key={skill.id} className="text-xs text-navy">
@@ -308,14 +329,7 @@ export default function BotopiaParentCard({ profileId, name, language }: { profi
         ))}
       </ul>
 
-      <p className="mt-4 text-sm font-bold text-navy">{th ? "ชวนลูกคุย" : "Things to talk about"}</p>
-      <ul className="mt-1 space-y-1.5">
-        {starters(save, th, lastLevel).map((t) => (
-          <li key={t} className="rounded-2xl bg-soft p-2.5 text-sm text-navy">
-            💬 {t}
-          </li>
-        ))}
-      </ul>
+      </details>
     </div>
   );
 }

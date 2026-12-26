@@ -251,10 +251,7 @@ export function applyMe(me: Me) {
   else ls.setItem("ajarn.botopia.voice", "off");
 
   if (me.role === "child") {
-    if (ls.getItem("ajarn.activeProfileId") !== me.user.id) {
-      ls.setItem("ajarn.activeProfileId", me.user.id);
-      ls.setItem(`ajarn.sessionStart.${me.user.id}`, Date.now().toString());
-    }
+    ls.setItem("ajarn.activeProfileId", me.user.id);
     rememberKid(me);
   } else ls.removeItem("ajarn.activeProfileId");
 }

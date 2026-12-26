@@ -108,9 +108,9 @@ export default function ScheduleCard({ profile, language: lang, onChange, self =
         </button>
       </div>
 
-      {!self && <Today profile={profile} lang={lang} onChange={onChange} />}
+      {!self && rules.enabled && <p className="text-sm text-muted">{tx(lang, "ปุ่มเพิ่มเวลา หยุดชั่วคราว และการบ้านเสร็จ อยู่ในแท็บภาพรวม", "The buttons for more time, pause and homework done are in the Overview tab.")}</p>}
 
-      <div>
+            <div>
         <p className="mb-2 text-sm font-bold text-navy">{tx(lang, "ตั้งค่าเร็ว", "Quick setup")}</p>
         <div className="flex flex-wrap gap-2">
           {(Object.keys(PRESETS) as PresetId[]).map((id) => (
@@ -281,7 +281,7 @@ function Stepper({ value, min, max, step, onChange, label }: { value: number; mi
 }
 
 /** Today: what the child is doing, and the parent's buttons (+15 min, pause, homework done). */
-function Today({ profile, lang, onChange }: { profile: Profile; lang: Language; onChange?: (p: Profile) => void }) {
+export function Today({ profile, lang, onChange }: { profile: Profile; lang: Language; onChange?: (p: Profile) => void }) {
   const [, setTick] = useState(0);
   const [msg, setMsg] = useState<string | null>(null);
   useEffect(() => {
@@ -313,7 +313,7 @@ function Today({ profile, lang, onChange }: { profile: Profile; lang: Language; 
   };
   const [th, en] = what[st.kind] ?? ["", ""];
   return (
-    <div className="flex flex-col gap-2 rounded-2xl bg-[#f3f0ff] p-3" data-testid="schedule-today">
+    <div className="flex flex-col gap-2 rounded-3xl bg-[#f3f0ff] p-4" data-testid="schedule-today">
       <p className="text-sm font-bold text-navy">
         {tx(lang, "วันนี้", "Today")}: {tx(lang, th, en)} · {tx(lang, `ใช้ไป ${Math.round(day.total / 60)} นาที`, `${Math.round(day.total / 60)} min used`)}
       </p>

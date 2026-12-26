@@ -234,7 +234,7 @@ function BlockCard({ snap }: { snap: Snap }) {
         <Train train={st.train} lang={lang} />
         <div className="grid gap-2 sm:grid-cols-3">
           <Link href="/school" className={small}>{tx(lang, "📚 โรงเรียน", "📚 School")}</Link>
-          <Link href="/trophies" className={small}>{tx(lang, "🏆 ถ้วยรางวัล", "🏆 Trophies")}</Link>
+          <Link href="/trophies" className={small}>{tx(lang, "⭐ ความก้าวหน้า", "⭐ My progress")}</Link>
           <Link href="/journey" className={small}>{tx(lang, "🏠 หน้าแรก", "🏠 Front page")}</Link>
         </div>
       </CardShell>
@@ -325,7 +325,7 @@ function LearnCard({ snap }: { snap: Snap }) {
       )}
       <Train train={st.train} lang={lang} />
       <div className="grid grid-cols-2 gap-2">
-        <Link href="/trophies" className={small}>{tx(lang, "🏆 ถ้วยรางวัล", "🏆 Trophies")}</Link>
+        <Link href="/trophies" className={small}>{tx(lang, "⭐ ความก้าวหน้า", "⭐ My progress")}</Link>
         <Link href="/journey" className={small}>{tx(lang, "🏠 หน้าแรก", "🏠 Front page")}</Link>
       </div>
     </CardShell>

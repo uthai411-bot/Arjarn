@@ -29,7 +29,7 @@ export default function TopBar({ profile, totalStars, onToggleLanguage }: TopBar
       <div className="flex items-center gap-2">
         <Link
           href="/trophies"
-          title={t("trophyShelf", lang)}
+          title={tx(lang, "ความก้าวหน้าของฉัน", "My progress")}
           className="flex items-center gap-1 rounded-full bg-[#FFF4D6] px-3 py-2 text-sm font-bold text-[#B8860B] transition hover:bg-[#FCE8B8] sm:px-4"
         >
           <span>⭐</span>

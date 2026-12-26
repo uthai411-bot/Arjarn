@@ -5,8 +5,10 @@ import { useRouter } from "next/navigation";
 import { careersData } from "@/lib/careers";
 import { Profile } from "@/types";
 import { deriveTierKey } from "@/lib/tiers";
-import { missionProgress, totalStars } from "@/lib/progress";
+import { allStars } from "@/lib/my-progress";
+import { missionProgress } from "@/lib/progress";
 import { getActiveProfile, saveProfile } from "@/lib/storage";
+import { ProgressCard } from "@/components/child/MyProgress";
 import TopBar from "@/components/TopBar";
 import TutorChat from "@/components/tutor/TutorChat";
 import { useActivityHeartbeat } from "@/hooks/useActivityHeartbeat";
@@ -55,7 +57,7 @@ export default function JourneyPage() {
 
   return (
     <div className="flex min-h-screen flex-col" style={{ background: `linear-gradient(180deg, ${career.color}14, transparent 40%)` }}>
-      <TopBar profile={profile} totalStars={totalStars(profile)} onToggleLanguage={handleToggleLanguage} />
+      <TopBar profile={profile} totalStars={allStars(profile).total} onToggleLanguage={handleToggleLanguage} />
 
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center px-4 pb-16 pt-6 sm:px-8">
         <div className="mb-8 flex flex-col items-center text-center">
@@ -64,6 +66,10 @@ export default function JourneyPage() {
           </span>
           <h1 className="mt-2 text-2xl font-extrabold text-navy sm:text-3xl">{lang === "th" ? `สวัสดี ${profile.name}!` : `Hi ${profile.name}!`}</h1>
           <p className="text-sm font-medium text-muted sm:text-base">{lang === "th" ? "วันนี้อยากทำอะไรดี" : "What would you like to do today?"}</p>
+        </div>
+
+        <div className="mb-4 w-full">
+          <ProgressCard profile={profile} />
         </div>
 
         {/* Botopia School: the full Grade 1–12 curriculum, six subjects with an AI teacher each. */}

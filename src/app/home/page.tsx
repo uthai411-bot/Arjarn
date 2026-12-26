@@ -11,6 +11,7 @@ import { getMode } from "@/lib/mode";
 import { localAccount, type Me } from "@/lib/account/client";
 import { signOut } from "@/lib/account/session";
 import { subscribeSync, syncVersion } from "@/lib/account/sync";
+import { ProgressCard } from "@/components/child/MyProgress";
 import MySettings from "@/components/account/MySettings";
 import { tx } from "@/components/account/ui";
 import { useDocTitle } from "@/hooks/useDocTitle";
@@ -71,6 +72,8 @@ export default function ChildHome() {
           </div>
         </div>
 
+        <ProgressCard profile={profile} />
+
         <div className="grid gap-4 sm:grid-cols-2">
           {tiles.map((t) => (
             <Link key={t.href} href={t.href} className={`flex min-h-40 flex-col justify-end rounded-3xl bg-gradient-to-br p-5 text-white shadow-lg transition active:scale-[0.98] ${t.color}`}>
@@ -81,16 +84,12 @@ export default function ChildHome() {
           ))}
         </div>
 
-        {!me.independent && <div className={`grid gap-3 ${prep ? "sm:grid-cols-2" : ""}`}>
-          {prep && (
-            <Link href="/prep" className="flex min-h-20 items-center gap-3 rounded-2xl bg-white p-4 text-lg font-extrabold text-navy shadow-sm">
-              <span className="text-3xl">📝</span> {tx(lang, "ฝึกสอบเข้า ม.1 สาธิต", "Satit M.1 practice")}
-            </Link>
-          )}
-          <Link href="/trophies" className="flex min-h-20 items-center gap-3 rounded-2xl bg-white p-4 text-lg font-extrabold text-navy shadow-sm">
-            <span className="text-3xl">🏆</span> {tx(lang, "ถ้วยรางวัล", "Trophies")}
+        {/* Trophies are part of "My progress", opened from the card above */}
+        {!me.independent && prep && (
+          <Link href="/prep" className="flex min-h-20 items-center gap-3 rounded-2xl bg-white p-4 text-lg font-extrabold text-navy shadow-sm">
+            <span className="text-3xl">📝</span> {tx(lang, "ฝึกสอบเข้า ม.1 สาธิต", "Satit M.1 practice")}
           </Link>
-        </div>}
+        )}
 
         <div className="flex flex-wrap gap-2">
           {(me.selfManaged || me.independent) && (

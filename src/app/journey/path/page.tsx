@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { careersData } from "@/lib/careers";
 import { Profile, Stage, TIER_ORDER, TierKey } from "@/types";
 import { deriveTierKey, TIER_AGE_RANGE_LABEL, TIER_LABEL } from "@/lib/tiers";
-import { stageStatus, totalStars } from "@/lib/progress";
+import { allStars } from "@/lib/my-progress";
+import { stageStatus } from "@/lib/progress";
 import { getMode } from "@/lib/mode";
 import { getActiveProfile, saveProfile } from "@/lib/storage";
 import TopBar from "@/components/TopBar";
@@ -78,7 +79,7 @@ export default function JourneyPathPage() {
 
   return (
     <div className="flex min-h-screen flex-col" style={{ background: `linear-gradient(180deg, ${career.color}14, transparent 40%)` }}>
-      <TopBar profile={profile} totalStars={totalStars(profile)} onToggleLanguage={handleToggleLanguage} />
+      <TopBar profile={profile} totalStars={allStars(profile).total} onToggleLanguage={handleToggleLanguage} />
 
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center px-4 pb-16 pt-6 sm:px-8">
         <Link href={getMode() === "real" ? "/home" : "/journey"} className="mb-2 flex min-h-11 items-center self-start rounded-full bg-white px-4 text-sm font-bold text-navy shadow-sm">
